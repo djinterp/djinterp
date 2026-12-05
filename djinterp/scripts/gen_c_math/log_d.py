@@ -250,10 +250,10 @@ LOG_D_SECTION = r"""// 3.3    Natural logarithm
 // logarithms, log(+-0) is -inf, a negative x gives NaN, and log(1) is +0.
 // Where double is evaluated wider than double, a 32-bit x87, log_c refuses
 // to compile: build with -msse2 -mfpmath=sse (math_common.h,
-// D_MATH_DBL_REFUSE). The plain log is log_c, as ruling 12 has a plain
-// double function once its correctly rounded form is within about twice the
-// C library's time (S496), but where double is evaluated wider than double,
-// where it is the C library's (S497).
+// D_MATH_DBL_REFUSE). log's library body is log_c, as ruling 12 makes a
+// double function ours once its correctly rounded body is within about twice
+// the C library's time (S496), but where D_CFG_MATH_LIBRARY is 1 or double is
+// evaluated wider than double, where it is the C library's (S497).
 
 // D_INTERNAL_MATH_LN_TABLE_DBL
 //   for i from 0 to 128, at 3 i: inv, 1 at 0 and 128, otherwise 1/c (below

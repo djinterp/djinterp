@@ -30,9 +30,10 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_eigen_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp"
 // std
 #include <cstdio>   // std::printf
 #include <limits>   // std::numeric_limits
@@ -456,7 +457,7 @@ namespace
 namespace
 {
     // the non-symmetric 3-by-3's eigenvalues, 1, 2, 3, as a constant
-    // expression: the _c forms, from C++14
+    // expression: the pure bodies, from C++14
     constexpr la::vector<double, 3>
     d_tests_constexpr_eigenvalues()
     {

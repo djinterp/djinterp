@@ -16,9 +16,10 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_svd_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp"
 // std
 #include <cstdio>   // std::printf
 

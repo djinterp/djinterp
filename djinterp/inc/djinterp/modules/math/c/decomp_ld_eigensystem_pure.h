@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_ld_eigensystem_pure.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_DECOMP_LD_EIGENSYSTEM_PURE_H
@@ -65,13 +65,13 @@
 // blocks of two brought to standard form (dlanv2), so that each complex
 // pair is exactly conjugate and each real eigenvalue's imaginary part
 // exactly +0; then the eigenvectors from the Schur form by back-substitution
-// (dtrevc), back-transformed (dgebak). The eigenvalues are complex_number.h's complex
-// numbers, ascending by real part, then by imaginary part. The scaling is
-// exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
-// overflow and underflow. The rotation Hessenberg form and an eigenvector
-// by inverse iteration, for one eigenvalue, stay beside them. What takes a
-// root comes twice, as above: the two forms the same bit for bit, as their
-// roots are correctly rounded both.
+// (dtrevc), back-transformed (dgebak). The eigenvalues are complex_number.h's
+// complex numbers, ascending by real part, then by imaginary part. The scaling
+// is exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
+// overflow and underflow. The rotation Hessenberg form and an eigenvector by
+// inverse iteration, for one eigenvalue, stay beside them. What takes a root
+// has two bodies, as above: the two bodies the same bit for bit, as their roots
+// are correctly rounded both.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored
 // after it: where a caller's matrix is a constant gcc folds, its value ranges
@@ -395,7 +395,7 @@ d_internal_decomp_small_solve_ldbl(
             const long double si = *_scale * _bi[0];
             const struct dj_complex_ldbl q =
                 d_complex_div_ldbl(d_complex_make_ldbl(sr, si),
-                               d_complex_make_ldbl(csr, csi));
+                                   d_complex_make_ldbl(csr, csi));
             const long double x1 = d_internal_math_abs_ldbl(q.part[0]);
             const long double x2 = d_internal_math_abs_ldbl(q.part[1]);
 
@@ -409,8 +409,10 @@ d_internal_decomp_small_solve_ldbl(
 
     {
         // C = T - w I, by columns: c11, c21, c12, c22
-        const long double crv[4] = { _t[0] - _wr, _t[_n], _t[1], _t[_n + 1u] - _wr };
-        const long double civ[4] = { -_wi, (long double)0, (long double)0, -_wi };
+        const long double crv[4] = { _t[0] - _wr, _t[_n], _t[1],
+                                     _t[_n + 1u] - _wr };
+        const long double civ[4] = { -_wi, (long double)0, (long double)0,
+                                     -_wi };
         long double       cmax   = (long double)0;
         size_t    icmax  = 0u;
         size_t    j      = 0u;
@@ -419,8 +421,8 @@ d_internal_decomp_small_solve_ldbl(
         for (j = 0u; j < 4u; ++j)
         {
             const long double m1 = d_internal_math_abs_ldbl(crv[j]);
-            const long double m2 = (_nw == 2u) ? d_internal_math_abs_ldbl(civ[j])
-                                       : (long double)0;
+            const long double m2 =
+                (_nw == 2u) ? d_internal_math_abs_ldbl(civ[j]) : (long double)0;
             const long double m  = m1 + m2;
 
             if (m > cmax)
@@ -435,10 +437,10 @@ d_internal_decomp_small_solve_ldbl(
         {
             const long double r1    = d_internal_math_abs_ldbl(_br[0]);
             const long double r2    = d_internal_math_abs_ldbl(_br[1]);
-            const long double i1    = (_nw == 2u) ? d_internal_math_abs_ldbl(_bi[0])
-                                          : (long double)0;
-            const long double i2    = (_nw == 2u) ? d_internal_math_abs_ldbl(_bi[1])
-                                          : (long double)0;
+            const long double i1    =
+                (_nw == 2u) ? d_internal_math_abs_ldbl(_bi[0]) : (long double)0;
+            const long double i2    =
+                (_nw == 2u) ? d_internal_math_abs_ldbl(_bi[1]) : (long double)0;
             const long double s1    = r1 + i1;
             const long double s2    = r2 + i2;
             const long double bnorm = (s1 > s2) ? s1 : s2;
@@ -512,7 +514,8 @@ d_internal_decomp_small_solve_ldbl(
             if ( (bbnd > (long double)1) &&
                  (d_internal_math_abs_ldbl(ur22) < (long double)1) )
             {
-                const long double bound = bignum * d_internal_math_abs_ldbl(ur22);
+                const long double bound =
+                    bignum * d_internal_math_abs_ldbl(ur22);
 
                 if (bbnd >= bound)
                 {
@@ -718,7 +721,7 @@ d_internal_decomp_small_solve_ldbl(
             {
                 const struct dj_complex_ldbl q =
                     d_complex_div_ldbl(d_complex_make_ldbl(br2, bi2),
-                                   d_complex_make_ldbl(ur22, ui22));
+                                       d_complex_make_ldbl(ur22, ui22));
 
                 xr2 = q.part[0];
                 xi2 = q.part[1];
@@ -1063,7 +1066,8 @@ d_internal_decomp_norm_pure_ldbl(
     size_t             _stride
 )
 {
-    const long double small   = d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
+    const long double small   =
+        d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
     long double       sum     = (long double)0;
     long double       norm    = (long double)0;
     long double       largest = (long double)0;
@@ -1319,7 +1323,8 @@ d_internal_decomp_balance_pure_ldbl(
 
             for (j = 0u; j <= l; ++j)
             {
-                const long double v = d_internal_math_abs_ldbl(_a[(j * _n) + i]);
+                const long double v =
+                    d_internal_math_abs_ldbl(_a[(j * _n) + i]);
 
                 if (v > ca)
                 {
@@ -1329,7 +1334,8 @@ d_internal_decomp_balance_pure_ldbl(
 
             for (j = k; j < _n; ++j)
             {
-                const long double v = d_internal_math_abs_ldbl(_a[(i * _n) + j]);
+                const long double v =
+                    d_internal_math_abs_ldbl(_a[(i * _n) + j]);
 
                 if (v > ra)
                 {
@@ -1468,7 +1474,8 @@ d_internal_decomp_reflector_pure_ldbl(
 {
     const long double safmin = LDBL_MIN / (LDBL_EPSILON / (long double)2);
     const long double rsafmn = (long double)1 / safmin;
-    long double       xnorm  = d_internal_decomp_norm_pure_ldbl(_x, _count, _stride);
+    long double       xnorm  = d_internal_decomp_norm_pure_ldbl(_x, _count,
+                                                                _stride);
     long double       beta   = (long double)0;
     long double       tau    = (long double)0;
     size_t    knt    = 0u;
@@ -1507,7 +1514,8 @@ d_internal_decomp_reflector_pure_ldbl(
         xnorm = d_internal_decomp_norm_pure_ldbl(_x, _count, _stride);
 
         {
-            const long double h = d_internal_decomp_hypot_pure_ldbl(*_alpha, xnorm);
+            const long double h =
+                d_internal_decomp_hypot_pure_ldbl(*_alpha, xnorm);
 
             beta = (*_alpha < (long double)0) ? h : -h;
         }
@@ -1641,7 +1649,8 @@ d_internal_decomp_hessenberg_q_pure_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        const long double p = _q[(r * _n) + c] * _h[(c * _n) + i];
+                        const long double p =
+                            _q[(r * _n) + c] * _h[(c * _n) + i];
 
                         w = w + p;
                     }
@@ -1693,7 +1702,8 @@ d_internal_decomp_standard_pair_pure_ldbl(
 )
 {
     const long double eps    = LDBL_EPSILON;
-    const long double safmn2 = d_internal_math_pow2_ldbl((LDBL_MIN_EXP - 2 + LDBL_MANT_DIG) / 2);
+    const long double safmn2 =
+        d_internal_math_pow2_ldbl((LDBL_MIN_EXP - 2 + LDBL_MANT_DIG) / 2);
     const long double safmx2 = (long double)1 / safmn2;
     long double       a      = *_a;
     long double       b      = *_b;
@@ -1735,8 +1745,10 @@ d_internal_decomp_standard_pair_pure_ldbl(
         const long double ac    = d_internal_math_abs_ldbl(c);
         const long double bcmax = (ab > ac) ? ab : ac;
         const long double bcmn  = (ab > ac) ? ac : ab;
-        const long double sgnb  = (b < (long double)0) ? (long double)-1 : (long double)1;
-        const long double sgnc  = (c < (long double)0) ? (long double)-1 : (long double)1;
+        const long double sgnb  = (b < (long double)0) ?
+                                  (long double)-1 : (long double)1;
+        const long double sgnc  = (c < (long double)0) ?
+                                  (long double)-1 : (long double)1;
         const long double bcmis = (bcmn * sgnb) * sgnc;
         const long double ap    = d_internal_math_abs_ldbl(p);
         const long double scale = (ap > bcmax) ? ap : bcmax;
@@ -1889,7 +1901,8 @@ d_internal_decomp_standard_pair_pure_ldbl(
                         const long double sac  = d_internal_math_sqrt_pure_ldbl(
                                              d_internal_math_abs_ldbl(c));
                         const long double prod = sab * sac;
-                        const long double pp   = (c < (long double)0) ? -prod : prod;
+                        const long double pp   = (c < (long double)0) ?
+                                                 -prod : prod;
                         const long double bc   = b + c;
                         const long double rt   = d_internal_math_sqrt_pure_ldbl(
                                              d_internal_math_abs_ldbl(bc));
@@ -1946,8 +1959,10 @@ d_internal_decomp_standard_pair_pure_ldbl(
     // a complex pair, exactly conjugate
     else
     {
-        const long double rb = d_internal_math_sqrt_pure_ldbl(d_internal_math_abs_ldbl(b));
-        const long double rc = d_internal_math_sqrt_pure_ldbl(d_internal_math_abs_ldbl(c));
+        const long double rb =
+            d_internal_math_sqrt_pure_ldbl(d_internal_math_abs_ldbl(b));
+        const long double rc =
+            d_internal_math_sqrt_pure_ldbl(d_internal_math_abs_ldbl(c));
         const long double im = rb * rc;
 
         _values[0].part[1] = im;
@@ -2004,7 +2019,7 @@ d_internal_decomp_schur_kernel_pure_ldbl(
              (j > _ihi) )
         {
             d_internal_decomp_put_ldbl(_values, _real, _complex, j,
-                                      _h[(j * _n) + j], (long double)0);
+                                       _h[(j * _n) + j], (long double)0);
         }
     }
 
@@ -2012,7 +2027,7 @@ d_internal_decomp_schur_kernel_pure_ldbl(
     if (_ilo == _ihi)
     {
         d_internal_decomp_put_ldbl(_values, _real, _complex, _ilo,
-                                  _h[(_ilo * _n) + _ilo], (long double)0);
+                                   _h[(_ilo * _n) + _ilo], (long double)0);
 
         return true;
     }
@@ -2050,7 +2065,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
         for (;;)
         {
             size_t m = 0u;
-            long double    v[3] = { (long double)0, (long double)0, (long double)0 };
+            long double    v[3] = { (long double)0, (long double)0,
+                                    (long double)0 };
             long double    rt1r = (long double)0;
             long double    rt1i = (long double)0;
             long double    rt2r = (long double)0;
@@ -2105,7 +2121,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                         const long double ba   = (sub > sup) ? sup : sub;
                         const long double hkk  = d_internal_math_abs_ldbl(
                                              _h[(k * _n) + k]);
-                        const long double diff = _h[((k - 1u) * _n) + (k - 1u)] -
+                        const long double diff =
+                            _h[((k - 1u) * _n) + (k - 1u)] -
                                          _h[(k * _n) + k];
                         const long double ad   = d_internal_math_abs_ldbl(diff);
                         const long double aa   = (hkk > ad) ? hkk : ad;
@@ -2116,7 +2133,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                         const long double r2   = aa / s;
                         const long double p    = bb * r2;
                         const long double rhs1 = tol * p;
-                        const long double rhs  = (smlnum > rhs1) ? smlnum : rhs1;
+                        const long double rhs  = (smlnum > rhs1) ?
+                                                 smlnum : rhs1;
 
                         if (lhs <= rhs)
                         {
@@ -2405,7 +2423,7 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                 }
 
                 t1 = d_internal_decomp_reflector_pure_ldbl(&v[0], &v[1],
-                                                        nr - 1u, 1u);
+                                                           nr - 1u, 1u);
 
                 if (k > m)
                 {
@@ -2439,8 +2457,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     d_internal_decomp_reflect3_ldbl(_h + ((k * _n) + jj), _n,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                    three, v2, v3, t1, t2,
+                                                    t3);
                 }
 
                 // from the right: rows i1 to min(k + 3, i)
@@ -2449,8 +2467,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                 for (jj = i1; jj <= last; ++jj)
                 {
                     d_internal_decomp_reflect3_ldbl(_h + ((jj * _n) + k), 1u,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                    three, v2, v3, t1, t2,
+                                                    t3);
                 }
 
                 // Z's columns
@@ -2459,8 +2477,8 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         d_internal_decomp_reflect3_ldbl(_z + ((jj * _n) + k),
-                                                       1u, three, v2, v3,
-                                                       t1, t2, t3);
+                                                        1u, three, v2, v3,
+                                                        t1, t2, t3);
                     }
                 }
             }
@@ -2470,7 +2488,7 @@ d_internal_decomp_schur_kernel_pure_ldbl(
         if (l == i)
         {
             d_internal_decomp_put_ldbl(_values, _real, _complex, i,
-                                      _h[(i * _n) + i], (long double)0);
+                                       _h[(i * _n) + i], (long double)0);
         }
         // a pair, the block brought to standard form
         else
@@ -2492,9 +2510,9 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                 &sn);
 
             d_internal_decomp_put_ldbl(_values, _real, _complex, i - 1u,
-                                      pair[0].part[0], pair[0].part[1]);
+                                       pair[0].part[0], pair[0].part[1]);
             d_internal_decomp_put_ldbl(_values, _real, _complex, i,
-                                      pair[1].part[0], pair[1].part[1]);
+                                       pair[1].part[0], pair[1].part[1]);
 
             if (wantt)
             {
@@ -2508,14 +2526,14 @@ d_internal_decomp_schur_kernel_pure_ldbl(
                 }
 
                 d_internal_decomp_rotate_ldbl(_h + ((i1 * _n) + (i - 1u)),
-                                             _h + ((i1 * _n) + i),
-                                             (i - i1) - 1u, _n, cs, sn);
+                                              _h + ((i1 * _n) + i),
+                                              (i - i1) - 1u, _n, cs, sn);
             }
 
             if (_z != NULL)
             {
                 d_internal_decomp_rotate_ldbl(_z + (i - 1u), _z + i, _n, _n,
-                                             cs, sn);
+                                              cs, sn);
             }
         }
 
@@ -2558,8 +2576,8 @@ d_internal_decomp_schur_pure_ldbl(
     long double             _tol
 )
 {
-    return d_internal_decomp_schur_kernel_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values,
-                                          NULL, NULL, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_pure_ldbl(
+        _h, _n, _ilo, _ihi, _z, _values, NULL, NULL, _max_iter, _tol);
 }
 
 // d_internal_decomp_schur_vectors_pure_ldbl
@@ -3114,7 +3132,8 @@ d_internal_decomp_cnorm_pure_ldbl(
     size_t                        _stride
 )
 {
-    const long double small   = d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
+    const long double small   =
+        d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
     long double       sum     = (long double)0;
     long double       norm    = (long double)0;
     long double       largest = (long double)0;
@@ -3146,7 +3165,8 @@ d_internal_decomp_cnorm_pure_ldbl(
     {
         for (p = 0u; p < 2u; ++p)
         {
-            const long double v = d_internal_math_abs_ldbl(_x[i * _stride].part[p]);
+            const long double v =
+                d_internal_math_abs_ldbl(_x[i * _stride].part[p]);
 
             if (!(v <= LDBL_MAX))
             {
@@ -3233,8 +3253,8 @@ d_internal_decomp_unit_vectors_pure_ldbl(
         if ( ((j + 1u) == _n) ||
              (_t[((j + 1u) * _n) + j] == (long double)0) )
         {
-            const long double norm = d_internal_decomp_norm_pure_ldbl(_vr + j, _n,
-                                                         _n);
+            const long double norm =
+                d_internal_decomp_norm_pure_ldbl(_vr + j, _n, _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
@@ -3306,7 +3326,7 @@ d_internal_decomp_unit_vectors_pure_ldbl(
                     {
                         _vectors[(r * _n) + j] = d_complex_mul_ldbl(
                             d_complex_make_ldbl(_vr[(r * _n) + j],
-                                            _vr[(r * _n) + (j + 1u)]),
+                                                _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
                 }
@@ -3341,24 +3361,24 @@ d_internal_decomp_unit_vectors_pure_ldbl(
 // an eigenvector for each, as LAPACK's dgeev finds them: _a scaled by a
 // power of two to a largest magnitude in [1, 2), exactly, so that 2^k A's
 // eigenvalues are 2^k times A's bit for bit (barring overflow and
-// underflow); balanced (d_internal_decomp_balance_pure_ldbl); reduced to Hessenberg
-// form (d_internal_decomp_hessenberg_q_pure_ldbl); its real Schur form found by
-// Francis's double-shift QR (d_internal_decomp_schur_pure_ldbl), at most _max_iter
-// steps, _tol its deflation's tolerance (the epsilon where smaller); and
-// each eigenvector from the Schur form by back-substitution, back-
-// transformed, of unit length with its entry of largest modulus real and
+// underflow); balanced (d_internal_decomp_balance_pure_ldbl); reduced to
+// Hessenberg form (d_internal_decomp_hessenberg_q_pure_ldbl); its real Schur
+// form found by Francis's double-shift QR (d_internal_decomp_schur_pure_ldbl),
+// at most _max_iter steps, _tol its deflation's tolerance (the epsilon where
+// smaller); and each eigenvector from the Schur form by back-substitution,
+// back- transformed, of unit length with its entry of largest modulus real and
 // positive (the first among equals). _values receives the eigenvalues,
 // ascending by real part, then by imaginary part: a complex pair exactly
-// conjugate, side by side, negative first where no real eigenvalue shares
-// their real part, a real eigenvalue's imaginary part exactly +0; and
-// column j of the row-major n-by-n _vectors the eigenvector of _values[j],
-// a real eigenvalue's real, a pair's conjugate. _a is consumed; _work is
-// scratch of n (n + 4) entries, or n where _vectors is NULL; _perm of n,
-// unused where _vectors is NULL. Returns whether every eigenvalue was found.
-// If not, those found are given and the rest the diagonal's entries, and
-// every entry of _vectors is a NaN; a NaN or an infinity in _a gives every
-// eigenvalue and entry a NaN, and returns false; the zero matrix has zero
-// eigenvalues and the identity's columns.
+// conjugate, side by side, negative first where no real eigenvalue shares their
+// real part, a real eigenvalue's imaginary part exactly +0; and column j of the
+// row-major n-by-n _vectors the eigenvector of _values[j], a real eigenvalue's
+// real, a pair's conjugate. _a is consumed; _work is scratch of n (n + 4)
+// entries, or n where _vectors is NULL; _perm of n, unused where _vectors is
+// NULL. Returns whether every eigenvalue was found. If not, those found are
+// given and the rest the diagonal's entries, and every entry of _vectors is a
+// NaN; a NaN or an infinity in _a gives every eigenvalue and entry a NaN, and
+// returns false; the zero matrix has zero eigenvalues and the identity's
+// columns.
 D_MATH_FN_KERNEL bool
 d_internal_decomp_eigensystem_pure_ldbl(
     long double*            _a,
@@ -3459,8 +3479,8 @@ d_internal_decomp_eigensystem_pure_ldbl(
 
     d_internal_decomp_hessenberg_q_pure_ldbl(_a, _n, ilo, ihi, z);
 
-    converged = d_internal_decomp_schur_kernel_pure_ldbl(_a, _n, ilo, ihi, z, _values,
-                                               NULL, NULL, _max_iter, _tol);
+    converged = d_internal_decomp_schur_kernel_pure_ldbl(
+        _a, _n, ilo, ihi, z, _values, NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -3468,7 +3488,7 @@ d_internal_decomp_eigensystem_pure_ldbl(
         if (converged)
         {
             d_internal_decomp_schur_vectors_pure_ldbl(_a, _n, z,
-                                                   z + (_n * _n));
+                                                      z + (_n * _n));
             d_decomp_balance_back_ldbl(z, _n, _n, _perm, scale, ilo, ihi);
             d_internal_decomp_unit_vectors_pure_ldbl(_a, z, _n, _vectors);
         }
@@ -3536,15 +3556,14 @@ d_internal_decomp_eigensystem_pure_ldbl(
 
 // d_internal_decomp_eigenvalues_pure_ldbl
 //   the eigenvalues of the general n-by-n _h, ascending, into _values, as
-// d_internal_decomp_eigensystem_pure_ldbl finds them - scaled by a power of two, balanced,
-// reduced to Hessenberg form, and Francis's double-shift QR, at most
-// _max_iter steps, _tol its deflation's tolerance (the epsilon where
-// smaller) - their real parts: the same bits as its real eigenvalues.
-// _h is consumed. Returns whether every eigenvalue was found and real. A
-// complex pair gives its real part twice, the rest of the spectrum still
-// found; a spent budget gives the diagonal for what is left unsolved; a NaN
-// or an infinity in _h gives NaN for every eigenvalue. All three return
-// false.
+// d_internal_decomp_eigensystem_pure_ldbl finds them - scaled by a power of
+// two, balanced, reduced to Hessenberg form, and Francis's double-shift QR, at
+// most _max_iter steps, _tol its deflation's tolerance (the epsilon where
+// smaller) - their real parts: the same bits as its real eigenvalues. _h is
+// consumed. Returns whether every eigenvalue was found and real. A complex pair
+// gives its real part twice, the rest of the spectrum still found; a spent
+// budget gives the diagonal for what is left unsolved; a NaN or an infinity in
+// _h gives NaN for every eigenvalue. All three return false.
 D_MATH_FN bool
 d_internal_decomp_eigenvalues_pure_ldbl(
     long double* _h,
@@ -3596,9 +3615,8 @@ d_internal_decomp_eigenvalues_pure_ldbl(
     d_internal_decomp_balance_pure_ldbl(_h, _n, NULL, _values, &ilo, &ihi);
     d_internal_decomp_hessenberg_q_pure_ldbl(_h, _n, ilo, ihi, NULL);
 
-    converged = d_internal_decomp_schur_kernel_pure_ldbl(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
-                                               _tol);
+    converged = d_internal_decomp_schur_kernel_pure_ldbl(
+        _h, _n, ilo, ihi, NULL, NULL, _values, &complex, _max_iter, _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -3639,7 +3657,8 @@ d_internal_decomp_eigenvalues_pure_ldbl(
 // d_internal_decomp_eigenvector_pure_ldbl
 //   an eigenvector of the n-by-n _a for its eigenvalue _lambda into _x, of
 // unit length, its largest entry (the first, among equals) positive, by
-// inverse iteration on _a scaled as d_internal_decomp_eigenvalues_pure_ldbl scales it:
+// inverse iteration on _a scaled as d_internal_decomp_eigenvalues_pure_ldbl
+// scales it:
 // shifted past the scaled eigenvalue by 4 epsilon times its magnitude (at
 // least 4 epsilon), so that the shift differs from it in the family's own
 // precision, and moved 16 times further, up to three times, while the

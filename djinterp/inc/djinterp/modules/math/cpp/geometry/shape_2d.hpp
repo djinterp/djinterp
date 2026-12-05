@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -69,23 +69,21 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../c/plane.h"                        // the C core: d_plane_*
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
-#include "../linear_algebra/linalg_common.hpp"    // linalg::internal::
-                                                  // linalg_family_of
+// linalg::internal:: linalg_family_of
+#include "../linear_algebra/linalg_common.hpp"
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 #include "./edge.hpp"                             // the edges
-#include "./geometry_common.hpp"                  // cartesian_distance,
-                                                  // is_edge
+#include "./geometry_common.hpp"                  // cartesian_distance, is_edge
 // re_std
 #include "../../../../../re_std/cpp/array/array.hpp"  // re_std::array
 // std and re_std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array
     #include <tuple>                              // std::tuple, std::get
-    #include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                            // sequence
-    #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_
-                                                                            // index_
-                                                                            // sequence
+// index_sequence
+    #include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+    #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 #endif
 
 

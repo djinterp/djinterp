@@ -9,24 +9,24 @@
 * right-handed, as quaternion.h's convention is (S276): rotate(q, v) is the
 * 3-vector q v q^-1, of v's shape (S375), and rotmat(q) its 3 by 3 matrix R,
 * R v = q v q^-1, as MATLAB's rotmat(q, 'point') is, each exact where q is,
-* its elements sums of the parts' products over |q|^2, and otherwise quaternion.h's
-* accurate forms, each element within a step of the correctly rounded one
-* (S360). rotquat(R) is the unit quaternion of the rotation nearest R, 3 by
-* 3 or the upper left of a 4 by 4, w >= 0 (S391, S429): where R is exact and
-* exactly a rotation's matrix, by Shepperd's method as quaternion.h computes it,
-* exact where the root its largest candidate takes is rational and otherwise
+* its elements sums of the parts' products over |q|^2, and otherwise
+* quaternion.h's accurate forms, each element within a step of the correctly
+* rounded one (S360). rotquat(R) is the unit quaternion of the rotation nearest
+* R, 3 by 3 or the upper left of a 4 by 4, w >= 0 (S391, S429): where R is exact
+* and exactly a rotation's matrix, by Shepperd's method as quaternion.h computes
+* it, exact where the root its largest candidate takes is rational and otherwise
 * quaternion.h's in long double; and otherwise by Bar-Itzhack's method, the
-* eigenvector of a symmetric 4 by 4's largest eigenvalue, in R's
-* floating-point type, a long double for an exact R, a domain error for a
-* reflection or a matrix farther than 1/2 from any rotation's. MATLAB's
-* equivalents are quat2rotm and rotm2quat (Robotics) or rotmat and
+* eigenvector of a symmetric 4 by 4's largest eigenvalue, in R's floating-point
+* type, a long double for an exact R, a domain error for a reflection or a
+* matrix farther than 1/2 from any rotation's. MATLAB's equivalents are
+* quat2rotm and rotm2quat (Robotics) or rotmat and
 * quaternion(R, 'rotmat', 'point'); SciPy's Rotation.as_matrix and
 * Rotation.from_matrix, which orthogonalizes a matrix that is no rotation's.
 *   INTERPOLATION. slerp(p, q, t) blends the rotations p and q name along the
 * shorter arc at a constant speed, p / |p| at t = 0 and q / |q| or its
-* negative at t = 1: each normalized by quaternion.h's scaled normalization, then
-* quaternion.h's accurate slerp, dense in the widest of the three's floating-point
-* types, a long double where all are exact (S391).
+* negative at t = 1: each normalized by quaternion.h's scaled normalization,
+* then quaternion.h's accurate slerp, dense in the widest of the three's
+* floating-point types, a long double where all are exact (S391).
 *   DOMAINS. An error passes, the first; what is no number, a quaternion or
 * a matrix where a number is taken, a vector or a matrix of other than real
 * numbers or of another shape, and an exact 0 where a rotation is named, is
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/rotation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -352,8 +352,8 @@ NS_INTERNAL
     }
 
     // expr_quaternion_rotated_as
-    //   function: v rotated by q in Type, quaternion.h's accurate rotation of any q
-    // not 0 (S360), each its nearest there.
+    //   function: v rotated by q in Type, quaternion.h's accurate rotation of
+    // any q not 0 (S360), each its nearest there.
     template<typename Type>
     std::vector<value>
     expr_quaternion_rotated_as(
@@ -496,9 +496,9 @@ expr_quaternion_rotate(
 NS_INTERNAL
 
     // expr_rotation_matrix_as
-    //   function: the matrix of the rotation q names, in Type, by quaternion.h's
-    // to_matrix3 of any q not 0, each element within a step of the
-    // correctly rounded one (S360), row by row, each a value of Type.
+    //   function: the matrix of the rotation q names, in Type, by
+    // quaternion.h's to_matrix3 of any q not 0, each element within a step of
+    // the correctly rounded one (S360), row by row, each a value of Type.
     template<typename Type>
     std::vector<value>
     expr_rotation_matrix_as(
@@ -651,13 +651,13 @@ NS_INTERNAL
 
     // expr_rotation_quaternion_exactly
     //   function: whether the unit quaternion of the exact rotation's matrix
-    // _m, 3 by 3, is exact, by Shepperd's method as quaternion.h computes it: of
-    // the candidates 4x^2 = 1 + m00 - m11 - m22, 4y^2 = 1 - m00 + m11 - m22,
-    // 4z^2 = 1 - m00 - m11 + m22 and 4w^2 = 1 + m00 + m11 + m22 the largest,
-    // w first among equals, then x, y and z, gives its part, its root over
-    // 2, where that root is rational, and the others are the numerators over
-    // twice the root; all four negated where w is negative. If so, the
-    // quaternion, with _flags, in _out.
+    // _m, 3 by 3, is exact, by Shepperd's method as quaternion.h computes it:
+    // of the candidates 4x^2 = 1 + m00 - m11 - m22, 4y^2 = 1 - m00 + m11 - m22,
+    // 4z^2 = 1 - m00 - m11 + m22 and 4w^2 = 1 + m00 + m11 + m22 the largest, w
+    // first among equals, then x, y and z, gives its part, its root over 2,
+    // where that root is rational, and the others are the numerators over twice
+    // the root; all four negated where w is negative. If so, the quaternion,
+    // with _flags, in _out.
     inline bool
     expr_rotation_quaternion_exactly(
         const std::vector<value>& _m,
@@ -827,10 +827,10 @@ NS_INTERNAL
         }
 
         d_decomp_sym_eigensystem(k,
-                           values,
-                           vectors,
-                           4,
-                           ( std::numeric_limits<Type>::epsilon() *
+                                 values,
+                                 vectors,
+                                 4,
+                                 ( std::numeric_limits<Type>::epsilon() *
                              d_math_sqrt(size) ));
 
         // the largest eigenvalue's, the last column; unit, w >= 0
@@ -866,10 +866,10 @@ NS_INTERNAL
     }
 
     // expr_rotation_quaternion_as
-    //   function: the unit quaternion of the 3 by 3 _m in Type, by quaternion.h's
-    // from_matrix3, each part rounded once, with _flags: for an exact
-    // rotation's matrix whose root is irrational, which is its own nearest
-    // rotation.
+    //   function: the unit quaternion of the 3 by 3 _m in Type, by
+    // quaternion.h's from_matrix3, each part rounded once, with _flags: for an
+    // exact rotation's matrix whose root is irrational, which is its own
+    // nearest rotation.
     template<typename Type>
     value
     expr_rotation_quaternion_as(
@@ -984,8 +984,9 @@ NS_INTERNAL
 
     // expr_quaternion_slerp_as
     //   function: slerp from _p's rotation to _q's by _t, in Type: each
-    // normalized by quaternion.h's scaled normalization (S361), then quaternion.h's
-    // accurate slerp (S276), dense, with _flags; NaNs where either is 0.
+    // normalized by quaternion.h's scaled normalization (S361), then
+    // quaternion.h's accurate slerp (S276), dense, with _flags; NaNs where
+    // either is 0.
     template<typename Type>
     value
     expr_quaternion_slerp_as(
@@ -1034,9 +1035,9 @@ NS_END  // internal
  * @param[in] _t  the parameter, a real number, any, 0 at p and 1 at q.
  * @return the quaternion, dense, in the widest of the three's floating-point
  *         types, a long double where all are exact: p and q each normalized
- *         by quaternion.h's scaled normalization (S361), then quaternion.h's accurate
- *         slerp (S276); NaNs for a dense 0; carrying every argument's flags.
- *         An error passes, the first; a domain error where p or q is no
+ *         by quaternion.h's scaled normalization (S361), then quaternion.h's
+ *         accurate slerp (S276); NaNs for a dense 0; carrying every argument's
+ *         flags. An error passes, the first; a domain error where p or q is no
  *         number or an exact 0, or t no real number.
  */
 D_NODISCARD inline value

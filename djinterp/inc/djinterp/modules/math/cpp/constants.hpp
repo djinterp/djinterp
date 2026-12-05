@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/math/cpp/constants.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -81,14 +81,18 @@ TABLE OF CONTENTS
     #include "./expression.hpp"          // expression_base
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"                // re_std::intmax_t
-#include "../../../../re_std/cpp/type_traits/enable_if.hpp"          // enable_if
-#include "../../../../re_std/cpp/type_traits/integral_constant.hpp"  // integral_
-                                                                     // constant
-#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"      // is_arithmetic
-#include "../../../../re_std/cpp/type_traits/is_floating_point.hpp"  // is_floating_
-                                                                     // point
-#include "../../../../re_std/cpp/type_traits/is_integral.hpp"        // is_integral
+// re_std::intmax_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"
+// enable_if
+#include "../../../../re_std/cpp/type_traits/enable_if.hpp"
+// integral_constant
+#include "../../../../re_std/cpp/type_traits/integral_constant.hpp"
+// is_arithmetic
+#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+// is_floating_point
+#include "../../../../re_std/cpp/type_traits/is_floating_point.hpp"
+// is_integral
+#include "../../../../re_std/cpp/type_traits/is_integral.hpp"
 
 
 NS_DJINTERP

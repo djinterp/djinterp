@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/math/c/t_float_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MIN ... LDBL_MAX
@@ -25,10 +25,11 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/float_order.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/float_order.h"
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
-                                                          // where they exist
+// uint32_t, uint64_t where they exist
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"
 
 
 static long g_checks   = 0;
@@ -108,10 +109,10 @@ static void
 d_tests_one_d(double _x)
 {
     D_TESTS_EXPECT(d_tests_same_dbl(d_math_next_up_dbl(_x),
-                                  nextafter(_x, HUGE_VAL)),
+                                    nextafter(_x, HUGE_VAL)),
                    "d next_up", _x);
     D_TESTS_EXPECT(d_tests_same_dbl(d_math_next_down_dbl(_x),
-                                  nextafter(_x, -HUGE_VAL)),
+                                    nextafter(_x, -HUGE_VAL)),
                    "d next_down", _x);
 
     return;
@@ -121,10 +122,10 @@ static void
 d_tests_one_ld(long double _x)
 {
     D_TESTS_EXPECT(d_tests_same_ldbl(d_math_next_up_ldbl(_x),
-                                   nextafterl(_x, (long double)HUGE_VAL)),
+                                     nextafterl(_x, (long double)HUGE_VAL)),
                    "ld next_up", _x);
     D_TESTS_EXPECT(d_tests_same_ldbl(d_math_next_down_ldbl(_x),
-                                   nextafterl(_x, -(long double)HUGE_VAL)),
+                                     nextafterl(_x, -(long double)HUGE_VAL)),
                    "ld next_down", _x);
 
     return;
@@ -179,8 +180,8 @@ d_tests_window_d(double _start, long _count)
             D_TESTS_EXPECT(d_math_steps_dbl(_start, x) == (dj_math_umax)i,
                            "d steps over a window", x);
             D_TESTS_EXPECT(d_tests_same_dbl(d_math_advance_dbl(_start,
-                                                         (dj_math_umax)i),
-                                          x),
+                                                               (dj_math_umax)i),
+                                            x),
                            "d advance over a window", x);
         }
 
@@ -208,7 +209,7 @@ d_tests_window_ld(long double _start, long _count)
                            "ld steps over a window", x);
             D_TESTS_EXPECT(d_tests_same_ldbl(d_math_advance_ldbl(_start,
                                                              (dj_math_umax)i),
-                                           x),
+                                             x),
                            "ld advance over a window", x);
         }
 
@@ -254,7 +255,8 @@ d_tests_random_values(void)
                 D_TESTS_EXPECT(d_math_steps_dbl(d, e) == n,
                                "d steps(a, advance(a, n)) == n", d);
                 D_TESTS_EXPECT(d_tests_same_dbl(
-                                   d_math_advance_dbl(d, d_math_steps_dbl(d, e)),
+                                   d_math_advance_dbl(d,
+                                                      d_math_steps_dbl(d, e)),
                                    e),
                                "d advance(a, steps(a, b)) == b", d);
             }
@@ -444,7 +446,7 @@ d_tests_specials(void)
         D_TESTS_EXPECT(d_math_steps_##S(-one_, -one_ + half_) == 1u,          \
                        #S " steps up from -1", 0);                            \
         D_TESTS_EXPECT(d_math_steps_##S((LEAST) - ((LEAST) * (EPS)),          \
-                                           (LEAST)) == 1u,                    \
+                                        (LEAST)) == 1u,                       \
                        #S " steps up to the least normal value", 0);          \
         D_TESTS_EXPECT(d_math_advance_##S(one_ - half_, 2u) == one_ + (EPS),  \
                        #S " advance over 1", 0);                              \

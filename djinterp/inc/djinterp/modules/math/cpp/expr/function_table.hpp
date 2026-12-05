@@ -178,13 +178,11 @@ TABLE OF CONTENTS
 #include "./arithmetic.hpp"          // expr_fn, expr_fn_in, expr_value_fn
 #include "./complex_kind.hpp"        // expr_complex
 #include "./expr_common.hpp"         // expr_result, expr_context
-#include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in,
-                                     // ...
+#include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
 #include "./matrix_function.hpp"     // expr_matrix_det, _inv, _eig, ...
 #include "./matrix_kind.hpp"         // expr_transpose_value
 #include "./quaternion_kind.hpp"     // expr_quaternion, _inverse
-#include "./rotation.hpp"            // parts, rotate, rotmat, rotquat,
-                                     // slerp
+#include "./rotation.hpp"            // parts, rotate, rotmat, rotquat, slerp
 #include "./term.hpp"                // expr_term
 
 

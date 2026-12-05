@@ -57,7 +57,7 @@
 * path:      /tests/djinterp/modules/math/c/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
@@ -65,8 +65,8 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcmp
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/circular.h"  // unit under
-                                                                  // test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/circular.h"
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests
@@ -80,7 +80,7 @@
 static double (*volatile g_remainder)(double, double) = remainder;
 static double (*volatile g_fmod)(double, double)      = fmod;
 #if D_MATH_LIBRARY_EVERYWHERE
-// and its sin and cos, which the plain forms are under D_CFG_MATH_LIBRARY 1
+// and its sin and cos, which the plain names are under D_CFG_MATH_LIBRARY 1
 static double (*volatile g_sin)(double)               = sin;
 static double (*volatile g_cos)(double)               = cos;
 #endif  // D_MATH_LIBRARY_EVERYWHERE
@@ -395,11 +395,11 @@ d_tests_degrees_one(
     const double w = (f < 0.0) ? (f + 360.0) : f;
 
     D_TESTS_EXPECT(d_tests_same_dbl(d_math_wrap_180_dbl(_x),
-                                  (r == -180.0) ? 180.0 : r),
+                                    (r == -180.0) ? 180.0 : r),
                    "wrap_180 is the remainder by 360, -180 taken as 180",
                    _x);
     D_TESTS_EXPECT(d_tests_same_dbl(d_math_wrap_360_dbl(_x),
-                                  (w == 360.0) ? 0.0 : w),
+                                    (w == 360.0) ? 0.0 : w),
                    "wrap_360 is the angle in [0, 360), rounded once", _x);
 
     return;
@@ -491,12 +491,12 @@ d_tests_specials(void)
                     (d_math_wrap_pi_dbl(above) < 0.0) &&
                     (d_math_wrap_pi_dbl(-above) > 0.0) &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(g_two_pi_d),
-                                    g_two_pi_d)) &&
+                                      g_two_pi_d)) &&
                     (d_math_wrap_two_pi_dbl(above2) < 1.0e-15) &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-least),
-                                    g_two_pi_d)) &&
+                                      g_two_pi_d)) &&
                     (d_tests_same_dbl(d_math_wrap_two_pi_dbl(-1.0e-300),
-                                    g_two_pi_d)),
+                                      g_two_pi_d)),
                     "the turns' ends, and x just below 0", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_wrap_180_dbl(-180.0), 180.0)) &&
                     (d_tests_same_dbl(d_math_wrap_180_dbl(540.0), 180.0)) &&
@@ -527,9 +527,9 @@ d_tests_specials(void)
 }
 
 // d_tests_sincos_group
-//   one group of math_tests_sincos_refs.h: sin_pure, cos_pure and sincos exactly
-// the reference; the last phase alone the reference at every argument; the
-// first phase the reference wherever it decides, declining where the
+//   one group of math_tests_sincos_refs.h: sin_pure, cos_pure and sincos
+// exactly the reference; the last phase alone the reference at every argument;
+// the first phase the reference wherever it decides, declining where the
 // reference says it must. Prints how many the first phase decides.
 static void
 d_tests_sincos_group(
@@ -553,11 +553,11 @@ d_tests_sincos_group(
         int    k  = 0;
 
         d_math_sincos_dbl(x, &ss, &cc);
-        D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(x), s)) &&
-                        (d_tests_same_dbl(d_internal_math_cos_pure_dbl(x), c)) &&
-                        (d_tests_same_dbl(ss, s)) &&
-                        (d_tests_same_dbl(cc, c)),
-                        "sin_pure, cos_pure and sincos the reference", x);
+        D_TESTS_EXPECT(
+            (d_tests_same_dbl(d_internal_math_sin_pure_dbl(x), s)) &&
+            (d_tests_same_dbl(d_internal_math_cos_pure_dbl(x), c)) &&
+            (d_tests_same_dbl(ss, s)) && (d_tests_same_dbl(cc, c)),
+            "sin_pure, cos_pure and sincos the reference", x);
 
         for (k = 0; k < 2; ++k)
         {
@@ -571,7 +571,8 @@ d_tests_sincos_group(
             }
 
             D_TESTS_EXPECT(d_tests_same_dbl(
-                               d_internal_math_sincos_last_dbl(x, cosine), want),
+                               d_internal_math_sincos_last_dbl(x, cosine),
+                               want),
                            "the last phase alone the reference", x);
 #if !D_MATH_DBL_EVAL_WIDE
             {
@@ -658,8 +659,10 @@ d_tests_sincos_random(
                 d_internal_math_sincos_angle_dbl(x);
 
             tried   += 2;
-            decided += d_internal_math_sincos_first_dbl(a, false).decided ? 1 : 0;
-            decided += d_internal_math_sincos_first_dbl(a, true).decided ? 1 : 0;
+            decided += d_internal_math_sincos_first_dbl(a, false).decided ?
+                       1 : 0;
+            decided += d_internal_math_sincos_first_dbl(a, true).decided ?
+                       1 : 0;
         }
 #endif  // !D_MATH_DBL_EVAL_WIDE
     }
@@ -688,17 +691,23 @@ d_tests_sincos_specials(void)
     d_math_sincos_dbl(-inf, &s, &c);
     D_TESTS_EXPECT( (isnan(s)) && (isnan(c)),
                     "sincos of an infinity: NaN and NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(0.0), 0.0)) &&
-                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-0.0), -0.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(0.0),
+                                      0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-0.0),
+                                      -0.0)) &&
                     (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-0.0), 1.0)),
                     "a zero: its own sine, of its sign; its cosine 1", 0);
     d_math_sincos_dbl(-0.0, &s, &c);
     D_TESTS_EXPECT( (d_tests_same_dbl(s, -0.0)) && (d_tests_same_dbl(c, 1.0)),
                     "sincos of -0: -0 and 1", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-1.0e-300), -1.0e-300)) &&
-                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(DBL_MIN), DBL_MIN)) &&
-                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(1.0e-300), 1.0)) &&
-                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-7.0e-9), 1.0)),
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sin_pure_dbl(-1.0e-300),
+                                      -1.0e-300)) &&
+                    (d_tests_same_dbl(d_internal_math_sin_pure_dbl(DBL_MIN),
+                                      DBL_MIN)) &&
+                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(1.0e-300),
+                                      1.0)) &&
+                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(-7.0e-9),
+                                      1.0)),
                     "tiny arguments: sin x is x, cos x is 1", 0);
 
     return;
@@ -724,7 +733,8 @@ static constexpr double g_csin_small = d_internal_math_sin_pure_dbl(0.5);
 static constexpr double g_csin_near  = d_internal_math_sin_pure_dbl(-10.0);
 static constexpr double g_ccos_pair  = d_internal_math_cos_pure_dbl(20000000.0);
 static constexpr double g_ccos_far   = d_internal_math_cos_pure_dbl(1.0e300);
-static constexpr double g_ccos_last  = d_internal_math_cos_pure_dbl(-224327.826881815);
+static constexpr double g_ccos_last  =
+    d_internal_math_cos_pure_dbl(-224327.826881815);
 
 static constexpr double
 d_tests_sincos_sum(
@@ -785,18 +795,26 @@ d_tests_constant_evaluation(void)
     volatile double v[6] = { 0.5, -10.0, 20000000.0, 1.0e300,
                              -224327.826881815, 3.0 };
 
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_cwrap_pair, d_math_wrap_pi_dbl(pair))) &&
-                    (d_tests_same_dbl(g_cwrap_far, d_math_wrap_two_pi_dbl(far))) &&
-                    (d_tests_same_dbl(g_cwrap_hard, d_math_wrap_pi_dbl(hard))) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_cwrap_pair,
+                                      d_math_wrap_pi_dbl(pair))) &&
+                    (d_tests_same_dbl(g_cwrap_far,
+                                      d_math_wrap_two_pi_dbl(far))) &&
+                    (d_tests_same_dbl(g_cwrap_hard,
+                                      d_math_wrap_pi_dbl(hard))) &&
                     (d_tests_same_dbl(g_cwrap_180, d_math_wrap_180_dbl(deg))) &&
                     (d_tests_same_dbl(g_cwrap_360, d_math_wrap_360_dbl(tiny))),
                     "constant evaluation agrees with the run time: the "
                     "wraps, through each path", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_csin_small, d_internal_math_sin_pure_dbl(v[0]))) &&
-                    (d_tests_same_dbl(g_csin_near, d_internal_math_sin_pure_dbl(v[1]))) &&
-                    (d_tests_same_dbl(g_ccos_pair, d_internal_math_cos_pure_dbl(v[2]))) &&
-                    (d_tests_same_dbl(g_ccos_far, d_internal_math_cos_pure_dbl(v[3]))) &&
-                    (d_tests_same_dbl(g_ccos_last, d_internal_math_cos_pure_dbl(v[4]))) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(g_csin_small,
+                                      d_internal_math_sin_pure_dbl(v[0]))) &&
+                    (d_tests_same_dbl(g_csin_near,
+                                      d_internal_math_sin_pure_dbl(v[1]))) &&
+                    (d_tests_same_dbl(g_ccos_pair,
+                                      d_internal_math_cos_pure_dbl(v[2]))) &&
+                    (d_tests_same_dbl(g_ccos_far,
+                                      d_internal_math_cos_pure_dbl(v[3]))) &&
+                    (d_tests_same_dbl(g_ccos_last,
+                                      d_internal_math_cos_pure_dbl(v[4]))) &&
                     (d_tests_same_dbl(g_csincos, d_tests_sincos_sum(v[5]))),
                     "constant evaluation agrees with the run time: the "
                     "sine and cosine, through each path", 0);

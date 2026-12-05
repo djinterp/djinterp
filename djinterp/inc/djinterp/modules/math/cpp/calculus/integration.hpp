@@ -18,9 +18,10 @@
 * it. From C++11 gauss_legendre5 is a constant expression wherever its
 * integrand is, one return over its five points, summed in their order as
 * the loop did, with its bits wherever double is evaluated as double (on a
-* 32-bit x87 the sum is kept wider, as the loop's was not). trapezoid, simpson, romberg and integrate loop as many times
-* as their subintervals or levels say: constant expressions from C++14, and
-* at C++11 the same loops at run time, with the same bits.
+* 32-bit x87 the sum is kept wider, as the loop's was not). trapezoid, simpson,
+* romberg and integrate loop as many times as their subintervals or levels say:
+* constant expressions from C++14, and at C++11 the same loops at run time, with
+* the same bits.
 *
 * HOW TO USE
 * ----------
@@ -41,7 +42,7 @@
 * path:      /inc/djinterp/modules/math/cpp/calculus/integration.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

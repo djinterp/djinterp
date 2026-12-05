@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/vector_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -554,8 +554,8 @@ d_internal_vector_in_ld_dot_ldbl(
     // a NaN or an infinity: the formula as written
     if ( (ra == 2) || (rx == 2) || (rt == 2) || (!(ac <= LDBL_MAX)) )
     {
-        return d_internal_vector_naive_ldbl(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                        _tailed, _n);
+        return d_internal_vector_naive_ldbl(_c, _minus, _a, _sa, _x, _sx, _t,
+                                            _st, _tailed, _n);
     }
 
     // every entry in range: no scaling
@@ -563,8 +563,8 @@ d_internal_vector_in_ld_dot_ldbl(
          ((long double)ac <= (LDBL_MAX / (long double)4)) )
     {
         return d_internal_vector_in_ld_round_ldbl(
-            d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, 0, 0),
+            d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx,
+                                                _t, _st, _tailed, _n, 0, 0),
             0);
     }
 
@@ -605,8 +605,8 @@ d_internal_vector_in_ld_dot_ldbl(
         }
 
         return d_internal_vector_in_ld_round_ldbl(
-            d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, ka, kx),
+            d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx,
+                                                _t, _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
@@ -976,8 +976,8 @@ d_vector_dot_ldbl(
     size_t             _count
 )
 {
-    return d_internal_vector_dot2_ldbl((long double)0, false, _a, 1u, _b, 1u, _b, 1u,
-                                   false, _count);
+    return d_internal_vector_dot2_ldbl((long double)0, false, _a, 1u, _b, 1u,
+                                       _b, 1u, false, _count);
 }
 
 // d_vector_dot_fast_ldbl
@@ -1176,9 +1176,9 @@ d_vector_max_ldbl(
 
 // 4.4    Norms and distances
 //------------------------------------------------------------------------------
-// Each root comes in two forms, the same value bit for bit (elementary.h's
-// two square roots are both correctly rounded): the pure form a constant
-// expression from C++14, the plain one the C library's root. A norm is the
+// Each root comes in two bodies, the same value bit for bit (elementary.h's
+// two square roots are both correctly rounded): the pure body a constant
+// expression from C++14, the library one the C library's root. A norm is the
 // root of the sum of squares wherever that root is in range - at most the
 // family's largest value, and at least the root of its least normal over its
 // epsilon, where no square overflowed or lost its precision to underflow -
@@ -1290,8 +1290,8 @@ d_internal_vector_scaled_sum_ldbl(
 
     for (i = 0u; i < _count; ++i)
     {
-        const long double v      = d_internal_vector_scaled_entry_ldbl(_a, _b, i, _pre,
-                                                           _power);
+        const long double v      =
+            d_internal_vector_scaled_entry_ldbl(_a, _b, i, _pre, _power);
         const long double square = v * v;
 
         acc += square;
@@ -1322,7 +1322,8 @@ d_internal_vector_in_range_pure_ldbl(
     long double _norm
 )
 {
-    const long double small = d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
+    const long double small =
+        d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
 
     return ( (_norm <= LDBL_MAX) &&
              (!(_norm < small)) );
@@ -1356,8 +1357,8 @@ d_internal_vector_rescued_pure_ldbl(
     d_internal_vector_power_of_ldbl(largest, &pre, &power);
 
     {
-        const long double sum      = d_internal_vector_scaled_sum_ldbl(_a, _b, _count,
-                                                           pre, power);
+        const long double sum      =
+            d_internal_vector_scaled_sum_ldbl(_a, _b, _count, pre, power);
         const long double root     = d_internal_math_sqrt_pure_ldbl(sum);
         const long double restored = root * power;
 
@@ -1442,8 +1443,8 @@ d_internal_vector_rescued_lib_ldbl(
     d_internal_vector_power_of_ldbl(largest, &pre, &power);
 
     {
-        const long double sum      = d_internal_vector_scaled_sum_ldbl(_a, _b, _count,
-                                                           pre, power);
+        const long double sum      =
+            d_internal_vector_scaled_sum_ldbl(_a, _b, _count, pre, power);
         const long double root     = d_math_sqrt_ldbl(sum);
         const long double restored = root * power;
 
@@ -1541,7 +1542,8 @@ d_internal_vector_distance_pure_ldbl(
 )
 {
     const long double norm =
-        d_internal_math_sqrt_pure_ldbl(d_vector_distance_squared_ldbl(_a, _b, _count));
+        d_internal_math_sqrt_pure_ldbl(
+            d_vector_distance_squared_ldbl(_a, _b, _count));
 
     return d_internal_vector_rescued_pure_ldbl(_a, _b, _count, norm);
 }
@@ -1625,12 +1627,12 @@ d_internal_vector_normalize_pure_ldbl(
         d_internal_vector_power_of_ldbl(largest, &pre, &power);
         root = d_internal_math_sqrt_pure_ldbl(
                    d_internal_vector_scaled_sum_ldbl(_a, NULL, _count, pre,
-                                                 power));
+                                                     power));
 
         for (i = 0u; i < _count; ++i)
         {
             _out[i] = d_internal_vector_scaled_entry_ldbl(_a, NULL, i, pre,
-                                                      power) / root;
+                                                          power) / root;
         }
     }
 
@@ -1679,12 +1681,12 @@ d_internal_vector_normalize_lib_ldbl(
         d_internal_vector_power_of_ldbl(largest, &pre, &power);
         root = d_math_sqrt_ldbl(
                    d_internal_vector_scaled_sum_ldbl(_a, NULL, _count, pre,
-                                                 power));
+                                                     power));
 
         for (i = 0u; i < _count; ++i)
         {
             _out[i] = d_internal_vector_scaled_entry_ldbl(_a, NULL, i, pre,
-                                                      power) / root;
+                                                          power) / root;
         }
     }
 
@@ -1793,8 +1795,8 @@ d_internal_vector_along_ldbl(
     {
         const int ka = d_internal_vector_exponent_of_ldbl(la);
         const int kb = d_internal_vector_exponent_of_ldbl(lb);
-        const long double ps = d_internal_vector_dot2_scaled_ldbl(_a, 1u, _onto, 1u,
-                                                      _count, ka, kb);
+        const long double ps = d_internal_vector_dot2_scaled_ldbl(
+            _a, 1u, _onto, 1u, _count, ka, kb);
         long double       ds = (long double)0;
         long double       rs = (long double)0;
 
@@ -1881,7 +1883,8 @@ d_internal_vector_cos_angle_pure_ldbl(
     if ( (la < (long double)0) ||
          (lb < (long double)0) )
     {
-        return (d > (long double)0) ? (d_vector_dot_ldbl(_a, _b, _count) / d) : (long double)0;
+        return (d > (long double)0) ?
+            (d_vector_dot_ldbl(_a, _b, _count) / d) : (long double)0;
     }
 
     // a zero vector: 0
@@ -1905,10 +1908,10 @@ d_internal_vector_cos_angle_pure_ldbl(
 
         for (i = 0u; i < _count; ++i)
         {
-            const long double x       = d_internal_vector_scaled_entry_ldbl(_a, NULL, i,
-                                                                pa, wa);
-            const long double y       = d_internal_vector_scaled_entry_ldbl(_b, NULL, i,
-                                                                pb, wb);
+            const long double x       =
+                d_internal_vector_scaled_entry_ldbl(_a, NULL, i, pa, wa);
+            const long double y       =
+                d_internal_vector_scaled_entry_ldbl(_b, NULL, i, pb, wb);
             const long double product = x * y;
 
             dot += product;
@@ -1916,11 +1919,11 @@ d_internal_vector_cos_angle_pure_ldbl(
 
         {
             const long double sa = d_internal_math_sqrt_pure_ldbl(
-                               d_internal_vector_scaled_sum_ldbl(_a, NULL, _count,
-                                                             pa, wa));
+                               d_internal_vector_scaled_sum_ldbl(
+                                   _a, NULL, _count, pa, wa));
             const long double sb = d_internal_math_sqrt_pure_ldbl(
-                               d_internal_vector_scaled_sum_ldbl(_b, NULL, _count,
-                                                             pb, wb));
+                               d_internal_vector_scaled_sum_ldbl(
+                                   _b, NULL, _count, pb, wb));
             const long double ds = sa * sb;
 
             return dot / ds;
@@ -1958,7 +1961,8 @@ d_internal_vector_cos_angle_lib_ldbl(
     if ( (la < (long double)0) ||
          (lb < (long double)0) )
     {
-        return (d > (long double)0) ? (d_vector_dot_ldbl(_a, _b, _count) / d) : (long double)0;
+        return (d > (long double)0) ?
+            (d_vector_dot_ldbl(_a, _b, _count) / d) : (long double)0;
     }
 
     // a zero vector: 0
@@ -1982,10 +1986,10 @@ d_internal_vector_cos_angle_lib_ldbl(
 
         for (i = 0u; i < _count; ++i)
         {
-            const long double x       = d_internal_vector_scaled_entry_ldbl(_a, NULL, i,
-                                                                pa, wa);
-            const long double y       = d_internal_vector_scaled_entry_ldbl(_b, NULL, i,
-                                                                pb, wb);
+            const long double x       =
+                d_internal_vector_scaled_entry_ldbl(_a, NULL, i, pa, wa);
+            const long double y       =
+                d_internal_vector_scaled_entry_ldbl(_b, NULL, i, pb, wb);
             const long double product = x * y;
 
             dot += product;
@@ -1993,11 +1997,11 @@ d_internal_vector_cos_angle_lib_ldbl(
 
         {
             const long double sa = d_math_sqrt_ldbl(
-                               d_internal_vector_scaled_sum_ldbl(_a, NULL, _count,
-                                                             pa, wa));
+                               d_internal_vector_scaled_sum_ldbl(
+                                   _a, NULL, _count, pa, wa));
             const long double sb = d_math_sqrt_ldbl(
-                               d_internal_vector_scaled_sum_ldbl(_b, NULL, _count,
-                                                             pb, wb));
+                               d_internal_vector_scaled_sum_ldbl(
+                                   _b, NULL, _count, pb, wb));
             const long double ds = sa * sb;
 
             return dot / ds;
@@ -2038,8 +2042,9 @@ d_internal_vector_angle_pure_ldbl(
 {
     const long double c = d_internal_vector_cos_angle_pure_ldbl(_a, _b, _count);
 
-    return d_internal_math_acos_pure_ldbl( (c > (long double)1)  ? (long double)1  :
-                              (c < (long double)-1) ? (long double)-1 : c );
+    return d_internal_math_acos_pure_ldbl(
+        (c > (long double)1)  ? (long double)1  :
+        (c < (long double)-1) ? (long double)-1 : c );
 }
 
 D_MATH_FN_RT long double

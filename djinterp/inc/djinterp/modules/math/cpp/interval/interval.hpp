@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/math/cpp/interval/interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -101,7 +101,8 @@ TABLE OF CONTENTS
 #include <string>                          // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_HAS_STATIC_MEMBER,
+// D_TYPE_TRAIT_HAS_STATIC_MEMBER,
+#include "../../../../cpp/meta/trait_detect.hpp"
                                              // D_TYPE_TRAIT_HAS_TYPE
 #include "./interval_common.hpp"           // internal::interval_kernel,
                                            // DIntervalIterator
@@ -109,10 +110,13 @@ TABLE OF CONTENTS
 #include "./open_interval.hpp"             // open_interval
 #include "./discrete_interval.hpp"         // discrete_interval
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t ... uint64_t
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"  // integral_
+// re_std::int8_t ... uint64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
+// integral_
+#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
                                                               // constant
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"            // is_same
+// is_same
+#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
 
 
 NS_DJINTERP
@@ -456,11 +460,11 @@ public:
     overlaps(
         const interval<Type,
                        OtherLower,
-                       OtherUpper,
-                       OtherLeftOpen,
-                       OtherRightOpen,
-                       OtherStep,
-                       OtherSizeType>& _other
+        OtherUpper,
+        OtherLeftOpen,
+        OtherRightOpen,
+        OtherStep,
+        OtherSizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -480,8 +484,8 @@ public:
     overlaps(
         const closed_interval<Type,
                               OtherLower,
-                              OtherUpper,
-                              SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -499,8 +503,8 @@ public:
     overlaps(
         const open_interval<Type,
                             OtherLower,
-                            OtherUpper,
-                            SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -519,9 +523,9 @@ public:
     overlaps(
         const discrete_interval<Type,
                                 OtherLower,
-                                OtherUpper,
-                                OtherStep,
-                                SizeType>& _other
+        OtherUpper,
+        OtherStep,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -549,11 +553,11 @@ public:
     intersects(
         const interval<Type,
                        OtherLower,
-                       OtherUpper,
-                       OtherLeftOpen,
-                       OtherRightOpen,
-                       OtherStep,
-                       OtherSizeType>& _other
+        OtherUpper,
+        OtherLeftOpen,
+        OtherRightOpen,
+        OtherStep,
+        OtherSizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -573,8 +577,8 @@ public:
     intersects(
         const closed_interval<Type,
                               OtherLower,
-                              OtherUpper,
-                              SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -592,8 +596,8 @@ public:
     intersects(
         const open_interval<Type,
                             OtherLower,
-                            OtherUpper,
-                            SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -612,9 +616,9 @@ public:
     intersects(
         const discrete_interval<Type,
                                 OtherLower,
-                                OtherUpper,
-                                OtherStep,
-                                SizeType>& _other
+        OtherUpper,
+        OtherStep,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;

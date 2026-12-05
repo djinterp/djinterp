@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/cpp/interval/closed_interval.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -63,7 +63,8 @@ TABLE OF CONTENTS
 #include "./interval_common.hpp"       // internal::interval_kernel,
                                        // DIntervalIterator
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t ... uint64_t
+// re_std::int8_t ... uint64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"
 
 
 NS_DJINTERP
@@ -172,8 +173,8 @@ public:
     overlaps(
         const closed_interval<Type,
                               OtherLower,
-                              OtherUpper,
-                              SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;
@@ -194,8 +195,8 @@ public:
     intersects(
         const closed_interval<Type,
                               OtherLower,
-                              OtherUpper,
-                              SizeType>& _other
+        OtherUpper,
+        SizeType>& _other
     ) D_NOEXCEPT
     {
         (void)_other;

@@ -25,18 +25,20 @@
 * path:      /tests/djinterp/modules/math/cpp/t_constants_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/constants.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // d_math_*_exp_c,
+// d_math_*_exp_c,
+#include "../../../../../inc/djinterp/modules/math/c/exponential.h"
                                                         // _log_c, _sqrt_c
 // std
 #include <cfloat>   // LDBL_MANT_DIG
 #include <cstdio>   // std::printf
 #include <cstring>  // std::strcmp
 // re_std
-#include "../../../../../inc/re_std/cpp/type_traits/is_same.hpp"  // re_std::is_same
+// re_std::is_same
+#include "../../../../../inc/re_std/cpp/type_traits/is_same.hpp"
 
 
 namespace

@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/math/c/isect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

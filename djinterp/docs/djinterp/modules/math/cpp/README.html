@@ -372,14 +372,14 @@ bits</td>
 <td>C core (<code>modules/math/c/</code>)</td>
 <td>28</td>
 <td>C99; ISO strict C++98 as C++</td>
-<td><code>_c</code> forms, the rational kernels, the value layer,
-decimal reading, literals and wide integers are constant expressions
-from C++14; the value layer takes boxed kinds through a table each one
-fills in (chunk 22), asks a kind whether each of its values is exact,
-and counts every box's holders atomically (chunk 40); signed integers of
-256 bits (chunk 23), a boxed kind of the value since chunk 24; complex
-numbers, <code>complex_number.h</code>, with C99's 22 functions, 18 of
-them in both forms, and <code>log1p</code>, <code>expm1</code>,
+<td>the pure bodies, the rational kernels, the value layer, decimal
+reading, literals and wide integers are constant expressions from C++14;
+the value layer takes boxed kinds through a table each one fills in
+(chunk 22), asks a kind whether each of its values is exact, and counts
+every box's holders atomically (chunk 40); signed integers of 256 bits
+(chunk 23), a boxed kind of the value since chunk 24; complex numbers,
+<code>complex_number.h</code>, with C99's 22 functions, 18 of them in
+both forms, and <code>log1p</code>, <code>expm1</code>,
 <code>asinh</code>, <code>acosh</code> and <code>atanh</code> (chunk
 37); a general matrix's eigenvalues and eigenvectors by LAPACK's path,
 complex matrices in <code>complex_matrix.h</code>, the norms scaled and
@@ -687,8 +687,8 @@ C++14, as <code>D_MATH_FN</code> is, but never forced inline, so that a
 translation unit compiles it once however many callers it has (chunk
 37).</li>
 <li><code>D_MATH_FN_KERNEL_RT</code>: such a kernel that calls the C
-library, so never <code>constexpr</code>: the eigenvalue paths' plain
-forms (chunk 38).</li>
+library, so never <code>constexpr</code>: the eigenvalue paths' library
+bodies (chunk 38).</li>
 </ul>
 <p><strong>One name for each function, two bodies.</strong></p>
 <ul>
@@ -722,7 +722,9 @@ family's function overloaded under its name without its tag,
 bits. Domain errors give the C library's answers in both: NaN, or minus
 infinity for <code>log(0)</code>. A name ending <code>_c</code> in a
 section below written before chunk 73 is ours now,
-<code>d_internal_..._pure</code> (S547).</p>
+<code>d_internal_..._pure</code> (S547), and what such a section calls
+the <code>_c</code> form is the pure body, its plain form the library
+body, the one name calling either as the knob picks (S555).</p>
 <p><strong>One operation per statement.</strong> Kernel bodies compute
 one operation per statement. This keeps x87 excess precision and FMA
 contraction from changing results, so every build in the matrix computes
@@ -2127,11 +2129,31 @@ in a constant evaluation. Internal kernels whose public function chooses
 too take <code>_kernel_pure</code> and <code>_kernel_lib</code> (S548).
 The tests check each setting's choice (S549). <code>decomp.h</code>'s
 parts <code>decomp_*_eigensystem_c.h</code> are
-<code>decomp_*_eigensystem_pure.h</code>. Proposed: the C++ face's own
+<code>decomp_*_eigensystem_pure.h</code>. The C++ face's own
 <code>_c</code> forms kept (S550); the knob's 0 refusing the double
 family on the x87, as ours always has (S551); the continuation lines the
 renames moved and the lines past 80 rewrapped together (S552), as chunk
-74, before the search (S553).</p>
+74, before the search (S553); each as proposed, by the owner's
+"continue" of 2026.11.29 at 13:46.</p>
+<p><strong>Every line within 80 columns.</strong> Chunk 74 (S554 to
+S557), as S543, S552 and S553 proposed, cut on main after the module
+move of 2026.12.03. One pass, <code>scripts/gen_c_math/fold.py</code>,
+folds every line: the generator's last step over every header it writes,
+and once over the module's hand-written files and tests. It changes only
+where a line breaks and how far a line is indented, each file checked by
+its code tokens and its comments' words: a continuation the renames
+moved goes back under its parenthesis, a long line breaks where it costs
+least, shallowest in its parentheses, and a comment is refilled under
+its own prefix, a banner's fields never (S554). Of 3,113 lines past 80,
+79 are left: include paths and banners' paths, which cannot break, and
+the tests' references and <code>t_parse_expression_face.cpp</code>,
+which the pass leaves alone. The prose of two forms says one name with
+two bodies: the generator's, the pure body and the library body, every
+banner's OPTIONS and CONFIGURATION naming the knob; the hand-written
+files', the plain name, whatever body the knob gives it (S555). The
+generator writes the knob headers' includes as main's headers have them
+since the move, so that its <code>--check</code> holds again (S556).
+Every file it changes is revised 2026.12.03 (S557).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2186,8 +2208,9 @@ is unordered with everything, as a NaN is.</p>
                        double sin and cos are circular.h&#39;s (chunk 71)
   exponential.h        exp, log, exp2, log2, log10, log1p, expm1; the
                        double exp_c and log_c correctly rounded in double
-                       arithmetic (chunks 51 and 52), the plain double
-                       exp and log those (chunks 63 and 66); the double
+                       arithmetic (chunks 51 and 52), the double exp&#39;s
+                       and log&#39;s library bodies those (chunks 63 and
+                       66); the double
                        exp_fast and log_fast within 0.511 and 0.53 of an
                        ulp (chunks 65 and 67), or the C library&#39;s, by a
                        knob or at run time (chunk 68); in parts
@@ -2196,7 +2219,7 @@ is unordered with everything, as a NaN is.</p>
   circular.h           the double reduction by pi/2, and an angle wrapped
                        into one turn, in radians and degrees (chunk 69);
                        the double sin, cos and sincos correctly rounded,
-                       the plain sin and cos those (chunk 71)
+                       sin&#39;s and cos&#39;s library bodies those (chunk 71)
   self_test.h          the double family&#39;s start-up self-test; whether the
                        build fuses (chunk 51)
   tangent.h            tan, atan, atan2
@@ -2727,6 +2750,16 @@ chunk 72, then chunk 73 for <code>_c</code></td>
 <td>the open decisions as recommended ("continue", 07:46): 84, 96 to 105
 and 111 to 118; chunk 73, <code>_c</code> dropped</td>
 </tr>
+<tr class="odd">
+<td>2026.11.29</td>
+<td>chunk 73's decisions as recommended ("continue", 13:46): 119 to 125;
+the rewrap next, as chunk 74</td>
+</tr>
+<tr class="even">
+<td>2026.12.03</td>
+<td>chunk 74 cut on main after the module move ("continue", 19:48): the
+search, chunk 75, next</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -2792,13 +2825,16 @@ main on 2026.11.24, each as its zip, and chunks 58 to 67 in his main
 his main of 2026.11.26, <code>527a9661</code>, alone (S508), and chunk
 69's after chunk 68's (S517), both in his main <code>9ce681be</code> on
 2026.11.27, each as cut; chunk 70's goes over that main (S522), and
-chunk 71's after chunk 70's (S530). From 2026.11.18 the lane's notes and
-deliveries go out once a day. From 2026.11.26 the module's documents are
-HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
-owner's rule on file kinds has them; the lane keeps their Markdown with
-its records and writes each page from it by pandoc and the tree's hyphen
-pass, as his conversion did, the pages of his main coming out byte for
-byte (S510).</p>
+chunk 71's after chunk 70's (S530); chunks 70 to 73 landed in his main
+by 2026.11.29 (<code>37afdd7f</code>), and chunk 74's goes over his main
+of 2026.12.03, after the module move (<code>a3be66d2</code>, S557). From
+2026.11.18 the lane's notes and deliveries go out once a day. From
+2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+file kinds has them; the lane keeps their Markdown with its records and
+writes each page from it by pandoc and the tree's hyphen pass, as his
+conversion did, the pages of his main coming out byte for byte
+(S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>

@@ -38,12 +38,12 @@
 * three numbers.
 *   VALUES. In double, a reified term's value is the expression's wherever
 * its arithmetic, sqrt and abs are all it holds, bit for bit; the
-* language's exp, sin, cos, tan, log and atan are the plain functions, whose
-* answers ruling 12 decides, and the compile-time face's the C core's `_c`
-* kernels (N3), which agree to the last bit where the plain ones are
-* correctly rounded. A relation is 1 or 0 there, a NaN where an operand is
-* one. A piecewise's last branch is its otherwise, as the compile-time face
-* evaluates it, its condition never tested.
+* language's exp, sin, cos, tan, log and atan are the plain names, whose
+* bodies ruling 12 and D_CFG_MATH_LIBRARY decide, and the compile-time face's
+* the C core's pure bodies (N3), which agree to the last bit where the plain
+* names are correctly rounded. A relation is 1 or 0 there, a NaN where an
+* operand is one. A piecewise's last branch is its otherwise, as the
+* compile-time face evaluates it, its condition never tested.
 *   LEVELS. From C++11, where both faces are, and empty below it (N1).
 * reify builds a run-time term, and so is no constant expression; the
 * rational overload is from C++14, as constants.hpp's rational is.
@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/reify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -103,10 +103,10 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::is_integral, std::decay
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                       // sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_index_
-                                                                       // sequence
+// index_sequence
+#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 #include "../calculus/elementary.hpp"   // fn_log, fn_atan
 #include "../constants.hpp"             // rational (C++14)
 #include "../expression.hpp"            // the compile-time nodes
@@ -389,7 +389,7 @@ NS_INTERNAL
     )
     {
         return expr_reify<typename std::decay<Node>::type>::make(_node,
-                                                                  _names);
+                                                                 _names);
     }
 
     // a constant: its number
@@ -441,8 +441,8 @@ NS_INTERNAL
         )
         {
             return expr_reify_op<Op>::make(expr_reify_of(_node.left, _names),
-                                            expr_reify_of(_node.right,
-                                                          _names));
+                                           expr_reify_of(_node.right,
+                                                         _names));
         }
     };
 
@@ -464,7 +464,7 @@ NS_INTERNAL
         )
         {
             return expr_reify_op<Op>::make(expr_reify_of(_node.arg,
-                                                          _names));
+                                                         _names));
         }
     };
 
@@ -481,8 +481,8 @@ NS_INTERNAL
         )
         {
             return expr_reify_op<Op>::make(expr_reify_of(_node.left, _names),
-                                            expr_reify_of(_node.right,
-                                                          _names));
+                                           expr_reify_of(_node.right,
+                                                         _names));
         }
     };
 
@@ -568,8 +568,8 @@ NS_INTERNAL
             _arguments.push_back(expr_reify_of(std::get<I>(_pieces).body,
                                                _names));
             expr_reify_pieces<(I + 1), Count>::add(_pieces,
-                                                     _names,
-                                                     _arguments);
+                                                   _names,
+                                                   _arguments);
 
             return;
         }
@@ -607,8 +607,8 @@ NS_INTERNAL
             std::vector<expr_term> arguments;
 
             expr_reify_pieces<0, sizeof...(Pieces)>::add(_node.pieces,
-                                                          _names,
-                                                          arguments);
+                                                         _names,
+                                                         arguments);
 
             return expr_call("piecewise", arguments);
         }

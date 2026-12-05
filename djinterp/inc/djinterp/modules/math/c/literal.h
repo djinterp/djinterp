@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/c/literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -143,7 +143,7 @@ struct dj_internal_math_literal_parts
 // 2^(k-x) 5^(k-y) / 10^k, k the larger of x and y, whose digits number at
 // most (w - 1) log10(2) + (w - 2) log10(5) + 1: 63 with 64-bit words, 31
 // with 32-bit ones. Two more: 65 and 33.
-#define D_INTERNAL_MATH_LITERAL_DIGITS                                         \
+#define D_INTERNAL_MATH_LITERAL_DIGITS                                        \
     ( ( ( (((long)D_INTERNAL_RATIONAL_WORD_BITS - 1L) * 30103L) +             \
           (((long)D_INTERNAL_RATIONAL_WORD_BITS - 2L) * 69897L) ) /           \
         100000L ) + 3L )

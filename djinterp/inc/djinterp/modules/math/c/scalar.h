@@ -13,9 +13,10 @@
 * min_num and max_num pass a NaN over for the other number, as C23's
 * fminimum_num does. clamp keeps a NaN. lerp is exact at both ends and
 * never past them, as C++20's is. abs, copysign, is_finite, ldexp and
-* frexp come twice, as in nearest_integer.h: the _c form pure arithmetic,
-* a constant expression from C++14, and the plain form the C library's,
-* the two agreeing bit for bit; the rest, which C99 lacks, once.
+* frexp have one name and two bodies, as in nearest_integer.h: the pure
+* one pure arithmetic, a constant expression from C++14, and the library
+* one the C library's, the two agreeing bit for bit; the rest, which C99
+* lacks, one body.
 *
 * HOW TO USE
 * ----------
@@ -23,27 +24,33 @@
 * d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum,
 * d_math_min_num_dbl and _max_num, which pass a NaN over, d_math_clamp_dbl,
 * d_math_lerp_dbl, and d_math_ldexp_dbl and _frexp; abs, copysign, is_finite,
-* ldexp and frexp have _c forms too. Each name comes for each family, its tag
-* last, _f, _dbl or _ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in
-* C++ the name without its tag, d_math_sqrt, is overloaded on the three.
+* ldexp and frexp have two bodies, a pure one and a library one. Each name
+* comes for each family, its tag last, _f, _dbl or _ldbl: d_math_sqrt_f,
+* d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the name without its tag,
+* d_math_sqrt, is overloaded on the three.
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time; the _c form or the
-* plain one is the caller's, by name, and both give the same bits.
+*   None: nothing in this header is chosen at run time; the body a name calls
+* is chosen once for the program (CONFIGURATION), and both give the same bits.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98, where
-* copysign and is_finite are the _c forms; every function but the plain forms
-* is a constant expression from C++14 (math_common.h's D_MATH_FN). It assumes
-* subnormals, as float_order.h does.
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98, where copysign's and is_finite's library bodies are
+* their pure ones; every function but the library bodies is a constant
+* expression from C++14 (math_common.h's D_MATH_FN). It assumes subnormals, as
+* float_order.h does.
 *
 *
 * path:      /inc/djinterp/modules/math/c/scalar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -136,13 +143,13 @@ d_internal_math_sign_set_f(
 
 // 1.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
-// is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_pure is true for every value but the infinities and NaN. Each is
-// pure arithmetic, a constant expression from C++14; the plain forms are the
-// C library's fabs, copysign and isfinite, and the two agree bit for bit.
-// C++ before C++11 has no copysign or isfinite, so there those are the _c
-// forms.
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared;
+// copysign_pure is _x's magnitude with _y's sign, a zero's and a NaN's sign
+// among them; is_finite_pure is true for every value but the infinities and
+// NaN. Each is pure arithmetic, a constant expression from C++14; the library
+// bodies are the C library's fabs, copysign and isfinite, and the two agree bit
+// for bit. C++ before C++11 has no copysign or isfinite, so there their library
+// bodies are the pure bodies.
 
 D_MATH_FN float
 d_internal_math_abs_pure_f(
@@ -475,7 +482,7 @@ d_math_lerp_f(
 // among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
-// from C++14, by float_order.h's exact powers; the plain forms are the C
+// from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN float
@@ -693,13 +700,13 @@ d_internal_math_sign_set_dbl(
 
 // 2.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
-// is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_pure is true for every value but the infinities and NaN. Each is
-// pure arithmetic, a constant expression from C++14; the plain forms are the
-// C library's fabs, copysign and isfinite, and the two agree bit for bit.
-// C++ before C++11 has no copysign or isfinite, so there those are the _c
-// forms.
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared;
+// copysign_pure is _x's magnitude with _y's sign, a zero's and a NaN's sign
+// among them; is_finite_pure is true for every value but the infinities and
+// NaN. Each is pure arithmetic, a constant expression from C++14; the library
+// bodies are the C library's fabs, copysign and isfinite, and the two agree bit
+// for bit. C++ before C++11 has no copysign or isfinite, so there their library
+// bodies are the pure bodies.
 
 D_MATH_FN double
 d_internal_math_abs_pure_dbl(
@@ -1032,7 +1039,7 @@ d_math_lerp_dbl(
 // among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
-// from C++14, by float_order.h's exact powers; the plain forms are the C
+// from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN double
@@ -1250,13 +1257,13 @@ d_internal_math_sign_set_ldbl(
 
 // 3.2    Sign and finiteness
 //------------------------------------------------------------------------------
-// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_pure
-// is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
-// is_finite_pure is true for every value but the infinities and NaN. Each is
-// pure arithmetic, a constant expression from C++14; the plain forms are the
-// C library's fabs, copysign and isfinite, and the two agree bit for bit.
-// C++ before C++11 has no copysign or isfinite, so there those are the _c
-// forms.
+// abs_pure is |_x|, +0 for either zero, a NaN with its sign cleared;
+// copysign_pure is _x's magnitude with _y's sign, a zero's and a NaN's sign
+// among them; is_finite_pure is true for every value but the infinities and
+// NaN. Each is pure arithmetic, a constant expression from C++14; the library
+// bodies are the C library's fabs, copysign and isfinite, and the two agree bit
+// for bit. C++ before C++11 has no copysign or isfinite, so there their library
+// bodies are the pure bodies.
 
 D_MATH_FN long double
 d_internal_math_abs_pure_ldbl(
@@ -1589,7 +1596,7 @@ d_math_lerp_ldbl(
 // among the subnormals - and frexp_pure the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
-// from C++14, by float_order.h's exact powers; the plain forms are the C
+// from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN long double

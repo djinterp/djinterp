@@ -12,14 +12,21 @@ NONE_RUN = "None: nothing in this header is chosen at run time."
 FAMILY = ("Each name comes for each family, its tag last, _f, _dbl or "
           "_ldbl: d_math_sqrt_f, d_math_sqrt_dbl, d_math_sqrt_ldbl; in C++ the "
           "name without its tag, d_math_sqrt, is overloaded on the three.")
-TWICE = ("Which form runs is the caller's, by name: the _c form, a "
-         "constant expression, or the plain one on the C library; nothing "
-         "is chosen at run time.")
-BUILD = ("it compiles as C, and as C++ from ISO strict C++98; its _c "
-         "forms and its pure kernels are constant expressions from C++14 "
+TWICE = ("None at run time: each function is one name, and which of its "
+         "two bodies the name calls, the pure one, a constant expression, "
+         "or the library one, on the C library, is chosen once for the "
+         "whole program (CONFIGURATION).")
+BUILD = ("it compiles as C, and as C++ from ISO strict C++98; its pure "
+         "bodies and kernels are constant expressions from C++14 "
          "(math_common.h's D_MATH_FN).")
-LEVELS = "None of its own: " + BUILD
-# a header with no _c forms, its functions pure arithmetic
+KNOB = ("math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole "
+        "program the body each function's name calls: undefined, each as "
+        "ruling 12 left it; 0, the pure ones, the same bits on every "
+        "platform; 1, the C library's wherever it has the function; in C++ "
+        "the pure one in a constant evaluation wherever the compiler can "
+        "tell one. ")
+LEVELS = "None of its own but " + KNOB + BUILD[0].upper() + BUILD[1:]
+# a header whose functions have one body each, pure arithmetic
 PURE = ("None of its own: it compiles as C, and as C++ from ISO strict "
         "C++98; its functions are constant expressions from C++14 "
         "(math_common.h's D_MATH_FN).")
@@ -75,25 +82,26 @@ SECTIONS = {
         "does."),
     "elementary.h": (
         "Include it from C or C++. d_math_sqrt_dbl, _asin, _acos, _sin and "
-        "_cos call the C library; d_math_sqrt_c_dbl and the other _c forms "
-        "compute the same in pure arithmetic. " + FAMILY,
+        "_cos each call their pure body, d_math_sqrt_c_dbl and its kin, "
+        "which compute in pure arithmetic, or their library body, which "
+        "calls the C library. " + FAMILY,
         TWICE,
         LEVELS + " A long double wider than the reduction by pi/2 was "
         "written for is refused at compile time."),
     "exponential.h": (
         "Include it from C or C++; it includes its six parts. "
-        "d_math_exp_dbl, _log, _exp2, _log2, _log10, _log1p and _expm1 call "
-        "the C library, but for d_math_exp_dbl and d_math_log_dbl, which are "
-        "d_math_exp_c_dbl and d_math_log_c_dbl, correctly rounded, wherever "
-        "double is evaluated in double (S478, S496), and d_math_exp_fast_dbl "
-        "and d_math_log_fast_dbl, e^x within 0.511 of an ulp and log x within "
-        "0.53 of one, at the C library's time (S490, S500); their _c "
-        "forms compute the same in pure arithmetic, the double family's "
-        "exp_c and log_c correctly rounded. "
+        "d_math_exp_dbl, _log, _exp2, _log2, _log10, _log1p and _expm1 each "
+        "call their pure body, which computes in pure arithmetic, or their "
+        "library body, which calls the C library, but for the double exp "
+        "and log, whose library bodies are d_math_exp_c_dbl and "
+        "d_math_log_c_dbl, correctly rounded, wherever double is evaluated "
+        "in double (S478, S496); and d_math_exp_fast_dbl and "
+        "d_math_log_fast_dbl give e^x within 0.511 of an ulp and log x "
+        "within 0.53 of one, at the C library's time (S490, S500). "
         + FAMILY,
-        "Which form runs is the caller's, by name: the _c form, a constant "
-        "expression, the plain one on the C library, or for double's "
-        "exponential and logarithm the fast one. d_math_exp_fast_with_dbl "
+        "The body each name calls is chosen once for the whole program "
+        "(CONFIGURATION); for double's exponential and logarithm the fast "
+        "one is the caller's, by name. d_math_exp_fast_with_dbl "
         "and d_math_log_fast_with_dbl take the fast form's own formula or "
         "the C library's, as their argument, D_CFG_MATH_FAST_OWN or "
         "D_CFG_MATH_FAST_LIBRARY, names it at run time (S506); nothing "
@@ -102,39 +110,42 @@ SECTIONS = {
         "D_CFG_MATH_EXP_FAST and D_CFG_MATH_LOG_FAST, whether "
         "d_math_exp_fast_dbl and d_math_log_fast_dbl are djinterp's own "
         "formulas, the default, or the C library's exp and log, and "
-        "D_CFG_MATH_FAST, both at once (S505). The header "
+        "D_CFG_MATH_FAST, both at once (S505); and " + KNOB + "The header "
         + BUILD[len("it "):] + WIDE),
     "tangent.h": (
-        "Include it from C or C++. d_math_tan_dbl, _atan and _atan2 call the "
-        "C library; their _c forms compute the same in pure arithmetic. "
-        + FAMILY,
+        "Include it from C or C++. d_math_tan_dbl, _atan and _atan2 each "
+        "call their pure body, which computes in pure arithmetic, or their "
+        "library body, which calls the C library. " + FAMILY,
         TWICE,
         LEVELS),
     "hyperbolic.h": (
         "Include it from C or C++. d_math_sinh_dbl, _cosh, _tanh, _asinh, "
-        "_acosh and _atanh call the C library; their _c forms compute the "
-        "same in pure arithmetic. " + FAMILY,
+        "_acosh and _atanh each call their pure body, which computes in "
+        "pure arithmetic, or their library body, which calls the C "
+        "library. " + FAMILY,
         TWICE,
         LEVELS),
     "power.h": (
-        "Include it from C or C++. d_math_cbrt_dbl, _pow and _hypot call "
-        "the C library; their _c forms compute the same in pure "
-        "arithmetic, cbrt_c and hypot_c correctly rounded. " + FAMILY,
+        "Include it from C or C++. d_math_cbrt_dbl, _pow and _hypot each "
+        "call their pure body, which computes in pure arithmetic, cbrt_c "
+        "and hypot_c correctly rounded, or their library body, which calls "
+        "the C library. " + FAMILY,
         TWICE,
         LEVELS),
     "remainder.h": (
-        "Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo, "
-        "and their _c forms, agree bit for bit; the plain ones call the C "
-        "library. " + FAMILY,
-        "None: the two forms give the same bits, so which runs changes "
-        "nothing.",
+        "Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo "
+        "each call their pure body or their library body, which calls the "
+        "C library, and the two agree bit for bit. " + FAMILY,
+        "None: the two bodies give the same bits, so which one the "
+        "program's configuration picks changes nothing.",
         LEVELS),
     "nearest_integer.h": (
         "Include it from C or C++. d_math_floor_dbl, _ceil, _trunc and "
-        "_round, and their _c forms, agree bit for bit, a zero's sign "
-        "included; the plain ones call the C library. " + FAMILY,
-        "None: the two forms give the same bits, so which runs changes "
-        "nothing.",
+        "_round each call their pure body or their library body, which "
+        "calls the C library, and the two agree bit for bit, a zero's sign "
+        "included. " + FAMILY,
+        "None: the two bodies give the same bits, so which one the "
+        "program's configuration picks changes nothing.",
         LEVELS),
     "circular.h": (
         "Include it from C or C++. d_math_reduce_half_pi_dbl gives x's "
@@ -146,38 +157,39 @@ SECTIONS = {
         "reduction, and d_math_sin_dbl and d_math_cos_dbl are they. Double alone: "
         "the double family's work in 6a (S511, chunk 71); the float and "
         "long double sine and cosine stay in elementary.h.",
-        "None: each function has one form, and its path is the argument's, "
-        "not the caller's; the bits are the same either way. The plain "
-        "sin and cos are sin_c and cos_c (ruling 12), so that which one a "
-        "caller names changes nothing.",
+        "None: each function has one body, and its path is the argument's, "
+        "not the caller's; the bits are the same either way. sin and cos "
+        "call sin_c and cos_c (ruling 12) but where math_common.h's "
+        "D_CFG_MATH_LIBRARY is 1, where they call the C library's.",
         PURE + " Where double is evaluated wider than double, a 32-bit "
         "x87, d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps "
         "and sin_c and cos_c take their fixed path, which gives the same "
-        "bits, and the plain sin and cos are the C library's "
+        "bits, and sin and cos call the C library's "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
         "Include it from C or C++. d_math_abs_dbl, _copysign and _is_finite, "
         "d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum, "
         "d_math_min_num_dbl and _max_num, which pass a NaN over, "
         "d_math_clamp_dbl, d_math_lerp_dbl, and d_math_ldexp_dbl and _frexp; "
-        "abs, copysign, is_finite, ldexp and frexp have _c forms too. "
-        + FAMILY,
-        "None: nothing in this header is chosen at run time; the _c form "
-        "or the plain one is the caller's, by name, and both give the same "
-        "bits.",
-        "None of its own: it compiles as C, and as C++ from ISO strict "
-        "C++98, where copysign and is_finite are the _c forms; every "
-        "function but the plain forms is a constant expression from C++14 "
-        "(math_common.h's D_MATH_FN). It assumes subnormals, as "
-        "float_order.h does."),
+        "abs, copysign, is_finite, ldexp and frexp have two bodies, a "
+        "pure one and a library one. " + FAMILY,
+        "None: nothing in this header is chosen at run time; the body a "
+        "name calls is chosen once for the program (CONFIGURATION), and "
+        "both give the same bits.",
+        "None of its own but " + KNOB + "It compiles as C, and as C++ "
+        "from ISO strict C++98, where copysign's and is_finite's library "
+        "bodies are their pure ones; every function but the library bodies "
+        "is a constant expression from C++14 (math_common.h's D_MATH_FN). "
+        "It assumes subnormals, as float_order.h does."),
     "vector.h": (
         "Include it from C or C++; it includes its four parts. A vector "
         "is the caller's array and its count: d_vector_add_dbl, _dot, _cross, "
         "_norm, _normalize, _lerp and the rest, with _f and _ld beside "
         "them; linear_algebra/vector.hpp is its C++ face.",
         "None: dot, cross and sum are compensated, and their _fast forms "
-        "are the formulas as written, chosen by name (S404); a root takes "
-        "the _c form or the plain one, by name.",
+        "are the formulas as written, chosen by name (S404); a root is "
+        "the pure one or the library one as the program's configuration "
+        "picks.",
         LEVELS + WIDE),
     "matrix.h": (
         "Include it from C or C++; it includes its four parts. A matrix "
@@ -194,8 +206,8 @@ SECTIONS = {
         "rest, with _f and _ld beside them; quaternion.hpp is its C++ "
         "face.",
         "None: each accurate operation has a _fast form, the formula as "
-        "written, chosen by name (S405); a root or a sine takes the _c "
-        "form or the plain one, by name.",
+        "written, chosen by name (S405); a root or a sine is the pure one "
+        "or the library one as the program's configuration picks.",
         LEVELS + WIDE),
     "coord.h": (
         "Include it from C or C++; it includes its four parts. A point is "
@@ -205,9 +217,9 @@ SECTIONS = {
         "d_coord_polar_from_cartesian_dbl and the rest are overloaded on the "
         "three, and the math/coordinate headers are its C++ faces.",
         "None: each function that needs a root, a sine or an arc-tangent "
-        "comes as a _c form and a plain one, and in C++ an _auto form that "
-        "from C++20 takes the _c one in a constant expression; the choice "
-        "is the name's.",
+        "has a pure body and a library one, the program's configuration "
+        "picking which its name calls, and in C++ an _auto form that from "
+        "C++20 takes the pure one in a constant expression.",
         LEVELS),
     "isect.h": (
         "Include it from C or C++. d_isect_ray_aabb_dbl and "
@@ -231,8 +243,9 @@ SECTIONS = {
         "_ld beside them; linear_algebra/decomposition.hpp, solve.hpp, "
         "svd.hpp and eigen.hpp are its C++ faces.",
         "The Jacobi kernels take a tolerance, and the general "
-        "eigensolvers a step budget, as arguments; what takes a root comes "
-        "as a _c form and a plain one, by name.",
+        "eigensolvers a step budget, as arguments; what takes a root has a "
+        "pure body and a library one, the program's configuration picking "
+        "which its name calls.",
         LEVELS),
     "complex_number.h": (
         "Include it from C or C++; it includes its five parts. A complex "
@@ -241,8 +254,9 @@ SECTIONS = {
         "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "
         "C++ face. Where the C compiler has _Complex, its section 5 "
         "converts.",
-        "None: the functions' _c forms and plain forms are chosen by "
-        "name, not at run time.",
+        "None at run time: the body each function's name calls, the pure "
+        "one or the library one, is chosen once for the program "
+        "(CONFIGURATION).",
         LEVELS + " Where float and double are evaluated wider, as on a "
         "32-bit x87, their exact steps are taken in long double "
         "(D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE)."),

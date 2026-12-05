@@ -10,9 +10,9 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 # array of the two parts, so that it has the layout of T[2] that C99's
 # _Complex T and C++'s std::complex<T> share; the arithmetic once per family,
 # pure, with real, imag, conj and proj, which are exact; and C99's other 18
-# functions twice, as every real function here is - the _c form on one long
-# double kernel of pure arithmetic, rounded once to the family, and the plain
-# form on a kernel of each family's own type on the C library's real
+# functions with two bodies, as every real function here has - the pure one on one long
+# double kernel of pure arithmetic, rounded once to the family, and the library
+# body on a kernel of each family's own type on the C library's real
 # functions. One kernel text serves both: @W@ is its working
 # type, @KS@ its names' suffix and @R@ the suffix of the real functions it
 # calls.

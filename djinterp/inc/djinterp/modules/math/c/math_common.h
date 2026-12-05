@@ -26,14 +26,14 @@
 *                   testing builds. Told so, gcc stops at -Og at a call
 *                   through a constant table that it finds the function of.
 *     D_MATH_FN_KERNEL  a large kernel of pure arithmetic that many
-*                   functions share, as complex_number.h's long double kernels serve
-*                   its three families: constexpr from C++14, as D_MATH_FN,
-*                   but never forced inline, so that a translation unit
-*                   compiles it once however many callers it has, where
+*                   functions share, as complex_number.h's long double kernels
+*                   serve its three families: constexpr from C++14, as
+*                   D_MATH_FN, but never forced inline, so that a translation
+*                   unit compiles it once however many callers it has, where
 *                   forced it would be compiled into each.
 *     D_MATH_FN_KERNEL_RT  such a large kernel that calls the C library, as
-*                   the plain forms of decomp.h's and complex_matrix.h's eigensolvers
-*                   do: never constexpr, and never forced inline.
+*                   the library bodies of decomp.h's and complex_matrix.h's
+*                   eigensolvers do: never constexpr, and never forced inline.
 *     D_MATH_FN_COLD  a kernel's rare path, as exp_pure's second and third
 *                   phases are: constexpr from C++14, as D_MATH_FN, but kept
 *                   out of line, so that the common path that calls it,
@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/math/c/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -161,7 +161,8 @@ TABLE OF CONTENTS
     #include "../../../c/djinterp.h" // framework root
 #endif  // __cplusplus
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t, INTMAX_MAX
+// intmax_t, uintmax_t, INTMAX_MAX
+#include "../../../../re_std/c/cstdint/dstdint.h"
 // FLT_EVAL_METHOD: C99's <float.h>; for C++, re_std's cfloat.hpp, which
 // recovers it before C++11 from the compiler's own __FLT_EVAL_METHOD__
 #ifdef __cplusplus

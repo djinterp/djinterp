@@ -26,7 +26,7 @@
 *     complex number under it; the typed folds given it, the complex type's
 *     real NaN kept where a value would stray;
 *   - the eight new functions in each real type and as values: the C core's
-*     plain forms, their exact points and poles; sign, min and max (S338);
+*     plain names, their exact points and poles; sign, min and max (S338);
 *   - the fold in math::complex<T> (S339): a real term's bits those in T,
 *     complex values the face's, the constants, the relations, the logic,
 *     the transpose, the real line's functions, a bound value, a function of
@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -109,12 +109,18 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"        // d_math_steps_ldbl
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"   // the kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"     // the decimals
-#include "./math_tests_expr_complex_refs.h"                                   // the references
+// d_math_steps_ldbl
+#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"
+// the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
+// the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// the decimals
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"
+// the references
+#include "./math_tests_expr_complex_refs.h"
 
 namespace m = djinterp::math;
 
@@ -730,7 +736,7 @@ namespace
     // d_tests_dense_in
     //   each of the fifteen functions and pow, of random complex arguments
     // of Type parts, as a value and in math::complex<Type>: the face's bits,
-    // the _c form's as a value and the plain form's in the complex type
+    // the pure body's as a value and the plain name's in the complex type
     // (S336).
     template<typename Type>
     void
@@ -786,8 +792,8 @@ namespace
 
         const std::string what = std::string("in ") + _type +
                                  ": the fifteen functions and pow of random "
-                                 "complex arguments, the face's bits, its _c "
-                                 "forms' as a value and its plain forms' in "
+                                 "complex arguments, the face's bits, its pure "
+                                 "bodies' as a value and its plain names' in "
                                  "the complex type (S336)";
 
         D_TESTS_EXPECT( (valued == 15 * count) &&
@@ -888,7 +894,8 @@ namespace
         D_TESTS_EXPECT( (within == count) &&
                         (count == 40),
                         "40 values of exact arguments, long double's, each "
-                        "part within complex_number.h's bound of the exact value "
+                        "part within complex_number.h's bound of the exact "
+                        "value "
                         "mpmath computes");
 
         return;
@@ -901,8 +908,8 @@ namespace
 
     // d_tests_beyond_in
     //   a function of a real argument beyond its real domain, of Type: the
-    // face's at x + 0i, its _c form's as a value, _want_c, and its plain
-    // form's in the complex type, _want (S336); a NaN in Type.
+    // face's at x + 0i, its pure body's as a value, _want_c, and its plain
+    // name's in the complex type, _want (S336); a NaN in Type.
     template<typename Type>
     bool
     d_tests_beyond_in(
@@ -958,8 +965,8 @@ namespace
         D_TESTS_EXPECT( (good == 200),
                         "of 200 random doubles beyond the real domain, sqrt, "
                         "log, asin, acos, atanh, acosh and a power not "
-                        "whole: the face's at x + 0i, its _c form as a value "
-                        "and its plain form in math::complex<double>; a NaN "
+                        "whole: the face's at x + 0i, its pure body as a value "
+                        "and its plain name in math::complex<double>; a NaN "
                         "in double (S272, S336)");
         D_TESTS_EXPECT( (d_tests_valued("sqrt(-9/4)",
                                         d_tests_complex(0, 1, 3, 2))) &&
@@ -1229,7 +1236,7 @@ namespace
             const double t = x / (1.0 + std::fabs(x));
 
             same += ( ( (d_tests_same_bits(d_tests_in_real("log1p(x)",
-                                                            std::fabs(x)),
+                                                           std::fabs(x)),
                                            d_tests_stored(d_math_log1p(
                                                std::fabs(x))))) &&
                         (d_tests_same_bits(d_tests_in_real("expm1(x)", x),
@@ -1249,7 +1256,7 @@ namespace
 
         D_TESTS_EXPECT( (same == 300),
                         "log1p, expm1, asinh, acosh and atanh of 300 random "
-                        "doubles: the C core's plain forms, in double and "
+                        "doubles: the C core's plain names, in double and "
                         "as values");
         D_TESTS_EXPECT( (d_tests_valued("log1p(0)", m::value(0))) &&
                         (d_tests_valued("expm1(0)", m::value(0))) &&

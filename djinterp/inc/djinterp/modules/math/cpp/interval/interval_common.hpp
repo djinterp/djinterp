@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/interval/interval_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -93,17 +93,22 @@ TABLE OF CONTENTS
 #include <string>    // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../../c/interval_float.h"                     // the C core: dj_interval_imax,
+// the C core: dj_interval_imax,
+#include "../../c/interval_float.h"
 #if (defined(__cplusplus))
     #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"
 #endif
                                           // _umax, _f, _d, _ld
 // re_std
-#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"  // the generic
+// the generic
+#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"
                                                               // path's text
-#include "../../../../../re_std/cpp/type_traits/is_integral.hpp"        // is_integral
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"            // is_same
-#include "../../../../../re_std/cpp/type_traits/is_signed.hpp"          // is_signed
+// is_integral
+#include "../../../../../re_std/cpp/type_traits/is_integral.hpp"
+// is_same
+#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
+// is_signed
+#include "../../../../../re_std/cpp/type_traits/is_signed.hpp"
 
 
 NS_DJINTERP

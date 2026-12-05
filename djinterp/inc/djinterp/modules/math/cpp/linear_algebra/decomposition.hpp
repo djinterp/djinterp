@@ -37,8 +37,8 @@
 *   The factorizations, solves and determinants are c/math/decomp.h's, the
 * algorithms this header wrote, in their order, on the objects' own
 * row-major arrays. QR's and Cholesky's square roots are the element type's,
-* correctly rounded (they were a double's whatever the type): the C
-* library's below C++14, the _c form from C++14, and from C++20 whichever
+* correctly rounded (they were a double's whatever the type): the C core's
+* one name's below C++14, the pure body from C++14, and from C++20 whichever
 * std::is_constant_evaluated asks for. Everything compiles from C++98; it is
 * constexpr from C++14, as it was.
 *
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -88,9 +88,8 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/decomp.h"                       // the C core: d_decomp_*,
-                                                  // struct dj_complex_* through
-                                                  // complex_number.h
+// the C core: d_decomp_*, struct dj_complex_* through complex_number.h
+#include "../../c/decomp.h"
 #include "./linalg_common.hpp"                    // linalg_family_of
 #include "./matrix.hpp"                           // matrix
 #include "./vector.hpp"                           // vector
@@ -110,8 +109,8 @@ NS_INTERNAL
 
     // decomp_complex
     //   trait: the C core's complex number of a floating-point type, the
-    // general eigensolver's eigenvalues and eigenvectors: complex_number.h's struct
-    // dj_complex_f, dj_complex_dbl or dj_complex_ldbl.
+    // general eigensolver's eigenvalues and eigenvectors: complex_number.h's
+    // struct dj_complex_f, dj_complex_dbl or dj_complex_ldbl.
     template<typename T>
     struct decomp_complex;
 
@@ -136,7 +135,7 @@ NS_INTERNAL
     // decomp_roots
     //   struct: QR, Cholesky, the SVD, the symmetric eigensolver, and the
     // general eigenvalues and eigenvectors, in the form the level allows: the
-    // C library's root below C++14, the _c form from C++14, and from C++20
+    // C core's one name below C++14, the pure body from C++14, and from C++20
     // whichever std::is_constant_evaluated asks for.
     template<typename T>
     struct decomp_roots
@@ -190,7 +189,8 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors, _n, _threshold);
+                d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors,
+                                                       _n, _threshold);
             }
             else
             {
@@ -206,8 +206,8 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_internal_decomp_eigenvalues_pure(_h, _n, _values, _max_iter,
-                                              _tol);
+                return d_internal_decomp_eigenvalues_pure(_h, _n, _values,
+                                                          _max_iter, _tol);
             }
 
             return d_decomp_eigenvalues(_h, _n, _values, _max_iter, _tol);
@@ -219,8 +219,8 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu, _perm,
-                                              _x, _y);
+                return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu,
+                                                          _perm, _x, _y);
             }
 
             return d_decomp_eigenvector(_a, _n, _lambda, _lu, _perm, _x, _y);
@@ -238,12 +238,12 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                return d_internal_decomp_eigensystem_pure(_a, _n, _values, _vectors, _work,
-                                        _perm, _max_iter, _tol);
+                return d_internal_decomp_eigensystem_pure(
+                    _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
             }
 
             return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
-                                  _max_iter, _tol);
+                                        _max_iter, _tol);
         }
 #elif D_ENV_LANG_IS_CPP14_OR_HIGHER
         static constexpr void
@@ -273,7 +273,8 @@ NS_INTERNAL
         sym_eigen(T* _w, T* _values, T* _vectors, std::size_t _n,
                   T _threshold) noexcept
         {
-            d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors, _n, _threshold);
+            d_internal_decomp_sym_eigensystem_pure(_w, _values, _vectors, _n,
+                                                   _threshold);
 
             return;
         }
@@ -282,15 +283,16 @@ NS_INTERNAL
         eigenvalues(T* _h, std::size_t _n, T* _values, std::size_t _max_iter,
                     T _tol) noexcept
         {
-            return d_internal_decomp_eigenvalues_pure(_h, _n, _values, _max_iter, _tol);
+            return d_internal_decomp_eigenvalues_pure(_h, _n, _values,
+                                                      _max_iter, _tol);
         }
 
         static constexpr bool
         eigenvector(const T* _a, std::size_t _n, T _lambda, T* _lu,
                     std::size_t* _perm, T* _x, T* _y) noexcept
         {
-            return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu, _perm, _x,
-                                          _y);
+            return d_internal_decomp_eigenvector_pure(_a, _n, _lambda, _lu,
+                                                      _perm, _x, _y);
         }
 
         static constexpr bool
@@ -303,8 +305,8 @@ NS_INTERNAL
               std::size_t                          _max_iter,
               T                                    _tol) noexcept
         {
-            return d_internal_decomp_eigensystem_pure(_a, _n, _values, _vectors, _work, _perm,
-                                    _max_iter, _tol);
+            return d_internal_decomp_eigensystem_pure(
+                _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
         }
 #else
         static void
@@ -364,7 +366,7 @@ NS_INTERNAL
               T                                    _tol) D_NOEXCEPT
         {
             return d_decomp_eigensystem(_a, _n, _values, _vectors, _work, _perm,
-                                  _max_iter, _tol);
+                                        _max_iter, _tol);
         }
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
     };

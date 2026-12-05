@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/math/c/t_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MAX
@@ -48,7 +48,8 @@
 #include <stdio.h>   // printf, sprintf
 #include <string.h>  // strlen, memcpy, memset
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/literal.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/literal.h"
 #include "./math_tests_exact.h"  // the exact reference
 
 
@@ -726,7 +727,7 @@ d_tests_check(
                ( (d_tests_big_is_zero(ref.n))
                      ? d_tests_is_plus_zero(value.real)
                      : d_tests_nearest_ldbl(ref.negative, ref.n, ref.d,
-                                          value.real) ) );
+                                            value.real) ) );
 
         // and decimal.h's reading of the same text
         if ( (ok) &&

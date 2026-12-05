@@ -227,8 +227,8 @@ def overload_section(title, specs, families=("f", "d", "ld"), elsewhere=()):
 
 
 def auto_section(title, specs, exact_specs):
-    """the C++-only section: each two-form kernel under one name for every
-    family and level (_auto: the C library's at run time, the _c form in
+    """the C++-only section: each kernel with two bodies under one name for
+    every family and level (_auto: its name at run time, the pure body in
     constant evaluation from C++20), then a template for any other element
     type, through double. specs: (ret, name, [(type, param, length)]);
     exact_specs, the one-form kernels: the template only."""
@@ -236,9 +236,10 @@ def auto_section(title, specs, exact_specs):
            "//" + "=" * 78,
            "// " + title,
            "//" + "=" * 78,
-           "// C++ only. Each two-form kernel under one name, _auto, for every family",
-           "// and level: the C library's form at run time at every level, and from",
-           "// C++20 the _c form when std::is_constant_evaluated says so. Then, for",
+           "// C++ only. Each kernel with two bodies under one name, _auto, for every",
+           "// family and level: at run time its one name, which calls the body the",
+           "// program's D_CFG_MATH_LIBRARY picks, and from C++20 the pure body when",
+           "// std::is_constant_evaluated says so. Then, for",
            "// an element type no family holds, a template through double - the",
            "// subframework's generic path - for the _auto names and for the exact",
            "// one-form kernels alike.", "",

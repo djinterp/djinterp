@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex_arith.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -556,9 +556,9 @@ d_internal_complex_mul_finite_f(
     {
         return d_internal_complex_make_f(
             d_internal_complex_dot_f(_z.part[0], _w.part[0],
-                                    -_z.part[1], _w.part[1]),
+                                     -_z.part[1], _w.part[1]),
             d_internal_complex_dot_f(_z.part[0], _w.part[1],
-                                    _z.part[1], _w.part[0]));
+                                     _z.part[1], _w.part[0]));
     }
 
     {
@@ -570,9 +570,9 @@ d_internal_complex_mul_finite_f(
         const struct dj_complex_f w = d_internal_complex_scaled_by_f(_w, -ew);
         const struct dj_complex_f p = d_internal_complex_make_f(
             d_internal_complex_dot_f(z.part[0], w.part[0],
-                                    -z.part[1], w.part[1]),
+                                     -z.part[1], w.part[1]),
             d_internal_complex_dot_f(z.part[0], w.part[1],
-                                    z.part[1], w.part[0]));
+                                     z.part[1], w.part[0]));
 
         return d_internal_complex_scaled_by_f(p, ez + ew);
     }
@@ -612,7 +612,7 @@ d_complex_make_f(
 )
 {
     return d_internal_complex_make_f(_x,
-                                    _y);
+                                     _y);
 }
 
 // d_complex_real_f, d_complex_imag_f
@@ -643,7 +643,7 @@ d_complex_conj_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0],
-                                    -_z.part[1]);
+                                     -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -669,7 +669,7 @@ d_complex_neg_f(
 )
 {
     return d_internal_complex_make_f(-_z.part[0],
-                                    -_z.part[1]);
+                                     -_z.part[1]);
 }
 
 // d_complex_add_f, d_complex_sub_f
@@ -681,7 +681,7 @@ d_complex_add_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] + _w.part[0],
-                                    _z.part[1] + _w.part[1]);
+                                     _z.part[1] + _w.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -691,7 +691,7 @@ d_complex_sub_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] - _w.part[0],
-                                    _z.part[1] - _w.part[1]);
+                                     _z.part[1] - _w.part[1]);
 }
 
 // d_complex_mul_f
@@ -779,10 +779,10 @@ d_internal_complex_div_finite_f(
     // n = c^2 + d^2, exactly as a long double pair, then one pair again
     const struct dj_internal_math_pair_ldbl cc =
         d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                         (long double)w.part[0]);
+                                           (long double)w.part[0]);
     const struct dj_internal_math_pair_ldbl dd =
         d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                         (long double)w.part[1]);
+                                           (long double)w.part[1]);
     const struct dj_internal_math_pair_ldbl n0 =
         d_internal_math_two_sum_ldbl(cc.high, dd.high);
     const struct dj_internal_math_pair_ldbl n =
@@ -790,14 +790,14 @@ d_internal_complex_div_finite_f(
     // the numerator (a + bi)(c - di), each part a long double pair
     const struct dj_internal_math_pair_ldbl re =
         d_internal_complex_dot_wide_f(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
+                                      z.part[1], w.part[1]);
     const struct dj_internal_math_pair_ldbl im =
         d_internal_complex_dot_wide_f(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
+                                      -z.part[0], w.part[1]);
 
     return d_internal_complex_scaled_by_f(
         d_internal_complex_make_f(d_internal_complex_over_wide_f(re, n),
-                                 d_internal_complex_over_wide_f(im, n)),
+                                  d_internal_complex_over_wide_f(im, n)),
         ez - ew);
 #else  // D_MATH_FLT_EVAL_WIDE
     // n = c^2 + d^2, exactly as high + low, then one pair again
@@ -812,14 +812,14 @@ d_internal_complex_div_finite_f(
     // the numerator (a + bi)(c - di), each part a pair
     const struct dj_internal_math_pair_f re =
         d_internal_complex_dot_pair_f(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
+                                      z.part[1], w.part[1]);
     const struct dj_internal_math_pair_f im =
         d_internal_complex_dot_pair_f(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
+                                      -z.part[0], w.part[1]);
 
     return d_internal_complex_scaled_by_f(
         d_internal_complex_make_f(d_internal_complex_over_f(re, n),
-                                 d_internal_complex_over_f(im, n)),
+                                  d_internal_complex_over_f(im, n)),
         ez - ew);
 #endif  // D_MATH_FLT_EVAL_WIDE
 }
@@ -875,7 +875,7 @@ d_complex_div_f(
             const float b1 = d_internal_complex_unit_or_zero_f(b);
 
             return d_internal_complex_make_f(inf * ((a1 * c) + (b1 * d)),
-                                            inf * ((b1 * c) - (a1 * d)));
+                                             inf * ((b1 * c) - (a1 * d)));
         }
 
         // a finite _z over an infinite _w
@@ -887,7 +887,7 @@ d_complex_div_f(
             const float d1 = d_internal_complex_unit_or_zero_f(d);
 
             return d_internal_complex_make_f((float)0 * ((a * c1) + (b * d1)),
-                                            (float)0 * ((b * c1) - (a * d1)));
+                                             (float)0 * ((b * c1) - (a * d1)));
         }
 
         // every other: NaNs
@@ -913,7 +913,7 @@ d_complex_add_real_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] + _x,
-                                    _z.part[1]);
+                                     _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -923,7 +923,7 @@ d_complex_sub_real_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] - _x,
-                                    _z.part[1]);
+                                     _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -933,7 +933,7 @@ d_complex_real_sub_f(
 )
 {
     return d_internal_complex_make_f(_x - _z.part[0],
-                                    -_z.part[1]);
+                                     -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -943,7 +943,7 @@ d_complex_mul_real_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] * _x,
-                                    _z.part[1] * _x);
+                                     _z.part[1] * _x);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -953,7 +953,7 @@ d_complex_div_real_f(
 )
 {
     return d_internal_complex_make_f(_z.part[0] / _x,
-                                    _z.part[1] / _x);
+                                     _z.part[1] / _x);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -963,7 +963,7 @@ d_complex_real_div_f(
 )
 {
     return d_complex_div_f(d_internal_complex_make_f(_x, (float)0),
-                          _z);
+                           _z);
 }
 
 // d_complex_equal_f
@@ -1378,8 +1378,10 @@ d_internal_complex_safe_dbl(
     struct dj_complex_dbl _z
 )
 {
-    const double low  = d_internal_math_pow2_dbl((DBL_MIN_EXP / 2) + DBL_MANT_DIG);
-    const double high = d_internal_math_pow2_dbl((DBL_MAX_EXP / 2) - DBL_MANT_DIG);
+    const double low  =
+        d_internal_math_pow2_dbl((DBL_MIN_EXP / 2) + DBL_MANT_DIG);
+    const double high =
+        d_internal_math_pow2_dbl((DBL_MAX_EXP / 2) - DBL_MANT_DIG);
     const double a    = d_internal_complex_abs_dbl(_z.part[0]);
     const double b    = d_internal_complex_abs_dbl(_z.part[1]);
 
@@ -1437,9 +1439,9 @@ d_internal_complex_mul_finite_dbl(
     {
         return d_internal_complex_make_dbl(
             d_internal_complex_dot_dbl(_z.part[0], _w.part[0],
-                                    -_z.part[1], _w.part[1]),
+                                       -_z.part[1], _w.part[1]),
             d_internal_complex_dot_dbl(_z.part[0], _w.part[1],
-                                    _z.part[1], _w.part[0]));
+                                       _z.part[1], _w.part[0]));
     }
 
     {
@@ -1447,13 +1449,15 @@ d_internal_complex_mul_finite_dbl(
         // may underflow in the products, under 2^-2P of the result
         const int ez = d_internal_complex_magnitude_exponent_dbl(_z);
         const int ew = d_internal_complex_magnitude_exponent_dbl(_w);
-        const struct dj_complex_dbl z = d_internal_complex_scaled_by_dbl(_z, -ez);
-        const struct dj_complex_dbl w = d_internal_complex_scaled_by_dbl(_w, -ew);
+        const struct dj_complex_dbl z =
+            d_internal_complex_scaled_by_dbl(_z, -ez);
+        const struct dj_complex_dbl w =
+            d_internal_complex_scaled_by_dbl(_w, -ew);
         const struct dj_complex_dbl p = d_internal_complex_make_dbl(
             d_internal_complex_dot_dbl(z.part[0], w.part[0],
-                                    -z.part[1], w.part[1]),
+                                       -z.part[1], w.part[1]),
             d_internal_complex_dot_dbl(z.part[0], w.part[1],
-                                    z.part[1], w.part[0]));
+                                       z.part[1], w.part[0]));
 
         return d_internal_complex_scaled_by_dbl(p, ez + ew);
     }
@@ -1493,7 +1497,7 @@ d_complex_make_dbl(
 )
 {
     return d_internal_complex_make_dbl(_x,
-                                    _y);
+                                       _y);
 }
 
 // d_complex_real_dbl, d_complex_imag_dbl
@@ -1524,7 +1528,7 @@ d_complex_conj_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0],
-                                    -_z.part[1]);
+                                       -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1550,7 +1554,7 @@ d_complex_neg_dbl(
 )
 {
     return d_internal_complex_make_dbl(-_z.part[0],
-                                    -_z.part[1]);
+                                       -_z.part[1]);
 }
 
 // d_complex_add_dbl, d_complex_sub_dbl
@@ -1562,7 +1566,7 @@ d_complex_add_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] + _w.part[0],
-                                    _z.part[1] + _w.part[1]);
+                                       _z.part[1] + _w.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1572,7 +1576,7 @@ d_complex_sub_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] - _w.part[0],
-                                    _z.part[1] - _w.part[1]);
+                                       _z.part[1] - _w.part[1]);
 }
 
 // d_complex_mul_dbl
@@ -1660,10 +1664,10 @@ d_internal_complex_div_finite_dbl(
     // n = c^2 + d^2, exactly as a long double pair, then one pair again
     const struct dj_internal_math_pair_ldbl cc =
         d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                         (long double)w.part[0]);
+                                           (long double)w.part[0]);
     const struct dj_internal_math_pair_ldbl dd =
         d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                         (long double)w.part[1]);
+                                           (long double)w.part[1]);
     const struct dj_internal_math_pair_ldbl n0 =
         d_internal_math_two_sum_ldbl(cc.high, dd.high);
     const struct dj_internal_math_pair_ldbl n =
@@ -1671,14 +1675,14 @@ d_internal_complex_div_finite_dbl(
     // the numerator (a + bi)(c - di), each part a long double pair
     const struct dj_internal_math_pair_ldbl re =
         d_internal_complex_dot_wide_dbl(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
+                                        z.part[1], w.part[1]);
     const struct dj_internal_math_pair_ldbl im =
         d_internal_complex_dot_wide_dbl(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
+                                        -z.part[0], w.part[1]);
 
     return d_internal_complex_scaled_by_dbl(
         d_internal_complex_make_dbl(d_internal_complex_over_wide_dbl(re, n),
-                                 d_internal_complex_over_wide_dbl(im, n)),
+                                    d_internal_complex_over_wide_dbl(im, n)),
         ez - ew);
 #else  // D_MATH_DBL_EVAL_WIDE
     // n = c^2 + d^2, exactly as high + low, then one pair again
@@ -1693,14 +1697,14 @@ d_internal_complex_div_finite_dbl(
     // the numerator (a + bi)(c - di), each part a pair
     const struct dj_internal_math_pair_dbl re =
         d_internal_complex_dot_pair_dbl(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
+                                        z.part[1], w.part[1]);
     const struct dj_internal_math_pair_dbl im =
         d_internal_complex_dot_pair_dbl(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
+                                        -z.part[0], w.part[1]);
 
     return d_internal_complex_scaled_by_dbl(
         d_internal_complex_make_dbl(d_internal_complex_over_dbl(re, n),
-                                 d_internal_complex_over_dbl(im, n)),
+                                    d_internal_complex_over_dbl(im, n)),
         ez - ew);
 #endif  // D_MATH_DBL_EVAL_WIDE
 }
@@ -1756,7 +1760,7 @@ d_complex_div_dbl(
             const double b1 = d_internal_complex_unit_or_zero_dbl(b);
 
             return d_internal_complex_make_dbl(inf * ((a1 * c) + (b1 * d)),
-                                            inf * ((b1 * c) - (a1 * d)));
+                                               inf * ((b1 * c) - (a1 * d)));
         }
 
         // a finite _z over an infinite _w
@@ -1767,8 +1771,9 @@ d_complex_div_dbl(
             const double c1 = d_internal_complex_unit_or_zero_dbl(c);
             const double d1 = d_internal_complex_unit_or_zero_dbl(d);
 
-            return d_internal_complex_make_dbl((double)0 * ((a * c1) + (b * d1)),
-                                            (double)0 * ((b * c1) - (a * d1)));
+            return d_internal_complex_make_dbl(
+                (double)0 * ((a * c1) + (b * d1)),
+                (double)0 * ((b * c1) - (a * d1)));
         }
 
         // every other: NaNs
@@ -1794,7 +1799,7 @@ d_complex_add_real_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] + _x,
-                                    _z.part[1]);
+                                       _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1804,7 +1809,7 @@ d_complex_sub_real_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] - _x,
-                                    _z.part[1]);
+                                       _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1814,7 +1819,7 @@ d_complex_real_sub_dbl(
 )
 {
     return d_internal_complex_make_dbl(_x - _z.part[0],
-                                    -_z.part[1]);
+                                       -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1824,7 +1829,7 @@ d_complex_mul_real_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] * _x,
-                                    _z.part[1] * _x);
+                                       _z.part[1] * _x);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1834,7 +1839,7 @@ d_complex_div_real_dbl(
 )
 {
     return d_internal_complex_make_dbl(_z.part[0] / _x,
-                                    _z.part[1] / _x);
+                                       _z.part[1] / _x);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1844,7 +1849,7 @@ d_complex_real_div_dbl(
 )
 {
     return d_complex_div_dbl(d_internal_complex_make_dbl(_x, (double)0),
-                          _z);
+                             _z);
 }
 
 // d_complex_equal_dbl
@@ -1968,7 +1973,8 @@ d_internal_complex_two_sum_ldbl(
     long double _b
 )
 {
-    struct dj_internal_math_pair_ldbl result = { (long double)0, (long double)0 };
+    struct dj_internal_math_pair_ldbl result = { (long double)0,
+                                                 (long double)0 };
     const long double high   = _a + _b;
     const long double a_part = high - _b;
     const long double b_part = high - a_part;
@@ -1993,7 +1999,8 @@ d_internal_complex_product_ldbl(
     long double _b
 )
 {
-    struct dj_internal_math_pair_ldbl result = { (long double)0, (long double)0 };
+    struct dj_internal_math_pair_ldbl result = { (long double)0,
+                                                 (long double)0 };
 
 #if D_MATH_LDBL_FMA
     if (D_MATH_RUN_TIME())
@@ -2120,7 +2127,8 @@ d_internal_complex_exponent_ldbl(
 {
     const long double a    = d_internal_complex_abs_ldbl(_x);
     const int lift = (a < LDBL_MIN) ? LDBL_MANT_DIG : 0;
-    const long double v    = (lift > 0) ? (a * d_internal_math_pow2_ldbl(lift)) : a;
+    const long double v    = (lift > 0) ?
+                             (a * d_internal_math_pow2_ldbl(lift)) : a;
 
     return d_internal_math_binade_of_ldbl(v).exponent - lift;
 }
@@ -2177,8 +2185,10 @@ d_internal_complex_safe_ldbl(
     struct dj_complex_ldbl _z
 )
 {
-    const long double low  = d_internal_math_pow2_ldbl((LDBL_MIN_EXP / 2) + LDBL_MANT_DIG);
-    const long double high = d_internal_math_pow2_ldbl((LDBL_MAX_EXP / 2) - LDBL_MANT_DIG);
+    const long double low  =
+        d_internal_math_pow2_ldbl((LDBL_MIN_EXP / 2) + LDBL_MANT_DIG);
+    const long double high =
+        d_internal_math_pow2_ldbl((LDBL_MAX_EXP / 2) - LDBL_MANT_DIG);
     const long double a    = d_internal_complex_abs_ldbl(_z.part[0]);
     const long double b    = d_internal_complex_abs_ldbl(_z.part[1]);
 
@@ -2236,9 +2246,9 @@ d_internal_complex_mul_finite_ldbl(
     {
         return d_internal_complex_make_ldbl(
             d_internal_complex_dot_ldbl(_z.part[0], _w.part[0],
-                                    -_z.part[1], _w.part[1]),
+                                        -_z.part[1], _w.part[1]),
             d_internal_complex_dot_ldbl(_z.part[0], _w.part[1],
-                                    _z.part[1], _w.part[0]));
+                                        _z.part[1], _w.part[0]));
     }
 
     {
@@ -2246,13 +2256,15 @@ d_internal_complex_mul_finite_ldbl(
         // may underflow in the products, under 2^-2P of the result
         const int ez = d_internal_complex_magnitude_exponent_ldbl(_z);
         const int ew = d_internal_complex_magnitude_exponent_ldbl(_w);
-        const struct dj_complex_ldbl z = d_internal_complex_scaled_by_ldbl(_z, -ez);
-        const struct dj_complex_ldbl w = d_internal_complex_scaled_by_ldbl(_w, -ew);
+        const struct dj_complex_ldbl z =
+            d_internal_complex_scaled_by_ldbl(_z, -ez);
+        const struct dj_complex_ldbl w =
+            d_internal_complex_scaled_by_ldbl(_w, -ew);
         const struct dj_complex_ldbl p = d_internal_complex_make_ldbl(
             d_internal_complex_dot_ldbl(z.part[0], w.part[0],
-                                    -z.part[1], w.part[1]),
+                                        -z.part[1], w.part[1]),
             d_internal_complex_dot_ldbl(z.part[0], w.part[1],
-                                    z.part[1], w.part[0]));
+                                        z.part[1], w.part[0]));
 
         return d_internal_complex_scaled_by_ldbl(p, ez + ew);
     }
@@ -2278,7 +2290,8 @@ d_internal_complex_zero_if_nan_ldbl(
     long double _x
 )
 {
-    return (_x != _x) ? d_internal_complex_copysign_ldbl((long double)0, _x) : _x;
+    return (_x != _x) ?
+        d_internal_complex_copysign_ldbl((long double)0, _x) : _x;
 }
 
 // d_complex_make_ldbl
@@ -2292,7 +2305,7 @@ d_complex_make_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_x,
-                                    _y);
+                                        _y);
 }
 
 // d_complex_real_ldbl, d_complex_imag_ldbl
@@ -2323,7 +2336,7 @@ d_complex_conj_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0],
-                                    -_z.part[1]);
+                                        -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2349,7 +2362,7 @@ d_complex_neg_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(-_z.part[0],
-                                    -_z.part[1]);
+                                        -_z.part[1]);
 }
 
 // d_complex_add_ldbl, d_complex_sub_ldbl
@@ -2361,7 +2374,7 @@ d_complex_add_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] + _w.part[0],
-                                    _z.part[1] + _w.part[1]);
+                                        _z.part[1] + _w.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2371,7 +2384,7 @@ d_complex_sub_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] - _w.part[0],
-                                    _z.part[1] - _w.part[1]);
+                                        _z.part[1] - _w.part[1]);
 }
 
 // d_complex_mul_ldbl
@@ -2416,14 +2429,18 @@ d_complex_mul_ldbl(
                                  (d_internal_complex_is_inf_ldbl(b)) );
             const bool w_inf = ( (d_internal_complex_is_inf_ldbl(c)) ||
                                  (d_internal_complex_is_inf_ldbl(d)) );
-            const long double a1 = z_inf ? d_internal_complex_unit_or_zero_ldbl(a)
-                                 : d_internal_complex_zero_if_nan_ldbl(a);
-            const long double b1 = z_inf ? d_internal_complex_unit_or_zero_ldbl(b)
-                                 : d_internal_complex_zero_if_nan_ldbl(b);
-            const long double c1 = w_inf ? d_internal_complex_unit_or_zero_ldbl(c)
-                                 : d_internal_complex_zero_if_nan_ldbl(c);
-            const long double d1 = w_inf ? d_internal_complex_unit_or_zero_ldbl(d)
-                                 : d_internal_complex_zero_if_nan_ldbl(d);
+            const long double a1 = z_inf ?
+                                   d_internal_complex_unit_or_zero_ldbl(a) :
+                                   d_internal_complex_zero_if_nan_ldbl(a);
+            const long double b1 = z_inf ?
+                                   d_internal_complex_unit_or_zero_ldbl(b) :
+                                   d_internal_complex_zero_if_nan_ldbl(b);
+            const long double c1 = w_inf ?
+                                   d_internal_complex_unit_or_zero_ldbl(c) :
+                                   d_internal_complex_zero_if_nan_ldbl(c);
+            const long double d1 = w_inf ?
+                                   d_internal_complex_unit_or_zero_ldbl(d) :
+                                   d_internal_complex_zero_if_nan_ldbl(d);
             const long double inf = d_internal_math_infinity_ldbl();
 
             return d_internal_complex_make_ldbl(
@@ -2467,14 +2484,14 @@ d_internal_complex_div_finite_ldbl(
     // the numerator (a + bi)(c - di), each part a pair
     const struct dj_internal_math_pair_ldbl re =
         d_internal_complex_dot_pair_ldbl(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
+                                         z.part[1], w.part[1]);
     const struct dj_internal_math_pair_ldbl im =
         d_internal_complex_dot_pair_ldbl(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
+                                         -z.part[0], w.part[1]);
 
     return d_internal_complex_scaled_by_ldbl(
         d_internal_complex_make_ldbl(d_internal_complex_over_ldbl(re, n),
-                                 d_internal_complex_over_ldbl(im, n)),
+                                     d_internal_complex_over_ldbl(im, n)),
         ez - ew);
 }
 
@@ -2529,7 +2546,7 @@ d_complex_div_ldbl(
             const long double b1 = d_internal_complex_unit_or_zero_ldbl(b);
 
             return d_internal_complex_make_ldbl(inf * ((a1 * c) + (b1 * d)),
-                                            inf * ((b1 * c) - (a1 * d)));
+                                                inf * ((b1 * c) - (a1 * d)));
         }
 
         // a finite _z over an infinite _w
@@ -2540,8 +2557,9 @@ d_complex_div_ldbl(
             const long double c1 = d_internal_complex_unit_or_zero_ldbl(c);
             const long double d1 = d_internal_complex_unit_or_zero_ldbl(d);
 
-            return d_internal_complex_make_ldbl((long double)0 * ((a * c1) + (b * d1)),
-                                            (long double)0 * ((b * c1) - (a * d1)));
+            return d_internal_complex_make_ldbl(
+                (long double)0 * ((a * c1) + (b * d1)),
+                (long double)0 * ((b * c1) - (a * d1)));
         }
 
         // every other: NaNs
@@ -2567,7 +2585,7 @@ d_complex_add_real_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] + _x,
-                                    _z.part[1]);
+                                        _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2577,7 +2595,7 @@ d_complex_sub_real_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] - _x,
-                                    _z.part[1]);
+                                        _z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2587,7 +2605,7 @@ d_complex_real_sub_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_x - _z.part[0],
-                                    -_z.part[1]);
+                                        -_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2597,7 +2615,7 @@ d_complex_mul_real_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] * _x,
-                                    _z.part[1] * _x);
+                                        _z.part[1] * _x);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2607,7 +2625,7 @@ d_complex_div_real_ldbl(
 )
 {
     return d_internal_complex_make_ldbl(_z.part[0] / _x,
-                                    _z.part[1] / _x);
+                                        _z.part[1] / _x);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2617,7 +2635,7 @@ d_complex_real_div_ldbl(
 )
 {
     return d_complex_div_ldbl(d_internal_complex_make_ldbl(_x, (long double)0),
-                          _z);
+                              _z);
 }
 
 // d_complex_equal_ldbl

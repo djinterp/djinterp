@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/modules/math/c/t_value_boxed.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX
@@ -61,7 +61,8 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/value.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value.h"
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.08
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -108,16 +108,26 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/c/decomp.h"      // the test's K
-#include "../../../../../../inc/djinterp/modules/math/c/elementary.h"  // d_math_sqrt
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_function.hpp"  // det, inv, eig, solve
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"      // the kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/rotation.hpp"  // rotations
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"     // the decimals
-#include "../../../../../../inc/djinterp/modules/math/cpp/quaternion.hpp"     // the face
-#include "./math_tests_expr_qmatrix_refs.h"                                   // the references
+// the test's K
+#include "../../../../../../inc/djinterp/modules/math/c/decomp.h"
+// d_math_sqrt
+#include "../../../../../../inc/djinterp/modules/math/c/elementary.h"
+// the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// det, inv, eig, solve
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_function.hpp"
+// the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"
+// expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// rotations
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/rotation.hpp"
+// the decimals
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"
+// the face
+#include "../../../../../../inc/djinterp/modules/math/cpp/quaternion.hpp"
+// the references
+#include "./math_tests_expr_qmatrix_refs.h"
 
 namespace m  = djinterp::math;
 namespace la = djinterp::math::linalg;
@@ -868,8 +878,8 @@ namespace
     //   the kind's operands in Type, as the generic kernels take them, where
     // the language reaches them through others alone (S387): two complex
     // numbers' product and quotient, and a real one over a complex one,
-    // math::complex's, so complex_number.h's, bit for bit, each holding two parts;
-    // and an operand's value by the parts it holds: a real number, a
+    // math::complex's, so complex_number.h's, bit for bit, each holding two
+    // parts; and an operand's value by the parts it holds: a real number, a
     // complex one, or a quaternion.
     template<typename Type>
     bool
@@ -961,7 +971,8 @@ namespace
                         (d_tests_operand_kinds<long double>()),
                         "the kind's operands: two complex numbers' product "
                         "and quotient, and a real one over a complex one, "
-                        "complex_number.h's, bit for bit, holding two parts; an "
+                        "complex_number.h's, bit for bit, holding two parts; "
+                        "an "
                         "operand's value a real number, a complex one or a "
                         "quaternion by the parts it holds (S387)");
 
@@ -1295,9 +1306,9 @@ namespace
     // nearest there, the kind's operand it is: inv the kernels' on those
     // operands, bit for bit, A inv(A) near I; trace in long double; norm
     // near sqrt(3); eig the dense matrix's; and solve(a, B) of a complex a
-    // and a B holding a quaternion a^-1 b for each b, complex_number.h's quotient where
-    // b is real or complex, quaternion.h's left quotient where it is a
-    // quaternion, bit for bit, in long double, and in float.
+    // and a B holding a quaternion a^-1 b for each b, complex_number.h's
+    // quotient where b is real or complex, quaternion.h's left quotient where
+    // it is a quaternion, bit for bit, in long double, and in float.
     bool
     d_tests_mixed_values()
     {
@@ -1554,14 +1565,16 @@ namespace
                         "in float, double and long double: dot of dense "
                         "vectors the sum from 0 of conj(a_i) b_i, a complex "
                         "vector's elements conjugated as complex numbers; "
-                        "cross in order; each quaternion.h's products, bit for bit; "
+                        "cross in order; each quaternion.h's products, bit for "
+                        "bit; "
                         "norm the root of the parts' squares' sum (S388)");
         D_TESTS_EXPECT( (d_tests_mixed_values()),
                         "a matrix of values holding an inexact element: its "
                         "inverse the kernels' on its elements' operands in "
                         "long double, bit for bit, A inv(A) near I; its "
                         "trace, norm and eig in long double; solve(a, B) of "
-                        "a complex a, complex_number.h's quotients and quaternion.h's left "
+                        "a complex a, complex_number.h's quotients and "
+                        "quaternion.h's left "
                         "quotient, bit for bit, in long double and in float "
                         "(S388, S390)");
         D_TESTS_EXPECT( (d_tests_dense_edges()),
@@ -1889,9 +1902,9 @@ namespace
         const m::quaternion<Type> q = d_tests_q(Type(0.5), Type(-1.25),
                                                 Type(2), Type(0.75));
         const Type                v = norm(m::quaternion<Type>(q.m_x,
-                                                                q.m_y,
-                                                                q.m_z,
-                                                                Type(0)));
+                                                               q.m_y,
+                                                               q.m_z,
+                                                               Type(0)));
         m::complex<Type>          z;
 
         return ( (m::expr_complex_to(m::expr_eig(m::expr_quaternion_of(q))
@@ -1922,8 +1935,8 @@ namespace
 
     // d_tests_dense_triangular
     //   S389 in Type: a dense triangular matrix's eig, upper or lower, its
-    // diagonal's standard eigenvalues, w + |v|i, |v| quaternion.h's norm of v, bit
-    // for bit, by real part.
+    // diagonal's standard eigenvalues, w + |v|i, |v| quaternion.h's norm of v,
+    // bit for bit, by real part.
     template<typename Type>
     bool
     d_tests_dense_triangular()
@@ -1974,7 +1987,8 @@ namespace
         D_TESTS_EXPECT( (d_tests_scalar_eig()),
                         "eig of a quaternion its standard eigenvalue, w + "
                         "|v|i: exact where |v| is rational, the long double "
-                        "nearest otherwise, and in each type quaternion.h's norm "
+                        "nearest otherwise, and in each type quaternion.h's "
+                        "norm "
                         "of v, bit for bit; of a real or complex number "
                         "itself (S390)");
         D_TESTS_EXPECT( (d_tests_same_value("eig([1 + 3jm, 5; 0, 2 - 4km])",
@@ -1992,7 +2006,8 @@ namespace
                                  m::value(D_MATH_VALUE_ERROR_DOMAIN)),
                              D_MATH_VALUE_ERROR_DOMAIN)),
                         "a dense triangular matrix's, in each type, its "
-                        "diagonal's standard eigenvalues, quaternion.h's norm of "
+                        "diagonal's standard eigenvalues, quaternion.h's norm "
+                        "of "
                         "each v, bit for bit; the adjoint's error, where its "
                         "eigenvalues are not each found, passing (S389)");
         d_tests_references();
@@ -2100,7 +2115,7 @@ namespace
         }
 
         d_decomp_sym_eigensystem(k, values, vectors, 4,
-                           ( std::numeric_limits<Type>::epsilon() *
+                                 ( std::numeric_limits<Type>::epsilon() *
                              d_math_sqrt(size) ));
 
         Type q[4] = { vectors[3], vectors[7], vectors[11], vectors[15] };
@@ -2133,9 +2148,9 @@ namespace
     }
 
     // d_tests_dense_rotations
-    //   S391 in Type: rotmat quaternion.h's to_matrix3, bit for bit; rotquat the
-    // nearest rotation's, Bar-Itzhack's, a quaternion of Type, the test's own
-    // bit for bit and within 32 epsilons of q's, unit, w >= 0 (S429); slerp
+    //   S391 in Type: rotmat quaternion.h's to_matrix3, bit for bit; rotquat
+    // the nearest rotation's, Bar-Itzhack's, a quaternion of Type, the test's
+    // own bit for bit and within 32 epsilons of q's, unit, w >= 0 (S429); slerp
     // its slerp of the normalized operands, bit for bit.
     template<typename Type>
     bool
@@ -2310,13 +2325,15 @@ namespace
                              "rotquat([1, 0, 0; 0, 0, -1; 0, 1, 0])")) &&
                         (d_tests_long_double_rotations()),
                         "rotquat exact where the root is rational, w >= 0, "
-                        "rotquat of the identity 1; quaternion.h's in long double "
+                        "rotquat of the identity 1; quaternion.h's in long "
+                        "double "
                         "otherwise, and slerp of exact operands; of a 4 by "
                         "4 its upper left (S391)");
         D_TESTS_EXPECT( (d_tests_dense_rotations<float>(rng)) &&
                         (d_tests_dense_rotations<double>(rng)) &&
                         (d_tests_dense_rotations<long double>(rng)),
-                        "in float, double and long double: rotmat quaternion.h's "
+                        "in float, double and long double: rotmat "
+                        "quaternion.h's "
                         "to_matrix3 and slerp its slerp of the normalized "
                         "operands, bit for bit; rotquat the nearest "
                         "rotation's, Bar-Itzhack's, the test's own bit for "

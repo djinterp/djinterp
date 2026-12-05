@@ -1,39 +1,39 @@
 /*******************************************************************************
 * djinterp [c][math]                                          t_complex_matrix.c
 *
-*   Conformance harness for c/math/complex_matrix.h, all three families and both forms
-* where a function has two. First, the systems of math_tests_complex_matrix_refs.h -
-* Gaussian-integer matrices whose solutions, inverses and determinants are
-* exact, from rationals - each family's determinant, solutions and inverse
-* within a bound of the exact ones, in epsilons times the order times the
-* system's condition number; solve_fast's solution each column LU's bits,
-* solve's refined one (S410) no farther from the exact one than LU's, and the
-* determinant LU's; a singular matrix detected, its inverse and both solutions
-* zero. Then the Hermitian matrices: the eigenvalues the references', in
-* epsilons of |A|_F, ascending, the vectors unitary and A V = V L; both forms
-* alike; and a real symmetric matrix's values decomp.h's sym_eigen's, bit for
-* bit. Then the general path, every matrix of the references: the driver and
-* its pure form alike; each eigenvalue within a bound of the reference, in
-* epsilons times |A|_F times its condition number, ascending by real part then
-* imaginary; each eigenvector unit, its largest entry real and positive, its
-* residual within a bound of the balanced matrix's norm, as LAPACK's backward
-* error is; 2^k A's results 2^k times A's, bit for bit; then the parts:
-* balancing exact, the Hessenberg form zero below the subdiagonal with Q
-* unitary and Q H Q^H the balanced matrix, the Schur form triangular with Z
-* unitary and Z T Z^H the balanced matrix, the Schur vectors eigenvectors of
-* it, each part's two forms alike; and matrices with known answers - order 0,
-* zero, the identity, a triangular matrix at either end of the range, no steps
-* allowed, a NaN and an infinity. The largest measures are printed, family by
-* family. Then the guards, each path the parts take at the range's ends and at
-* nearly singular systems reached on purpose and checked: a complex subdiagonal
-* made real and the values alone without Z, the references'; the exceptional
-* shifts; the vectors' scalings and a vector underflowing; the reflector below
-* the safe minimum; balancing across the range, exactly where no entry passes
-* below the least normal on the way; a subnormal matrix; a Hermitian entry
-* already zero; and the tangent's pure form at run time. From C++14, the
-* eigenvalues, the Hermitian eigenvalues, the refined solution, the inverse,
-* the determinant and the compensated product as constant expressions, for
-* every family, with the bits they have at run time.
+*   Conformance harness for c/math/complex_matrix.h, all three families and both
+* bodies where a function has two. First, the systems of
+* math_tests_complex_matrix_refs.h - Gaussian-integer matrices whose solutions,
+* inverses and determinants are exact, from rationals - each family's
+* determinant, solutions and inverse within a bound of the exact ones, in
+* epsilons times the order times the system's condition number; solve_fast's
+* solution each column LU's bits, solve's refined one (S410) no farther from the
+* exact one than LU's, and the determinant LU's; a singular matrix detected, its
+* inverse and both solutions zero. Then the Hermitian matrices: the eigenvalues
+* the references', in epsilons of |A|_F, ascending, the vectors unitary and A V
+* = V L; both bodies alike; and a real symmetric matrix's values decomp.h's
+* sym_eigen's, bit for bit. Then the general path, every matrix of the
+* references: the driver and its pure body alike; each eigenvalue within a bound
+* of the reference, in epsilons times |A|_F times its condition number,
+* ascending by real part then imaginary; each eigenvector unit, its largest
+* entry real and positive, its residual within a bound of the balanced matrix's
+* norm, as LAPACK's backward error is; 2^k A's results 2^k times A's, bit for
+* bit; then the parts: balancing exact, the Hessenberg form zero below the
+* subdiagonal with Q unitary and Q H Q^H the balanced matrix, the Schur form
+* triangular with Z unitary and Z T Z^H the balanced matrix, the Schur vectors
+* eigenvectors of it, each part's two bodies alike; and matrices with known
+* answers - order 0, zero, the identity, a triangular matrix at either end of
+* the range, no steps allowed, a NaN and an infinity. The largest measures are
+* printed, family by family. Then the guards, each path the parts take at the
+* range's ends and at nearly singular systems reached on purpose and checked: a
+* complex subdiagonal made real and the values alone without Z, the references';
+* the exceptional shifts; the vectors' scalings and a vector underflowing; the
+* reflector below the safe minimum; balancing across the range, exactly where no
+* entry passes below the least normal on the way; a subnormal matrix; a
+* Hermitian entry already zero; and the tangent's pure body at run time. From
+* C++14, the eigenvalues, the Hermitian eigenvalues, the refined solution, the
+* inverse, the determinant and the compensated product as constant expressions,
+* for every family, with the bits they have at run time.
 *
 *   Where the build fuses a multiply and an add written apart - gcc in its GNU
 * modes on a target with the instruction, clang under -ffp-contract=fast
@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/modules/math/c/t_complex_matrix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_EPSILON ... LDBL_MIN, the families' limits
@@ -57,10 +57,14 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"     // unit under test
-#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // d_math_decimal_to_ld
-#include "../../../../../inc/djinterp/modules/math/c/decomp.h"   // d_decomp_*_sym_eigen
-#include "../../../../../inc/djinterp/modules/math/c/self_test.h" // d_math_formulas_fuse
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"
+// d_math_decimal_to_ld
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"
+// d_decomp_*_sym_eigen
+#include "../../../../../inc/djinterp/modules/math/c/decomp.h"
+// d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"
 // tests
 #include "./math_tests_complex_matrix_refs.h"  // g_cmat_cases, g_cmat_systems
 
@@ -154,8 +158,8 @@ d_tests_text(
 // similarities. 2^SHIFT scales a matrix within the family's range; BIG is
 // its largest power of two and SMALL its smallest normal number.
 #define D_TESTS_COMPLEX_MATRIX_FAMILY(T, S, EPS, EMAX, SHIFT, BIG, SMALL,      \
-                            SOLVE_BOUND, HERM_BOUND, VALUE_BOUND,              \
-                            VECTOR_BOUND, SCHUR_BOUND)                         \
+                                      SOLVE_BOUND, HERM_BOUND, VALUE_BOUND,    \
+                                      VECTOR_BOUND, SCHUR_BOUND)               \
 static long double g_worst_solve_##S  = 0.0L;                                  \
 static long double g_worst_herm_##S   = 0.0L;                                  \
 static long double g_worst_value_##S  = 0.0L;                                  \
@@ -187,7 +191,7 @@ d_tests_entry_##S(int _k)                                                      \
 {                                                                              \
     const struct dj_tests_complex_matrix_entry* e = &g_cmat_entries[_k];       \
     return d_complex_make_##S((T)d_tests_point(e->rm, e->re),                  \
-                             (T)d_tests_point(e->im, e->ie));                  \
+                              (T)d_tests_point(e->im, e->ie));                 \
 }                                                                              \
                                                                                \
 /* |_z - _w|, _w the reference at _k, in long double */                        \
@@ -284,7 +288,8 @@ d_tests_similar_##S(const struct dj_complex_##S* _x,                           \
 static long double                                                             \
 d_tests_residual_##S(const struct dj_complex_##S* _a, size_t _n,               \
                      const struct dj_complex_##S* _v, size_t _col,             \
-                     struct dj_complex_##S _l, const T* _s, long double _norm_b) \
+                     struct dj_complex_##S _l, const T* _s,                    \
+                     long double _norm_b)                                      \
 {                                                                              \
     long double r2 = 0.0L, v2 = 0.0L;                                          \
     const long double lr = (long double)_l.part[0];                            \
@@ -368,7 +373,8 @@ d_tests_systems_##S(void)                                                      \
         }                                                                      \
         D_TESTS_EXPECT(ok, #S " solve_fast: true, each column LU's, bit for "  \
                               "bit");                                          \
-        D_TESTS_EXPECT(d_complex_matrix_solve_##S(xr, scratch, pivots, a, b, n, 2), \
+        D_TESTS_EXPECT(d_complex_matrix_solve_##S(xr, scratch, pivots, a, b,   \
+                                                  n, 2),                       \
                        #S " solve: true");                                     \
         for (i = 0; i < 2 * n; ++i)                                            \
         {                                                                      \
@@ -417,7 +423,8 @@ d_tests_systems_##S(void)                                                      \
         const double ent[9][2] = { { 4, 0 }, { 0, 2 }, { 8, 0 },               \
                                    { 2, 0 }, { 1, 1 }, { 2, 0 },               \
                                    { 2, 0 }, { 0.5, 1 }, { 3, 0 } };           \
-        struct dj_complex_##S a[9], b[6], x[6], xr[6], inv[9], scratch[21], det; \
+        struct dj_complex_##S a[9], b[6], x[6], xr[6], inv[9], scratch[21],    \
+            det;                                                               \
         T sign = (T)0;                                                         \
         size_t perm[3];                                                        \
         bool ok;                                                               \
@@ -472,8 +479,10 @@ d_tests_hermitian_##S(void)                                                    \
                 ((i / n) == (i % n)) ? (T)1 : (T)0, (T)0);                     \
         }                                                                      \
         norm = d_tests_cfro_##S(a, n * n);                                     \
-        d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, n, eps * (T)norm); \
-        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(wc, valc, vecc, n, eps * (T)norm); \
+        d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, n,             \
+                                                   eps * (T)norm);             \
+        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(              \
+            wc, valc, vecc, n, eps * (T)norm);                                 \
         for (i = 0; i < n; ++i) ok = ok && d_tests_same_##S(val[i], valc[i]);  \
         for (i = 0; i < n * n; ++i)                                            \
             ok = ok && d_tests_csame_##S(vec[i], vecc[i]);                     \
@@ -549,9 +558,11 @@ d_tests_hermitian_##S(void)                                                    \
             vec[i] = vecc[i] = d_complex_make_##S(sv[i], (T)0);                \
         }                                                                      \
         fro = d_math_sqrt_##S(fro);                                            \
-        d_internal_decomp_sym_eigensystem_pure_##S(sw, sval, sv, n, eps * fro);            \
+        d_internal_decomp_sym_eigensystem_pure_##S(sw, sval, sv, n,            \
+                                                   eps * fro);                 \
         d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, n, eps * fro); \
-        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(wc, valc, vecc, n, eps * fro); \
+        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(              \
+            wc, valc, vecc, n, eps * fro);                                     \
         for (i = 0; i < n; ++i)                                                \
             ok = ok && d_tests_same_##S(val[i], sval[i]) &&                    \
                  d_tests_same_##S(valc[i], sval[i]);                           \
@@ -562,7 +573,7 @@ d_tests_hermitian_##S(void)                                                    \
     return;                                                                    \
 }                                                                              \
                                                                                \
-/* the general path, both forms, on a copy of _a; whether they agree */        \
+/* the general path, both bodies, on a copy of _a; whether they agree */       \
 static bool                                                                    \
 d_tests_eigensystem_both_##S(const struct dj_complex_##S* _a, size_t _n,       \
                        struct dj_complex_##S* _v, struct dj_complex_##S* _x,   \
@@ -574,8 +585,10 @@ d_tests_eigensystem_both_##S(const struct dj_complex_##S* _a, size_t _n,       \
     bool ok2, same;                                                            \
     memcpy(w1, _a, sizeof(w1[0]) * _n * _n);                                   \
     memcpy(w2, _a, sizeof(w2[0]) * _n * _n);                                   \
-    *_ok = d_complex_matrix_eigensystem_##S(w1, _n, _v, _x, k1, r1, p1, _max_iter, (T)0); \
-    ok2 = d_internal_complex_matrix_eigensystem_pure_##S(w2, _n, v2, x2, k2, r2, p2, _max_iter, (T)0); \
+    *_ok = d_complex_matrix_eigensystem_##S(w1, _n, _v, _x, k1, r1, p1,        \
+                                            _max_iter, (T)0);                  \
+    ok2 = d_internal_complex_matrix_eigensystem_pure_##S(                      \
+        w2, _n, v2, x2, k2, r2, p2, _max_iter, (T)0);                          \
     same = (*_ok == ok2);                                                      \
     for (i = 0; i < _n; ++i) same = same && d_tests_csame_##S(_v[i], v2[i]);   \
     for (i = 0; i < _n * _n; ++i)                                              \
@@ -604,7 +617,7 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
     norm = d_tests_cfro_##S(a, n * n);                                         \
     if (norm == 0.0L) norm = 1.0L;                                             \
                                                                                \
-    /* the driver, both forms */                                               \
+    /* the driver, both bodies */                                              \
     D_TESTS_EXPECT(d_tests_eigensystem_both_##S(a, n, v, x, &conv, 1000u),     \
                    #S " eigen_c is eigen, bit for bit");                       \
     D_TESTS_EXPECT(conv, #S " eigen: converged");                              \
@@ -642,12 +655,13 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
                    #S " eigen: each eigenvalue the reference's, to its "       \
                       "condition");                                            \
                                                                                \
-    /* the balancing, both forms: exact, X^-1 A X with X = P D the */          \
+    /* the balancing, both bodies: exact, X^-1 A X with X = P D the */         \
     /* balancing undone on the identity                            */          \
     memcpy(b, a, sizeof(a[0]) * n * n);                                        \
     memcpy(bc, a, sizeof(a[0]) * n * n);                                       \
     d_complex_matrix_balance_##S(b, n, perm, scale, &ilo, &ihi);               \
-    d_internal_complex_matrix_balance_pure_##S(bc, n, permc, scalec, &iloc, &ihic);        \
+    d_internal_complex_matrix_balance_pure_##S(bc, n, permc, scalec, &iloc,    \
+                                               &ihic);                         \
     ok = (ilo == iloc) && (ihi == ihic);                                       \
     for (i = 0; i < n; ++i)                                                    \
         ok = ok && (perm[i] == permc[i]) &&                                    \
@@ -741,14 +755,14 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
                            "vectors, bit for bit");                            \
     }                                                                          \
                                                                                \
-    /* the Hessenberg form of the balanced matrix, both forms */               \
+    /* the Hessenberg form of the balanced matrix, both bodies */              \
     memcpy(h, b, sizeof(b[0]) * n * n);                                        \
     memcpy(hc, b, sizeof(b[0]) * n * n);                                       \
     for (i = 0; i < n * n; ++i)                                                \
         q[i] = qc[i] = d_complex_make_##S(((i / n) == (i % n)) ? (T)1 : (T)0,  \
-                                         (T)0);                                \
+                                          (T)0);                               \
     d_complex_matrix_hessenberg_q_##S(h, n, ilo, ihi, q);                      \
-    d_internal_complex_matrix_hessenberg_q_pure_##S(hc, n, ilo, ihi, qc);                  \
+    d_internal_complex_matrix_hessenberg_q_pure_##S(hc, n, ilo, ihi, qc);      \
     ok = true;                                                                 \
     for (i = 0; i < n * n; ++i)                                                \
         ok = ok && d_tests_csame_##S(h[i], hc[i]) &&                           \
@@ -768,13 +782,14 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
     D_TESTS_EXPECT(ok && (worst <= (long double)SCHUR_BOUND),                  \
                    #S " hessenberg_q: zero below, Q unitary, Q H Q^H B");      \
                                                                                \
-    /* the Schur form, both forms: triangular, its diagonal the values */      \
+    /* the Schur form, both bodies: triangular, its diagonal the values */     \
     memcpy(t, h, sizeof(h[0]) * n * n);                                        \
     memcpy(tc, h, sizeof(h[0]) * n * n);                                       \
     memcpy(z, q, sizeof(q[0]) * n * n);                                        \
     memcpy(zc, q, sizeof(q[0]) * n * n);                                       \
     ok  = d_complex_matrix_schur_##S(t, n, ilo, ihi, z, sval, 1000u, (T)0);    \
-    okc = d_internal_complex_matrix_schur_pure_##S(tc, n, ilo, ihi, zc, svalc, 1000u, (T)0); \
+    okc = d_internal_complex_matrix_schur_pure_##S(tc, n, ilo, ihi, zc, svalc, \
+                                                   1000u, (T)0);               \
     okc = (ok == okc);                                                         \
     for (i = 0; i < n * n; ++i)                                                \
         okc = okc && d_tests_csame_##S(t[i], tc[i]) &&                         \
@@ -798,11 +813,11 @@ d_tests_general_case_##S(const struct dj_tests_complex_matrix_case* _c)        \
                    #S " schur: triangular, its diagonal the values, Z "        \
                       "unitary, Z T Z^H B");                                   \
                                                                                \
-    /* the Schur vectors, both forms: eigenvectors of B */                     \
+    /* the Schur vectors, both bodies: eigenvectors of B */                    \
     memcpy(vr, z, sizeof(z[0]) * n * n);                                       \
     memcpy(vrc, z, sizeof(z[0]) * n * n);                                      \
     d_complex_matrix_schur_vectors_##S(t, n, vr, xs, nm);                      \
-    d_internal_complex_matrix_schur_vectors_pure_##S(t, n, vrc, xsc, nmc);                 \
+    d_internal_complex_matrix_schur_vectors_pure_##S(t, n, vrc, xsc, nmc);     \
     ok = true;                                                                 \
     for (i = 0; i < n * n; ++i) ok = ok && d_tests_csame_##S(vr[i], vrc[i]);   \
     D_TESTS_EXPECT(ok, #S " schur_vectors_c is schur_vectors, bit for bit");   \
@@ -847,11 +862,12 @@ d_tests_general_##S(void)                                                      \
         big2[3] = d_complex_make_##S(-BIG, (T)0);                              \
         for (i = 0; i < 4; ++i)                                                \
             tiny2[i] = d_complex_make_##S(big2[i].part[0] / BIG * SMALL,       \
-                                         big2[i].part[1] / BIG * SMALL);       \
+                                          big2[i].part[1] / BIG * SMALL);      \
                                                                                \
         ok = d_tests_eigensystem_both_##S(zero3, 0, v, x, &conv, 1000u);       \
         D_TESTS_EXPECT(ok && conv, #S " eigen: order 0, nothing to find");     \
-        ok = d_tests_eigensystem_both_##S(zero3, 3, v, x, &conv, 1000u) && conv; \
+        ok = d_tests_eigensystem_both_##S(zero3, 3, v, x, &conv, 1000u) &&     \
+             conv;                                                             \
         for (i = 0; i < 3; ++i)                                                \
             ok = ok && (v[i].part[0] == (T)0) && (v[i].part[1] == (T)0);       \
         for (i = 0; i < 9; ++i) ok = ok && d_tests_csame_##S(x[i], id3[i]);    \
@@ -862,11 +878,13 @@ d_tests_general_##S(void)                                                      \
             ok = ok && (v[i].part[0] == (T)1) && (v[i].part[1] == (T)0);       \
         for (i = 0; i < 9; ++i) ok = ok && d_tests_csame_##S(x[i], id3[i]);    \
         D_TESTS_EXPECT(ok, #S " eigen: the identity, exactly");                \
-        ok = d_tests_eigensystem_both_##S(big2, 2, v, x, &conv, 1000u) && conv && \
+        ok = d_tests_eigensystem_both_##S(big2, 2, v, x, &conv, 1000u) &&      \
+        conv &&                                                                \
              (v[0].part[0] == -BIG) && (v[0].part[1] == (T)0) &&               \
              (v[1].part[0] == BIG) && (v[1].part[1] == BIG);                   \
         D_TESTS_EXPECT(ok, #S " eigen: the largest power of two, exactly");    \
-        ok = d_tests_eigensystem_both_##S(tiny2, 2, v, x, &conv, 1000u) && conv && \
+        ok = d_tests_eigensystem_both_##S(tiny2, 2, v, x, &conv, 1000u) &&     \
+        conv &&                                                                \
              (v[0].part[0] == -SMALL) && (v[0].part[1] == (T)0) &&             \
              (v[1].part[0] == SMALL) && (v[1].part[1] == SMALL);               \
         D_TESTS_EXPECT(ok, #S " eigen: the smallest normal, exactly");         \
@@ -878,14 +896,16 @@ d_tests_general_##S(void)                                                      \
                                      "converged, NaN vectors");                \
         memcpy(bad, id3, sizeof(bad));                                         \
         bad[5].part[1] = d_internal_math_nan_##S();                            \
-        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) && !conv; \
+        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) &&       \
+             !conv;                                                            \
         for (i = 0; i < 3; ++i)                                                \
             ok = ok && (v[i].part[0] != v[i].part[0]) &&                       \
                  (v[i].part[1] != v[i].part[1]);                               \
         for (i = 0; i < 9; ++i) ok = ok && (x[i].part[0] != x[i].part[0]);     \
         D_TESTS_EXPECT(ok, #S " eigen: a NaN, every result NaN, flagged");     \
         bad[5].part[1] = -(T)HUGE_VAL;                                         \
-        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) && !conv && \
+        ok = d_tests_eigensystem_both_##S(bad, 3, v, x, &conv, 1000u) &&       \
+        !conv &&                                                               \
              (v[1].part[0] != v[1].part[0]);                                   \
         D_TESTS_EXPECT(ok, #S " eigen: an infinity, every result NaN, "        \
                            "flagged");                                         \
@@ -897,32 +917,33 @@ d_tests_general_##S(void)                                                      \
 D_TESTS_COMPLEX_MATRIX_FAMILY(float,       f,    FLT_EPSILON,  FLT_MAX_EXP,  30,
                     d_internal_math_pow2_f(FLT_MAX_EXP - 1),     FLT_MIN,
                     2, 32, 32, 32, 8)
-D_TESTS_COMPLEX_MATRIX_FAMILY(double,      dbl,  DBL_EPSILON,  DBL_MAX_EXP,  300,
-                    d_internal_math_pow2_dbl(DBL_MAX_EXP - 1),   DBL_MIN,
-                    2, 32, 32, 32, 8)
-D_TESTS_COMPLEX_MATRIX_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MAX_EXP, 3000,
-                    d_internal_math_pow2_ldbl(LDBL_MAX_EXP - 1), LDBL_MIN,
-                    2, 32, 32, 32, 8)
+D_TESTS_COMPLEX_MATRIX_FAMILY(double,      dbl,  DBL_EPSILON,  DBL_MAX_EXP,
+                              300, d_internal_math_pow2_dbl(DBL_MAX_EXP - 1),
+                              DBL_MIN, 2, 32, 32, 32, 8)
+D_TESTS_COMPLEX_MATRIX_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MAX_EXP,
+                              3000, d_internal_math_pow2_ldbl(LDBL_MAX_EXP - 1),
+                              LDBL_MIN, 2, 32, 32, 32, 8)
 
 // D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY
 //   stamps, for one family, d_tests_cguard_<S>: the paths zgeev's parts
 // take at the range's ends and at nearly singular systems, each reached on
 // purpose and checked - the parts of order 0, hypot3 of zeros and of an
 // infinity, a subnormal matrix, a Hermitian entry already zero and the
-// tangent's pure form at run time, the reflector below the safe minimum, a
+// tangent's pure body at run time, the reflector below the safe minimum, a
 // complex subdiagonal made real and the values alone without Z, matrices
 // found to need the exceptional shifts, the vectors' scalings and a vector
 // underflowing, and balancing across the range. TMIN is the family's least
 // normal number, EMAX its largest exponent and VALUE_BOUND
 // D_TESTS_COMPLEX_MATRIX_FAMILY's.
-#define D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(T, S, EPS, TMIN, EMAX, VALUE_BOUND) \
+#define D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(T, S, EPS, TMIN, EMAX,             \
+                                            VALUE_BOUND)                       \
 static struct dj_complex_##S                                                   \
 d_tests_c_##S(T _r, T _i)                                                      \
 {                                                                              \
     return d_complex_make_##S(_r, _i);                                         \
 }                                                                              \
                                                                                \
-/* the complex Hessenberg n-by-n _h's Schur form, both forms, with Z  */       \
+/* the complex Hessenberg n-by-n _h's Schur form, both bodies, with Z  */      \
 /* from the identity: alike, converged, upper triangular, its values  */       \
 /* its diagonal, Z unitary and Z T Z^H _h to 8 n epsilons             */       \
 static bool                                                                    \
@@ -938,7 +959,8 @@ d_tests_cguard_schur_##S(const struct dj_complex_##S* _h, size_t _n)           \
         z[i] = zc[i] = d_tests_c_##S(((i / _n) == (i % _n)) ? (T)1 : (T)0,     \
                                      (T)0);                                    \
     ok  = d_complex_matrix_schur_##S(t, _n, 0, _n - 1, z, v, 1000u, (T)0);     \
-    okc = d_internal_complex_matrix_schur_pure_##S(tc, _n, 0, _n - 1, zc, vc, 1000u, (T)0); \
+    okc = d_internal_complex_matrix_schur_pure_##S(tc, _n, 0, _n - 1, zc, vc,  \
+                                                   1000u, (T)0);               \
     form = (ok == okc);                                                        \
     for (i = 0; i < _n * _n; ++i)                                              \
         form = form && d_tests_csame_##S(t[i], tc[i]) &&                       \
@@ -960,7 +982,7 @@ d_tests_cguard_schur_##S(const struct dj_complex_##S* _h, size_t _n)           \
     return form && ok && (worst <= 8.0L);                                      \
 }                                                                              \
                                                                                \
-/* the upper triangular n-by-n _t's eigenvectors, both forms, Z the */         \
+/* the upper triangular n-by-n _t's eigenvectors, both bodies, Z the */        \
 /* identity: alike, and each one's residual within 32 epsilons of   */         \
 /* |T|_F                                                            */         \
 static bool                                                                    \
@@ -976,7 +998,7 @@ d_tests_cguard_vectors_##S(const struct dj_complex_##S* _t, size_t _n)         \
                                        (T)0);                                  \
     for (i = 0; i < _n; ++i) ones[i] = (T)1;                                   \
     d_complex_matrix_schur_vectors_##S(_t, _n, vr, x, nm);                     \
-    d_internal_complex_matrix_schur_vectors_pure_##S(_t, _n, vrc, xc, nmc);                \
+    d_internal_complex_matrix_schur_vectors_pure_##S(_t, _n, vrc, xc, nmc);    \
     for (i = 0; i < _n * _n; ++i) ok = ok && d_tests_csame_##S(vr[i], vrc[i]); \
     for (k = 0; k < _n; ++k)                                                   \
     {                                                                          \
@@ -988,7 +1010,7 @@ d_tests_cguard_vectors_##S(const struct dj_complex_##S* _t, size_t _n)         \
     return ok && (worst <= 32.0L);                                             \
 }                                                                              \
                                                                                \
-/* the complex reflector of (alpha, x), both forms: alike, beta real, */       \
+/* the complex reflector of (alpha, x), both bodies: alike, beta real, */      \
 /* and H^H (alpha, x) beta e1 to 4 epsilons of |(alpha, x)|, in units */       \
 /* of TMIN                                                            */       \
 static bool                                                                    \
@@ -1004,7 +1026,7 @@ d_tests_cguard_reflector_##S(struct dj_complex_##S _alpha,                     \
     memcpy(x, _x, sizeof(x[0]) * _count);                                      \
     memcpy(x2, _x, sizeof(x2[0]) * _count);                                    \
     tau  = d_internal_complex_matrix_reflector_##S(&al, x, _count, 1);         \
-    tau2 = d_internal_complex_matrix_reflector_pure_##S(&al2, x2, _count, 1);     \
+    tau2 = d_internal_complex_matrix_reflector_pure_##S(&al2, x2, _count, 1);  \
     ok = d_tests_csame_##S(tau, tau2) && d_tests_csame_##S(al, al2) &&         \
          (al.part[1] == (T)0);                                                 \
     for (i = 0; i < _count; ++i) ok = ok && d_tests_csame_##S(x[i], x2[i]);    \
@@ -1053,7 +1075,7 @@ d_tests_crescale_##S(long double _x, long double _up, long double _down)       \
     return _x * (_up / _down);                                                 \
 }                                                                              \
                                                                                \
-/* the complex n-by-n _a balanced, both forms: alike; X = P D, the   */        \
+/* the complex n-by-n _a balanced, both bodies: alike; X = P D, the   */       \
 /* balancing undone on the identity, one entry in each row and       */        \
 /* column; rows below ihi and columns above ilo triangular; and each */        \
 /* part of B D^-1 P^T A P D's exactly where _exact, else, as zgebal  */        \
@@ -1070,7 +1092,8 @@ d_tests_cguard_balance_##S(const struct dj_complex_##S* _a, size_t _n,         \
     memcpy(b, _a, sizeof(b[0]) * _n * _n);                                     \
     memcpy(bc, _a, sizeof(bc[0]) * _n * _n);                                   \
     d_complex_matrix_balance_##S(b, _n, perm, scale, &ilo, &ihi);              \
-    d_internal_complex_matrix_balance_pure_##S(bc, _n, permc, scalec, &iloc, &ihic);       \
+    d_internal_complex_matrix_balance_pure_##S(bc, _n, permc, scalec, &iloc,   \
+                                               &ihic);                         \
     ok = (ilo == iloc) && (ihi == ihic) && (ilo <= ihi) && (ihi < _n);         \
     for (i = 0; i < _n; ++i)                                                   \
         ok = ok && (perm[i] == permc[i]) &&                                    \
@@ -1129,22 +1152,26 @@ d_tests_cguard_##S(void)                                                       \
         size_t perm[1], ilo = 7, ihi = 7, iloc = 7, ihic = 7;                  \
         a[0] = d_tests_c_##S((T)0, (T)0);                                      \
         d_complex_matrix_balance_##S(a, 0, perm, scale, &ilo, &ihi);           \
-        d_internal_complex_matrix_balance_pure_##S(a, 0, perm, scale, &iloc, &ihic);       \
+        d_internal_complex_matrix_balance_pure_##S(a, 0, perm, scale, &iloc,   \
+                                                   &ihic);                     \
         d_complex_matrix_balance_back_##S(a, 0, 0, perm, scale, 0, 0);         \
         d_complex_matrix_schur_vectors_##S(a, 0, a, x, nm);                    \
-        d_internal_complex_matrix_schur_vectors_pure_##S(a, 0, a, x, nm);                  \
+        d_internal_complex_matrix_schur_vectors_pure_##S(a, 0, a, x, nm);      \
         ok = (ilo == 0) && (ihi == 0) && (iloc == 0) && (ihic == 0) &&         \
              d_complex_matrix_schur_##S(a, 0, 0, 0, a, v, 10u, (T)0) &&        \
-             d_internal_complex_matrix_schur_pure_##S(a, 0, 0, 0, a, v, 10u, (T)0) &&      \
+             d_internal_complex_matrix_schur_pure_##S(a, 0, 0, 0, a, v, 10u,   \
+                                                      (T)0) &&                 \
              (a[0].part[0] == (T)0) && (a[0].part[1] == (T)0);                 \
         D_TESTS_EXPECT(ok, #S " balance, balance_back, schur, "                \
                            "schur_vectors: order 0, nothing to do");           \
-        ok = (d_internal_complex_matrix_hypot3_##S((T)0, (T)0, (T)0) == (T)0) && \
-             (d_internal_complex_matrix_hypot3_pure_##S((T)0, (T)0, (T)0) == (T)0) && \
-             (d_internal_complex_matrix_hypot3_##S((T)1, -(T)HUGE_VAL, (T)2) == \
-              (T)HUGE_VAL) &&                                                  \
-             (d_internal_complex_matrix_hypot3_pure_##S((T)1, -(T)HUGE_VAL, (T)2) == \
-              (T)HUGE_VAL);                                                    \
+        ok = (d_internal_complex_matrix_hypot3_##S((T)0, (T)0, (T)0) ==        \
+              (T)0) &&                                                         \
+             (d_internal_complex_matrix_hypot3_pure_##S((T)0, (T)0, (T)0) ==   \
+              (T)0) &&                                                         \
+             (d_internal_complex_matrix_hypot3_##S((T)1, -(T)HUGE_VAL,         \
+                                                   (T)2) == (T)HUGE_VAL) &&    \
+             (d_internal_complex_matrix_hypot3_pure_##S((T)1, -(T)HUGE_VAL,    \
+                                                        (T)2) == (T)HUGE_VAL); \
         D_TESTS_EXPECT(ok, #S " hypot3: of zeros 0, of an infinity "           \
                            "infinite");                                        \
     }                                                                          \
@@ -1179,8 +1206,8 @@ d_tests_cguard_##S(void)                                                       \
                            "vectors");                                         \
     }                                                                          \
                                                                                \
-    /* a Hermitian matrix with an entry already zero, both forms; the */       \
-    /* tangent past 2^(EMAX/2), the pure form at run time               */       \
+    /* a Hermitian matrix with an entry already zero, both bodies; the */      \
+    /* tangent past 2^(EMAX/2), the pure body at run time               */     \
     {                                                                          \
         struct dj_complex_##S w[9], w2[9], vec[9], vec2[9];                    \
         T val[3], val2[3];                                                     \
@@ -1198,7 +1225,8 @@ d_tests_cguard_##S(void)                                                       \
         w[6] = d_tests_c_##S((T)1, (T)-1);                                     \
         memcpy(w2, w, sizeof(w));                                              \
         d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, 3, (T)0);      \
-        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(w2, val2, vec2, 3, (T)0); \
+        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(              \
+            w2, val2, vec2, 3, (T)0);                                          \
         ok = true;                                                             \
         for (i = 0; i < 3; ++i)                                                \
         {                                                                      \
@@ -1210,7 +1238,7 @@ d_tests_cguard_##S(void)                                                       \
         }                                                                      \
         for (i = 0; i < 9; ++i) ok = ok && d_tests_csame_##S(vec[i], vec2[i]); \
         D_TESTS_EXPECT(ok, #S " hermitian_eigen: an entry already zero, "      \
-                           "both forms");                                      \
+                           "both bodies");                                     \
         w[0] = w2[0] = d_tests_c_##S((T)1, (T)0);                              \
         w[1] = w2[1] = d_tests_c_##S((T)0, e);                                 \
         w[2] = w2[2] = d_tests_c_##S((T)0, -e);                                \
@@ -1218,12 +1246,13 @@ d_tests_cguard_##S(void)                                                       \
         for (i = 0; i < 4; ++i)                                                \
             vec[i] = vec2[i] = d_tests_c_##S((T)((i % 3) == 0), (T)0);         \
         d_complex_matrix_hermitian_eigensystem_##S(w, val, vec, 2, (T)0);      \
-        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(w2, val2, vec2, 2, (T)0); \
+        d_internal_complex_matrix_hermitian_eigensystem_pure_##S(              \
+            w2, val2, vec2, 2, (T)0);                                          \
         ok = (val[0] == (T)1) && (val[1] == (T)2);                             \
         for (i = 0; i < 2; ++i) ok = ok && d_tests_same_##S(val[i], val2[i]);  \
         for (i = 0; i < 4; ++i) ok = ok && d_tests_csame_##S(vec[i], vec2[i]); \
         D_TESTS_EXPECT(ok, #S " hermitian_eigen_c: the tangent past "          \
-                           "2^(EMAX/2), the plain form's bits");               \
+                           "2^(EMAX/2), the plain name's bits");               \
     }                                                                          \
                                                                                \
     /* the reflector of entries below the safe minimum */                      \
@@ -1276,9 +1305,11 @@ d_tests_cguard_##S(void)                                                       \
                     : d_tests_c_##S(x.part[1], -x.part[0]);                    \
             }                                                                  \
         memcpy(h2, hd, sizeof(hd[0]) * n * n);                                 \
-        conv  = d_complex_matrix_schur_##S(h2, n, 0, n - 1, NULL, v, 1000u, (T)0); \
+        conv  = d_complex_matrix_schur_##S(h2, n, 0, n - 1, NULL, v, 1000u,    \
+                                           (T)0);                              \
         memcpy(h2, hd, sizeof(hd[0]) * n * n);                                 \
-        conv2 = d_internal_complex_matrix_schur_pure_##S(h2, n, 0, n - 1, NULL, v2, 1000u, (T)0); \
+        conv2 = d_internal_complex_matrix_schur_pure_##S(                      \
+            h2, n, 0, n - 1, NULL, v2, 1000u, (T)0);                           \
         same = conv && conv2;                                                  \
         for (i = 0; i < n; ++i) same = same && d_tests_csame_##S(v[i], v2[i]); \
         for (i = 0; i < n; ++i) used[i] = false;                               \
@@ -1411,11 +1442,11 @@ d_tests_cguard_##S(void)                                                       \
 }
 
 D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(float,       f,    FLT_EPSILON,  FLT_MIN,
-                          FLT_MAX_EXP,  32)
+                                    FLT_MAX_EXP,  32)
 D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(double,      dbl,  DBL_EPSILON,  DBL_MIN,
-                          DBL_MAX_EXP,  32)
+                                    DBL_MAX_EXP,  32)
 D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MIN,
-                          LDBL_MAX_EXP, 32)
+                                    LDBL_MAX_EXP, 32)
 
 
 //==============================================================================
@@ -1426,13 +1457,13 @@ D_TESTS_COMPLEX_MATRIX_GUARD_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MIN,
       (__cplusplus >= 201402L) )
 
 // D_TESTS_COMPLEX_MATRIX_CONSTANT
-//   stamps, for one family, d_complex_matrix_<S>_eigen_c of a 2-by-2 matrix (one of
-// order 3 takes clang past its million steps of constant evaluation),
-// d_complex_matrix_<S>_hermitian_eigen_c of a 2-by-2 one, and the refined solution,
-// the inverse, the determinant and the compensated product of a 2-by-2
-// system, as constant expressions, one call for each part, and
-// d_tests_constant_<S>, which compares them with the run time's, the
-// matrices read through a volatile.
+//   stamps, for one family, d_complex_matrix_<S>_eigen_c of a 2-by-2 matrix
+// (one of order 3 takes clang past its million steps of constant evaluation),
+// d_complex_matrix_<S>_hermitian_eigen_c of a 2-by-2 one, and the refined
+// solution, the inverse, the determinant and the compensated product of a
+// 2-by-2 system, as constant expressions, one call for each part, and
+// d_tests_constant_<S>, which compares them with the run time's, the matrices
+// read through a volatile.
 #define D_TESTS_COMPLEX_MATRIX_CONSTANT(T, S)                                  \
 static constexpr struct dj_complex_##S                                         \
 d_tests_constant_eigensystem_##S(size_t _k)                                    \
@@ -1445,7 +1476,8 @@ d_tests_constant_eigensystem_##S(size_t _k)                                    \
     struct dj_complex_##S work[6] = {};                                        \
     T rwork[4] = {};                                                           \
     size_t perm[2] = { 0, 0 };                                                 \
-    (void)d_internal_complex_matrix_eigensystem_pure_##S(a, 2, v, x, work, rwork, perm, 1000u, (T)0); \
+    (void)d_internal_complex_matrix_eigensystem_pure_##S(                      \
+        a, 2, v, x, work, rwork, perm, 1000u, (T)0);                           \
     return (_k < 2) ? v[_k] : x[(_k - 2) * 2];                                 \
 }                                                                              \
                                                                                \
@@ -1459,7 +1491,8 @@ d_tests_constant_hermitian_##S(size_t _k)                                      \
         d_complex_make_##S(1, 0), d_complex_make_##S(0, 0),                    \
         d_complex_make_##S(0, 0), d_complex_make_##S(1, 0) };                  \
     T v[2] = {};                                                               \
-    d_internal_complex_matrix_hermitian_eigensystem_pure_##S(a, v, x, 2, (T)0);            \
+    d_internal_complex_matrix_hermitian_eigensystem_pure_##S(a, v, x, 2,       \
+                                                             (T)0);            \
     return v[_k];                                                              \
 }                                                                              \
                                                                                \
@@ -1482,7 +1515,8 @@ d_tests_constant_solve_##S(size_t _k)                                          \
     return (_k < 2) ? x[_k]                                                    \
                     : ((_k < 6) ? inv[_k - 2]                                  \
                                 : ((_k == 6)                                   \
-                                   ? d_complex_matrix_determinant_##S(a, scratch, 2) \
+                                   ? d_complex_matrix_determinant_##S(         \
+                                       a, scratch, 2)                          \
                                    : p[_k - 7]));                              \
 }                                                                              \
                                                                                \
@@ -1510,7 +1544,8 @@ static void                                                                    \
 d_tests_constant_##S(void)                                                     \
 {                                                                              \
     volatile T one = (T)1;                                                     \
-    struct dj_complex_##S a[4], h[4], x2[4], s[4], b[2], xs[2], inv[4], sc[12]; \
+    struct dj_complex_##S a[4], h[4], x2[4], s[4], b[2], xs[2], inv[4],        \
+        sc[12];                                                                \
     struct dj_complex_##S v[2], x[4], work[6], ps[2];                          \
     T rwork[4], hv[2];                                                         \
     size_t perm[2], pivots[2], k;                                              \
@@ -1527,7 +1562,8 @@ d_tests_constant_##S(void)                                                     \
     }                                                                          \
     b[0] = d_complex_make_##S(one, (T)0);                                      \
     b[1] = d_complex_make_##S((T)0, one);                                      \
-    (void)d_complex_matrix_eigensystem_##S(a, 2, v, x, work, rwork, perm, 1000u, (T)0); \
+    (void)d_complex_matrix_eigensystem_##S(a, 2, v, x, work, rwork, perm,      \
+                                           1000u, (T)0);                       \
     d_complex_matrix_hermitian_eigensystem_##S(h, hv, x2, 2, (T)0);            \
     (void)d_complex_matrix_solve_##S(xs, sc, pivots, s, b, 2, 1);              \
     (void)d_complex_matrix_inverse_##S(inv, sc, s, 2);                         \
@@ -1563,7 +1599,8 @@ main(void)
 
     if (g_fuses)
     {
-        printf("t_complex_matrix: this build fuses multiplies and adds: the checks "
+        printf("t_complex_matrix: this build fuses multiplies and adds: the "
+               "checks "
                "that bits are another computation's are left out "
                "(S415)\n");
     }
@@ -1596,7 +1633,8 @@ main(void)
            g_worst_value_f, g_worst_value_dbl, g_worst_value_ldbl,
            g_worst_vector_f, g_worst_vector_dbl, g_worst_vector_ldbl,
            g_worst_schur_f, g_worst_schur_dbl, g_worst_schur_ldbl);
-    printf("t_complex_matrix: %ld checks, %ld failures\n", g_checks, g_failures);
+    printf("t_complex_matrix: %ld checks, %ld failures\n", g_checks,
+           g_failures);
 
     return (g_failures == 0) ? 0 : 1;
 }

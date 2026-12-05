@@ -195,12 +195,12 @@ EXP_D_SECTION = r"""// 3.2    Exponential
 // double is evaluated wider than double, a 32-bit x87, exp_c refuses to
 // compile: build with -msse2 -mfpmath=sse (math_common.h,
 // D_MATH_DBL_REFUSE).
-//   exp, the plain form, is exp_c, as the owner's ruling 12 has a plain
-// double function once its correctly rounded form is within about twice the
-// C library's time (S478): every call is correctly rounded, the same bits on
-// every platform and at compile time. Where double is evaluated wider than
-// double, exp is the C library's, so that the plain form builds everywhere
-// (S479).
+//   exp's library body is exp_c, as the owner's ruling 12 makes a double
+// function ours once its correctly rounded body is within about twice the C
+// library's time (S478): every call is correctly rounded, the same bits on
+// every platform and at compile time, but where D_CFG_MATH_LIBRARY is 1.
+// Where double is evaluated wider than double, the library body is the C
+// library's, so that the name builds everywhere (S479).
 //   exp_c's common path, x from 2^-53 to 708 in size and its first phase
 // deciding, is inlined into each caller and kept small: the two later phases
 // are out of line (math_common.h's D_MATH_FN_COLD), the table holds each

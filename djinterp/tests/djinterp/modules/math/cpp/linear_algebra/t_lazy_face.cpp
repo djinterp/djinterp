@@ -24,9 +24,10 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_lazy_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp"
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
@@ -72,9 +73,10 @@ namespace
 // std
 #include <type_traits>  // std::is_same
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // complex
-#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::
-                                                                 // uint64_t
+// complex
+#include "../../../../../../inc/djinterp/modules/math/cpp/complex.hpp"
+// re_std:: uint64_t
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"
 
 // D_TESTS_FIXED_BITS
 //   1 where eager fixed-size arithmetic stores each step, so that the lazy

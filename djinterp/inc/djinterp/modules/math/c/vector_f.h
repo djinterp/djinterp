@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/vector_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -77,8 +77,8 @@ TABLE OF CONTENTS
 // the sum computed in twice the precision and rounded once. They work in
 // pairs of double where double is evaluated in its own type, as SSE
 // evaluates it, for the float and double families, and in pairs of long
-// double otherwise and for the long double family, as quaternion.h's products do
-// (S276): where double is evaluated wider, as on a 32-bit x87, a split or a
+// double otherwise and for the long double family, as quaternion.h's products
+// do (S276): where double is evaluated wider, as on a 32-bit x87, a split or a
 // two-sum in double cannot be made exact in pure arithmetic. The long double
 // pairs are elementary.h's (1.1); here are the double ones and the scaling.
 
@@ -678,7 +678,7 @@ d_internal_vector_in_d2_round_f(
                                : d_internal_vector_d2_scale(_p.low, _k);
 
     return d_internal_math_round_pair_f((long double)high,
-                                          (long double)low);
+                                        (long double)low);
 }
 
 // d_internal_vector_in_d2_dot_f
@@ -712,7 +712,7 @@ d_internal_vector_in_d2_dot_f(
     if ( (ra == 2) || (rx == 2) || (rt == 2) || (!(ac <= FLT_MAX)) )
     {
         return d_internal_vector_naive_f(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                        _tailed, _n);
+                                         _tailed, _n);
     }
 
     // every entry in range: no scaling
@@ -721,7 +721,7 @@ d_internal_vector_in_d2_dot_f(
     {
         return d_internal_vector_in_d2_round_f(
             d_internal_vector_in_d2_sum_of_f(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, 0, 0),
+                                             _st, _tailed, _n, 0, 0),
             0);
     }
 
@@ -729,7 +729,7 @@ d_internal_vector_in_d2_dot_f(
         const float la   = d_internal_vector_largest_of_f(_a, _sa, _n);
         const float lx   = d_internal_vector_largest_of_f(_x, _sx, _n);
         const float lt   = d_internal_vector_largest_of_f(_t, _st,
-                                                   _tailed ? _n : 0u);
+                                                          _tailed ? _n : 0u);
         const float lu   = (lt > lx) ? lt : lx;
         int       ka   = 0;
         int       kx   = 0;
@@ -763,7 +763,7 @@ d_internal_vector_in_d2_dot_f(
 
         return d_internal_vector_in_d2_round_f(
             d_internal_vector_in_d2_sum_of_f(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, ka, kx),
+                                             _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
@@ -1027,7 +1027,7 @@ d_internal_vector_in_ld_round_f(
                                : d_internal_vector_scale_ldbl(_p.low, _k);
 
     return d_internal_math_round_pair_f((long double)high,
-                                          (long double)low);
+                                        (long double)low);
 }
 
 // d_internal_vector_in_ld_dot_f
@@ -1061,7 +1061,7 @@ d_internal_vector_in_ld_dot_f(
     if ( (ra == 2) || (rx == 2) || (rt == 2) || (!(ac <= FLT_MAX)) )
     {
         return d_internal_vector_naive_f(_c, _minus, _a, _sa, _x, _sx, _t, _st,
-                                        _tailed, _n);
+                                         _tailed, _n);
     }
 
     // every entry in range: no scaling
@@ -1070,7 +1070,7 @@ d_internal_vector_in_ld_dot_f(
     {
         return d_internal_vector_in_ld_round_f(
             d_internal_vector_in_ld_sum_of_f(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, 0, 0),
+                                             _st, _tailed, _n, 0, 0),
             0);
     }
 
@@ -1078,7 +1078,7 @@ d_internal_vector_in_ld_dot_f(
         const float la   = d_internal_vector_largest_of_f(_a, _sa, _n);
         const float lx   = d_internal_vector_largest_of_f(_x, _sx, _n);
         const float lt   = d_internal_vector_largest_of_f(_t, _st,
-                                                   _tailed ? _n : 0u);
+                                                          _tailed ? _n : 0u);
         const float lu   = (lt > lx) ? lt : lx;
         int       ka   = 0;
         int       kx   = 0;
@@ -1112,7 +1112,7 @@ d_internal_vector_in_ld_dot_f(
 
         return d_internal_vector_in_ld_round_f(
             d_internal_vector_in_ld_sum_of_f(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, ka, kx),
+                                             _st, _tailed, _n, ka, kx),
             ka + kx);
     }
 }
@@ -1561,7 +1561,7 @@ d_vector_dot_f(
 )
 {
     return d_internal_vector_dot2_f((float)0, false, _a, 1u, _b, 1u, _b, 1u,
-                                   false, _count);
+                                    false, _count);
 }
 
 // d_vector_dot_fast_f
@@ -1757,9 +1757,9 @@ d_vector_max_f(
 
 // 2.4    Norms and distances
 //------------------------------------------------------------------------------
-// Each root comes in two forms, the same value bit for bit (elementary.h's
-// two square roots are both correctly rounded): the pure form a constant
-// expression from C++14, the plain one the C library's root. A norm is the
+// Each root comes in two bodies, the same value bit for bit (elementary.h's
+// two square roots are both correctly rounded): the pure body a constant
+// expression from C++14, the library one the C library's root. A norm is the
 // root of the sum of squares wherever that root is in range - at most the
 // family's largest value, and at least the root of its least normal over its
 // epsilon, where no square overflowed or lost its precision to underflow -
@@ -1872,7 +1872,7 @@ d_internal_vector_scaled_sum_f(
     for (i = 0u; i < _count; ++i)
     {
         const float v      = d_internal_vector_scaled_entry_f(_a, _b, i, _pre,
-                                                           _power);
+                                                              _power);
         const float square = v * v;
 
         acc += square;
@@ -1938,7 +1938,7 @@ d_internal_vector_rescued_pure_f(
 
     {
         const float sum      = d_internal_vector_scaled_sum_f(_a, _b, _count,
-                                                           pre, power);
+                                                              pre, power);
         const float root     = d_internal_math_sqrt_pure_f(sum);
         const float restored = root * power;
 
@@ -1952,7 +1952,8 @@ d_internal_vector_norm_pure_f(
     size_t       _count
 )
 {
-    const float norm = d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
+    const float norm =
+        d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
 
     return d_internal_vector_rescued_pure_f(_a, NULL, _count, norm);
 }
@@ -2023,7 +2024,7 @@ d_internal_vector_rescued_lib_f(
 
     {
         const float sum      = d_internal_vector_scaled_sum_f(_a, _b, _count,
-                                                           pre, power);
+                                                              pre, power);
         const float root     = d_math_sqrt_f(sum);
         const float restored = root * power;
 
@@ -2120,7 +2121,8 @@ d_internal_vector_distance_pure_f(
 )
 {
     const float norm =
-        d_internal_math_sqrt_pure_f(d_vector_distance_squared_f(_a, _b, _count));
+        d_internal_math_sqrt_pure_f(
+            d_vector_distance_squared_f(_a, _b, _count));
 
     return d_internal_vector_rescued_pure_f(_a, _b, _count, norm);
 }
@@ -2169,7 +2171,8 @@ d_internal_vector_normalize_pure_f(
     size_t       _count
 )
 {
-    const float n = d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
+    const float n =
+        d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
     float       largest = (float)0;
 
     // in range: over the norm, as ever
@@ -2203,12 +2206,12 @@ d_internal_vector_normalize_pure_f(
         d_internal_vector_power_of_f(largest, &pre, &power);
         root = d_internal_math_sqrt_pure_f(
                    d_internal_vector_scaled_sum_f(_a, NULL, _count, pre,
-                                                 power));
+                                                  power));
 
         for (i = 0u; i < _count; ++i)
         {
             _out[i] = d_internal_vector_scaled_entry_f(_a, NULL, i, pre,
-                                                      power) / root;
+                                                       power) / root;
         }
     }
 
@@ -2256,12 +2259,12 @@ d_internal_vector_normalize_lib_f(
         d_internal_vector_power_of_f(largest, &pre, &power);
         root = d_math_sqrt_f(
                    d_internal_vector_scaled_sum_f(_a, NULL, _count, pre,
-                                                 power));
+                                                  power));
 
         for (i = 0u; i < _count; ++i)
         {
             _out[i] = d_internal_vector_scaled_entry_f(_a, NULL, i, pre,
-                                                      power) / root;
+                                                       power) / root;
         }
     }
 
@@ -2368,7 +2371,7 @@ d_internal_vector_along_f(
         const int ka = d_internal_vector_exponent_of_f(la);
         const int kb = d_internal_vector_exponent_of_f(lb);
         const float ps = d_internal_vector_dot2_scaled_f(_a, 1u, _onto, 1u,
-                                                      _count, ka, kb);
+                                                         _count, ka, kb);
         float       ds = (float)0;
         float       rs = (float)0;
 
@@ -2429,8 +2432,10 @@ d_internal_vector_cos_angle_pure_f(
     size_t       _count
 )
 {
-    const float na = d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
-    const float nb = d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_b, _count));
+    const float na =
+        d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_a, _count));
+    const float nb =
+        d_internal_math_sqrt_pure_f(d_vector_norm_squared_f(_b, _count));
     const float d  = na * nb;
     float       la = (float)0;
     float       lb = (float)0;
@@ -2475,9 +2480,9 @@ d_internal_vector_cos_angle_pure_f(
         for (i = 0u; i < _count; ++i)
         {
             const float x       = d_internal_vector_scaled_entry_f(_a, NULL, i,
-                                                                pa, wa);
+                                                                   pa, wa);
             const float y       = d_internal_vector_scaled_entry_f(_b, NULL, i,
-                                                                pb, wb);
+                                                                   pb, wb);
             const float product = x * y;
 
             dot += product;
@@ -2486,10 +2491,10 @@ d_internal_vector_cos_angle_pure_f(
         {
             const float sa = d_internal_math_sqrt_pure_f(
                                d_internal_vector_scaled_sum_f(_a, NULL, _count,
-                                                             pa, wa));
+                                                              pa, wa));
             const float sb = d_internal_math_sqrt_pure_f(
                                d_internal_vector_scaled_sum_f(_b, NULL, _count,
-                                                             pb, wb));
+                                                              pb, wb));
             const float ds = sa * sb;
 
             return dot / ds;
@@ -2550,9 +2555,9 @@ d_internal_vector_cos_angle_lib_f(
         for (i = 0u; i < _count; ++i)
         {
             const float x       = d_internal_vector_scaled_entry_f(_a, NULL, i,
-                                                                pa, wa);
+                                                                   pa, wa);
             const float y       = d_internal_vector_scaled_entry_f(_b, NULL, i,
-                                                                pb, wb);
+                                                                   pb, wb);
             const float product = x * y;
 
             dot += product;
@@ -2561,10 +2566,10 @@ d_internal_vector_cos_angle_lib_f(
         {
             const float sa = d_math_sqrt_f(
                                d_internal_vector_scaled_sum_f(_a, NULL, _count,
-                                                             pa, wa));
+                                                              pa, wa));
             const float sb = d_math_sqrt_f(
                                d_internal_vector_scaled_sum_f(_b, NULL, _count,
-                                                             pb, wb));
+                                                              pb, wb));
             const float ds = sa * sb;
 
             return dot / ds;

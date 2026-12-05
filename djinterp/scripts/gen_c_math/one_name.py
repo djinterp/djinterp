@@ -35,7 +35,7 @@ TAGGED_C = re.compile(r"^(.*)_c_(f|dbl|ldbl)$")
 IDENT = re.compile(r"\b[A-Za-z_]\w*\b")
 HEADER = re.compile(r"^// ((?:d|dj)_\w+)\n((?://[^\n]*\n)*?)"
                     r"(D_MATH_FN\w* [^\n]*\n)((?:d|dj)_\w+)\(", re.M)
-COMMENT = re.compile(r"//[^\n]*")
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 WRAPS = re.compile(r"^\s*(?:return )?((?:d|dj)_\w+)\([^;]*\);"
                    r"(?:\s*return;)?\s*$")
 SHORT = re.compile(r"(?<![\w*])([a-z][a-z0-9_]*?)_c\b")

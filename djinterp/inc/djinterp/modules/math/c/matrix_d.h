@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/matrix_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums
@@ -220,14 +220,14 @@ d_matrix_multiply_dbl(
             if (in_range)
             {
                 _out[(i * _cols) + j] =
-                    d_internal_vector_dot2_direct_dbl(false, row, 1u, col, _cols,
-                                                   _inner);
+                    d_internal_vector_dot2_direct_dbl(false, row, 1u, col,
+                                                      _cols, _inner);
             }
             else
             {
                 _out[(i * _cols) + j] =
                     d_internal_vector_dot2_dbl(zero, false, row, 1u, col, _cols,
-                                            col, _cols, false, _inner);
+                                               col, _cols, false, _inner);
             }
         }
     }
@@ -261,7 +261,8 @@ d_matrix_multiply_fast_dbl(
 
             for (k = 0u; k < _inner; ++k)
             {
-                const double product = _a[(i * _inner) + k] * _b[(k * _cols) + j];
+                const double product =
+                    _a[(i * _inner) + k] * _b[(k * _cols) + j];
 
                 acc += product;
             }
@@ -300,12 +301,12 @@ d_matrix_multiply_vector_dbl(
         if (in_range)
         {
             _out[i] = d_internal_vector_dot2_direct_dbl(false, row, 1u, _v, 1u,
-                                                     _cols);
+                                                        _cols);
         }
         else
         {
-            _out[i] = d_internal_vector_dot2_dbl(zero, false, row, 1u, _v, 1u, _v,
-                                              1u, false, _cols);
+            _out[i] = d_internal_vector_dot2_dbl(zero, false, row, 1u, _v, 1u,
+                                                 _v, 1u, false, _cols);
         }
     }
 
@@ -529,7 +530,8 @@ d_matrix_is_identity_dbl(
 
         for (j = 0u; j < _n; ++j)
         {
-            const double d = _a[(i * _n) + j] - ((i == j) ? (double)1 : (double)0);
+            const double d =
+                _a[(i * _n) + j] - ((i == j) ? (double)1 : (double)0);
 
             if (((d < (double)0) ? -d : d) > _tolerance)
             {
@@ -1050,8 +1052,8 @@ d_internal_matrix_correction_dbl(
     // the residual, row by row
     for (i = 0u; i < _n; ++i)
     {
-        _fix[i] = d_internal_vector_dot2_dbl(_b[i * _sb], true, _a + (i * _n), 1u,
-                                          _x, _sx, _tail, 1u, true, _n);
+        _fix[i] = d_internal_vector_dot2_dbl(_b[i * _sb], true, _a + (i * _n),
+                                             1u, _x, _sx, _tail, 1u, true, _n);
     }
 
     d_internal_matrix_lu_solve_dbl(_fix, 1u, _lu, _pivots, _n);
@@ -1114,8 +1116,8 @@ d_internal_matrix_refine_dbl(
         double largest  = (double)0;
         double relative = (double)0;
 
-        d_internal_matrix_correction_dbl(_fix, &largest, &relative, _x, _sx, _tail,
-                                      _a, _b, _sb, _lu, _pivots, _n);
+        d_internal_matrix_correction_dbl(_fix, &largest, &relative, _x, _sx,
+                                         _tail, _a, _b, _sb, _lu, _pivots, _n);
 
         // no progress: neither the correction nor its relative size halved
         if ( (step > 0u) &&
@@ -1207,7 +1209,7 @@ d_matrix_solve_dbl(
              (d_internal_vector_reach_dbl(_x + col, _m, _n) != 2) )
         {
             d_internal_matrix_refine_dbl(_x + col, _m, tail, fix, _a, _b + col,
-                                      _m, _scratch, _pivots, _n);
+                                         _m, _scratch, _pivots, _n);
         }
     }
 
@@ -1264,7 +1266,8 @@ d_matrix_cofactor_dbl(
 )
 {
     const size_t m    = _n - 1u;
-    const double    sign = (((_row + _col) % 2u) == 0u) ? (double)1 : (double)-1;
+    const double    sign = (((_row + _col) % 2u) == 0u) ?
+                           (double)1 : (double)-1;
 
     d_matrix_submatrix_dbl(_scratch, _a, _n, _row, _col);
 

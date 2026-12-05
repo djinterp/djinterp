@@ -33,9 +33,9 @@
 * -------------
 *   One knob, D_CFG_MATH_MATRIX_REFINE_STEPS (modules/math/config/c/cfg_mat.h):
 * how many steps the solve refines a solution, 10 by default, at least 1
-* (S407). The header compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (S407). The header compiles as C, and as C++ from ISO strict C++98; its pure
+* bodies and kernels are constant expressions from C++14 (math_common.h's
+* D_MATH_FN).
 *
 *
 * path:      /inc/djinterp/modules/math/c/matrix.h

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/math/cpp/test_functional.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // test_functional.cpp - verifies the math <-> functional wiring.
 //
@@ -14,8 +14,8 @@
 // layer of the bridge (DJINTERP_MATH_FUNCTIONAL_NO_DEPS) and verify the
 // integration contract against the documented semantics:
 //   * is_callable<F, Args...>  ==  std::is_invocable<const F&, Args...>
-//   * is_predicate<P, Arg>     ==  invocable with Arg, result convertible to bool
-// The compose / pipe / curry stand-ins below mirror functional.md exactly.
+//   * is_predicate<P, Arg>     ==  invocable with Arg, result convertible to
+// bool The compose / pipe / curry stand-ins below mirror functional.md exactly.
 
 #define DJINTERP_MATH_FUNCTIONAL_NO_DEPS 1
 // std
@@ -29,14 +29,16 @@ using namespace djinterp::math::variables;  // x to phi (S403)
 namespace mf = djinterp::math::functional;
 
 // ---------------------------------------------------------------------------
-// Local stand-ins for djinterp::functional (sandbox only) - documented behaviour
+// Local stand-ins for djinterp::functional (sandbox only) - documented
+// behaviour
 // ---------------------------------------------------------------------------
 template<typename F, typename G>
 struct composed                       // compose(f, g): math order f(g(x))
 {
     F f; G g;
     template<typename X>
-    constexpr auto operator()(X _x) const -> decltype(f(g(_x))) { return f(g(_x)); }
+    constexpr auto operator()(
+        X _x) const -> decltype(f(g(_x))) { return f(g(_x)); }
 };
 template<typename F, typename G>
 constexpr composed<F,G> compose(F _f, G _g) { return { _f, _g }; }
@@ -46,7 +48,8 @@ struct piped                          // pipe(f, g): left-to-right g(f(x))
 {
     F f; G g;
     template<typename X>
-    constexpr auto operator()(X _x) const -> decltype(g(f(_x))) { return g(f(_x)); }
+    constexpr auto operator()(
+        X _x) const -> decltype(g(f(_x))) { return g(f(_x)); }
 };
 template<typename F, typename G>
 constexpr piped<F,G> pipe(F _f, G _g) { return { _f, _g }; }
@@ -68,14 +71,17 @@ int main()
     // ---- 1. raw expressions model is_callable (const-lvalue invocable) -----
     constexpr auto sq    = x * x;          // 1-var
     constexpr auto plane = x + y;          // 2-var
-    static_assert(std::is_invocable_r<double, const decltype(sq)&,    double>::value,
+    static_assert(std::is_invocable_r<double, const decltype(sq)&,
+                  double>::value,
                   "single-var expression is a unary callable (is_callable)");
-    static_assert(std::is_invocable_r<double, const decltype(plane)&, double, double>::value,
+    static_assert(std::is_invocable_r<double, const decltype(plane)&, double,
+                  double>::value,
                   "two-var expression is a binary callable (is_callable)");
 
     // ---- 2. a math relation models is_predicate (bool result) --------------
     constexpr auto positive = (x > constant(0.0));
-    static_assert(std::is_invocable_r<bool, const decltype(positive)&, double>::value,
+    static_assert(std::is_invocable_r<bool, const decltype(positive)&,
+                  double>::value,
                   "relation is a unary predicate (is_predicate)");
 
     // ---- 3. adapters expose CONCRETE (introspectable) signatures -----------
@@ -109,7 +115,8 @@ int main()
     constexpr auto g   = curry2(ab);
     static_assert(g(1.0)(2.0) == 3.0,        "curry / partial application");
 
-    printf("functional wiring OK: au(3)=%.0f  ab(1,2)=%.0f  ap(1)=%d ap(-1)=%d  "
+    printf("functional wiring OK: au(3)=%.0f  ab(1,2)=%.0f  ap(1)=%d "
+           "ap(-1)=%d  "
            "compose=%.0f pipe=%.0f curry=%.0f\n",
            au(3.0), ab(1.0, 2.0), (int)ap(1.0), (int)ap(-1.0),
            c(2.0), p(2.0), g(1.0)(2.0));

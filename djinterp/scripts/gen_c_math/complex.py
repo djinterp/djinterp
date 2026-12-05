@@ -7,16 +7,17 @@ from .elementary import (TWO_OVER_PI_DIGITS)
 from .complex_text import (CPLX_ARITH, CPLX_COMPOSED, CPLX_INVERSE,
                         CPLX_KERNELS, CPLX_STRUCT, CPLX_TURNS, CPLX_TYPES)
 
-# the family's functions, each twice: _c on the long double kernel, rounded
-# once to the family, and plain on the family's own kernel
+# the family's functions, each with two bodies: the pure one on the long
+# double kernel, rounded once to the family, and the library one on the
+# family's own kernel
 CPLX_FUNCTIONS_HEAD = r"""
 // @SECTION@.@SUB@    The @NAME@ family (_@TAG@)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the _c form a
+// Each function has two bodies, as every real function in the core: the pure body a
 // constant expression from C++14, the long double kernel of pure arithmetic
 // (section 3.1) rounded once to the family - a float or double part within
 // half an ulp but where the kernel's error reaches a midpoint, a long double
-// part within the kernel's few ulps - and the plain form the family's own
+// part within the kernel's few ulps - and the library body the family's own
 // kernel on the C library's real functions (sections 3.2 to 3.4), within a
 // few ulps of each part and fast. abs and arg are hypot and atan2 of the
 // family themselves.
@@ -191,35 +192,35 @@ CPLX_FIVE_DOC = {
     "exp2": ("2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced\n"
              "// by pi/2 exactly for every y. On the real axis, the real "
              "function's value\n"
-             "// and y's zero, the _c form's _c and the plain form's plain; "
+             "// and y's zero, each body from the real function's body of its kind; "
              "else, in both\n"
-             "// forms, the long double kernel (section 3.1) rounded once "
+             "// bodies, the long double kernel (section 3.1) rounded once "
              "to the family.", ""),
     "log2": ("the principal base-2 logarithm, log z / ln 2. On the\n"
              "// real axis, x positive, the real function's value and y's "
-             "zero, the _c\n"
-             "// form's _c and the plain form's plain; else, in both forms, "
+             "zero, each body\n"
+             "// from the real function's body of its kind; else, in both bodies, "
              "the long\n"
              "// double kernel (section 3.1) rounded once to the family.",
              "positive"),
     "log10": ("the principal base-10 logarithm, log z / ln 10. On the\n"
               "// real axis, x positive, the real function's value and y's "
-              "zero, the _c\n"
-              "// form's _c and the plain form's plain; else, in both "
-              "forms, the long\n"
+              "zero, each body\n"
+              "// from the real function's body of its kind; else, in both "
+              "bodies, the long\n"
               "// double kernel (section 3.1) rounded once to the family.",
               "positive"),
     "log1p": ("the principal logarithm of 1 + z, 1 + z never rounded.\n"
               "// On the real axis, x past -1, the real function's value "
-              "and y's zero, the\n"
-              "// _c form's _c and the plain form's plain; else, in both "
-              "forms, the long\n"
+              "and y's zero, each\n"
+              "// body from the real function's body of its kind; else, in both "
+              "bodies, the long\n"
               "// double kernel (section 3.1) rounded once to the family.",
               "past -1"),
     "expm1": ("e^z - 1, without the cancellation of e^z less 1. On\n"
               "// the real axis, the real function's value and y's zero, "
-              "the _c form's _c\n"
-              "// and the plain form's plain; else, in both forms, the "
+              "each body from the\n"
+              "// real function's body of its kind; else, in both bodies, the "
               "long double kernel\n"
               "// (section 3.1) rounded once to the family.", ""),
 }
@@ -364,12 +365,12 @@ CPLX_OVERLOADS = (
 
 
 CPLX_POW_GENERAL_PLAIN = r"""// d_internal_cplx_@S@_pow_general@KS@
-//   _z^_w = exp(w log z) by the _c kernel's general case (section 3.1),
+//   _z^_w = exp(w log z) by the pure kernel's general case (section 3.1),
 // rounded once to the family. C99's formula in the family's own type would
 // carry the error exp magnifies, |w log z| times log's - hundreds of steps
 // at |w log z| near 16 - and no C library function forms w log z any
 // closer; each operation is as accurate as the best algorithm for it
-// (S266), so the plain pow is fast only where section 3's pow takes a case
+// (S266), so the library pow is fast only where section 3's pow takes a case
 // of its own first, on the family's real functions.
 @KQ@ struct dj_cplx_@S@
 d_internal_cplx_@S@_pow_general@KS@(
@@ -646,7 +647,7 @@ d_internal_cplx_@S@_pow_general@KS@(
 
 
 # the five functions C99 has only for real arguments, of a complex one: their
-# pure kernels, once, in long double (section 3.1), which both forms of every
+# pure kernels, once, in long double (section 3.1), which both bodies of every
 # family round
 CPLX_POW_INT_PURE = r"""// dj_internal_cplx_@S@_power@KS@
 //   struct: a whole power as it is formed, (re + i im) 2^e, each part a pair,
@@ -902,11 +903,11 @@ d_internal_cplx_@S@_pow_int@KS@(
 
 
 CPLX_POW_INT_PLAIN = r"""// d_internal_cplx_@S@_pow_int@KS@
-//   _z^_n, _z finite and not 0, _n an int not 0: the _c kernel's (section
+//   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section
 // 3.1), its repeated squaring carried in pairs, rounded to long double once
-// and then to the family, as the _c form's is (S370): no faster in the
-// family's own type to the same precision, so the plain form's whole power
-// is the _c form's, bit for bit.
+// and then to the family, as the pure body's is (S370): no faster in the
+// family's own type to the same precision, so the library body's whole power
+// is the pure body's, bit for bit.
 @KQ@ struct dj_cplx_@S@
 d_internal_cplx_@S@_pow_int@KS@(
     struct dj_cplx_@S@ _z,
@@ -928,8 +929,8 @@ d_internal_cplx_@S@_pow_int@KS@(
 CPLX_FIVE_PURE = r"""
 // The five functions C99 has only for real arguments, of a complex one:
 // each in pure arithmetic, once, in long double, its parts carried as pairs
-// to past twice the value's precision and rounded once, so that the _c and
-// the plain forms alike are this kernel rounded to the family (section 4).
+// to past twice the value's precision and rounded once, so that the pure and
+// the library bodies alike are this kernel rounded to the family (section 4).
 // Where a part is infinite or NaN, the value of the function C99 has that
 // this one is a form of: clog's for log2, log10 and log1p, cexp's for exp2
 // and expm1 (G.6.3.1, G.6.3.2).
@@ -2090,8 +2091,8 @@ def cplx_wide(text, suffix, keep):
 def cplx_kernels(suffix, ctype, prefix, prose, section, sub, title, pure):
     """the kernel text in one working type, its names suffixed _c and on the
     _c real functions where pure, plain on the C library's otherwise. The
-    pure kernels are D_MATH_FN_KERNEL, shared by the three families' _c
-    forms, and call the real functions through shared wrappers."""
+    pure kernels are D_MATH_FN_KERNEL, shared by the three families' pure
+    bodies, and call the real functions through shared wrappers."""
     body = CPLX_KERNELS + CPLX_INVERSE + CPLX_COMPOSED
     body = body.replace("@POW_GENERAL@", CPLX_POW_GENERAL_PURE if pure
                         else CPLX_POW_GENERAL_PLAIN)
@@ -2135,16 +2136,16 @@ def complex_number():
         "double, which it rounds in its own type.",
         "",
         "  C99's 22 functions: real, imag, conj and proj, exact, once, with the",
-        "arithmetic; the other 18 twice, as every real function in the core: the",
-        "_c form a constant expression from C++14, one long double kernel of",
+        "arithmetic; the other 18 with two bodies, as every real function in the core: the",
+        "pure body a constant expression from C++14, one long double kernel of",
         "pure arithmetic on the core's _c real functions, rounded once to the",
         "family, each kernel shared by the three families (D_MATH_FN_KERNEL);",
-        "the plain form the same algorithms in the family's own type on the C",
+        "the library body the same algorithms in the family's own type on the C",
         "library's real functions, fast. The algorithms are the published ones",
         "(S268): Kahan's for the square root, the tangents and the cuts; Hull,",
         "Fairgrieve and Tang's for the inverse functions, as FreeBSD's catrig.c",
         "writes them; log near the unit circle by log1p of the exact |z|^2 - 1;",
-        "pow's exp(w log z) with w log z carried as pairs, in both forms. The",
+        "pow's exp(w log z) with w log z carried as pairs, in both bodies. The",
         "branch cuts and the values at the zeros, infinities and NaNs are C99's",
         "Annex G's (G.6), cacosh's and ctanh's as C17 has them (its DR 471); no",
         "floating-point exception is promised, as a constant expression cannot",
@@ -2160,7 +2161,7 @@ def complex_number():
         "that expm1's real part, (e^x - 1) - 2 e^x sin^2(y/2), cancels near the",
         "curve e^x cos y = 1 only to some 2^-(P+28) of its terms; and y ln 2",
         "reduced by pi/2 exactly for every y, by 2 ln 2 / pi's digits as",
-        "elementary.h reduces x by 2/pi's (S344). Both forms are the kernel",
+        "elementary.h reduces x by 2/pi's (S344). Both bodies are the kernel",
         "rounded to the family, as standard C's library has none of them to be",
         "faster with, C99 reserving their names and glibc and the UCRT giving",
         "clog10 alone (S266); on the real axis, where the value is real, each",
@@ -2176,30 +2177,30 @@ def complex_number():
         "float, each family's at the ends of its range, and double's and long",
         "double's at their full width. The product, the quotient, the",
         "modulus and the argument within 1, the product and the quotient",
-        "measured 0; the _c forms within 1 for float and double, where long",
+        "measured 0; the pure bodies within 1 for float and double, where long",
         "double carries 11 bits past double's, and for long double within 4 for",
         "tan and tanh, 3 for exp, sin, cos, acos, cosh and asinh, and 2 for the",
         "rest, pow's among them (each measured one less, or better, but asin's",
-        "and acosh's, measured 2); the plain forms within 4, 3 for log and",
+        "and acosh's, measured 2); the library bodies within 4, 3 for log and",
         "sqrt, 2 for the modulus and the argument and 5 for tan and tanh (6 for",
-        "long double's), the C library's own errors among them; the plain",
-        "pow's as the _c form's, its general case being the _c kernel's",
+        "long double's), the C library's own errors among them; the library",
+        "pow's as the pure body's, its general case being the pure kernel's",
         "(S266): C99's exp(w log z) in the family's type would carry |w log z|",
-        "times log's error. The five within 1 in both forms and every family,",
+        "times log's error. The five within 1 in both bodies and every family,",
         "measured 0: the kernel rounded to long double and then to the family,",
         "a float or double part a step off where the long double one lies on",
         "the family's midpoint. A whole power, z^n for n from -2^30 to 2^30, is",
         "repeated squaring carried in long double's pairs, each part rounded",
-        "once, in both forms (S370): exact where the power is exact in twice",
+        "once, in both bodies (S370): exact where the power is exact in twice",
         "long double's precision; each part within a step of the part correctly",
         "rounded where it is at least |n| 2^(4 - P) of the larger part, P long",
         "double's precision, as t_complex.c checks it at the points of",
         "math_tests_complex_pow_refs.h, where a part cancels (measured 0 in every",
         "family); and a part below that, which may cancel past what the pairs",
         "carry, within |n| 2^(3 - 2P) of the larger part (measured 0.031 of it).",
-        "The plain form's whole power is the _c form's, bit for bit.",
+        "The library body's whole power is the pure body's, bit for bit.",
     ]
-    text = banner("complex_number.h", lines, "2026.10.27", "2026.11.29")
+    text = banner("complex_number.h", lines, "2026.10.27", "2026.12.03")
     text += "\n" + CPLX_HEAD
     structs = []
     for n, (suffix, ctype, prefix, prose) in enumerate(FAMILIES, 1):
@@ -2214,15 +2215,15 @@ def complex_number():
         text += cplx_wide(instantiate(body, suffix, ctype, prefix, prose),
                           suffix, True)
     text += "\n\n//" + "=" * 78 + "\n// 3.  THE KERNELS\n//" + "=" * 78 + "\n"
-    text += ("// C99's functions, once in pure arithmetic in long double, the _c forms'\n"
+    text += ("// C99's functions, once in pure arithmetic in long double, the pure bodies'\n"
              "// kernel, and once in each family's type on the C library's real\n"
-             "// functions, the plain forms': one text, the same algorithms.\n\n")
+             "// functions, the library bodies': one text, the same algorithms.\n\n")
     ld = FAMILIES[2]
     text += cplx_kernels(*ld, 3, 1, "Pure arithmetic, in long double", True)
     for n, fam in enumerate(FAMILIES, 2):
         text += cplx_kernels(*fam, 3, n, "On the C library, in " + fam[3], False)
     text += "\n\n//" + "=" * 78 + "\n// 4.  THE FUNCTIONS\n//" + "=" * 78 + "\n"
-    text += "// Each family's C99 functions, in both forms.\n\n"
+    text += "// Each family's C99 functions, in both bodies.\n\n"
     for n, (suffix, ctype, prefix, prose) in enumerate(FAMILIES, 1):
         body = CPLX_FUNCTIONS_HEAD.replace("@SECTION@", "4").replace("@SUB@", str(n))
         item = 2

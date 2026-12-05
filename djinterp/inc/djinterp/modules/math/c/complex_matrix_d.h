@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex_matrix_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -69,7 +69,8 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-// Matrices are a caller's row-major arrays of complex_number.h's complex numbers:
+// Matrices are a caller's row-major arrays of complex_number.h's complex
+// numbers:
 // element (i, j) of an r-by-c matrix at [i c + j], as LAPACK lays out its
 // complex matrices but by rows. The real helpers - the scaled norms and
 // hypot, the scaling by powers of two - are decomp.h's.
@@ -82,15 +83,15 @@ TABLE OF CONTENTS
 // written. Gaussian elimination with partial pivoting, as LAPACK's zgetrf
 // and zgesv: each column's pivot its entry of largest |re| + |im| at or
 // below the diagonal (the first among equals), as LAPACK's izamax chooses
-// it; every product and quotient complex_number.h's, each part correctly rounded or
-// within a step of it. solve refines the elimination's solution with extra
-// precision, as matrix.h's does, and solve_fast is the elimination alone.
+// it; every product and quotient complex_number.h's, each part correctly
+// rounded or within a step of it. solve refines the elimination's solution with
+// extra precision, as matrix.h's does, and solve_fast is the elimination alone.
 // Needing no root, each comes once, a constant expression from C++14.
 
 // d_internal_complex_matrix_mul_dbl, d_internal_complex_matrix_div_dbl
-//   complex_number.h's product and quotient, compiled once in a translation unit and
-// called, where the kernels below would otherwise each take a copy of them
-// at every call.
+//   complex_number.h's product and quotient, compiled once in a translation
+// unit and called, where the kernels below would otherwise each take a copy of
+// them at every call.
 D_MATH_FN_KERNEL struct dj_complex_dbl
 d_internal_complex_matrix_mul_dbl(
     struct dj_complex_dbl _z,
@@ -98,7 +99,7 @@ d_internal_complex_matrix_mul_dbl(
 )
 {
     return d_complex_mul_dbl(_z,
-                          _w);
+                             _w);
 }
 
 D_MATH_FN_KERNEL struct dj_complex_dbl
@@ -108,7 +109,7 @@ d_internal_complex_matrix_div_dbl(
 )
 {
     return d_complex_div_dbl(_z,
-                          _w);
+                             _w);
 }
 
 // d_internal_complex_matrix_abs1_dbl
@@ -136,7 +137,8 @@ d_internal_complex_matrix_is_zero_dbl(
 }
 
 // d_internal_complex_matrix_less_product_dbl
-//   _a - _b _c, the product complex_number.h's, then the difference part by part.
+//   _a - _b _c, the product complex_number.h's, then the difference part by
+// part.
 D_MATH_FN_KERNEL struct dj_complex_dbl
 d_internal_complex_matrix_less_product_dbl(
     struct dj_complex_dbl _a,
@@ -145,8 +147,8 @@ d_internal_complex_matrix_less_product_dbl(
 )
 {
     return d_complex_sub_dbl(_a,
-                          d_internal_complex_matrix_mul_dbl(_b,
-                                         _c));
+                             d_internal_complex_matrix_mul_dbl(_b,
+                                                               _c));
 }
 
 // d_internal_complex_matrix_part_products_dbl
@@ -200,9 +202,9 @@ d_internal_complex_matrix_part_products_dbl(
 
 // d_internal_complex_matrix_naive_dbl
 //   _c + sign sum_k _a[k _sa] (_x[k _sx] + _t[k]) as written, sign -1 where
-// _minus and _t none but where _tailed: each product complex_number.h's, then added or
-// subtracted, in order - with _c 0 and no tail, d_complex_matrix_multiply_fast_dbl's
-// entry and the generic kernel's.
+// _minus and _t none but where _tailed: each product complex_number.h's, then
+// added or subtracted, in order - with _c 0 and no tail,
+// d_complex_matrix_multiply_fast_dbl's entry and the generic kernel's.
 D_MATH_FN_KERNEL struct dj_complex_dbl
 d_internal_complex_matrix_naive_dbl(
     struct dj_complex_dbl        _c,
@@ -222,17 +224,18 @@ d_internal_complex_matrix_naive_dbl(
     // each product, then the tail's
     for (k = 0u; k < _n; ++k)
     {
-        const struct dj_complex_dbl p = d_internal_complex_matrix_mul_dbl(_a[k * _sa],
-                                                             _x[k * _sx]);
+        const struct dj_complex_dbl p =
+            d_internal_complex_matrix_mul_dbl(_a[k * _sa], _x[k * _sx]);
 
         acc = _minus ? d_complex_sub_dbl(acc, p) : d_complex_add_dbl(acc, p);
 
         if (_tailed)
         {
-            const struct dj_complex_dbl q = d_internal_complex_matrix_mul_dbl(_a[k * _sa],
-                                                                 _t[k]);
+            const struct dj_complex_dbl q =
+                d_internal_complex_matrix_mul_dbl(_a[k * _sa], _t[k]);
 
-            acc = _minus ? d_complex_sub_dbl(acc, q) : d_complex_add_dbl(acc, q);
+            acc = _minus ?
+                  d_complex_sub_dbl(acc, q) : d_complex_add_dbl(acc, q);
         }
     }
 
@@ -240,9 +243,9 @@ d_internal_complex_matrix_naive_dbl(
 }
 
 // d_internal_complex_matrix_survey_dbl
-//   the reach of _z's parts, as vector.h's d_internal_vector_reach_of_dbl gives a
-// value's, the larger of it and _reach; *_largest the larger of it and
-// _z's parts' magnitudes.
+//   the reach of _z's parts, as vector.h's d_internal_vector_reach_of_dbl gives
+// a value's, the larger of it and _reach; *_largest the larger of it and _z's
+// parts' magnitudes.
 D_MATH_FN int
 d_internal_complex_matrix_survey_dbl(
     struct dj_complex_dbl _z,
@@ -312,8 +315,8 @@ d_internal_complex_matrix_dot2_dbl(
     {
         reach = d_internal_complex_matrix_survey_dbl(_a[k * _sa], reach, &la);
         reach = d_internal_complex_matrix_survey_dbl(_x[k * _sx], reach, &lx);
-        reach = _tailed ? d_internal_complex_matrix_survey_dbl(_t[k], reach, &lx)
-                        : reach;
+        reach = _tailed ?
+                d_internal_complex_matrix_survey_dbl(_t[k], reach, &lx) : reach;
     }
 
     reach = d_internal_complex_matrix_survey_dbl(_c, reach, &lc);
@@ -321,8 +324,8 @@ d_internal_complex_matrix_dot2_dbl(
     // a NaN or an infinity: the formula as written
     if (reach == 2)
     {
-        return d_internal_complex_matrix_naive_dbl(_c, _minus, _a, _sa, _x, _sx, _t,
-                                         _tailed, _n);
+        return d_internal_complex_matrix_naive_dbl(_c, _minus, _a, _sa, _x, _sx,
+                                                   _t, _tailed, _n);
     }
 
     // every product 0: _c's parts, +0 for either zero
@@ -330,7 +333,7 @@ d_internal_complex_matrix_dot2_dbl(
          (lx == (double)0) )
     {
         return d_complex_make_dbl(_c.part[0] + (double)0,
-                               _c.part[1] + (double)0);
+                                  _c.part[1] + (double)0);
     }
 
     // out of range: each operand by its largest part's power
@@ -361,8 +364,8 @@ d_internal_complex_matrix_dot2_dbl(
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
         {
-            d_internal_complex_matrix_part_products_dbl(&acc, p, _minus, _a[k * _sa],
-                                              _x[k * _sx], ka, kx);
+            d_internal_complex_matrix_part_products_dbl(
+                &acc, p, _minus, _a[k * _sa], _x[k * _sx], ka, kx);
 
             if (_tailed)
             {
@@ -380,8 +383,9 @@ d_internal_complex_matrix_dot2_dbl(
 
 // d_complex_matrix_multiply_dbl
 //   _out (_rows x _cols) = _a (_rows x _inner) * _b (_inner x _cols), each
-// entry's parts rounded once from Dot2's pair (d_internal_complex_matrix_dot2_dbl);
-// a vector is a matrix of one column. _out must not be an input.
+// entry's parts rounded once from Dot2's pair
+// (d_internal_complex_matrix_dot2_dbl); a vector is a matrix of one column.
+// _out must not be an input.
 D_MATH_FN_KERNEL void
 d_complex_matrix_multiply_dbl(
     struct dj_complex_dbl*       _out,
@@ -404,8 +408,9 @@ d_complex_matrix_multiply_dbl(
         for (j = 0u; j < _cols; ++j)
         {
             _out[(i * _cols) + j] =
-                d_internal_complex_matrix_dot2_dbl(zero, false, _a + (i * _inner), 1u,
-                                         _b + j, _cols, _b, false, _inner);
+                d_internal_complex_matrix_dot2_dbl(
+                    zero, false, _a + (i * _inner), 1u, _b + j, _cols, _b,
+                    false, _inner);
         }
     }
 
@@ -413,8 +418,8 @@ d_complex_matrix_multiply_dbl(
 }
 
 // d_complex_matrix_multiply_fast_dbl
-//   the product as written: each entry's products complex_number.h's, added in order
-// of k (d_internal_complex_matrix_naive_dbl).
+//   the product as written: each entry's products complex_number.h's, added in
+// order of k (d_internal_complex_matrix_naive_dbl).
 D_MATH_FN_KERNEL void
 d_complex_matrix_multiply_fast_dbl(
     struct dj_complex_dbl*       _out,
@@ -436,8 +441,9 @@ d_complex_matrix_multiply_fast_dbl(
         for (j = 0u; j < _cols; ++j)
         {
             _out[(i * _cols) + j] =
-                d_internal_complex_matrix_naive_dbl(zero, false, _a + (i * _inner), 1u,
-                                          _b + j, _cols, _b, false, _inner);
+                d_internal_complex_matrix_naive_dbl(
+                    zero, false, _a + (i * _inner), 1u, _b + j, _cols, _b,
+                    false, _inner);
         }
     }
 
@@ -476,13 +482,15 @@ d_complex_matrix_lu_dbl(
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_complex_matrix_abs1_dbl(_lu[(col * _n) + col]);
+        double    maxv  =
+            d_internal_complex_matrix_abs1_dbl(_lu[(col * _n) + col]);
         size_t r     = 0u;
 
         // the largest |re| + |im| in the column, at or below the diagonal
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_complex_matrix_abs1_dbl(_lu[(r * _n) + col]);
+            const double v =
+                d_internal_complex_matrix_abs1_dbl(_lu[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -529,15 +537,17 @@ d_complex_matrix_lu_dbl(
             for (r = col + 1u; r < _n; ++r)
             {
                 const struct dj_complex_dbl f =
-                    d_internal_complex_matrix_div_dbl(_lu[(r * _n) + col], pivot_value);
+                    d_internal_complex_matrix_div_dbl(_lu[(r * _n) + col],
+                                                      pivot_value);
                 size_t c = 0u;
 
                 _lu[(r * _n) + col] = f;
 
                 for (c = col + 1u; c < _n; ++c)
                 {
-                    _lu[(r * _n) + c] = d_internal_complex_matrix_less_product_dbl(
-                        _lu[(r * _n) + c], f, _lu[(col * _n) + c]);
+                    _lu[(r * _n) + c] =
+                        d_internal_complex_matrix_less_product_dbl(
+                            _lu[(r * _n) + c], f, _lu[(col * _n) + c]);
                 }
             }
         }
@@ -547,8 +557,9 @@ d_complex_matrix_lu_dbl(
 }
 
 // d_complex_matrix_lu_solve_dbl
-//   solves A _x = _b from d_complex_matrix_lu_dbl's factors: _b permuted, forward
-// through L (unit diagonal), back through U. _x and _b must not overlap.
+//   solves A _x = _b from d_complex_matrix_lu_dbl's factors: _b permuted,
+// forward through L (unit diagonal), back through U. _x and _b must not
+// overlap.
 D_MATH_FN_KERNEL void
 d_complex_matrix_lu_solve_dbl(
     const struct dj_complex_dbl* _lu,
@@ -569,7 +580,7 @@ d_complex_matrix_lu_solve_dbl(
         for (k = 0u; k < i; ++k)
         {
             s = d_internal_complex_matrix_less_product_dbl(s, _lu[(i * _n) + k],
-                                                 _x[k]);
+                                                           _x[k]);
         }
 
         _x[i] = s;
@@ -584,7 +595,7 @@ d_complex_matrix_lu_solve_dbl(
         for (k = i + 1u; k < _n; ++k)
         {
             s = d_internal_complex_matrix_less_product_dbl(s, _lu[(i * _n) + k],
-                                                 _x[k]);
+                                                           _x[k]);
         }
 
         _x[i] = d_internal_complex_matrix_div_dbl(s, _lu[(i * _n) + i]);
@@ -668,19 +679,22 @@ d_complex_matrix_inverse_dbl(
     {
         const bool diagonal = ((k / _n) == (k % _n));
 
-        _out[k] = d_complex_make_dbl(diagonal ? (double)1 : (double)0, (double)0);
+        _out[k] = d_complex_make_dbl(diagonal ? (double)1 : (double)0,
+                                     (double)0);
     }
 
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_complex_matrix_abs1_dbl(_scratch[(col * _n) + col]);
+        double    maxv  =
+            d_internal_complex_matrix_abs1_dbl(_scratch[(col * _n) + col]);
         size_t r     = 0u;
         size_t c     = 0u;
 
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_complex_matrix_abs1_dbl(_scratch[(r * _n) + col]);
+            const double v =
+                d_internal_complex_matrix_abs1_dbl(_scratch[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -722,9 +736,10 @@ d_complex_matrix_inverse_dbl(
             for (c = 0u; c < _n; ++c)
             {
                 _scratch[(col * _n) + c] =
-                    d_internal_complex_matrix_div_dbl(_scratch[(col * _n) + c], d);
-                _out[(col * _n) + c] = d_internal_complex_matrix_div_dbl(_out[(col * _n) + c],
+                    d_internal_complex_matrix_div_dbl(_scratch[(col * _n) + c],
                                                       d);
+                _out[(col * _n) + c] =
+                    d_internal_complex_matrix_div_dbl(_out[(col * _n) + c], d);
             }
         }
 
@@ -737,10 +752,12 @@ d_complex_matrix_inverse_dbl(
 
                 for (c = 0u; c < _n; ++c)
                 {
-                    _scratch[(r * _n) + c] = d_internal_complex_matrix_less_product_dbl(
+                    _scratch[(r * _n) + c] =
+                        d_internal_complex_matrix_less_product_dbl(
                         _scratch[(r * _n) + c], f, _scratch[(col * _n) + c]);
-                    _out[(r * _n) + c] = d_internal_complex_matrix_less_product_dbl(
-                        _out[(r * _n) + c], f, _out[(col * _n) + c]);
+                    _out[(r * _n) + c] =
+                        d_internal_complex_matrix_less_product_dbl(
+                            _out[(r * _n) + c], f, _out[(col * _n) + c]);
                 }
             }
         }
@@ -754,8 +771,9 @@ d_complex_matrix_inverse_dbl(
 // singular A, the zero matrix and false. Gaussian elimination of [A | B]
 // with partial pivoting, the pivot the first entry of largest |re| + |im| at
 // or below the diagonal, then back-substitution, as LAPACK's zgesv: for each
-// column of B the same bits as d_complex_matrix_lu_dbl and d_complex_matrix_lu_solve_dbl give.
-// _scratch holds n * n entries; neither it nor _x may be _a or _b.
+// column of B the same bits as d_complex_matrix_lu_dbl and
+// d_complex_matrix_lu_solve_dbl give. _scratch holds n * n entries; neither it
+// nor _x may be _a or _b.
 D_MATH_FN_KERNEL bool
 d_complex_matrix_solve_fast_dbl(
     struct dj_complex_dbl*       _x,
@@ -783,13 +801,15 @@ d_complex_matrix_solve_fast_dbl(
     for (col = 0u; col < _n; ++col)
     {
         size_t pivot = col;
-        double    maxv  = d_internal_complex_matrix_abs1_dbl(_scratch[(col * _n) + col]);
+        double    maxv  =
+            d_internal_complex_matrix_abs1_dbl(_scratch[(col * _n) + col]);
         size_t r     = 0u;
         size_t c     = 0u;
 
         for (r = col + 1u; r < _n; ++r)
         {
-            const double v = d_internal_complex_matrix_abs1_dbl(_scratch[(r * _n) + col]);
+            const double v =
+                d_internal_complex_matrix_abs1_dbl(_scratch[(r * _n) + col]);
 
             if (v > maxv)
             {
@@ -831,23 +851,27 @@ d_complex_matrix_solve_fast_dbl(
 
         // the rows below less their multiples of it
         {
-            const struct dj_complex_dbl pivot_value = _scratch[(col * _n) + col];
+            const struct dj_complex_dbl pivot_value =
+                _scratch[(col * _n) + col];
 
             for (r = col + 1u; r < _n; ++r)
             {
                 const struct dj_complex_dbl f =
-                    d_internal_complex_matrix_div_dbl(_scratch[(r * _n) + col], pivot_value);
+                    d_internal_complex_matrix_div_dbl(_scratch[(r * _n) + col],
+                                                      pivot_value);
 
                 for (c = col + 1u; c < _n; ++c)
                 {
-                    _scratch[(r * _n) + c] = d_internal_complex_matrix_less_product_dbl(
+                    _scratch[(r * _n) + c] =
+                        d_internal_complex_matrix_less_product_dbl(
                         _scratch[(r * _n) + c], f, _scratch[(col * _n) + c]);
                 }
 
                 for (c = 0u; c < _m; ++c)
                 {
-                    _x[(r * _m) + c] = d_internal_complex_matrix_less_product_dbl(
-                        _x[(r * _m) + c], f, _x[(col * _m) + c]);
+                    _x[(r * _m) + c] =
+                        d_internal_complex_matrix_less_product_dbl(
+                            _x[(r * _m) + c], f, _x[(col * _m) + c]);
                 }
             }
         }
@@ -865,11 +889,12 @@ d_complex_matrix_solve_fast_dbl(
 
             for (j = i + 1u; j < _n; ++j)
             {
-                s = d_internal_complex_matrix_less_product_dbl(s, _scratch[(i * _n) + j],
-                                                     _x[(j * _m) + k]);
+                s = d_internal_complex_matrix_less_product_dbl(
+                    s, _scratch[(i * _n) + j], _x[(j * _m) + k]);
             }
 
-            _x[(i * _m) + k] = d_internal_complex_matrix_div_dbl(s, _scratch[(i * _n) + i]);
+            _x[(i * _m) + k] =
+                d_internal_complex_matrix_div_dbl(s, _scratch[(i * _n) + i]);
         }
     }
 
@@ -878,10 +903,10 @@ d_complex_matrix_solve_fast_dbl(
 // d_internal_complex_matrix_correction_dbl
 //   _fix = the correction of the solution _x + _tail of A x = b (b's entries
 // _sb apart): the residual b - A (x + tail), each part of each row by Dot2
-// rounded once (d_internal_complex_matrix_dot2_dbl), into _res, solved by A's factors
-// (d_complex_matrix_lu_solve_dbl). *_largest is the correction's largest part in
-// magnitude, *_relative its largest relative to its part of x, at most 1 -
-// 1 also where that part is 0.
+// rounded once (d_internal_complex_matrix_dot2_dbl), into _res, solved by A's
+// factors (d_complex_matrix_lu_solve_dbl). *_largest is the correction's
+// largest part in magnitude, *_relative its largest relative to its part of x,
+// at most 1 - 1 also where that part is 0.
 D_MATH_FN_KERNEL void
 d_internal_complex_matrix_correction_dbl(
     struct dj_complex_dbl*       _fix,
@@ -907,8 +932,8 @@ d_internal_complex_matrix_correction_dbl(
     // the residual, row by row
     for (i = 0u; i < _n; ++i)
     {
-        _res[i] = d_internal_complex_matrix_dot2_dbl(_b[i * _sb], true, _a + (i * _n),
-                                           1u, _x, 1u, _tail, true, _n);
+        _res[i] = d_internal_complex_matrix_dot2_dbl(
+            _b[i * _sb], true, _a + (i * _n), 1u, _x, 1u, _tail, true, _n);
     }
 
     d_complex_matrix_lu_solve_dbl(_lu, _perm, _n, _res, _fix);
@@ -941,7 +966,8 @@ d_internal_complex_matrix_correction_dbl(
 
 // d_internal_complex_matrix_refine_dbl
 //   _x, one column of the solution (_n entries) as A's factors gave it,
-// refined (d_complex_matrix_solve_dbl); _tail, _fix and _res are _n entries each.
+// refined (d_complex_matrix_solve_dbl); _tail, _fix and _res are _n entries
+// each.
 D_MATH_FN_KERNEL void
 d_internal_complex_matrix_refine_dbl(
     struct dj_complex_dbl*       _x,
@@ -973,8 +999,9 @@ d_internal_complex_matrix_refine_dbl(
         double largest  = (double)0;
         double relative = (double)0;
 
-        d_internal_complex_matrix_correction_dbl(_fix, _res, &largest, &relative, _x,
-                                       _tail, _a, _b, _sb, _lu, _perm, _n);
+        d_internal_complex_matrix_correction_dbl(_fix, _res, &largest,
+                                                 &relative, _x, _tail, _a, _b,
+                                                 _sb, _lu, _perm, _n);
 
         // no progress: neither the correction nor its relative size halved
         if ( (step > 0u) &&
@@ -989,8 +1016,8 @@ d_internal_complex_matrix_refine_dbl(
         {
             for (p = 0; p < 2; ++p)
             {
-                d_internal_vector_add_pair_dbl(&_x[i].part[p], &_tail[i].part[p],
-                                            _fix[i].part[p]);
+                d_internal_vector_add_pair_dbl(
+                    &_x[i].part[p], &_tail[i].part[p], _fix[i].part[p]);
             }
         }
 
@@ -1011,18 +1038,18 @@ d_internal_complex_matrix_refine_dbl(
 // d_complex_matrix_solve_dbl
 //   _x = the solution X of A X = B, A n by n and B n by _m, true; or, for a
 // singular A, the zero matrix and false. Each column first as
-// d_complex_matrix_solve_fast_dbl takes it, by A's factors (d_complex_matrix_lu_dbl, kept in
-// _scratch's first n * n entries, the permutation in _pivots, and
-// d_complex_matrix_lu_solve_dbl), then refined as matrix.h's real solve refines (S406,
-// S410): the residual's parts by Dot2, the solution carried with a tail,
-// until every part's correction lies below half its unit in the last place,
-// neither the largest correction nor the largest relative halves, or
-// D_CFG_MATH_MATRIX_REFINE_STEPS steps have run. For an A far enough from
-// singular, each part of the solution correctly rounded but where it lies
-// within some cond(A) eps^2 of a midpoint. Where A, the column of B or the
-// first solution has a NaN or an infinity, the column is solve_fast's.
-// _scratch holds n * n + 4 n entries and _pivots n; neither may be an
-// operand, nor _x _a or _b.
+// d_complex_matrix_solve_fast_dbl takes it, by A's factors
+// (d_complex_matrix_lu_dbl, kept in _scratch's first n * n entries, the
+// permutation in _pivots, and d_complex_matrix_lu_solve_dbl), then refined as
+// matrix.h's real solve refines (S406, S410): the residual's parts by Dot2, the
+// solution carried with a tail, until every part's correction lies below half
+// its unit in the last place, neither the largest correction nor the largest
+// relative halves, or D_CFG_MATH_MATRIX_REFINE_STEPS steps have run. For an A
+// far enough from singular, each part of the solution correctly rounded but
+// where it lies within some cond(A) eps^2 of a midpoint. Where A, the column of
+// B or the first solution has a NaN or an infinity, the column is solve_fast's.
+// _scratch holds n * n + 4 n entries and _pivots n; neither may be an operand,
+// nor _x _a or _b.
 D_MATH_FN_KERNEL bool
 d_complex_matrix_solve_dbl(
     struct dj_complex_dbl*       _x,
@@ -1082,8 +1109,8 @@ d_complex_matrix_solve_dbl(
         // finite throughout: refined
         if (finite != 2)
         {
-            d_internal_complex_matrix_refine_dbl(xc, tail, fix, res, _a, _b + col, _m,
-                                       _scratch, _pivots, _n);
+            d_internal_complex_matrix_refine_dbl(
+                xc, tail, fix, res, _a, _b + col, _m, _scratch, _pivots, _n);
         }
 
         for (k = 0u; k < _n; ++k)
@@ -1101,8 +1128,8 @@ d_complex_matrix_solve_dbl(
 // A Hermitian matrix's eigenvalues, real, and its eigenvectors, unitary, by
 // the cyclic Jacobi method with complex rotations (S269): decomp.h's real
 // symmetric method with each pair's phase taken out first. What takes a root
-// comes twice: the pure form a constant expression from C++14, the plain one
-// on the C library's root, the same bit for bit.
+// has two bodies: the pure body a constant expression from C++14, the library
+// one on the C library's root, the same bit for bit.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored
 // after it: where a caller's matrix is a constant gcc folds, its value ranges
@@ -1119,15 +1146,15 @@ d_complex_matrix_solve_dbl(
 // d_internal_complex_matrix_hermitian_eigensystem_pure_dbl
 //   the eigenvalues and eigenvectors of the Hermitian n-by-n _work by the
 // cyclic Jacobi method with complex rotations, as decomp.h's
-// d_internal_decomp_sym_eigensystem_pure_dbl finds a symmetric matrix's: sweeps of rotations,
-// each annihilating an off-diagonal pair - its phase u = a_pq / |a_pq| taken
-// out by the unitary diag(1, conj(u)) on q, then the real rotation of the
-// pair [a_pp, |a_pq|; |a_pq|, a_qq] - until the off-diagonal part's norm is
-// within _threshold, at most 100 sweeps. _work is consumed; _vectors, the
+// d_internal_decomp_sym_eigensystem_pure_dbl finds a symmetric matrix's: sweeps
+// of rotations, each annihilating an off-diagonal pair - its phase u = a_pq /
+// |a_pq| taken out by the unitary diag(1, conj(u)) on q, then the real rotation
+// of the pair [a_pp, |a_pq|; |a_pq|, a_qq] - until the off-diagonal part's norm
+// is within _threshold, at most 100 sweeps. _work is consumed; _vectors, the
 // n-by-n identity on entry, receives the eigenvectors as columns, a unitary
-// matrix; _values the eigenvalues, the diagonal's real parts, ascending
-// (the first smallest, among equals), the columns following. A real
-// symmetric matrix gets d_internal_decomp_sym_eigensystem_pure_dbl's values bit for bit.
+// matrix; _values the eigenvalues, the diagonal's real parts, ascending (the
+// first smallest, among equals), the columns following. A real symmetric matrix
+// gets d_internal_decomp_sym_eigensystem_pure_dbl's values bit for bit.
 D_MATH_FN_KERNEL void
 d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
     struct dj_complex_dbl* _work,
@@ -1188,7 +1215,8 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     const double app   = _work[(p * _n) + p].part[0];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * r;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= twoa);
                     const double theta = far ? (double)0 : (diff / twoa);
@@ -1232,7 +1260,8 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     {
                         const struct dj_complex_dbl wip = _work[(i * _n) + p];
                         const struct dj_complex_dbl wiq =
-                            d_internal_complex_matrix_mul_dbl(_work[(i * _n) + q], uc);
+                            d_internal_complex_matrix_mul_dbl(
+                                _work[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1252,7 +1281,8 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     {
                         const struct dj_complex_dbl wpj = _work[(p * _n) + i];
                         const struct dj_complex_dbl wqj =
-                            d_internal_complex_matrix_mul_dbl(u, _work[(q * _n) + i]);
+                            d_internal_complex_matrix_mul_dbl(
+                                u, _work[(q * _n) + i]);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1270,9 +1300,11 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     // V's columns, as A's
                     for (i = 0u; i < _n; ++i)
                     {
-                        const struct dj_complex_dbl vip = _vectors[(i * _n) + p];
+                        const struct dj_complex_dbl vip =
+                            _vectors[(i * _n) + p];
                         const struct dj_complex_dbl viq =
-                            d_internal_complex_matrix_mul_dbl(_vectors[(i * _n) + q], uc);
+                            d_internal_complex_matrix_mul_dbl(
+                                _vectors[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1404,7 +1436,8 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     const double app   = _work[(p * _n) + p].part[0];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * r;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= twoa);
                     const double theta = far ? (double)0 : (diff / twoa);
@@ -1448,7 +1481,8 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     {
                         const struct dj_complex_dbl wip = _work[(i * _n) + p];
                         const struct dj_complex_dbl wiq =
-                            d_internal_complex_matrix_mul_dbl(_work[(i * _n) + q], uc);
+                            d_internal_complex_matrix_mul_dbl(
+                                _work[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1468,7 +1502,8 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     {
                         const struct dj_complex_dbl wpj = _work[(p * _n) + i];
                         const struct dj_complex_dbl wqj =
-                            d_internal_complex_matrix_mul_dbl(u, _work[(q * _n) + i]);
+                            d_internal_complex_matrix_mul_dbl(
+                                u, _work[(q * _n) + i]);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1486,9 +1521,11 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     // V's columns, as A's
                     for (i = 0u; i < _n; ++i)
                     {
-                        const struct dj_complex_dbl vip = _vectors[(i * _n) + p];
+                        const struct dj_complex_dbl vip =
+                            _vectors[(i * _n) + p];
                         const struct dj_complex_dbl viq =
-                            d_internal_complex_matrix_mul_dbl(_vectors[(i * _n) + q], uc);
+                            d_internal_complex_matrix_mul_dbl(
+                                _vectors[(i * _n) + q], uc);
                         size_t k = 0u;
 
                         for (k = 0u; k < 2u; ++k)
@@ -1562,17 +1599,20 @@ d_complex_matrix_hermitian_eigensystem_dbl(
 )
 {
 #if D_MATH_OURS
-    d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
+        _work, _values, _vectors, _n, _threshold);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+        d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
+            _work, _values, _vectors, _n, _threshold);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
+        _work, _values, _vectors, _n, _threshold);
     return;
 #endif  // D_MATH_OURS
 }

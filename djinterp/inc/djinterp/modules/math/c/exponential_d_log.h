@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/exponential_d_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_EXPONENTIAL_D_LOG_H
@@ -45,7 +45,7 @@
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../config/c/cfg_exponential.h"                     // D_CFG_MATH_*_FAST
+#include "../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_kernels.h"
 #include "./exponential_d.h"
@@ -75,19 +75,19 @@
 // allows rounds one way, as Ziv's method has it: phase 1, in doubles, within
 // 2^-90 of the result plus 11 2^-55 rh^2, 2^-59.9 of the logarithm at
 // worst, answers all but some 0.4% of arguments within 2^-7 of 1 and nearly
-// every other; phase 2, in pairs of doubles (dd.h), within 2^-101.4; phase 3, in
-// fixed point of 256 bits, within 2^-165.8, far closer than a double's logarithm
-// is known to come to a rounding boundary - the hardest case known, Lefevre
-// and Muller's x = 0x1.62a88613629b6p+678, lies 2^-118.0 of its logarithm
-// from one. The bounds hold whether or not the compiler fuses a multiply
-// and an add (math_common.h, section 5). NaN and +inf are their own
-// logarithms, log(+-0) is -inf, a negative x gives NaN, and log(1) is +0.
-// Where double is evaluated wider than double, a 32-bit x87, log_pure refuses
-// to compile: build with -msse2 -mfpmath=sse (math_common.h,
-// D_MATH_DBL_REFUSE). The plain log is log_pure, as ruling 12 has a plain
-// double function once its correctly rounded form is within about twice the
-// C library's time (S496), but where double is evaluated wider than double,
-// where it is the C library's (S497).
+// every other; phase 2, in pairs of doubles (dd.h), within 2^-101.4; phase 3,
+// in fixed point of 256 bits, within 2^-165.8, far closer than a double's
+// logarithm is known to come to a rounding boundary - the hardest case known,
+// Lefevre and Muller's x = 0x1.62a88613629b6p+678, lies 2^-118.0 of its
+// logarithm from one. The bounds hold whether or not the compiler fuses a
+// multiply and an add (math_common.h, section 5). NaN and +inf are their own
+// logarithms, log(+-0) is -inf, a negative x gives NaN, and log(1) is +0. Where
+// double is evaluated wider than double, a 32-bit x87, log_pure refuses to
+// compile: build with -msse2 -mfpmath=sse (math_common.h, D_MATH_DBL_REFUSE).
+// log's library body is log_pure, as ruling 12 makes a double function ours
+// once its correctly rounded body is within about twice the C library's time
+// (S496), but where D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than
+// double, where it is the C library's (S497).
 
 // D_INTERNAL_MATH_LN_TABLE_DBL
 //   for i from 0 to 128, at 3 i: inv, 1 at 0 and 128, otherwise 1/c (below
@@ -95,7 +95,7 @@
 // at 3 i + 1 and 3 i + 2 -log(inv), inv unhalved, as a pair, within 2^-106 of
 // it, relatively; each exact as written (chunk 54's record,
 // proofs/log_consts.py).
-#define D_INTERNAL_MATH_LN_TABLE_DBL                                             \
+#define D_INTERNAL_MATH_LN_TABLE_DBL                                           \
     {                                                                          \
         1.0,                                                                   \
         0.0,                                                                   \
@@ -542,8 +542,8 @@ struct dj_internal_math_ln_split_dbl
       ( defined(__cplusplus) && defined(UINT64_MAX) &&                         \
         defined(D_INTERNAL_MATH_HAS_BIT_CAST) ) )
     // D_INTERNAL_MATH_LN_BITS_DBL
-    //   1 where log_pure reads a double's bits: in C with a 64-bit integer, by a
-    // union, and in C++ by __builtin_bit_cast, a constant expression. A test
+    //   1 where log_pure reads a double's bits: in C with a 64-bit integer, by
+    // a union, and in C++ by __builtin_bit_cast, a constant expression. A test
     // may define it 0 first, to take the other path where it is 1.
     #ifndef D_INTERNAL_MATH_LN_BITS_DBL
         #define D_INTERNAL_MATH_LN_BITS_DBL 1
@@ -905,7 +905,7 @@ d_internal_math_ln_phase2_dbl(
 // |-log(inv_i)| times 2^224, rounded down, in 56 digits each; i from 0 to 64
 // in the first literal, 3,640 digits, the rest in the second, each within
 // C99's 4,095 characters.
-#define D_INTERNAL_MATH_LN_DIGITS_A_DBL                                          \
+#define D_INTERNAL_MATH_LN_DIGITS_A_DBL                                        \
     "00000000000000000000000000000000000000000000000000000000"                 \
     "01fe02b6b106790fc376958e731818280933b4c78253a6dbabec7f4e"                 \
     "03f815121f807c81f3db4e851a0255c695ae686e1bba33be59c97d69"                 \
@@ -972,7 +972,7 @@ d_internal_math_ln_phase2_dbl(
     "4afbc21f724d4ab525287164a21f77f41206eba37ce1582a08ffcb40"                 \
     "49a58864d36e47e0efae0485ad511b536ee3548433b744d2617aef37"
 
-#define D_INTERNAL_MATH_LN_DIGITS_B_DBL                                          \
+#define D_INTERNAL_MATH_LN_DIGITS_B_DBL                                        \
     "485115a8bae350b9b748d5623af8ddd1b9b337d731b30f9843ddb96f"                 \
     "46fe656a69ae511228a3a707c43516af35df619e3f1ed3129d8491ac"                 \
     "45ad735333edcaccdbd2ca919df6ab2d003ee3a6f76e8753baf6218f"                 \
@@ -1295,7 +1295,7 @@ d_math_log_dbl(
 // and 5 i + 4 L1 and L2, -log(inv) as L1, a multiple of 2^-42, and the rest
 // rounded, within 2^-96 of it; each exact as written (chunk 67's record,
 // proofs/log_fast_consts.py).
-#define D_INTERNAL_MATH_LN_FAST_TABLE_DBL                                            \
+#define D_INTERNAL_MATH_LN_FAST_TABLE_DBL                                      \
     {                                                                          \
         (3266066585288513.0 / 2251799813685248.0),                             \
         (3105020836839429.0 / 4503599627370496.0),                             \
@@ -2465,9 +2465,9 @@ d_math_log1p_dbl(
 // expm1_pure is e^x - 1 in pure arithmetic, a constant expression from C++14:
 // the kernel's pair (section 1.5) rounded once to the family. Below 2^-P in
 // magnitude a value is its own, the zeros among them; past (P + 2) ln 2 it
-// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
-// -inf among them; NaN gives NaN. expm1 is the C library's; C++ before C++11
-// has none, and there expm1 is expm1_pure.
+// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is
+// -1, -inf among them; NaN gives NaN. expm1 is the C library's; C++ before
+// C++11 has none, and there expm1 is expm1_pure.
 
 D_MATH_FN double
 d_internal_math_expm1_pure_dbl(
@@ -2503,7 +2503,8 @@ d_internal_math_expm1_pure_dbl(
             return d_internal_math_infinity_dbl();
         }
 
-        return d_internal_math_exp_scale_dbl(d_internal_math_exp_split_of_ldbl(x));
+        return d_internal_math_exp_scale_dbl(
+            d_internal_math_exp_split_of_ldbl(x));
 #else
         return d_internal_math_exp_pure_dbl(_x);
 #endif  // D_MATH_DBL_EVAL_WIDE

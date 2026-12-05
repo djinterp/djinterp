@@ -37,23 +37,23 @@
 * and A * B where A's columns are B's rows; any other operation on a matrix is
 * a domain error, A + s, s / A and A / B among them, and so is one of shapes
 * that do not fit; a 1 by 1 matrix stays a matrix (S246). Each is computed by
-* linear algebra's kernels, a dense matrix's by the C core's vector.h and matrix.h
-* in the wider type, one holding values by the generic path in the value's own
-* arithmetic, exact wherever its elements are (S247); a dense complex one's in
-* the wider type, complex where either operand is, element by element by
-* math::complex's operators, a real operand's element or a real scalar taken
-* as itself (C99's G.5), a product's each element's parts rounded once from
-* Dot2's pair, as the face's kernels sum it, a real operand's products with
-* the other's parts alone (S349, S412); and a dense one of quaternions' in the
-* wider type, by the generic kernels on the quaternion kind's operands, each
+* linear algebra's kernels, a dense matrix's by the C core's vector.h and
+* matrix.h in the wider type, one holding values by the generic path in the
+* value's own arithmetic, exact wherever its elements are (S247); a dense
+* complex one's in the wider type, complex where either operand is, element by
+* element by math::complex's operators, a real operand's element or a real
+* scalar taken as itself (C99's G.5), a product's each element's parts rounded
+* once from Dot2's pair, as the face's kernels sum it, a real operand's products
+* with the other's parts alone (S349, S412); and a dense one of quaternions' in
+* the wider type, by the generic kernels on the quaternion kind's operands, each
 * element as the kind computes its two, a real or complex operand taken as
-* itself, each product in its order, a number's product with a matrix too,
-* A / q being A inv(q) (S277, S387). Beside them, the conjugate transpose A'
-* (S273); A ^ n of a square matrix and a whole n, by repeated squaring as the
-* C core's d_matrix_power squares (S248, S262), A ^ 0 the identity of A's
-* storage and A ^ (-n) the inverse's power (S259); and indexing, from 1:
-* A[i, j] an element, v[i] a vector's, A[i] another matrix's row i, an index
-* any whole number, exact or not (S249).
+* itself, each product in its order, a number's product with a matrix too, A / q
+* being A inv(q) (S277, S387). Beside them, the conjugate transpose A' (S273); A
+* ^ n of a square matrix and a whole n, by repeated squaring as the C core's
+* d_matrix_power squares (S248, S262), A ^ 0 the identity of A's storage and A ^
+* (-n) the inverse's power (S259); and indexing, from 1: A[i, j] an element,
+* v[i] a vector's, A[i] another matrix's row i, an index any whole number, exact
+* or not (S249).
 *   BLOCKS. A literal's elements are blocks (S261): a row's numbers and
 * matrices stand beside one another, each of the first's rows, and a
 * matrix's rows one above another, each of the first's columns, so that

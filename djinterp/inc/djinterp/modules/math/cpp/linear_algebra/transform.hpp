@@ -39,10 +39,10 @@
 *   - Rotations and the projective divide require a floating-point element
 *     type; scaling, translation, the homogeneous embedding, to_homogeneous,
 *     transform_direction, and the bridge are generic over arithmetic types.
-*   - Homogeneous transforms are (N+1)x(N+1) and act on (N+1)-vectors. An N-point
-*     embeds as (p, 1); from_homogeneous performs the perspective divide by the
-*     final component. A direction embeds as (d, 0), so translation does not
-*     affect it.
+*   - Homogeneous transforms are (N+1)x(N+1) and act on (N+1)-vectors. An
+*     N-point embeds as (p, 1); from_homogeneous performs the perspective divide
+*     by the final component. A direction embeds as (d, 0), so translation does
+*     not affect it.
 *   - GEOMETRY BRIDGE: the geometry subframework represents a point as
 *     std::array<value_type, N> (cartesian::point_type, point_2d, point_3d).
 *     to_array / to_vector convert directly between that representation and a
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -100,12 +100,12 @@ TABLE OF CONTENTS
 #include "./matrix.hpp"            // matrix
 #include "./vector.hpp"            // vector
 // re_std
-#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"  // is_floating_
-                                                                        // point
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                        // sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_index_
-                                                                        // sequence
+// is_floating_point
+#include "../../../../../re_std/cpp/type_traits/is_floating_point.hpp"
+// index_sequence
+#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>               // std::array

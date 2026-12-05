@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/c/interval_float.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -446,8 +446,8 @@ d_interval_contains_f(
                      low,
                      _interval.step,
                      d_internal_interval_snap_f(low,
-                                                  _interval.step,
-                                                  _value)) == _value );
+                                                _interval.step,
+                                                _value)) == _value );
     }
 
     return true;
@@ -706,8 +706,8 @@ d_interval_normalize_terms_f(
 )
 {
     return d_internal_interval_terms_f(_interval.lower,
-                                         _interval.upper,
-                                         _value);
+                                       _interval.upper,
+                                       _value);
 }
 
 D_MATH_FN struct dj_math_ratio
@@ -842,18 +842,18 @@ d_interval_format_f(
                                                     left);
 
     at = d_internal_interval_put_value_f(_buffer,
-                                           _capacity,
-                                           at,
-                                           _interval.lower);
+                                         _capacity,
+                                         at,
+                                         _interval.lower);
 
     // a discrete interval shows its stride between its bounds
     if (_interval.step > (float)0)
     {
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
         at = d_internal_interval_put_value_f(_buffer,
-                                               _capacity,
-                                               at,
-                                               _interval.step);
+                                             _capacity,
+                                             at,
+                                             _interval.step);
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
     }
     else
@@ -863,9 +863,9 @@ d_interval_format_f(
     }
 
     at = d_internal_interval_put_value_f(_buffer,
-                                           _capacity,
-                                           at,
-                                           _interval.upper);
+                                         _capacity,
+                                         at,
+                                         _interval.upper);
     at = d_internal_interval_put_char(_buffer, _capacity, at, right);
 
     return d_internal_interval_finish(_buffer, _capacity, at);
@@ -1416,7 +1416,8 @@ d_interval_intersects_dbl(
                               ? d_interval_last_dbl(walk)
                               : d_interval_inclusive_upper_dbl(other);
         const dj_math_umax total = d_interval_count_dbl(walk);
-        dj_math_umax index = d_internal_interval_snap_dbl(first, walk.step, low);
+        dj_math_umax index = d_internal_interval_snap_dbl(first, walk.step,
+                                                          low);
 
         // the first member at or above the common part's start
         if (d_internal_interval_member_dbl(first, walk.step, index) < low)
@@ -1984,8 +1985,8 @@ d_interval_contains_ldbl(
                      low,
                      _interval.step,
                      d_internal_interval_snap_ldbl(low,
-                                                  _interval.step,
-                                                  _value)) == _value );
+                                                   _interval.step,
+                                                   _value)) == _value );
     }
 
     return true;
@@ -2177,7 +2178,8 @@ d_interval_intersects_ldbl(
         const struct dj_interval_ldbl walk  = left_walks ? _left  : _right;
         const struct dj_interval_ldbl other = left_walks ? _right : _left;
         const long double first = d_interval_inclusive_lower_ldbl(walk);
-        const long double low   = (first > d_interval_inclusive_lower_ldbl(other))
+        const long double low   =
+            (first > d_interval_inclusive_lower_ldbl(other))
                               ? first
                               : d_interval_inclusive_lower_ldbl(other);
         const long double high  = (d_interval_last_ldbl(walk) <
@@ -2185,7 +2187,8 @@ d_interval_intersects_ldbl(
                               ? d_interval_last_ldbl(walk)
                               : d_interval_inclusive_upper_ldbl(other);
         const dj_math_umax total = d_interval_count_ldbl(walk);
-        dj_math_umax index = d_internal_interval_snap_ldbl(first, walk.step, low);
+        dj_math_umax index = d_internal_interval_snap_ldbl(first, walk.step,
+                                                           low);
 
         // the first member at or above the common part's start
         if (d_internal_interval_member_ldbl(first, walk.step, index) < low)
@@ -2244,8 +2247,8 @@ d_interval_normalize_terms_ldbl(
 )
 {
     return d_internal_interval_terms_ldbl(_interval.lower,
-                                         _interval.upper,
-                                         _value);
+                                          _interval.upper,
+                                          _value);
 }
 
 D_MATH_FN struct dj_math_ratio
@@ -2380,18 +2383,18 @@ d_interval_format_ldbl(
                                                     left);
 
     at = d_internal_interval_put_value_ldbl(_buffer,
-                                           _capacity,
-                                           at,
-                                           _interval.lower);
+                                            _capacity,
+                                            at,
+                                            _interval.lower);
 
     // a discrete interval shows its stride between its bounds
     if (_interval.step > (long double)0)
     {
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
         at = d_internal_interval_put_value_ldbl(_buffer,
-                                               _capacity,
-                                               at,
-                                               _interval.step);
+                                                _capacity,
+                                                at,
+                                                _interval.step);
         at = d_internal_interval_put_char(_buffer, _capacity, at, ':');
     }
     else
@@ -2401,9 +2404,9 @@ d_interval_format_ldbl(
     }
 
     at = d_internal_interval_put_value_ldbl(_buffer,
-                                           _capacity,
-                                           at,
-                                           _interval.upper);
+                                            _capacity,
+                                            at,
+                                            _interval.upper);
     at = d_internal_interval_put_char(_buffer, _capacity, at, right);
 
     return d_internal_interval_finish(_buffer, _capacity, at);

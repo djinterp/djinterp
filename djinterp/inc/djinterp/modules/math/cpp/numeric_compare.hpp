@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/math/cpp/numeric_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -90,8 +90,8 @@ TABLE OF CONTENTS
 #include <string>                   // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"          // framework root
-#include "../c/literal.h"                     // d_math_literal_length, and
-                                              // dj_math_value_order through value.h
+// d_math_literal_length, and dj_math_value_order through value.h
+#include "../c/literal.h"
 #include "./math_common.hpp"                  // NS_MATH
 // std, from C++17 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

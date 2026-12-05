@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/ray.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -63,8 +63,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../c/isect.h"                        // the C core: d_isect_*
-#include "../linear_algebra/linalg_common.hpp"    // linalg::internal::
-                                                  // linalg_family_of
+// linalg::internal:: linalg_family_of
+#include "../linear_algebra/linalg_common.hpp"
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 #include "./geometry_common.hpp"                  // aabb
 

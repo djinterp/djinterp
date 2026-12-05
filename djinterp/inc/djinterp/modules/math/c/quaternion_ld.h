@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -81,10 +81,10 @@ TABLE OF CONTENTS
 // accurate function widens its operands to long double, exactly, takes
 // section 1's kernel and rounds each part once; the _fast forms are the
 // former formulas in the family's own type, for a renderer's inner loops; the
-// plain forms of what takes a sine or a cosine are the same algorithms in the
-// family's type on the C library's, and of what takes a square root alone
-// the kernel on the library's root, which gives the same bits. _out may be
-// an operand everywhere.
+// library bodies of what takes a sine or a cosine are the same algorithms in
+// the family's type on the C library's, and of what takes a square root alone
+// the kernel on the library's root, which gives the same bits. _out may be an
+// operand everywhere.
 
 
 // 4.1    Helpers
@@ -233,7 +233,8 @@ d_internal_quaternion_part_along_ldbl(
     // a zero part: a zero, of the product's sign
     if (_u == zero)
     {
-        const long double signed_zero = d_internal_complex_copysign_ldbl(zero, _s);
+        const long double signed_zero =
+            d_internal_complex_copysign_ldbl(zero, _s);
 
         return (d_internal_complex_copysign_ldbl(one, _u) < zero) ?
                    -signed_zero : signed_zero;
@@ -243,7 +244,7 @@ d_internal_quaternion_part_along_ldbl(
 }
 
 // dj_internal_quaternion_plain_plane_ldbl
-//   a quaternion's plane in the family (section 1.7), for the plain forms.
+//   a quaternion's plane in the family (section 1.7), for the library bodies.
 struct dj_internal_quaternion_plain_plane_ldbl
 {
     long double w;
@@ -447,9 +448,9 @@ d_internal_quaternion_quotient_ldbl(
 
 // d_quaternion_inverse_ldbl
 //   _out = 1 / _q = q* / |q|^2, each part the kernel's pair rounded once
-// (d_internal_quaternion_quotient_ldbl). q = 0: a NaN in each part, the formula's 0
-// / 0; a NaN part: NaNs; an infinite part, none a NaN: the zeros of q*'s
-// parts' signs, as 1 / inf is 0.
+// (d_internal_quaternion_quotient_ldbl). q = 0: a NaN in each part, the
+// formula's 0 / 0; a NaN part: NaNs; an infinite part, none a NaN: the zeros of
+// q*'s parts' signs, as 1 / inf is 0.
 D_MATH_FN void
 d_quaternion_inverse_ldbl(
     long double*       _out,
@@ -491,9 +492,9 @@ d_quaternion_inverse_ldbl(
 // d_quaternion_divide_ldbl
 //   _out = _a / _b = a b^-1, the quotient on the right (S277): a b* / |b|^2,
 // the numerator's parts as pairs over |b|^2's, each rounded once
-// (d_internal_quaternion_quotient_ldbl). Where an operand has an infinite or NaN
-// part, or b is 0, a times b's inverse (d_quaternion_inverse_ldbl), the product as
-// written.
+// (d_internal_quaternion_quotient_ldbl). Where an operand has an infinite or
+// NaN part, or b is 0, a times b's inverse (d_quaternion_inverse_ldbl), the
+// product as written.
 D_MATH_FN void
 d_quaternion_divide_ldbl(
     long double*       _out,
@@ -525,8 +526,8 @@ d_quaternion_divide_ldbl(
 
 // d_quaternion_left_divide_ldbl
 //   _out = _a \ _b = a^-1 b, the quotient on the left: a* b / |a|^2, as
-// d_quaternion_divide_ldbl computes its own; where an operand has an infinite or
-// NaN part, or a is 0, a's inverse times b, the product as written.
+// d_quaternion_divide_ldbl computes its own; where an operand has an infinite
+// or NaN part, or a is 0, a's inverse times b, the product as written.
 D_MATH_FN void
 d_quaternion_left_divide_ldbl(
     long double*       _out,
@@ -561,10 +562,11 @@ d_quaternion_left_divide_ldbl(
 //------------------------------------------------------------------------------
 
 // d_internal_quaternion_norm_pure_ldbl, d_quaternion_norm_ldbl
-//   function: |q|, the kernel's pair rounded once (d_internal_quaternion_norm_kernel_pure_ldbl):
+//   function: |q|, the kernel's pair rounded once
+// (d_internal_quaternion_norm_kernel_pure_ldbl):
 // scaled, so that it overflows only where |q| does; +inf where a part is
-// infinite, NaN where one is a NaN. The pure form a constant expression from
-// C++14, the plain one on the C library's square root, the same value.
+// infinite, NaN where one is a NaN. The pure body a constant expression from
+// C++14, the library one on the C library's square root, the same value.
 D_MATH_FN long double
 d_internal_quaternion_norm_pure_ldbl(
     const long double* _q
@@ -617,11 +619,11 @@ d_quaternion_norm_ldbl(
 
 // d_internal_quaternion_normalize_pure_ldbl, d_quaternion_normalize_ldbl
 //   _out = _q / |q|, each part the kernel's pair rounded once
-// (d_internal_quaternion_normalize_kernel_pure_ldbl), q scaled so that nothing overflows. A
-// zero q is left as it is, signs of zero included; a NaN part gives NaNs, an
-// infinite one the direction of q's infinities. The pure form a constant
-// expression from C++14, the plain one on the C library's square root, the
-// same value.
+// (d_internal_quaternion_normalize_kernel_pure_ldbl), q scaled so that nothing
+// overflows. A zero q is left as it is, signs of zero included; a NaN part
+// gives NaNs, an infinite one the direction of q's infinities. The pure body a
+// constant expression from C++14, the library one on the C library's square
+// root, the same value.
 D_MATH_FN void
 d_internal_quaternion_normalize_pure_ldbl(
     long double*       _out,
@@ -761,8 +763,8 @@ d_quaternion_rotate_fast_ldbl(
 // d_quaternion_rotate_ldbl
 //   _out = q v q^-1, the 3-vector _v turned by the rotation _q names, for any
 // q not 0: each part the kernel's pair rounded once
-// (d_internal_quaternion_rotate_ldbl). v = 0 is left as it is; q = 0, or a NaN or
-// infinite part, gives a NaN in each part.
+// (d_internal_quaternion_rotate_ldbl). v = 0 is left as it is; q = 0, or a NaN
+// or infinite part, gives a NaN in each part.
 D_MATH_FN void
 d_quaternion_rotate_ldbl(
     long double*       _out,
@@ -857,8 +859,8 @@ d_quaternion_to_matrix3_fast_ldbl(
 
 // d_quaternion_to_matrix3_ldbl
 //   _out (3 x 3, by rows) = the rotation matrix of _q, any q not 0, each
-// entry the kernel's pair rounded once (d_internal_quaternion_to_matrix3_ldbl). q =
-// 0, or a NaN or infinite part, gives NaN entries.
+// entry the kernel's pair rounded once (d_internal_quaternion_to_matrix3_ldbl).
+// q = 0, or a NaN or infinite part, gives NaN entries.
 D_MATH_FN void
 d_quaternion_to_matrix3_ldbl(
     long double*       _out,
@@ -891,8 +893,8 @@ d_quaternion_to_matrix3_ldbl(
 
 // d_quaternion_to_matrix4_fast_ldbl, d_quaternion_to_matrix4_ldbl
 //   _out (4 x 4, by rows) = the homogeneous rotation matrix: the 3 x 3 of
-// d_quaternion_to_matrix3_fast_ldbl or d_quaternion_to_matrix3_ldbl in its upper left, the
-// identity's last row and column.
+// d_quaternion_to_matrix3_fast_ldbl or d_quaternion_to_matrix3_ldbl in its
+// upper left, the identity's last row and column.
 D_MATH_FN void
 d_quaternion_to_matrix4_fast_ldbl(
     long double*       _out,
@@ -951,9 +953,10 @@ d_quaternion_to_matrix4_ldbl(
 
 // d_internal_quaternion_from_matrix3_pure_ldbl, d_quaternion_from_matrix3_ldbl
 //   _out = the unit quaternion, w >= 0, of the rotation matrix _m (3 x 3, by
-// rows), by Shepperd's method (d_internal_quaternion_from_matrix3_kernel_pure_ldbl), each part
-// rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives
-// NaNs. The pure form a constant expression from C++14, the plain one on the C
+// rows), by Shepperd's method
+// (d_internal_quaternion_from_matrix3_kernel_pure_ldbl), each part rounded
+// once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives NaNs. The
+// pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
 D_MATH_FN void
 d_internal_quaternion_from_matrix3_pure_ldbl(
@@ -1078,13 +1081,15 @@ d_quaternion_from_matrix4_ldbl(
 #endif  // D_MATH_OURS
 }
 
-// d_internal_quaternion_from_two_vectors_pure_ldbl, d_quaternion_from_two_vectors_ldbl
+// d_internal_quaternion_from_two_vectors_pure_ldbl,
+// d_quaternion_from_two_vectors_ldbl
 //   _out = the unit quaternion of the shortest rotation turning the direction
-// of the 3-vector _a into _b's (d_internal_quaternion_from_two_vectors_kernel_pure_ldbl), each
-// part rounded once: exactly opposed, a half turn about an axis
-// perpendicular to a; a zero vector, the identity; a NaN or infinite part,
-// NaNs. The pure form a constant expression from C++14, the plain one on the C
-// library's square root, the same value.
+// of the 3-vector _a into _b's
+// (d_internal_quaternion_from_two_vectors_kernel_pure_ldbl), each part rounded
+// once: exactly opposed, a half turn about an axis perpendicular to a; a zero
+// vector, the identity; a NaN or infinite part, NaNs. The pure body a constant
+// expression from C++14, the library one on the C library's square root, the
+// same value.
 D_MATH_FN void
 d_internal_quaternion_from_two_vectors_pure_ldbl(
     long double*       _out,
@@ -1156,8 +1161,8 @@ d_quaternion_from_two_vectors_ldbl(
 
 // 4.5    Construction and interpolation
 //------------------------------------------------------------------------------
-// What needs a sine or a cosine comes twice, as the elementary functions do:
-// the pure form a constant expression from C++14, the plain one on the C
+// What needs a sine or a cosine has two bodies, as the elementary functions do:
+// the pure body a constant expression from C++14, the library one on the C
 // library's.
 
 // d_internal_quaternion_from_axis_angle_pure_ldbl
@@ -1321,7 +1326,8 @@ d_quaternion_from_unit_axis_angle_ldbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_quaternion_from_unit_axis_angle_pure_ldbl(_out, _axis, _angle);
+        d_internal_quaternion_from_unit_axis_angle_pure_ldbl(_out, _axis,
+                                                             _angle);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -1332,10 +1338,11 @@ d_quaternion_from_unit_axis_angle_ldbl(
 
 // d_internal_quaternion_nlerp_pure_ldbl, d_quaternion_nlerp_ldbl
 //   _out = the normalized linear interpolation from _a (t = 0) to _b (t = 1),
-// along the shorter arc (d_internal_quaternion_nlerp_kernel_pure_ldbl), each part rounded once:
+// along the shorter arc (d_internal_quaternion_nlerp_kernel_pure_ldbl), each
+// part rounded once:
 // the cheap curve between two rotations, whose speed varies along it. A NaN
-// or infinite part, of t too, gives NaNs. The pure form a constant expression
-// from C++14, the plain one on the C library's square root, the same value.
+// or infinite part, of t too, gives NaNs. The pure body a constant expression
+// from C++14, the library one on the C library's square root, the same value.
 D_MATH_FN void
 d_internal_quaternion_nlerp_pure_ldbl(
     long double*       _out,
@@ -1526,10 +1533,11 @@ d_quaternion_slerp_ldbl(
 //------------------------------------------------------------------------------
 // The complex functions in q's plane (section 1.7), principal values (S275):
 // for a vector part along im alone - y and z 0 - the complex function of w
-// + x i, complex_number.h's in the same form, y and z as they are, so that a complex
-// number's is its own bit for bit; otherwise the pure form the kernel rounded
-// once, the plain one the same in the family's type on complex_number.h's plain
-// functions. A NaN part, there, gives NaNs.
+// + x i, complex_number.h's in the same form, y and z as they are, so that a
+// complex number's is its own bit for bit; otherwise the pure body the kernel
+// rounded once, the library one the same in the family's type on
+// complex_number.h's functions by their plain names. A NaN part, there, gives
+// NaNs.
 
 // d_internal_quaternion_exp_pure_ldbl, d_quaternion_exp_ldbl
 //   _out = e^q = e^w (cos |v| + u sin |v|), u = v / |v|.

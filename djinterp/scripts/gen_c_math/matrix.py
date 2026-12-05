@@ -1385,7 +1385,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../../../modules/math/config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
 #include "./math_common.h"   // D_MATH_FN
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums

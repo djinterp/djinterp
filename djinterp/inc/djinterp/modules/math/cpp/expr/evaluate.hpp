@@ -52,16 +52,16 @@
 * operator of real operands is T's, and ^ of them, where T's is a NaN of
 * operands that are not, the principal complex power of x + 0i (S272), unless
 * the context asks real results; of a complex operand the face's by its own
-* name, so complex_number.h's plain forms at run time (S336), a real operand taken as
-* itself (G.5); x' is the conjugate (S333); mod and ! of a complex number a NaN;
-* = and != compare the parts, and <, <=, > and >= of a complex number are a NaN.
-* A function of real arguments is its real evaluator's, but where that is a NaN
-* of arguments that are not, its principal complex value at x + 0i, so that
-* sqrt(-4) is 2i, unless the context asks real results; of a complex argument
-* its complex evaluator's (arithmetic.hpp), exp2, log2, log10, log1p and expm1
-* among them (S342); linear algebra's functions of a number, scalars there too:
-* det, trace and eig z itself, inv 1 / z, a real 1 taken as itself, norm |z|,
-* dot(a, b) conj(a) b, solve(a, b) b / a (S351).
+* name, so complex_number.h's plain names at run time (S336), a real operand
+* taken as itself (G.5); x' is the conjugate (S333); mod and ! of a complex
+* number a NaN; = and != compare the parts, and <, <=, > and >= of a complex
+* number are a NaN. A function of real arguments is its real evaluator's, but
+* where that is a NaN of arguments that are not, its principal complex value at
+* x + 0i, so that sqrt(-4) is 2i, unless the context asks real results; of a
+* complex argument its complex evaluator's (arithmetic.hpp), exp2, log2, log10,
+* log1p and expm1 among them (S342); linear algebra's functions of a number,
+* scalars there too: det, trace and eig z itself, inv 1 / z, a real 1 taken as
+* itself, norm |z|, dot(a, b) conj(a) b, solve(a, b) b / a (S351).
 *   AS A VALUE. + - * / are value.h's, exact for exact operands. ^ is exact
 * for an exact base and an exact whole exponent, by repeated squaring, and
 * for an exact rational exponent p/q where the base's terms are whole q-th
@@ -241,8 +241,7 @@ TABLE OF CONTENTS
 #include "./arithmetic.hpp"                             // ^, mod and !
 #include "./expr_common.hpp"                            // expr_result
 #include "./function_table.hpp"                         // the tables
-#include "./logic.hpp"                                  // the relations,
-                                                        // logic
+#include "./logic.hpp"                                  // the relations, logic
 #include "./matrix_kind.hpp"                            // expr_matrix
 #include "./quaternion_kind.hpp"                        // expr_is_quaternion
 #include "./operator.hpp"                               // expr_signature
@@ -1022,18 +1021,16 @@ NS_INTERNAL
     // an error, none or a matrix a NaN. An operator of real operands is
     // Type's, but ^ where it gives a NaN of operands that are not, which is
     // then the principal complex power of x + 0i (S272); of a complex
-    // operand the face's, a real operand taken as itself (G.5), so complex_number.h's
-    // plain forms at run time (S336);
-    // x' the conjugate (S333); mod and ! of a complex number a NaN; = and !=
-    // by the parts; <, <=, > and >= of one a NaN; and logic as logic.hpp
-    // has it. A function of real arguments is its real evaluator's, but
-    // where that gives a NaN of arguments that are not, its principal
-    // complex value at x + 0i (S272); where the context asks real results,
-    // that NaN, and a real power's, stays (S340); of a complex argument its
-    // complex
-    // evaluator's, or a NaN where it has none, exp2, log2, log10, log1p and
-    // expm1 among them (S342); and a function of linear algebra of a number
-    // the scalar's (S351).
+    // operand the face's, a real operand taken as itself (G.5), so
+    // complex_number.h's plain names at run time (S336); x' the conjugate
+    // (S333); mod and ! of a complex number a NaN; = and != by the parts; <,
+    // <=, > and >= of one a NaN; and logic as logic.hpp has it. A function of
+    // real arguments is its real evaluator's, but where that gives a NaN of
+    // arguments that are not, its principal complex value at x + 0i (S272);
+    // where the context asks real results, that NaN, and a real power's, stays
+    // (S340); of a complex argument its complex evaluator's, or a NaN where it
+    // has none, exp2, log2, log10, log1p and expm1 among them (S342); and a
+    // function of linear algebra of a number the scalar's (S351).
     template<typename Type>
     struct expr_typed<math::complex<Type> >
     {

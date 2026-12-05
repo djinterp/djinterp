@@ -6,13 +6,14 @@
 * using-declarations (S398).
 *   The framework has one quaternion. It was two until chunk 48: this
 * header's linalg::quaternion and ../quaternion.hpp's math::quaternion,
-* each a face of the C core's c/math/quaternion.h through internal::linalg_kernel,
-* the same algebra under two names. Two classes made two of every function,
-* and a call such as from_matrix(m) of a linalg::matrix, its own namespace
-* searched by argument, ambiguous wherever both headers were read. Now a
-* using-declaration names the one class and each of its functions here, so
-* that linalg::from_axis_angle(axis, a) and math::from_axis_angle(axis, a)
-* are the same function, and no call is ambiguous.
+* each a face of the C core's c/math/quaternion.h through
+* internal::linalg_kernel, the same algebra under two names. Two classes made
+* two of every function, and a call such as from_matrix(m) of a linalg::matrix,
+* its own namespace searched by argument, ambiguous wherever both headers were
+* read. Now a using-declaration names the one class and each of its functions
+* here, so that linalg::from_axis_angle(axis, a) and
+* math::from_axis_angle(axis, a) are the same function, and no call is
+* ambiguous.
 *   Every name linalg::quaternion's code used stands: the members m_x, m_y,
 * m_z and m_w, the default element type double, identity() and
 * vector_part(), from_axis_angle, from_matrix, from_two_vectors,
@@ -40,7 +41,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/quaternion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP
 #define DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP 1

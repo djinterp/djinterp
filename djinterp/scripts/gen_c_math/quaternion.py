@@ -1540,7 +1540,7 @@ d_internal_quaternion_nlerp@KS@_ldbl(
 
 QUAT_KERNELS_FUNCTIONS = r"""
 
-// 1.7    The _c forms' functions
+// 1.7    The pure bodies' functions
 //------------------------------------------------------------------------------
 // The exponential, logarithm, square root and real powers of a quaternion
 // are the complex ones in its plane (S275): q = w + v, r = |v|, u = v / r,
@@ -1961,7 +1961,7 @@ QUAT_FAMILY = r"""
 // accurate function widens its operands to long double, exactly, takes
 // section 1's kernel and rounds each part once; the _fast forms are the
 // former formulas in the family's own type, for a renderer's inner loops; the
-// plain forms of what takes a sine or a cosine are the same algorithms in the
+// library bodies of what takes a sine or a cosine are the same algorithms in the
 // family's type on the C library's, and of what takes a square root alone
 // the kernel on the library's root, which gives the same bits. _out may be
 // an operand everywhere.
@@ -2146,7 +2146,7 @@ d_internal_quat_@S@_part_along(
 }
 
 // dj_internal_quat_@S@_plain_plane
-//   a quaternion's plane in the family (section 1.7), for the plain forms.
+//   a quaternion's plane in the family (section 1.7), for the library bodies.
 struct dj_internal_quat_@S@_plain_plane
 {
     @T@ w;
@@ -2504,8 +2504,8 @@ d_quat_@S@_left_divide(
 // d_quat_@S@_norm_c, d_quat_@S@_norm
 //   function: |q|, the kernel's pair rounded once (d_internal_quaternion_norm_c_ldbl):
 // scaled, so that it overflows only where |q| does; +inf where a part is
-// infinite, NaN where one is a NaN. The _c form a constant expression from
-// C++14, the plain one on the C library's square root, the same value.
+// infinite, NaN where one is a NaN. The pure body a constant expression from
+// C++14, the library one on the C library's square root, the same value.
 D_MATH_FN @T@
 d_quat_@S@_norm_c(
     const @T@* _q
@@ -2538,8 +2538,8 @@ d_quat_@S@_norm(
 //   _out = _q / |q|, each part the kernel's pair rounded once
 // (d_internal_quaternion_normalize_c_ldbl), q scaled so that nothing overflows. A
 // zero q is left as it is, signs of zero included; a NaN part gives NaNs, an
-// infinite one the direction of q's infinities. The _c form a constant
-// expression from C++14, the plain one on the C library's square root, the
+// infinite one the direction of q's infinities. The pure body a constant
+// expression from C++14, the library one on the C library's square root, the
 // same value.
 D_MATH_FN void
 d_quat_@S@_normalize_c(
@@ -2845,7 +2845,7 @@ d_quat_@S@_to_matrix4(
 //   _out = the unit quaternion, w >= 0, of the rotation matrix _m (3 x 3, by
 // rows), by Shepperd's method (d_internal_quaternion_from_matrix3_c_ldbl), each part
 // rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives
-// NaNs. The _c form a constant expression from C++14, the plain one on the C
+// NaNs. The pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
 D_MATH_FN void
 d_quat_@S@_from_matrix3_c(
@@ -2921,7 +2921,7 @@ d_quat_@S@_from_matrix4(
 // of the 3-vector _a into _b's (d_internal_quaternion_from_two_vectors_c_ldbl), each
 // part rounded once: exactly opposed, a half turn about an axis
 // perpendicular to a; a zero vector, the identity; a NaN or infinite part,
-// NaNs. The _c form a constant expression from C++14, the plain one on the C
+// NaNs. The pure body a constant expression from C++14, the library one on the C
 // library's square root, the same value.
 D_MATH_FN void
 d_quat_@S@_from_two_vectors_c(
@@ -2966,16 +2966,16 @@ d_quat_@S@_from_two_vectors(
 
 // @SECTION@.5    Construction and interpolation
 //------------------------------------------------------------------------------
-// What needs a sine or a cosine comes twice, as the elementary functions do:
-// the _c form a constant expression from C++14, the plain one on the C
+// What needs a sine or a cosine has two bodies, as the elementary functions do:
+// the pure body a constant expression from C++14, the library one on the C
 // library's.
 @TRIG_FORMS@
 // d_quat_@S@_nlerp_c, d_quat_@S@_nlerp
 //   _out = the normalized linear interpolation from _a (t = 0) to _b (t = 1),
 // along the shorter arc (d_internal_quaternion_nlerp_c_ldbl), each part rounded once:
 // the cheap curve between two rotations, whose speed varies along it. A NaN
-// or infinite part, of t too, gives NaNs. The _c form a constant expression
-// from C++14, the plain one on the C library's square root, the same value.
+// or infinite part, of t too, gives NaNs. The pure body a constant expression
+// from C++14, the library one on the C library's square root, the same value.
 D_MATH_FN void
 d_quat_@S@_nlerp_c(
     @T@*       _out,
@@ -3111,9 +3111,9 @@ d_quat_@S@_slerp(
 // The complex functions in q's plane (section 1.7), principal values (S275):
 // for a vector part along im alone - y and z 0 - the complex function of w
 // + x i, complex_number.h's in the same form, y and z as they are, so that a complex
-// number's is its own bit for bit; otherwise the _c form the kernel rounded
-// once, the plain one the same in the family's type on complex_number.h's plain
-// functions. A NaN part, there, gives NaNs.
+// number's is its own bit for bit; otherwise the pure body the kernel rounded
+// once, the library one the same in the family's type on complex_number.h's
+// functions by their plain names. A NaN part, there, gives NaNs.
 @EXP_FORMS@"""
 
 
@@ -3177,7 +3177,7 @@ d_quat_@S@_from_unit_axis_angle@F@(
 """
 
 
-# one of the four functions of section @SECTION@.6, in both forms: @FN@ the
+# one of the four functions of section @SECTION@.6, in both bodies: @FN@ the
 # name, @DOC@ its line, @ARGS@ and @PARAMS@ its extra argument, @KARGS@ the
 # kernel's, @CPLX_EXTRA@ the complex function's.
 QUAT_EXP = r"""
@@ -3358,9 +3358,9 @@ TABLE OF CONTENTS
     2.  The algebra
     3.  The algebra in double
     4.  Rotation
-    5.  Roots: the _c forms'
-    6.  Roots: the plain forms'
-    7.  The _c forms' functions
+    5.  Roots: the pure bodies'
+    6.  Roots: the library bodies'
+    7.  The pure bodies' functions
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Helpers
@@ -3418,10 +3418,10 @@ QUAT_TAIL = r"""
 """
 
 QUAT_ROOT_FORMS = (
-    (5, "_c", "D_MATH_FN_KERNEL", "d_math_sqrt_c_ldbl", "Roots: the _c forms'",
+    (5, "_c", "D_MATH_FN_KERNEL", "d_math_sqrt_c_ldbl", "Roots: the pure bodies'",
      "What takes a square root and no other real function, on the core's\n"
      "// _c root: a constant expression from C++14."),
-    (6, "", "D_MATH_FN_RT", "d_math_sqrt_ldbl", "Roots: the plain forms'",
+    (6, "", "D_MATH_FN_RT", "d_math_sqrt_ldbl", "Roots: the library bodies'",
      "The same, on the C library's square root, correctly rounded as the\n"
      "// _c root is: the same bits, faster."),
 )
@@ -3500,20 +3500,20 @@ def quaternion():
          "twice the pairs' precision and rounded once. The rotation and "
          'its matrix take any q not 0, its norm cancelling, so that a q a '
          'few steps from unit length names the rotation of q / |q|. What '
-         'takes a root and no other real function comes twice, the _c form '
-         'a constant expression from C++14 and the plain one on the C '
+         'takes a root and no other real function has two bodies, the pure body '
+         'a constant expression from C++14 and the library one on the C '
          "library's root, the two giving the same bits."),
         (True,
-         'slerp, exp, log, sqrt and real powers come twice, as the '
-         'elementary functions do: the _c form one long double kernel on '
-         "the core's _c functions; the plain form the same algorithm in "
+         'slerp, exp, log, sqrt and real powers have two bodies, as the '
+         'elementary functions do: the pure body one long double kernel on '
+         "the core's _c functions; the library body the same algorithm in "
          "the family's type on the C library's. slerp along the shorter "
          'arc, its angle 2 atan2(|a - b|, |a + b|), accurate near 0 where '
          'acos(a . b) is not, a at t = 0 and b at t = 1 exactly. exp, log, '
          "sqrt and pow are the complex functions in q's plane, principal "
          'values (S275): f(q) = Re f(w + r i) + u Im f(w + r i), r = |v|, '
          "u = v / r; for v along im alone, complex_number.h's function itself, bit "
-         'for bit, y and z as they are; log(-1) is pi im. In the _c '
+         'for bit, y and z as they are; log(-1) is pi im. In the pure '
          'kernels r is a pair and f corrected to first order for its low '
          'part, and log and sqrt take q scaled by a power of 2 where it '
          "leaves the range Dekker's products need."),
@@ -3550,9 +3550,9 @@ def quaternion():
          'sums that may cancel, and 2 for long double (measured 0, 0 and '
          '2); exp_c, log_c, sqrt_c and pow_c within 1 for float and double '
          'and 4 for long double (measured 0, and 2 each), a whole power in '
-         "q's plane being complex_number.h's, carried in pairs (S370). The plain "
-         'slerp within 4 steps of its largest part (measured 2); the plain '
-         "exp, log, sqrt and pow, which take |v| rounded once in the "
+         "q's plane being complex_number.h's, carried in pairs (S370). slerp's "
+         'library body within 4 steps of its largest part (measured 2); the '
+         "library bodies of exp, log, sqrt and pow, which take |v| rounded once in the "
          "family's type, within 12, 4, 4 and 12 steps of the largest part "
          'where |v| is below 16 and |p| below 8 (measured 8, 3, 2 and 5): '
          "exp's and pow's grow with |v| and p, as the cosine of a rounded "
@@ -3566,7 +3566,7 @@ def quaternion():
         lines += ([""] if blank else []) + textwrap.wrap(
             lead + paragraph, 72, break_long_words=False,
             break_on_hyphens=False)
-    text = banner("quaternion.h", lines, "2026.10.04", "2026.11.29")
+    text = banner("quaternion.h", lines, "2026.10.04", "2026.12.03")
     text += "\n" + QUAT_HEAD
     text += QUAT_KERNELS_PURE
     for sub, ks, kq, root, title, prose in QUAT_ROOT_FORMS:

@@ -26,11 +26,12 @@
 *
 * MARKER CONTRACT (unchanged from function_traits.hpp):
 *     Inequality:     static constexpr bool is_inequality    = true;
-*     Piecewise:      static constexpr bool is_piecewise      = true;  pieces_type
-*     Parametric:     static constexpr bool is_parametric     = true;  parameter_count
-*     Implicit:       static constexpr bool is_implicit       = true;
-*     Vector-valued:  static constexpr bool is_vector_valued  = true;  output_dimension
-*     Named function: static constexpr bool is_math_function  = true;
+*     Piecewise:      static constexpr bool is_piecewise      = true;
+*     pieces_type Parametric:     static constexpr bool is_parametric     =
+*     true;  parameter_count Implicit:       static constexpr bool is_implicit
+*     = true; Vector-valued:  static constexpr bool is_vector_valued  = true;
+*     output_dimension Named function: static constexpr bool is_math_function  =
+*     true;
 *
 * LEVELS (step 30, 5b)
 *   C++11 is the floor, as for expression.hpp, and the header is empty below
@@ -59,7 +60,7 @@
 * path:      /inc/djinterp/modules/math/cpp/function/function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -109,10 +110,10 @@ TABLE OF CONTENTS
 #include "../coordinate/coordinate.hpp"  // is_coord_system
 #include "../linear_algebra/vector.hpp"  // linalg::vector, a system's point
 // re_std
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                        // sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_index_
-                                                                        // sequence
+// index_sequence
+#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 
 
 NS_DJINTERP
@@ -257,8 +258,8 @@ NS_END  // internal
 //   defines TRAIT##_v, the variable template of a trait, where variable
 // templates exist (C++14); nothing below.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    #define D_DETECT_MARKER_V(TRAIT)                                            \
-        template<typename T>                                                    \
+    #define D_DETECT_MARKER_V(TRAIT)                                           \
+        template<typename T>                                                   \
         D_INLINE_VAR constexpr bool TRAIT##_v = TRAIT<T>::value;
 #else
     #define D_DETECT_MARKER_V(TRAIT)
@@ -269,20 +270,20 @@ NS_END  // internal
 // carries a static constexpr member MEMBER whose value is true. This
 // reproduces the marker-member detection contract of the original
 // function_traits.hpp.
-#define D_DETECT_MARKER(TRAIT, MEMBER)                                          \
-    NS_INTERNAL                                                                 \
-    template<typename T, typename = void>                                       \
-    struct TRAIT##_has : std::false_type {};                                    \
-    template<typename T>                                                        \
-    struct TRAIT##_has<T, void_t<decltype(T::MEMBER)>> : std::true_type {};     \
-    template<typename T, bool = TRAIT##_has<T>::value>                          \
-    struct TRAIT##_impl : std::false_type {};                                   \
-    template<typename T>                                                        \
-    struct TRAIT##_impl<T, true>                                                \
-        : std::integral_constant<bool, static_cast<bool>(T::MEMBER)> {};        \
-    NS_END                                                                      \
-    template<typename T>                                                        \
-    struct TRAIT : internal::TRAIT##_impl<typename std::decay<T>::type> {};     \
+#define D_DETECT_MARKER(TRAIT, MEMBER)                                         \
+    NS_INTERNAL                                                                \
+    template<typename T, typename = void>                                      \
+    struct TRAIT##_has : std::false_type {};                                   \
+    template<typename T>                                                       \
+    struct TRAIT##_has<T, void_t<decltype(T::MEMBER)>> : std::true_type {};    \
+    template<typename T, bool = TRAIT##_has<T>::value>                         \
+    struct TRAIT##_impl : std::false_type {};                                  \
+    template<typename T>                                                       \
+    struct TRAIT##_impl<T, true>                                               \
+        : std::integral_constant<bool, static_cast<bool>(T::MEMBER)> {};       \
+    NS_END                                                                     \
+    template<typename T>                                                       \
+    struct TRAIT : internal::TRAIT##_impl<typename std::decay<T>::type> {};    \
     D_DETECT_MARKER_V(TRAIT)
 
 D_DETECT_MARKER(is_inequality,        is_inequality)
@@ -331,17 +332,23 @@ NS_INTERNAL
 
     // relational operation functors. Each returns bool.
     struct rel_lt { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a <  _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a <  _b; } };
     struct rel_le { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a <= _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a <= _b; } };
     struct rel_gt { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a >  _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a >  _b; } };
     struct rel_ge { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a >= _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a >= _b; } };
     struct rel_eq { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a == _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a == _b; } };
     struct rel_ne { template<typename A, typename B>
-        static D_CONSTEXPR bool apply(A _a, B _b) noexcept { return _a != _b; } };
+        static D_CONSTEXPR bool apply(A _a,
+                                      B _b) noexcept { return _a != _b; } };
 
 NS_END  // internal
 
@@ -383,30 +390,33 @@ struct relation_node
 
 // Relational operators, defined once over the expression role: expr (.) expr,
 // expr (.) scalar, and scalar (.) expr. Scalars are lifted to constants.
-#define D_EXPR_RELATION_OP(SYM, TAG)                                            \
-    template<typename L, typename R,                                            \
-             typename std::enable_if<( is_expression<L>::value &&               \
-                                       is_expression<R>::value ), int>::type =  0> \
-    D_CONSTEXPR relation_node<internal::TAG, L, R>                              \
-    operator SYM (L _l, R _r) noexcept                                          \
-    { return relation_node<internal::TAG, L, R>(_l, _r); }                      \
-                                                                                \
+#define D_EXPR_RELATION_OP(SYM, TAG)                                           \
+    template<typename L, typename R,                                           \
+             typename std::enable_if<( is_expression<L>::value &&              \
+                                       is_expression<R>::value ),              \
+                                           int>::type =  0>                    \
+    D_CONSTEXPR relation_node<internal::TAG, L, R>                             \
+    operator SYM (L _l, R _r) noexcept                                         \
+    { return relation_node<internal::TAG, L, R>(_l, _r); }                     \
+                                                                               \
     template<typename L, typename S,                                           \
              typename std::enable_if<( is_expression<L>::value &&              \
-                                       !is_expression<S>::value ), int>::type = 0> \
-    D_CONSTEXPR auto operator SYM (L _l, S _s) noexcept                         \
-        -> relation_node<internal::TAG, L, decltype(internal::as_expr(_s))>     \
-    { return relation_node<internal::TAG, L,                                    \
-                           decltype(internal::as_expr(_s))>(                    \
-                 _l, internal::as_expr(_s)); }                                  \
-                                                                                \
-    template<typename S, typename R,                                            \
-             typename std::enable_if<( !is_expression<S>::value &&              \
-                                       is_expression<R>::value ), int>::type =  0> \
-    D_CONSTEXPR auto operator SYM (S _s, R _r) noexcept                         \
-        -> relation_node<internal::TAG, decltype(internal::as_expr(_s)), R>     \
-    { return relation_node<internal::TAG,                                       \
-                           decltype(internal::as_expr(_s)), R>(                 \
+                                       !is_expression<S>::value ),             \
+                                           int>::type = 0>                     \
+    D_CONSTEXPR auto operator SYM (L _l, S _s) noexcept                        \
+        -> relation_node<internal::TAG, L, decltype(internal::as_expr(_s))>    \
+    { return relation_node<internal::TAG, L,                                   \
+                           decltype(internal::as_expr(_s))>(                   \
+                 _l, internal::as_expr(_s)); }                                 \
+                                                                               \
+    template<typename S, typename R,                                           \
+             typename std::enable_if<( !is_expression<S>::value &&             \
+                                       is_expression<R>::value ),              \
+                                           int>::type =  0>                    \
+    D_CONSTEXPR auto operator SYM (S _s, R _r) noexcept                        \
+        -> relation_node<internal::TAG, decltype(internal::as_expr(_s)), R>    \
+    { return relation_node<internal::TAG,                                      \
+                           decltype(internal::as_expr(_s)), R>(                \
                  internal::as_expr(_s), _r); }
 
 D_EXPR_RELATION_OP(<,  rel_lt)
@@ -613,7 +623,8 @@ NS_INTERNAL
     // each one return.
     template<std::size_t I, typename Value, typename Tuple, typename... Args,
              typename std::enable_if<
-                 (I + 1 < std::tuple_size<typename std::decay<Tuple>::type>::value),
+                 (I + 1 <
+                  std::tuple_size<typename std::decay<Tuple>::type>::value),
                  int>::type = 0>
     D_CONSTEXPR Value pw_run(const Tuple& _t, Args&&... _a)
     {
@@ -624,7 +635,8 @@ NS_INTERNAL
 
     template<std::size_t I, typename Value, typename Tuple, typename... Args,
              typename std::enable_if<
-                 (I + 1 == std::tuple_size<typename std::decay<Tuple>::type>::value),
+                 (I + 1 ==
+                  std::tuple_size<typename std::decay<Tuple>::type>::value),
                  int>::type = 0>
     D_CONSTEXPR Value pw_run(const Tuple& _t, Args&&... _a)
     {
@@ -639,7 +651,8 @@ template<typename... Pieces>
 struct piecewise_node
     : expression_base<piecewise_node<Pieces...>>
 {
-    using value_type  = typename std::common_type<typename Pieces::value_type...>::type;
+    using value_type  =
+        typename std::common_type<typename Pieces::value_type...>::type;
     using pieces_type = std::tuple<Pieces...>;
 
     std::tuple<Pieces...> pieces;
@@ -649,7 +662,8 @@ struct piecewise_node
         internal::max_size_t<Pieces::arity...>::value;
     static constexpr bool is_piecewise = true;
 
-    D_CONSTEXPR explicit piecewise_node(Pieces... _p) noexcept : pieces(_p...) {}
+    D_CONSTEXPR explicit piecewise_node(Pieces... _p) noexcept :
+    pieces(_p...) {}
 
     template<typename... Args>
     D_CONSTEXPR value_type operator()(Args&&... _args) const noexcept
@@ -967,12 +981,14 @@ struct math_function
 
     // std::array of coordinates
     template<typename T, std::size_t N>
-    D_CONSTEXPR value_type operator()(const std::array<T, N>& _point) const noexcept
+    D_CONSTEXPR value_type operator()(const std::array<T,
+                                      N>& _point) const noexcept
     { return eval_array(_point, re_std::make_index_sequence<N>{}); }
 
     // std::tuple of coordinates
     template<typename... TArgs>
-    D_CONSTEXPR value_type operator()(const std::tuple<TArgs...>& _point) const noexcept
+    D_CONSTEXPR value_type operator()(
+        const std::tuple<TArgs...>& _point) const noexcept
     { return eval_tuple(_point,
                         re_std::make_index_sequence<sizeof...(TArgs)>{}); }
 
@@ -1042,12 +1058,12 @@ struct function_builder
     // .returns(expr) directly - arity is taken from the system dimension.
     template<typename Expr>
     D_CONSTEXPR
-    math_function<System, Expr, internal::system_dimension<System>::value> returns(
-        Expr _e
-    ) const noexcept
+    math_function<System, Expr,
+    internal::system_dimension<System>::value> returns(Expr _e) const noexcept
     {
         return math_function<System, Expr,
-                             internal::system_dimension<System>::value>(system, _e);
+                             internal::system_dimension<System>::value>(
+                                 system, _e);
     }
 };
 

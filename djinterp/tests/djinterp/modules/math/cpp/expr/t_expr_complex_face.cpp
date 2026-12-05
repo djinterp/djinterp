@@ -13,8 +13,8 @@
 *   - its arithmetic: exact, against the test's own Gaussian rationals, on
 *     random operands, real ones among them, and a quotient by an exact 0 a
 *     pole; past the family G2's long double, flagged; dense, every part
-*     complex_number.h's bit for bit, through math::complex<T>, in float, double and
-*     long double, a real operand taken as itself, so that a zero's sign
+*     complex_number.h's bit for bit, through math::complex<T>, in float, double
+*     and long double, a real operand taken as itself, so that a zero's sign
 *     survives, and an exact operand its nearest in the other's type;
 *   - -z and |z|: exact where the modulus is rational, the long double
 *     nearest otherwise, and complex_number.h's abs_c for dense parts;
@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // std
@@ -119,13 +119,20 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"         // a boxed kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"  // the folds
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"    // matrices
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"    // expr_render
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"  // expr_simplify
+// a boxed kind
+#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"
+// the folds
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
+// the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// matrices
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp"
+// expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// expr_render
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"
+// expr_simplify
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/substitute.hpp"
 
 
@@ -1224,7 +1231,8 @@ namespace
     {
         D_TESTS_EXPECT( d_tests_dense_arithmetic_in<float>(),
                         "float: every sum, difference, product and quotient "
-                        "complex_number.h's, bit for bit, a real operand its _real "
+                        "complex_number.h's, bit for bit, a real operand its "
+                        "_real "
                         "form's");
         D_TESTS_EXPECT( d_tests_dense_arithmetic_in<double>(),
                         "double: the same");
@@ -1320,7 +1328,8 @@ namespace
         }
 
         D_TESTS_EXPECT( all,
-                        "|z| of dense parts: complex_number.h's abs_c, bit for bit");
+                        "|z| of dense parts: complex_number.h's abs_c, bit for "
+                        "bit");
 
         // the sum of the squares past the family: G2's, flagged
         const dj_math_imax most = std::numeric_limits<dj_math_imax>::max();

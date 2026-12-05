@@ -19,15 +19,15 @@
 * its results are the same bits wherever it compiles; where double is
 * evaluated wider than double, a 32-bit x87, the wraps take the fixed path,
 * which needs no exact double sum, and reduce_half_pi refuses to compile,
-* as exp_c does.
-*   sin_c and cos_c are the double nearest sin x and cos x at every finite
+* as exp_pure does.
+*   sin_pure and cos_pure are the double nearest sin x and cos x at every finite
 * x, on that reduction: a first phase in pairs of doubles from a table,
-* within 2^-67.28, and a last in fixed point where it cannot round
-* (chunk 71); sincos_c gives both from one reduction. The plain sin and
-* cos are they, as ruling 12 has it, but on the x87, where they are the C
-* library's and sin_c and cos_c take the last phase alone. The double
-* sine and cosine are this header's, not elementary.h's: the reduction's
-* headers include elementary.h.
+* within 2^-67.28, and a last in fixed point where it cannot round (chunk
+* 71); sincos gives both from one reduction. sin and cos call them, as
+* ruling 12 has it, but where D_CFG_MATH_LIBRARY is 1, and on the x87,
+* where they call the C library's and sin_pure and cos_pure take the last phase
+* alone. The double sine and cosine are this header's, not elementary.h's:
+* the reduction's headers include elementary.h.
 *
 * HOW TO USE
 * ----------
@@ -35,31 +35,33 @@
 * its remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_wrap_pi_dbl and
 * d_math_wrap_two_pi_dbl give x's angle in [-pi, pi] and [0, 2 pi),
 * d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0, 360);
-* d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and cos x correctly rounded,
-* d_math_sincos_dbl both from one reduction, and d_math_sin_dbl and
-* d_math_cos_dbl are they. Double alone: the double family's work in 6a (S511,
-* chunk 71); the float and long double sine and cosine stay in elementary.h.
+* d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and
+* cos x correctly rounded, d_math_sincos_dbl both from one reduction, and
+* d_math_sin_dbl and d_math_cos_dbl are they. Double alone: the double family's
+* work in 6a (S511, chunk 71); the float and long double sine and cosine stay in
+* elementary.h.
 *
 * OPTIONS
 * -------
-*   None: each function has one form, and its path is the argument's, not the
-* caller's; the bits are the same either way. The plain sin and cos are sin_c
-* and cos_c (ruling 12), so that which one a caller names changes nothing.
+*   None: each function has one body, and its path is the argument's, not the
+* caller's; the bits are the same either way. sin and cos call sin_pure and
+* cos_pure (ruling 12) but where math_common.h's D_CFG_MATH_LIBRARY is 1, where
+* they call the C library's.
 *
 * CONFIGURATION
 * -------------
 *   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
 * functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
 * Where double is evaluated wider than double, a 32-bit x87,
-* d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps and sin_c and
-* cos_c take their fixed path, which gives the same bits, and the plain sin and
-* cos are the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps and sin_pure
+* and cos_pure take their fixed path, which gives the same bits, and sin and cos
+* call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -81,7 +83,7 @@ TABLE OF CONTENTS
     1.  The table
     2.  The first phase, in pairs of doubles
     3.  The last phase, in fixed point
-    4.  sin_c, cos_c and sincos_c
+    4.  sin_pure, cos_pure and sincos
     5.  sin and cos
 4.  ONE NAME FOR EVERY FAMILY (C++)
 */
@@ -98,7 +100,8 @@ TABLE OF CONTENTS
                                // d_internal_math_exp_pow2_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
 #include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
-#include "./remainder.h"       // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
+#include "./remainder.h"       // d_internal_math_remainder_pure_dbl,
+                               // d_internal_math_fmod_pure_dbl
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -189,23 +192,29 @@ d_internal_math_half_pi_multiple_dbl(
     switch (_c)
     {
         case -2:
-            return _low ? (-4967757600021511.0 / 40564819207303340847894502572032.0)
-                        : (-884279719003555.0 / 281474976710656.0);
+            return _low ?
+                (-4967757600021511.0 / 40564819207303340847894502572032.0) :
+                (-884279719003555.0 / 281474976710656.0);
         case -1:
-            return _low ? (-4967757600021511.0 / 81129638414606681695789005144064.0)
-                        : (-884279719003555.0 / 562949953421312.0);
+            return _low ?
+                (-4967757600021511.0 / 81129638414606681695789005144064.0) :
+                (-884279719003555.0 / 562949953421312.0);
         case 1:
-            return _low ? (4967757600021511.0 / 81129638414606681695789005144064.0)
-                        : (884279719003555.0 / 562949953421312.0);
+            return _low ?
+                (4967757600021511.0 / 81129638414606681695789005144064.0) :
+                (884279719003555.0 / 562949953421312.0);
         case 2:
-            return _low ? (4967757600021511.0 / 40564819207303340847894502572032.0)
-                        : (884279719003555.0 / 281474976710656.0);
+            return _low ?
+                (4967757600021511.0 / 40564819207303340847894502572032.0) :
+                (884279719003555.0 / 281474976710656.0);
         case 3:
-            return _low ? (3725818200016133.0 / 20282409603651670423947251286016.0)
-                        : (2652839157010665.0 / 562949953421312.0);
+            return _low ?
+                (3725818200016133.0 / 20282409603651670423947251286016.0) :
+                (2652839157010665.0 / 562949953421312.0);
         case 4:
-            return _low ? (4967757600021511.0 / 20282409603651670423947251286016.0)
-                        : (884279719003555.0 / 140737488355328.0);
+            return _low ?
+                (4967757600021511.0 / 20282409603651670423947251286016.0) :
+                (884279719003555.0 / 140737488355328.0);
         default:
             return 0.0;
     }
@@ -225,7 +234,8 @@ d_internal_math_half_pi_fixed_dbl(void)
         const int place = 56 - i;
 
         result.limb[place / 4] |=
-            d_internal_math_circ_digit_dbl(D_INTERNAL_MATH_HALF_PI_DIGITS_DBL[i])
+            d_internal_math_circ_digit_dbl(
+                D_INTERNAL_MATH_HALF_PI_DIGITS_DBL[i])
             << (4 * (place % 4));
     }
 
@@ -693,8 +703,9 @@ d_internal_math_reduce_far_dbl(
 
         result.r = d_math_dd_mul(
             minus ? d_math_dd_neg(f) : f,
-            d_internal_math_circ_dd_dbl((884279719003555.0 / 562949953421312.0),
-                                    (4967757600021511.0 / 81129638414606681695789005144064.0)));
+            d_internal_math_circ_dd_dbl(
+                (884279719003555.0 / 562949953421312.0),
+                (4967757600021511.0 / 81129638414606681695789005144064.0)));
         result.quadrant = (_x < 0.0) ? ((4 - quadrant) % 4)
                                      : quadrant;
     }
@@ -736,8 +747,11 @@ d_internal_math_reduce_pair_dbl(
     // pi/2 in four doubles
     const double c0 = (884279719003555.0 / 562949953421312.0);
     const double c1 = (4967757600021511.0 / 81129638414606681695789005144064.0);
-    const double c2 = (-2188430490166255.0 / 1461501637330902918203684832716283019655932542976.0);
-    const double c3 = (5857755168774013.0 / 105312291668557186697918027683670432318895095400549111254310977536.0);
+    const double c2 = (-2188430490166255.0 /
+                       1461501637330902918203684832716283019655932542976.0);
+    const double c3 =
+        (5857755168774013.0 /
+         105312291668557186697918027683670432318895095400549111254310977536.0);
     const double k  = (d_math_dd_two_product(_x, inv).high + shift) - shift;
     struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, 0 };
 
@@ -1098,18 +1112,18 @@ d_math_wrap_360_dbl(
 //==============================================================================
 // 3.  THE SINE AND COSINE
 //==============================================================================
-// sin_pure and cos_pure are the double nearest sin x and cos x at every finite x,
-// pure arithmetic in doubles and integers and constant expressions from
+// sin_pure and cos_pure are the double nearest sin x and cos x at every finite
+// x, pure arithmetic in doubles and integers and constant expressions from
 // C++14, as exp_pure and log_pure are (ruling 12, chunk 71). Below 2^-26 sin x
-// rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past
-// it, x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three
-// parts below 2^20 where |r| >= 2^-10, else by the reduction above. The
-// first phase evaluates sin r or cos r as a pair from a table of sin and cos
-// at i/256, within 2^-67.28 of it, relatively, and rounds where that interval
-// rounds one way; the last phase, where it does not, sums the series in
-// fixed point from the reduction's fixed fraction, within 2^-158 of the
-// value, and rounds once. Where double is evaluated wider than double, a
-// 32-bit x87, the last phase alone gives the same bits.
+// rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past it,
+// x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three parts
+// below 2^20 where |r| >= 2^-10, else by the reduction above. The first phase
+// evaluates sin r or cos r as a pair from a table of sin and cos at i/256,
+// within 2^-67.28 of it, relatively, and rounds where that interval rounds one
+// way; the last phase, where it does not, sums the series in fixed point from
+// the reduction's fixed fraction, within 2^-158 of the value, and rounds once.
+// Where double is evaluated wider than double, a 32-bit x87, the last phase
+// alone gives the same bits.
 
 
 // 3.1    The table
@@ -2022,8 +2036,15 @@ d_internal_math_sincos_pair_dbl(
     const int    o   = _cos ? 2 : 0;
     const double dh  = ah - (id * (1.0 / 256.0));
     const double d2  = dh * dh;
-    const double sdm = (dh * d2) * ((-6004799503160661.0 / 36028797018963968.0) + (d2 * ((4803839602528529.0 / 576460752303423488.0) + (d2 * (-3660068268593165.0 / 18446744073709551616.0)))));
-    const double cdm = (d2 * (-0.5 + (d2 * ((6004799503160661.0 / 144115188075855872.0) + (d2 * (-6405119470038039.0 / 4611686018427387904.0)))))) -
+    const double sdm =
+        (dh * d2) *
+        ((-6004799503160661.0 / 36028797018963968.0) +
+         (d2 * ((4803839602528529.0 / 576460752303423488.0) +
+                (d2 * (-3660068268593165.0 / 18446744073709551616.0)))));
+    const double cdm =
+        (d2 * (-0.5 +
+               (d2 * ((6004799503160661.0 / 144115188075855872.0) +
+                      (d2 * (-6405119470038039.0 / 4611686018427387904.0)))))) -
                        (dh * dl);
     // sin: X = S, Y = C; cos: X = C, Y = -S
     const double ys  = _cos ? -1.0 : 1.0;
@@ -2055,13 +2076,18 @@ d_internal_math_reduce_near_dbl(
 )
 {
     const double shift = 6755399441055744.0;
-    const double k  = ((_x * (5734161139222659.0 / 9007199254740992.0)) + shift) - shift;
+    const double k  =
+        ((_x * (5734161139222659.0 / 9007199254740992.0)) + shift) - shift;
     // k + 2^22 is a positive integer, so its remainder by 4 is k's quadrant
     const double r1 = _x - (k * (1686629713.0 / 1073741824.0));
-    const struct dj_math_dd r2 = d_math_dd_two_sum(r1, -(k * (2242054355.0 / 36893488147419103232.0)));
+    const struct dj_math_dd r2 =
+        d_math_dd_two_sum(r1, -(k * (2242054355.0 / 36893488147419103232.0)));
     struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, -1 };
 
-    result.r = d_math_dd_fast_two_sum(r2.high, r2.low - (k * (5376105825661043.0 / 2658455991569831745807614120560689152.0)));
+    result.r = d_math_dd_fast_two_sum(
+        r2.high,
+        r2.low -
+        (k * (5376105825661043.0 / 2658455991569831745807614120560689152.0)));
 
     if ( (result.r.high >= (1.0 / 1024.0)) ||
          (result.r.high <= -(1.0 / 1024.0)) )
@@ -2120,7 +2146,7 @@ d_internal_math_sincos_first_dbl(
     const int which = (_a.quadrant + (_cos ? 1 : 0)) % 4;
     const struct dj_math_dd v =
         d_internal_math_sincos_pair_dbl(_a.r, (which % 2) == 1,
-                                    (which >= 2) ? -1.0 : 1.0);
+                                        (which >= 2) ? -1.0 : 1.0);
 
     {
         // 2^-67 of the result's high part, an exact product
@@ -2273,8 +2299,8 @@ d_internal_math_sincos_dbl(
 #if !D_MATH_DBL_EVAL_WIDE
     {
         const struct dj_internal_math_sincos_result one =
-            d_internal_math_sincos_first_dbl(d_internal_math_sincos_angle_dbl(_x),
-                                         _cos);
+            d_internal_math_sincos_first_dbl(
+                d_internal_math_sincos_angle_dbl(_x), _cos);
 
         if (one.decided)
         {
@@ -2317,8 +2343,8 @@ d_internal_math_cos_pure_dbl(
 }
 
 // d_math_sincos_dbl
-//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_pure and cos_pure
-// give; the argument reduced once for the first phase of both.
+//   sin(_x) into *_sin and cos(_x) into *_cos, each the bits sin_pure and
+// cos_pure give; the argument reduced once for the first phase of both.
 D_MATH_FN void
 d_math_sincos_dbl(
     double  _x,
@@ -2365,9 +2391,10 @@ d_math_sincos_dbl(
 
 // 3.5    sin and cos
 //------------------------------------------------------------------------------
-// The plain double sine and cosine are sin_pure and cos_pure, as ruling 12 has it
-// once a function is within about twice the C library's time (chunk 71);
-// where double is evaluated wider than double, the C library's, as exp's.
+// The double sine's and cosine's library bodies are sin_pure and cos_pure, as
+// ruling 12 has it once a function is within about twice the C library's
+// time (chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated
+// wider than double, the C library's, as exp's.
 
 D_MATH_FN_RT double
 d_internal_math_sin_lib_dbl(

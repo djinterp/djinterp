@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -94,9 +94,10 @@ TABLE OF CONTENTS
 #include "./polar.hpp"                            // polar
 #include "./spherical.hpp"                        // spherical
 // re_std
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"  // integral_
-                                                                        // constant
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"            // is_same
+// integral_constant
+#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+// is_same
+#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
 
 
 NS_DJINTERP

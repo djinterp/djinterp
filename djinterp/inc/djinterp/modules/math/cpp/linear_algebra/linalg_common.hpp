@@ -9,27 +9,30 @@
 * their _v and concept parallels), and the default comparison tolerance.
 *
 *   A FACE OVER THE C CORE. The kernels are c/math/vector.h's, matrix.h's and
-* quaternion.h's, for float, double and long double; internal::linalg_kernel<Type>
-* forwards to them through the overloads that name each kernel once for the
-* three, and for any other element type - an integer, a user's numeric type
+* quaternion.h's, for float, double and long double;
+* internal::linalg_kernel<Type> forwards to them through the overloads that name
+* each kernel once for the three, and for any other element type - an integer, a
+* user's numeric type
 * - runs the same operations in the type's own arithmetic, taking a root
 * through double as the subframework always has: the generic path, kept by
-* the owner's ruling. A root has two forms, the C library's and a pure-
+* the owner's ruling. A root has two bodies, the C library's and a pure-
 * arithmetic one, correctly rounded both, so the same bit for bit: below
-* C++14 a face takes the library's, from C++14 the constant-expression one,
-* and from C++20 whichever std::is_constant_evaluated asks for. An angle's
-* arc-cosine has no correctly rounded constant form, so an angle is the
-* library's at run time at every level, and a constant expression from C++20.
+* C++14 a face takes the C core's one name, whichever body the program's
+* D_CFG_MATH_LIBRARY gives it, from C++14 the pure one, and from C++20
+* whichever std::is_constant_evaluated asks for. An angle's arc-cosine has no
+* correctly rounded constant form, so an angle is the one name's at run time
+* at every level, and a constant expression from C++20.
 *   math::complex<T> takes the generic path, its arithmetic the C core's
-* complex_number.h's, and its determinant LU's with partial pivoting by magnitude, as
-* complex_matrix.h's, rather than Bareiss's, which every other type there keeps: its
-* determinant and inverse are complex_matrix.h's bit for bit (S315). Its sums -
-* dot, sum, the products, the trace and the power - are compensated as the
-* C families' are, each part rounded once from Dot2's or Sum2's pair by
-* vector.h's accumulator (linalg_sums), and its solve refined with extra
-* precision: both complex_matrix.h's bit for bit, their _fast forms the formulas as
-* written, solve_fast complex_matrix.h's elimination (S411). Every other type's sums
-* are the formulas, exact for an exact type, and its solve its elimination.
+* complex_number.h's, and its determinant LU's with partial pivoting by
+* magnitude, as complex_matrix.h's, rather than Bareiss's, which every other
+* type there keeps: its determinant and inverse are complex_matrix.h's bit for
+* bit (S315). Its sums - dot, sum, the products, the trace and the power - are
+* compensated as the C families' are, each part rounded once from Dot2's or
+* Sum2's pair by vector.h's accumulator (linalg_sums), and its solve refined
+* with extra precision: both complex_matrix.h's bit for bit, their _fast forms
+* the formulas as written, solve_fast complex_matrix.h's elimination (S411).
+* Every other type's sums are the formulas, exact for an exact type, and its
+* solve its elimination.
 *   The generic path's norms and distances sum number_modulus_squared, x * x
 * for a number of a real value and, for a value's complex number, its
 * modulus squared, so a vector of values holding complex numbers has the
@@ -39,7 +42,7 @@
 * each part rounded once, and the former formulas the _fast forms (S358 to
 * S365). The generic path takes the algebra in the type's arithmetic by the
 * same definitions, and slerp, exp, log, sqrt and pow through double, by the
-* C core's double _c forms.
+* C core's double pure bodies.
 *
 * NAMESPACE NOTE:
 *   Unlike the geometry subframework, which is flat in djinterp::math, the
@@ -77,7 +80,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -108,15 +111,19 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
 #include "../../c/matrix.h"                      // the C core: d_matrix_*
-#include "../../c/quaternion.h"                     // the C core: d_quaternion_*
-#include "../../c/vector.h"                      // the C core: d_vector_*, d_math_*
+// the C core: d_quaternion_*
+#include "../../c/quaternion.h"
+// the C core: d_vector_*, d_math_*
+#include "../../c/vector.h"
 #include "../number_traits.hpp"               // number_traits
 // re_std
 #include "../../../../../re_std/cpp/type_traits/decay.hpp"              // decay
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"  // integral_
-                                                                        // constant
-#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"      // is_arithmetic
-#include "../../../../../re_std/cpp/type_traits/is_same.hpp"            // is_same
+// integral_constant
+#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
+// is_arithmetic
+#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
+// is_same
+#include "../../../../../re_std/cpp/type_traits/is_same.hpp"
 // std, from C++20 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #include <type_traits>               // std::is_constant_evaluated
@@ -187,9 +194,9 @@ NS_INTERNAL
     // linalg_by_lu
     //   trait: 1 where the generic path's determinant is LU's, partial
     // pivoting by magnitude, as the C core's are: math::complex<T>, whose
-    // determinant is then complex_matrix.h's, bit for bit; 0 for every other type it
-    // takes, whose determinant stays Bareiss's fraction-free elimination,
-    // exact where the type is.
+    // determinant is then complex_matrix.h's, bit for bit; 0 for every other
+    // type it takes, whose determinant stays Bareiss's fraction-free
+    // elimination, exact where the type is.
     template<typename Type>
     struct linalg_by_lu
     {
@@ -282,13 +289,13 @@ NS_INTERNAL
 
     // linalg_sums (math::complex)
     //   trait: each part of a sum of complex products or terms rounded once
-    // from Dot2's or Sum2's pair by the C core's accumulator, as complex_matrix.h's
-    // d_complex_matrix_multiply rounds a product's entry, bit for bit (S410, S411);
-    // operands out of range scaled as it scales them, every product 0 the
-    // constant's parts plus 0, and a NaN or an infinity the formula as
-    // written. Either factor of a product may be real, T, taken as itself,
-    // as C99's G.5 takes it (the language's mixed products, S349, S412):
-    // its part's products are the real factor's with the other's part
+    // from Dot2's or Sum2's pair by the C core's accumulator, as
+    // complex_matrix.h's d_complex_matrix_multiply rounds a product's entry,
+    // bit for bit (S410, S411); operands out of range scaled as it scales them,
+    // every product 0 the constant's parts plus 0, and a NaN or an infinity the
+    // formula as written. Either factor of a product may be real, T, taken as
+    // itself, as C99's G.5 takes it (the language's mixed products, S349,
+    // S412): its part's products are the real factor's with the other's part
     // alone.
     template<typename T>
     struct linalg_sums<complex<T> >
@@ -448,8 +455,8 @@ NS_INTERNAL
         }
 
         // c + sign sum a (x + t), each part rounded once: complex_matrix.h's
-        // d_internal_complex_matrix_dot2_dbl, step for step, where both factors are
-        // complex; A and X each Type or T
+        // d_internal_complex_matrix_dot2_dbl, step for step, where both factors
+        // are complex; A and X each Type or T
         template<typename A,
                  typename X>
         static D_CONSTEXPR_CPP14 Type
@@ -517,7 +524,8 @@ NS_INTERNAL
                                  std::numeric_limits<T>::digits + 3;
                 const bool far = ( (reach == 1) &&
                                    (c[p] != T(0)) &&
-                                   (d_internal_vector_exponent_of(c[p]) > top) );
+                                   (d_internal_vector_exponent_of(c[p]) >
+                                    top) );
                 acc run = d_internal_vector_acc_of(
                     far ? T(0) : d_internal_vector_scaled(c[p], ka + kx));
 
@@ -843,7 +851,8 @@ NS_END  // internal
 // 2.3    The C families
 //------------------------------------------------------------------------------
 // One line per operation, forwarding to c/math/vector.h; the roots through
-// linalg_elementary, so the C core's _c and plain forms are chosen by level.
+// linalg_elementary, so the C core's pure body and one name are chosen by
+// level.
 NS_INTERNAL
 
     template<typename Type>
@@ -1272,8 +1281,8 @@ NS_INTERNAL
         // ---- quaternions: arrays [x, y, z, w] ------------------------------
         // The C core's accurate forms (S276): the algebra and the rotations
         // constant expressions from C++14; what takes a root alone in the
-        // form the level allows, as sqrt, the two forms' bits the same;
-        // slerp, exp, log, sqrt and pow the _c forms at every level, the
+        // form the level allows, as sqrt, the two bodies' bits the same;
+        // slerp, exp, log, sqrt and pow the pure bodies at every level, the
         // accurate ones, constant expressions from C++14; the _fast forms
         // the former formulas, for a renderer.
 
@@ -1359,7 +1368,7 @@ NS_INTERNAL
             d_quaternion_normalize_fast(_out, _q);
         }
 
-        // the _c forms of what takes a sine or a cosine: the accurate ones
+        // the pure bodies of what takes a sine or a cosine: the accurate ones
         static D_CONSTEXPR_CPP14 void
         quat_slerp(Type*       _out,
                    const Type* _a,
@@ -1393,8 +1402,8 @@ NS_INTERNAL
             d_internal_quaternion_pow_pure(_out, _q, _p);
         }
 
-        // what takes a root alone, and the sines' library forms, by level:
-        // the root's two forms the same bits, the sines' the C library's at
+        // what takes a root alone, and the sines' library bodies, by level:
+        // the root's two bodies the same bits, the sines' the C library's at
         // run time, constant expressions from C++20
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
         static constexpr Type
@@ -1487,7 +1496,8 @@ NS_INTERNAL
         {
             if (std::is_constant_evaluated())
             {
-                d_internal_quaternion_from_unit_axis_angle_pure(_out, _axis, _angle);
+                d_internal_quaternion_from_unit_axis_angle_pure(_out, _axis,
+                                                                _angle);
             }
             else
             {
@@ -2340,9 +2350,9 @@ NS_INTERNAL
         // kept in their order, so that it holds where they do not commute.
         // _scratch holds n * n entries; neither it nor _x may be _a or _b.
         // An exact A and B give the exact X that inverse(A) B does, at
-        // about a third of the products. For math::complex<T>, complex_matrix.h's
-        // d_complex_matrix_solve_fast, bit for bit, where the family is evaluated in
-        // its own type.
+        // about a third of the products. For math::complex<T>,
+        // complex_matrix.h's d_complex_matrix_solve_fast, bit for bit, where
+        // the family is evaluated in its own type.
         static D_CONSTEXPR_CPP14 bool
         solve_fast(Type*       _x,
                    Type*       _scratch,
@@ -2421,9 +2431,9 @@ NS_INTERNAL
 
         // solve: the C core's arguments, _scratch n * n + 2 n entries and
         // _pivots n. For math::complex<T>, LU's solution refined with extra
-        // precision as complex_matrix.h's d_complex_matrix_solve refines it, bit for bit
-        // (solve_by, S411); for any other type solve_fast, which an exact
-        // type needs no refinement of and the others have no wider sum to
+        // precision as complex_matrix.h's d_complex_matrix_solve refines it,
+        // bit for bit (solve_by, S411); for any other type solve_fast, which an
+        // exact type needs no refinement of and the others have no wider sum to
         // refine with (S406).
         static D_CONSTEXPR_CPP14 bool
         solve(Type*        _x,
@@ -2454,8 +2464,8 @@ NS_INTERNAL
         }
 
         // solve_by (LU, refined)
-        //   d_complex_matrix_solve's steps: A factored with partial pivoting into
-        // _scratch's first n * n entries (factor), the interchanges in
+        //   d_complex_matrix_solve's steps: A factored with partial pivoting
+        // into _scratch's first n * n entries (factor), the interchanges in
         // _pivots; each column of B gathered into X's column as the factors'
         // rows order it and solved there (substitute); then, where A, the
         // column and its solution are finite, refined (refine), the tail and
@@ -2516,7 +2526,8 @@ NS_INTERNAL
 
         // factor
         //   true where _lu, A, has a column with no pivot; else false, and
-        // _lu its LU factors with partial pivoting as d_complex_matrix_lu makes them:
+        // _lu its LU factors with partial pivoting as d_complex_matrix_lu makes
+        // them:
         // each column's pivot its entry of largest magnitude at or below the
         // diagonal, the first among equals, the rows swapped whole and
         // _perm[i] the row of A that row i came from; each row below less
@@ -2675,8 +2686,8 @@ NS_INTERNAL
 
         // refine
         //   _x, a column of the solution (n entries _sx apart) as the
-        // factors gave it, refined as d_complex_matrix_solve refines: each step's
-        // correction added to x and its tail, part by part, until every
+        // factors gave it, refined as d_complex_matrix_solve refines: each
+        // step's correction added to x and its tail, part by part, until every
         // part's correction lies below half its unit in the last place, or
         // neither the largest correction nor the largest relative halves
         // (the last not added), or D_CFG_MATH_MATRIX_REFINE_STEPS steps have
@@ -2700,7 +2711,8 @@ NS_INTERNAL
 
             // each step: the correction, then whether it is worth adding
             for (std::size_t step = 0;
-                 step < static_cast<std::size_t>(D_CFG_MATH_MATRIX_REFINE_STEPS);
+                 step <
+                 static_cast<std::size_t>(D_CFG_MATH_MATRIX_REFINE_STEPS);
                  ++step)
             {
                 magnitude largest  = magnitude(0);
@@ -2861,7 +2873,8 @@ NS_INTERNAL
         // so that any q not 0 names the rotation of q / |q|; Shepperd's
         // method, two vectors' quaternion and nlerp with their roots as norm
         // takes its own. The _fast forms are the former expressions. slerp,
-        // exp, log, sqrt and pow go through double, by the C core's _c forms.
+        // exp, log, sqrt and pow go through double, by the C core's pure
+        // bodies.
 
         static D_CONSTEXPR_CPP14 void
         quat_multiply(Type* _out, const Type* _a, const Type* _b)
@@ -3217,7 +3230,7 @@ NS_INTERNAL
             quat_normalize(_out, l);
         }
 
-        // through double, by the C core's _c forms
+        // through double, by the C core's pure bodies
         static D_CONSTEXPR_CPP14 void
         quat_slerp(Type* _out, const Type* _a, const Type* _b, Type _t)
         {
@@ -3425,7 +3438,8 @@ NS_INTERNAL
             return sign * prev;
         }
 
-        // LU with partial pivoting, as complex_matrix.h's d_complex_matrix_lu and d_complex_matrix_lu_det:
+        // LU with partial pivoting, as complex_matrix.h's d_complex_matrix_lu
+        // and d_complex_matrix_lu_det:
         // each column's pivot its entry of largest magnitude at or below the
         // diagonal, the first among equals; each row below less its
         // multiplier, the entry over the pivot, times the pivot row; 0 where

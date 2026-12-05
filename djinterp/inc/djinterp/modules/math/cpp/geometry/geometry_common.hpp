@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -91,13 +91,13 @@ TABLE OF CONTENTS
 #include <limits>                                 // std::numeric_limits
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_
-                                                  // MEMBER
+// D_TYPE_TRAIT_HAS_STATIC_MEMBER
+#include "../../../../cpp/meta/trait_detect.hpp"
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 // re_std
-#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"  // integral_
-                                                                        // constant
+// integral_constant
+#include "../../../../../re_std/cpp/type_traits/integral_constant.hpp"
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/calculus/differentiation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -83,10 +83,10 @@ TABLE OF CONTENTS
 #include "../function/function.hpp"
 #include "./elementary.hpp"
 // re_std
-#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                        // sequence
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_index_
-                                                                        // sequence
+// index_sequence
+#include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 
 
 NS_DJINTERP
@@ -282,7 +282,8 @@ auto derivative(
 }
 
 
-// ---- the spelling to call ----------------------------------------------------
+// ---- the spelling to call
+// ----------------------------------------------------
 
 // derivative<I>(e): the partial derivative of e with respect to argument I,
 // by the rules above.
@@ -433,9 +434,9 @@ double numeric_partial(
 )
 {
     return ( internal::eval_shifted<I>(_e, _point, _h, true,
-                                        re_std::make_index_sequence<N>{})
+                                       re_std::make_index_sequence<N>{})
            - internal::eval_shifted<I>(_e, _point, _h, false,
-                                        re_std::make_index_sequence<N>{}) )
+                                       re_std::make_index_sequence<N>{}) )
          / (2.0 * _h);
 }
 

@@ -7,21 +7,20 @@
 * at every level from C++98: from an axis and angle, the module's plain
 * sine and cosine in the C core's formula, bit for bit (the C library's,
 * but double's, circular.h's correctly rounded ones since chunk 71), by
-* either name the same function; the Hamilton product, the norm and the rotation within a
-* step of the correctly rounded value, taken in a wider type; the _fast
+* either name the same function; the Hamilton product, the norm and the rotation
+* within a step of the correctly rounded value, taken in a wider type; the _fast
 * forms the C core's former formulas, bit for bit; rotation equal to the
 * matrix's product, q and -q the same rotation, q q^-1 the identity, the
 * quotients undoing the product; Shepperd's method inverting the matrix, two
 * vectors' quaternion turning one into the other; slerp's ends and midpoint,
-* nlerp's ends; exp and log, the square root squared, a power as products;
-* each face's function the C core's, bit for bit, in the form the face takes
-* at run time at its level; the generic path (t_real, a user's type wrapping
-* a double) against the C core: the _fast forms and slerp, exp, log, sqrt
-* and pow bit for bit, through double, and the accurate algebra, the matrix
-* and Shepperd's method of a q off unit length, and two vectors' quaternion,
-* of opposed vectors too, within a few steps; and everything but
-* from_axis_angle, slerp_fast and normalize_fast as constant expressions
-* from C++14, those two from C++20.
+* nlerp's ends; exp and log, the square root squared, a power as products; each
+* face's function the C core's, bit for bit, in the form the face takes at run
+* time at its level; the generic path (t_real, a user's type wrapping a double)
+* against the C core: the _fast forms and slerp, exp, log, sqrt and pow bit for
+* bit, through double, and the accurate algebra, the matrix and Shepperd's
+* method of a q off unit length, and two vectors' quaternion, of opposed vectors
+* too, within a few steps; and everything but from_axis_angle, slerp_fast and
+* normalize_fast as constant expressions from C++14, those two from C++20.
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
@@ -32,11 +31,13 @@
 * path:      /tests/djinterp/modules/math/cpp/t_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/quaternion.hpp"  // tested
+// tested
+#include "../../../../../inc/djinterp/modules/math/cpp/quaternion.hpp"
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/quaternion.hpp"  // tested
+// tested
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/quaternion.hpp"
 // std
 #include <cmath>    // std::sqrt, std::fabs
 #include <cstdio>   // std::printf
@@ -255,10 +256,10 @@ namespace
                         (d_tests_same(ma::norm(b), la::norm(lq(b.m_x, b.m_y,
                                                                b.m_z,
                                                                b.m_w)))),
-                       "the norm is the C core's");
+                        "the norm is the C core's");
         D_TESTS_EXPECT( (d_tests_same(ac.m_w, ep[3])) &&
                         (d_tests_same(ac.m_y, ep[1])),
-                       "the Hamilton product is the C core's");
+                        "the Hamilton product is the C core's");
         D_TESTS_EXPECT( (d_tests_same(la::multiply_fast(a, c).m_w,
                                       ef[3])) &&
                         (d_tests_same(la::multiply_fast(a, c).m_x,
@@ -301,10 +302,10 @@ namespace
         D_TESTS_EXPECT(la::rotate(na, v) == r,
                        "q and -q are the same rotation");
         D_TESTS_EXPECT(d_tests_quaternion_near(a * la::inverse(a), one,
-                                         static_cast<double>(_tol)),
+                                               static_cast<double>(_tol)),
                        "q q^-1 = 1");
         D_TESTS_EXPECT( (d_tests_quaternion_near((a * c) / c, a,
-                                           static_cast<double>(_tol * 8)))
+                                                 static_cast<double>(_tol * 8)))
                         &&
                         (d_tests_quaternion_near(la::left_divide(a, a * c), c,
                                            static_cast<double>(_tol * 8))),
@@ -375,7 +376,7 @@ namespace
                                 unit_a;
 
         D_TESTS_EXPECT( (d_tests_quaternion_near(back, signed_a,
-                                           static_cast<double>(_tol * 8)))
+                                                 static_cast<double>(_tol * 8)))
                         &&
                         (d_tests_quaternion_same(back, back4)),
                         "from_matrix inverts to_matrix3");
@@ -415,15 +416,15 @@ namespace
         const lq e = la::exp(la::log(a * c));
 
         D_TESTS_EXPECT(d_tests_quaternion_near(e, a * c,
-                                         static_cast<double>(_tol * 8)),
+                                               static_cast<double>(_tol * 8)),
                        "exp(log q) = q");
         D_TESTS_EXPECT( (d_tests_quaternion_near(la::sqrt(ac) * la::sqrt(ac),
-                                           ac,
-                                           static_cast<double>(_tol * 8)))
+                                                 ac,
+                                                 static_cast<double>(_tol * 8)))
                         &&
                         (d_tests_quaternion_near(la::pow(ac,
-                                                   static_cast<Type>(2)),
-                                           ac * ac,
+                                                         static_cast<Type>(2)),
+                                                 ac * ac,
                                            static_cast<double>(_tol * 32))),
                         "sqrt(q)^2 = q, q^2 = q q");
         D_TESTS_EXPECT( (d_tests_near(ma::exp(ma::log(b)).m_y, b.m_y,
@@ -484,9 +485,10 @@ namespace
                                       static_cast<Type>(0.7071067811865476L),
                                       _tol)),
                         "slerp halfway to a quarter turn");
-        D_TESTS_EXPECT(d_tests_quaternion_same(la::slerp(lq::identity(), quarter,
-                                                   static_cast<Type>(1)),
-                                         quarter),
+        D_TESTS_EXPECT(d_tests_quaternion_same(la::slerp(lq::identity(),
+                                                         quarter,
+                                                         static_cast<Type>(1)),
+                                               quarter),
                        "slerp at 1");
         D_TESTS_EXPECT(ma::slerp(q(), q(), static_cast<Type>(0.3)).m_w ==
                            static_cast<Type>(1),
@@ -590,9 +592,9 @@ namespace
     // d_tests_forwards
     //   each face's function the C core's, bit for bit, in the form the
     // face takes at run time at every level: the accurate algebra, rotation
-    // and matrices; the roots' plain forms, whose bits the _c forms share;
-    // slerp, exp, log, sqrt and pow's _c forms; slerp_fast and
-    // from_axis_angle the plain ones; the _fast forms. A face forwarding to
+    // and matrices; the roots' plain names, whose bits the pure bodies share;
+    // slerp, exp, log, sqrt and pow's pure bodies; slerp_fast and
+    // from_axis_angle the plain names; the _fast forms. A face forwarding to
     // another form, or a level's, differs somewhere.
     template<typename Type>
     void
@@ -654,7 +656,8 @@ namespace
                             "left_divide forwards");
 
             // norms
-            D_TESTS_EXPECT( (d_tests_same(la::norm(a), d_quaternion_norm(ea))) &&
+            D_TESTS_EXPECT( (d_tests_same(la::norm(a),
+                                          d_quaternion_norm(ea))) &&
                             (d_tests_same(ma::norm(am), d_quaternion_norm(ea))),
                             "norm forwards");
             d_quaternion_normalize(na, ea);
@@ -758,7 +761,7 @@ namespace
                                 "slerp_fast forwards to the plain slerp");
             }
 
-            // exp, log, sqrt and pow: the _c forms
+            // exp, log, sqrt and pow: the pure bodies
             d_internal_quaternion_exp_pure(r, ea);
             D_TESTS_EXPECT( (d_tests_lq_is(la::exp(a), r)) &&
                             (d_tests_mq_is(ma::exp(am), r)),

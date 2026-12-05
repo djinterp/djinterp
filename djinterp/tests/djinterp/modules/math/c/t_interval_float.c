@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/math/c/t_interval_float.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MIN, FLT_MAX, DBL_EPSILON
@@ -29,7 +29,8 @@
 #include <stdio.h>   // printf, sscanf
 #include <string.h>  // strcmp
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/interval_float.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/interval_float.h"
 
 
 #define D_TESTS_WINDOW 13

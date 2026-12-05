@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/coord_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -76,7 +76,8 @@ d_coord_normalize_angle_ldbl(
     long double _angle
 )
 {
-    const long double two_pi = (long double)2 * (long double)3.14159265358979323846L;
+    const long double two_pi =
+        (long double)2 * (long double)3.14159265358979323846L;
     long double       result = d_internal_math_fmod_pure_ldbl(_angle, two_pi);
 
     // a negative remainder: one turn up
@@ -193,8 +194,8 @@ d_coord_spherical_canonicalize_ldbl(
 
 // 3.2    Conversions, distances, measures
 //------------------------------------------------------------------------------
-// Each needs a root or a sine, and comes twice: the pure form a constant
-// expression from C++14, the plain one on the C library's.
+// Each needs a root or a sine, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's.
 
 // d_internal_coord_polar_to_cartesian_pure_ldbl
 //   _out = (r cos theta, r sin theta).

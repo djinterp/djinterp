@@ -1286,7 +1286,7 @@ expr_simplify(
 
     // pass after pass, until one changes nothing
     while ( (!::djinterp::structural_equal<expr_op, expr_atom>(current,
-                                                                next)) &&
+                                                               next)) &&
             (passes < internal::expr_simplify_passes) )
     {
         current = next;

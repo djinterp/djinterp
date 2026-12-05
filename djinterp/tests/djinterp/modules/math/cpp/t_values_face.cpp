@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/math/cpp/t_values_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/values.hpp"  // the
                                                               // tested header
@@ -136,11 +136,13 @@ namespace
         for (std::size_t i = 0; i < 4; ++i)
         {
             same = ( (same) &&
-                     (d_tests_same_bits(sines[i], d_internal_math_sin_pure(at[i]))) );
+                     (d_tests_same_bits(sines[i],
+                                        d_internal_math_sin_pure(at[i]))) );
         }
 
         D_TESTS_EXPECT(same,
-                       "sample of sin at run time the C core's d_internal_math_sin_pure, "
+                       "sample of sin at run time the C core's "
+                       "d_internal_math_sin_pure, "
                        "bit for bit (N3)");
 
         return;

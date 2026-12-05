@@ -23,12 +23,12 @@
 *   With the argument "exhaustive" it checks every positive float against
 * four divisors: 2 pi as a float, 1, 0.1 and three times the least
 * subnormal (its count wants a 64-bit long). Compiled as C++, it checks the
-* overloads; from C++14, that fmod_pure, remainder_pure and remquo_pure are constant
-* expressions, for every family - the longest reduction of a long double
-* among the calls - with the bits they have at run time. It needs no 64-bit
-* integer - its random numbers come from math_tests_random.h, the same in
-* every build - so that ISO-strict C++98 on a 32-bit target, where
-* dj_math_umax has 32 bits, builds it too.
+* overloads; from C++14, that fmod_pure, remainder_pure and remquo_pure are
+* constant expressions, for every family - the longest reduction of a long
+* double among the calls - with the bits they have at run time. It needs no
+* 64-bit integer - its random numbers come from math_tests_random.h, the same in
+* every build - so that ISO-strict C++98 on a 32-bit target, where dj_math_umax
+* has 32 bits, builds it too.
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/modules/math/c/t_remainder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -46,7 +46,8 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/remainder.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/remainder.h"
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests
@@ -148,7 +149,7 @@ static long g_zero_signs[3] = { 0, 0, 0 };
     static bool                                                               \
     d_tests_remainder_##S(T _x, T _y)                                         \
     {                                                                         \
-        const T ours = d_internal_math_remainder_pure_##S(_x, _y);                        \
+        const T ours = d_internal_math_remainder_pure_##S(_x, _y);            \
         const T lib  = LIB(_x, _y);                                           \
                                                                               \
         if (SAME(ours, lib))                                                  \
@@ -191,9 +192,10 @@ static long g_remquo_eights[3]     = { 0, 0, 0 };
     {                                                                         \
         int     ours_quo = 99;                                                \
         int     lib_quo  = 99;                                                \
-        const T ours     = d_internal_math_remquo_pure_##S(_x, _y, &ours_quo);            \
+        const T ours     =                                                    \
+            d_internal_math_remquo_pure_##S(_x, _y, &ours_quo);               \
         const T lib      = LIB(_x, _y, &lib_quo);                             \
-        const T rem      = d_internal_math_remainder_pure_##S(_x, _y);                    \
+        const T rem      = d_internal_math_remainder_pure_##S(_x, _y);        \
         bool    same     = SAME(ours, lib);                                   \
                                                                               \
         if ( (!same) &&                                                       \
@@ -324,9 +326,9 @@ d_tests_args(
 }
 
 // d_tests_float
-//   fmod_pure, remainder_pure and remquo_pure against fmodf, remainderf and remquof,
-// bit for bit: two million argument pairs, each rounded to float, and in
-// range 5 the neighbours of x too; with _exhaustive, besides, every positive
+//   fmod_pure, remainder_pure and remquo_pure against fmodf, remainderf and
+// remquof, bit for bit: two million argument pairs, each rounded to float, and
+// in range 5 the neighbours of x too; with _exhaustive, besides, every positive
 // float against four divisors.
 static void
 d_tests_float(
@@ -356,7 +358,8 @@ d_tests_float(
         x = (float)lx;
         y = (float)ly;
 
-        D_TESTS_EXPECT(d_tests_same_f(d_internal_math_fmod_pure_f(x, y), g_fmodf(x, y)),
+        D_TESTS_EXPECT(d_tests_same_f(d_internal_math_fmod_pure_f(x, y),
+                                      g_fmodf(x, y)),
                        "f fmod_pure is fmodf", x);
         D_TESTS_EXPECT(d_tests_remainder_f(x, y),
                        "f remainder_pure is remainderf", x);
@@ -369,12 +372,14 @@ d_tests_float(
 
             D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_fmod_pure_f(up, y),
                                             g_fmodf(up, y))) &&
-                            (d_tests_same_f(d_internal_math_fmod_pure_f(down, y),
-                                            g_fmodf(down, y))),
+                            (d_tests_same_f(
+                                 d_internal_math_fmod_pure_f(down, y),
+                                 g_fmodf(down, y))),
                             "f fmod_pure is fmodf a last place either side", x);
             D_TESTS_EXPECT( (d_tests_remainder_f(up, y)) &&
                             (d_tests_remainder_f(down, y)),
-                            "f remainder_pure is remainderf a last place either "
+                            "f remainder_pure is remainderf a last place "
+                            "either "
                             "side", x);
             D_TESTS_EXPECT( (d_tests_remquo_f(up, y)) &&
                             (d_tests_remquo_f(down, y)),
@@ -392,9 +397,10 @@ d_tests_float(
 
         for (k = 0; k < 4; ++k)
         {
-            D_TESTS_EXPECT(d_tests_same_f(d_internal_math_fmod_pure_f(x, divisors[k]),
-                                          g_fmodf(x, divisors[k])),
-                           "f fmod_pure is fmodf, every float", x);
+            D_TESTS_EXPECT(
+                d_tests_same_f(d_internal_math_fmod_pure_f(x, divisors[k]),
+                               g_fmodf(x, divisors[k])),
+                "f fmod_pure is fmodf, every float", x);
             D_TESTS_EXPECT(d_tests_remainder_f(x, divisors[k]),
                            "f remainder_pure is remainderf, every float", x);
             D_TESTS_EXPECT(d_tests_remquo_f(x, divisors[k]),
@@ -406,8 +412,8 @@ d_tests_float(
 }
 
 // d_tests_double
-//   fmod_pure, remainder_pure and remquo_pure against fmod, remainder and remquo,
-// bit for bit, at two million argument pairs.
+//   fmod_pure, remainder_pure and remquo_pure against fmod, remainder and
+// remquo, bit for bit, at two million argument pairs.
 static void
 d_tests_double(void)
 {
@@ -429,7 +435,8 @@ d_tests_double(void)
         x = (double)lx;
         y = (double)ly;
 
-        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_fmod_pure_dbl(x, y), g_fmod(x, y)),
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_fmod_pure_dbl(x, y),
+                                        g_fmod(x, y)),
                        "d fmod_pure is fmod", x);
         D_TESTS_EXPECT(d_tests_remainder_dbl(x, y),
                        "d remainder_pure is remainder", x);
@@ -440,11 +447,12 @@ d_tests_double(void)
             const double up   = nextafter(x, DBL_MAX);
             const double down = nextafter(x, -DBL_MAX);
 
-            D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(up, y),
-                                            g_fmod(up, y))) &&
-                            (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(down, y),
-                                            g_fmod(down, y))),
-                            "d fmod_pure is fmod a last place either side", x);
+            D_TESTS_EXPECT(
+                (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(up, y),
+                                  g_fmod(up, y))) &&
+                (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(down, y),
+                                  g_fmod(down, y))),
+                "d fmod_pure is fmod a last place either side", x);
             D_TESTS_EXPECT( (d_tests_remainder_dbl(up, y)) &&
                             (d_tests_remainder_dbl(down, y)),
                             "d remainder_pure is remainder a last place either "
@@ -460,11 +468,11 @@ d_tests_double(void)
 }
 
 // d_tests_long_double
-//   fmod_pure, remainder_pure and remquo_pure against fmodl, remainderl and remquol,
-// bit for bit, at two hundred thousand argument pairs, in whatever format
-// long double has: the longest reductions - x in the top binade over y
-// about the least subnormal, some 33,000 halvings on an x87 - at one pair
-// in sixty, the others in range 1's place.
+//   fmod_pure, remainder_pure and remquo_pure against fmodl, remainderl and
+// remquol, bit for bit, at two hundred thousand argument pairs, in whatever
+// format long double has: the longest reductions - x in the top binade over y
+// about the least subnormal, some 33,000 halvings on an x87 - at one pair in
+// sixty, the others in range 1's place.
 static void
 d_tests_long_double(void)
 {
@@ -490,19 +498,20 @@ d_tests_long_double(void)
                      &y);
 
         D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_fmod_pure_ldbl(x, y),
-                                       g_fmodl(x, y)),
+                                         g_fmodl(x, y)),
                        "ld fmod_pure is fmodl", x);
         D_TESTS_EXPECT(d_tests_remainder_ldbl(x, y),
                        "ld remainder_pure is remainderl", x);
-        D_TESTS_EXPECT(d_tests_remquo_ldbl(x, y), "ld remquo_pure is remquol", x);
+        D_TESTS_EXPECT(d_tests_remquo_ldbl(x, y), "ld remquo_pure is remquol",
+                       x);
     }
 
     return;
 }
 
 // d_tests_ties
-//   remainder_pure and remquo_pure against the library's where the quotient is a
-// whole number and a half - x = (k + 1/2) y, exactly, both signs - so that
+//   remainder_pure and remquo_pure against the library's where the quotient is
+// a whole number and a half - x = (k + 1/2) y, exactly, both signs - so that
 // the result is y / 2 or -y / 2 by the quotient's parity, and remquo_pure's
 // quotient the last three bits of the even one of k and k + 1: a hundred
 // thousand ties a family, y's mantissa short enough that (2k + 1) y fits the
@@ -557,7 +566,8 @@ d_tests_ties(void)
         D_TESTS_EXPECT( (fq == -n) &&
                         (dq == nd) &&
                         (lq == -nd),
-                        "remquo_pure's quotient at a tie is the even one's", fx);
+                        "remquo_pure's quotient at a tie is the even one's",
+                        fx);
     }
 
     return;
@@ -605,7 +615,8 @@ d_tests_multiples(void)
         int               lq   = 99;
         const float       fr   = d_internal_math_remquo_pure_f(fxs, fys, &fq);
         const double      dr   = d_internal_math_remquo_pure_dbl(dxs, dys, &dq);
-        const long double lr   = d_internal_math_remquo_pure_ldbl(lxs, lys, &lq);
+        const long double lr   =
+            d_internal_math_remquo_pure_ldbl(lxs, lys, &lq);
 
         D_TESTS_EXPECT( (d_tests_same_f(fr, negx ? -0.0f : 0.0f)) &&
                         (fq == (sign * (int)(n % 8u))) &&
@@ -629,49 +640,66 @@ d_tests_multiples(void)
 // keeps its sign; y a zero, or x infinite, gives NaN; y infinite gives x;
 // NaN gives NaN; the result has x's sign, a zero's included; the largest x
 // over the least y, the longest reduction; the least values.
-#define D_TESTS_FMOD_SPECIALS(T, S, SAME, LIB, MAXV, MINV, LEAST)             \
-    {                                                                         \
-        const T inf  = (T)HUGE_VAL;                                           \
-        const T qnan = (T)nan("");                                            \
-                                                                              \
-        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S((T)0, (T)3), (T)0) &&          \
-                        SAME(d_internal_math_fmod_pure_##S(-(T)0, (T)3), -(T)0) &&        \
-                        SAME(d_internal_math_fmod_pure_##S(-(T)0, inf), -(T)0) &&         \
-                        SAME(d_internal_math_fmod_pure_##S((T)5, inf), (T)5) &&           \
-                        SAME(d_internal_math_fmod_pure_##S(-(T)5, -inf), -(T)5) &&        \
-                        SAME(d_internal_math_fmod_pure_##S(-MAXV, inf), -MAXV),           \
-                        #S " fmod_pure: a zero x, an infinite y", 0);            \
-        D_TESTS_EXPECT( isnan(d_internal_math_fmod_pure_##S((T)5, (T)0)) &&               \
-                        isnan(d_internal_math_fmod_pure_##S((T)5, -(T)0)) &&              \
-                        isnan(d_internal_math_fmod_pure_##S(inf, (T)3)) &&                \
-                        isnan(d_internal_math_fmod_pure_##S(-inf, inf)) &&                \
-                        isnan(d_internal_math_fmod_pure_##S((T)0, (T)0)) &&               \
-                        isnan(d_internal_math_fmod_pure_##S(qnan, (T)3)) &&               \
-                        isnan(d_internal_math_fmod_pure_##S((T)3, qnan)),                 \
-                        #S " fmod_pure: NaN", 0);                                \
-        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S((T)7, (T)3), (T)1) &&          \
-                        SAME(d_internal_math_fmod_pure_##S(-(T)7, (T)3), -(T)1) &&        \
-                        SAME(d_internal_math_fmod_pure_##S((T)7, -(T)3), (T)1) &&         \
-                        SAME(d_internal_math_fmod_pure_##S(-(T)6, (T)3), -(T)0) &&        \
-                        SAME(d_internal_math_fmod_pure_##S((T)6, -(T)3), (T)0) &&         \
-                        SAME(d_internal_math_fmod_pure_##S((T)5.5, (T)2), (T)1.5) &&      \
-                        SAME(d_internal_math_fmod_pure_##S((T)2, (T)5.5), (T)2),          \
-                        #S " fmod_pure: small", 0);                              \
-        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S(MAXV, LEAST),                  \
-                             LIB(MAXV, LEAST)) &&                             \
-                        SAME(d_internal_math_fmod_pure_##S(-MAXV, LEAST * (T)3),          \
-                             LIB(-MAXV, LEAST * (T)3)) &&                     \
-                        SAME(d_internal_math_fmod_pure_##S(MAXV, MINV),                   \
-                             LIB(MAXV, MINV)) &&                              \
-                        SAME(d_internal_math_fmod_pure_##S(MAXV, (T)3),                   \
-                             LIB(MAXV, (T)3)) &&                              \
-                        SAME(d_internal_math_fmod_pure_##S(LEAST * (T)3, LEAST * (T)2),   \
-                             LEAST) &&                                        \
-                        SAME(d_internal_math_fmod_pure_##S(MINV, LEAST * (T)3),           \
-                             LIB(MINV, LEAST * (T)3)) &&                      \
-                        SAME(d_internal_math_fmod_pure_##S(LEAST, MAXV), LEAST) &&        \
-                        SAME(d_internal_math_fmod_pure_##S(MAXV, MAXV), (T)0),            \
-                        #S " fmod_pure: the extremes", 0);                       \
+#define D_TESTS_FMOD_SPECIALS(T, S, SAME, LIB, MAXV, MINV, LEAST)              \
+    {                                                                          \
+        const T inf  = (T)HUGE_VAL;                                            \
+        const T qnan = (T)nan("");                                             \
+                                                                               \
+        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S((T)0, (T)3),        \
+                             (T)0) &&                                          \
+                        SAME(d_internal_math_fmod_pure_##S(-(T)0, (T)3),       \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S(-(T)0, inf),        \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S((T)5, inf),         \
+                             (T)5) &&                                          \
+                        SAME(d_internal_math_fmod_pure_##S(-(T)5, -inf),       \
+                             -(T)5) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S(-MAXV, inf),        \
+                             -MAXV),                                           \
+                        #S " fmod_pure: a zero x, an infinite y", 0);          \
+        D_TESTS_EXPECT( isnan(d_internal_math_fmod_pure_##S((T)5, (T)0)) &&    \
+                        isnan(d_internal_math_fmod_pure_##S((T)5, -(T)0)) &&   \
+                        isnan(d_internal_math_fmod_pure_##S(inf, (T)3)) &&     \
+                        isnan(d_internal_math_fmod_pure_##S(-inf, inf)) &&     \
+                        isnan(d_internal_math_fmod_pure_##S((T)0, (T)0)) &&    \
+                        isnan(d_internal_math_fmod_pure_##S(qnan, (T)3)) &&    \
+                        isnan(d_internal_math_fmod_pure_##S((T)3, qnan)),      \
+                        #S " fmod_pure: NaN", 0);                              \
+        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S((T)7, (T)3),        \
+                             (T)1) &&                                          \
+                        SAME(d_internal_math_fmod_pure_##S(-(T)7, (T)3),       \
+                             -(T)1) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S((T)7, -(T)3),       \
+                             (T)1) &&                                          \
+                        SAME(d_internal_math_fmod_pure_##S(-(T)6, (T)3),       \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S((T)6, -(T)3),       \
+                             (T)0) &&                                          \
+                        SAME(d_internal_math_fmod_pure_##S((T)5.5, (T)2),      \
+                             (T)1.5) &&                                        \
+                        SAME(d_internal_math_fmod_pure_##S((T)2, (T)5.5),      \
+                             (T)2),                                            \
+                        #S " fmod_pure: small", 0);                            \
+        D_TESTS_EXPECT( SAME(d_internal_math_fmod_pure_##S(MAXV, LEAST),       \
+                             LIB(MAXV, LEAST)) &&                              \
+                        SAME(d_internal_math_fmod_pure_##S(-MAXV,              \
+                                                           LEAST * (T)3),      \
+                             LIB(-MAXV, LEAST * (T)3)) &&                      \
+                        SAME(d_internal_math_fmod_pure_##S(MAXV, MINV),        \
+                             LIB(MAXV, MINV)) &&                               \
+                        SAME(d_internal_math_fmod_pure_##S(MAXV, (T)3),        \
+                             LIB(MAXV, (T)3)) &&                               \
+                        SAME(d_internal_math_fmod_pure_##S(LEAST * (T)3,       \
+                                                           LEAST * (T)2),      \
+                             LEAST) &&                                         \
+                        SAME(                                                  \
+                            d_internal_math_fmod_pure_##S(MINV, LEAST * (T)3), \
+                            LIB(MINV, LEAST * (T)3)) &&                        \
+                        SAME(d_internal_math_fmod_pure_##S(LEAST, MAXV),       \
+                             LEAST) &&                                         \
+                        SAME(d_internal_math_fmod_pure_##S(MAXV, MAXV), (T)0), \
+                        #S " fmod_pure: the extremes", 0);                     \
     }
 
 // D_TESTS_REMAINDER_SPECIALS
@@ -680,56 +708,75 @@ d_tests_multiples(void)
 // or x infinite, gives NaN; y infinite gives x; NaN gives NaN; a quotient
 // a whole number and a half goes to the even one; the largest x over the
 // least y and over itself; the least values, where y / 2 is not exact.
-#define D_TESTS_REMAINDER_SPECIALS(T, S, SAME, MAXV, MINV, LEAST)             \
-    {                                                                         \
-        const T inf  = (T)HUGE_VAL;                                           \
-        const T qnan = (T)nan("");                                            \
-                                                                              \
-        D_TESTS_EXPECT( SAME(d_internal_math_remainder_pure_##S((T)0, (T)3), (T)0) &&     \
-                        SAME(d_internal_math_remainder_pure_##S(-(T)0, (T)3), -(T)0) &&   \
-                        SAME(d_internal_math_remainder_pure_##S(-(T)0, inf), -(T)0) &&    \
-                        SAME(d_internal_math_remainder_pure_##S((T)5, inf), (T)5) &&      \
-                        SAME(d_internal_math_remainder_pure_##S(-(T)5, -inf),             \
-                             -(T)5) &&                                        \
-                        SAME(d_internal_math_remainder_pure_##S(-MAXV, inf), -MAXV),      \
-                        #S " remainder_pure: a zero x, an infinite y", 0);       \
-        D_TESTS_EXPECT( isnan(d_internal_math_remainder_pure_##S((T)5, (T)0)) &&          \
-                        isnan(d_internal_math_remainder_pure_##S((T)5, -(T)0)) &&         \
-                        isnan(d_internal_math_remainder_pure_##S(inf, (T)3)) &&           \
-                        isnan(d_internal_math_remainder_pure_##S(-inf, inf)) &&           \
-                        isnan(d_internal_math_remainder_pure_##S((T)0, (T)0)) &&          \
-                        isnan(d_internal_math_remainder_pure_##S(qnan, (T)3)) &&          \
-                        isnan(d_internal_math_remainder_pure_##S((T)3, qnan)),            \
-                        #S " remainder_pure: NaN", 0);                           \
-        D_TESTS_EXPECT( SAME(d_internal_math_remainder_pure_##S((T)5, (T)2), (T)1) &&     \
-                        SAME(d_internal_math_remainder_pure_##S((T)7, (T)2), -(T)1) &&    \
-                        SAME(d_internal_math_remainder_pure_##S(-(T)5, (T)2), -(T)1) &&   \
-                        SAME(d_internal_math_remainder_pure_##S((T)3, (T)2), -(T)1) &&    \
-                        SAME(d_internal_math_remainder_pure_##S((T)1, -(T)2), (T)1) &&    \
-                        SAME(d_internal_math_remainder_pure_##S((T)2, (T)2), (T)0) &&     \
-                        SAME(d_internal_math_remainder_pure_##S(-(T)2, (T)2), -(T)0) &&   \
-                        SAME(d_internal_math_remainder_pure_##S((T)6, (T)4), -(T)2) &&    \
-                        SAME(d_internal_math_remainder_pure_##S((T)10, (T)4), (T)2) &&    \
-                        SAME(d_internal_math_remainder_pure_##S((T)7, (T)3), (T)1) &&     \
-                        SAME(d_internal_math_remainder_pure_##S((T)8, (T)3), -(T)1),      \
-                        #S " remainder_pure: small, the ties to even", 0);       \
-        D_TESTS_EXPECT( d_tests_remainder_##S(MAXV, LEAST) &&                 \
-                        d_tests_remainder_##S(-MAXV, LEAST * (T)3) &&         \
-                        d_tests_remainder_##S(MAXV, MINV) &&                  \
-                        d_tests_remainder_##S(MAXV, MAXV * (T)0.75) &&        \
-                        SAME(d_internal_math_remainder_pure_##S(MAXV, MAXV), (T)0) &&     \
-                        SAME(d_internal_math_remainder_pure_##S(-MAXV, LEAST),            \
-                             -(T)0) &&                                        \
-                        SAME(d_internal_math_remainder_pure_##S(LEAST * (T)3,             \
-                                                      LEAST * (T)2),          \
-                             -LEAST) &&                                       \
-                        SAME(d_internal_math_remainder_pure_##S(LEAST * (T)5,             \
-                                                      LEAST * (T)2),          \
-                             LEAST) &&                                        \
-                        SAME(d_internal_math_remainder_pure_##S(MINV * (T)3,              \
-                                                      MINV * (T)2), -MINV) && \
-                        SAME(d_internal_math_remainder_pure_##S(LEAST, MAXV), LEAST),     \
-                        #S " remainder_pure: the extremes", 0);                  \
+#define D_TESTS_REMAINDER_SPECIALS(T, S, SAME, MAXV, MINV, LEAST)              \
+    {                                                                          \
+        const T inf  = (T)HUGE_VAL;                                            \
+        const T qnan = (T)nan("");                                             \
+                                                                               \
+        D_TESTS_EXPECT( SAME(d_internal_math_remainder_pure_##S((T)0, (T)3),   \
+                             (T)0) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S(-(T)0, (T)3),  \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S(-(T)0, inf),   \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S((T)5, inf),    \
+                             (T)5) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S(-(T)5, -inf),  \
+                             -(T)5) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S(-MAXV, inf),   \
+                             -MAXV),                                           \
+                        #S " remainder_pure: a zero x, an infinite y", 0);     \
+        D_TESTS_EXPECT(                                                        \
+            isnan(d_internal_math_remainder_pure_##S((T)5, (T)0)) &&           \
+            isnan(d_internal_math_remainder_pure_##S((T)5, -(T)0)) &&          \
+            isnan(d_internal_math_remainder_pure_##S(inf, (T)3)) &&            \
+            isnan(d_internal_math_remainder_pure_##S(-inf, inf)) &&            \
+            isnan(d_internal_math_remainder_pure_##S((T)0, (T)0)) &&           \
+            isnan(d_internal_math_remainder_pure_##S(qnan, (T)3)) &&           \
+            isnan(d_internal_math_remainder_pure_##S((T)3, qnan)),             \
+                        #S " remainder_pure: NaN", 0);                         \
+        D_TESTS_EXPECT( SAME(d_internal_math_remainder_pure_##S((T)5, (T)2),   \
+                             (T)1) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S((T)7, (T)2),   \
+                             -(T)1) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S(-(T)5, (T)2),  \
+                             -(T)1) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S((T)3, (T)2),   \
+                             -(T)1) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S((T)1, -(T)2),  \
+                             (T)1) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S((T)2, (T)2),   \
+                             (T)0) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S(-(T)2, (T)2),  \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S((T)6, (T)4),   \
+                             -(T)2) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S((T)10, (T)4),  \
+                             (T)2) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S((T)7, (T)3),   \
+                             (T)1) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S((T)8, (T)3),   \
+                             -(T)1),                                           \
+                        #S " remainder_pure: small, the ties to even", 0);     \
+        D_TESTS_EXPECT( d_tests_remainder_##S(MAXV, LEAST) &&                  \
+                        d_tests_remainder_##S(-MAXV, LEAST * (T)3) &&          \
+                        d_tests_remainder_##S(MAXV, MINV) &&                   \
+                        d_tests_remainder_##S(MAXV, MAXV * (T)0.75) &&         \
+                        SAME(d_internal_math_remainder_pure_##S(MAXV, MAXV),   \
+                             (T)0) &&                                          \
+                        SAME(d_internal_math_remainder_pure_##S(-MAXV, LEAST), \
+                             -(T)0) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S(LEAST * (T)3,  \
+                                                                LEAST * (T)2), \
+                             -LEAST) &&                                        \
+                        SAME(d_internal_math_remainder_pure_##S(LEAST * (T)5,  \
+                                                                LEAST * (T)2), \
+                             LEAST) &&                                         \
+                        SAME(d_internal_math_remainder_pure_##S(MINV * (T)3,   \
+                                                      MINV * (T)2), -MINV) &&  \
+                        SAME(d_internal_math_remainder_pure_##S(LEAST, MAXV),  \
+                             LEAST),                                           \
+                        #S " remainder_pure: the extremes", 0);                \
     }
 
 // D_TESTS_REMQUO_IS
@@ -740,7 +787,7 @@ d_tests_multiples(void)
     d_tests_remquo_is_##S(T _x, T _y, T _r, int _q)                           \
     {                                                                         \
         int     quo    = 99;                                                  \
-        const T result = d_internal_math_remquo_pure_##S(_x, _y, &quo);                   \
+        const T result = d_internal_math_remquo_pure_##S(_x, _y, &quo);       \
                                                                               \
         return ( (SAME(result, _r)) &&                                        \
                  (quo == _q) );                                               \
@@ -768,7 +815,7 @@ D_TESTS_REMQUO_IS(long double, ldbl, d_tests_same_ldbl)
                         d_tests_remquo_is_##S((T)5, inf, (T)5, 0) &&          \
                         d_tests_remquo_is_##S(-(T)5, -inf, -(T)5, 0) &&       \
                         d_tests_remquo_is_##S(-MAXV, inf, -MAXV, 0),          \
-                        #S " remquo_pure: a zero x, an infinite y", 0);          \
+                        #S " remquo_pure: a zero x, an infinite y", 0);       \
         D_TESTS_EXPECT( d_tests_remquo_is_##S((T)5, (T)0, qnan, 0) &&         \
                         d_tests_remquo_is_##S((T)5, -(T)0, qnan, 0) &&        \
                         d_tests_remquo_is_##S(inf, (T)3, qnan, 0) &&          \
@@ -776,7 +823,7 @@ D_TESTS_REMQUO_IS(long double, ldbl, d_tests_same_ldbl)
                         d_tests_remquo_is_##S((T)0, (T)0, qnan, 0) &&         \
                         d_tests_remquo_is_##S(qnan, (T)3, qnan, 0) &&         \
                         d_tests_remquo_is_##S((T)3, qnan, qnan, 0),           \
-                        #S " remquo_pure: NaN, the quotient 0", 0);              \
+                        #S " remquo_pure: NaN, the quotient 0", 0);           \
         D_TESTS_EXPECT( d_tests_remquo_is_##S((T)5, (T)2, (T)1, 2) &&         \
                         d_tests_remquo_is_##S((T)7, (T)2, -(T)1, 4) &&        \
                         d_tests_remquo_is_##S(-(T)7, (T)2, (T)1, -4) &&       \
@@ -789,13 +836,13 @@ D_TESTS_REMQUO_IS(long double, ldbl, d_tests_same_ldbl)
                         d_tests_remquo_is_##S(-(T)13, (T)2, -(T)1, -6) &&     \
                         d_tests_remquo_is_##S((T)63, -(T)9, (T)0, -7) &&      \
                         d_tests_remquo_is_##S((T)9, (T)1, (T)0, 1),           \
-                        #S " remquo_pure: small, the ties to even", 0);          \
+                        #S " remquo_pure: small, the ties to even", 0);       \
         D_TESTS_EXPECT( d_tests_remquo_is_##S((T)15, (T)2, -(T)1, 0) &&       \
                         d_tests_remquo_is_##S((T)17, (T)2, (T)1, 0) &&        \
                         d_tests_remquo_is_##S((T)23, (T)2, -(T)1, 4) &&       \
                         d_tests_remquo_is_##S(-(T)64, (T)8, -(T)0, 0) &&      \
                         d_tests_remquo_is_##S((T)7.5, -(T)1, -(T)0.5, 0),     \
-                        #S " remquo_pure: the last three bits, 8 as 0", 0);      \
+                        #S " remquo_pure: the last three bits, 8 as 0", 0);   \
         D_TESTS_EXPECT( d_tests_remquo_##S(MAXV, LEAST) &&                    \
                         d_tests_remquo_##S(-MAXV, LEAST * (T)3) &&            \
                         d_tests_remquo_##S(MAXV, MINV) &&                     \
@@ -813,13 +860,13 @@ D_TESTS_REMQUO_IS(long double, ldbl, d_tests_same_ldbl)
                         d_tests_remquo_is_##S(MINV * (T)3, MINV * (T)2,       \
                                               -MINV, 2) &&                    \
                         d_tests_remquo_is_##S(LEAST, MAXV, LEAST, 0),         \
-                        #S " remquo_pure: the extremes", 0);                     \
+                        #S " remquo_pure: the extremes", 0);                  \
     }
 
 // d_tests_specials
-//   every family's special values and extremes; the plain forms, the
-// library's at every level - before C++11, remainder_pure and remquo_pure, which
-// agree - and a null _quo, which stores nothing.
+//   every family's special values and extremes; the plain names, the
+// library's at every level - before C++11, remainder_pure and remquo_pure,
+// which agree - and a null _quo, which stores nothing.
 static void
 d_tests_specials(void)
 {
@@ -846,91 +893,98 @@ d_tests_specials(void)
     D_TESTS_REMAINDER_SPECIALS(long double, ldbl, d_tests_same_ldbl, LDBL_MAX,
                                LDBL_MIN, LDBL_MIN * LDBL_EPSILON)
     D_TESTS_REMQUO_SPECIALS(float, f, FLT_MAX, FLT_MIN, FLT_MIN * FLT_EPSILON)
-    D_TESTS_REMQUO_SPECIALS(double, dbl, DBL_MAX, DBL_MIN, DBL_MIN * DBL_EPSILON)
+    D_TESTS_REMQUO_SPECIALS(double, dbl, DBL_MAX, DBL_MIN,
+                            DBL_MIN * DBL_EPSILON)
     D_TESTS_REMQUO_SPECIALS(long double, ldbl, LDBL_MAX, LDBL_MIN,
                             LDBL_MIN * LDBL_EPSILON)
 
-    // the plain form is the C library's (std::fmod in C++, which C++98
+    // the plain name is the C library's (std::fmod in C++, which C++98
     // has), read through volatiles so that no compiler folds the call
 #if D_MATH_OURS
     // under D_CFG_MATH_LIBRARY 0, ours
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_fmod_dbl(ten, third),
-                                    d_internal_math_fmod_pure_dbl(ten, third))) &&
-                    (d_tests_same_f(d_math_fmod_f(two, (float)third),
-                                    d_internal_math_fmod_pure_f(two, (float)third))),
-                    "fmod is the C library's", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remainder_dbl(ten, third),
-                                    d_internal_math_remainder_pure_dbl(ten, third))) &&
-                    (d_tests_same_f(d_math_remainder_f(two, (float)third),
-                                    d_internal_math_remainder_pure_f(two, (float)third))) &&
-                    (d_tests_same_ldbl(d_math_remainder_ldbl((long double)ten,
-                                                         (long double)third),
-                                     d_internal_math_remainder_pure_ldbl((long double)ten,
-                                                  (long double)third))),
-                    "remainder is the C library's", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remquo_dbl(ten, third, &q_ours),
-                                    d_internal_math_remquo_pure_dbl(ten, third, &q_lib))) &&
-                    (((q_ours - q_lib) % 8) == 0) &&
-                    (d_tests_same_f(d_math_remquo_f(two, (float)third,
-                                                    &qf_ours),
-                                    d_internal_math_remquo_pure_f(two, (float)third, &qf_lib))) &&
-                    (((qf_ours - qf_lib) % 8) == 0) &&
-                    (d_tests_same_ldbl(d_math_remquo_ldbl((long double)ten,
-                                                      (long double)third,
-                                                      &ql_ours),
-                                     d_internal_math_remquo_pure_ldbl((long double)ten,
-                                               (long double)third,
-                                               &ql_lib))) &&
-                    (((ql_ours - ql_lib) % 8) == 0),
-                    "remquo is the C library's", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remquo_dbl(ten, third, NULL),
-                                    d_internal_math_remainder_pure_dbl(ten, third))) &&
-                    (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(ten, third, NULL),
-                                    d_internal_math_remainder_pure_dbl(ten, third))) &&
-                    (d_tests_same_f(d_internal_math_remquo_pure_f(two, (float)third,
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(d_math_fmod_dbl(ten, third),
+                          d_internal_math_fmod_pure_dbl(ten, third))) &&
+        (d_tests_same_f(d_math_fmod_f(two, (float)third),
+                        d_internal_math_fmod_pure_f(two, (float)third))),
+        "fmod is the C library's", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(d_math_remainder_dbl(ten, third),
+                          d_internal_math_remainder_pure_dbl(ten, third))) &&
+        (d_tests_same_f(d_math_remainder_f(two, (float)third),
+                        d_internal_math_remainder_pure_f(two, (float)third))) &&
+        (d_tests_same_ldbl(d_math_remainder_ldbl((long double)ten,
+                                                 (long double)third),
+                           d_internal_math_remainder_pure_ldbl(
+                               (long double)ten, (long double)third))),
+        "remainder is the C library's", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(
+             d_math_remquo_dbl(ten, third, &q_ours),
+             d_internal_math_remquo_pure_dbl(ten, third, &q_lib))) &&
+        (((q_ours - q_lib) % 8) == 0) &&
+        (d_tests_same_f(d_math_remquo_f(two, (float)third, &qf_ours),
+                        d_internal_math_remquo_pure_f(two, (float)third,
+                                                      &qf_lib))) &&
+        (((qf_ours - qf_lib) % 8) == 0) &&
+        (d_tests_same_ldbl(d_math_remquo_ldbl((long double)ten,
+                                              (long double)third,
+                                              &ql_ours),
+                           d_internal_math_remquo_pure_ldbl((long double)ten,
+                                                            (long double)third,
+                                                            &ql_lib))) &&
+        (((ql_ours - ql_lib) % 8) == 0),
+        "remquo is the C library's", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(d_math_remquo_dbl(ten, third, NULL),
+                          d_internal_math_remainder_pure_dbl(ten, third))) &&
+        (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(ten, third, NULL),
+                          d_internal_math_remainder_pure_dbl(ten, third))) &&
+        (d_tests_same_f(d_internal_math_remquo_pure_f(two, (float)third,
                                                       NULL),
-                                    d_internal_math_remainder_pure_f(two,
+                        d_internal_math_remainder_pure_f(two,
                                                          (float)third))),
-                    "remquo and remquo_pure with a null _quo: the remainder", 0);
+        "remquo and remquo_pure with a null _quo: the remainder", 0);
 #else
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_fmod_dbl(ten, third),
-                                    g_fmod(ten, third))) &&
+                                      g_fmod(ten, third))) &&
                     (d_tests_same_f(d_math_fmod_f(two, (float)third),
                                     g_fmodf(two, (float)third))),
                     "fmod is the C library's", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remainder_dbl(ten, third),
-                                    g_remainder(ten, third))) &&
+                                      g_remainder(ten, third))) &&
                     (d_tests_same_f(d_math_remainder_f(two, (float)third),
                                     g_remainderf(two, (float)third))) &&
                     (d_tests_same_ldbl(d_math_remainder_ldbl((long double)ten,
                                                          (long double)third),
-                                     g_remainderl((long double)ten,
-                                                  (long double)third))),
+                                       g_remainderl((long double)ten,
+                                                    (long double)third))),
                     "remainder is the C library's", 0);
     D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remquo_dbl(ten, third, &q_ours),
-                                    g_remquo(ten, third, &q_lib))) &&
+                                      g_remquo(ten, third, &q_lib))) &&
                     (((q_ours - q_lib) % 8) == 0) &&
                     (d_tests_same_f(d_math_remquo_f(two, (float)third,
                                                     &qf_ours),
                                     g_remquof(two, (float)third, &qf_lib))) &&
                     (((qf_ours - qf_lib) % 8) == 0) &&
                     (d_tests_same_ldbl(d_math_remquo_ldbl((long double)ten,
-                                                      (long double)third,
-                                                      &ql_ours),
-                                     g_remquol((long double)ten,
-                                               (long double)third,
-                                               &ql_lib))) &&
+                                                          (long double)third,
+                                                          &ql_ours),
+                                       g_remquol((long double)ten,
+                                                 (long double)third,
+                                                 &ql_lib))) &&
                     (((ql_ours - ql_lib) % 8) == 0),
                     "remquo is the C library's", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_math_remquo_dbl(ten, third, NULL),
-                                    d_internal_math_remainder_pure_dbl(ten, third))) &&
-                    (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(ten, third, NULL),
-                                    d_internal_math_remainder_pure_dbl(ten, third))) &&
-                    (d_tests_same_f(d_internal_math_remquo_pure_f(two, (float)third,
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(d_math_remquo_dbl(ten, third, NULL),
+                          d_internal_math_remainder_pure_dbl(ten, third))) &&
+        (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(ten, third, NULL),
+                          d_internal_math_remainder_pure_dbl(ten, third))) &&
+        (d_tests_same_f(d_internal_math_remquo_pure_f(two, (float)third,
                                                       NULL),
-                                    d_internal_math_remainder_pure_f(two,
+                        d_internal_math_remainder_pure_f(two,
                                                          (float)third))),
-                    "remquo and remquo_pure with a null _quo: the remainder", 0);
+        "remquo and remquo_pure with a null _quo: the remainder", 0);
 #endif  // D_MATH_OURS
 
     return;
@@ -956,34 +1010,40 @@ d_tests_overloads(void)
                                     d_internal_math_fmod_pure_f(7.5f, 2.0f))) &&
                     (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(7.5, 2.0),
                                     d_internal_math_fmod_pure_dbl(7.5, 2.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_fmod_pure_dbl(7.5L, 2.0L),
-                                     d_internal_math_fmod_pure_ldbl(7.5L, 2.0L))) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_fmod_pure_dbl(7.5L, 2.0L),
+                         d_internal_math_fmod_pure_ldbl(7.5L, 2.0L))) &&
                     (d_tests_same_dbl(d_math_fmod_dbl(7.5, 2.0),
-                                    d_math_fmod_dbl(7.5, 2.0))) &&
+                                      d_math_fmod_dbl(7.5, 2.0))) &&
                     (d_tests_same_ldbl(d_math_fmod_dbl(7.5L, 2.0L),
-                                     d_math_fmod_ldbl(7.5L, 2.0L))) &&
-                    (d_tests_same_f(d_internal_math_remainder_pure_dbl(7.5f, 2.0f),
-                                    d_internal_math_remainder_pure_f(7.5f, 2.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_remainder_pure_dbl(7.5, 2.0),
-                                    d_internal_math_remainder_pure_dbl(7.5, 2.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_remainder_pure_dbl(7.5L, 2.0L),
-                                     d_internal_math_remainder_pure_ldbl(7.5L, 2.0L))) &&
+                                       d_math_fmod_ldbl(7.5L, 2.0L))) &&
+                    (d_tests_same_f(
+                         d_internal_math_remainder_pure_dbl(7.5f, 2.0f),
+                         d_internal_math_remainder_pure_f(7.5f, 2.0f))) &&
+                    (d_tests_same_dbl(
+                         d_internal_math_remainder_pure_dbl(7.5, 2.0),
+                         d_internal_math_remainder_pure_dbl(7.5, 2.0))) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_remainder_pure_dbl(7.5L, 2.0L),
+                         d_internal_math_remainder_pure_ldbl(7.5L, 2.0L))) &&
                     (d_tests_same_dbl(d_math_remainder_dbl(7.5, 2.0),
-                                    d_math_remainder_dbl(7.5, 2.0))),
+                                      d_math_remainder_dbl(7.5, 2.0))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_remquo_pure_dbl(7.5f, 2.0f, &q1),
-                                    d_internal_math_remquo_pure_f(7.5f, 2.0f, &q2))) &&
-                    (q1 == q2) &&
-                    (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q3),
-                                    d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q4))) &&
-                    (q3 == q4) &&
-                    (d_tests_same_ldbl(d_internal_math_remquo_pure_dbl(7.5L, -2.0L, &q5),
-                                     d_internal_math_remquo_pure_ldbl(7.5L, -2.0L, &q6))) &&
-                    (q5 == q6) &&
-                    (d_tests_same_dbl(d_math_remquo_dbl(23.0, 2.0, &q7),
-                                    d_math_remquo_dbl(23.0, 2.0, &q8))) &&
-                    (q7 == q8),
-                    "the C++ overloads of remquo are the families'", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_f(d_internal_math_remquo_pure_dbl(7.5f, 2.0f, &q1),
+                        d_internal_math_remquo_pure_f(7.5f, 2.0f, &q2))) &&
+        (q1 == q2) &&
+        (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q3),
+                          d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q4))) &&
+        (q3 == q4) &&
+        (d_tests_same_ldbl(
+             d_internal_math_remquo_pure_dbl(7.5L, -2.0L, &q5),
+             d_internal_math_remquo_pure_ldbl(7.5L, -2.0L, &q6))) &&
+        (q5 == q6) &&
+        (d_tests_same_dbl(d_math_remquo_dbl(23.0, 2.0, &q7),
+                          d_math_remquo_dbl(23.0, 2.0, &q8))) &&
+        (q7 == q8),
+        "the C++ overloads of remquo are the families'", 0);
 
     return;
 }
@@ -995,22 +1055,30 @@ d_tests_overloads(void)
 
 // from C++14, fmod_pure is a constant expression: every family, an angle, the
 // zeros, and the longest reduction a long double has
-static constexpr double      g_cfmod_d     = d_internal_math_fmod_pure_dbl(100.0,
-                                                           6.283185307179586);
-static constexpr float       g_cfmod_f     = d_internal_math_fmod_pure_f(1e30f, 3.0f);
-static constexpr long double g_cfmod_ld    = d_internal_math_fmod_pure_ldbl(1e300L, 7.0L);
-static constexpr double      g_cfmod_neg   = d_internal_math_fmod_pure_dbl(-6.0, 3.0);
+static constexpr double      g_cfmod_d     =
+    d_internal_math_fmod_pure_dbl(100.0, 6.283185307179586);
+static constexpr float       g_cfmod_f     =
+    d_internal_math_fmod_pure_f(1e30f, 3.0f);
+static constexpr long double g_cfmod_ld    =
+    d_internal_math_fmod_pure_ldbl(1e300L, 7.0L);
+static constexpr double      g_cfmod_neg   =
+    d_internal_math_fmod_pure_dbl(-6.0, 3.0);
 static constexpr double      g_cfmod_sub   =
-    d_internal_math_fmod_pure_dbl(1.7976931348623157e308, 4.9406564584124654e-324 * 3.0);
+    d_internal_math_fmod_pure_dbl(1.7976931348623157e308,
+                                  4.9406564584124654e-324 * 3.0);
 static constexpr long double g_cfmod_ldtop =
     d_internal_math_fmod_pure_ldbl(LDBL_MAX, LDBL_MIN * LDBL_EPSILON * 3.0L);
 
-static_assert(d_internal_math_fmod_pure_dbl(7.0, 3.0) == 1.0, "fmod_pure(7, 3) is 1");
-static_assert(d_internal_math_fmod_pure_dbl(-7.0, 3.0) == -1.0, "fmod_pure(-7, 3) is -1");
-static_assert(d_internal_math_fmod_pure_dbl(5.5, 2.0) == 1.5, "fmod_pure(5.5, 2) is 1.5");
-static_assert(d_internal_math_fmod_pure_dbl(1e300, 1e-300) == 4.891554850853602e-301,
-              "fmod_pure(1e300, 1e-300), exactly");
-static_assert(d_internal_math_fmod_pure_dbl(9.0f, 4.0f) == 1.0f, "the C++ overloads");
+static_assert(d_internal_math_fmod_pure_dbl(7.0, 3.0) == 1.0,
+              "fmod_pure(7, 3) is 1");
+static_assert(d_internal_math_fmod_pure_dbl(-7.0, 3.0) == -1.0,
+              "fmod_pure(-7, 3) is -1");
+static_assert(d_internal_math_fmod_pure_dbl(5.5, 2.0) == 1.5,
+              "fmod_pure(5.5, 2) is 1.5");
+static_assert(d_internal_math_fmod_pure_dbl(1e300, 1e-300) ==
+              4.891554850853602e-301, "fmod_pure(1e300, 1e-300), exactly");
+static_assert(d_internal_math_fmod_pure_dbl(9.0f, 4.0f) == 1.0f,
+              "the C++ overloads");
 static_assert(d_internal_math_fmod_pure_dbl((double)NAN, 3.0) !=
               d_internal_math_fmod_pure_dbl((double)NAN, 3.0),
               "fmod_pure(NaN, 3) is NaN, as a constant");
@@ -1021,11 +1089,15 @@ static_assert(d_internal_math_fmod_pure_dbl(-5.0, (double)HUGE_VAL) == -5.0,
               "fmod_pure(-5, inf) is -5, as a constant");
 
 // and remainder_pure: the ties to even, a zero's sign, the longest reduction
-static constexpr double      g_crem_d     = d_internal_math_remainder_pure_dbl(7.0, 2.0);
-static constexpr double      g_crem_zero  = d_internal_math_remainder_pure_dbl(-2.0, 2.0);
-static constexpr float       g_crem_f     = d_internal_math_remainder_pure_f(1e30f, 3.0f);
+static constexpr double      g_crem_d     =
+    d_internal_math_remainder_pure_dbl(7.0, 2.0);
+static constexpr double      g_crem_zero  =
+    d_internal_math_remainder_pure_dbl(-2.0, 2.0);
+static constexpr float       g_crem_f     =
+    d_internal_math_remainder_pure_f(1e30f, 3.0f);
 static constexpr long double g_crem_ldtop =
-    d_internal_math_remainder_pure_ldbl(LDBL_MAX, LDBL_MIN * LDBL_EPSILON * 3.0L);
+    d_internal_math_remainder_pure_ldbl(LDBL_MAX,
+                                        LDBL_MIN * LDBL_EPSILON * 3.0L);
 
 static_assert(d_internal_math_remainder_pure_dbl(5.0, 2.0) == 1.0,
               "remainder_pure(5, 2) is 1: 2.5 goes to 2");
@@ -1037,12 +1109,13 @@ static_assert(d_internal_math_remainder_pure_dbl(100.0, 6.283185307179586) ==
               d_internal_math_fmod_pure_dbl(100.0, 6.283185307179586) -
               6.283185307179586,
               "remainder_pure(100, 2 pi), a step past fmod_pure's");
-static_assert(d_internal_math_remainder_pure_dbl(9.0f, 4.0f) == 1.0f, "the C++ overloads");
+static_assert(d_internal_math_remainder_pure_dbl(9.0f, 4.0f) == 1.0f,
+              "the C++ overloads");
 static_assert(d_internal_math_remainder_pure_dbl((double)NAN, 3.0) !=
               d_internal_math_remainder_pure_dbl((double)NAN, 3.0),
               "remainder_pure(NaN, 3) is NaN, as a constant");
-static_assert(d_internal_math_remainder_pure_dbl(-5.0, (double)HUGE_VAL) == -5.0,
-              "remainder_pure(-5, inf) is -5, as a constant");
+static_assert(d_internal_math_remainder_pure_dbl(-5.0, (double)HUGE_VAL) ==
+              -5.0, "remainder_pure(-5, inf) is -5, as a constant");
 
 // and remquo_pure, whose quotient a constant expression reads through an int of
 // its own: the ties to even, the last three bits, a null _quo, the longest
@@ -1053,7 +1126,7 @@ static_assert(d_internal_math_remainder_pure_dbl(-5.0, (double)HUGE_VAL) == -5.0
     {                                                                         \
         int quo = 99;                                                         \
                                                                               \
-        (void)d_internal_math_remquo_pure_##S(_x, _y, &quo);                              \
+        (void)d_internal_math_remquo_pure_##S(_x, _y, &quo);                  \
                                                                               \
         return quo;                                                           \
     }
@@ -1068,7 +1141,8 @@ static constexpr int         g_cquo_f     = d_tests_cquo_f(1e30f, 3.0f);
 static constexpr int         g_cquo_ldtop =
     d_tests_cquo_ldbl(LDBL_MAX, LDBL_MIN * LDBL_EPSILON * 3.0L);
 static constexpr long double g_crq_ldtop  =
-    d_internal_math_remquo_pure_ldbl(LDBL_MAX, LDBL_MIN * LDBL_EPSILON * 3.0L, NULL);
+    d_internal_math_remquo_pure_ldbl(LDBL_MAX, LDBL_MIN * LDBL_EPSILON * 3.0L,
+                                     NULL);
 
 static_assert(d_tests_cquo_dbl(7.0, 2.0) == 4,
               "remquo_pure(7, 2): 3.5 goes to 4");
@@ -1084,7 +1158,8 @@ static_assert(d_tests_cquo_dbl(-5.0, (double)HUGE_VAL) == 0,
               "remquo_pure(-5, inf): the quotient 0");
 static_assert(d_tests_cquo_dbl((double)NAN, 3.0) == 0,
               "remquo_pure(NaN, 3): the quotient 0");
-static_assert(d_internal_math_remquo_pure_dbl(9.0f, 4.0f, NULL) == 1.0f, "the C++ overloads");
+static_assert(d_internal_math_remquo_pure_dbl(9.0f, 4.0f, NULL) == 1.0f,
+              "the C++ overloads");
 
 // d_tests_constant_evaluation
 //   the constants are the run time's results, bit for bit: the arguments
@@ -1103,41 +1178,46 @@ d_tests_constant_evaluation(void)
     volatile double      thirteen = 13.0;
 
     D_TESTS_EXPECT( (d_tests_same_dbl(g_cfmod_d,
-                                    d_internal_math_fmod_pure_dbl(hundred,
+                                      d_internal_math_fmod_pure_dbl(hundred,
                                                   6.283185307179586))) &&
-                    (d_tests_same_f(g_cfmod_f, d_internal_math_fmod_pure_f(big, 3.0f))) &&
-                    (d_tests_same_ldbl(g_cfmod_ld,
-                                     d_internal_math_fmod_pure_ldbl(huge, 7.0L))) &&
-                    (d_tests_same_dbl(g_cfmod_neg, d_internal_math_fmod_pure_dbl(six, 3.0))) &&
+                    (d_tests_same_f(g_cfmod_f,
+                                    d_internal_math_fmod_pure_f(big, 3.0f))) &&
+                    (d_tests_same_ldbl(
+                         g_cfmod_ld,
+                         d_internal_math_fmod_pure_ldbl(huge, 7.0L))) &&
+                    (d_tests_same_dbl(
+                         g_cfmod_neg,
+                         d_internal_math_fmod_pure_dbl(six, 3.0))) &&
                     (d_tests_same_dbl(g_cfmod_sub,
-                                    d_internal_math_fmod_pure_dbl(top,
-                                                  4.9406564584124654e-324 *
-                                                  3.0))) &&
+                                      d_internal_math_fmod_pure_dbl(
+                                          top, 4.9406564584124654e-324 *
+                                          3.0))) &&
                     (d_tests_same_ldbl(g_cfmod_ldtop,
-                                     d_internal_math_fmod_pure_ldbl(ldtop,
-                                                      LDBL_MIN *
-                                                      LDBL_EPSILON * 3.0L))),
+                                       d_internal_math_fmod_pure_ldbl(
+                                           ldtop,
+                                           LDBL_MIN * LDBL_EPSILON * 3.0L))),
                     "constant evaluation agrees with the run time", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(g_crem_d,
-                                    d_internal_math_remainder_pure_dbl(seven, 2.0))) &&
-                    (d_tests_same_dbl(g_crem_zero,
-                                    d_internal_math_remainder_pure_dbl(-two_d, 2.0))) &&
-                    (d_tests_same_f(g_crem_f,
-                                    d_internal_math_remainder_pure_f(big, 3.0f))) &&
-                    (d_tests_same_ldbl(g_crem_ldtop,
-                                     d_internal_math_remainder_pure_ldbl(ldtop,
-                                                           LDBL_MIN *
-                                                           LDBL_EPSILON *
-                                                           3.0L))),
-                    "remainder_pure's constants agree with the run time", 0);
+    D_TESTS_EXPECT(
+        (d_tests_same_dbl(g_crem_d,
+                          d_internal_math_remainder_pure_dbl(seven, 2.0))) &&
+        (d_tests_same_dbl(g_crem_zero,
+                          d_internal_math_remainder_pure_dbl(-two_d, 2.0))) &&
+        (d_tests_same_f(g_crem_f,
+                        d_internal_math_remainder_pure_f(big, 3.0f))) &&
+        (d_tests_same_ldbl(g_crem_ldtop,
+                           d_internal_math_remainder_pure_ldbl(ldtop,
+                                                               LDBL_MIN *
+                                                               LDBL_EPSILON *
+                                                               3.0L))),
+        "remainder_pure's constants agree with the run time", 0);
     D_TESTS_EXPECT( (g_cquo_d == d_tests_cquo_dbl(seven, 2.0)) &&
                     (g_cquo_neg == d_tests_cquo_dbl(-thirteen, 2.0)) &&
                     (g_cquo_f == d_tests_cquo_f(big, 3.0f)) &&
                     (g_cquo_ldtop == d_tests_cquo_ldbl(ldtop,
-                                                     LDBL_MIN *
+                                                       LDBL_MIN *
                                                      LDBL_EPSILON * 3.0L)) &&
                     (d_tests_same_ldbl(g_crq_ldtop,
-                                     d_internal_math_remquo_pure_ldbl(ldtop,
+                                       d_internal_math_remquo_pure_ldbl(ldtop,
                                                         LDBL_MIN *
                                                         LDBL_EPSILON * 3.0L,
                                                         NULL))),

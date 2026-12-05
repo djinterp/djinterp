@@ -42,7 +42,7 @@
 * constant expression from C++14: the algebra and the rotations; norm,
 * normalize, from_matrix, from_two_vectors and nlerp, on the C core's root
 * in the form the level allows, the same bits either way; slerp, exp, log,
-* sqrt and pow, the C core's accurate _c forms at every level.
+* sqrt and pow, the C core's accurate pure bodies at every level.
 * from_axis_angle and slerp_fast take the C library's sine and cosine at run
 * time, and are constant expressions from C++20.
 *
@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/math/cpp/quaternion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

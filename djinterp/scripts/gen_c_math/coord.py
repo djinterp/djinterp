@@ -148,8 +148,8 @@ d_coord_@S@_spherical_canonicalize(
 
 // @SECTION@.2    Conversions, distances, measures
 //------------------------------------------------------------------------------
-// Each needs a root or a sine, and comes twice: the _c form a constant
-// expression from C++14, the plain one on the C library's.
+// Each needs a root or a sine, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's.
 @FORMS@"""
 
 COORD_FORMS = r"""
@@ -634,11 +634,11 @@ def coord():
         "",
         "  A point here is a caller's array; the faces' point type is",
         "linalg::vector, whose storage it is. What needs a root, a sine or an",
-        "arc-tangent comes twice, as the elementary functions do: the _c form a",
-        "constant expression from C++14, the plain one on the C library's. The",
+        "arc-tangent has two bodies, as the elementary functions do: the pure body a",
+        "constant expression from C++14, the library one on the C library's. The",
         "angles' canonical forms are exact, so one form serves.",
     ]
-    text = banner("coord.h", lines, DATE, "2026.11.29")
+    text = banner("coord.h", lines, DATE, "2026.12.03")
     text += "\n" + COORD_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

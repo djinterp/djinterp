@@ -58,10 +58,11 @@ d_internal_math_@S@_sign_set(
 // abs_c is |_x|, +0 for either zero, a NaN with its sign cleared; copysign_c
 // is _x's magnitude with _y's sign, a zero's and a NaN's sign among them;
 // is_finite_c is true for every value but the infinities and NaN. Each is
-// pure arithmetic, a constant expression from C++14; the plain forms are the
+// pure arithmetic, a constant expression from C++14; the library bodies are the
 // C library's fabs, copysign and isfinite, and the two agree bit for bit.
-// C++ before C++11 has no copysign or isfinite, so there those are the _c
-// forms.
+// C++ before C++11 has no copysign or isfinite, so there their library
+// bodies are the pure
+// bodies.
 
 D_MATH_FN @T@
 d_math_@S@_abs_c(
@@ -327,7 +328,7 @@ d_math_@S@_lerp(
 // among the subnormals - and frexp_c the fraction in [1/2, 1) and exponent
 // _x is made of, the fraction with _x's sign: a zero, an infinity and NaN
 // give themselves and exponent 0. Pure arithmetic, a constant expression
-// from C++14, by float_order.h's exact powers; the plain forms are the C
+// from C++14, by float_order.h's exact powers; the library bodies are the C
 // library's ldexp and frexp, exact too, and the two agree bit for bit.
 
 D_MATH_FN @T@
@@ -557,11 +558,12 @@ def scalar():
         "min_num and max_num pass a NaN over for the other number, as C23's",
         "fminimum_num does. clamp keeps a NaN. lerp is exact at both ends and",
         "never past them, as C++20's is. abs, copysign, is_finite, ldexp and",
-        "frexp come twice, as in nearest_integer.h: the _c form pure arithmetic,",
-        "a constant expression from C++14, and the plain form the C library's,",
-        "the two agreeing bit for bit; the rest, which C99 lacks, once.",
+        "frexp have one name and two bodies, as in nearest_integer.h: the pure",
+        "one pure arithmetic, a constant expression from C++14, and the library",
+        "one the C library's, the two agreeing bit for bit; the rest, which C99",
+        "lacks, one body.",
     ]
-    text = banner("scalar.h", lines, "2026.11.24", "2026.11.29")
+    text = banner("scalar.h", lines, "2026.11.24", "2026.12.03")
     text += "\n" + SCALAR_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = SCALAR_TEMPLATE.replace("@SECTION@", str(i + 1)).replace(

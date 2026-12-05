@@ -44,13 +44,16 @@
 * path:      /tests/djinterp/modules/math/cpp/t_number_traits_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/number_traits.hpp"  // tested
-#include "../../../../../inc/djinterp/modules/math/cpp/value.hpp"  // its value classes
-#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"  // determinant,
-                                                                                   // inverse
-#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"  // solve
+// tested
+#include "../../../../../inc/djinterp/modules/math/cpp/number_traits.hpp"
+// its value classes
+#include "../../../../../inc/djinterp/modules/math/cpp/value.hpp"
+// determinant, inverse
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"
+// solve
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"
 // std
 #include <cfloat>   // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON
 #include <climits>  // INT_MAX, INT_MIN, LONG_MAX, UINT_MAX, ...
@@ -68,7 +71,8 @@ void  d_tests_give_back(void* _box);
 #define D_CFG_MATH_VALUE_WIDE_MALLOC(_size) d_tests_allocate(_size)
 #define D_CFG_MATH_VALUE_WIDE_FREE(_ptr)    d_tests_give_back(_ptr)
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"  // a boxed kind
+// a boxed kind
+#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"
 
 
 namespace
@@ -1820,10 +1824,10 @@ static_assert( (d_tests_same_type<dm::common_number_t<char, short>,
                                   float>::value) &&
                (d_tests_same_type<dm::common_number_t<dm::inline_value,
                                                       double>,
-                                  dm::inline_value>::value) &&
+                dm::inline_value>::value) &&
                (d_tests_same_type<dm::common_number_t<dm::inline_value,
                                                       dm::value>,
-                                  dm::value>::value) &&
+                dm::value>::value) &&
                (d_tests_same_type<dm::common_number_t<t_ratio, t_ratio>,
                                   t_ratio>::value),
                "common_number_t (C++11)");

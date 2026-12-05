@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/modules/math/c/t_value_wide.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MANT_DIG ... LDBL_MAX
@@ -83,7 +83,8 @@ d_tests_give_back(void* _block);
 #define D_TESTS_EXACT_LIMBS  48
 
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value_wide.h"
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 
@@ -1377,8 +1378,8 @@ d_tests_is_result(
 
             return ( (d_tests_same(_r, blank)) &&
                      (d_tests_nearest_ldbl((_want.value.n.negative != 0),
-                                         d_tests_big_abs(_want.value.n),
-                                         _want.value.d, _r.real)) );
+                                           d_tests_big_abs(_want.value.n),
+                                           _want.value.d, _r.real)) );
 
         case D_TESTS_POLE:
             return d_tests_is_error(_r, D_MATH_VALUE_ERROR_POLE, _flags);
@@ -1942,7 +1943,7 @@ d_tests_conversions(
     ok = d_math_value_to_d(&d, _x);
     D_TESTS_EXPECT( (ok) &&
                     ( (d_tests_nearest_dbl(negative, d_tests_big_abs(value),
-                                         d_tests_one(), d)) ||
+                                           d_tests_one(), d)) ||
                       ( (d == 0.0) &&
                         (d_tests_big_is_zero(value)) ) ),
                     "the nearest double", _x, d_math_value_none());
@@ -1950,7 +1951,7 @@ d_tests_conversions(
     ok = d_math_value_to_ld(&ld, _x);
     D_TESTS_EXPECT( (ok) &&
                     ( (d_tests_nearest_ldbl(negative, d_tests_big_abs(value),
-                                          d_tests_one(), ld)) ||
+                                            d_tests_one(), ld)) ||
                       ( (ld == 0.0L) &&
                         (d_tests_big_is_zero(value)) ) ),
                     "the nearest long double", _x, d_math_value_none());

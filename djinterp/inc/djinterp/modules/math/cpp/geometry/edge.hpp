@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/edge.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -74,12 +74,12 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/coord.h"                        // d_coord_polar_to_
-                                                  // cartesian_auto
+// d_coord_polar_to_cartesian_auto
+#include "../../c/coord.h"
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
-#include "./geometry_common.hpp"                  // cartesian_lerp,
-                                                  // cartesian_distance
+// cartesian_lerp, cartesian_distance
+#include "./geometry_common.hpp"
 // re_std
 #include "../../../../../re_std/cpp/array/array.hpp"  // re_std::array
 // std, from C++11 (the level is known only once the root is in)

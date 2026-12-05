@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_f_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_DECOMP_F_EIGENSYSTEM_H
@@ -1001,7 +1001,8 @@ d_internal_decomp_standard_pair_lib_f(
 )
 {
     const float eps    = FLT_EPSILON;
-    const float safmn2 = d_internal_math_pow2_f((FLT_MIN_EXP - 2 + FLT_MANT_DIG) / 2);
+    const float safmn2 =
+        d_internal_math_pow2_f((FLT_MIN_EXP - 2 + FLT_MANT_DIG) / 2);
     const float safmx2 = (float)1 / safmn2;
     float       a      = *_a;
     float       b      = *_b;
@@ -1287,7 +1288,8 @@ d_internal_decomp_standard_pair_f(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_standard_pair_pure_f(_a, _b, _c, _d, _values, _cs, _sn);
+        d_internal_decomp_standard_pair_pure_f(_a, _b, _c, _d, _values, _cs,
+                                               _sn);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -1343,7 +1345,7 @@ d_internal_decomp_schur_kernel_lib_f(
              (j > _ihi) )
         {
             d_internal_decomp_put_f(_values, _real, _complex, j,
-                                      _h[(j * _n) + j], (float)0);
+                                    _h[(j * _n) + j], (float)0);
         }
     }
 
@@ -1351,7 +1353,7 @@ d_internal_decomp_schur_kernel_lib_f(
     if (_ilo == _ihi)
     {
         d_internal_decomp_put_f(_values, _real, _complex, _ilo,
-                                  _h[(_ilo * _n) + _ilo], (float)0);
+                                _h[(_ilo * _n) + _ilo], (float)0);
 
         return true;
     }
@@ -1485,7 +1487,7 @@ d_internal_decomp_schur_kernel_lib_f(
                 for (j = _ilo; j <= i; ++j)
                 {
                     d_internal_decomp_put_f(_values, _real, _complex, j,
-                                              _h[(j * _n) + j], (float)0);
+                                            _h[(j * _n) + j], (float)0);
                 }
 
                 return false;
@@ -1744,7 +1746,7 @@ d_internal_decomp_schur_kernel_lib_f(
                 }
 
                 t1 = d_internal_decomp_reflector_f(&v[0], &v[1],
-                                                        nr - 1u, 1u);
+                                                   nr - 1u, 1u);
 
                 if (k > m)
                 {
@@ -1778,8 +1780,8 @@ d_internal_decomp_schur_kernel_lib_f(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     d_internal_decomp_reflect3_f(_h + ((k * _n) + jj), _n,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                 three, v2, v3, t1, t2,
+                                                 t3);
                 }
 
                 // from the right: rows i1 to min(k + 3, i)
@@ -1788,8 +1790,8 @@ d_internal_decomp_schur_kernel_lib_f(
                 for (jj = i1; jj <= last; ++jj)
                 {
                     d_internal_decomp_reflect3_f(_h + ((jj * _n) + k), 1u,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                 three, v2, v3, t1, t2,
+                                                 t3);
                 }
 
                 // Z's columns
@@ -1798,8 +1800,8 @@ d_internal_decomp_schur_kernel_lib_f(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         d_internal_decomp_reflect3_f(_z + ((jj * _n) + k),
-                                                       1u, three, v2, v3,
-                                                       t1, t2, t3);
+                                                     1u, three, v2, v3,
+                                                     t1, t2, t3);
                     }
                 }
             }
@@ -1809,7 +1811,7 @@ d_internal_decomp_schur_kernel_lib_f(
         if (l == i)
         {
             d_internal_decomp_put_f(_values, _real, _complex, i,
-                                      _h[(i * _n) + i], (float)0);
+                                    _h[(i * _n) + i], (float)0);
         }
         // a pair, the block brought to standard form
         else
@@ -1831,9 +1833,9 @@ d_internal_decomp_schur_kernel_lib_f(
                 &sn);
 
             d_internal_decomp_put_f(_values, _real, _complex, i - 1u,
-                                      pair[0].part[0], pair[0].part[1]);
+                                    pair[0].part[0], pair[0].part[1]);
             d_internal_decomp_put_f(_values, _real, _complex, i,
-                                      pair[1].part[0], pair[1].part[1]);
+                                    pair[1].part[0], pair[1].part[1]);
 
             if (wantt)
             {
@@ -1847,14 +1849,14 @@ d_internal_decomp_schur_kernel_lib_f(
                 }
 
                 d_internal_decomp_rotate_f(_h + ((i1 * _n) + (i - 1u)),
-                                             _h + ((i1 * _n) + i),
-                                             (i - i1) - 1u, _n, cs, sn);
+                                           _h + ((i1 * _n) + i),
+                                           (i - i1) - 1u, _n, cs, sn);
             }
 
             if (_z != NULL)
             {
                 d_internal_decomp_rotate_f(_z + (i - 1u), _z + i, _n, _n,
-                                             cs, sn);
+                                           cs, sn);
             }
         }
 
@@ -1884,15 +1886,18 @@ d_internal_decomp_schur_f(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_kernel_pure_f(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_pure_f(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_kernel_pure_f(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+        return d_internal_decomp_schur_kernel_pure_f(
+            _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_kernel_lib_f(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_lib_f(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -1929,7 +1934,7 @@ d_internal_decomp_schur_lib_f(
 )
 {
     return d_internal_decomp_schur_f(_h, _n, _ilo, _ihi, _z, _values,
-                                          NULL, NULL, _max_iter, _tol);
+                                     NULL, NULL, _max_iter, _tol);
 }
 
 // d_decomp_schur_f
@@ -1949,15 +1954,18 @@ d_decomp_schur_f(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values,
+                                          _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+        return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values,
+                                              _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_lib_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_lib_f(_h, _n, _ilo, _ihi, _z, _values,
+                                         _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -2685,7 +2693,7 @@ d_internal_decomp_unit_vectors_lib_f(
              (_t[((j + 1u) * _n) + j] == (float)0) )
         {
             const float norm = d_internal_decomp_norm_f(_vr + j, _n,
-                                                         _n);
+                                                        _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
@@ -2757,7 +2765,7 @@ d_internal_decomp_unit_vectors_lib_f(
                     {
                         _vectors[(r * _n) + j] = d_complex_mul_f(
                             d_complex_make_f(_vr[(r * _n) + j],
-                                            _vr[(r * _n) + (j + 1u)]),
+                                             _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
                 }
@@ -2939,7 +2947,7 @@ d_internal_decomp_eigensystem_lib_f(
     d_decomp_hessenberg_q_f(_a, _n, ilo, ihi, z);
 
     converged = d_internal_decomp_schur_f(_a, _n, ilo, ihi, z, _values,
-                                               NULL, NULL, _max_iter, _tol);
+                                          NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -2947,7 +2955,7 @@ d_internal_decomp_eigensystem_lib_f(
         if (converged)
         {
             d_decomp_schur_vectors_f(_a, _n, z,
-                                                   z + (_n * _n));
+                                     z + (_n * _n));
             d_decomp_balance_back_f(z, _n, _n, _perm, scale, ilo, ihi);
             d_internal_decomp_unit_vectors_f(_a, z, _n, _vectors);
         }
@@ -3030,15 +3038,18 @@ d_decomp_eigensystem_f(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigensystem_pure_f(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_pure_f(_a, _n, _values, _vectors,
+                                                _work, _perm, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigensystem_pure_f(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+        return d_internal_decomp_eigensystem_pure_f(
+            _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigensystem_lib_f(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_lib_f(_a, _n, _values, _vectors, _work,
+                                               _perm, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3105,8 +3116,8 @@ d_internal_decomp_eigenvalues_lib_f(
     d_decomp_hessenberg_q_f(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_f(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
-                                               _tol);
+                                          _values, &complex, _max_iter,
+                                          _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -3158,15 +3169,18 @@ d_decomp_eigenvalues_f(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter,
+                                                _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter, _tol);
+        return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter,
+                                                    _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvalues_lib_f(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_lib_f(_h, _n, _values, _max_iter,
+                                               _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3360,15 +3374,18 @@ d_decomp_eigenvector_f(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x,
+                                                _y);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x, _y);
+        return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm,
+                                                    _x, _y);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvector_lib_f(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_lib_f(_a, _n, _lambda, _lu, _perm, _x,
+                                               _y);
 #endif  // D_MATH_OURS
 }
 

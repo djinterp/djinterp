@@ -9,11 +9,11 @@
 * arithmetic sequence and sums, and the scalar helpers that are one return,
 * each a constant expression; at run time, the derivatives of exp, sin, cos,
 * tan, sqrt, abs, log and atan bit for bit the C core's kernels composed by
-* the rules, log and atan d_internal_math_log_pure's and d_internal_math_atan_pure's, the
-* quadrature rules, the sums and the sequences, the gradient and the
-* numeric partial. From C++14: the transcendentals, the loops and
-* std::array's reads constant expressions too, with the run time's bits.
-* Where double is evaluated wider than double, a 32-bit x87, exp and log
+* the rules, log and atan d_internal_math_log_pure's and
+* d_internal_math_atan_pure's, the quadrature rules, the sums and the sequences,
+* the gradient and the numeric partial. From C++14: the transcendentals, the
+* loops and std::array's reads constant expressions too, with the run time's
+* bits. Where double is evaluated wider than double, a 32-bit x87, exp and log
 * refuse to compile (S418, S426), and their checks are left out.
 *
 *   Build (from the repo root), at any level from C++98:
@@ -25,9 +25,10 @@
 * path:      /tests/djinterp/modules/math/cpp/t_calculus_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/calculus/calculus.hpp"  // the
+// the
+#include "../../../../../inc/djinterp/modules/math/cpp/calculus/calculus.hpp"
                                                                     // tested
                                                                     // umbrella
 // djinterp
@@ -356,9 +357,11 @@ namespace
                                           -d_internal_math_sin_pure(a) * 1.0) &&
                         d_tests_same_bits(dm::derivative<0>(dm::tan(dv::x))(a),
                                           1.0 / (d_internal_math_cos_pure(a) *
-                                                 d_internal_math_cos_pure(a))) &&
+                                                 d_internal_math_cos_pure(
+                                                     a))) &&
                         d_tests_same_bits(dm::derivative<0>(dm::sqrt(dv::x))(b),
-                                          1.0 / (2.0 * d_internal_math_sqrt_pure(b))),
+                                          1.0 /
+                                          (2.0 * d_internal_math_sqrt_pure(b))),
                         "d/dx of sin, cos, tan and sqrt: the C core's kernels "
                         "composed by the chain rule, bit for bit");
         D_TESTS_EXPECT( (dm::derivative<0>(dm::abs(dv::x))(3.0) == 1.0) &&
@@ -375,11 +378,13 @@ namespace
                                           d_internal_math_atan_pure(-37.5)) &&
                         d_tests_same_bits(dm::atan(dv::x)(1e-300),
                                           d_internal_math_atan_pure(1e-300)),
-                        "atan is the C core's d_internal_math_atan_pure, bit for bit, "
+                        "atan is the C core's d_internal_math_atan_pure, bit "
+                        "for bit, "
                         "where this header's own kernel was");
 
     #if !D_MATH_DBL_EVAL_WIDE
-        D_TESTS_EXPECT( d_tests_same_bits(dm::fn::log(b), d_internal_math_log_pure(b)) &&
+        D_TESTS_EXPECT( d_tests_same_bits(dm::fn::log(b),
+                                          d_internal_math_log_pure(b)) &&
                         d_tests_same_bits(dm::fn::log(1e300),
                                           d_internal_math_log_pure(1e300)) &&
                         d_tests_same_bits(dm::fn::log(4.9e-324),
@@ -388,12 +393,14 @@ namespace
                                           d_internal_math_log_pure(8.0) /
                                           dm::constants::of<double>::ln2()),
                         "log is the double family's correctly rounded "
-                        "d_internal_math_log_pure, bit for bit, at 1e300 and the least "
+                        "d_internal_math_log_pure, bit for bit, at 1e300 and "
+                        "the least "
                         "subnormal too; log2 its quotient by ln 2");
         D_TESTS_EXPECT( d_tests_same_bits(dm::derivative<0>(dm::exp(dv::x))(a),
                                           d_internal_math_exp_pure(a) * 1.0) &&
                         d_tests_near(dm::derivative<0>(
-                                         dm::pow(dv::x, dm::constant(3.0)))(2.0),
+                                         dm::pow(dv::x,
+                                                 dm::constant(3.0)))(2.0),
                                      12.0, 1e-12) &&
                         d_tests_near(dm::derivative<0>(dm::sinh(dv::x))(0.6),
                                      dm::fn::cosh(0.6), 1e-15),
@@ -519,9 +526,11 @@ namespace
                         "numeric partial constant expressions from C++14");
 
     #if !D_MATH_DBL_EVAL_WIDE
-        D_TESTS_EXPECT( d_tests_same_bits(g_log, d_internal_math_log_pure(at + 2.5)) &&
+        D_TESTS_EXPECT( d_tests_same_bits(g_log,
+                                          d_internal_math_log_pure(at + 2.5)) &&
                         d_tests_same_bits(g_maclaurin_exp,
-                            dm::maclaurin_eval<8>(dm::exp(dv::x), at + 1.0)),
+                                          dm::maclaurin_eval<8>(dm::exp(dv::x),
+                                                                at + 1.0)),
                         "log and a Maclaurin evaluation of exp constant "
                         "expressions from C++14, the run time's bits");
     #endif  // !D_MATH_DBL_EVAL_WIDE

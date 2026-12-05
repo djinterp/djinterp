@@ -38,14 +38,15 @@
 * path:      /tests/djinterp/modules/math/c/t_rational.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <math.h>    // frexpf, frexp, frexpl, nextafterf, nextafter,
                      // nextafterl, ldexpl, floorl
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/rational.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/rational.h"
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 

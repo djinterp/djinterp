@@ -868,7 +868,7 @@ exact ratio of terms up to 512 bits by <code>wide.h</code>'s division.
 Comparison is exact, and a float kind meets it as any boxed kind,
 converted to the nearest value of its type. Each value a box of its own,
 through two allocation knobs
-(<code>config/c/modules/math/cfg_value_wide.h</code>); no storage, a
+(<code>modules/math/config/c/cfg_value_wide.h</code>); no storage, a
 memory error. <code>t_value_wide.c</code> checks it against
 <code>math_tests_exact.h</code> at 768 bits, in 16 builds, counting
 every box and refusing some, with kinds of its own below the wide
@@ -1836,7 +1836,7 @@ in chunk 63 (S478).</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>T1</strong> (step
 52) (chunk 64) The scalar helpers (ruling 13, B), in
-<code>c/modules/math/scalar.h</code>: <code>abs</code>,
+<code>modules/math/c/scalar.h</code>: <code>abs</code>,
 <code>copysign</code> and <code>is_finite</code>; <code>min</code> and
 <code>max</code> as IEEE 754-2019's minimum and maximum, a NaN in either
 giving that NaN and -0 below +0, with <code>min_num</code> and
@@ -1878,16 +1878,17 @@ glibc's time on ordinary arguments (S526); Payne and Hanek's reduction
 in columns of doubles, 65 ns where the fixed path's took 432 (S527).
 Then the names, as the owner ruled on 2026.11.28: every family's last
 and the module's words whole in chunk 72 (S539), one name for each
-function in 73 (S547); then, as proposed, the lines past 80 rewrapped in
-chunk 74 (S543, S552, S553); the wraps' hardest angles found by search
-in chunk 75, as the owner ruled (S513, S533), the reduction's options in
-76 (S531, S532), and the Stumpff functions in 77 (S522), the tangent
-after them (S529). The plan for the slow functions (S523) goes with step
-55 and after it: the float and double <code>_c</code> forms in double
-arithmetic as exp and log are, the exact helpers without their bit
-loops, the compensated kernels and the quaternions in pairs of doubles,
-the reduction's far path faster, which chunk 71 did, with the double
-sine and cosine of its first group.</li>
+function in 73 (S547); then every line within 80 columns, and the prose
+of one name with two bodies, in chunk 74 (S554, S555); next the wraps'
+hardest angles found by search in chunk 75, as the owner ruled (S513,
+S533, S553), the reduction's options in 76 (S531, S532), and the Stumpff
+functions in 77 (S522), the tangent after them (S529). The plan for the
+slow functions (S523) goes with step 55 and after it: the float and
+double <code>_c</code> forms in double arithmetic as exp and log are,
+the exact helpers without their bit loops, the compensated kernels and
+the quaternions in pairs of doubles, the reduction's far path faster,
+which chunk 71 did, with the double sine and cosine of its first
+group.</li>
 </ul>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
@@ -2082,7 +2083,11 @@ module's words whole (S539 to S546), which, with chunks 69's to 71's
 still open, stand by his "continue" of 2026.11.29 at 07:46, each as
 recommended; and chunk 73, as he ruled S536, gave each function one
 name, the knob <code>D_CFG_MATH_LIBRARY</code> choosing its body where
-it has two (S547 to S553). The work rulings 12 to 15 make is Phase 9,
+it has two (S547 to S553), which stand by his "continue" of 13:46 the
+same day, each as recommended; and chunk 74, as those decisions planned,
+put every line of the module within 80 columns and its prose in the
+words of one name with two bodies, cut on main after the module move of
+2026.12.03 (S554 to S557). The work rulings 12 to 15 make is Phase 9,
 below, in ruling 15's order. The outstanding decisions of
 <code>decisions.html</code>, its section 1, by group and urgency, and the
 suggestions of <code>comparison.html</code>'s section 9 are the owner's to

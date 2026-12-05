@@ -17,9 +17,10 @@
 * path:      /tests/djinterp/modules/math/cpp/geometry/t_shape_2d_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp"
 // std
 #include <cstdio>   // std::printf
 

@@ -2,11 +2,11 @@
 * djinterp [c][math]                                                   t_coord.c
 *
 *   Conformance harness for c/math/coord.h, all three families. The library
-* forms against the coordinate headers' former formulas, written out here in
+* bodies against the coordinate headers' former formulas, written out here in
 * the same order on the plain functions they call, bit for bit - whichever
 * body D_CFG_MATH_LIBRARY gives them (S536): by default the C library's, but
 * the double sine and cosine, correctly rounded since chunk 71 (the C
-* library's on the x87); each form on ours near its library form; and the
+* library's on the x87); each form on ours near its library body; and the
 * geometry the formulas must keep: a round
 * trip through cartesian returns the point (once canonical), the law of
 * cosines agrees with the cartesian distance, the angular distance with the
@@ -21,13 +21,14 @@
 * path:      /tests/djinterp/modules/math/c/t_coord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <math.h>    // fmod
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/coord.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/coord.h"
 
 
 static long          g_checks   = 0;
@@ -99,7 +100,7 @@ d_tests_coord_##S(void)                                                        \
         b[1] = (T)(d_tests_random() * 0.75);                                   \
         b[2] = (T)d_tests_random();                                            \
                                                                                \
-        /* the library forms are the former formulas, in their order */        \
+        /* the library bodies are the former formulas, in their order */       \
         /* (every step of a reference stored: an x87 rounds a whole       */   \
         /* expression once, at the end)                                   */   \
         d_coord_polar_to_cartesian_##S(c, p);                                  \
@@ -137,17 +138,18 @@ d_tests_coord_##S(void)                                                        \
                             #S " spherical from cartesian");                   \
         }                                                                      \
                                                                                \
-        /* the pure forms near the library ones */                               \
-        d_internal_coord_spherical_to_cartesian_pure_##S(w, p);                            \
+        /* the pure bodies near the library ones */                            \
+        d_internal_coord_spherical_to_cartesian_pure_##S(w, p);                \
         D_TESTS_EXPECT( (d_tests_near_##S(w[0], c[0], (T)E)) &&                \
                         (d_tests_near_##S(w[1], c[1], (T)E)) &&                \
                         (d_tests_near_##S(w[2], c[2], (T)E)),                  \
-                        #S " spherical_to_cartesian_pure near the library's");    \
-        d_internal_coord_spherical_from_cartesian_pure_##S(w, c);                          \
+                        #S " spherical_to_cartesian_pure near the library's"); \
+        d_internal_coord_spherical_from_cartesian_pure_##S(w, c);              \
         D_TESTS_EXPECT( (d_tests_near_##S(w[0], q[0], (T)E)) &&                \
                         (d_tests_near_##S(w[1], q[1], (T)E)) &&                \
                         (d_tests_near_##S(w[2], q[2], (T)E)),                  \
-                        #S " spherical_from_cartesian_pure near the library's");  \
+                        #S " spherical_from_cartesian_pure near the "          \
+                           "library's");                                       \
                                                                                \
         /* round trips, once canonical */                                      \
         d_coord_spherical_canonicalize_##S(w, p);                              \

@@ -21,20 +21,19 @@
 * double, which it rounds in its own type.
 *
 *   C99's 22 functions: real, imag, conj and proj, exact, once, with the
-* arithmetic; the other 18 twice, as every real function in the core: the
-* _c form a constant expression from C++14, one long double kernel of
-* pure arithmetic on the core's _c real functions, rounded once to the
-* family, each kernel shared by the three families (D_MATH_FN_KERNEL);
-* the plain form the same algorithms in the family's own type on the C
-* library's real functions, fast. The algorithms are the published ones
-* (S268): Kahan's for the square root, the tangents and the cuts; Hull,
-* Fairgrieve and Tang's for the inverse functions, as FreeBSD's catrig.c
-* writes them; log near the unit circle by log1p of the exact |z|^2 - 1;
-* pow's exp(w log z) with w log z carried as pairs, in both forms. The
-* branch cuts and the values at the zeros, infinities and NaNs are C99's
-* Annex G's (G.6), cacosh's and ctanh's as C17 has them (its DR 471); no
-* floating-point exception is promised, as a constant expression cannot
-* raise one.
+* arithmetic; the other 18 with two bodies, as every real function in the core:
+* the pure body a constant expression from C++14, one long double kernel of pure
+* arithmetic on the core's _c real functions, rounded once to the family, each
+* kernel shared by the three families (D_MATH_FN_KERNEL); the library body the
+* same algorithms in the family's own type on the C library's real functions,
+* fast. The algorithms are the published ones (S268): Kahan's for the square
+* root, the tangents and the cuts; Hull, Fairgrieve and Tang's for the inverse
+* functions, as FreeBSD's catrig.c writes them; log near the unit circle by
+* log1p of the exact |z|^2 - 1; pow's exp(w log z) with w log z carried as
+* pairs, in both bodies. The branch cuts and the values at the zeros, infinities
+* and NaNs are C99's Annex G's (G.6), cacosh's and ctanh's as C17 has them
+* (its DR 471); no floating-point exception is promised, as a constant
+* expression cannot raise one.
 *
 *   And the five C99 has only for real arguments, of a complex number:
 * exp2, log2, log10, log1p and expm1 (S342). Each is one long double
@@ -46,7 +45,7 @@
 * that expm1's real part, (e^x - 1) - 2 e^x sin^2(y/2), cancels near the
 * curve e^x cos y = 1 only to some 2^-(P+28) of its terms; and y ln 2
 * reduced by pi/2 exactly for every y, by 2 ln 2 / pi's digits as
-* elementary.h reduces x by 2/pi's (S344). Both forms are the kernel
+* elementary.h reduces x by 2/pi's (S344). Both bodies are the kernel
 * rounded to the family, as standard C's library has none of them to be
 * faster with, C99 reserving their names and glibc and the UCRT giving
 * clog10 alone (S266); on the real axis, where the value is real, each
@@ -62,28 +61,28 @@
 * float, each family's at the ends of its range, and double's and long
 * double's at their full width. The product, the quotient, the
 * modulus and the argument within 1, the product and the quotient
-* measured 0; the _c forms within 1 for float and double, where long
+* measured 0; the pure bodies within 1 for float and double, where long
 * double carries 11 bits past double's, and for long double within 4 for
 * tan and tanh, 3 for exp, sin, cos, acos, cosh and asinh, and 2 for the
 * rest, pow's among them (each measured one less, or better, but asin's
-* and acosh's, measured 2); the plain forms within 4, 3 for log and
+* and acosh's, measured 2); the library bodies within 4, 3 for log and
 * sqrt, 2 for the modulus and the argument and 5 for tan and tanh (6 for
-* long double's), the C library's own errors among them; the plain
-* pow's as the _c form's, its general case being the _c kernel's
+* long double's), the C library's own errors among them; the library
+* pow's as the pure body's, its general case being the pure kernel's
 * (S266): C99's exp(w log z) in the family's type would carry |w log z|
-* times log's error. The five within 1 in both forms and every family,
+* times log's error. The five within 1 in both bodies and every family,
 * measured 0: the kernel rounded to long double and then to the family,
 * a float or double part a step off where the long double one lies on
 * the family's midpoint. A whole power, z^n for n from -2^30 to 2^30, is
 * repeated squaring carried in long double's pairs, each part rounded
-* once, in both forms (S370): exact where the power is exact in twice
+* once, in both bodies (S370): exact where the power is exact in twice
 * long double's precision; each part within a step of the part correctly
 * rounded where it is at least |n| 2^(4 - P) of the larger part, P long
 * double's precision, as t_complex.c checks it at the points of
 * math_tests_complex_pow_refs.h, where a part cancels (measured 0 in every
 * family); and a part below that, which may cancel past what the pairs
 * carry, within |n| 2^(3 - 2P) of the larger part (measured 0.031 of it).
-* The plain form's whole power is the _c form's, bit for bit.
+* The library body's whole power is the pure body's, bit for bit.
 *
 *   Its text is in 5 parts, each a header that stands alone, included
 * below in order (S436).
@@ -98,15 +97,19 @@
 *
 * OPTIONS
 * -------
-*   None: the functions' _c forms and plain forms are chosen by name, not at
-* run time.
+*   None at run time: the body each function's name calls, the pure one or the
+* library one, is chosen once for the program (CONFIGURATION).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN). Where float and double are evaluated wider, as
-* on a 32-bit x87, their exact steps are taken in long double
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98; its pure bodies and kernels are constant expressions
+* from C++14 (math_common.h's D_MATH_FN). Where float and double are evaluated
+* wider, as on a 32-bit x87, their exact steps are taken in long double
 * (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
 *
 *

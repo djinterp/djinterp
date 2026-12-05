@@ -16,10 +16,12 @@
 * path:      /tests/djinterp/modules/math/cpp/geometry/t_star_3d_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/star_3d.hpp"   // tested
-#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/platonic.hpp"  // base meshes
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/star_3d.hpp"
+// base meshes
+#include "../../../../../../inc/djinterp/modules/math/cpp/geometry/platonic.hpp"
 // std
 #include <cmath>    // std::sqrt
 #include <cstdio>   // std::printf

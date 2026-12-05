@@ -33,7 +33,8 @@
 *                       algorithm (real eigenvalues), general eigenvectors via
 *                       inverse iteration; eigen_symmetric / power_iteration /
 *                       eigenvalues_qr / eigen_general
-*   transform.hpp     - transformation builders (scaling, rotation, translation),
+*   transform.hpp     - transformation builders (scaling, rotation,
+* translation),
 *                       homogeneous coordinates (to/from, transform_point /
 *                       transform_direction), and the std::array geometry bridge
 *                       (to_array / to_vector)
@@ -75,7 +76,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_HPP

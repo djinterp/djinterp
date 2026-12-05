@@ -28,9 +28,10 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_vector_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp"
 // std
 #include <cmath>    // std::sqrt, std::acos
 #include <cstdio>   // std::printf
@@ -181,7 +182,8 @@ namespace
             D_TESTS_EXPECT(d_tests_same(a.dot_fast(b), ar.dot(br).v),
                            "dot_fast, generic and C");
             D_TESTS_EXPECT( (d_tests_same(a.dot(b),
-                                          d_vector_dot(a.data(), b.data(), 4u))) &&
+                                          d_vector_dot(a.data(), b.data(),
+                                                       4u))) &&
                             (d_tests_same(dot_fast(a, b),
                                           ar.dot_fast(br).v)),
                             "dot, the C core's compensated one");
@@ -192,10 +194,10 @@ namespace
             D_TESTS_EXPECT( (!dots) ||
                             (d_tests_same(a.cos_angle(b),
                                           ar.cos_angle(br).v)),
-                           "cos_angle, generic and C");
+                            "cos_angle, generic and C");
             D_TESTS_EXPECT( (!dots) ||
                             (d_tests_same(a.angle_to(b), ar.angle_to(br).v)),
-                           "angle_to, generic and C");
+                            "angle_to, generic and C");
             D_TESTS_EXPECT( (ar == ar) &&
                             (a == a),
                             "a vector equals itself, generic and C");

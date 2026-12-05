@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex_matrix_ld_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_MATRIX_LD_EIGENSYSTEM_H
@@ -46,7 +46,7 @@
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_ld.h"
 
@@ -77,8 +77,8 @@
 // imaginary part. The scaling is exact, so 2^k A has 2^k times A's
 // eigenvalues, bit for bit, barring overflow and underflow. Each large
 // kernel is compiled once in a translation unit (D_MATH_FN_KERNEL), and
-// complex_number.h's product and quotient through it, so that its many calls are not
-// each a copy. What takes a root comes twice, the same bit for bit.
+// complex_number.h's product and quotient through it, so that its many calls
+// are not each a copy. What takes a root has two bodies, the same bit for bit.
 
 // d_internal_complex_matrix_swap_isolated_ldbl
 //   the swap balancing makes to isolate an eigenvalue: columns _i and _j in
@@ -116,10 +116,10 @@ d_internal_complex_matrix_swap_isolated_ldbl(
 }
 
 // d_complex_matrix_balance_back_ldbl
-//   undoes d_complex_matrix_balance_ldbl on the n-by-_m row-major _v, whose columns
-// are right eigenvectors of the balanced matrix, as LAPACK's zgebak does:
-// each row from _ilo to _ihi multiplied by its scaling factor, exactly, then
-// the permutations undone, the last first.
+//   undoes d_complex_matrix_balance_ldbl on the n-by-_m row-major _v, whose
+// columns are right eigenvectors of the balanced matrix, as LAPACK's zgebak
+// does: each row from _ilo to _ihi multiplied by its scaling factor, exactly,
+// then the permutations undone, the last first.
 D_MATH_FN_KERNEL void
 d_complex_matrix_balance_back_ldbl(
     struct dj_complex_ldbl* _v,
@@ -147,7 +147,7 @@ d_complex_matrix_balance_back_ldbl(
         for (c = 0u; c < _m; ++c)
         {
             _v[(i * _m) + c] = d_complex_mul_real_ldbl(_v[(i * _m) + c],
-                                                   _scale[i]);
+                                                       _scale[i]);
         }
     }
 
@@ -270,7 +270,8 @@ d_internal_complex_matrix_turn_ldbl(
 
     for (i = 0u; i < _count; ++i)
     {
-        _x[i * _stride] = d_internal_complex_matrix_mul_ldbl(_s, _x[i * _stride]);
+        _x[i * _stride] = d_internal_complex_matrix_mul_ldbl(_s,
+                                                             _x[i * _stride]);
     }
 
     return;
@@ -278,7 +279,7 @@ d_internal_complex_matrix_turn_ldbl(
 
 // d_internal_complex_matrix_abs_pure_ldbl
 //   |_z|, the modulus, by d_internal_decomp_hypot_pure_ldbl: neither
-// overflowing nor underflowing on the way, the same bits in both forms.
+// overflowing nor underflowing on the way, the same bits in both bodies.
 D_MATH_FN long double
 d_internal_complex_matrix_abs_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -291,7 +292,7 @@ d_internal_complex_matrix_abs_pure_ldbl(
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
-// in both forms; 0 for 0.
+// in both bodies; 0 for 0.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_matrix_sqrt_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -323,7 +324,8 @@ d_internal_complex_matrix_sqrt_pure_ldbl(
         {
             const long double ay = d_internal_math_abs_ldbl(y);
 
-            return d_complex_make_ldbl(ay / twot, (y < (long double)0) ? -t : t);
+            return d_complex_make_ldbl(ay / twot,
+                                       (y < (long double)0) ? -t : t);
         }
     }
 }
@@ -371,12 +373,12 @@ d_internal_complex_matrix_hypot3_pure_ldbl(
 
 // d_internal_complex_matrix_balance_pure_ldbl
 //   balances the complex n-by-n _a in place, as LAPACK's zgebal does with
-// job 'B', and decomp.h's d_internal_decomp_balance_pure_ldbl for a real one: the rows
-// and columns that isolate an eigenvalue permuted to the ends, then each
-// row and column inside *_ilo..*_ihi scaled by a power of two while that
-// brings the sum of their norms below 0.95 of what it was. _scale (n)
-// receives the factors, 1 outside; _perm (n), unless NULL, each row's swap.
-// Indices count from 0.
+// job 'B', and decomp.h's d_internal_decomp_balance_pure_ldbl for a real one:
+// the rows and columns that isolate an eigenvalue permuted to the ends, then
+// each row and column inside *_ilo..*_ihi scaled by a power of two while that
+// brings the sum of their norms below 0.95 of what it was. _scale (n) receives
+// the factors, 1 outside; _perm (n), unless NULL, each row's swap. Indices
+// count from 0.
 D_MATH_FN_KERNEL void
 d_internal_complex_matrix_balance_pure_ldbl(
     struct dj_complex_ldbl* _a,
@@ -432,7 +434,8 @@ d_internal_complex_matrix_balance_pure_ldbl(
             for (j = 0u; j <= l; ++j)
             {
                 if ( (i != j) &&
-                     (!d_internal_complex_matrix_is_zero_ldbl(_a[(i * _n) + j])) )
+                     (!d_internal_complex_matrix_is_zero_ldbl(
+                          _a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -450,7 +453,8 @@ d_internal_complex_matrix_balance_pure_ldbl(
 
                 if (i != l)
                 {
-                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, i, l, k, l);
+                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, i, l,
+                                                                 k, l);
                 }
 
                 noconv = true;
@@ -482,7 +486,8 @@ d_internal_complex_matrix_balance_pure_ldbl(
             for (i = k; i <= l; ++i)
             {
                 if ( (i != j) &&
-                     (!d_internal_complex_matrix_is_zero_ldbl(_a[(i * _n) + j])) )
+                     (!d_internal_complex_matrix_is_zero_ldbl(
+                          _a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -500,7 +505,8 @@ d_internal_complex_matrix_balance_pure_ldbl(
 
                 if (j != k)
                 {
-                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, j, k, k, l);
+                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, j, k,
+                                                                 k, l);
                 }
 
                 noconv = true;
@@ -542,25 +548,29 @@ d_internal_complex_matrix_balance_pure_ldbl(
                 for (j = 1u; j <= l; ++j)
                 {
                     if (d_internal_complex_matrix_abs1_ldbl(_a[(j * _n) + i]) >
-                        d_internal_complex_matrix_abs1_ldbl(_a[(best * _n) + i]))
+                        d_internal_complex_matrix_abs1_ldbl(
+                            _a[(best * _n) + i]))
                     {
                         best = j;
                     }
                 }
 
-                ca = d_internal_complex_matrix_abs_pure_ldbl(_a[(best * _n) + i]);
+                ca = d_internal_complex_matrix_abs_pure_ldbl(
+                    _a[(best * _n) + i]);
                 best = k;
 
                 for (j = k + 1u; j < _n; ++j)
                 {
                     if (d_internal_complex_matrix_abs1_ldbl(_a[(i * _n) + j]) >
-                        d_internal_complex_matrix_abs1_ldbl(_a[(i * _n) + best]))
+                        d_internal_complex_matrix_abs1_ldbl(
+                            _a[(i * _n) + best]))
                     {
                         best = j;
                     }
                 }
 
-                ra = d_internal_complex_matrix_abs_pure_ldbl(_a[(i * _n) + best]);
+                ra = d_internal_complex_matrix_abs_pure_ldbl(
+                    _a[(i * _n) + best]);
             }
 
             // a zero norm, through underflow: nothing to bring near
@@ -694,13 +704,15 @@ d_internal_complex_matrix_reflector_pure_ldbl(
 {
     const long double safmin = LDBL_MIN / (LDBL_EPSILON / (long double)2);
     const long double rsafmn = (long double)1 / safmin;
-    long double       xnorm  = d_internal_decomp_cnorm_pure_ldbl(_x, _count, _stride);
+    long double       xnorm  = d_internal_decomp_cnorm_pure_ldbl(_x, _count,
+                                                                 _stride);
     long double       alphr  = _alpha->part[0];
     long double       alphi  = _alpha->part[1];
     long double       beta   = (long double)0;
     size_t    knt    = 0u;
     size_t    i      = 0u;
-    struct dj_complex_ldbl tau = d_complex_make_ldbl((long double)0, (long double)0);
+    struct dj_complex_ldbl tau = d_complex_make_ldbl((long double)0,
+                                                     (long double)0);
 
     // x zero and alpha real: H = I
     if ( (xnorm == (long double)0) &&
@@ -710,7 +722,8 @@ d_internal_complex_matrix_reflector_pure_ldbl(
     }
 
     {
-        const long double h = d_internal_complex_matrix_hypot3_pure_ldbl(alphr, alphi, xnorm);
+        const long double h =
+            d_internal_complex_matrix_hypot3_pure_ldbl(alphr, alphi, xnorm);
 
         beta = (alphr < (long double)0) ? h : -h;
     }
@@ -725,7 +738,7 @@ d_internal_complex_matrix_reflector_pure_ldbl(
             for (i = 0u; i < _count; ++i)
             {
                 _x[i * _stride] = d_complex_mul_real_ldbl(_x[i * _stride],
-                                                      rsafmn);
+                                                          rsafmn);
             }
 
             beta  = beta * rsafmn;
@@ -738,7 +751,8 @@ d_internal_complex_matrix_reflector_pure_ldbl(
         xnorm = d_internal_decomp_cnorm_pure_ldbl(_x, _count, _stride);
 
         {
-            const long double h = d_internal_complex_matrix_hypot3_pure_ldbl(alphr, alphi, xnorm);
+            const long double h =
+                d_internal_complex_matrix_hypot3_pure_ldbl(alphr, alphi, xnorm);
 
             beta = (alphr < (long double)0) ? h : -h;
         }
@@ -755,7 +769,8 @@ d_internal_complex_matrix_reflector_pure_ldbl(
 
         for (i = 0u; i < _count; ++i)
         {
-            _x[i * _stride] = d_internal_complex_matrix_mul_ldbl(rec, _x[i * _stride]);
+            _x[i * _stride] =
+                d_internal_complex_matrix_mul_ldbl(rec, _x[i * _stride]);
         }
     }
 
@@ -801,11 +816,11 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
     {
         const size_t             below = _ihi - i - 1u;
         struct dj_complex_ldbl       alpha = _h[((i + 1u) * _n) + i];
-        const struct dj_complex_ldbl tau   = d_internal_complex_matrix_reflector_pure_ldbl(
-            &alpha,
-            _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
-            below,
-            _n);
+        const struct dj_complex_ldbl tau   =
+            d_internal_complex_matrix_reflector_pure_ldbl(
+                &alpha,
+                _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
+                below, _n);
         const struct dj_complex_ldbl ctau  = d_complex_conj_ldbl(tau);
         size_t                   r     = 0u;
         size_t                   c     = 0u;
@@ -822,8 +837,9 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
 
                 for (c = i + 2u; c <= _ihi; ++c)
                 {
-                    w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(_h[(r * _n) + c],
-                                                         _h[(c * _n) + i]));
+                    w = d_complex_add_ldbl(
+                        w, d_internal_complex_matrix_mul_ldbl(
+                            _h[(r * _n) + c], _h[(c * _n) + i]));
                 }
 
                 {
@@ -835,9 +851,10 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        _h[(r * _n) + c] = d_internal_complex_matrix_less_product_ldbl(
-                            _h[(r * _n) + c], t,
-                            d_complex_conj_ldbl(_h[(c * _n) + i]));
+                        _h[(r * _n) + c] =
+                            d_internal_complex_matrix_less_product_ldbl(
+                                _h[(r * _n) + c], t,
+                                d_complex_conj_ldbl(_h[(c * _n) + i]));
                     }
                 }
             }
@@ -849,22 +866,25 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
 
                 for (r = i + 2u; r <= _ihi; ++r)
                 {
-                    w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(
-                                              d_complex_conj_ldbl(
-                                                  _h[(r * _n) + i]),
-                                              _h[(r * _n) + c]));
+                    w = d_complex_add_ldbl(w,
+                                           d_internal_complex_matrix_mul_ldbl(
+                                               d_complex_conj_ldbl(
+                                                   _h[(r * _n) + i]),
+                                               _h[(r * _n) + c]));
                 }
 
                 {
-                    const struct dj_complex_ldbl t = d_internal_complex_matrix_mul_ldbl(ctau, w);
+                    const struct dj_complex_ldbl t =
+                        d_internal_complex_matrix_mul_ldbl(ctau, w);
 
                     _h[((i + 1u) * _n) + c] =
                         d_complex_sub_ldbl(_h[((i + 1u) * _n) + c], t);
 
                     for (r = i + 2u; r <= _ihi; ++r)
                     {
-                        _h[(r * _n) + c] = d_internal_complex_matrix_less_product_ldbl(
-                            _h[(r * _n) + c], _h[(r * _n) + i], t);
+                        _h[(r * _n) + c] =
+                            d_internal_complex_matrix_less_product_ldbl(
+                                _h[(r * _n) + c], _h[(r * _n) + i], t);
                     }
                 }
             }
@@ -878,9 +898,10 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(
-                                                  _q[(r * _n) + c],
-                                                  _h[(c * _n) + i]));
+                        w = d_complex_add_ldbl(
+                            w, d_internal_complex_matrix_mul_ldbl(
+                                _q[(r * _n) + c],
+                                _h[(c * _n) + i]));
                     }
 
                     {
@@ -905,7 +926,8 @@ d_internal_complex_matrix_hessenberg_q_pure_ldbl(
         // the reflector's vector, kept below the subdiagonal until now
         for (r = i + 2u; r <= _ihi; ++r)
         {
-            _h[(r * _n) + i] = d_complex_make_ldbl((long double)0, (long double)0);
+            _h[(r * _n) + i] = d_complex_make_ldbl((long double)0,
+                                                   (long double)0);
         }
     }
 
@@ -946,7 +968,8 @@ d_internal_complex_matrix_schur_pure_ldbl(
     const long double    ulp    = LDBL_EPSILON;
     const long double    tol    = (_tol > ulp) ? _tol : ulp;
     const bool   wantt  = (_z != NULL);
-    const struct dj_complex_ldbl zero = d_complex_make_ldbl((long double)0, (long double)0);
+    const struct dj_complex_ldbl zero = d_complex_make_ldbl((long double)0,
+                                                            (long double)0);
     size_t       nh     = 0u;
     long double          smlnum = (long double)0;
     size_t       i1     = 0u;
@@ -1005,19 +1028,23 @@ d_internal_complex_matrix_schur_pure_ldbl(
             if (h.part[1] != (long double)0)
             {
                 const struct dj_complex_ldbl s1 =
-                    d_complex_div_real_ldbl(h, d_internal_complex_matrix_abs1_ldbl(h));
+                    d_complex_div_real_ldbl(
+                        h, d_internal_complex_matrix_abs1_ldbl(h));
                 const struct dj_complex_ldbl sc =
-                    d_complex_div_real_ldbl(d_complex_conj_ldbl(s1),
-                                        d_internal_complex_matrix_abs_pure_ldbl(s1));
+                    d_complex_div_real_ldbl(
+                        d_complex_conj_ldbl(s1),
+                        d_internal_complex_matrix_abs_pure_ldbl(s1));
                 const size_t last = (jhi < (i + 1u)) ? jhi : (i + 1u);
 
                 _h[(i * _n) + (i - 1u)] =
-                    d_complex_make_ldbl(d_internal_complex_matrix_abs_pure_ldbl(h), (long double)0);
-                d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + i), (jhi - i) + 1u,
-                                         1u, sc);
+                    d_complex_make_ldbl(
+                        d_internal_complex_matrix_abs_pure_ldbl(h),
+                        (long double)0);
+                d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + i),
+                                                    (jhi - i) + 1u, 1u, sc);
                 d_internal_complex_matrix_turn_ldbl(_h + ((jlo * _n) + i),
-                                         (last - jlo) + 1u, _n,
-                                         d_complex_conj_ldbl(sc));
+                                                    (last - jlo) + 1u, _n,
+                                                    d_complex_conj_ldbl(sc));
 
                 if (_z != NULL)
                 {
@@ -1049,8 +1076,10 @@ d_internal_complex_matrix_schur_pure_ldbl(
         for (;;)
         {
             size_t             m = 0u;
-            struct dj_complex_ldbl v[2] = { { { (long double)0, (long double)0 } },
-                                        { { (long double)0, (long double)0 } } };
+            struct dj_complex_ldbl v[2] = { { { (long double)0,
+                                                (long double)0 } },
+                                        { { (long double)0,
+                                            (long double)0 } } };
             struct dj_complex_ldbl t    = zero;
 
             // the lowest negligible subdiagonal entry
@@ -1090,24 +1119,28 @@ d_internal_complex_matrix_schur_pure_ldbl(
                 }
 
                 {
-                    const long double sub   = d_internal_math_abs_ldbl(hk.part[0]);
+                    const long double sub   =
+                        d_internal_math_abs_ldbl(hk.part[0]);
                     const long double bound = tol * tst;
 
                     // Ahues and Kressner's test
                     if (sub <= bound)
                     {
-                        const long double e1   = d_internal_complex_matrix_abs1_ldbl(hk);
-                        const long double e2   = d_internal_complex_matrix_abs1_ldbl(
-                                             _h[((k - 1u) * _n) + k]);
+                        const long double e1   =
+                            d_internal_complex_matrix_abs1_ldbl(hk);
+                        const long double e2   =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                _h[((k - 1u) * _n) + k]);
                         const long double ab   = (e1 > e2) ? e1 : e2;
                         const long double ba   = (e1 > e2) ? e2 : e1;
-                        const long double hkk  = d_internal_complex_matrix_abs1_ldbl(
-                                             _h[(k * _n) + k]);
-                        const long double ad   = d_internal_complex_matrix_abs1_ldbl(
-                                             d_complex_sub_ldbl(
-                                                 _h[((k - 1u) * _n) +
-                                                    (k - 1u)],
-                                                 _h[(k * _n) + k]));
+                        const long double hkk  =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                _h[(k * _n) + k]);
+                        const long double ad   =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                d_complex_sub_ldbl(
+                                    _h[((k - 1u) * _n) + (k - 1u)],
+                                    _h[(k * _n) + k]));
                         const long double aa   = (hkk > ad) ? hkk : ad;
                         const long double bb   = (hkk > ad) ? ad : hkk;
                         const long double s    = aa + ab;
@@ -1116,7 +1149,8 @@ d_internal_complex_matrix_schur_pure_ldbl(
                         const long double r2   = aa / s;
                         const long double p    = bb * r2;
                         const long double rhs1 = tol * p;
-                        const long double rhs  = (smlnum > rhs1) ? smlnum : rhs1;
+                        const long double rhs  = (smlnum > rhs1) ?
+                                                 smlnum : rhs1;
 
                         if (lhs <= rhs)
                         {
@@ -1179,9 +1213,12 @@ d_internal_complex_matrix_schur_pure_ldbl(
             // Wilkinson's
             else
             {
-                const struct dj_complex_ldbl u = d_internal_complex_matrix_mul_ldbl(
-                    d_internal_complex_matrix_sqrt_pure_ldbl(_h[((i - 1u) * _n) + i]),
-                    d_internal_complex_matrix_sqrt_pure_ldbl(_h[(i * _n) + (i - 1u)]));
+                const struct dj_complex_ldbl u =
+                    d_internal_complex_matrix_mul_ldbl(
+                        d_internal_complex_matrix_sqrt_pure_ldbl(
+                            _h[((i - 1u) * _n) + i]),
+                        d_internal_complex_matrix_sqrt_pure_ldbl(
+                            _h[(i * _n) + (i - 1u)]));
                 long double s = d_internal_complex_matrix_abs1_ldbl(u);
 
                 t = _h[(i * _n) + i];
@@ -1191,16 +1228,20 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     const struct dj_complex_ldbl x = d_complex_mul_real_ldbl(
                         d_complex_sub_ldbl(_h[((i - 1u) * _n) + (i - 1u)], t),
                         (long double)0.5);
-                    const long double sx = d_internal_complex_matrix_abs1_ldbl(x);
+                    const long double sx =
+                        d_internal_complex_matrix_abs1_ldbl(x);
                     struct dj_complex_ldbl y = zero;
 
                     s = (s > sx) ? s : sx;
 
                     {
-                        const struct dj_complex_ldbl xs = d_complex_div_real_ldbl(x, s);
-                        const struct dj_complex_ldbl us = d_complex_div_real_ldbl(u, s);
+                        const struct dj_complex_ldbl xs =
+                            d_complex_div_real_ldbl(x, s);
+                        const struct dj_complex_ldbl us =
+                            d_complex_div_real_ldbl(u, s);
                         const struct dj_complex_ldbl sq = d_complex_add_ldbl(
-                            d_internal_complex_matrix_mul_ldbl(xs, xs), d_internal_complex_matrix_mul_ldbl(us, us));
+                            d_internal_complex_matrix_mul_ldbl(xs, xs),
+                            d_internal_complex_matrix_mul_ldbl(us, us));
 
                         y = d_complex_mul_real_ldbl(
                             d_internal_complex_matrix_sqrt_pure_ldbl(sq), s);
@@ -1209,7 +1250,8 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     // y's sign: the root nearer x
                     if (sx > (long double)0)
                     {
-                        const struct dj_complex_ldbl xn = d_complex_div_real_ldbl(x, sx);
+                        const struct dj_complex_ldbl xn =
+                            d_complex_div_real_ldbl(x, sx);
                         const long double p1  = xn.part[0] * y.part[0];
                         const long double p2  = xn.part[1] * y.part[1];
                         const long double dot = p1 + p2;
@@ -1221,7 +1263,8 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     }
 
                     t = d_internal_complex_matrix_less_product_ldbl(
-                        t, u, d_internal_complex_matrix_div_ldbl(u, d_complex_add_ldbl(x, y)));
+                        t, u, d_internal_complex_matrix_div_ldbl(
+                            u, d_complex_add_ldbl(x, y)));
                 }
             }
 
@@ -1229,14 +1272,18 @@ d_internal_complex_matrix_schur_pure_ldbl(
             for (m = i - 1u; m > l; --m)
             {
                 const struct dj_complex_ldbl h11  = _h[(m * _n) + m];
-                const struct dj_complex_ldbl h22  = _h[((m + 1u) * _n) + (m + 1u)];
+                const struct dj_complex_ldbl h22  =
+                    _h[((m + 1u) * _n) + (m + 1u)];
                 struct dj_complex_ldbl       h11s = d_complex_sub_ldbl(h11, t);
-                long double                      h21  = _h[((m + 1u) * _n) + m].part[0];
-                const long double                h10  = _h[(m * _n) + (m - 1u)].part[0];
+                long double                      h21  =
+                    _h[((m + 1u) * _n) + m].part[0];
+                const long double                h10  =
+                    _h[(m * _n) + (m - 1u)].part[0];
                 long double                      s    = (long double)0;
 
                 {
-                    const long double a1 = d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double a1 =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
                     const long double a2 = d_internal_math_abs_ldbl(h21);
 
                     s = a1 + a2;
@@ -1251,9 +1298,12 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     const long double a10 = d_internal_math_abs_ldbl(h10);
                     const long double a21 = d_internal_math_abs_ldbl(h21);
                     const long double lhs = a10 * a21;
-                    const long double e1  = d_internal_complex_matrix_abs1_ldbl(h11s);
-                    const long double e2  = d_internal_complex_matrix_abs1_ldbl(h11);
-                    const long double e3  = d_internal_complex_matrix_abs1_ldbl(h22);
+                    const long double e1  =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double e2  =
+                        d_internal_complex_matrix_abs1_ldbl(h11);
+                    const long double e3  =
+                        d_internal_complex_matrix_abs1_ldbl(h22);
                     const long double e23 = e2 + e3;
                     const long double p   = e1 * e23;
                     const long double rhs = ulp * p;
@@ -1271,11 +1321,13 @@ d_internal_complex_matrix_schur_pure_ldbl(
             {
                 const struct dj_complex_ldbl h11  = _h[(l * _n) + l];
                 struct dj_complex_ldbl       h11s = d_complex_sub_ldbl(h11, t);
-                long double                      h21  = _h[((l + 1u) * _n) + l].part[0];
+                long double                      h21  =
+                    _h[((l + 1u) * _n) + l].part[0];
                 long double                      s    = (long double)0;
 
                 {
-                    const long double a1 = d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double a1 =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
                     const long double a2 = d_internal_math_abs_ldbl(h21);
 
                     s = a1 + a2;
@@ -1303,7 +1355,8 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     v[1] = _h[((k + 1u) * _n) + (k - 1u)];
                 }
 
-                t1 = d_internal_complex_matrix_reflector_pure_ldbl(&v[0], &v[1], 1u, 1u);
+                t1 = d_internal_complex_matrix_reflector_pure_ldbl(&v[0], &v[1],
+                                                                   1u, 1u);
 
                 if (k > m)
                 {
@@ -1318,24 +1371,29 @@ d_internal_complex_matrix_schur_pure_ldbl(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                        d_internal_complex_matrix_mul_ldbl(d_complex_conj_ldbl(t1),
-                                       _h[(k * _n) + jj]),
+                        d_internal_complex_matrix_mul_ldbl(
+                            d_complex_conj_ldbl(t1), _h[(k * _n) + jj]),
                         d_complex_mul_real_ldbl(_h[((k + 1u) * _n) + jj], t2));
 
-                    _h[(k * _n) + jj] = d_complex_sub_ldbl(_h[(k * _n) + jj], sum);
-                    _h[((k + 1u) * _n) + jj] = d_internal_complex_matrix_less_product_ldbl(
-                        _h[((k + 1u) * _n) + jj], sum, v2);
+                    _h[(k * _n) + jj] = d_complex_sub_ldbl(_h[(k * _n) + jj],
+                                                           sum);
+                    _h[((k + 1u) * _n) + jj] =
+                        d_internal_complex_matrix_less_product_ldbl(
+                            _h[((k + 1u) * _n) + jj], sum, v2);
                 }
 
                 // from the right: rows i1 to min(k + 2, i)
                 for (jj = i1; jj <= last; ++jj)
                 {
                     const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                        d_internal_complex_matrix_mul_ldbl(t1, _h[(jj * _n) + k]),
+                        d_internal_complex_matrix_mul_ldbl(t1,
+                                                           _h[(jj * _n) + k]),
                         d_complex_mul_real_ldbl(_h[(jj * _n) + (k + 1u)], t2));
 
-                    _h[(jj * _n) + k] = d_complex_sub_ldbl(_h[(jj * _n) + k], sum);
-                    _h[(jj * _n) + (k + 1u)] = d_internal_complex_matrix_less_product_ldbl(
+                    _h[(jj * _n) + k] = d_complex_sub_ldbl(_h[(jj * _n) + k],
+                                                           sum);
+                    _h[(jj * _n) + (k + 1u)] =
+                        d_internal_complex_matrix_less_product_ldbl(
                         _h[(jj * _n) + (k + 1u)], sum, d_complex_conj_ldbl(v2));
                 }
 
@@ -1345,11 +1403,13 @@ d_internal_complex_matrix_schur_pure_ldbl(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                            d_internal_complex_matrix_mul_ldbl(t1, _z[(jj * _n) + k]),
-                            d_complex_mul_real_ldbl(_z[(jj * _n) + (k + 1u)], t2));
+                            d_internal_complex_matrix_mul_ldbl(
+                                t1, _z[(jj * _n) + k]),
+                            d_complex_mul_real_ldbl(_z[(jj * _n) + (k + 1u)],
+                                                    t2));
 
-                        _z[(jj * _n) + k] = d_complex_sub_ldbl(_z[(jj * _n) + k],
-                                                           sum);
+                        _z[(jj * _n) + k] =
+                            d_complex_sub_ldbl(_z[(jj * _n) + k], sum);
                         _z[(jj * _n) + (k + 1u)] =
                             d_internal_complex_matrix_less_product_ldbl(
                                 _z[(jj * _n) + (k + 1u)], sum,
@@ -1362,19 +1422,23 @@ d_internal_complex_matrix_schur_pure_ldbl(
                      (m > l) )
                 {
                     const struct dj_complex_ldbl one_less = d_complex_sub_ldbl(
-                        d_complex_make_ldbl((long double)1, (long double)0), t1);
+                        d_complex_make_ldbl((long double)1, (long double)0),
+                        t1);
                     const struct dj_complex_ldbl temp = d_complex_div_real_ldbl(
-                        one_less, d_internal_complex_matrix_abs_pure_ldbl(one_less));
-                    const struct dj_complex_ldbl ctemp = d_complex_conj_ldbl(temp);
+                        one_less,
+                        d_internal_complex_matrix_abs_pure_ldbl(one_less));
+                    const struct dj_complex_ldbl ctemp =
+                        d_complex_conj_ldbl(temp);
 
                     _h[((m + 1u) * _n) + m] =
-                        d_internal_complex_matrix_mul_ldbl(_h[((m + 1u) * _n) + m], ctemp);
+                        d_internal_complex_matrix_mul_ldbl(
+                            _h[((m + 1u) * _n) + m], ctemp);
 
                     if ((m + 2u) <= i)
                     {
                         _h[((m + 2u) * _n) + (m + 1u)] =
-                            d_internal_complex_matrix_mul_ldbl(_h[((m + 2u) * _n) + (m + 1u)],
-                                           temp);
+                            d_internal_complex_matrix_mul_ldbl(
+                                _h[((m + 2u) * _n) + (m + 1u)], temp);
                     }
 
                     for (jj = m; jj <= i; ++jj)
@@ -1388,13 +1452,13 @@ d_internal_complex_matrix_schur_pure_ldbl(
                                     1u, temp);
                             }
 
-                            d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + jj),
-                                                     jj - i1, _n, ctemp);
+                            d_internal_complex_matrix_turn_ldbl(
+                                _h + ((i1 * _n) + jj), jj - i1, _n, ctemp);
 
                             if (_z != NULL)
                             {
-                                d_internal_complex_matrix_turn_ldbl(_z + jj, _n, _n,
-                                                         ctemp);
+                                d_internal_complex_matrix_turn_ldbl(_z + jj, _n,
+                                                                    _n, ctemp);
                             }
                         }
                     }
@@ -1407,25 +1471,28 @@ d_internal_complex_matrix_schur_pure_ldbl(
 
                 if (temp0.part[1] != (long double)0)
                 {
-                    const long double rtemp = d_internal_complex_matrix_abs_pure_ldbl(temp0);
+                    const long double rtemp =
+                        d_internal_complex_matrix_abs_pure_ldbl(temp0);
                     const struct dj_complex_ldbl temp =
                         d_complex_div_real_ldbl(temp0, rtemp);
 
-                    _h[(i * _n) + (i - 1u)] = d_complex_make_ldbl(rtemp, (long double)0);
+                    _h[(i * _n) + (i - 1u)] =
+                        d_complex_make_ldbl(rtemp, (long double)0);
 
                     if (i2 > i)
                     {
-                        d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + (i + 1u)),
-                                                 i2 - i, 1u,
-                                                 d_complex_conj_ldbl(temp));
+                        d_internal_complex_matrix_turn_ldbl(
+                            _h + ((i * _n) + (i + 1u)), i2 - i, 1u,
+                            d_complex_conj_ldbl(temp));
                     }
 
-                    d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + i), i - i1,
-                                             _n, temp);
+                    d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + i),
+                                                        i - i1, _n, temp);
 
                     if (_z != NULL)
                     {
-                        d_internal_complex_matrix_turn_ldbl(_z + i, _n, _n, temp);
+                        d_internal_complex_matrix_turn_ldbl(_z + i, _n, _n,
+                                                            temp);
                     }
                 }
             }
@@ -1510,11 +1577,14 @@ d_internal_complex_matrix_schur_vectors_pure_ldbl(
         for (jj = ki; jj > 0u; --jj)
         {
             const size_t       jr    = jj - 1u;
-            struct dj_complex_ldbl c     = d_complex_sub_ldbl(_t[(jr * _n) + jr], w);
+            struct dj_complex_ldbl c     =
+                d_complex_sub_ldbl(_t[(jr * _n) + jr], w);
             struct dj_complex_ldbl xj    = _x[jr];
             long double                scale = (long double)1;
-            long double                cnorm = d_internal_complex_matrix_abs1_ldbl(c);
-            const long double          bnorm = d_internal_complex_matrix_abs1_ldbl(xj);
+            long double                cnorm =
+                d_internal_complex_matrix_abs1_ldbl(c);
+            const long double          bnorm =
+                d_internal_complex_matrix_abs1_ldbl(xj);
             long double                xnorm = (long double)0;
 
             // a divisor below smin: smin
@@ -1536,7 +1606,8 @@ d_internal_complex_matrix_schur_vectors_pure_ldbl(
                 }
             }
 
-            xj    = d_internal_complex_matrix_div_ldbl(d_complex_mul_real_ldbl(xj, scale), c);
+            xj    = d_internal_complex_matrix_div_ldbl(
+                d_complex_mul_real_ldbl(xj, scale), c);
             xnorm = d_internal_complex_matrix_abs1_ldbl(xj);
 
             // x scaled down where the update could overflow
@@ -1580,12 +1651,13 @@ d_internal_complex_matrix_schur_vectors_pure_ldbl(
             {
                 if (beta_zero)
                 {
-                    _vr[(r * _n) + ki] = d_complex_make_ldbl((long double)0, (long double)0);
+                    _vr[(r * _n) + ki] = d_complex_make_ldbl((long double)0,
+                                                             (long double)0);
                 }
                 else if (!beta_one)
                 {
-                    _vr[(r * _n) + ki] = d_internal_complex_matrix_mul_ldbl(beta,
-                                                        _vr[(r * _n) + ki]);
+                    _vr[(r * _n) + ki] = d_internal_complex_matrix_mul_ldbl(
+                        beta, _vr[(r * _n) + ki]);
                 }
             }
 
@@ -1597,7 +1669,8 @@ d_internal_complex_matrix_schur_vectors_pure_ldbl(
                 {
                     _vr[(r * _n) + ki] = d_complex_add_ldbl(
                         _vr[(r * _n) + ki],
-                        d_internal_complex_matrix_mul_ldbl(temp, _vr[(r * _n) + k]));
+                        d_internal_complex_matrix_mul_ldbl(temp,
+                                                           _vr[(r * _n) + k]));
                 }
             }
         }
@@ -1616,12 +1689,13 @@ d_internal_complex_matrix_schur_vectors_pure_ldbl(
                 }
             }
 
-            remax = (long double)1 / d_internal_complex_matrix_abs1_ldbl(_vr[(best * _n) + ki]);
+            remax = (long double)1 / d_internal_complex_matrix_abs1_ldbl(
+                _vr[(best * _n) + ki]);
 
             for (r = 0u; r < _n; ++r)
             {
                 _vr[(r * _n) + ki] = d_complex_mul_real_ldbl(_vr[(r * _n) + ki],
-                                                         remax);
+                                                             remax);
             }
         }
     }
@@ -1697,24 +1771,25 @@ d_internal_complex_matrix_unit_vectors_pure_ldbl(
 // d_internal_complex_matrix_eigensystem_pure_ldbl
 //   the eigenvalues of the complex n-by-n _a and, unless _vectors is NULL,
 // an eigenvector for each, as LAPACK's zgeev finds them, and decomp.h's
-// d_internal_decomp_eigensystem_pure_ldbl a real matrix's: _a scaled by a power of two to a
-// largest part in [1, 2), exactly; balanced (d_internal_complex_matrix_balance_pure_ldbl);
-// reduced to Hessenberg form (d_internal_complex_matrix_hessenberg_q_pure_ldbl); its complex
-// Schur form found by single-shift QR (d_internal_complex_matrix_schur_pure_ldbl), at most
-// _max_iter steps, _tol its deflation's tolerance (the epsilon where
-// smaller); and each eigenvector from the Schur form by back-substitution
-// (d_internal_complex_matrix_schur_vectors_pure_ldbl), back-transformed, of unit length with its
-// entry of largest modulus real and positive (the first among equals).
-// _values receives the eigenvalues, ascending by real part, then by
-// imaginary part, and column j of the row-major n-by-n _vectors the
-// eigenvector of _values[j]. _a is consumed; _work is complex scratch of n
+// d_internal_decomp_eigensystem_pure_ldbl a real matrix's: _a scaled by a power
+// of two to a largest part in [1, 2), exactly; balanced
+// (d_internal_complex_matrix_balance_pure_ldbl); reduced to Hessenberg form
+// (d_internal_complex_matrix_hessenberg_q_pure_ldbl); its complex Schur form
+// found by single-shift QR (d_internal_complex_matrix_schur_pure_ldbl), at most
+// _max_iter steps, _tol its deflation's tolerance (the epsilon where smaller);
+// and each eigenvector from the Schur form by back-substitution
+// (d_internal_complex_matrix_schur_vectors_pure_ldbl), back-transformed, of
+// unit length with its entry of largest modulus real and positive
+// (the first among equals). _values receives the eigenvalues, ascending by real
+// part, then by imaginary part, and column j of the row-major n-by-n _vectors
+// the eigenvector of _values[j]. _a is consumed; _work is complex scratch of n
 // (n + 1) entries, unused where _vectors is NULL; _rwork real scratch of 2 n
 // entries, or n where _vectors is NULL; _perm of n, unused where _vectors is
 // NULL. Returns whether every eigenvalue was found. If not, those found are
-// given and the rest the diagonal's entries, and every entry of _vectors is
-// a NaN; a NaN or an infinity in _a gives every eigenvalue and entry a NaN,
-// and returns false; the zero matrix has zero eigenvalues and the
-// identity's columns.
+// given and the rest the diagonal's entries, and every entry of _vectors is a
+// NaN; a NaN or an infinity in _a gives every eigenvalue and entry a NaN, and
+// returns false; the zero matrix has zero eigenvalues and the identity's
+// columns.
 D_MATH_FN_KERNEL bool
 d_internal_complex_matrix_eigensystem_pure_ldbl(
     struct dj_complex_ldbl* _a,
@@ -1731,7 +1806,8 @@ d_internal_complex_matrix_eigensystem_pure_ldbl(
     const struct dj_internal_decomp_scaling_ldbl sc =
         d_internal_complex_matrix_scaling_of_ldbl(_a, _n * _n);
     const struct dj_complex_ldbl not_a_number =
-        d_complex_make_ldbl(d_internal_math_nan_ldbl(), d_internal_math_nan_ldbl());
+        d_complex_make_ldbl(d_internal_math_nan_ldbl(),
+                            d_internal_math_nan_ldbl());
     long double*                scale     = _rwork;
     struct dj_complex_ldbl* z         = NULL;
     size_t              ilo       = 0u;
@@ -1780,7 +1856,9 @@ d_internal_complex_matrix_eigensystem_pure_ldbl(
                 for (k = 0u; k < _n; ++k)
                 {
                     _vectors[(i * _n) + k] =
-                        d_complex_make_ldbl((i == k) ? (long double)1 : (long double)0, (long double)0);
+                        d_complex_make_ldbl(
+                            (i == k) ? (long double)1 : (long double)0,
+                            (long double)0);
                 }
             }
         }
@@ -1801,7 +1879,8 @@ d_internal_complex_matrix_eigensystem_pure_ldbl(
         }
     }
 
-    d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, scale, &ilo, &ihi);
+    d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, scale, &ilo,
+                                                &ihi);
 
     // Q, then Z, from the identity
     if (_vectors != NULL)
@@ -1813,24 +1892,27 @@ d_internal_complex_matrix_eigensystem_pure_ldbl(
             for (k = 0u; k < _n; ++k)
             {
                 z[(i * _n) + k] =
-                    d_complex_make_ldbl((i == k) ? (long double)1 : (long double)0, (long double)0);
+                    d_complex_make_ldbl(
+                        (i == k) ? (long double)1 : (long double)0,
+                        (long double)0);
             }
         }
     }
 
     d_internal_complex_matrix_hessenberg_q_pure_ldbl(_a, _n, ilo, ihi, z);
 
-    converged = d_internal_complex_matrix_schur_pure_ldbl(_a, _n, ilo, ihi, z, _values, _max_iter,
-                                    _tol);
+    converged = d_internal_complex_matrix_schur_pure_ldbl(
+        _a, _n, ilo, ihi, z, _values, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
     {
         if (converged)
         {
-            d_internal_complex_matrix_schur_vectors_pure_ldbl(_a, _n, z, z + (_n * _n),
-                                        _rwork + _n);
-            d_complex_matrix_balance_back_ldbl(z, _n, _n, _perm, scale, ilo, ihi);
+            d_internal_complex_matrix_schur_vectors_pure_ldbl(
+                _a, _n, z, z + (_n * _n), _rwork + _n);
+            d_complex_matrix_balance_back_ldbl(z, _n, _n, _perm, scale, ilo,
+                                               ihi);
 
             for (i = 0u; i < (_n * _n); ++i)
             {
@@ -1902,7 +1984,7 @@ d_internal_complex_matrix_eigensystem_pure_ldbl(
 
 // d_internal_complex_matrix_abs_lib_ldbl
 //   |_z|, the modulus, by d_internal_decomp_hypot_ldbl: neither
-// overflowing nor underflowing on the way, the same bits in both forms.
+// overflowing nor underflowing on the way, the same bits in both bodies.
 D_MATH_FN_RT long double
 d_internal_complex_matrix_abs_lib_ldbl(
     struct dj_complex_ldbl _z
@@ -1937,7 +2019,7 @@ d_internal_complex_matrix_abs_ldbl(
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
-// in both forms; 0 for 0.
+// in both bodies; 0 for 0.
 D_MATH_FN_RT struct dj_complex_ldbl
 d_internal_complex_matrix_sqrt_lib_ldbl(
     struct dj_complex_ldbl _z
@@ -1969,7 +2051,8 @@ d_internal_complex_matrix_sqrt_lib_ldbl(
         {
             const long double ay = d_internal_math_abs_ldbl(y);
 
-            return d_complex_make_ldbl(ay / twot, (y < (long double)0) ? -t : t);
+            return d_complex_make_ldbl(ay / twot,
+                                       (y < (long double)0) ? -t : t);
         }
     }
 }
@@ -2126,7 +2209,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
             for (j = 0u; j <= l; ++j)
             {
                 if ( (i != j) &&
-                     (!d_internal_complex_matrix_is_zero_ldbl(_a[(i * _n) + j])) )
+                     (!d_internal_complex_matrix_is_zero_ldbl(
+                          _a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -2144,7 +2228,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
 
                 if (i != l)
                 {
-                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, i, l, k, l);
+                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, i, l,
+                                                                 k, l);
                 }
 
                 noconv = true;
@@ -2176,7 +2261,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
             for (i = k; i <= l; ++i)
             {
                 if ( (i != j) &&
-                     (!d_internal_complex_matrix_is_zero_ldbl(_a[(i * _n) + j])) )
+                     (!d_internal_complex_matrix_is_zero_ldbl(
+                          _a[(i * _n) + j])) )
                 {
                     canswap = false;
 
@@ -2194,7 +2280,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
 
                 if (j != k)
                 {
-                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, j, k, k, l);
+                    d_internal_complex_matrix_swap_isolated_ldbl(_a, _n, j, k,
+                                                                 k, l);
                 }
 
                 noconv = true;
@@ -2236,7 +2323,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
                 for (j = 1u; j <= l; ++j)
                 {
                     if (d_internal_complex_matrix_abs1_ldbl(_a[(j * _n) + i]) >
-                        d_internal_complex_matrix_abs1_ldbl(_a[(best * _n) + i]))
+                        d_internal_complex_matrix_abs1_ldbl(
+                            _a[(best * _n) + i]))
                     {
                         best = j;
                     }
@@ -2248,7 +2336,8 @@ d_internal_complex_matrix_balance_lib_ldbl(
                 for (j = k + 1u; j < _n; ++j)
                 {
                     if (d_internal_complex_matrix_abs1_ldbl(_a[(i * _n) + j]) >
-                        d_internal_complex_matrix_abs1_ldbl(_a[(i * _n) + best]))
+                        d_internal_complex_matrix_abs1_ldbl(
+                            _a[(i * _n) + best]))
                     {
                         best = j;
                     }
@@ -2385,17 +2474,20 @@ d_complex_matrix_balance_ldbl(
 )
 {
 #if D_MATH_OURS
-    d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo,
+                                                _ihi);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+        d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo,
+                                                    _ihi);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    d_internal_complex_matrix_balance_lib_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    d_internal_complex_matrix_balance_lib_ldbl(_a, _n, _perm, _scale, _ilo,
+                                               _ihi);
     return;
 #endif  // D_MATH_OURS
 }
@@ -2419,13 +2511,15 @@ d_internal_complex_matrix_reflector_lib_ldbl(
 {
     const long double safmin = LDBL_MIN / (LDBL_EPSILON / (long double)2);
     const long double rsafmn = (long double)1 / safmin;
-    long double       xnorm  = d_internal_decomp_cnorm_ldbl(_x, _count, _stride);
+    long double       xnorm  = d_internal_decomp_cnorm_ldbl(_x, _count,
+                                                            _stride);
     long double       alphr  = _alpha->part[0];
     long double       alphi  = _alpha->part[1];
     long double       beta   = (long double)0;
     size_t    knt    = 0u;
     size_t    i      = 0u;
-    struct dj_complex_ldbl tau = d_complex_make_ldbl((long double)0, (long double)0);
+    struct dj_complex_ldbl tau = d_complex_make_ldbl((long double)0,
+                                                     (long double)0);
 
     // x zero and alpha real: H = I
     if ( (xnorm == (long double)0) &&
@@ -2435,7 +2529,8 @@ d_internal_complex_matrix_reflector_lib_ldbl(
     }
 
     {
-        const long double h = d_internal_complex_matrix_hypot3_ldbl(alphr, alphi, xnorm);
+        const long double h =
+            d_internal_complex_matrix_hypot3_ldbl(alphr, alphi, xnorm);
 
         beta = (alphr < (long double)0) ? h : -h;
     }
@@ -2450,7 +2545,7 @@ d_internal_complex_matrix_reflector_lib_ldbl(
             for (i = 0u; i < _count; ++i)
             {
                 _x[i * _stride] = d_complex_mul_real_ldbl(_x[i * _stride],
-                                                      rsafmn);
+                                                          rsafmn);
             }
 
             beta  = beta * rsafmn;
@@ -2463,7 +2558,8 @@ d_internal_complex_matrix_reflector_lib_ldbl(
         xnorm = d_internal_decomp_cnorm_ldbl(_x, _count, _stride);
 
         {
-            const long double h = d_internal_complex_matrix_hypot3_ldbl(alphr, alphi, xnorm);
+            const long double h =
+                d_internal_complex_matrix_hypot3_ldbl(alphr, alphi, xnorm);
 
             beta = (alphr < (long double)0) ? h : -h;
         }
@@ -2480,7 +2576,8 @@ d_internal_complex_matrix_reflector_lib_ldbl(
 
         for (i = 0u; i < _count; ++i)
         {
-            _x[i * _stride] = d_internal_complex_matrix_mul_ldbl(rec, _x[i * _stride]);
+            _x[i * _stride] =
+                d_internal_complex_matrix_mul_ldbl(rec, _x[i * _stride]);
         }
     }
 
@@ -2509,15 +2606,18 @@ d_internal_complex_matrix_reflector_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_complex_matrix_reflector_pure_ldbl(_alpha, _x, _count, _stride);
+    return d_internal_complex_matrix_reflector_pure_ldbl(_alpha, _x, _count,
+                                                         _stride);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_complex_matrix_reflector_pure_ldbl(_alpha, _x, _count, _stride);
+        return d_internal_complex_matrix_reflector_pure_ldbl(_alpha, _x, _count,
+                                                             _stride);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_matrix_reflector_lib_ldbl(_alpha, _x, _count, _stride);
+    return d_internal_complex_matrix_reflector_lib_ldbl(_alpha, _x, _count,
+                                                        _stride);
 #endif  // D_MATH_OURS
 }
 
@@ -2552,11 +2652,11 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
     {
         const size_t             below = _ihi - i - 1u;
         struct dj_complex_ldbl       alpha = _h[((i + 1u) * _n) + i];
-        const struct dj_complex_ldbl tau   = d_internal_complex_matrix_reflector_ldbl(
-            &alpha,
-            _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
-            below,
-            _n);
+        const struct dj_complex_ldbl tau   =
+            d_internal_complex_matrix_reflector_ldbl(
+                &alpha,
+                _h + (((((i + 2u) < _n) ? (i + 2u) : (_n - 1u)) * _n) + i),
+                below, _n);
         const struct dj_complex_ldbl ctau  = d_complex_conj_ldbl(tau);
         size_t                   r     = 0u;
         size_t                   c     = 0u;
@@ -2573,8 +2673,9 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
 
                 for (c = i + 2u; c <= _ihi; ++c)
                 {
-                    w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(_h[(r * _n) + c],
-                                                         _h[(c * _n) + i]));
+                    w = d_complex_add_ldbl(
+                        w, d_internal_complex_matrix_mul_ldbl(
+                            _h[(r * _n) + c], _h[(c * _n) + i]));
                 }
 
                 {
@@ -2586,9 +2687,10 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        _h[(r * _n) + c] = d_internal_complex_matrix_less_product_ldbl(
-                            _h[(r * _n) + c], t,
-                            d_complex_conj_ldbl(_h[(c * _n) + i]));
+                        _h[(r * _n) + c] =
+                            d_internal_complex_matrix_less_product_ldbl(
+                                _h[(r * _n) + c], t,
+                                d_complex_conj_ldbl(_h[(c * _n) + i]));
                     }
                 }
             }
@@ -2600,22 +2702,25 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
 
                 for (r = i + 2u; r <= _ihi; ++r)
                 {
-                    w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(
-                                              d_complex_conj_ldbl(
-                                                  _h[(r * _n) + i]),
-                                              _h[(r * _n) + c]));
+                    w = d_complex_add_ldbl(w,
+                                           d_internal_complex_matrix_mul_ldbl(
+                                               d_complex_conj_ldbl(
+                                                   _h[(r * _n) + i]),
+                                               _h[(r * _n) + c]));
                 }
 
                 {
-                    const struct dj_complex_ldbl t = d_internal_complex_matrix_mul_ldbl(ctau, w);
+                    const struct dj_complex_ldbl t =
+                        d_internal_complex_matrix_mul_ldbl(ctau, w);
 
                     _h[((i + 1u) * _n) + c] =
                         d_complex_sub_ldbl(_h[((i + 1u) * _n) + c], t);
 
                     for (r = i + 2u; r <= _ihi; ++r)
                     {
-                        _h[(r * _n) + c] = d_internal_complex_matrix_less_product_ldbl(
-                            _h[(r * _n) + c], _h[(r * _n) + i], t);
+                        _h[(r * _n) + c] =
+                            d_internal_complex_matrix_less_product_ldbl(
+                                _h[(r * _n) + c], _h[(r * _n) + i], t);
                     }
                 }
             }
@@ -2629,9 +2734,10 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        w = d_complex_add_ldbl(w, d_internal_complex_matrix_mul_ldbl(
-                                                  _q[(r * _n) + c],
-                                                  _h[(c * _n) + i]));
+                        w = d_complex_add_ldbl(
+                            w, d_internal_complex_matrix_mul_ldbl(
+                                _q[(r * _n) + c],
+                                _h[(c * _n) + i]));
                     }
 
                     {
@@ -2656,7 +2762,8 @@ d_internal_complex_matrix_hessenberg_q_lib_ldbl(
         // the reflector's vector, kept below the subdiagonal until now
         for (r = i + 2u; r <= _ihi; ++r)
         {
-            _h[(r * _n) + i] = d_complex_make_ldbl((long double)0, (long double)0);
+            _h[(r * _n) + i] = d_complex_make_ldbl((long double)0,
+                                                   (long double)0);
         }
     }
 
@@ -2684,7 +2791,8 @@ d_complex_matrix_hessenberg_q_ldbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_complex_matrix_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi, _q);
+        d_internal_complex_matrix_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi,
+                                                         _q);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -2727,7 +2835,8 @@ d_internal_complex_matrix_schur_lib_ldbl(
     const long double    ulp    = LDBL_EPSILON;
     const long double    tol    = (_tol > ulp) ? _tol : ulp;
     const bool   wantt  = (_z != NULL);
-    const struct dj_complex_ldbl zero = d_complex_make_ldbl((long double)0, (long double)0);
+    const struct dj_complex_ldbl zero = d_complex_make_ldbl((long double)0,
+                                                            (long double)0);
     size_t       nh     = 0u;
     long double          smlnum = (long double)0;
     size_t       i1     = 0u;
@@ -2786,19 +2895,21 @@ d_internal_complex_matrix_schur_lib_ldbl(
             if (h.part[1] != (long double)0)
             {
                 const struct dj_complex_ldbl s1 =
-                    d_complex_div_real_ldbl(h, d_internal_complex_matrix_abs1_ldbl(h));
+                    d_complex_div_real_ldbl(
+                        h, d_internal_complex_matrix_abs1_ldbl(h));
                 const struct dj_complex_ldbl sc =
                     d_complex_div_real_ldbl(d_complex_conj_ldbl(s1),
                                         d_internal_complex_matrix_abs_ldbl(s1));
                 const size_t last = (jhi < (i + 1u)) ? jhi : (i + 1u);
 
                 _h[(i * _n) + (i - 1u)] =
-                    d_complex_make_ldbl(d_internal_complex_matrix_abs_ldbl(h), (long double)0);
-                d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + i), (jhi - i) + 1u,
-                                         1u, sc);
+                    d_complex_make_ldbl(d_internal_complex_matrix_abs_ldbl(h),
+                                        (long double)0);
+                d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + i),
+                                                    (jhi - i) + 1u, 1u, sc);
                 d_internal_complex_matrix_turn_ldbl(_h + ((jlo * _n) + i),
-                                         (last - jlo) + 1u, _n,
-                                         d_complex_conj_ldbl(sc));
+                                                    (last - jlo) + 1u, _n,
+                                                    d_complex_conj_ldbl(sc));
 
                 if (_z != NULL)
                 {
@@ -2830,8 +2941,10 @@ d_internal_complex_matrix_schur_lib_ldbl(
         for (;;)
         {
             size_t             m = 0u;
-            struct dj_complex_ldbl v[2] = { { { (long double)0, (long double)0 } },
-                                        { { (long double)0, (long double)0 } } };
+            struct dj_complex_ldbl v[2] = { { { (long double)0,
+                                                (long double)0 } },
+                                        { { (long double)0,
+                                            (long double)0 } } };
             struct dj_complex_ldbl t    = zero;
 
             // the lowest negligible subdiagonal entry
@@ -2871,24 +2984,28 @@ d_internal_complex_matrix_schur_lib_ldbl(
                 }
 
                 {
-                    const long double sub   = d_internal_math_abs_ldbl(hk.part[0]);
+                    const long double sub   =
+                        d_internal_math_abs_ldbl(hk.part[0]);
                     const long double bound = tol * tst;
 
                     // Ahues and Kressner's test
                     if (sub <= bound)
                     {
-                        const long double e1   = d_internal_complex_matrix_abs1_ldbl(hk);
-                        const long double e2   = d_internal_complex_matrix_abs1_ldbl(
-                                             _h[((k - 1u) * _n) + k]);
+                        const long double e1   =
+                            d_internal_complex_matrix_abs1_ldbl(hk);
+                        const long double e2   =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                _h[((k - 1u) * _n) + k]);
                         const long double ab   = (e1 > e2) ? e1 : e2;
                         const long double ba   = (e1 > e2) ? e2 : e1;
-                        const long double hkk  = d_internal_complex_matrix_abs1_ldbl(
-                                             _h[(k * _n) + k]);
-                        const long double ad   = d_internal_complex_matrix_abs1_ldbl(
-                                             d_complex_sub_ldbl(
-                                                 _h[((k - 1u) * _n) +
-                                                    (k - 1u)],
-                                                 _h[(k * _n) + k]));
+                        const long double hkk  =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                _h[(k * _n) + k]);
+                        const long double ad   =
+                            d_internal_complex_matrix_abs1_ldbl(
+                                d_complex_sub_ldbl(
+                                    _h[((k - 1u) * _n) + (k - 1u)],
+                                    _h[(k * _n) + k]));
                         const long double aa   = (hkk > ad) ? hkk : ad;
                         const long double bb   = (hkk > ad) ? ad : hkk;
                         const long double s    = aa + ab;
@@ -2897,7 +3014,8 @@ d_internal_complex_matrix_schur_lib_ldbl(
                         const long double r2   = aa / s;
                         const long double p    = bb * r2;
                         const long double rhs1 = tol * p;
-                        const long double rhs  = (smlnum > rhs1) ? smlnum : rhs1;
+                        const long double rhs  = (smlnum > rhs1) ?
+                                                 smlnum : rhs1;
 
                         if (lhs <= rhs)
                         {
@@ -2960,9 +3078,12 @@ d_internal_complex_matrix_schur_lib_ldbl(
             // Wilkinson's
             else
             {
-                const struct dj_complex_ldbl u = d_internal_complex_matrix_mul_ldbl(
-                    d_internal_complex_matrix_sqrt_ldbl(_h[((i - 1u) * _n) + i]),
-                    d_internal_complex_matrix_sqrt_ldbl(_h[(i * _n) + (i - 1u)]));
+                const struct dj_complex_ldbl u =
+                    d_internal_complex_matrix_mul_ldbl(
+                        d_internal_complex_matrix_sqrt_ldbl(
+                            _h[((i - 1u) * _n) + i]),
+                        d_internal_complex_matrix_sqrt_ldbl(
+                            _h[(i * _n) + (i - 1u)]));
                 long double s = d_internal_complex_matrix_abs1_ldbl(u);
 
                 t = _h[(i * _n) + i];
@@ -2972,16 +3093,20 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     const struct dj_complex_ldbl x = d_complex_mul_real_ldbl(
                         d_complex_sub_ldbl(_h[((i - 1u) * _n) + (i - 1u)], t),
                         (long double)0.5);
-                    const long double sx = d_internal_complex_matrix_abs1_ldbl(x);
+                    const long double sx =
+                        d_internal_complex_matrix_abs1_ldbl(x);
                     struct dj_complex_ldbl y = zero;
 
                     s = (s > sx) ? s : sx;
 
                     {
-                        const struct dj_complex_ldbl xs = d_complex_div_real_ldbl(x, s);
-                        const struct dj_complex_ldbl us = d_complex_div_real_ldbl(u, s);
+                        const struct dj_complex_ldbl xs =
+                            d_complex_div_real_ldbl(x, s);
+                        const struct dj_complex_ldbl us =
+                            d_complex_div_real_ldbl(u, s);
                         const struct dj_complex_ldbl sq = d_complex_add_ldbl(
-                            d_internal_complex_matrix_mul_ldbl(xs, xs), d_internal_complex_matrix_mul_ldbl(us, us));
+                            d_internal_complex_matrix_mul_ldbl(xs, xs),
+                            d_internal_complex_matrix_mul_ldbl(us, us));
 
                         y = d_complex_mul_real_ldbl(
                             d_internal_complex_matrix_sqrt_ldbl(sq), s);
@@ -2990,7 +3115,8 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     // y's sign: the root nearer x
                     if (sx > (long double)0)
                     {
-                        const struct dj_complex_ldbl xn = d_complex_div_real_ldbl(x, sx);
+                        const struct dj_complex_ldbl xn =
+                            d_complex_div_real_ldbl(x, sx);
                         const long double p1  = xn.part[0] * y.part[0];
                         const long double p2  = xn.part[1] * y.part[1];
                         const long double dot = p1 + p2;
@@ -3002,7 +3128,8 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     }
 
                     t = d_internal_complex_matrix_less_product_ldbl(
-                        t, u, d_internal_complex_matrix_div_ldbl(u, d_complex_add_ldbl(x, y)));
+                        t, u, d_internal_complex_matrix_div_ldbl(
+                            u, d_complex_add_ldbl(x, y)));
                 }
             }
 
@@ -3010,14 +3137,18 @@ d_internal_complex_matrix_schur_lib_ldbl(
             for (m = i - 1u; m > l; --m)
             {
                 const struct dj_complex_ldbl h11  = _h[(m * _n) + m];
-                const struct dj_complex_ldbl h22  = _h[((m + 1u) * _n) + (m + 1u)];
+                const struct dj_complex_ldbl h22  =
+                    _h[((m + 1u) * _n) + (m + 1u)];
                 struct dj_complex_ldbl       h11s = d_complex_sub_ldbl(h11, t);
-                long double                      h21  = _h[((m + 1u) * _n) + m].part[0];
-                const long double                h10  = _h[(m * _n) + (m - 1u)].part[0];
+                long double                      h21  =
+                    _h[((m + 1u) * _n) + m].part[0];
+                const long double                h10  =
+                    _h[(m * _n) + (m - 1u)].part[0];
                 long double                      s    = (long double)0;
 
                 {
-                    const long double a1 = d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double a1 =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
                     const long double a2 = d_internal_math_abs_ldbl(h21);
 
                     s = a1 + a2;
@@ -3032,9 +3163,12 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     const long double a10 = d_internal_math_abs_ldbl(h10);
                     const long double a21 = d_internal_math_abs_ldbl(h21);
                     const long double lhs = a10 * a21;
-                    const long double e1  = d_internal_complex_matrix_abs1_ldbl(h11s);
-                    const long double e2  = d_internal_complex_matrix_abs1_ldbl(h11);
-                    const long double e3  = d_internal_complex_matrix_abs1_ldbl(h22);
+                    const long double e1  =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double e2  =
+                        d_internal_complex_matrix_abs1_ldbl(h11);
+                    const long double e3  =
+                        d_internal_complex_matrix_abs1_ldbl(h22);
                     const long double e23 = e2 + e3;
                     const long double p   = e1 * e23;
                     const long double rhs = ulp * p;
@@ -3052,11 +3186,13 @@ d_internal_complex_matrix_schur_lib_ldbl(
             {
                 const struct dj_complex_ldbl h11  = _h[(l * _n) + l];
                 struct dj_complex_ldbl       h11s = d_complex_sub_ldbl(h11, t);
-                long double                      h21  = _h[((l + 1u) * _n) + l].part[0];
+                long double                      h21  =
+                    _h[((l + 1u) * _n) + l].part[0];
                 long double                      s    = (long double)0;
 
                 {
-                    const long double a1 = d_internal_complex_matrix_abs1_ldbl(h11s);
+                    const long double a1 =
+                        d_internal_complex_matrix_abs1_ldbl(h11s);
                     const long double a2 = d_internal_math_abs_ldbl(h21);
 
                     s = a1 + a2;
@@ -3084,7 +3220,8 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     v[1] = _h[((k + 1u) * _n) + (k - 1u)];
                 }
 
-                t1 = d_internal_complex_matrix_reflector_ldbl(&v[0], &v[1], 1u, 1u);
+                t1 = d_internal_complex_matrix_reflector_ldbl(&v[0], &v[1], 1u,
+                                                              1u);
 
                 if (k > m)
                 {
@@ -3099,24 +3236,29 @@ d_internal_complex_matrix_schur_lib_ldbl(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                        d_internal_complex_matrix_mul_ldbl(d_complex_conj_ldbl(t1),
-                                       _h[(k * _n) + jj]),
+                        d_internal_complex_matrix_mul_ldbl(
+                            d_complex_conj_ldbl(t1), _h[(k * _n) + jj]),
                         d_complex_mul_real_ldbl(_h[((k + 1u) * _n) + jj], t2));
 
-                    _h[(k * _n) + jj] = d_complex_sub_ldbl(_h[(k * _n) + jj], sum);
-                    _h[((k + 1u) * _n) + jj] = d_internal_complex_matrix_less_product_ldbl(
-                        _h[((k + 1u) * _n) + jj], sum, v2);
+                    _h[(k * _n) + jj] = d_complex_sub_ldbl(_h[(k * _n) + jj],
+                                                           sum);
+                    _h[((k + 1u) * _n) + jj] =
+                        d_internal_complex_matrix_less_product_ldbl(
+                            _h[((k + 1u) * _n) + jj], sum, v2);
                 }
 
                 // from the right: rows i1 to min(k + 2, i)
                 for (jj = i1; jj <= last; ++jj)
                 {
                     const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                        d_internal_complex_matrix_mul_ldbl(t1, _h[(jj * _n) + k]),
+                        d_internal_complex_matrix_mul_ldbl(t1,
+                                                           _h[(jj * _n) + k]),
                         d_complex_mul_real_ldbl(_h[(jj * _n) + (k + 1u)], t2));
 
-                    _h[(jj * _n) + k] = d_complex_sub_ldbl(_h[(jj * _n) + k], sum);
-                    _h[(jj * _n) + (k + 1u)] = d_internal_complex_matrix_less_product_ldbl(
+                    _h[(jj * _n) + k] = d_complex_sub_ldbl(_h[(jj * _n) + k],
+                                                           sum);
+                    _h[(jj * _n) + (k + 1u)] =
+                        d_internal_complex_matrix_less_product_ldbl(
                         _h[(jj * _n) + (k + 1u)], sum, d_complex_conj_ldbl(v2));
                 }
 
@@ -3126,11 +3268,13 @@ d_internal_complex_matrix_schur_lib_ldbl(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         const struct dj_complex_ldbl sum = d_complex_add_ldbl(
-                            d_internal_complex_matrix_mul_ldbl(t1, _z[(jj * _n) + k]),
-                            d_complex_mul_real_ldbl(_z[(jj * _n) + (k + 1u)], t2));
+                            d_internal_complex_matrix_mul_ldbl(
+                                t1, _z[(jj * _n) + k]),
+                            d_complex_mul_real_ldbl(_z[(jj * _n) + (k + 1u)],
+                                                    t2));
 
-                        _z[(jj * _n) + k] = d_complex_sub_ldbl(_z[(jj * _n) + k],
-                                                           sum);
+                        _z[(jj * _n) + k] =
+                            d_complex_sub_ldbl(_z[(jj * _n) + k], sum);
                         _z[(jj * _n) + (k + 1u)] =
                             d_internal_complex_matrix_less_product_ldbl(
                                 _z[(jj * _n) + (k + 1u)], sum,
@@ -3143,19 +3287,22 @@ d_internal_complex_matrix_schur_lib_ldbl(
                      (m > l) )
                 {
                     const struct dj_complex_ldbl one_less = d_complex_sub_ldbl(
-                        d_complex_make_ldbl((long double)1, (long double)0), t1);
+                        d_complex_make_ldbl((long double)1, (long double)0),
+                        t1);
                     const struct dj_complex_ldbl temp = d_complex_div_real_ldbl(
                         one_less, d_internal_complex_matrix_abs_ldbl(one_less));
-                    const struct dj_complex_ldbl ctemp = d_complex_conj_ldbl(temp);
+                    const struct dj_complex_ldbl ctemp =
+                        d_complex_conj_ldbl(temp);
 
                     _h[((m + 1u) * _n) + m] =
-                        d_internal_complex_matrix_mul_ldbl(_h[((m + 1u) * _n) + m], ctemp);
+                        d_internal_complex_matrix_mul_ldbl(
+                            _h[((m + 1u) * _n) + m], ctemp);
 
                     if ((m + 2u) <= i)
                     {
                         _h[((m + 2u) * _n) + (m + 1u)] =
-                            d_internal_complex_matrix_mul_ldbl(_h[((m + 2u) * _n) + (m + 1u)],
-                                           temp);
+                            d_internal_complex_matrix_mul_ldbl(
+                                _h[((m + 2u) * _n) + (m + 1u)], temp);
                     }
 
                     for (jj = m; jj <= i; ++jj)
@@ -3169,13 +3316,13 @@ d_internal_complex_matrix_schur_lib_ldbl(
                                     1u, temp);
                             }
 
-                            d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + jj),
-                                                     jj - i1, _n, ctemp);
+                            d_internal_complex_matrix_turn_ldbl(
+                                _h + ((i1 * _n) + jj), jj - i1, _n, ctemp);
 
                             if (_z != NULL)
                             {
-                                d_internal_complex_matrix_turn_ldbl(_z + jj, _n, _n,
-                                                         ctemp);
+                                d_internal_complex_matrix_turn_ldbl(_z + jj, _n,
+                                                                    _n, ctemp);
                             }
                         }
                     }
@@ -3188,25 +3335,28 @@ d_internal_complex_matrix_schur_lib_ldbl(
 
                 if (temp0.part[1] != (long double)0)
                 {
-                    const long double rtemp = d_internal_complex_matrix_abs_ldbl(temp0);
+                    const long double rtemp =
+                        d_internal_complex_matrix_abs_ldbl(temp0);
                     const struct dj_complex_ldbl temp =
                         d_complex_div_real_ldbl(temp0, rtemp);
 
-                    _h[(i * _n) + (i - 1u)] = d_complex_make_ldbl(rtemp, (long double)0);
+                    _h[(i * _n) + (i - 1u)] =
+                        d_complex_make_ldbl(rtemp, (long double)0);
 
                     if (i2 > i)
                     {
-                        d_internal_complex_matrix_turn_ldbl(_h + ((i * _n) + (i + 1u)),
-                                                 i2 - i, 1u,
-                                                 d_complex_conj_ldbl(temp));
+                        d_internal_complex_matrix_turn_ldbl(
+                            _h + ((i * _n) + (i + 1u)), i2 - i, 1u,
+                            d_complex_conj_ldbl(temp));
                     }
 
-                    d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + i), i - i1,
-                                             _n, temp);
+                    d_internal_complex_matrix_turn_ldbl(_h + ((i1 * _n) + i),
+                                                        i - i1, _n, temp);
 
                     if (_z != NULL)
                     {
-                        d_internal_complex_matrix_turn_ldbl(_z + i, _n, _n, temp);
+                        d_internal_complex_matrix_turn_ldbl(_z + i, _n, _n,
+                                                            temp);
                     }
                 }
             }
@@ -3239,15 +3389,18 @@ d_complex_matrix_schur_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_complex_matrix_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_complex_matrix_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z,
+                                                     _values, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_complex_matrix_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+        return d_internal_complex_matrix_schur_pure_ldbl(
+            _h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_matrix_schur_lib_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_complex_matrix_schur_lib_ldbl(_h, _n, _ilo, _ihi, _z,
+                                                    _values, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3321,11 +3474,14 @@ d_internal_complex_matrix_schur_vectors_lib_ldbl(
         for (jj = ki; jj > 0u; --jj)
         {
             const size_t       jr    = jj - 1u;
-            struct dj_complex_ldbl c     = d_complex_sub_ldbl(_t[(jr * _n) + jr], w);
+            struct dj_complex_ldbl c     =
+                d_complex_sub_ldbl(_t[(jr * _n) + jr], w);
             struct dj_complex_ldbl xj    = _x[jr];
             long double                scale = (long double)1;
-            long double                cnorm = d_internal_complex_matrix_abs1_ldbl(c);
-            const long double          bnorm = d_internal_complex_matrix_abs1_ldbl(xj);
+            long double                cnorm =
+                d_internal_complex_matrix_abs1_ldbl(c);
+            const long double          bnorm =
+                d_internal_complex_matrix_abs1_ldbl(xj);
             long double                xnorm = (long double)0;
 
             // a divisor below smin: smin
@@ -3347,7 +3503,8 @@ d_internal_complex_matrix_schur_vectors_lib_ldbl(
                 }
             }
 
-            xj    = d_internal_complex_matrix_div_ldbl(d_complex_mul_real_ldbl(xj, scale), c);
+            xj    = d_internal_complex_matrix_div_ldbl(
+                d_complex_mul_real_ldbl(xj, scale), c);
             xnorm = d_internal_complex_matrix_abs1_ldbl(xj);
 
             // x scaled down where the update could overflow
@@ -3391,12 +3548,13 @@ d_internal_complex_matrix_schur_vectors_lib_ldbl(
             {
                 if (beta_zero)
                 {
-                    _vr[(r * _n) + ki] = d_complex_make_ldbl((long double)0, (long double)0);
+                    _vr[(r * _n) + ki] = d_complex_make_ldbl((long double)0,
+                                                             (long double)0);
                 }
                 else if (!beta_one)
                 {
-                    _vr[(r * _n) + ki] = d_internal_complex_matrix_mul_ldbl(beta,
-                                                        _vr[(r * _n) + ki]);
+                    _vr[(r * _n) + ki] = d_internal_complex_matrix_mul_ldbl(
+                        beta, _vr[(r * _n) + ki]);
                 }
             }
 
@@ -3408,7 +3566,8 @@ d_internal_complex_matrix_schur_vectors_lib_ldbl(
                 {
                     _vr[(r * _n) + ki] = d_complex_add_ldbl(
                         _vr[(r * _n) + ki],
-                        d_internal_complex_matrix_mul_ldbl(temp, _vr[(r * _n) + k]));
+                        d_internal_complex_matrix_mul_ldbl(temp,
+                                                           _vr[(r * _n) + k]));
                 }
             }
         }
@@ -3427,12 +3586,13 @@ d_internal_complex_matrix_schur_vectors_lib_ldbl(
                 }
             }
 
-            remax = (long double)1 / d_internal_complex_matrix_abs1_ldbl(_vr[(best * _n) + ki]);
+            remax = (long double)1 / d_internal_complex_matrix_abs1_ldbl(
+                _vr[(best * _n) + ki]);
 
             for (r = 0u; r < _n; ++r)
             {
                 _vr[(r * _n) + ki] = d_complex_mul_real_ldbl(_vr[(r * _n) + ki],
-                                                         remax);
+                                                             remax);
             }
         }
     }
@@ -3461,7 +3621,8 @@ d_complex_matrix_schur_vectors_ldbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_complex_matrix_schur_vectors_pure_ldbl(_t, _n, _vr, _x, _norms);
+        d_internal_complex_matrix_schur_vectors_pure_ldbl(_t, _n, _vr, _x,
+                                                          _norms);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -3571,18 +3732,17 @@ d_internal_complex_matrix_unit_vectors_ldbl(
 // Schur form found by single-shift QR (d_complex_matrix_schur_ldbl), at most
 // _max_iter steps, _tol its deflation's tolerance (the epsilon where
 // smaller); and each eigenvector from the Schur form by back-substitution
-// (d_complex_matrix_schur_vectors_ldbl), back-transformed, of unit length with its
-// entry of largest modulus real and positive (the first among equals).
-// _values receives the eigenvalues, ascending by real part, then by
-// imaginary part, and column j of the row-major n-by-n _vectors the
-// eigenvector of _values[j]. _a is consumed; _work is complex scratch of n
-// (n + 1) entries, unused where _vectors is NULL; _rwork real scratch of 2 n
-// entries, or n where _vectors is NULL; _perm of n, unused where _vectors is
-// NULL. Returns whether every eigenvalue was found. If not, those found are
-// given and the rest the diagonal's entries, and every entry of _vectors is
-// a NaN; a NaN or an infinity in _a gives every eigenvalue and entry a NaN,
-// and returns false; the zero matrix has zero eigenvalues and the
-// identity's columns.
+// (d_complex_matrix_schur_vectors_ldbl), back-transformed, of unit length with
+// its entry of largest modulus real and positive (the first among equals).
+// _values receives the eigenvalues, ascending by real part, then by imaginary
+// part, and column j of the row-major n-by-n _vectors the eigenvector of
+// _values[j]. _a is consumed; _work is complex scratch of n (n + 1) entries,
+// unused where _vectors is NULL; _rwork real scratch of 2 n entries, or n where
+// _vectors is NULL; _perm of n, unused where _vectors is NULL. Returns whether
+// every eigenvalue was found. If not, those found are given and the rest the
+// diagonal's entries, and every entry of _vectors is a NaN; a NaN or an
+// infinity in _a gives every eigenvalue and entry a NaN, and returns false; the
+// zero matrix has zero eigenvalues and the identity's columns.
 D_MATH_FN_KERNEL_RT bool
 d_internal_complex_matrix_eigensystem_lib_ldbl(
     struct dj_complex_ldbl* _a,
@@ -3599,7 +3759,8 @@ d_internal_complex_matrix_eigensystem_lib_ldbl(
     const struct dj_internal_decomp_scaling_ldbl sc =
         d_internal_complex_matrix_scaling_of_ldbl(_a, _n * _n);
     const struct dj_complex_ldbl not_a_number =
-        d_complex_make_ldbl(d_internal_math_nan_ldbl(), d_internal_math_nan_ldbl());
+        d_complex_make_ldbl(d_internal_math_nan_ldbl(),
+                            d_internal_math_nan_ldbl());
     long double*                scale     = _rwork;
     struct dj_complex_ldbl* z         = NULL;
     size_t              ilo       = 0u;
@@ -3648,7 +3809,9 @@ d_internal_complex_matrix_eigensystem_lib_ldbl(
                 for (k = 0u; k < _n; ++k)
                 {
                     _vectors[(i * _n) + k] =
-                        d_complex_make_ldbl((i == k) ? (long double)1 : (long double)0, (long double)0);
+                        d_complex_make_ldbl(
+                            (i == k) ? (long double)1 : (long double)0,
+                            (long double)0);
                 }
             }
         }
@@ -3681,15 +3844,17 @@ d_internal_complex_matrix_eigensystem_lib_ldbl(
             for (k = 0u; k < _n; ++k)
             {
                 z[(i * _n) + k] =
-                    d_complex_make_ldbl((i == k) ? (long double)1 : (long double)0, (long double)0);
+                    d_complex_make_ldbl(
+                        (i == k) ? (long double)1 : (long double)0,
+                        (long double)0);
             }
         }
     }
 
     d_complex_matrix_hessenberg_q_ldbl(_a, _n, ilo, ihi, z);
 
-    converged = d_complex_matrix_schur_ldbl(_a, _n, ilo, ihi, z, _values, _max_iter,
-                                    _tol);
+    converged = d_complex_matrix_schur_ldbl(_a, _n, ilo, ihi, z, _values,
+                                            _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -3697,8 +3862,9 @@ d_internal_complex_matrix_eigensystem_lib_ldbl(
         if (converged)
         {
             d_complex_matrix_schur_vectors_ldbl(_a, _n, z, z + (_n * _n),
-                                        _rwork + _n);
-            d_complex_matrix_balance_back_ldbl(z, _n, _n, _perm, scale, ilo, ihi);
+                                                _rwork + _n);
+            d_complex_matrix_balance_back_ldbl(z, _n, _n, _perm, scale, ilo,
+                                               ihi);
 
             for (i = 0u; i < (_n * _n); ++i)
             {
@@ -3787,15 +3953,18 @@ d_complex_matrix_eigensystem_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_complex_matrix_eigensystem_pure_ldbl(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+    return d_internal_complex_matrix_eigensystem_pure_ldbl(
+        _a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_complex_matrix_eigensystem_pure_ldbl(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+        return d_internal_complex_matrix_eigensystem_pure_ldbl(
+            _a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_matrix_eigensystem_lib_ldbl(_a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
+    return d_internal_complex_matrix_eigensystem_lib_ldbl(
+        _a, _n, _values, _vectors, _work, _rwork, _perm, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 

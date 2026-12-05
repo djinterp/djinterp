@@ -9,8 +9,8 @@
 *
 *   A point here is a caller's array; the faces' point type is
 * linalg::vector, whose storage it is. What needs a root, a sine or an
-* arc-tangent comes twice, as the elementary functions do: the _c form a
-* constant expression from C++14, the plain one on the C library's. The
+* arc-tangent has two bodies, as the elementary functions do: the pure body a
+* constant expression from C++14, the library one on the C library's. The
 * angles' canonical forms are exact, so one form serves.
 *
 *   Its text is in 4 parts, each a header that stands alone, included
@@ -26,15 +26,20 @@
 *
 * OPTIONS
 * -------
-*   None: each function that needs a root, a sine or an arc-tangent comes as a
-* _c form and a plain one, and in C++ an _auto form that from C++20 takes the
-* _c one in a constant expression; the choice is the name's.
+*   None: each function that needs a root, a sine or an arc-tangent has a pure
+* body and a library one, the program's configuration picking which its name
+* calls, and in C++ an _auto form that from C++20 takes the pure one in a
+* constant expression.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98; its pure bodies and kernels are constant expressions
+* from C++14 (math_common.h's D_MATH_FN).
 *
 *
 * path:      /inc/djinterp/modules/math/c/coord.h

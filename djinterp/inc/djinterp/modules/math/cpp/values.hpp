@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/math/cpp/values.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.04
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -61,11 +61,10 @@ TABLE OF CONTENTS
 #include "./expression.hpp"            // expressions
 #include "./interval/interval.hpp"     // is_interval
 // re_std
-#include "../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                     // sequence
-#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_
-                                                                     // index_
-                                                                     // sequence
+// index_sequence
+#include "../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+#include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 
 
 NS_DJINTERP

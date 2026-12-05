@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_five_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -96,12 +96,18 @@ namespace
 #include <limits>   // std::numeric_limits
 #include <string>   // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"        // d_math_steps_ldbl
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"   // the kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"  // the tables
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"     // the decimals
-#include "./math_tests_expr_five_refs.h"                                      // the references
+// d_math_steps_ldbl
+#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"
+// the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
+// the tables
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// the decimals
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/token.hpp"
+// the references
+#include "./math_tests_expr_five_refs.h"
 
 namespace m = djinterp::math;
 

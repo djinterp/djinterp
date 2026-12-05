@@ -1640,9 +1640,10 @@ d_math_sincos_c_dbl(
 
 // 3.5    sin and cos
 //------------------------------------------------------------------------------
-// The plain double sine and cosine are sin_c and cos_c, as ruling 12 has it
-// once a function is within about twice the C library's time (chunk 71);
-// where double is evaluated wider than double, the C library's, as exp's.
+// The double sine's and cosine's library bodies are sin_c and cos_c, as
+// ruling 12 has it once a function is within about twice the C library's
+// time (chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated
+// wider than double, the C library's, as exp's.
 
 D_MATH_FN_RT double
 d_math_sin_dbl(
@@ -1707,14 +1708,14 @@ def circular():
         "as exp_c does.",
         "  sin_c and cos_c are the double nearest sin x and cos x at every finite",
         "x, on that reduction: a first phase in pairs of doubles from a table,",
-        "within 2^-67.28, and a last in fixed point where it cannot round",
-        "(chunk 71); sincos_c gives both from one reduction. The plain sin and",
-        "cos are they, as ruling 12 has it, but on the x87, where they are the C",
-        "library's and sin_c and cos_c take the last phase alone. The double",
-        "sine and cosine are this header's, not elementary.h's: the reduction's",
-        "headers include elementary.h.",
+        "within 2^-67.28, and a last in fixed point where it cannot round (chunk",
+        "71); sincos_c gives both from one reduction. sin and cos call them, as",
+        "ruling 12 has it, but where D_CFG_MATH_LIBRARY is 1, and on the x87,",
+        "where they call the C library's and sin_c and cos_c take the last phase",
+        "alone. The double sine and cosine are this header's, not elementary.h's:",
+        "the reduction's headers include elementary.h.",
     ]
-    text = banner("circular.h", lines, "2026.11.27", "2026.11.29")
+    text = banner("circular.h", lines, "2026.11.27", "2026.12.03")
     text += "\n" + CIRCULAR_HEAD
     body = CIRCULAR_BODY + CIRCULAR_SINCOS
     for key, value in zip(("P1", "P2", "P3"), circ_near_parts()):

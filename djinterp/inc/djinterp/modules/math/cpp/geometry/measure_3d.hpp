@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/measure_3d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
-#include "./geometry_common.hpp"                  // the traits, aabb,
-                                                  // integrate_simpson
+// the traits, aabb, integrate_simpson
+#include "./geometry_common.hpp"
 #include "./named_3d.hpp"                         // sphere, box, cylinder
 #include "./solid.hpp"                            // the solids
 #include "./surface.hpp"                          // the surfaces

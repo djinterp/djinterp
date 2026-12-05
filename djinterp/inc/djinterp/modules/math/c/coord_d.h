@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/coord_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -193,8 +193,8 @@ d_coord_spherical_canonicalize_dbl(
 
 // 2.2    Conversions, distances, measures
 //------------------------------------------------------------------------------
-// Each needs a root or a sine, and comes twice: the pure form a constant
-// expression from C++14, the plain one on the C library's.
+// Each needs a root or a sine, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's.
 
 // d_internal_coord_polar_to_cartesian_pure_dbl
 //   _out = (r cos theta, r sin theta).

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/exponential_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../config/c/cfg_exponential.h"                     // D_CFG_MATH_*_FAST
+#include "../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_kernels.h"
 
@@ -642,9 +642,9 @@ d_math_log1p_f(
 // expm1_pure is e^x - 1 in pure arithmetic, a constant expression from C++14:
 // the kernel's pair (section 1.5) rounded once to the family. Below 2^-P in
 // magnitude a value is its own, the zeros among them; past (P + 2) ln 2 it
-// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is -1,
-// -inf among them; NaN gives NaN. expm1 is the C library's; C++ before C++11
-// has none, and there expm1 is expm1_pure.
+// is exp_pure's, the overflow and +inf among them; below -(P + 3) ln 2 it is
+// -1, -inf among them; NaN gives NaN. expm1 is the C library's; C++ before
+// C++11 has none, and there expm1 is expm1_pure.
 
 D_MATH_FN float
 d_internal_math_expm1_pure_f(

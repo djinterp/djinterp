@@ -32,14 +32,16 @@
 * path:      /tests/djinterp/modules/math/c/t_matrix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
 // djinterp
 #include "../../../../../inc/djinterp/modules/math/c/circular.h"  // sin, cos
-#include "../../../../../inc/djinterp/modules/math/c/matrix.h"  // unit under test
-#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/matrix.h"
+// d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"
 
 
 static long          g_checks          = 0;
@@ -576,7 +578,7 @@ d_tests_rotation_##S(void)                                                     \
         {                                                                      \
             const T angle = (T)(d_tests_random());                             \
             d_matrix_rotation_axis_##S(r, k, d_math_cos_##S(angle),            \
-                                      d_math_sin_##S(angle));                  \
+                                       d_math_sin_##S(angle));                 \
         }                                                                      \
         d_matrix_transpose_##S(rt, r, 3u, 3u);                                 \
         d_matrix_multiply_##S(prod, rt, r, 3u, 3u, 3u);                        \

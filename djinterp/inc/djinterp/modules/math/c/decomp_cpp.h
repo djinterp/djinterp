@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -227,10 +227,10 @@ d_internal_decomp_sym_eigensystem_pure(
 )
 {
     return d_internal_decomp_sym_eigensystem_pure_f(_work,
-                                        _values,
-                                        _vectors,
-                                        _n,
-                                        _threshold);
+                                                    _values,
+                                                    _vectors,
+                                                    _n,
+                                                    _threshold);
 }
 
 D_MATH_FN void
@@ -251,7 +251,8 @@ d_internal_decomp_eigenvalues_pure(
     float  _tol
 )
 {
-    return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_f(_h, _n, _values, _max_iter,
+                                                _tol);
 }
 
 D_MATH_FN bool
@@ -265,7 +266,8 @@ d_internal_decomp_eigenvector_pure(
     float*       _y
 )
 {
-    return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_f(_a, _n, _lambda, _lu, _perm, _x,
+                                                _y);
 }
 
 D_MATH_FN void
@@ -305,7 +307,8 @@ d_internal_decomp_schur_pure(
     float                _tol
 )
 {
-    return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_pure_f(_h, _n, _ilo, _ihi, _z, _values,
+                                          _max_iter, _tol);
 }
 
 D_MATH_FN void
@@ -332,13 +335,13 @@ d_internal_decomp_eigensystem_pure(
 )
 {
     return d_internal_decomp_eigensystem_pure_f(_a,
-                                    _n,
-                                    _values,
-                                    _vectors,
-                                    _work,
-                                    _perm,
-                                    _max_iter,
-                                    _tol);
+                                                _n,
+                                                _values,
+                                                _vectors,
+                                                _work,
+                                                _perm,
+                                                _max_iter,
+                                                _tol);
 }
 
 D_MATH_FN_EITHER void
@@ -644,10 +647,10 @@ d_internal_decomp_sym_eigensystem_pure(
 )
 {
     return d_internal_decomp_sym_eigensystem_pure_dbl(_work,
-                                          _values,
-                                          _vectors,
-                                          _n,
-                                          _threshold);
+                                                      _values,
+                                                      _vectors,
+                                                      _n,
+                                                      _threshold);
 }
 
 D_MATH_FN void
@@ -668,7 +671,8 @@ d_internal_decomp_eigenvalues_pure(
     double  _tol
 )
 {
-    return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter,
+                                                  _tol);
 }
 
 D_MATH_FN bool
@@ -682,7 +686,8 @@ d_internal_decomp_eigenvector_pure(
     double*       _y
 )
 {
-    return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm,
+                                                  _x, _y);
 }
 
 D_MATH_FN void
@@ -695,7 +700,8 @@ d_internal_decomp_balance_pure(
     size_t* _ihi
 )
 {
-    return d_internal_decomp_balance_pure_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_decomp_balance_pure_dbl(_a, _n, _perm, _scale, _ilo,
+                                              _ihi);
 }
 
 D_MATH_FN void
@@ -723,13 +729,13 @@ d_internal_decomp_schur_pure(
 )
 {
     return d_internal_decomp_schur_pure_dbl(_h,
-                                _n,
-                                _ilo,
-                                _ihi,
-                                _z,
-                                _values,
-                                _max_iter,
-                                _tol);
+                                            _n,
+                                            _ilo,
+                                            _ihi,
+                                            _z,
+                                            _values,
+                                            _max_iter,
+                                            _tol);
 }
 
 D_MATH_FN void
@@ -756,13 +762,13 @@ d_internal_decomp_eigensystem_pure(
 )
 {
     return d_internal_decomp_eigensystem_pure_dbl(_a,
-                                      _n,
-                                      _values,
-                                      _vectors,
-                                      _work,
-                                      _perm,
-                                      _max_iter,
-                                      _tol);
+                                                  _n,
+                                                  _values,
+                                                  _vectors,
+                                                  _work,
+                                                  _perm,
+                                                  _max_iter,
+                                                  _tol);
 }
 
 D_MATH_FN_EITHER void
@@ -1072,10 +1078,10 @@ d_internal_decomp_sym_eigensystem_pure(
 )
 {
     return d_internal_decomp_sym_eigensystem_pure_ldbl(_work,
-                                           _values,
-                                           _vectors,
-                                           _n,
-                                           _threshold);
+                                                       _values,
+                                                       _vectors,
+                                                       _n,
+                                                       _threshold);
 }
 
 D_MATH_FN void
@@ -1096,7 +1102,8 @@ d_internal_decomp_eigenvalues_pure(
     long double  _tol
 )
 {
-    return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter,
+                                                   _tol);
 }
 
 D_MATH_FN bool
@@ -1110,7 +1117,8 @@ d_internal_decomp_eigenvector_pure(
     long double*       _y
 )
 {
-    return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm,
+                                                   _x, _y);
 }
 
 D_MATH_FN void
@@ -1123,7 +1131,8 @@ d_internal_decomp_balance_pure(
     size_t*      _ihi
 )
 {
-    return d_internal_decomp_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_decomp_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo,
+                                               _ihi);
 }
 
 D_MATH_FN void
@@ -1151,13 +1160,13 @@ d_internal_decomp_schur_pure(
 )
 {
     return d_internal_decomp_schur_pure_ldbl(_h,
-                                 _n,
-                                 _ilo,
-                                 _ihi,
-                                 _z,
-                                 _values,
-                                 _max_iter,
-                                 _tol);
+                                             _n,
+                                             _ilo,
+                                             _ihi,
+                                             _z,
+                                             _values,
+                                             _max_iter,
+                                             _tol);
 }
 
 D_MATH_FN void
@@ -1184,13 +1193,13 @@ d_internal_decomp_eigensystem_pure(
 )
 {
     return d_internal_decomp_eigensystem_pure_ldbl(_a,
-                                       _n,
-                                       _values,
-                                       _vectors,
-                                       _work,
-                                       _perm,
-                                       _max_iter,
-                                       _tol);
+                                                   _n,
+                                                   _values,
+                                                   _vectors,
+                                                   _work,
+                                                   _perm,
+                                                   _max_iter,
+                                                   _tol);
 }
 
 D_MATH_FN_EITHER void

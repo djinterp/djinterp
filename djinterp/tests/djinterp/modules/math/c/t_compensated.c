@@ -25,16 +25,16 @@
 * where cond(A) u lies below 2^-6, every entry the exact solution correctly
 * rounded; and on every system, where the family is evaluated in its own
 * type, solve_fast's entries as d_matrix_*_solve's first solution, through the
-* factors the solve keeps. Then complex_matrix.h's complex kernels (S410): 20,000
-* complex dots per family, of 2 to 7 entries cancelling as above, each part
-* of d_complex_matrix_*_multiply's entry checked as Dot2's rounding of its 4 to 14
-* products, exactly; 2,000 products of orders 1 to 5, a row of each tenth
-* past the range, each part vector.h's dot of the parts as real arrays, bit for
-* bit, and multiply_fast complex_number.h's products summed in order; the refined
-* complex solve on math_tests_csolve_refs.h's systems, each part exact where
-* the system is well conditioned, and solve_fast through the kept factors;
-* the edges: products past the range, a subnormal part, a zero operand's
-* +0, NaNs and infinities the formula's, a column with an infinity.
+* factors the solve keeps. Then complex_matrix.h's complex kernels (S410):
+* 20,000 complex dots per family, of 2 to 7 entries cancelling as above, each
+* part of d_complex_matrix_*_multiply's entry checked as Dot2's rounding of its
+* 4 to 14 products, exactly; 2,000 products of orders 1 to 5, a row of each
+* tenth past the range, each part vector.h's dot of the parts as real arrays,
+* bit for bit, and multiply_fast complex_number.h's products summed in order;
+* the refined complex solve on math_tests_csolve_refs.h's systems, each part
+* exact where the system is well conditioned, and solve_fast through the kept
+* factors; the edges: products past the range, a subnormal part, a zero
+* operand's +0, NaNs and infinities the formula's, a column with an infinity.
 *
 *   Where the build fuses a multiply and an add written apart - gcc in its GNU
 * modes on a target with the instruction, clang under -ffp-contract=fast
@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/modules/math/c/t_compensated.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 // the exact reference's integers: 768 bits, for sums of products of the
@@ -67,9 +67,11 @@
 #include "./math_tests_csolve_refs.h"  // g_csystems_*
 #include "./math_tests_exact.h"        // d_tests_big_*, d_tests_nearest_*
 #include "./math_tests_solve_refs.h"   // g_systems_*
-#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"  // under test
+// under test
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"
 #include "../../../../../inc/djinterp/modules/math/c/matrix.h"   // under test
-#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
+// d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"
 
 
 static long          g_checks   = 0;
@@ -287,8 +289,8 @@ d_tests_dot_##S(struct dj_tests_count* _count)                                 \
         ok = d_tests_within_##S(d_vector_dot_##S(a, b, n), x, s, ea + eb, n,   \
                                 &near);                                        \
         D_TESTS_EXPECT(ok, #S " dot: Dot2's rounding of a near value");        \
-        (void)d_tests_within_##S(d_vector_dot_fast_##S(a, b, n), x, s, ea + eb, \
-                                 n, &fast_near);                               \
+        (void)d_tests_within_##S(d_vector_dot_fast_##S(a, b, n), x, s,         \
+                                 ea + eb, n, &fast_near);                      \
         _count->cases        += 1;                                             \
         _count->nearest      += near ? 1 : 0;                                  \
         _count->fast_nearest += fast_near ? 1 : 0;                             \
@@ -564,7 +566,8 @@ d_tests_solve_##S(long* _well, long* _exact, long* _fast_exact,                \
             b[i]    = d_tests_value_##S(&sys->b[i]);                           \
             want[i] = d_tests_value_##S(&sys->x[i]);                           \
         }                                                                      \
-        D_TESTS_EXPECT( (d_matrix_solve_##S(x, scratch, pivots, a, b, n, 1u)) && \
+        D_TESTS_EXPECT( (d_matrix_solve_##S(x, scratch, pivots, a, b, n,       \
+                                            1u)) &&                            \
                         (d_matrix_solve_fast_##S(xf, sf, a, b, n, 1u)),        \
                         #S " solve: a system the references hold, solved");    \
         for (i = 0u; i < n; ++i)                                               \
@@ -632,10 +635,10 @@ D_TESTS_COMPENSATED_FAMILY(long double, ldbl, frexpl, nextafterl,
 #endif  // (LDBL_MANT_DIG == 64)
 
 // D_TESTS_COMPENSATED_COMPLEX
-//   stamps, for one family, the complex kernels' checks (S410): complex_matrix.h's
-// products against exact arithmetic and against vector.h's dot of the parts,
-// the refined complex solve on math_tests_csolve_refs.h's systems, and the
-// edges - on the family's helpers above.
+//   stamps, for one family, the complex kernels' checks (S410):
+// complex_matrix.h's products against exact arithmetic and against vector.h's
+// dot of the parts, the refined complex solve on math_tests_csolve_refs.h's
+// systems, and the edges - on the family's helpers above.
 #define D_TESTS_COMPENSATED_COMPLEX(T, S, P, MINV, MAXV, MAXEXP, WIDE)         \
 /* whether _x and _y are the same value: equal, of one sign, or both NaN */    \
 static bool                                                                    \
@@ -688,7 +691,8 @@ d_tests_centry_##S(void)                                                       \
 /* part _p of the dot of _a and _b, n entries, as real arrays: the real */     \
 /* part's re re and im (-im) products, the imaginary part's re im, im re */    \
 static void                                                                    \
-d_tests_parts_##S(const struct dj_complex_##S* _a, const struct dj_complex_##S* _b, \
+d_tests_parts_##S(const struct dj_complex_##S* _a,                             \
+                  const struct dj_complex_##S* _b,                             \
                   size_t _n, int _p, T* _u, T* _v)                             \
 {                                                                              \
     size_t k = 0u;                                                             \
@@ -705,7 +709,8 @@ d_tests_parts_##S(const struct dj_complex_##S* _a, const struct dj_complex_##S* 
 /* complex products: 20,000 dots of a row of 2 to 7 entries by a column, */    \
 /* a quarter each with no cancellation and with both parts cancelling to */    \
 /* half the precision, past it and to the naive sum's own error: each    */    \
-/* part of d_complex_matrix_multiply_dbl's entry Dot2's rounding of a near value       */ \
+/* part of d_complex_matrix_multiply_dbl's entry Dot2's rounding of a    */    \
+/* near value                                                            */    \
 static void                                                                    \
 d_tests_cdot_##S(struct dj_tests_count* _count)                                \
 {                                                                              \
@@ -726,7 +731,8 @@ d_tests_cdot_##S(struct dj_tests_count* _count)                                \
         if (level != 0)                                                        \
         {                                                                      \
             T re = (T)0;                                                       \
-            d_complex_matrix_multiply_fast_##S(&partial, a, b, 1u, n - 1u, 1u); \
+            d_complex_matrix_multiply_fast_##S(&partial, a, b, 1u, n - 1u,     \
+                                               1u);                            \
             re        = d_tests_cancel_##S(partial.part[0], level);            \
             a[n - 1u] = d_complex_make_##S(re,                                 \
                             d_tests_cancel_##S(partial.part[1], level));       \
@@ -755,10 +761,11 @@ d_tests_cdot_##S(struct dj_tests_count* _count)                                \
     return;                                                                    \
 }                                                                              \
                                                                                \
-/* d_complex_matrix_multiply_dbl on 2,000 random products of orders 1 to 5, a row of   */ \
-/* each tenth past the range: each part of each entry vector.h's dot of the */ \
-/* row and column as real arrays, bit for bit; multiply_fast's entries   */    \
-/* complex_number.h's products summed in order from 0                              */ \
+/* d_complex_matrix_multiply_dbl on 2,000 random products of orders 1 to */    \
+/* 5, a row of each tenth past the range: each part of each entry        */    \
+/* vector.h's dot of the row and column as real arrays, bit for bit;     */    \
+/* multiply_fast's entries complex_number.h's products summed in order   */    \
+/* from 0                                                                */    \
 static void                                                                    \
 d_tests_cproducts_##S(void)                                                    \
 {                                                                              \
@@ -781,7 +788,7 @@ d_tests_cproducts_##S(void)                                                    \
         for (j = 0u; ((trial % 10) == 0) && (j < c); ++j)                      \
         {                                                                      \
             a[j] = d_complex_make_##S(a[j].part[0] * far,                      \
-                                     a[j].part[1] * far);                      \
+                                      a[j].part[1] * far);                     \
         }                                                                      \
         d_complex_matrix_multiply_##S(out, a, b, r, c, q);                     \
         d_complex_matrix_multiply_fast_##S(fast, a, b, r, c, q);               \
@@ -802,7 +809,7 @@ d_tests_cproducts_##S(void)                                                    \
                     d_tests_parts_##S(a + (i * c), col, c, p, u, v);           \
                     same = same && d_tests_bits_##S(out[(i * q) + j].part[p],  \
                                                     d_vector_dot_##S(u, v,     \
-                                                                    2u * c));  \
+                                                                     2u * c)); \
                     fast_same = fast_same &&                                   \
                                 d_tests_bits_##S(fast[(i * q) + j].part[p],    \
                                                  sum.part[p]);                 \
@@ -811,7 +818,8 @@ d_tests_cproducts_##S(void)                                                    \
         }                                                                      \
         D_TESTS_EXPECT(same, #S " complex multiply: each part vector.h's dot " \
                              "of the parts");                                  \
-        D_TESTS_EXPECT(fast_same, #S " complex multiply_fast: complex_number.h's " \
+        D_TESTS_EXPECT(fast_same,                                              \
+                       #S " complex multiply_fast: complex_number.h's "        \
                                   "products summed in order");                 \
     }                                                                          \
     return;                                                                    \
@@ -822,7 +830,7 @@ static struct dj_complex_##S                                                   \
 d_tests_cvalue_##S(const struct dj_tests_solve_value* _v)                      \
 {                                                                              \
     return d_complex_make_##S(d_tests_value_##S(&_v[0]),                       \
-                             d_tests_value_##S(&_v[1]));                       \
+                              d_tests_value_##S(&_v[1]));                      \
 }                                                                              \
                                                                                \
 /* the refined complex solve on the references: each well-conditioned */       \
@@ -838,7 +846,8 @@ d_tests_csolve_##S(long* _well, long* _exact, long* _fast_exact,               \
         const struct dj_tests_csystem_##S* sys = &g_csystems_##S[k];           \
         const size_t n = sys->n;                                               \
         struct dj_complex_##S a[D_TESTS_SOLVE_NMAX * D_TESTS_SOLVE_NMAX];      \
-        struct dj_complex_##S scratch[(D_TESTS_SOLVE_NMAX * D_TESTS_SOLVE_NMAX) + \
+        struct dj_complex_##S scratch[(D_TESTS_SOLVE_NMAX *                    \
+                                       D_TESTS_SOLVE_NMAX) +                   \
                                    (4 * D_TESTS_SOLVE_NMAX)];                  \
         struct dj_complex_##S sf[D_TESTS_SOLVE_NMAX * D_TESTS_SOLVE_NMAX];     \
         struct dj_complex_##S b[D_TESTS_SOLVE_NMAX], want[D_TESTS_SOLVE_NMAX]; \
@@ -857,9 +866,11 @@ d_tests_csolve_##S(long* _well, long* _exact, long* _fast_exact,               \
             b[i]    = d_tests_cvalue_##S(sys->b[i]);                           \
             want[i] = d_tests_cvalue_##S(sys->x[i]);                           \
         }                                                                      \
-        D_TESTS_EXPECT( (d_complex_matrix_solve_##S(x, scratch, pivots, a, b, n, \
-                                            1u)) &&                            \
-                        (d_complex_matrix_solve_fast_##S(xf, sf, a, b, n, 1u)), \
+        D_TESTS_EXPECT( (d_complex_matrix_solve_##S(x, scratch, pivots, a, b,  \
+                                                    n,                         \
+                                                    1u)) &&                    \
+                        (d_complex_matrix_solve_fast_##S(xf, sf, a, b, n,      \
+                                                         1u)),                 \
                         #S " complex solve: a system the references hold, "    \
                            "solved");                                          \
         for (i = 0u; i < n; ++i)                                               \
@@ -977,7 +988,8 @@ d_tests_cedges_##S(void)                                                       \
             d_complex_make_##S(inf, (T)0), d_complex_make_##S((T)1, (T)0) };   \
         struct dj_complex_##S x[2], xf[2], scratch[12], sf[4];                 \
         size_t pivots[2];                                                      \
-        bool   same = d_complex_matrix_solve_##S(x, scratch, pivots, a, b, 2u, 1u) && \
+        bool   same = d_complex_matrix_solve_##S(x, scratch, pivots, a, b, 2u, \
+                                                 1u) &&                        \
                       d_complex_matrix_solve_fast_##S(xf, sf, a, b, 2u, 1u);   \
         size_t i = 0u;                                                         \
         for (i = 0u; i < 2u; ++i)                                              \

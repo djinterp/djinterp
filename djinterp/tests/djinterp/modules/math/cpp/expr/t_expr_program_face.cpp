@@ -28,9 +28,10 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_program_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"  // unit under test
+// unit under test
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"
 // std
 #include <cstdio>  // std::printf
 
@@ -94,9 +95,12 @@ namespace
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"  // the kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"     // the handle
-#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"    // expr_parse
+// the kind
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
+// the handle
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"
+// expr_parse
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
 
 namespace m = djinterp::math;
 

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/c/self_test.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -55,7 +55,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./dd.h"            // d_math_dd_two_product, d_math_dd_two_sum
-#include "./exponential.h"   // d_internal_math_exp_pure_dbl, d_internal_math_log_pure_dbl
+#include "./exponential.h"   // d_internal_math_exp_pure_dbl,
+                             // d_internal_math_log_pure_dbl
 #include "./math_common.h"   // D_MATH_FN_RT
 
 // no multiply and add fused by the compiler in this header, where it can be

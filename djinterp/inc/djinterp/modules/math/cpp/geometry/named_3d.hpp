@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/named_3d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -93,15 +93,14 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_GEOMETRY_NAMED_3D_HPP 1
 
 // std
-#include <cmath>                                  // std::sqrt, std::pow,
-                                                  // std::sin, std::cos
+// std::sqrt, std::pow, std::sin, std::cos
+#include <cmath>
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
-#include "./geometry_common.hpp"                  // cartesian_distance,
-                                                  // pi_of
+#include "./geometry_common.hpp"                  // cartesian_distance, pi_of
 
 
 NS_DJINTERP

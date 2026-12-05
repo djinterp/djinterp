@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/solid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -78,11 +78,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                              // std::array
     #include <tuple>                              // std::tuple, std::get
-    #include "../../../../../re_std/cpp/utility/integer_sequence.hpp"       // index_
-                                                                            // sequence
-    #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // make_
-                                                                            // index_
-                                                                            // sequence
+// index_sequence
+    #include "../../../../../re_std/cpp/utility/integer_sequence.hpp"
+// make_index_sequence
+    #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 #endif
 
 

@@ -6,49 +6,49 @@
 * and as a value, which the function table (function_table.hpp) holds, and
 * the powers and remainders of the operators ^ and mod, which evaluate.hpp's
 * folds apply.
-*   IN A TYPE, a function is the C core's plain form in it, the C library's, as
-* ^ is (S194): fast, and within an ulp of the _c forms (gate G6); abs is |x|.
-* factorial(n) is n! for a whole n >= 0, the product rounded to the type as it
-* is made, an infinity past the type's range; a NaN for any other n, as the C
-* core has no gamma function. sign(x) is 1 or -1 by x's sign, a 0 or a NaN
-* itself, as Julia's is; min and max IEEE 754-2019's minimum and maximum, a NaN
-* where any argument is one and -0 below +0 (S338), where C's fmin and fmax give
-* the other argument for a NaN, as IEEE 754-2008's minNum and maxNum did, and
-* either of two zeros. Every number in a real type is real: real(x) is x,
-* imag(x) 0, conj(x) x, arg(x) carg(x + 0i), pi where x is negative or -0 and +0
-* otherwise, complex(x, y) x where y is 0 and a NaN otherwise, and im a NaN, as
-* sqrt(-1) is (S271, S332); so too quat(w, x, y, z) w where x, y and z are 0,
-* and a NaN otherwise, and jm and km NaNs; parts, rotate, rotmat, rotquat and
-* slerp, which give or take vectors, matrices and quaternions, are NaNs, as
-* cross is (S275, S391).
+*   IN A TYPE, a function is the C core's plain name in it, by default the C
+* library's, as ^ is (S194): fast, and within an ulp of the pure bodies
+* (gate G6); abs is |x|. factorial(n) is n! for a whole n >= 0, the product
+* rounded to the type as it is made, an infinity past the type's range; a NaN
+* for any other n, as the C core has no gamma function. sign(x) is 1 or -1 by
+* x's sign, a 0 or a NaN itself, as Julia's is; min and max IEEE 754-2019's
+* minimum and maximum, a NaN where any argument is one and -0 below +0 (S338),
+* where C's fmin and fmax give the other argument for a NaN, as IEEE 754-2008's
+* minNum and maxNum did, and either of two zeros. Every number in a real type is
+* real: real(x) is x, imag(x) 0, conj(x) x, arg(x) carg(x + 0i), pi where x is
+* negative or -0 and +0 otherwise, complex(x, y) x where y is 0 and a NaN
+* otherwise, and im a NaN, as sqrt(-1) is (S271, S332); so too quat(w, x, y, z)
+* w where x, y and z are 0, and a NaN otherwise, and jm and km NaNs; parts,
+* rotate, rotmat, rotquat and slerp, which give or take vectors, matrices and
+* quaternions, are NaNs, as cross is (S275, S391).
 *   IN A COMPLEX TYPE, math::complex<T> of float, double or long double (S339),
 * a function with a principal complex value is the face's by its own name, so
-* complex_number.h's plain form at run time, on the C library's real functions, as the
-* owner ruled (S336), as a real type takes the C library's: sqrt, exp, log, pow,
-* the trigonometric and hyperbolic functions and their inverses, and exp2, log2,
-* log10, log1p and expm1, whose complex forms complex_number.h has from chunk 42 (S335,
-* S342), the last five's plain forms their _c forms' bits; one of the real
-* line's order is its real form of the real parts, plus +0i, where every
-* argument is real, and a NaN in both parts otherwise; abs, real, imag and arg
-* are the face's, plus +0i, conj its conjugate, complex(x, y) of real x and y
-* the number x + yi, sign(z) z / |z| and a 0 itself, and min and max of real
-* numbers alone; quat(w, x, y, z) of real arguments w + xi where y and z are 0,
-* and a NaN in both parts otherwise; abs and arg there are the plain forms too.
-* The constants are their real values plus +0i, im 0 + 1i, and jm and km NaNs in
-* both parts, as no complex number is a unit past im. evaluate.hpp's fold there
-* keeps a real number real, as the value does.
+* complex_number.h's plain name at run time, on the C library's real functions,
+* as the owner ruled (S336), as a real type takes the C library's: sqrt, exp,
+* log, pow, the trigonometric and hyperbolic functions and their inverses, and
+* exp2, log2, log10, log1p and expm1, whose complex forms complex_number.h has
+* from chunk 42 (S335, S342), the last five's plain names their pure bodies'
+* bits; one of the real line's order is its real form of the real parts, plus
+* +0i, where every argument is real, and a NaN in both parts otherwise; abs,
+* real, imag and arg are the face's, plus +0i, conj its conjugate, complex(x, y)
+* of real x and y the number x + yi, sign(z) z / |z| and a 0 itself, and min and
+* max of real numbers alone; quat(w, x, y, z) of real arguments w + xi where y
+* and z are 0, and a NaN in both parts otherwise; abs and arg there are the
+* plain names too. The constants are their real values plus +0i, im 0 + 1i, and
+* jm and km NaNs in both parts, as no complex number is a unit past im.
+* evaluate.hpp's fold there keeps a real number real, as the value does.
 *   WHERE A VALUE AND math::complex<T> MAY DIFFER (S336): a function with a
-* principal complex value, computed densely as a value, is complex_number.h's _c form,
-* one long double kernel rounded once, the same bits at every level and on
-* every compiler, within a step of the correctly rounded parts for float and
-* double; computed in a complex type it is the plain form, its bits the C
-* library's, within the plain bounds complex_number.h's banner states, up to 6 steps.
-* So sqrt(z), exp(z) and the rest of one inexact z may differ in their last
-* bits between a value and the fold in math::complex<T>, each within its
-* bound; an exact value, a Gaussian rational (S337), is the value's alone;
-* the modulus and the argument of a dense number as their own forms; and
-* the arithmetic + - * /, which comes once, and exp2, log2, log10, log1p and
-* expm1, whose plain forms are their _c forms, never differ.
+* principal complex value, computed densely as a value, is complex_number.h's
+* pure body, one long double kernel rounded once, the same bits at every level
+* and on every compiler, within a step of the correctly rounded parts for float
+* and double; computed in a complex type it is the plain name, its bits the C
+* library's, within the plain bounds complex_number.h's banner states, up to 6
+* steps. So sqrt(z), exp(z) and the rest of one inexact z may differ in their
+* last bits between a value and the fold in math::complex<T>, each within its
+* bound; an exact value, a Gaussian rational (S337), is the value's alone; the
+* modulus and the argument of a dense number as their own forms; and the
+* arithmetic + - * /, which comes once, and exp2, log2, log10, log1p and expm1,
+* whose plain names are their pure bodies, never differ.
 *   AS A VALUE, a function is exact wherever its value is a rational number of
 * the family: abs, floor, ceil, round, trunc, fmod and remainder always; sqrt
 * and cbrt where the argument's terms are whole squares or cubes, hypot where
@@ -71,51 +71,53 @@
 * they are exact and y is 0; real, imag and conj give a number's parts and
 * conjugate, a real number's imaginary part a 0 of its kind; arg its angle in
 * (-pi, pi], exactly 0 for an exact real number not negative, and otherwise
-* complex_number.h's d_internal_complex_arg_pure in the tower's kind; abs and the bars its modulus, exact where
-* it is rational, |3 + 4im| being 5. Each function of a complex argument gives
-* its principal value, with C99 Annex G's cuts (S271): exact where it is a
-* Gaussian rational, sqrt(2im) being 1 + im, sqrt(3 + 4im) 2 + im and sign(3 +
-* 4im) 3/5 + 4/5im, an exact number to a whole power by repeated squaring and to
-* a rational p/q where its principal q-th root is a Gaussian rational, (2im) ^
-* (1/2) being 1 + im (S337); and otherwise the face's _c form in the tower's
-* type, a long double where every argument is exact, so complex_number.h's _c form, dense
-* and never made real (S336). So too a real argument where the function has no
-* real value but a complex one (S272): sqrt and log of a negative number,
-* sqrt(-4) being 2im and log(-1) pi im; asin, acos and atanh past -1 or 1, and
-* acosh below 1, each taken as x + 0i, so the value Annex G gives on the upper
-* side of the cut, asin(2) being pi/2 + 1.317...im and acos(2) -1.317...im, as
-* C, Python, NumPy and Scilab give them, where MATLAB takes asin's and acos's
-* cuts past 1 from below, its asin(2) 1.5708 - 1.3170i and acos(2) 0 + 1.3170i,
-* the imaginary parts' signs the opposite (S341); and a negative base to a
-* finite fractional power, (-8) ^ (1/3) being 1 + 1.732...im, where cbrt(-8) is
-* -2. Of a complex argument, the functions of the real line's order, cbrt,
-* floor, ceil, round, trunc, fmod, remainder, mod, atan2, hypot, the factorial,
-* min and max, are a domain error (S271). exp2, log2, log10, log1p and expm1 of
-* a complex argument, and log2 and log10 of a negative number and log1p of one
-* below -1, are their principal values with complex_number.h's forms of them (S342),
-* dense, none being a Gaussian rational: log2(-8) is 3 + 4.532...im, its real
-* part exactly 3, the real function's on the axis (S343). real, imag, conj and
-* arg of a matrix are its elements', each element's, and complex(A, B) of two
-* matrices of one shape the matrix of complex(a_ij, b_ij), of a matrix and a
-* number a domain error (S350).
+* complex_number.h's d_internal_complex_arg_pure in the tower's kind; abs and
+* the bars its modulus, exact where it is rational, |3 + 4im| being 5. Each
+* function of a complex argument gives its principal value, with C99 Annex G's
+* cuts (S271): exact where it is a Gaussian rational, sqrt(2im) being 1 + im,
+* sqrt(3 + 4im) 2 + im and sign(3 + 4im) 3/5 + 4/5im, an exact number to a whole
+* power by repeated squaring and to a rational p/q where its principal q-th root
+* is a Gaussian rational, (2im) ^ (1/2) being 1 + im (S337); and otherwise the
+* face's _c form in the tower's type, a long double where every argument is
+* exact, so complex_number.h's pure body, dense and never made real (S336). So
+* too a real argument where the function has no real value but a complex one
+* (S272): sqrt and log of a negative number, sqrt(-4) being 2im and log(-1) pi
+* im; asin, acos and atanh past -1 or 1, and acosh below 1, each taken as x +
+* 0i, so the value Annex G gives on the upper side of the cut, asin(2) being
+* pi/2 + 1.317...im and acos(2) -1.317...im, as C, Python, NumPy and Scilab give
+* them, where MATLAB takes asin's and acos's cuts past 1 from below, its asin(2)
+* 1.5708 - 1.3170i and acos(2) 0 + 1.3170i, the imaginary parts' signs the
+* opposite (S341); and a negative base to a finite fractional power, (-8) ^
+* (1/3) being 1 + 1.732...im, where cbrt(-8) is -2. Of a complex argument, the
+* functions of the real line's order, cbrt, floor, ceil, round, trunc, fmod,
+* remainder, mod, atan2, hypot, the factorial, min and max, are a domain error
+* (S271). exp2, log2, log10, log1p and expm1 of a complex argument, and log2 and
+* log10 of a negative number and log1p of one below -1, are their principal
+* values with complex_number.h's forms of them (S342), dense, none being a
+* Gaussian rational: log2(-8) is 3 + 4.532...im, its real part exactly 3, the
+* real function's on the axis (S343). real, imag, conj and arg of a matrix are
+* its elements', each element's, and complex(A, B) of two matrices of one shape
+* the matrix of complex(a_ij, b_ij), of a matrix and a number a domain error
+* (S350).
 *   QUATERNIONS (quaternion_kind.hpp, step 24, 3f) are values too. real and
 * conj give a quaternion's real part and conjugate; abs and the bars its
 * norm, exact where it is rational, |1 + 2im + 2jm + 4km| being 5; and
 * sign(q) q / |q|, exact where |q| is rational. exp, log and sqrt of a
 * quaternion are their principal values, the complex ones in q's plane, w +
-* |v| u for u = v / |v| (S364), in the tower's type, quaternion.h's _c forms,
+* |v| u for u = v / |v| (S364), in the tower's type, quaternion.h's pure bodies,
 * dense; sqrt exact where the root is a quaternion of rationals, sqrt(-2 +
 * 2im + 2jm + 2km) being 1 + im + jm + km. q ^ r takes a real exponent: an
 * exact whole r by repeated squaring, inv(q)'s for a negative one; an exact
 * rational p/s where q's principal s-th root is a quaternion of rationals,
 * (-46 + 3im + 6jm + 6km) ^ (1/3) being 2 + im + 2jm + 2km; otherwise
-* quaternion.h's d_internal_quaternion_pow_pure in the tower's type. A quaternion exponent, of any base, and
-* a complex one of a quaternion are a domain error, as their two orders give
-* two values; so are imag, arg and complex(x, y) of a quaternion, whose
-* parts parts gives, the functions of the real line's order, and the
-* trigonometric and hyperbolic functions and their inverses, which the
-* language does not give a quaternion. quat, parts, inv, rotate, rotmat,
-* rotquat and slerp are the function table's (function_table.hpp).
+* quaternion.h's d_internal_quaternion_pow_pure in the tower's type. A
+* quaternion exponent, of any base, and a complex one of a quaternion are a
+* domain error, as their two orders give two values; so are imag, arg and
+* complex(x, y) of a quaternion, whose parts parts gives, the functions of the
+* real line's order, and the trigonometric and hyperbolic functions and their
+* inverses, which the language does not give a quaternion. quat, parts, inv,
+* rotate, rotmat, rotquat and slerp are the function table's
+* (function_table.hpp).
 *   THE ARITHMETIC of ^ and mod, which value.h does not have, is here too,
 * beside the functions': evaluate.hpp's folds apply it. A ^ n of a matrix is the
 * matrix kind's power, a square matrix to a whole n, a negative one its
@@ -129,12 +131,12 @@
 *   STEPS. Step 15 (2c) filled the standard functions' evaluators; step 20
 * (3b) gave ^ matrices; step 23 (3e), its first part, complex, real, imag,
 * conj and arg, and complex numbers' powers, its second, in chunk 41, each
-* function's principal complex value where complex_number.h has its complex form,
-* log1p, expm1, asinh, acosh, atanh, sign, min and max, and the complex
+* function's principal complex value where complex_number.h has its complex
+* form, log1p, expm1, asinh, acosh, atanh, sign, min and max, and the complex
 * types' evaluators, and in chunk 42 exp2, log2, log10, log1p and expm1 with
-* complex_number.h's own (S335, S342), its third, in chunk 43, the parts of a matrix
-* and complex(A, B) (S350); step 24 (3f), its second part, in chunk 45, the
-* functions and powers of quaternions (S275).
+* complex_number.h's own (S335, S342), its third, in chunk 43, the parts of a
+* matrix and complex(A, B) (S350); step 24 (3f), its second part, in chunk 45,
+* the functions and powers of quaternions (S275).
 *
 * HOW TO USE
 * ----------
@@ -195,31 +197,31 @@ TABLE OF CONTENTS
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/circular.h"                            // d_math_sin, _cos,
-                                                         // double's
-#include "../../c/elementary.h"                          // d_math_sqrt,
-                                                         // _sin, _cos, ...
-#include "../../c/exponential.h"                         // d_math_exp,
-                                                         // _exp2, _log, ...
-#include "../../c/hyperbolic.h"                          // d_math_sinh,
-                                                         // _cosh, _tanh
-#include "../../c/nearest_integer.h"                     // d_math_floor,
-                                                         // _ceil, ...
-#include "../../c/power.h"                               // d_math_pow,
-                                                         // _cbrt, _hypot
-#include "../../c/remainder.h"                           // d_math_fmod,
-                                                         // _remainder
-#include "../../c/tangent.h"                             // d_math_tan,
-                                                         // _atan, _atan2
+// d_math_sin, _cos, double's
+#include "../../c/circular.h"
+// d_math_sqrt, _sin, _cos, ...
+#include "../../c/elementary.h"
+// d_math_exp, _exp2, _log, ...
+#include "../../c/exponential.h"
+// d_math_sinh, _cosh, _tanh
+#include "../../c/hyperbolic.h"
+// d_math_floor, _ceil, ...
+#include "../../c/nearest_integer.h"
+// d_math_pow, _cbrt, _hypot
+#include "../../c/power.h"
+// d_math_fmod, _remainder
+#include "../../c/remainder.h"
+// d_math_tan, _atan, _atan2
+#include "../../c/tangent.h"
 #include "../math_common.hpp"                            // NS_MATH
 #include "../value.hpp"                                  // value
-#include "./complex_kind.hpp"                            // expr_complex,
-                                                         // expr_real, ...
+// expr_complex, expr_real, ...
+#include "./complex_kind.hpp"
 #include "./expr_common.hpp"                             // expr_context
-#include "./matrix_kind.hpp"                             // expr_is_matrix,
-                                                         // the powers
-#include "./quaternion_kind.hpp"                         // expr_quaternion_fn,
-                                                         // ...
+// expr_is_matrix, the powers
+#include "./matrix_kind.hpp"
+// expr_quaternion_fn, ...
+#include "./quaternion_kind.hpp"
 
 
 NS_DJINTERP
@@ -630,13 +632,13 @@ NS_INTERNAL
     //   functions: an operation in math::complex<Type>, of the arguments it
     // takes, the first at _z (S339). A function with a principal complex
     // value is math::complex<Type>'s: by its own name in a complex type, so
-    // complex_number.h's plain form at run time, and by its _c name, complex_number.h's _c form,
-    // as a value (S336); a function of the real line's order its real form
-    // of the real parts, plus +0i, where every argument is real, its
-    // imaginary part 0 of either sign, and a NaN in both parts otherwise;
-    // the parts, the modulus and the argument as the face's, in the same
-    // form, complex(x, y) of two real numbers x + yi, and sign(z) z / |z|, a
-    // 0 itself.
+    // complex_number.h's plain name at run time, and by its _c name,
+    // complex_number.h's pure body, as a value (S336); a function of the real
+    // line's order its real form of the real parts, plus +0i, where every
+    // argument is real, its imaginary part 0 of either sign, and a NaN in both
+    // parts otherwise; the parts, the modulus and the argument as the face's,
+    // in the same form, complex(x, y) of two real numbers x + yi, and sign(z) z
+    // / |z|, a 0 itself.
 
     // expr_is_real_of
     //   function: whether a complex number is real, its imaginary part 0 of
@@ -680,8 +682,8 @@ NS_INTERNAL
 
     // expr_fn_complex
     //   function: an operation in math::complex<Type>, as 3.2.5 says: in
-    // complex_number.h's plain form, as a complex type takes it, or where _exact in
-    // its _c form, as a value takes it (S336).
+    // complex_number.h's plain name, as a complex type takes it, or where
+    // _exact in its pure body, as a value takes it (S336).
     template<typename Type>
     math::complex<Type>
     expr_fn_complex(
@@ -832,9 +834,9 @@ NS_INTERNAL
 
     // expr_complex_function
     //   struct: the operation fn as expr_complex_apply takes it
-    // (complex_kind.hpp), expr_fn_complex's in each type in the _c forms, as a
-    // value takes them: one answer at every level, where the fold in
-    // math::complex<T> takes the plain forms (S336).
+    // (complex_kind.hpp), expr_fn_complex's in each type in the pure bodies, as
+    // a value takes them: one answer at every level, where the fold in
+    // math::complex<T> takes the plain names (S336).
     struct expr_complex_function
     {
         expr_fn fn;

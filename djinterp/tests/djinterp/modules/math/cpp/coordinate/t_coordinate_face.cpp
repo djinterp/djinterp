@@ -19,9 +19,10 @@
 * path:      /tests/djinterp/modules/math/cpp/coordinate/t_coordinate_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp"
 // std
 #include <cstdio>   // std::printf
 

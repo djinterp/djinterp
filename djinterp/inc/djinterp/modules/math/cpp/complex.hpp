@@ -2,24 +2,26 @@
 * djinterp [cpp][math]                                               complex.hpp
 *
 * Complex numbers in C++: math::complex<T>, of float, double and long double,
-* the face of the C core's struct dj_complex_f, _d and _ld (c/math/complex_number.h), as
-* math::value is the value's (S270).
+* the face of the C core's struct dj_complex_f, _d and _ld
+* (c/math/complex_number.h), as math::value is the value's (S270).
 *   THE FORMS. Every operation is complex_number.h's. Its arithmetic is pure and
 * comes once, each part correctly rounded or within a step of it, a
-* constant expression from C++14. C99's functions come in complex_number.h's two
-* forms, as the owner ruled (S336): by their own names, abs, exp, sin and
-* the rest, the plain form at run time, the same algorithm on the C
-* library's real functions, fast, its bits the library's, within the bounds
-* complex_number.h's banner states, and in a constant expression, from C++20, the _c
-* form, as an angle of linalg's is; and by the name with _c, exp_c, sin_c
-* and the rest, the _c form always, one long double kernel rounded once to
-* the type, the same bits at every level and on every compiler (G6), a
-* constant expression from C++14. So exp(z) at run time and exp_c(z) may
-* differ in their last bits, each within its bound; the language's values
-* take the _c forms, and its fold in a complex type the plain ones, as its
-* folds in a real type take the C library's (expr/arithmetic.hpp). An
-* operation with a real operand takes it as itself, not as x + 0i (C99's
-* G.5), so that a zero's sign survives and no infinity meets a zero.
+* constant expression from C++14. C99's functions take complex_number.h's
+* two bodies, as the owner ruled (S336, S547): by their own names, abs, exp,
+* sin and the rest, complex_number.h's one name at run time, whose body the
+* program's D_CFG_MATH_LIBRARY picks - by default the library body, the same
+* algorithm on the C library's real functions, fast, its bits the library's,
+* within the bounds complex_number.h's banner states - and in a constant
+* expression, from C++20, the pure body, as an angle of linalg's is; and by
+* the name with _c, exp_c, sin_c and the rest (S550), the pure body always,
+* one long double kernel rounded once to the type, the same bits at every
+* level and on every compiler (G6), a constant expression from C++14. So
+* exp(z) at run time and exp_c(z) may differ in their last bits, each within
+* its bound; the language's values take the _c names, and its fold in a
+* complex type the names without _c, as its folds in a real type take the C
+* core's names (expr/arithmetic.hpp). An operation with a real operand takes
+* it as itself, not as x + 0i (C99's G.5), so that a zero's sign survives and
+* no infinity meets a zero.
 *   CONSTRUCTION is from two parts, the imaginary +0 when it is left out;
 * implicitly from a real number, and from a std::complex<T>, so that a
 * standard value meeting this one becomes this one; and explicitly from the
@@ -32,22 +34,22 @@
 * either side; unary - and +; == and !=, part by part, a -0 equal to a 0;
 * and real, imag, conj, proj, abs, arg, exp, log, sqrt, pow, sin, cos, tan,
 * asin, acos, atan, sinh, cosh, tanh, asinh, acosh and atanh, each with C99
-* Annex G's branch cuts and special values and the bounds complex_number.h states;
-* and exp2, log2, log10, log1p and expm1, complex_number.h's of a complex number, with
-* the values at the special parts of the functions each is a form of, and
-* on the real axis, where the value is real, the real function's; and
-* abs_c through expm1_c, the _c forms. pow with a real operand is pow of it
-* plus 0i, as C's <tgmath.h> takes it. There is no order, and no < to ask
-* one of.
+* Annex G's branch cuts and special values and the bounds complex_number.h
+* states; and exp2, log2, log10, log1p and expm1, complex_number.h's of a
+* complex number, with the values at the special parts of the functions each is
+* a form of, and on the real axis, where the value is real, the real function's;
+* and abs_c through expm1_c, the pure bodies by name. pow with a real operand is
+* pow of it plus 0i, as C's <tgmath.h> takes it. There is no order, and no < to
+* ask one of.
 *   NUMBERS. number_traits<complex<T> > is a commutative field, inexact and
 * unordered; its magnitude, a T, is |re| + |im|, which LAPACK pivots by, and
 * its tolerance four of T's epsilons, so that linear_algebra's vectors and
 * matrices of it compute: their sums and products, determinant, inverse and
-* solution the bits of complex_matrix.h's. common_number of a complex number and its
-* real type, or of two, is the complex type, at every level.
+* solution the bits of complex_matrix.h's. common_number of a complex number and
+* its real type, or of two, is the complex type, at every level.
 *   LEVELS. Everything from C++98; a literal type whose arithmetic, parts
-* and _c forms are constant expressions from C++14, as complex_number.h's _c forms
-* are, and C99's functions by their own names from C++20, where
+* and _c names are constant expressions from C++14, as complex_number.h's pure
+* bodies are, and C99's functions by their own names from C++20, where
 * std::is_constant_evaluated tells a constant expression from a run.
 *
 * HOW TO USE
@@ -60,20 +62,23 @@
 *
 * OPTIONS
 * -------
-*   None: which form a function takes is its name's choice, made in the code
-* (S336, S384), not a run's.
+*   None at run time: which body a function takes is its name's, made in the
+* code (S336, S384), and by its own name at run time the program's
+* configuration's (S547).
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles at every level from C++98; its arithmetic is a
-* constant expression from C++14, and the functions by their own names are the
-* _c forms in a constant expression from C++20.
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks the
+* body the functions' own names take at run time, for the whole program: it
+* compiles at every level from C++98; its arithmetic is a constant expression
+* from C++14, and the functions by their own names take the pure bodies in a
+* constant expression from C++20.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/complex.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -101,7 +106,8 @@ TABLE OF CONTENTS
     #include <type_traits>                 // std::is_constant_evaluated
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 // djinterp
-#include "../c/complex_number.h"                     // struct dj_complex_*, d_complex_make and
+// struct dj_complex_*, d_complex_make and
+#include "../c/complex_number.h"
                                            // the one name of every function
 #include "./math_common.hpp"               // NS_MATH
 #include "./number_traits.hpp"             // number_traits, common_number
@@ -121,8 +127,9 @@ NS_MATH
 NS_INTERNAL
 
     // complex_core
-    //   trait: the C core's complex struct of Type's parts, struct dj_complex_f,
-    // _d or _ld, and whether Type has one: float, double and long double.
+    //   trait: the C core's complex struct of Type's parts, struct
+    // dj_complex_f, _d or _ld, and whether Type has one: float, double and long
+    // double.
     template<typename Type>
     struct complex_core
     {
@@ -168,7 +175,7 @@ NS_INTERNAL
     // complex_at_compile_time
     //   function: whether the call is evaluated as a constant expression:
     // std::is_constant_evaluated() from C++20, and below it false, so that
-    // a function that asks takes the plain form (S336).
+    // a function that asks takes the plain name (S336).
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     constexpr bool
     complex_at_compile_time() noexcept
@@ -208,7 +215,7 @@ public:
     D_CONSTEXPR_CPP14
     complex() D_NOEXCEPT
         : m_core(d_complex_make(static_cast<Type>(0),
-                             static_cast<Type>(0)))
+                                static_cast<Type>(0)))
     {}
 
     // _re + _im i; a real number, implicitly, with +0 its imaginary part.
@@ -218,7 +225,7 @@ public:
         Type _im = static_cast<Type>(0)
     ) D_NOEXCEPT
         : m_core(d_complex_make(_re,
-                             _im))
+                                _im))
     {}
 
     // a standard library's complex number, implicitly: its two parts.
@@ -227,7 +234,7 @@ public:
         const std::complex<Type>& _z
     ) D_NOEXCEPT
         : m_core(d_complex_make(_z.real(),
-                             _z.imag()))
+                                _z.imag()))
     {}
 
     // the C core's struct, explicitly.
@@ -246,7 +253,7 @@ public:
         const complex<Other>& _z
     ) D_NOEXCEPT
         : m_core(d_complex_make(static_cast<Type>(_z.real()),
-                             static_cast<Type>(_z.imag())))
+                                static_cast<Type>(_z.imag())))
     {}
 
     // ---- the parts ---------------------------------------------------------
@@ -490,8 +497,8 @@ public:
         return complex(d_complex_mul_real(_z.m_core, _x));
     }
 
-    // _z / _w; each part over a real divisor; a real over _w as complex_number.h's
-    // real_div gives it.
+    // _z / _w; each part over a real divisor; a real over _w as
+    // complex_number.h's real_div gives it.
     friend D_CONSTEXPR_CPP14 complex
     operator/(
         const complex& _z,
@@ -539,7 +546,7 @@ public:
     ) D_NOEXCEPT
     {
         return d_complex_equal(_z.m_core,
-                            d_complex_make(_x, static_cast<Type>(0)));
+                               d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -549,7 +556,7 @@ public:
     ) D_NOEXCEPT
     {
         return d_complex_equal(_z.m_core,
-                            d_complex_make(_x, static_cast<Type>(0)));
+                               d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -568,7 +575,7 @@ public:
     ) D_NOEXCEPT
     {
         return !d_complex_equal(_z.m_core,
-                             d_complex_make(_x, static_cast<Type>(0)));
+                                d_complex_make(_x, static_cast<Type>(0)));
     }
 
     friend D_CONSTEXPR_CPP14 bool
@@ -578,7 +585,7 @@ public:
     ) D_NOEXCEPT
     {
         return !d_complex_equal(_z.m_core,
-                             d_complex_make(_x, static_cast<Type>(0)));
+                                d_complex_make(_x, static_cast<Type>(0)));
     }
 
     // ---- C99's functions, exact ------------------------------------------
@@ -619,11 +626,11 @@ public:
         return complex(d_complex_proj(_z.m_core));
     }
 
-    // ---- C99's functions: the plain forms at run time ----------------
+    // ---- C99's functions: the plain names at run time ----------------
 
-    // each complex_number.h's plain form at run time, on the C library's real
-    // functions, and its _c form in a constant expression, from C++20
-    // (S336).
+    // each complex_number.h's plain name at run time, whose body the program's
+    // D_CFG_MATH_LIBRARY picks, and its pure body in a constant expression,
+    // from C++20 (S336).
 
     // the modulus, as cabs, and the argument, in [-pi, pi], as carg.
     friend D_CONSTEXPR_CPP20 Type
@@ -686,7 +693,8 @@ public:
     ) D_NOEXCEPT
     {
         return ( internal::complex_at_compile_time()
-                     ? complex(d_internal_complex_pow_pure(_z.m_core, _w.m_core))
+                     ? complex(d_internal_complex_pow_pure(_z.m_core,
+                                                           _w.m_core))
                      : complex(d_complex_pow(_z.m_core, _w.m_core)) );
     }
 
@@ -880,10 +888,10 @@ public:
                      : complex(d_complex_expm1(_z.m_core)) );
     }
 
-    // ---- C99's functions: the _c forms -------------------------------
+    // ---- C99's functions: the pure bodies -------------------------------
 
-    // each complex_number.h's _c form, one long double kernel rounded once to Type,
-    // the same bits at every level, a constant expression from C++14: the
+    // each complex_number.h's pure body, one long double kernel rounded once to
+    // Type, the same bits at every level, a constant expression from C++14: the
     // language's values take these (S336).
 
     friend D_CONSTEXPR_CPP14 Type
@@ -1104,12 +1112,12 @@ private:
 // number_traits<complex<Type> >
 //   trait: a complex number is a commutative field, inexact, with no order;
 // its magnitude, of Type, is |re| + |im|, the magnitude LAPACK's izamax and
-// complex_matrix.h pivot by, no larger than sqrt 2 times the modulus and needing no
-// root; its epsilon Type's, its tolerance four of them, and the tolerance
-// of a pair that times the larger magnitude. Having no order, it has no
-// abs of its own type and no root through double: the subframework's code
-// that would order the numbers it is given, or take their root, is refused
-// at compile time.
+// complex_matrix.h pivot by, no larger than sqrt 2 times the modulus and
+// needing no root; its epsilon Type's, its tolerance four of them, and the
+// tolerance of a pair that times the larger magnitude. Having no order, it has
+// no abs of its own type and no root through double: the subframework's code
+// that would order the numbers it is given, or take their root, is refused at
+// compile time.
 template<typename Type>
 struct number_traits<complex<Type> >
 {

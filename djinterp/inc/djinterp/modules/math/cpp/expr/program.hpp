@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -113,7 +113,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../config/cpp/expr/cfg_expr.h"                     // D_CFG_MATH_EXPR_PROGRAM_STACK
+// D_CFG_MATH_EXPR_PROGRAM_STACK
+#include "../../config/cpp/expr/cfg_expr.h"
 #include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
 #include "../math_common.hpp"                           // NS_MATH
 #include "../value.hpp"                                 // value

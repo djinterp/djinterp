@@ -36,8 +36,8 @@
 *   The Jacobi sweeps, the singular values, U and the sort are
 * c/math/decomp.h's, the algorithm this header wrote, in its order. Its
 * square roots are the element type's, correctly rounded (they were a
-* double's by an iteration not correctly rounded): the C library's below
-* C++14, the _c form from C++14, from C++20 whichever
+* double's by an iteration not correctly rounded): the C core's one name's
+* below C++14, the pure body from C++14, from C++20 whichever
 * std::is_constant_evaluated asks for. Everything compiles from C++98;
 * pseudoinverse picks its shape by a class template where it took an
 * enable_if default.
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

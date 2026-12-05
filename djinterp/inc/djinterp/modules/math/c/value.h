@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/math/c/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -146,7 +146,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "./math_common.h"   // D_MATH_FN, dj_math_imax, dj_math_umax
 #include "./rational.h"      // dj_rational, its kernels and conversions
-#include "../config/c/cfg_value.h"                     // D_INTERNAL_MATH_VALUE_HOLDERS
+// D_INTERNAL_MATH_VALUE_HOLDERS
+#include "../config/c/cfg_value.h"
 // MSVC's interlocked functions, where they count the holders
 #if (D_INTERNAL_MATH_VALUE_HOLDERS >= 2)
     #include <intrin.h>      // _InterlockedIncrement, _InterlockedDecrement

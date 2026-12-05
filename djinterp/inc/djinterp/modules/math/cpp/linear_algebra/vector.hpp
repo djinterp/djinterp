@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -92,7 +92,8 @@ TABLE OF CONTENTS
 #include "../number_traits.hpp"        // number_traits
 // re_std
 #include "../../../../../re_std/cpp/type_traits/enable_if.hpp"      // enable_if
-#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"  // is_arithmetic
+// is_arithmetic
+#include "../../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
 // std, from C++11 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <array>                   // std::array
@@ -217,7 +218,7 @@ public:
         typename re_std::enable_if<
             ( (N == 1) &&
               internal::linalg_component<A0, Type>::value ),
-            int>::type = 0
+        int>::type = 0
     ) D_NOEXCEPT
         : m_data()
     {
@@ -234,7 +235,7 @@ public:
             ( (N == 2) &&
               internal::linalg_component<A0, Type>::value &&
               internal::linalg_component<A1, Type>::value ),
-            int>::type = 0
+        int>::type = 0
     ) D_NOEXCEPT
         : m_data()
     {
@@ -255,7 +256,7 @@ public:
               internal::linalg_component<A0, Type>::value &&
               internal::linalg_component<A1, Type>::value &&
               internal::linalg_component<A2, Type>::value ),
-            int>::type = 0
+        int>::type = 0
     ) D_NOEXCEPT
         : m_data()
     {
@@ -280,7 +281,7 @@ public:
               internal::linalg_component<A1, Type>::value &&
               internal::linalg_component<A2, Type>::value &&
               internal::linalg_component<A3, Type>::value ),
-            int>::type = 0
+        int>::type = 0
     ) D_NOEXCEPT
         : m_data()
     {

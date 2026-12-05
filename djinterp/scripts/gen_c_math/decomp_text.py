@@ -353,8 +353,8 @@ d_decomp_@S@_qt_mul(
 
 // @SECTION@.2    QR, the SVD, the symmetric eigensolver and Cholesky
 //------------------------------------------------------------------------------
-// Each takes square roots, and comes twice: the _c form a constant
-// expression from C++14, the plain one on the C library's root.
+// Each takes square roots, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's root.
 @FORMS@
 // @SECTION@.3    The eigenvalues and eigenvectors of a general matrix
 //------------------------------------------------------------------------------
@@ -370,7 +370,7 @@ d_decomp_@S@_qt_mul(
 // exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
 // overflow and underflow. The rotation Hessenberg form and an eigenvector
 // by inverse iteration, for one eigenvalue, stay beside them. What takes a
-// root comes twice, as above: the two forms the same bit for bit, as their
+// root has two bodies, as above: the two bodies the same bit for bit, as their
 // roots are correctly rounded both.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored

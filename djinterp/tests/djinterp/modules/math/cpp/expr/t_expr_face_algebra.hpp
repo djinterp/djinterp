@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_algebra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ALGEBRA_HPP
@@ -88,11 +88,12 @@ namespace
                                       3,
                                       perm,
                                       &sign));
-        static_cast<void>(d_matrix_solve(x, work, pivots, entries, right, 3, 1));
+        static_cast<void>(d_matrix_solve(x, work, pivots, entries, right, 3,
+                                         1));
         static_cast<void>(d_matrix_inverse(inverse,
-                                        scratch,
-                                        entries,
-                                        3));
+                                           scratch,
+                                           entries,
+                                           3));
 
         volatile Type det = d_decomp_lu_det(lu,
                                             3,
@@ -417,20 +418,20 @@ namespace
                                       perm_f,
                                       &sign_f));
         static_cast<void>(d_matrix_inverse(inv,
-                                        work,
-                                        mixed,
-                                        2));
+                                           work,
+                                           mixed,
+                                           2));
         static_cast<void>(d_decomp_lu(lu_two,
                                       2,
                                       perm_two,
                                       &sign_two));
         static_cast<void>(d_matrix_solve(x_d,
-                                      work_d,
-                                      pivots_d,
-                                      a_d,
-                                      b_d,
-                                      2,
-                                      1));
+                                         work_d,
+                                         pivots_d,
+                                         a_d,
+                                         b_d,
+                                         2,
+                                         1));
 
         volatile long double det_ld  = d_decomp_lu_det(lu,
                                                        2,
@@ -1162,14 +1163,14 @@ namespace
                                                              4)));
 
         static_cast<void>(d_matrix_inverse(inverse,
-                                        scratch,
-                                        entries,
-                                        2));
+                                           scratch,
+                                           entries,
+                                           2));
         d_matrix_power(squared,
-                    scratch,
-                    inverse,
-                    2,
-                    2);
+                       scratch,
+                       inverse,
+                       2,
+                       2);
 
         D_TESTS_EXPECT( (d_tests_is_matrix(
                             m::internal::expr_matrix_power(dense,
@@ -1211,10 +1212,10 @@ namespace
             double work[16] = {};
 
             d_matrix_power(out,
-                        work,
-                        raw,
-                        4,
-                        k);
+                           work,
+                           raw,
+                           4,
+                           k);
 
             same = ( (same) &&
                      (d_tests_is_matrix(

@@ -25,15 +25,17 @@
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
-*         tests/djinterp/modules/math/cpp/interval/t_interval_face.cpp -o t_interval_face
+*         tests/djinterp/modules/math/cpp/interval/t_interval_face.cpp \
+*         -o t_interval_face
 *
 *
 * path:      /tests/djinterp/modules/math/cpp/interval/t_interval_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/interval/interval.hpp"  // under test
+// under test
+#include "../../../../../../inc/djinterp/modules/math/cpp/interval/interval.hpp"
 // std
 #include <climits>  // INT_MIN, INT_MAX, CHAR_BIT
 #include <cstddef>  // std::size_t
@@ -338,10 +340,10 @@ namespace
             generic_t::intersects(
                 interval<t_colour,
                          djinterp::math::internal::t_green,
-                         djinterp::math::internal::t_white,
-                         false,
-                         false,
-                         djinterp::math::internal::t_magenta>())
+                djinterp::math::internal::t_white,
+                false,
+                false,
+                djinterp::math::internal::t_magenta>())
             == c_t::intersects(interval<int, -1, 5, false, false, 2>()),
             "intersects a stride", Step);
         D_TESTS_EXPECT(

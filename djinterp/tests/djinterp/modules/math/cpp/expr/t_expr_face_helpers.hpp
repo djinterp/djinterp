@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_helpers.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HELPERS_HPP
@@ -74,9 +74,12 @@ namespace
 #include <type_traits>  // std::is_same, std::is_default_constructible
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/c/literal.h"        // literal_to_value
-#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"     // a boxed kind
-#include "../../../../../../inc/djinterp/modules/math/cpp/constants.hpp"  // constants::of
+// literal_to_value
+#include "../../../../../../inc/djinterp/modules/math/c/literal.h"
+// a boxed kind
+#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"
+// constants::of
+#include "../../../../../../inc/djinterp/modules/math/cpp/constants.hpp"
 #include "../../../../../../inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp"
 
 

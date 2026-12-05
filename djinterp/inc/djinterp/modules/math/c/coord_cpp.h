@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/coord_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -1035,9 +1035,10 @@ d_coord_spherical_gradient_scale(
 //==============================================================================
 // 5.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
 //==============================================================================
-// C++ only. Each two-form kernel under one name, _auto, for every family
-// and level: the C library's form at run time at every level, and from
-// C++20 the pure form when std::is_constant_evaluated says so. Then, for
+// C++ only. Each kernel with two bodies under one name, _auto, for every
+// family and level: at run time its one name, which calls the body the
+// program's D_CFG_MATH_LIBRARY picks, and from C++20 the pure body when
+// std::is_constant_evaluated says so. Then, for
 // an element type no family holds, a template through double - the
 // subframework's generic path - for the _auto names and for the exact
 // one-form kernels alike.
@@ -2424,7 +2425,8 @@ d_coord_polar_to_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[2] = { 0.0, 0.0 };
-    const double d_p[2] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]) };
+    const double d_p[2] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]) };
 
     d_coord_polar_to_cartesian_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2441,7 +2443,8 @@ d_coord_polar_from_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[2] = { 0.0, 0.0 };
-    const double d_c[2] = { static_cast<double>(_c[0]), static_cast<double>(_c[1]) };
+    const double d_c[2] = { static_cast<double>(_c[0]),
+                            static_cast<double>(_c[1]) };
 
     d_coord_polar_from_cartesian_auto(d_out, d_c);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2457,8 +2460,10 @@ d_coord_polar_distance_auto(
     const Type* _b
 ) D_NOEXCEPT
 {
-    const double d_a[2] = { static_cast<double>(_a[0]), static_cast<double>(_a[1]) };
-    const double d_b[2] = { static_cast<double>(_b[0]), static_cast<double>(_b[1]) };
+    const double d_a[2] = { static_cast<double>(_a[0]),
+                            static_cast<double>(_a[1]) };
+    const double d_b[2] = { static_cast<double>(_b[0]),
+                            static_cast<double>(_b[1]) };
 
     return static_cast<Type>(d_coord_polar_distance_auto(d_a, d_b));
 }
@@ -2471,7 +2476,9 @@ d_coord_cylindrical_to_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_cylindrical_to_cartesian_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2489,7 +2496,9 @@ d_coord_cylindrical_from_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_c[3] = { static_cast<double>(_c[0]), static_cast<double>(_c[1]), static_cast<double>(_c[2]) };
+    const double d_c[3] = { static_cast<double>(_c[0]),
+                            static_cast<double>(_c[1]),
+                            static_cast<double>(_c[2]) };
 
     d_coord_cylindrical_from_cartesian_auto(d_out, d_c);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2507,7 +2516,9 @@ d_coord_cylindrical_to_spherical_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_cylindrical_to_spherical_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2525,7 +2536,9 @@ d_coord_spherical_to_cylindrical_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_spherical_to_cylindrical_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2542,8 +2555,12 @@ d_coord_cylindrical_distance_auto(
     const Type* _b
 ) D_NOEXCEPT
 {
-    const double d_a[3] = { static_cast<double>(_a[0]), static_cast<double>(_a[1]), static_cast<double>(_a[2]) };
-    const double d_b[3] = { static_cast<double>(_b[0]), static_cast<double>(_b[1]), static_cast<double>(_b[2]) };
+    const double d_a[3] = { static_cast<double>(_a[0]),
+                            static_cast<double>(_a[1]),
+                            static_cast<double>(_a[2]) };
+    const double d_b[3] = { static_cast<double>(_b[0]),
+                            static_cast<double>(_b[1]),
+                            static_cast<double>(_b[2]) };
 
     return static_cast<Type>(d_coord_cylindrical_distance_auto(d_a, d_b));
 }
@@ -2554,7 +2571,9 @@ d_coord_cylindrical_norm_auto(
     const Type* _p
 ) D_NOEXCEPT
 {
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     return static_cast<Type>(d_coord_cylindrical_norm_auto(d_p));
 }
@@ -2567,7 +2586,9 @@ d_coord_spherical_to_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_spherical_to_cartesian_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2585,7 +2606,9 @@ d_coord_spherical_from_cartesian_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_c[3] = { static_cast<double>(_c[0]), static_cast<double>(_c[1]), static_cast<double>(_c[2]) };
+    const double d_c[3] = { static_cast<double>(_c[0]),
+                            static_cast<double>(_c[1]),
+                            static_cast<double>(_c[2]) };
 
     d_coord_spherical_from_cartesian_auto(d_out, d_c);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2602,8 +2625,12 @@ d_coord_spherical_distance_auto(
     const Type* _b
 ) D_NOEXCEPT
 {
-    const double d_a[3] = { static_cast<double>(_a[0]), static_cast<double>(_a[1]), static_cast<double>(_a[2]) };
-    const double d_b[3] = { static_cast<double>(_b[0]), static_cast<double>(_b[1]), static_cast<double>(_b[2]) };
+    const double d_a[3] = { static_cast<double>(_a[0]),
+                            static_cast<double>(_a[1]),
+                            static_cast<double>(_a[2]) };
+    const double d_b[3] = { static_cast<double>(_b[0]),
+                            static_cast<double>(_b[1]),
+                            static_cast<double>(_b[2]) };
 
     return static_cast<Type>(d_coord_spherical_distance_auto(d_a, d_b));
 }
@@ -2615,8 +2642,12 @@ d_coord_spherical_angular_distance_auto(
     const Type* _b
 ) D_NOEXCEPT
 {
-    const double d_a[3] = { static_cast<double>(_a[0]), static_cast<double>(_a[1]), static_cast<double>(_a[2]) };
-    const double d_b[3] = { static_cast<double>(_b[0]), static_cast<double>(_b[1]), static_cast<double>(_b[2]) };
+    const double d_a[3] = { static_cast<double>(_a[0]),
+                            static_cast<double>(_a[1]),
+                            static_cast<double>(_a[2]) };
+    const double d_b[3] = { static_cast<double>(_b[0]),
+                            static_cast<double>(_b[1]),
+                            static_cast<double>(_b[2]) };
 
     return static_cast<Type>(d_coord_spherical_angular_distance_auto(d_a, d_b));
 }
@@ -2629,7 +2660,9 @@ d_coord_spherical_scale_factors_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_spherical_scale_factors_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2645,7 +2678,9 @@ d_coord_spherical_jacobian_auto(
     const Type* _p
 ) D_NOEXCEPT
 {
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     return static_cast<Type>(d_coord_spherical_jacobian_auto(d_p));
 }
@@ -2658,7 +2693,9 @@ d_coord_spherical_gradient_scale_auto(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_spherical_gradient_scale_auto(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2687,7 +2724,8 @@ d_coord_polar_canonicalize(
 ) D_NOEXCEPT
 {
     double       d_out[2] = { 0.0, 0.0 };
-    const double d_p[2] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]) };
+    const double d_p[2] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]) };
 
     d_coord_polar_canonicalize_dbl(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2704,7 +2742,9 @@ d_coord_cylindrical_canonicalize(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_cylindrical_canonicalize_dbl(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);
@@ -2722,7 +2762,9 @@ d_coord_spherical_canonicalize(
 ) D_NOEXCEPT
 {
     double       d_out[3] = { 0.0, 0.0, 0.0 };
-    const double d_p[3] = { static_cast<double>(_p[0]), static_cast<double>(_p[1]), static_cast<double>(_p[2]) };
+    const double d_p[3] = { static_cast<double>(_p[0]),
+                            static_cast<double>(_p[1]),
+                            static_cast<double>(_p[2]) };
 
     d_coord_spherical_canonicalize_dbl(d_out, d_p);
     _out[0] = static_cast<Type>(d_out[0]);

@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/star_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -86,8 +86,8 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_GEOMETRY_STAR_2D_HPP 1
 
 // std
-#include <cmath>                                  // std::sqrt, std::sin,
-                                                  // std::cos
+// std::sqrt, std::sin, std::cos
+#include <cmath>
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root

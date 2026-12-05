@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/modules/math/c/wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -142,8 +142,8 @@ TABLE OF CONTENTS
 #include "./rational.h"      // dj_rational, the two-word helpers,
                              // dj_internal_rational_rounded, _build_f ... _ld
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
-                                                   // INTMAX_MAX
+// uint16_t, uint32_t, INTMAX_MAX
+#include "../../../../re_std/c/cstdint/dstdint.h"
 
 
 //==============================================================================

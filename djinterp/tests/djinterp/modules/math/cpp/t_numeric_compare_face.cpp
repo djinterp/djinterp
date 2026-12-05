@@ -27,11 +27,13 @@
 * path:      /tests/djinterp/modules/math/cpp/t_numeric_compare_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"  // tested
+// tested
+#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/literal.h"  // the C core's exact
+// the C core's exact
+#include "../../../../../inc/djinterp/modules/math/c/literal.h"
                                                     // reading, a reference
 // std
 #include <cstdio>   // std::printf, std::sprintf

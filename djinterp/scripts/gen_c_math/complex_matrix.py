@@ -15,7 +15,7 @@ from .decomp import (DECOMP_POP)
 # -----------------------------------------------------------------------------
 # Complex matrices (S269), on complex_number.h's numbers: LU, determinant, inverse and
 # solution, once per family; a Hermitian matrix's eigensystem by Jacobi's
-# method; a general one's by LAPACK's zgeev path; what takes a root twice.
+# method; a general one's by LAPACK's zgeev path; what takes a root has two bodies.
 
 CMAT_FAMILY_HEAD = r"""
 //==============================================================================
@@ -1057,7 +1057,7 @@ CMAT_HERMITIAN_HEAD = r"""
 // A Hermitian matrix's eigenvalues, real, and its eigenvectors, unitary, by
 // the cyclic Jacobi method with complex rotations (S269): decomp.h's real
 // symmetric method with each pair's phase taken out first. What takes a root
-// comes twice: the _c form a constant expression from C++14, the plain one
+// has two bodies: the pure body a constant expression from C++14, the library one
 // on the C library's root, the same bit for bit.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored
@@ -1303,7 +1303,7 @@ CMAT_GENERAL_HEAD = r"""
 // eigenvalues, bit for bit, barring overflow and underflow. Each large
 // kernel is compiled once in a translation unit (D_MATH_FN_KERNEL), and
 // complex_number.h's product and quotient through it, so that its many calls are not
-// each a copy. What takes a root comes twice, the same bit for bit.
+// each a copy. What takes a root has two bodies, the same bit for bit.
 """
 
 CMAT_GENERAL_ONCE = r"""
@@ -1507,7 +1507,7 @@ d_internal_cmat_@S@_turn(
 CMAT_GENERAL_FORMS = r"""
 // d_internal_cmat_@S@_abs@F@
 //   |_z|, the modulus, by d_internal_decomp_@S@_hypot@F@: neither
-// overflowing nor underflowing on the way, the same bits in both forms.
+// overflowing nor underflowing on the way, the same bits in both bodies.
 D_MATH_FN@RT@ @T@
 d_internal_cmat_@S@_abs@F@(
     struct dj_cplx_@S@ _z
@@ -1520,7 +1520,7 @@ d_internal_cmat_@S@_abs@F@(
 //   the principal square root of _z, as the shifts need it: t = sqrt((|z| +
 // |x|) / 2), each half taken first, then (t, y / (2 t)) where x >= 0, else
 // (|y| / (2 t), +-t) with y's sign - on the core's real roots, the same bits
-// in both forms; 0 for 0.
+// in both bodies; 0 for 0.
 D_MATH_FN@RT@ struct dj_cplx_@S@
 d_internal_cmat_@S@_sqrt@F@(
     struct dj_cplx_@S@ _z
@@ -3170,7 +3170,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../../../modules/math/config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MAT_*
 """
 
 CMAT_TAIL = r"""
@@ -3216,13 +3216,13 @@ def complex_matrix():
         "",
         "  Matrices are row-major arrays of struct dj_complex_f, _d or _ld. What",
         "needs no root comes once, a constant expression from C++14; what",
-        "takes a root comes twice, as decomp.h's kernels do, the _c form a",
-        "constant expression from C++14 and the plain one on the C library's",
+        "takes a root has two bodies, as decomp.h's kernels do, the pure body a",
+        "constant expression from C++14 and the library one on the C library's",
         "root, the same bit for bit, their roots correctly rounded both. The",
         "product is compensated and the solve refined with extra precision, each",
         "with a _fast form as written (S410).",
     ]
-    text = banner("complex_matrix.h", lines, "2026.10.29", "2026.11.29")
+    text = banner("complex_matrix.h", lines, "2026.10.29", "2026.12.03")
     text += "\n" + CMAT_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         body = CMAT_FAMILY_HEAD + CMAT_LU + CMAT_HERMITIAN_HEAD

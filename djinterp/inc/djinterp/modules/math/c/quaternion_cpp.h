@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -282,7 +282,8 @@ d_internal_quaternion_from_unit_axis_angle_pure(
     float        _angle
 )
 {
-    return d_internal_quaternion_from_unit_axis_angle_pure_f(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_f(_out, _axis,
+                                                             _angle);
 }
 
 D_MATH_FN void
@@ -653,7 +654,8 @@ d_internal_quaternion_from_unit_axis_angle_pure(
     double        _angle
 )
 {
-    return d_internal_quaternion_from_unit_axis_angle_pure_dbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_dbl(_out, _axis,
+                                                               _angle);
 }
 
 D_MATH_FN void
@@ -1024,7 +1026,8 @@ d_internal_quaternion_from_unit_axis_angle_pure(
     long double        _angle
 )
 {
-    return d_internal_quaternion_from_unit_axis_angle_pure_ldbl(_out, _axis, _angle);
+    return d_internal_quaternion_from_unit_axis_angle_pure_ldbl(_out, _axis,
+                                                                _angle);
 }
 
 D_MATH_FN void

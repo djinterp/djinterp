@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/math/cpp/t_functional_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/functional.hpp"  // the
                                                               // tested header
@@ -104,7 +104,7 @@ namespace
                         (std::is_same<decltype(g_float), const float>::value) &&
                         (std::is_same<decltype(std::declval<binary_type>()(
                                           1.0, 2.0)),
-                                      double>::value),
+                         double>::value),
                         "an adapter's value type double by default, or the "
                         "one named");
 

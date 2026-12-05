@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/exponential_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -53,7 +53,7 @@ TABLE OF CONTENTS
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../config/c/cfg_exponential.h"                     // D_CFG_MATH_*_FAST
+#include "../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 // the parts before this one whose names it uses
 #include "./exponential_kernels.h"
 
@@ -210,12 +210,12 @@ d_internal_math_log_arg_of_dbl(
 // double is evaluated wider than double, a 32-bit x87, exp_pure refuses to
 // compile: build with -msse2 -mfpmath=sse (math_common.h,
 // D_MATH_DBL_REFUSE).
-//   exp, the plain form, is exp_pure, as the owner's ruling 12 has a plain
-// double function once its correctly rounded form is within about twice the
-// C library's time (S478): every call is correctly rounded, the same bits on
-// every platform and at compile time. Where double is evaluated wider than
-// double, exp is the C library's, so that the plain form builds everywhere
-// (S479).
+//   exp's library body is exp_pure, as the owner's ruling 12 makes a double
+// function ours once its correctly rounded body is within about twice the C
+// library's time (S478): every call is correctly rounded, the same bits on
+// every platform and at compile time, but where D_CFG_MATH_LIBRARY is 1.
+// Where double is evaluated wider than double, the library body is the C
+// library's, so that the name builds everywhere (S479).
 //   exp_pure's common path, x from 2^-53 to 708 in size and its first phase
 // deciding, is inlined into each caller and kept small: the two later phases
 // are out of line (math_common.h's D_MATH_FN_COLD), the table holds each
@@ -233,7 +233,7 @@ d_internal_math_log_arg_of_dbl(
 // d_math_exp_fast_with_dbl takes either form call by call, at run time, as
 // its argument names it (S505, S506).
 
-#define D_INTERNAL_MATH_EXP_TABLE_DBL                                            \
+#define D_INTERNAL_MATH_EXP_TABLE_DBL                                          \
     {                                                                          \
         1.0,                                                                   \
         0.0,                                                                   \
@@ -1114,7 +1114,7 @@ d_internal_math_exp_phase2_dbl(
 // literal, the rest in the second, each within C99's 4,095 characters. String
 // literals, as elementary.h's digits of 2/pi are, read only by the third
 // phase.
-#define D_INTERNAL_MATH_EXP_DIGITS_A_DBL                                         \
+#define D_INTERNAL_MATH_EXP_DIGITS_A_DBL                                       \
     "0162e42fefa39ef35793c7673007e5ed5e81e6864ce5316c5b141a2eb"                \
     "717100000000000000000000000000000000000000000000000000000"                \
     "00010163da9fb33356d84a66ae336dcdfa4003ec04c360be24040786a"                \
@@ -1182,7 +1182,7 @@ d_internal_math_exp_phase2_dbl(
     "99e168155d44ca973081c57227b9f32706bfe4e627d809a85dcc663c8"                \
     "7fd"
 
-#define D_INTERNAL_MATH_EXP_DIGITS_B_DBL                                         \
+#define D_INTERNAL_MATH_EXP_DIGITS_B_DBL                                       \
     "16a09e667f3bcc908b2fb1366ea957d3e3adec17512775099da2f590b"                \
     "16c012750bdabeed76a99800f4f33fdeb8b0ecd831106f57b3cfe706b"                \
     "16dfb23c651a2ef220e2cbe1bbaa834b3f11577ceefbe6c1c410a1cee"                \
@@ -1802,7 +1802,8 @@ d_internal_math_exp_fast_own_dbl(
     // 128/ln2; ln2/128 = L1 + L2F but for 2^-98.4, L1 of 35 bits
     const double invl  = (3248660424278399.0 / 17592186044416.0);
     const double l1    = (23816355775.0 / 4398046511104.0);
-    const double l2    = (-7988006341064857.0 / 79228162514264337593543950336.0);
+    const double l2    =
+        (-7988006341064857.0 / 79228162514264337593543950336.0);
     const double c2    = (9007199254740823.0 / 18014398509481984.0);
     const double c3    = (6004799503160805.0 / 36028797018963968.0);
     const double c4    = (750600121701793.0 / 18014398509481984.0);

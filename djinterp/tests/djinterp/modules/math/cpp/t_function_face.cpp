@@ -22,9 +22,10 @@
 * path:      /tests/djinterp/modules/math/cpp/t_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/function/function.hpp"  // the tested header
+// the tested header
+#include "../../../../../inc/djinterp/modules/math/cpp/function/function.hpp"
 // djinterp
 #include "../../../../../inc/djinterp/modules/math/c/elementary.h"  // cos_c
 // std
@@ -351,7 +352,8 @@ namespace
                         "math_function from a scalar pack, a std::array, a "
                         "std::tuple and a system's point, a linalg::vector");
         D_TESTS_EXPECT( (d_tests_same_bits(radial(polar_point),
-                                           2.0 * d_internal_math_cos_pure(0.5))) &&
+                                           2.0 *
+                                           d_internal_math_cos_pure(0.5))) &&
                         (free_1(1.0) == 2.0) &&
                         (free_0() == 5.0),
                         "over polar, its point's r and theta; over a system "

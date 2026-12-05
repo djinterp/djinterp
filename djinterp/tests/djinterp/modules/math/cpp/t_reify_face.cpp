@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/modules/math/cpp/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/expr/reify.hpp"  // the
                                                                 // tested
@@ -84,12 +84,18 @@ namespace
 #include <limits>  // std::numeric_limits
 #include <string>  // std::string
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/cpp/calculus/differentiation.hpp"  // derivative
-#include "../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"  // expr_evaluate
-#include "../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"      // math::expr
-#include "../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"     // expr_parse
-#include "../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"    // expr_render
-#include "../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"  // expr_simplify
+// derivative
+#include "../../../../../inc/djinterp/modules/math/cpp/calculus/differentiation.hpp"
+// expr_evaluate
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
+// math::expr
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"
+// expr_parse
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// expr_render
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"
+// expr_simplify
+#include "../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"
 
 namespace
 {

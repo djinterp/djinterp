@@ -4,13 +4,12 @@
 *   Tests for linear_algebra/transform.hpp, at every level from C++98: each
 * rotation's entries are the module's plain cosine and sine of the angle,
 * bit for bit, in float, double and long double - the C library's, but
-* double's, circular.h's correctly rounded ones since chunk 71; rotations compose and invert
-* to rounding and are orthogonal; rotation_axis about z is rotation_z; the
-* homogeneous embedding, translations, points and directions; the
-* perspective divide, w = 0 included; integer transforms (the generic
-* path); from C++11 the geometry bridge (to_array as a constant expression);
-* from C++14 the angle-free builders as constant expressions, and from C++20
-* a rotation.
+* double's, circular.h's correctly rounded ones since chunk 71; rotations
+* compose and invert to rounding and are orthogonal; rotation_axis about z is
+* rotation_z; the homogeneous embedding, translations, points and directions;
+* the perspective divide, w = 0 included; integer transforms (the generic path);
+* from C++11 the geometry bridge (to_array as a constant expression); from C++14
+* the angle-free builders as constant expressions, and from C++20 a rotation.
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
@@ -21,13 +20,13 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_transform_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp"  // test
+// test
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp"
 // djinterp
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"  // is_
-                                                                                      // ortho-
-                                                                                      // gonal
+// is_orthogonal
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"
 // std
 #include <cstdio>   // std::printf
 

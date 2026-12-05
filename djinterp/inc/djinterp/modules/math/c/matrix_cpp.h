@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/matrix_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums

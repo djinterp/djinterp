@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_ld_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_DECOMP_LD_EIGENSYSTEM_H
@@ -543,7 +543,8 @@ d_internal_decomp_balance_lib_ldbl(
 
             for (j = 0u; j <= l; ++j)
             {
-                const long double v = d_internal_math_abs_ldbl(_a[(j * _n) + i]);
+                const long double v =
+                    d_internal_math_abs_ldbl(_a[(j * _n) + i]);
 
                 if (v > ca)
                 {
@@ -553,7 +554,8 @@ d_internal_decomp_balance_lib_ldbl(
 
             for (j = k; j < _n; ++j)
             {
-                const long double v = d_internal_math_abs_ldbl(_a[(i * _n) + j]);
+                const long double v =
+                    d_internal_math_abs_ldbl(_a[(i * _n) + j]);
 
                 if (v > ra)
                 {
@@ -809,7 +811,8 @@ d_internal_decomp_reflector_ldbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_reflector_pure_ldbl(_alpha, _x, _count, _stride);
+        return d_internal_decomp_reflector_pure_ldbl(_alpha, _x, _count,
+                                                     _stride);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
     return d_internal_decomp_reflector_lib_ldbl(_alpha, _x, _count, _stride);
@@ -920,7 +923,8 @@ d_internal_decomp_hessenberg_q_lib_ldbl(
 
                     for (c = i + 2u; c <= _ihi; ++c)
                     {
-                        const long double p = _q[(r * _n) + c] * _h[(c * _n) + i];
+                        const long double p =
+                            _q[(r * _n) + c] * _h[(c * _n) + i];
 
                         w = w + p;
                     }
@@ -1002,7 +1006,8 @@ d_internal_decomp_standard_pair_lib_ldbl(
 )
 {
     const long double eps    = LDBL_EPSILON;
-    const long double safmn2 = d_internal_math_pow2_ldbl((LDBL_MIN_EXP - 2 + LDBL_MANT_DIG) / 2);
+    const long double safmn2 =
+        d_internal_math_pow2_ldbl((LDBL_MIN_EXP - 2 + LDBL_MANT_DIG) / 2);
     const long double safmx2 = (long double)1 / safmn2;
     long double       a      = *_a;
     long double       b      = *_b;
@@ -1044,8 +1049,10 @@ d_internal_decomp_standard_pair_lib_ldbl(
         const long double ac    = d_internal_math_abs_ldbl(c);
         const long double bcmax = (ab > ac) ? ab : ac;
         const long double bcmn  = (ab > ac) ? ac : ab;
-        const long double sgnb  = (b < (long double)0) ? (long double)-1 : (long double)1;
-        const long double sgnc  = (c < (long double)0) ? (long double)-1 : (long double)1;
+        const long double sgnb  = (b < (long double)0) ?
+                                  (long double)-1 : (long double)1;
+        const long double sgnc  = (c < (long double)0) ?
+                                  (long double)-1 : (long double)1;
         const long double bcmis = (bcmn * sgnb) * sgnc;
         const long double ap    = d_internal_math_abs_ldbl(p);
         const long double scale = (ap > bcmax) ? ap : bcmax;
@@ -1198,7 +1205,8 @@ d_internal_decomp_standard_pair_lib_ldbl(
                         const long double sac  = d_math_sqrt_ldbl(
                                              d_internal_math_abs_ldbl(c));
                         const long double prod = sab * sac;
-                        const long double pp   = (c < (long double)0) ? -prod : prod;
+                        const long double pp   = (c < (long double)0) ?
+                                                 -prod : prod;
                         const long double bc   = b + c;
                         const long double rt   = d_math_sqrt_ldbl(
                                              d_internal_math_abs_ldbl(bc));
@@ -1283,13 +1291,15 @@ d_internal_decomp_standard_pair_ldbl(
 )
 {
 #if D_MATH_OURS
-    d_internal_decomp_standard_pair_pure_ldbl(_a, _b, _c, _d, _values, _cs, _sn);
+    d_internal_decomp_standard_pair_pure_ldbl(_a, _b, _c, _d, _values, _cs,
+                                              _sn);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_standard_pair_pure_ldbl(_a, _b, _c, _d, _values, _cs, _sn);
+        d_internal_decomp_standard_pair_pure_ldbl(_a, _b, _c, _d, _values, _cs,
+                                                  _sn);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -1345,7 +1355,7 @@ d_internal_decomp_schur_kernel_lib_ldbl(
              (j > _ihi) )
         {
             d_internal_decomp_put_ldbl(_values, _real, _complex, j,
-                                      _h[(j * _n) + j], (long double)0);
+                                       _h[(j * _n) + j], (long double)0);
         }
     }
 
@@ -1353,7 +1363,7 @@ d_internal_decomp_schur_kernel_lib_ldbl(
     if (_ilo == _ihi)
     {
         d_internal_decomp_put_ldbl(_values, _real, _complex, _ilo,
-                                  _h[(_ilo * _n) + _ilo], (long double)0);
+                                   _h[(_ilo * _n) + _ilo], (long double)0);
 
         return true;
     }
@@ -1391,7 +1401,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
         for (;;)
         {
             size_t m = 0u;
-            long double    v[3] = { (long double)0, (long double)0, (long double)0 };
+            long double    v[3] = { (long double)0, (long double)0,
+                                    (long double)0 };
             long double    rt1r = (long double)0;
             long double    rt1i = (long double)0;
             long double    rt2r = (long double)0;
@@ -1446,7 +1457,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                         const long double ba   = (sub > sup) ? sup : sub;
                         const long double hkk  = d_internal_math_abs_ldbl(
                                              _h[(k * _n) + k]);
-                        const long double diff = _h[((k - 1u) * _n) + (k - 1u)] -
+                        const long double diff =
+                            _h[((k - 1u) * _n) + (k - 1u)] -
                                          _h[(k * _n) + k];
                         const long double ad   = d_internal_math_abs_ldbl(diff);
                         const long double aa   = (hkk > ad) ? hkk : ad;
@@ -1457,7 +1469,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                         const long double r2   = aa / s;
                         const long double p    = bb * r2;
                         const long double rhs1 = tol * p;
-                        const long double rhs  = (smlnum > rhs1) ? smlnum : rhs1;
+                        const long double rhs  = (smlnum > rhs1) ?
+                                                 smlnum : rhs1;
 
                         if (lhs <= rhs)
                         {
@@ -1746,7 +1759,7 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                 }
 
                 t1 = d_internal_decomp_reflector_ldbl(&v[0], &v[1],
-                                                        nr - 1u, 1u);
+                                                      nr - 1u, 1u);
 
                 if (k > m)
                 {
@@ -1780,8 +1793,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     d_internal_decomp_reflect3_ldbl(_h + ((k * _n) + jj), _n,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                    three, v2, v3, t1, t2,
+                                                    t3);
                 }
 
                 // from the right: rows i1 to min(k + 3, i)
@@ -1790,8 +1803,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                 for (jj = i1; jj <= last; ++jj)
                 {
                     d_internal_decomp_reflect3_ldbl(_h + ((jj * _n) + k), 1u,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                    three, v2, v3, t1, t2,
+                                                    t3);
                 }
 
                 // Z's columns
@@ -1800,8 +1813,8 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         d_internal_decomp_reflect3_ldbl(_z + ((jj * _n) + k),
-                                                       1u, three, v2, v3,
-                                                       t1, t2, t3);
+                                                        1u, three, v2, v3,
+                                                        t1, t2, t3);
                     }
                 }
             }
@@ -1811,7 +1824,7 @@ d_internal_decomp_schur_kernel_lib_ldbl(
         if (l == i)
         {
             d_internal_decomp_put_ldbl(_values, _real, _complex, i,
-                                      _h[(i * _n) + i], (long double)0);
+                                       _h[(i * _n) + i], (long double)0);
         }
         // a pair, the block brought to standard form
         else
@@ -1833,9 +1846,9 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                 &sn);
 
             d_internal_decomp_put_ldbl(_values, _real, _complex, i - 1u,
-                                      pair[0].part[0], pair[0].part[1]);
+                                       pair[0].part[0], pair[0].part[1]);
             d_internal_decomp_put_ldbl(_values, _real, _complex, i,
-                                      pair[1].part[0], pair[1].part[1]);
+                                       pair[1].part[0], pair[1].part[1]);
 
             if (wantt)
             {
@@ -1849,14 +1862,14 @@ d_internal_decomp_schur_kernel_lib_ldbl(
                 }
 
                 d_internal_decomp_rotate_ldbl(_h + ((i1 * _n) + (i - 1u)),
-                                             _h + ((i1 * _n) + i),
-                                             (i - i1) - 1u, _n, cs, sn);
+                                              _h + ((i1 * _n) + i),
+                                              (i - i1) - 1u, _n, cs, sn);
             }
 
             if (_z != NULL)
             {
                 d_internal_decomp_rotate_ldbl(_z + (i - 1u), _z + i, _n, _n,
-                                             cs, sn);
+                                              cs, sn);
             }
         }
 
@@ -1887,15 +1900,18 @@ d_internal_decomp_schur_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_kernel_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_pure_ldbl(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_kernel_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+        return d_internal_decomp_schur_kernel_pure_ldbl(
+            _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_kernel_lib_ldbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_lib_ldbl(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -1932,7 +1948,7 @@ d_internal_decomp_schur_lib_ldbl(
 )
 {
     return d_internal_decomp_schur_ldbl(_h, _n, _ilo, _ihi, _z, _values,
-                                          NULL, NULL, _max_iter, _tol);
+                                        NULL, NULL, _max_iter, _tol);
 }
 
 // d_decomp_schur_ldbl
@@ -1952,15 +1968,18 @@ d_decomp_schur_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values,
+                                             _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+        return d_internal_decomp_schur_pure_ldbl(_h, _n, _ilo, _ihi, _z,
+                                                 _values, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_lib_ldbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_lib_ldbl(_h, _n, _ilo, _ihi, _z, _values,
+                                            _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -2577,7 +2596,8 @@ d_internal_decomp_cnorm_lib_ldbl(
     {
         for (p = 0u; p < 2u; ++p)
         {
-            const long double v = d_internal_math_abs_ldbl(_x[i * _stride].part[p]);
+            const long double v =
+                d_internal_math_abs_ldbl(_x[i * _stride].part[p]);
 
             if (!(v <= LDBL_MAX))
             {
@@ -2689,7 +2709,7 @@ d_internal_decomp_unit_vectors_lib_ldbl(
              (_t[((j + 1u) * _n) + j] == (long double)0) )
         {
             const long double norm = d_internal_decomp_norm_ldbl(_vr + j, _n,
-                                                         _n);
+                                                                 _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
@@ -2761,7 +2781,7 @@ d_internal_decomp_unit_vectors_lib_ldbl(
                     {
                         _vectors[(r * _n) + j] = d_complex_mul_ldbl(
                             d_complex_make_ldbl(_vr[(r * _n) + j],
-                                            _vr[(r * _n) + (j + 1u)]),
+                                                _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
                 }
@@ -2944,7 +2964,7 @@ d_internal_decomp_eigensystem_lib_ldbl(
     d_decomp_hessenberg_q_ldbl(_a, _n, ilo, ihi, z);
 
     converged = d_internal_decomp_schur_ldbl(_a, _n, ilo, ihi, z, _values,
-                                               NULL, NULL, _max_iter, _tol);
+                                             NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -2952,7 +2972,7 @@ d_internal_decomp_eigensystem_lib_ldbl(
         if (converged)
         {
             d_decomp_schur_vectors_ldbl(_a, _n, z,
-                                                   z + (_n * _n));
+                                        z + (_n * _n));
             d_decomp_balance_back_ldbl(z, _n, _n, _perm, scale, ilo, ihi);
             d_internal_decomp_unit_vectors_ldbl(_a, z, _n, _vectors);
         }
@@ -3035,15 +3055,18 @@ d_decomp_eigensystem_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigensystem_pure_ldbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_pure_ldbl(
+        _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigensystem_pure_ldbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+        return d_internal_decomp_eigensystem_pure_ldbl(
+            _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigensystem_lib_ldbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_lib_ldbl(
+        _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3110,8 +3133,8 @@ d_internal_decomp_eigenvalues_lib_ldbl(
     d_decomp_hessenberg_q_ldbl(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_ldbl(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
-                                               _tol);
+                                             _values, &complex, _max_iter,
+                                             _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -3163,15 +3186,18 @@ d_decomp_eigenvalues_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter,
+                                                   _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values, _max_iter, _tol);
+        return d_internal_decomp_eigenvalues_pure_ldbl(_h, _n, _values,
+                                                       _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvalues_lib_ldbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_lib_ldbl(_h, _n, _values, _max_iter,
+                                                  _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3365,15 +3391,18 @@ d_decomp_eigenvector_ldbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm,
+                                                   _x, _y);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+        return d_internal_decomp_eigenvector_pure_ldbl(_a, _n, _lambda, _lu,
+                                                       _perm, _x, _y);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvector_lib_ldbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_lib_ldbl(_a, _n, _lambda, _lu, _perm,
+                                                  _x, _y);
 #endif  // D_MATH_OURS
 }
 

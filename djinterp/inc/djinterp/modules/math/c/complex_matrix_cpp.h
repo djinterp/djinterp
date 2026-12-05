@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/complex_matrix_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL
 #include "./vector.h"          // d_internal_vector_acc_*: the compensated
                                // sums
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_f.h"
 #include "./complex_matrix_f_eigensystem.h"
@@ -217,10 +217,10 @@ d_internal_complex_matrix_hermitian_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_hermitian_eigensystem_pure_f(_work,
-                                                      _values,
-                                                      _vectors,
-                                                      _n,
-                                                      _threshold);
+                                                                  _values,
+                                                                  _vectors,
+                                                                  _n,
+                                                                  _threshold);
 }
 
 D_MATH_FN_KERNEL void
@@ -233,7 +233,8 @@ d_internal_complex_matrix_balance_pure(
     size_t*              _ihi
 )
 {
-    return d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_f(_a, _n, _perm, _scale, _ilo,
+                                                    _ihi);
 }
 
 D_MATH_FN_KERNEL void
@@ -245,7 +246,8 @@ d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_f* _q
 )
 {
-    return d_internal_complex_matrix_hessenberg_q_pure_f(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_f(_h, _n, _ilo, _ihi,
+                                                         _q);
 }
 
 D_MATH_FN_KERNEL bool
@@ -261,13 +263,13 @@ d_internal_complex_matrix_schur_pure(
 )
 {
     return d_internal_complex_matrix_schur_pure_f(_h,
-                                      _n,
-                                      _ilo,
-                                      _ihi,
-                                      _z,
-                                      _values,
-                                      _max_iter,
-                                      _tol);
+                                                  _n,
+                                                  _ilo,
+                                                  _ihi,
+                                                  _z,
+                                                  _values,
+                                                  _max_iter,
+                                                  _tol);
 }
 
 D_MATH_FN_KERNEL void
@@ -279,7 +281,8 @@ d_internal_complex_matrix_schur_vectors_pure(
     float*                     _norms
 )
 {
-    return d_internal_complex_matrix_schur_vectors_pure_f(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_f(_t, _n, _vr, _x,
+                                                          _norms);
 }
 
 D_MATH_FN_KERNEL bool
@@ -296,14 +299,14 @@ d_internal_complex_matrix_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_eigensystem_pure_f(_a,
-                                            _n,
-                                            _values,
-                                            _vectors,
-                                            _work,
-                                            _rwork,
-                                            _perm,
-                                            _max_iter,
-                                            _tol);
+                                                        _n,
+                                                        _values,
+                                                        _vectors,
+                                                        _work,
+                                                        _rwork,
+                                                        _perm,
+                                                        _max_iter,
+                                                        _tol);
 }
 
 D_MATH_FN_KERNEL_RT void
@@ -547,10 +550,10 @@ d_internal_complex_matrix_hermitian_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(_work,
-                                                        _values,
-                                                        _vectors,
-                                                        _n,
-                                                        _threshold);
+                                                                    _values,
+                                                                    _vectors,
+                                                                    _n,
+                                                                    _threshold);
 }
 
 D_MATH_FN_KERNEL void
@@ -563,7 +566,8 @@ d_internal_complex_matrix_balance_pure(
     size_t*                _ihi
 )
 {
-    return d_internal_complex_matrix_balance_pure_dbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_dbl(_a, _n, _perm, _scale,
+                                                      _ilo, _ihi);
 }
 
 D_MATH_FN_KERNEL void
@@ -575,7 +579,8 @@ d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_dbl* _q
 )
 {
-    return d_internal_complex_matrix_hessenberg_q_pure_dbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_dbl(_h, _n, _ilo, _ihi,
+                                                           _q);
 }
 
 D_MATH_FN_KERNEL bool
@@ -591,13 +596,13 @@ d_internal_complex_matrix_schur_pure(
 )
 {
     return d_internal_complex_matrix_schur_pure_dbl(_h,
-                                        _n,
-                                        _ilo,
-                                        _ihi,
-                                        _z,
-                                        _values,
-                                        _max_iter,
-                                        _tol);
+                                                    _n,
+                                                    _ilo,
+                                                    _ihi,
+                                                    _z,
+                                                    _values,
+                                                    _max_iter,
+                                                    _tol);
 }
 
 D_MATH_FN_KERNEL void
@@ -609,7 +614,8 @@ d_internal_complex_matrix_schur_vectors_pure(
     double*                      _norms
 )
 {
-    return d_internal_complex_matrix_schur_vectors_pure_dbl(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_dbl(_t, _n, _vr, _x,
+                                                            _norms);
 }
 
 D_MATH_FN_KERNEL bool
@@ -626,14 +632,14 @@ d_internal_complex_matrix_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_eigensystem_pure_dbl(_a,
-                                              _n,
-                                              _values,
-                                              _vectors,
-                                              _work,
-                                              _rwork,
-                                              _perm,
-                                              _max_iter,
-                                              _tol);
+                                                          _n,
+                                                          _values,
+                                                          _vectors,
+                                                          _work,
+                                                          _rwork,
+                                                          _perm,
+                                                          _max_iter,
+                                                          _tol);
 }
 
 D_MATH_FN_KERNEL_RT void
@@ -877,9 +883,9 @@ d_internal_complex_matrix_hermitian_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_hermitian_eigensystem_pure_ldbl(_work,
-                                                         _values,
-                                                         _vectors,
-                                                         _n,
+                                                                     _values,
+                                                                     _vectors,
+                                                                     _n,
                                                          _threshold);
 }
 
@@ -893,7 +899,8 @@ d_internal_complex_matrix_balance_pure(
     size_t*                 _ihi
 )
 {
-    return d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale, _ilo, _ihi);
+    return d_internal_complex_matrix_balance_pure_ldbl(_a, _n, _perm, _scale,
+                                                       _ilo, _ihi);
 }
 
 D_MATH_FN_KERNEL void
@@ -905,7 +912,8 @@ d_internal_complex_matrix_hessenberg_q_pure(
     struct dj_complex_ldbl* _q
 )
 {
-    return d_internal_complex_matrix_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi, _q);
+    return d_internal_complex_matrix_hessenberg_q_pure_ldbl(_h, _n, _ilo, _ihi,
+                                                            _q);
 }
 
 D_MATH_FN_KERNEL bool
@@ -921,13 +929,13 @@ d_internal_complex_matrix_schur_pure(
 )
 {
     return d_internal_complex_matrix_schur_pure_ldbl(_h,
-                                         _n,
-                                         _ilo,
-                                         _ihi,
-                                         _z,
-                                         _values,
-                                         _max_iter,
-                                         _tol);
+                                                     _n,
+                                                     _ilo,
+                                                     _ihi,
+                                                     _z,
+                                                     _values,
+                                                     _max_iter,
+                                                     _tol);
 }
 
 D_MATH_FN_KERNEL void
@@ -939,7 +947,8 @@ d_internal_complex_matrix_schur_vectors_pure(
     long double*                  _norms
 )
 {
-    return d_internal_complex_matrix_schur_vectors_pure_ldbl(_t, _n, _vr, _x, _norms);
+    return d_internal_complex_matrix_schur_vectors_pure_ldbl(_t, _n, _vr, _x,
+                                                             _norms);
 }
 
 D_MATH_FN_KERNEL bool
@@ -956,14 +965,14 @@ d_internal_complex_matrix_eigensystem_pure(
 )
 {
     return d_internal_complex_matrix_eigensystem_pure_ldbl(_a,
-                                               _n,
-                                               _values,
-                                               _vectors,
-                                               _work,
-                                               _rwork,
-                                               _perm,
-                                               _max_iter,
-                                               _tol);
+                                                           _n,
+                                                           _values,
+                                                           _vectors,
+                                                           _work,
+                                                           _rwork,
+                                                           _perm,
+                                                           _max_iter,
+                                                           _tol);
 }
 
 D_MATH_FN_KERNEL_RT void

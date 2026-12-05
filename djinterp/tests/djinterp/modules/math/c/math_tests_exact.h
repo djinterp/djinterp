@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/math/c/math_tests_exact.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_EXACT_H
@@ -34,7 +34,8 @@
 #include <math.h>    // frexpf, frexp, frexpl, nextafterf, nextafter,
                      // nextafterl, ldexpl, floorl
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/rational.h"  // dj_rational, words
+// dj_rational, words
+#include "../../../../../inc/djinterp/modules/math/c/rational.h"
 
 
 //==============================================================================

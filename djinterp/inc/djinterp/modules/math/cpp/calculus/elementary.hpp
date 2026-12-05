@@ -7,11 +7,12 @@
 *   1. AST combinators (djinterp::math) that extend the expression vocabulary
 *      of expression.hpp. Two new primitive operations are introduced - the
 *      natural logarithm (fn_log) and the arctangent (fn_atan) - each the C
-*      core's `_c` kernel, d_internal_math_log_pure and d_internal_math_atan_pure, exactly as
-*      fn_exp and fn_sin are expression.hpp's (N3). Everything else (sec,
-*      csc, cot, sinh, cosh, tanh, asin, acos, pow, cbrt, exp2, log2, log10)
-*      is composed from the existing primitives, so each one differentiates
-*      automatically through differentiation.hpp.
+*      core's `_c` kernel, d_internal_math_log_pure and
+*      d_internal_math_atan_pure, exactly as fn_exp and fn_sin are
+*      expression.hpp's (N3). Everything else (sec, csc, cot, sinh, cosh, tanh,
+*      asin, acos, pow, cbrt, exp2, log2, log10) is composed from the existing
+*      primitives, so each one differentiates automatically through
+*      differentiation.hpp.
 *
 *   2. Scalar helpers (djinterp::math::fn) for direct numeric use: the
 *      transcendentals above evaluated at a point, plus the algebraic and
@@ -53,13 +54,13 @@
 * -------------
 *   None of its own: it compiles from C++11 and is empty below it (N1). The
 * transcendental kernels are constant expressions from C++14, as the C core's
-* _c forms are.
+* pure bodies are.
 *
 *
 * path:      /inc/djinterp/modules/math/cpp/calculus/elementary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -87,7 +88,8 @@ TABLE OF CONTENTS
 #include <type_traits>
 // djinterp
 #include "../../c/exponential.h"                     // d_internal_math_log_pure
-#include "../../c/tangent.h"                         // d_internal_math_atan_pure
+// d_internal_math_atan_pure
+#include "../../c/tangent.h"
 #include "../expression.hpp"
 #include "../constants.hpp"
 
@@ -351,25 +353,44 @@ namespace fn
     //  cos, tan, exp and sqrt expression.hpp's, log and atan this header's,
     //  each the C core's `_c` kernel at compile time and at run time alike.)
 
-    inline D_CONSTEXPR_CPP14 double sin (double _x) { return ::djinterp::math::sin (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double cos (double _x) { return ::djinterp::math::cos (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double tan (double _x) { return ::djinterp::math::tan (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double exp (double _x) { return ::djinterp::math::exp (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double sqrt(double _x) { return ::djinterp::math::sqrt(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double log (double _x) { return ::djinterp::math::log (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double atan(double _x) { return ::djinterp::math::atan(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double log2 (double _x) { return ::djinterp::math::log2 (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double log10(double _x) { return ::djinterp::math::log10(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double sec (double _x) { return ::djinterp::math::sec (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double csc (double _x) { return ::djinterp::math::csc (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double cot (double _x) { return ::djinterp::math::cot (constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double sinh(double _x) { return ::djinterp::math::sinh(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double cosh(double _x) { return ::djinterp::math::cosh(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double tanh(double _x) { return ::djinterp::math::tanh(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double asin(double _x) { return ::djinterp::math::asin(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double acos(double _x) { return ::djinterp::math::acos(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double cbrt(double _x) { return ::djinterp::math::cbrt(constant(_x))(); }
-    inline D_CONSTEXPR_CPP14 double exp2(double _x) { return ::djinterp::math::exp2(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double sin (
+        double _x) { return ::djinterp::math::sin (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double cos (
+        double _x) { return ::djinterp::math::cos (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double tan (
+        double _x) { return ::djinterp::math::tan (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double exp (
+        double _x) { return ::djinterp::math::exp (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double sqrt(
+        double _x) { return ::djinterp::math::sqrt(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double log (
+        double _x) { return ::djinterp::math::log (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double atan(
+        double _x) { return ::djinterp::math::atan(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double log2 (
+        double _x) { return ::djinterp::math::log2 (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double log10(
+        double _x) { return ::djinterp::math::log10(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double sec (
+        double _x) { return ::djinterp::math::sec (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double csc (
+        double _x) { return ::djinterp::math::csc (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double cot (
+        double _x) { return ::djinterp::math::cot (constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double sinh(
+        double _x) { return ::djinterp::math::sinh(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double cosh(
+        double _x) { return ::djinterp::math::cosh(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double tanh(
+        double _x) { return ::djinterp::math::tanh(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double asin(
+        double _x) { return ::djinterp::math::asin(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double acos(
+        double _x) { return ::djinterp::math::acos(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double cbrt(
+        double _x) { return ::djinterp::math::cbrt(constant(_x))(); }
+    inline D_CONSTEXPR_CPP14 double exp2(
+        double _x) { return ::djinterp::math::exp2(constant(_x))(); }
 
     inline D_CONSTEXPR_CPP14 double pow(double _b, double _e)
     { return ::djinterp::math::pow(constant(_b), constant(_e))(); }

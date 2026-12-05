@@ -2,11 +2,11 @@
 * djinterp [c][math]                                                   cfg_mat.h
 *
 *   Build-time configuration of the fixed-size matrices' C core
-* (c/math/matrix.h): how far d_matrix_*_solve refines a solution. The solve takes
-* each column as Gaussian elimination gives it, then corrects it from its
+* (c/math/matrix.h): how far d_matrix_*_solve refines a solution. The solve
+* takes each column as Gaussian elimination gives it, then corrects it from its
 * residual, computed with Dot2's extra precision, until the corrections stop
-* mattering or stop shrinking (S406); this knob bounds the steps, as
-* LAPACK's ITHRESH bounds dgerfsx's.
+* mattering or stop shrinking (S406); this knob bounds the steps, as LAPACK's
+* ITHRESH bounds dgerfsx's.
 *   The knob is of the value model: a count, validated below. It is
 * #ifndef-guarded, so a definition made before matrix.h is first included -
 * with -D, in cfg_custom.h, or in the including file - wins over the default
@@ -28,14 +28,14 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_MATH_MATRIX_REFINE_STEPS: how many steps d_matrix_*_solve and
-* d_complex_matrix_*_solve refine a solution, 10 by default, LAPACK's ITHRESH, at least 1
-* (S407, S410).
+* d_complex_matrix_*_solve refine a solution, 10 by default, LAPACK's ITHRESH,
+* at least 1 (S407, S410).
 *
 *
 * path:      /inc/djinterp/modules/math/config/c/cfg_mat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*

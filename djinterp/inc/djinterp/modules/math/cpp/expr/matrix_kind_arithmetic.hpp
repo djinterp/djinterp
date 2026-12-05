@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -62,18 +62,18 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/complex_matrix.h"                       // d_complex_matrix_determinant,
+// d_complex_matrix_determinant,
+#include "../../c/complex_matrix.h"
                                                 // _inverse, _solve
 #include "../../c/value.h"                      // dj_math_boxed_kind,
                                                 // d_math_value_cmp
 #include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
 #include "../math_common.hpp"                   // NS_MATH
 #include "../value.hpp"                         // value
-#include "./complex_kind.hpp"                   // expr_is_complex,
-                                                // expr_conj
+#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
 #include "./expr_common.hpp"                    // expr_result
-#include "./quaternion_kind.hpp"                // the quaternion kind,
-                                                // its operands
+#include "./quaternion_kind.hpp"                // the quaternion kind, its
+                                                // operands
 #include "./matrix_kind_storage.hpp"            // the part before it
 
 
@@ -973,7 +973,8 @@ NS_INTERNAL
     // expr_matrix_reordered_complex
     //   function: -A, or A's transpose, conjugated where _conjugate, or
     // neither, of a complex dense A in math::complex<Type>: each element
-    // negated by complex_number.h's negation, or moved and conjugated by its conj.
+    // negated by complex_number.h's negation, or moved and conjugated by its
+    // conj.
     template<typename Type>
     value
     expr_matrix_reordered_complex(
@@ -2323,11 +2324,11 @@ NS_INTERNAL
     //   functions: det(A), inv(A), trace(A) and solve(A, B) of A, B or both
     // of complex numbers, in math::complex<Type>, each other element x as x
     // + 0i: complex_matrix.h's LU with partial pivoting by |re| + |im|, its
-    // Gauss-Jordan inverse and its solve, d_complex_matrix_solve, A's LU and each of
-    // B's columns refined with extra precision, as la::solve's are, as
+    // Gauss-Jordan inverse and its solve, d_complex_matrix_solve, A's LU and
+    // each of B's columns refined with extra precision, as la::solve's are, as
     // LAPACK's zgetrf, zgetri and zgesvxx, each product and quotient
-    // complex_number.h's (S269, S351, S410, S428); a pole for a singular A; the trace
-    // by the kernels', each part Sum2's, rounded once (S411).
+    // complex_number.h's (S269, S351, S410, S428); a pole for a singular A; the
+    // trace by the kernels', each part Sum2's, rounded once (S411).
     template<typename Type>
     value
     expr_matrix_det_complex(
@@ -2343,8 +2344,8 @@ NS_INTERNAL
 
         return expr_complex_flagged_of(
             math::complex<Type>(d_complex_matrix_determinant(a.data(),
-                                                   scratch.data(),
-                                                   _n)),
+                                                             scratch.data(),
+                                                             _n)),
             expr_matrix_flags_of(_a));
     }
 
@@ -2364,9 +2365,9 @@ NS_INTERNAL
 
         // singular: a pole
         if (!d_complex_matrix_inverse(out.data(),
-                            scratch.data(),
-                            a.data(),
-                            _n))
+                                      scratch.data(),
+                                      a.data(),
+                                      _n))
         {
             return value(D_MATH_VALUE_ERROR_POLE);
         }
@@ -2421,12 +2422,12 @@ NS_INTERNAL
         // singular: a pole; otherwise refined, as the language's real
         // solves are (S410, S428)
         if (!d_complex_matrix_solve(x.data(),
-                          scratch.data(),
-                          pivots.data(),
-                          a.data(),
-                          b.data(),
-                          _n,
-                          _columns))
+                                    scratch.data(),
+                                    pivots.data(),
+                                    a.data(),
+                                    b.data(),
+                                    _n,
+                                    _columns))
         {
             return value(D_MATH_VALUE_ERROR_POLE);
         }

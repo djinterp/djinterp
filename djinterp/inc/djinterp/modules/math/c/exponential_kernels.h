@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/exponential_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
                              // _round_pair_*
 #include "./float_order.h"   // d_internal_math_pow2_*, _binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-#include "../config/c/cfg_exponential.h"                     // D_CFG_MATH_*_FAST
+#include "../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
@@ -413,7 +413,7 @@ d_internal_math_log10_of_ldbl(
         d_internal_math_two_sum_ldbl(e * a_hi, p.high);
 
     return d_internal_math_two_sum_ldbl(head.high,
-                                      head.low + (small + (e * a_lo)));
+                                        head.low + (small + (e * a_lo)));
 }
 
 // 1.5    The logarithm of 1 + x and the exponential less 1
@@ -499,7 +499,7 @@ d_internal_math_log1p_of_pair_ldbl(
         d_internal_math_log1p_of_ldbl(_u.high);
 
     return d_internal_math_two_sum_ldbl(l.high,
-                                      l.low + (_u.low / (1.0L + _u.high)));
+                                        l.low + (_u.low / (1.0L + _u.high)));
 }
 
 // d_internal_math_expm1_of_ldbl

@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/modules/math/c/value_wide.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -123,13 +123,14 @@ TABLE OF CONTENTS
 #include <stddef.h>          // size_t, NULL
 #include <stdlib.h>          // malloc, free: the allocation hooks' defaults
 // djinterp
-#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_RT,
-                             // D_MATH_FN_ENTRY, dj_math_imax, dj_math_umax
-#include "./rational.h"      // dj_rational, d_internal_rational_pack,
-                             // _rounded, _build_ld
+#include "./math_common.h"   // D_MATH_FN, D_MATH_FN_RT, D_MATH_FN_ENTRY,
+                             // dj_math_imax, dj_math_umax
+#include "./rational.h"      // dj_rational, d_internal_rational_pack, _rounded,
+                             // _build_ld
 #include "./value.h"         // dj_math_value, dj_math_boxed_kind, the ranks
 #include "./wide.h"          // dj_math_wide and its limb kernels
-#include "../config/c/cfg_value_wide.h"                     // D_CFG_MATH_VALUE_WIDE_*
+// D_CFG_MATH_VALUE_WIDE_*
+#include "../config/c/cfg_value_wide.h"
 
 
 //==============================================================================

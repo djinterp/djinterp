@@ -14,8 +14,8 @@
 *
 *   Matrices are row-major arrays of struct dj_complex_f, _d or _ld. What
 * needs no root comes once, a constant expression from C++14; what
-* takes a root comes twice, as decomp.h's kernels do, the _c form a
-* constant expression from C++14 and the plain one on the C library's
+* takes a root has two bodies, as decomp.h's kernels do, the pure body a
+* constant expression from C++14 and the library one on the C library's
 * root, the same bit for bit, their roots correctly rounded both. The
 * product is compensated and the solve refined with extra precision, each
 * with a _fast form as written (S410).
@@ -41,9 +41,9 @@
 * -------------
 *   One knob, D_CFG_MATH_MATRIX_REFINE_STEPS (modules/math/config/c/cfg_mat.h):
 * how many steps the solve refines a solution, 10 by default, at least 1
-* (S407). The header compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+* (S407). The header compiles as C, and as C++ from ISO strict C++98; its pure
+* bodies and kernels are constant expressions from C++14 (math_common.h's
+* D_MATH_FN).
 *
 *
 * path:      /inc/djinterp/modules/math/c/complex_matrix.h

@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/math/c/float_order.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -1584,7 +1584,8 @@ d_internal_math_descend_ldbl(
         }
         else
         {
-            const long double full = d_internal_math_pow2_ldbl(LDBL_MANT_DIG - 1);
+            const long double full =
+                d_internal_math_pow2_ldbl(LDBL_MANT_DIG - 1);
 
             offset = (offset + full) - back;
             --binade;

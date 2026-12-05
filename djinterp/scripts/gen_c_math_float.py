@@ -16,20 +16,20 @@ It writes, each into inc/djinterp/modules/math/c/:
                      arithmetic, so the same text is constexpr from C++14
   interval_float.h   interval's floating-point families
   elementary.h       square root, arc-sine, arc-cosine, sine and cosine, each
-                     as a pure-arithmetic (constexpr) form and a C library
-                     form, and the long double kernels the headers below share
-  exponential.h      exponentials and logarithms, to bases e, 2 and 10, in the
-                     same two forms
-  tangent.h          tangent, arc-tangent and the two-argument arc-tangent, in
-                     the same two forms
-  hyperbolic.h       hyperbolic sine, cosine and tangent, in the same two
-                     forms
-  power.h            the cube root, the power and the hypotenuse, in the same
-                     two forms
-  remainder.h        the remainders, fmod, remainder and remquo: exact, in the
-                     same two forms
+                     with a pure-arithmetic (constexpr) body and a C library
+                     one, and the long double kernels the headers below share
+  exponential.h      exponentials and logarithms, to bases e, 2 and 10, with the
+                     same two bodies
+  tangent.h          tangent, arc-tangent and the two-argument arc-tangent, with
+                     the same two bodies
+  hyperbolic.h       hyperbolic sine, cosine and tangent, with the same two
+                     bodies
+  power.h            the cube root, the power and the hypotenuse, with the same
+                     two bodies
+  remainder.h        the remainders, fmod, remainder and remquo: exact, with the
+                     same two bodies
   nearest_integer.h  floor, ceil, trunc and round: exact, over the whole
-                     range, in the same two forms
+                     range, with the same two bodies
   vector.h              fixed-size vectors, the C core of
                      linear_algebra/vector.hpp
   matrix.h              fixed-size matrices, the C core of

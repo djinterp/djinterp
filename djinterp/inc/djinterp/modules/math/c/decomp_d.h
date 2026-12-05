@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -408,8 +408,8 @@ d_decomp_qt_mul_dbl(
 
 // 2.2    QR, the SVD, the symmetric eigensolver and Cholesky
 //------------------------------------------------------------------------------
-// Each takes square roots, and comes twice: the pure form a constant
-// expression from C++14, the plain one on the C library's root.
+// Each takes square roots, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's root.
 
 // d_internal_decomp_qr_pure_dbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
@@ -596,7 +596,8 @@ d_internal_decomp_svd_pure_dbl(
                 {
                     const double diff  = beta - alpha;
                     const double twog  = (double)2 * gamma;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= d_internal_math_abs_dbl(twog));
                     const double zeta  = far ? (double)0 : (diff / twog);
@@ -795,7 +796,8 @@ d_internal_decomp_sym_eigensystem_pure_dbl(
                     const double app   = _work[(p * _n) + p];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * apq;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= d_internal_math_abs_dbl(twoa));
                     const double theta = far ? (double)0 : (diff / twoa);
@@ -1180,7 +1182,8 @@ d_internal_decomp_svd_lib_dbl(
                 {
                     const double diff  = beta - alpha;
                     const double twog  = (double)2 * gamma;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= d_internal_math_abs_dbl(twog));
                     const double zeta  = far ? (double)0 : (diff / twog);
@@ -1410,7 +1413,8 @@ d_internal_decomp_sym_eigensystem_lib_dbl(
                     const double app   = _work[(p * _n) + p];
                     const double diff  = aqq - app;
                     const double twoa  = (double)2 * apq;
-                    const double half  = d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
+                    const double half  =
+                        d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
                     const bool   far   = (cut >= d_internal_math_abs_dbl(twoa));
                     const double theta = far ? (double)0 : (diff / twoa);
@@ -1547,17 +1551,20 @@ d_decomp_sym_eigensystem_dbl(
 )
 {
 #if D_MATH_OURS
-    d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n,
+                                               _threshold);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n, _threshold);
+        d_internal_decomp_sym_eigensystem_pure_dbl(_work, _values, _vectors, _n,
+                                                   _threshold);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    d_internal_decomp_sym_eigensystem_lib_dbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_lib_dbl(_work, _values, _vectors, _n,
+                                              _threshold);
     return;
 #endif  // D_MATH_OURS
 }

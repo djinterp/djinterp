@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/math/cpp/test_calc.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <array>
@@ -57,8 +57,10 @@ void check_close(
 }
 
 // constexpr functors for the constexpr integration / summation proofs
-struct sqr_fn   { D_CONSTEXPR double operator()(double x) const { return x * x; } };
-struct DIdentFn { D_CONSTEXPR double operator()(long k)   const { return static_cast<double>(k); } };
+struct sqr_fn   { D_CONSTEXPR double operator()(
+                      double x) const { return x * x; } };
+struct DIdentFn { D_CONSTEXPR double operator()(
+                      long k)   const { return static_cast<double>(k); } };
 struct nsq_fn   { D_CONSTEXPR double operator()(std::size_t n) const
                   { double d = static_cast<double>(n); return d * d; } };
 
@@ -178,13 +180,15 @@ int main()
     {
         sqr_fn s;
         // integral of x^2 over [0,1] = 1/3
-        check_close(trapezoid(s, 0.0, 1.0, 2000), 1.0/3.0, 1e-5, "trapezoid x^2");
+        check_close(trapezoid(s, 0.0, 1.0, 2000), 1.0/3.0, 1e-5,
+                    "trapezoid x^2");
         check_close(simpson  (s, 0.0, 1.0, 200),  1.0/3.0, 1e-9, "simpson x^2");
         check_close(romberg<7>(s, 0.0, 1.0),      1.0/3.0, 1e-9, "romberg x^2");
 
         // Gauss-Legendre is exact for x^2 -> 1/3 (constexpr)
         constexpr double gl = gauss_legendre5(sqr_fn{}, 0.0, 1.0);
-        static_assert(gl > 0.33333332 && gl < 0.33333334, "constexpr gauss x^2");
+        static_assert(gl > 0.33333332 && gl < 0.33333334,
+                      "constexpr gauss x^2");
         check_close(gl, 1.0/3.0, 1e-12, "gauss x^2");
 
         // romberg is constexpr too
@@ -193,7 +197,8 @@ int main()
 
         // integral of sin over [0, pi] = 2  (expression overload, constexpr)
         constexpr double Isin = integrate(sin(x), 0.0, PI, 256);
-        static_assert(Isin > 1.999 && Isin < 2.001, "constexpr integral of sin");
+        static_assert(Isin > 1.999 && Isin < 2.001,
+                      "constexpr integral of sin");
         check_close(Isin, 2.0, 1e-3, "integrate(sin) over [0,pi]");
     }
 
@@ -236,7 +241,8 @@ int main()
         // closed forms
         static_assert(geometric_sum(1.0, 2.0, 10) == 1023.0, "geometric_sum");
         static_assert(arithmetic_sum(2.0, 3.0, 5) == 40.0, "arithmetic_sum");
-        check_close(geometric_sum_infinite(1.0, 0.5), 2.0, 1e-12, "geom infinite");
+        check_close(geometric_sum_infinite(1.0, 0.5), 2.0, 1e-12,
+                    "geom infinite");
 
         // Taylor: e^1 via Maclaurin of exp, exact symbolic derivatives
         constexpr double te = maclaurin_eval<8>(exp(x), 1.0);

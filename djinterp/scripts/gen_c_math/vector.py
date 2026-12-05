@@ -1527,9 +1527,9 @@ d_vec_@S@_max(
 
 // @SECTION@.4    Norms and distances
 //------------------------------------------------------------------------------
-// Each root comes in two forms, the same value bit for bit (elementary.h's
-// two square roots are both correctly rounded): the _c form a constant
-// expression from C++14, the plain one the C library's root. A norm is the
+// Each root comes in two bodies, the same value bit for bit (elementary.h's
+// two square roots are both correctly rounded): the pure body a constant
+// expression from C++14, the library one the C library's root. A norm is the
 // root of the sum of squares wherever that root is in range - at most the
 // family's largest value, and at least the root of its least normal over its
 // epsilon, where no square overflowed or lost its precision to underflow -
@@ -2420,7 +2420,7 @@ def vector():
         "  A vector here is an array of _count components the caller owns, as",
         "BLAS takes them; the C++ face's storage is that array. Each kernel is a",
         "loop the face's constant dimension unrolls, a constant expression from",
-        "C++14 but for the plain root forms, which call the C library. A norm",
+        "C++14 but for the roots' library bodies, which call the C library. A norm",
         "is scaled by a power of two where its sum of squares would leave the",
         "range, and keeps its bits where it does not (S256). dot, cross and sum",
         "are compensated - Ogita, Rump and Oishi's Dot2 and Sum2, as accurate as",
@@ -2431,7 +2431,7 @@ def vector():
         "whose terms are not arrays of one family, complex_matrix.h's and linalg's complex",
         "sums (S410, S411).",
     ]
-    text = banner("vector.h", lines, DATE, "2026.11.29")
+    text = banner("vector.h", lines, DATE, "2026.12.03")
     text += "\n" + VEC_HEAD + VEC_SHARED
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

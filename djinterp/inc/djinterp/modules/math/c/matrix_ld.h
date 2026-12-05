@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/matrix_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums
@@ -220,14 +220,15 @@ d_matrix_multiply_ldbl(
             if (in_range)
             {
                 _out[(i * _cols) + j] =
-                    d_internal_vector_dot2_direct_ldbl(false, row, 1u, col, _cols,
-                                                   _inner);
+                    d_internal_vector_dot2_direct_ldbl(false, row, 1u, col,
+                                                       _cols, _inner);
             }
             else
             {
                 _out[(i * _cols) + j] =
-                    d_internal_vector_dot2_ldbl(zero, false, row, 1u, col, _cols,
-                                            col, _cols, false, _inner);
+                    d_internal_vector_dot2_ldbl(zero, false, row, 1u, col,
+                                                _cols,
+                                                col, _cols, false, _inner);
             }
         }
     }
@@ -261,7 +262,8 @@ d_matrix_multiply_fast_ldbl(
 
             for (k = 0u; k < _inner; ++k)
             {
-                const long double product = _a[(i * _inner) + k] * _b[(k * _cols) + j];
+                const long double product =
+                    _a[(i * _inner) + k] * _b[(k * _cols) + j];
 
                 acc += product;
             }
@@ -300,12 +302,12 @@ d_matrix_multiply_vector_ldbl(
         if (in_range)
         {
             _out[i] = d_internal_vector_dot2_direct_ldbl(false, row, 1u, _v, 1u,
-                                                     _cols);
+                                                         _cols);
         }
         else
         {
-            _out[i] = d_internal_vector_dot2_ldbl(zero, false, row, 1u, _v, 1u, _v,
-                                              1u, false, _cols);
+            _out[i] = d_internal_vector_dot2_ldbl(zero, false, row, 1u, _v, 1u,
+                                                  _v, 1u, false, _cols);
         }
     }
 
@@ -416,9 +418,9 @@ d_internal_matrix_power_ldbl(
 }
 
 // d_matrix_power_ldbl
-//   _out = _a^_exponent by squaring (d_internal_matrix_power_ldbl), each product
-// compensated (d_matrix_multiply_ldbl). _scratch holds _n * _n entries; neither
-// it nor _out may be _a.
+//   _out = _a^_exponent by squaring (d_internal_matrix_power_ldbl), each
+// product compensated (d_matrix_multiply_ldbl). _scratch holds _n * _n entries;
+// neither it nor _out may be _a.
 D_MATH_FN void
 d_matrix_power_ldbl(
     long double*       _out,
@@ -529,7 +531,8 @@ d_matrix_is_identity_ldbl(
 
         for (j = 0u; j < _n; ++j)
         {
-            const long double d = _a[(i * _n) + j] - ((i == j) ? (long double)1 : (long double)0);
+            const long double d =
+                _a[(i * _n) + j] - ((i == j) ? (long double)1 : (long double)0);
 
             if (((d < (long double)0) ? -d : d) > _tolerance)
             {
@@ -860,7 +863,8 @@ d_matrix_solve_fast_ldbl(
 
             for (j = i + 1u; j < _n; ++j)
             {
-                const long double prod = _scratch[(i * _n) + j] * _x[(j * _m) + k];
+                const long double prod =
+                    _scratch[(i * _n) + j] * _x[(j * _m) + k];
 
                 s = s - prod;
             }
@@ -1050,8 +1054,8 @@ d_internal_matrix_correction_ldbl(
     // the residual, row by row
     for (i = 0u; i < _n; ++i)
     {
-        _fix[i] = d_internal_vector_dot2_ldbl(_b[i * _sb], true, _a + (i * _n), 1u,
-                                          _x, _sx, _tail, 1u, true, _n);
+        _fix[i] = d_internal_vector_dot2_ldbl(_b[i * _sb], true, _a + (i * _n),
+                                              1u, _x, _sx, _tail, 1u, true, _n);
     }
 
     d_internal_matrix_lu_solve_ldbl(_fix, 1u, _lu, _pivots, _n);
@@ -1114,8 +1118,8 @@ d_internal_matrix_refine_ldbl(
         long double largest  = (long double)0;
         long double relative = (long double)0;
 
-        d_internal_matrix_correction_ldbl(_fix, &largest, &relative, _x, _sx, _tail,
-                                      _a, _b, _sb, _lu, _pivots, _n);
+        d_internal_matrix_correction_ldbl(_fix, &largest, &relative, _x, _sx,
+                                          _tail, _a, _b, _sb, _lu, _pivots, _n);
 
         // no progress: neither the correction nor its relative size halved
         if ( (step > 0u) &&
@@ -1207,7 +1211,7 @@ d_matrix_solve_ldbl(
              (d_internal_vector_reach_ldbl(_x + col, _m, _n) != 2) )
         {
             d_internal_matrix_refine_ldbl(_x + col, _m, tail, fix, _a, _b + col,
-                                      _m, _scratch, _pivots, _n);
+                                          _m, _scratch, _pivots, _n);
         }
     }
 
@@ -1264,7 +1268,8 @@ d_matrix_cofactor_ldbl(
 )
 {
     const size_t m    = _n - 1u;
-    const long double    sign = (((_row + _col) % 2u) == 0u) ? (long double)1 : (long double)-1;
+    const long double    sign = (((_row + _col) % 2u) == 0u) ?
+                                (long double)1 : (long double)-1;
 
     d_matrix_submatrix_ldbl(_scratch, _a, _n, _row, _col);
 
@@ -1292,7 +1297,8 @@ d_matrix_cofactor_matrix_ldbl(
 
         for (j = 0u; j < _n; ++j)
         {
-            const long double c = d_matrix_cofactor_ldbl(_a, _scratch, _n, i, j);
+            const long double c = d_matrix_cofactor_ldbl(_a, _scratch, _n, i,
+                                                         j);
 
             _out[_adjugate ? ((j * _n) + i) : ((i * _n) + j)] = c;
         }

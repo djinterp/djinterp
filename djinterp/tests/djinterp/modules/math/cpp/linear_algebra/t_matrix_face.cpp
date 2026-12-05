@@ -24,9 +24,10 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp"  // tested
+// tested
+#include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp"
 // std
 #include <cstdio>   // std::printf
 
@@ -186,7 +187,7 @@ namespace
             D_TESTS_EXPECT( (d_tests_parity(a.times_fast(b), ar.times(br))) &&
                             (d_tests_parity(multiply_fast(a, b),
                                             ar.times_fast(br))),
-                           "a product as written, generic and C");
+                            "a product as written, generic and C");
             {
                 double out[8];
 
@@ -215,7 +216,7 @@ namespace
                                           sqr.trace_fast().v)) &&
                             (d_tests_same(sq.trace(),
                                           d_matrix_trace(sq.data(), 3u))),
-                           "trace, generic and C");
+                            "trace, generic and C");
             D_TESTS_EXPECT(d_tests_same(sq.norm(), sqr.norm().v),
                            "the norm, generic and C");
             D_TESTS_EXPECT(sq.is_symmetric() == sqr.is_symmetric(),

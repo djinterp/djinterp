@@ -5,24 +5,24 @@
 * C++98, per family, float, double and long double: construction, from two
 * parts, a real number, a std::complex<T>, the C core's struct and another
 * part type, and the parts, c_value() and to_std() out; every operator, a
-* real operand on either side, and its assignment, complex_number.h's bit for bit on a
-* grid of special parts - zeros of both signs, ones, the smallest normal,
-* the largest finite, the infinities and a NaN - and on random points, a
-* real operand taken as itself (a zero's sign kept); == and != part by
-* part; real, imag, conj and proj; abs, arg and the 21 functions, exp2, log2,
-* log10, log1p and expm1 among them, each by its name complex_number.h's plain form at
-* run time and by its _c name the _c form, bit for bit (S336), the two apart
+* real operand on either side, and its assignment, complex_number.h's bit for
+* bit on a grid of special parts - zeros of both signs, ones, the smallest
+* normal, the largest finite, the infinities and a NaN - and on random points, a
+* real operand taken as itself (a zero's sign kept); == and != part by part;
+* real, imag, conj and proj; abs, arg and the 21 functions, exp2, log2, log10,
+* log1p and expm1 among them, each by its name complex_number.h's plain name at
+* run time and by its _c name the pure body, bit for bit (S336), the two apart
 * at some points, and at known points their exact values; number_traits, a field
 * with no order, its magnitude |re| + |im|, and common_number; and linear
 * algebra of it: sums and products, the bilinear dot and the conjugating vdot,
 * the norms of the moduli and is_unitary (S354), tolerances of the real type,
-* and the determinant, inverse, refined and fast solutions, products, cubes
-* and traces of random matrices of 1 to 5 rows, compensated and as written,
-* complex_matrix.h's bit for bit (S410, S411), the traces the C core's real sums of
-* each part. From C++14, every _c form as a constant expression, equal to the
-* run time's bit for bit, and a determinant, a refined solution, a
+* and the determinant, inverse, refined and fast solutions, products, cubes and
+* traces of random matrices of 1 to 5 rows, compensated and as written,
+* complex_matrix.h's bit for bit (S410, S411), the traces the C core's real sums
+* of each part. From C++14, every pure body as a constant expression, equal to
+* the run time's bit for bit, and a determinant, a refined solution, a
 * compensated product and a trace as ones; from C++20, every function by its
-* name too, as its _c form there.
+* name too, as its pure body there.
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
@@ -32,13 +32,16 @@
 * path:      /tests/djinterp/modules/math/cpp/t_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // tested
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"  // d_complex_matrix_*: the references
-#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"  // solve
-#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"  // det, inv
+// d_complex_matrix_*: the references
+#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"
+// solve
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"
+// det, inv
+#include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"
 // std
 #include <complex>  // std::complex
 #include <cstddef>  // std::size_t
@@ -135,7 +138,7 @@ namespace
     }
 
     // d_tests_plain_holds
-    //   whether a plain form's bits in T can be held to: not in float or
+    //   whether a plain name's bits in T can be held to: not in float or
     // double with clang on the x87, where a value keeps the x87's 64 bits
     // through assignments, casts and arguments, so that one function gives
     // one argument other bits from one call's place to another's (S37); in
@@ -307,8 +310,8 @@ namespace
     }
 
     // d_tests_arithmetic
-    //   every operator against complex_number.h's arithmetic, bit for bit, at _n
-    // points, each with every other of the first 40 and a real part of each.
+    //   every operator against complex_number.h's arithmetic, bit for bit, at
+    // _n points, each with every other of the first 40 and a real part of each.
     template<typename T>
     void
     d_tests_arithmetic(
@@ -404,12 +407,15 @@ namespace
         }
 
         D_TESTS_EXPECT(unary, "-z and +z: complex_number.h's");
-        D_TESTS_EXPECT(sums, "z + w and z - w: complex_number.h's, bit for bit");
+        D_TESTS_EXPECT(sums,
+                       "z + w and z - w: complex_number.h's, bit for bit");
         D_TESTS_EXPECT(prods, "z w: complex_number.h's, bit for bit");
         D_TESTS_EXPECT(quots, "z / w: complex_number.h's, bit for bit");
-        D_TESTS_EXPECT(reals, "a real operand on either side: complex_number.h's");
+        D_TESTS_EXPECT(reals,
+                       "a real operand on either side: complex_number.h's");
         D_TESTS_EXPECT(sets, "the assignments: the operators' bits");
-        D_TESTS_EXPECT(eqs, "== and !=: complex_number.h's equality, part by part");
+        D_TESTS_EXPECT(eqs,
+                       "== and !=: complex_number.h's equality, part by part");
 
         // a real operand as itself (G.5): (1 + 0i) (-1) is -1 - 0i, where
         // (1 + 0i) (-1 + 0i) is -1 + 0i; -0 == 0 and NaN != NaN
@@ -430,8 +436,8 @@ namespace
 
     // d_tests_function
     //   whether _face, a function of the face, gives at each of _n points
-    // what _core, a form of complex_number.h's, does, bit for bit; and how many points
-    // the other form _other gives other bits at, in *_apart.
+    // what _core, a form of complex_number.h's, does, bit for bit; and how many
+    // points the other form _other gives other bits at, in *_apart.
     template<typename T,
              typename Face,
              typename Core>
@@ -543,8 +549,10 @@ namespace
         static K c_expm1(K _z) { return d_internal_complex_expm1_pure(_z); }
         static K c_conj(K _z)  { return d_complex_conj(_z); }
         static K c_proj(K _z)  { return d_complex_proj(_z); }
-        static K c_abs(K _z)   { return d_complex_make(d_internal_complex_abs_pure(_z), T(0)); }
-        static K c_arg(K _z)   { return d_complex_make(d_internal_complex_arg_pure(_z), T(0)); }
+        static K c_abs(K _z)   { return d_complex_make(
+                                     d_internal_complex_abs_pure(_z), T(0)); }
+        static K c_arg(K _z)   { return d_complex_make(
+                                     d_internal_complex_arg_pure(_z), T(0)); }
 
         static K p_exp(K _z)   { return d_complex_exp(_z); }
         static K p_log(K _z)   { return d_complex_log(_z); }
@@ -566,14 +574,16 @@ namespace
         static K p_log10(K _z) { return d_complex_log10(_z); }
         static K p_log1p(K _z) { return d_complex_log1p(_z); }
         static K p_expm1(K _z) { return d_complex_expm1(_z); }
-        static K p_abs(K _z)   { return d_complex_make(d_complex_abs(_z), T(0)); }
-        static K p_arg(K _z)   { return d_complex_make(d_complex_arg(_z), T(0)); }
+        static K p_abs(K _z)   { return d_complex_make(d_complex_abs(_z),
+                                                       T(0)); }
+        static K p_arg(K _z)   { return d_complex_make(d_complex_arg(_z),
+                                                       T(0)); }
     };
 
     // d_tests_two_forms
-    //   one function's two names at _n points: _face held to the plain form
-    // _plain, into _ok, and _face_c to the _c form _c, into _c_ok, each bit
-    // for bit; the points the two forms differ at counted in *_apart.
+    //   one function's two names at _n points: _face held to the plain name
+    // _plain, into _ok, and _face_c to the pure body _c, into _c_ok, each bit
+    // for bit; the points the two bodies differ at counted in *_apart.
     template<typename T, typename Face, typename Core>
     void
     d_tests_two_forms(
@@ -597,8 +607,8 @@ namespace
 
     // d_tests_named_functions
     //   abs, arg and the 20 functions of one argument at _n points: each by
-    // its name complex_number.h's plain form at run time and by its _c name the _c
-    // form, bit for bit (S336); and how many points the two forms give
+    // its name complex_number.h's plain name at run time and by its _c name the
+    // pure body, bit for bit (S336); and how many points the two bodies give
     // other bits at.
     template<typename T>
     void
@@ -613,7 +623,7 @@ namespace
         bool ok = true;
         bool c  = true;
 
-        // each by its name the plain form, by its _c name the _c form
+        // each by its name the plain name, by its _c name the pure body
         d_tests_two_forms<T>(_p, _n, &F::f_abs, &F::f_abs_c, &F::p_abs,
                              &F::c_abs, &apart, ok, c);
         d_tests_two_forms<T>(_p, _n, &F::f_arg, &F::f_arg_c, &F::p_arg,
@@ -662,17 +672,18 @@ namespace
         D_TESTS_EXPECT( (ok) ||
                         (!d_tests_plain_holds<T>()),
                         "abs, arg and the 21 functions by their names: "
-                        "complex_number.h's plain forms at run time, bit for bit "
+                        "complex_number.h's plain names at run time, bit for "
+                        "bit "
                         "(S336); not held to in float or double with clang "
                         "on the x87 (S37)");
         D_TESTS_EXPECT(c, "abs_c, arg_c and the 21 functions' _c names: "
-                          "complex_number.h's _c forms, bit for bit");
+                          "complex_number.h's pure bodies, bit for bit");
 #if D_MATH_OURS
         // under D_CFG_MATH_LIBRARY 0 the names are ours too (S536)
-        D_TESTS_EXPECT(apart == 0, "under D_CFG_MATH_LIBRARY 0 the two forms "
+        D_TESTS_EXPECT(apart == 0, "under D_CFG_MATH_LIBRARY 0 the two bodies "
                                    "give the same bits: one answer, ours");
 #else
-        D_TESTS_EXPECT(apart > 0, "the two forms give other bits at some "
+        D_TESTS_EXPECT(apart > 0, "the two bodies give other bits at some "
                                   "points: two answers, each within its "
                                   "bound");
 #endif  // D_MATH_OURS
@@ -682,7 +693,7 @@ namespace
 
     // d_tests_powers
     //   pow of two complex numbers, and of a real operand as it plus 0i, by
-    // its name the plain form and by pow_c the _c form, at 80 of the points
+    // its name the plain name and by pow_c the pure body, at 80 of the points
     // by 80.
     template<typename T>
     void
@@ -694,7 +705,7 @@ namespace
 
         // pow at 80 points by 80: every fifth of the grid's, and 40 random
         // ones; each by a complex exponent, by a real one, and a real base,
-        // real z among them, where the plain form takes the real pow
+        // real z among them, where the plain name takes the real pow
         bool pows = true;
         C    sample[80];
 
@@ -716,7 +727,7 @@ namespace
                 pows = ( (pows) &&
                          (d_tests_same(pow(z, w),
                                        d_complex_pow(z.c_value(),
-                                                  w.c_value()))) &&
+                                                     w.c_value()))) &&
                          (d_tests_same(pow(z, x),
                                        d_complex_pow(z.c_value(),
                                                   d_complex_make(x, T(0))))) &&
@@ -725,20 +736,23 @@ namespace
                                                   d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow(x, z),
                                        d_complex_pow(d_complex_make(x, T(0)),
-                                                  z.c_value()))) &&
+                                                     z.c_value()))) &&
                          (d_tests_same(pow_c(z, w),
                                        d_internal_complex_pow_pure(z.c_value(),
                                                     w.c_value()))) &&
                          (d_tests_same(pow_c(z, x),
-                                       d_internal_complex_pow_pure(z.c_value(),
-                                                    d_complex_make(x, T(0))))) &&
+                                       d_internal_complex_pow_pure(
+                                           z.c_value(),
+                                           d_complex_make(x, T(0))))) &&
                          (d_tests_same(pow_c(x, z),
-                                       d_internal_complex_pow_pure(d_complex_make(x, T(0)),
-                                                    z.c_value()))) );
+                                       d_internal_complex_pow_pure(
+                                           d_complex_make(x, T(0)),
+                                           z.c_value()))) );
             }
         }
 
-        D_TESTS_EXPECT(pows, "pow: complex_number.h's plain form, pow_c its _c form; "
+        D_TESTS_EXPECT(pows, "pow: complex_number.h's plain name, pow_c its "
+                             "pure body; "
                              "a real operand as it plus 0i");
 
         return;
@@ -755,7 +769,7 @@ namespace
 
         // exact values: |3 + 4i| 5, sqrt(2i) 1 + i, sqrt(-4) 2i, exp(0) 1,
         // log(1) 0, arg(-1 + 0i) and arg(-1 - 0i) pi and -pi, (2i)^2 -4;
-        // arg's as stored in T, the plain form's value on the x87 being
+        // arg's as stored in T, the plain name's value on the x87 being
         // wider until it is (S336)
         const T pi = T(3.14159265358979323846264338327950288L);
 
@@ -791,8 +805,8 @@ namespace
                         (d_tests_same(expm1(C()), d_complex_make(T(0), T(0)))),
                         "the five's exact values");
 
-        // and the _c forms': |3 + 4i| 5, sqrt(2i) 1 + i, sqrt(-4) 2i, exp(0) 1,
-        // log(1) 0, arg(-1 + 0i) and arg(-1 - 0i) pi and -pi, (2i)^2 -4
+        // and the pure bodies': |3 + 4i| 5, sqrt(2i) 1 + i, sqrt(-4) 2i, exp(0)
+        // 1, log(1) 0, arg(-1 + 0i) and arg(-1 - 0i) pi and -pi, (2i)^2 -4
         D_TESTS_EXPECT( (abs_c(C(T(3), T(4))) == T(5)) &&
                         (d_tests_same(sqrt_c(C(T(0), T(2))),
                                       d_complex_make(T(1), T(1)))) &&
@@ -800,16 +814,17 @@ namespace
                                       d_complex_make(T(0), T(2)))) &&
                         (d_tests_same(sqrt_c(C(T(-4), -T(0))),
                                       d_complex_make(T(0), T(-2)))) &&
-                        (d_tests_same(exp_c(C()), d_complex_make(T(1), T(0)))) &&
+                        (d_tests_same(exp_c(C()),
+                                      d_complex_make(T(1), T(0)))) &&
                         (d_tests_same(log_c(C(T(1))),
                                       d_complex_make(T(0), T(0)))) &&
                         (arg_c(C(T(-1), T(0))) == pi) &&
                         (arg_c(C(T(-1), -T(0))) == -pi) &&
                         (C(T(0), T(2)) * C(T(0), T(2)) == T(-4)),
-                        "the _c forms' exact values, the cuts' signs among "
+                        "the pure bodies' exact values, the cuts' signs among "
                         "them");
 
-        // the five's, by the _c forms
+        // the five's, by the pure bodies
         D_TESTS_EXPECT( (log2_c(C(T(-8))).real() == T(3)) &&
                         (log2_c(C(T(-8))).imag() > T(4.53)) &&
                         (log2_c(C(T(-8))).imag() < T(4.54)) &&
@@ -821,16 +836,17 @@ namespace
                                       d_complex_make(T(8), T(0)))) &&
                         (log1p_c(C(T(-2))).real() == T(0)) &&
                         (log1p_c(C(T(-2))).imag() == pi) &&
-                        (d_tests_same(expm1_c(C()), d_complex_make(T(0), T(0)))),
-                        "the five's _c forms' exact values");
+                        (d_tests_same(expm1_c(C()),
+                                      d_complex_make(T(0), T(0)))),
+                        "the five's pure bodies' exact values");
 
         return;
     }
 
     // d_tests_functions
-    //   every function at _n points: conj and proj complex_number.h's; each other by
-    // its two names (d_tests_named_functions); pow (d_tests_powers); and the
-    // exact values (d_tests_exact_values).
+    //   every function at _n points: conj and proj complex_number.h's; each
+    // other by its two names (d_tests_named_functions); pow (d_tests_powers);
+    // and the exact values (d_tests_exact_values).
     template<typename T>
     void
     d_tests_functions(
@@ -906,9 +922,10 @@ namespace
 
     // d_tests_kernel_parity
     //   the products of _a and _b and _a's cube, the fast solution of
-    // _a x = _b and the traces, compensated and as written, complex_matrix.h's bit for
-    // bit (S410, S411), _ka and _kb their cores: a cube A (A A), the traces
-    // the C core's real sums of each part and the diagonal summed in order.
+    // _a x = _b and the traces, compensated and as written, complex_matrix.h's
+    // bit for bit (S410, S411), _ka and _kb their cores: a cube A (A A), the
+    // traces the C core's real sums of each part and the diagonal summed in
+    // order.
     template<typename    T,
              std::size_t N>
     bool
@@ -974,16 +991,16 @@ namespace
         return ( (ok) &&
                  (d_tests_same(_a.trace(),
                                d_complex_make(d_vector_sum(diagonal[0], N),
-                                           d_vector_sum(diagonal[1], N)))) &&
+                                              d_vector_sum(diagonal[1], N)))) &&
                  (d_tests_same(_a.trace_fast(), written)) );
     }
 
     // d_tests_matrix_parity
     //   _trials random N-by-N matrices' det, inverse and refined solution
-    // of two columns, complex_matrix.h's bit for bit (S410, S411), and the kernels
-    // above, every fifth of small integers, which make zero pivots, ties
-    // and singular matrices; and A inverse(A) the identity, where A is well
-    // away from singular.
+    // of two columns, complex_matrix.h's bit for bit (S410, S411), and the
+    // kernels above, every fifth of small integers, which make zero pivots,
+    // ties and singular matrices; and A inverse(A) the identity, where A is
+    // well away from singular.
     template<typename    T,
              std::size_t N>
     bool
@@ -1028,12 +1045,14 @@ namespace
             }
 
             const C                   d  = la::determinant(a);
-            const K                   kd = d_complex_matrix_determinant(ka, ks, N);
+            const K                   kd =
+                d_complex_matrix_determinant(ka, ks, N);
             const la::matrix<C, N, N> ia = la::inverse(a);
-            const bool                ki = d_complex_matrix_inverse(ko, ks, ka, N);
+            const bool                ki =
+                d_complex_matrix_inverse(ko, ks, ka, N);
             const la::matrix<C, N, 2> x  = la::solve(a, b);
-            const bool                kx_ok = d_complex_matrix_solve(kx, ks, pivots,
-                                                           ka, kb, N, 2);
+            const bool                kx_ok =
+                d_complex_matrix_solve(kx, ks, pivots, ka, kb, N, 2);
 
             ok = ( (ok) &&
                    (d_tests_same(d, kd)) &&
@@ -1097,7 +1116,8 @@ namespace
                         (d_tests_same(sq(0, 1), d_complex_make(T(0), T(3)))) &&
                         (d_tests_same(av[0], d_complex_make(T(0), T(0)))) &&
                         (d_tests_same(av[1], d_complex_make(T(0), T(1)))) &&
-                        (d_tests_same((v + v)[1], d_complex_make(T(0), T(2)))) &&
+                        (d_tests_same((v + v)[1],
+                                      d_complex_make(T(0), T(2)))) &&
                         (d_tests_same(a.trace(), d_complex_make(T(3), T(0)))),
                         "products, sums and the trace; dot the bilinear sum, "
                         "the product's, as NumPy's dot");
@@ -1171,7 +1191,7 @@ namespace
                         (d_tests_same_real(la::distance(w, w), T(0))) &&
                         (d_tests_same(unit[0],
                                       d_complex_make(T(3) / T(13),
-                                                  T(4) / T(13)))) &&
+                                                     T(4) / T(13)))) &&
                         (d_tests_same_real(
                              la::frobenius_norm(a),
                              la::internal::linalg_kernel<T>::norm(aparts,
@@ -1232,7 +1252,7 @@ namespace
 
     // d_tests_table
     //   every function at two points, computed as a constant expression and
-    // at run time: the same bits, the _c forms from C++14 (S336).
+    // at run time: the same bits, the pure bodies from C++14 (S336).
     struct d_tests_table
     {
         cd f[2][27];
@@ -1286,7 +1306,7 @@ namespace
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // d_tests_functions_at
     //   the same by the functions' own names, which in a constant expression
-    // are the _c forms, from C++20 (S336).
+    // are the pure bodies, from C++20 (S336).
     constexpr d_tests_table
     d_tests_functions_at(
         const cd& _a,
@@ -1340,7 +1360,7 @@ namespace
     static_assert( (cd(1, 2) * cd(3, 4) == cd(-5, 10)) &&
                    (abs_c(cd(3, 4)) == 5.0) &&
                    (sqrt_c(cd(0, 2)) == cd(1, 1)),
-                   "the arithmetic and the _c forms as constant "
+                   "the arithmetic and the pure bodies as constant "
                    "expressions, from C++14");
 
     static_assert( (exp_c(m::complex<float>()) == 1.0f) &&
@@ -1412,7 +1432,7 @@ namespace
             }
         }
 
-        D_TESTS_EXPECT(same, "every _c form as a constant expression: the "
+        D_TESTS_EXPECT(same, "every pure body as a constant expression: the "
                              "run time's bits");
 
         volatile double two = 2.0;
@@ -1434,7 +1454,7 @@ namespace
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
         bool named = true;
 
-        // by their names in a constant expression: the _c forms' bits
+        // by their names in a constant expression: the pure bodies' bits
         for (int p = 0; p < 2; ++p)
         {
             for (int k = 0; k < 27; ++k)
@@ -1446,7 +1466,7 @@ namespace
         }
 
         D_TESTS_EXPECT(named, "every function by its name as a constant "
-                              "expression: its _c form's bits (S336)");
+                              "expression: its pure body's bits (S336)");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
         return;

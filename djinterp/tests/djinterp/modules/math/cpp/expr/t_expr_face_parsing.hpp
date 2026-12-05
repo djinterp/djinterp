@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_parsing.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_PARSING_HPP
@@ -415,7 +415,7 @@ namespace
     }
 
     // d_tests_functions_in
-    //   whether each standard function in Type is the C core's plain form
+    //   whether each standard function in Type is the C core's plain name
     // in Type, at arguments each type holds exactly; abs |x|; factorial n!.
     template<typename Type>
     bool

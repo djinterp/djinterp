@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_ld.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -408,8 +408,8 @@ d_decomp_qt_mul_ldbl(
 
 // 3.2    QR, the SVD, the symmetric eigensolver and Cholesky
 //------------------------------------------------------------------------------
-// Each takes square roots, and comes twice: the pure form a constant
-// expression from C++14, the plain one on the C library's root.
+// Each takes square roots, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's root.
 
 // d_internal_decomp_qr_pure_ldbl
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
@@ -455,7 +455,8 @@ d_internal_decomp_qr_pure_ldbl(
         }
 
         {
-            const long double alpha = (_v[k] >= (long double)0) ? -normx : normx;
+            const long double alpha = (_v[k] >= (long double)0) ?
+                                      -normx : normx;
 
             _v[k] = _v[k] - alpha;
         }
@@ -581,7 +582,8 @@ d_internal_decomp_svd_pure_ldbl(
 
                 {
                     const long double ab_sq   = alpha * beta;
-                    const long double product = d_internal_math_sqrt_pure_ldbl(ab_sq);
+                    const long double product =
+                        d_internal_math_sqrt_pure_ldbl(ab_sq);
                     const long double bound   = _tol * product;
 
                     // the pair is orthogonal enough: no rotation
@@ -596,10 +598,14 @@ d_internal_decomp_svd_pure_ldbl(
                 {
                     const long double diff  = beta - alpha;
                     const long double twog  = (long double)2 * gamma;
-                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twog));
-                    const long double zeta  = far ? (long double)0 : (diff / twog);
+                    const long double half  =
+                        d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   =
+                        d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   =
+                        (cut >= d_internal_math_abs_ldbl(twog));
+                    const long double zeta  = far ?
+                                              (long double)0 : (diff / twog);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
                     long double       s     = (long double)0;
@@ -615,11 +621,13 @@ d_internal_decomp_svd_pure_ldbl(
                     }
                     else if (zeta != (long double)0)
                     {
-                        const long double sgn  = (zeta > (long double)0) ? (long double)1
-                                                         : (long double)-1;
+                        const long double sgn  = (zeta > (long double)0) ?
+                                                 (long double)1 :
+                                                 (long double)-1;
                         const long double zz   = zeta * zeta;
                         const long double one  = (long double)1 + zz;
-                        const long double root = d_internal_math_sqrt_pure_ldbl(one);
+                        const long double root =
+                            d_internal_math_sqrt_pure_ldbl(one);
                         const long double mag  = d_internal_math_abs_ldbl(zeta);
                         const long double den  = mag + root;
 
@@ -629,7 +637,8 @@ d_internal_decomp_svd_pure_ldbl(
                     {
                         const long double tt   = t * t;
                         const long double one  = (long double)1 + tt;
-                        const long double root = d_internal_math_sqrt_pure_ldbl(one);
+                        const long double root =
+                            d_internal_math_sqrt_pure_ldbl(one);
 
                         c = (long double)1 / root;
                         s = c * t;
@@ -692,7 +701,8 @@ d_internal_decomp_svd_pure_ldbl(
         {
             const long double w = _work[(k * _n) + j];
 
-            _u[(k * _n) + j] = (sigma > (long double)0) ? (w / sigma) : (long double)0;
+            _u[(k * _n) + j] = (sigma > (long double)0) ?
+                               (w / sigma) : (long double)0;
         }
     }
 
@@ -766,7 +776,8 @@ d_internal_decomp_sym_eigensystem_pure_ldbl(
         {
             for (q = p + 1u; q < _n; ++q)
             {
-                const long double sq = _work[(p * _n) + q] * _work[(p * _n) + q];
+                const long double sq =
+                    _work[(p * _n) + q] * _work[(p * _n) + q];
 
                 off_sq = off_sq + sq;
             }
@@ -795,10 +806,14 @@ d_internal_decomp_sym_eigensystem_pure_ldbl(
                     const long double app   = _work[(p * _n) + p];
                     const long double diff  = aqq - app;
                     const long double twoa  = (long double)2 * apq;
-                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twoa));
-                    const long double theta = far ? (long double)0 : (diff / twoa);
+                    const long double half  =
+                        d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   =
+                        d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   =
+                        (cut >= d_internal_math_abs_ldbl(twoa));
+                    const long double theta = far ?
+                                              (long double)0 : (diff / twoa);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
                     long double       s     = (long double)0;
@@ -814,12 +829,15 @@ d_internal_decomp_sym_eigensystem_pure_ldbl(
                     }
                     else if (theta != (long double)0)
                     {
-                        const long double sgn  = (theta > (long double)0) ? (long double)1
-                                                          : (long double)-1;
+                        const long double sgn  = (theta > (long double)0) ?
+                                                 (long double)1 :
+                                                 (long double)-1;
                         const long double tt   = theta * theta;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_internal_math_sqrt_pure_ldbl(one);
-                        const long double mag  = d_internal_math_abs_ldbl(theta);
+                        const long double root =
+                            d_internal_math_sqrt_pure_ldbl(one);
+                        const long double mag  =
+                            d_internal_math_abs_ldbl(theta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -828,7 +846,8 @@ d_internal_decomp_sym_eigensystem_pure_ldbl(
                     {
                         const long double tt   = t * t;
                         const long double one  = tt + (long double)1;
-                        const long double root = d_internal_math_sqrt_pure_ldbl(one);
+                        const long double root =
+                            d_internal_math_sqrt_pure_ldbl(one);
 
                         c = (long double)1 / root;
                         s = t * c;
@@ -1010,7 +1029,8 @@ d_internal_decomp_qr_lib_ldbl(
         }
 
         {
-            const long double alpha = (_v[k] >= (long double)0) ? -normx : normx;
+            const long double alpha = (_v[k] >= (long double)0) ?
+                                      -normx : normx;
 
             _v[k] = _v[k] - alpha;
         }
@@ -1180,10 +1200,14 @@ d_internal_decomp_svd_lib_ldbl(
                 {
                     const long double diff  = beta - alpha;
                     const long double twog  = (long double)2 * gamma;
-                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twog));
-                    const long double zeta  = far ? (long double)0 : (diff / twog);
+                    const long double half  =
+                        d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   =
+                        d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   =
+                        (cut >= d_internal_math_abs_ldbl(twog));
+                    const long double zeta  = far ?
+                                              (long double)0 : (diff / twog);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
                     long double       s     = (long double)0;
@@ -1199,8 +1223,9 @@ d_internal_decomp_svd_lib_ldbl(
                     }
                     else if (zeta != (long double)0)
                     {
-                        const long double sgn  = (zeta > (long double)0) ? (long double)1
-                                                         : (long double)-1;
+                        const long double sgn  = (zeta > (long double)0) ?
+                                                 (long double)1 :
+                                                 (long double)-1;
                         const long double zz   = zeta * zeta;
                         const long double one  = (long double)1 + zz;
                         const long double root = d_math_sqrt_ldbl(one);
@@ -1276,7 +1301,8 @@ d_internal_decomp_svd_lib_ldbl(
         {
             const long double w = _work[(k * _n) + j];
 
-            _u[(k * _n) + j] = (sigma > (long double)0) ? (w / sigma) : (long double)0;
+            _u[(k * _n) + j] = (sigma > (long double)0) ?
+                               (w / sigma) : (long double)0;
         }
     }
 
@@ -1381,7 +1407,8 @@ d_internal_decomp_sym_eigensystem_lib_ldbl(
         {
             for (q = p + 1u; q < _n; ++q)
             {
-                const long double sq = _work[(p * _n) + q] * _work[(p * _n) + q];
+                const long double sq =
+                    _work[(p * _n) + q] * _work[(p * _n) + q];
 
                 off_sq = off_sq + sq;
             }
@@ -1410,10 +1437,14 @@ d_internal_decomp_sym_eigensystem_lib_ldbl(
                     const long double app   = _work[(p * _n) + p];
                     const long double diff  = aqq - app;
                     const long double twoa  = (long double)2 * apq;
-                    const long double half  = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
-                    const long double cut   = d_internal_math_abs_ldbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_ldbl(twoa));
-                    const long double theta = far ? (long double)0 : (diff / twoa);
+                    const long double half  =
+                        d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
+                    const long double cut   =
+                        d_internal_math_abs_ldbl(diff) / half;
+                    const bool   far   =
+                        (cut >= d_internal_math_abs_ldbl(twoa));
+                    const long double theta = far ?
+                                              (long double)0 : (diff / twoa);
                     long double       t     = (long double)1;
                     long double       c     = (long double)0;
                     long double       s     = (long double)0;
@@ -1429,12 +1460,14 @@ d_internal_decomp_sym_eigensystem_lib_ldbl(
                     }
                     else if (theta != (long double)0)
                     {
-                        const long double sgn  = (theta > (long double)0) ? (long double)1
-                                                          : (long double)-1;
+                        const long double sgn  = (theta > (long double)0) ?
+                                                 (long double)1 :
+                                                 (long double)-1;
                         const long double tt   = theta * theta;
                         const long double one  = tt + (long double)1;
                         const long double root = d_math_sqrt_ldbl(one);
-                        const long double mag  = d_internal_math_abs_ldbl(theta);
+                        const long double mag  =
+                            d_internal_math_abs_ldbl(theta);
                         const long double den  = mag + root;
 
                         t = sgn / den;
@@ -1547,17 +1580,20 @@ d_decomp_sym_eigensystem_ldbl(
 )
 {
 #if D_MATH_OURS
-    d_internal_decomp_sym_eigensystem_pure_ldbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_pure_ldbl(_work, _values, _vectors, _n,
+                                                _threshold);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_sym_eigensystem_pure_ldbl(_work, _values, _vectors, _n, _threshold);
+        d_internal_decomp_sym_eigensystem_pure_ldbl(_work, _values, _vectors,
+                                                    _n, _threshold);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    d_internal_decomp_sym_eigensystem_lib_ldbl(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_lib_ldbl(_work, _values, _vectors, _n,
+                                               _threshold);
     return;
 #endif  // D_MATH_OURS
 }

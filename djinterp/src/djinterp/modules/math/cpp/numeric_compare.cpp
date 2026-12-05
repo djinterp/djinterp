@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/math/cpp/numeric_compare.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.03
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"  // corresponding
-                                                                             // header
+// corresponding header
+#include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"

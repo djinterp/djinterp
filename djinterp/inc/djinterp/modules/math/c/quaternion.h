@@ -26,22 +26,22 @@
 * as their sums computed in twice the pairs' precision and rounded once.
 * The rotation and its matrix take any q not 0, its norm cancelling, so
 * that a q a few steps from unit length names the rotation of q / |q|.
-* What takes a root and no other real function comes twice, the _c form a
-* constant expression from C++14 and the plain one on the C library's
-* root, the two giving the same bits.
+* What takes a root and no other real function has two bodies, the pure
+* body a constant expression from C++14 and the library one on the C
+* library's root, the two giving the same bits.
 *
-*   slerp, exp, log, sqrt and real powers come twice, as the elementary
-* functions do: the _c form one long double kernel on the core's _c
-* functions; the plain form the same algorithm in the family's type on the
-* C library's. slerp along the shorter arc, its angle 2 atan2(|a - b|, |a
-* + b|), accurate near 0 where acos(a . b) is not, a at t = 0 and b at t =
-* 1 exactly. exp, log, sqrt and pow are the complex functions in q's
-* plane, principal values (S275): f(q) = Re f(w + r i) + u Im f(w + r i),
-* r = |v|, u = v / r; for v along im alone, complex_number.h's function
-* itself, bit for bit, y and z as they are; log(-1) is pi im. In the _c
-* kernels r is a pair and f corrected to first order for its low part, and
-* log and sqrt take q scaled by a power of 2 where it leaves the range
-* Dekker's products need.
+*   slerp, exp, log, sqrt and real powers have two bodies, as the
+* elementary functions do: the pure body one long double kernel on the
+* core's pure functions; the library body the same algorithm in the family's
+* type on the C library's. slerp along the shorter arc, its angle 2
+* atan2(|a - b|, |a + b|), accurate near 0 where acos(a . b) is not, a at
+* t = 0 and b at t = 1 exactly. exp, log, sqrt and pow are the complex
+* functions in q's plane, principal values (S275): f(q) = Re f(w + r i) +
+* u Im f(w + r i), r = |v|, u = v / r; for v along im alone,
+* complex_number.h's function itself, bit for bit, y and z as they are;
+* log(-1) is pi im. In the pure kernels r is a pair and f corrected to
+* first order for its low part, and log and sqrt take q scaled by a power
+* of 2 where it leaves the range Dekker's products need.
 *
 *   The former formulas stay, in the family's type, as the _fast forms of
 * the product, the rotation, its matrices and normalization (by a
@@ -69,15 +69,15 @@
 * 1 for long double's rotation); two vectors' quaternion and nlerp within
 * 1 for float and double and 2 for long double (measured 0, 0 and 1);
 * slerp_c within 1 step of its largest part, as its parts are sums that
-* may cancel, and 2 for long double (measured 0, 0 and 2); exp_c, log_c,
-* sqrt_c and pow_c within 1 for float and double and 4 for long double
+* may cancel, and 2 for long double (measured 0, 0 and 2); exp_pure, log_pure,
+* sqrt_pure and pow_pure within 1 for float and double and 4 for long double
 * (measured 0, and 2 each), a whole power in q's plane being
-* complex_number.h's, carried in pairs (S370). The plain slerp within 4
-* steps of its largest part (measured 2); the plain exp, log, sqrt and
-* pow, which take |v| rounded once in the family's type, within 12, 4, 4
-* and 12 steps of the largest part where |v| is below 16 and |p| below 8
-* (measured 8, 3, 2 and 5): exp's and pow's grow with |v| and p, as the
-* cosine of a rounded |v| does.
+* complex_number.h's, carried in pairs (S370). slerp's library body within
+* 4 steps of its largest part (measured 2); the library bodies of exp,
+* log, sqrt and pow, which take |v| rounded once in the family's type,
+* within 12, 4, 4 and 12 steps of the largest part where |v| is below 16
+* and |p| below 8 (measured 8, 3, 2 and 5): exp's and pow's grow with |v|
+* and p, as the cosine of a rounded |v| does.
 *
 *   Its text is in 5 parts, each a header that stands alone, included
 * below in order (S436).
@@ -92,15 +92,19 @@
 * OPTIONS
 * -------
 *   None: each accurate operation has a _fast form, the formula as written,
-* chosen by name (S405); a root or a sine takes the _c form or the plain one,
-* by name.
+* chosen by name (S405); a root or a sine is the pure one or the library one as
+* the program's configuration picks.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN). Where double is evaluated wider than double, a
-* 32-bit x87, the double family's correctly rounded forms need -msse2
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98; its pure bodies and kernels are constant expressions
+* from C++14 (math_common.h's D_MATH_FN). Where double is evaluated wider than
+* double, a 32-bit x87, the double family's correctly rounded forms need -msse2
 * -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
@@ -119,9 +123,9 @@ TABLE OF CONTENTS
     2.  The algebra
     3.  The algebra in double
     4.  Rotation
-    5.  Roots: the _c forms'
-    6.  Roots: the plain forms'
-    7.  The _c forms' functions
+    5.  Roots: the pure bodies'
+    6.  Roots: the library bodies'
+    7.  The pure bodies' functions
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Helpers

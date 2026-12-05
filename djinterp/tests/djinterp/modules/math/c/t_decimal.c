@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/math/c/t_decimal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MANT_DIG ... LDBL_MAX
@@ -44,7 +44,8 @@
 #include <stdlib.h>  // labs
 #include <string.h>  // strlen, memcpy, memset
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/decimal.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"
 
 
 #define D_TESTS_HUGE_LIMBS  3400L     // 54,400 bits

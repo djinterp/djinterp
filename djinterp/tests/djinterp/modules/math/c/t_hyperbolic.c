@@ -21,17 +21,17 @@
 * 0.6). NaN, the zeros, the infinities, the subnormals and the overflow, for
 * every family.
 *
-*   asinh_pure, acosh_pure and atanh_pure, which complex numbers need: within an ulp of
-* the correctly rounded value at every point of math_tests_real_refs.h, in each
-* family, and the plain forms, the C library's, within three; the long double
-* pure forms within 0.53 of an ulp of the exact value at its points of long
-* double's full width, the kernels' bound; within an ulp of the long double
+*   asinh_pure, acosh_pure and atanh_pure, which complex numbers need: within an
+* ulp of the correctly rounded value at every point of math_tests_real_refs.h,
+* in each family, and the plain names, the C library's, within three; the long
+* double pure bodies within 0.53 of an ulp of the exact value at its points of
+* long double's full width, the kernels' bound; within an ulp of the long double
 * library's value rounded to double at 300,000 random doubles each - near the
-* functions' edges down to 2^-50, across their middles, far out - and rounded
-* to float at one float pattern in 4099; within four ulps of asinhl, acoshl and
+* functions' edges down to 2^-50, across their middles, far out - and rounded to
+* float at one float pattern in 4099; within four ulps of asinhl, acoshl and
 * atanhl at 100,000 random long doubles each (glibc's own are more than two
-* off); Annex F's values; the plain forms the C library's, bit for bit, and
-* before C++11 the pure forms.
+* off); Annex F's values; the plain names the C library's, bit for bit, and
+* before C++11 the pure bodies.
 *
 *   With the argument "exhaustive" it checks every float, all 2^32 patterns
 * (its count wants a 64-bit long). Compiled as C++, it checks the overloads;
@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/modules/math/c/t_hyperbolic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -57,8 +57,10 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memcpy, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/decimal.h"     // d_math_decimal_to_f
-#include "../../../../../inc/djinterp/modules/math/c/hyperbolic.h"  // unit under test
+// d_math_decimal_to_f
+#include "../../../../../inc/djinterp/modules/math/c/decimal.h"
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/hyperbolic.h"
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // tests
@@ -80,7 +82,7 @@ static long double (*volatile g_tanhl)(long double)       = tanhl;
 static long double (*volatile g_asinhl)(long double)      = asinhl;
 static long double (*volatile g_acoshl)(long double)      = acoshl;
 static long double (*volatile g_atanhl)(long double)      = atanhl;
-// the plain forms of the functions C99's library has and C++'s only from
+// the plain names of the functions C99's library has and C++'s only from
 // C++11: ours before C++11, and where D_CFG_MATH_LIBRARY is 0 (S536)
 #if ( D_MATH_OURS ||                                                          \
       ( defined(__cplusplus) && !D_ENV_LANG_IS_CPP11_OR_HIGHER ) )
@@ -88,7 +90,7 @@ static long double (*volatile g_atanhl)(long double)      = atanhl;
 #else
     #define D_TESTS_PLAIN_C99_IS_OURS 0
 #endif
-// the float and double asinh, acosh and atanh, which the plain forms are:
+// the float and double asinh, acosh and atanh, which the plain names are:
 // but where those are ours, compared with ours
 #if !D_TESTS_PLAIN_C99_IS_OURS
 static float       (*volatile g_asinhf)(float)            = asinhf;
@@ -196,10 +198,10 @@ d_tests_ulps(long double _got, long double _want, int _mant, int _emin)
     d_tests_ulps((got), (want), LDBL_MANT_DIG, LDBL_MIN_EXP - 1)
 
 // d_tests_float_one
-//   one float: sinh_pure, cosh_pure and tanh_pure against the long double library's
-// result, rounded to float, which is the correctly rounded one wherever long
-// double has eleven bits more than float; and within two ulps of sinhf,
-// coshf and tanhf.
+//   one float: sinh_pure, cosh_pure and tanh_pure against the long double
+// library's result, rounded to float, which is the correctly rounded one
+// wherever long double has eleven bits more than float; and within two ulps of
+// sinhf, coshf and tanhf.
 static void
 d_tests_float_one(float _x)
 {
@@ -262,8 +264,8 @@ d_tests_float(bool _exhaustive)
 }
 
 // d_tests_double
-//   sinh_pure, cosh_pure and tanh_pure within three ulps of sinh, cosh and tanh over
-// random arguments, either sign; prints how many differ at all, and the
+//   sinh_pure, cosh_pure and tanh_pure within three ulps of sinh, cosh and tanh
+// over random arguments, either sign; prints how many differ at all, and the
 // largest difference.
 static void
 d_tests_double(void)
@@ -320,11 +322,13 @@ d_tests_double(void)
         D_TESTS_EXPECT( (e[0] <= 3.0) &&
                         (e[1] <= 3.0) &&
                         (e[2] <= 3.0),
-                        "d sinh_pure, cosh_pure, tanh_pure within three ulps of the "
+                        "d sinh_pure, cosh_pure, tanh_pure within three ulps "
+                        "of the "
                         "library's", x);
     }
 
-    printf("double: sinh_pure, cosh_pure, tanh_pure differ from sinh, cosh, tanh at "
+    printf("double: sinh_pure, cosh_pure, tanh_pure differ from sinh, cosh, "
+           "tanh at "
            "%ld, %ld, %ld of 3000000 arguments, by %.3g, %.3g, %.3g ulps at "
            "most\n", diff[0], diff[1], diff[2], worst[0], worst[1], worst[2]);
 
@@ -427,31 +431,34 @@ d_tests_double_edges(void)
 
     for (i = 0; i < (sizeof(sines) / sizeof(sines[0])); ++i)
     {
-        D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(sines[i][0]),
-                                        sines[i][1])) &&
-                        (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-sines[i][0]),
-                                        -sines[i][1])),
-                        "d sinh_pure correctly rounded at an edge", sines[i][0]);
+        D_TESTS_EXPECT(
+            (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(sines[i][0]),
+                              sines[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-sines[i][0]),
+                              -sines[i][1])),
+            "d sinh_pure correctly rounded at an edge", sines[i][0]);
     }
 
     for (i = 0; i < (sizeof(cosines) / sizeof(cosines[0])); ++i)
     {
-        D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(cosines[i][0]),
-                                        cosines[i][1])) &&
-                        (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-cosines[i][0]),
-                                        cosines[i][1])),
-                        "d cosh_pure correctly rounded at an edge",
-                        cosines[i][0]);
+        D_TESTS_EXPECT(
+            (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(cosines[i][0]),
+                              cosines[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-cosines[i][0]),
+                              cosines[i][1])),
+            "d cosh_pure correctly rounded at an edge",
+            cosines[i][0]);
     }
 
     for (i = 0; i < (sizeof(tangents) / sizeof(tangents[0])); ++i)
     {
-        D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(tangents[i][0]),
-                                        tangents[i][1])) &&
-                        (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-tangents[i][0]),
-                                        -tangents[i][1])),
-                        "d tanh_pure correctly rounded at an edge",
-                        tangents[i][0]);
+        D_TESTS_EXPECT(
+            (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(tangents[i][0]),
+                              tangents[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-tangents[i][0]),
+                              -tangents[i][1])),
+            "d tanh_pure correctly rounded at an edge",
+            tangents[i][0]);
     }
 
     // past the overflow's edge: the next double up
@@ -462,7 +469,8 @@ d_tests_double_edges(void)
                         (isinf(d_internal_math_sinh_pure_dbl(-past))) &&
                         (d_internal_math_sinh_pure_dbl(-past) < 0.0) &&
                         (isinf(d_internal_math_cosh_pure_dbl(-past))),
-                        "d sinh_pure and cosh_pure overflow past the edge", past);
+                        "d sinh_pure and cosh_pure overflow past the edge",
+                        past);
     }
 
     return;
@@ -517,11 +525,13 @@ d_tests_long_double(void)
         D_TESTS_EXPECT( (e[0] <= 3.0) &&
                         (e[1] <= 2.0) &&
                         (e[2] <= 3.0),
-                        "ld sinh_pure, cosh_pure, tanh_pure within three, two, three "
+                        "ld sinh_pure, cosh_pure, tanh_pure within three, two, "
+                        "three "
                         "ulps of the library's", x);
     }
 
-    printf("long double: sinh_pure, cosh_pure, tanh_pure within %.3g, %.3g, %.3g ulps "
+    printf("long double: sinh_pure, cosh_pure, tanh_pure within %.3g, %.3g, "
+           "%.3g ulps "
            "of sinhl, coshl, tanhl\n", worst[0], worst[1], worst[2]);
 
     return;
@@ -546,55 +556,82 @@ d_tests_specials(void)
                     (isnan(d_internal_math_cosh_pure_f(nanf("")))) &&
                     (isnan(d_internal_math_tanh_pure_dbl(nan("")))),
                     "NaN gives NaN", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-0.0), -0.0)) &&
-                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(0.0), 0.0)) &&
-                    (d_tests_same_f(d_internal_math_tanh_pure_f(-0.0f), -0.0f)) &&
-                    (d_tests_same_ldbl(d_internal_math_tanh_pure_ldbl(-0.0L), -0.0L)) &&
-                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-0.0), 1.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-0.0),
+                                      -0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(0.0),
+                                      0.0)) &&
+                    (d_tests_same_f(d_internal_math_tanh_pure_f(-0.0f),
+                                    -0.0f)) &&
+                    (d_tests_same_ldbl(d_internal_math_tanh_pure_ldbl(-0.0L),
+                                       -0.0L)) &&
+                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-0.0),
+                                      1.0)) &&
                     (d_tests_same_f(d_internal_math_cosh_pure_f(0.0f), 1.0f)) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(-0.0L), -0.0L)),
+                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(-0.0L),
+                                       -0.0L)),
                     "the zeros", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(tiny), tiny)) &&
-                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-tiny), -tiny)) &&
-                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(tiny), 1.0)) &&
-                    (d_tests_same_f(d_internal_math_sinh_pure_f(-1e-40f), -1e-40f)) &&
-                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(1e-200), 1e-200)),
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(tiny),
+                                      tiny)) &&
+                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-tiny),
+                                      -tiny)) &&
+                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(tiny),
+                                      1.0)) &&
+                    (d_tests_same_f(d_internal_math_sinh_pure_f(-1e-40f),
+                                    -1e-40f)) &&
+                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(1e-200),
+                                      1e-200)),
                     "the subnormals and the tiny", 0);
     D_TESTS_EXPECT( (isnan(d_internal_math_cosh_pure_ldbl(nanl("")))) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(12000.0L), inf_l)) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(-12000.0L), -inf_l)) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(11357.25L), inf_l)) &&
-                    (d_tests_same_ldbl(d_internal_math_cosh_pure_ldbl(11357.25L), inf_l)),
+                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(12000.0L),
+                                       inf_l)) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_sinh_pure_ldbl(-12000.0L), -inf_l)) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_sinh_pure_ldbl(11357.25L), inf_l)) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_cosh_pure_ldbl(11357.25L), inf_l)),
                     "long double: NaN, and past the overflow", 0);
-    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(inf), inf)) &&
-                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-inf), -inf)) &&
-                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-inf), inf)) &&
-                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(inf), 1.0)) &&
-                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-inf), -1.0)) &&
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(inf),
+                                      inf)) &&
+                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-inf),
+                                      -inf)) &&
+                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-inf),
+                                      inf)) &&
+                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(inf),
+                                      1.0)) &&
+                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-inf),
+                                      -1.0)) &&
                     (d_tests_same_f(d_internal_math_cosh_pure_f(-(float)inf),
                                     (float)inf)) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(-inf_l), -inf_l)) &&
-                    (d_tests_same_ldbl(d_internal_math_tanh_pure_ldbl(inf_l), 1.0L)),
+                    (d_tests_same_ldbl(d_internal_math_sinh_pure_ldbl(-inf_l),
+                                       -inf_l)) &&
+                    (d_tests_same_ldbl(d_internal_math_tanh_pure_ldbl(inf_l),
+                                       1.0L)),
                     "the infinities", 0);
     D_TESTS_EXPECT( (isinf(d_internal_math_sinh_pure_dbl(1000.0))) &&
                     (d_internal_math_sinh_pure_dbl(-1000.0) < 0.0) &&
                     (isinf(d_internal_math_cosh_pure_f(-100.0f))) &&
-                    (d_tests_same_f(d_internal_math_sinh_pure_f(89.41598510742188f),
-                                    (float)g_sinhl(89.41598510742188f))) &&
+                    (d_tests_same_f(
+                         d_internal_math_sinh_pure_f(89.41598510742188f),
+                         (float)g_sinhl(89.41598510742188f))) &&
                     (isinf(d_internal_math_sinh_pure_f(89.41599273681641f))) &&
                     (d_tests_same_ldbl(d_internal_math_cosh_pure_ldbl(LDBL_MAX),
-                                     inf_l)) &&
-                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(1e300), 1.0)),
+                                       inf_l)) &&
+                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(1e300),
+                                      1.0)),
                     "past the largest finite result", 0);
 
-    // the plain forms are the C library's
+    // the plain names are the C library's
 #if D_MATH_OURS
     // under D_CFG_MATH_LIBRARY 0, ours
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_sinh_dbl(1.5), d_internal_math_sinh_pure_dbl(1.5)),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_sinh_dbl(1.5),
+                                    d_internal_math_sinh_pure_dbl(1.5)),
                    "d sinh", 0);
-    D_TESTS_EXPECT(d_tests_same_f(d_math_cosh_f(1.5f), d_internal_math_cosh_pure_f(1.5f)),
+    D_TESTS_EXPECT(d_tests_same_f(d_math_cosh_f(1.5f),
+                                  d_internal_math_cosh_pure_f(1.5f)),
                    "f cosh", 0);
-    D_TESTS_EXPECT(d_tests_same_dbl(d_math_tanh_dbl(-0.75), d_internal_math_tanh_pure_dbl(-0.75)),
+    D_TESTS_EXPECT(d_tests_same_dbl(d_math_tanh_dbl(-0.75),
+                                    d_internal_math_tanh_pure_dbl(-0.75)),
                    "d tanh", 0);
 #else
     D_TESTS_EXPECT(d_tests_same_dbl(d_math_sinh_dbl(1.5), g_sinh(1.5)),
@@ -612,7 +649,7 @@ d_tests_specials(void)
 // 1.  The inverse functions
 //------------------------------------------------------------------------------
 // asinh, acosh and atanh, which complex numbers need: against the references
-// (every family, both forms), at random arguments against the long double
+// (every family, both bodies), at random arguments against the long double
 // library, and at Annex F's specials.
 
 #define D_TESTS_COUNT(array)                                                   \
@@ -631,7 +668,7 @@ d_tests_ref_point(
 
 // d_tests_inverse_one
 //   the function _k (0 asinh, 1 acosh, 2 atanh) of the family _family at
-// _x, its pure form where _pure, widened.
+// _x, its pure body where _pure, widened.
 static long double
 d_tests_inverse_one(
     int         _k,
@@ -648,9 +685,11 @@ d_tests_inverse_one(
     {
         const float x = (float)_x;
 
-        f = (_k == 0) ? (_pure ? d_internal_math_asinh_pure_f(x) : d_math_asinh_f(x))
-          : (_k == 1) ? (_pure ? d_internal_math_acosh_pure_f(x) : d_math_acosh_f(x))
-                      : (_pure ? d_internal_math_atanh_pure_f(x) : d_math_atanh_f(x));
+        f = (_k == 0) ?
+            (_pure ? d_internal_math_asinh_pure_f(x) : d_math_asinh_f(x)) :
+            (_k == 1) ?
+            (_pure ? d_internal_math_acosh_pure_f(x) : d_math_acosh_f(x)) :
+            (_pure ? d_internal_math_atanh_pure_f(x) : d_math_atanh_f(x));
 
         return (long double)f;
     }
@@ -659,24 +698,28 @@ d_tests_inverse_one(
     {
         const double x = (double)_x;
 
-        d = (_k == 0) ? (_pure ? d_internal_math_asinh_pure_dbl(x) : d_math_asinh_dbl(x))
-          : (_k == 1) ? (_pure ? d_internal_math_acosh_pure_dbl(x) : d_math_acosh_dbl(x))
-                      : (_pure ? d_internal_math_atanh_pure_dbl(x) : d_math_atanh_dbl(x));
+        d = (_k == 0) ?
+            (_pure ? d_internal_math_asinh_pure_dbl(x) : d_math_asinh_dbl(x)) :
+            (_k == 1) ?
+            (_pure ? d_internal_math_acosh_pure_dbl(x) : d_math_acosh_dbl(x)) :
+            (_pure ? d_internal_math_atanh_pure_dbl(x) : d_math_atanh_dbl(x));
 
         return (long double)d;
     }
 
-    l = (_k == 0) ? (_pure ? d_internal_math_asinh_pure_ldbl(_x) : d_math_asinh_ldbl(_x))
-      : (_k == 1) ? (_pure ? d_internal_math_acosh_pure_ldbl(_x) : d_math_acosh_ldbl(_x))
-                  : (_pure ? d_internal_math_atanh_pure_ldbl(_x) : d_math_atanh_ldbl(_x));
+    l = (_k == 0) ?
+        (_pure ? d_internal_math_asinh_pure_ldbl(_x) : d_math_asinh_ldbl(_x)) :
+        (_k == 1) ?
+        (_pure ? d_internal_math_acosh_pure_ldbl(_x) : d_math_acosh_ldbl(_x)) :
+        (_pure ? d_internal_math_atanh_pure_ldbl(_x) : d_math_atanh_ldbl(_x));
 
     return l;
 }
 
 // d_tests_inverse_refs
-//   each reference, each family: the pure form within an ulp of the correctly
+//   each reference, each family: the pure body within an ulp of the correctly
 // rounded value - the long double kernel's error, below 0.52 ulp of long
-// double, rounded once more - and the plain form, the C library's (before
+// double, rounded once more - and the plain name, the C library's (before
 // C++11, _c), within 3; the largest distances printed.
 static void
 d_tests_inverse_refs(void)
@@ -725,7 +768,8 @@ d_tests_inverse_refs(void)
             D_TESTS_EXPECT( (u[0] <= 1.0) &&
                             (u[2] <= 1.0) &&
                             (u[4] <= 1.0),
-                            "asinh_pure, acosh_pure and atanh_pure within an ulp of"
+                            "asinh_pure, acosh_pure and atanh_pure within an "
+                            "ulp of"
                             " the reference", x );
             D_TESTS_EXPECT( (u[1] <= 3.0) &&
                             (u[3] <= 3.0) &&
@@ -766,10 +810,11 @@ d_tests_wide_point(
 }
 
 // d_tests_inverse_wide
-//   each full-width reference: asinh_pure, acosh_pure and atanh_pure in long double
-// within D_TESTS_KERNEL_BOUND of an ulp of the exact value - their distance
-// from the nearest long double, exact, less the exact value's offset from it
-// - and the plain forms, the C library's, within 3 of the nearest; the
+//   each full-width reference: asinh_pure, acosh_pure and atanh_pure in long
+// double within D_TESTS_KERNEL_BOUND of an ulp of the exact value - their
+// distance from the nearest long double, exact, less the exact value's offset
+// from it
+// - and the plain names, the C library's, within 3 of the nearest; the
 // largest distances printed. A long double narrower than 64 bits takes no
 // such point exactly, and is left out.
 static void
@@ -816,7 +861,8 @@ d_tests_inverse_wide(void)
             worst_plain = (plain > worst_plain) ? plain : worst_plain;
 
             D_TESTS_EXPECT( (error <= D_TESTS_KERNEL_BOUND),
-                            "ld asinh_pure, acosh_pure and atanh_pure within the"
+                            "ld asinh_pure, acosh_pure and atanh_pure within "
+                            "the"
                             " kernel's bound of the exact value", x );
             D_TESTS_EXPECT( (plain <= 3.0),
                             "ld asinh, acosh and atanh within 3 ulps of the"
@@ -905,7 +951,8 @@ d_tests_inverse_random(void)
             volatile double lib  = 0.0;
 
             worst[k] = (d > worst[k]) ? d : worst[k];
-            D_TESTS_EXPECT( (d <= 1.0), "asinh_pure, acosh_pure or atanh_pure within"
+            D_TESTS_EXPECT( (d <= 1.0),
+                            "asinh_pure, acosh_pure or atanh_pure within"
                             " an ulp", x );
 
 #if D_TESTS_PLAIN_C99_IS_OURS
@@ -915,7 +962,7 @@ d_tests_inverse_random(void)
 #endif
             D_TESTS_EXPECT( (d_tests_same_dbl(plain, lib)),
                             "asinh, acosh and atanh are the C library's"
-                            " (before C++11, the pure forms)", x );
+                            " (before C++11, the pure bodies)", x );
         }
     }
 
@@ -943,8 +990,8 @@ d_tests_inverse_random(void)
             lib = (k == 0) ? g_asinhf(x) : (k == 1) ? g_acoshf(x) : g_atanhf(x);
 #endif
             D_TESTS_EXPECT( (d_tests_same_f(plain, lib)),
-                            "an inverse's plain form of a float the C"
-                            " library's (before C++11, the pure form)", x );
+                            "an inverse's plain name of a float the C"
+                            " library's (before C++11, the pure body)", x );
         }
     }
 
@@ -965,7 +1012,8 @@ d_tests_inverse_random(void)
         }
     }
 
-    printf("  asinh_pure, acosh_pure and atanh_pure against the long double library,"
+    printf("  asinh_pure, acosh_pure and atanh_pure against the long double "
+           "library,"
            " in ulps: double %.3f %.3f %.3f, float %.3f %.3f %.3f, long"
            " double %.3f %.3f %.3f\n",
            worst[0],
@@ -982,7 +1030,7 @@ d_tests_inverse_random(void)
 }
 
 // d_tests_inverse_specials
-//   Annex F's values, every family, both forms: asinh of the zeros and the
+//   Annex F's values, every family, both bodies: asinh of the zeros and the
 // infinities their own; acosh of 1 +0, below 1 and of -inf NaN, of +inf
 // +inf; atanh of the zeros their own, of +-1 +-inf, past them and of the
 // infinities NaN; a subnormal its own for asinh and atanh; NaN to NaN.
@@ -1053,19 +1101,19 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sinh_pure_dbl(0.75f),
                                     d_internal_math_sinh_pure_f(0.75f))) &&
                     (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(0.75),
-                                    d_internal_math_sinh_pure_dbl(0.75))) &&
+                                      d_internal_math_sinh_pure_dbl(0.75))) &&
                     (d_tests_same_ldbl(d_internal_math_sinh_pure_dbl(0.75L),
                                      d_internal_math_sinh_pure_ldbl(0.75L))) &&
                     (d_tests_same_f(d_internal_math_cosh_pure_dbl(3.0f),
                                     d_internal_math_cosh_pure_f(3.0f))) &&
                     (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(3.0),
-                                    d_internal_math_cosh_pure_dbl(3.0))) &&
+                                      d_internal_math_cosh_pure_dbl(3.0))) &&
                     (d_tests_same_ldbl(d_internal_math_cosh_pure_dbl(3.0L),
-                                     d_internal_math_cosh_pure_ldbl(3.0L))) &&
+                                       d_internal_math_cosh_pure_ldbl(3.0L))) &&
                     (d_tests_same_f(d_internal_math_tanh_pure_dbl(-0.25f),
                                     d_internal_math_tanh_pure_f(-0.25f))) &&
                     (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-0.25),
-                                    d_internal_math_tanh_pure_dbl(-0.25))) &&
+                                      d_internal_math_tanh_pure_dbl(-0.25))) &&
                     (d_tests_same_ldbl(d_internal_math_tanh_pure_dbl(-0.25L),
                                      d_internal_math_tanh_pure_ldbl(-0.25L))) &&
                     (d_tests_same_dbl(d_math_sinh_dbl(0.75), g_sinh(0.75))) &&
@@ -1075,15 +1123,16 @@ d_tests_overloads(void)
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_asinh_pure_dbl(0.75f),
                                     d_internal_math_asinh_pure_f(0.75f))) &&
                     (d_tests_same_dbl(d_internal_math_acosh_pure_dbl(3.0),
-                                    d_internal_math_acosh_pure_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_atanh_pure_dbl(-0.25L),
-                                     d_internal_math_atanh_pure_ldbl(-0.25L))) &&
+                                      d_internal_math_acosh_pure_dbl(3.0))) &&
+                    (d_tests_same_ldbl(
+                         d_internal_math_atanh_pure_dbl(-0.25L),
+                         d_internal_math_atanh_pure_ldbl(-0.25L))) &&
                     (d_tests_same_dbl(d_math_asinh_dbl(0.75),
-                                    d_math_asinh_dbl(0.75))) &&
+                                      d_math_asinh_dbl(0.75))) &&
                     (d_tests_same_f(d_math_acosh_dbl(3.0f),
                                     d_math_acosh_f(3.0f))) &&
                     (d_tests_same_ldbl(d_math_atanh_dbl(-0.25L),
-                                     d_math_atanh_ldbl(-0.25L))),
+                                       d_math_atanh_ldbl(-0.25L))),
                     "the C++ overloads of asinh, acosh and atanh", 0);
 
     return;
@@ -1099,14 +1148,18 @@ d_tests_overloads(void)
 static constexpr float       g_csinh_f   = d_internal_math_sinh_pure_f(0.75f);
 static constexpr double      g_csinh_d   =
     d_internal_math_sinh_pure_dbl(0.49999999999999994);
-static constexpr long double g_csinh_ld  = d_internal_math_sinh_pure_ldbl(20.0L);
-static constexpr double      g_csinh_top = d_internal_math_sinh_pure_dbl(710.4758600739439);
+static constexpr long double g_csinh_ld  =
+    d_internal_math_sinh_pure_ldbl(20.0L);
+static constexpr double      g_csinh_top =
+    d_internal_math_sinh_pure_dbl(710.4758600739439);
 static constexpr double      g_csinh_mid =
     d_internal_math_sinh_pure_dbl(0.002787447878827177);
 static constexpr float       g_ccosh_f   = d_internal_math_cosh_pure_f(-89.0f);
 static constexpr double      g_ccosh_d   = d_internal_math_cosh_pure_dbl(0.5);
-static constexpr long double g_ccosh_ld  = d_internal_math_cosh_pure_ldbl(11000.0L);
-static constexpr double      g_ccosh_inf = d_internal_math_cosh_pure_dbl(1000.0);
+static constexpr long double g_ccosh_ld  =
+    d_internal_math_cosh_pure_ldbl(11000.0L);
+static constexpr double      g_ccosh_inf =
+    d_internal_math_cosh_pure_dbl(1000.0);
 static constexpr float       g_ctanh_f   = d_internal_math_tanh_pure_f(-0.5f);
 static constexpr double      g_ctanh_d   =
     d_internal_math_tanh_pure_dbl(19.061547465398494);
@@ -1127,20 +1180,27 @@ static_assert(d_internal_math_tanh_pure_dbl(2.0f) > (float)0.964f,
 
 // and the inverse functions
 static constexpr float       g_casinh_f  = d_internal_math_asinh_pure_f(-0.75f);
-static constexpr double      g_casinh_d  = d_internal_math_asinh_pure_dbl(1.0e200);
-static constexpr long double g_casinh_ld = d_internal_math_asinh_pure_ldbl(1.0e-3L);
+static constexpr double      g_casinh_d  =
+    d_internal_math_asinh_pure_dbl(1.0e200);
+static constexpr long double g_casinh_ld =
+    d_internal_math_asinh_pure_ldbl(1.0e-3L);
 static constexpr float       g_cacosh_f  = d_internal_math_acosh_pure_f(1.5f);
-static constexpr double      g_cacosh_d  = d_internal_math_acosh_pure_dbl(1.0000001);
-static constexpr long double g_cacosh_ld = d_internal_math_acosh_pure_ldbl(1.0e100L);
+static constexpr double      g_cacosh_d  =
+    d_internal_math_acosh_pure_dbl(1.0000001);
+static constexpr long double g_cacosh_ld =
+    d_internal_math_acosh_pure_ldbl(1.0e100L);
 static constexpr float       g_catanh_f  = d_internal_math_atanh_pure_f(0.5f);
-static constexpr double      g_catanh_d  = d_internal_math_atanh_pure_dbl(-0.9999999);
-static constexpr long double g_catanh_ld = d_internal_math_atanh_pure_ldbl(1.0e-7L);
+static constexpr double      g_catanh_d  =
+    d_internal_math_atanh_pure_dbl(-0.9999999);
+static constexpr long double g_catanh_ld =
+    d_internal_math_atanh_pure_ldbl(1.0e-7L);
 
 static_assert(d_internal_math_asinh_pure_dbl(0.0) == 0.0, "asinh_pure(0) is 0");
 static_assert(d_internal_math_acosh_pure_dbl(1.0) == 0.0, "acosh_pure(1) is 0");
-static_assert(d_internal_math_atanh_pure_dbl(1.0) > DBL_MAX, "atanh_pure(1) is +inf");
-static_assert(d_internal_math_acosh_pure_dbl(0.5) != d_internal_math_acosh_pure_dbl(0.5),
-              "acosh_pure(1/2) is NaN");
+static_assert(d_internal_math_atanh_pure_dbl(1.0) > DBL_MAX,
+              "atanh_pure(1) is +inf");
+static_assert(d_internal_math_acosh_pure_dbl(0.5) !=
+              d_internal_math_acosh_pure_dbl(0.5), "acosh_pure(1/2) is NaN");
 
 // d_tests_constant_evaluation
 //   the constants are the run time's results, bit for bit: the arguments
@@ -1162,22 +1222,32 @@ d_tests_constant_evaluation(void)
     volatile long double l_tanh = 3.0L;
     volatile double      d_midt = 0.09400735653097297;
 
-    D_TESTS_EXPECT( (d_tests_same_f(g_csinh_f, d_internal_math_sinh_pure_f(f_sinh))) &&
-                    (d_tests_same_dbl(g_csinh_d, d_internal_math_sinh_pure_dbl(d_sinh))) &&
-                    (d_tests_same_ldbl(g_csinh_ld,
-                                     d_internal_math_sinh_pure_ldbl(l_sinh))) &&
-                    (d_tests_same_dbl(g_csinh_top, d_internal_math_sinh_pure_dbl(d_top))) &&
-                    (d_tests_same_dbl(g_csinh_mid, d_internal_math_sinh_pure_dbl(d_midp))) &&
-                    (d_tests_same_f(g_ccosh_f, d_internal_math_cosh_pure_f(f_cosh))) &&
-                    (d_tests_same_dbl(g_ccosh_d, d_internal_math_cosh_pure_dbl(d_cosh))) &&
-                    (d_tests_same_ldbl(g_ccosh_ld,
-                                     d_internal_math_cosh_pure_ldbl(l_cosh))) &&
-                    (d_tests_same_dbl(g_ccosh_inf, d_internal_math_cosh_pure_dbl(d_huge))) &&
-                    (d_tests_same_f(g_ctanh_f, d_internal_math_tanh_pure_f(f_tanh))) &&
-                    (d_tests_same_dbl(g_ctanh_d, d_internal_math_tanh_pure_dbl(d_tanh))) &&
-                    (d_tests_same_ldbl(g_ctanh_ld,
-                                     d_internal_math_tanh_pure_ldbl(l_tanh))) &&
-                    (d_tests_same_dbl(g_ctanh_mid, d_internal_math_tanh_pure_dbl(d_midt))),
+    D_TESTS_EXPECT( (d_tests_same_f(g_csinh_f,
+                                    d_internal_math_sinh_pure_f(f_sinh))) &&
+                    (d_tests_same_dbl(g_csinh_d,
+                                      d_internal_math_sinh_pure_dbl(d_sinh))) &&
+                    (d_tests_same_ldbl(
+                         g_csinh_ld, d_internal_math_sinh_pure_ldbl(l_sinh))) &&
+                    (d_tests_same_dbl(g_csinh_top,
+                                      d_internal_math_sinh_pure_dbl(d_top))) &&
+                    (d_tests_same_dbl(g_csinh_mid,
+                                      d_internal_math_sinh_pure_dbl(d_midp))) &&
+                    (d_tests_same_f(g_ccosh_f,
+                                    d_internal_math_cosh_pure_f(f_cosh))) &&
+                    (d_tests_same_dbl(g_ccosh_d,
+                                      d_internal_math_cosh_pure_dbl(d_cosh))) &&
+                    (d_tests_same_ldbl(
+                         g_ccosh_ld, d_internal_math_cosh_pure_ldbl(l_cosh))) &&
+                    (d_tests_same_dbl(g_ccosh_inf,
+                                      d_internal_math_cosh_pure_dbl(d_huge))) &&
+                    (d_tests_same_f(g_ctanh_f,
+                                    d_internal_math_tanh_pure_f(f_tanh))) &&
+                    (d_tests_same_dbl(g_ctanh_d,
+                                      d_internal_math_tanh_pure_dbl(d_tanh))) &&
+                    (d_tests_same_ldbl(
+                         g_ctanh_ld, d_internal_math_tanh_pure_ldbl(l_tanh))) &&
+                    (d_tests_same_dbl(g_ctanh_mid,
+                                      d_internal_math_tanh_pure_dbl(d_midt))),
                     "constant evaluation agrees with the run time", 0);
 
     {
@@ -1191,18 +1261,30 @@ d_tests_constant_evaluation(void)
         volatile double      at_d  = -0.9999999;
         volatile long double at_ld = 1.0e-7L;
 
-        D_TESTS_EXPECT( (d_tests_same_f(g_casinh_f, d_internal_math_asinh_pure_f(as_f))) &&
-                        (d_tests_same_dbl(g_casinh_d, d_internal_math_asinh_pure_dbl(as_d))) &&
-                        (d_tests_same_ldbl(g_casinh_ld,
-                                         d_internal_math_asinh_pure_ldbl(as_ld))) &&
-                        (d_tests_same_f(g_cacosh_f, d_internal_math_acosh_pure_f(ac_f))) &&
-                        (d_tests_same_dbl(g_cacosh_d, d_internal_math_acosh_pure_dbl(ac_d))) &&
-                        (d_tests_same_ldbl(g_cacosh_ld,
-                                         d_internal_math_acosh_pure_ldbl(ac_ld))) &&
-                        (d_tests_same_f(g_catanh_f, d_internal_math_atanh_pure_f(at_f))) &&
-                        (d_tests_same_dbl(g_catanh_d, d_internal_math_atanh_pure_dbl(at_d))) &&
-                        (d_tests_same_ldbl(g_catanh_ld,
-                                         d_internal_math_atanh_pure_ldbl(at_ld))),
+        D_TESTS_EXPECT( (d_tests_same_f(g_casinh_f,
+                                        d_internal_math_asinh_pure_f(as_f))) &&
+                        (d_tests_same_dbl(
+                             g_casinh_d,
+                             d_internal_math_asinh_pure_dbl(as_d))) &&
+                        (d_tests_same_ldbl(
+                             g_casinh_ld,
+                             d_internal_math_asinh_pure_ldbl(as_ld))) &&
+                        (d_tests_same_f(g_cacosh_f,
+                                        d_internal_math_acosh_pure_f(ac_f))) &&
+                        (d_tests_same_dbl(
+                             g_cacosh_d,
+                             d_internal_math_acosh_pure_dbl(ac_d))) &&
+                        (d_tests_same_ldbl(
+                             g_cacosh_ld,
+                             d_internal_math_acosh_pure_ldbl(ac_ld))) &&
+                        (d_tests_same_f(g_catanh_f,
+                                        d_internal_math_atanh_pure_f(at_f))) &&
+                        (d_tests_same_dbl(
+                             g_catanh_d,
+                             d_internal_math_atanh_pure_dbl(at_d))) &&
+                        (d_tests_same_ldbl(
+                             g_catanh_ld,
+                             d_internal_math_atanh_pure_ldbl(at_ld))),
                         "constant evaluation agrees with the run time: the"
                         " inverse functions", 0);
     }

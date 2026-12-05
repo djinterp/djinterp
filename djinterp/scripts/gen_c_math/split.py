@@ -135,7 +135,7 @@ SPLITS = {
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
 PART_CREATED_AT = {"exponential_d_log.h": "2026.11.25"}
-PART_DATE = "2026.11.28"
+PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
 SPLIT_REVISED = {}

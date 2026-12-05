@@ -26,10 +26,10 @@
 *     operands modelling `expression`, so every node type composes and adding
 *     a new node type needs zero new operators. Scalars auto-lift to constant.
 *   - Transcendentals evaluate by the C core's correctly rounded or
-*     faithful `_c` kernels, d_internal_math_exp_pure, d_internal_math_sin_pure, d_internal_math_cos_pure,
-*     d_internal_math_tan_pure and d_internal_math_sqrt_pure, at compile time and at run time alike,
-*     so that one call has one answer at every level (N3, S430); abs is
-*     exact.
+*     faithful `_c` kernels, d_internal_math_exp_pure, d_internal_math_sin_pure,
+*     d_internal_math_cos_pure, d_internal_math_tan_pure and
+*     d_internal_math_sqrt_pure, at compile time and at run time alike, so that
+*     one call has one answer at every level (N3, S430); abs is exact.
 *
 * LEVELS (step 29, 5a; S430)
 *   C++11 is the floor, and the header is empty below it (N1). From C++11
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expression.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -102,7 +102,8 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_base_of, std::decay
 // djinterp
-#include "../c/circular.h"                        // ours of double's sin and cos
+// ours of double's sin and cos
+#include "../c/circular.h"
 #include "../c/elementary.h"                      // ours of sqrt, sin and cos
 #include "../c/exponential.h"                     // d_internal_math_exp_pure
 #include "../c/tangent.h"                         // d_internal_math_tan_pure

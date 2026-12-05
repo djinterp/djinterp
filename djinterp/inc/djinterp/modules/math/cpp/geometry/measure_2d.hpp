@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/measure_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -74,8 +74,8 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "./edge.hpp"                             // the edges
-#include "./geometry_common.hpp"                  // the traits, aabb,
-                                                  // integrate_simpson
+// the traits, aabb, integrate_simpson
+#include "./geometry_common.hpp"
 #include "./named_2d.hpp"                         // circle
 #include "./shape_2d.hpp"                         // polygon
 

@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -35,11 +35,14 @@ TABLE OF CONTENTS
 4.  THE FUNCTIONS
     -------------
     1.  The float family (_f)
-         1.  d_internal_complex_abs_pure_f, d_complex_abs_f, d_internal_complex_arg_pure_f, d_complex_arg_f
+         1.  d_internal_complex_abs_pure_f, d_complex_abs_f,
+             d_internal_complex_arg_pure_f, d_complex_arg_f
     2.  The double family (_dbl)
-         1.  d_internal_complex_abs_pure_dbl, d_complex_abs_dbl, d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
+         1.  d_internal_complex_abs_pure_dbl, d_complex_abs_dbl,
+             d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
     3.  The long double family (_ldbl)
-         1.  d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl, d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
+         1.  d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl,
+             d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
 5.  C99'S _Complex (C ONLY)
     -----------------------
     1.  The float family (_f)
@@ -80,19 +83,19 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  THE FUNCTIONS
 //==============================================================================
-// Each family's C99 functions, in both forms.
+// Each family's C99 functions, in both bodies.
 
 
 // 4.1    The float family (_f)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the pure form a
-// constant expression from C++14, the long double kernel of pure arithmetic
-// (section 3.1) rounded once to the family - a float or double part within
-// half an ulp but where the kernel's error reaches a midpoint, a long double
-// part within the kernel's few ulps - and the plain form the family's own
-// kernel on the C library's real functions (sections 3.2 to 3.4), within a
-// few ulps of each part and fast. abs and arg are hypot and atan2 of the
-// family themselves.
+// Each function has two bodies, as every real function in the core: the pure
+// body a constant expression from C++14, the long double kernel of pure
+// arithmetic (section 3.1) rounded once to the family - a float or double part
+// within half an ulp but where the kernel's error reaches a midpoint, a long
+// double part within the kernel's few ulps - and the library body the family's
+// own kernel on the C library's real functions (sections 3.2 to 3.4), within a
+// few ulps of each part and fast. abs and arg are hypot and atan2 of the family
+// themselves.
 
 // d_internal_complex_widen_f, d_internal_complex_narrow_f
 //   _z's parts as long doubles, exactly, and a long double result's parts
@@ -103,7 +106,7 @@ d_internal_complex_widen_f(
 )
 {
     return d_internal_complex_make_ldbl((long double)_z.part[0],
-                                   (long double)_z.part[1]);
+                                        (long double)_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_f
@@ -112,11 +115,12 @@ d_internal_complex_narrow_f(
 )
 {
     return d_internal_complex_make_f((float)_z.part[0],
-                                    (float)_z.part[1]);
+                                     (float)_z.part[1]);
 }
 
 // 4.1.1
-// d_internal_complex_abs_pure_f, d_complex_abs_f, d_internal_complex_arg_pure_f, d_complex_arg_f
+// d_internal_complex_abs_pure_f, d_complex_abs_f,
+// d_internal_complex_arg_pure_f, d_complex_arg_f
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
@@ -126,7 +130,7 @@ d_internal_complex_abs_pure_f(
 )
 {
     return d_internal_math_hypot_pure_f(_z.part[0],
-                              _z.part[1]);
+                                        _z.part[1]);
 }
 
 D_MATH_FN_RT float
@@ -135,7 +139,7 @@ d_internal_complex_abs_lib_f(
 )
 {
     return d_math_hypot_f(_z.part[0],
-                            _z.part[1]);
+                          _z.part[1]);
 }
 
 // d_complex_abs_f
@@ -166,7 +170,7 @@ d_internal_complex_arg_pure_f(
 )
 {
     return d_internal_math_atan2_pure_f(_z.part[1],
-                              _z.part[0]);
+                                        _z.part[0]);
 }
 
 D_MATH_FN_RT float
@@ -175,7 +179,7 @@ d_internal_complex_arg_lib_f(
 )
 {
     return d_math_atan2_f(_z.part[1],
-                            _z.part[0]);
+                          _z.part[0]);
 }
 
 // d_complex_arg_f
@@ -208,7 +212,8 @@ d_internal_complex_exp_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -250,7 +255,8 @@ d_internal_complex_log_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -292,7 +298,8 @@ d_internal_complex_sqrt_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -333,7 +340,8 @@ d_internal_complex_sin_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -374,7 +382,8 @@ d_internal_complex_cos_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -415,7 +424,8 @@ d_internal_complex_tan_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -456,7 +466,8 @@ d_internal_complex_asin_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -498,7 +509,8 @@ d_internal_complex_acos_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -539,7 +551,8 @@ d_internal_complex_atan_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -580,7 +593,8 @@ d_internal_complex_sinh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -621,7 +635,8 @@ d_internal_complex_cosh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -662,7 +677,8 @@ d_internal_complex_tanh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -703,7 +719,8 @@ d_internal_complex_asinh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -745,7 +762,8 @@ d_internal_complex_acosh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -786,7 +804,8 @@ d_internal_complex_atanh_pure_f(
 )
 {
     return d_internal_complex_narrow_f(
-        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_f(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(
+            d_internal_complex_widen_f(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_f
@@ -841,7 +860,7 @@ d_internal_complex_pow_lib_f(
 )
 {
     return d_internal_complex_pow_f(_z,
-                                   _w);
+                                    _w);
 }
 
 // d_complex_pow_f
@@ -873,8 +892,8 @@ d_complex_pow_f(
 // d_internal_complex_exp2_pure_f, d_complex_exp2_f
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the pure form's _c and the plain form's plain; else, in both
-// forms, the long double kernel (section 3.1) rounded once to the family.
+// and y's zero, each body from the real function's body of its kind; else, in
+// both bodies, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
 d_internal_complex_exp2_pure_f(
     struct dj_complex_f _z
@@ -883,8 +902,8 @@ d_internal_complex_exp2_pure_f(
     // on the real axis: the real function's own value
     if (_z.part[1] == (float)0)
     {
-        return d_internal_complex_make_f(d_internal_math_exp2_pure_f(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_f(
+            d_internal_math_exp2_pure_f(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -900,7 +919,7 @@ d_internal_complex_exp2_lib_f(
     if (_z.part[1] == (float)0)
     {
         return d_internal_complex_make_f(d_math_exp2_f(_z.part[0]),
-                                        _z.part[1]);
+                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -931,8 +950,8 @@ d_complex_exp2_f(
 
 // d_internal_complex_log2_pure_f, d_complex_log2_f
 //   function: the principal base-2 logarithm, log z / ln 2. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
 d_internal_complex_log2_pure_f(
@@ -943,8 +962,8 @@ d_internal_complex_log2_pure_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)0) )
     {
-        return d_internal_complex_make_f(d_internal_math_log2_pure_f(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_f(
+            d_internal_math_log2_pure_f(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -961,7 +980,7 @@ d_internal_complex_log2_lib_f(
          (_z.part[0] > (float)0) )
     {
         return d_internal_complex_make_f(d_math_log2_f(_z.part[0]),
-                                        _z.part[1]);
+                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -992,8 +1011,8 @@ d_complex_log2_f(
 
 // d_internal_complex_log10_pure_f, d_complex_log10_f
 //   function: the principal base-10 logarithm, log z / ln 10. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
 d_internal_complex_log10_pure_f(
@@ -1004,8 +1023,8 @@ d_internal_complex_log10_pure_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)0) )
     {
-        return d_internal_complex_make_f(d_internal_math_log10_pure_f(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_f(
+            d_internal_math_log10_pure_f(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1022,7 +1041,7 @@ d_internal_complex_log10_lib_f(
          (_z.part[0] > (float)0) )
     {
         return d_internal_complex_make_f(d_math_log10_f(_z.part[0]),
-                                        _z.part[1]);
+                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1053,9 +1072,9 @@ d_complex_log10_f(
 
 // d_internal_complex_log1p_pure_f, d_complex_log1p_f
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
-// On the real axis, x past -1, the real function's value and y's zero, the
-// pure form's _c and the plain form's plain; else, in both forms, the long
-// double kernel (section 3.1) rounded once to the family.
+// On the real axis, x past -1, the real function's value and y's zero, each
+// body from the real function's body of its kind; else, in both bodies, the
+// long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
 d_internal_complex_log1p_pure_f(
     struct dj_complex_f _z
@@ -1065,8 +1084,8 @@ d_internal_complex_log1p_pure_f(
     if ( (_z.part[1] == (float)0) &&
          (_z.part[0] > (float)-1) )
     {
-        return d_internal_complex_make_f(d_internal_math_log1p_pure_f(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_f(
+            d_internal_math_log1p_pure_f(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1083,7 +1102,7 @@ d_internal_complex_log1p_lib_f(
          (_z.part[0] > (float)-1) )
     {
         return d_internal_complex_make_f(d_math_log1p_f(_z.part[0]),
-                                        _z.part[1]);
+                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1114,9 +1133,9 @@ d_complex_log1p_f(
 
 // d_internal_complex_expm1_pure_f, d_complex_expm1_f
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the pure form's _c
-// and the plain form's plain; else, in both forms, the long double kernel
-// (section 3.1) rounded once to the family.
+// the real axis, the real function's value and y's zero, each body from the
+// real function's body of its kind; else, in both bodies, the long double
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_f
 d_internal_complex_expm1_pure_f(
     struct dj_complex_f _z
@@ -1125,8 +1144,8 @@ d_internal_complex_expm1_pure_f(
     // on the real axis: the real function's own value
     if (_z.part[1] == (float)0)
     {
-        return d_internal_complex_make_f(d_internal_math_expm1_pure_f(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_f(
+            d_internal_math_expm1_pure_f(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1142,7 +1161,7 @@ d_internal_complex_expm1_lib_f(
     if (_z.part[1] == (float)0)
     {
         return d_internal_complex_make_f(d_math_expm1_f(_z.part[0]),
-                                        _z.part[1]);
+                                         _z.part[1]);
     }
 
     return d_internal_complex_narrow_f(
@@ -1173,14 +1192,14 @@ d_complex_expm1_f(
 
 // 4.2    The double family (_dbl)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the pure form a
-// constant expression from C++14, the long double kernel of pure arithmetic
-// (section 3.1) rounded once to the family - a float or double part within
-// half an ulp but where the kernel's error reaches a midpoint, a long double
-// part within the kernel's few ulps - and the plain form the family's own
-// kernel on the C library's real functions (sections 3.2 to 3.4), within a
-// few ulps of each part and fast. abs and arg are hypot and atan2 of the
-// family themselves.
+// Each function has two bodies, as every real function in the core: the pure
+// body a constant expression from C++14, the long double kernel of pure
+// arithmetic (section 3.1) rounded once to the family - a float or double part
+// within half an ulp but where the kernel's error reaches a midpoint, a long
+// double part within the kernel's few ulps - and the library body the family's
+// own kernel on the C library's real functions (sections 3.2 to 3.4), within a
+// few ulps of each part and fast. abs and arg are hypot and atan2 of the family
+// themselves.
 
 // d_internal_complex_widen_dbl, d_internal_complex_narrow_dbl
 //   _z's parts as long doubles, exactly, and a long double result's parts
@@ -1191,7 +1210,7 @@ d_internal_complex_widen_dbl(
 )
 {
     return d_internal_complex_make_ldbl((long double)_z.part[0],
-                                   (long double)_z.part[1]);
+                                        (long double)_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_dbl
@@ -1200,11 +1219,12 @@ d_internal_complex_narrow_dbl(
 )
 {
     return d_internal_complex_make_dbl((double)_z.part[0],
-                                    (double)_z.part[1]);
+                                       (double)_z.part[1]);
 }
 
 // 4.2.1
-// d_internal_complex_abs_pure_dbl, d_complex_abs_dbl, d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
+// d_internal_complex_abs_pure_dbl, d_complex_abs_dbl,
+// d_internal_complex_arg_pure_dbl, d_complex_arg_dbl
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
@@ -1214,7 +1234,7 @@ d_internal_complex_abs_pure_dbl(
 )
 {
     return d_internal_math_hypot_pure_dbl(_z.part[0],
-                              _z.part[1]);
+                                          _z.part[1]);
 }
 
 D_MATH_FN_RT double
@@ -1254,7 +1274,7 @@ d_internal_complex_arg_pure_dbl(
 )
 {
     return d_internal_math_atan2_pure_dbl(_z.part[1],
-                              _z.part[0]);
+                                          _z.part[0]);
 }
 
 D_MATH_FN_RT double
@@ -1296,7 +1316,8 @@ d_internal_complex_exp_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1338,7 +1359,8 @@ d_internal_complex_log_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1380,7 +1402,8 @@ d_internal_complex_sqrt_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1421,7 +1444,8 @@ d_internal_complex_sin_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1462,7 +1486,8 @@ d_internal_complex_cos_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1503,7 +1528,8 @@ d_internal_complex_tan_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1544,7 +1570,8 @@ d_internal_complex_asin_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1586,7 +1613,8 @@ d_internal_complex_acos_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1627,7 +1655,8 @@ d_internal_complex_atan_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1668,7 +1697,8 @@ d_internal_complex_sinh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1709,7 +1739,8 @@ d_internal_complex_cosh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1750,7 +1781,8 @@ d_internal_complex_tanh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1791,7 +1823,8 @@ d_internal_complex_asinh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1833,7 +1866,8 @@ d_internal_complex_acosh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1874,7 +1908,8 @@ d_internal_complex_atanh_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1918,8 +1953,9 @@ d_internal_complex_pow_pure_dbl(
 )
 {
     return d_internal_complex_narrow_dbl(
-        d_internal_complex_pow_kernel_pure_ldbl(d_internal_complex_widen_dbl(_z),
-                                 d_internal_complex_widen_dbl(_w)));
+        d_internal_complex_pow_kernel_pure_ldbl(
+            d_internal_complex_widen_dbl(_z),
+            d_internal_complex_widen_dbl(_w)));
 }
 
 D_MATH_FN_RT struct dj_complex_dbl
@@ -1929,7 +1965,7 @@ d_internal_complex_pow_lib_dbl(
 )
 {
     return d_internal_complex_pow_dbl(_z,
-                                   _w);
+                                      _w);
 }
 
 // d_complex_pow_dbl
@@ -1961,8 +1997,8 @@ d_complex_pow_dbl(
 // d_internal_complex_exp2_pure_dbl, d_complex_exp2_dbl
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the pure form's _c and the plain form's plain; else, in both
-// forms, the long double kernel (section 3.1) rounded once to the family.
+// and y's zero, each body from the real function's body of its kind; else, in
+// both bodies, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
 d_internal_complex_exp2_pure_dbl(
     struct dj_complex_dbl _z
@@ -1971,8 +2007,8 @@ d_internal_complex_exp2_pure_dbl(
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_complex_make_dbl(d_internal_math_exp2_pure_dbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_dbl(
+            d_internal_math_exp2_pure_dbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -1988,7 +2024,7 @@ d_internal_complex_exp2_lib_dbl(
     if (_z.part[1] == (double)0)
     {
         return d_internal_complex_make_dbl(d_math_exp2_dbl(_z.part[0]),
-                                        _z.part[1]);
+                                           _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2019,8 +2055,8 @@ d_complex_exp2_dbl(
 
 // d_internal_complex_log2_pure_dbl, d_complex_log2_dbl
 //   function: the principal base-2 logarithm, log z / ln 2. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
 d_internal_complex_log2_pure_dbl(
@@ -2031,8 +2067,8 @@ d_internal_complex_log2_pure_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_complex_make_dbl(d_internal_math_log2_pure_dbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_dbl(
+            d_internal_math_log2_pure_dbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2049,7 +2085,7 @@ d_internal_complex_log2_lib_dbl(
          (_z.part[0] > (double)0) )
     {
         return d_internal_complex_make_dbl(d_math_log2_dbl(_z.part[0]),
-                                        _z.part[1]);
+                                           _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2080,8 +2116,8 @@ d_complex_log2_dbl(
 
 // d_internal_complex_log10_pure_dbl, d_complex_log10_dbl
 //   function: the principal base-10 logarithm, log z / ln 10. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
 d_internal_complex_log10_pure_dbl(
@@ -2092,8 +2128,8 @@ d_internal_complex_log10_pure_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)0) )
     {
-        return d_internal_complex_make_dbl(d_internal_math_log10_pure_dbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_dbl(
+            d_internal_math_log10_pure_dbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2110,7 +2146,7 @@ d_internal_complex_log10_lib_dbl(
          (_z.part[0] > (double)0) )
     {
         return d_internal_complex_make_dbl(d_math_log10_dbl(_z.part[0]),
-                                        _z.part[1]);
+                                           _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2141,9 +2177,9 @@ d_complex_log10_dbl(
 
 // d_internal_complex_log1p_pure_dbl, d_complex_log1p_dbl
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
-// On the real axis, x past -1, the real function's value and y's zero, the
-// pure form's _c and the plain form's plain; else, in both forms, the long
-// double kernel (section 3.1) rounded once to the family.
+// On the real axis, x past -1, the real function's value and y's zero, each
+// body from the real function's body of its kind; else, in both bodies, the
+// long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
 d_internal_complex_log1p_pure_dbl(
     struct dj_complex_dbl _z
@@ -2153,8 +2189,8 @@ d_internal_complex_log1p_pure_dbl(
     if ( (_z.part[1] == (double)0) &&
          (_z.part[0] > (double)-1) )
     {
-        return d_internal_complex_make_dbl(d_internal_math_log1p_pure_dbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_dbl(
+            d_internal_math_log1p_pure_dbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2171,7 +2207,7 @@ d_internal_complex_log1p_lib_dbl(
          (_z.part[0] > (double)-1) )
     {
         return d_internal_complex_make_dbl(d_math_log1p_dbl(_z.part[0]),
-                                        _z.part[1]);
+                                           _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2202,9 +2238,9 @@ d_complex_log1p_dbl(
 
 // d_internal_complex_expm1_pure_dbl, d_complex_expm1_dbl
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the pure form's _c
-// and the plain form's plain; else, in both forms, the long double kernel
-// (section 3.1) rounded once to the family.
+// the real axis, the real function's value and y's zero, each body from the
+// real function's body of its kind; else, in both bodies, the long double
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_dbl
 d_internal_complex_expm1_pure_dbl(
     struct dj_complex_dbl _z
@@ -2213,8 +2249,8 @@ d_internal_complex_expm1_pure_dbl(
     // on the real axis: the real function's own value
     if (_z.part[1] == (double)0)
     {
-        return d_internal_complex_make_dbl(d_internal_math_expm1_pure_dbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_dbl(
+            d_internal_math_expm1_pure_dbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2230,7 +2266,7 @@ d_internal_complex_expm1_lib_dbl(
     if (_z.part[1] == (double)0)
     {
         return d_internal_complex_make_dbl(d_math_expm1_dbl(_z.part[0]),
-                                        _z.part[1]);
+                                           _z.part[1]);
     }
 
     return d_internal_complex_narrow_dbl(
@@ -2261,14 +2297,14 @@ d_complex_expm1_dbl(
 
 // 4.3    The long double family (_ldbl)
 //------------------------------------------------------------------------------
-// Each function twice, as every real function in the core: the pure form a
-// constant expression from C++14, the long double kernel of pure arithmetic
-// (section 3.1) rounded once to the family - a float or double part within
-// half an ulp but where the kernel's error reaches a midpoint, a long double
-// part within the kernel's few ulps - and the plain form the family's own
-// kernel on the C library's real functions (sections 3.2 to 3.4), within a
-// few ulps of each part and fast. abs and arg are hypot and atan2 of the
-// family themselves.
+// Each function has two bodies, as every real function in the core: the pure
+// body a constant expression from C++14, the long double kernel of pure
+// arithmetic (section 3.1) rounded once to the family - a float or double part
+// within half an ulp but where the kernel's error reaches a midpoint, a long
+// double part within the kernel's few ulps - and the library body the family's
+// own kernel on the C library's real functions (sections 3.2 to 3.4), within a
+// few ulps of each part and fast. abs and arg are hypot and atan2 of the family
+// themselves.
 
 // d_internal_complex_widen_ldbl, d_internal_complex_narrow_ldbl
 //   _z's parts as long doubles, exactly, and a long double result's parts
@@ -2279,7 +2315,7 @@ d_internal_complex_widen_ldbl(
 )
 {
     return d_internal_complex_make_ldbl((long double)_z.part[0],
-                                   (long double)_z.part[1]);
+                                        (long double)_z.part[1]);
 }
 
 D_MATH_FN struct dj_complex_ldbl
@@ -2288,11 +2324,12 @@ d_internal_complex_narrow_ldbl(
 )
 {
     return d_internal_complex_make_ldbl((long double)_z.part[0],
-                                    (long double)_z.part[1]);
+                                        (long double)_z.part[1]);
 }
 
 // 4.3.1
-// d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl, d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
+// d_internal_complex_abs_pure_ldbl, d_complex_abs_ldbl,
+// d_internal_complex_arg_pure_ldbl, d_complex_arg_ldbl
 //   function: the modulus, hypot(x, y), and the argument, atan2(y, x), in
 // (-pi, pi], the family's own (C99's cabs and carg): +inf for an infinite
 // part, the other a NaN or not.
@@ -2302,7 +2339,7 @@ d_internal_complex_abs_pure_ldbl(
 )
 {
     return d_internal_math_hypot_pure_ldbl(_z.part[0],
-                              _z.part[1]);
+                                           _z.part[1]);
 }
 
 D_MATH_FN_RT long double
@@ -2311,7 +2348,7 @@ d_internal_complex_abs_lib_ldbl(
 )
 {
     return d_math_hypot_ldbl(_z.part[0],
-                            _z.part[1]);
+                             _z.part[1]);
 }
 
 // d_complex_abs_ldbl
@@ -2342,7 +2379,7 @@ d_internal_complex_arg_pure_ldbl(
 )
 {
     return d_internal_math_atan2_pure_ldbl(_z.part[1],
-                              _z.part[0]);
+                                           _z.part[0]);
 }
 
 D_MATH_FN_RT long double
@@ -2351,7 +2388,7 @@ d_internal_complex_arg_lib_ldbl(
 )
 {
     return d_math_atan2_ldbl(_z.part[1],
-                            _z.part[0]);
+                             _z.part[0]);
 }
 
 // d_complex_arg_ldbl
@@ -2384,7 +2421,8 @@ d_internal_complex_exp_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_exp_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_exp_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2426,7 +2464,8 @@ d_internal_complex_log_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_log_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_log_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2468,7 +2507,8 @@ d_internal_complex_sqrt_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sqrt_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sqrt_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2509,7 +2549,8 @@ d_internal_complex_sin_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sin_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sin_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2550,7 +2591,8 @@ d_internal_complex_cos_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_cos_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_cos_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2591,7 +2633,8 @@ d_internal_complex_tan_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_tan_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_tan_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2632,7 +2675,8 @@ d_internal_complex_asin_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_asin_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_asin_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2674,7 +2718,8 @@ d_internal_complex_acos_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_acos_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_acos_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2715,7 +2760,8 @@ d_internal_complex_atan_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_atan_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_atan_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2756,7 +2802,8 @@ d_internal_complex_sinh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_sinh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_sinh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2797,7 +2844,8 @@ d_internal_complex_cosh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_cosh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_cosh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2838,7 +2886,8 @@ d_internal_complex_tanh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_tanh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_tanh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2879,7 +2928,8 @@ d_internal_complex_asinh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_asinh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_asinh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2921,7 +2971,8 @@ d_internal_complex_acosh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_acosh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_acosh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -2962,7 +3013,8 @@ d_internal_complex_atanh_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_atanh_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z)));
+        d_internal_complex_atanh_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -3006,8 +3058,9 @@ d_internal_complex_pow_pure_ldbl(
 )
 {
     return d_internal_complex_narrow_ldbl(
-        d_internal_complex_pow_kernel_pure_ldbl(d_internal_complex_widen_ldbl(_z),
-                                 d_internal_complex_widen_ldbl(_w)));
+        d_internal_complex_pow_kernel_pure_ldbl(
+            d_internal_complex_widen_ldbl(_z),
+            d_internal_complex_widen_ldbl(_w)));
 }
 
 D_MATH_FN_RT struct dj_complex_ldbl
@@ -3017,7 +3070,7 @@ d_internal_complex_pow_lib_ldbl(
 )
 {
     return d_internal_complex_pow_ldbl(_z,
-                                   _w);
+                                       _w);
 }
 
 // d_complex_pow_ldbl
@@ -3049,8 +3102,8 @@ d_complex_pow_ldbl(
 // d_internal_complex_exp2_pure_ldbl, d_complex_exp2_ldbl
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
-// and y's zero, the pure form's _c and the plain form's plain; else, in both
-// forms, the long double kernel (section 3.1) rounded once to the family.
+// and y's zero, each body from the real function's body of its kind; else, in
+// both bodies, the long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_exp2_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -3059,8 +3112,8 @@ d_internal_complex_exp2_pure_ldbl(
     // on the real axis: the real function's own value
     if (_z.part[1] == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_internal_math_exp2_pure_ldbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_ldbl(
+            d_internal_math_exp2_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3076,7 +3129,7 @@ d_internal_complex_exp2_lib_ldbl(
     if (_z.part[1] == (long double)0)
     {
         return d_internal_complex_make_ldbl(d_math_exp2_ldbl(_z.part[0]),
-                                        _z.part[1]);
+                                            _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3107,8 +3160,8 @@ d_complex_exp2_ldbl(
 
 // d_internal_complex_log2_pure_ldbl, d_complex_log2_ldbl
 //   function: the principal base-2 logarithm, log z / ln 2. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_log2_pure_ldbl(
@@ -3119,8 +3172,8 @@ d_internal_complex_log2_pure_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)0) )
     {
-        return d_internal_complex_make_ldbl(d_internal_math_log2_pure_ldbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_ldbl(
+            d_internal_math_log2_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3137,7 +3190,7 @@ d_internal_complex_log2_lib_ldbl(
          (_z.part[0] > (long double)0) )
     {
         return d_internal_complex_make_ldbl(d_math_log2_ldbl(_z.part[0]),
-                                        _z.part[1]);
+                                            _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3168,8 +3221,8 @@ d_complex_log2_ldbl(
 
 // d_internal_complex_log10_pure_ldbl, d_complex_log10_ldbl
 //   function: the principal base-10 logarithm, log z / ln 10. On the
-// real axis, x positive, the real function's value and y's zero, the _c
-// form's _c and the plain form's plain; else, in both forms, the long
+// real axis, x positive, the real function's value and y's zero, each body
+// from the real function's body of its kind; else, in both bodies, the long
 // double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_log10_pure_ldbl(
@@ -3180,8 +3233,8 @@ d_internal_complex_log10_pure_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)0) )
     {
-        return d_internal_complex_make_ldbl(d_internal_math_log10_pure_ldbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_ldbl(
+            d_internal_math_log10_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3198,7 +3251,7 @@ d_internal_complex_log10_lib_ldbl(
          (_z.part[0] > (long double)0) )
     {
         return d_internal_complex_make_ldbl(d_math_log10_ldbl(_z.part[0]),
-                                        _z.part[1]);
+                                            _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3229,9 +3282,9 @@ d_complex_log10_ldbl(
 
 // d_internal_complex_log1p_pure_ldbl, d_complex_log1p_ldbl
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
-// On the real axis, x past -1, the real function's value and y's zero, the
-// pure form's _c and the plain form's plain; else, in both forms, the long
-// double kernel (section 3.1) rounded once to the family.
+// On the real axis, x past -1, the real function's value and y's zero, each
+// body from the real function's body of its kind; else, in both bodies, the
+// long double kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_log1p_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -3241,8 +3294,8 @@ d_internal_complex_log1p_pure_ldbl(
     if ( (_z.part[1] == (long double)0) &&
          (_z.part[0] > (long double)-1) )
     {
-        return d_internal_complex_make_ldbl(d_internal_math_log1p_pure_ldbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_ldbl(
+            d_internal_math_log1p_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3259,7 +3312,7 @@ d_internal_complex_log1p_lib_ldbl(
          (_z.part[0] > (long double)-1) )
     {
         return d_internal_complex_make_ldbl(d_math_log1p_ldbl(_z.part[0]),
-                                        _z.part[1]);
+                                            _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3290,9 +3343,9 @@ d_complex_log1p_ldbl(
 
 // d_internal_complex_expm1_pure_ldbl, d_complex_expm1_ldbl
 //   function: e^z - 1, without the cancellation of e^z less 1. On
-// the real axis, the real function's value and y's zero, the pure form's _c
-// and the plain form's plain; else, in both forms, the long double kernel
-// (section 3.1) rounded once to the family.
+// the real axis, the real function's value and y's zero, each body from the
+// real function's body of its kind; else, in both bodies, the long double
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN struct dj_complex_ldbl
 d_internal_complex_expm1_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -3301,8 +3354,8 @@ d_internal_complex_expm1_pure_ldbl(
     // on the real axis: the real function's own value
     if (_z.part[1] == (long double)0)
     {
-        return d_internal_complex_make_ldbl(d_internal_math_expm1_pure_ldbl(_z.part[0]),
-                                        _z.part[1]);
+        return d_internal_complex_make_ldbl(
+            d_internal_math_expm1_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3318,7 +3371,7 @@ d_internal_complex_expm1_lib_ldbl(
     if (_z.part[1] == (long double)0)
     {
         return d_internal_complex_make_ldbl(d_math_expm1_ldbl(_z.part[0]),
-                                        _z.part[1]);
+                                            _z.part[1]);
     }
 
     return d_internal_complex_narrow_ldbl(
@@ -3396,8 +3449,8 @@ d_complex_to_complex_f(
 // 5.2    The double family (_dbl)
 //------------------------------------------------------------------------------
 // d_complex_from_complex_dbl, d_complex_to_complex_dbl
-//   function: a double _Complex as a struct dj_complex_dbl and back, by a copy of
-// its bytes: the two have one layout (C99 6.2.5).
+//   function: a double _Complex as a struct dj_complex_dbl and back, by a copy
+// of its bytes: the two have one layout (C99 6.2.5).
 D_MATH_FN_RT struct dj_complex_dbl
 d_complex_from_complex_dbl(
     double _Complex _z
@@ -3429,8 +3482,8 @@ d_complex_to_complex_dbl(
 // 5.3    The long double family (_ldbl)
 //------------------------------------------------------------------------------
 // d_complex_from_complex_ldbl, d_complex_to_complex_ldbl
-//   function: a long double _Complex as a struct dj_complex_ldbl and back, by a copy of
-// its bytes: the two have one layout (C99 6.2.5).
+//   function: a long double _Complex as a struct dj_complex_ldbl and back, by a
+// copy of its bytes: the two have one layout (C99 6.2.5).
 D_MATH_FN_RT struct dj_complex_ldbl
 d_complex_from_complex_ldbl(
     long double _Complex _z

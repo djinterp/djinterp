@@ -46,14 +46,15 @@
 * path:      /tests/djinterp/modules/math/c/t_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, FLT_MIN, DBL_MAX ... LDBL_MIN
 #include <stdio.h>   // printf, sprintf
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/value.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/value.h"
 // tests
 #include "./math_tests_exact.h"  // the exact reference
 
@@ -314,8 +315,8 @@ d_tests_is_exactly(
                  (_r.flags == (_flags | D_MATH_VALUE_FLAG_INEXACT)) &&
                  (d_tests_canonical(_r)) &&
                  (d_tests_nearest_ldbl((_want.n.negative != 0),
-                                     d_tests_big_abs(_want.n), _want.d,
-                                     _r.real)) );
+                                       d_tests_big_abs(_want.n), _want.d,
+                                       _r.real)) );
     }
 
     // an integer exactly where the denominator divides the numerator

@@ -9,7 +9,7 @@
 *   A vector here is an array of _count components the caller owns, as
 * BLAS takes them; the C++ face's storage is that array. Each kernel is a
 * loop the face's constant dimension unrolls, a constant expression from
-* C++14 but for the plain root forms, which call the C library. A norm
+* C++14 but for the roots' library bodies, which call the C library. A norm
 * is scaled by a power of two where its sum of squares would leave the
 * range, and keeps its bits where it does not (S256). dot, cross and sum
 * are compensated - Ogita, Rump and Oishi's Dot2 and Sum2, as accurate as
@@ -17,8 +17,8 @@
 * _fast forms are the formulas as written (S404). project and reject scale
 * their operands where the squared norm or the ratio would leave the range
 * (S301, S409). Dot2's running pair, an accumulator, serves the callers
-* whose terms are not arrays of one family, complex_matrix.h's and linalg's complex
-* sums (S410, S411).
+* whose terms are not arrays of one family, complex_matrix.h's and linalg's
+* complex sums (S410, S411).
 *
 *   Its text is in 4 parts, each a header that stands alone, included
 * below in order (S436).
@@ -33,15 +33,19 @@
 * OPTIONS
 * -------
 *   None: dot, cross and sum are compensated, and their _fast forms are the
-* formulas as written, chosen by name (S404); a root takes the _c form or the
-* plain one, by name.
+* formulas as written, chosen by name (S404); a root is the pure one or the
+* library one as the program's configuration picks.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN). Where double is evaluated wider than double, a
-* 32-bit x87, the double family's correctly rounded forms need -msse2
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98; its pure bodies and kernels are constant expressions
+* from C++14 (math_common.h's D_MATH_FN). Where double is evaluated wider than
+* double, a 32-bit x87, the double family's correctly rounded forms need -msse2
 * -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *

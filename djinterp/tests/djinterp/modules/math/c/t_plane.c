@@ -23,13 +23,15 @@
 * path:      /tests/djinterp/modules/math/c/t_plane.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/plane.h"  // unit under test
-#include "../../../../../inc/djinterp/modules/math/c/self_test.h"  // d_math_formulas_fuse
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/plane.h"
+// d_math_formulas_fuse
+#include "../../../../../inc/djinterp/modules/math/c/self_test.h"
 
 
 static long          g_checks   = 0;

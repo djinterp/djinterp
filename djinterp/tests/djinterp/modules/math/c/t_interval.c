@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/math/c/t_interval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <math.h>    // fabsl
@@ -26,7 +26,8 @@
 #include <stdlib.h>  // rand
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/interval.h"  // unit under test
+// unit under test
+#include "../../../../../inc/djinterp/modules/math/c/interval.h"
 
 
 // the window every reference interval and value is drawn from

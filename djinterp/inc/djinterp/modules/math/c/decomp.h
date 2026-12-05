@@ -15,9 +15,9 @@
 * families: edit the generator, not this file.
 *
 *   Matrices are row-major arrays, the faces' matrices' storage. LU and
-* the solves need no root and come once; what takes a root comes twice,
-* as the elementary functions do: the _c form a constant expression from
-* C++14, the plain one on the C library's root.
+* the solves need no root and come once; what takes a root has two bodies,
+* as the elementary functions do: the pure body a constant expression from
+* C++14, the library one on the C library's root.
 *
 *   Its text is in 10 parts, each a header that stands alone, included
 * below in order (S436).
@@ -33,14 +33,18 @@
 * OPTIONS
 * -------
 *   The Jacobi kernels take a tolerance, and the general eigensolvers a step
-* budget, as arguments; what takes a root comes as a _c form and a plain one,
-* by name.
+* budget, as arguments; what takes a root has a pure body and a library one,
+* the program's configuration picking which its name calls.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its _c
-* forms and its pure kernels are constant expressions from C++14
-* (math_common.h's D_MATH_FN).
+*   None of its own but math_common.h's D_CFG_MATH_LIBRARY, which picks for the
+* whole program the body each function's name calls: undefined, each as ruling
+* 12 left it; 0, the pure ones, the same bits on every platform; 1, the C
+* library's wherever it has the function; in C++ the pure one in a constant
+* evaluation wherever the compiler can tell one. It compiles as C, and as C++
+* from ISO strict C++98; its pure bodies and kernels are constant expressions
+* from C++14 (math_common.h's D_MATH_FN).
 *
 *
 * path:      /inc/djinterp/modules/math/c/decomp.h

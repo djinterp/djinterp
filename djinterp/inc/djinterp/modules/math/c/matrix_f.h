@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/matrix_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -47,7 +47,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>          // size_t
 // djinterp
-#include "../config/c/cfg_mat.h"                     // D_CFG_MATH_MATRIX_*
+#include "../config/c/cfg_mat.h"  // D_CFG_MATH_MATRIX_*
 #include "./math_common.h"   // D_MATH_FN
 #include "./vector.h"        // d_vector_fill_*, _dot_*, the compensated
                              // sums
@@ -221,13 +221,13 @@ d_matrix_multiply_f(
             {
                 _out[(i * _cols) + j] =
                     d_internal_vector_dot2_direct_f(false, row, 1u, col, _cols,
-                                                   _inner);
+                                                    _inner);
             }
             else
             {
                 _out[(i * _cols) + j] =
                     d_internal_vector_dot2_f(zero, false, row, 1u, col, _cols,
-                                            col, _cols, false, _inner);
+                                             col, _cols, false, _inner);
             }
         }
     }
@@ -261,7 +261,8 @@ d_matrix_multiply_fast_f(
 
             for (k = 0u; k < _inner; ++k)
             {
-                const float product = _a[(i * _inner) + k] * _b[(k * _cols) + j];
+                const float product =
+                    _a[(i * _inner) + k] * _b[(k * _cols) + j];
 
                 acc += product;
             }
@@ -300,12 +301,12 @@ d_matrix_multiply_vector_f(
         if (in_range)
         {
             _out[i] = d_internal_vector_dot2_direct_f(false, row, 1u, _v, 1u,
-                                                     _cols);
+                                                      _cols);
         }
         else
         {
             _out[i] = d_internal_vector_dot2_f(zero, false, row, 1u, _v, 1u, _v,
-                                              1u, false, _cols);
+                                               1u, false, _cols);
         }
     }
 
@@ -1051,7 +1052,7 @@ d_internal_matrix_correction_f(
     for (i = 0u; i < _n; ++i)
     {
         _fix[i] = d_internal_vector_dot2_f(_b[i * _sb], true, _a + (i * _n), 1u,
-                                          _x, _sx, _tail, 1u, true, _n);
+                                           _x, _sx, _tail, 1u, true, _n);
     }
 
     d_internal_matrix_lu_solve_f(_fix, 1u, _lu, _pivots, _n);
@@ -1114,8 +1115,8 @@ d_internal_matrix_refine_f(
         float largest  = (float)0;
         float relative = (float)0;
 
-        d_internal_matrix_correction_f(_fix, &largest, &relative, _x, _sx, _tail,
-                                      _a, _b, _sb, _lu, _pivots, _n);
+        d_internal_matrix_correction_f(_fix, &largest, &relative, _x, _sx,
+                                       _tail, _a, _b, _sb, _lu, _pivots, _n);
 
         // no progress: neither the correction nor its relative size halved
         if ( (step > 0u) &&
@@ -1207,7 +1208,7 @@ d_matrix_solve_f(
              (d_internal_vector_reach_f(_x + col, _m, _n) != 2) )
         {
             d_internal_matrix_refine_f(_x + col, _m, tail, fix, _a, _b + col,
-                                      _m, _scratch, _pivots, _n);
+                                       _m, _scratch, _pivots, _n);
         }
     }
 

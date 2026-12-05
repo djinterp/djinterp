@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/math/cpp/value.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -108,7 +108,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"        // framework root
 #include "../c/value.h"                     // dj_math_value and its operations
 #include "./math_common.hpp"                // NS_MATH
-#include "./number_traits.hpp"              // number_traits, common_number, number
+#include "./number_traits.hpp"              // number_traits, common_number,
+                                            // number
 // std, from C++20 (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #include <compare>           // std::partial_ordering
@@ -123,7 +124,7 @@ NS_MATH
 D_LONG_LONG_DIAG_PUSH
 D_STATIC_ASSERT( ( (sizeof(long long) <= sizeof(dj_math_imax)) &&
                    (sizeof(unsigned long long) <= sizeof(dj_math_umax)) ),
-                "math::value: long long must fit the C core's widest "
+                 "math::value: long long must fit the C core's widest "
                 "integers.");
 D_LONG_LONG_DIAG_POP
 #endif

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_handle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HANDLE_HPP
@@ -710,7 +710,7 @@ namespace
                                        m::expr_result<m::expr_term> >::value) &&
                          (std::is_same<decltype(m::expr_parse_tokens(
                                            std::vector<m::expr_token>())),
-                                       m::expr_result<m::expr_term> >::value),
+                          m::expr_result<m::expr_term> >::value),
                          "expr_parse, expr_parse_tokens");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_render(t)),
                                        std::string>::value),
@@ -719,7 +719,7 @@ namespace
                                        m::expr_result<double> >::value) &&
                          (std::is_same<decltype(m::expr_evaluate(
                                            t, b, m::expr_context())),
-                                       m::expr_result<m::value> >::value),
+                          m::expr_result<m::value> >::value),
                          "expr_evaluate");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_substitute(t, "x", t)),
                                        m::expr_term>::value) &&
@@ -730,21 +730,21 @@ namespace
                                        m::expr_result<m::expr_term> >::value) &&
                          (std::is_same<decltype(m::expr_gradient(
                                            t, std::vector<std::string>())),
-                                       m::expr_result<std::vector<
+                          m::expr_result<std::vector<
                                            m::expr_term> > >::value),
                          "expr_derivative, expr_gradient");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_integrate<float>(
                                            t, "x", 0.0f, 1.0f)),
-                                       m::expr_result<float> >::value) &&
+                          m::expr_result<float> >::value) &&
                          (std::is_same<decltype(m::expr_limit<long double>(
                                            t, "x", 0.0L)),
-                                       m::expr_result<long double> >::value) &&
+                          m::expr_result<long double> >::value) &&
                          (std::is_same<decltype(m::expr_taylor(t, "x", t, 2)),
                                        m::expr_result<m::expr_term> >::value),
                          "the calculus entries");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_matrix(1, 1,
                                            std::vector<m::value>())),
-                                       m::expr_result<m::value> >::value) &&
+                          m::expr_result<m::value> >::value) &&
                          (std::is_same<decltype(m::expr_shape_of(v)),
                                        m::expr_result<
                                            m::expr_shape> >::value) &&

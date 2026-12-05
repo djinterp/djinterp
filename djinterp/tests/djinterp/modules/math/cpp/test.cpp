@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/math/cpp/test.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 // std
 #include <array>
@@ -59,7 +59,8 @@ int main()
                         * (constant(1.0) - squared(z) / squared(h)) );
 
     constexpr double c1 = f1(0.5, 0.2, 1.0);
-    static_assert(c1 == f1(0.5, 0.2, 1.0), "example1 must be constant-evaluable");
+    static_assert(c1 == f1(0.5, 0.2, 1.0),
+                  "example1 must be constant-evaluable");
     static_assert(f1.arity == 3, "example1 arity");
     static_assert(is_function_v<decltype(f1)>, "f1 is a math_function");
     static_assert(std::is_same<decltype(f1)::coordinate_system,
@@ -90,7 +91,8 @@ int main()
     constexpr vec3   P = vec3{ 1.0, 0.0, 0.0 };
 
     constexpr double c2 = f2(X, Y, Z, T, P);
-    static_assert(c2 == f2(X, Y, Z, T, P), "example2 must be constant-evaluable");
+    static_assert(c2 == f2(X, Y, Z, T, P),
+                  "example2 must be constant-evaluable");
 
     double r2v  = f2(X, Y, Z, T, P);
     double rr2  = X * X + Y * Y + Z * Z;
@@ -110,21 +112,25 @@ int main()
     // =======================================================================
     constexpr auto g =
         function(cylindrical<>{})
-            .of(cylindrical_axes::rho, cylindrical_axes::phi, cylindrical_axes::z)
+            .of(cylindrical_axes::rho, cylindrical_axes::phi,
+                cylindrical_axes::z)
             .returns( cylindrical_axes::rho * cos(cylindrical_axes::phi)
                       + cylindrical_axes::z );
 
-    constexpr double cg = g(2.0, 0.0, 5.0);                       // 2*cos(0)+5 = 7
+    // 2*cos(0)+5 = 7
+    constexpr double cg = g(2.0, 0.0, 5.0);
     static_assert(cg > 6.999 && cg < 7.001, "cylindrical g compile-time");
 
     double g_pack  = g(2.0, 0.0, 5.0);
-    double g_array = g(std::array<double, 3>{{ 2.0, 0.0, 5.0 }}); // coordinate point
+    // coordinate point
+    double g_array = g(std::array<double, 3>{{ 2.0, 0.0, 5.0 }});
     double g_tuple = g(std::make_tuple(2.0, 0.0, 5.0));
 
     std::printf("section3: pack=%.6f array=%.6f tuple=%.6f (expected 7)\n",
                 g_pack, g_array, g_tuple);
 
-    // phi index differs by system: cylindrical phi -> arg 1, spherical phi -> arg 2
+    // phi index differs by system: cylindrical phi -> arg 1, spherical phi ->
+    // arg 2
     static_assert(function_arity<decltype(cylindrical_axes::phi)>::value == 2,
                   "cylindrical phi is argument 1");
     static_assert(function_arity<decltype(spherical_axes::phi)>::value == 3,
@@ -161,7 +167,8 @@ int main()
     static_assert(pt[0] > 0.999 && pt[0] < 1.001, "circle x(0)");
     static_assert(pt[1] > -0.001 && pt[1] < 0.001, "circle y(0)");
     static_assert(is_parametric_v<decltype(circle)>, "circle is parametric");
-    static_assert(is_vector_valued_v<decltype(circle)>, "parametric is vector too");
+    static_assert(is_vector_valued_v<decltype(circle)>,
+                  "parametric is vector too");
     static_assert(decltype(circle)::parameter_count == 1, "one parameter");
     static_assert(decltype(circle)::arity == 1, "arity equals parameter count");
 
@@ -173,25 +180,37 @@ int main()
     static_assert(circ.sign(0.5, 0.5) == -1, "inside the circle");
     static_assert(circ.sign(1.0, 1.0) ==  1, "outside the circle");
 
-    bool on_curve = circ.contains(1e-9, 0.6, 0.8);               // 0.36+0.64-1 ~ 0
+    // 0.36+0.64-1 ~ 0
+    bool on_curve = circ.contains(1e-9, 0.6, 0.8);
     std::printf("section7: (0.6,0.8) on unit circle? %s  sign(0.5,0.5)=%d\n",
                 on_curve ? "yes" : "no", circ.sign(0.5, 0.5));
 
     // =======================================================================
     // 8 - DETECTION TRAITS folded in from function_traits.hpp.
     // =======================================================================
-    static_assert(is_coordinate_system_v<cylindrical<>>,  "cylindrical is a system");
-    static_assert(is_cylindrical_system_v<cylindrical<>>, "cylindrical predicate");
-    static_assert(!is_spherical_system_v<cylindrical<>>,  "cylindrical is not spherical");
-    static_assert(is_spherical_system_v<spherical<>>,     "spherical predicate");
-    static_assert(is_cartesian_system_v<cartesian<3>>,    "cartesian predicate");
+    static_assert(is_coordinate_system_v<cylindrical<>>,
+                  "cylindrical is a system");
+    static_assert(is_cylindrical_system_v<cylindrical<>>,
+                  "cylindrical predicate");
+    static_assert(!is_spherical_system_v<cylindrical<>>,
+                  "cylindrical is not spherical");
+    static_assert(is_spherical_system_v<spherical<>>,
+                  "spherical predicate");
+    static_assert(is_cartesian_system_v<cartesian<3>>,
+                  "cartesian predicate");
 
-    static_assert(is_inequality_v<decltype(x < 0.0)>,             "relation -> inequality");
-    static_assert(is_inequality_v<decltype((x < 0.0) && (y > 0.0))>, "logical -> inequality");
-    static_assert(!is_vector_valued_v<decltype(absf)>,           "piecewise not vector");
-    static_assert(!is_piecewise_v<decltype(vf)>,                 "vector not piecewise");
-    static_assert(is_expression_v<decltype(x + y)>,              "x+y is an expression");
-    static_assert(function_arity<decltype(g)>::value == 3,       "function_arity of g");
+    static_assert(is_inequality_v<decltype(x < 0.0)>,
+                  "relation -> inequality");
+    static_assert(is_inequality_v<decltype((x < 0.0) && (y > 0.0))>,
+                  "logical -> inequality");
+    static_assert(!is_vector_valued_v<decltype(absf)>,
+                  "piecewise not vector");
+    static_assert(!is_piecewise_v<decltype(vf)>,
+                  "vector not piecewise");
+    static_assert(is_expression_v<decltype(x + y)>,
+                  "x+y is an expression");
+    static_assert(function_arity<decltype(g)>::value == 3,
+                  "function_arity of g");
 
     // =======================================================================
     // RUNTIME vs LIBM CROSS-CHECK (examples 1 and 2)

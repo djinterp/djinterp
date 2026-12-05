@@ -23,7 +23,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -78,18 +78,18 @@ TABLE OF CONTENTS
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/complex_matrix.h"                       // d_complex_matrix_determinant,
+// d_complex_matrix_determinant,
+#include "../../c/complex_matrix.h"
                                                 // _inverse, _solve
 #include "../../c/value.h"                      // dj_math_boxed_kind,
                                                 // d_math_value_cmp
 #include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
 #include "../math_common.hpp"                   // NS_MATH
 #include "../value.hpp"                         // value
-#include "./complex_kind.hpp"                   // expr_is_complex,
-                                                // expr_conj
+#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
 #include "./expr_common.hpp"                    // expr_result
-#include "./quaternion_kind.hpp"                // the quaternion kind,
-                                                // its operands
+#include "./quaternion_kind.hpp"                // the quaternion kind, its
+                                                // operands
 
 
 NS_DJINTERP
@@ -172,8 +172,8 @@ NS_INTERNAL
     // kind; or dense, as floats, doubles or long doubles (S239), as complex
     // numbers of them, math::complex<T>, the C core's struct, row by row as
     // LAPACK lays a complex matrix out but by rows (S273, S348), or as
-    // quaternions of them, math::quaternion<T>, quaternion.h's array [x, y, z, w]
-    // (S386). Each complex storage lies 3 past its parts' real one, and each
+    // quaternions of them, math::quaternion<T>, quaternion.h's array [x, y, z,
+    // w] (S386). Each complex storage lies 3 past its parts' real one, and each
     // quaternion storage 6.
     enum class expr_matrix_storage
     {
@@ -1129,8 +1129,8 @@ expr_vector(
 )
 {
     return expr_matrix( ( _elements.empty() ? 0 : 1 ),
-                       _elements.size(),
-                       _elements);
+                        _elements.size(),
+                        _elements);
 }
 
 // 3.1.3

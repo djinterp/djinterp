@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/math/cpp/functional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -207,7 +207,8 @@ NS_END  // djinterp
 *
 *   // math relation as a filter predicate:
 *   auto positive = (x > constant(0.0));
-*   auto kept = pipeline_from(xs).filter(mf::as_predicate(positive)).to_vector();
+*   auto kept =
+* pipeline_from(xs).filter(mf::as_predicate(positive)).to_vector();
 *
 *   // curry / partially apply a 2-variable expression:
 *   auto plane = x + y;

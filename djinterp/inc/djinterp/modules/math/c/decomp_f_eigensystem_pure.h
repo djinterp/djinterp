@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_f_eigensystem_pure.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_DECOMP_F_EIGENSYSTEM_PURE_H
@@ -65,13 +65,13 @@
 // blocks of two brought to standard form (dlanv2), so that each complex
 // pair is exactly conjugate and each real eigenvalue's imaginary part
 // exactly +0; then the eigenvectors from the Schur form by back-substitution
-// (dtrevc), back-transformed (dgebak). The eigenvalues are complex_number.h's complex
-// numbers, ascending by real part, then by imaginary part. The scaling is
-// exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
-// overflow and underflow. The rotation Hessenberg form and an eigenvector
-// by inverse iteration, for one eigenvalue, stay beside them. What takes a
-// root comes twice, as above: the two forms the same bit for bit, as their
-// roots are correctly rounded both.
+// (dtrevc), back-transformed (dgebak). The eigenvalues are complex_number.h's
+// complex numbers, ascending by real part, then by imaginary part. The scaling
+// is exact, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring
+// overflow and underflow. The rotation Hessenberg form and an eigenvector by
+// inverse iteration, for one eigenvalue, stay beside them. What takes a root
+// has two bodies, as above: the two bodies the same bit for bit, as their roots
+// are correctly rounded both.
 
 // gcc's -Warray-bounds is set aside for this section's kernels, and restored
 // after it: where a caller's matrix is a constant gcc folds, its value ranges
@@ -395,7 +395,7 @@ d_internal_decomp_small_solve_f(
             const float si = *_scale * _bi[0];
             const struct dj_complex_f q =
                 d_complex_div_f(d_complex_make_f(sr, si),
-                               d_complex_make_f(csr, csi));
+                                d_complex_make_f(csr, csi));
             const float x1 = d_internal_math_abs_f(q.part[0]);
             const float x2 = d_internal_math_abs_f(q.part[1]);
 
@@ -718,7 +718,7 @@ d_internal_decomp_small_solve_f(
             {
                 const struct dj_complex_f q =
                     d_complex_div_f(d_complex_make_f(br2, bi2),
-                                   d_complex_make_f(ur22, ui22));
+                                    d_complex_make_f(ur22, ui22));
 
                 xr2 = q.part[0];
                 xi2 = q.part[1];
@@ -1693,7 +1693,8 @@ d_internal_decomp_standard_pair_pure_f(
 )
 {
     const float eps    = FLT_EPSILON;
-    const float safmn2 = d_internal_math_pow2_f((FLT_MIN_EXP - 2 + FLT_MANT_DIG) / 2);
+    const float safmn2 =
+        d_internal_math_pow2_f((FLT_MIN_EXP - 2 + FLT_MANT_DIG) / 2);
     const float safmx2 = (float)1 / safmn2;
     float       a      = *_a;
     float       b      = *_b;
@@ -2004,7 +2005,7 @@ d_internal_decomp_schur_kernel_pure_f(
              (j > _ihi) )
         {
             d_internal_decomp_put_f(_values, _real, _complex, j,
-                                      _h[(j * _n) + j], (float)0);
+                                    _h[(j * _n) + j], (float)0);
         }
     }
 
@@ -2012,7 +2013,7 @@ d_internal_decomp_schur_kernel_pure_f(
     if (_ilo == _ihi)
     {
         d_internal_decomp_put_f(_values, _real, _complex, _ilo,
-                                  _h[(_ilo * _n) + _ilo], (float)0);
+                                _h[(_ilo * _n) + _ilo], (float)0);
 
         return true;
     }
@@ -2146,7 +2147,7 @@ d_internal_decomp_schur_kernel_pure_f(
                 for (j = _ilo; j <= i; ++j)
                 {
                     d_internal_decomp_put_f(_values, _real, _complex, j,
-                                              _h[(j * _n) + j], (float)0);
+                                            _h[(j * _n) + j], (float)0);
                 }
 
                 return false;
@@ -2439,8 +2440,8 @@ d_internal_decomp_schur_kernel_pure_f(
                 for (jj = k; jj <= i2; ++jj)
                 {
                     d_internal_decomp_reflect3_f(_h + ((k * _n) + jj), _n,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                 three, v2, v3, t1, t2,
+                                                 t3);
                 }
 
                 // from the right: rows i1 to min(k + 3, i)
@@ -2449,8 +2450,8 @@ d_internal_decomp_schur_kernel_pure_f(
                 for (jj = i1; jj <= last; ++jj)
                 {
                     d_internal_decomp_reflect3_f(_h + ((jj * _n) + k), 1u,
-                                                   three, v2, v3, t1, t2,
-                                                   t3);
+                                                 three, v2, v3, t1, t2,
+                                                 t3);
                 }
 
                 // Z's columns
@@ -2459,8 +2460,8 @@ d_internal_decomp_schur_kernel_pure_f(
                     for (jj = 0u; jj < _n; ++jj)
                     {
                         d_internal_decomp_reflect3_f(_z + ((jj * _n) + k),
-                                                       1u, three, v2, v3,
-                                                       t1, t2, t3);
+                                                     1u, three, v2, v3,
+                                                     t1, t2, t3);
                     }
                 }
             }
@@ -2470,7 +2471,7 @@ d_internal_decomp_schur_kernel_pure_f(
         if (l == i)
         {
             d_internal_decomp_put_f(_values, _real, _complex, i,
-                                      _h[(i * _n) + i], (float)0);
+                                    _h[(i * _n) + i], (float)0);
         }
         // a pair, the block brought to standard form
         else
@@ -2492,9 +2493,9 @@ d_internal_decomp_schur_kernel_pure_f(
                 &sn);
 
             d_internal_decomp_put_f(_values, _real, _complex, i - 1u,
-                                      pair[0].part[0], pair[0].part[1]);
+                                    pair[0].part[0], pair[0].part[1]);
             d_internal_decomp_put_f(_values, _real, _complex, i,
-                                      pair[1].part[0], pair[1].part[1]);
+                                    pair[1].part[0], pair[1].part[1]);
 
             if (wantt)
             {
@@ -2508,14 +2509,14 @@ d_internal_decomp_schur_kernel_pure_f(
                 }
 
                 d_internal_decomp_rotate_f(_h + ((i1 * _n) + (i - 1u)),
-                                             _h + ((i1 * _n) + i),
-                                             (i - i1) - 1u, _n, cs, sn);
+                                           _h + ((i1 * _n) + i),
+                                           (i - i1) - 1u, _n, cs, sn);
             }
 
             if (_z != NULL)
             {
                 d_internal_decomp_rotate_f(_z + (i - 1u), _z + i, _n, _n,
-                                             cs, sn);
+                                           cs, sn);
             }
         }
 
@@ -2558,8 +2559,8 @@ d_internal_decomp_schur_pure_f(
     float                _tol
 )
 {
-    return d_internal_decomp_schur_kernel_pure_f(_h, _n, _ilo, _ihi, _z, _values,
-                                          NULL, NULL, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_pure_f(
+        _h, _n, _ilo, _ihi, _z, _values, NULL, NULL, _max_iter, _tol);
 }
 
 // d_internal_decomp_schur_vectors_pure_f
@@ -3234,7 +3235,7 @@ d_internal_decomp_unit_vectors_pure_f(
              (_t[((j + 1u) * _n) + j] == (float)0) )
         {
             const float norm = d_internal_decomp_norm_pure_f(_vr + j, _n,
-                                                         _n);
+                                                             _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
@@ -3306,7 +3307,7 @@ d_internal_decomp_unit_vectors_pure_f(
                     {
                         _vectors[(r * _n) + j] = d_complex_mul_f(
                             d_complex_make_f(_vr[(r * _n) + j],
-                                            _vr[(r * _n) + (j + 1u)]),
+                                             _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
                 }
@@ -3341,24 +3342,24 @@ d_internal_decomp_unit_vectors_pure_f(
 // an eigenvector for each, as LAPACK's dgeev finds them: _a scaled by a
 // power of two to a largest magnitude in [1, 2), exactly, so that 2^k A's
 // eigenvalues are 2^k times A's bit for bit (barring overflow and
-// underflow); balanced (d_internal_decomp_balance_pure_f); reduced to Hessenberg
-// form (d_internal_decomp_hessenberg_q_pure_f); its real Schur form found by
-// Francis's double-shift QR (d_internal_decomp_schur_pure_f), at most _max_iter
-// steps, _tol its deflation's tolerance (the epsilon where smaller); and
-// each eigenvector from the Schur form by back-substitution, back-
+// underflow); balanced (d_internal_decomp_balance_pure_f); reduced to
+// Hessenberg form (d_internal_decomp_hessenberg_q_pure_f); its real Schur form
+// found by Francis's double-shift QR (d_internal_decomp_schur_pure_f), at most
+// _max_iter steps, _tol its deflation's tolerance (the epsilon where smaller);
+// and each eigenvector from the Schur form by back-substitution, back-
 // transformed, of unit length with its entry of largest modulus real and
 // positive (the first among equals). _values receives the eigenvalues,
 // ascending by real part, then by imaginary part: a complex pair exactly
-// conjugate, side by side, negative first where no real eigenvalue shares
-// their real part, a real eigenvalue's imaginary part exactly +0; and
-// column j of the row-major n-by-n _vectors the eigenvector of _values[j],
-// a real eigenvalue's real, a pair's conjugate. _a is consumed; _work is
-// scratch of n (n + 4) entries, or n where _vectors is NULL; _perm of n,
-// unused where _vectors is NULL. Returns whether every eigenvalue was found.
-// If not, those found are given and the rest the diagonal's entries, and
-// every entry of _vectors is a NaN; a NaN or an infinity in _a gives every
-// eigenvalue and entry a NaN, and returns false; the zero matrix has zero
-// eigenvalues and the identity's columns.
+// conjugate, side by side, negative first where no real eigenvalue shares their
+// real part, a real eigenvalue's imaginary part exactly +0; and column j of the
+// row-major n-by-n _vectors the eigenvector of _values[j], a real eigenvalue's
+// real, a pair's conjugate. _a is consumed; _work is scratch of n (n + 4)
+// entries, or n where _vectors is NULL; _perm of n, unused where _vectors is
+// NULL. Returns whether every eigenvalue was found. If not, those found are
+// given and the rest the diagonal's entries, and every entry of _vectors is a
+// NaN; a NaN or an infinity in _a gives every eigenvalue and entry a NaN, and
+// returns false; the zero matrix has zero eigenvalues and the identity's
+// columns.
 D_MATH_FN_KERNEL bool
 d_internal_decomp_eigensystem_pure_f(
     float*               _a,
@@ -3459,8 +3460,8 @@ d_internal_decomp_eigensystem_pure_f(
 
     d_internal_decomp_hessenberg_q_pure_f(_a, _n, ilo, ihi, z);
 
-    converged = d_internal_decomp_schur_kernel_pure_f(_a, _n, ilo, ihi, z, _values,
-                                               NULL, NULL, _max_iter, _tol);
+    converged = d_internal_decomp_schur_kernel_pure_f(
+        _a, _n, ilo, ihi, z, _values, NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -3536,15 +3537,14 @@ d_internal_decomp_eigensystem_pure_f(
 
 // d_internal_decomp_eigenvalues_pure_f
 //   the eigenvalues of the general n-by-n _h, ascending, into _values, as
-// d_internal_decomp_eigensystem_pure_f finds them - scaled by a power of two, balanced,
-// reduced to Hessenberg form, and Francis's double-shift QR, at most
-// _max_iter steps, _tol its deflation's tolerance (the epsilon where
-// smaller) - their real parts: the same bits as its real eigenvalues.
-// _h is consumed. Returns whether every eigenvalue was found and real. A
-// complex pair gives its real part twice, the rest of the spectrum still
-// found; a spent budget gives the diagonal for what is left unsolved; a NaN
-// or an infinity in _h gives NaN for every eigenvalue. All three return
-// false.
+// d_internal_decomp_eigensystem_pure_f finds them - scaled by a power of two,
+// balanced, reduced to Hessenberg form, and Francis's double-shift QR, at most
+// _max_iter steps, _tol its deflation's tolerance (the epsilon where smaller) -
+// their real parts: the same bits as its real eigenvalues. _h is consumed.
+// Returns whether every eigenvalue was found and real. A complex pair gives its
+// real part twice, the rest of the spectrum still found; a spent budget gives
+// the diagonal for what is left unsolved; a NaN or an infinity in _h gives NaN
+// for every eigenvalue. All three return false.
 D_MATH_FN bool
 d_internal_decomp_eigenvalues_pure_f(
     float* _h,
@@ -3596,9 +3596,8 @@ d_internal_decomp_eigenvalues_pure_f(
     d_internal_decomp_balance_pure_f(_h, _n, NULL, _values, &ilo, &ihi);
     d_internal_decomp_hessenberg_q_pure_f(_h, _n, ilo, ihi, NULL);
 
-    converged = d_internal_decomp_schur_kernel_pure_f(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
-                                               _tol);
+    converged = d_internal_decomp_schur_kernel_pure_f(
+        _h, _n, ilo, ihi, NULL, NULL, _values, &complex, _max_iter, _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -3639,7 +3638,8 @@ d_internal_decomp_eigenvalues_pure_f(
 // d_internal_decomp_eigenvector_pure_f
 //   an eigenvector of the n-by-n _a for its eigenvalue _lambda into _x, of
 // unit length, its largest entry (the first, among equals) positive, by
-// inverse iteration on _a scaled as d_internal_decomp_eigenvalues_pure_f scales it:
+// inverse iteration on _a scaled as d_internal_decomp_eigenvalues_pure_f scales
+// it:
 // shifted past the scaled eigenvalue by 4 epsilon times its magnitude (at
 // least 4 epsilon), so that the shift differs from it in the family's own
 // precision, and moved 16 times further, up to three times, while the

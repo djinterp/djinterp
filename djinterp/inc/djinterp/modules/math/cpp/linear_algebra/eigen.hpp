@@ -59,14 +59,13 @@
 * A FACE OVER THE C CORE:
 *   The symmetric Jacobi sweeps and their sort, and the general eigenvalues
 * and eigenvectors, are c/math/decomp.h's, the complex numbers that hold
-* them c/math/complex_number.h's (math::complex); power iteration is the vector and
-* matrix faces' operations. The square roots are
-* the element type's, correctly rounded: the C library's below C++14, the _c
-* form from C++14, and from C++20 whichever std::is_constant_evaluated asks
-* for. The general eigenvalues and eigenvectors are found on the matrix
-* scaled by a power of two, exactly, so 2^k A has 2^k times A's
-* eigenvalues, bit for bit, barring overflow and underflow. Everything
-* compiles from C++98; it is constexpr from C++14.
+* them c/math/complex_number.h's (math::complex); power iteration is the vector
+* and matrix faces' operations. The square roots are the element type's,
+* correctly rounded: the C library's below C++14, the pure body from C++14, and
+* from C++20 whichever std::is_constant_evaluated asks for. The general
+* eigenvalues and eigenvectors are found on the matrix scaled by a power of two,
+* exactly, so 2^k A has 2^k times A's eigenvalues, bit for bit, barring overflow
+* and underflow. Everything compiles from C++98; it is constexpr from C++14.
 *
 * HOW TO USE
 * ----------
@@ -88,7 +87,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -118,8 +117,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../complex.hpp"                          // complex
-#include "./decomposition.hpp"                    // decomp_roots,
-                                                  // decomp_requires_float
+// decomp_roots, decomp_requires_float
+#include "./decomposition.hpp"
 #include "./linalg_common.hpp"                    // default_tolerance
 #include "./matrix.hpp"                           // matrix
 #include "./vector.hpp"                           // vector
@@ -431,20 +430,19 @@ eigenvalues_qr(
 // 3.3.1
 // general_eigen
 //   class: the eigenvalues of a general real matrix and an eigenvector for
-// each, as complex numbers (S308), decomp.h's d_decomp_eigensystem's, as LAPACK's
-// dgeev finds them (S269, S49's recommendation): the eigenvalues ascending
-// by real part, then by imaginary part, a complex pair exactly conjugate
-// and side by side, a real eigenvalue's imaginary part +0, the real parts
-// eigenvalues_qr's bit for bit; each eigenvector from the real Schur form
-// by back-substitution, as dtrevc, of unit length with its entry of
-// largest modulus real and positive (the first among equals), a real
-// eigenvalue's real and a pair's conjugate; a repeated eigenvalue of a
-// matrix with independent vectors gets independent ones. converged() is
-// false where not every eigenvalue was found (a NaN or an infinity in the
-// matrix, or the step budget spent): the eigenvalues then decomp.h's, those
-// found and the rest the diagonal's, or every one a NaN, and every vector's
-// every entry a NaN, as the driver gives them. is_real() says whether every
-// eigenvalue is real.
+// each, as complex numbers (S308), decomp.h's d_decomp_eigensystem's, as
+// LAPACK's dgeev finds them (S269, S49's recommendation): the eigenvalues
+// ascending by real part, then by imaginary part, a complex pair exactly
+// conjugate and side by side, a real eigenvalue's imaginary part +0, the real
+// parts eigenvalues_qr's bit for bit; each eigenvector from the real Schur form
+// by back-substitution, as dtrevc, of unit length with its entry of largest
+// modulus real and positive (the first among equals), a real eigenvalue's real
+// and a pair's conjugate; a repeated eigenvalue of a matrix with independent
+// vectors gets independent ones. converged() is false where not every
+// eigenvalue was found (a NaN or an infinity in the matrix, or the step budget
+// spent): the eigenvalues then decomp.h's, those found and the rest the
+// diagonal's, or every one a NaN, and every vector's every entry a NaN, as the
+// driver gives them. is_real() says whether every eigenvalue is real.
 template<typename    T,
          std::size_t N>
 class general_eigen

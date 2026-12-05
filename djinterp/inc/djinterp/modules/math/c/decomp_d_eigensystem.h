@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_d_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_DECOMP_D_EIGENSYSTEM_H
@@ -809,7 +809,8 @@ d_internal_decomp_reflector_dbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_reflector_pure_dbl(_alpha, _x, _count, _stride);
+        return d_internal_decomp_reflector_pure_dbl(_alpha, _x, _count,
+                                                    _stride);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
     return d_internal_decomp_reflector_lib_dbl(_alpha, _x, _count, _stride);
@@ -1001,7 +1002,8 @@ d_internal_decomp_standard_pair_lib_dbl(
 )
 {
     const double eps    = DBL_EPSILON;
-    const double safmn2 = d_internal_math_pow2_dbl((DBL_MIN_EXP - 2 + DBL_MANT_DIG) / 2);
+    const double safmn2 =
+        d_internal_math_pow2_dbl((DBL_MIN_EXP - 2 + DBL_MANT_DIG) / 2);
     const double safmx2 = (double)1 / safmn2;
     double       a      = *_a;
     double       b      = *_b;
@@ -1288,7 +1290,8 @@ d_internal_decomp_standard_pair_dbl(
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_standard_pair_pure_dbl(_a, _b, _c, _d, _values, _cs, _sn);
+        d_internal_decomp_standard_pair_pure_dbl(_a, _b, _c, _d, _values, _cs,
+                                                 _sn);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
@@ -1745,7 +1748,7 @@ d_internal_decomp_schur_kernel_lib_dbl(
                 }
 
                 t1 = d_internal_decomp_reflector_dbl(&v[0], &v[1],
-                                                        nr - 1u, 1u);
+                                                     nr - 1u, 1u);
 
                 if (k > m)
                 {
@@ -1885,15 +1888,18 @@ d_internal_decomp_schur_dbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_kernel_pure_dbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_pure_dbl(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_kernel_pure_dbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+        return d_internal_decomp_schur_kernel_pure_dbl(
+            _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_kernel_lib_dbl(_h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
+    return d_internal_decomp_schur_kernel_lib_dbl(
+        _h, _n, _ilo, _ihi, _z, _values, _real, _complex, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -1930,7 +1936,7 @@ d_internal_decomp_schur_lib_dbl(
 )
 {
     return d_internal_decomp_schur_dbl(_h, _n, _ilo, _ihi, _z, _values,
-                                          NULL, NULL, _max_iter, _tol);
+                                       NULL, NULL, _max_iter, _tol);
 }
 
 // d_decomp_schur_dbl
@@ -1950,15 +1956,18 @@ d_decomp_schur_dbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_schur_pure_dbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_pure_dbl(_h, _n, _ilo, _ihi, _z, _values,
+                                            _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_schur_pure_dbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+        return d_internal_decomp_schur_pure_dbl(_h, _n, _ilo, _ihi, _z, _values,
+                                                _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_schur_lib_dbl(_h, _n, _ilo, _ihi, _z, _values, _max_iter, _tol);
+    return d_internal_decomp_schur_lib_dbl(_h, _n, _ilo, _ihi, _z, _values,
+                                           _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -2687,7 +2696,7 @@ d_internal_decomp_unit_vectors_lib_dbl(
              (_t[((j + 1u) * _n) + j] == (double)0) )
         {
             const double norm = d_internal_decomp_norm_dbl(_vr + j, _n,
-                                                         _n);
+                                                           _n);
             bool      flip = false;
 
             for (r = 1u; r < _n; ++r)
@@ -2759,7 +2768,7 @@ d_internal_decomp_unit_vectors_lib_dbl(
                     {
                         _vectors[(r * _n) + j] = d_complex_mul_dbl(
                             d_complex_make_dbl(_vr[(r * _n) + j],
-                                            _vr[(r * _n) + (j + 1u)]),
+                                               _vr[(r * _n) + (j + 1u)]),
                             u);
                     }
                 }
@@ -2941,7 +2950,7 @@ d_internal_decomp_eigensystem_lib_dbl(
     d_decomp_hessenberg_q_dbl(_a, _n, ilo, ihi, z);
 
     converged = d_internal_decomp_schur_dbl(_a, _n, ilo, ihi, z, _values,
-                                               NULL, NULL, _max_iter, _tol);
+                                            NULL, NULL, _max_iter, _tol);
 
     // the eigenvectors, or NaNs where the iteration stopped short
     if (_vectors != NULL)
@@ -2949,7 +2958,7 @@ d_internal_decomp_eigensystem_lib_dbl(
         if (converged)
         {
             d_decomp_schur_vectors_dbl(_a, _n, z,
-                                                   z + (_n * _n));
+                                       z + (_n * _n));
             d_decomp_balance_back_dbl(z, _n, _n, _perm, scale, ilo, ihi);
             d_internal_decomp_unit_vectors_dbl(_a, z, _n, _vectors);
         }
@@ -3032,15 +3041,18 @@ d_decomp_eigensystem_dbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigensystem_pure_dbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_pure_dbl(
+        _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigensystem_pure_dbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+        return d_internal_decomp_eigensystem_pure_dbl(
+            _a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigensystem_lib_dbl(_a, _n, _values, _vectors, _work, _perm, _max_iter, _tol);
+    return d_internal_decomp_eigensystem_lib_dbl(_a, _n, _values, _vectors,
+                                                 _work, _perm, _max_iter, _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3107,8 +3119,8 @@ d_internal_decomp_eigenvalues_lib_dbl(
     d_decomp_hessenberg_q_dbl(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_dbl(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
-                                               _tol);
+                                            _values, &complex, _max_iter,
+                                            _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -3160,15 +3172,18 @@ d_decomp_eigenvalues_dbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter,
+                                                  _tol);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values, _max_iter, _tol);
+        return d_internal_decomp_eigenvalues_pure_dbl(_h, _n, _values,
+                                                      _max_iter, _tol);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvalues_lib_dbl(_h, _n, _values, _max_iter, _tol);
+    return d_internal_decomp_eigenvalues_lib_dbl(_h, _n, _values, _max_iter,
+                                                 _tol);
 #endif  // D_MATH_OURS
 }
 
@@ -3362,15 +3377,18 @@ d_decomp_eigenvector_dbl(
 )
 {
 #if D_MATH_OURS
-    return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm,
+                                                  _x, _y);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+        return d_internal_decomp_eigenvector_pure_dbl(_a, _n, _lambda, _lu,
+                                                      _perm, _x, _y);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_decomp_eigenvector_lib_dbl(_a, _n, _lambda, _lu, _perm, _x, _y);
+    return d_internal_decomp_eigenvector_lib_dbl(_a, _n, _lambda, _lu, _perm,
+                                                 _x, _y);
 #endif  // D_MATH_OURS
 }
 

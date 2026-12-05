@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/decomp_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -408,8 +408,8 @@ d_decomp_qt_mul_f(
 
 // 1.2    QR, the SVD, the symmetric eigensolver and Cholesky
 //------------------------------------------------------------------------------
-// Each takes square roots, and comes twice: the pure form a constant
-// expression from C++14, the plain one on the C library's root.
+// Each takes square roots, and has two bodies: the pure body a constant
+// expression from C++14, the library one on the C library's root.
 
 // d_internal_decomp_qr_pure_f
 //   Householder QR of the m-by-n _r (m >= n) in place, A = Q R: _q, the
@@ -1547,17 +1547,20 @@ d_decomp_sym_eigensystem_f(
 )
 {
 #if D_MATH_OURS
-    d_internal_decomp_sym_eigensystem_pure_f(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_pure_f(_work, _values, _vectors, _n,
+                                             _threshold);
     return;
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        d_internal_decomp_sym_eigensystem_pure_f(_work, _values, _vectors, _n, _threshold);
+        d_internal_decomp_sym_eigensystem_pure_f(_work, _values, _vectors, _n,
+                                                 _threshold);
         return;
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    d_internal_decomp_sym_eigensystem_lib_f(_work, _values, _vectors, _n, _threshold);
+    d_internal_decomp_sym_eigensystem_lib_f(_work, _values, _vectors, _n,
+                                            _threshold);
     return;
 #endif  // D_MATH_OURS
 }

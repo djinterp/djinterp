@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/math/cpp/geometry/star_3d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -1115,41 +1115,41 @@ NS_INTERNAL
 
         // 12 icosahedron vertices in the (0, ±1, ±phi) family
         verts[ 0] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        static_cast<value_type>( 1),
-                        phi);
+                                          static_cast<value_type>( 1),
+                                          phi);
         verts[ 1] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        static_cast<value_type>(-1),
-                        phi);
+                                          static_cast<value_type>(-1),
+                                          phi);
         verts[ 2] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        static_cast<value_type>( 1),
-                       -phi);
+                                          static_cast<value_type>( 1),
+                                          -phi);
         verts[ 3] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        static_cast<value_type>(-1),
-                       -phi);
+                                          static_cast<value_type>(-1),
+                                          -phi);
         verts[ 4] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                        phi,
-                        static_cast<value_type>( 0));
+                                          phi,
+                                          static_cast<value_type>( 0));
         verts[ 5] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                        phi,
-                        static_cast<value_type>( 0));
+                                          phi,
+                                          static_cast<value_type>( 0));
         verts[ 6] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                       -phi,
-                        static_cast<value_type>( 0));
+                                          -phi,
+                                          static_cast<value_type>( 0));
         verts[ 7] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                       -phi,
-                        static_cast<value_type>( 0));
+                                          -phi,
+                                          static_cast<value_type>( 0));
         verts[ 8] = star3d_vertex<System>(cc, s,  phi,
-                        static_cast<value_type>( 0),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>( 0),
+                                          static_cast<value_type>( 1));
         verts[ 9] = star3d_vertex<System>(cc, s,  phi,
-                        static_cast<value_type>( 0),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>( 0),
+                                          static_cast<value_type>(-1));
         verts[10] = star3d_vertex<System>(cc, s, -phi,
-                        static_cast<value_type>( 0),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>( 0),
+                                          static_cast<value_type>( 1));
         verts[11] = star3d_vertex<System>(cc, s, -phi,
-                        static_cast<value_type>( 0),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>( 0),
+                                          static_cast<value_type>(-1));
 
         // 20 faces with outward-pointing winding (right-hand rule)
         faces[ 0] = internal::star3d_face<face_type>(0,  1,  8);
@@ -1212,71 +1212,71 @@ NS_INTERNAL
 
         // 8 cube-corner vertices
         verts[ 0] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                        static_cast<value_type>( 1),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>( 1),
+                                          static_cast<value_type>( 1));
         verts[ 1] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                        static_cast<value_type>( 1),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>( 1),
+                                          static_cast<value_type>(-1));
         verts[ 2] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                        static_cast<value_type>(-1),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>(-1),
+                                          static_cast<value_type>( 1));
         verts[ 3] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 1),
-                        static_cast<value_type>(-1),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>(-1),
+                                          static_cast<value_type>(-1));
         verts[ 4] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                        static_cast<value_type>( 1),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>( 1),
+                                          static_cast<value_type>( 1));
         verts[ 5] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                        static_cast<value_type>( 1),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>( 1),
+                                          static_cast<value_type>(-1));
         verts[ 6] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                        static_cast<value_type>(-1),
-                        static_cast<value_type>( 1));
+                                          static_cast<value_type>(-1),
+                                          static_cast<value_type>( 1));
         verts[ 7] = star3d_vertex<System>(cc, s, static_cast<value_type>(-1),
-                        static_cast<value_type>(-1),
-                        static_cast<value_type>(-1));
+                                          static_cast<value_type>(-1),
+                                          static_cast<value_type>(-1));
 
         // (0, ±1/phi, ±phi) family
         verts[ 8] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        inv,
-                        phi);
+                                          inv,
+                                          phi);
         verts[ 9] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                       -inv,
-                        phi);
+                                          -inv,
+                                          phi);
         verts[10] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                        inv,
-                       -phi);
+                                          inv,
+                                          -phi);
         verts[11] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
-                       -inv,
-                       -phi);
+                                          -inv,
+                                          -phi);
 
         // (±1/phi, ±phi, 0) family
         verts[12] = star3d_vertex<System>(cc, s,  inv,
-                        phi,
-                        static_cast<value_type>( 0));
+                                          phi,
+                                          static_cast<value_type>( 0));
         verts[13] = star3d_vertex<System>(cc, s, -inv,
-                        phi,
-                        static_cast<value_type>( 0));
+                                          phi,
+                                          static_cast<value_type>( 0));
         verts[14] = star3d_vertex<System>(cc, s,  inv,
-                       -phi,
-                        static_cast<value_type>( 0));
+                                          -phi,
+                                          static_cast<value_type>( 0));
         verts[15] = star3d_vertex<System>(cc, s, -inv,
-                       -phi,
-                        static_cast<value_type>( 0));
+                                          -phi,
+                                          static_cast<value_type>( 0));
 
         // (±phi, 0, ±1/phi) family
         verts[16] = star3d_vertex<System>(cc, s,  phi,
-                        static_cast<value_type>( 0),
-                        inv);
+                                          static_cast<value_type>( 0),
+                                          inv);
         verts[17] = star3d_vertex<System>(cc, s,  phi,
-                        static_cast<value_type>( 0),
-                       -inv);
+                                          static_cast<value_type>( 0),
+                                          -inv);
         verts[18] = star3d_vertex<System>(cc, s, -phi,
-                        static_cast<value_type>( 0),
-                        inv);
+                                          static_cast<value_type>( 0),
+                                          inv);
         verts[19] = star3d_vertex<System>(cc, s, -phi,
-                        static_cast<value_type>( 0),
-                       -inv);
+                                          static_cast<value_type>( 0),
+                                          -inv);
 
         // 12 pentagonal faces, each fan-triangulated from its first
         // vertex into 3 triangles. Pentagon vertex lists are taken

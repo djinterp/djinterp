@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/math/c/dd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -409,7 +409,8 @@ d_math_dd_sqrt(
 
     if (!(_x.high > 0.0))
     {
-        result.high = (_x.high == 0.0) ? _x.high : d_internal_math_sqrt_pure_dbl(-1.0);
+        result.high = (_x.high == 0.0) ?
+                      _x.high : d_internal_math_sqrt_pure_dbl(-1.0);
 
         return result;
     }

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/math/cpp/number_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.29
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -79,14 +79,15 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_NUMBER_TRAITS_HPP 1
 
 // std
-#include <float.h>                    // FLT_EPSILON, DBL_EPSILON,
-                                      // LDBL_EPSILON
+#include <float.h>                    // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON
 // djinterp
 #include "../../../cpp/djinterp.hpp"             // framework root
-#include "../c/elementary.h"                     // d_math_sqrt, d_internal_math_sqrt_pure
+// d_math_sqrt, d_internal_math_sqrt_pure
+#include "../c/elementary.h"
 #include "./math_common.hpp"                     // NS_MATH
 // re_std
-#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"  // is_arithmetic
+// is_arithmetic
+#include "../../../../re_std/cpp/type_traits/is_arithmetic.hpp"
 #include "../../../../re_std/cpp/type_traits/is_integral.hpp"    // is_integral
 // std, by level (the level is known only once the root is in)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

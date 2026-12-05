@@ -3018,11 +3018,11 @@ def decomp():
         "families: edit the generator, not this file.",
         "",
         "  Matrices are row-major arrays, the faces' matrices' storage. LU and",
-        "the solves need no root and come once; what takes a root comes twice,",
-        "as the elementary functions do: the _c form a constant expression from",
-        "C++14, the plain one on the C library's root.",
+        "the solves need no root and come once; what takes a root has two bodies,",
+        "as the elementary functions do: the pure body a constant expression from",
+        "C++14, the library one on the C library's root.",
     ]
-    text = banner("decomp.h", lines, DATE, "2026.11.29")
+    text = banner("decomp.h", lines, DATE, "2026.12.03")
     text += "\n" + DECOMP_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

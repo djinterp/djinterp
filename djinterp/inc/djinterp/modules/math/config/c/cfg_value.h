@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/math/config/c/cfg_value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -69,8 +69,8 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../config/cfg_common.h" // D_CFG_* helpers, user overrides
-#include "../../../../env/env_compiler.h"  // D_ENV_COMPILER_HAS_ATOMIC_BUILTINS,
-                                           // D_ENV_COMPILER_MSVC_FAMILY
+// D_ENV_COMPILER_HAS_ATOMIC_BUILTINS, D_ENV_COMPILER_MSVC_FAMILY
+#include "../../../../env/env_compiler.h"
 
 
 //==============================================================================
