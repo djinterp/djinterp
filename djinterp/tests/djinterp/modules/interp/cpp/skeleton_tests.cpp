@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -28,6 +28,7 @@
 #include <cstddef>    // std::size_t
 #include <stdexcept>  // std::runtime_error
 #include <string>     // std::string
+#include <utility>    // std::move
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -452,6 +453,10 @@ d_tests_interp_values
   Tests the following:
   - each tag made, read back, written as the suites write it
   - equal by tag and payload: an integer is not a real nor a text of it
+  - text that is not UTF-8 comes in as bytes
+  - a record's key put again keeps its place and takes the later value
+  - a copy is deep, a value moved from is nothing, and the tagged value it
+    holds reads back as the same value
 */
 bool d_tests_interp_values()
 {
@@ -493,6 +498,28 @@ bool d_tests_interp_values()
                            (list == value::of_list(list.items())) &&
                            (list.items().size() == 2u) &&
                            (fields.fields()[0].first == "k") )) && (held);
+    held = (D_TEST_EXPECT(value::of_text(std::string("\xff", 1)).kind() ==
+                          value::bytes)) && (held);
+    held = (djinterp::test::check_text("shown: a key put again",
+                                       value::of_record(
+                                           { { "a", value::of_integer(1) },
+                                             { "b", value::of_integer(2) },
+                                             { "a", value::of_integer(3) } })
+                                           .show(),
+                                       "{a: 3, b: 2}")) && (held);
+
+    value copy  = list;
+    value moved = std::move(copy);
+
+    held = (D_TEST_EXPECT( (copy.kind() == value::nothing) &&
+                           (moved == list) &&
+                           (moved.get() != list.get()) &&
+                           (d_value_tag(list.get()) == D_VALUE_LIST) &&
+                           (value::of(list.get()) == list) &&
+                           (value::of(nullptr).kind() == value::nothing) &&
+                           (list.size() == 2u) &&
+                           (fields.size() == 2u) &&
+                           (value::of_integer(1).size() == 0u) )) && (held);
 
     return held;
 }

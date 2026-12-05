@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][interp]                                            evaluate.cpp
 *
-* The command language run, declared in evaluate.hpp: the value's stand-in,
-* the commands' table, what the operators do, and the fold, a walk of the
-* term.
+* The command language run, declared in evaluate.hpp: the value, over the
+* tagged value (c/util/dvalue.h), the commands' table, what the operators
+* do, and the fold, a walk of the term.
 *   The walk keeps a frame for each application it is inside: the input the
 * node was given, what its first child and its last came to, and whether
 * the rest are to be skipped. Entering a node gives it its input from its
@@ -15,18 +15,19 @@
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // corresponding header
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
 // std
 #include <cstdio>     // std::snprintf
 #include <cstdlib>    // std::strtod, std::strtoll
 #include <exception>  // std::exception
+#include <new>        // std::bad_alloc
 #include <string>     // std::string
-#include <utility>    // std::move
+#include <utility>    // std::move, std::make_pair
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // core v2
@@ -41,20 +42,74 @@ NS_INTERP
 // 1.  VALUES
 //==============================================================================
 
-value::value()
-    : m_kind(nothing),
-      m_truth(false),
-      m_integer(0),
-      m_real(0.0)
+/*
+value_must
+  Throws std::bad_alloc where a call that allocates came to false.
+*/
+static void
+value_must(
+    bool _held
+)
 {
+    if (!_held)
+    {
+        throw std::bad_alloc();
+    }
+
+    return;
+}
+
+value::value()
+{
+    d_value_init(&m_value);
+}
+
+value::value(const value& _other)
+{
+    d_value_init(&m_value);
+    value_must(d_value_copy(&m_value, &_other.m_value));
+}
+
+value::value(value&& _other) noexcept
+{
+    d_value_init(&m_value);
+    d_value_move(&m_value, &_other.m_value);
+}
+
+value& value::operator=(const value& _other)
+{
+    if (this != &_other)
+    {
+        value copy(_other);
+
+        d_value_clear(&m_value);
+        d_value_move(&m_value, &copy.m_value);
+    }
+
+    return *this;
+}
+
+value& value::operator=(value&& _other) noexcept
+{
+    if (this != &_other)
+    {
+        d_value_clear(&m_value);
+        d_value_move(&m_value, &_other.m_value);
+    }
+
+    return *this;
+}
+
+value::~value()
+{
+    d_value_clear(&m_value);
 }
 
 value value::of_truth(bool _truth)
 {
     value out;
 
-    out.m_kind  = truth;
-    out.m_truth = _truth;
+    d_value_set_boolean(&out.m_value, _truth);
 
     return out;
 }
@@ -63,8 +118,7 @@ value value::of_integer(re_std::int64_t _integer)
 {
     value out;
 
-    out.m_kind    = integer;
-    out.m_integer = _integer;
+    d_value_set_integer(&out.m_value, (int64_t)_integer);
 
     return out;
 }
@@ -73,18 +127,25 @@ value value::of_real(double _real)
 {
     value out;
 
-    out.m_kind = real;
-    out.m_real = _real;
+    d_value_set_real(&out.m_value, _real);
 
     return out;
 }
 
+/*
+value::of_text
+  d_value_set_text refuses text that is not UTF-8, and memory it cannot
+get, with the same false; a refusal that leaves the value nothing is
+retried as bytes, which only memory refuses.
+*/
 value value::of_text(const std::string& _text)
 {
     value out;
 
-    out.m_kind = text;
-    out.m_text = _text;
+    if (!d_value_set_text(&out.m_value, _text.data(), _text.size()))
+    {
+        return of_bytes(_text);
+    }
 
     return out;
 }
@@ -93,8 +154,9 @@ value value::of_bytes(const std::string& _bytes)
 {
     value out;
 
-    out.m_kind = bytes;
-    out.m_text = _bytes;
+    value_must(d_value_set_bytes(&out.m_value,
+                                 (const uint8_t*)_bytes.data(),
+                                 _bytes.size()));
 
     return out;
 }
@@ -103,8 +165,15 @@ value value::of_list(const std::vector<value>& _items)
 {
     value out;
 
-    out.m_kind  = list;
-    out.m_items = _items;
+    value_must(d_value_set_list(&out.m_value));
+
+    for (const value& item : _items)
+    {
+        struct dj_value* const slot = d_value_list_push(&out.m_value);
+
+        value_must( (slot != nullptr) &&
+                    (d_value_copy(slot, &item.m_value)) );
+    }
 
     return out;
 }
@@ -115,34 +184,153 @@ value value::of_record(
 {
     value out;
 
-    out.m_kind   = record;
-    out.m_fields = _fields;
+    value_must(d_value_set_table(&out.m_value));
+
+    for (const auto& field : _fields)
+    {
+        struct dj_value* const slot =
+            d_value_table_insert(&out.m_value, field.first.data(),
+                                 field.first.size());
+
+        value_must( (slot != nullptr) &&
+                    (d_value_copy(slot, &field.second.m_value)) );
+    }
 
     return out;
 }
 
-value::kind_t value::kind() const { return m_kind; }
-bool value::as_truth() const { return m_truth; }
-re_std::int64_t value::as_integer() const { return m_integer; }
-double value::as_real() const { return m_real; }
-const std::string& value::as_text() const { return m_text; }
-const std::vector<value>& value::items() const { return m_items; }
-
-const std::vector<std::pair<std::string, value> >& value::fields() const
+value value::of(const struct dj_value* _value)
 {
-    return m_fields;
+    value out;
+
+    if (_value != nullptr)
+    {
+        value_must(d_value_copy(&out.m_value, _value));
+    }
+
+    return out;
+}
+
+value::kind_t value::kind() const
+{
+    switch (d_value_tag(&m_value))
+    {
+        case D_VALUE_BOOLEAN: return truth;
+        case D_VALUE_INTEGER: return integer;
+        case D_VALUE_REAL:    return real;
+        case D_VALUE_TEXT:    return text;
+        case D_VALUE_BYTES:   return bytes;
+        case D_VALUE_LIST:    return list;
+        case D_VALUE_TABLE:   return record;
+        default:              return nothing;
+    }
+}
+
+bool value::as_truth() const
+{
+    bool out = false;
+
+    (void)d_value_get_boolean(&m_value, &out);
+
+    return out;
+}
+
+re_std::int64_t value::as_integer() const
+{
+    int64_t out = 0;
+
+    (void)d_value_get_integer(&m_value, &out);
+
+    return (re_std::int64_t)out;
+}
+
+double value::as_real() const
+{
+    double out = 0.0;
+
+    (void)d_value_get_real(&m_value, &out);
+
+    return out;
+}
+
+std::string value::as_text() const
+{
+    std::size_t length = 0u;
+
+    if (d_value_tag(&m_value) == D_VALUE_TEXT)
+    {
+        const char* const text = d_value_text(&m_value, &length);
+
+        return std::string(text, length);
+    }
+
+    if (d_value_tag(&m_value) == D_VALUE_BYTES)
+    {
+        const uint8_t* const bytes = d_value_bytes(&m_value, &length);
+
+        return std::string((const char*)bytes, length);
+    }
+
+    return std::string();
+}
+
+std::size_t value::size() const
+{
+    switch (d_value_tag(&m_value))
+    {
+        case D_VALUE_LIST:  return d_value_list_count(&m_value);
+        case D_VALUE_TABLE: return d_value_table_count(&m_value);
+        default:            return 0u;
+    }
+}
+
+std::vector<value> value::items() const
+{
+    std::vector<value> out;
+
+    for (std::size_t i = 0u; i < size(); ++i)
+    {
+        out.push_back(of(d_value_list_get(&m_value, i)));
+    }
+
+    return out;
+}
+
+std::vector<std::pair<std::string, value> > value::fields() const
+{
+    std::vector<std::pair<std::string, value> > out;
+    std::size_t                                 cursor = 0u;
+    const char*                                 key    = nullptr;
+    std::size_t                                 length = 0u;
+    const struct dj_value*                      field  = nullptr;
+
+    if (d_value_tag(&m_value) != D_VALUE_TABLE)
+    {
+        return out;
+    }
+
+    while ( (field = d_value_table_walk(&m_value, &cursor, &key,
+                                        &length)) != nullptr )
+    {
+        out.push_back(std::make_pair(std::string(key, length), of(field)));
+    }
+
+    return out;
+}
+
+const struct dj_value* value::get() const
+{
+    return &m_value;
+}
+
+struct dj_value* value::get()
+{
+    return &m_value;
 }
 
 bool value::operator==(const value& _other) const
 {
-    return ( (m_kind == _other.m_kind) &&
-             (m_truth == _other.m_truth) &&
-             (m_integer == _other.m_integer) &&
-             ( (m_real == _other.m_real) ||
-               ( (m_real != m_real) && (_other.m_real != _other.m_real) ) ) &&
-             (m_text == _other.m_text) &&
-             (m_items == _other.m_items) &&
-             (m_fields == _other.m_fields) );
+    return d_value_equal(&m_value, &_other.m_value);
 }
 
 bool value::operator!=(const value& _other) const
@@ -155,36 +343,46 @@ std::string value::show() const
     char        number[40];
     std::string out;
 
-    switch (m_kind)
+    switch (kind())
     {
         case truth:
-            return (m_truth) ? "true" : "false";
+            return (as_truth()) ? "true" : "false";
         case integer:
             (void)std::snprintf(number, sizeof(number), "%lld",
-                                (long long)m_integer);
+                                (long long)as_integer());
             return number;
         case real:
-            (void)std::snprintf(number, sizeof(number), "%.17g", m_real);
+            (void)std::snprintf(number, sizeof(number), "%.17g", as_real());
             return number;
         case text:
-            return "\"" + m_text + "\"";
+            return "\"" + as_text() + "\"";
         case bytes:
             (void)std::snprintf(number, sizeof(number), "bytes(%lu)",
-                                (unsigned long)m_text.size());
+                                (unsigned long)as_text().size());
             return number;
         case list:
-            for (std::size_t i = 0u; i < m_items.size(); ++i)
+        {
+            const std::vector<value> all = items();
+
+            for (std::size_t i = 0u; i < all.size(); ++i)
             {
-                out += ( (i > 0u) ? ", " : "" ) + m_items[i].show();
+                out += ( (i > 0u) ? ", " : "" ) + all[i].show();
             }
+
             return "[" + out + "]";
+        }
         case record:
-            for (std::size_t i = 0u; i < m_fields.size(); ++i)
+        {
+            const std::vector<std::pair<std::string, value> > all = fields();
+
+            for (std::size_t i = 0u; i < all.size(); ++i)
             {
-                out += ( (i > 0u) ? ", " : "" ) + m_fields[i].first + ": " +
-                       m_fields[i].second.show();
+                out += ( (i > 0u) ? ", " : "" ) + all[i].first + ": " +
+                       all[i].second.show();
             }
+
             return "{" + out + "}";
+        }
         default:
             return "nothing";
     }
@@ -225,7 +423,7 @@ const command_fn* commands::find(
 truth_of
   What decides an `and`, an `or` and a `not` (DESIGN.html, section 5): a
 truth value as it is; zero, an empty text, bytes, list or record false.
-The stand-in has no tag for a command's status alone, so a construct that
+The value has no tag for a command's status alone, so a construct that
 comes to nothing is its status: true where it is 0.
 */
 static bool
@@ -242,8 +440,8 @@ truth_of(
         case value::real:    return (it.as_real() != 0.0);
         case value::text:
         case value::bytes:   return (!it.as_text().empty());
-        case value::list:    return (!it.items().empty());
-        case value::record:  return (!it.fields().empty());
+        case value::list:
+        case value::record:  return (it.size() > 0u);
         default:             return (_outcome.status == status_yes);
     }
 }
@@ -343,11 +541,96 @@ order_of(
 }
 
 /*
+number_at
+  A tagged value as a number, as number_of reads a value, for the rule
+d_value_equal_with asks of each pair it does not walk itself.
+*/
+static bool
+number_at(
+    const struct dj_value* _value,
+    bool                   _text,
+    number&                _out
+)
+{
+    int64_t     integer = 0;
+    double      real    = 0.0;
+    const char* text    = nullptr;
+    std::size_t length  = 0u;
+
+    if (d_value_get_integer(_value, &integer))
+    {
+        _out = number{ true, (re_std::int64_t)integer, 0.0 };
+
+        return true;
+    }
+
+    if (d_value_get_real(_value, &real))
+    {
+        _out = number{ false, 0, real };
+
+        return true;
+    }
+
+    if ( (!_text) ||
+         (d_value_tag(_value) != D_VALUE_TEXT) ||
+         ((text = d_value_text(_value, &length)) == nullptr) )
+    {
+        return false;
+    }
+
+    const std::string word(text, length);
+
+    if (!is_number(word))
+    {
+        return false;
+    }
+
+    _out.whole   = (word.find('.') == std::string::npos);
+    _out.integer = (_out.whole) ? (re_std::int64_t)std::strtoll(
+                                      word.c_str(), nullptr, 10)
+                                : 0;
+    _out.real    = (_out.whole) ? 0.0 : std::strtod(word.c_str(), nullptr);
+
+    return true;
+}
+
+/*
+same_scalar
+  The language's `==` for a pair d_value_equal_with does not walk: two
+numbers, or a number and a text that reads as one, numerically; any other
+pair as the tagged value has it, so a list and a scalar are not equal.
+*/
+static int
+same_scalar(
+    const struct dj_value* _a,
+    const struct dj_value* _b,
+    void*                  _context
+)
+{
+    const bool a_number = ( (d_value_tag(_a) == D_VALUE_INTEGER) ||
+                            (d_value_tag(_a) == D_VALUE_REAL) );
+    const bool b_number = ( (d_value_tag(_b) == D_VALUE_INTEGER) ||
+                            (d_value_tag(_b) == D_VALUE_REAL) );
+    number     a;
+    number     b;
+
+    (void)_context;
+
+    if ( (number_at(_a, b_number, a)) &&
+         (number_at(_b, a_number, b)) )
+    {
+        return (order_of(a, b) == 0) ? 1 : 0;
+    }
+
+    return (d_value_equal(_a, _b)) ? 1 : 0;
+}
+
+/*
 same_as
-  `==` by the language's rule, for two values of any kind: two numbers, or
-a number and a text that reads as one, numerically; two lists item by
-item; two records by their keys, whatever their order, and each key's
-value; anything else by structure.
+  `==` by the language's rule, for two values of any kind: two lists item
+by item and two records by their keys, whatever their order, and each
+key's value, walked by d_value_equal_with; every other pair by
+same_scalar.
 */
 static bool
 same_as(
@@ -355,53 +638,15 @@ same_as(
     const value& _b
 )
 {
-    number a;
-    number b;
+    const int same = d_value_equal_with(_a.get(), _b.get(), same_scalar,
+                                        nullptr, 0u);
 
-    if ( (number_of(_a, (_b.kind() == value::integer) ||
-                        (_b.kind() == value::real), a)) &&
-         (number_of(_b, (_a.kind() == value::integer) ||
-                        (_a.kind() == value::real), b)) )
+    if (same < 0)
     {
-        return (order_of(a, b) == 0);
+        throw std::bad_alloc();
     }
 
-    if ( (_a.kind() == value::list) &&
-         (_b.kind() == value::list) )
-    {
-        bool same = (_a.items().size() == _b.items().size());
-
-        for (std::size_t i = 0u; (same) && (i < _a.items().size()); ++i)
-        {
-            same = same_as(_a.items()[i], _b.items()[i]);
-        }
-
-        return same;
-    }
-
-    if ( (_a.kind() == value::record) &&
-         (_b.kind() == value::record) )
-    {
-        bool same = (_a.fields().size() == _b.fields().size());
-
-        for (const auto& field : _a.fields())
-        {
-            bool found = false;
-
-            for (const auto& other : _b.fields())
-            {
-                found = ( (found) ||
-                          ( (other.first == field.first) &&
-                            (same_as(field.second, other.second)) ) );
-            }
-
-            same = (same) && (found);
-        }
-
-        return same;
-    }
-
-    return (_a == _b);
+    return (same == 1);
 }
 
 /*

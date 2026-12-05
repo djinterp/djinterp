@@ -5,11 +5,12 @@
 * (docs/djinterp/modules/interp/cpp/DESIGN.html, sections 3.3 and 5). The
 * interpreter's skeleton, its second step: sequences, pipelines, `and`, `or`, `not`, the
 * comparisons and literals.
-*   A value is a tagged value (decision 4). Until the tagged value's header
-* lands, on 12-04, `value` here is its stand-in, with the same tags:
-* nothing, a truth value, an integer, a real, text, bytes, a list and a
-* record. A command's status goes beside its value, in an `outcome`: 0 done
-* and yes, 1 done and no, 2 trouble (GRAMMAR.html, section 8).
+*   A value is a tagged value (decision 4): `value` here holds one of
+* c/util/dvalue.h's, which a djin's call gives and takes (djin.h), and owns
+* it. Its tags: nothing, a truth value, an integer, a real, text (UTF-8),
+* bytes, a list and a record, whose keys keep the order they were first put
+* in. A command's status goes beside its value, in an `outcome`: 0 done and
+* yes, 1 done and no, 2 trouble (GRAMMAR.html, section 8).
 *   What each construct of this step comes to:
 *
 *     a ; b    a, then b, whatever a came to; b's value and status
@@ -25,15 +26,16 @@
 *     literal  a NUMBER an integer, or a real with a fraction; a STRING text
 *
 * Truth is section 5's: a truth value as it is; zero, an empty text, bytes,
-* list or record false. The stand-in has no tag for a command's status
-* alone, so a construct that comes to nothing is its status: true where it
-* is 0. A predicate's status is its truth's, 0 for true and 1 for false. Two
+* list or record false. The value has no tag for a command's status alone,
+* so a construct that comes to nothing is its status: true where it is 0.
+* A predicate's status is its truth's, 0 for true and 1 for false. Two
 * numbers compare numerically, and a number and a text that reads wholly as
 * one; two texts by code point; `==` and `!=` anything, lists item by item
 * and records whatever their keys' order, the scalars inside by the same
-* rule; an ordering of anything else is trouble. `=~` matches its right
-* operand's text, a POSIX ERE (c/util/dregex.h), anywhere in its left's.
-* An operand in trouble is the construct's trouble.
+* rule, through d_value_equal_with; an ordering of anything else is
+* trouble. `=~` matches its right operand's text, a POSIX ERE
+* (c/util/dregex.h), anywhere in its left's. An operand in trouble is the
+* construct's trouble.
 *   The term is walked with core v2's d_parse_expr_walk, a frame for each
 * node entered, as section 3.3 has it: a pipeline's stages after one in
 * trouble, an `and`'s operands after a false one and an `or`'s after a true
@@ -54,13 +56,14 @@
 *
 * CONFIGURATION
 * -------------
-*   C++11, the spine's floor: below it the header is empty.
+*   C++11, the spine's floor: below it the header is empty, as it is where
+* re_std has no 64-bit integer, which the tagged value needs.
 *
 *
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -88,9 +91,11 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error, as
 // the spine is.
 #include "../../../env/env.h"  // D_ENV_LANG_*
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
 // std
+#include <cstddef>     // std::size_t
 #include <functional>  // std::function
 #include <map>         // std::map
 #include <string>      // std::string
@@ -98,6 +103,7 @@ TABLE OF CONTENTS
 #include <vector>      // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../c/util/dvalue.h"   // dj_value
 #include "./language.hpp"      // script
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
@@ -113,9 +119,12 @@ NS_INTERP
 
 // 1.1
 // value
-//   class: the tagged value's stand-in: a tag, and the payload the tag
-// says. A list holds values; a record holds text keys, in the order they
-// were put, each with its value.
+//   class: a tagged value (c/util/dvalue.h), owned: made nothing, copied
+// deep, cleared when it goes. A list holds values; a record holds text
+// keys, in the order they were first put, each with its value; a key put
+// again keeps its place and takes the later value. A host's object, which
+// the language never makes, reads as nothing. Running out of memory throws
+// std::bad_alloc.
 class value
 {
 public:
@@ -132,25 +141,40 @@ public:
     };
 
     value();
+    value(const value& _other);
+    value(value&& _other) noexcept;
+    value& operator=(const value& _other);
+    value& operator=(value&& _other) noexcept;
+    ~value();
 
     static value of_truth(bool _truth);
     static value of_integer(re_std::int64_t _integer);
     static value of_real(double _real);
+    // UTF-8 text; text that is not UTF-8 comes in as bytes
     static value of_text(const std::string& _text);
     static value of_bytes(const std::string& _bytes);
     static value of_list(const std::vector<value>& _items);
     static value of_record(
         const std::vector<std::pair<std::string, value> >& _fields);
+    // a copy of a tagged value, as a djin's call leaves it
+    static value of(const struct dj_value* _value);
 
-    kind_t                                            kind() const;
-    bool                                              as_truth() const;
-    re_std::int64_t                                   as_integer() const;
-    double                                            as_real() const;
-    const std::string&                                as_text() const;
-    const std::vector<value>&                         items() const;
-    const std::vector<std::pair<std::string, value> >& fields() const;
+    kind_t                                      kind() const;
+    bool                                        as_truth() const;
+    re_std::int64_t                             as_integer() const;
+    double                                      as_real() const;
+    // a text's bytes, or bytes'
+    std::string                                 as_text() const;
+    // how many items a list holds, or fields a record; 0 for any other
+    std::size_t                                 size() const;
+    std::vector<value>                          items() const;
+    std::vector<std::pair<std::string, value> > fields() const;
 
-    // equal by tag and payload, a record's fields in order
+    // the tagged value itself, to give a djin's call (djin.h)
+    const struct dj_value* get() const;
+    struct dj_value*       get();
+
+    // equal by tag and contents, a record's fields in order (d_value_equal)
     bool operator==(const value& _other) const;
     bool operator!=(const value& _other) const;
 
@@ -159,13 +183,7 @@ public:
     std::string show() const;
 
 private:
-    kind_t                                     m_kind;
-    bool                                       m_truth;
-    re_std::int64_t                            m_integer;
-    double                                     m_real;
-    std::string                                m_text;
-    std::vector<value>                         m_items;
-    std::vector<std::pair<std::string, value> > m_fields;
+    struct dj_value m_value;
 };
 
 
@@ -240,7 +258,7 @@ outcome evaluate(const script&   _script,
 NS_END  // interp
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // floor, for now, and the 64-bit integer
 
 
 #endif  // DJINTERP_INTERP_EVALUATE_HPP

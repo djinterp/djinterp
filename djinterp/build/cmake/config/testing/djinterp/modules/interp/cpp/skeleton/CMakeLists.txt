@@ -5,9 +5,10 @@
 # evaluate.hpp, on expression core v2's C API. Its own leaf, and nothing of
 # it is installed: the skeleton is a preview (the interpreter's design,
 # decision 1).
-#   The core's C sources, with parse's diagnostics and storage and the
-# regular expressions `=~` matches with (c/util/dregex.c), are compiled once
-# as C at the C floor; the skeleton's sources, its suite and the runner at
+#   The core's C sources, with parse's diagnostics and storage, the
+# regular expressions `=~` matches with (c/util/dregex.c) and the tagged
+# value a value holds (c/util/dvalue.c), are compiled once as C at the C
+# floor; the skeleton's sources, its suite and the runner at
 # each C++ level from its floor, C++11, each run held to the suite's 11
 # tests, every one passed. It stands alone, or below another project that
 # enables C and C++.
@@ -86,6 +87,7 @@ add_library(djinterp_interp_skeleton_core STATIC
     "${_parse}/diagnostic.c"
     "${_parse}/storage.c"
     "${_root}/src/djinterp/c/util/dregex.c"
+    "${_root}/src/djinterp/c/util/dvalue.c"
     ${DJINTERP_C_TEST_SOURCES}
     ${DJINTERP_C_TEST_REACHED_SOURCES})
 set_target_properties(djinterp_interp_skeleton_core PROPERTIES
