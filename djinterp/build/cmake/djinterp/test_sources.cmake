@@ -1,0 +1,44 @@
+# =============================================================================
+# djinterp - build/cmake/djinterp/test_sources.cmake
+#
+#   DTest's C face, the one list of its units and of what they call:
+#   DJINTERP_C_TEST_SOURCES: the face, test_suite.c, and its event alphabet,
+# test_event.c, which test.cmake makes djinterp_c_test from.
+#   DJINTERP_C_TEST_REACHED_SOURCES: the runtime's units the face calls that
+# the runtime's portable forms do not hold: the stream it writes its report
+# to (ostream.c, ostream_format.c and the memory sources beneath them) and
+# the timer that times a test.
+#   With the forms' list (runtime_forms_sources.cmake) and filesys's
+# (filesys_sources.cmake), that is all the face calls in a build that sets
+# none of its knobs. A build that links djinterp_c_test needs none of them.
+# A build that compiles the face itself, as the command-line kit's leaf and
+# script, the interpreter skeleton's leaf and the djinterp program's
+# describer suite do, compiles both lists here, and takes the forms and
+# filesys from the tree's libraries where the tree's build has made them,
+# or else from their lists. A unit the face begins to call goes in the
+# second list, and every such build has it. A knob that asks for more, as
+# D_CFG_TEST_MACHINE asks for the option core and the counters, is the
+# build's that sets it to add.
+#   DJINTERP_SRC_ROOT, the tree's src/, is the tree's build's; standing alone
+# the lists are read from the src/ of the tree this file is in. It sets the
+# lists and nothing else, each time it is included.
+# =============================================================================
+
+if(DJINTERP_SRC_ROOT)
+    set(_djinterp_test_src "${DJINTERP_SRC_ROOT}")
+else()
+    get_filename_component(_djinterp_test_src
+                           "${CMAKE_CURRENT_LIST_DIR}/../../../src"
+                           ABSOLUTE)
+endif()
+
+set(DJINTERP_C_TEST_SOURCES
+    "${_djinterp_test_src}/djinterp/modules/test/c/test_suite.c"
+    "${_djinterp_test_src}/djinterp/modules/test/c/test_event.c")
+
+set(DJINTERP_C_TEST_REACHED_SOURCES
+    "${_djinterp_test_src}/djinterp/c/util/ostream/ostream.c"
+    "${_djinterp_test_src}/djinterp/c/text/ostream_format.c"
+    "${_djinterp_test_src}/djinterp/c/memory/mem_source.c"
+    "${_djinterp_test_src}/djinterp/c/memory/mem_common.c"
+    "${_djinterp_test_src}/djinterp/c/util/timer/timer.c")

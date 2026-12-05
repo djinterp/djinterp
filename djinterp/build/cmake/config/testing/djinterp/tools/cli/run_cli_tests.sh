@@ -19,9 +19,10 @@
 # the compiler cannot select is left out, and said so; so is the C++ suite
 # when there is no C++ compiler, and the sweep when the linker cannot wrap.
 #   Every suite runs on DTest's C face (modules/test/c/test_suite.h), its
-# source, the stream it writes its report to (ostream.c, ostream_format.c
+# units, the stream it writes its report to (ostream.c, ostream_format.c
 # and the memory sources beneath them) and its timer compiled with each
-# run's suites, as the kit's leaf lists them. Each run in the default
+# run's suites, from the lists DTest keeps beside its library
+# (test_sources.cmake), as the kit's leaf reads them. Each run in the default
 # configuration must report as many tests passed as expected_sections.txt
 # gives its build, and none failed or skipped: a section that silently
 # stopped being compiled is a failure, not a smaller pass.
@@ -58,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/run_cli_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -165,20 +166,27 @@ list_units() {
 }
 
 # filesys and the runtime's portable forms of the C runtime's calls, from
-# the lists their own libraries keep, which the kit's CMake reads too
+# the lists their own libraries keep, which the kit's CMake reads too; and
+# DTest's C face with the stream and the timer it calls, from the two lists
+# beside DTest's library
 LISTS="${ROOT}/build/cmake/djinterp"
 FILESYS=()
 FORMS=()
+DTEST=()
 list_units FILESYS "${LISTS}/filesys_sources.cmake"
 list_units FORMS "${LISTS}/runtime_forms_sources.cmake"
+list_units DTEST "${LISTS}/test_sources.cmake"
 
-if (( ${#FILESYS[@]} == 0 )) || (( ${#FORMS[@]} == 0 )); then
-    echo "run_cli_tests.sh: no units read from filesys's or the forms' list" >&2
+if (( ${#FILESYS[@]} == 0 )) || (( ${#FORMS[@]} == 0 )) ||
+   (( ${#DTEST[@]} == 0 )); then
+    echo "run_cli_tests.sh: no units read from filesys's, the forms' or" \
+         "DTest's list" >&2
     exit 2
 fi
 
 FILESYS=( "${FILESYS[@]/#/${ROOT}/src/}" )
 FORMS=( "${FORMS[@]/#/${ROOT}/src/}" )
+DTEST=( "${DTEST[@]/#/${ROOT}/src/}" )
 
 # the parser's sources, the sinks it writes through, re_std's one C source;
 # the kit's; the option core its settings are kept in, as
@@ -196,15 +204,6 @@ LIB_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
               "${FORMS[@]}" )
 
 TESTS="${ROOT}/tests/djinterp/tools/cli"
-# DTest's C face, the stream it writes its report to and the timer that
-# times a test, as the kit's leaf lists them (the forms and filesys it also
-# calls are the kit's own)
-DTEST=( "${ROOT}/src/djinterp/modules/test/c/test_suite.c"
-        "${ROOT}/src/djinterp/c/util/ostream/ostream.c"
-        "${ROOT}/src/djinterp/c/text/ostream_format.c"
-        "${ROOT}/src/djinterp/c/memory/mem_source.c"
-        "${ROOT}/src/djinterp/c/memory/mem_common.c"
-        "${ROOT}/src/djinterp/c/util/timer/timer.c" )
 PARSER_TESTS="${ROOT}/tests/djinterp/modules/parse/c/cli/arg_parser"
 PROBE="${TESTS}/c/probe/cli_tests_probe.c"
 PROBES=( probe other old abi short idle null none kit )

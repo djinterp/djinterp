@@ -18,7 +18,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.03
+#                                                            revised: 2026.12.04
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -145,16 +145,30 @@ endfunction()
 
 if(DJINTERP_PROGRAM_BUILD_TESTS)
     # the djin describers, on the program's own sources but its main and
-    # commands, run by DTest. DTest's C face reaches the stream, which the
-    # program's sources carry, the runtime's portable forms and filesys,
-    # which the kit links, and the timer, whose one unit is listed here
+    # commands, run by DTest. DTest's C face and what it calls beyond the
+    # runtime's portable forms and filesys, which the kit links, are the
+    # lists DTest keeps beside its library, less the units the program
+    # compiles already (the stream), each compiled once
     get_target_property(_program_sources djinterp SOURCES)
     list(FILTER _program_sources EXCLUDE REGEX "tools/djinterp/djinterp_")
+    include("${DJINTERP_ROOT}/build/cmake/djinterp/test_sources.cmake")
+    set(_program_units "")
+    foreach(_unit IN LISTS _program_sources)
+        get_filename_component(_unit "${_unit}" ABSOLUTE)
+        list(APPEND _program_units "${_unit}")
+    endforeach()
+    set(_dtest "")
+    foreach(_unit IN LISTS DJINTERP_C_TEST_SOURCES
+                           DJINTERP_C_TEST_REACHED_SOURCES)
+        get_filename_component(_unit "${_unit}" ABSOLUTE)
+        if(NOT _unit IN_LIST _program_units)
+            list(APPEND _dtest "${_unit}")
+        endif()
+    endforeach()
     add_executable(djinterp_djin_desc_tests
         ${_program_sources}
         "${DJINTERP_ROOT}/tests/djinterp/modules/interp/c/djin_desc_tests.c"
-        "${_djinterp_sources}/modules/test/c/test_suite.c"
-        "${_djinterp_sources}/c/util/timer/timer.c")
+        ${_dtest})
     target_link_libraries(djinterp_djin_desc_tests PRIVATE djinterp::cli)
     if(Threads_FOUND)
         target_link_libraries(djinterp_djin_desc_tests PRIVATE Threads::Threads)
