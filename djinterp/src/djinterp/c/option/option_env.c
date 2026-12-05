@@ -20,6 +20,10 @@
 * up to the frame at that depth, and a frame's declarations can grow while
 * frames beneath it hold bindings of theirs.
 *
+*   A BOOL CAN LACK ITS TRUE. A bool's row may list 1 as not built, as
+* D_OPTION_ENV_BOOL_CAP_KNOB's does where its knob is 0: a binding of true,
+* by value or by text, is then refused as an unbuilt value is.
+*
 *   TEXT IS READ IN THE C LOCALE'S FORM. Integers are read here, digit by
 * digit, so a value means the same everywhere; a real is checked to be in C's
 * form and then read by strtod with the locale's decimal point put in, and
@@ -29,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -38,7 +42,7 @@
 #include <math.h>    // HUGE_VAL
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // strtod
-#include <string.h>  // memchr, memcpy, memmove, strlen, strncmp
+#include <string.h>  // memchr, memcpy, memmove, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"                  // framework root
 #include "../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
@@ -131,6 +135,13 @@ static const char* const SOURCE_NAMES[] =
 //==============================================================================
 // SMALL THINGS
 //==============================================================================
+
+// d_option_env_true
+//   variable: true, by name, as a capped bool's row lists it unbuilt.
+const struct dj_option_env_name d_option_env_true[1] =
+{
+    { "true", 1 }
+};
 
 /**
  * @brief Folds an ASCII letter to lower case, whatever the locale.
@@ -790,8 +801,19 @@ d_internal_option_env_well_formed(
     switch (_var->kind)
     {
         case D_OPTION_ENV_KIND_BOOL:
+        {
+            // 0 or 1, and not one its row lists as unbuilt
+            for (uint32_t i = 0u; i < _var->unbuilt_count; ++i)
+            {
+                if (_var->unbuilt[i].value == _var->integer)
+                {
+                    return 0;
+                }
+            }
+
             return ( (_var->integer == 0) ||
                      (_var->integer == 1) ) ? 1 : 0;
+        }
         case D_OPTION_ENV_KIND_INT:
             return ( ( (_var->minimum <= _var->integer) &&
                        (_var->integer <= _var->maximum) ) ||
@@ -1224,6 +1246,98 @@ d_option_env_declare_all(
     }
 
     return d_option_ok(first);
+}
+
+/*
+d_internal_option_env_twice
+  1 when a name or an alias of row _i is a name or an alias of a row before
+it.
+*/
+static int
+d_internal_option_env_twice(
+    const struct dj_option_env* _env,
+    uint32_t                    _i
+)
+{
+    const struct dj_option_env_var* const row = _env->vars[_i];
+
+    for (uint32_t j = 0u; j < _i; ++j)
+    {
+        const struct dj_option_env_var* const before = _env->vars[j];
+        const char* const names[2]  = { row->name, row->alias };
+
+        for (size_t k = 0u; k < 2u; ++k)
+        {
+            const size_t size = (names[k] != NULL) ? strlen(names[k]) : 0u;
+
+            if ( (names[k] != NULL) &&
+                 ( (d_internal_option_env_equal(before->name, names[k],
+                                                size, 0) != 0) ||
+                   (d_internal_option_env_equal(before->alias, names[k],
+                                                size, 0) != 0) ) )
+            {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_option_env_verify
+  The frame's own rows, then its scopes, then the names an import would
+make: what declaring each row and naming the scopes would have refused.
+*/
+struct dj_option_result
+d_option_env_verify(
+    const struct dj_option_env* _env
+)
+{
+    if (_env == NULL)
+    {
+        return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+    }
+
+    for (uint32_t i = 0u; i < _env->var_count; ++i)
+    {
+        if ( (_env->vars[i] == NULL) ||
+             (d_internal_option_env_well_formed(_env->vars[i]) == 0) )
+        {
+            return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+        }
+
+        if (d_internal_option_env_twice(_env, i) != 0)
+        {
+            return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
+        }
+    }
+
+    for (uint32_t s = 0u; s < _env->scope_count; ++s)
+    {
+        if (d_internal_option_env_is_identifier(_env->scopes[s]) == 0)
+        {
+            return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+        }
+
+        for (uint32_t r = 0u; r < s; ++r)
+        {
+            if (strcmp(_env->scopes[r], _env->scopes[s]) == 0)
+            {
+                return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
+            }
+        }
+    }
+
+#if D_CFG_OPTION_ENV_SCOPED_IMPORT
+    // one environment name for two settings (decision 47)
+    if (d_internal_option_env_import_clash(_env) != 0)
+    {
+        return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
+    }
+#endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
+
+    return d_option_ok(0u);
 }
 
 /*
@@ -2499,6 +2613,20 @@ d_internal_option_env_accepts(
     int64_t mask    = 0;
     int64_t unbuilt = 0;
 
+    // a bool: any value, but one its row lists as unbuilt
+    if (_decl->kind == D_OPTION_ENV_KIND_BOOL)
+    {
+        for (uint32_t i = 0u; i < _decl->unbuilt_count; ++i)
+        {
+            if (_decl->unbuilt[i].value == _integer)
+            {
+                return (int32_t)D_OPTION_STATUS_POLICY_REJECTED;
+            }
+        }
+
+        return (int32_t)D_OPTION_STATUS_OK;
+    }
+
     if (_decl->kind == D_OPTION_ENV_KIND_INT)
     {
         // within the range, or named; an unbuilt name's value is refused
@@ -2720,10 +2848,16 @@ d_internal_option_env_bind(
 )
 {
     const struct dj_option_env_var* decl = NULL;
+    // a bool is offered as 0 or 1, so a row that lacks its true can say so
+    const int64_t flag = (_kind == D_OPTION_ENV_KIND_BOOL)
+                             ? ((*(const bool*)_bytes) ? 1 : 0)
+                             : 0;
     const int32_t status = d_internal_option_env_admit(
                                _env, _scope, _var, _source, _kind,
                                (_kind == D_OPTION_ENV_KIND_INT)
                                    ? (const int64_t*)_bytes
+                               : (_kind == D_OPTION_ENV_KIND_BOOL)
+                                   ? &flag
                                    : NULL,
                                &decl);
 
@@ -5389,11 +5523,14 @@ d_option_env_check_from(
         const bool integral = ( (decl->kind == D_OPTION_ENV_KIND_INT)    ||
                                 (decl->kind == D_OPTION_ENV_KIND_CHOICE) ||
                                 (decl->kind == D_OPTION_ENV_KIND_FLAGS) );
+        // a bool's value is offered too, for a row that lacks its true
+        const bool offered  = ( integral ||
+                                (decl->kind == D_OPTION_ENV_KIND_BOOL) );
 
         status = d_internal_option_env_admit(
                      _env, scope, found.payload.value, _source,
                      integral ? D_OPTION_ENV_KIND_INT : decl->kind,
-                     integral ? &value.integer : NULL, &decl);
+                     offered ? &value.integer : NULL, &decl);
     }
 
     if (_result != NULL)

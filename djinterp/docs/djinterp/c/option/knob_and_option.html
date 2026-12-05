@@ -296,6 +296,17 @@ named value too. Parse's depth guard is the first:</p>
 <p><code>D_OPTION_ENV_INT_RANGE_NAMED</code> is the same with a plain
 default. An INT's <code>unbuilt</code> names are refused by name, as a
 choice's are.</p></li>
+<li><p><strong>A bool the build can leave out</strong>:
+<code>D_OPTION_ENV_BOOL_CAP_KNOB</code> takes its knob as its default
+and its ceiling. Where the knob is 1 it is a
+<code>D_OPTION_ENV_BOOL_KNOB</code>. Where it is 0 the row lists true as
+unbuilt (<code>d_option_env_true</code>), so false is taken and true is
+refused from every source, by text or by value, with
+<code>POLICY_REJECTED</code> and the reason
+<code>D_OPTION_ENV_REASON_UNBUILT</code>: a run is told the build left
+the thing out, not left to believe it turned it on. db's
+<code>db.log.vendor_message</code> is to be the first, under
+<code>D_CFG_DB_LOG_VENDOR_MESSAGE</code>.</p></li>
 </ul>
 <h2 id="2-a-run-time-option-overrides-it">2. A run-time option overrides
 it</h2>
@@ -523,6 +534,70 @@ fields.</p>
 <code>d_option_env_declare_all</code> (a schema's ids are consecutive),
 plus the row's place. It stays the same once the djin is registered: a
 frame with children cannot be given another parent.</p>
+<h2 id="5-a-modules-djin-from-its-tables">5. A module's djin from its
+tables</h2>
+<p>A module that has settings of its own writes them as two tables and
+makes its djin from them with two lines (option_env's decisions 96 and
+100, from 12-09). The settings are rows <code>X(m, id, row)</code>, each
+<code>row</code> one of the row macros above, named as the setting is
+within its scope, and <code>id</code> that name as an identifier. The
+scopes are rows <code>X(m, scope)</code>, each an identifier; a module
+with none writes an empty table. A setting's name has no dot, so a full
+name with three parts, <code>db.log.vendor_message</code>, is the
+setting <code>vendor_message</code> in the djin's scope
+<code>log</code>:</p>
+<pre><code>// db_log.h
+#define D_DB_SETTINGS(X, m)                                               \
+    X(m, vendor_message,                                                  \
+      D_OPTION_ENV_BOOL_CAP_KNOB("vendor_message",                        \
+                                 D_CFG_DB_LOG_VENDOR_MESSAGE,             \
+                                 "a vendor's message in db's records"))
+#define D_DB_SETTINGS_SCOPES(X, m)                                        \
+    X(m, log)
+
+D_OPTION_ENV_DJIN_DECLARE(db, D_DB_SETTINGS, D_DB_SETTINGS_SCOPES);
+
+// db_log.c: no semicolon after it
+D_OPTION_ENV_DJIN_DEFINE(db, "db", D_DB_SETTINGS, D_DB_SETTINGS_SCOPES)
+
+// db's registration, and a read
+d_option_env_registry_add(_registry, d_db_djin());
+d_option_env_bool(d_db_djin(), D_OPTION_ENV_DJIN_SCOPE(db, log),
+                  D_OPTION_ENV_DJIN_VAR(db, vendor_message));</code></pre>
+<p>What the two lines give:</p>
+<ul>
+<li><p><strong>The header's</strong>: each setting's place,
+<code>d_db_setting_vendor_message</code>, and their count,
+<code>d_db_settings</code>; each scope's place,
+<code>d_db_scope_log</code>, and their count,
+<code>d_db_scopes</code>; and <code>d_db_djin()</code>, the djin's
+frame.</p></li>
+<li><p><strong>The unit's</strong>: the rows and the scopes' names as
+constant tables; the djin's storage; and the djin itself, declared by
+its initialiser, so it is ready before <code>main</code> and no first
+call can race another, as the log's is. The initialiser names its
+fields, as C99 does, so the line goes in a C unit; a C++ unit that
+includes the header sees the places and <code>d_db_djin</code>.</p></li>
+<li><p><strong>Room, counted from the tables</strong>: a binding a
+source a scope a setting, the global scope among the scopes
+(<code>D_OPTION_ENV_DJIN_BINDINGS</code>), so every setting can be
+bound from every source in every scope at once and none is refused for
+want of room. Text values share an arena of
+<code>D_CFG_OPTION_ENV_DJIN_TEXT</code> bytes, 256 by default, which
+compacts when it fills; a module whose text settings want more names its
+own with <code>D_OPTION_ENV_DJIN_DEFINE_TEXT</code>.</p></li>
+<li><p><strong>Ids at the djin's depth now</strong>:
+<code>D_OPTION_ENV_DJIN_VAR</code> and
+<code>D_OPTION_ENV_DJIN_SCOPE</code> read the djin's depth when they
+are used, so they hold before and after the registry adds it.</p></li>
+</ul>
+<p>The rows are the storage's from the start rather than declared one
+by one, so nothing checks them when the program runs.
+<code>d_option_env_verify</code> checks a frame as declaring it would
+have: each row well formed, no name twice, each scope an identifier and
+none twice, and no environment name made twice (option_env's decision
+47). <strong>A module's suite asks it of its djin</strong>:</p>
+<pre><code>D_TEST_CHECK(suite, d_option_env_verify(d_db_djin()).is_ok);</code></pre>
 <h2 id="a-modules-checklist">A module's checklist</h2>
 <ol type="1">
 <li>The knob, in its cfg header, with its validation.</li>
@@ -531,11 +606,14 @@ unbuilt values.</li>
 <li>One line of help in the row: desc and <code>--help</code> render
 it.</li>
 <li>The djin: static, named after the module's slug, and
-<code>d_&lt;module&gt;_register(registry)</code>.</li>
+<code>d_&lt;module&gt;_register(registry)</code>; from 12-09, made from
+the module's tables with <code>D_OPTION_ENV_DJIN_DECLARE</code> and
+<code>_DEFINE</code> (5).</li>
 <li>A hot path reads through a cache.</li>
 <li>Tests: the default from the knob (a build with <code>-D</code>),
-each source, the standing, a forced value, a misspelling's
-suggestion.</li>
+each source, the standing, a forced value, a misspelling's suggestion;
+for a djin made from tables, <code>d_option_env_verify</code> of
+it.</li>
 </ol>
 <h2 id="agreed-on-friday-11-13">Agreed on Friday 11-13</h2>
 <p>Each point says which module agreed to it: the CLI kit on 11-10,

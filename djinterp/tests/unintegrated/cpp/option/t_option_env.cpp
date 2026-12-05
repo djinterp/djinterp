@@ -8,6 +8,8 @@
 * child, which lets go of its parent when it goes, and DOptionEnvOverride:
 * forced over every other source, given back in order, the frame's own
 * OVERRIDE binding restored, a scoped one, one that fails changing nothing.
+* And a module's djin declared from its tables, with a capped bool's row, as
+* a C++ unit that includes the module's header sees them.
 * A standalone program, as the other tests not yet in DTest are: it prints a
 * line per group and one per failed check, ends with "N checks, M failed",
 * and exits 0 only when nothing failed.
@@ -16,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/option/t_option_env.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -26,6 +28,22 @@
 #include "../../../../inc/djinterp/cpp/option/option_env.hpp"  // the C++ face
 
 #if RE_STD_HAS_INT64
+
+
+// D_TESTS_DJIN_CAP
+//   constant: the knob of the tables' capped bool: its thing left out.
+#define D_TESTS_DJIN_CAP  0
+
+// D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES
+//   tables: a module's settings and scopes.
+#define D_TESTS_DJIN_SETTINGS(X, m)                                            \
+    X(m, depth, D_OPTION_ENV_INT("depth", 3, "how deep"))                      \
+    X(m, capped,                                                               \
+      D_OPTION_ENV_BOOL_CAP_KNOB("capped", D_TESTS_DJIN_CAP, "left out"))
+#define D_TESTS_DJIN_SCOPES(X, m)                                              \
+    X(m, log)
+
+D_OPTION_ENV_DJIN_DECLARE(tcpp, D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES);
 
 
 // D_TESTS_OPTION_ENV_CHECK
@@ -450,6 +468,29 @@ void checked()
     return;
 }
 
+// declared
+//   function: a module's djin declared from its tables, and a capped bool's
+// row, compiled as C++.
+void declared()
+{
+    static const struct dj_option_env_var capped =
+        D_OPTION_ENV_BOOL_CAP_KNOB("capped", D_TESTS_DJIN_CAP, "left out");
+
+    std::printf("  a djin declared from its tables\n");
+
+    D_TESTS_OPTION_ENV_CHECK( (d_tcpp_settings == 2) &&
+                              (d_tcpp_setting_capped == 1) &&
+                              (d_tcpp_scopes == 1) &&
+                              (d_tcpp_scope_log == 0) );
+    D_TESTS_OPTION_ENV_CHECK( (capped.unbuilt == d_option_env_true) &&
+                              (capped.unbuilt_count == 1u) &&
+                              (capped.integer == 0) &&
+                              (std::strcmp(capped.knob,
+                                           "D_TESTS_DJIN_CAP") == 0) );
+
+    return;
+}
+
 }  // namespace
 
 
@@ -465,6 +506,7 @@ int main()
     named();
     quoted();
     checked();
+    declared();
 
     std::printf("%lu checks, %lu failed\n", g_checks, g_failures);
 

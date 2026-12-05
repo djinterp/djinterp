@@ -9,20 +9,23 @@
 * environment and the command line - of the variables it declares itself.
 * Its storage is static, sized here, so a build that never uses the registry
 * pays for it only if it links option_env_registry.c. A djin's own frame is
-* its module's, sized by the module's configuration.
+* its module's, sized by the module's configuration, or, for a djin made
+* from a table (D_OPTION_ENV_DJIN_DEFINE), by its table and the text room
+* here.
 *   targets:  c/option/option_env_registry.h ->
 *                 D_CFG_OPTION_ENV_REGISTRY_BINDINGS,
 *                 D_CFG_OPTION_ENV_REGISTRY_VARIABLES,
 *                 D_CFG_OPTION_ENV_REGISTRY_TEXT,
 *                 D_CFG_OPTION_ENV_REGISTRY_DJINS
-*             c/option/option_env.h -> D_CFG_OPTION_ENV_IMPORT_REPORT
+*             c/option/option_env.h -> D_CFG_OPTION_ENV_IMPORT_REPORT,
+*                 D_CFG_OPTION_ENV_DJIN_TEXT
 *   requires: cfg_common.h
 *
 *
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -37,6 +40,11 @@ TABLE OF CONTENTS
          4.  D_CFG_OPTION_ENV_REGISTRY_DJINS
     2.  Importing
          1.  D_CFG_OPTION_ENV_IMPORT_REPORT
+         2.  D_CFG_OPTION_ENV_SCOPED_IMPORT
+         3.  D_CFG_OPTION_ENV_GETENV
+         4.  D_CFG_OPTION_ENV_VALUE_MAX
+    3.  A djin made from a table
+         1.  D_CFG_OPTION_ENV_DJIN_TEXT
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -138,6 +146,21 @@ TABLE OF CONTENTS
 #endif  // D_CFG_OPTION_ENV_VALUE_MAX
 
 
+// 1.3    A djin made from a table
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_CFG_OPTION_ENV_DJIN_TEXT
+//   configuration: the bytes of text arena each djin made by
+// D_OPTION_ENV_DJIN_DEFINE keeps for its text settings' values, which it
+// compacts when it fills; its bindings are counted from its table, one a
+// source a scope a setting, and need no knob. A module whose text settings
+// want more names its own with D_OPTION_ENV_DJIN_DEFINE_TEXT. 256 by
+// default.
+#ifndef D_CFG_OPTION_ENV_DJIN_TEXT
+    #define D_CFG_OPTION_ENV_DJIN_TEXT 256
+#endif  // D_CFG_OPTION_ENV_DJIN_TEXT
+
+
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
@@ -164,6 +187,10 @@ TABLE OF CONTENTS
 
 #if (D_CFG_NORM(D_CFG_OPTION_ENV_VALUE_MAX) < 2)
     #error "D_CFG_OPTION_ENV_VALUE_MAX must be at least 2: a byte and its NUL"
+#endif
+
+#if (D_CFG_NORM(D_CFG_OPTION_ENV_DJIN_TEXT) < 0)
+    #error "D_CFG_OPTION_ENV_DJIN_TEXT must not be negative"
 #endif
 
 

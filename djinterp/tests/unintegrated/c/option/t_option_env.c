@@ -3,7 +3,8 @@
 *
 *   The machine environment's C harness (c/option/option_env.h): declaring,
 * reading defaults, binding by value and by text, scopes, parent frames,
-* scripts, getenv, writing values back as text, and the two compactions. A
+* scripts, getenv, writing values back as text, the two compactions, and a
+* module's djin made from its tables, with a bool its build caps. A
 * standalone program, as the other tests not yet in DTest are: it prints a
 * line per group and one per failed check, ends with "N checks, M failed",
 * and exits 0 only when nothing failed.
@@ -21,7 +22,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -3170,6 +3171,237 @@ d_tests_option_env_reasons(void)
     return;
 }
 
+// D_TESTS_DJIN_CAP_OFF, D_TESTS_DJIN_CAP_ON
+//   constants: the knobs of the test djin's two capped bools: one whose
+// thing the build leaves out, one it builds.
+#define D_TESTS_DJIN_CAP_OFF  0
+#define D_TESTS_DJIN_CAP_ON   1
+
+// D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES
+//   tables: a module's settings, one of each kind the room must hold and
+// both capped bools, and its two scopes.
+#define D_TESTS_DJIN_SETTINGS(X, m)                                            \
+    X(m, depth, D_OPTION_ENV_INT_RANGE("depth", 3, 0, 9, "how deep"))          \
+    X(m, color, D_OPTION_ENV_BOOL("color", true, "in colour"))                 \
+    X(m, label, D_OPTION_ENV_TEXT("label", "plain", "a label"))                \
+    X(m, capped_off,                                                           \
+      D_OPTION_ENV_BOOL_CAP_KNOB("capped_off", D_TESTS_DJIN_CAP_OFF,           \
+                                 "left out of the build"))                     \
+    X(m, capped_on,                                                            \
+      D_OPTION_ENV_BOOL_CAP_KNOB("capped_on", D_TESTS_DJIN_CAP_ON,             \
+                                 "built"))
+#define D_TESTS_DJIN_SCOPES(X, m)                                              \
+    X(m, log)                                                                  \
+    X(m, net)
+
+// D_TESTS_DJIN_PLAIN, D_TESTS_DJIN_NONE, D_TESTS_DJIN_DOTTED,
+// D_TESTS_DJIN_TWICE, D_TESTS_DJIN_ODD
+//   tables: one setting; no scope; a row whose name is not an identifier;
+// one name twice; a capped bool whose default is its unbuilt true.
+#define D_TESTS_DJIN_PLAIN(X, m)                                               \
+    X(m, width, D_OPTION_ENV_INT("width", 8, "columns"))
+#define D_TESTS_DJIN_NONE(X, m)
+#define D_TESTS_DJIN_DOTTED(X, m)                                              \
+    X(m, dotted, D_OPTION_ENV_BOOL("a.b", false, "dotted"))
+#define D_TESTS_DJIN_TWICE(X, m)                                               \
+    X(m, first, D_OPTION_ENV_INT("same", 1, "first"))                          \
+    X(m, second, D_OPTION_ENV_INT("same", 2, "second"))
+#define D_TESTS_DJIN_ODD(X, m)                                                 \
+    X(m, odd,                                                                  \
+      D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, "odd", NULL, 0u,                \
+                       d_option_env_true, 1u, NULL, 1, INT64_MIN, INT64_MAX,   \
+                       0.0, NULL, NULL, "true by default, true not built"))
+
+D_OPTION_ENV_DJIN_DECLARE(tdjin, D_TESTS_DJIN_SETTINGS, D_TESTS_DJIN_SCOPES);
+D_OPTION_ENV_DJIN_DEFINE(tdjin, "tdjin", D_TESTS_DJIN_SETTINGS,
+                         D_TESTS_DJIN_SCOPES)
+D_OPTION_ENV_DJIN_DECLARE(tplain, D_TESTS_DJIN_PLAIN, D_TESTS_DJIN_NONE);
+D_OPTION_ENV_DJIN_DEFINE_TEXT(tplain, "tplain", D_TESTS_DJIN_PLAIN,
+                              D_TESTS_DJIN_NONE, 0)
+D_OPTION_ENV_DJIN_DECLARE(tdotted, D_TESTS_DJIN_DOTTED, D_TESTS_DJIN_NONE);
+D_OPTION_ENV_DJIN_DEFINE(tdotted, "tdotted", D_TESTS_DJIN_DOTTED,
+                         D_TESTS_DJIN_NONE)
+D_OPTION_ENV_DJIN_DECLARE(ttwice, D_TESTS_DJIN_TWICE, D_TESTS_DJIN_NONE);
+D_OPTION_ENV_DJIN_DEFINE(ttwice, "ttwice", D_TESTS_DJIN_TWICE,
+                         D_TESTS_DJIN_NONE)
+D_OPTION_ENV_DJIN_DECLARE(todd, D_TESTS_DJIN_ODD, D_TESTS_DJIN_NONE);
+D_OPTION_ENV_DJIN_DEFINE(todd, "todd", D_TESTS_DJIN_ODD, D_TESTS_DJIN_NONE)
+
+// dj_tests_djin_root
+//   struct: a root frame's storage, to set a djin one deeper.
+D_OPTION_ENV_DECLARE(dj_tests_djin_root, 4u, 1u, 16u);
+
+/*
+d_tests_option_env_djin_room
+  Binds every setting of the test djin from every source in every scope at
+once; how many were taken.
+*/
+static size_t
+d_tests_option_env_djin_room(
+    struct dj_option_env* _env
+)
+{
+    static const char* const values[5] =
+    {
+        "4", "false", "x", "false", "true"
+    };
+    static const char* const scopes[3] = { NULL, "log", "net" };
+    char   text[64];
+    size_t bound = 0u;
+
+    for (size_t s = 0u; s < 3u; ++s)
+    {
+        for (int32_t source = D_OPTION_ENV_SOURCE_PROGRAM;
+             source <= D_OPTION_ENV_SOURCE_OVERRIDE;
+             ++source)
+        {
+            for (uint32_t v = 0u; v < (uint32_t)d_tdjin_settings; ++v)
+            {
+                (void)snprintf(text, sizeof(text), "%s%s%s=%s",
+                               (scopes[s] != NULL) ? scopes[s] : "",
+                               (scopes[s] != NULL) ? "." : "",
+                               _env->vars[v]->name, values[v]);
+                bound += d_option_env_put_from(_env, text, source).is_ok
+                             ? 1u : 0u;
+            }
+        }
+    }
+
+    return bound;
+}
+
+/*
+d_tests_option_env_djins
+  A module's djin made from its tables (option_env's decisions 96 and 100),
+and the bool its build caps.
+*/
+static void
+d_tests_option_env_djins(void)
+{
+    struct dj_option_env* const      env = d_tdjin_djin();
+    static struct dj_tests_djin_root room;
+    struct dj_option_env             root;
+
+    printf("  djins made from tables\n");
+
+    // the tables' places and counts, and the djin they make
+    D_TESTS_OPTION_ENV_CHECK( (d_tdjin_settings == 5) &&
+                              (d_tdjin_setting_depth == 0) &&
+                              (d_tdjin_setting_capped_on == 4) &&
+                              (d_tdjin_scopes == 2) &&
+                              (d_tdjin_scope_net == 1) );
+    D_TESTS_OPTION_ENV_CHECK( (strcmp(env->name, "tdjin") == 0) &&
+                              (d_option_env_var_count(env) == 5u) );
+    D_TESTS_OPTION_ENV_CHECK(strcmp(d_option_env_scope_name(
+                                        env,
+                                        D_OPTION_ENV_DJIN_SCOPE(tdjin, net)),
+                                    "net") == 0);
+    D_TESTS_OPTION_ENV_CHECK(env->set.capacity ==
+                             D_OPTION_ENV_DJIN_BINDINGS(5, 2));
+    D_TESTS_OPTION_ENV_CHECK(env->text_capacity ==
+                             (size_t)D_CFG_OPTION_ENV_DJIN_TEXT);
+    D_TESTS_OPTION_ENV_CHECK( (d_tplain_scopes == 0) &&
+                              (d_tplain_djin()->scope_count == 0u) &&
+                              (d_tplain_djin()->text_capacity == 1u) );
+
+    // verified as declaring would: each malformed table refused
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_verify(env).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_verify(d_tplain_djin()).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(d_option_env_verify(d_tdotted_djin())) ==
+        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(d_option_env_verify(d_ttwice_djin())) ==
+        (int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(d_option_env_verify(d_todd_djin())) ==
+        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(d_option_env_verify(NULL)) ==
+        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
+
+    // the defaults, through the ids
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_int(env, D_OPTION_ENV_GLOBAL,
+                         D_OPTION_ENV_DJIN_VAR(tdjin, depth)) == 3);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_bool(env, D_OPTION_ENV_DJIN_SCOPE(tdjin, log),
+                          D_OPTION_ENV_DJIN_VAR(tdjin, color)));
+    D_TESTS_OPTION_ENV_CHECK(
+        strcmp(d_option_env_text(env, D_OPTION_ENV_GLOBAL,
+                                 D_OPTION_ENV_DJIN_VAR(tdjin, label)),
+               "plain") == 0);
+    D_TESTS_OPTION_ENV_CHECK(
+        !d_option_env_bool(env, D_OPTION_ENV_GLOBAL,
+                           D_OPTION_ENV_DJIN_VAR(tdjin, capped_off)) &&
+        d_option_env_bool(env, D_OPTION_ENV_GLOBAL,
+                          D_OPTION_ENV_DJIN_VAR(tdjin, capped_on)));
+
+    // a scope's binding by its name, the scope beside it untouched
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_put(env, "log.depth=5").is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        (d_option_env_int(env, D_OPTION_ENV_DJIN_SCOPE(tdjin, log),
+                          D_OPTION_ENV_DJIN_VAR(tdjin, depth)) == 5) &&
+        (d_option_env_int(env, D_OPTION_ENV_DJIN_SCOPE(tdjin, net),
+                          D_OPTION_ENV_DJIN_VAR(tdjin, depth)) == 3));
+
+    // the room the tables count: every setting, source and scope at once
+    d_option_env_clear(env);
+    D_TESTS_OPTION_ENV_CHECK(d_tests_option_env_djin_room(env) == 75u);
+    D_TESTS_OPTION_ENV_CHECK(env->set.count == env->set.capacity);
+
+    // a bool the build leaves out: false taken, true refused as not built,
+    // by text from any source and by value; one the build has takes true
+    d_option_env_clear(env);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_put_from(env, "capped_off=false",
+                              D_OPTION_ENV_SOURCE_FILE).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(
+            d_option_env_put_from(env, "capped_off=true",
+                                  D_OPTION_ENV_SOURCE_COMMAND_LINE)) ==
+        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(
+            d_option_env_put_from(env, "log.capped_off=yes",
+                                  D_OPTION_ENV_SOURCE_OVERRIDE)) ==
+        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_reason_of(env, D_OPTION_ENV_GLOBAL,
+                               D_OPTION_ENV_DJIN_VAR(tdjin, capped_off),
+                               D_OPTION_ENV_SOURCE_COMMAND_LINE, "true", 4u,
+                               (int32_t)D_OPTION_STATUS_POLICY_REJECTED) ==
+        (int32_t)D_OPTION_ENV_REASON_UNBUILT);
+    D_TESTS_OPTION_ENV_CHECK(
+        D_TESTS_OPTION_ENV_STATUS(
+            d_option_env_set_bool(env, D_OPTION_ENV_GLOBAL,
+                                  D_OPTION_ENV_DJIN_VAR(tdjin, capped_off),
+                                  true)) ==
+        (int32_t)D_OPTION_STATUS_POLICY_REJECTED);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_set_bool(env, D_OPTION_ENV_GLOBAL,
+                              D_OPTION_ENV_DJIN_VAR(tdjin, capped_off),
+                              false).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        !d_option_env_bool(env, D_OPTION_ENV_DJIN_SCOPE(tdjin, log),
+                           D_OPTION_ENV_DJIN_VAR(tdjin, capped_off)));
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_put_from(env, "capped_on=true",
+                              D_OPTION_ENV_SOURCE_FILE).is_ok);
+
+    // one deeper, under a parent, as the registry sets it: the ids follow
+    D_TESTS_OPTION_ENV_CHECK(D_OPTION_ENV_VIEW(&root, room).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_set_parent(env, &root).is_ok);
+    D_TESTS_OPTION_ENV_CHECK(env->depth == 1u);
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_put(env, "net.depth=7").is_ok);
+    D_TESTS_OPTION_ENV_CHECK(
+        d_option_env_int(env, D_OPTION_ENV_DJIN_SCOPE(tdjin, net),
+                         D_OPTION_ENV_DJIN_VAR(tdjin, depth)) == 7);
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_set_parent(env, NULL).is_ok);
+
+    return;
+}
+
 /*
 main
   Every group, then the count.
@@ -3203,6 +3435,7 @@ main(void)
     d_tests_option_env_reasons();
     d_tests_option_env_suggestions();
     d_tests_option_env_hot_path();
+    d_tests_option_env_djins();
     d_tests_option_env_random();
 
     printf("%lu checks, %lu failed\n",

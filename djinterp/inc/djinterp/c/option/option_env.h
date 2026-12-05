@@ -41,6 +41,10 @@
 * are applied cannot change the outcome, and removing one source's binding
 * gives back the next one's.
 *
+*   A MODULE MAKES ITS DJIN FROM TABLES. A module with settings of its own
+* writes them as two tables, its settings' rows and its scopes, and two
+* lines make its djin from them, sized by them (2.5).
+*
 *   EVERY CHANGE BUMPS A GENERATION. A machine that compiled something from
 * its variables, or caches one on a hot path (dj_option_env_cache), keeps
 * d_option_env_generation and reads again when it moves, which covers the
@@ -56,7 +60,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -68,6 +72,7 @@ TABLE OF CONTENTS
          1.  dj_option_env_kind
          2.  dj_option_env_name
          3.  dj_option_env_var
+         4.  d_option_env_true
     2.  Declaring a variable
          1.  D_OPTION_ENV_ROW
          2.  D_OPTION_ENV_BOOL
@@ -89,6 +94,7 @@ TABLE OF CONTENTS
          5.  D_OPTION_ENV_FLAGS_KNOB
          6.  D_OPTION_ENV_INT_RANGE_KNOB_NAMED
          7.  D_OPTION_ENV_TEXT_KNOB
+         8.  D_OPTION_ENV_BOOL_CAP_KNOB
 2.  FRAMES
     ------
     1.  The frame
@@ -109,6 +115,14 @@ TABLE OF CONTENTS
          2.  D_OPTION_ENV_STORAGE_INIT
          3.  D_OPTION_ENV_VIEW
     4.  Setting up
+    5.  A module's own djin
+         1.  D_OPTION_ENV_DJIN_SOURCES
+         2.  D_OPTION_ENV_DJIN_BINDINGS
+         3.  D_OPTION_ENV_DJIN_DECLARE
+         4.  D_OPTION_ENV_DJIN_DEFINE
+         5.  D_OPTION_ENV_DJIN_DEFINE_TEXT
+         6.  D_OPTION_ENV_DJIN_VAR
+         7.  D_OPTION_ENV_DJIN_SCOPE
 3.  VARIABLES AT RUN TIME
     ---------------------
     1.  Finding
@@ -222,6 +236,15 @@ struct dj_option_env_var
                                                      // D_OPTION_ENV_REFUSES
                                                      // bits; 0 for none
 };
+
+// 1.1.4
+// d_option_env_true
+//   variable: the one name "true", of value 1: the value a bool's row lists
+// as not built where the build leaves its thing out
+// (D_OPTION_ENV_BOOL_CAP_KNOB). A bool's row that lists it refuses true,
+// from every source, as POLICY_REJECTED, its reason
+// D_OPTION_ENV_REASON_UNBUILT.
+extern const struct dj_option_env_name d_option_env_true[1];
 
 // 1.2    Declaring a variable
 //------------------------------------------------------------------------------
@@ -413,6 +436,18 @@ struct dj_option_env_var
 #define D_OPTION_ENV_TEXT_KNOB(name, knob, help)                               \
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT, name, NULL, 0u, NULL, 0u, knob,   \
                      0, INT64_MIN, INT64_MAX, 0.0, NULL, #knob, help)
+
+// 1.3.8
+// D_OPTION_ENV_BOOL_CAP_KNOB
+//   macro: a bool variable whose knob is its default and its ceiling: where
+// the knob is 1 it is a D_OPTION_ENV_BOOL_KNOB; where it is 0 the build
+// leaves its thing out, so false is taken and true is refused from every
+// source, as not built (d_option_env_true), rather than taken and ignored.
+#define D_OPTION_ENV_BOOL_CAP_KNOB(name, knob, help)                           \
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, name, NULL, 0u,                   \
+                     d_option_env_true, ((knob) != 0) ? 0u : 1u, NULL,         \
+                     ((knob) != 0) ? 1 : 0, INT64_MIN, INT64_MAX, 0.0, NULL,   \
+                     #knob, help)
 
 
 //==============================================================================
@@ -717,6 +752,23 @@ struct dj_option_result d_option_env_set_name(
                             const char*           _name);
 
 /**
+ * @brief Checks a frame's own declarations and scopes as declaring them
+ *        would: each row well formed, no name or alias twice, each scope's
+ *        name an identifier and none twice, and, with scoped imports, no
+ *        environment name made twice (option_env's decision 47). For a
+ *        frame whose storage took its rows without declaring them, as a
+ *        djin made by D_OPTION_ENV_DJIN_DEFINE does: a module's suite asks
+ *        it of its djin.
+ *
+ * @param[in] _env  the frame.
+ * @return D_OPTION_STATUS_OK; INVALID_ARGUMENT for a null frame, a row
+ *         d_option_env_declare would refuse as malformed, or a scope's name
+ *         that is not an identifier; KEY_DUPLICATE for a name twice.
+ */
+struct dj_option_result d_option_env_verify(
+                            const struct dj_option_env* _env);
+
+/**
  * @brief Removes every binding of a frame, from every source: each variable
  *        reads its parent's value, or its default, again.
  *
@@ -736,6 +788,179 @@ const struct dj_option_env*
 const char* d_option_env_kind_name(int32_t _kind);
 // the source's name, "command line" say; "unknown" for a value that is none
 const char* d_option_env_source_name(int32_t _source);
+
+
+// 2.5    A module's own djin
+//------------------------------------------------------------------------------
+//   A module with settings of its own makes its djin from two tables
+// (option_env's decisions 96 and 100): its settings, rows X(m, id, row),
+// `row` one of 1.2's and 1.3's rows named as the setting is within its
+// scope, and `id` that name as an identifier; and its scopes, rows
+// X(m, scope), each an identifier, the table empty for none. Its header
+// declares the djin, its unit defines it, and its registration adds it:
+//     #define D_DB_SETTINGS(X, m)
+//         X(m, vendor_message,
+//           D_OPTION_ENV_BOOL_CAP_KNOB("vendor_message",
+//                                      D_CFG_DB_LOG_VENDOR_MESSAGE,
+//                                      "a vendor's message in records"))
+//     #define D_DB_SETTINGS_SCOPES(X, m)  X(m, log)
+//
+//     D_OPTION_ENV_DJIN_DECLARE(db, D_DB_SETTINGS, D_DB_SETTINGS_SCOPES);
+//     D_OPTION_ENV_DJIN_DEFINE(db, "db", D_DB_SETTINGS, D_DB_SETTINGS_SCOPES)
+//
+//     d_option_env_registry_add(d_option_env_registry(), d_db_djin());
+//     d_option_env_bool(d_db_djin(), D_OPTION_ENV_DJIN_SCOPE(db, log),
+//                       D_OPTION_ENV_DJIN_VAR(db, vendor_message));
+// (each table's lines ending in a backslash). The djin is ready before the
+// program runs: its initialiser holds its rows, its scopes and its name.
+// Its room is counted from the tables, a binding a source a scope a
+// setting, so no binding is refused for want of it; its text arena is
+// D_CFG_OPTION_ENV_DJIN_TEXT bytes. Its rows are not declared one by one,
+// so a module's suite asks d_option_env_verify of d_<m>_djin().
+
+// 2.5.1
+// D_OPTION_ENV_DJIN_SOURCES
+//   constant: the sources a binding may come from, PROGRAM to OVERRIDE; a
+// frame keeps one binding of each, a scope and a variable.
+#define D_OPTION_ENV_DJIN_SOURCES  5u
+
+// 2.5.2
+// D_OPTION_ENV_DJIN_BINDINGS
+//   macro: the bindings a djin of `settings` settings and `scopes` scopes
+// can hold at once: one a source, a scope - the global one among them - and
+// a setting.
+#define D_OPTION_ENV_DJIN_BINDINGS(settings,                                   \
+                                   scopes)                                     \
+    ( (uint32_t)(settings) * D_OPTION_ENV_DJIN_SOURCES *                       \
+      ((uint32_t)(scopes) + 1u) )
+
+// D_INTERNAL_OPTION_ENV_DJIN_INDEX, _PLACE, _ROW, _VAR, _NAME
+//   macros: a table's row as a setting's place, a scope's place, a row of
+// the djin's, a pointer to it, and a scope's name.
+#define D_INTERNAL_OPTION_ENV_DJIN_INDEX(m, id, row)  d_##m##_setting_##id,
+#define D_INTERNAL_OPTION_ENV_DJIN_PLACE(m, scope)    d_##m##_scope_##scope,
+#define D_INTERNAL_OPTION_ENV_DJIN_ROW(m, id, row)    row,
+#define D_INTERNAL_OPTION_ENV_DJIN_VAR(m, id, row)                             \
+    &d_internal_##m##_djin_rows[d_##m##_setting_##id],
+#define D_INTERNAL_OPTION_ENV_DJIN_NAME(m, scope)     #scope,
+
+// 2.5.3
+// D_OPTION_ENV_DJIN_DECLARE
+//   macro: in a module's header, ended by a semicolon, from its tables
+// `setting_rows` and `scope_rows`: each setting's place,
+// d_<m>_setting_<id>, and their count, d_<m>_settings; each scope's place,
+// d_<m>_scope_<scope>, from 0, and their count, d_<m>_scopes; and
+// d_<m>_djin, which gives the djin's frame.
+#define D_OPTION_ENV_DJIN_DECLARE(m,                                           \
+                                  setting_rows,                                \
+                                  scope_rows)                                  \
+    enum                                                                       \
+    {                                                                          \
+        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_INDEX, m)                      \
+        d_##m##_settings                                                       \
+    };                                                                         \
+    enum                                                                       \
+    {                                                                          \
+        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_PLACE, m)                        \
+        d_##m##_scopes                                                         \
+    };                                                                         \
+    struct dj_option_env* d_##m##_djin(void)
+
+// 2.5.4
+// D_OPTION_ENV_DJIN_DEFINE
+//   macro: in the module's unit, after its header, with no semicolon after
+// it: the djin named `djin_name`, an identifier, from the tables
+// `setting_rows` and `scope_rows`, with D_CFG_OPTION_ENV_DJIN_TEXT bytes of
+// text arena (D_OPTION_ENV_DJIN_DEFINE_TEXT). Its initialiser names its
+// fields, as C99 does: a C unit's.
+#define D_OPTION_ENV_DJIN_DEFINE(m,                                            \
+                                 djin_name,                                    \
+                                 setting_rows,                                 \
+                                 scope_rows)                                   \
+    D_OPTION_ENV_DJIN_DEFINE_TEXT(m, djin_name, setting_rows, scope_rows,      \
+                                  D_CFG_OPTION_ENV_DJIN_TEXT)
+
+// 2.5.5
+// D_OPTION_ENV_DJIN_DEFINE_TEXT
+//   macro: D_OPTION_ENV_DJIN_DEFINE with `text_room` bytes of text arena:
+// the rows and the scopes' names as constant tables, the storage sized by
+// them, the djin declared by its initialiser, and d_<m>_djin.
+#define D_OPTION_ENV_DJIN_DEFINE_TEXT(m,                                       \
+                                      djin_name,                               \
+                                      setting_rows,                            \
+                                      scope_rows,                              \
+                                      text_room)                               \
+    D_STATIC_ASSERT(d_##m##_settings > 0,                                      \
+                    "a djin made from a table has a setting at least");        \
+    static const struct dj_option_env_var d_internal_##m##_djin_rows[] =       \
+    {                                                                          \
+        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_ROW, m)                        \
+    };                                                                         \
+    static const char* const d_internal_##m##_djin_scopes[] =                  \
+    {                                                                          \
+        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_NAME, m)                         \
+        NULL                                                                   \
+    };                                                                         \
+    D_OPTION_ENV_DECLARE(dj_internal_##m##_djin_room,                          \
+                         D_OPTION_ENV_DJIN_BINDINGS(d_##m##_settings,          \
+                                                    d_##m##_scopes),           \
+                         d_##m##_settings,                                     \
+                         (text_room));                                         \
+    static struct dj_internal_##m##_djin                                       \
+    {                                                                          \
+        struct dj_option_env               frame;                              \
+        struct dj_internal_##m##_djin_room room;                               \
+    } d_internal_##m##_djin =                                                  \
+    {                                                                          \
+        .frame =                                                               \
+        {                                                                      \
+            .set =                                                             \
+            {                                                                  \
+                .options        = d_internal_##m##_djin.room.option_block,     \
+                .values         = (unsigned char*)                             \
+                                      d_internal_##m##_djin.room.value_block,  \
+                .count          = 0u,                                          \
+                .capacity       = D_OPTION_ENV_DJIN_BINDINGS(                  \
+                                      d_##m##_settings, d_##m##_scopes),       \
+                .value_used     = 0u,                                          \
+                .value_capacity = (uint32_t)sizeof(                            \
+                                      d_internal_##m##_djin.room.value_block)  \
+            },                                                                 \
+            .vars          = d_internal_##m##_djin.room.var_block,             \
+            .scopes        = d_internal_##m##_djin_scopes,                     \
+            .name          = (djin_name),                                      \
+            .text          = d_internal_##m##_djin.room.text_block,            \
+            .text_capacity = sizeof(d_internal_##m##_djin.room.text_block),    \
+            .var_count     = (uint32_t)d_##m##_settings,                       \
+            .var_capacity  = (uint32_t)d_##m##_settings,                       \
+            .scope_count   = (uint32_t)d_##m##_scopes                          \
+        },                                                                     \
+        .room =                                                                \
+        {                                                                      \
+            .var_block = { setting_rows(D_INTERNAL_OPTION_ENV_DJIN_VAR, m) }   \
+        }                                                                      \
+    };                                                                         \
+    struct dj_option_env*                                                      \
+    d_##m##_djin(void)                                                         \
+    {                                                                          \
+        return &d_internal_##m##_djin.frame;                                   \
+    }
+
+// 2.5.6
+// D_OPTION_ENV_DJIN_VAR
+//   macro: a setting's id in its djin, by its `id`, at the djin's depth now:
+// a djin the registry adds is one deeper than it was.
+#define D_OPTION_ENV_DJIN_VAR(m,                                               \
+                              id)                                              \
+    D_OPTION_ENV_ID(d_##m##_djin()->depth, d_##m##_setting_##id)
+
+// 2.5.7
+// D_OPTION_ENV_DJIN_SCOPE
+//   macro: a scope's id in its djin, by its name, at the djin's depth now.
+#define D_OPTION_ENV_DJIN_SCOPE(m,                                             \
+                                scope)                                         \
+    D_OPTION_ENV_ID(d_##m##_djin()->depth,                                     \
+                    (uint32_t)d_##m##_scope_##scope + 1u)
 
 
 //==============================================================================
