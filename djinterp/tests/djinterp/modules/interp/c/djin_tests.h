@@ -3,7 +3,8 @@
 *
 *   The suite of modules/interp/djin.h, on DTest's C face: the set's checks
 * of a djin's record, its registration of the djin's settings in a registry
-* of the suite's own, and the text the program's `list` and `describe` write.
+* of the suite's own, the text the program's `list` and `describe` write, and
+* the call record a command runs through.
 * Each test makes its own registry and frames (djin_tests_set.c), so no test
 * sees another's djins.
 *
@@ -11,7 +12,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_INTERP_DJIN_TESTS_H
@@ -75,6 +76,24 @@ bool d_tests_djin_write_refused(
 
 // II.  aggregation function
 bool d_tests_djin_text_all(
+    struct dj_test_suite* _suite
+);
+
+
+/******************************************************************************
+ * III. THE CALL
+ *****************************************************************************/
+
+bool d_tests_djin_call_record(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_djin_call_run(
+    struct dj_test_suite* _suite
+);
+
+// III. aggregation function
+bool d_tests_djin_call_all(
     struct dj_test_suite* _suite
 );
 

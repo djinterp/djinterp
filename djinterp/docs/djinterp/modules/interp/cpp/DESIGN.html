@@ -845,14 +845,21 @@ the settings are its frame:</p>
 <code>d_option_env_registry_add</code> at start, before the program has
 threads.</li>
 </ul></li>
-<li><p><strong><code>dj_djin_call</code></strong> carries:</p>
+<li><p><strong><code>dj_djin_call</code></strong> carries, in
+<code>djin.h</code> (1.3, 12-04), growing by its <code>size</code>:</p>
 <ul>
 <li>the program, for reports, <code>-q</code> and <code>-v</code>;</li>
-<li>the command reached;</li>
-<li>the input value, and a place for the output value;</li>
-<li>the status.</li>
+<li>the djin and the command reached, and the parse's command, with the
+options and operands the command's <code>define</code> added;</li>
+<li>standard output, watched, and standard error;</li>
+<li>the input value, null for none, and the program's output value,
+nothing when the call is made: a command that leaves it nothing comes to
+the text it wrote.</li>
 </ul>
-<p>Its exact shape follows the tagged value's header (12-04).</p></li>
+<p>The values are tagged values (<code>c/util/dvalue.h</code>). The
+status is what <code>run</code> returns: 0 done and yes, 1 done and no,
+2 trouble. Defining the record moved no ABI: before it, it was declared
+and not defined.</p></li>
 </ul>
 <p><strong>The set</strong> (<code>modules/interp/c/djin.h</code>, in
 the tree since 11-11). A program keeps its djins in a

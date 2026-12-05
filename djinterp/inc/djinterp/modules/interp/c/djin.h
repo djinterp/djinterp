@@ -18,8 +18,11 @@
 *     d_djin_set_init(&djins, room, 16, d_option_env_registry(), reserved);
 *     d_djin_register(&djins, &my_djin);
 *     d_djin_write_list(&djins, sink);
-*   A djin's command runs through a call record, dj_djin_call, whose shape
-* follows the tagged value's header; it is declared here and defined there.
+*   A djin's command runs through a call record, dj_djin_call, which the
+* program fills and gives the command's `run`: the program, the djin and the
+* command the parse reached, the parse's command, the output and error, and
+* the value the command is given and the one it comes to, both tagged values
+* (c/util/dvalue.h). The status is what `run` returns.
 *
 *   The set is written by one thread at a time: register before the program
 * starts its threads. On the option core's 64-bit floor, as option_env.h is.
@@ -45,7 +48,7 @@
 * path:      /inc/djinterp/modules/interp/c/djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -55,7 +58,8 @@ TABLE OF CONTENTS
     -----------
     1.  dj_djin_command
     2.  dj_djin
-    3.  D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
+    3.  dj_djin_call
+    4.  D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
 2.  THE SET
     -------
     1.  dj_djin_status
@@ -86,11 +90,12 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// the kit's program, the argument parser's command, a command's call, which
-// the tagged value's header defines, and desc's sink
+// the kit's program, the argument parser's command, a command's call
+// (1.3), the tagged value (c/util/dvalue.h), and desc's sink
 struct dj_cli_program;
 struct dj_arg_command;
 struct dj_djin_call;
+struct dj_value;
 struct dj_desc_sink;
 
 
@@ -140,12 +145,45 @@ struct dj_djin
 };
 
 // 1.3
+// dj_djin_call
+//   struct: a command's call (DESIGN.html, 6.2), which the program fills and
+// gives the command's `run`, and which `run` leaves what it came to in. The
+// program, for its reports and its -q and -v; the djin and its command that
+// the parse reached; the parse's command, which holds the options and
+// operands the command's `define` added, as the parse left them; the sinks
+// the command's text goes to, standard output watched (cli_program.h,
+// d_cli_program_watched), so that a write it refuses is said as help says
+// it, and standard error; and two tagged values. `input` is the value the
+// command is given, or null for none, as on the command line, where its
+// input is its operands and standard input. `output` is a value the program
+// owns, nothing when the call is made: the command may set it, and a
+// command that leaves it nothing comes to the text it wrote, which a
+// pipeline's next stage takes as text. The status is what `run` returns, as
+// a kit command's is: 0 done and yes, 1 done and no, 2 trouble.
+//   The record grows by `size`, as the others do: a member joins at its
+// end, and a command reads one only where `size` covers it.
+struct dj_djin_call
+{
+    uint32_t                      size;     // sizeof(struct dj_djin_call)
+    struct dj_cli_program*        program;  // for reports, -q and -v
+    const struct dj_djin*         djin;     // the djin reached
+    const struct dj_djin_command* command;  // its command reached
+    struct dj_arg_command*        parsed;   // the parse's command
+    struct dj_pack_sink           out;      // standard output, watched
+    struct dj_pack_sink           err;      // standard error
+    const struct dj_value*        input;    // the value given, or null
+    struct dj_value*              output;   // the value it comes to
+};
+
+// 1.4
 // D_DJIN_ABI, D_DJIN_COMMAND, D_DJIN
 //   the records' layout version, which d_djin_register checks, and brace
 // initialisers for the two records, for a constant table (C++98 cannot
 // build them member by member). The version moves at any change a record
 // built before it would no longer fit: 2 since `describe` took desc's sink
-// (11-18), where 1 had it take `void*`.
+// (11-18), where 1 had it take `void*`. The call record's definition
+// (12-04) moved nothing: before it the record was declared and not defined,
+// so no command built against 2 could read a member of it.
 #define D_DJIN_ABI 2u
 
 #define D_DJIN_COMMAND(_name, _summary, _define, _run)                       \
