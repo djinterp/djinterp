@@ -9,12 +9,17 @@
 * rather than a comparison against a truth value.
 *     `>` inside a print argument list is redirection, not comparison, so the
 * expression parser carries a flag that stops there.
+*     Every construct is placed as it is read. A node begins at the token it
+* is made at and ends there; a primary and a statement are widened to the
+* first and last tokens they read, and, once the whole program is read, every
+* node to what is beneath it. The scanner gives lines and columns, which an
+* index of where each line begins turns into bytes.
 *
 *
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -24,6 +29,7 @@
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/util/dregex.h"  // d_regex_compile
+#include "../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 
 
 //==============================================================================
@@ -41,6 +47,11 @@
 //   lookahead, needed in exactly one place: `for (` followed by a name is
 //   the membership loop only when `in` comes next, and by then the name has
 //   already been consumed.
+//     The rest places what is read: the byte each line begins at, the bytes
+//   of the lookahead and of the saved token, and where the last token
+//   consumed that is more than a terminator ends - which is where a
+//   construct read up to it ends, its closing parenthesis, bracket or brace
+//   included and the newline or `;` after it not.
 struct dj_internal_parser
 {
     struct dj_awk_lexer*   lexer;
@@ -57,9 +68,27 @@ struct dj_internal_parser
     bool                  failed;
     const char*           origin;
     struct dj_awk_program* program;
+    size_t                source_length;
+    size_t*               line_starts;
+    size_t                line_count;
+    size_t                token_start;
+    size_t                token_end;
+    size_t                saved_start;
+    size_t                saved_end;
+    size_t                content_end;
 };
 
-static char g_error[256];
+// g_error
+//   the last parse's diagnostic, one for each thread: a front end may
+// explain a program on one thread while another runs one, each parse with
+// its own words (2026.12.03). D_THREAD_LOCAL is the framework's, which C99
+// has only as the compiler's own; a compiler with no thread-local storage
+// keeps one for every thread, as before.
+#if D_THREAD_LOCAL_AVAILABLE
+    static D_THREAD_LOCAL char g_error[256];
+#else
+    static char g_error[256];
+#endif
 
 
 static
@@ -76,6 +105,10 @@ struct dj_awk_node* d_internal_unary(
 );
 static
 struct dj_awk_node* d_internal_postfix(
+    struct dj_internal_parser* _p
+);
+static
+struct dj_awk_node* d_internal_primary(
     struct dj_internal_parser* _p
 );
 static
@@ -149,6 +182,40 @@ void d_internal_error(
     d_internal_error_at(_p, _p->token.line, _p->token.column, _message);
 
     return;
+}
+
+
+/*
+d_internal_offset
+  The byte of the source a line and column name.  The scanner counts columns
+in bytes from one and lines from one, at each LF, as the index here does.
+
+Parameter(s):
+  _p:      the parser, holding the index of where each line begins.
+  _line:   the line, from one.
+  _column: the column, from one.
+Return:
+  The offset, never past the end of the source.
+*/
+static
+size_t d_internal_offset(
+    const struct dj_internal_parser* _p,
+    size_t                           _line,
+    size_t                           _column
+)
+{
+    // a place outside what was indexed is the end of the source
+    if ( (_line == 0u)                  ||
+         (_line > _p->line_count)       ||
+         (!_p->line_starts) )
+    {
+        return _p->source_length;
+    }
+
+    const size_t at = _p->line_starts[_line - 1u] +
+                      ((_column > 0u) ? (_column - 1u) : 0u);
+
+    return (at < _p->source_length) ? at : _p->source_length;
 }
 
 
@@ -233,7 +300,14 @@ d_internal_peek_kind(
             return D_AWK_TOK_EOF;
         }
 
-        _p->has_saved = true;
+        // the scanner stopped where the saved token ends
+        _p->has_saved   = true;
+        _p->saved_start = d_internal_offset(_p,
+                                            _p->saved.line,
+                                            _p->saved.column);
+        _p->saved_end   = d_internal_offset(_p,
+                                            d_awk_lexer_line(_p->lexer),
+                                            d_awk_lexer_column(_p->lexer));
     }
 
     return _p->saved.kind;
@@ -249,10 +323,22 @@ void d_internal_advance(
 
     _p->previous = _p->token.kind;
 
+    // what has been read now ends with the token consumed, unless it only
+    // separates statements
+    if ( (!_p->at_end)                                 &&
+         (_p->token.kind != D_AWK_TOK_NEWLINE)         &&
+         (_p->token.kind != D_AWK_TOK_SEMI)            &&
+         (_p->token_end > _p->content_end) )
+    {
+        _p->content_end = _p->token_end;
+    }
+
     // a token already read by the peek is consumed before the scanner is
     if (_p->has_saved)
     {
-        _p->has_saved = false;
+        _p->has_saved   = false;
+        _p->token_start = _p->saved_start;
+        _p->token_end   = _p->saved_end;
 
         // the saved text must be copied, since the buffers are distinct
         if (_p->saved.length >= _p->token_length)
@@ -301,9 +387,17 @@ void d_internal_advance(
         _p->token.kind        = D_AWK_TOK_EOF;
         _p->token.text        = NULL;
         _p->token.length      = 0;
+        _p->token_start       = _p->source_length;
+        _p->token_end         = _p->source_length;
 
         return;
     }
+
+    // the token begins where the scanner says, and ends where it stopped
+    _p->token_start = d_internal_offset(_p, next.line, next.column);
+    _p->token_end   = d_internal_offset(_p,
+                                        d_awk_lexer_line(_p->lexer),
+                                        d_awk_lexer_column(_p->lexer));
 
     // the scanner reuses its scratch buffer, so the text must be copied
     if (next.length >= _p->token_length)
@@ -478,10 +572,109 @@ d_internal_node(
         return NULL;
     }
 
-    node->kind = _kind;
-    node->line = _p->token.line;
+    node->kind   = _kind;
+    node->line   = _p->token.line;
+    node->column = _p->token.column;
+    node->start  = _p->token_start;
+    node->end    = _p->token_end;
 
     return node;
+}
+
+
+/*
+d_internal_place
+  Widens a construct to begin where its first token did and to end with the
+last token of it read: a keyword read before its node was made, and a
+closing parenthesis, bracket or brace read after.
+
+Parameter(s):
+  _p:     the parser.
+  _node:  the construct just read; may be NULL.
+  _start: the byte its first token began at.
+Return:
+  none.
+*/
+static
+void d_internal_place(
+    const struct dj_internal_parser* _p,
+    struct dj_awk_node*              _node,
+    size_t                           _start
+)
+{
+    // a construct that failed has nowhere to be
+    if (!_node)
+    {
+        return;
+    }
+
+    // only ever wider: the node's own token stays inside it
+    if (_start < _node->start)
+    {
+        _node->start = _start;
+    }
+
+    if (_p->content_end > _node->end)
+    {
+        _node->end = _p->content_end;
+    }
+
+    return;
+}
+
+
+/*
+d_internal_widen
+  Widens a node over everything beneath it, a child at a time, so that an
+operator's node covers both its operands and a statement its whole body.
+NOTE:
+  Recursive, as the parse and d_internal_node_free are: a tree is as deep as
+  the program's nesting.
+
+Parameter(s):
+  _node: the node; may be NULL.
+Return:
+  none.
+*/
+static
+void d_internal_widen(
+    struct dj_awk_node* _node
+)
+{
+    // nothing beneath nothing
+    if (!_node)
+    {
+        return;
+    }
+
+    struct dj_awk_node* const fixed[4] = { _node->a, _node->b,
+                                           _node->c, _node->d };
+
+    for (size_t at = 0; at < (4u + _node->count); ++at)
+    {
+        struct dj_awk_node* const child = (at < 4u) ? fixed[at]
+                                                    : _node->list[at - 4u];
+
+        // an absent child adds nothing
+        if (!child)
+        {
+            continue;
+        }
+
+        d_internal_widen(child);
+
+        if (child->start < _node->start)
+        {
+            _node->start = child->start;
+        }
+
+        if (child->end > _node->end)
+        {
+            _node->end = child->end;
+        }
+    }
+
+    return;
 }
 
 
@@ -806,7 +999,7 @@ bool d_internal_check_builtin(
 
 
 /*
-d_internal_primary
+d_internal_primary_body
   Parses a literal, name, call, field, parenthesised group or unary form.
 
 Parameter(s):
@@ -815,7 +1008,7 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_primary(
+struct dj_awk_node* d_internal_primary_body(
     struct dj_internal_parser* _p
 )
 {
@@ -1248,6 +1441,31 @@ struct dj_awk_node* d_internal_primary(
     d_internal_error(_p, "expected an expression");
 
     return NULL;
+}
+
+
+/*
+d_internal_primary
+  Parses a primary, placed: from its first token - the `$` of a field, the
+`(` of a group - to its last, a call's or a group's `)` or a subscript's
+`]`.
+
+Parameter(s):
+  _p: the parser.
+Return:
+  The node, or NULL on failure.
+*/
+static
+struct dj_awk_node* d_internal_primary(
+    struct dj_internal_parser* _p
+)
+{
+    const size_t              start = _p->token_start;
+    struct dj_awk_node* const node  = d_internal_primary_body(_p);
+
+    d_internal_place(_p, node, start);
+
+    return node;
 }
 
 
@@ -2131,7 +2349,7 @@ struct dj_awk_node* d_internal_print(
 
 
 /*
-d_internal_statement
+d_internal_statement_body
   Parses one statement.
 
 Parameter(s):
@@ -2140,7 +2358,7 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_statement(
+struct dj_awk_node* d_internal_statement_body(
     struct dj_internal_parser* _p
 )
 {
@@ -2562,7 +2780,12 @@ struct dj_awk_node* d_internal_statement(
             return NULL;
         }
 
-        node->a = name;
+        // made at the terminator after the name, it is placed on the name;
+        // its line stays the one diagnostics have always given
+        node->a      = name;
+        node->column = name->column;
+        node->start  = name->start;
+        node->end    = name->end;
 
         return node;
     }
@@ -2583,6 +2806,32 @@ struct dj_awk_node* d_internal_statement(
         d_internal_node_free(node);
         return NULL;
     }
+
+    return node;
+}
+
+
+/*
+d_internal_statement
+  Parses one statement, placed: from its keyword, which is read before its
+node is made, to its last token - a `)` closing `do`'s condition, a `]`
+closing `delete`'s subscript - and never over the terminators an `if` reads
+past looking for `else`.
+
+Parameter(s):
+  _p: the parser.
+Return:
+  The node, or NULL on failure.
+*/
+static
+struct dj_awk_node* d_internal_statement(
+    struct dj_internal_parser* _p
+)
+{
+    const size_t              start = _p->token_start;
+    struct dj_awk_node* const node  = d_internal_statement_body(_p);
+
+    d_internal_place(_p, node, start);
 
     return node;
 }
@@ -2727,6 +2976,10 @@ bool d_internal_function(
     struct dj_internal_parser* _p
 )
 {
+    const size_t line   = _p->token.line;
+    const size_t column = _p->token.column;
+    const size_t start  = _p->token_start;
+
     d_internal_advance(_p);  // consume `function`
 
     // the name may lex as a call when the parenthesis is adjacent
@@ -2836,6 +3089,11 @@ bool d_internal_function(
         return false;
     }
 
+    entry.line   = line;
+    entry.column = column;
+    entry.start  = start;
+    entry.end    = _p->content_end;
+
     struct dj_awk_program* program = _p->program;
 
     // grow the function vector when it is full
@@ -2892,14 +3150,38 @@ struct dj_awk_program* d_awk_parse(
     parser.lexer   = d_awk_lexer_new(_source, _length, _origin);
     parser.program = calloc(1, sizeof(*parser.program));
 
-    // abandon the parse when either handle could not be held
-    if ((!parser.lexer) || (!parser.program))
+    // where each line begins, so the scanner's lines and columns name bytes
+    parser.source_length = (_source) ? _length : 0u;
+    parser.line_count    = 1u;
+
+    for (size_t at = 0; at < parser.source_length; ++at)
+    {
+        parser.line_count += (_source[at] == '\n') ? 1u : 0u;
+    }
+
+    parser.line_starts = malloc(parser.line_count *
+                                sizeof(*parser.line_starts));
+
+    // abandon the parse when any handle could not be held
+    if ((!parser.lexer) || (!parser.program) || (!parser.line_starts))
     {
         d_awk_lexer_free(parser.lexer);
         free(parser.program);
+        free(parser.line_starts);
         snprintf(g_error, sizeof(g_error), "out of memory");
 
         return NULL;
+    }
+
+    parser.line_starts[0] = 0u;
+
+    for (size_t at = 0, line = 1u; at < parser.source_length; ++at)
+    {
+        // the line after a LF begins with the byte after it
+        if (_source[at] == '\n')
+        {
+            parser.line_starts[line++] = at + 1u;
+        }
     }
 
     d_internal_advance(&parser);
@@ -2919,7 +3201,10 @@ struct dj_awk_program* d_awk_parse(
         struct dj_awk_rule rule;
 
         memset(&rule, 0, sizeof(rule));
-        rule.kind = D_AWK_RULE_MAIN;
+        rule.kind   = D_AWK_RULE_MAIN;
+        rule.line   = parser.token.line;
+        rule.column = parser.token.column;
+        rule.start  = parser.token_start;
 
         // BEGIN and END take an action and no pattern
         if (d_internal_accept(&parser, D_AWK_TOK_BEGIN))
@@ -2974,6 +3259,8 @@ struct dj_awk_program* d_awk_parse(
             break;
         }
 
+        rule.end = parser.content_end;
+
         // abandon the parse when the rule could not be recorded
         if (!d_internal_add_rule(&parser, &rule))
         {
@@ -2990,6 +3277,7 @@ struct dj_awk_program* d_awk_parse(
 
     free(parser.saved_text);
     free(parser.token_text);
+    free(parser.line_starts);
     d_awk_lexer_free(parser.lexer);
 
     // report the failure rather than returning a partial program
@@ -2997,6 +3285,19 @@ struct dj_awk_program* d_awk_parse(
     {
         d_awk_program_free(parser.program);
         return NULL;
+    }
+
+    // each node widened over what is beneath it, now that all of it is read
+    for (size_t at = 0; at < parser.program->rule_count; ++at)
+    {
+        d_internal_widen(parser.program->rules[at].pattern);
+        d_internal_widen(parser.program->rules[at].pattern_end);
+        d_internal_widen(parser.program->rules[at].action);
+    }
+
+    for (size_t at = 0; at < parser.program->function_count; ++at)
+    {
+        d_internal_widen(parser.program->functions[at].body);
     }
 
     return parser.program;
@@ -3048,7 +3349,8 @@ void d_awk_program_free(
 
 /*
 d_awk_parse_error
-  Returns the diagnostic from the most recent failed parse.
+  Returns the diagnostic from the most recent failed parse on the calling
+thread.
 
 Parameter(s):
   none.

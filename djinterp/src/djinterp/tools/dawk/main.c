@@ -17,12 +17,17 @@
 * and vcxproj for MSBuild's files; wiki, for a wiki's pages; and git, for
 * git's own files and a repository, read as git reads them. A part named
 * beside msvs is msvs's. Without one, dawk is POSIX awk and nothing more.
+*     --explain reads the program and runs nothing: it says what the program
+* does, in plain words - its storyboard, each rule a panel titled by when it
+* runs and each statement a numbered beat beneath it (dexplain.h). With
+* --explain=json it gives the whole explanation, every token and every item,
+* for a front end to read.
 *
 *
 * path:      /src/djinterp/tools/dawk/main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // std
@@ -31,6 +36,7 @@
 #include <stdlib.h>   // malloc, realloc, free, getenv, strtoul
 #include <string.h>   // strcmp, strlen, strncmp, memcpy
 // djinterp
+#include "../../../../inc/djinterp/tools/dawk/dexplain.h"                    // d_awk_explain
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"                      // d_awk_parse
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"                       // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"                   // dj_settings
@@ -46,8 +52,15 @@
 
 
 // the environment, which ENVIRON is built from; POSIX declares it, and no
-// header of ISO C does
-extern char** environ;
+// header of ISO C does. On Windows it is <stdlib.h>'s _environ, which a
+// declaration of environ would take for another (MinGW-w64 makes environ
+// _environ, a call of the C runtime's).
+#if defined(_WIN32)
+    #define D_INTERNAL_ENVIRON _environ
+#else
+    extern char** environ;
+    #define D_INTERNAL_ENVIRON environ
+#endif
 
 // dj_internal_options
 //   struct: what the command line asked for.  Program files and -v
@@ -68,6 +81,7 @@ struct dj_internal_options
     int          operand_count;
     const char** extensions;
     size_t       extension_count;
+    const char*  explain;
 };
 
 // d_internal_extension
@@ -604,6 +618,18 @@ int d_internal_take_options(
             break;
         }
 
+        // --explain says what the program does, as text or as JSON
+        if ( (strcmp(_argv[*_at], "--explain") == 0)      ||
+             (strcmp(_argv[*_at], "--explain=text") == 0) ||
+             (strcmp(_argv[*_at], "--explain=json") == 0) )
+        {
+            _options->explain = (strcmp(_argv[*_at], "--explain=json") == 0)
+                                    ? "json"
+                                    : "text";
+            (*_at)++;
+            continue;
+        }
+
         const int taken = d_settings_take_option(settings, _argc, _argv, _at,
                                                  problem, sizeof(problem));
 
@@ -996,6 +1022,55 @@ bool d_internal_install(
 
 
 /*
+d_internal_explain
+  Says what the program does, and runs nothing: its storyboard as text, or
+its whole explanation as JSON.
+
+Parameter(s):
+  _options: the options, saying which.
+  _source:  the program.
+  _origin:  the name diagnostics give the program.
+Return:
+  0 when the program was explained, 2 when dawk cannot read it - its error
+  said plainly - or memory ran out.
+*/
+static
+int d_internal_explain(
+    const struct dj_internal_options* _options,
+    const struct dj_internal_source*  _source,
+    const char*                       _origin
+)
+{
+    struct dj_awk_explanation* const explanation =
+        d_awk_explain(_source->text, _source->length, _origin);
+    const bool json = (strcmp(_options->explain, "json") == 0);
+    char* const text = (!explanation)
+                           ? NULL
+                           : (json) ? d_awk_explain_json(explanation, NULL)
+                                    : d_awk_explain_text(explanation, NULL);
+
+    // an explanation that could not be made is reported
+    if (!text)
+    {
+        (void)fprintf(stderr, "dawk: out of memory\n");
+        d_awk_explain_free(explanation);
+
+        return 2;
+    }
+
+    (void)fputs(text, stdout);
+    (void)fputs((json) ? "\n" : "", stdout);
+
+    const int status = d_awk_explain_ok(explanation) ? 0 : 2;
+
+    free(text);
+    d_awk_explain_free(explanation);
+
+    return status;
+}
+
+
+/*
 d_internal_run
   Parses the program, builds the interpreter and runs it over the operands.
 
@@ -1043,7 +1118,7 @@ int d_internal_run(
     (void)d_awk_interp_set_limits(interp,
                                   _options->call_depth,
                                   _options->stack_budget);
-    (void)d_awk_interp_set_environ(interp, environ);
+    (void)d_awk_interp_set_environ(interp, D_INTERNAL_ENVIRON);
 
     void*               states[8]   = { NULL };
     struct dj_awk_source tree_source = { 0 };
@@ -1123,7 +1198,8 @@ int main(
 )
 {
     struct dj_internal_options options = { NULL, NULL, NULL, 0, NULL, 0,
-                                          0,    0,    NULL, 0, NULL, 0 };
+                                          0,    0,    NULL, 0, NULL, 0,
+                                          NULL };
     struct dj_internal_source  source  = { NULL, 0, NULL, 0 };
     int                       at      = 1;
     int                       status  = d_internal_take_options(argc,
@@ -1151,8 +1227,16 @@ int main(
         // a run with no program at all is a usage error
         (void)fprintf(stderr,
                       "usage: dawk [-F fs] [-v var=value] [-x extension] "
-                      "['program' | -f progfile ...] [file ...]\n");
+                      "[--explain[=json]] ['program' | -f progfile ...] "
+                      "[file ...]\n");
         status = 2;
+    }
+
+    // a program to explain is explained, and nothing runs
+    if ( (status < 0) &&
+         (options.explain) )
+    {
+        status = d_internal_explain(&options, &source, origin);
     }
 
     // a program in hand is run over the operands after it

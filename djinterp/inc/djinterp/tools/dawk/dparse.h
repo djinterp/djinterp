@@ -6,12 +6,15 @@
 * `d`; variadic ones live in `list`. That is less type-safe than a node per
 * construct and very much shorter, which matters more while the shape of the
 * interpreter is still settling.
+*     Every node, rule and function records where in the source it was read
+* from, as a line and column and as a range of bytes, so a front end can
+* point at a construct and say what it is (dexplain.h does).
 *
 *
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -104,7 +107,11 @@ enum dj_awk_node_kind
 // dj_awk_node
 //   struct: one syntax node.  `op` holds a token kind for the operator nodes;
 //   `regex` holds the compiled pattern for a REGEX node so compilation happens
-//   once rather than per record.
+//   once rather than per record.  `line` and `column` are where the token the
+//   node was made at begins - an operator's, a keyword's, a name's - and
+//   `start` to `end` are the bytes of the source the whole construct was read
+//   from, its keyword, parentheses and brackets among them and the terminator
+//   after it not, so a reader can point at exactly what a node is.
 struct dj_awk_node
 {
     enum dj_awk_node_kind kind;
@@ -121,6 +128,9 @@ struct dj_awk_node
     size_t                count;
     size_t                capacity;
     size_t                line;
+    size_t                column;
+    size_t                start;
+    size_t                end;
 };
 
 // 1.2    Program
@@ -139,6 +149,9 @@ enum dj_awk_rule_kind
 // dj_awk_rule
 //   struct: one pattern and its action.  A NULL pattern matches every record;
 //   a non-NULL `pattern_end` makes it a range, whose state lives in `active`.
+//   `line` and `column` are where the rule begins, and `start` to `end` its
+//   bytes in the source: from BEGIN, END or its pattern to its action's
+//   closing brace, or to its pattern's end where it has no action.
 struct dj_awk_rule
 {
     enum dj_awk_rule_kind kind;
@@ -146,18 +159,27 @@ struct dj_awk_rule
     struct dj_awk_node*   pattern_end;
     struct dj_awk_node*   action;
     bool                 active;
+    size_t               line;
+    size_t               column;
+    size_t               start;
+    size_t               end;
 };
 
 // 1.2.3
 // dj_awk_function
 //   struct: one user-defined function.  Parameters past those supplied at the
-//   call are awk's way of declaring locals.
+//   call are awk's way of declaring locals.  `line`, `column`, `start` and
+//   `end` place the definition, from `function` to its body's closing brace.
 struct dj_awk_function
 {
     char*              name;
     char**             params;
     size_t             param_count;
     struct dj_awk_node* body;
+    size_t             line;
+    size_t             column;
+    size_t             start;
+    size_t             end;
 };
 
 // 1.2.4
@@ -192,6 +214,9 @@ void d_awk_program_free(
 
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
+// The diagnostic of the last parse on the calling thread that failed, or
+// NULL after one that succeeded: each thread its own, so two may parse at
+// once.
 const char* d_awk_parse_error(void);
 
 
