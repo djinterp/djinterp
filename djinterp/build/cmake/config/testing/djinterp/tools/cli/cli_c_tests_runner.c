@@ -62,7 +62,9 @@ int main(
         "cli",
         "the command-line kit, called from C",
         blocks,
-        sizeof(blocks) / sizeof(blocks[0])
+        sizeof(blocks) / sizeof(blocks[0]),
+        NULL,
+        NULL
     };
     const struct dj_test_module_spec* const modules[] = { &module };
     char*                                   words[D_TESTS_CLI_RUNNER_MAX + 1];

@@ -93,19 +93,19 @@ static const struct dj_test_case_spec d_tests_parse_settings_rows[] =
 {
     { "d_tests_settings_defaults",
       "unbound rows read their knobs, and say so",
-      d_tests_settings_defaults },
+      d_tests_settings_defaults, 0 },
     { "d_tests_settings_sources",
       "a file, the environment and the command line bind rows",
-      d_tests_settings_sources },
+      d_tests_settings_sources, 0 },
     { "d_tests_settings_standing",
       "the higher standing holds; a forced value, then given back",
-      d_tests_settings_standing },
+      d_tests_settings_standing, 0 },
     { "d_tests_settings_named",
       "unbounded by name; out of range refused",
-      d_tests_settings_named },
+      d_tests_settings_named, 0 },
     { "d_tests_settings_suggest",
       "a misspelt row's nearest name",
-      d_tests_settings_suggest }
+      d_tests_settings_suggest, 0 }
 };
 
 // d_tests_parse_settings_core_rows
@@ -114,13 +114,13 @@ static const struct dj_test_case_spec d_tests_parse_settings_core_rows[] =
 {
     { "d_tests_settings_parse",
       "an option of 0 reads the row; a nonzero option holds over it",
-      d_tests_settings_parse },
+      d_tests_settings_parse, 0 },
     { "d_tests_settings_unregister",
       "off the registry, the core is back on its knobs",
-      d_tests_settings_unregister },
+      d_tests_settings_unregister, 0 },
     { "d_tests_settings_switches",
       "diag_text, diag_facts and log: what diagnostics carry, and the log",
-      d_tests_settings_switches }
+      d_tests_settings_switches, 0 }
 };
 
 // d_tests_parse_settings_blocks
@@ -131,12 +131,20 @@ static const struct dj_test_block_spec d_tests_parse_settings_blocks[] =
       "the djin's rows and where their values come from",
       d_tests_parse_settings_rows,
       sizeof(d_tests_parse_settings_rows) /
-          sizeof(d_tests_parse_settings_rows[0]) },
+          sizeof(d_tests_parse_settings_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "core",
       "expression core v2 reading the rows",
       d_tests_parse_settings_core_rows,
       sizeof(d_tests_parse_settings_core_rows) /
-          sizeof(d_tests_parse_settings_core_rows[0]) }
+          sizeof(d_tests_parse_settings_core_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 // d_tests_parse_settings_module
@@ -147,7 +155,9 @@ static const struct dj_test_module_spec d_tests_parse_settings_module =
     "parse/settings.h: the djin parse",
     d_tests_parse_settings_blocks,
     sizeof(d_tests_parse_settings_blocks) /
-        sizeof(d_tests_parse_settings_blocks[0])
+        sizeof(d_tests_parse_settings_blocks[0]),
+    NULL,
+    NULL
 };
 
 // d_tests_parse_settings_spec

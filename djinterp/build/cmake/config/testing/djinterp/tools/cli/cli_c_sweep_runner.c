@@ -47,7 +47,9 @@ int main(
         "cli_sweep",
         "the command-line kit with every allocation refused in turn",
         blocks,
-        sizeof(blocks) / sizeof(blocks[0])
+        sizeof(blocks) / sizeof(blocks[0]),
+        NULL,
+        NULL
     };
     const struct dj_test_module_spec* const modules[] = { &module };
     char*                                   words[D_TESTS_CLI_RUNNER_MAX + 1];

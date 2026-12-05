@@ -89,10 +89,10 @@ static const struct dj_test_case_spec d_tests_parse_stress_roundtrip_rows[] =
 {
     { "d_tests_stress_math_roundtrip",
       "math's random terms, rendered and read back",
-      d_tests_stress_math_roundtrip },
+      d_tests_stress_math_roundtrip, 0 },
     { "d_tests_stress_awk_roundtrip",
       "an awk-like language's random terms, rendered and read back",
-      d_tests_stress_awk_roundtrip }
+      d_tests_stress_awk_roundtrip, 0 }
 };
 
 // d_tests_parse_stress_bytes_rows
@@ -101,10 +101,10 @@ static const struct dj_test_case_spec d_tests_parse_stress_bytes_rows[] =
 {
     { "d_tests_stress_scan_bytes",
       "random bytes through the scanner, in linear steps",
-      d_tests_stress_scan_bytes },
+      d_tests_stress_scan_bytes, 0 },
     { "d_tests_stress_parse_bytes",
       "random bytes scanned and parsed, in linear steps",
-      d_tests_stress_parse_bytes }
+      d_tests_stress_parse_bytes, 0 }
 };
 
 // d_tests_parse_stress_blocks
@@ -115,12 +115,20 @@ static const struct dj_test_block_spec d_tests_parse_stress_blocks[] =
       "seeded random terms, rendered and read back",
       d_tests_parse_stress_roundtrip_rows,
       sizeof(d_tests_parse_stress_roundtrip_rows) /
-          sizeof(d_tests_parse_stress_roundtrip_rows[0]) },
+          sizeof(d_tests_parse_stress_roundtrip_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "bytes",
       "seeded random bytes, scanned and parsed",
       d_tests_parse_stress_bytes_rows,
       sizeof(d_tests_parse_stress_bytes_rows) /
-          sizeof(d_tests_parse_stress_bytes_rows[0]) }
+          sizeof(d_tests_parse_stress_bytes_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 // d_tests_parse_stress_module
@@ -131,7 +139,9 @@ static const struct dj_test_module_spec d_tests_parse_stress_module =
     "parse/expr: seeded round trips and random bytes",
     d_tests_parse_stress_blocks,
     sizeof(d_tests_parse_stress_blocks) /
-        sizeof(d_tests_parse_stress_blocks[0])
+        sizeof(d_tests_parse_stress_blocks[0]),
+    NULL,
+    NULL
 };
 
 // d_tests_parse_stress_spec

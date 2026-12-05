@@ -1898,23 +1898,23 @@ const struct dj_test_case_spec d_tests_cli_format[] =
 #if (D_INTERNAL_CLI_FORMATTER == 1)
     { "cli_format_pages",
       "each help page, laid out",
-      d_tests_cli_format_pages },
+      d_tests_cli_format_pages, 0 },
     { "cli_format_widths",
       "help at a narrow and a wide width",
-      d_tests_cli_format_widths },
+      d_tests_cli_format_widths, 0 },
     { "cli_format_bare",
       "a parser with no program: subcommand optional, required",
-      d_tests_cli_format_bare },
+      d_tests_cli_format_bare, 0 },
     { "cli_format_modes",
       "a subcommand's help the parser's; the usage line the kit's",
-      d_tests_cli_format_modes },
+      d_tests_cli_format_modes, 0 },
 #endif
     { "cli_format_help_width",
       "help's width off a terminal and on one",
-      d_tests_cli_format_help_width },
+      d_tests_cli_format_help_width, 0 },
     { "cli_format_json",
       "the description as JSON: help --format=json, its writer",
-      d_tests_cli_format_json }
+      d_tests_cli_format_json, 0 }
 };
 
 // d_tests_cli_format_block
@@ -1924,6 +1924,10 @@ const struct dj_test_block_spec d_tests_cli_format_block =
     "format",
     "the help the kit lays out (cli_format.c)",
     d_tests_cli_format,
-    sizeof(d_tests_cli_format) / sizeof(d_tests_cli_format[0])
+    sizeof(d_tests_cli_format) / sizeof(d_tests_cli_format[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 

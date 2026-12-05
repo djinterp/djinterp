@@ -1022,28 +1022,28 @@ const struct dj_test_case_spec d_tests_cli_io[] =
 {
     { "cli_io_streams",
       "the standard streams' names, the two sinks, no terminal",
-      d_tests_cli_io_streams },
+      d_tests_cli_io_streams, 0 },
     { "cli_io_colour",
       "colour's modes, and what refuses auto",
-      d_tests_cli_io_colour },
+      d_tests_cli_io_colour, 0 },
     { "cli_io_columns",
       "COLUMNS off a terminal, the terminal's width on one",
-      d_tests_cli_io_columns },
+      d_tests_cli_io_columns, 0 },
     { "cli_io_reading",
       "files read byte for byte; missing ones refused",
-      d_tests_cli_io_reading },
+      d_tests_cli_io_reading, 0 },
     { "cli_io_writing",
       "files written, POSIX modes and links kept",
-      d_tests_cli_io_writing },
+      d_tests_cli_io_writing, 0 },
     { "cli_io_special",
       "a device and a FIFO written to, not replaced",
-      d_tests_cli_io_special },
+      d_tests_cli_io_special, 0 },
     { "cli_io_standard",
       "`-` as standard input and output, bytes as they are",
-      d_tests_cli_io_standard },
+      d_tests_cli_io_standard, 0 },
     { "cli_io_nulls",
       "EINVAL for every pointer not given",
-      d_tests_cli_io_nulls }
+      d_tests_cli_io_nulls, 0 }
 };
 
 // d_tests_cli_io_block
@@ -1053,6 +1053,10 @@ const struct dj_test_block_spec d_tests_cli_io_block =
     "io",
     "the streams and files the kit reads and writes (cli_io.c)",
     d_tests_cli_io,
-    sizeof(d_tests_cli_io) / sizeof(d_tests_cli_io[0])
+    sizeof(d_tests_cli_io) / sizeof(d_tests_cli_io[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 

@@ -2613,33 +2613,33 @@ const struct dj_test_case_spec d_tests_cli_plugin[] =
 {
     { "cli_plugin_executable",
       "the runner's own file, by absolute path",
-      d_tests_cli_plugin_executable },
+      d_tests_cli_plugin_executable, 0 },
     { "cli_plugin_finding",
       "modules found by the list and by the program's file",
-      d_tests_cli_plugin_finding },
+      d_tests_cli_plugin_finding, 0 },
 #if (D_INTERNAL_CLI_PLUGINS == 1)
     { "cli_plugin_loading",
       "probes taken and refused, with the system's words",
-      d_tests_cli_plugin_loading },
+      d_tests_cli_plugin_loading, 0 },
     { "cli_plugin_running",
       "modules run through the host, and refused",
-      d_tests_cli_plugin_running },
+      d_tests_cli_plugin_running, 0 },
     { "cli_plugin_kit",
       "a kit module's work, notes, help, failures and version",
-      d_tests_cli_plugin_kit },
+      d_tests_cli_plugin_kit, 0 },
     { "cli_plugin_settings",
       "the versions a program takes, and where it looks",
-      d_tests_cli_plugin_settings },
+      d_tests_cli_plugin_settings, 0 },
 #endif
     { "cli_plugin_version",
       "the host's --version, plain and verbose",
-      d_tests_cli_plugin_version },
+      d_tests_cli_plugin_version, 0 },
     { "cli_plugin_module_side",
       "a module's program under its host's verbosity",
-      d_tests_cli_plugin_module_side },
+      d_tests_cli_plugin_module_side, 0 },
     { "cli_plugin_nulls",
       "every pointer not given",
-      d_tests_cli_plugin_nulls }
+      d_tests_cli_plugin_nulls, 0 }
 };
 
 // d_tests_cli_plugin_block
@@ -2649,6 +2649,10 @@ const struct dj_test_block_spec d_tests_cli_plugin_block =
     "plugin",
     "the modules the kit loads (cli_plugin.c)",
     d_tests_cli_plugin,
-    sizeof(d_tests_cli_plugin) / sizeof(d_tests_cli_plugin[0])
+    sizeof(d_tests_cli_plugin) / sizeof(d_tests_cli_plugin[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 

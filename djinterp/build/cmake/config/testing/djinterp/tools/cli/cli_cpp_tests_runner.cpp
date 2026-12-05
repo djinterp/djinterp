@@ -45,7 +45,9 @@ int main(
         "cli_cpp",
         "the command-line kit's C++ face, called from C++",
         blocks,
-        sizeof(blocks) / sizeof(blocks[0])
+        sizeof(blocks) / sizeof(blocks[0]),
+        NULL,
+        NULL
     };
     const dj_test_module_spec* const modules[] = { &module };
     char*                            words[D_TESTS_CLI_RUNNER_MAX + 1];

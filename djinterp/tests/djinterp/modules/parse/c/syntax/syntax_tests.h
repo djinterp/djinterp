@@ -214,16 +214,16 @@ static const struct dj_test_case_spec d_tests_parse_syntax_pp_rows[] =
 {
     { "d_tests_syntax_pp_guarded",
       "inside an include guard, the guard not counted",
-      d_tests_syntax_pp_guarded },
+      d_tests_syntax_pp_guarded, 0 },
     { "d_tests_syntax_pp_unguarded",
       "no guard: every conditional counted",
-      d_tests_syntax_pp_unguarded },
+      d_tests_syntax_pp_unguarded, 0 },
     { "d_tests_syntax_pp_directives",
       "a guard of directives alone, an #if after an #include",
-      d_tests_syntax_pp_directives },
+      d_tests_syntax_pp_directives, 0 },
     { "d_tests_syntax_pp_not_guards",
       "an #ifndef that is no guard",
-      d_tests_syntax_pp_not_guards }
+      d_tests_syntax_pp_not_guards, 0 }
 };
 
 // d_tests_parse_syntax_cpp_rows
@@ -232,25 +232,25 @@ static const struct dj_test_case_spec d_tests_parse_syntax_cpp_rows[] =
 {
     { "d_tests_syntax_cpp_template_args",
       "commas, = and parentheses among template arguments",
-      d_tests_syntax_cpp_template_args },
+      d_tests_syntax_cpp_template_args, 0 },
     { "d_tests_syntax_cpp_template_heads",
       "template heads with defaults",
-      d_tests_syntax_cpp_template_heads },
+      d_tests_syntax_cpp_template_heads, 0 },
     { "d_tests_syntax_cpp_class_heads",
       "class heads with arguments and base lists",
-      d_tests_syntax_cpp_class_heads },
+      d_tests_syntax_cpp_class_heads, 0 },
     { "d_tests_syntax_cpp_initializers",
       "constructors' initializer lists",
-      d_tests_syntax_cpp_initializers },
+      d_tests_syntax_cpp_initializers, 0 },
     { "d_tests_syntax_cpp_head_macros",
       "a macro's call after a template head is the head's",
-      d_tests_syntax_cpp_head_macros },
+      d_tests_syntax_cpp_head_macros, 0 },
     { "d_tests_syntax_cpp_namespaces",
       "the namespace macros a caller names",
-      d_tests_syntax_cpp_namespaces },
+      d_tests_syntax_cpp_namespaces, 0 },
     { "d_tests_syntax_cpp_c_unchanged",
       "C, where a < after a name compares",
-      d_tests_syntax_cpp_c_unchanged }
+      d_tests_syntax_cpp_c_unchanged, 0 }
 };
 
 // d_tests_parse_syntax_labels_rows
@@ -259,7 +259,7 @@ static const struct dj_test_case_spec d_tests_parse_syntax_labels_rows[] =
 {
     { "d_tests_syntax_case_blocks",
       "a label's own braced body, and blocks among its statements",
-      d_tests_syntax_case_blocks }
+      d_tests_syntax_case_blocks, 0 }
 };
 
 // d_tests_parse_syntax_lex_rows
@@ -268,13 +268,13 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lex_rows[] =
 {
     { "d_tests_syntax_lex_scope",
       "C23's :: one punctuator, two colons before it",
-      d_tests_syntax_lex_scope },
+      d_tests_syntax_lex_scope, 0 },
     { "d_tests_syntax_lex_splice",
       "a comment a splice comes before begins there, flagged spliced",
-      d_tests_syntax_lex_splice },
+      d_tests_syntax_lex_splice, 0 },
     { "d_tests_syntax_lex_names",
       "the tagged kinds where a platform defines the lists' names",
-      d_tests_syntax_lex_names }
+      d_tests_syntax_lex_names, 0 }
 };
 
 // d_tests_parse_syntax_blocks
@@ -285,22 +285,38 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       "pp_of: the conditionals open around a token",
       d_tests_parse_syntax_pp_rows,
       sizeof(d_tests_parse_syntax_pp_rows) /
-          sizeof(d_tests_parse_syntax_pp_rows[0]) },
+          sizeof(d_tests_parse_syntax_pp_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "cpp",
       "the items of C++ heads, and C's unchanged",
       d_tests_parse_syntax_cpp_rows,
       sizeof(d_tests_parse_syntax_cpp_rows) /
-          sizeof(d_tests_parse_syntax_cpp_rows[0]) },
+          sizeof(d_tests_parse_syntax_cpp_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "labels",
       "the levels of what a case or a default holds",
       d_tests_parse_syntax_labels_rows,
       sizeof(d_tests_parse_syntax_labels_rows) /
-          sizeof(d_tests_parse_syntax_labels_rows[0]) },
+          sizeof(d_tests_parse_syntax_labels_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "lex",
       "the scanner as Clang's raw lexer reads a text",
       d_tests_parse_syntax_lex_rows,
       sizeof(d_tests_parse_syntax_lex_rows) /
-          sizeof(d_tests_parse_syntax_lex_rows[0]) }
+          sizeof(d_tests_parse_syntax_lex_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 // d_tests_parse_syntax_module
@@ -311,7 +327,9 @@ static const struct dj_test_module_spec d_tests_parse_syntax_module =
     "parse/syntax: the items dawk's checker reads",
     d_tests_parse_syntax_blocks,
     sizeof(d_tests_parse_syntax_blocks) /
-        sizeof(d_tests_parse_syntax_blocks[0])
+        sizeof(d_tests_parse_syntax_blocks[0]),
+    NULL,
+    NULL
 };
 
 // d_tests_parse_syntax_spec

@@ -1320,38 +1320,38 @@ const struct dj_test_case_spec d_tests_cli_cpp[] =
 {
     { "cli_cpp_program",
       "a program made and run, its output to streams",
-      d_tests_cli_cpp_program },
+      d_tests_cli_cpp_program, 0 },
     { "cli_cpp_halves",
       "parse_or_exit and dispatch, apart",
-      d_tests_cli_cpp_halves },
+      d_tests_cli_cpp_halves, 0 },
     { "cli_cpp_reports",
       "reports with a message given whole",
-      d_tests_cli_cpp_reports },
+      d_tests_cli_cpp_reports, 0 },
 #if (D_INTERNAL_ARG_PARSER_CPP_CATCH == 1)
     { "cli_cpp_exceptions",
       "a command's exception said as the program's error",
-      d_tests_cli_cpp_exceptions },
+      d_tests_cli_cpp_exceptions, 0 },
 #endif
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     { "cli_cpp_lambdas",
       "commands as lambdas, kept and freed with the program",
-      d_tests_cli_cpp_lambdas },
+      d_tests_cli_cpp_lambdas, 0 },
 #endif
     { "cli_cpp_module_side",
       "a module's program made from its host",
-      d_tests_cli_cpp_module_side },
+      d_tests_cli_cpp_module_side, 0 },
     { "cli_cpp_files",
       "files and named operands through std::string",
-      d_tests_cli_cpp_files },
+      d_tests_cli_cpp_files, 0 },
     { "cli_cpp_edits",
       "edits by each rule, written back and out",
-      d_tests_cli_cpp_edits },
+      d_tests_cli_cpp_edits, 0 },
     { "cli_cpp_plugins",
       "modules found, loaded, refused and unloaded",
-      d_tests_cli_cpp_plugins },
+      d_tests_cli_cpp_plugins, 0 },
     { "cli_cpp_version",
       "the build each program carries, and add_build",
-      d_tests_cli_cpp_version }
+      d_tests_cli_cpp_version, 0 }
 };
 
 // d_tests_cli_cpp_block
@@ -1361,6 +1361,10 @@ const struct dj_test_block_spec d_tests_cli_cpp_block =
     "cpp",
     "the C++ face, called from C++",
     d_tests_cli_cpp,
-    sizeof(d_tests_cli_cpp) / sizeof(d_tests_cli_cpp[0])
+    sizeof(d_tests_cli_cpp) / sizeof(d_tests_cli_cpp[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 

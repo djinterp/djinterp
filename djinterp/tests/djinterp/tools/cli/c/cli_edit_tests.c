@@ -858,16 +858,16 @@ const struct dj_test_case_spec d_tests_cli_edit[] =
 {
     { "cli_edit_help",
       "each rule's operand, options and help",
-      d_tests_cli_edit_help },
+      d_tests_cli_edit_help, 0 },
     { "cli_edit_where",
       "where each command line sends the result, by rule",
-      d_tests_cli_edit_where },
+      d_tests_cli_edit_where, 0 },
     { "cli_edit_writing",
       "a file written back, elsewhere, out, dry, or refused",
-      d_tests_cli_edit_writing },
+      d_tests_cli_edit_writing, 0 },
     { "cli_edit_nulls",
       "every call given nothing",
-      d_tests_cli_edit_nulls }
+      d_tests_cli_edit_nulls, 0 }
 };
 
 // d_tests_cli_edit_block
@@ -877,6 +877,10 @@ const struct dj_test_block_spec d_tests_cli_edit_block =
     "edit",
     "commands that change a file (cli_edit.c)",
     d_tests_cli_edit,
-    sizeof(d_tests_cli_edit) / sizeof(d_tests_cli_edit[0])
+    sizeof(d_tests_cli_edit) / sizeof(d_tests_cli_edit[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 

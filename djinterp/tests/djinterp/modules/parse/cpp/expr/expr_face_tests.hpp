@@ -234,28 +234,28 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_face[] =
 {
     { "d_tests_face_term_storage",
       "a term on the heap, and in the caller's storage until it is full",
-      d_tests_face_term_storage },
+      d_tests_face_term_storage, 0 },
     { "d_tests_face_term_copies",
       "copies are deep and equal; a move leaves the source empty",
-      d_tests_face_term_copies },
+      d_tests_face_term_copies, 0 },
     { "d_tests_face_signature_building",
       "each form defined, refusals noted, sealed and found",
-      d_tests_face_signature_building },
+      d_tests_face_signature_building, 0 },
     { "d_tests_face_sources",
       "functor, callable, array and vector sources; a throw stops a parse",
-      d_tests_face_sources },
+      d_tests_face_sources, 0 },
     { "d_tests_face_diagnostics",
       "copied with their messages and facts, or left in the caller's sink",
-      d_tests_face_diagnostics },
+      d_tests_face_diagnostics, 0 },
     { "d_tests_face_render",
       "into a string, through a writer and an atom writer; a throw fails",
-      d_tests_face_render },
+      d_tests_face_render, 0 },
     { "d_tests_face_fold",
       "values of any type, a shared node once, holes, a throw unwinds",
-      d_tests_face_fold },
+      d_tests_face_fold, 0 },
     { "d_tests_face_walk",
       "depth first, skipped and stopped, parents given",
-      d_tests_face_walk }
+      d_tests_face_walk, 0 }
 };
 
 // d_tests_parse_expr_face_parity
@@ -264,25 +264,25 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_parity[] =
 {
     { "d_tests_face_parity_signature",
       "the language built both ways holds the same rows",
-      d_tests_face_parity_signature },
+      d_tests_face_parity_signature, 0 },
     { "d_tests_face_parity_built",
       "terms built and copied both ways are the same, node for node",
-      d_tests_face_parity_built },
+      d_tests_face_parity_built, 0 },
     { "d_tests_face_parity_parse",
       "each text: the same term, result and diagnostics",
-      d_tests_face_parity_parse },
+      d_tests_face_parity_parse, 0 },
     { "d_tests_face_parity_options",
       "the same with the error allowance, the order and the guard set",
-      d_tests_face_parity_options },
+      d_tests_face_parity_options, 0 },
     { "d_tests_face_parity_render",
       "the same text, plain, kept groups and compact",
-      d_tests_face_parity_render },
+      d_tests_face_parity_render, 0 },
     { "d_tests_face_parity_fold",
       "the same value at each root, from the same nodes",
-      d_tests_face_parity_fold },
+      d_tests_face_parity_fold, 0 },
     { "d_tests_face_parity_walk",
       "the same visits, plain, skipped and stopped; the same digest",
-      d_tests_face_parity_walk }
+      d_tests_face_parity_walk, 0 }
 };
 
 // d_tests_parse_expr_face_bridge
@@ -291,19 +291,19 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_bridge[] =
 {
     { "d_tests_face_bridge_to",
       "a parsed term as v1's, the same shape as the face's fold",
-      d_tests_face_bridge_to },
+      d_tests_face_bridge_to, 0 },
     { "d_tests_face_bridge_shares",
       "a chain's shared operand shared in v1's term too",
-      d_tests_face_bridge_shares },
+      d_tests_face_bridge_shares, 0 },
     { "d_tests_face_bridge_refusals",
       "holes refused unless asked for; a root that is no node",
-      d_tests_face_bridge_refusals },
+      d_tests_face_bridge_refusals, 0 },
     { "d_tests_face_bridge_from",
       "a v1 table defined in a v2 signature, which parses by it",
-      d_tests_face_bridge_from },
+      d_tests_face_bridge_from, 0 },
     { "d_tests_face_bridge_annotated",
       "v1's annotated term deduced, its results keeping the type",
-      d_tests_face_bridge_annotated }
+      d_tests_face_bridge_annotated, 0 }
 };
 
 // d_tests_parse_expr_face_blocks
@@ -314,17 +314,29 @@ static const struct dj_test_block_spec d_tests_parse_expr_face_blocks[] =
       "the face's own rules",
       d_tests_parse_expr_face_face,
       sizeof(d_tests_parse_expr_face_face) /
-          sizeof(d_tests_parse_expr_face_face[0]) },
+          sizeof(d_tests_parse_expr_face_face[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "parity",
       "the face against the C API, node for node",
       d_tests_parse_expr_face_parity,
       sizeof(d_tests_parse_expr_face_parity) /
-          sizeof(d_tests_parse_expr_face_parity[0]) },
+          sizeof(d_tests_parse_expr_face_parity[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
     { "bridge",
       "the bridge to v1's term, from C++11",
       d_tests_parse_expr_face_bridge,
       sizeof(d_tests_parse_expr_face_bridge) /
-          sizeof(d_tests_parse_expr_face_bridge[0]) }
+          sizeof(d_tests_parse_expr_face_bridge[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 // d_tests_parse_expr_face_module
@@ -335,7 +347,9 @@ static const struct dj_test_module_spec d_tests_parse_expr_face_module =
     "modules/parse/cpp/expr/: expression core v2's C++ face",
     d_tests_parse_expr_face_blocks,
     sizeof(d_tests_parse_expr_face_blocks) /
-        sizeof(d_tests_parse_expr_face_blocks[0])
+        sizeof(d_tests_parse_expr_face_blocks[0]),
+    NULL,
+    NULL
 };
 
 // d_tests_parse_expr_face_spec

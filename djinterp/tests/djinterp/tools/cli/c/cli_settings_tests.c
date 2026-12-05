@@ -1661,34 +1661,34 @@ const struct dj_test_case_spec d_tests_cli_settings[] =
 {
     { "cli_settings_taken",
       "settings taken from the command line, either side",
-      d_tests_cli_settings_taken },
+      d_tests_cli_settings_taken, 0 },
     { "cli_settings_refused",
       "unknown names, bad values and bad --set refused",
-      d_tests_cli_settings_refused },
+      d_tests_cli_settings_refused, 0 },
     { "cli_settings_file",
       "the user's file binds; its failures said by line",
-      d_tests_cli_settings_file },
+      d_tests_cli_settings_file, 0 },
     { "cli_settings_environment",
       "the environment binds; the command line wins",
-      d_tests_cli_settings_environment },
+      d_tests_cli_settings_environment, 0 },
     { "cli_settings_shared",
       "what the shared file and environment are said for",
-      d_tests_cli_settings_shared },
+      d_tests_cli_settings_shared, 0 },
     { "cli_settings_sections",
       "the user's file in sections, and read as one part",
-      d_tests_cli_settings_sections },
+      d_tests_cli_settings_sections, 0 },
     { "cli_settings_unknown_djin",
       "an unknown djin told by reason and by lookup",
-      d_tests_cli_settings_unknown_djin },
+      d_tests_cli_settings_unknown_djin, 0 },
     { "cli_settings_reads",
       "each setting's knob, the program's say, the sources",
-      d_tests_cli_settings_reads },
+      d_tests_cli_settings_reads, 0 },
     { "cli_settings_privileged",
       "a privileged run: the caller's sources refused, or trusted",
-      d_tests_cli_settings_privileged },
+      d_tests_cli_settings_privileged, 0 },
     { "cli_settings_hooked",
       "settings as the parser reads them, through its hook",
-      d_tests_cli_settings_hooked }
+      d_tests_cli_settings_hooked, 0 }
 };
 
 // d_tests_cli_settings_block
@@ -1698,7 +1698,11 @@ const struct dj_test_block_spec d_tests_cli_settings_block =
     "settings",
     "the settings the kit keeps (cli_settings.c)",
     d_tests_cli_settings,
-    sizeof(d_tests_cli_settings) / sizeof(d_tests_cli_settings[0])
+    sizeof(d_tests_cli_settings) / sizeof(d_tests_cli_settings[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 
 
@@ -1708,7 +1712,7 @@ const struct dj_test_block_spec d_tests_cli_settings_block =
 // run's cannot be let go of: the suite has no sections; a table holds one
 // entry, never run
 const struct dj_test_case_spec d_tests_cli_settings[1] =
-    { { NULL, NULL, NULL } };
+    { { NULL, NULL, NULL, 0 } };
 
 // d_tests_cli_settings_block
 //   constant: d_tests_cli_settings as a block of the C face's spec form:
@@ -1718,7 +1722,11 @@ const struct dj_test_block_spec d_tests_cli_settings_block =
     "settings",
     "the settings the kit keeps (cli_settings.c): none here",
     d_tests_cli_settings,
-    0u
+    0u,
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 
 #endif  // D_TESTS_CLI_SETTINGS_ON

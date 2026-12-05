@@ -755,37 +755,37 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
 {
     { "interp_read_terms",
       "lines read as their terms: commands, ;, |, newlines, groups",
-      d_tests_interp_read_terms },
+      d_tests_interp_read_terms, 0 },
     { "interp_read_words",
       "words: quotes, escapes, comments, words as written",
-      d_tests_interp_read_words },
+      d_tests_interp_read_words, 0 },
     { "interp_read_refused",
       "what a line cannot be, each at its first error",
-      d_tests_interp_read_refused },
+      d_tests_interp_read_refused, 0 },
     { "interp_read_logic",
       "and, or, not, the comparisons and literals, by precedence",
-      d_tests_interp_read_logic },
+      d_tests_interp_read_logic, 0 },
     { "interp_read_argv",
       "a command line a token a word, as its line reads",
-      d_tests_interp_read_argv },
+      d_tests_interp_read_argv, 0 },
     { "interp_values",
       "the value's stand-in: each tag, shown and compared",
-      d_tests_interp_values },
+      d_tests_interp_values, 0 },
     { "interp_run_sequences",
       "a ; b: both run, b's outcome; a newline as ;",
-      d_tests_interp_run_sequences },
+      d_tests_interp_run_sequences, 0 },
     { "interp_run_pipelines",
       "a | b: each stage the value of the one before",
-      d_tests_interp_run_pipelines },
+      d_tests_interp_run_pipelines, 0 },
     { "interp_run_trouble",
       "trouble ends a pipeline; unknown verbs, throws, bad scripts",
-      d_tests_interp_run_trouble },
+      d_tests_interp_run_trouble, 0 },
     { "interp_run_logic",
       "and and or by truth, short-circuiting; not; trouble in an operand",
-      d_tests_interp_run_logic },
+      d_tests_interp_run_logic, 0 },
     { "interp_run_compare",
       "comparisons by number, by text, by structure; =~ by ERE",
-      d_tests_interp_run_compare }
+      d_tests_interp_run_compare, 0 }
 };
 
 // d_tests_interp_skeleton_blocks
@@ -795,7 +795,11 @@ static const struct dj_test_block_spec d_tests_interp_skeleton_blocks[] =
     { "skeleton",
       "the interpreter's second step: sequences, pipelines and predicates",
       d_tests_interp_skeleton,
-      sizeof(d_tests_interp_skeleton) / sizeof(d_tests_interp_skeleton[0]) }
+      sizeof(d_tests_interp_skeleton) / sizeof(d_tests_interp_skeleton[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 const struct dj_test_module_spec d_tests_interp_skeleton_module =
@@ -803,7 +807,9 @@ const struct dj_test_module_spec d_tests_interp_skeleton_module =
     "interp",
     "the interpreter (language.hpp, evaluate.hpp)",
     d_tests_interp_skeleton_blocks,
-    1u
+    1u,
+    NULL,
+    NULL
 };
 
 #else  // below C++11
@@ -814,7 +820,9 @@ const struct dj_test_module_spec d_tests_interp_skeleton_module =
     "interp",
     "the interpreter: none below C++11",
     NULL,
-    0u
+    0u,
+    NULL,
+    NULL
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

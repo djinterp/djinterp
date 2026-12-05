@@ -86,16 +86,16 @@ static const struct dj_test_case_spec d_tests_parse_overflow_sites_rows[] =
 {
     { "d_tests_overflow_syntax",
       "the syntax module refuses a count past size_t",
-      d_tests_overflow_syntax },
+      d_tests_overflow_syntax, 0 },
     { "d_tests_overflow_arg_grow",
       "the argument parser's growth refuses a size past size_t",
-      d_tests_overflow_arg_grow },
+      d_tests_overflow_arg_grow, 0 },
     { "d_tests_overflow_heap_refused",
       "each heap constructor refuses a 32-bit count past size_t",
-      d_tests_overflow_heap_refused },
+      d_tests_overflow_heap_refused, 0 },
     { "d_tests_overflow_heap_sound",
       "each heap constructor still allocates a sound count",
-      d_tests_overflow_heap_sound }
+      d_tests_overflow_heap_sound, 0 }
 };
 
 // d_tests_parse_overflow_blocks
@@ -106,7 +106,11 @@ static const struct dj_test_block_spec d_tests_parse_overflow_blocks[] =
       "the allocation sites that take a count from a caller",
       d_tests_parse_overflow_sites_rows,
       sizeof(d_tests_parse_overflow_sites_rows) /
-          sizeof(d_tests_parse_overflow_sites_rows[0]) }
+          sizeof(d_tests_parse_overflow_sites_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 // d_tests_parse_overflow_module
@@ -117,7 +121,9 @@ static const struct dj_test_module_spec d_tests_parse_overflow_module =
     "parse and parsegen: counts too large refused",
     d_tests_parse_overflow_blocks,
     sizeof(d_tests_parse_overflow_blocks) /
-        sizeof(d_tests_parse_overflow_blocks[0])
+        sizeof(d_tests_parse_overflow_blocks[0]),
+    NULL,
+    NULL
 };
 
 // d_tests_parse_overflow_spec

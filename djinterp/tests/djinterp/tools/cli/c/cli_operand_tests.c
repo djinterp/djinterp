@@ -343,10 +343,10 @@ const struct dj_test_case_spec d_tests_cli_operand[] =
 {
     { "cli_operand_named",
       "named operands, and names holding a colon",
-      d_tests_cli_operand_named },
+      d_tests_cli_operand_named, 0 },
     { "cli_operand_nulls",
       "NULL arguments, and the prefixes R13 refuses",
-      d_tests_cli_operand_nulls }
+      d_tests_cli_operand_nulls, 0 }
 };
 
 // d_tests_cli_operand_block
@@ -356,6 +356,10 @@ const struct dj_test_block_spec d_tests_cli_operand_block =
     "operand",
     "operands that name no file (cli_operand.c)",
     d_tests_cli_operand,
-    sizeof(d_tests_cli_operand) / sizeof(d_tests_cli_operand[0])
+    sizeof(d_tests_cli_operand) / sizeof(d_tests_cli_operand[0]),
+    NULL,
+    NULL,
+    NULL,
+    NULL
 };
 
