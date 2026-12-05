@@ -1,8 +1,9 @@
 #!/bin/sh
 # check.sh - build dawk with its extensions from the tree, and run every
-# suite that needs nothing outside it: the unit tests, regress.sh, story.sh,
-# cmake.sh, which also reads every CMake file under build/cmake and, where
-# cmake is installed, compares the CMake reader with CMake itself,
+# suite that needs nothing outside it: the unit tests - the explainer's,
+# test_dexplain, among them - regress.sh, story.sh, cmake.sh, which also
+# reads every CMake file under build/cmake and, where cmake is installed,
+# compares the CMake reader with CMake itself,
 # ninja.sh, which, where ninja is installed, has ninja answer as dninja does,
 # msvs.sh, which reads every Visual Studio file there and, where python3 is
 # installed, has Python read what it generates, wiki.sh, which proves
@@ -44,8 +45,9 @@ TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c
 # the regular expressions are the library's, c/util/dregex, which dawk uses
 RX=src/djinterp/c/util/dregex.c
 CORE="$S/dinterp.c $S/dparse.c $S/dlex.c $RX $S/dvalue.c $S/dtree.c
-      $S/dfs.c $S/dsettings.c"
-STORY="$S/dzip.c $S/dxml.c $E/story/dhost_story.c $E/story/dhost_articulate.c"
+      $S/dexplain.c $S/dfs.c $S/dsettings.c"
+STORY="$S/dzip.c $S/dxml.c $E/story/dhost_story.c $E/story/dhost_articulate.c
+       $E/story/daudio.c"
 DCMAKE="$E/cmake/dcmake.c $E/cmake/dcmake_doc.c $TX"
 CMAKE="$DCMAKE $E/cmake/dhost_cmake.c"
 DNINJA="$E/ninja/dninja.c $E/ninja/dninja_eval.c $E/ninja/dninja_doc.c
@@ -88,6 +90,8 @@ $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RX $DTEST
 $CC $W -o "$OUT/test_dvalue" $T/test_dvalue.c $S/dvalue.c -lm
 $CC $W -o "$OUT/test_dparse" $T/test_dparse.c $S/dparse.c $S/dlex.c $RX
+$CC $W -o "$OUT/test_dexplain" $T/test_dexplain.c $S/dexplain.c $S/dparse.c \
+    $S/dlex.c $RX -lm
 $CC $W -o "$OUT/test_dzip" $T/test_dzip.c $S/dzip.c
 $CC $W -o "$OUT/test_dedit" $T/test_dedit.c $S/dedit.c
 $CC $W -o "$OUT/test_dxml" $T/test_dxml.c $S/dxml.c
@@ -120,8 +124,8 @@ else
     echo "FAILED"
     printf '%s\n' "$out" | grep -E 'FAIL|note' | sed 's/^/    /'
 fi
-for unit in test_dvalue test_dparse test_dzip test_dedit test_dxml \
-            test_dhost_story test_dcmake test_dcmake_doc test_dninja \
+for unit in test_dvalue test_dparse test_dexplain test_dzip test_dedit \
+            test_dxml test_dhost_story test_dcmake test_dcmake_doc test_dninja \
             test_dmake test_dmsvs test_dmsvs_doc test_dwiki test_dgit; do
     printf '%-18s ' "$unit"
     if out=$("$OUT/$unit" "$work" 2>&1); then
