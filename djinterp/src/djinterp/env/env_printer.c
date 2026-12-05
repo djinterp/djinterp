@@ -6,7 +6,7 @@
 * a report. Compiled once: the report is collected in each caller's unit, and
 * only its printing is shared.
 *
-*   A PRINT IS THREE WALKS OVER THE REPORT, AND NONE ALLOCATES. The first
+*   A print is three walks over the report, and none allocates. The first
 * counts the sections that will show, which their separators and
 * {section_count} need before the first is printed. For each section, the
 * second counts its items and measures their column; the third prints them.
@@ -14,7 +14,7 @@
 * the filter are cheap, and no array of answers has to be sized for a report
 * of any length.
 *
-*   THE VARIABLES IN FORCE ARE TAKEN ONCE PER SCOPE. Before the report and
+*   The variables in force are taken once per scope. Before the report and
 * before each section, every variable a field names is read through the
 * environment's frames for that scope into a table of template values, so a
 * field that names a variable is an index into the table. Which variable a
@@ -22,11 +22,11 @@
 * then any other a template names, each by id, so a field's number does not
 * depend on which frame declared its variable.
 *
-*   THE DJIN IS STATIC. Its frame, its storage and its declarations - the
+*   The djin is static. Its frame, its storage and its declarations - the
 * printer's variables and the sections' scopes - are its initialiser's, done
 * before the program runs, so no first call can race another.
 *
-*   EVERY WRITE IS THE STREAM'S, AND IS CHECKED ONCE A SECTION. The templates
+*   Every write is the stream's, and is checked once a section. The templates
 * write and go on; the stream's status is sticky, so the first failure is the
 * one reported, and a failed stream ends the print at the next section.
 *
@@ -34,7 +34,7 @@
 * path:      /src/djinterp/env/env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../inc/djinterp/env/env_printer.h"  // corresponding header
 // std
@@ -42,16 +42,16 @@
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // memcmp, memcpy, strlen
 // djinterp
-#include "../../../inc/djinterp/c/util/ostream/ostream.h"         // d_ostream_*
-#include "../../../inc/djinterp/c/text/ostream_template.h"        // templates
-#include "../../../inc/djinterp/c/option/option_env.h"            // variables
-#include "../../../inc/djinterp/c/option/option_env_registry.h"   // registry
-#include "../../../inc/djinterp/config/env/cfg_env_printer.h"     // defaults
+#include "../../../inc/djinterp/c/util/ostream/ostream.h"        // d_ostream_*
+#include "../../../inc/djinterp/c/text/ostream_template.h"       // templates
+#include "../../../inc/djinterp/c/option/option_env.h"           // variables
+#include "../../../inc/djinterp/c/option/option_env_registry.h"  // registry
+#include "../../../inc/djinterp/config/env/cfg_env_printer.h"    // defaults
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 
-#if RE_STD_HAS_INT64
 
+#if RE_STD_HAS_INT64
 
 // D_INTERNAL_ENV_PRINTER_SCOPES
 //   constant: the scopes: one per section the printer knows, by slug.
@@ -69,9 +69,8 @@
 //   constant: the widest column key_width and name_width take.
 #define D_INTERNAL_ENV_PRINTER_WIDTH   255
 
-
 //==============================================================================
-// THE SCHEMA
+// 1.  THE SCHEMA
 //==============================================================================
 
 // STYLES
@@ -119,48 +118,81 @@ static const struct dj_option_env_name FEATURE_FILTERS[] =
 // their defaults pinned here.
 static const struct dj_option_env_var SCHEMA[D_ENV_PRINTER_VARS] =
 {
-    D_OPTION_ENV_CHOICE_KNOB("style", STYLES, D_CFG_ENV_PRINTER_STYLE,
+    D_OPTION_ENV_CHOICE_KNOB("style",
+                             STYLES,
+                             D_CFG_ENV_PRINTER_STYLE,
                              "the preset a template that is not set comes "
                              "from"),
-    D_OPTION_ENV_FLAGS_KNOB("sections", SECTION_NAMES,
+    D_OPTION_ENV_FLAGS_KNOB("sections",
+                            SECTION_NAMES,
                             D_CFG_ENV_PRINTER_SECTIONS,
                             "the sections shown"),
-    D_OPTION_ENV_TEXT("select", NULL,
+    D_OPTION_ENV_TEXT("select",
+                      NULL,
                       "rules over section.name paths, [+|-]glob, the last "
                       "that matches deciding"),
-    D_OPTION_ENV_CHOICE("features", FEATURE_FILTERS, D_ENV_FEATURES_ALL,
+    D_OPTION_ENV_CHOICE("features",
+                        FEATURE_FILTERS,
+                        D_ENV_FEATURES_ALL,
                         "the C++ features shown"),
-    D_OPTION_ENV_TEXT("title", "djinterp environment", "the report's title"),
-    D_OPTION_ENV_BOOL("show_title", 1, "whether the title is shown"),
-    D_OPTION_ENV_BOOL("show_standards", 1,
+    D_OPTION_ENV_TEXT("title",
+                      "djinterp environment",
+                      "the report's title"),
+    D_OPTION_ENV_BOOL("show_title",
+                      1,
+                      "whether the title is shown"),
+    D_OPTION_ENV_BOOL("show_standards",
+                      1,
                       "whether a feature's standard is shown"),
-    D_OPTION_ENV_BOOL("show_descriptions", 1,
+    D_OPTION_ENV_BOOL("show_descriptions",
+                      1,
                       "whether a feature's description is shown"),
-    D_OPTION_ENV_INT_RANGE("key_width", 0, 0, D_INTERNAL_ENV_PRINTER_WIDTH,
+    D_OPTION_ENV_INT_RANGE("key_width",
+                           0,
+                           0,
+                           D_INTERNAL_ENV_PRINTER_WIDTH,
                            "an entry's label column; 0 fits the section's "
                            "longest"),
-    D_OPTION_ENV_INT_RANGE("name_width", 0, 0, D_INTERNAL_ENV_PRINTER_WIDTH,
+    D_OPTION_ENV_INT_RANGE("name_width",
+                           0,
+                           0,
+                           D_INTERNAL_ENV_PRINTER_WIDTH,
                            "a feature's name column; 0 fits the longest"),
-    D_OPTION_ENV_TEXT("prefix", "", "written at the start of every line"),
-    D_OPTION_ENV_TEXT("true_text", "yes", "how the text styles write true"),
-    D_OPTION_ENV_TEXT("false_text", "no", "how the text styles write false"),
-    D_OPTION_ENV_TEXT("report_begin", NULL,
+    D_OPTION_ENV_TEXT("prefix",
+                      "",
+                      "written at the start of every line"),
+    D_OPTION_ENV_TEXT("true_text",
+                      "yes",
+                      "how the text styles write true"),
+    D_OPTION_ENV_TEXT("false_text",
+                      "no",
+                      "how the text styles write false"),
+    D_OPTION_ENV_TEXT("report_begin",
+                      NULL,
                       "template: the report's start; unset: the style's"),
-    D_OPTION_ENV_TEXT("report_end", NULL,
+    D_OPTION_ENV_TEXT("report_end",
+                      NULL,
                       "template: the report's end; unset: the style's"),
-    D_OPTION_ENV_TEXT("section_begin", NULL,
+    D_OPTION_ENV_TEXT("section_begin",
+                      NULL,
                       "template: a section's start; unset: the style's"),
-    D_OPTION_ENV_TEXT("section_end", NULL,
+    D_OPTION_ENV_TEXT("section_end",
+                      NULL,
                       "template: a section's end; unset: the style's"),
-    D_OPTION_ENV_TEXT("section_separator", NULL,
+    D_OPTION_ENV_TEXT("section_separator",
+                      NULL,
                       "template: between sections; unset: the style's"),
-    D_OPTION_ENV_TEXT("entry", NULL,
+    D_OPTION_ENV_TEXT("entry",
+                      NULL,
                       "template: an entry; unset: the style's"),
-    D_OPTION_ENV_TEXT("feature", NULL,
+    D_OPTION_ENV_TEXT("feature",
+                      NULL,
                       "template: a C++ feature; unset: the style's"),
-    D_OPTION_ENV_TEXT("note", NULL,
+    D_OPTION_ENV_TEXT("note",
+                      NULL,
                       "template: a section's note; unset: the style's"),
-    D_OPTION_ENV_TEXT("item_separator", NULL,
+    D_OPTION_ENV_TEXT("item_separator",
+                      NULL,
                       "template: between items; unset: the style's")
 };
 
@@ -220,9 +252,8 @@ static const char* const VALUE_KIND_NAMES[] =
     "text", "integer", "boolean"
 };
 
-
 //==============================================================================
-// THE PRESETS
+// 2.  THE PRESETS
 //==============================================================================
 
 // PRESETS
@@ -317,9 +348,8 @@ static const char* const PRESETS[D_ENV_STYLE_COUNT][D_ENV_TEMPLATE_COUNT] =
     }
 };
 
-
 //==============================================================================
-// THE DJIN
+// 3.  THE DJIN
 //==============================================================================
 
 // dj_internal_env_printer_djin_storage
@@ -422,9 +452,8 @@ d_env_printer_register(
                                      &d_internal_env_printer_djin.frame);
 }
 
-
 //==============================================================================
-// COMPILING THE PROGRAM
+// 4.  COMPILING THE PROGRAM
 //==============================================================================
 
 /**
@@ -441,9 +470,11 @@ d_internal_env_printer_find_schema(
 {
     for (uint32_t k = d_option_env_var_count(_env); k > 0u; --k)
     {
-        const uint32_t var = d_option_env_var_id(_env, k - 1u);
+        const uint32_t var = d_option_env_var_id(_env,
+                                                 k - 1u);
 
-        if (d_option_env_var_at(_env, var) == &SCHEMA[0])
+        if (d_option_env_var_at(_env,
+                                var) == &SCHEMA[0])
         {
             return var;
         }
@@ -570,7 +601,9 @@ d_internal_env_printer_lookup(
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
         if ( (strlen(FIELD_NAMES[i]) == _size) &&
-             (memcmp(FIELD_NAMES[i], _name, _size) == 0) )
+             (memcmp(FIELD_NAMES[i],
+                     _name,
+                     _size) == 0) )
         {
             return (int32_t)i;
         }
@@ -581,7 +614,8 @@ d_internal_env_printer_lookup(
                                                             _size);
 
     return found.is_ok
-               ? d_internal_env_printer_field(printer, found.payload.value)
+               ? d_internal_env_printer_field(printer,
+                                              found.payload.value)
                : -1;
 }
 
@@ -639,7 +673,7 @@ d_internal_env_printer_compile(
 
     for (int32_t part = 0; part < D_ENV_TEMPLATE_COUNT; ++part)
     {
-        struct dj_ostream_template_error error;
+        struct dj_ostream_template_error error = { 0 };
         const char*                      source = d_option_env_text(
             &_printer->env,
             D_OPTION_ENV_GLOBAL,
@@ -700,9 +734,8 @@ d_internal_env_printer_after(
     return _result;
 }
 
-
 //==============================================================================
-// SETTING UP AND CHANGING VARIABLES
+// 5.  SETTING UP AND CHANGING VARIABLES
 //==============================================================================
 
 /*
@@ -714,7 +747,8 @@ d_env_printer_init(
     struct dj_env_printer* _printer
 )
 {
-    return d_env_printer_init_in(_printer, NULL);
+    return d_env_printer_init_in(_printer,
+                                 NULL);
 }
 
 /*
@@ -735,9 +769,11 @@ d_env_printer_init_in(
         return 0;
     }
 
-    if ( (!D_OPTION_ENV_VIEW(&_printer->env, _printer->storage).is_ok) ||
+    if ( (!D_OPTION_ENV_VIEW(&_printer->env,
+                             _printer->storage).is_ok) ||
          ( (_parent != NULL) &&
-           (!d_option_env_set_parent(&_printer->env, _parent).is_ok) ) )
+           (!d_option_env_set_parent(&_printer->env,
+                                     _parent).is_ok) ) )
     {
         return 0;
     }
@@ -930,13 +966,16 @@ d_internal_env_printer_taken(
 
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
-        if (strcmp(FIELD_NAMES[i], _name) == 0)
+        if (strcmp(FIELD_NAMES[i],
+                   _name) == 0)
         {
             return 1;
         }
     }
 
-    return d_option_env_find(&_printer->env, _name, strlen(_name)).is_ok ? 1
+    return d_option_env_find(&_printer->env,
+                             _name,
+                             strlen(_name)).is_ok ? 1
                                                                          : 0;
 }
 
@@ -960,8 +999,10 @@ d_env_printer_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    if ( (d_internal_env_printer_taken(_printer, _var->name) != 0) ||
-         (d_internal_env_printer_taken(_printer, _var->alias) != 0) )
+    if ( (d_internal_env_printer_taken(_printer,
+                                       _var->name) != 0) ||
+         (d_internal_env_printer_taken(_printer,
+                                       _var->alias) != 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
@@ -973,7 +1014,8 @@ d_env_printer_declare(
     }
 
     const struct dj_option_result declared =
-        d_option_env_declare(&_printer->env, _var);
+        d_option_env_declare(&_printer->env,
+                             _var);
 
     if (!declared.is_ok)
     {
@@ -1113,16 +1155,16 @@ d_env_printer_set_template(
                                       var));
     }
 
-    struct dj_ostream_template       trial;
-    struct dj_ostream_template_error error;
+    struct dj_ostream_template       trial = { 0 };
+    struct dj_ostream_template_error error = { 0 };
     const int32_t                    status = d_ostream_template_compile(
-                                                 &trial,
-                                                 _printer->ops,
-                                                 D_CFG_ENV_PRINTER_TEMPLATE_OPS,
-                                                 _source,
-                                                 d_internal_env_printer_lookup,
-                                                 _printer,
-                                                 &error);
+        &trial,
+        _printer->ops,
+        D_CFG_ENV_PRINTER_TEMPLATE_OPS,
+        _source,
+        d_internal_env_printer_lookup,
+        _printer,
+        &error);
 
     _printer->compiled = 0;
 
@@ -1177,15 +1219,13 @@ d_env_style_template(
     return PRESETS[_style][_part];
 }
 
-
 //==============================================================================
-// WHAT SHOWS
+// 6.  WHAT SHOWS
 //==============================================================================
 
-/**
- * @brief A print in progress: the printer, the stream, the part being
- *        printed, and the variables in force for its scope.
- */
+// dj_internal_env_print
+//   struct: a print in progress - the printer, the stream, the part being
+// printed, and the variables in force for its scope.
 struct dj_internal_env_print
 {
     struct dj_env_printer*  printer;
@@ -1334,13 +1374,13 @@ d_internal_env_printer_selected(
         const size_t section_size = (dot == (size_t)-1) ? (at - start)
                                                         : (dot - start);
         const int    matched =
-            (d_internal_env_printer_glob(_rules + start,
-                                         section_size,
-                                         _slug) != 0) &&
-            ( (dot == (size_t)-1) ||
-              (d_internal_env_printer_glob(_rules + dot + 1u,
-                                           at - dot - 1u,
-                                           _name) != 0) );
+            ( (d_internal_env_printer_glob(_rules + start,
+                                           section_size,
+                                           _slug) != 0) &&
+              ( (dot == (size_t)-1) ||
+                (d_internal_env_printer_glob(_rules + dot + 1u,
+                                             at - dot - 1u,
+                                             _name) != 0) ) );
 
         if ( (at > start) &&
              (matched != 0) )
@@ -1396,9 +1436,11 @@ d_internal_env_printer_shows(
 
     if (_print->printer->filter != NULL)
     {
-        struct dj_env_item item;
+        struct dj_env_item item = { 0 };
 
-        memset(&item, 0, sizeof(item));
+        memset(&item,
+               0,
+               sizeof(item));
         item.report  = _print->item.report;
         item.section = _print->item.section;
         item.entry   = _entry;
@@ -1426,7 +1468,10 @@ d_internal_env_printer_width(
 {
     size_t width = 0u;
 
-    for (; ( (_text != NULL) && (*_text != '\0') ); ++_text)
+    for (;
+         ( (_text != NULL) &&
+           (*_text != '\0') );
+         ++_text)
     {
         if ((((unsigned char)*_text) & 0xC0u) != 0x80u)
         {
@@ -1457,7 +1502,8 @@ d_internal_env_printer_load(
     const struct dj_option_env* const  env     = &printer->env;
 
     // a scope nothing is bound in reads as the global one: keep that
-    const uint32_t scope = d_option_env_scope_is_bound(env, _scope)
+    const uint32_t scope = d_option_env_scope_is_bound(env,
+                                                       _scope)
                                ? _scope
                                : D_OPTION_ENV_GLOBAL;
 
@@ -1470,10 +1516,13 @@ d_internal_env_printer_load(
 
     for (uint32_t i = 0u; i < printer->var_count; ++i)
     {
-        struct dj_option_env_value value;
+        struct dj_option_env_value value = { 0 };
         struct dj_ostream_value*   slot = &_print->vars[i];
 
-        (void)d_option_env_get(env, scope, printer->vars[i], &value);
+        (void)d_option_env_get(env,
+                               scope,
+                               printer->vars[i],
+                               &value);
 
         switch (value.kind)
         {
@@ -1555,7 +1604,9 @@ d_internal_env_printer_count(
     {
         const struct dj_env_entry* const entry = &section->entries[i];
 
-        if (d_internal_env_printer_shows(_print, D_ENV_ITEM_ENTRY, entry,
+        if (d_internal_env_printer_shows(_print,
+                                         D_ENV_ITEM_ENTRY,
+                                         entry,
                                          NULL) != 0)
         {
             const size_t width = d_internal_env_printer_width(entry->label);
@@ -1569,7 +1620,9 @@ d_internal_env_printer_count(
     {
         const struct dj_env_feature* const feature = &section->features[i];
 
-        if (d_internal_env_printer_shows(_print, D_ENV_ITEM_FEATURE, NULL,
+        if (d_internal_env_printer_shows(_print,
+                                         D_ENV_ITEM_FEATURE,
+                                         NULL,
                                          feature) != 0)
         {
             const size_t width = d_internal_env_printer_width(feature->name);
@@ -1583,7 +1636,9 @@ d_internal_env_printer_count(
     if ( (section->entry_count == 0u)   &&
          (section->feature_count == 0u) &&
          (section->note != NULL)        &&
-         (d_internal_env_printer_shows(_print, D_ENV_ITEM_NOTE, NULL,
+         (d_internal_env_printer_shows(_print,
+                                       D_ENV_ITEM_NOTE,
+                                       NULL,
                                        NULL) != 0) )
     {
         ++count;
@@ -1600,9 +1655,8 @@ d_internal_env_printer_count(
     return count;
 }
 
-
 //==============================================================================
-// RUNNING THE PROGRAM
+// 7.  RUNNING THE PROGRAM
 //==============================================================================
 
 /**
@@ -1645,7 +1699,8 @@ d_internal_env_printer_standard(
          (_standard[0] == '(') &&
          (_standard[length - 1u] == ')') )
     {
-        return d_ostream_value_text_n(_standard + 1, length - 2u);
+        return d_ostream_value_text_n(_standard + 1,
+                                      length - 2u);
     }
 
     return d_ostream_value_text(_standard);
@@ -1700,38 +1755,49 @@ d_internal_env_printer_place(
         case D_ENV_FIELD_SECTION:
             *_value = (section != NULL) ? d_ostream_value_text(section->slug)
                                         : d_ostream_value_none();
+
             return 1;
         case D_ENV_FIELD_SECTION_TITLE:
             *_value = (section != NULL) ? d_ostream_value_text(section->title)
                                         : d_ostream_value_none();
+
             return 1;
         case D_ENV_FIELD_SECTION_INDEX:
             *_value = d_ostream_value_size(item->section_index);
+
             return 1;
         case D_ENV_FIELD_SECTION_COUNT:
             *_value = d_ostream_value_size(item->section_count);
+
             return 1;
         case D_ENV_FIELD_COUNT:
             *_value = d_ostream_value_size(item->count);
+
             return 1;
         case D_ENV_FIELD_HAS_FEATURES:
-            *_value = d_ostream_value_bool( (section != NULL) &&
-                                            (section->features != NULL) );
+            *_value = d_ostream_value_bool(( (section != NULL) &&
+                                             (section->features != NULL) ));
+
             return 1;
         case D_ENV_FIELD_INDEX:
             *_value = (is_item != 0) ? d_ostream_value_size(item->index)
                                      : d_ostream_value_none();
+
             return 1;
         case D_ENV_FIELD_FIRST:
-            *_value = d_ostream_value_bool( (is_item != 0) &&
-                                            (item->index == 0u) );
+            *_value = d_ostream_value_bool(( (is_item != 0) &&
+                                             (item->index == 0u) ));
+
             return 1;
         case D_ENV_FIELD_LAST:
-            *_value = d_ostream_value_bool( (is_item != 0) &&
-                                            (item->index + 1u == item->count) );
+            *_value = d_ostream_value_bool(( (is_item != 0) &&
+                                             (item->index + 1u ==
+                                              item->count) ));
+
             return 1;
         case D_ENV_FIELD_WIDTH:
             *_value = d_ostream_value_size(item->width);
+
             return 1;
         case D_ENV_FIELD_PATH:
         {
@@ -1748,16 +1814,22 @@ d_internal_env_printer_place(
                 *_value = (section != NULL)
                               ? d_ostream_value_text(section->slug)
                               : d_ostream_value_none();
+
                 return 1;
             }
 
-            memcpy(_print->path, section->slug, slug);
+            memcpy(_print->path,
+                   section->slug,
+                   slug);
             _print->path[slug] = '.';
-            memcpy(_print->path + slug + 1u, name, size);
+            memcpy(_print->path + slug + 1u,
+                   name,
+                   size);
             *_value = (name != NULL)
                           ? d_ostream_value_text_n(_print->path,
                                                    slug + 1u + size)
                           : d_ostream_value_text(section->slug);
+
             return 1;
         }
         default:
@@ -1885,10 +1957,10 @@ d_internal_env_printer_resolve(
     if (print->printer->field != NULL)
     {
         const int32_t answer = print->printer->field(
-                                   print->printer->field_context,
-                                   &print->item,
-                                   _field,
-                                   _value);
+            print->printer->field_context,
+            &print->item,
+            _field,
+            _value);
 
         if (answer != 0)
         {
@@ -1905,9 +1977,13 @@ d_internal_env_printer_resolve(
         return 1;
     }
 
-    if (d_internal_env_printer_place(print, _field, _value) == 0)
+    if (d_internal_env_printer_place(print,
+                                     _field,
+                                     _value) == 0)
     {
-        d_internal_env_printer_what(print, _field, _value);
+        d_internal_env_printer_what(print,
+                                    _field,
+                                    _value);
     }
 
     return 1;
@@ -1968,8 +2044,8 @@ d_internal_env_printer_item(
     (void)d_internal_env_printer_render(
               _print,
               (_kind == D_ENV_ITEM_ENTRY)   ? D_ENV_TEMPLATE_ENTRY
-            : (_kind == D_ENV_ITEM_FEATURE) ? D_ENV_TEMPLATE_FEATURE
-            : D_ENV_TEMPLATE_NOTE);
+                  : (_kind == D_ENV_ITEM_FEATURE) ? D_ENV_TEMPLATE_FEATURE
+                  : D_ENV_TEMPLATE_NOTE);
     ++*_index;
 
     return;
@@ -1990,31 +2066,46 @@ d_internal_env_printer_items(
 
     for (size_t i = 0u; i < section->entry_count; ++i)
     {
-        if (d_internal_env_printer_shows(_print, D_ENV_ITEM_ENTRY,
-                                         &section->entries[i], NULL) != 0)
+        if (d_internal_env_printer_shows(_print,
+                                         D_ENV_ITEM_ENTRY,
+                                         &section->entries[i],
+                                         NULL) != 0)
         {
-            d_internal_env_printer_item(_print, D_ENV_ITEM_ENTRY,
-                                        &section->entries[i], NULL, &index);
+            d_internal_env_printer_item(_print,
+                                        D_ENV_ITEM_ENTRY,
+                                        &section->entries[i],
+                                        NULL,
+                                        &index);
         }
     }
 
     for (size_t i = 0u; i < section->feature_count; ++i)
     {
-        if (d_internal_env_printer_shows(_print, D_ENV_ITEM_FEATURE, NULL,
+        if (d_internal_env_printer_shows(_print,
+                                         D_ENV_ITEM_FEATURE,
+                                         NULL,
                                          &section->features[i]) != 0)
         {
-            d_internal_env_printer_item(_print, D_ENV_ITEM_FEATURE, NULL,
-                                        &section->features[i], &index);
+            d_internal_env_printer_item(_print,
+                                        D_ENV_ITEM_FEATURE,
+                                        NULL,
+                                        &section->features[i],
+                                        &index);
         }
     }
 
     if ( (section->entry_count == 0u)   &&
          (section->feature_count == 0u) &&
          (section->note != NULL)        &&
-         (d_internal_env_printer_shows(_print, D_ENV_ITEM_NOTE, NULL,
+         (d_internal_env_printer_shows(_print,
+                                       D_ENV_ITEM_NOTE,
+                                       NULL,
                                        NULL) != 0) )
     {
-        d_internal_env_printer_item(_print, D_ENV_ITEM_NOTE, NULL, NULL,
+        d_internal_env_printer_item(_print,
+                                    D_ENV_ITEM_NOTE,
+                                    NULL,
+                                    NULL,
                                     &index);
     }
 
@@ -2053,7 +2144,8 @@ d_internal_env_printer_enter(
     _print->item.index   = 0u;
     _print->item.width   = 0u;
     d_internal_env_printer_load(_print,
-                                d_internal_env_printer_scope(_print, _section));
+                                d_internal_env_printer_scope(_print,
+                                                             _section));
 
     return d_internal_env_printer_count(_print);
 }
@@ -2075,7 +2167,8 @@ d_internal_env_printer_whole(
     _print->item.index   = 0u;
     _print->item.count   = 0u;
     _print->item.width   = 0u;
-    d_internal_env_printer_load(_print, D_OPTION_ENV_GLOBAL);
+    d_internal_env_printer_load(_print,
+                                D_OPTION_ENV_GLOBAL);
 
     return;
 }
@@ -2093,7 +2186,7 @@ d_env_printer_print(
     const struct dj_env_report* _report
 )
 {
-    struct dj_internal_env_print print;
+    struct dj_internal_env_print print = { 0 };
     size_t                       shown = 0u;
 
     if (_os == NULL)
@@ -2107,10 +2200,14 @@ d_env_printer_print(
            (_report->sections == NULL) ) ||
          (d_internal_env_printer_compile(_printer) == 0) )
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              EINVAL);
     }
 
-    memset(&print.item, 0, sizeof(print.item));
+    memset(&print.item,
+           0,
+           sizeof(print.item));
     print.loaded      = D_OPTION_ENV_NONE;
     print.printer     = _printer;
     print.os          = _os;
@@ -2130,7 +2227,8 @@ d_env_printer_print(
 
     print.item.section_count = shown;
     d_internal_env_printer_whole(&print);
-    (void)d_internal_env_printer_render(&print, D_ENV_TEMPLATE_REPORT_BEGIN);
+    (void)d_internal_env_printer_render(&print,
+                                        D_ENV_TEMPLATE_REPORT_BEGIN);
 
     for (size_t i = 0u, index = 0u;
          ( (i < _report->count) &&
@@ -2183,9 +2281,8 @@ d_env_printer_print(
     return d_ostream_is_ok(_os);
 }
 
-
 //==============================================================================
-// DUMPING THE VARIABLES
+// 8.  DUMPING THE VARIABLES
 //==============================================================================
 
 /**
@@ -2204,7 +2301,8 @@ d_internal_env_printer_quote(
 {
     static const char HEX[] = "0123456789abcdef";
 
-    (void)d_ostream_write_char(_os, '"');
+    (void)d_ostream_write_char(_os,
+                               '"');
 
     for (; *_text != '\0'; ++_text)
     {
@@ -2212,32 +2310,46 @@ d_internal_env_printer_quote(
 
         switch (c)
         {
-            case '"':  (void)d_ostream_write(_os, "\\\"", 2u); break;
-            case '\\': (void)d_ostream_write(_os, "\\\\", 2u); break;
-            case '\n': (void)d_ostream_write(_os, "\\n", 2u);  break;
-            case '\r': (void)d_ostream_write(_os, "\\r", 2u);  break;
-            case '\t': (void)d_ostream_write(_os, "\\t", 2u);  break;
+            case '"':  (void)d_ostream_write(_os,
+                                             "\\\"",
+                                             2u); break;
+            case '\\': (void)d_ostream_write(_os,
+                                             "\\\\",
+                                             2u); break;
+            case '\n': (void)d_ostream_write(_os,
+                                             "\\n",
+                                             2u);  break;
+            case '\r': (void)d_ostream_write(_os,
+                                             "\\r",
+                                             2u);  break;
+            case '\t': (void)d_ostream_write(_os,
+                                             "\\t",
+                                             2u);  break;
             default:
                 if (c < 0x20u)
                 {
-                    char escape[4];
+                    char escape[4] = { 0 };
 
                     escape[0] = '\\';
                     escape[1] = 'x';
                     escape[2] = HEX[c >> 4];
                     escape[3] = HEX[c & 0x0Fu];
-                    (void)d_ostream_write(_os, escape, 4u);
+                    (void)d_ostream_write(_os,
+                                          escape,
+                                          4u);
                 }
                 else
                 {
-                    (void)d_ostream_write_char(_os, (char)c);
+                    (void)d_ostream_write_char(_os,
+                                               (char)c);
                 }
 
                 break;
         }
     }
 
-    (void)d_ostream_write_char(_os, '"');
+    (void)d_ostream_write_char(_os,
+                               '"');
 
     return;
 }
@@ -2262,19 +2374,25 @@ d_internal_env_printer_line(
 )
 {
     const struct dj_option_env_var* const decl = d_option_env_var_at(
-                                                    &_printer->env,
-                                                    _var);
-    char                                  line[D_INTERNAL_ENV_PRINTER_LINE];
+                                                     &_printer->env,
+                                                     _var);
+
+    char line[D_INTERNAL_ENV_PRINTER_LINE] = { 0 };
 
     if (_comment != 0)
     {
-        (void)d_ostream_write(_os, "# ", 2u);
+        (void)d_ostream_write(_os,
+                              "# ",
+                              2u);
     }
 
     if ( (decl->kind == D_OPTION_ENV_KIND_TEXT) &&
-         (d_option_env_text(&_printer->env, _scope, _var) == NULL) )
+         (d_option_env_text(&_printer->env,
+                            _scope,
+                            _var) == NULL) )
     {
-        (void)d_ostream_write_char(_os, '-');
+        (void)d_ostream_write_char(_os,
+                                   '-');
     }
 
     if (_scope != D_OPTION_ENV_GLOBAL)
@@ -2282,10 +2400,12 @@ d_internal_env_printer_line(
         (void)d_ostream_write_cstr(_os,
                                    d_option_env_scope_name(&_printer->env,
                                                            _scope));
-        (void)d_ostream_write_char(_os, '.');
+        (void)d_ostream_write_char(_os,
+                                   '.');
     }
 
-    (void)d_ostream_write_cstr(_os, decl->name);
+    (void)d_ostream_write_cstr(_os,
+                               decl->name);
 
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
@@ -2296,8 +2416,11 @@ d_internal_env_printer_line(
         // null text has no value to write: the line unsets it
         if (text != NULL)
         {
-            (void)d_ostream_write(_os, " = ", 3u);
-            d_internal_env_printer_quote(_os, text);
+            (void)d_ostream_write(_os,
+                                  " = ",
+                                  3u);
+            d_internal_env_printer_quote(_os,
+                                         text);
         }
     }
     else
@@ -2308,14 +2431,17 @@ d_internal_env_printer_line(
                                                   line,
                                                   sizeof(line));
 
-        (void)d_ostream_write(_os, " = ", 3u);
+        (void)d_ostream_write(_os,
+                              " = ",
+                              3u);
         (void)d_ostream_write(_os,
                               line,
                               (length < sizeof(line)) ? length
                                                       : sizeof(line) - 1u);
     }
 
-    (void)d_ostream_write_char(_os, '\n');
+    (void)d_ostream_write_char(_os,
+                               '\n');
 
     return;
 }
@@ -2340,7 +2466,9 @@ d_internal_env_printer_bound(
          frame != NULL;
          frame = frame->parent)
     {
-        if (d_option_env_is_bound(frame, _scope, _var))
+        if (d_option_env_is_bound(frame,
+                                  _scope,
+                                  _var))
         {
             return 1;
         }
@@ -2369,32 +2497,49 @@ d_internal_env_printer_dump_var(
     const struct dj_option_env_var* const decl = d_option_env_var_at(env,
                                                                      _var);
     const int                             bound =
-        d_internal_env_printer_bound(env, D_OPTION_ENV_GLOBAL, _var);
+        d_internal_env_printer_bound(env,
+                                     D_OPTION_ENV_GLOBAL,
+                                     _var);
 
     if ( (_defaults != 0) ||
          (bound != 0) )
     {
-        (void)d_ostream_write(_os, "# ", 2u);
-        (void)d_ostream_write_cstr(_os, decl->name);
-        (void)d_ostream_write(_os, " (", 2u);
-        (void)d_ostream_write_cstr(_os, d_option_env_kind_name(decl->kind));
+        (void)d_ostream_write(_os,
+                              "# ",
+                              2u);
+        (void)d_ostream_write_cstr(_os,
+                                   decl->name);
+        (void)d_ostream_write(_os,
+                              " (",
+                              2u);
+        (void)d_ostream_write_cstr(_os,
+                                   d_option_env_kind_name(decl->kind));
 
         // a choice's and flags' names
         for (uint32_t n = 0u; n < decl->name_count; ++n)
         {
-            (void)d_ostream_write(_os, (n == 0u) ? ": " : ", ", 2u);
-            (void)d_ostream_write_cstr(_os, decl->names[n].name);
+            (void)d_ostream_write(_os,
+                                  (n == 0u) ? ": " : ", ",
+                                  2u);
+            (void)d_ostream_write_cstr(_os,
+                                       decl->names[n].name);
         }
 
-        (void)d_ostream_write(_os, ")", 1u);
+        (void)d_ostream_write(_os,
+                              ")",
+                              1u);
 
         if (decl->help != NULL)
         {
-            (void)d_ostream_write(_os, ": ", 2u);
-            (void)d_ostream_write_cstr(_os, decl->help);
+            (void)d_ostream_write(_os,
+                                  ": ",
+                                  2u);
+            (void)d_ostream_write_cstr(_os,
+                                       decl->help);
         }
 
-        (void)d_ostream_write_char(_os, '\n');
+        (void)d_ostream_write_char(_os,
+                                   '\n');
         d_internal_env_printer_line(_printer,
                                     _os,
                                     D_OPTION_ENV_GLOBAL,
@@ -2448,7 +2593,9 @@ d_env_printer_dump(
 
     if (_printer == NULL)
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              EINVAL);
     }
 
     const struct dj_option_env* const env   = &_printer->env;
@@ -2459,19 +2606,21 @@ d_env_printer_dump(
 
     if (first == D_OPTION_ENV_NONE)
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              EINVAL);
     }
 
     for (uint32_t k = first; k < d_option_env_var_count(env); ++k)
     {
         d_internal_env_printer_dump_var(_printer,
                                         _os,
-                                        d_option_env_var_id(env, k),
+                                        d_option_env_var_id(env,
+                                                            k),
                                         _defaults);
     }
 
     return d_ostream_is_ok(_os);
 }
-
 
 #endif  // RE_STD_HAS_INT64

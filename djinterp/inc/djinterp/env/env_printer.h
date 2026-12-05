@@ -6,9 +6,9 @@
 * system, architecture, POSIX, preprocessor limits, build type, C runtime
 * features and, in C++, the C++ feature-test results - as a report, printed
 * onto any output stream in any form a program wants, showing what it wants.
-* Compiled by BOTH C and C++; env_printer.hpp is its C++ face.
+* Compiled by both C and C++; env_printer.hpp is its C++ face.
 *
-*   THE REPORT IS THE CALLER'S UNIT'S. What env.h detects depends on how a
+*   The report is the caller's unit's. What env.h detects depends on how a
 * unit is compiled: a C unit and a C++ unit of one program see different
 * languages, and two C++ units may see different standards. So the report is
 * collected where it is asked for, by d_env_report_here, which every unit
@@ -16,7 +16,7 @@
 * own - nothing is computed at run time. Printing it is the same for every
 * report, and is env_printer.c's, compiled once.
 *
-*   THE PRINTER IS AN ABSTRACT MACHINE. Its program is a set of templates
+*   The printer is an abstract machine. Its program is a set of templates
 * (c/util/ostream_template.h), one for each part of a report: its beginning
 * and end, a section's, an entry, a feature, a note, and the separators. Its
 * environment is a frame of variables (c/option/option_env.h): the style the
@@ -31,7 +31,7 @@
 *     d_env_printer_put(&printer, "entry=\"{name}: {value}\\n\"");
 * and a binding may be local to one section: "cpp_features.show_title=0".
 *
-*   SHOW ANYTHING, HIDE ANYTHING. `sections` turns whole sections on and off.
+*   Show anything, hide anything. `sections` turns whole sections on and off.
 * `select` is a list of rules over "section.name" paths - "-cpp_features.*",
 * "+compiler", "-*.has_*" - of which the last that matches an item decides;
 * a list that starts with an exclusion starts from everything, one that
@@ -39,17 +39,17 @@
 * unsupported C++ features only; the show_* switches and the templates' own
 * {?field} blocks hide parts of an item; a C filter decides anything else.
 *
-*   FORMAT IT ANY WAY. text, json, markdown, csv and keyvalue are presets: each
+*   Format it any way. text, json, markdown, csv and keyvalue are presets: each
 * is nine templates in the language every template is written in, and any of
 * them can be replaced - one, or all - by setting its variable. A template
 * names the item's fields ({label}, {value!json}, {width}) and the printer's
 * variables ({title}, {true_text}, a program's own), and is compiled, with
 * every name checked, once, then run for each part.
 *
-*   NOTHING IS LOST SILENTLY. Printing writes onto a struct dj_ostream, whose
+*   Nothing is lost silently. Printing writes onto a struct dj_ostream, whose
 * status is sticky, so a full disk or a closed pipe is reported, not dropped.
 *
-*   ONE DJIN, ANY NUMBER OF PRINTERS. The variables and the sections' scopes
+*   One djin, any number of printers. The variables and the sections' scopes
 * are declared once more in a djin, the frame "env_printer"
 * (d_env_printer_djin). Registered in the program's registry
 * (c/option/option_env_registry.h), its variables are the program's
@@ -69,11 +69,31 @@
 * it, ISO strict C++98 where int64_t is `long long`, the report is collected
 * as everywhere and the printer is absent.
 *
+* HOW TO USE
+* ----------
+*   Include env_printer.h to print what env.h detected. d_env_printer_init makes
+* a printer, d_env_printer_print writes the report to a stream, and its settings
+* - a style, the sections, a selection, templates - are bound through its frame
+* (d_env_printer_env) like any machine's. Registered, it is the env_printer
+* djin.
+*
+* OPTIONS
+* -------
+*   style (text, json, markdown, csv, keyvalue), sections, select, title,
+* show_title, key_width, prefix, true_text, false_text and each part's template,
+* globally or in a section's scope.
+*
+* CONFIGURATION
+* -------------
+*   cfg_env_printer.h: D_CFG_ENV_PRINTER_STYLE and _SECTIONS, the defaults;
+* D_CFG_ENV_PRINTER_VARIABLES, _BINDINGS, _TEXT and _TEMPLATE_OPS, its room;
+* D_CFG_ENV_PRINTER_CPP_FEATURES, the C++ features section.
+*
 *
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -515,7 +535,10 @@ struct dj_env_printer
  * @param[out] _printer  the printer.
  * @return 1, or 0 for a null printer.
  */
-int32_t d_env_printer_init(struct dj_env_printer* _printer);
+int32_t
+d_env_printer_init(
+    struct dj_env_printer* _printer
+);
 
 /**
  * @brief Makes a printer in a parent frame: it reads the parent's bindings
@@ -532,31 +555,92 @@ int32_t d_env_printer_init(struct dj_env_printer* _printer);
  *                          d_env_printer_init does.
  * @return 1, or 0 for a null printer or a chain D_OPTION_ENV_DEPTH_MAX deep.
  */
-int32_t d_env_printer_init_in(struct dj_env_printer* _printer,
-                              struct dj_option_env*  _parent);
+int32_t
+d_env_printer_init_in(
+    struct dj_env_printer* _printer,
+    struct dj_option_env*  _parent
+);
 
-// back to the defaults - the parent's bindings, for a printer made in one:
-// its frame's every binding removed, the hooks and the declarations kept
-void    d_env_printer_reset(struct dj_env_printer* _printer);
-// lets go of the parent, which then counts the printer a child no more: a
-// printer made in one is released before it goes, and prints only its
-// failure after; harmless on any other printer, and twice
-void    d_env_printer_release(struct dj_env_printer* _printer);
-// the printer's environment, for option_env.h's whole interface - typed
-// reads and writes, scopes, layers - and the id one of its variables, enum
-// dj_env_printer_var, has there; D_OPTION_ENV_NONE for one that is none
+/**
+ * @brief Puts a printer back to its defaults - for a printer made in a parent,
+ *        the parent's bindings.
+ *
+ * @note Its frame's every binding is removed; the hooks and the declarations
+ *       are kept.
+ *
+ * @param[in,out] _printer  the printer; null is ignored.
+ */
+void
+d_env_printer_reset(
+    struct dj_env_printer* _printer
+);
+
+/**
+ * @brief Lets go of the parent, which then counts the printer a child no more.
+ *
+ * @note A printer made in a parent is released before it goes, and prints only
+ *       its failure after; on any other printer this does nothing, as it does
+ *       a second time.
+ *
+ * @param[in,out] _printer  the printer; null is ignored.
+ */
+void
+d_env_printer_release(
+    struct dj_env_printer* _printer
+);
+
+/**
+ * @brief The printer's environment, for option_env.h's whole interface: typed
+ *        reads and writes, scopes, layers.
+ *
+ * @param[in,out] _printer  the printer.
+ * @return the frame; null for a null printer.
+ */
 struct dj_option_env*
-        d_env_printer_env(struct dj_env_printer* _printer);
+d_env_printer_env(
+    struct dj_env_printer* _printer
+);
+
+/**
+ * @brief The id one of the printer's variables has in its environment.
+ *
+ * @param[in] _printer  the printer.
+ * @param[in] _var      the variable, enum dj_env_printer_var.
+ * @return the id; D_OPTION_ENV_NONE for a variable that is none.
+ */
 uint32_t
-        d_env_printer_var_id(const struct dj_env_printer* _printer,
-                             int32_t                      _var);
-// a filter and a field hook; null removes one
-void    d_env_printer_set_filter(struct dj_env_printer* _printer,
-                                 dj_env_filter_fn       _filter,
-                                 void*                  _context);
-void    d_env_printer_set_field(struct dj_env_printer* _printer,
-                                dj_env_field_fn        _field,
-                                void*                  _context);
+d_env_printer_var_id(
+    const struct dj_env_printer* _printer,
+    int32_t                      _var
+);
+
+/**
+ * @brief Sets the filter that decides which items a print shows.
+ *
+ * @param[in,out] _printer  the printer.
+ * @param[in]     _filter   the filter; null removes it.
+ * @param[in]     _context  passed to the filter.
+ */
+void
+d_env_printer_set_filter(
+    struct dj_env_printer* _printer,
+    dj_env_filter_fn       _filter,
+    void*                  _context
+);
+
+/**
+ * @brief Sets the hook that may change or stop each field a print writes.
+ *
+ * @param[in,out] _printer  the printer.
+ * @param[in]     _field    the hook; null removes it.
+ * @param[in]     _context  passed to the hook.
+ */
+void
+d_env_printer_set_field(
+    struct dj_env_printer* _printer,
+    dj_env_field_fn        _field,
+    void*                  _context
+);
 
 /**
  * @brief Declares a variable of the program's own, which templates can then
@@ -571,13 +655,15 @@ void    d_env_printer_set_field(struct dj_env_printer* _printer,
  *         D_CFG_ENV_PRINTER_VARIABLES of them; as d_option_env_declare
  *         otherwise.
  */
-struct dj_option_result d_env_printer_declare(
-                            struct dj_env_printer*          _printer,
-                            const struct dj_option_env_var* _var);
+struct dj_option_result
+d_env_printer_declare(
+    struct dj_env_printer*          _printer,
+    const struct dj_option_env_var* _var
+);
 
 // 2.5    The djin
 //------------------------------------------------------------------------------
-//   The frame "env_printer": the printer's variables and the sections' scopes,
+//   the frame "env_printer": the printer's variables and the sections' scopes,
 // declared once for the whole program, and the bindings every printer made in
 // it reads. In a registry its variables are settings by full name -
 // "env_printer.style", "env_printer.cpp_features.key_width" - that a file,
@@ -592,7 +678,7 @@ struct dj_option_result d_env_printer_declare(
  * @return its frame; never null.
  */
 struct dj_option_env*
-        d_env_printer_djin(void);
+d_env_printer_djin(void);
 
 /**
  * @brief Registers the djin in a registry, so the registry reaches its
@@ -605,12 +691,14 @@ struct dj_option_env*
  * @param[in,out] _registry  the registry; null for the program's.
  * @return as d_option_env_registry_add.
  */
-struct dj_option_result d_env_printer_register(
-                            struct dj_option_env_registry* _registry);
+struct dj_option_result
+d_env_printer_register(
+    struct dj_option_env_registry* _registry
+);
 
 // 2.6    Changing variables
 //------------------------------------------------------------------------------
-//   Each is option_env.h's own, on the printer's frame, then the program's
+//   each is option_env.h's own, on the printer's frame, then the program's
 // compilation: a change that leaves a template that does not compile is made,
 // and reported as INVALID_ARGUMENT, with d_env_printer_last_error saying
 // where, and printing refuses until a later change mends it. Each binds from
@@ -627,9 +715,12 @@ struct dj_option_result d_env_printer_register(
  * @return as d_option_env_assign; INVALID_ARGUMENT for a template that does
  *         not compile.
  */
-struct dj_option_result d_env_printer_set(struct dj_env_printer* _printer,
-                                          const char*            _name,
-                                          const char*            _value);
+struct dj_option_result
+d_env_printer_set(
+    struct dj_env_printer* _printer,
+    const char*            _name,
+    const char*            _value
+);
 
 /**
  * @brief Carries out one statement: "name=value", "name", "-name".
@@ -639,8 +730,11 @@ struct dj_option_result d_env_printer_set(struct dj_env_printer* _printer,
  * @return as d_option_env_put; INVALID_ARGUMENT for a template that does not
  *         compile.
  */
-struct dj_option_result d_env_printer_put(struct dj_env_printer* _printer,
-                                          const char*            _statement);
+struct dj_option_result
+d_env_printer_put(
+    struct dj_env_printer* _printer,
+    const char*            _statement
+);
 
 /**
  * @brief Carries out a script of statements.
@@ -652,10 +746,12 @@ struct dj_option_result d_env_printer_put(struct dj_env_printer* _printer,
  * @return as d_option_env_load; INVALID_ARGUMENT for a template that does
  *         not compile.
  */
-struct dj_option_result d_env_printer_load(
-                            struct dj_env_printer* _printer,
-                            const char*            _script,
-                            size_t*                _error_offset);
+struct dj_option_result
+d_env_printer_load(
+    struct dj_env_printer* _printer,
+    const char*            _script,
+    size_t*                _error_offset
+);
 
 /**
  * @brief Sets variables from the process's environment.
@@ -665,8 +761,11 @@ struct dj_option_result d_env_printer_load(
  * @return as d_option_env_import; INVALID_ARGUMENT for a template that does
  *         not compile.
  */
-struct dj_option_result d_env_printer_import(struct dj_env_printer* _printer,
-                                             const char*            _prefix);
+struct dj_option_result
+d_env_printer_import(
+    struct dj_env_printer* _printer,
+    const char*            _prefix
+);
 
 /**
  * @brief Sets a part's template, compiled first, so a template that does not
@@ -679,10 +778,12 @@ struct dj_option_result d_env_printer_import(struct dj_env_printer* _printer,
  *         not compile, with d_env_printer_last_error saying where; or as
  *         d_option_env_set_text_copy.
  */
-struct dj_option_result d_env_printer_set_template(
-                            struct dj_env_printer* _printer,
-                            int32_t                _part,
-                            const char*            _source);
+struct dj_option_result
+d_env_printer_set_template(
+    struct dj_env_printer* _printer,
+    int32_t                _part,
+    const char*            _source
+);
 
 // 2.7    Printing
 //------------------------------------------------------------------------------
@@ -700,9 +801,12 @@ struct dj_option_result d_env_printer_set_template(
  *         says why, and a null argument, a template that does not compile or
  *         a hook that stopped is recorded as D_OSTREAM_INVALID.
  */
-int32_t d_env_printer_print(struct dj_env_printer*      _printer,
-                            struct dj_ostream*          _os,
-                            const struct dj_env_report* _report);
+int32_t
+d_env_printer_print(
+    struct dj_env_printer*      _printer,
+    struct dj_ostream*          _os,
+    const struct dj_env_report* _report
+);
 
 /**
  * @brief Writes the printer's variables as a script that sets them again:
@@ -715,18 +819,40 @@ int32_t d_env_printer_print(struct dj_env_printer*      _printer,
  *                           commented out, at their defaults.
  * @return as d_ostream_write().
  */
-int32_t d_env_printer_dump(const struct dj_env_printer* _printer,
-                           struct dj_ostream*           _os,
-                           int32_t                      _defaults);
+int32_t
+d_env_printer_dump(
+    const struct dj_env_printer* _printer,
+    struct dj_ostream*           _os,
+    int32_t                      _defaults
+);
 
-// why the program last failed to compile; status OK when it did not. Not
-// named d_env_printer_error: in C++ the function would hide the struct
+/**
+ * @brief Why the program last failed to compile.
+ *
+ * @note Not named d_env_printer_error: in C++ the function would hide the
+ *       struct.
+ *
+ * @param[in] _printer  the printer.
+ * @return the error, its status OK when the program compiled; null for a null
+ *         printer.
+ */
 const struct dj_env_printer_error*
-            d_env_printer_last_error(const struct dj_env_printer* _printer);
-// a style's template for a part, as the presets have it; null for a style
-// or part that is none
-const char* d_env_style_template(int32_t _style,
-                                 int32_t _part);
+d_env_printer_last_error(
+    const struct dj_env_printer* _printer
+);
+
+/**
+ * @brief A style's template for a part, as the presets have it.
+ *
+ * @param[in] _style  the style, enum dj_env_style.
+ * @param[in] _part   the part, enum dj_env_template.
+ * @return the template, static text; null for a style or part that is none.
+ */
+const char*
+d_env_style_template(
+    int32_t _style,
+    int32_t _part
+);
 
 #endif  // RE_STD_HAS_INT64
 
@@ -734,13 +860,13 @@ const char* d_env_style_template(int32_t _style,
 //==============================================================================
 // 3.  THE CALLER'S ENVIRONMENT
 //==============================================================================
-//   Internal linkage, every one: each unit that calls them compiles its own,
+//   internal linkage, every one: each unit that calls them compiles its own,
 // over what env.h detected for that unit.
 
 
 // 3.1    Table entries
 //------------------------------------------------------------------------------
-//   Macros because each builds a brace initialiser for a constant table, which
+//   macros because each builds a brace initialiser for a constant table, which
 // C++98 cannot initialise member by member, and because the feature entry
 // pastes one name into the four macros env_cpp_features.h defines for it.
 // Each argument is used once.
@@ -1513,17 +1639,23 @@ d_env_print(
     const char*        _script
 )
 {
-    struct dj_env_printer printer;
+    struct dj_env_printer printer = { 0 };
 
     // a script that fails prints nothing, rather than something unasked for
     if ( (d_env_printer_init(&printer) == 0) ||
          ( (_script != NULL) &&
-           (!d_env_printer_load(&printer, _script, NULL).is_ok) ) )
+           (!d_env_printer_load(&printer,
+                                _script,
+                                NULL).is_ok) ) )
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, 0);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              0);
     }
 
-    return d_env_printer_print(&printer, _os, d_env_report_here());
+    return d_env_printer_print(&printer,
+                               _os,
+                               d_env_report_here());
 }
 
 /**
@@ -1540,16 +1672,21 @@ d_env_print_file(
     const char* _script
 )
 {
-    struct dj_ostream os;
-    unsigned char     buffer[1024];
+    struct dj_ostream os = { 0 };
+    unsigned char     buffer[1024] = { 0 };
 
-    if ( (d_ostream_init_file(&os, _file, 0) == 0) ||
-         (d_ostream_set_buffer(&os, buffer, sizeof(buffer)) == 0) )
+    if ( (d_ostream_init_file(&os,
+                              _file,
+                              0) == 0) ||
+         (d_ostream_set_buffer(&os,
+                               buffer,
+                               sizeof(buffer)) == 0) )
     {
         return 0;
     }
 
-    (void)d_env_print(&os, _script);
+    (void)d_env_print(&os,
+                      _script);
 
     return d_ostream_close(&os);
 }
