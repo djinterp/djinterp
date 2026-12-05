@@ -4,14 +4,14 @@
 * The merge engine: two sets in, one set out, under a policy. Tier 0 - the
 * shared core both faces compile.
 *
-* THE WALK IS THE SAME WALK IN BOTH LANGUAGES.
+* The walk is the same walk in both languages.
 *   `option_override.hpp` states the engine in three lines, and they are
 * language-neutral:
 *
 *     for each option in A:
 *         if its key is in B  ->  policy.on_both(A_opt, B_opt)
 *         else                ->  policy.on_base_only(A_opt)
-*     for each option in B whose key is NOT in A:
+*     for each option in B whose key is not in A:
 *                             ->  policy.on_delta_only(B_opt)
 *
 *   That is a fold over two flat sequences with a policy parameter. C++ runs it
@@ -19,16 +19,16 @@
 * not semantics - the answer is the same set either way, and the differential
 * test is over the answer.
 *
-* A POLICY IS A DICTIONARY.
+* A policy is a dictionary.
 *   The C++ policy is a type with three nested template aliases. Its C image is
 * the standard dictionary encoding: a struct of function pointers plus a
 * context. This is exactly what functional_types.tex prescribes for a protocol
 * at kind `*`, and it is mechanical rather than clever - there is no higher-
 * kinded structure here to lose.
 *
-* THE LAZINESS IS FREE IN C, AND THAT IS THE POINT.
+* The laziness is free in C, and that is the point.
 *   The C++ engine carries a `lazy_delta_only` SFINAE wrapper whose only job is
-* to stop `on_delta_only` being INSTANTIATED for keys that are not actually
+* to stop `on_delta_only` being instantiated for keys that are not actually
 * delta-only - otherwise `strict`'s static_assert fires for every key, and the
 * policy concept probe fires it again. None of that machinery has a C analogue,
 * because a C loop calls a function pointer only when it reaches the branch
@@ -38,17 +38,17 @@
 * framework's central claim, and a reader who does not know it will look for
 * the missing laziness and conclude the C side is incomplete.
 *
-* WHAT HAS NO C FORM, AND CORRECTLY SO.
-*   `DArgUnionDelta` merges two options' ARG PACKS - it concatenates types.
+* What has no C form, and correctly so.
+*   `DArgUnionDelta` merges two options' arg packs - it concatenates types.
 * Args are opaque types that carry no runtime bytes, so they do not survive
 * lowering and there is nothing in C for the policy to concatenate. Per goal
 * 11 this is declared C++-only rather than approximated: an approximation would
 * be a second implementation of an object the core does not contain. The same
 * reasoning retires `merge_args_union` from the shared surface.
-*   What DOES survive lowering is the value, and `d_option_policy_replace`
+*   What does survive lowering is the value, and `d_option_policy_replace`
 * takes the delta's value. That is the operation a C caller wanted.
 *
-* THE STRICT POLICY ERRORS RATHER THAN ASSERTING.
+* The strict policy errors rather than asserting.
 *   C++ `DStrictSubset` fires a static_assert on an extension, which is a
 // `-D_OPTION_STATUS_POLICY_REJECTED`, and the engine stops and reports
 // it. Keeping verdicts non-negative and errors negative means one
@@ -56,11 +56,25 @@
 * formal, so it lands in the formal status range and a caller can tell it from
 * a full buffer. Same invariant, different enforcement tier, per goal 2.
 *
+* HOW TO USE
+* ----------
+*   Include option_override.h rather than this header. A policy is three hooks;
+* d_option_policy_replace, _keep, _subset, _strict and _filter make the named
+* ones, and d_option_merge_mode_policy the one a merge mode names.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/c/option/option_override_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -83,12 +97,10 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_OPTION_OVERRIDE_COMMON_H
 #define DJINTERP_C_OPTION_OVERRIDE_COMMON_H 1
 
-// std
-#include <stddef.h>
 // djinterp
-#include "../djinterp.h"
-#include "./option_common.h"
-#include "./option_set_common.h"
+#include "../djinterp.h"          // framework root
+#include "./option_common.h"      // struct dj_option, fn_option_project
+#include "./option_set_common.h"  // struct dj_option_set
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -106,6 +118,7 @@ D_EXTERN_C_BEGIN
 // 1.  THE VERDICT
 //==============================================================================
 
+
 // D_OPTION_KEEP
 //   constant: the policy produced an option; append it to the result. The hook
 // has written `_out` and, when the option carries a value, `_out_value`.
@@ -116,18 +129,24 @@ D_EXTERN_C_BEGIN
 // `dropped` sentinel, and it means the same thing: no error, no output.
 #define D_OPTION_DROP       ((int32_t)1)
 
+// D_OPTION_VERDICT_IS_ERROR
+//   macro: whether a verdict is an error.
 //   Any NEGATIVE return is a status from option_common.h section I, negated.
 // A policy that refuses an input - `strict` meeting an extension - returns
-// `-D_OPTION_STATUS_POLICY_REJECTED`, and the engine stops and reports it. Keeping
-// verdicts non-negative and errors negative means one comparison distinguishes
-// them, and no verdict can ever collide with a status.
+// `-D_OPTION_STATUS_POLICY_REJECTED`, and the engine stops and reports it.
+// Keeping verdicts non-negative and errors negative means one comparison
+// distinguishes them, and no verdict can ever collide with a status.
 #define D_OPTION_VERDICT_IS_ERROR(v)    ((int32_t)(v) < (int32_t)0)
+
+// D_OPTION_VERDICT_STATUS
+//   macro: the status an error verdict carries.
 #define D_OPTION_VERDICT_STATUS(v)      ((int32_t)(-(int32_t)(v)))
 
 
 //==============================================================================
 // 2.  THE POLICY DICTIONARY
 //==============================================================================
+
 
 // fn_option_on_both
 //   function pointer: the key appears in BOTH sets. Decide what the result
@@ -188,11 +207,18 @@ struct dj_option_policy
     void*                   context;
 };
 
-// d_option_policy_is_valid
-//   function: a policy is usable if at least one hook is non-NULL. An all-NULL
-// policy drops everything, which is almost certainly a mistake rather than an
-// intention, so it is rejected here rather than silently returning empty.
-bool d_option_policy_is_valid(
+/**
+ * @brief A policy is usable if at least one hook is non-NULL.
+ *
+ * @note An all-NULL policy drops everything, which is almost certainly a
+ *       mistake rather than an intention, so it is rejected here rather than
+ *       silently returning empty.
+ *
+ * @param[in] _policy  the policy.
+ * @return true when a hook is set; false for a null policy.
+ */
+bool
+d_option_policy_is_valid(
     const struct dj_option_policy* _policy
 );
 
@@ -205,33 +231,58 @@ bool d_option_policy_is_valid(
 // alias named beside it. Returned by value from a function rather than exposed
 // as a mutable global, so no translation unit can reach in and edit one.
 
-// d_option_policy_replace
-//   policy: the delta wins at shared keys; base-only kept; extensions added.
-// C++ `DOverrideReplace` (= DKeepDelta). The default, because "add this
-// option" most naturally means "this option now holds for this key".
-struct dj_option_policy d_option_policy_replace(void);
 
-// d_option_policy_keep
-//   policy: the base wins at shared keys; extensions still added.
-// C++ `DOverrideKeep` (= keep_base).
-struct dj_option_policy d_option_policy_keep(void);
+/**
+ * @brief The delta wins at shared keys.
+ *
+ * @note Base-only kept; extensions added. C++ `DOverrideReplace` (=
+ *       DKeepDelta). The default, because "add this option" most naturally
+ *       means "this option now holds for this key".
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_policy_replace(void);
 
-// d_option_policy_subset
-//   policy: the delta wins at shared keys; extensions DROPPED.
-// C++ `DOverrideSubset` (= DDropExtras).
-struct dj_option_policy d_option_policy_subset(void);
+/**
+ * @brief The base wins at shared keys.
+ *
+ * @note Extensions still added. C++ `DOverrideKeep` (= keep_base).
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_policy_keep(void);
 
-// d_option_policy_strict
-//   policy: the delta wins at shared keys; an extension is an ERROR.
-// C++ `DOverrideStrict` (= DStrictSubset), where it is a static_assert. Here
-// it is D_OPTION_STATUS_POLICY_REJECTED, which is formal - so a caller inspecting
-// the range learns the merge was ill-formed rather than under-provisioned.
-struct dj_option_policy d_option_policy_strict(void);
+/**
+ * @brief The delta wins at shared keys.
+ *
+ * @note Extensions dropped. C++ `DOverrideSubset` (= DDropExtras).
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_policy_subset(void);
 
-// d_option_policy_filter
-//   policy: keep only keys the delta also has - base-only positions dropped,
-// extensions added. C++ `DOverrideFilter` (= DDropUnmatchedBase).
-struct dj_option_policy d_option_policy_filter(void);
+/**
+ * @brief The delta wins at shared keys.
+ *
+ * @note An extension is an error. C++ `DOverrideStrict` (= DStrictSubset),
+ *       where it is a static_assert. Here it is
+ *       D_OPTION_STATUS_POLICY_REJECTED, which is formal - so a caller
+ *       inspecting the range learns the merge was ill-formed rather than
+ *       under-provisioned.
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_policy_strict(void);
+
+/**
+ * @brief Keep only keys the delta also has - base-only positions dropped,
+ *        extensions added.
+ *
+ * @note C++ `DOverrideFilter` (= DDropUnmatchedBase).
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_policy_filter(void);
 
 
 //==============================================================================
@@ -243,17 +294,34 @@ struct dj_option_policy d_option_policy_filter(void);
 // named a policy from a different header would be the one place the two
 // vocabularies could drift apart.
 
+
+// D_OPTION_MERGE_OVERWRITE
+//   constant: a key both sets hold takes the delta's value.
 #define D_OPTION_MERGE_OVERWRITE        ((int32_t)0)
+
+// D_OPTION_MERGE_ADD_NEW_ONLY
+//   constant: a key both sets hold keeps the base's value; one mode with
+// KEEP_EXISTING.
 #define D_OPTION_MERGE_ADD_NEW_ONLY     ((int32_t)1)
+
+// D_OPTION_MERGE_KEEP_EXISTING
+//   constant: ADD_NEW_ONLY's other name.
 #define D_OPTION_MERGE_KEEP_EXISTING    ((int32_t)1)
 
-// d_option_merge_mode_policy
-//   function: the policy a merge mode names. OVERWRITE selects replace;
-// ADD_NEW_ONLY and KEEP_EXISTING both select keep - they are one mode with
-// two spellings, and share a value here so the two halves cannot disagree
-// about whether they are the same thing. In every mode extensions are added,
-// matching the runtime merge, which always inserts new keys.
-struct dj_option_policy d_option_merge_mode_policy(
+/**
+ * @brief The policy a merge mode names.
+ *
+ * @note Overwrite selects replace; ADD_NEW_ONLY and KEEP_EXISTING both select
+ *       keep - they are one mode with two spellings, and share a value here so
+ *       the two halves cannot disagree about whether they are the same thing.
+ *       In every mode extensions are added, matching the runtime merge, which
+ *       always inserts new keys.
+ *
+ * @param[in] _mode  D_OPTION_MERGE_*.
+ * @return the policy, by value.
+ */
+struct dj_option_policy
+d_option_merge_mode_policy(
     int32_t _mode
 );
 
@@ -301,22 +369,40 @@ struct dj_option_policy d_option_merge_mode_policy(
 //   These are declared rather than merely commented, so the suite calls a
 // function instead of open-coding the property and drifting from it.
 
-// d_option_set_is_identity
-//   function: whether a set is the monoid identity - the empty set. Trivial,
-// and named so the identity law can be asserted against the document's notion
-// rather than against `count == 0`, which is an implementation fact that
-// happens to coincide today.
-bool d_option_set_is_identity(
+
+/**
+ * @brief Whether a set is the monoid identity - the empty set.
+ *
+ * @note Trivial, and named so the identity law can be asserted against the
+ *       document's notion rather than against `count == 0`, which is an
+ *       implementation fact that happens to coincide today.
+ *
+ * @param[in] _set  the set.
+ * @return true for the empty set.
+ */
+bool
+d_option_set_is_identity(
     const struct dj_option_set* _set
 );
 
-// d_option_set_commutes
-//   function: whether `(+)` commutes on this pair - which, by the .tex's
-// proposition, is exactly whether they agree. Implemented AS the agreement
-// test rather than by computing both folds and comparing: the proposition says
-// the two questions are the same question, so answering it twice would create
-// the possibility of two answers.
-bool d_option_set_commutes(
+/**
+ * @brief Whether `(+)` commutes on this pair - which, by the .tex's
+ *        proposition, is exactly whether they agree.
+ *
+ * @note Implemented as the agreement test rather than by computing both folds
+ *       and comparing: the proposition says the two questions are the same
+ *       question, so answering it twice would create the possibility of two
+ *       answers.
+ *
+ * @param[in] _lhs      one set.
+ * @param[in] _rhs      the other.
+ * @param[in] _project  the projection; null for pi = id.
+ * @param[in] _compare  the value comparator; null to compare bytes.
+ * @param[in] _context  passed to the callbacks.
+ * @return true when they agree.
+ */
+bool
+d_option_set_commutes(
     const struct dj_option_set* _lhs,
     const struct dj_option_set* _rhs,
     fn_option_project           _project,
@@ -329,66 +415,96 @@ bool d_option_set_commutes(
 // 6.  THE ENGINE
 //==============================================================================
 
-// d_option_set_override
-//   function: `_out` becomes `_base` overridden by `_delta` under `_policy`.
-//
-//   Under `d_option_policy_replace` this is EXACTLY the .tex's `(+)`:
-//
-//       K(A (+) B) = K(A) u K(B)
-//       (A (+) B)[k] = B[k] if k in K(B), else A[k]
-//
-//   The other policies are not `(+)`. They are engine configurations that
-// answer a different question - keep the base, drop extensions, reject them -
-// and none of them is claimed to satisfy the laws in section V, which are
-// stated for `(+)` alone. A conformance test must therefore instantiate the
-// monoid laws against `d_option_policy_replace` and not against the engine in
-// general, or it will fail for reasons that are correct.
-//
-//   ORDER IS REPRODUCIBLE, NOT SEMANTIC. The result preserves the base's order
-// for keys the base has, with policy-permitted extensions appended in the
-// delta's order - so two runs over the same inputs produce the same
-// representation, which is what a line-by-line diff needs.
-//   It is NOT part of the answer. An option set is a set; a permutation of
-// this result denotes the same object and the .tex's equality says so. Where a
-// comparison must not see the representation, canonicalise first -
-// `d_option_set_canon` is the parity law's `canon` and exists for exactly
-// this.
-//
-//   `_out` must be distinct from both inputs - merging in place would have
-// the walk reading cells it has already rewritten. Aliasing is rejected with
-// D_OPTION_STATUS_INVALID_ARGUMENT rather than diagnosed by the caller later.
-//
-//   On success the result carries the number of options written. A policy
-// error is returned as-is, so `strict` meeting an extension surfaces as
-// D_OPTION_STATUS_POLICY_REJECTED and not as a generic failure.
-struct dj_option_result d_option_set_override(
+
+/**
+ * @brief `_out` becomes `_base` overridden by `_delta` under `_policy`.
+ *
+ * @note Under `d_option_policy_replace` this is exactly the .tex's `(+)`:
+ *     K(A (+) B) = K(A) u K(B)
+ *     (A (+) B)[k] = B[k] if k in K(B), else A[k]
+ * @note The other policies are not `(+)`. They are engine configurations that
+ *       answer a different question - keep the base, drop extensions, reject
+ *       them - and none of them is claimed to satisfy the laws in section V,
+ *       which are stated for `(+)` alone. A conformance test must therefore
+ *       instantiate the monoid laws against `d_option_policy_replace` and not
+ *       against the engine in general, or it will fail for reasons that are
+ *       correct.
+ * @note Order is reproducible, not semantic. The result preserves the base's
+ *       order for keys the base has, with policy-permitted extensions appended
+ *       in the delta's order - so two runs over the same inputs produce the
+ *       same representation, which is what a line-by-line diff needs.
+ * @note It is not part of the answer. An option set is a set; a permutation of
+ *       this result denotes the same object and the .tex's equality says so.
+ *       Where a comparison must not see the representation, canonicalise first
+ *       - `d_option_set_canon` is the parity law's `canon` and exists for
+ *       exactly this.
+ * @note `_out` must be distinct from both inputs - merging in place would have
+ *       the walk reading cells it has already rewritten. Aliasing is rejected
+ *       with D_OPTION_STATUS_INVALID_ARGUMENT rather than diagnosed by the
+ *       caller later.
+ * @note On success the result carries the number of options written. A policy
+ *       error is returned as-is, so `strict` meeting an extension surfaces as
+ *       D_OPTION_STATUS_POLICY_REJECTED and not as a generic failure.
+ *
+ * @param[out] _out     the result; neither input.
+ * @param[in]  _base    the base set.
+ * @param[in]  _delta   the delta set.
+ * @param[in]  _policy  the policy.
+ * @return the output's count; a hook's error status; CAPACITY or
+ *         VALUE_CAPACITY; INVALID_ARGUMENT for a null argument, an output that
+ *         is an input, or a policy with no hook.
+ */
+struct dj_option_result
+d_option_set_override(
     struct dj_option_set*          _out,
     const struct dj_option_set*    _base,
     const struct dj_option_set*    _delta,
     const struct dj_option_policy* _policy
 );
 
-// d_option_set_merge
-//   function: fold `_delta` into `_target` in place under a merge MODE.
-//   This is the runtime shape the C++ Part B `option_merge` had, and it is
-// deliberately kept alongside the engine rather than derived from it: an
-// in-place merge over a mode needs no output set and no second buffer, which
-// is what makes it usable on a fixed-storage tier. Returns the number of
-// entries inserted or modified.
-struct dj_option_result d_option_set_merge(
+/**
+ * @brief Fold `_delta` into `_target` in place under a merge mode.
+ *
+ * @note This is the runtime shape the C++ Part B `option_merge` had, and it is
+ *       deliberately kept alongside the engine rather than derived from it: an
+ *       in-place merge over a mode needs no output set and no second buffer,
+ *       which is what makes it usable on a fixed-storage tier. Returns the
+ *       number of entries inserted or modified.
+ *
+ * @param[in,out] _target  the set merged into.
+ * @param[in]     _delta   the delta set.
+ * @param[in]     _mode    D_OPTION_MERGE_*.
+ * @return the target's count; CAPACITY or VALUE_CAPACITY; INVALID_ARGUMENT for
+ *         a null set or a target that is the delta.
+ */
+struct dj_option_result
+d_option_set_merge(
     struct dj_option_set*       _target,
     const struct dj_option_set* _delta,
     int32_t                     _mode
 );
 
-// d_option_set_compose
-//   function: left fold of `_count` deltas into `_base` under one policy -
-// the C++ `with_options_t` / `compose_options_t` family lowered.
-//   Composition IS repeated override, so this is a loop and not a second
-// engine. It needs one scratch set because each step's output is the next
-// step's base; `_scratch` must have the same capacity as `_out` and the two
-// are swapped between rounds.
-struct dj_option_result d_option_set_compose(
+/**
+ * @brief Left fold of `_count` deltas into `_base` under one policy - the C++
+ *        `with_options_t` / `compose_options_t` family lowered.
+ *
+ * @note Composition is repeated override, so this is a loop and not a second
+ *       engine. It needs one scratch set because each step's output is the
+ *       next step's base; `_scratch` must have the same capacity as `_out` and
+ *       the two are swapped between rounds.
+ *
+ * @param[out]    _out      the result.
+ * @param[in,out] _scratch  a second set of the same room, the fold's other
+ *                          side.
+ * @param[in]     _base     the base set.
+ * @param[in]     _deltas   the deltas, in order; a null one is skipped.
+ * @param[in]     _count    how many.
+ * @param[in]     _policy   the policy.
+ * @return the output's count, or the first step's failure; INVALID_ARGUMENT
+ *         for a null argument.
+ */
+struct dj_option_result
+d_option_set_compose(
     struct dj_option_set*          _out,
     struct dj_option_set*          _scratch,
     const struct dj_option_set*    _base,

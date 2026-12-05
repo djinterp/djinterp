@@ -4,62 +4,78 @@
 * The option cell: one key, one typed value slot. Tier 0 - the shared core
 * both faces compile.
 *
-* WHAT AN OPTION IS. `option_registry.hpp` states the governing identity, and
+* What an option is. `option_registry.hpp` states the governing identity, and
 * it is the whole design:
 *
-*     AN OPTION IS SHORTHAND FOR (lookup by key) + (set value in its column).
+*     An option is shorthand for (lookup by key) + (set value in its column).
 *
-* So an option is not a container of a value. It is the COLUMN DESCRIPTOR -
+* So an option is not a container of a value. It is the column descriptor -
 * the key, the value's declared type, and where that value sits in the set's
 * value block. The set owns the column; the option addresses it. This is why
-* `struct dj_option` carries an OFFSET and not a pointer, and why a set of ten
+* `struct dj_option` carries an offset and not a pointer, and why a set of ten
 * options is ten cells plus one value block rather than ten cells each
 * dragging storage behind it.
 *
-* WHY AN OFFSET. Per the decision log: payload bytes use offsets, not
+* Why an offset. Per the decision log: payload bytes use offsets, not
 * pointers, which makes a record relocatable, `memcpy`-able and `fwrite`-able.
 * A set can therefore be written to disk and read back at a different address
 * without a fixup pass, and goal 4's runtime `sizeof` is arithmetic rather
 * than a traversal.
 *
-* THE C++ FACE ADDS NO MEMBERS. `option<_Key, _Args...>` derives from this
+* The C++ face adds no members. `option<_Key, _Args...>` derives from this
 * struct and contributes only `static constexpr` members and member
 * functions, so `sizeof(option<...>) == sizeof(struct dj_option)` and the base
 * sits at offset 0 - the Cost law, asserted rather than assumed. The args
-* pack stays where it belongs: it is C++ NOTATION for describing a column, and
+* pack stays where it belongs: it is C++ notation for describing a column, and
 * the column it describes is this struct.
 *
-* TWO RELATIONS, NOT ONE. `DKvPair::operator==` in the C++ tree compares key
-* only, which contradicts body-options.tex's definition of identity as key AND
+* Two relations, not one. `DKvPair::operator==` in the C++ tree compares key
+* only, which contradicts body-options.tex's definition of identity as key and
 * value. The reason it was never a one-line fix is that `operator<` is key-only
 * and correctly so, so repairing `==` in place breaks strict-weak-ordering
 * consistency. The core therefore names the two relations separately from the
 * start - `d_option_key_less` / `d_option_key_eq` for the ordering, and
 * `d_option_eq` for identity - and neither face gets to conflate them.
 *
-* EQUALITY TAKES ITS COMPARATOR AS AN ARGUMENT. Byte comparison is not value
+* Equality takes its comparator as an argument. Byte comparison is not value
 * comparison: floats and padding both break it. Where the per-type equality
-* hook lives - a global registry or a passed context - is an OPEN question
+* hook lives - a global registry or a passed context - is an open question
 * (AGENT_README section 9, item 2), so this header takes the pure branch and
 * passes the comparator in. That is not a decision about the open question; it
 * is a refusal to encode one, and it costs a parameter.
 *
-* STATUS RANGES, NOT STATUS CODES. Formal failures (the operation is undefined
+* Status ranges, not status codes. Formal failures (the operation is undefined
 * on these arguments) and mechanical ones (the buffer is full) occupy disjoint
 * numeric ranges, so a caller can ask "is this retryable?" by range rather than
 * by enumerating cases. This is the `dj_pack_status` shape from the archive
 * work, kept because conflating the two kinds is a conformance bug that reads
 * as correct behaviour.
 *
-* CONSTANTS, NOT ENUMS. An enum has implementation-defined size and C and C++
+* Constants, not enums. An enum has implementation-defined size and C and C++
 * may resolve one declaration differently, which is a goal 4 determinacy break
 * at the root of the layout. Status is `int32_t`; flags are `uint32_t`.
+*
+* HOW TO USE
+* ----------
+*   Include option_common.h, or option.h over it, for the cell itself:
+* d_option_make and d_option_make_unary build one, d_option_read and
+* d_option_write move its value through a value block, d_option_eq and
+* d_option_value_eq compare under a projection, and a fallible call returns
+* struct dj_option_result by value, read with d_option_result_status.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
 *
 *
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -89,13 +105,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_OPTION_COMMON_H 1
 
 // std
-#include <stddef.h>
-#include <string.h>
+#include <stddef.h>  // size_t, NULL, offsetof
+#include <string.h>  // memcmp, memcpy: kept for the units that take them
 // djinterp
-#include "../djinterp.h"
-#include "../meta/type_info.h"
-#include "../functional/functional_common.h"
-#include "../functional/result.h"
+#include "../djinterp.h"                      // framework root
+#include "../meta/type_info.h"                // dj_type_info16
+#include "../functional/functional_common.h"  // fn_binary_predicate
+#include "../functional/result.h"             // D_RESULT_DECLARE
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -112,6 +128,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  STATUS
 //==============================================================================
+
 
 // dj_option_status
 //   enum: the result of any option operation.
@@ -170,19 +187,35 @@ enum dj_option_status
 
 // D_OPTION_STATUS_IS_FORMAL
 //   macro: 1 when _s reports that the operation is not defined.
-#define D_OPTION_STATUS_IS_FORMAL(_s)                                       \
-    ( ((_s) != D_OPTION_STATUS_OK) &&                                       \
+#define D_OPTION_STATUS_IS_FORMAL(_s)                                          \
+    ( ((_s) != D_OPTION_STATUS_OK) &&                                          \
       ((int)(_s) < D_OPTION_STATUS_MECHANICAL_FLOOR) )
 
 // D_OPTION_STATUS_IS_MECHANICAL
 //   macro: 1 when _s reports that the machinery ran short.
-#define D_OPTION_STATUS_IS_MECHANICAL(_s)                                   \
+#define D_OPTION_STATUS_IS_MECHANICAL(_s)                                      \
     ( (int)(_s) >= D_OPTION_STATUS_MECHANICAL_FLOOR )
 
-const char* d_option_status_name(
+/**
+ * @brief A status's name: "KEY_ABSENT" for D_OPTION_STATUS_KEY_ABSENT.
+ *
+ * @param[in] _status  the status.
+ * @return the name, static text; "UNKNOWN" for a value outside the enum.
+ */
+const char*
+d_option_status_name(
     enum dj_option_status _status
 );
-const char* d_option_status_message(
+
+/**
+ * @brief A status's message, a sentence a report can print.
+ *
+ * @param[in] _status  the status.
+ * @return the message, static text; "unknown status" for a value outside the
+ *         enum.
+ */
+const char*
+d_option_status_message(
     enum dj_option_status _status
 );
 
@@ -195,29 +228,42 @@ const char* d_option_status_message(
 // for `map` / `bind` / `bimap` when a caller wants them. This closes the gap
 // left open by the archive work, whose facade returns a bare status because
 // `result` did not exist in C yet. It does now.
-D_RESULT_DECLARE(dj_option_result, uint32_t, int32_t);
+D_RESULT_DECLARE(dj_option_result,
+                 uint32_t,
+                 int32_t);
 
-// d_option_ok / d_option_fail
-//   function: the two introductions of dj_option_result.
-struct dj_option_result d_option_ok(
+/**
+ * @brief A successful result carrying a value.
+ *
+ * @param[in] _value  the value: a count, an index, a width.
+ * @return the result, by value.
+ */
+struct dj_option_result
+d_option_ok(
     uint32_t _value
 );
-struct dj_option_result d_option_fail(
+
+/**
+ * @brief A failed result carrying a status.
+ *
+ * @param[in] _status  the status, a D_OPTION_STATUS_*.
+ * @return the result, by value.
+ */
+struct dj_option_result
+d_option_fail(
     int32_t _status
 );
 
-// d_option_result_status
-//   function: the error arm, or D_OPTION_STATUS_OK when the result is a
-// success.
-//   NOT named `dj_option_status`, which would collide with the enum. In C it
-// would not: tag names and ordinary identifiers live in separate namespaces, so
-// `enum dj_option_status` and a function of that name coexist happily. In C++
-// they do not - an enum introduces its name into the ordinary namespace, the
-// function would hide it, and every use of the type would then require the
-// elaborated `enum` keyword to compile. That is a C/C++ divergence in a SHARED
-// header, which is the one place the framework cannot tolerate one, so the
-// collision is avoided rather than worked around.
-int32_t d_option_result_status(
+/**
+ * @brief A result's status: its error, or D_OPTION_STATUS_OK for a success.
+ *
+ * @note Not named dj_option_status, which C++ would take for the enum's name.
+ *
+ * @param[in] _result  the result.
+ * @return the status; INVALID_ARGUMENT for a null result.
+ */
+int32_t
+d_option_result_status(
     const struct dj_option_result* _result
 );
 
@@ -225,6 +271,7 @@ int32_t d_option_result_status(
 //==============================================================================
 // 2.  FLAGS
 //==============================================================================
+
 
 // D_OPTION_FLAG_NONE
 //   constant: no flag set.
@@ -264,6 +311,7 @@ int32_t d_option_result_status(
 // 3.  THE CELL
 //==============================================================================
 
+
 // dj_option
 //   struct: one option - a key and the description of its value column.
 //   Field order is chosen so the struct is 24 bytes with no padding on every
@@ -283,14 +331,27 @@ struct dj_option
 // D_OPTION_INIT
 //   macro: a brace initialiser for a cell, for static tables and for the C++
 // face's `constexpr lower()`. Both faces build a cell exactly one way.
-#define D_OPTION_INIT(key, key_type, value_type, offset, size, flags)       \
-    { (uint64_t)(key), (uint32_t)(offset), (uint32_t)(size),                \
-      (dj_type_info16)(key_type), (dj_type_info16)(value_type),               \
+#define D_OPTION_INIT(key, key_type, value_type, offset, size, flags)          \
+    { (uint64_t)(key), (uint32_t)(offset), (uint32_t)(size),                   \
+      (dj_type_info16)(key_type), (dj_type_info16)(value_type),                \
       (uint32_t)(flags) }
 
 // 3.1    construction
 //------------------------------------------------------------------------------
-struct dj_option d_option_make(
+/**
+ * @brief Builds a valued cell.
+ *
+ * @param[in] _key           the key.
+ * @param[in] _key_type      the key's declared type.
+ * @param[in] _value_type    the value's declared type.
+ * @param[in] _value_offset  the value's offset in the set's block.
+ * @param[in] _value_size    the value's width in bytes.
+ * @param[in] _flags         D_OPTION_FLAG_*; bits outside D_OPTION_FLAG_MASK
+ *                           are dropped.
+ * @return the cell, by value.
+ */
+struct dj_option
+d_option_make(
     uint64_t       _key,
     dj_type_info16 _key_type,
     dj_type_info16 _value_type,
@@ -298,26 +359,75 @@ struct dj_option d_option_make(
     uint32_t       _value_size,
     uint32_t       _flags
 );
-struct dj_option d_option_make_unary(
+
+/**
+ * @brief Builds a unary cell: a key with no value.
+ *
+ * @param[in] _key       the key.
+ * @param[in] _key_type  the key's declared type.
+ * @return the cell, by value, flagged UNARY, with no width.
+ */
+struct dj_option
+d_option_make_unary(
     uint64_t       _key,
     dj_type_info16 _key_type
 );
-bool d_option_is_valid(
+
+/**
+ * @brief Whether a cell is well formed: no reserved flag set, and a width that
+ *        agrees with its kind.
+ *
+ * @param[in] _option  the cell; may be null.
+ * @return true when it is; false for a null cell.
+ */
+bool
+d_option_is_valid(
     const struct dj_option* _option
 );
 
 // 3.2    inspection
 //------------------------------------------------------------------------------
-bool d_option_is_unary(
+/**
+ * @brief Whether a cell is unary.
+ *
+ * @param[in] _option  the cell; may be null.
+ * @return true when it is; false for a null cell.
+ */
+bool
+d_option_is_unary(
     const struct dj_option* _option
 );
-bool d_option_is_assigned(
+
+/**
+ * @brief Whether a cell's value was written.
+ *
+ * @param[in] _option  the cell; may be null.
+ * @return true when it was; false for a null cell.
+ */
+bool
+d_option_is_assigned(
     const struct dj_option* _option
 );
-bool d_option_has_interned_key(
+
+/**
+ * @brief Whether a cell's key is interned.
+ *
+ * @param[in] _option  the cell; may be null.
+ * @return true when it is; false for a null cell.
+ */
+bool
+d_option_has_interned_key(
     const struct dj_option* _option
 );
-uint32_t d_option_value_size(
+
+/**
+ * @brief A cell's width.
+ *
+ * @param[in] _option  the cell; may be null.
+ * @return the width in bytes; 0 for a unary or a null cell.
+ */
+uint32_t
+d_option_value_size(
     const struct dj_option* _option
 );
 
@@ -330,20 +440,33 @@ uint32_t d_option_value_size(
 // set of options sortable and searchable, and a value has no place in it. The
 // C++ face's `operator<` routes here.
 
-// d_option_key_less
-//   function: three-way comparison on the KEY alone. Returns <0, 0, >0 in the
-// usual `fn_comparator` sense, so it can be handed to any sort in the
-// framework without an adapter.
-int d_option_key_less(
+
+/**
+ * @brief Three-way comparison of two cells' keys, as fn_comparator compares,
+ *        so any sort in the framework can take it.
+ *
+ * @param[in] _lhs      one cell.
+ * @param[in] _rhs      the other.
+ * @param[in] _context  unused.
+ * @return less than 0, 0 or more than 0; 0 when either is null.
+ */
+int
+d_option_key_less(
     const void* _lhs,
     const void* _rhs,
     void*       _context
 );
 
-// d_option_key_eq
-//   function: key equality alone - the ordering's induced equivalence, and
-// the relation `find` and `contains` are defined over.
-bool d_option_key_eq(
+/**
+ * @brief Whether two cells have one key: the ordering's equivalence, and the
+ *        relation find and contains are defined over.
+ *
+ * @param[in] _lhs  one cell.
+ * @param[in] _rhs  the other.
+ * @return true when they do; false when either is null.
+ */
+bool
+d_option_key_eq(
     const struct dj_option* _lhs,
     const struct dj_option* _rhs
 );
@@ -376,6 +499,7 @@ bool d_option_key_eq(
 // the .tex's insistence that pi is fixed by the caller. The C core now says
 // the same thing in the same shape.
 
+
 // dj_option_carrier
 //   struct: the result of a projection - `_|_`, or a value.
 //   `has_value` false IS `_|_`; the other two fields are then meaningless and
@@ -407,30 +531,40 @@ typedef struct dj_option_carrier (*fn_option_project)(
     const unsigned char*   _values,
     void*                  _context);
 
-// d_option_project_value
-//   projection: pi = id - an option's own value, or `_|_` when it is unary.
-// The default projection, and the one every relation in this subframework is
-// specified against unless a caller says otherwise.
-struct dj_option_carrier d_option_project_value(
+/**
+ * @brief pi = id: a cell's own value, or the absent carrier for a unary cell.
+ *
+ * @note The default projection, and the one every relation here is specified
+ *       against unless a caller gives another.
+ *
+ * @param[in] _option   the cell.
+ * @param[in] _values   the value block the cell addresses.
+ * @param[in] _context  unused.
+ * @return the carrier, borrowing the block's bytes.
+ */
+struct dj_option_carrier
+d_option_project_value(
     const struct dj_option* _option,
     const unsigned char*    _values,
     void*                   _context
 );
 
-// d_option_carrier_eq
-//   function: STRUCTURAL carrier comparison, exactly as the .tex defines it -
-// `_|_ = _|_`, `_|_ != v` for every value v, and two values equal iff their
-// bytes agree under `_compare`.
-//
-//   `_compare` is the per-type value comparator, and it is separate from the
-// projection because they answer different questions: pi decides WHAT is
-// compared, `_compare` decides HOW two of those things are compared. NULL
-// selects byte comparison, which is right for the integral and enumeration
-// slots that dominate real option sets and WRONG for floats and for any type
-// with padding - so it is a choice the caller makes explicitly. Where the
-// per-type equality hook should live is an open framework decision, and this
-// header will not settle it by accident.
-bool d_option_carrier_eq(
+/**
+ * @brief Structural carrier equality, as the .tex defines it: absent equals
+ *        absent, absent differs from every value, and two values are equal
+ *        when the comparator says so.
+ *
+ * @note _compare is the value's own comparison, separate from the projection:
+ *       pi decides what is compared, _compare how.
+ *
+ * @param[in] _lhs      one carrier.
+ * @param[in] _rhs      the other.
+ * @param[in] _compare  the value comparator; null to compare bytes.
+ * @param[in] _context  passed to _compare.
+ * @return true when they are equal; false when either is null.
+ */
+bool
+d_option_carrier_eq(
     const struct dj_option_carrier* _lhs,
     const struct dj_option_carrier* _rhs,
     fn_binary_predicate             _compare,
@@ -460,12 +594,24 @@ bool d_option_carrier_eq(
 // other, and "args are opaque" is true of the SUBFRAMEWORK's treatment of them,
 // not of their formal status.
 
-// d_option_eq
-//   function: identity - equal keys AND equal carriers under pi. A unary
-// option projects to `_|_`, so two unary options with one key are identical,
-// and a unary option is never identical to a valued one.
-//   Pass NULL for `_project` to get pi = id.
-bool d_option_eq(
+
+/**
+ * @brief Identity: equal keys and equal carriers under pi.
+ *
+ * @note Two unary cells with one key are identical; a unary cell is never
+ *       identical to a valued one.
+ *
+ * @param[in] _lhs         one cell.
+ * @param[in] _lhs_values  its block.
+ * @param[in] _rhs         the other.
+ * @param[in] _rhs_values  its block.
+ * @param[in] _project     the projection; null for pi = id.
+ * @param[in] _compare     the value comparator; null to compare bytes.
+ * @param[in] _context     passed to _project and _compare.
+ * @return true when they are identical.
+ */
+bool
+d_option_eq(
     const struct dj_option* _lhs,
     const unsigned char*    _lhs_values,
     const struct dj_option* _rhs,
@@ -475,10 +621,21 @@ bool d_option_eq(
     void*                   _context
 );
 
-// d_option_value_eq
-//   function: the carrier half alone, for callers that have already
-// established key equality and do not want to pay for it twice.
-bool d_option_value_eq(
+/**
+ * @brief The carrier half of identity alone, for a caller that has already
+ *        found the keys equal.
+ *
+ * @param[in] _lhs         one cell.
+ * @param[in] _lhs_values  its block.
+ * @param[in] _rhs         the other.
+ * @param[in] _rhs_values  its block.
+ * @param[in] _project     the projection; null for pi = id.
+ * @param[in] _compare     the value comparator; null to compare bytes.
+ * @param[in] _context     passed to _project and _compare.
+ * @return true when the carriers are equal.
+ */
+bool
+d_option_value_eq(
     const struct dj_option* _lhs,
     const unsigned char*    _lhs_values,
     const struct dj_option* _rhs,
@@ -498,32 +655,65 @@ bool d_option_value_eq(
 // its storage - the C++ face lowering one option, say - can use them without
 // materialising a set.
 
-// d_option_slot / d_option_slot_const
-//   function: the address of the option's slot within `_values`. NULL for a
-// unary option, which is the same answer as "there is nothing to read".
-void* d_option_slot(
+
+/**
+ * @brief The address of a cell's value in its block.
+ *
+ * @param[in] _option  the cell.
+ * @param[in] _values  the block.
+ * @return the slot; null for a unary cell, a null cell or a null block.
+ */
+void*
+d_option_slot(
     const struct dj_option* _option,
     unsigned char*          _values
 );
-const void* d_option_slot_const(
+
+/**
+ * @brief d_option_slot, read-only.
+ *
+ * @param[in] _option  the cell.
+ * @param[in] _values  the block.
+ * @return the slot; null for a unary cell, a null cell or a null block.
+ */
+const void*
+d_option_slot_const(
     const struct dj_option* _option,
     const unsigned char*    _values
 );
 
-// d_option_read
-//   function: copy the slot out. `_out_size` must equal the slot width; a
-// mismatch is D_OPTION_STATUS_VALUE_TYPE_MISMATCH rather than a truncated read.
-struct dj_option_result d_option_read(
+/**
+ * @brief Copies a cell's value out.
+ *
+ * @param[in]  _option    the cell.
+ * @param[in]  _values    the value block the cell addresses.
+ * @param[out] _out       the copy.
+ * @param[in]  _out_size  its width; must equal the slot's.
+ * @return the width read; INVALID_ARGUMENT for a null cell or out, NO_VALUE
+ *         for a unary cell or a null block, VALUE_TYPE_MISMATCH for a width
+ *         that differs.
+ */
+struct dj_option_result
+d_option_read(
     const struct dj_option* _option,
     const unsigned char*    _values,
     void*                   _out,
     size_t                  _out_size
 );
 
-// d_option_write
-//   function: copy a value into the slot and raise D_OPTION_FLAG_ASSIGNED.
-// Width is checked, not assumed.
-struct dj_option_result d_option_write(
+/**
+ * @brief Copies a value into a cell's slot and marks the cell assigned.
+ *
+ * @param[in,out] _option      the cell; D_OPTION_FLAG_ASSIGNED is raised.
+ * @param[in,out] _values      the value block.
+ * @param[in]     _value       the value.
+ * @param[in]     _value_size  its width; must equal the slot's.
+ * @return the width written; INVALID_ARGUMENT for a null cell or value,
+ *         NO_VALUE for a unary cell or a null block, VALUE_TYPE_MISMATCH for a
+ *         width that differs.
+ */
+struct dj_option_result
+d_option_write(
     struct dj_option* _option,
     unsigned char*    _values,
     const void*       _value,
@@ -539,31 +729,40 @@ struct dj_option_result d_option_write(
 // asserted in BOTH dialects. This header is compiled by both, so these fire in
 // both, and drift becomes a compile error rather than a wire-format bug.
 
+
 D_STATIC_ASSERT(sizeof(struct dj_option) == 24,
                 "dj_option layout drift: expected 24 bytes");
-D_STATIC_ASSERT(offsetof(struct dj_option, key) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         key) == 0,
                 "dj_option layout drift: key must lead");
-D_STATIC_ASSERT(offsetof(struct dj_option, value_offset) == 8,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         value_offset) == 8,
                 "dj_option layout drift: value_offset");
-D_STATIC_ASSERT(offsetof(struct dj_option, value_size) == 12,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         value_size) == 12,
                 "dj_option layout drift: value_size");
-D_STATIC_ASSERT(offsetof(struct dj_option, key_type) == 16,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         key_type) == 16,
                 "dj_option layout drift: key_type");
-D_STATIC_ASSERT(offsetof(struct dj_option, value_type) == 18,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         value_type) == 18,
                 "dj_option layout drift: value_type");
-D_STATIC_ASSERT(offsetof(struct dj_option, flags) == 20,
+D_STATIC_ASSERT(offsetof(struct dj_option,
+                         flags) == 20,
                 "dj_option layout drift: flags");
 
 D_STATIC_ASSERT(sizeof(struct dj_option_carrier) ==
                     (sizeof(const void*) + 8u),
                 "dj_option_carrier layout drift");
-D_STATIC_ASSERT(offsetof(struct dj_option_carrier, size) == sizeof(const void*),
+D_STATIC_ASSERT(offsetof(struct dj_option_carrier,
+                         size) == sizeof(const void*),
                 "dj_option_carrier layout drift: size");
-D_STATIC_ASSERT(offsetof(struct dj_option_carrier, has_value) ==
+D_STATIC_ASSERT(offsetof(struct dj_option_carrier,
+                         has_value) ==
                     (sizeof(const void*) + 4u),
                 "dj_option_carrier layout drift: has_value");
 
-//   The status ranges are disjoint, and stay disjoint. Asserted because the
+//   the status ranges are disjoint, and stay disjoint. Asserted because the
 // range test in section I is only meaningful while this holds.
 D_STATIC_ASSERT(D_OPTION_STATUS_INVALID_ARGUMENT <
                     D_OPTION_STATUS_MECHANICAL_FLOOR,

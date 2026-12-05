@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [c][option]                                         option_override.h
 *
-* The merge engine's front door. Include THIS. See option.h for the umbrella
+* The merge engine's front door. Include this. See option.h for the umbrella
 * pattern and for the note on the provisional dispatch spelling.
 *
-* NO C FACE, AND THAT IS NOT AN OMISSION.
-*   There is no `option_override_c.h`. A C face exists to add C ERGONOMICS on
+* No C face, and that is not an omission.
+*   There is no `option_override_c.h`. A C face exists to add C ergonomics on
 * top of the core - macros, _Generic dispatch, a literal-friendly spelling -
 * and the merge engine has none to add: `d_option_set_override` takes three
 * sets and a policy, and there is no sugar that makes that shorter without
@@ -14,19 +14,35 @@
 *   The C++ face is a different matter: it carries the type-level policies and
 * the translation-time walk, which are real notation over the same core.
 *
+* HOW TO USE
+* ----------
+*   Include option_override.h for the merge engine; it brings the typed sets
+* with it. d_option_set_override merges two sets into a third under a policy,
+* d_option_set_merge merges in place, and d_option_set_compose folds a list of
+* deltas.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/c/option/option_override.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_OPTION_OVERRIDE_H
 #define DJINTERP_C_OPTION_OVERRIDE_H 1
 
 // djinterp
-#include "./option_set.h"
-#include "./option_override_common.h"
+#include "../djinterp.h"               // framework root
+#include "./option_set.h"              // the typed sets
+#include "./option_override_common.h"  // the override's C core
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 

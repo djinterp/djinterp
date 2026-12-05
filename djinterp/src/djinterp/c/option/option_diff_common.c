@@ -6,8 +6,8 @@
 * count, and the per-key verdict record.
 *   Values are compared by d_option_eq, the relation d_option_set_agrees
 * uses, so `changed` is empty exactly when the sets agree.
-*   THE TWO-CALL PROTOCOL, AS THE CARRIER ALLOWS IT. option_diff_common.h asks
-* a short buffer to fail with D_OPTION_STATUS_BUFFER_TOO_SMALL AND the count,
+*   The two-call protocol, as the carrier allows it. option_diff_common.h asks
+* a short buffer to fail with D_OPTION_STATUS_BUFFER_TOO_SMALL and the count,
 * but `struct dj_option_result` holds a status or a count, never both. So:
 * `_out == NULL` returns the count; a short buffer returns BUFFER_TOO_SMALL
 * alone, leaving the buffer's contents unspecified; and the count for a retry
@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
@@ -26,25 +26,33 @@
 #include <stddef.h>   // NULL
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                     // uint64_t, UINT32_MAX
+                                                       // uint64_t, UINT32_MAX
 
 
-/*
-dj_internal_option_diff_sink
-  Where an enumeration writes: keys or verdict entries, the capacity, and
-how many have been produced so far - counted past the capacity, so one walk
-both measures and produces.
-*/
+// dj_internal_option_diff_sink
+//   struct: where an enumeration writes - keys or verdict entries, the
+// capacity, and how many have been produced so far, counted past the
+// capacity, so one walk both measures and produces.
 struct dj_internal_option_diff_sink
 {
-    uint64_t*                   keys;
+    uint64_t*                    keys;
     struct dj_option_diff_entry* entries;
-    uint32_t                    capacity;
-    uint64_t                    produced;
+    uint32_t                     capacity;
+    uint64_t                     produced;
 };
 
-static
-void d_internal_option_diff_emit(
+/**
+ * @brief Records one verdict in a sink: written while there is room, counted
+ *        regardless.
+ *
+ * @param[in,out] _sink     the sink.
+ * @param[in]     _key      the key.
+ * @param[in]     _verdict  its verdict, for a sink of entries.
+ *
+ * Counting past the capacity is what lets one walk both measure and produce.
+ */
+static void
+d_internal_option_diff_emit(
     struct dj_internal_option_diff_sink* _sink,
     uint64_t                             _key,
     int32_t                              _verdict
@@ -71,14 +79,16 @@ void d_internal_option_diff_emit(
     return;
 }
 
-/*
-d_internal_option_diff_finish
-  The protocol's answer for a finished walk: the count when measuring or when
-everything fit, BUFFER_TOO_SMALL when it did not, and CAPACITY for a count a
-uint32_t cannot carry.
-*/
-static
-struct dj_option_result d_internal_option_diff_finish(
+/**
+ * @brief The two-call protocol's answer for a finished walk.
+ *
+ * @param[in] _sink       the sink the walk filled.
+ * @param[in] _measuring  whether the call only measured.
+ * @return the count when measuring or when everything fit; BUFFER_TOO_SMALL
+ *         when it did not; CAPACITY for a count a uint32_t cannot carry.
+ */
+static struct dj_option_result
+d_internal_option_diff_finish(
     const struct dj_internal_option_diff_sink* _sink,
     bool                                       _measuring
 )
@@ -97,13 +107,20 @@ struct dj_option_result d_internal_option_diff_finish(
     return d_option_ok((uint32_t)_sink->produced);
 }
 
-static
-struct dj_internal_option_diff_sink d_internal_option_diff_keys_sink(
+/**
+ * @brief A sink that writes keys alone.
+ *
+ * @param[out] _out       the keys' buffer; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @return the sink, empty; its capacity 0 when the buffer is null.
+ */
+static struct dj_internal_option_diff_sink
+d_internal_option_diff_keys_sink(
     uint64_t* _out,
     uint32_t  _capacity
 )
 {
-    struct dj_internal_option_diff_sink sink;
+    struct dj_internal_option_diff_sink sink = { 0 };
 
     sink.keys     = _out;
     sink.entries  = NULL;
@@ -113,13 +130,17 @@ struct dj_internal_option_diff_sink d_internal_option_diff_keys_sink(
     return sink;
 }
 
-/*
-d_internal_option_diff_only_in
-  Emits the keys of `_from` absent from `_other`, in `_from`'s order: added
-when `_from` is the delta, removed when it is the base.
-*/
-static
-void d_internal_option_diff_only_in(
+/**
+ * @brief Emits the keys of one set the other lacks, in the first's order.
+ *
+ * @param[in]     _from     the set walked.
+ * @param[in]     _other    the set it is compared with.
+ * @param[in,out] _sink     the sink.
+ * @param[in]     _verdict  ADDED when _from is the delta, REMOVED when it is
+ *                          the base.
+ */
+static void
+d_internal_option_diff_only_in(
     const struct dj_option_set*          _from,
     const struct dj_option_set*          _other,
     struct dj_internal_option_diff_sink* _sink,
@@ -130,7 +151,9 @@ void d_internal_option_diff_only_in(
 
     for (uint32_t i = 0u; i < _from->count; ++i)
     {
-        if (!d_option_set_find(_other, _from->options[i].key, &at))
+        if (!d_option_set_find(_other,
+                               _from->options[i].key,
+                               &at))
         {
             d_internal_option_diff_emit(_sink,
                                         _from->options[i].key,
@@ -141,7 +164,12 @@ void d_internal_option_diff_only_in(
     return;
 }
 
-struct dj_option_result d_option_set_keys(
+/*
+d_option_set_keys
+  The set's keys in declaration order, under the two-call protocol.
+*/
+struct dj_option_result
+d_option_set_keys(
     const struct dj_option_set* _set,
     uint64_t*                   _out,
     uint32_t                    _capacity
@@ -154,7 +182,8 @@ struct dj_option_result d_option_set_keys(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
     for (uint32_t i = 0u; i < _set->count; ++i)
     {
@@ -163,10 +192,16 @@ struct dj_option_result d_option_set_keys(
                                     D_OPTION_DIFF_UNCHANGED);
     }
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-struct dj_option_result d_option_set_added_keys(
+/*
+d_option_set_added_keys
+  The delta's keys the base lacks, in the delta's order.
+*/
+struct dj_option_result
+d_option_set_added_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -181,14 +216,24 @@ struct dj_option_result d_option_set_added_keys(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
-    d_internal_option_diff_only_in(_delta, _base, &sink, D_OPTION_DIFF_ADDED);
+    d_internal_option_diff_only_in(_delta,
+                                   _base,
+                                   &sink,
+                                   D_OPTION_DIFF_ADDED);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-struct dj_option_result d_option_set_removed_keys(
+/*
+d_option_set_removed_keys
+  The base's keys the delta lacks, in the base's order.
+*/
+struct dj_option_result
+d_option_set_removed_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -203,27 +248,38 @@ struct dj_option_result d_option_set_removed_keys(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
     d_internal_option_diff_only_in(_base,
                                    _delta,
                                    &sink,
                                    D_OPTION_DIFF_REMOVED);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-/*
-d_internal_option_diff_walk
-  The one walk every value-reading function is a view of. Over the base, in
-its order: a key the delta lacks is REMOVED, a shared key is CHANGED or
-UNCHANGED by d_option_eq. Then over the delta, in its order: a key the base
-lacks is ADDED. A verdict reaches the sink only if `_report` holds it and
-`_exempt` (when given) does not omit the key - so exemption filters the
-result and never touches the comparison.
-*/
-static
-void d_internal_option_diff_walk(
+/**
+ * @brief The one walk every value-reading function is a view of.
+ *
+ * @param[in]     _base     the base set.
+ * @param[in]     _delta    the delta set.
+ * @param[in]     _project  the projection; null for pi = id.
+ * @param[in]     _compare  the value comparator; null for the bytes.
+ * @param[in]     _exempt   keys to leave out of the result; may be null.
+ * @param[in]     _context  passed to the three callbacks.
+ * @param[in]     _report   which verdicts reach the sink, by verdict.
+ * @param[in,out] _sink     the sink.
+ *
+ * Over the base, in its order: a key the delta lacks is REMOVED, a shared key
+ * CHANGED or UNCHANGED by d_option_eq. Then over the delta: a key the base
+ * lacks is ADDED. A verdict reaches the sink only if _report holds it and
+ * _exempt does not omit the key, so exemption filters the result and never
+ * touches the comparison.
+ */
+static void
+d_internal_option_diff_walk(
     const struct dj_option_set*          _base,
     const struct dj_option_set*          _delta,
     fn_option_project                    _project,
@@ -243,34 +299,50 @@ void d_internal_option_diff_walk(
         const struct dj_option*       delta_option = NULL;
         int32_t                      verdict      = D_OPTION_DIFF_REMOVED;
 
-        if (d_option_set_find(_delta, base_option->key, &at))
+        if (d_option_set_find(_delta,
+                              base_option->key,
+                              &at))
         {
             delta_option = &_delta->options[at];
-            verdict      = d_option_eq(base_option, _base->values,
-                                       delta_option, _delta->values,
-                                       _project, _compare, _context)
+            verdict      = d_option_eq(base_option,
+                                       _base->values,
+                                       delta_option,
+                                       _delta->values,
+                                       _project,
+                                       _compare,
+                                       _context)
                                ? D_OPTION_DIFF_UNCHANGED
                                : D_OPTION_DIFF_CHANGED;
         }
 
         if ( (_report[verdict]) &&
              ( (!_exempt) ||
-               (!_exempt(base_option->key, base_option, delta_option,
+               (!_exempt(base_option->key,
+                         base_option,
+                         delta_option,
                          _context)) ) )
         {
-            d_internal_option_diff_emit(_sink, base_option->key, verdict);
+            d_internal_option_diff_emit(_sink,
+                                        base_option->key,
+                                        verdict);
         }
     }
 
     // added, in the delta's order
-    for (uint32_t i = 0u; (_report[D_OPTION_DIFF_ADDED]) &&
-                          (i < _delta->count); ++i)
+    for (uint32_t i = 0u;
+         ( (_report[D_OPTION_DIFF_ADDED]) &&
+           (i < _delta->count) );
+         ++i)
     {
         const struct dj_option* const delta_option = &_delta->options[i];
 
-        if ( (!d_option_set_find(_base, delta_option->key, &at)) &&
+        if ( (!d_option_set_find(_base,
+                                 delta_option->key,
+                                 &at)) &&
              ( (!_exempt) ||
-               (!_exempt(delta_option->key, NULL, delta_option,
+               (!_exempt(delta_option->key,
+                         NULL,
+                         delta_option,
                          _context)) ) )
         {
             d_internal_option_diff_emit(_sink,
@@ -282,7 +354,12 @@ void d_internal_option_diff_walk(
     return;
 }
 
-struct dj_option_result d_option_set_changed_keys(
+/*
+d_option_set_changed_keys
+  The walk, reporting CHANGED alone.
+*/
+struct dj_option_result
+d_option_set_changed_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -302,15 +379,28 @@ struct dj_option_result d_option_set_changed_keys(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
-    d_internal_option_diff_walk(_base, _delta, _project, _compare, NULL,
-                                _context, report, &sink);
+    d_internal_option_diff_walk(_base,
+                                _delta,
+                                _project,
+                                _compare,
+                                NULL,
+                                _context,
+                                report,
+                                &sink);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-struct dj_option_result d_option_set_unchanged_keys(
+/*
+d_option_set_unchanged_keys
+  The walk, reporting UNCHANGED alone.
+*/
+struct dj_option_result
+d_option_set_unchanged_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -330,12 +420,20 @@ struct dj_option_result d_option_set_unchanged_keys(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
-    d_internal_option_diff_walk(_base, _delta, _project, _compare, NULL,
-                                _context, report, &sink);
+    d_internal_option_diff_walk(_base,
+                                _delta,
+                                _project,
+                                _compare,
+                                NULL,
+                                _context,
+                                report,
+                                &sink);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
 /*
@@ -343,7 +441,8 @@ d_option_set_diff_keys_exempt
   added, changed and removed, filtered by `_exempt`; the order the header
 states falls out of the walk.
 */
-struct dj_option_result d_option_set_diff_keys_exempt(
+struct dj_option_result
+d_option_set_diff_keys_exempt(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -364,15 +463,28 @@ struct dj_option_result d_option_set_diff_keys_exempt(
     }
 
     struct dj_internal_option_diff_sink sink =
-        d_internal_option_diff_keys_sink(_out, _capacity);
+        d_internal_option_diff_keys_sink(_out,
+                                         _capacity);
 
-    d_internal_option_diff_walk(_base, _delta, _project, _compare, _exempt,
-                                _context, report, &sink);
+    d_internal_option_diff_walk(_base,
+                                _delta,
+                                _project,
+                                _compare,
+                                _exempt,
+                                _context,
+                                report,
+                                &sink);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-struct dj_option_result d_option_set_diff_keys(
+/*
+d_option_set_diff_keys
+  d_option_set_diff_keys_exempt with nothing exempt.
+*/
+struct dj_option_result
+d_option_set_diff_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -382,11 +494,22 @@ struct dj_option_result d_option_set_diff_keys(
     void*                       _context
 )
 {
-    return d_option_set_diff_keys_exempt(_base, _delta, _out, _capacity,
-                                         _project, _compare, NULL, _context);
+    return d_option_set_diff_keys_exempt(_base,
+                                         _delta,
+                                         _out,
+                                         _capacity,
+                                         _project,
+                                         _compare,
+                                         NULL,
+                                         _context);
 }
 
-struct dj_option_result d_option_set_diff_count(
+/*
+d_option_set_diff_count
+  d_option_set_diff_keys measuring: no buffer, the count alone.
+*/
+struct dj_option_result
+d_option_set_diff_count(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     fn_option_project           _project,
@@ -394,11 +517,21 @@ struct dj_option_result d_option_set_diff_count(
     void*                       _context
 )
 {
-    return d_option_set_diff_keys(_base, _delta, NULL, 0u, _project,
-                                  _compare, _context);
+    return d_option_set_diff_keys(_base,
+                                  _delta,
+                                  NULL,
+                                  0u,
+                                  _project,
+                                  _compare,
+                                  _context);
 }
 
-struct dj_option_result d_option_set_diff(
+/*
+d_option_set_diff
+  The walk, reporting every verdict, into entries of key and verdict.
+*/
+struct dj_option_result
+d_option_set_diff(
     const struct dj_option_set*  _base,
     const struct dj_option_set*  _delta,
     struct dj_option_diff_entry* _out,
@@ -417,20 +550,32 @@ struct dj_option_result d_option_set_diff(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    struct dj_internal_option_diff_sink sink;
+    struct dj_internal_option_diff_sink sink = { 0 };
 
     sink.keys     = NULL;
     sink.entries  = _out;
     sink.capacity = (_out != NULL) ? _capacity : 0u;
     sink.produced = 0u;
 
-    d_internal_option_diff_walk(_base, _delta, _project, _compare, NULL,
-                                _context, report, &sink);
+    d_internal_option_diff_walk(_base,
+                                _delta,
+                                _project,
+                                _compare,
+                                NULL,
+                                _context,
+                                report,
+                                &sink);
 
-    return d_internal_option_diff_finish(&sink, (_out == NULL));
+    return d_internal_option_diff_finish(&sink,
+                                         (_out == NULL));
 }
 
-const char* d_option_diff_verdict_name(
+/*
+d_option_diff_verdict_name
+  A switch over the four verdicts; anything else reads as unknown.
+*/
+const char*
+d_option_diff_verdict_name(
     int32_t _verdict
 )
 {

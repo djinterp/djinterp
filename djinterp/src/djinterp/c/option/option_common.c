@@ -8,21 +8,27 @@
 * path:      /src/djinterp/c/option/option_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-
-#include "../../../../inc/djinterp/c/option/option_common.h"
+#include "../../../../inc/djinterp/c/option/option_common.h"  // corresponding header
+// std
+#include <string.h>  // memcmp, memcpy
 
 
 //==============================================================================
 // 1.  STATUS
 //==============================================================================
 
-struct dj_option_result d_option_ok(
+/*
+d_option_ok
+  A success carrying its value; the error half is left zero.
+*/
+struct dj_option_result
+d_option_ok(
     uint32_t _value
 )
 {
-    struct dj_option_result result;
+    struct dj_option_result result = { 0 };
 
     result.is_ok         = true;
     result.payload.value = _value;
@@ -30,11 +36,16 @@ struct dj_option_result d_option_ok(
     return result;
 }
 
-struct dj_option_result d_option_fail(
+/*
+d_option_fail
+  A failure carrying its status; the value half is left zero.
+*/
+struct dj_option_result
+d_option_fail(
     int32_t _status
 )
 {
-    struct dj_option_result result;
+    struct dj_option_result result = { 0 };
 
     result.is_ok         = false;
     result.payload.error = _status;
@@ -42,7 +53,13 @@ struct dj_option_result d_option_fail(
     return result;
 }
 
-int32_t d_option_result_status(
+/*
+d_option_result_status
+  A success reads as OK, so a caller tests one integer whichever half the
+result holds; a null result is an invalid argument rather than a crash.
+*/
+int32_t
+d_option_result_status(
     const struct dj_option_result* _result
 )
 {
@@ -56,6 +73,12 @@ int32_t d_option_result_status(
                  : _result->payload.error );
 }
 
+/*
+d_option_status_name
+  A switch over the statuses, with no default, so a status added to the enum
+without a name here draws a compiler warning; a value outside the enum reads as
+UNKNOWN.
+*/
 const char*
 d_option_status_name(
     enum dj_option_status _status
@@ -81,6 +104,12 @@ d_option_status_name(
     return "UNKNOWN";
 }
 
+/*
+d_option_status_message
+  A switch over the statuses, as d_option_status_name's: a status added without
+a message draws a warning, and a value outside the enum reads as an unknown
+status.
+*/
 const char*
 d_option_status_message(
     enum dj_option_status _status
@@ -119,12 +148,17 @@ d_option_status_message(
     return "unknown status";
 }
 
-
 //==============================================================================
 // 2.  THE CELL
 //==============================================================================
 
-struct dj_option d_option_make(
+/*
+d_option_make
+  Flags outside D_OPTION_FLAG_MASK are dropped, so a cell is never made with
+reserved bits set and d_option_is_valid can treat them as corruption.
+*/
+struct dj_option
+d_option_make(
     uint64_t       _key,
     dj_type_info16 _key_type,
     dj_type_info16 _value_type,
@@ -133,7 +167,7 @@ struct dj_option d_option_make(
     uint32_t       _flags
 )
 {
-    struct dj_option option;
+    struct dj_option option = { 0 };
 
     option.key          = _key;
     option.value_offset = _value_offset;
@@ -145,16 +179,32 @@ struct dj_option d_option_make(
     return option;
 }
 
-struct dj_option d_option_make_unary(
+/*
+d_option_make_unary
+  A unary cell is d_option_make's with no value type, no offset, no size and
+the UNARY flag: one way to build a cell, whichever kind.
+*/
+struct dj_option
+d_option_make_unary(
     uint64_t       _key,
     dj_type_info16 _key_type
 )
 {
-    return d_option_make(_key, _key_type, (dj_type_info16)0,
-                         0u, 0u, D_OPTION_FLAG_UNARY);
+    return d_option_make(_key,
+                         _key_type,
+                         (dj_type_info16)0,
+                         0u,
+                         0u,
+                         D_OPTION_FLAG_UNARY);
 }
 
-bool d_option_is_valid(
+/*
+d_option_is_valid
+  Reserved flag bits must be clear, and the width must agree with the kind:
+none for a unary cell, some for a valued one.
+*/
+bool
+d_option_is_valid(
     const struct dj_option* _option
 )
 {
@@ -179,7 +229,12 @@ bool d_option_is_valid(
     return (_option->value_size > 0u);
 }
 
-bool d_option_is_unary(
+/*
+d_option_is_unary
+  The UNARY flag; a null cell is not unary.
+*/
+bool
+d_option_is_unary(
     const struct dj_option* _option
 )
 {
@@ -187,7 +242,12 @@ bool d_option_is_unary(
              ((_option->flags & D_OPTION_FLAG_UNARY) != 0u) );
 }
 
-bool d_option_is_assigned(
+/*
+d_option_is_assigned
+  The ASSIGNED flag, set by d_option_write; a null cell is not assigned.
+*/
+bool
+d_option_is_assigned(
     const struct dj_option* _option
 )
 {
@@ -195,7 +255,12 @@ bool d_option_is_assigned(
              ((_option->flags & D_OPTION_FLAG_ASSIGNED) != 0u) );
 }
 
-bool d_option_has_interned_key(
+/*
+d_option_has_interned_key
+  The INTERNED_KEY flag; a null cell has none.
+*/
+bool
+d_option_has_interned_key(
     const struct dj_option* _option
 )
 {
@@ -203,33 +268,41 @@ bool d_option_has_interned_key(
              ((_option->flags & D_OPTION_FLAG_INTERNED_KEY) != 0u) );
 }
 
-uint32_t d_option_value_size(
+/*
+d_option_value_size
+  The cell's width; a null cell is zero wide.
+*/
+uint32_t
+d_option_value_size(
     const struct dj_option* _option
 )
 {
     return ( (_option != NULL) ? _option->value_size : 0u );
 }
 
-
 //==============================================================================
 // 3.  ORDERING - KEY ONLY
 //==============================================================================
 
-int d_option_key_less(
+/*
+d_option_key_less
+  Keys are compared, not subtracted: the difference of two 64-bit keys
+overflows an int. A null side compares equal, so a sort never faults on one.
+*/
+int
+d_option_key_less(
     const void* _lhs,
     const void* _rhs,
     void*       _context
 )
 {
-    const struct dj_option* lhs;
-    const struct dj_option* rhs;
-
     (void)_context;
 
-    lhs = (const struct dj_option*)_lhs;
-    rhs = (const struct dj_option*)_rhs;
+    const struct dj_option* lhs = (const struct dj_option*)_lhs;
+    const struct dj_option* rhs = (const struct dj_option*)_rhs;
 
-    if ((lhs == NULL) || (rhs == NULL))
+    if ( (lhs == NULL) ||
+         (rhs == NULL) )
     {
         return 0;
     }
@@ -244,12 +317,18 @@ int d_option_key_less(
     return ( (lhs->key > rhs->key) ? 1 : 0 );
 }
 
-bool d_option_key_eq(
+/*
+d_option_key_eq
+  Identity by key alone; a null side is never equal.
+*/
+bool
+d_option_key_eq(
     const struct dj_option* _lhs,
     const struct dj_option* _rhs
 )
 {
-    if ((_lhs == NULL) || (_rhs == NULL))
+    if ( (_lhs == NULL) ||
+         (_rhs == NULL) )
     {
         return false;
     }
@@ -257,18 +336,24 @@ bool d_option_key_eq(
     return (_lhs->key == _rhs->key);
 }
 
-
 //==============================================================================
 // 4.  THE CARRIER AND THE PROJECTION
 //==============================================================================
 
-struct dj_option_carrier d_option_project_value(
+/*
+d_option_project_value
+  pi = id: a carrier over the cell's own bytes. A unary cell, or a valued one
+with no block, projects to the absent carrier, since there is no value to have
+either way.
+*/
+struct dj_option_carrier
+d_option_project_value(
     const struct dj_option* _option,
     const unsigned char*    _values,
     void*                   _context
 )
 {
-    struct dj_option_carrier carrier;
+    struct dj_option_carrier carrier = { 0 };
 
     (void)_context;
 
@@ -294,21 +379,31 @@ struct dj_option_carrier d_option_project_value(
     return carrier;
 }
 
-bool d_option_carrier_eq(
+/*
+d_option_carrier_eq
+  The .tex's structural rule: absent equals absent, absent differs from
+present, and two present carriers compare. Widths must agree before anything
+else, since comparing a common prefix would call two differently typed slots
+equal; then the comparator decides, or the bytes do.
+*/
+bool
+d_option_carrier_eq(
     const struct dj_option_carrier* _lhs,
     const struct dj_option_carrier* _rhs,
     fn_binary_predicate             _compare,
     void*                           _context
 )
 {
-    if ((_lhs == NULL) || (_rhs == NULL))
+    if ( (_lhs == NULL) ||
+         (_rhs == NULL) )
     {
         return false;
     }
 
     //   the .tex's structural rule, in three lines: absent equals absent,
     // absent differs from present, present compares.
-    if ((_lhs->has_value == 0u) || (_rhs->has_value == 0u))
+    if ( (_lhs->has_value == 0u) ||
+         (_rhs->has_value == 0u) )
     {
         return (_lhs->has_value == _rhs->has_value);
     }
@@ -322,18 +417,27 @@ bool d_option_carrier_eq(
 
     if (_compare != NULL)
     {
-        return _compare(_lhs->data, _rhs->data, _context);
+        return _compare(_lhs->data,
+                        _rhs->data,
+                        _context);
     }
 
-    return (memcmp(_lhs->data, _rhs->data, (size_t)_lhs->size) == 0);
+    return (memcmp(_lhs->data,
+                   _rhs->data,
+                   (size_t)_lhs->size) == 0);
 }
-
 
 //==============================================================================
 // 5.  IDENTITY - KEY AND VALUE
 //==============================================================================
 
-bool d_option_value_eq(
+/*
+d_option_value_eq
+  Each side is projected, null selecting pi = id as option_common.h's section V
+documents, and the carriers compared.
+*/
+bool
+d_option_value_eq(
     const struct dj_option* _lhs,
     const unsigned char*    _lhs_values,
     const struct dj_option* _rhs,
@@ -343,21 +447,32 @@ bool d_option_value_eq(
     void*                   _context
 )
 {
-    fn_option_project       project;
-    struct dj_option_carrier lhs_carrier;
-    struct dj_option_carrier rhs_carrier;
-
     //   NULL selects pi = id, which is a documented default rather than a
     // silent one - see option_common.h section V.
-    project = ( (_project != NULL) ? _project : &d_option_project_value );
+    const fn_option_project project = (_project != NULL)
+                                          ? _project
+                                          : &d_option_project_value;
 
-    lhs_carrier = project(_lhs, _lhs_values, _context);
-    rhs_carrier = project(_rhs, _rhs_values, _context);
+    struct dj_option_carrier lhs_carrier = project(_lhs,
+                                                   _lhs_values,
+                                                   _context);
+    struct dj_option_carrier rhs_carrier = project(_rhs,
+                                                   _rhs_values,
+                                                   _context);
 
-    return d_option_carrier_eq(&lhs_carrier, &rhs_carrier, _compare, _context);
+    return d_option_carrier_eq(&lhs_carrier,
+                               &rhs_carrier,
+                               _compare,
+                               _context);
 }
 
-bool d_option_eq(
+/*
+d_option_eq
+  Identity is key and value: the keys first, as the cheaper test, then the
+values under the projection.
+*/
+bool
+d_option_eq(
     const struct dj_option* _lhs,
     const unsigned char*    _lhs_values,
     const struct dj_option* _rhs,
@@ -367,21 +482,32 @@ bool d_option_eq(
     void*                   _context
 )
 {
-    if (!d_option_key_eq(_lhs, _rhs))
+    if (!d_option_key_eq(_lhs,
+                         _rhs))
     {
         return false;
     }
 
-    return d_option_value_eq(_lhs, _lhs_values, _rhs, _rhs_values,
-                             _project, _compare, _context);
+    return d_option_value_eq(_lhs,
+                             _lhs_values,
+                             _rhs,
+                             _rhs_values,
+                             _project,
+                             _compare,
+                             _context);
 }
-
 
 //==============================================================================
 // 6.  SLOT ACCESS
 //==============================================================================
 
-void* d_option_slot(
+/*
+d_option_slot
+  The value's address in the block, by offset; null for a unary cell, a missing
+block or a null cell.
+*/
+void*
+d_option_slot(
     const struct dj_option* _option,
     unsigned char*          _values
 )
@@ -396,7 +522,12 @@ void* d_option_slot(
     return (void*)(_values + _option->value_offset);
 }
 
-const void* d_option_slot_const(
+/*
+d_option_slot_const
+  d_option_slot's address, read-only.
+*/
+const void*
+d_option_slot_const(
     const struct dj_option* _option,
     const unsigned char*    _values
 )
@@ -411,16 +542,21 @@ const void* d_option_slot_const(
     return (const void*)(_values + _option->value_offset);
 }
 
-struct dj_option_result d_option_read(
+/*
+d_option_read
+  The width is checked rather than trusted: a short read would return a
+truncated value under a success status.
+*/
+struct dj_option_result
+d_option_read(
     const struct dj_option* _option,
     const unsigned char*    _values,
     void*                   _out,
     size_t                  _out_size
 )
 {
-    const void* slot;
-
-    if ((_option == NULL) || (_out == NULL))
+    if ( (_option == NULL) ||
+         (_out == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
@@ -437,28 +573,36 @@ struct dj_option_result d_option_read(
         return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH);
     }
 
-    slot = d_option_slot_const(_option, _values);
+    const void* slot = d_option_slot_const(_option,
+                                           _values);
 
     if (slot == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_NO_VALUE);
     }
 
-    memcpy(_out, slot, _out_size);
+    memcpy(_out,
+           slot,
+           _out_size);
 
     return d_option_ok((uint32_t)_out_size);
 }
 
-struct dj_option_result d_option_write(
+/*
+d_option_write
+  The width is checked as d_option_read's is, and a write marks the cell
+ASSIGNED, so a set can tell a value given from a default left.
+*/
+struct dj_option_result
+d_option_write(
     struct dj_option* _option,
     unsigned char*    _values,
     const void*       _value,
     size_t            _value_size
 )
 {
-    void* slot;
-
-    if ((_option == NULL) || (_value == NULL))
+    if ( (_option == NULL) ||
+         (_value == NULL) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
@@ -473,14 +617,17 @@ struct dj_option_result d_option_write(
         return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH);
     }
 
-    slot = d_option_slot(_option, _values);
+    void* slot = d_option_slot(_option,
+                               _values);
 
     if (slot == NULL)
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_NO_VALUE);
     }
 
-    memcpy(slot, _value, _value_size);
+    memcpy(slot,
+           _value,
+           _value_size);
 
     _option->flags |= D_OPTION_FLAG_ASSIGNED;
 

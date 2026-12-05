@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_set.h"  // corresponding header
 // std
@@ -23,7 +23,8 @@ d_option_set_mark_pristine
   Lowers the flag in place on every cell in use; cells beyond `count` are not
 part of the set and are left alone.
 */
-void d_option_set_mark_pristine(
+void
+d_option_set_mark_pristine(
     struct dj_option_set* _set
 )
 {
@@ -47,7 +48,8 @@ void d_option_set_mark_pristine(
 d_option_set_is_pristine
   A missing or empty set has no assigned cell, so it is pristine.
 */
-bool d_option_set_is_pristine(
+bool
+d_option_set_is_pristine(
     const struct dj_option_set* _set
 )
 {
@@ -75,7 +77,8 @@ d_option_result_status_of
   The by-value spelling of d_option_result_status, whose reading of the two
 arms it reuses rather than repeats.
 */
-int32_t d_option_result_status_of(
+int32_t
+d_option_result_status_of(
     struct dj_option_result _result
 )
 {

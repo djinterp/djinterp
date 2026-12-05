@@ -4,42 +4,42 @@
 * The difference algebra over option sets. Tier 0 - the shared core both faces
 * compile.
 *
-* THE .tex DEFINES THIS SECTION COMPLETELY, AND IN FOUR PARTS.
+* The .tex defines this section completely, and in four parts.
 *
 *     changed_pi(Oa, Ob) = { k in K(Oa) ^ K(Ob) | pi(Oa[k]) != pi(Ob[k]) }
 *     added(Oa, Ob)      = K(Ob) \ K(Oa)
 *     removed(Oa, Ob)    = K(Oa) \ K(Ob)
 *     diff_pi(Oa, Ob)    = added u changed_pi u removed
 *
-* Every one of those is a KEY SET, and the fourth is the union of the other
+* Every one of those is a key set, and the fourth is the union of the other
 * three. That last point was missing from the C++ tree and from the first draft
-* of this header: both supplied the three components and a COUNT, but never the
+* of this header: both supplied the three components and a count, but never the
 * union itself, so `diff_pi` - the operator the section is named for - could
 * not be obtained.
 *
-* THE COUNT IS ONLY CORRECT BECAUSE THE THREE PARTS ARE DISJOINT, and that is
+* The count is only correct because the three parts are disjoint, and that is
 * load-bearing rather than incidental. `added` and `removed` are drawn from
 * complementary key sets and `changed` from their intersection, so no key can
 * appear twice and the union's size is the sum of the parts. If a later edit
 * made any part overlap another the count would silently over-report, so it is
 * worth a conformance test: |diff| == |added| + |changed| + |removed|.
 *
-* THE TWO CHARACTERISATIONS, which are why this section connects back to the
+* The two characterisations, which are why this section connects back to the
 * relation algebra rather than sitting beside it:
 *
-*     changed_pi empty  <=>  the sets AGREE under pi   (pi = id: Oa ~ Ob)
-*     diff_pi    empty  <=>  the sets are EQUAL under pi
+*     changed_pi empty  <=>  the sets agree under pi   (pi = id: Oa ~ Ob)
+*     diff_pi    empty  <=>  the sets are equal under pi
 *
 * So agreement and equality are not separate machinery bolted on next to the
-* difference - they ARE the difference, read at two different scopes.
+* difference - they are the difference, read at two different scopes.
 * `d_option_set_agrees` and `d_option_set_equal` in option_set_common.h must
 * give the same answers as these, and a conformance test should say so rather
 * than trusting that two implementations of one relation happen to concur.
 *
-* PROJECTION AND EXEMPTION ARE SEPARATE AXES, AND THE .tex INSISTS.
-*   pi decides WHAT is compared - the declared value, a default, an effective
-* value-or-default. epsilon decides WHICH keys are REPORTED. The document is
-* explicit that exemption filters the RESULT rather than threading through the
+* Projection and exemption are separate axes, and the .tex insists.
+*   pi decides what is compared - the declared value, a default, an effective
+* value-or-default. epsilon decides which keys are reported. The document is
+* explicit that exemption filters the result rather than threading through the
 * comparison, "leaving both independently composable", and that epsilon "need
 * not be part of the difference operator itself".
 *   So there is one difference operator and a filtered variant of it, not a
@@ -47,19 +47,19 @@
 * had neither axis: it passed a bare equality comparator, which cannot express
 * pi at all, and offered no epsilon.
 *
-* NO ALLOCATOR, BY THE TWO-CALL PROTOCOL.
+* No allocator, by the two-call protocol.
 *   Every enumerating function takes a destination and its capacity:
 *
 *     `_out == NULL`   ->  the count is returned, nothing written
-*     short buffer     ->  D_OPTION_STATUS_BUFFER_TOO_SMALL, AND the count
+*     short buffer     ->  D_OPTION_STATUS_BUFFER_TOO_SMALL, and the count
 *     enough room      ->  the keys are written, and the count
 *
-*   The required size travels WITH the failure, so one retry always suffices
+*   The required size travels with the failure, so one retry always suffices
 * and a measure pass can never disagree with a produce pass - they are the
 * same pass. This is the discipline the compress core settled, for the same
 * reason.
 *
-*   ONE DELIBERATE DIVERGENCE FROM THAT PRECEDENT. `compress_common.h` spells
+*   One deliberate divergence from that precedent. `compress_common.h` spells
 * the protocol `(_out, _out_capacity, _out_size)` - status returned, count
 * written through an out-parameter. These functions return
 * `struct dj_option_result` instead, which carries the count in its success arm
@@ -72,11 +72,26 @@
 * workaround along with the discipline. The discipline - a failure carrying
 * its own remedy - is unchanged.
 *
+* HOW TO USE
+* ----------
+*   Include option_diff.h rather than this header. d_option_set_diff writes each
+* key's verdict; d_option_set_added_keys, _removed_keys, _changed_keys and
+* _unchanged_keys write one part's keys; d_option_set_diff_count measures. Every
+* one takes a buffer and its capacity, null to measure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/c/option/option_diff_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -98,13 +113,14 @@ TABLE OF CONTENTS
 #define DJINTERP_C_OPTION_DIFF_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // offsetof
 // djinterp
-#include "../djinterp.h"
-#include "../functional/functional_common.h"
-#include "./option_common.h"
-#include "./option_set_common.h"
-#include "./option_override_common.h"
+#include "../djinterp.h"                      // framework root
+#include "../functional/functional_common.h"  // fn_binary_predicate
+#include "./option_common.h"                  // struct dj_option,
+                                              // fn_option_project
+#include "./option_set_common.h"              // struct dj_option_set
+#include "./option_override_common.h"         // struct dj_option_policy
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -131,28 +147,61 @@ D_EXTERN_C_BEGIN
 // order is a property of the ENUMERATION, not of the set - see
 // `d_option_set_canon` for the set's own canonical form.
 
-// d_option_set_added_keys
-//   function: K(Ob) \ K(Oa) - keys the delta introduces. Delta's order.
-struct dj_option_result d_option_set_added_keys(
+
+/**
+ * @brief K(Ob) \ K(Oa) - keys the delta introduces.
+ *
+ * @note Delta's order.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_added_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
     uint32_t                    _capacity
 );
 
-// d_option_set_removed_keys
-//   function: K(Oa) \ K(Ob) - keys the delta drops. Base's order.
-struct dj_option_result d_option_set_removed_keys(
+/**
+ * @brief K(Oa) \ K(Ob) - keys the delta drops.
+ *
+ * @note Base's order.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_removed_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
     uint32_t                    _capacity
 );
 
-// d_option_set_keys
-//   function: K(O) - every key in a set, in its own order. Not one of the
-// .tex's operators; it is the enumeration the others are expressed over.
-struct dj_option_result d_option_set_keys(
+/**
+ * @brief K(O) - every key in a set, in its own order.
+ *
+ * @note Not one of the .tex's operators; it is the enumeration the others are
+ *       expressed over.
+ *
+ * @param[in]  _set       the set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_keys(
     const struct dj_option_set* _set,
     uint64_t*                   _out,
     uint32_t                    _capacity
@@ -166,13 +215,27 @@ struct dj_option_result d_option_set_keys(
 //   The only part of the difference that reads values, and therefore the only
 // part that takes pi. Pass NULL for pi = id.
 
-// d_option_set_changed_keys
-//   function: changed_pi - shared keys whose projections differ. Base's
-// order.
-//   Empty exactly when the sets AGREE under pi. That is the .tex's first
-// characterisation, and it makes this function the cheapest correct
-// implementation of agreement rather than a neighbour of one.
-struct dj_option_result d_option_set_changed_keys(
+
+/**
+ * @brief Changed_pi - shared keys whose projections differ.
+ *
+ * @note Base's order.
+ * @note Empty exactly when the sets agree under pi. That is the .tex's first
+ *       characterisation, and it makes this function the cheapest correct
+ *       implementation of agreement rather than a neighbour of one.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @param[in]  _project   the projection; null for pi = id.
+ * @param[in]  _compare   the value comparator; null to compare bytes.
+ * @param[in]  _context   passed to the callbacks.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_changed_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -182,14 +245,29 @@ struct dj_option_result d_option_set_changed_keys(
     void*                       _context
 );
 
-// d_option_set_unchanged_keys
-//   function: shared keys whose projections agree. Base's order.
-//   The complement of `changed` within the key intersection, so
-// `|changed| + |unchanged| == |key_intersection|` always - a second
-// disjointness property, worth asserting alongside the one in the file header.
-//   Not named in the .tex, which is why it sits here rather than in section
-// III: it is a convenience over the document's operators, not one of them.
-struct dj_option_result d_option_set_unchanged_keys(
+/**
+ * @brief Shared keys whose projections agree.
+ *
+ * @note Base's order.
+ * @note The complement of `changed` within the key intersection, so `|changed|
+ *       + |unchanged| == |key_intersection|` always - a second disjointness
+ *       property, worth asserting alongside the one in the file header.
+ * @note Not named in the .tex, which is why it sits here rather than in
+ *       section III: it is a convenience over the document's operators, not
+ *       one of them.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @param[in]  _project   the projection; null for pi = id.
+ * @param[in]  _compare   the value comparator; null to compare bytes.
+ * @param[in]  _context   passed to the callbacks.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_unchanged_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -204,15 +282,29 @@ struct dj_option_result d_option_set_unchanged_keys(
 // 3.  THE FULL DIFFERENCE
 //==============================================================================
 
-// d_option_set_diff_keys
-//   function: diff_pi = added u changed_pi u removed. THE operator this file
-// is named for, and the one both the C++ tree and this header's first draft
-// omitted.
-//
-//   Emitted in a stated order - removed and changed in the base's order, then
-// added in the delta's - so the result is reproducible. The three parts are
-// disjoint, so no key appears twice and the count is their sum.
-struct dj_option_result d_option_set_diff_keys(
+
+/**
+ * @brief Diff_pi = added u changed_pi u removed.
+ *
+ * @note The operator this file is named for, and the one both the C++ tree and
+ *       this header's first draft omitted.
+ * @note Emitted in a stated order - removed and changed in the base's order,
+ *       then added in the delta's - so the result is reproducible. The three
+ *       parts are disjoint, so no key appears twice and the count is their
+ *       sum.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @param[in]  _project   the projection; null for pi = id.
+ * @param[in]  _compare   the value comparator; null to compare bytes.
+ * @param[in]  _context   passed to the callbacks.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_diff_keys(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -235,20 +327,32 @@ typedef bool (*fn_option_exempt)(uint64_t               _key,
                                  const struct dj_option* _delta_option,
                                  void*                  _context);
 
-// d_option_set_diff_keys_exempt
-//   function: diff_{pi,epsilon} = { k in diff_pi | !epsilon(k) }.
-//
-//   A FILTER OVER THE RESULT, not a modification of the comparison, exactly as
-// the .tex prescribes: "keeping projection (what is compared) and exemption
-// (which keys are reported) on separate axes leaves both independently
-// composable". The difference is computed in full and then filtered, so
-// changing epsilon cannot change what counts as changed and changing pi cannot
-// change what counts as reportable.
-//
-//   `_exempt` NULL is the unfiltered difference, which makes
-// `d_option_set_diff_keys` the epsilon = false instance of this function
-// rather than a separate algorithm with its own opportunity to disagree.
-struct dj_option_result d_option_set_diff_keys_exempt(
+/**
+ * @brief Diff_{pi,epsilon} = { k in diff_pi | !epsilon(k) }.
+ *
+ * @note A filter over the result, not a modification of the comparison,
+ *       exactly as the .tex prescribes: "keeping projection (what is compared)
+ *       and exemption (which keys are reported) on separate axes leaves both
+ *       independently composable". The difference is computed in full and then
+ *       filtered, so changing epsilon cannot change what counts as changed and
+ *       changing pi cannot change what counts as reportable.
+ * @note `_exempt` NULL is the unfiltered difference, which makes
+ *       `d_option_set_diff_keys` the epsilon = false instance of this function
+ *       rather than a separate algorithm with its own opportunity to disagree.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the keys; null to measure.
+ * @param[in]  _capacity  its room, in keys.
+ * @param[in]  _project   the projection; null for pi = id.
+ * @param[in]  _compare   the value comparator; null to compare bytes.
+ * @param[in]  _exempt    the keys to leave out; null for none.
+ * @param[in]  _context   passed to the callbacks.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_diff_keys_exempt(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     uint64_t*                   _out,
@@ -259,12 +363,23 @@ struct dj_option_result d_option_set_diff_keys_exempt(
     void*                       _context
 );
 
-// d_option_set_diff_count
-//   function: |diff_pi|. One walk, no storage, and the measurement every
-// enumeration above is sized by.
-//   Equal to |added| + |changed| + |removed| by disjointness - an identity
-// that is a conformance test, not a comment.
-struct dj_option_result d_option_set_diff_count(
+/**
+ * @brief |diff_pi|.
+ *
+ * @note One walk, no storage, and the measurement every enumeration above is
+ *       sized by.
+ * @note Equal to |added| + |changed| + |removed| by disjointness - an identity
+ *       that is a conformance test, not a comment.
+ *
+ * @param[in] _base     the base set.
+ * @param[in] _delta    the delta set.
+ * @param[in] _project  the projection; null for pi = id.
+ * @param[in] _compare  the value comparator; null to compare bytes.
+ * @param[in] _context  passed to the callbacks.
+ * @return the count; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_diff_count(
     const struct dj_option_set* _base,
     const struct dj_option_set* _delta,
     fn_option_project           _project,
@@ -293,9 +408,21 @@ struct dj_option_result d_option_set_diff_count(
 // document: if a verdict existed that no operator selects, or an operator that
 // no verdict expresses, one of the two would be wrong.
 
+
+// D_OPTION_DIFF_UNCHANGED
+//   constant: a key both sets hold, its values the same.
 #define D_OPTION_DIFF_UNCHANGED     ((int32_t)0)
+
+// D_OPTION_DIFF_CHANGED
+//   constant: a key both sets hold, its values different.
 #define D_OPTION_DIFF_CHANGED       ((int32_t)1)
+
+// D_OPTION_DIFF_ADDED
+//   constant: a key the delta adds.
 #define D_OPTION_DIFF_ADDED         ((int32_t)2)
+
+// D_OPTION_DIFF_REMOVED
+//   constant: a key the delta drops.
 #define D_OPTION_DIFF_REMOVED       ((int32_t)3)
 
 // dj_option_diff_entry
@@ -309,16 +436,30 @@ struct dj_option_diff_entry
     uint32_t reserved;  // written zero; keeps the entry 16 bytes and aligned
 };
 
-// d_option_set_diff
-//   function: the full account as entries - removed, changed and unchanged in
-// the base's order, then added in the delta's. Same two-call protocol.
-//
-//   Note this reports UNCHANGED keys, which `diff_pi` does not. That is
-// deliberate: the record is a complete account of both sets and the operator
-// is recovered by dropping the unchanged rows. A report wants the complete
-// account, the operator wants the filtered one, and computing the former once
-// is cheaper than computing the latter and then going back for the rest.
-struct dj_option_result d_option_set_diff(
+/**
+ * @brief The full account as entries - removed, changed and unchanged in the
+ *        base's order, then added in the delta's.
+ *
+ * @note Same two-call protocol.
+ * @note Note this reports unchanged keys, which `diff_pi` does not. That is
+ *       deliberate: the record is a complete account of both sets and the
+ *       operator is recovered by dropping the unchanged rows. A report wants
+ *       the complete account, the operator wants the filtered one, and
+ *       computing the former once is cheaper than computing the latter and
+ *       then going back for the rest.
+ *
+ * @param[in]  _base      the base set.
+ * @param[in]  _delta     the delta set.
+ * @param[out] _out       the entries; null to measure.
+ * @param[in]  _capacity  its room, in entries.
+ * @param[in]  _project   the projection; null for pi = id.
+ * @param[in]  _compare   the value comparator; null to compare bytes.
+ * @param[in]  _context   passed to the callbacks.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
+ *         reported; INVALID_ARGUMENT for a null set.
+ */
+struct dj_option_result
+d_option_set_diff(
     const struct dj_option_set*  _base,
     const struct dj_option_set*  _delta,
     struct dj_option_diff_entry* _out,
@@ -328,10 +469,16 @@ struct dj_option_result d_option_set_diff(
     void*                        _context
 );
 
-// d_option_diff_verdict_name
-//   function: the verdict's stable spelling, for reports and for the parity
-// oracle. Never NULL.
-const char* d_option_diff_verdict_name(
+/**
+ * @brief The verdict's stable spelling, for reports and for the parity oracle.
+ *
+ * @note Never NULL.
+ *
+ * @param[in] _verdict  the verdict.
+ * @return the spelling, static text; "unknown" for anything else.
+ */
+const char*
+d_option_diff_verdict_name(
     int32_t _verdict
 );
 
@@ -340,11 +487,14 @@ const char* d_option_diff_verdict_name(
 // 5.  LAYOUT ASSERTIONS
 //==============================================================================
 
+
 D_STATIC_ASSERT(sizeof(struct dj_option_diff_entry) == 16,
                 "dj_option_diff_entry layout drift: expected 16 bytes");
-D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry, verdict) == 8,
+D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry,
+                         verdict) == 8,
                 "dj_option_diff_entry layout drift: verdict");
-D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry, reserved) == 12,
+D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry,
+                         reserved) == 12,
                 "dj_option_diff_entry layout drift: reserved");
 
 

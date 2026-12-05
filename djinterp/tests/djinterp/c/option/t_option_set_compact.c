@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/option/t_option_set_compact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -38,7 +38,9 @@
 //   macro: one check: counts it, and prints the expression and line when it
 // fails.
 #define D_TESTS_OPTION_SET_CHECK(expr)                                         \
-    d_tests_option_set_check(((expr) ? 1 : 0), #expr, __LINE__)
+    d_tests_option_set_check(((expr) ? 1 : 0),                                 \
+                             #expr,                                            \
+                             __LINE__)
 
 // D_TESTS_OPTION_SET_CELLS
 //   constant: the cells the random set holds at most.
@@ -57,10 +59,14 @@ D_OPTION_SET_DECLARE(d_tests_option_set_storage,
                      D_TESTS_OPTION_SET_CELLS,
                      D_TESTS_OPTION_SET_BYTES);
 
-/*
-d_tests_option_set_check
-  Counts one check, and reports it when it failed.
-*/
+/**
+ * @brief Counts one check, and reports it when it failed.
+ *
+ * @param[in] _ok          the check's outcome.
+ * @param[in] _expression  the expression checked, as written.
+ * @param[in] _line        its line.
+ * @return whether it held.
+ */
 static bool
 d_tests_option_set_check(
     int         _ok,
@@ -74,16 +80,21 @@ d_tests_option_set_check(
     if (_ok == 0)
     {
         ++d_tests_option_set_failures;
-        printf("    FAILED line %d: %s\n", _line, _expression);
+        printf("    FAILED line %d: %s\n",
+               _line,
+               _expression);
     }
 
     return (_ok != 0);
 }
 
-/*
-d_tests_option_set_next
-  xorshift64: the random walk's numbers, the same every run.
-*/
+/**
+ * @brief The next number of the random walk.
+ *
+ * @return the number.
+ *
+ * xorshift64, from a fixed seed, so a failing run repeats.
+ */
 static uint64_t
 d_tests_option_set_next(void)
 {
@@ -94,11 +105,15 @@ d_tests_option_set_next(void)
     return d_tests_option_set_state;
 }
 
-/*
-d_tests_option_set_add
-  Adds a cell of `_size` bytes at its natural alignment, filled with a
-pattern of its key, and reports the index.
-*/
+/**
+ * @brief Adds a cell of a width at its natural alignment, filled with a
+ *        pattern of its key.
+ *
+ * @param[in,out] _set   the set.
+ * @param[in]     _key   the key.
+ * @param[in]     _size  the width, in bytes.
+ * @return the cell's index, or -1 when the set refused it.
+ */
 static int
 d_tests_option_set_add(
     struct dj_option_set* _set,
@@ -106,7 +121,7 @@ d_tests_option_set_add(
     uint32_t              _size
 )
 {
-    unsigned char  bytes[16];
+    unsigned char  bytes[16] = { 0 };
     const uint32_t lowbit = _size & (~_size + 1u);
     const uint32_t align  = (lowbit < 8u) ? lowbit : 8u;
 
@@ -129,15 +144,22 @@ d_tests_option_set_add(
         bytes[i] = (unsigned char)((_key * 31u) + i);
     }
 
-    (void)d_option_set_set(_set, _key, bytes, (size_t)_size);
+    (void)d_option_set_set(_set,
+                           _key,
+                           bytes,
+                           (size_t)_size);
 
     return (int)added.payload.value;
 }
 
-/*
-d_tests_option_set_holds
-  Whether the cell with `_key` holds its pattern.
-*/
+/**
+ * @brief Whether a key's cell holds its pattern.
+ *
+ * @param[in] _set   the set.
+ * @param[in] _key   the key.
+ * @param[in] _size  the cell's width.
+ * @return 1 when it does, else 0.
+ */
 static int
 d_tests_option_set_holds(
     const struct dj_option_set* _set,
@@ -145,23 +167,30 @@ d_tests_option_set_holds(
     uint32_t                    _size
 )
 {
-    unsigned char expected[16];
-    unsigned char read[16];
+    unsigned char expected[16] = { 0 };
+    unsigned char read[16] = { 0 };
 
     for (uint32_t i = 0u; i < _size; ++i)
     {
         expected[i] = (unsigned char)((_key * 31u) + i);
     }
 
-    return ( (d_option_set_get(_set, _key, read, (size_t)_size).is_ok) &&
-             (memcmp(read, expected, (size_t)_size) == 0) ) ? 1 : 0;
+    return ( (d_option_set_get(_set,
+                               _key,
+                               read,
+                               (size_t)_size).is_ok) &&
+             (memcmp(read,
+                     expected,
+                     (size_t)_size) == 0) ) ? 1 : 0;
 }
 
-/*
-d_tests_option_set_disjoint
-  Whether every slot lies inside `value_used`, at its natural alignment, and
-overlaps no other.
-*/
+/**
+ * @brief Whether every slot lies inside the bytes in use, at its natural
+ *        alignment, and overlaps no other.
+ *
+ * @param[in] _set  the set.
+ * @return 1 when they do, else 0.
+ */
 static int
 d_tests_option_set_disjoint(
     const struct dj_option_set* _set
@@ -200,6 +229,7 @@ d_tests_option_set_disjoint(
 
 /*
 d_tests_option_set_removal
+  Removing cells by key and by index.
   Tests the following:
   - removal by key reports the index, keeps the others in order, and moves
     no value; an absent key and a null set are refused
@@ -216,12 +246,15 @@ d_tests_option_set_removal(void)
 
     for (uint64_t key = 1u; key <= 5u; ++key)
     {
-        (void)d_tests_option_set_add(&set, key, 4u);
+        (void)d_tests_option_set_add(&set,
+                                     key,
+                                     4u);
     }
 
     const uint32_t                offset  = set.options[3].value_offset;
     const uint32_t                used    = set.value_used;
-    const struct dj_option_result removed = d_option_set_remove(&set, 2u);
+    const struct dj_option_result removed = d_option_set_remove(&set,
+                                                                2u);
 
     D_TESTS_OPTION_SET_CHECK( (removed.is_ok) &&
                               (removed.payload.value == 1u) );
@@ -232,23 +265,32 @@ d_tests_option_set_removal(void)
                               (set.options[3].key == 5u) );
     D_TESTS_OPTION_SET_CHECK(set.options[2].value_offset == offset);
     D_TESTS_OPTION_SET_CHECK(set.value_used == used);
-    D_TESTS_OPTION_SET_CHECK(!d_option_set_contains(&set, 2u));
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_holds(&set, 4u, 4u) != 0);
+    D_TESTS_OPTION_SET_CHECK(!d_option_set_contains(&set,
+                                                    2u));
+    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_holds(&set,
+                                                      4u,
+                                                      4u) != 0);
     D_TESTS_OPTION_SET_CHECK(d_option_set_is_valid(&set));
 
     // what is refused
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set, 2u).payload.error ==
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set,
+                                                 2u).payload.error ==
                              (int32_t)D_OPTION_STATUS_KEY_ABSENT);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(NULL, 1u).payload.error ==
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(NULL,
+                                                 1u).payload.error ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set, 4u).payload.error ==
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set,
+                                                    4u).payload.error ==
                              (int32_t)D_OPTION_STATUS_KEY_ABSENT);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(NULL, 0u).payload.error ==
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(NULL,
+                                                    0u).payload.error ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 
     // both ends
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set, 3u).is_ok);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set, 0u).is_ok);
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set,
+                                                    3u).is_ok);
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove_at(&set,
+                                                    0u).is_ok);
     D_TESTS_OPTION_SET_CHECK( (set.count == 2u) &&
                               (set.options[0].key == 3u) &&
                               (set.options[1].key == 4u) );
@@ -259,9 +301,12 @@ d_tests_option_set_removal(void)
                                                     (dj_type_info16)
                                                         D_TYPE_ULLONG_())
                                  .is_ok);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set, 9u).is_ok);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set, 3u).is_ok);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set, 4u).is_ok);
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set,
+                                                 9u).is_ok);
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set,
+                                                 3u).is_ok);
+    D_TESTS_OPTION_SET_CHECK(d_option_set_remove(&set,
+                                                 4u).is_ok);
     D_TESTS_OPTION_SET_CHECK(d_option_set_empty(&set));
 
     return;
@@ -269,6 +314,7 @@ d_tests_option_set_removal(void)
 
 /*
 d_tests_option_set_compaction
+  Compacting the value block.
   Tests the following:
   - compaction gives back exactly the bytes removal left, keeps every value
     and the cells' order, and reports how many bytes it gave back
@@ -285,14 +331,25 @@ d_tests_option_set_compaction(void)
     printf("  compaction\n");
 
     // 1, 8, 2, 8, 4: packed at 0, 8, 16, 24, 32; value_used 36
-    (void)d_tests_option_set_add(&set, 10u, 1u);
-    (void)d_tests_option_set_add(&set, 11u, 8u);
-    (void)d_tests_option_set_add(&set, 12u, 2u);
-    (void)d_tests_option_set_add(&set, 13u, 8u);
-    (void)d_tests_option_set_add(&set, 14u, 4u);
+    (void)d_tests_option_set_add(&set,
+                                 10u,
+                                 1u);
+    (void)d_tests_option_set_add(&set,
+                                 11u,
+                                 8u);
+    (void)d_tests_option_set_add(&set,
+                                 12u,
+                                 2u);
+    (void)d_tests_option_set_add(&set,
+                                 13u,
+                                 8u);
+    (void)d_tests_option_set_add(&set,
+                                 14u,
+                                 4u);
     D_TESTS_OPTION_SET_CHECK(set.value_used == 36u);
 
-    (void)d_option_set_remove(&set, 11u);
+    (void)d_option_set_remove(&set,
+                              11u);
 
     const struct dj_option_result given = d_option_set_compact(&set);
 
@@ -304,27 +361,46 @@ d_tests_option_set_compaction(void)
                               (set.options[1].key == 12u) &&
                               (set.options[2].key == 13u) &&
                               (set.options[3].key == 14u) );
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set, 10u, 1u) != 0) &&
-                              (d_tests_option_set_holds(&set, 12u, 2u) != 0) &&
-                              (d_tests_option_set_holds(&set, 13u, 8u) != 0) &&
-                              (d_tests_option_set_holds(&set, 14u, 4u) != 0) );
+    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
+                                                        10u,
+                                                        1u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        12u,
+                                                        2u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        13u,
+                                                        8u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        14u,
+                                                        4u) != 0) );
     D_TESTS_OPTION_SET_CHECK(d_tests_option_set_disjoint(&set) != 0);
     D_TESTS_OPTION_SET_CHECK(d_option_set_compact(&set).payload.value == 0u);
 
     // out of order: canon puts 14 (at 16) before... it is last already, so
     // reverse the keys by removing and re-adding in descending order
     (void)d_option_set_canon(&set);
-    (void)d_option_set_remove(&set, 12u);
-    (void)d_tests_option_set_add(&set, 5u, 8u);
+    (void)d_option_set_remove(&set,
+                              12u);
+    (void)d_tests_option_set_add(&set,
+                                 5u,
+                                 8u);
     (void)d_option_set_canon(&set);
     D_TESTS_OPTION_SET_CHECK(set.options[0].key == 5u);
     D_TESTS_OPTION_SET_CHECK(set.options[0].value_offset >
                              set.options[1].value_offset);
     (void)d_option_set_compact(&set);
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set, 5u, 8u) != 0)  &&
-                              (d_tests_option_set_holds(&set, 10u, 1u) != 0) &&
-                              (d_tests_option_set_holds(&set, 13u, 8u) != 0) &&
-                              (d_tests_option_set_holds(&set, 14u, 4u) != 0) );
+    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
+                                                        5u,
+                                                        8u) != 0)  &&
+                              (d_tests_option_set_holds(&set,
+                                                        10u,
+                                                        1u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        13u,
+                                                        8u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        14u,
+                                                        4u) != 0) );
     D_TESTS_OPTION_SET_CHECK(d_tests_option_set_disjoint(&set) != 0);
     D_TESTS_OPTION_SET_CHECK(set.value_used == 32u);
 
@@ -335,7 +411,8 @@ d_tests_option_set_compaction(void)
                                                         D_TYPE_ULLONG_())
                                  .is_ok);
     D_TESTS_OPTION_SET_CHECK(d_option_set_compact(&set).is_ok);
-    D_TESTS_OPTION_SET_CHECK(d_option_set_contains(&set, 77u));
+    D_TESTS_OPTION_SET_CHECK(d_option_set_contains(&set,
+                                                   77u));
     D_TESTS_OPTION_SET_CHECK(d_option_set_compact(NULL).payload.error ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     d_option_set_clear(&set);
@@ -347,6 +424,7 @@ d_tests_option_set_compaction(void)
 
 /*
 d_tests_option_set_full_block
+  A full value block, before and after compaction.
   Tests the following:
   - a value block filled to its last byte refuses a new cell as
     VALUE_CAPACITY, and takes it once removal and compaction made room
@@ -354,29 +432,51 @@ d_tests_option_set_full_block
 static void
 d_tests_option_set_full_block(void)
 {
-    D_OPTION_SET_DECLARE(d_tests_small_storage, 8u, 24u);
+    D_OPTION_SET_DECLARE(d_tests_small_storage,
+                         8u,
+                         24u);
     struct d_tests_small_storage storage = D_OPTION_SET_STORAGE_INIT;
     struct dj_option_set         set     = D_OPTION_SET_VIEW(storage);
 
     printf("  a full value block\n");
 
-    (void)d_tests_option_set_add(&set, 1u, 8u);
-    (void)d_tests_option_set_add(&set, 2u, 8u);
-    (void)d_tests_option_set_add(&set, 3u, 8u);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set, 4u, 8u) < 0);
-    (void)d_option_set_remove(&set, 1u);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set, 4u, 8u) < 0);
+    (void)d_tests_option_set_add(&set,
+                                 1u,
+                                 8u);
+    (void)d_tests_option_set_add(&set,
+                                 2u,
+                                 8u);
+    (void)d_tests_option_set_add(&set,
+                                 3u,
+                                 8u);
+    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
+                                                    4u,
+                                                    8u) < 0);
+    (void)d_option_set_remove(&set,
+                              1u);
+    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
+                                                    4u,
+                                                    8u) < 0);
     (void)d_option_set_compact(&set);
-    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set, 4u, 8u) == 2);
-    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set, 2u, 8u) != 0) &&
-                              (d_tests_option_set_holds(&set, 3u, 8u) != 0) &&
-                              (d_tests_option_set_holds(&set, 4u, 8u) != 0) );
+    D_TESTS_OPTION_SET_CHECK(d_tests_option_set_add(&set,
+                                                    4u,
+                                                    8u) == 2);
+    D_TESTS_OPTION_SET_CHECK( (d_tests_option_set_holds(&set,
+                                                        2u,
+                                                        8u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        3u,
+                                                        8u) != 0) &&
+                              (d_tests_option_set_holds(&set,
+                                                        4u,
+                                                        8u) != 0) );
 
     return;
 }
 
 /*
 d_tests_option_set_random
+  Random changes against a model.
   Tests the following:
   - 20000 random adds, removals, canonicalisations and compactions; after
     each, every key the model holds reads its pattern, no other key is
@@ -390,12 +490,14 @@ d_tests_option_set_random(void)
                                                   8u, 12u, 16u };
     struct d_tests_option_set_storage storage = D_OPTION_SET_STORAGE_INIT;
     struct dj_option_set              set     = D_OPTION_SET_VIEW(storage);
-    uint32_t                          model[64];
+    uint32_t                          model[64] = { 0 };
     unsigned long                     wrong   = 0u;
 
     printf("  random changes against a model\n");
 
-    memset(model, 0, sizeof(model));
+    memset(model,
+           0,
+           sizeof(model));
 
     for (unsigned long step = 0u; step < 20000u; ++step)
     {
@@ -408,7 +510,9 @@ d_tests_option_set_random(void)
             const uint32_t size = SIZES[(roll >> 16) % 8u];
 
             if ( (model[key] == 0u) &&
-                 (d_tests_option_set_add(&set, key, size) >= 0) )
+                 (d_tests_option_set_add(&set,
+                                         key,
+                                         size) >= 0) )
             {
                 model[key] = size;
             }
@@ -420,7 +524,8 @@ d_tests_option_set_random(void)
         else if ((roll % 6u) < 5u)
         {
             const struct dj_option_result removed =
-                d_option_set_remove(&set, key);
+                d_option_set_remove(&set,
+                                    key);
 
             wrong += (removed.is_ok != (model[key] != 0u)) ? 1u : 0u;
             model[key] = 0u;
@@ -447,11 +552,14 @@ d_tests_option_set_random(void)
 
         for (uint32_t k = 0u; k < 64u; ++k)
         {
-            const int present = d_option_set_contains(&set, k) ? 1 : 0;
+            const int present = d_option_set_contains(&set,
+                                                      k) ? 1 : 0;
 
             wrong += ( (present != (model[k] != 0u)) ||
                        ( (model[k] != 0u) &&
-                         (d_tests_option_set_holds(&set, k, model[k]) == 0) ) )
+                         (d_tests_option_set_holds(&set,
+                                                   k,
+                                                   model[k]) == 0) ) )
                          ? 1u
                          : 0u;
         }
@@ -461,7 +569,8 @@ d_tests_option_set_random(void)
 
     if (wrong != 0u)
     {
-        printf("    %lu wrong reads\n", wrong);
+        printf("    %lu wrong reads\n",
+               wrong);
     }
 
     D_TESTS_OPTION_SET_CHECK(wrong == 0u);

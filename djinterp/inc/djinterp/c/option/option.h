@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [c][option]                                                  option.h
 *
-* The C face of the option module. Tier 1a - C ERGONOMICS over the tier 0
+* The C face of the option module. Tier 1a - C ergonomics over the tier 0
 * core, adding no semantics of its own.
 *
-* WHAT A FACE IS ALLOWED TO BE.
+* What a face is allowed to be.
 *   Everything here expands to a call into `option_common.h` or to a brace
 * initialiser for `struct dj_option`. Nothing computes an answer the core does
 * not already compute. If a macro below were deleted, every program using it
@@ -12,7 +12,7 @@
 * is the test a face has to pass, and it is the same test the C++ face passes
 * by deriving rather than reimplementing.
 *
-* THE SCHEMA TABLE IS THE POINT OF THIS HEADER.
+* The schema table is the point of this header.
 *   The rest is convenience. `D_OPTION_SCHEMA` is the single declaration of a
 * key set - its keys, their value types, their defaults, their flags - and
 * it is an X-macro, so it can be expanded into an enum, into a cell table,
@@ -30,18 +30,35 @@
 * collapsed into one loop over a knob table. A schema table is that knob table,
 * declared rather than discovered.
 *
-* _Generic IS USED WHERE IT EXISTS AND SKIPPED WHERE IT DOES NOT.
-*   The typed constructors below take the value's TYPE as an argument, so they
-* work at C99. The `_Generic` forms take the value's EXPRESSION and deduce the
+* _Generic is used where it exists and skipped where it does not.
+*   The typed constructors below take the value's type as an argument, so they
+* work at C99. The `_Generic` forms take the value's expression and deduce the
 * type, which is nicer and needs C11. Per the Tier law the C11 forms are
-* ABSENT below C11 rather than broken there, and the C99 forms remain the
+* absent below C11 rather than broken there, and the C99 forms remain the
 * portable path - a caller that uses only those compiles everywhere.
+*
+* HOW TO USE
+* ----------
+*   Include option.h for the C face of a cell. D_OPTION_CELL and
+* D_OPTION_CELL_UNARY build a cell from a key and a type; a schema table - rows
+* of name, key, key type, value type, default and flags - gives its count
+* (D_OPTION_SCHEMA_COUNT), an enum of its keys and their names, and, through
+* option_set.h, storage sized from it. At C11 the _Generic helpers deduce a
+* value's type.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
 *
 *
 * path:      /inc/djinterp/c/option/option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -61,11 +78,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_OPTION_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // offsetof
 // djinterp
-#include "../djinterp.h"
-#include "../meta/type_info.h"
-#include "./option_common.h"
+#include "../djinterp.h"        // framework root
+#include "../meta/type_info.h"  // dj_type_info16
+#include "./option_common.h"    // struct dj_option, D_OPTION_INIT
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -83,6 +100,7 @@ D_EXTERN_C_BEGIN
 // 1.  KEY AND TYPE CAPTURE
 //==============================================================================
 
+
 // D_OPTION_KEY
 //   macro: widen a key to the core's key representation.
 //   Enumeration constants are integral, so this is a cast - but it is a cast
@@ -97,18 +115,23 @@ D_EXTERN_C_BEGIN
 // the type rather than deducing it.
 #define D_OPTION_TYPE(T)                D_TYPE_OF_TYPE(T)
 
-// D_OPTION_SIZE / D_OPTION_ALIGN
-//   macro: the slot width and alignment a value type needs. Alignment is
-// computed by the offsetof trick rather than by `_Alignof` so the spelling is
+// D_OPTION_SIZE
+//   macro: the slot width a value type needs. Its alignment, D_OPTION_ALIGN, is
+// computed by the offsetof trick rather than by `_Alignof`, so the spelling is
 // the same at C99 and C11.
 #define D_OPTION_SIZE(T)                ((uint32_t)sizeof(T))
-#define D_OPTION_ALIGN(T)                                                    \
-    ((uint32_t)offsetof(struct { char c_; T t_; }, t_))
+
+// D_OPTION_ALIGN
+//   macro: the alignment a value type needs.
+#define D_OPTION_ALIGN(T)                                                      \
+    ((uint32_t)offsetof(struct { char c_; T t_; },                             \
+                        t_))
 
 
 //==============================================================================
 // 2.  TYPED CELL CONSTRUCTION
 //==============================================================================
+
 
 // D_OPTION_CELL
 //   macro: a `struct dj_option` initialiser for a key of type `KT` carrying a
@@ -116,22 +139,22 @@ D_EXTERN_C_BEGIN
 // `d_option_set_add`, so this form is for STATIC tables - a schema laid out
 // at translation time, which is the C analogue of what the C++ face computes
 // from its option pack.
-#define D_OPTION_CELL(key, KT, VT, offset)                                    \
-    D_OPTION_INIT(D_OPTION_KEY(key),                                          \
-                  D_OPTION_TYPE(KT),                                          \
-                  D_OPTION_TYPE(VT),                                          \
-                  (offset),                                                   \
-                  D_OPTION_SIZE(VT),                                          \
+#define D_OPTION_CELL(key, KT, VT, offset)                                     \
+    D_OPTION_INIT(D_OPTION_KEY(key),                                           \
+                  D_OPTION_TYPE(KT),                                           \
+                  D_OPTION_TYPE(VT),                                           \
+                  (offset),                                                    \
+                  D_OPTION_SIZE(VT),                                           \
                   D_OPTION_FLAG_NONE)
 
 // D_OPTION_CELL_UNARY
 //   macro: a presence-only cell - no value, no slot, no width.
-#define D_OPTION_CELL_UNARY(key, KT)                                          \
-    D_OPTION_INIT(D_OPTION_KEY(key),                                          \
-                  D_OPTION_TYPE(KT),                                          \
+#define D_OPTION_CELL_UNARY(key, KT)                                           \
+    D_OPTION_INIT(D_OPTION_KEY(key),                                           \
+                  D_OPTION_TYPE(KT),                                           \
                   (dj_type_info16)0,                                           \
-                  0u,                                                         \
-                  0u,                                                         \
+                  0u,                                                          \
+                  0u,                                                          \
                   D_OPTION_FLAG_UNARY)
 
 
@@ -180,28 +203,33 @@ D_EXTERN_C_BEGIN
 // reintroduces exactly the environmental parity break the shared core exists
 // to remove. The schema is the one place a default is written.
 
+
 // D_OPTION_SCHEMA_IS_UNARY
 //   macro: whether a schema row declares a unary key. The test is on the
 // FLAGS column rather than on VALUE_TYPE, because a macro cannot compare a
 // type name to `void` - so `D_OPTION_FLAG_UNARY` is what makes a row unary
 // and `void` in the VALUE_TYPE column is documentation.
-#define D_OPTION_SCHEMA_IS_UNARY(flags)                                       \
+#define D_OPTION_SCHEMA_IS_UNARY(flags)                                        \
     ((((uint32_t)(flags)) & D_OPTION_FLAG_UNARY) != 0u)
 
-// D_OPTION_SCHEMA_COUNT_ROW / D_OPTION_SCHEMA_COUNT
-//   macro: the number of rows in a schema, as a constant expression. Used to
-// size the storage a set needs, so the storage cannot fall out of step with
-// the schema it holds.
+// D_OPTION_SCHEMA_COUNT_ROW
+//   macro: a schema row counted as one, for D_OPTION_SCHEMA_COUNT; used to size
+// the storage a set needs, so the storage cannot fall out of step with the
+// schema it holds.
 #define D_OPTION_SCHEMA_COUNT_ROW(name, key, KT, VT, dflt, flags)    + 1u
-#define D_OPTION_SCHEMA_COUNT(SCHEMA)                                         \
+
+// D_OPTION_SCHEMA_COUNT
+//   macro: the number of rows in a schema, as a constant expression,
+// D_OPTION_SCHEMA_COUNT_ROW counting each.
+#define D_OPTION_SCHEMA_COUNT(SCHEMA)                                          \
     ((uint32_t)(0u SCHEMA(D_OPTION_SCHEMA_COUNT_ROW)))
 
-// D_OPTION_SCHEMA_ENUM_ROW / D_OPTION_SCHEMA_ENUM
+// D_OPTION_SCHEMA_ENUM_ROW
 //   macro: expand a schema into enumeration constants, so the key names and
 // the schema cannot drift apart. Emitted as `#define`s rather than as an
 // `enum` for the reason option_common.h states - an enum has implementation-
 // defined size, and these values reach a wire format.
-#define D_OPTION_SCHEMA_ENUM_ROW(name, key, KT, VT, dflt, flags)              \
+#define D_OPTION_SCHEMA_ENUM_ROW(name, key, KT, VT, dflt, flags)               \
     D_OPTION_KEY_##name = (key),
 
 // D_OPTION_SCHEMA_NAME_ROW
@@ -209,7 +237,7 @@ D_EXTERN_C_BEGIN
 // This is what a report, a CLI, and the parity oracle's parseable row all
 // need, and having it fall out of the schema is what keeps a renamed key from
 // printing under its old spelling.
-#define D_OPTION_SCHEMA_NAME_ROW(name, key, KT, VT, dflt, flags)              \
+#define D_OPTION_SCHEMA_NAME_ROW(name, key, KT, VT, dflt, flags)               \
     #name,
 
 
@@ -220,6 +248,7 @@ D_EXTERN_C_BEGIN
 //   The deduced forms. Absent below C11 rather than degraded, per the Tier
 // law; the C99 forms in sections I and II remain the portable path and every
 // macro here has one.
+
 
 #if D_ENV_LANG_IS_C11_OR_HIGHER
 
@@ -232,12 +261,12 @@ D_EXTERN_C_BEGIN
 //   macro: a cell for a key and a value EXPRESSION, with the value's type,
 // width and descriptor all deduced from it. The C99 spelling is
 // D_OPTION_CELL(key, KT, VT, offset).
-#define D_OPTION_CELL_OF(key, key_expr, value_expr, offset)                  \
-    D_OPTION_INIT(D_OPTION_KEY(key),                                         \
-                  D_OPTION_TYPE_OF(key_expr),                                \
-                  D_OPTION_TYPE_OF(value_expr),                              \
-                  (offset),                                                  \
-                  (uint32_t)sizeof(value_expr),                              \
+#define D_OPTION_CELL_OF(key, key_expr, value_expr, offset)                    \
+    D_OPTION_INIT(D_OPTION_KEY(key),                                           \
+                  D_OPTION_TYPE_OF(key_expr),                                  \
+                  D_OPTION_TYPE_OF(value_expr),                                \
+                  (offset),                                                    \
+                  (uint32_t)sizeof(value_expr),                                \
                   D_OPTION_FLAG_NONE)
 
 #endif  // D_ENV_LANG_IS_C11_OR_HIGHER

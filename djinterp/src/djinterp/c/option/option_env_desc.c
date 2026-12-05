@@ -9,16 +9,15 @@
 * path:      /src/djinterp/c/option/option_env_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding header
 
-#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding
-                                                                 // header
 
 #if RE_STD_HAS_INT64
 
 //==============================================================================
-// NAMES
+// 1.  NAMES
 //==============================================================================
 
 // KIND_NAMES, SOURCE_NAMES, INDEX_KEYS
@@ -41,10 +40,14 @@ static const char* const INDEX_KEYS[D_OPTION_ENV_DESC_LAYERS_MAX] =
     "8", "9", "10", "11", "12", "13", "14", "15"
 };
 
-/*
-d_internal_option_env_desc_word
-  A kind's or a source's word; "?" past the table.
-*/
+/**
+ * @brief A kind's or a source's word, by number.
+ *
+ * @param[in] _table  the words.
+ * @param[in] _count  how many there are.
+ * @param[in] _at     the number.
+ * @return the word, or "?" for a number past the table or below it.
+ */
 static const char*
 d_internal_option_env_desc_word(
     const char* const* _table,
@@ -52,27 +55,31 @@ d_internal_option_env_desc_word(
     int32_t            _at
 )
 {
-    return ( (_at >= 0) && ((size_t)_at < _count) ) ? _table[_at] : "?";
+    return ( (_at >= 0) &&
+             ((size_t)_at < _count) ) ? _table[_at] : "?";
 }
 
-
 //==============================================================================
-// VALUES
+// 2.  VALUES
 //==============================================================================
 
-/*
-d_internal_option_env_desc_name_of
-  The name a row gives an integer, among its names; null for none.
-*/
+/**
+ * @brief The name a row gives an integer, among its names.
+ *
+ * @param[in] _decl     the row.
+ * @param[in] _integer  the integer.
+ * @return the name, borrowed from the row; null for none.
+ */
 static const char*
 d_internal_option_env_desc_name_of(
     const struct dj_option_env_var* _decl,
     int64_t                         _integer
 )
 {
-    uint32_t i;
-
-    for (i = 0u; (_decl->names != NULL) && (i < _decl->name_count); ++i)
+    for (uint32_t i = 0u;
+         ( (_decl->names != NULL) &&
+           (i < _decl->name_count) );
+         ++i)
     {
         if (_decl->names[i].value == _integer)
         {
@@ -83,11 +90,22 @@ d_internal_option_env_desc_name_of(
     return NULL;
 }
 
-/*
-d_internal_option_env_desc_value
-  One value as a fact of its kind: a bool, an integer or its name, a real,
-text; flags as a level, a true fact for each name whose bits are all set.
-*/
+/**
+ * @brief One value as a fact of its kind: a bool, an integer or its name, a
+ *        real, text.
+ *
+ * @param[in,out] _sink        the sink.
+ * @param[in]     _key         the fact's key.
+ * @param[in]     _decl        the row.
+ * @param[in]     _value       the value.
+ * @param[in]     _layer       the fact's layer.
+ * @param[in]     _importance  its importance.
+ * @param[in]     _truth       where it comes from.
+ * @return 1 when the sink stopped, else 0.
+ *
+ * Flags become a level with a true fact for each name whose bits are all set,
+ * entered only where its facts are wanted, so no empty level is written.
+ */
 static int
 d_internal_option_env_desc_value(
     struct dj_desc_sink*              _sink,
@@ -101,7 +119,6 @@ d_internal_option_env_desc_value(
 {
     struct dj_ostream_value value = d_ostream_value_none();
     const char*             name  = NULL;
-    uint32_t                i;
     int                     stopped = 0;
 
     switch (_decl->kind)
@@ -124,21 +141,32 @@ d_internal_option_env_desc_value(
             break;
         case D_OPTION_ENV_KIND_FLAGS:
             // a level only where its facts are wanted, so none is empty
-            if ( (d_desc_wants(_sink, _layer, _importance) == 0) ||
-                 (d_desc_enter(_sink, _key, NULL) == 0) )
+            if ( (d_desc_wants(_sink,
+                               _layer,
+                               _importance) == 0) ||
+                 (d_desc_enter(_sink,
+                               _key,
+                               NULL) == 0) )
             {
                 return (_sink->stopped != 0u) ? 1 : 0;
             }
 
-            for (i = 0u; (stopped == 0) && (i < _decl->name_count); ++i)
+            for (uint32_t i = 0u;
+                 ( (stopped == 0) &&
+                   (i < _decl->name_count) );
+                 ++i)
             {
                 if ( (_decl->names[i].value != 0) &&
                      ((_value->integer & _decl->names[i].value) ==
                       _decl->names[i].value) )
                 {
-                    stopped = d_desc_emit(_sink, _decl->names[i].name, NULL,
-                                          d_ostream_value_bool(1), _layer,
-                                          _importance, _truth);
+                    stopped = d_desc_emit(_sink,
+                                          _decl->names[i].name,
+                                          NULL,
+                                          d_ostream_value_bool(1),
+                                          _layer,
+                                          _importance,
+                                          _truth);
                 }
             }
 
@@ -149,13 +177,21 @@ d_internal_option_env_desc_value(
             break;
     }
 
-    return d_desc_emit(_sink, _key, NULL, value, _layer, _importance, _truth);
+    return d_desc_emit(_sink,
+                       _key,
+                       NULL,
+                       value,
+                       _layer,
+                       _importance,
+                       _truth);
 }
 
-/*
-d_internal_option_env_desc_default
-  A row's default as a value: its integer, real or text.
-*/
+/**
+ * @brief A row's default as a value.
+ *
+ * @param[in]  _decl   the row.
+ * @param[out] _value  the value: its integer, real or text.
+ */
 static void
 d_internal_option_env_desc_default(
     const struct dj_option_env_var* _decl,
@@ -173,39 +209,50 @@ d_internal_option_env_desc_default(
     return;
 }
 
-
 //==============================================================================
-// ONE SETTING
+// 3.  ONE SETTING
 //==============================================================================
 
-/*
-d_internal_option_env_desc_refuses
-  The sources a row refuses, as a level of true facts; nothing for none.
-*/
+/**
+ * @brief The sources a row refuses, as a level of true facts.
+ *
+ * @param[in,out] _sink  the sink.
+ * @param[in]     _decl  the row.
+ * @return 1 when the sink stopped, else 0. Nothing is written for a row that
+ *         refuses none.
+ */
 static int
 d_internal_option_env_desc_refuses(
     struct dj_desc_sink*            _sink,
     const struct dj_option_env_var* _decl
 )
 {
-    int32_t source;
     int     stopped = 0;
 
     if ( (_decl->refused == 0u) ||
-         (d_desc_wants(_sink, D_DESC_LAYER_POLICY, 2u) == 0) ||
-         (d_desc_enter(_sink, "refuses", "refuses") == 0) )
+         (d_desc_wants(_sink,
+                       D_DESC_LAYER_POLICY,
+                       2u) == 0) ||
+         (d_desc_enter(_sink,
+                       "refuses",
+                       "refuses") == 0) )
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
-    for (source = 0; (stopped == 0) &&
-                     (source < (int32_t)D_OPTION_ENV_SOURCES); ++source)
+    for (int32_t source = 0;
+         ( (stopped == 0) &&
+           (source < (int32_t)D_OPTION_ENV_SOURCES) );
+         ++source)
     {
         if ((_decl->refused & D_OPTION_ENV_REFUSES(source)) != 0u)
         {
-            stopped = d_desc_emit(_sink, SOURCE_NAMES[source], NULL,
+            stopped = d_desc_emit(_sink,
+                                  SOURCE_NAMES[source],
+                                  NULL,
                                   d_ostream_value_bool(1),
-                                  D_DESC_LAYER_POLICY, 2u,
+                                  D_DESC_LAYER_POLICY,
+                                  2u,
                                   D_DESC_TRUTH_BUILD);
         }
     }
@@ -215,11 +262,17 @@ d_internal_option_env_desc_refuses(
     return stopped;
 }
 
-/*
-d_internal_option_env_desc_names
-  A level of a row's names, each with its integer: its names, or those it
-leaves unbuilt.
-*/
+/**
+ * @brief A level of names, each with its integer.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _key    the level's key.
+ * @param[in]     _names  the names.
+ * @param[in]     _count  how many.
+ * @return 1 when the sink stopped, else 0. Nothing is written for no names.
+ *
+ * Used for a row's names and for those it leaves unbuilt.
+ */
 static int
 d_internal_option_env_desc_names(
     struct dj_desc_sink*             _sink,
@@ -228,22 +281,32 @@ d_internal_option_env_desc_names(
     uint32_t                         _count
 )
 {
-    uint32_t i;
     int      stopped = 0;
 
     if ( (_count == 0u) ||
          (_names == NULL) ||
-         (d_desc_wants(_sink, D_DESC_LAYER_POLICY, 3u) == 0) ||
-         (d_desc_enter(_sink, _key, _key) == 0) )
+         (d_desc_wants(_sink,
+                       D_DESC_LAYER_POLICY,
+                       3u) == 0) ||
+         (d_desc_enter(_sink,
+                       _key,
+                       _key) == 0) )
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
-    for (i = 0u; (stopped == 0) && (i < _count); ++i)
+    for (uint32_t i = 0u;
+         ( (stopped == 0) &&
+           (i < _count) );
+         ++i)
     {
-        stopped = d_desc_emit(_sink, _names[i].name, NULL,
+        stopped = d_desc_emit(_sink,
+                              _names[i].name,
+                              NULL,
                               d_ostream_value_int64(_names[i].value),
-                              D_DESC_LAYER_POLICY, 3u, D_DESC_TRUTH_BUILD);
+                              D_DESC_LAYER_POLICY,
+                              3u,
+                              D_DESC_TRUTH_BUILD);
     }
 
     d_desc_leave(_sink);
@@ -251,11 +314,14 @@ d_internal_option_env_desc_names(
     return stopped;
 }
 
-/*
-d_internal_option_env_desc_accepts
-  What a row accepts: an int's range, and the names of an int, a choice or
-flags, with those ruled but not built.
-*/
+/**
+ * @brief What a row accepts: an int's range, and the names of an int, a choice
+ *        or flags, with those ruled but not built.
+ *
+ * @param[in,out] _sink  the sink.
+ * @param[in]     _decl  the row.
+ * @return 1 when the sink stopped, else 0.
+ */
 static int
 d_internal_option_env_desc_accepts(
     struct dj_desc_sink*            _sink,
@@ -266,36 +332,54 @@ d_internal_option_env_desc_accepts(
 
     if (_decl->kind == D_OPTION_ENV_KIND_INT)
     {
-        stopped = d_desc_emit(_sink, "minimum", "least",
+        stopped = d_desc_emit(_sink,
+                              "minimum",
+                              "least",
                               d_ostream_value_int64(_decl->minimum),
-                              D_DESC_LAYER_POLICY, 3u, D_DESC_TRUTH_BUILD);
+                              D_DESC_LAYER_POLICY,
+                              3u,
+                              D_DESC_TRUTH_BUILD);
         stopped = (stopped != 0)
                       ? 1
-                      : d_desc_emit(_sink, "maximum", "most",
+                      : d_desc_emit(_sink,
+                                    "maximum",
+                                    "most",
                                     d_ostream_value_int64(_decl->maximum),
-                                    D_DESC_LAYER_POLICY, 3u,
+                                    D_DESC_LAYER_POLICY,
+                                    3u,
                                     D_DESC_TRUTH_BUILD);
     }
 
     stopped = (stopped != 0)
                   ? 1
-                  : d_internal_option_env_desc_names(_sink, "names",
+                  : d_internal_option_env_desc_names(_sink,
+                                                     "names",
                                                      _decl->names,
                                                      _decl->name_count);
 
     return (stopped != 0)
                ? 1
-               : d_internal_option_env_desc_names(_sink, "unbuilt",
+               : d_internal_option_env_desc_names(_sink,
+                                                  "unbuilt",
                                                   _decl->unbuilt,
                                                   _decl->unbuilt_count);
 }
 
-/*
-d_internal_option_env_desc_layers
-  Every binding that bears on a setting, in force first, the default last:
-each a level keyed by its place, with its source, its value, and whether it
-is the one in force.
-*/
+/**
+ * @brief Every binding that bears on a setting, in force first, the default
+ *        last.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _env    the frame.
+ * @param[in]     _scope  the scope read in.
+ * @param[in]     _var    the setting's id.
+ * @param[in]     _decl   the row.
+ * @return 1 when the sink stopped, else 0.
+ *
+ * Each binding is a level keyed by its place, with its source, its value and
+ * whether it is the one in force; at most D_OPTION_ENV_DESC_LAYERS_MAX, the
+ * default's kept last.
+ */
 static int
 d_internal_option_env_desc_layers(
     struct dj_desc_sink*            _sink,
@@ -305,17 +389,22 @@ d_internal_option_env_desc_layers(
     const struct dj_option_env_var* _decl
 )
 {
-    struct dj_option_env_layer layers[D_OPTION_ENV_DESC_LAYERS_MAX];
-    size_t                     count;
-    size_t                     i;
+    struct dj_option_env_layer layers[D_OPTION_ENV_DESC_LAYERS_MAX] = { 0 };
     int                        stopped = 0;
 
-    count = d_option_env_layers(_env, _scope, _var, layers,
-                                (size_t)D_OPTION_ENV_DESC_LAYERS_MAX);
+    size_t count = d_option_env_layers(_env,
+                                       _scope,
+                                       _var,
+                                       layers,
+                                       (size_t)D_OPTION_ENV_DESC_LAYERS_MAX);
 
     if ( (count == (size_t)-1) ||
-         (d_desc_wants(_sink, D_DESC_LAYER_PROVENANCE, 3u) == 0) ||
-         (d_desc_enter(_sink, "layers", "layers") == 0) )
+         (d_desc_wants(_sink,
+                       D_DESC_LAYER_PROVENANCE,
+                       3u) == 0) ||
+         (d_desc_enter(_sink,
+                       "layers",
+                       "layers") == 0) )
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -323,33 +412,49 @@ d_internal_option_env_desc_layers(
     count = (count < (size_t)D_OPTION_ENV_DESC_LAYERS_MAX)
                 ? count : (size_t)D_OPTION_ENV_DESC_LAYERS_MAX;
 
-    for (i = 0u; (stopped == 0) && (i < count); ++i)
+    for (size_t i = 0u;
+         ( (stopped == 0) &&
+           (i < count) );
+         ++i)
     {
-        if (d_desc_enter(_sink, INDEX_KEYS[i], NULL) == 0)
+        if (d_desc_enter(_sink,
+                         INDEX_KEYS[i],
+                         NULL) == 0)
         {
             stopped = (_sink->stopped != 0u) ? 1 : 0;
 
             break;
         }
 
-        stopped = d_desc_emit(_sink, "source", NULL,
+        stopped = d_desc_emit(_sink,
+                              "source",
+                              NULL,
                               d_ostream_value_text(
                                   d_internal_option_env_desc_word(
-                                      SOURCE_NAMES, 6u,
+                                      SOURCE_NAMES,
+                                      6u,
                                       layers[i].value.source)),
-                              D_DESC_LAYER_PROVENANCE, 3u,
+                              D_DESC_LAYER_PROVENANCE,
+                              3u,
                               D_DESC_TRUTH_RUN_TIME);
         stopped = (stopped != 0)
                       ? 1
                       : d_internal_option_env_desc_value(
-                            _sink, "value", _decl, &layers[i].value,
-                            D_DESC_LAYER_PROVENANCE, 3u,
+                            _sink,
+                            "value",
+                            _decl,
+                            &layers[i].value,
+                            D_DESC_LAYER_PROVENANCE,
+                            3u,
                             D_DESC_TRUTH_RUN_TIME);
         stopped = (stopped != 0)
                       ? 1
-                      : d_desc_emit(_sink, "in_force", NULL,
+                      : d_desc_emit(_sink,
+                                    "in_force",
+                                    NULL,
                                     d_ostream_value_bool(layers[i].shown),
-                                    D_DESC_LAYER_PROVENANCE, 3u,
+                                    D_DESC_LAYER_PROVENANCE,
+                                    3u,
                                     D_DESC_TRUTH_RUN_TIME);
         d_desc_leave(_sink);
     }
@@ -359,11 +464,84 @@ d_internal_option_env_desc_layers(
     return stopped;
 }
 
-/*
-d_internal_option_env_desc_setting
-  One setting's level: its kind, value, source, default, knob and help, the
-sources it refuses, and what the flags ask.
-*/
+/**
+ * @brief A setting's four first facts: the value in force, its source, the
+ *        default and the kind.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _decl   the row.
+ * @param[in]     _value  the value in force.
+ * @return 1 when the sink stopped, else 0.
+ */
+static int
+d_internal_option_env_desc_core(
+    struct dj_desc_sink*              _sink,
+    const struct dj_option_env_var*   _decl,
+    const struct dj_option_env_value* _value
+)
+{
+    struct dj_option_env_value fallback = { 0 };
+
+    d_internal_option_env_desc_default(_decl,
+                                       &fallback);
+
+    int stopped = d_internal_option_env_desc_value(_sink,
+                                                   "value",
+                                                   _decl,
+                                                   _value,
+                                                   D_DESC_LAYER_STATE,
+                                                   0u,
+                                                   D_DESC_TRUTH_RUN_TIME);
+    stopped = (stopped != 0)
+                  ? 1
+                  : d_desc_emit(_sink,
+                                "source",
+                                NULL,
+                                d_ostream_value_text(
+                                    d_internal_option_env_desc_word(
+                                        SOURCE_NAMES,
+                                        6u,
+                                        _value->source)),
+                                D_DESC_LAYER_PROVENANCE,
+                                1u,
+                                D_DESC_TRUTH_RUN_TIME);
+    stopped = (stopped != 0)
+                  ? 1
+                  : d_internal_option_env_desc_value(_sink,
+                                                     "default",
+                                                     _decl,
+                                                     &fallback,
+                                                     D_DESC_LAYER_PROVENANCE,
+                                                     1u,
+                                                     D_DESC_TRUTH_BUILD);
+    stopped = (stopped != 0)
+                  ? 1
+                  : d_desc_emit(_sink,
+                                "kind",
+                                NULL,
+                                d_ostream_value_text(
+                                    d_internal_option_env_desc_word(
+                                        KIND_NAMES,
+                                        7u,
+                                        _decl->kind)),
+                                D_DESC_LAYER_TYPE,
+                                2u,
+                                D_DESC_TRUTH_IMPLEMENTATION);
+
+    return stopped;
+}
+
+/**
+ * @brief One setting's level: its kind, value, source, default, knob and help,
+ *        the sources it refuses, and what the flags ask.
+ *
+ * @param[in]     _env    the frame.
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _scope  the scope read in.
+ * @param[in]     _var    the setting's id.
+ * @param[in]     _flags  D_OPTION_ENV_DESC_*, or 0.
+ * @return 1 when the sink stopped, else 0.
+ */
 static int
 d_internal_option_env_desc_setting(
     const struct dj_option_env* _env,
@@ -375,81 +553,72 @@ d_internal_option_env_desc_setting(
 {
     const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
                                                                      _var);
-    struct dj_option_env_value            value;
-    struct dj_option_env_value            fallback;
-    int                                   stopped;
+    struct dj_option_env_value            value = { 0 };
 
     if ( (decl == NULL) ||
-         (!d_option_env_get(_env, _scope, _var, &value).is_ok) )
+         (!d_option_env_get(_env,
+                            _scope,
+                            _var,
+                            &value).is_ok) )
     {
         return 0;
     }
 
-    if (d_desc_enter(_sink, decl->name, decl->name) == 0)
+    if (d_desc_enter(_sink,
+                     decl->name,
+                     decl->name) == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
-    d_internal_option_env_desc_default(decl, &fallback);
-    stopped = d_internal_option_env_desc_value(_sink, "value", decl, &value,
-                                               D_DESC_LAYER_STATE, 0u,
-                                               D_DESC_TRUTH_RUN_TIME);
-    stopped = (stopped != 0)
-                  ? 1
-                  : d_desc_emit(_sink, "source", NULL,
-                                d_ostream_value_text(
-                                    d_internal_option_env_desc_word(
-                                        SOURCE_NAMES, 6u, value.source)),
-                                D_DESC_LAYER_PROVENANCE, 1u,
-                                D_DESC_TRUTH_RUN_TIME);
-    stopped = (stopped != 0)
-                  ? 1
-                  : d_internal_option_env_desc_value(_sink, "default", decl,
-                                                     &fallback,
-                                                     D_DESC_LAYER_PROVENANCE,
-                                                     1u, D_DESC_TRUTH_BUILD);
-    stopped = (stopped != 0)
-                  ? 1
-                  : d_desc_emit(_sink, "kind", NULL,
-                                d_ostream_value_text(
-                                    d_internal_option_env_desc_word(
-                                        KIND_NAMES, 7u, decl->kind)),
-                                D_DESC_LAYER_TYPE, 2u,
-                                D_DESC_TRUTH_IMPLEMENTATION);
+    int stopped = d_internal_option_env_desc_core(_sink,
+                                                  decl,
+                                                  &value);
 
     // the knob behind the default, and the help, only where there are any
     if ( (stopped == 0) &&
          (decl->knob != NULL) )
     {
-        stopped = d_desc_emit(_sink, "knob", NULL,
+        stopped = d_desc_emit(_sink,
+                              "knob",
+                              NULL,
                               d_ostream_value_text(decl->knob),
-                              D_DESC_LAYER_PROVENANCE, 2u,
+                              D_DESC_LAYER_PROVENANCE,
+                              2u,
                               D_DESC_TRUTH_BUILD);
     }
 
     if ( (stopped == 0) &&
          (decl->help != NULL) )
     {
-        stopped = d_desc_emit(_sink, "help", NULL,
+        stopped = d_desc_emit(_sink,
+                              "help",
+                              NULL,
                               d_ostream_value_text(decl->help),
-                              D_DESC_LAYER_INTENT, 2u,
+                              D_DESC_LAYER_INTENT,
+                              2u,
                               D_DESC_TRUTH_IMPLEMENTATION);
     }
 
     stopped = (stopped != 0) ? 1
-                             : d_internal_option_env_desc_refuses(_sink, decl);
+                             : d_internal_option_env_desc_refuses(_sink,
+                                                                  decl);
 
     if ( (stopped == 0) &&
          ((_flags & D_OPTION_ENV_DESC_ACCEPTS) != 0u) )
     {
-        stopped = d_internal_option_env_desc_accepts(_sink, decl);
+        stopped = d_internal_option_env_desc_accepts(_sink,
+                                                     decl);
     }
 
     if ( (stopped == 0) &&
          ((_flags & D_OPTION_ENV_DESC_LAYERS) != 0u) )
     {
-        stopped = d_internal_option_env_desc_layers(_sink, _env, _scope,
-                                                    _var, decl);
+        stopped = d_internal_option_env_desc_layers(_sink,
+                                                    _env,
+                                                    _scope,
+                                                    _var,
+                                                    decl);
     }
 
     d_desc_leave(_sink);
@@ -457,15 +626,19 @@ d_internal_option_env_desc_setting(
     return stopped;
 }
 
-
 //==============================================================================
-// THE FRAME
+// 4.  THE FRAME
 //==============================================================================
 
-/*
-d_internal_option_env_desc_scope
-  Every setting the frame can see, in one scope, root's first.
-*/
+/**
+ * @brief Every setting the frame can see, in one scope, root's first.
+ *
+ * @param[in]     _env    the frame.
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _scope  the scope.
+ * @param[in]     _flags  D_OPTION_ENV_DESC_*, or 0.
+ * @return 1 when the sink stopped, else 0.
+ */
 static int
 d_internal_option_env_desc_scope(
     const struct dj_option_env* _env,
@@ -475,13 +648,19 @@ d_internal_option_env_desc_scope(
 )
 {
     const uint32_t count = d_option_env_var_count(_env);
-    uint32_t       k;
     int            stopped = 0;
 
-    for (k = 0u; (stopped == 0) && (k < count); ++k)
+    for (uint32_t k = 0u;
+         ( (stopped == 0) &&
+           (k < count) );
+         ++k)
     {
         stopped = d_internal_option_env_desc_setting(
-                      _env, _sink, _scope, d_option_env_var_id(_env, k),
+                      _env,
+                      _sink,
+                      _scope,
+                      d_option_env_var_id(_env,
+                                          k),
                       _flags);
     }
 
@@ -500,34 +679,41 @@ d_option_env_describe(
     uint32_t                    _flags
 )
 {
-    const struct dj_option_env* frame;
-    uint32_t                    s;
-    int                         stopped;
-
     if ( (_env == NULL) ||
          (_sink == NULL) )
     {
         return -1;
     }
 
-    stopped = d_internal_option_env_desc_scope(_env, _sink,
-                                               D_OPTION_ENV_GLOBAL, _flags);
+    int stopped = d_internal_option_env_desc_scope(_env,
+                                                   _sink,
+                                                   D_OPTION_ENV_GLOBAL,
+                                                   _flags);
 
     if ((_flags & D_OPTION_ENV_DESC_SCOPES) == 0u)
     {
         return stopped;
     }
 
-    for (frame = _env; (stopped == 0) && (frame != NULL);
+    for (const struct dj_option_env* frame = _env;
+         ( (stopped == 0) &&
+           (frame != NULL) );
          frame = frame->parent)
     {
-        for (s = 0u; (stopped == 0) && (s < frame->scope_count); ++s)
+        for (uint32_t s = 0u;
+             ( (stopped == 0) &&
+               (s < frame->scope_count) );
+             ++s)
         {
-            const uint32_t scope = D_OPTION_ENV_ID(frame->depth, s + 1u);
-            const char*    name  = d_option_env_scope_name(_env, scope);
+            const uint32_t scope = D_OPTION_ENV_ID(frame->depth,
+                                                   s + 1u);
+            const char*    name  = d_option_env_scope_name(_env,
+                                                           scope);
 
             if ( (name == NULL) ||
-                 (d_desc_enter(_sink, name, name) == 0) )
+                 (d_desc_enter(_sink,
+                               name,
+                               name) == 0) )
             {
                 stopped = (_sink->stopped != 0u) ? 1 : 0;
 
@@ -535,7 +721,9 @@ d_option_env_describe(
             }
 
             stopped = d_internal_option_env_desc_scope(
-                          _env, _sink, scope,
+                          _env,
+                          _sink,
+                          scope,
                           _flags & ~(uint32_t)D_OPTION_ENV_DESC_SCOPES);
             d_desc_leave(_sink);
         }
@@ -555,7 +743,8 @@ d_option_env_describer(
 )
 {
     return d_option_env_describe((const struct dj_option_env*)_object,
-                                 _sink, 0u);
+                                 _sink,
+                                 0u);
 }
 
 #endif  // RE_STD_HAS_INT64

@@ -1,27 +1,42 @@
 /*******************************************************************************
 * djinterp [c][option]                                             option_diff.h
 *
-* The diff algebra's front door. Include THIS. See option.h for the umbrella
+* The diff algebra's front door. Include this. See option.h for the umbrella
 * pattern and for the note on the provisional dispatch spelling.
 *
-* NO C FACE. Same reasoning as option_override.h: the diff functions take a
+* No C face. Same reasoning as option_override.h: the diff functions take a
 * destination and a capacity, and there is no C sugar over that shape worth a
 * header. The C++ face keeps its compile-time half, which computes at
 * translation time what the core computes at run time.
+*
+* HOW TO USE
+* ----------
+*   Include option_diff.h for the diff; it brings the typed sets and the
+* override with it. Each enumeration follows the two-call protocol: call with no
+* buffer for the count, then with one that holds it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
 *
 *
 * path:      /inc/djinterp/c/option/option_diff.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_OPTION_DIFF_H
 #define DJINTERP_C_OPTION_DIFF_H 1
 
 // djinterp
-#include "./option_override.h"
-#include "./option_diff_common.h"
+#include "../djinterp.h"           // framework root
+#include "./option_override.h"     // the typed sets and override
+#include "./option_diff_common.h"  // the diff's C core
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 

@@ -8,7 +8,7 @@
 * on the option core: a frame's bindings are dj_option cells in a
 * dj_option_set.
 *
-*   A MACHINE DECLARES, A PROGRAM BINDS. A machine declares its variables once,
+*   A machine declares, a program binds. A machine declares its variables once,
 * in a constant table of struct dj_option_env_var - name, kind, default, the
 * values it accepts, one line of help - and reads them through this header.
 * A program changes only what it wants changed:
@@ -19,20 +19,20 @@
 * Nothing is copied at start: a variable with no binding reads its schema's
 * default, so a frame holds what was set and nothing else.
 *
-*   LOCAL MEANS TWO THINGS, AND BOTH ARE HERE.
-*   A FRAME is local to the machine that owns it. A frame may name a parent,
+*   Local means two things, and both are here.
+*   A frame is local to the machine that owns it. A frame may name a parent,
 * whose bindings and declarations it sees through its own, so one shared
 * configuration can sit under any number of machines, each overriding what it
 * likes. Any frame may declare variables and scopes of its own; they are
 * visible to it and to the frames beneath it, and a name is found innermost
 * first. The program's root frame, the djin registry, is the top of every
 * chain that wants one (option_env_registry.h).
-*   A SCOPE is local to a part of a machine: a printer's section, a parser's
+*   A scope is local to a part of a machine: a printer's section, a parser's
 * phase. A frame names its scopes, and a binding made in one - by text,
 * "cpp_features.key_width=40" - is seen only there, ahead of the frame's
 * unscoped binding.
 *
-*   EVERY BINDING SAYS WHERE IT CAME FROM. A binding is made from a source -
+*   Every binding says where it came from. A binding is made from a source -
 * the program, a file, the process's environment, the command line, or an
 * override - and a frame keeps one binding per source. The value in force is
 * the one with the highest standing; among equals, the innermost frame's,
@@ -41,11 +41,11 @@
 * are applied cannot change the outcome, and removing one source's binding
 * gives back the next one's.
 *
-*   A MODULE MAKES ITS DJIN FROM TABLES. A module with settings of its own
+*   A module makes its djin from tables. A module with settings of its own
 * writes them as two tables, its settings' rows and its scopes, and two
 * lines make its djin from them, sized by them (2.5).
 *
-*   EVERY CHANGE BUMPS A GENERATION. A machine that compiled something from
+*   Every change bumps a generation. A machine that compiled something from
 * its variables, or caches one on a hot path (dj_option_env_cache), keeps
 * d_option_env_generation and reads again when it moves, which covers the
 * frame's parents too.
@@ -56,11 +56,35 @@
 *   The option core's 64-bit floor holds here: below it this header compiles
 * to nothing (option_common.h).
 *
+* HOW TO USE
+* ----------
+*   Include option_env.h to give a machine settings. Declare its variables as a
+* table of rows (D_OPTION_ENV_INT, _BOOL, _TEXT, _CHOICE, _FLAGS and their _KNOB
+* forms), make a frame over storage the caller owns, and read each variable by
+* id: d_option_env_int, _bool, _real, _text. A module with settings of its own
+* declares its djin from two tables, D_OPTION_ENV_DJIN_DECLARE in its header and
+* D_OPTION_ENV_DJIN_DEFINE in its unit, and registers it.
+*
+* OPTIONS
+* -------
+*   Every variable a program declares, bound by name from the environment, a
+* settings file, a statement or the command line, each source of its own
+* standing, in any scope the machine declares. The header declares none of its
+* own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_option_env.h: D_CFG_OPTION_ENV_VALUE_MAX, the longest value read;
+* D_CFG_OPTION_ENV_GETENV, the build's reader; D_CFG_OPTION_ENV_IMPORT_REPORT,
+* the stock report of an import's failures; D_CFG_OPTION_ENV_SCOPED_IMPORT,
+* scopes read from scoped names; D_CFG_OPTION_ENV_DJIN_TEXT, a djin's text
+* arena.
+*
 *
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -83,9 +107,9 @@ TABLE OF CONTENTS
          7.  D_OPTION_ENV_CHOICE
          8.  D_OPTION_ENV_FLAGS
          9.  D_OPTION_ENV_INT_RANGE_NAMED
-        10.  D_OPTION_ENV_ROW_REFUSING
-        11.  D_OPTION_ENV_REFUSES
-        12.  D_OPTION_ENV_REFUSES_CALLER
+         10. D_OPTION_ENV_ROW_REFUSING
+         11. D_OPTION_ENV_REFUSES
+         12. D_OPTION_ENV_REFUSES_CALLER
     3.  Declaring a variable from a knob
          1.  D_OPTION_ENV_BOOL_KNOB
          2.  D_OPTION_ENV_INT_KNOB
@@ -145,9 +169,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../djinterp.h"           // framework root
-#include "./option_common.h"       // struct dj_option, dj_option_result
-#include "./option_set_common.h"   // struct dj_option_set
+#include "../djinterp.h"                           // framework root
+#include "./option_common.h"                       // struct dj_option,
+                                                   // dj_option_result
+#include "./option_set_common.h"                   // struct dj_option_set
 #include "../../config/c/option/cfg_option_env.h"  // the import's report
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: the floor;
@@ -248,7 +273,7 @@ extern const struct dj_option_env_name d_option_env_true[1];
 
 // 1.2    Declaring a variable
 //------------------------------------------------------------------------------
-//   Brace initialisers for a constant schema table, which C++98 cannot build
+//   brace initialisers for a constant schema table, which C++98 cannot build
 // member by member. Each argument is evaluated once; a knob's is also
 // stringised, which evaluates nothing.
 
@@ -280,53 +305,134 @@ extern const struct dj_option_env_name d_option_env_true[1];
 // D_OPTION_ENV_BOOL
 //   macro: a bool variable.
 #define D_OPTION_ENV_BOOL(name, dflt, help)                                    \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, name, NULL, 0u, NULL, 0u, NULL,   \
-                     ((dflt) != 0) ? 1 : 0, INT64_MIN, INT64_MAX, 0.0, NULL,   \
-                     NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     ((dflt) != 0) ? 1 : 0,                                    \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.3
 // D_OPTION_ENV_INT
 //   macro: an int variable, any value accepted.
 #define D_OPTION_ENV_INT(name, dflt, help)                                     \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, NULL, 0u, NULL, 0u, NULL,    \
-                     dflt, INT64_MIN, INT64_MAX, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     dflt,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.4
 // D_OPTION_ENV_INT_RANGE
 //   macro: an int variable that accepts [minimum, maximum] only.
 #define D_OPTION_ENV_INT_RANGE(name, dflt, minimum, maximum, help)             \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, NULL, 0u, NULL, 0u, NULL,    \
-                     dflt, minimum, maximum, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     dflt,                                                     \
+                     minimum,                                                  \
+                     maximum,                                                  \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.5
 // D_OPTION_ENV_REAL
 //   macro: a real variable.
 #define D_OPTION_ENV_REAL(name, dflt, help)                                    \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_REAL, name, NULL, 0u, NULL, 0u, NULL,   \
-                     0, INT64_MIN, INT64_MAX, dflt, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_REAL,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0,                                                        \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     dflt,                                                     \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.6
 // D_OPTION_ENV_TEXT
 //   macro: a text variable; its default may be NULL.
 #define D_OPTION_ENV_TEXT(name, dflt, help)                                    \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT, name, NULL, 0u, NULL, 0u, dflt,   \
-                     0, INT64_MIN, INT64_MAX, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     dflt,                                                     \
+                     0,                                                        \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.7
 // D_OPTION_ENV_CHOICE
 //   macro: a choice variable over an array of struct dj_option_env_name.
 #define D_OPTION_ENV_CHOICE(name, names, dflt, help)                           \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, name, names,                    \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, dflt, \
-                     INT64_MIN, INT64_MAX, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,                                 \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     dflt,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.8
 // D_OPTION_ENV_FLAGS
 //   macro: a flags variable over an array of struct dj_option_env_name.
 #define D_OPTION_ENV_FLAGS(name, names, dflt, help)                            \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_FLAGS, name, names,                     \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, dflt, \
-                     INT64_MIN, INT64_MAX, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_FLAGS,                                  \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     dflt,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.9
 // D_OPTION_ENV_INT_RANGE_NAMED
@@ -334,19 +440,46 @@ extern const struct dj_option_env_name d_option_env_true[1];
 // array of struct dj_option_env_name names, inside the range or out of it.
 // Text gives a named value by its name, ignoring case, or by its number; it
 // is written back by its name. The default may be a named value.
-#define D_OPTION_ENV_INT_RANGE_NAMED(name, dflt, minimum, maximum, names,      \
+#define D_OPTION_ENV_INT_RANGE_NAMED(name,                                     \
+                                     dflt,                                     \
+                                     minimum,                                  \
+                                     maximum,                                  \
+                                     names,                                    \
                                      help)                                     \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, names,                       \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, dflt, \
-                     minimum, maximum, 0.0, NULL, NULL, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     dflt,                                                     \
+                     minimum,                                                  \
+                     maximum,                                                  \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     NULL,                                                     \
+                     help)
 
 // 1.2.10
 // D_OPTION_ENV_ROW_REFUSING
 //   macro: a whole row as D_OPTION_ENV_ROW, which also names the sources it
 // refuses: D_OPTION_ENV_REFUSES bits, joined by '|'; DEFAULT's is not one.
-#define D_OPTION_ENV_ROW_REFUSING(kind, name, names, name_count, unbuilt,      \
-                                  unbuilt_count, text, integer, minimum,       \
-                                  maximum, real, alias, knob, help, refused)   \
+#define D_OPTION_ENV_ROW_REFUSING(kind,                                        \
+                                  name,                                        \
+                                  names,                                       \
+                                  name_count,                                  \
+                                  unbuilt,                                     \
+                                  unbuilt_count,                               \
+                                  text,                                        \
+                                  integer,                                     \
+                                  minimum,                                     \
+                                  maximum,                                     \
+                                  real,                                        \
+                                  alias,                                       \
+                                  knob,                                        \
+                                  help,                                        \
+                                  refused)                                     \
     { (name), (help), (alias), (knob), (names), (unbuilt), (text),             \
       (int64_t)(integer), (int64_t)(minimum), (int64_t)(maximum),              \
       (double)(real), (uint32_t)(name_count), (uint32_t)(unbuilt_count),       \
@@ -371,11 +504,11 @@ extern const struct dj_option_env_name d_option_env_true[1];
         ( D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_FILE)        |              \
           D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_ENVIRONMENT) |              \
           D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_COMMAND_LINE) )
-#endif
+#endif  // D_OPTION_ENV_REFUSES_CALLER
 
 // 1.3    Declaring a variable from a knob
 //------------------------------------------------------------------------------
-//   The knob-and-option pattern's first half: the default IS the knob, and
+//   the knob-and-option pattern's first half: the default is the knob, and
 // the row records the knob's name, so a reader asked where a value came from
 // can say "the default, D_CFG_ENV_PRINTER_STYLE". The knob's cascade (its
 // cfg_*.h) decides its value at compile time; a binding overrides it at run
@@ -385,57 +518,141 @@ extern const struct dj_option_env_name d_option_env_true[1];
 // D_OPTION_ENV_BOOL_KNOB
 //   macro: a bool variable whose default is a knob.
 #define D_OPTION_ENV_BOOL_KNOB(name, knob, help)                               \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, name, NULL, 0u, NULL, 0u, NULL,   \
-                     ((knob) != 0) ? 1 : 0, INT64_MIN, INT64_MAX, 0.0, NULL,   \
-                     #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     ((knob) != 0) ? 1 : 0,                                    \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.2
 // D_OPTION_ENV_INT_KNOB
 //   macro: an int variable whose default is a knob.
 #define D_OPTION_ENV_INT_KNOB(name, knob, help)                                \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, NULL, 0u, NULL, 0u, NULL,    \
-                     knob, INT64_MIN, INT64_MAX, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     knob,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.3
 // D_OPTION_ENV_INT_RANGE_KNOB
 //   macro: an int variable of a range, whose default is a knob.
 #define D_OPTION_ENV_INT_RANGE_KNOB(name, knob, minimum, maximum, help)        \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, NULL, 0u, NULL, 0u, NULL,    \
-                     knob, minimum, maximum, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     knob,                                                     \
+                     minimum,                                                  \
+                     maximum,                                                  \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.4
 // D_OPTION_ENV_CHOICE_KNOB
 //   macro: a choice variable whose default is a knob.
 #define D_OPTION_ENV_CHOICE_KNOB(name, names, knob, help)                      \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, name, names,                    \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, knob, \
-                     INT64_MIN, INT64_MAX, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,                                 \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     knob,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.5
 // D_OPTION_ENV_FLAGS_KNOB
 //   macro: a flags variable whose default is a knob.
 #define D_OPTION_ENV_FLAGS_KNOB(name, names, knob, help)                       \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_FLAGS, name, names,                     \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, knob, \
-                     INT64_MIN, INT64_MAX, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_FLAGS,                                  \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     knob,                                                     \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.6
 // D_OPTION_ENV_INT_RANGE_KNOB_NAMED
 //   macro: an int variable of a range with named values (1.2.9), whose
 // default is a knob; the knob may be one of the named values.
-#define D_OPTION_ENV_INT_RANGE_KNOB_NAMED(name, knob, minimum, maximum, names, \
+#define D_OPTION_ENV_INT_RANGE_KNOB_NAMED(name,                                \
+                                          knob,                                \
+                                          minimum,                             \
+                                          maximum,                             \
+                                          names,                               \
                                           help)                                \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT, name, names,                       \
-                     sizeof(names) / sizeof((names)[0]), NULL, 0u, NULL, knob, \
-                     minimum, maximum, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_INT,                                    \
+                     name,                                                     \
+                     names,                                                    \
+                     sizeof(names) / sizeof((names)[0]),                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     knob,                                                     \
+                     minimum,                                                  \
+                     maximum,                                                  \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.7
 // D_OPTION_ENV_TEXT_KNOB
 //   macro: a text variable whose default is a knob: a string literal, or
 // NULL.
 #define D_OPTION_ENV_TEXT_KNOB(name, knob, help)                               \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT, name, NULL, 0u, NULL, 0u, knob,   \
-                     0, INT64_MIN, INT64_MAX, 0.0, NULL, #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     knob,                                                     \
+                     0,                                                        \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 // 1.3.8
 // D_OPTION_ENV_BOOL_CAP_KNOB
@@ -444,10 +661,20 @@ extern const struct dj_option_env_name d_option_env_true[1];
 // leaves its thing out, so false is taken and true is refused from every
 // source, as not built (d_option_env_true), rather than taken and ignored.
 #define D_OPTION_ENV_BOOL_CAP_KNOB(name, knob, help)                           \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, name, NULL, 0u,                   \
-                     d_option_env_true, ((knob) != 0) ? 0u : 1u, NULL,         \
-                     ((knob) != 0) ? 1 : 0, INT64_MIN, INT64_MAX, 0.0, NULL,   \
-                     #knob, help)
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL,                                   \
+                     name,                                                     \
+                     NULL,                                                     \
+                     0u,                                                       \
+                     d_option_env_true,                                        \
+                     ((knob) != 0) ? 0u : 1u,                                  \
+                     NULL,                                                     \
+                     ((knob) != 0) ? 1 : 0,                                    \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
+                     help)
 
 
 //==============================================================================
@@ -662,16 +889,18 @@ struct dj_option_env_layer
  * @return D_OPTION_STATUS_OK, or INVALID_ARGUMENT for a null pointer where
  *         storage was promised.
  */
-struct dj_option_result d_option_env_init(
-                            struct dj_option_env*             _env,
-                            struct dj_option*                 _options,
-                            unsigned char*                    _values,
-                            uint32_t                          _binding_capacity,
-                            uint32_t                          _value_capacity,
-                            const struct dj_option_env_var**  _vars,
-                            uint32_t                          _var_capacity,
-                            char*                             _text,
-                            size_t                            _text_capacity);
+struct dj_option_result
+d_option_env_init(
+    struct dj_option_env*            _env,
+    struct dj_option*                _options,
+    unsigned char*                   _values,
+    uint32_t                         _binding_capacity,
+    uint32_t                         _value_capacity,
+    const struct dj_option_env_var** _vars,
+    uint32_t                         _var_capacity,
+    char*                            _text,
+    size_t                           _text_capacity
+);
 
 /**
  * @brief Declares one variable in a frame: visible to it and to every frame
@@ -686,9 +915,11 @@ struct dj_option_result d_option_env_init(
  *         unknown kind; a CHOICE or FLAGS with no names; an INT range that is
  *         empty or leaves out its default), CAPACITY when the frame is full.
  */
-struct dj_option_result d_option_env_declare(
-                            struct dj_option_env*           _env,
-                            const struct dj_option_env_var* _var);
+struct dj_option_result
+d_option_env_declare(
+    struct dj_option_env*           _env,
+    const struct dj_option_env_var* _var
+);
 
 /**
  * @brief Declares a schema: a table of variables, in order, so their ids are
@@ -700,10 +931,12 @@ struct dj_option_result d_option_env_declare(
  * @return the first variable's id; or the first failure, as
  *         d_option_env_declare, with the rows before it declared.
  */
-struct dj_option_result d_option_env_declare_all(
-                            struct dj_option_env*           _env,
-                            const struct dj_option_env_var* _schema,
-                            uint32_t                        _count);
+struct dj_option_result
+d_option_env_declare_all(
+    struct dj_option_env*           _env,
+    const struct dj_option_env_var* _schema,
+    uint32_t                        _count
+);
 
 /**
  * @brief Names a frame's scopes: its scope s, from 1, is _names[s - 1].
@@ -714,10 +947,12 @@ struct dj_option_result d_option_env_declare_all(
  * @return the first scope's id; INVALID_ARGUMENT for a null frame, or names
  *         missing.
  */
-struct dj_option_result d_option_env_set_scopes(
-                            struct dj_option_env* _env,
-                            const char* const*    _names,
-                            uint32_t              _count);
+struct dj_option_result
+d_option_env_set_scopes(
+    struct dj_option_env* _env,
+    const char* const*    _names,
+    uint32_t              _count
+);
 
 /**
  * @brief Gives a frame a parent, whose bindings and declarations it then
@@ -735,9 +970,11 @@ struct dj_option_result d_option_env_set_scopes(
  * @post The generation in force is above any it had before, so a cache
  *       filled from the old chain reads again.
  */
-struct dj_option_result d_option_env_set_parent(
-                            struct dj_option_env* _env,
-                            struct dj_option_env* _parent);
+struct dj_option_result
+d_option_env_set_parent(
+    struct dj_option_env* _env,
+    struct dj_option_env* _parent
+);
 
 /**
  * @brief Names a frame: a djin's name, by which the registry finds it.
@@ -747,9 +984,11 @@ struct dj_option_result d_option_env_set_parent(
  * @return D_OPTION_STATUS_OK, or INVALID_ARGUMENT for a name that is not an
  *         identifier.
  */
-struct dj_option_result d_option_env_set_name(
-                            struct dj_option_env* _env,
-                            const char*           _name);
+struct dj_option_result
+d_option_env_set_name(
+    struct dj_option_env* _env,
+    const char*           _name
+);
 
 /**
  * @brief Checks a frame's own declarations and scopes as declaring them
@@ -765,8 +1004,10 @@ struct dj_option_result d_option_env_set_name(
  *         d_option_env_declare would refuse as malformed, or a scope's name
  *         that is not an identifier; KEY_DUPLICATE for a name twice.
  */
-struct dj_option_result d_option_env_verify(
-                            const struct dj_option_env* _env);
+struct dj_option_result
+d_option_env_verify(
+    const struct dj_option_env* _env
+);
 
 /**
  * @brief Removes every binding of a frame, from every source: each variable
@@ -774,20 +1015,68 @@ struct dj_option_result d_option_env_verify(
  *
  * @param[in,out] _env  the frame.
  */
-void        d_option_env_clear(struct dj_option_env* _env);
+void
+d_option_env_clear(
+    struct dj_option_env* _env
+);
 
-// the frame's parent - d_option_env_set_parent(_env, NULL) - let go of
-void        d_option_env_detach(struct dj_option_env* _env);
-// the generation in force: the sum of the frame's and its parents' - a
-// machine that compiled from the variables recompiles when it changes
-uint32_t    d_option_env_generation(const struct dj_option_env* _env);
-// the root frame: the one with no parent
+/**
+ * @brief Lets go of the frame's parent, as d_option_env_set_parent(_env, NULL)
+ *        does.
+ *
+ * @param[in,out] _env  the frame.
+ */
+void
+d_option_env_detach(
+    struct dj_option_env* _env
+);
+
+/**
+ * @brief The generation in force: the sum of the frame's and its parents'.
+ *
+ * @note A machine that compiled something from the variables compiles it again
+ *       when this changes.
+ *
+ * @param[in] _env  the frame.
+ * @return the generation; 0 for a null frame.
+ */
+uint32_t
+d_option_env_generation(
+    const struct dj_option_env* _env
+);
+
+/**
+ * @brief The root of a frame's chain: the frame with no parent.
+ *
+ * @param[in] _env  the frame.
+ * @return the root; null for a null frame.
+ */
 const struct dj_option_env*
-            d_option_env_root(const struct dj_option_env* _env);
-// the kind's name, "int" say; "unknown" for a value that is none
-const char* d_option_env_kind_name(int32_t _kind);
-// the source's name, "command line" say; "unknown" for a value that is none
-const char* d_option_env_source_name(int32_t _source);
+d_option_env_root(
+    const struct dj_option_env* _env
+);
+
+/**
+ * @brief A kind's name: "int" for INT.
+ *
+ * @param[in] _kind  the kind.
+ * @return the name, static text; "unknown" for a value that is no kind.
+ */
+const char*
+d_option_env_kind_name(
+    int32_t _kind
+);
+
+/**
+ * @brief A source's name: "command line" for COMMAND_LINE.
+ *
+ * @param[in] _source  the source.
+ * @return the name, static text; "unknown" for a value that is no source.
+ */
+const char*
+d_option_env_source_name(
+    int32_t _source
+);
 
 
 // 2.5    A module's own djin
@@ -834,14 +1123,25 @@ const char* d_option_env_source_name(int32_t _source);
     ( (uint32_t)(settings) * D_OPTION_ENV_DJIN_SOURCES *                       \
       ((uint32_t)(scopes) + 1u) )
 
-// D_INTERNAL_OPTION_ENV_DJIN_INDEX, _PLACE, _ROW, _VAR, _NAME
-//   macros: a table's row as a setting's place, a scope's place, a row of
-// the djin's, a pointer to it, and a scope's name.
+// D_INTERNAL_OPTION_ENV_DJIN_INDEX
+//   macro: a setting's table row as its place, d_<m>_setting_<id>.
 #define D_INTERNAL_OPTION_ENV_DJIN_INDEX(m, id, row)  d_##m##_setting_##id,
+
+// D_INTERNAL_OPTION_ENV_DJIN_PLACE
+//   macro: a scope's table row as its place, d_<m>_scope_<scope>.
 #define D_INTERNAL_OPTION_ENV_DJIN_PLACE(m, scope)    d_##m##_scope_##scope,
+
+// D_INTERNAL_OPTION_ENV_DJIN_ROW
+//   macro: a setting's table row as the djin's row.
 #define D_INTERNAL_OPTION_ENV_DJIN_ROW(m, id, row)    row,
+
+// D_INTERNAL_OPTION_ENV_DJIN_VAR
+//   macro: a setting's table row as a pointer to the djin's row.
 #define D_INTERNAL_OPTION_ENV_DJIN_VAR(m, id, row)                             \
     &d_internal_##m##_djin_rows[d_##m##_setting_##id],
+
+// D_INTERNAL_OPTION_ENV_DJIN_NAME
+//   macro: a scope's table row as its name.
 #define D_INTERNAL_OPTION_ENV_DJIN_NAME(m, scope)     #scope,
 
 // 2.5.3
@@ -856,12 +1156,14 @@ const char* d_option_env_source_name(int32_t _source);
                                   scope_rows)                                  \
     enum                                                                       \
     {                                                                          \
-        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_INDEX, m)                      \
+        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_INDEX,                         \
+                     m)                                                        \
         d_##m##_settings                                                       \
     };                                                                         \
     enum                                                                       \
     {                                                                          \
-        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_PLACE, m)                        \
+        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_PLACE,                           \
+                   m)                                                          \
         d_##m##_scopes                                                         \
     };                                                                         \
     struct dj_option_env* d_##m##_djin(void)
@@ -877,7 +1179,10 @@ const char* d_option_env_source_name(int32_t _source);
                                  djin_name,                                    \
                                  setting_rows,                                 \
                                  scope_rows)                                   \
-    D_OPTION_ENV_DJIN_DEFINE_TEXT(m, djin_name, setting_rows, scope_rows,      \
+    D_OPTION_ENV_DJIN_DEFINE_TEXT(m,                                           \
+                                  djin_name,                                   \
+                                  setting_rows,                                \
+                                  scope_rows,                                  \
                                   D_CFG_OPTION_ENV_DJIN_TEXT)
 
 // 2.5.5
@@ -894,11 +1199,13 @@ const char* d_option_env_source_name(int32_t _source);
                     "a djin made from a table has a setting at least");        \
     static const struct dj_option_env_var d_internal_##m##_djin_rows[] =       \
     {                                                                          \
-        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_ROW, m)                        \
+        setting_rows(D_INTERNAL_OPTION_ENV_DJIN_ROW,                           \
+                     m)                                                        \
     };                                                                         \
     static const char* const d_internal_##m##_djin_scopes[] =                  \
     {                                                                          \
-        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_NAME, m)                         \
+        scope_rows(D_INTERNAL_OPTION_ENV_DJIN_NAME,                            \
+                   m)                                                          \
         NULL                                                                   \
     };                                                                         \
     D_OPTION_ENV_DECLARE(dj_internal_##m##_djin_room,                          \
@@ -921,7 +1228,8 @@ const char* d_option_env_source_name(int32_t _source);
                                       d_internal_##m##_djin.room.value_block,  \
                 .count          = 0u,                                          \
                 .capacity       = D_OPTION_ENV_DJIN_BINDINGS(                  \
-                                      d_##m##_settings, d_##m##_scopes),       \
+                                      d_##m##_settings,                        \
+                                      d_##m##_scopes),                         \
                 .value_used     = 0u,                                          \
                 .value_capacity = (uint32_t)sizeof(                            \
                                       d_internal_##m##_djin.room.value_block)  \
@@ -937,7 +1245,8 @@ const char* d_option_env_source_name(int32_t _source);
         },                                                                     \
         .room =                                                                \
         {                                                                      \
-            .var_block = { setting_rows(D_INTERNAL_OPTION_ENV_DJIN_VAR, m) }   \
+            .var_block = { setting_rows(D_INTERNAL_OPTION_ENV_DJIN_VAR,        \
+                                        m) }                                   \
         }                                                                      \
     };                                                                         \
     struct dj_option_env*                                                      \
@@ -952,7 +1261,8 @@ const char* d_option_env_source_name(int32_t _source);
 // a djin the registry adds is one deeper than it was.
 #define D_OPTION_ENV_DJIN_VAR(m,                                               \
                               id)                                              \
-    D_OPTION_ENV_ID(d_##m##_djin()->depth, d_##m##_setting_##id)
+    D_OPTION_ENV_ID(d_##m##_djin()->depth,                                     \
+                    d_##m##_setting_##id)
 
 // 2.5.7
 // D_OPTION_ENV_DJIN_SCOPE
@@ -966,7 +1276,7 @@ const char* d_option_env_source_name(int32_t _source);
 //==============================================================================
 // 3.  VARIABLES AT RUN TIME
 //==============================================================================
-//   Every function takes a scope - D_OPTION_ENV_GLOBAL or a named one - and a
+//   every function takes a scope - D_OPTION_ENV_GLOBAL or a named one - and a
 // variable's id, from d_option_env_find, a schema's first id plus a row's
 // index, or d_option_env_var_id. The status vocabulary is the option core's:
 // KEY_ABSENT for an id or scope the frame cannot see, VALUE_TYPE_MISMATCH for
@@ -978,29 +1288,86 @@ const char* d_option_env_source_name(int32_t _source);
 
 // 3.1    Finding
 //------------------------------------------------------------------------------
-//   The variables a frame can see are its ancestors' and its own, counted
+//   the variables a frame can see are its ancestors' and its own, counted
 // from the root down: d_option_env_var_id gives the id of the k-th of them,
 // and d_option_env_var_index the k of an id, so a machine can keep a table
 // indexed by k whatever frames declared them.
 
-// how many variables a frame can see; the k-th one's id, D_OPTION_ENV_NONE
-// past the last; the k of an id, D_OPTION_ENV_NONE for one it cannot see
-uint32_t    d_option_env_var_count(const struct dj_option_env* _env);
-uint32_t    d_option_env_var_id(const struct dj_option_env* _env,
-                                uint32_t                    _index);
-uint32_t    d_option_env_var_index(const struct dj_option_env* _env,
-                                   uint32_t                    _var);
-// a variable's declaration, by id; null for one the frame cannot see
+/**
+ * @brief How many variables a frame can see, its own and its parents'.
+ *
+ * @param[in] _env  the frame.
+ * @return the count; 0 for a null frame.
+ */
+uint32_t
+d_option_env_var_count(
+    const struct dj_option_env* _env
+);
+
+/**
+ * @brief The id of the k-th variable a frame can see, the root's first.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _index  k.
+ * @return the id; D_OPTION_ENV_NONE past the last.
+ */
+uint32_t
+d_option_env_var_id(
+    const struct dj_option_env* _env,
+    uint32_t                    _index
+);
+
+/**
+ * @brief The k of a variable's id: its place among those the frame can see.
+ *
+ * @param[in] _env  the frame.
+ * @param[in] _var  the variable's id.
+ * @return k; D_OPTION_ENV_NONE for an id the frame cannot see.
+ */
+uint32_t
+d_option_env_var_index(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+);
+
+/**
+ * @brief A variable's declaration, by id.
+ *
+ * @param[in] _env  the frame.
+ * @param[in] _var  the variable's id.
+ * @return the row; null for an id the frame cannot see.
+ */
 const struct dj_option_env_var*
-            d_option_env_var_at(const struct dj_option_env* _env,
-                                uint32_t                    _var);
-// the frame that declared a variable, by id; null for one it cannot see
+d_option_env_var_at(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+);
+
+/**
+ * @brief The frame that declared a variable, by id.
+ *
+ * @param[in] _env  the frame.
+ * @param[in] _var  the variable's id.
+ * @return the frame; null for an id the frame cannot see.
+ */
 const struct dj_option_env*
-            d_option_env_var_frame(const struct dj_option_env* _env,
-                                   uint32_t                    _var);
-// a scope's name, by id; null for the global scope or one it cannot see
-const char* d_option_env_scope_name(const struct dj_option_env* _env,
-                                    uint32_t                    _scope);
+d_option_env_var_frame(
+    const struct dj_option_env* _env,
+    uint32_t                    _var
+);
+
+/**
+ * @brief A scope's name, by id.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope's id.
+ * @return the name; null for the global scope or one the frame cannot see.
+ */
+const char*
+d_option_env_scope_name(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope
+);
 
 /**
  * @brief A variable's id from its name or alias, innermost frame first.
@@ -1010,9 +1377,12 @@ const char* d_option_env_scope_name(const struct dj_option_env* _env,
  * @param[in] _size  its length.
  * @return the id, or KEY_ABSENT.
  */
-struct dj_option_result d_option_env_find(const struct dj_option_env* _env,
-                                          const char*                 _name,
-                                          size_t                      _size);
+struct dj_option_result
+d_option_env_find(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+);
 
 /**
  * @brief A scope's id from its name, innermost frame first.
@@ -1022,10 +1392,12 @@ struct dj_option_result d_option_env_find(const struct dj_option_env* _env,
  * @param[in] _size  its length.
  * @return the scope's id, or KEY_ABSENT.
  */
-struct dj_option_result d_option_env_find_scope(
-                            const struct dj_option_env* _env,
-                            const char*                 _name,
-                            size_t                      _size);
+struct dj_option_result
+d_option_env_find_scope(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+);
 
 /**
  * @brief A variable and its scope from a name that may carry one,
@@ -1037,11 +1409,13 @@ struct dj_option_result d_option_env_find_scope(
  * @param[out] _scope  the scope: D_OPTION_ENV_GLOBAL when it has none.
  * @return the variable's id, or KEY_ABSENT for an unknown name or scope.
  */
-struct dj_option_result d_option_env_resolve(
-                            const struct dj_option_env* _env,
-                            const char*                 _name,
-                            size_t                      _size,
-                            uint32_t*                   _scope);
+struct dj_option_result
+d_option_env_resolve(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size,
+    uint32_t*                   _scope
+);
 
 /**
  * @brief Did you mean: the visible name nearest a name nothing has - a
@@ -1056,15 +1430,28 @@ struct dj_option_result d_option_env_resolve(
  * @param[in] _size  its length.
  * @return the name to suggest, borrowed from its declaration; or null.
  */
-const char* d_option_env_suggest(const struct dj_option_env* _env,
-                                 const char*                 _name,
-                                 size_t                      _size);
+const char*
+d_option_env_suggest(
+    const struct dj_option_env* _env,
+    const char*                 _name,
+    size_t                      _size
+);
 
-// the edit distance d_option_env_suggest measures by: ASCII case ignored, a
-// swap of two neighbours counting one; 9 when either is over 63 characters
-uint32_t    d_option_env_distance(const char* _name,
-                                  const char* _text,
-                                  size_t      _size);
+/**
+ * @brief The edit distance d_option_env_suggest measures by: ASCII case
+ *        ignored, a swap of two neighbours counting one.
+ *
+ * @param[in] _name  a name, NUL-terminated.
+ * @param[in] _text  the text compared with it.
+ * @param[in] _size  the text's length in bytes.
+ * @return the distance; 9 when either is over 63 characters.
+ */
+uint32_t
+d_option_env_distance(
+    const char* _name,
+    const char* _text,
+    size_t      _size
+);
 
 // 3.2    Reading
 //------------------------------------------------------------------------------
@@ -1080,40 +1467,122 @@ uint32_t    d_option_env_distance(const char* _name,
  * @param[out] _value  the value.
  * @return the variable's id, or KEY_ABSENT.
  */
-struct dj_option_result d_option_env_get(const struct dj_option_env* _env,
-                                         uint32_t                    _scope,
-                                         uint32_t                    _var,
-                                         struct dj_option_env_value* _value);
+struct dj_option_result
+d_option_env_get(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_value* _value
+);
 
-// the value in force as one type, or 0 / null for a variable that does not
-// exist; bool is BOOL's, int is INT's, CHOICE's and FLAGS's, real is REAL's,
-// text is TEXT's, a CHOICE's name, and an INT's name when its value has one
-bool        d_option_env_bool(const struct dj_option_env* _env,
-                              uint32_t                    _scope,
-                              uint32_t                    _var);
-int64_t     d_option_env_int(const struct dj_option_env* _env,
-                             uint32_t                    _scope,
-                             uint32_t                    _var);
-double      d_option_env_real(const struct dj_option_env* _env,
-                              uint32_t                    _scope,
-                              uint32_t                    _var);
-const char* d_option_env_text(const struct dj_option_env* _env,
-                              uint32_t                    _scope,
-                              uint32_t                    _var);
-// where the value in force came from: enum dj_option_env_source, DEFAULT for
-// one unbound, and -1 for a variable that does not exist
-int32_t     d_option_env_source(const struct dj_option_env* _env,
-                                uint32_t                    _scope,
-                                uint32_t                    _var);
-// whether this frame - not a parent - binds the variable in the scope,
-// from any source
-bool        d_option_env_is_bound(const struct dj_option_env* _env,
-                                  uint32_t                    _scope,
-                                  uint32_t                    _var);
-// whether any frame of the chain binds anything in the scope: when none
-// does, every variable reads in it as it does globally
-bool        d_option_env_scope_is_bound(const struct dj_option_env* _env,
-                                        uint32_t                    _scope);
+/**
+ * @brief The value in force as a bool: a BOOL's.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return the value; false for a variable that does not exist.
+ */
+bool
+d_option_env_bool(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief The value in force as an integer: an INT's, a CHOICE's or FLAGS's.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return the value; 0 for a variable that does not exist.
+ */
+int64_t
+d_option_env_int(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief The value in force as a real: a REAL's.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return the value; 0 for a variable that does not exist.
+ */
+double
+d_option_env_real(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief The value in force as text: a TEXT's, a CHOICE's name, or an INT's
+ *        name where its value has one.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return the text, borrowed until a binding changes; null for a variable that
+ *         does not exist or a value with no text.
+ */
+const char*
+d_option_env_text(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief Where the value in force came from.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return the source, enum dj_option_env_source; DEFAULT for one unbound; -1
+ *         for a variable that does not exist.
+ */
+int32_t
+d_option_env_source(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief Whether this frame - not a parent - binds the variable in the scope,
+ *        from any source.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in] _var    the variable's id.
+ * @return true when it does.
+ */
+bool
+d_option_env_is_bound(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var
+);
+
+/**
+ * @brief Whether any frame of the chain binds anything in the scope.
+ *
+ * @note When none does, every variable reads in the scope as it does globally.
+ *
+ * @param[in] _env    the frame.
+ * @param[in] _scope  the scope.
+ * @return true when one does.
+ */
+bool
+d_option_env_scope_is_bound(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope
+);
 
 /**
  * @brief Every binding of the chain that bears on a variable in a scope, the
@@ -1132,34 +1601,99 @@ bool        d_option_env_scope_is_bound(const struct dj_option_env* _env,
  * @return how many there are, the default's included, whether or not they
  *         fitted; (size_t)-1 for a variable or scope the frame cannot see.
  */
-size_t      d_option_env_layers(const struct dj_option_env* _env,
-                                uint32_t                    _scope,
-                                uint32_t                    _var,
-                                struct dj_option_env_layer* _layers,
-                                size_t                      _capacity);
+size_t
+d_option_env_layers(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_layer* _layers,
+    size_t                      _capacity
+);
 
 // 3.3    Binding by value
 //------------------------------------------------------------------------------
-//   Each binds in this frame, replacing the frame's own binding from the same
+//   each binds in this frame, replacing the frame's own binding from the same
 // source if it had one; the plain setters bind from the program. Text set by
 // value is borrowed: it must outlive the binding.
 
-struct dj_option_result d_option_env_set_bool(struct dj_option_env* _env,
-                                              uint32_t              _scope,
-                                              uint32_t              _var,
-                                              bool                  _value);
-struct dj_option_result d_option_env_set_int(struct dj_option_env* _env,
-                                             uint32_t              _scope,
-                                             uint32_t              _var,
-                                             int64_t               _value);
-struct dj_option_result d_option_env_set_real(struct dj_option_env* _env,
-                                              uint32_t              _scope,
-                                              uint32_t              _var,
-                                              double                _value);
-struct dj_option_result d_option_env_set_text(struct dj_option_env* _env,
-                                              uint32_t              _scope,
-                                              uint32_t              _var,
-                                              const char*           _value);
+/**
+ * @brief Binds a BOOL from the program.
+ *
+ * @note Each setter binds in this frame, replacing the frame's own binding
+ *       from the same source.
+ *
+ * @param[in,out] _env    the frame.
+ * @param[in]     _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in]     _var    the variable's id.
+ * @param[in]     _value  the value.
+ * @return the variable's id; INVALID_ARGUMENT for a variable or scope that
+ *         does not exist or a value its row refuses; VALUE_TYPE_MISMATCH for
+ *         another kind's value; CAPACITY when the frame is full.
+ */
+struct dj_option_result
+d_option_env_set_bool(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    bool                  _value
+);
+
+/**
+ * @brief Binds an INT, a CHOICE or FLAGS from the program, by number.
+ *
+ * @param[in,out] _env    the frame.
+ * @param[in]     _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in]     _var    the variable's id.
+ * @param[in]     _value  the value.
+ * @return the variable's id; INVALID_ARGUMENT for a variable or scope that
+ *         does not exist or a value its row refuses; VALUE_TYPE_MISMATCH for
+ *         another kind's value; CAPACITY when the frame is full.
+ */
+struct dj_option_result
+d_option_env_set_int(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    int64_t               _value
+);
+
+/**
+ * @brief Binds a REAL from the program.
+ *
+ * @param[in,out] _env    the frame.
+ * @param[in]     _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in]     _var    the variable's id.
+ * @param[in]     _value  the value.
+ * @return the variable's id; INVALID_ARGUMENT for a variable or scope that
+ *         does not exist or a value its row refuses; VALUE_TYPE_MISMATCH for
+ *         another kind's value; CAPACITY when the frame is full.
+ */
+struct dj_option_result
+d_option_env_set_real(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    double                _value
+);
+
+/**
+ * @brief Binds a TEXT from the program.
+ *
+ * @param[in,out] _env    the frame.
+ * @param[in]     _scope  the scope; D_OPTION_ENV_GLOBAL for none.
+ * @param[in]     _var    the variable's id.
+ * @param[in]     _value  the text, borrowed: it must outlive the binding.
+ * @return the variable's id; INVALID_ARGUMENT for a variable or scope that
+ *         does not exist or a value its row refuses; VALUE_TYPE_MISMATCH for
+ *         another kind's value; CAPACITY when the frame is full.
+ */
+struct dj_option_result
+d_option_env_set_text(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    const char*           _value
+);
 
 /**
  * @brief Binds a value of any kind from any source.
@@ -1173,12 +1707,14 @@ struct dj_option_result d_option_env_set_text(struct dj_option_env* _env,
  * @return the variable's id; INVALID_ARGUMENT for DEFAULT or a source that is
  *         none; or as the setters.
  */
-struct dj_option_result d_option_env_set_value(
-                            struct dj_option_env*             _env,
-                            uint32_t                          _scope,
-                            uint32_t                          _var,
-                            int32_t                           _source,
-                            const struct dj_option_env_value* _value);
+struct dj_option_result
+d_option_env_set_value(
+    struct dj_option_env*             _env,
+    uint32_t                          _scope,
+    uint32_t                          _var,
+    int32_t                           _source,
+    const struct dj_option_env_value* _value
+);
 
 /**
  * @brief Binds a TEXT variable to a copy of some text, kept in the frame's
@@ -1194,12 +1730,14 @@ struct dj_option_result d_option_env_set_value(
  * @post A compaction may move every copy the frame holds; it bumps the
  *       generation, so a machine holding pointers to them knows.
  */
-struct dj_option_result d_option_env_set_text_copy(
-                            struct dj_option_env* _env,
-                            uint32_t              _scope,
-                            uint32_t              _var,
-                            const char*           _value,
-                            size_t                _size);
+struct dj_option_result
+d_option_env_set_text_copy(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    const char*           _value,
+    size_t                _size
+);
 
 /**
  * @brief Removes this frame's bindings of a variable in a scope, from every
@@ -1212,9 +1750,12 @@ struct dj_option_result d_option_env_set_text_copy(
  * @return the variable's id, bound or not; KEY_ABSENT for a variable or scope
  *         the frame cannot see.
  */
-struct dj_option_result d_option_env_unset(struct dj_option_env* _env,
-                                           uint32_t              _scope,
-                                           uint32_t              _var);
+struct dj_option_result
+d_option_env_unset(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var
+);
 
 /**
  * @brief Removes this frame's binding of a variable in a scope from one
@@ -1226,14 +1767,17 @@ struct dj_option_result d_option_env_unset(struct dj_option_env* _env,
  * @param[in]     _source  the source.
  * @return as d_option_env_unset.
  */
-struct dj_option_result d_option_env_unset_from(struct dj_option_env* _env,
-                                                uint32_t              _scope,
-                                                uint32_t              _var,
-                                                int32_t               _source);
+struct dj_option_result
+d_option_env_unset_from(
+    struct dj_option_env* _env,
+    uint32_t              _scope,
+    uint32_t              _var,
+    int32_t               _source
+);
 
 // 3.4    Binding by text
 //------------------------------------------------------------------------------
-//   The plain forms bind from the program; the _from forms name their source.
+//   the plain forms bind from the program; the _from forms name their source.
 // d_option_env_import binds from the environment.
 
 // 3.4.1
@@ -1274,13 +1818,16 @@ enum dj_option_env_reason
  * @param[in] _status  the status binding answered.
  * @return D_OPTION_ENV_REASON_*; NONE for D_OPTION_STATUS_OK.
  */
-int32_t d_option_env_reason_of(const struct dj_option_env* _env,
-                               uint32_t                    _scope,
-                               uint32_t                    _var,
-                               int32_t                     _source,
-                               const char*                 _value,
-                               size_t                      _size,
-                               int32_t                     _status);
+int32_t
+d_option_env_reason_of(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    int32_t                     _source,
+    const char*                 _value,
+    size_t                      _size,
+    int32_t                     _status
+);
 
 /**
  * @brief A reason's stock words: "out of range", "not taken from this
@@ -1289,7 +1836,10 @@ int32_t d_option_env_reason_of(const struct dj_option_env* _env,
  * @param[in] _reason  D_OPTION_ENV_REASON_*.
  * @return the words; "?" for no such reason; never null.
  */
-const char* d_option_env_reason_name(int32_t _reason);
+const char*
+d_option_env_reason_name(
+    int32_t _reason
+);
 
 /**
  * @brief Whether a variable refuses a source: its row's refused bits, read
@@ -1301,10 +1851,13 @@ const char* d_option_env_reason_name(int32_t _reason);
  * @param[in] _source  the source.
  * @return 1 refused, 0 taken, -1 for no such variable, scope or source.
  */
-int d_option_env_refuses(const struct dj_option_env* _env,
-                         uint32_t                    _scope,
-                         uint32_t                    _var,
-                         int32_t                     _source);
+int
+d_option_env_refuses(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    int32_t                     _source
+);
 
 // 3.4.2
 // dj_option_env_report
@@ -1348,8 +1901,11 @@ typedef void (*fn_option_env_report)(
  *                      through the stream's console.
  * @param[in] _report   the refusal.
  */
-void d_option_env_report_write(void*                              _context,
-                               const struct dj_option_env_report* _report);
+void
+d_option_env_report_write(
+    void*                              _context,
+    const struct dj_option_env_report* _report
+);
 
 /**
  * @brief Binds a variable from text, read as its kind reads it.
@@ -1368,20 +1924,34 @@ void d_option_env_report_write(void*                              _context,
  *         read or a value it does not accept, POLICY_REJECTED for one ruled
  *         but not built, or as d_option_env_set_text_copy.
  */
-struct dj_option_result d_option_env_assign_from(
-                            struct dj_option_env* _env,
-                            const char*           _name,
-                            size_t                _name_size,
-                            const char*           _value,
-                            size_t                _value_size,
-                            int32_t               _source);
+struct dj_option_result
+d_option_env_assign_from(
+    struct dj_option_env* _env,
+    const char*           _name,
+    size_t                _name_size,
+    const char*           _value,
+    size_t                _value_size,
+    int32_t               _source
+);
 
-// d_option_env_assign_from, from the program
-struct dj_option_result d_option_env_assign(struct dj_option_env* _env,
-                                            const char*           _name,
-                                            size_t                _name_size,
-                                            const char*           _value,
-                                            size_t                _value_size);
+/**
+ * @brief d_option_env_assign_from, from the program.
+ *
+ * @param[in,out] _env         the frame.
+ * @param[in]     _name        the variable's name, scoped or not.
+ * @param[in]     _name_size   its length in bytes.
+ * @param[in]     _value       the value's text.
+ * @param[in]     _value_size  its length in bytes.
+ * @return as d_option_env_assign_from.
+ */
+struct dj_option_result
+d_option_env_assign(
+    struct dj_option_env* _env,
+    const char*           _name,
+    size_t                _name_size,
+    const char*           _value,
+    size_t                _value_size
+);
 
 /**
  * @brief Carries out one statement: "name=value", "name" (a bool, true),
@@ -1399,13 +1969,25 @@ struct dj_option_result d_option_env_assign(struct dj_option_env* _env,
  * @return as d_option_env_assign_from; INVALID_ARGUMENT for a malformed
  *         statement.
  */
-struct dj_option_result d_option_env_put_from(struct dj_option_env* _env,
-                                              const char*           _statement,
-                                              int32_t               _source);
+struct dj_option_result
+d_option_env_put_from(
+    struct dj_option_env* _env,
+    const char*           _statement,
+    int32_t               _source
+);
 
-// d_option_env_put_from, from the program
-struct dj_option_result d_option_env_put(struct dj_option_env* _env,
-                                         const char*           _statement);
+/**
+ * @brief d_option_env_put_from, from the program.
+ *
+ * @param[in,out] _env        the frame.
+ * @param[in]     _statement  the statement.
+ * @return as d_option_env_put_from.
+ */
+struct dj_option_result
+d_option_env_put(
+    struct dj_option_env* _env,
+    const char*           _statement
+);
 
 /**
  * @brief Carries out one statement given as a counted text, which need not
@@ -1417,18 +1999,30 @@ struct dj_option_result d_option_env_put(struct dj_option_env* _env,
  * @param[in]     _source     the source.
  * @return as d_option_env_put_from.
  */
-struct dj_option_result d_option_env_put_n_from(
-                            struct dj_option_env* _env,
-                            const char*           _statement,
-                            size_t                _size,
-                            int32_t               _source);
+struct dj_option_result
+d_option_env_put_n_from(
+    struct dj_option_env* _env,
+    const char*           _statement,
+    size_t                _size,
+    int32_t               _source
+);
 
-// where a script's statement that starts at _at ends: at ';', a line break
-// or '#' outside double quotes, or at the script's NUL - how
-// d_option_env_load splits a script, for a caller that routes statements
-// to several frames
-size_t      d_option_env_statement_end(const char* _script,
-                                       size_t      _at);
+/**
+ * @brief Where a script's statement ends: at ';', a line break or '#' outside
+ *        double quotes, or at the script's NUL.
+ *
+ * @note How d_option_env_load splits a script, for a caller that routes
+ *       statements to several frames.
+ *
+ * @param[in] _script  the script.
+ * @param[in] _at      where the statement starts.
+ * @return the offset of its end.
+ */
+size_t
+d_option_env_statement_end(
+    const char* _script,
+    size_t      _at
+);
 
 /**
  * @brief Carries out a script: statements as d_option_env_put reads them,
@@ -1445,16 +2039,28 @@ size_t      d_option_env_statement_end(const char* _script,
  *                               null.
  * @return the number of statements done; or the first failure.
  */
-struct dj_option_result d_option_env_load_from(
-                            struct dj_option_env* _env,
-                            const char*           _script,
-                            int32_t               _source,
-                            size_t*               _error_offset);
+struct dj_option_result
+d_option_env_load_from(
+    struct dj_option_env* _env,
+    const char*           _script,
+    int32_t               _source,
+    size_t*               _error_offset
+);
 
-// d_option_env_load_from, from the program
-struct dj_option_result d_option_env_load(struct dj_option_env* _env,
-                                          const char*           _script,
-                                          size_t*               _error_offset);
+/**
+ * @brief d_option_env_load_from, from the program.
+ *
+ * @param[in,out] _env           the frame.
+ * @param[in]     _script        the script.
+ * @param[out]    _error_offset  where the first failure starts; may be null.
+ * @return as d_option_env_load_from.
+ */
+struct dj_option_result
+d_option_env_load(
+    struct dj_option_env* _env,
+    const char*           _script,
+    size_t*               _error_offset
+);
 
 /**
  * @brief Binds variables from the process's environment: each variable the
@@ -1477,8 +2083,11 @@ struct dj_option_result d_option_env_load(struct dj_option_env* _env,
  * @param[in]     _prefix  the prefix; null or empty for none.
  * @return the number bound; or the first failure.
  */
-struct dj_option_result d_option_env_import(struct dj_option_env* _env,
-                                            const char*           _prefix);
+struct dj_option_result
+d_option_env_import(
+    struct dj_option_env* _env,
+    const char*           _prefix
+);
 
 /**
  * @brief d_option_env_import, telling a report of every variable it could
@@ -1490,11 +2099,13 @@ struct dj_option_result d_option_env_import(struct dj_option_env* _env,
  * @param[in]     _context  passed to it.
  * @return as d_option_env_import.
  */
-struct dj_option_result d_option_env_import_each(
-                            struct dj_option_env* _env,
-                            const char*           _prefix,
-                            fn_option_env_report  _report,
-                            void*                 _context);
+struct dj_option_result
+d_option_env_import_each(
+    struct dj_option_env* _env,
+    const char*           _prefix,
+    fn_option_env_report  _report,
+    void*                 _context
+);
 
 /**
  * @brief The stock reader: the runtime's d_getenv_copy (dstdlib.h), getenv_s
@@ -1512,11 +2123,14 @@ struct dj_option_result d_option_env_import_each(
  *                       unset.
  * @return as fn_option_env_getenv: 1, 0 or -1.
  */
-int32_t d_option_env_getenv_c(void*       _context,
-                              const char* _name,
-                              char*       _value,
-                              size_t      _size,
-                              size_t*     _length);
+int32_t
+d_option_env_getenv_c(
+    void*       _context,
+    const char* _name,
+    char*       _value,
+    size_t      _size,
+    size_t*     _length
+);
 
 /**
  * @brief Gives a frame the reader its imports ask, and every frame beneath
@@ -1528,10 +2142,12 @@ int32_t d_option_env_getenv_c(void*       _context,
  * @param[in]     _context  passed to it.
  * @return 0; or INVALID_ARGUMENT for a null frame.
  */
-struct dj_option_result d_option_env_set_getenv(
-                            struct dj_option_env* _env,
-                            fn_option_env_getenv  _reader,
-                            void*                 _context);
+struct dj_option_result
+d_option_env_set_getenv(
+    struct dj_option_env* _env,
+    fn_option_env_getenv  _reader,
+    void*                 _context
+);
 
 // 3.5    Writing as text
 //------------------------------------------------------------------------------
@@ -1551,11 +2167,14 @@ struct dj_option_result d_option_env_set_getenv(
  * @return the length of the whole text, without its NUL, or (size_t)-1 for a
  *         variable that does not exist.
  */
-size_t d_option_env_format(const struct dj_option_env* _env,
-                           uint32_t                    _scope,
-                           uint32_t                    _var,
-                           char*                       _buffer,
-                           size_t                      _capacity);
+size_t
+d_option_env_format(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    char*                       _buffer,
+    size_t                      _capacity
+);
 
 /**
  * @brief Writes the value in force as d_option_env_format does, but a TEXT
@@ -1576,11 +2195,14 @@ size_t d_option_env_format(const struct dj_option_env* _env,
  * @param[in]  _capacity  its size.
  * @return as d_option_env_format.
  */
-size_t d_option_env_format_quoted(const struct dj_option_env* _env,
-                                  uint32_t                    _scope,
-                                  uint32_t                    _var,
-                                  char*                       _buffer,
-                                  size_t                      _capacity);
+size_t
+d_option_env_format_quoted(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    char*                       _buffer,
+    size_t                      _capacity
+);
 
 // 3.5.1
 // dj_option_env_checked
@@ -1630,20 +2252,23 @@ struct dj_option_env_checked
  * @return the text's length, as snprintf counts it; (size_t)-1 when the
  *         check failed.
  */
-size_t d_option_env_check_from(const struct dj_option_env*   _env,
-                               const char*                   _name,
-                               size_t                        _name_size,
-                               const char*                   _value,
-                               size_t                        _value_size,
-                               int32_t                       _source,
-                               char*                         _buffer,
-                               size_t                        _capacity,
-                               struct dj_option_result*      _result,
-                               struct dj_option_env_checked* _checked);
+size_t
+d_option_env_check_from(
+    const struct dj_option_env*   _env,
+    const char*                   _name,
+    size_t                        _name_size,
+    const char*                   _value,
+    size_t                        _value_size,
+    int32_t                       _source,
+    char*                         _buffer,
+    size_t                        _capacity,
+    struct dj_option_result*      _result,
+    struct dj_option_env_checked* _checked
+);
 
 // 3.6    Reading on a hot path
 //------------------------------------------------------------------------------
-//   The knob-and-option pattern's last part. A module that reads a variable
+//   the knob-and-option pattern's last part. a module that reads a variable
 // on every call keeps a cache beside it, and d_option_env_cached reads the
 // frame again only when its generation moved: one call and a walk of the
 // chain's counters, then the cached value.
@@ -1675,10 +2300,12 @@ struct dj_option_env_cache
  * @return the cached value; a variable that does not exist reads as kind 0.
  */
 const struct dj_option_env_value*
-       d_option_env_cached(const struct dj_option_env* _env,
-                           uint32_t                    _scope,
-                           uint32_t                    _var,
-                           struct dj_option_env_cache* _cache);
+d_option_env_cached(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    uint32_t                    _var,
+    struct dj_option_env_cache* _cache
+);
 
 
 D_EXTERN_C_END

@@ -6,7 +6,7 @@
 * schema's defaults, and binding by value, by text, by script and from
 * the environment.
 *
-*   A BINDING IS A CELL, AND THE CORE DOES THE WORK. Adding, finding,
+*   A binding is a cell, and the core does the work. Adding, finding,
 * writing, removing and compacting a binding are d_option_set_add, _find,
 * _set, _remove and _compact; what this unit adds is the key - (scope <<
 * 32) | (source << 28) | variable - and the text arena, which the core has
@@ -15,16 +15,16 @@
 * fills: every live string slides down in address order, and the generation
 * moves so a machine holding pointers into the arena knows.
 *
-*   A VARIABLE'S ID NAMES ITS FRAME. Bits 20 to 27 are the declaring frame's
+*   A variable's ID names its frame. Bits 20 to 27 are the declaring frame's
 * depth and the bits below its index there, so an id is resolved by walking
 * up to the frame at that depth, and a frame's declarations can grow while
 * frames beneath it hold bindings of theirs.
 *
-*   A BOOL CAN LACK ITS TRUE. A bool's row may list 1 as not built, as
+*   A bool can lack its true. A bool's row may list 1 as not built, as
 * D_OPTION_ENV_BOOL_CAP_KNOB's does where its knob is 0: a binding of true,
 * by value or by text, is then refused as an unbuilt value is.
 *
-*   TEXT IS READ IN THE C LOCALE'S FORM. Integers are read here, digit by
+*   Text is read in the C locale's form. Integers are read here, digit by
 * digit, so a value means the same everywhere; a real is checked to be in C's
 * form and then read by strtod with the locale's decimal point put in, and
 * written by snprintf with it taken out.
@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -44,21 +44,25 @@
 #include <stdlib.h>  // strtod
 #include <string.h>  // memchr, memcpy, memmove, strcmp, strlen, strncmp
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"                  // framework root
-#include "../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
-#include "../../../../inc/djinterp/c/meta/type_info.h"            // D_TYPE_*
-#include "../../../../inc/djinterp/c/option/option_common.h"      // d_option_*
+#include "../../../../inc/djinterp/c/djinterp.h"              // framework root
+#include "../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
+#include "../../../../inc/djinterp/c/meta/type_info.h"        // D_TYPE_*
+#include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
 
+
 // the build's reader (cfg_option_env.h), declared whatever it names
-int32_t D_CFG_OPTION_ENV_GETENV(void*       _context,
-                                const char* _name,
-                                char*       _value,
-                                size_t      _size,
-                                size_t*     _length);
+int32_t
+D_CFG_OPTION_ENV_GETENV(
+    void*       _context,
+    const char* _name,
+    char*       _value,
+    size_t      _size,
+    size_t*     _length
+);
 
 // D_INTERNAL_OPTION_ENV_STOCK_REPORT
 //   constant: the report the plain imports pass: the stock report
@@ -69,7 +73,6 @@ int32_t D_CFG_OPTION_ENV_GETENV(void*       _context,
 #else
     #define D_INTERNAL_OPTION_ENV_STOCK_REPORT  NULL
 #endif
-
 
 #if RE_STD_HAS_INT64
 
@@ -99,12 +102,18 @@ int32_t D_CFG_OPTION_ENV_GETENV(void*       _context,
      (((uint64_t)(source)) << 28) |                                            \
      ((uint64_t)(var)))
 
-// D_INTERNAL_OPTION_ENV_KEY_VAR / _SCOPE / _SOURCE
-//   macro: a key's parts.
+// D_INTERNAL_OPTION_ENV_KEY_VAR
+//   macro: a key's variable.
 #define D_INTERNAL_OPTION_ENV_KEY_VAR(key)                                     \
     ((uint32_t)((key) & D_INTERNAL_OPTION_ENV_ID))
+
+// D_INTERNAL_OPTION_ENV_KEY_SCOPE
+//   macro: a key's scope.
 #define D_INTERNAL_OPTION_ENV_KEY_SCOPE(key)                                   \
     ((uint32_t)((key) >> 32))
+
+// D_INTERNAL_OPTION_ENV_KEY_SOURCE
+//   macro: a key's source.
 #define D_INTERNAL_OPTION_ENV_KEY_SOURCE(key)                                  \
     ((int32_t)(((key) >> 28) & 0x0Fu))
 
@@ -131,9 +140,8 @@ static const char* const SOURCE_NAMES[] =
     "default", "program", "file", "environment", "command line", "override"
 };
 
-
 //==============================================================================
-// SMALL THINGS
+// 1.  SMALL THINGS
 //==============================================================================
 
 // d_option_env_true
@@ -204,9 +212,12 @@ d_internal_option_env_is_name_char(
     char _c
 )
 {
-    return ( ((_c >= 'a') && (_c <= 'z')) ||
-             ((_c >= 'A') && (_c <= 'Z')) ||
-             ((_c >= '0') && (_c <= '9')) ||
+    return ( ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) ||
              (_c == '_') ) ? 1 : 0;
 }
 
@@ -420,10 +431,12 @@ d_internal_option_env_check(
         return (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
     }
 
-    *_decl = d_internal_option_env_decl(_env, _var);
+    *_decl = d_internal_option_env_decl(_env,
+                                        _var);
 
     if ( (*_decl == NULL) ||
-         (d_internal_option_env_scope_ok(_env, _scope) == 0) )
+         (d_internal_option_env_scope_ok(_env,
+                                         _scope) == 0) )
     {
         return (int32_t)D_OPTION_STATUS_KEY_ABSENT;
     }
@@ -474,7 +487,8 @@ d_internal_option_env_type(
             return (dj_type_info16)D_TYPE_DOUBLE_();
         case D_OPTION_ENV_KIND_TEXT:
             return (dj_type_info16)D_TYPE_MAKE_PTR(
-                       D_TYPE_SET_CONST(D_TYPE_CHAR_()), 1);
+                                       D_TYPE_SET_CONST(D_TYPE_CHAR_()),
+                                       1);
         default:
             return (dj_type_info16)D_TYPE_LLONG_();
     }
@@ -515,7 +529,9 @@ d_internal_option_env_cell_text(
 {
     const char* text = NULL;
 
-    memcpy(&text, _env->set.values + _cell->value_offset, sizeof(text));
+    memcpy(&text,
+           _env->set.values + _cell->value_offset,
+           sizeof(text));
 
     return text;
 }
@@ -535,9 +551,8 @@ d_internal_option_env_source_ok(
              (_source < D_OPTION_ENV_SOURCES) ) ? 1 : 0;
 }
 
-
 //==============================================================================
-// THE TEXT ARENA
+// 2.  THE TEXT ARENA
 //==============================================================================
 
 /**
@@ -574,16 +589,19 @@ d_internal_option_env_compact_text(
         {
             const struct dj_option* const cell = &_env->set.options[i];
             const char* const             text =
-                (d_internal_option_env_cell_kind(_env, cell) ==
+                (d_internal_option_env_cell_kind(_env,
+                                                 cell) ==
                  D_OPTION_ENV_KIND_TEXT)
-                    ? d_internal_option_env_cell_text(_env, cell)
+                    ? d_internal_option_env_cell_text(_env,
+                                                      cell)
                     : NULL;
             const uintptr_t               at   = (uintptr_t)text;
 
-            if ( (text != NULL)                  &&
-                 (at >= low)                     &&
-                 (at < high)                     &&
-                 ( (first != 0) || (at > done) ) &&
+            if ( (text != NULL) &&
+                 (at >= low) &&
+                 (at < high) &&
+                 ( (first != 0) ||
+                   (at > done) ) &&
                  ( (next == NULL) ||
                    (at < (uintptr_t)next) ) )
             {
@@ -609,15 +627,19 @@ d_internal_option_env_compact_text(
             kept    = 1;
         }
 
-        memmove(place, next, length);
+        memmove(place,
+                next,
+                length);
 
         for (uint32_t i = 0u; i < _env->set.count; ++i)
         {
             const struct dj_option* const cell = &_env->set.options[i];
 
-            if ( (d_internal_option_env_cell_kind(_env, cell) ==
+            if ( (d_internal_option_env_cell_kind(_env,
+                                                  cell) ==
                   D_OPTION_ENV_KIND_TEXT) &&
-                 (d_internal_option_env_cell_text(_env, cell) == next) )
+                 (d_internal_option_env_cell_text(_env,
+                                                  cell) == next) )
             {
                 memcpy(_env->set.values + cell->value_offset,
                        &place,
@@ -663,7 +685,8 @@ d_internal_option_env_alloc(
 {
     if (_env->text_capacity - _env->text_used <= _size)
     {
-        d_internal_option_env_compact_text(_env, _track);
+        d_internal_option_env_compact_text(_env,
+                                           _track);
 
         if (_env->text_capacity - _env->text_used <= _size)
         {
@@ -678,9 +701,8 @@ d_internal_option_env_alloc(
     return room;
 }
 
-
 //==============================================================================
-// SETTING UP
+// 3.  SETTING UP
 //==============================================================================
 
 /*
@@ -690,15 +712,15 @@ needs more than zeroing.
 */
 struct dj_option_result
 d_option_env_init(
-    struct dj_option_env*             _env,
-    struct dj_option*                 _options,
-    unsigned char*                    _values,
-    uint32_t                          _binding_capacity,
-    uint32_t                          _value_capacity,
-    const struct dj_option_env_var**  _vars,
-    uint32_t                          _var_capacity,
-    char*                             _text,
-    size_t                            _text_capacity
+    struct dj_option_env*            _env,
+    struct dj_option*                _options,
+    unsigned char*                   _values,
+    uint32_t                         _binding_capacity,
+    uint32_t                         _value_capacity,
+    const struct dj_option_env_var** _vars,
+    uint32_t                         _var_capacity,
+    char*                            _text,
+    size_t                           _text_capacity
 )
 {
     if ( (_env == NULL)                         ||
@@ -752,8 +774,10 @@ d_internal_option_env_is_named(
     int64_t                         _value
 )
 {
-    for (uint32_t i = 0u; ( (_var->names != NULL) &&
-                            (i < _var->name_count) ); ++i)
+    for (uint32_t i = 0u;
+         ( (_var->names != NULL) &&
+           (i < _var->name_count) );
+         ++i)
     {
         if (_var->names[i].value == _value)
         {
@@ -821,13 +845,16 @@ d_internal_option_env_well_formed(
                                                      _var->integer) != 0) )
                        ? 1 : 0;
         case D_OPTION_ENV_KIND_CHOICE:
-            return d_internal_option_env_is_named(_var, _var->integer);
+            return d_internal_option_env_is_named(_var,
+                                                  _var->integer);
         case D_OPTION_ENV_KIND_FLAGS:
         {
             int64_t mask = 0;
 
-            for (uint32_t i = 0u; ( (_var->names != NULL) &&
-                                    (i < _var->name_count) ); ++i)
+            for (uint32_t i = 0u;
+                 ( (_var->names != NULL) &&
+                   (i < _var->name_count) );
+                 ++i)
             {
                 mask |= _var->names[i].value;
             }
@@ -856,9 +883,10 @@ d_internal_option_env_visible(
 )
 {
     const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
-                                                                      _var);
+                                                                     _var);
     const struct dj_option_result         seen =
-        (decl != NULL) ? d_option_env_find(_env, decl->name,
+        (decl != NULL) ? d_option_env_find(_env,
+                                           decl->name,
                                            strlen(decl->name))
                        : d_option_fail((int32_t)D_OPTION_STATUS_KEY_ABSENT);
 
@@ -886,9 +914,12 @@ d_internal_option_env_scope_seen(
 {
     const char* const             name  = _frame->scopes[_index];
     const uint32_t                id    =
-        D_INTERNAL_OPTION_ENV_MAKE_ID(_frame->depth, _index + 1u);
+        D_INTERNAL_OPTION_ENV_MAKE_ID(_frame->depth,
+                                      _index + 1u);
     const struct dj_option_result found =
-        d_option_env_find_scope(_env, name, strlen(name));
+        d_option_env_find_scope(_env,
+                                name,
+                                strlen(name));
 
     return ( (found.is_ok) &&
              (found.payload.value == id) ) ? id : D_OPTION_ENV_GLOBAL;
@@ -942,9 +973,11 @@ d_internal_option_env_same(
         return 0;
     }
 
-    for (; (*_a != '\0') &&
+    for (;
+         ( (*_a != '\0') &&
            (d_internal_option_env_upper(*_a) ==
-            d_internal_option_env_upper(*_b)); ++_a, ++_b)
+            d_internal_option_env_upper(*_b)) );
+         ++_a, ++_b)
     {
     }
 
@@ -971,11 +1004,14 @@ d_internal_option_env_names_any(
         const uint32_t                        var  = d_option_env_var_id(_env,
                                                                          k);
         const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
-                                                                          var);
+                                                                         var);
 
-        if ( (d_internal_option_env_visible(_env, var) != 0) &&
-             ( (d_internal_option_env_same(decl->name, _text) != 0) ||
-               (d_internal_option_env_same(decl->alias, _text) != 0) ) )
+        if ( (d_internal_option_env_visible(_env,
+                                            var) != 0) &&
+             ( (d_internal_option_env_same(decl->name,
+                                           _text) != 0) ||
+               (d_internal_option_env_same(decl->alias,
+                                           _text) != 0) ) )
         {
             return 1;
         }
@@ -1006,15 +1042,18 @@ d_internal_option_env_joined(
         const uint32_t                        var  = d_option_env_var_id(_env,
                                                                          k);
         const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
-                                                                          var);
+                                                                         var);
         const char* const names[2] = { decl->name, decl->alias };
 
         for (uint32_t n = 0u;
-             (d_internal_option_env_visible(_env, var) != 0) && (n < 2u);
+             ( (d_internal_option_env_visible(_env,
+                                              var) != 0) &&
+               (n < 2u) );
              ++n)
         {
             const size_t lead = (names[n] != NULL)
-                ? d_internal_option_env_lead(names[n], _rest) : 0u;
+                ? d_internal_option_env_lead(names[n],
+                                             _rest) : 0u;
 
             if ( (lead != 0u) &&
                  ( (d_internal_option_env_same(names[n] + lead,
@@ -1050,15 +1089,18 @@ d_internal_option_env_scope_clashes(
         const uint32_t                        var  = d_option_env_var_id(_env,
                                                                          k);
         const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
-                                                                          var);
+                                                                         var);
         const char* const names[2] = { decl->name, decl->alias };
 
         for (uint32_t n = 0u;
-             (d_internal_option_env_visible(_env, var) != 0) && (n < 2u);
+             ( (d_internal_option_env_visible(_env,
+                                              var) != 0) &&
+               (n < 2u) );
              ++n)
         {
             const size_t lead = (names[n] != NULL)
-                ? d_internal_option_env_lead(names[n], _scope) : 0u;
+                ? d_internal_option_env_lead(names[n],
+                                             _scope) : 0u;
 
             // SCOPE_VAR against a variable named scope_var
             if ( (lead != 0u) &&
@@ -1075,21 +1117,29 @@ d_internal_option_env_scope_clashes(
         for (uint32_t i = 0u; i < f->scope_count; ++i)
         {
             const size_t lead =
-                (d_internal_option_env_scope_seen(_env, f, i) !=
+                (d_internal_option_env_scope_seen(_env,
+                                                  f,
+                                                  i) !=
                  D_OPTION_ENV_GLOBAL)
-                    ? d_internal_option_env_lead(f->scopes[i], _scope) : 0u;
+                    ? d_internal_option_env_lead(f->scopes[i],
+                                                 _scope) : 0u;
 
             // SCOPE_REST_VAR: scope_rest's VAR against scope's REST_VAR
             for (uint32_t k = 0u;
-                 (lead != 0u) && (k < d_option_env_var_count(_env));
+                 ( (lead != 0u) &&
+                   (k < d_option_env_var_count(_env)) );
                  ++k)
             {
-                const uint32_t var = d_option_env_var_id(_env, k);
+                const uint32_t var = d_option_env_var_id(_env,
+                                                         k);
                 const struct dj_option_env_var* const decl =
-                    d_option_env_var_at(_env, var);
+                    d_option_env_var_at(_env,
+                                        var);
 
-                if ( (d_internal_option_env_visible(_env, var) != 0) &&
-                     (d_internal_option_env_joined(_env, f->scopes[i] + lead,
+                if ( (d_internal_option_env_visible(_env,
+                                                    var) != 0) &&
+                     (d_internal_option_env_joined(_env,
+                                                   f->scopes[i] + lead,
                                                    decl) != 0) )
                 {
                     return 1;
@@ -1117,9 +1167,12 @@ d_internal_option_env_import_clash(
     {
         for (uint32_t i = 0u; i < f->scope_count; ++i)
         {
-            if ( (d_internal_option_env_scope_seen(_env, f, i) !=
+            if ( (d_internal_option_env_scope_seen(_env,
+                                                   f,
+                                                   i) !=
                   D_OPTION_ENV_GLOBAL) &&
-                 (d_internal_option_env_scope_clashes(_env, f->scopes[i]) !=
+                 (d_internal_option_env_scope_clashes(_env,
+                                                      f->scopes[i]) !=
                   0) )
             {
                 return 1;
@@ -1147,7 +1200,10 @@ d_internal_option_env_declares(
 {
     const size_t size = (_name != NULL) ? strlen(_name) : 0u;
 
-    for (uint32_t i = 0u; ( (_name != NULL) && (i < _env->var_count) ); ++i)
+    for (uint32_t i = 0u;
+         ( (_name != NULL) &&
+           (i < _env->var_count) );
+         ++i)
     {
         if ( (d_internal_option_env_equal(_env->vars[i]->name,
                                           _name,
@@ -1184,8 +1240,10 @@ d_option_env_declare(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    if ( (d_internal_option_env_declares(_env, _var->name) != 0) ||
-         (d_internal_option_env_declares(_env, _var->alias) != 0) )
+    if ( (d_internal_option_env_declares(_env,
+                                         _var->name) != 0) ||
+         (d_internal_option_env_declares(_env,
+                                         _var->alias) != 0) )
     {
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
@@ -1237,7 +1295,8 @@ d_option_env_declare_all(
     for (uint32_t i = 0u; i < _count; ++i)
     {
         const struct dj_option_result result =
-            d_option_env_declare(_env, &_schema[i]);
+            d_option_env_declare(_env,
+                                 &_schema[i]);
 
         if (!result.is_ok)
         {
@@ -1248,11 +1307,14 @@ d_option_env_declare_all(
     return d_option_ok(first);
 }
 
-/*
-d_internal_option_env_twice
-  1 when a name or an alias of row _i is a name or an alias of a row before
-it.
-*/
+/**
+ * @brief Whether a row repeats a name an earlier row has.
+ *
+ * @param[in] _env  the frame.
+ * @param[in] _i    the row's index.
+ * @return 1 when a name or an alias of row _i is a name or an alias of a row
+ *         before it, else 0.
+ */
 static int
 d_internal_option_env_twice(
     const struct dj_option_env* _env,
@@ -1271,10 +1333,14 @@ d_internal_option_env_twice(
             const size_t size = (names[k] != NULL) ? strlen(names[k]) : 0u;
 
             if ( (names[k] != NULL) &&
-                 ( (d_internal_option_env_equal(before->name, names[k],
-                                                size, 0) != 0) ||
-                   (d_internal_option_env_equal(before->alias, names[k],
-                                                size, 0) != 0) ) )
+                 ( (d_internal_option_env_equal(before->name,
+                                                names[k],
+                                                size,
+                                                0) != 0) ||
+                   (d_internal_option_env_equal(before->alias,
+                                                names[k],
+                                                size,
+                                                0) != 0) ) )
             {
                 return 1;
             }
@@ -1307,7 +1373,8 @@ d_option_env_verify(
             return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
         }
 
-        if (d_internal_option_env_twice(_env, i) != 0)
+        if (d_internal_option_env_twice(_env,
+                                        i) != 0)
         {
             return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
         }
@@ -1322,7 +1389,8 @@ d_option_env_verify(
 
         for (uint32_t r = 0u; r < s; ++r)
         {
-            if (strcmp(_env->scopes[r], _env->scopes[s]) == 0)
+            if (strcmp(_env->scopes[r],
+                       _env->scopes[s]) == 0)
             {
                 return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
             }
@@ -1377,13 +1445,15 @@ d_option_env_set_scopes(
         return d_option_fail((int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
     }
 #else
+
     (void)before;
     (void)before_count;
 #endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     ++_env->generation;
 
-    return d_option_ok(D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth, 1u));
+    return d_option_ok(D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth,
+                                                     1u));
 }
 
 /*
@@ -1496,7 +1566,8 @@ d_option_env_detach(
     if ( (_env != NULL) &&
          (_env->parent != NULL) )
     {
-        (void)d_option_env_set_parent(_env, NULL);
+        (void)d_option_env_set_parent(_env,
+                                      NULL);
     }
 
     return;
@@ -1580,9 +1651,8 @@ d_option_env_source_name(
     return SOURCE_NAMES[_source];
 }
 
-
 //==============================================================================
-// FINDING
+// 4.  FINDING
 //==============================================================================
 
 /*
@@ -1628,7 +1698,8 @@ d_option_env_var_id(
 
         if (_index >= base)
         {
-            return D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth, _index - base);
+            return D_INTERNAL_OPTION_ENV_MAKE_ID(_env->depth,
+                                                 _index - base);
         }
 
         total = base;
@@ -1648,7 +1719,8 @@ d_option_env_var_index(
 )
 {
     if ( (_env == NULL) ||
-         (d_internal_option_env_decl(_env, _var) == NULL) )
+         (d_internal_option_env_decl(_env,
+                                     _var) == NULL) )
     {
         return D_OPTION_ENV_NONE;
     }
@@ -1672,7 +1744,8 @@ d_option_env_var_at(
     uint32_t                    _var
 )
 {
-    return (_env != NULL) ? d_internal_option_env_decl(_env, _var) : NULL;
+    return (_env != NULL) ? d_internal_option_env_decl(_env,
+                                                       _var) : NULL;
 }
 
 /*
@@ -1685,7 +1758,8 @@ d_option_env_var_frame(
     uint32_t                    _var
 )
 {
-    if (d_option_env_var_at(_env, _var) == NULL)
+    if (d_option_env_var_at(_env,
+                            _var) == NULL)
     {
         return NULL;
     }
@@ -1707,7 +1781,8 @@ d_option_env_scope_name(
 {
     if ( (_env == NULL)                      ||
          (_scope == D_OPTION_ENV_GLOBAL)     ||
-         (d_internal_option_env_scope_ok(_env, _scope) == 0) )
+         (d_internal_option_env_scope_ok(_env,
+                                         _scope) == 0) )
     {
         return NULL;
     }
@@ -1816,7 +1891,9 @@ d_internal_option_env_unqualify(
     if ( (own != 0u)                                    &&
          (*_size > own + 1u)                            &&
          ((*_name)[own] == '.')                         &&
-         (memcmp(*_name, _env->name, own) == 0) )
+         (memcmp(*_name,
+                 _env->name,
+                 own) == 0) )
     {
         *_name += own + 1u;
         *_size -= own + 1u;
@@ -1844,18 +1921,26 @@ d_option_env_resolve(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    d_internal_option_env_unqualify(_env, &_name, &_size);
+    d_internal_option_env_unqualify(_env,
+                                    &_name,
+                                    &_size);
     *_scope = D_OPTION_ENV_GLOBAL;
 
-    const char* const dot = (const char*)memchr(_name, '.', _size);
+    const char* const dot = (const char*)memchr(_name,
+                                                '.',
+                                                _size);
 
     if (dot == NULL)
     {
-        return d_option_env_find(_env, _name, _size);
+        return d_option_env_find(_env,
+                                 _name,
+                                 _size);
     }
 
     const struct dj_option_result scope =
-        d_option_env_find_scope(_env, _name, (size_t)(dot - _name));
+        d_option_env_find_scope(_env,
+                                _name,
+                                (size_t)(dot - _name));
 
     if (!scope.is_ok)
     {
@@ -1889,7 +1974,7 @@ d_internal_option_env_distance(
 )
 {
     const size_t length = strlen(_name);
-    uint32_t     rows[3][D_INTERNAL_OPTION_ENV_NAME_MAX + 2u];
+    uint32_t     rows[3][D_INTERNAL_OPTION_ENV_NAME_MAX + 2u] = { 0 };
 
     if ( (length > D_INTERNAL_OPTION_ENV_NAME_MAX) ||
          (_size > D_INTERNAL_OPTION_ENV_NAME_MAX) )
@@ -1972,7 +2057,9 @@ d_internal_option_env_nearest(
                 : f->vars[i / 2u]->alias;
             const uint32_t    distance =
                 (name != NULL)
-                    ? d_internal_option_env_distance(name, _text, _size)
+                    ? d_internal_option_env_distance(name,
+                                                     _text,
+                                                     _size)
                     : 9u;
 
             if (distance < most)
@@ -2004,7 +2091,9 @@ d_option_env_distance(
         return 9u;
     }
 
-    return d_internal_option_env_distance(_name, _text, _size);
+    return d_internal_option_env_distance(_name,
+                                          _text,
+                                          _size);
 }
 
 /*
@@ -2025,9 +2114,13 @@ d_option_env_suggest(
         return NULL;
     }
 
-    d_internal_option_env_unqualify(_env, &_name, &_size);
+    d_internal_option_env_unqualify(_env,
+                                    &_name,
+                                    &_size);
 
-    const char* const dot = (const char*)memchr(_name, '.', _size);
+    const char* const dot = (const char*)memchr(_name,
+                                                '.',
+                                                _size);
 
     if ( (dot != NULL) &&
          (!d_option_env_find_scope(_env,
@@ -2046,12 +2139,14 @@ d_option_env_suggest(
         _name  = dot + 1;
     }
 
-    return d_internal_option_env_nearest(_env, _name, _size, 0);
+    return d_internal_option_env_nearest(_env,
+                                         _name,
+                                         _size,
+                                         0);
 }
 
-
 //==============================================================================
-// READING
+// 5.  READING
 //==============================================================================
 
 /**
@@ -2076,18 +2171,26 @@ d_internal_option_env_read(
         {
             bool flag = false;
 
-            memcpy(&flag, slot, sizeof(flag));
+            memcpy(&flag,
+                   slot,
+                   sizeof(flag));
             _value->integer = flag ? 1 : 0;
             break;
         }
         case D_OPTION_ENV_KIND_REAL:
-            memcpy(&_value->real, slot, sizeof(_value->real));
+            memcpy(&_value->real,
+                   slot,
+                   sizeof(_value->real));
             break;
         case D_OPTION_ENV_KIND_TEXT:
-            memcpy(&_value->text, slot, sizeof(_value->text));
+            memcpy(&_value->text,
+                   slot,
+                   sizeof(_value->text));
             break;
         default:
-            memcpy(&_value->integer, slot, sizeof(_value->integer));
+            memcpy(&_value->integer,
+                   slot,
+                   sizeof(_value->integer));
             break;
     }
 
@@ -2184,7 +2287,9 @@ d_internal_option_env_in_force(
         {
             const struct dj_option* const cell = &f->set.options[i];
 
-            if ( (d_internal_option_env_bears(cell, _scope, _var) != 0) &&
+            if ( (d_internal_option_env_bears(cell,
+                                              _scope,
+                                              _var) != 0) &&
                  ( (best == NULL) ||
                    (d_internal_option_env_outranks(cell,
                                                    f->depth,
@@ -2289,16 +2394,23 @@ d_option_env_get(
     }
 
     const struct dj_option* const cell =
-        d_internal_option_env_in_force(_env, _scope, _var, &frame);
+        d_internal_option_env_in_force(_env,
+                                       _scope,
+                                       _var,
+                                       &frame);
 
-    d_internal_option_env_default(decl, _value);
+    d_internal_option_env_default(decl,
+                                  _value);
 
     if (cell != NULL)
     {
-        d_internal_option_env_read(frame, cell, _value);
+        d_internal_option_env_read(frame,
+                                   cell,
+                                   _value);
     }
 
-    d_internal_option_env_name_value(decl, _value);
+    d_internal_option_env_name_value(decl,
+                                     _value);
 
     return d_option_ok(_var);
 }
@@ -2314,9 +2426,12 @@ d_option_env_bool(
     uint32_t                    _var
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
-    return ( (d_option_env_get(_env, _scope, _var, &value).is_ok) &&
+    return ( (d_option_env_get(_env,
+                               _scope,
+                               _var,
+                               &value).is_ok) &&
              (value.kind == D_OPTION_ENV_KIND_BOOL)              &&
              (value.integer != 0) );
 }
@@ -2332,9 +2447,12 @@ d_option_env_int(
     uint32_t                    _var
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
-    if ( (!d_option_env_get(_env, _scope, _var, &value).is_ok) ||
+    if ( (!d_option_env_get(_env,
+                            _scope,
+                            _var,
+                            &value).is_ok) ||
          (value.kind == D_OPTION_ENV_KIND_BOOL)               ||
          (value.kind == D_OPTION_ENV_KIND_REAL)               ||
          (value.kind == D_OPTION_ENV_KIND_TEXT) )
@@ -2356,9 +2474,12 @@ d_option_env_real(
     uint32_t                    _var
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
-    return ( (d_option_env_get(_env, _scope, _var, &value).is_ok) &&
+    return ( (d_option_env_get(_env,
+                               _scope,
+                               _var,
+                               &value).is_ok) &&
              (value.kind == D_OPTION_ENV_KIND_REAL) )
                ? value.real
                : 0.0;
@@ -2376,9 +2497,12 @@ d_option_env_text(
     uint32_t                    _var
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
-    return ( (d_option_env_get(_env, _scope, _var, &value).is_ok) &&
+    return ( (d_option_env_get(_env,
+                               _scope,
+                               _var,
+                               &value).is_ok) &&
              ( (value.kind == D_OPTION_ENV_KIND_TEXT)   ||
                (value.kind == D_OPTION_ENV_KIND_CHOICE) ||
                (value.kind == D_OPTION_ENV_KIND_INT) ) )
@@ -2397,9 +2521,12 @@ d_option_env_source(
     uint32_t                    _var
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
-    return d_option_env_get(_env, _scope, _var, &value).is_ok ? value.source
+    return d_option_env_get(_env,
+                            _scope,
+                            _var,
+                            &value).is_ok ? value.source
                                                               : -1;
 }
 
@@ -2416,7 +2543,10 @@ d_option_env_is_bound(
 {
     const struct dj_option_env_var* decl = NULL;
 
-    if (d_internal_option_env_check(_env, _scope, _var, &decl) !=
+    if (d_internal_option_env_check(_env,
+                                    _scope,
+                                    _var,
+                                    &decl) !=
         (int32_t)D_OPTION_STATUS_OK)
     {
         return false;
@@ -2504,8 +2634,12 @@ d_internal_option_env_insert_layer(
     const size_t moved = ( (_count < _capacity) ? _count : (_capacity - 1u) )
                          - at;
 
-    memmove(&_layers[at + 1u], &_layers[at], moved * sizeof(*_layers));
-    memmove(&_cells[at + 1u], &_cells[at], moved * sizeof(*_cells));
+    memmove(&_layers[at + 1u],
+            &_layers[at],
+            moved * sizeof(*_layers));
+    memmove(&_cells[at + 1u],
+            &_cells[at],
+            moved * sizeof(*_cells));
     _layers[at] = *_layer;
     _cells[at]  = _cell;
 
@@ -2531,12 +2665,15 @@ d_option_env_layers(
 )
 {
     const struct dj_option_env_var* decl = NULL;
-    const struct dj_option*         cells[64];
+    const struct dj_option*         cells[64] = { 0 };
     size_t                          count    = 0u;
     const size_t                    capacity = (_capacity < 64u) ? _capacity
                                                                  : 64u;
 
-    if ( (d_internal_option_env_check(_env, _scope, _var, &decl) !=
+    if ( (d_internal_option_env_check(_env,
+                                      _scope,
+                                      _var,
+                                      &decl) !=
           (int32_t)D_OPTION_STATUS_OK) ||
          ( (_layers == NULL) &&
            (_capacity != 0u) ) )
@@ -2549,9 +2686,11 @@ d_option_env_layers(
         for (uint32_t i = 0u; i < f->set.count; ++i)
         {
             const struct dj_option* const cell = &f->set.options[i];
-            struct dj_option_env_layer    layer;
+            struct dj_option_env_layer    layer = { 0 };
 
-            if (d_internal_option_env_bears(cell, _scope, _var) == 0)
+            if (d_internal_option_env_bears(cell,
+                                            _scope,
+                                            _var) == 0)
             {
                 continue;
             }
@@ -2560,11 +2699,19 @@ d_option_env_layers(
             layer.scope = D_INTERNAL_OPTION_ENV_KEY_SCOPE(cell->key);
             layer.shown = 0;
             layer.knob  = NULL;
-            d_internal_option_env_default(decl, &layer.value);
-            d_internal_option_env_read(f, cell, &layer.value);
-            d_internal_option_env_name_value(decl, &layer.value);
-            d_internal_option_env_insert_layer(_layers, count, capacity,
-                                               &layer, cell, cells);
+            d_internal_option_env_default(decl,
+                                          &layer.value);
+            d_internal_option_env_read(f,
+                                       cell,
+                                       &layer.value);
+            d_internal_option_env_name_value(decl,
+                                             &layer.value);
+            d_internal_option_env_insert_layer(_layers,
+                                               count,
+                                               capacity,
+                                               &layer,
+                                               cell,
+                                               cells);
             ++count;
         }
     }
@@ -2572,12 +2719,15 @@ d_option_env_layers(
     // the default, under them all: its declaring frame, and its knob
     if (count < capacity)
     {
-        _layers[count].frame = d_option_env_var_frame(_env, _var);
+        _layers[count].frame = d_option_env_var_frame(_env,
+                                                      _var);
         _layers[count].scope = D_OPTION_ENV_GLOBAL;
         _layers[count].shown = 0;
         _layers[count].knob  = decl->knob;
-        d_internal_option_env_default(decl, &_layers[count].value);
-        d_internal_option_env_name_value(decl, &_layers[count].value);
+        d_internal_option_env_default(decl,
+                                      &_layers[count].value);
+        d_internal_option_env_name_value(decl,
+                                         &_layers[count].value);
     }
 
     ++count;
@@ -2590,9 +2740,8 @@ d_option_env_layers(
     return count;
 }
 
-
 //==============================================================================
-// BINDING BY VALUE
+// 6.  BINDING BY VALUE
 //==============================================================================
 
 /**
@@ -2632,7 +2781,8 @@ d_internal_option_env_accepts(
         // within the range, or named; an unbuilt name's value is refused
         if ( ( (_integer >= _decl->minimum) &&
                (_integer <= _decl->maximum) ) ||
-             (d_internal_option_env_is_named(_decl, _integer) != 0) )
+             (d_internal_option_env_is_named(_decl,
+                                             _integer) != 0) )
         {
             return (int32_t)D_OPTION_STATUS_OK;
         }
@@ -2750,7 +2900,8 @@ d_internal_option_env_admit(
     }
 
     return (_integer != NULL)
-               ? d_internal_option_env_accepts(*_decl, *_integer)
+               ? d_internal_option_env_accepts(*_decl,
+                                               *_integer)
                : (int32_t)D_OPTION_STATUS_OK;
 }
 
@@ -2778,10 +2929,13 @@ d_internal_option_env_store(
 )
 {
     const struct dj_option_env_var* const decl = _decl;
-    const uint64_t key  = D_INTERNAL_OPTION_ENV_KEY(_scope, _source, _var);
+    const uint64_t key  = D_INTERNAL_OPTION_ENV_KEY(_scope,
+                                                    _source,
+                                                    _var);
     const uint32_t size = d_internal_option_env_size(decl->kind);
 
-    if (!d_option_set_contains(&_env->set, key))
+    if (!d_option_set_contains(&_env->set,
+                               key))
     {
         struct dj_option_result added =
             d_option_set_add(&_env->set,
@@ -2812,9 +2966,9 @@ d_internal_option_env_store(
     }
 
     const struct dj_option_result written = d_option_set_set(&_env->set,
-                                                              key,
-                                                              _bytes,
-                                                              (size_t)size);
+                                                             key,
+                                                             _bytes,
+                                                             (size_t)size);
 
     if (!written.is_ok)
     {
@@ -2853,7 +3007,11 @@ d_internal_option_env_bind(
                              ? ((*(const bool*)_bytes) ? 1 : 0)
                              : 0;
     const int32_t status = d_internal_option_env_admit(
-                               _env, _scope, _var, _source, _kind,
+                               _env,
+                               _scope,
+                               _var,
+                               _source,
+                               _kind,
                                (_kind == D_OPTION_ENV_KIND_INT)
                                    ? (const int64_t*)_bytes
                                : (_kind == D_OPTION_ENV_KIND_BOOL)
@@ -2866,7 +3024,11 @@ d_internal_option_env_bind(
         return d_option_fail(status);
     }
 
-    return d_internal_option_env_store(_env, _scope, _var, _source, decl,
+    return d_internal_option_env_store(_env,
+                                       _scope,
+                                       _var,
+                                       _source,
+                                       decl,
                                        _bytes);
 }
 
@@ -3004,21 +3166,34 @@ d_option_env_set_value(
         {
             const bool flag = (_value->integer != 0);
 
-            return d_internal_option_env_bind(_env, _scope, _var, _source,
-                                              D_OPTION_ENV_KIND_BOOL, &flag);
+            return d_internal_option_env_bind(_env,
+                                              _scope,
+                                              _var,
+                                              _source,
+                                              D_OPTION_ENV_KIND_BOOL,
+                                              &flag);
         }
         case D_OPTION_ENV_KIND_REAL:
-            return d_internal_option_env_bind(_env, _scope, _var, _source,
+            return d_internal_option_env_bind(_env,
+                                              _scope,
+                                              _var,
+                                              _source,
                                               D_OPTION_ENV_KIND_REAL,
                                               &_value->real);
         case D_OPTION_ENV_KIND_TEXT:
-            return d_internal_option_env_bind(_env, _scope, _var, _source,
+            return d_internal_option_env_bind(_env,
+                                              _scope,
+                                              _var,
+                                              _source,
                                               D_OPTION_ENV_KIND_TEXT,
                                               &_value->text);
         case D_OPTION_ENV_KIND_INT:
         case D_OPTION_ENV_KIND_CHOICE:
         case D_OPTION_ENV_KIND_FLAGS:
-            return d_internal_option_env_bind_int(_env, _scope, _var, _source,
+            return d_internal_option_env_bind_int(_env,
+                                                  _scope,
+                                                  _var,
+                                                  _source,
                                                   _value->integer);
         default:
             return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH);
@@ -3061,10 +3236,13 @@ d_internal_option_env_text_copy(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    const int32_t status = d_internal_option_env_admit(_env, _scope, _var,
+    const int32_t status = d_internal_option_env_admit(_env,
+                                                       _scope,
+                                                       _var,
                                                        _source,
                                                        D_OPTION_ENV_KIND_TEXT,
-                                                       NULL, &decl);
+                                                       NULL,
+                                                       &decl);
 
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
@@ -3072,7 +3250,9 @@ d_internal_option_env_text_copy(
     }
 
     const char* source = _value;
-    char* const room   = d_internal_option_env_alloc(_env, _size, &source);
+    char* const room   = d_internal_option_env_alloc(_env,
+                                                     _size,
+                                                     &source);
 
     if ( (room == NULL) ||
          ( (_size != 0u) &&
@@ -3083,12 +3263,18 @@ d_internal_option_env_text_copy(
 
     if (_size != 0u)
     {
-        memmove(room, source, _size);
+        memmove(room,
+                source,
+                _size);
     }
 
     room[_size] = '\0';
 
-    return d_internal_option_env_store(_env, _scope, _var, _source, decl,
+    return d_internal_option_env_store(_env,
+                                       _scope,
+                                       _var,
+                                       _source,
+                                       decl,
                                        &room);
 }
 
@@ -3185,7 +3371,9 @@ d_option_env_unset_from(
     }
 
     if (d_option_set_remove(&_env->set,
-                            D_INTERNAL_OPTION_ENV_KEY(_scope, _source, _var))
+                            D_INTERNAL_OPTION_ENV_KEY(_scope,
+                                                      _source,
+                                                      _var))
             .is_ok)
     {
         ++_env->generation;
@@ -3194,9 +3382,8 @@ d_option_env_unset_from(
     return d_option_ok(_var);
 }
 
-
 //==============================================================================
-// READING TEXT
+// 7.  READING TEXT
 //==============================================================================
 
 /**
@@ -3219,14 +3406,20 @@ d_internal_option_env_read_bool(
 
     for (size_t i = 0u; i < sizeof(YES) / sizeof(YES[0]); ++i)
     {
-        if (d_internal_option_env_equal(YES[i], _text, _size, 1) != 0)
+        if (d_internal_option_env_equal(YES[i],
+                                        _text,
+                                        _size,
+                                        1) != 0)
         {
             *_value = true;
 
             return 1;
         }
 
-        if (d_internal_option_env_equal(NO[i], _text, _size, 1) != 0)
+        if (d_internal_option_env_equal(NO[i],
+                                        _text,
+                                        _size,
+                                        1) != 0)
         {
             *_value = false;
 
@@ -3351,7 +3544,7 @@ d_internal_option_env_read_real(
     double*     _value
 )
 {
-    char                buffer[D_INTERNAL_OPTION_ENV_SCRATCH];
+    char                buffer[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
     const struct lconv* locale = localeconv();
     const char*         point  = ( (locale != NULL)                &&
                                    (locale->decimal_point != NULL) &&
@@ -3377,9 +3570,18 @@ d_internal_option_env_read_real(
     }
 
     const int special =
-        (d_internal_option_env_equal("inf", body, body_size, 1) != 0)      ||
-        (d_internal_option_env_equal("infinity", body, body_size, 1) != 0) ||
-        (d_internal_option_env_equal("nan", body, body_size, 1) != 0);
+        ( (d_internal_option_env_equal("inf",
+                                       body,
+                                       body_size,
+                                       1) != 0) ||
+          (d_internal_option_env_equal("infinity",
+                                       body,
+                                       body_size,
+                                       1) != 0) ||
+          (d_internal_option_env_equal("nan",
+                                       body,
+                                       body_size,
+                                       1) != 0) );
 
     for (size_t i = 0u; i < _size; ++i)
     {
@@ -3387,9 +3589,12 @@ d_internal_option_env_read_real(
 
         // C's alphabet, or a special word as a whole
         if ( (special == 0) &&
-             (!( ((c >= '0') && (c <= '9')) ||
-                 (c == '+') || (c == '-')   ||
-                 (c == '.') || (c == 'e')   ||
+             (!( ( (c >= '0') &&
+                   (c <= '9') ) ||
+                 (c == '+') ||
+                 (c == '-') ||
+                 (c == '.') ||
+                 (c == 'e') ||
                  (c == 'E') )) )
         {
             return 0;
@@ -3402,7 +3607,9 @@ d_internal_option_env_read_real(
                 return 0;
             }
 
-            memcpy(buffer + at, point, point_size);
+            memcpy(buffer + at,
+                   point,
+                   point_size);
             at += point_size;
         }
         else
@@ -3418,7 +3625,8 @@ d_internal_option_env_read_real(
 
     errno = 0;
 
-    const double value = strtod(buffer, &end);
+    const double value = strtod(buffer,
+                                &end);
     const int    range = ( (errno == ERANGE) &&
                            ( (value == HUGE_VAL) ||
                              (value == -HUGE_VAL) ) );
@@ -3509,7 +3717,9 @@ d_internal_option_env_read_choice(
         return (int32_t)D_OPTION_STATUS_POLICY_REJECTED;
     }
 
-    return (d_internal_option_env_read_int(_text, _size, _value) != 0)
+    return (d_internal_option_env_read_int(_text,
+                                           _size,
+                                           _value) != 0)
                ? (int32_t)D_OPTION_STATUS_OK
                : (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
 }
@@ -3549,7 +3759,9 @@ d_internal_option_env_read_term(
         return (int32_t)D_OPTION_STATUS_POLICY_REJECTED;
     }
 
-    return (d_internal_option_env_read_int(_text, _size, _bits) != 0)
+    return (d_internal_option_env_read_int(_text,
+                                           _size,
+                                           _bits) != 0)
                ? (int32_t)D_OPTION_STATUS_OK
                : (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
 }
@@ -3587,7 +3799,9 @@ d_internal_option_env_read_flags(
          ( (_text[0] == '+') ||
            (_text[0] == '-') ) )
     {
-        value = d_option_env_int(_env, _scope, _var);
+        value = d_option_env_int(_env,
+                                 _scope,
+                                 _var);
     }
 
     while (at < _size)
@@ -3625,8 +3839,10 @@ d_internal_option_env_read_flags(
 
         const int32_t status = (at == start)
             ? (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT
-            : d_internal_option_env_read_term(_decl, _text + start,
-                                              at - start, &bits);
+            : d_internal_option_env_read_term(_decl,
+                                              _text + start,
+                                              at - start,
+                                              &bits);
 
         if (status != (int32_t)D_OPTION_STATUS_OK)
         {
@@ -3671,37 +3887,50 @@ d_internal_option_env_parse(
     size_t                                size   = _size;
     int32_t                               status = 0;
     bool                                  flag   = false;
-    struct dj_option_env_value            parsed;
+    struct dj_option_env_value            parsed = { 0 };
 
-    d_internal_option_env_trim(&text, &size);
-    d_internal_option_env_default(decl, &parsed);
+    d_internal_option_env_trim(&text,
+                               &size);
+    d_internal_option_env_default(decl,
+                                  &parsed);
 
     switch (decl->kind)
     {
         case D_OPTION_ENV_KIND_BOOL:
-            status = (d_internal_option_env_read_bool(text, size, &flag) != 0)
+            status = (d_internal_option_env_read_bool(text,
+                                                      size,
+                                                      &flag) != 0)
                          ? (int32_t)D_OPTION_STATUS_OK
                          : (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
             parsed.integer = flag ? 1 : 0;
             break;
         case D_OPTION_ENV_KIND_INT:
             // a number, or one of the int's named values by its name
-            status = d_internal_option_env_read_choice(decl, text, size,
+            status = d_internal_option_env_read_choice(decl,
+                                                       text,
+                                                       size,
                                                        &parsed.integer);
             break;
         case D_OPTION_ENV_KIND_REAL:
-            status = (d_internal_option_env_read_real(text, size,
+            status = (d_internal_option_env_read_real(text,
+                                                      size,
                                                       &parsed.real) != 0)
                          ? (int32_t)D_OPTION_STATUS_OK
                          : (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
             break;
         case D_OPTION_ENV_KIND_CHOICE:
-            status = d_internal_option_env_read_choice(decl, text, size,
+            status = d_internal_option_env_read_choice(decl,
+                                                       text,
+                                                       size,
                                                        &parsed.integer);
             break;
         default:
-            status = d_internal_option_env_read_flags(_env, _scope, _var,
-                                                      decl, text, size,
+            status = d_internal_option_env_read_flags(_env,
+                                                      _scope,
+                                                      _var,
+                                                      decl,
+                                                      text,
+                                                      size,
                                                       &parsed.integer);
             break;
     }
@@ -3735,20 +3964,32 @@ d_internal_option_env_assign(
 {
     const struct dj_option_env_var* const decl = d_option_env_var_at(_env,
                                                                      _var);
-    struct dj_option_env_value            value;
-    int32_t                               status;
+    struct dj_option_env_value            value = { 0 };
 
     if (decl->kind == D_OPTION_ENV_KIND_TEXT)
     {
-        return d_internal_option_env_text_copy(_env, _scope, _var, _value,
-                                               _size, _source);
+        return d_internal_option_env_text_copy(_env,
+                                               _scope,
+                                               _var,
+                                               _value,
+                                               _size,
+                                               _source);
     }
 
-    status = d_internal_option_env_parse(_env, _scope, _var, decl, _value,
-                                         _size, &value);
+    int32_t status = d_internal_option_env_parse(_env,
+                                                 _scope,
+                                                 _var,
+                                                 decl,
+                                                 _value,
+                                                 _size,
+                                                 &value);
 
     return (status == (int32_t)D_OPTION_STATUS_OK)
-               ? d_option_env_set_value(_env, _scope, _var, _source, &value)
+               ? d_option_env_set_value(_env,
+                                        _scope,
+                                        _var,
+                                        _source,
+                                        &value)
                : d_option_fail(status);
 }
 
@@ -3778,7 +4019,10 @@ d_option_env_assign_from(
     }
 
     const struct dj_option_result found =
-        d_option_env_resolve(_env, _name, _name_size, &scope);
+        d_option_env_resolve(_env,
+                             _name,
+                             _name_size,
+                             &scope);
 
     if (!found.is_ok)
     {
@@ -3814,9 +4058,8 @@ d_option_env_assign(
                                     D_OPTION_ENV_SOURCE_PROGRAM);
 }
 
-
 //==============================================================================
-// STATEMENTS AND SCRIPTS
+// 8.  STATEMENTS AND SCRIPTS
 //==============================================================================
 
 /**
@@ -3862,7 +4105,9 @@ d_internal_option_env_escape(
     const char digits[5] = { '0', 'x', _text[*_at + 1u], _text[*_at + 2u],
                              '\0' };
 
-    if (d_internal_option_env_read_int(digits, 4u, &code) == 0)
+    if (d_internal_option_env_read_int(digits,
+                                       4u,
+                                       &code) == 0)
     {
         return 0;
     }
@@ -3899,7 +4144,10 @@ d_internal_option_env_unescape(
         // an escape: one character, or \xHH
         if ( (c == '\\') &&
              ( (++i == _size) ||
-               (d_internal_option_env_escape(_text, _size, &i, &c) == 0) ) )
+               (d_internal_option_env_escape(_text,
+                                             _size,
+                                             &i,
+                                             &c) == 0) ) )
         {
             return 0;
         }
@@ -3947,8 +4195,13 @@ d_internal_option_env_quoted(
     {
         const struct dj_option_env_var* admitted = NULL;
         const int32_t status = d_internal_option_env_admit(
-                                   _env, _scope, _var, _source,
-                                   D_OPTION_ENV_KIND_TEXT, NULL, &admitted);
+                                   _env,
+                                   _scope,
+                                   _var,
+                                   _source,
+                                   D_OPTION_ENV_KIND_TEXT,
+                                   NULL,
+                                   &admitted);
 
         if (status != (int32_t)D_OPTION_STATUS_OK)
         {
@@ -3956,7 +4209,9 @@ d_internal_option_env_quoted(
         }
 
         const char* source = _text;
-        char* const room   = d_internal_option_env_alloc(_env, _size, &source);
+        char* const room   = d_internal_option_env_alloc(_env,
+                                                         _size,
+                                                         &source);
 
         if ( (room == NULL) ||
              ( (_size != 0u) &&
@@ -3978,11 +4233,15 @@ d_internal_option_env_quoted(
 
         room[length] = '\0';
 
-        return d_internal_option_env_store(_env, _scope, _var, _source,
-                                           admitted, &room);
+        return d_internal_option_env_store(_env,
+                                           _scope,
+                                           _var,
+                                           _source,
+                                           admitted,
+                                           &room);
     }
 
-    char scratch[D_INTERNAL_OPTION_ENV_SCRATCH];
+    char scratch[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
 
     if ( (_size > sizeof(scratch)) ||
          (d_internal_option_env_unescape(_text,
@@ -3993,7 +4252,11 @@ d_internal_option_env_quoted(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    return d_internal_option_env_assign(_env, _scope, _var, scratch, length,
+    return d_internal_option_env_assign(_env,
+                                        _scope,
+                                        _var,
+                                        scratch,
+                                        length,
                                         _source);
 }
 
@@ -4029,15 +4292,23 @@ d_internal_option_env_act(
     {
         if (_unset != 0)
         {
-            return d_option_env_unset_from(_env, _scope, _var, _source);
+            return d_option_env_unset_from(_env,
+                                           _scope,
+                                           _var,
+                                           _source);
         }
 
         const bool yes = true;
 
-        return (d_option_env_var_at(_env, _var)->kind ==
+        return (d_option_env_var_at(_env,
+                                    _var)->kind ==
                 D_OPTION_ENV_KIND_BOOL)
-                   ? d_internal_option_env_bind(_env, _scope, _var, _source,
-                                                D_OPTION_ENV_KIND_BOOL, &yes)
+                   ? d_internal_option_env_bind(_env,
+                                                _scope,
+                                                _var,
+                                                _source,
+                                                D_OPTION_ENV_KIND_BOOL,
+                                                &yes)
                    : d_option_fail(
                          (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
@@ -4058,8 +4329,12 @@ d_internal_option_env_act(
     if ( (at == _size) ||
          (_text[at] != '"') )
     {
-        return d_internal_option_env_assign(_env, _scope, _var, _text + at,
-                                            _size - at, _source);
+        return d_internal_option_env_assign(_env,
+                                            _scope,
+                                            _var,
+                                            _text + at,
+                                            _size - at,
+                                            _source);
     }
 
     size_t close = at + 1u;
@@ -4075,8 +4350,12 @@ d_internal_option_env_act(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    return d_internal_option_env_quoted(_env, _scope, _var, _text + at + 1u,
-                                        close - at - 1u, _source);
+    return d_internal_option_env_quoted(_env,
+                                        _scope,
+                                        _var,
+                                        _text + at + 1u,
+                                        close - at - 1u,
+                                        _source);
 }
 
 /**
@@ -4098,16 +4377,16 @@ d_internal_option_env_statement(
 {
     const char* text  = _text;
     size_t      size  = _size;
-    size_t      at    = 0u;
     uint32_t    scope = D_OPTION_ENV_GLOBAL;
 
-    d_internal_option_env_trim(&text, &size);
+    d_internal_option_env_trim(&text,
+                               &size);
 
     const int unset = ( (size > 0u) &&
                         (text[0] == '-') ) ? 1 : 0;
 
     // the name: an identifier, with an optional "frame." and "scope."
-    at = (size_t)unset;
+    size_t at = (size_t)unset;
 
     while ( (at < size) &&
             ( (d_internal_option_env_is_name_char(text[at]) != 0) ||
@@ -4135,8 +4414,14 @@ d_internal_option_env_statement(
                    : var;
     }
 
-    return d_internal_option_env_act(_env, text, size, at, unset, scope,
-                                     var.payload.value, _source);
+    return d_internal_option_env_act(_env,
+                                     text,
+                                     size,
+                                     at,
+                                     unset,
+                                     scope,
+                                     var.payload.value,
+                                     _source);
 }
 
 /*
@@ -4273,17 +4558,22 @@ d_option_env_load_from(
     {
         const size_t start = at;
 
-        at = d_option_env_statement_end(_script, at);
+        at = d_option_env_statement_end(_script,
+                                        at);
 
         const char* text = _script + start;
         size_t      size = at - start;
 
-        d_internal_option_env_trim(&text, &size);
+        d_internal_option_env_trim(&text,
+                                   &size);
 
         if (size > 0u)
         {
             const struct dj_option_result result =
-                d_internal_option_env_statement(_env, text, size, _source);
+                d_internal_option_env_statement(_env,
+                                                text,
+                                                size,
+                                                _source);
 
             if (!result.is_ok)
             {
@@ -4364,7 +4654,9 @@ d_internal_option_env_key(
         return 0;
     }
 
-    memcpy(_key, _prefix, length);
+    memcpy(_key,
+           _prefix,
+           length);
 
     for (size_t c = 0u; c + 1u < scope; ++c)
     {
@@ -4405,7 +4697,6 @@ d_internal_option_env_ask(
 {
     fn_option_env_getenv reader  = D_CFG_OPTION_ENV_GETENV;
     void*                context = NULL;
-    int32_t              read;
 
     for (const struct dj_option_env* f = _env; f != NULL; f = f->parent)
     {
@@ -4419,8 +4710,11 @@ d_internal_option_env_ask(
     }
 
     *_length = 0u;
-    read     = reader(context, _key, _value,
-                      (size_t)D_CFG_OPTION_ENV_VALUE_MAX, _length);
+    int32_t read = reader(context,
+                          _key,
+                          _value,
+                          (size_t)D_CFG_OPTION_ENV_VALUE_MAX,
+                          _length);
 
     if ( (read == 1) &&
          (*_length >= (size_t)D_CFG_OPTION_ENV_VALUE_MAX) )
@@ -4450,7 +4744,10 @@ d_option_env_getenv_c(
 )
 {
     size_t length = 0u;
-    int    status = d_getenv_copy(_name, NULL, 0u, &length);
+    int    status = d_getenv_copy(_name,
+                                  NULL,
+                                  0u,
+                                  &length);
 
     (void)_context;
 
@@ -4458,7 +4755,10 @@ d_option_env_getenv_c(
          (_value != NULL)    &&
          (length < _size) )
     {
-        status = d_getenv_copy(_name, _value, _size, &length);
+        status = d_getenv_copy(_name,
+                               _value,
+                               _size,
+                               &length);
     }
 
     if (_length != NULL)
@@ -4515,7 +4815,7 @@ d_option_env_reason_of(
 )
 {
     const struct dj_option_env_var* decl = NULL;
-    struct dj_option_env_value      value;
+    struct dj_option_env_value      value = { 0 };
 
     switch (_status)
     {
@@ -4539,7 +4839,10 @@ d_option_env_reason_of(
     }
 
     if ( (d_internal_option_env_source_ok(_source) == 0) ||
-         (d_internal_option_env_check(_env, _scope, _var, &decl) !=
+         (d_internal_option_env_check(_env,
+                                      _scope,
+                                      _var,
+                                      &decl) !=
           (int32_t)D_OPTION_STATUS_OK) ||
          ( (_value == NULL) &&
            (_size != 0u) ) )
@@ -4568,9 +4871,13 @@ d_option_env_reason_of(
 
     // an int read whole was refused by its range; otherwise by its reader
     return ( (decl->kind == D_OPTION_ENV_KIND_INT) &&
-             (d_internal_option_env_parse(_env, _scope, _var, decl,
+             (d_internal_option_env_parse(_env,
+                                          _scope,
+                                          _var,
+                                          decl,
                                           (_value != NULL) ? _value : "",
-                                          _size, &value) ==
+                                          _size,
+                                          &value) ==
               (int32_t)D_OPTION_STATUS_OK) )
                ? (int32_t)D_OPTION_ENV_REASON_RANGE
                : (int32_t)D_OPTION_ENV_REASON_TEXT;
@@ -4593,6 +4900,11 @@ static const char* const REASON_NAMES[] =
     "no such djin"
 };
 
+/*
+d_option_env_reason_name
+  A table indexed by the reason, so a reason and its name cannot drift apart in
+a switch; a number outside the table reads as "?".
+*/
 const char*
 d_option_env_reason_name(
     int32_t _reason
@@ -4620,7 +4932,10 @@ d_option_env_refuses(
     const struct dj_option_env_var* decl = NULL;
 
     if ( (d_internal_option_env_source_ok(_source) == 0) ||
-         (d_internal_option_env_check(_env, _scope, _var, &decl) !=
+         (d_internal_option_env_check(_env,
+                                      _scope,
+                                      _var,
+                                      &decl) !=
           (int32_t)D_OPTION_STATUS_OK) )
     {
         return -1;
@@ -4629,12 +4944,17 @@ d_option_env_refuses(
     return ((decl->refused & D_OPTION_ENV_REFUSES(_source)) != 0u) ? 1 : 0;
 }
 
-/*
-d_internal_option_env_setting
-  A variable's full name as the registry resolves it: a djin's frame - one
-with a name and a parent - before it and a dot; a root's, or a lone
-frame's, alone. Cut to fit, always NUL-terminated.
-*/
+/**
+ * @brief A variable's full name as the registry resolves it.
+ *
+ * @param[in]  _env       the frame that declares it.
+ * @param[in]  _name      the variable's name.
+ * @param[out] _buffer    the full name, cut to fit and NUL-terminated.
+ * @param[in]  _capacity  the buffer's room, in bytes.
+ *
+ * A djin's frame - one with a name and a parent - puts its name and a dot
+ * before it; a root's, or a lone frame's, stands alone.
+ */
 static void
 d_internal_option_env_setting(
     const struct dj_option_env* _env,
@@ -4647,8 +4967,11 @@ d_internal_option_env_setting(
                             (_env->name != NULL) &&
                             (_env->name[0] != '\0') );
 
-    (void)snprintf(_buffer, _capacity, qualified ? "%s.%s" : "%s%s",
-                   qualified ? _env->name : "", _name);
+    (void)snprintf(_buffer,
+                   _capacity,
+                   qualified ? "%s.%s" : "%s%s",
+                   qualified ? _env->name : "",
+                   _name);
 
     return;
 }
@@ -4694,9 +5017,10 @@ d_internal_option_env_import_refused(
 )
 {
     const struct dj_option_env_var* const decl =
-        d_option_env_var_at(_import->env, _var);
-    char                        name[D_INTERNAL_OPTION_ENV_SCRATCH];
-    struct dj_option_env_report report;
+        d_option_env_var_at(_import->env,
+                            _var);
+    char                        name[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
+    struct dj_option_env_report report = { 0 };
 
     if (_import->failure.is_ok)
     {
@@ -4708,9 +5032,14 @@ d_internal_option_env_import_refused(
         return;
     }
 
-    (void)snprintf(name, sizeof(name), (_scope != NULL) ? "%s.%s" : "%s%s",
-                   (_scope != NULL) ? _scope : "", decl->name);
-    d_internal_option_env_setting(_import->env, name, _import->setting,
+    (void)snprintf(name,
+                   sizeof(name),
+                   (_scope != NULL) ? "%s.%s" : "%s%s",
+                   (_scope != NULL) ? _scope : "",
+                   decl->name);
+    d_internal_option_env_setting(_import->env,
+                                  name,
+                                  _import->setting,
                                   sizeof(_import->setting));
     report.size     = (uint32_t)sizeof(report);
     report.source   = D_OPTION_ENV_SOURCE_ENVIRONMENT;
@@ -4721,11 +5050,15 @@ d_internal_option_env_import_refused(
     report.scope    = _scope_id;
     report.var      = _var;
     report.result   = _result;
-    report.reason   = d_option_env_reason_of(_import->env, _scope_id, _var,
+    report.reason   = d_option_env_reason_of(_import->env,
+                                             _scope_id,
+                                             _var,
                                              D_OPTION_ENV_SOURCE_ENVIRONMENT,
-                                             _value, _size,
+                                             _value,
+                                             _size,
                                              _result.payload.error);
-    _import->report(_import->context, &report);
+    _import->report(_import->context,
+                    &report);
 
     return;
 }
@@ -4748,24 +5081,33 @@ d_internal_option_env_import_one(
 )
 {
     const struct dj_option_env_var* const decl =
-        d_option_env_var_at(_import->env, _var);
+        d_option_env_var_at(_import->env,
+                            _var);
     size_t  length = 0u;
     int32_t read   = 0;
-    char    size[48];
+    char    size[48] = { 0 };
 
-    if (d_internal_option_env_key(_import->prefix, _scope, decl->name,
+    if (d_internal_option_env_key(_import->prefix,
+                                  _scope,
+                                  decl->name,
                                   _import->key) != 0)
     {
-        read = d_internal_option_env_ask(_import->env, _import->key,
-                                         _import->value, &length);
+        read = d_internal_option_env_ask(_import->env,
+                                         _import->key,
+                                         _import->value,
+                                         &length);
     }
 
     if ( (read == 0) &&
-         (d_internal_option_env_key(_import->prefix, _scope, decl->alias,
+         (d_internal_option_env_key(_import->prefix,
+                                    _scope,
+                                    decl->alias,
                                     _import->key) != 0) )
     {
-        read = d_internal_option_env_ask(_import->env, _import->key,
-                                         _import->value, &length);
+        read = d_internal_option_env_ask(_import->env,
+                                         _import->key,
+                                         _import->value,
+                                         &length);
     }
 
     if (read == 0)
@@ -4776,18 +5118,28 @@ d_internal_option_env_import_one(
     // too long to hold: refused whole, and said by its length
     if (read < 0)
     {
-        (void)snprintf(size, sizeof(size), "(%lu bytes)",
+        (void)snprintf(size,
+                       sizeof(size),
+                       "(%lu bytes)",
                        (unsigned long)length);
         d_internal_option_env_import_refused(
-            _import, _scope, _scope_id, _var, size, strlen(size),
+            _import,
+            _scope,
+            _scope_id,
+            _var,
+            size,
+            strlen(size),
             d_option_fail((int32_t)D_OPTION_STATUS_CAPACITY));
 
         return;
     }
 
     const struct dj_option_result result =
-        d_internal_option_env_assign(_import->env, _scope_id, _var,
-                                     _import->value, length,
+        d_internal_option_env_assign(_import->env,
+                                     _scope_id,
+                                     _var,
+                                     _import->value,
+                                     length,
                                      D_OPTION_ENV_SOURCE_ENVIRONMENT);
 
     if (result.is_ok)
@@ -4797,8 +5149,13 @@ d_internal_option_env_import_one(
         return;
     }
 
-    d_internal_option_env_import_refused(_import, _scope, _scope_id, _var,
-                                         _import->value, length, result);
+    d_internal_option_env_import_refused(_import,
+                                         _scope,
+                                         _scope_id,
+                                         _var,
+                                         _import->value,
+                                         length,
+                                         result);
 
     return;
 }
@@ -4819,8 +5176,7 @@ d_option_env_import_each(
     void*                 _context
 )
 {
-    struct dj_internal_option_env_import import;
-    uint32_t                             k;
+    struct dj_internal_option_env_import import = { 0 };
 
     if (_env == NULL)
     {
@@ -4834,14 +5190,18 @@ d_option_env_import_each(
     import.count   = 0u;
     import.failure = d_option_ok(0u);
 
-    for (k = 0u; k < d_option_env_var_count(_env); ++k)
+    for (uint32_t k = 0u; k < d_option_env_var_count(_env); ++k)
     {
-        const uint32_t var = d_option_env_var_id(_env, k);
+        const uint32_t var = d_option_env_var_id(_env,
+                                                 k);
 
-        if (d_internal_option_env_visible(_env, var) != 0)
+        if (d_internal_option_env_visible(_env,
+                                          var) != 0)
         {
-            d_internal_option_env_import_one(&import, NULL,
-                                             D_OPTION_ENV_GLOBAL, var);
+            d_internal_option_env_import_one(&import,
+                                             NULL,
+                                             D_OPTION_ENV_GLOBAL,
+                                             var);
         }
     }
 
@@ -4850,20 +5210,25 @@ d_option_env_import_each(
     {
         for (uint32_t i = 0u; i < f->scope_count; ++i)
         {
-            const uint32_t scope = d_internal_option_env_scope_seen(_env, f,
+            const uint32_t scope = d_internal_option_env_scope_seen(_env,
+                                                                    f,
                                                                     i);
 
-            for (k = 0u;
-                 (scope != D_OPTION_ENV_GLOBAL) &&
-                 (k < d_option_env_var_count(_env));
+            for (uint32_t k = 0u;
+                 ( (scope != D_OPTION_ENV_GLOBAL) &&
+                   (k < d_option_env_var_count(_env)) );
                  ++k)
             {
-                const uint32_t var = d_option_env_var_id(_env, k);
+                const uint32_t var = d_option_env_var_id(_env,
+                                                         k);
 
-                if (d_internal_option_env_visible(_env, var) != 0)
+                if (d_internal_option_env_visible(_env,
+                                                  var) != 0)
                 {
-                    d_internal_option_env_import_one(&import, f->scopes[i],
-                                                     scope, var);
+                    d_internal_option_env_import_one(&import,
+                                                     f->scopes[i],
+                                                     scope,
+                                                     var);
                 }
             }
         }
@@ -4884,14 +5249,14 @@ d_option_env_import(
     const char*           _prefix
 )
 {
-    return d_option_env_import_each(_env, _prefix,
+    return d_option_env_import_each(_env,
+                                    _prefix,
                                     D_INTERNAL_OPTION_ENV_STOCK_REPORT,
                                     NULL);
 }
 
-
 //==============================================================================
-// WRITING TEXT
+// 9.  WRITING TEXT
 //==============================================================================
 
 /**
@@ -4938,7 +5303,7 @@ d_internal_option_env_decimal(
     int64_t _value
 )
 {
-    char     digits[24];
+    char     digits[24] = { 0 };
     size_t   count     = 0u;
     size_t   length    = 0u;
     uint64_t magnitude = (_value < 0) ? ((uint64_t)0u - (uint64_t)_value)
@@ -5031,17 +5396,22 @@ d_internal_option_env_format_flags(
 
     for (int first = 1; left != 0; first = 0)
     {
-        const int32_t best = d_internal_option_env_widest(_decl, left);
+        const int32_t best = d_internal_option_env_widest(_decl,
+                                                          left);
 
         if (first == 0)
         {
-            d_internal_option_env_append(_buffer, _capacity, _length, "|", 1u);
+            d_internal_option_env_append(_buffer,
+                                         _capacity,
+                                         _length,
+                                         "|",
+                                         1u);
         }
 
         // bits no name covers, as one number
         if (best < 0)
         {
-            char   digits[20];
+            char   digits[20] = { 0 };
             size_t count = 0u;
 
             for (uint64_t rest = (uint64_t)left; rest != 0u; rest >>= 4)
@@ -5049,18 +5419,27 @@ d_internal_option_env_format_flags(
                 digits[count++] = HEX[rest & 0x0Fu];
             }
 
-            d_internal_option_env_append(_buffer, _capacity, _length, "0x", 2u);
+            d_internal_option_env_append(_buffer,
+                                         _capacity,
+                                         _length,
+                                         "0x",
+                                         2u);
 
             while (count > 0u)
             {
-                d_internal_option_env_append(_buffer, _capacity, _length,
-                                             &digits[--count], 1u);
+                d_internal_option_env_append(_buffer,
+                                             _capacity,
+                                             _length,
+                                             &digits[--count],
+                                             1u);
             }
 
             return;
         }
 
-        d_internal_option_env_append(_buffer, _capacity, _length,
+        d_internal_option_env_append(_buffer,
+                                     _capacity,
+                                     _length,
                                      _decl->names[best].name,
                                      strlen(_decl->names[best].name));
         left &= ~_decl->names[best].value;
@@ -5078,7 +5457,10 @@ d_internal_option_env_format_flags(
             }
         }
 
-        d_internal_option_env_append(_buffer, _capacity, _length, zero,
+        d_internal_option_env_append(_buffer,
+                                     _capacity,
+                                     _length,
+                                     zero,
                                      strlen(zero));
     }
 
@@ -5105,7 +5487,7 @@ d_internal_option_env_format_real(
     size_t* _length
 )
 {
-    char                number[64];
+    char                number[64] = { 0 };
     const struct lconv* locale = localeconv();
     const char*         point  = ( (locale != NULL)                &&
                                    (locale->decimal_point != NULL) &&
@@ -5114,17 +5496,21 @@ d_internal_option_env_format_real(
                                      : ".";
     const size_t        point_size = strlen(point);
     int                 written    = -1;
-    int                 digits;
     size_t              i          = 0u;
 
     // 15 digits read back most doubles; 17 reads back every one
-    for (digits = 15; digits <= 17; ++digits)
+    for (int digits = 15; digits <= 17; ++digits)
     {
-        written = snprintf(number, sizeof(number), "%.*g", digits, _real);
+        written = snprintf(number,
+                           sizeof(number),
+                           "%.*g",
+                           digits,
+                           _real);
 
         if ( (written < 0) ||
              ((size_t)written >= sizeof(number)) ||
-             (strtod(number, NULL) == _real) )
+             (strtod(number,
+                     NULL) == _real) )
         {
             break;
         }
@@ -5139,15 +5525,24 @@ d_internal_option_env_format_real(
     while (i < (size_t)written)
     {
         // the locale's point, written as C's
-        if (strncmp(number + i, point, point_size) == 0)
+        if (strncmp(number + i,
+                    point,
+                    point_size) == 0)
         {
-            d_internal_option_env_append(_buffer, _capacity, _length, ".", 1u);
+            d_internal_option_env_append(_buffer,
+                                         _capacity,
+                                         _length,
+                                         ".",
+                                         1u);
             i += point_size;
         }
         else
         {
-            d_internal_option_env_append(_buffer, _capacity, _length,
-                                         number + i, 1u);
+            d_internal_option_env_append(_buffer,
+                                         _capacity,
+                                         _length,
+                                         number + i,
+                                         1u);
             ++i;
         }
     }
@@ -5172,9 +5567,11 @@ d_internal_option_env_needs_quotes(
 {
     const size_t size = _size;
 
-    if ( (size == 0u)                                                 ||
-         (_text[0] == ' ')         || (_text[0] == '\t')              ||
-         (_text[size - 1u] == ' ') || (_text[size - 1u] == '\t') )
+    if ( (size == 0u) ||
+         (_text[0] == ' ') ||
+         (_text[0] == '\t') ||
+         (_text[size - 1u] == ' ') ||
+         (_text[size - 1u] == '\t') )
     {
         return 1;
     }
@@ -5183,8 +5580,12 @@ d_internal_option_env_needs_quotes(
     {
         const unsigned char c = (unsigned char)_text[i];
 
-        if ( (c == ';') || (c == '#') || (c == '"') || (c == '\\') ||
-             (c < 0x20u) || (c == 0x7Fu) )
+        if ( (c == ';') ||
+             (c == '#') ||
+             (c == '"') ||
+             (c == '\\') ||
+             (c < 0x20u) ||
+             (c == 0x7Fu) )
         {
             return 1;
         }
@@ -5214,7 +5615,11 @@ d_internal_option_env_append_quoted(
 {
     static const char hex[] = "0123456789ABCDEF";
 
-    d_internal_option_env_append(_buffer, _capacity, _length, "\"", 1u);
+    d_internal_option_env_append(_buffer,
+                                 _capacity,
+                                 _length,
+                                 "\"",
+                                 1u);
 
     for (const char* at = _text; at < _text + _size; ++at)
     {
@@ -5230,7 +5635,8 @@ d_internal_option_env_append_quoted(
             case '\r': escape[1] = 'r';  break;
             case '\t': escape[1] = 't';  break;
             default:
-                if ( (c < 0x20u) || (c == 0x7Fu) )
+                if ( (c < 0x20u) ||
+                     (c == 0x7Fu) )
                 {
                     escape[1] = 'x';
                     escape[2] = hex[c >> 4];
@@ -5246,11 +5652,18 @@ d_internal_option_env_append_quoted(
                 break;
         }
 
-        d_internal_option_env_append(_buffer, _capacity, _length, escape,
+        d_internal_option_env_append(_buffer,
+                                     _capacity,
+                                     _length,
+                                     escape,
                                      size);
     }
 
-    d_internal_option_env_append(_buffer, _capacity, _length, "\"", 1u);
+    d_internal_option_env_append(_buffer,
+                                 _capacity,
+                                 _length,
+                                 "\"",
+                                 1u);
 
     return;
 }
@@ -5283,7 +5696,7 @@ d_internal_option_env_format_value(
 {
     const struct dj_option_env_var* const decl  = _decl;
     const struct dj_option_env_value      value = *_value;
-    char                                  number[24];
+    char                                  number[24] = { 0 };
     size_t                                length = 0u;
     size_t                                size   = 0u;
 
@@ -5293,10 +5706,14 @@ d_internal_option_env_format_value(
         size = (_text_size == (size_t)-1) ? strlen(value.text) : _text_size;
 
         if ( (_quoted != 0) &&
-             (d_internal_option_env_needs_quotes(value.text, size) != 0) )
+             (d_internal_option_env_needs_quotes(value.text,
+                                                 size) != 0) )
         {
-            d_internal_option_env_append_quoted(_buffer, _capacity, &length,
-                                                value.text, size);
+            d_internal_option_env_append_quoted(_buffer,
+                                                _capacity,
+                                                &length,
+                                                value.text,
+                                                size);
 
             if (_capacity != 0u)
             {
@@ -5311,43 +5728,61 @@ d_internal_option_env_format_value(
     switch (value.kind)
     {
         case D_OPTION_ENV_KIND_BOOL:
-            d_internal_option_env_append(_buffer, _capacity, &length,
+            d_internal_option_env_append(_buffer,
+                                         _capacity,
+                                         &length,
                                          (value.integer != 0) ? "true"
                                                               : "false",
                                          (value.integer != 0) ? 4u : 5u);
             break;
         case D_OPTION_ENV_KIND_REAL:
-            if (d_internal_option_env_format_real(value.real, _buffer,
-                                                  _capacity, &length) == 0)
+            if (d_internal_option_env_format_real(value.real,
+                                                  _buffer,
+                                                  _capacity,
+                                                  &length) == 0)
             {
                 return (size_t)-1;
             }
+
             break;
         case D_OPTION_ENV_KIND_TEXT:
             if (value.text != NULL)
             {
-                d_internal_option_env_append(_buffer, _capacity, &length,
-                                             value.text, size);
+                d_internal_option_env_append(_buffer,
+                                             _capacity,
+                                             &length,
+                                             value.text,
+                                             size);
             }
 
             break;
         case D_OPTION_ENV_KIND_FLAGS:
-            d_internal_option_env_format_flags(decl, value.integer, _buffer,
-                                               _capacity, &length);
+            d_internal_option_env_format_flags(decl,
+                                               value.integer,
+                                               _buffer,
+                                               _capacity,
+                                               &length);
             break;
         default:
             // INT and CHOICE: the value's name where it has one, else its
             // number
             if (value.text != NULL)
             {
-                d_internal_option_env_append(_buffer, _capacity, &length,
-                                             value.text, strlen(value.text));
+                d_internal_option_env_append(_buffer,
+                                             _capacity,
+                                             &length,
+                                             value.text,
+                                             strlen(value.text));
             }
             else
             {
                 d_internal_option_env_append(
-                    _buffer, _capacity, &length, number,
-                    d_internal_option_env_decimal(number, value.integer));
+                    _buffer,
+                    _capacity,
+                    &length,
+                    number,
+                    d_internal_option_env_decimal(number,
+                                                  value.integer));
             }
 
             break;
@@ -5374,18 +5809,25 @@ d_option_env_format(
     size_t                      _capacity
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
     if ( ( (_buffer == NULL) &&
            (_capacity != 0u) ) ||
-         (!d_option_env_get(_env, _scope, _var, &value).is_ok) )
+         (!d_option_env_get(_env,
+                            _scope,
+                            _var,
+                            &value).is_ok) )
     {
         return (size_t)-1;
     }
 
-    return d_internal_option_env_format_value(d_option_env_var_at(_env, _var),
-                                              &value, (size_t)-1, 0,
-                                              _buffer, _capacity);
+    return d_internal_option_env_format_value(d_option_env_var_at(_env,
+                                                                  _var),
+                                              &value,
+                                              (size_t)-1,
+                                              0,
+                                              _buffer,
+                                              _capacity);
 }
 
 /*
@@ -5401,26 +5843,39 @@ d_option_env_format_quoted(
     size_t                      _capacity
 )
 {
-    struct dj_option_env_value value;
+    struct dj_option_env_value value = { 0 };
 
     if ( ( (_buffer == NULL) &&
            (_capacity != 0u) ) ||
-         (!d_option_env_get(_env, _scope, _var, &value).is_ok) )
+         (!d_option_env_get(_env,
+                            _scope,
+                            _var,
+                            &value).is_ok) )
     {
         return (size_t)-1;
     }
 
-    return d_internal_option_env_format_value(d_option_env_var_at(_env, _var),
-                                              &value, (size_t)-1, 1,
-                                              _buffer, _capacity);
+    return d_internal_option_env_format_value(d_option_env_var_at(_env,
+                                                                  _var),
+                                              &value,
+                                              (size_t)-1,
+                                              1,
+                                              _buffer,
+                                              _capacity);
 }
 
-
-/*
-d_internal_option_env_checked
-  A check's record, filled as far as the caller's size reaches; nothing for
-a null record or one too small for its first members.
-*/
+/**
+ * @brief Fills a check's record as far as the caller's size reaches.
+ *
+ * @param[out] _checked  the record; its size member says how far.
+ * @param[in]  _env      the frame checked.
+ * @param[in]  _scope    the scope.
+ * @param[in]  _var      the variable.
+ * @param[in]  _reason   the check's reason.
+ *
+ * Nothing is written for a null record, or one too small for its first
+ * members.
+ */
 static void
 d_internal_option_env_checked(
     struct dj_option_env_checked* _checked,
@@ -5442,6 +5897,83 @@ d_internal_option_env_checked(
     _checked->var    = _var;
 
     return;
+}
+
+/**
+ * @brief The value a check reads, and whether the row admits it from the
+ *        source: the row's default, then the text read as the row's kind.
+ *
+ * @param[in]  _env         the frame.
+ * @param[in]  _scope       the scope the name resolved to.
+ * @param[in]  _var         the variable's id.
+ * @param[in]  _source      the source the value would come from.
+ * @param[in]  _value       the text; null for none.
+ * @param[in]  _value_size  its length in bytes.
+ * @param[out] _decl        the variable's row, as admitting it found it.
+ * @param[out] _out         the value read.
+ * @return OK, or the status reading or admitting the value failed with.
+ *
+ * Text is taken as it is and every other kind read, as binding it would. An
+ * integral kind's value is offered to the row's rules as an int, and a
+ * bool's too, for a row that lacks its true.
+ */
+static int32_t
+d_internal_option_env_check_read(
+    const struct dj_option_env*      _env,
+    uint32_t                         _scope,
+    uint32_t                         _var,
+    int32_t                          _source,
+    const char*                      _value,
+    size_t                           _value_size,
+    const struct dj_option_env_var** _decl,
+    struct dj_option_env_value*      _out
+)
+{
+    const struct dj_option_env_var* decl   = d_option_env_var_at(_env,
+                                                                 _var);
+    int32_t                         status = (int32_t)D_OPTION_STATUS_OK;
+
+    d_internal_option_env_default(decl,
+                                  _out);
+
+    // text is the value as it stands; every other kind is read
+    if (decl->kind == D_OPTION_ENV_KIND_TEXT)
+    {
+        _out->text = (_value != NULL) ? _value : "";
+    }
+    else
+    {
+        status = d_internal_option_env_parse(_env,
+                                             _scope,
+                                             _var,
+                                             decl,
+                                             (_value != NULL) ? _value : "",
+                                             _value_size,
+                                             _out);
+    }
+
+    // the row's rules, for the value read
+    if (status == (int32_t)D_OPTION_STATUS_OK)
+    {
+        const bool integral = ( (decl->kind == D_OPTION_ENV_KIND_INT)    ||
+                                (decl->kind == D_OPTION_ENV_KIND_CHOICE) ||
+                                (decl->kind == D_OPTION_ENV_KIND_FLAGS) );
+        const bool offered  = ( (integral) ||
+                                (decl->kind == D_OPTION_ENV_KIND_BOOL) );
+
+        status = d_internal_option_env_admit(
+                     _env,
+                     _scope,
+                     _var,
+                     _source,
+                     integral ? D_OPTION_ENV_KIND_INT : decl->kind,
+                     offered ? &_out->integer : NULL,
+                     &decl);
+    }
+
+    *_decl = decl;
+
+    return status;
 }
 
 /*
@@ -5467,70 +5999,48 @@ d_option_env_check_from(
     const struct dj_option_env_var* decl   = NULL;
     uint32_t                        scope  = D_OPTION_ENV_GLOBAL;
     int32_t                         status = (int32_t)D_OPTION_STATUS_OK;
-    struct dj_option_env_value      value;
-    struct dj_option_result         found;
-
-    if (_capacity != 0u)
-    {
-        if (_buffer == NULL)
-        {
-            status = (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
-        }
-        else
-        {
-            _buffer[0] = '\0';
-        }
-    }
+    struct dj_option_env_value      value  = { 0 };
 
     if ( (_env == NULL)  ||
          (_name == NULL) ||
          ( (_value == NULL) &&
            (_value_size != 0u) ) ||
+         ( (_buffer == NULL) &&
+           (_capacity != 0u) ) ||
          (d_internal_option_env_source_ok(_source) == 0) )
     {
         status = (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
     }
 
+    // an empty answer until one is written
+    if ( (_buffer != NULL) &&
+         (_capacity != 0u) )
+    {
+        _buffer[0] = '\0';
+    }
+
     // the name addressed this frame, found or not, once the arguments hold
     const bool addressed = (status == (int32_t)D_OPTION_STATUS_OK);
 
-    found  = addressed
-                 ? d_option_env_resolve(_env, _name, _name_size, &scope)
-                 : d_option_fail(status);
+    struct dj_option_result found = addressed
+                                        ? d_option_env_resolve(_env,
+                                                               _name,
+                                                               _name_size,
+                                                               &scope)
+                                        : d_option_fail(status);
     status = found.is_ok ? status : found.payload.error;
 
+    // the value the text gives, read as the row's kind and admitted
     if (status == (int32_t)D_OPTION_STATUS_OK)
     {
-        decl = d_option_env_var_at(_env, found.payload.value);
-        d_internal_option_env_default(decl, &value);
-
-        if (decl->kind == D_OPTION_ENV_KIND_TEXT)
-        {
-            value.text = (_value != NULL) ? _value : "";
-        }
-        else
-        {
-            status = d_internal_option_env_parse(_env, scope,
-                                                 found.payload.value, decl,
-                                                 (_value != NULL) ? _value
-                                                                  : "",
-                                                 _value_size, &value);
-        }
-    }
-
-    if (status == (int32_t)D_OPTION_STATUS_OK)
-    {
-        const bool integral = ( (decl->kind == D_OPTION_ENV_KIND_INT)    ||
-                                (decl->kind == D_OPTION_ENV_KIND_CHOICE) ||
-                                (decl->kind == D_OPTION_ENV_KIND_FLAGS) );
-        // a bool's value is offered too, for a row that lacks its true
-        const bool offered  = ( integral ||
-                                (decl->kind == D_OPTION_ENV_KIND_BOOL) );
-
-        status = d_internal_option_env_admit(
-                     _env, scope, found.payload.value, _source,
-                     integral ? D_OPTION_ENV_KIND_INT : decl->kind,
-                     offered ? &value.integer : NULL, &decl);
+        status = d_internal_option_env_check_read(_env,
+                                                  scope,
+                                                  found.payload.value,
+                                                  _source,
+                                                  _value,
+                                                  _value_size,
+                                                  &decl,
+                                                  &value);
     }
 
     if (_result != NULL)
@@ -5540,28 +6050,39 @@ d_option_env_check_from(
                        : d_option_fail(status);
     }
 
-    d_internal_option_env_checked(_checked, addressed ? _env : NULL, scope,
-                                  found.is_ok ? found.payload.value
-                                              : D_OPTION_ENV_NONE,
-                                  d_option_env_reason_of(
-                                      _env, scope,
-                                      found.is_ok ? found.payload.value
-                                                  : D_OPTION_ENV_NONE,
-                                      _source, _value, _value_size, status));
+    const uint32_t var = found.is_ok ? found.payload.value
+                                     : D_OPTION_ENV_NONE;
+
+    d_internal_option_env_checked(_checked,
+                                  addressed ? _env : NULL,
+                                  scope,
+                                  var,
+                                  d_option_env_reason_of(_env,
+                                                         scope,
+                                                         var,
+                                                         _source,
+                                                         _value,
+                                                         _value_size,
+                                                         status));
 
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return (size_t)-1;
     }
 
-    d_internal_option_env_name_value(decl, &value);
+    d_internal_option_env_name_value(decl,
+                                     &value);
 
-    return d_internal_option_env_format_value(decl, &value, _value_size, 1,
-                                              _buffer, _capacity);
+    return d_internal_option_env_format_value(decl,
+                                              &value,
+                                              _value_size,
+                                              1,
+                                              _buffer,
+                                              _capacity);
 }
 
 //==============================================================================
-// READING ON A HOT PATH
+// 10.  READING ON A HOT PATH
 //==============================================================================
 
 /*
@@ -5588,9 +6109,14 @@ d_option_env_cached(
     if ( (_cache->filled == 0) ||
          (_cache->generation != generation) )
     {
-        if (!d_option_env_get(_env, _scope, _var, &_cache->value).is_ok)
+        if (!d_option_env_get(_env,
+                              _scope,
+                              _var,
+                              &_cache->value).is_ok)
         {
-            memset(&_cache->value, 0, sizeof(_cache->value));
+            memset(&_cache->value,
+                   0,
+                   sizeof(_cache->value));
         }
 
         _cache->generation = generation;
@@ -5599,6 +6125,5 @@ d_option_env_cached(
 
     return &_cache->value;
 }
-
 
 #endif  // RE_STD_HAS_INT64

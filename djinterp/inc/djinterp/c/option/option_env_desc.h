@@ -18,11 +18,26 @@
 * nothing of desc, and a program that never describes a frame links none of
 * this.
 *
+* HOW TO USE
+* ----------
+*   Include option_env_desc.h to describe a frame: d_option_env_describe writes
+* its settings into a desc sink, D_OPTION_ENV_DESC_* adding layers, what each
+* accepts and each scope's settings; d_option_env_describer is the same as a
+* fact describer for d_desc_run.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/c/option/option_env_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -30,18 +45,24 @@ TABLE OF CONTENTS
 =================
 1.  DESCRIBING A FRAME
     ------------------
-    1.  D_OPTION_ENV_DESC_*
-    2.  d_option_env_describe
-    3.  d_option_env_describer
+    1.  Flags and limits
+         1.  D_OPTION_ENV_DESC_LAYERS
+         2.  D_OPTION_ENV_DESC_ACCEPTS
+         3.  D_OPTION_ENV_DESC_SCOPES
+         4.  D_OPTION_ENV_DESC_ALL
+         5.  D_OPTION_ENV_DESC_LAYERS_MAX
+    2.  The describers
+         1.  d_option_env_describe
+         2.  d_option_env_describer
 */
 
 #ifndef DJINTERP_C_OPTION_ENV_DESC_H
 #define DJINTERP_C_OPTION_ENV_DESC_H 1
 
 // djinterp
-#include "../djinterp.h"         // framework root
-#include "../desc/desc.h"        // struct dj_desc_sink, the facts
-#include "./option_env.h"        // struct dj_option_env
+#include "../djinterp.h"   // framework root
+#include "../desc/desc.h"  // struct dj_desc_sink, the facts
+#include "./option_env.h"  // struct dj_option_env
 
 
 #if RE_STD_HAS_INT64
@@ -53,24 +74,41 @@ D_EXTERN_C_BEGIN
 // 1.  DESCRIBING A FRAME
 //==============================================================================
 
-// 1.1
-// D_OPTION_ENV_DESC_*
-//   constants: what d_option_env_describe adds to each setting's facts,
-// joined by '|'; 0 for the facts alone.
-#define D_OPTION_ENV_DESC_LAYERS   0x1u  // every binding that bears on it,
-                                         // in force first, the default last
-#define D_OPTION_ENV_DESC_ACCEPTS  0x2u  // an int's range, a choice's or
-                                         // flags' names, those not built
-#define D_OPTION_ENV_DESC_SCOPES   0x4u  // each scope's settings in force,
-                                         // under the scope's name
+
+// 1.1    Flags and limits
+//------------------------------------------------------------------------------
+// 1.1.1
+// D_OPTION_ENV_DESC_LAYERS
+//   constant: a flag of d_option_env_describe's, joined by '|' with the
+// others: every binding that bears on a setting, in force first, the default
+// last.
+#define D_OPTION_ENV_DESC_LAYERS   0x1u
+
+// 1.1.2
+// D_OPTION_ENV_DESC_ACCEPTS
+//   constant: a flag: what a setting accepts - an int's range, a choice's or
+// flags' names, and those not built.
+#define D_OPTION_ENV_DESC_ACCEPTS  0x2u
+
+// 1.1.3
+// D_OPTION_ENV_DESC_SCOPES
+//   constant: a flag: each scope's settings in force, under the scope's name.
+#define D_OPTION_ENV_DESC_SCOPES   0x4u
+
+// 1.1.4
+// D_OPTION_ENV_DESC_ALL
+//   constant: every flag; 0 asks for a setting's facts alone.
 #define D_OPTION_ENV_DESC_ALL      0x7u
 
-// 1.2
+// 1.1.5
 // D_OPTION_ENV_DESC_LAYERS_MAX
 //   constant: the layers a setting lists at most, D_OPTION_ENV_DESC_LAYERS
 // asked; the default's is the last kept.
 #define D_OPTION_ENV_DESC_LAYERS_MAX  16u
 
+// 1.2    The describers
+//------------------------------------------------------------------------------
+// 1.2.1
 /**
  * @brief Writes a frame's settings into a sink, a level a setting: name,
  *        kind, the value in force, its source, its default, the default's
@@ -88,10 +126,14 @@ D_EXTERN_C_BEGIN
  * @return 0 when every fact was given; 1 when the sink stopped; -1 for a
  *         null argument.
  */
-int d_option_env_describe(const struct dj_option_env* _env,
-                          struct dj_desc_sink*        _sink,
-                          uint32_t                    _flags);
+int
+d_option_env_describe(
+    const struct dj_option_env* _env,
+    struct dj_desc_sink*        _sink,
+    uint32_t                    _flags
+);
 
+// 1.2.2
 /**
  * @brief d_option_env_describe with no flags, as a fact describer: its
  *        object the frame, for d_desc_run and d_desc_write_with.
@@ -100,8 +142,11 @@ int d_option_env_describe(const struct dj_option_env* _env,
  * @param[in,out] _sink    the sink.
  * @return as d_option_env_describe.
  */
-int d_option_env_describer(const void*          _object,
-                           struct dj_desc_sink* _sink);
+int
+d_option_env_describer(
+    const void*          _object,
+    struct dj_desc_sink* _sink
+);
 
 
 D_EXTERN_C_END

@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -35,7 +35,9 @@
 //   macro: one check: counts it, and prints the expression and line when it
 // fails.
 #define D_TESTS_REGISTRY_CHECK(expr)                                           \
-    d_tests_registry_check(((expr) ? 1 : 0), #expr, __LINE__)
+    d_tests_registry_check(((expr) ? 1 : 0),                                   \
+                           #expr,                                              \
+                           __LINE__)
 
 // D_TESTS_REGISTRY_STATUS
 //   macro: a result's status: 0 when it is ok.
@@ -48,7 +50,9 @@ static unsigned long d_tests_registry_failures;
 // the root's program-wide variable
 static const struct dj_option_env_var D_TESTS_ROOT_SCHEMA[] =
 {
-    D_OPTION_ENV_BOOL("color", 0, "whether output may be colored")
+    D_OPTION_ENV_BOOL("color",
+                      0,
+                      "whether output may be colored")
 };
 
 // the printer djin's schema and scopes
@@ -60,9 +64,18 @@ static const struct dj_option_env_name D_TESTS_STYLES[] =
 
 static const struct dj_option_env_var D_TESTS_PRINTER_SCHEMA[] =
 {
-    D_OPTION_ENV_CHOICE("style", D_TESTS_STYLES, 0, "the preset"),
-    D_OPTION_ENV_INT_RANGE("key_width", 0, 0, 200, "the key column"),
-    D_OPTION_ENV_TEXT("title", "report", "the title")
+    D_OPTION_ENV_CHOICE("style",
+                        D_TESTS_STYLES,
+                        0,
+                        "the preset"),
+    D_OPTION_ENV_INT_RANGE("key_width",
+                           0,
+                           0,
+                           200,
+                           "the key column"),
+    D_OPTION_ENV_TEXT("title",
+                      "report",
+                      "the title")
 };
 
 static const char* const D_TESTS_PRINTER_SCOPES[] = { "language", "compiler" };
@@ -73,17 +86,33 @@ static const char* const D_TESTS_ROOT_SCOPES[] = { "net" };
 // the logger djin's schema
 static const struct dj_option_env_var D_TESTS_LOGGER_SCHEMA[] =
 {
-    D_OPTION_ENV_INT_RANGE("level", 2, 0, 5, "the least level written"),
-    D_OPTION_ENV_BOOL("json", 0, "whether records are written as JSON")
+    D_OPTION_ENV_INT_RANGE("level",
+                           2,
+                           0,
+                           5,
+                           "the least level written"),
+    D_OPTION_ENV_BOOL("json",
+                      0,
+                      "whether records are written as JSON")
 };
 
-D_OPTION_ENV_DECLARE(dj_tests_djin_storage, 32, 8, 256);
-D_OPTION_ENV_DECLARE(dj_tests_machine_storage, 16, 0, 64);
+D_OPTION_ENV_DECLARE(dj_tests_djin_storage,
+                     32,
+                     8,
+                     256);
+D_OPTION_ENV_DECLARE(dj_tests_machine_storage,
+                     16,
+                     0,
+                     64);
 
-/*
-d_tests_registry_check
-  Counts one check, and reports it when it failed.
-*/
+/**
+ * @brief Counts one check, and reports it when it failed.
+ *
+ * @param[in] _ok          the check's outcome.
+ * @param[in] _expression  the expression checked, as written.
+ * @param[in] _line        its line.
+ * @return whether it held.
+ */
 static bool
 d_tests_registry_check(
     int         _ok,
@@ -97,16 +126,20 @@ d_tests_registry_check(
     if (_ok == 0)
     {
         ++d_tests_registry_failures;
-        printf("    FAILED line %d: %s\n", _line, _expression);
+        printf("    FAILED line %d: %s\n",
+               _line,
+               _expression);
     }
 
     return (_ok != 0);
 }
 
-/*
-d_tests_registry_setenv
-  Sets one variable of the process's environment, on any platform.
-*/
+/**
+ * @brief Sets one variable of the process's environment, on any platform.
+ *
+ * @param[in] _name   the variable.
+ * @param[in] _value  its value.
+ */
 static void
 d_tests_registry_setenv(
     const char* _name,
@@ -114,19 +147,27 @@ d_tests_registry_setenv(
 )
 {
 #if defined(_WIN32)
-    (void)_putenv_s(_name, _value);
+    (void)_putenv_s(_name,
+                    _value);
 #else
-    (void)setenv(_name, _value, 1);
+    (void)setenv(_name,
+                 _value,
+                 1);
 #endif
 
     return;
 }
 
-/*
-d_tests_registry_make
-  A registry of the harness's own: the root's variable, and the two djins,
-each its schema declared and registered.
-*/
+/**
+ * @brief A registry of the harness's own: the root's variable and the two
+ *        djins, each its schema declared and registered.
+ *
+ * @param[out]    _registry         the registry.
+ * @param[out]    _printer          the printer djin.
+ * @param[in,out] _printer_storage  its storage.
+ * @param[out]    _logger           the logger djin.
+ * @param[in,out] _logger_storage   its storage.
+ */
 static void
 d_tests_registry_make(
     struct dj_option_env_registry* _registry,
@@ -136,25 +177,39 @@ d_tests_registry_make(
     struct dj_tests_djin_storage*  _logger_storage
 )
 {
-    (void)d_option_env_registry_init(_registry, "tests");
+    (void)d_option_env_registry_init(_registry,
+                                     "tests");
     (void)d_option_env_declare_all(d_option_env_registry_frame(_registry),
                                    D_TESTS_ROOT_SCHEMA,
                                    1u);
-    (void)D_OPTION_ENV_VIEW(_printer, *_printer_storage);
-    (void)d_option_env_set_name(_printer, "printer");
-    (void)D_OPTION_ENV_VIEW(_logger, *_logger_storage);
-    (void)d_option_env_set_name(_logger, "logger");
-    (void)d_option_env_registry_add(_registry, _printer);
-    (void)d_option_env_registry_add(_registry, _logger);
-    (void)d_option_env_declare_all(_printer, D_TESTS_PRINTER_SCHEMA, 3u);
-    (void)d_option_env_set_scopes(_printer, D_TESTS_PRINTER_SCOPES, 2u);
-    (void)d_option_env_declare_all(_logger, D_TESTS_LOGGER_SCHEMA, 2u);
+    (void)D_OPTION_ENV_VIEW(_printer,
+                            *_printer_storage);
+    (void)d_option_env_set_name(_printer,
+                                "printer");
+    (void)D_OPTION_ENV_VIEW(_logger,
+                            *_logger_storage);
+    (void)d_option_env_set_name(_logger,
+                                "logger");
+    (void)d_option_env_registry_add(_registry,
+                                    _printer);
+    (void)d_option_env_registry_add(_registry,
+                                    _logger);
+    (void)d_option_env_declare_all(_printer,
+                                   D_TESTS_PRINTER_SCHEMA,
+                                   3u);
+    (void)d_option_env_set_scopes(_printer,
+                                  D_TESTS_PRINTER_SCOPES,
+                                  2u);
+    (void)d_option_env_declare_all(_logger,
+                                   D_TESTS_LOGGER_SCHEMA,
+                                   2u);
 
     return;
 }
 
 /*
 d_tests_registry_program
+  The program's registry before anything sets it up.
   Tests the following:
   - the program's registry is there before anything sets it up: its root
     named, its room the knobs', its list empty, its frame usable
@@ -168,7 +223,8 @@ d_tests_registry_program(void)
 
     D_TESTS_REGISTRY_CHECK(program != NULL);
     D_TESTS_REGISTRY_CHECK(program == d_option_env_registry());
-    D_TESTS_REGISTRY_CHECK(strcmp(program->frame.name, "djinterp") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(program->frame.name,
+                                  "djinterp") == 0);
     D_TESTS_REGISTRY_CHECK(program->frame.set.capacity ==
                            D_CFG_OPTION_ENV_REGISTRY_BINDINGS);
     D_TESTS_REGISTRY_CHECK(program->frame.var_capacity ==
@@ -176,15 +232,19 @@ d_tests_registry_program(void)
     D_TESTS_REGISTRY_CHECK(program->frame.text_capacity ==
                            D_CFG_OPTION_ENV_REGISTRY_TEXT);
     D_TESTS_REGISTRY_CHECK(d_option_env_registry_count(program) == 0u);
-    D_TESTS_REGISTRY_CHECK(d_option_env_set_scopes(&program->frame, NULL, 0u)
+    D_TESTS_REGISTRY_CHECK(d_option_env_set_scopes(&program->frame,
+                                                   NULL,
+                                                   0u)
                            .is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_at(program, 0u) == NULL);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_at(program,
+                                                    0u) == NULL);
 
     return;
 }
 
 /*
 d_tests_registry_djins
+  Listing, finding and refusing djins.
   Tests the following:
   - djins listed in order, found by name, their depth 1, the root their
     parent; the root's variable seen from each
@@ -204,39 +264,56 @@ d_tests_registry_djins(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_machine_storage      machine_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_option_env                 other;
-    struct dj_option_env                 machine;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_option_env                 other = { 0 };
+    struct dj_option_env                 machine = { 0 };
 
     printf("  djins\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
 
     D_TESTS_REGISTRY_CHECK(d_option_env_registry_count(&registry) == 2u);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_at(&registry, 1u) == &logger);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_find(&registry, "printer",
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_at(&registry,
+                                                    1u) == &logger);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_find(&registry,
+                                                      "printer",
                                                       7u) == &printer);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_find(&registry, "print", 5u)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_find(&registry,
+                                                      "print",
+                                                      5u)
                            == NULL);
     D_TESTS_REGISTRY_CHECK( (printer.depth == 1u) &&
                             (printer.parent == &registry.frame) );
-    D_TESTS_REGISTRY_CHECK(d_option_env_find(&logger, "color", 5u).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_find(&logger,
+                                             "color",
+                                             5u).is_ok);
 
     // what is refused
-    (void)D_OPTION_ENV_VIEW(&other, other_storage);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry, &other)
+    (void)D_OPTION_ENV_VIEW(&other,
+                            other_storage);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry,
+                                                     &other)
                            .payload.error ==
                            (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
-    (void)d_option_env_set_name(&other, "printer");
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry, &other)
+    (void)d_option_env_set_name(&other,
+                                "printer");
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry,
+                                                     &other)
                            .payload.error ==
                            (int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
-    (void)d_option_env_set_name(&other, "other");
-    (void)D_OPTION_ENV_VIEW(&machine, machine_storage);
-    (void)d_option_env_set_parent(&machine, &other);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry, &other)
+    (void)d_option_env_set_name(&other,
+                                "other");
+    (void)D_OPTION_ENV_VIEW(&machine,
+                            machine_storage);
+    (void)d_option_env_set_parent(&machine,
+                                  &other);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry,
+                                                     &other)
                            .payload.error ==
                            (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry,
@@ -245,28 +322,38 @@ d_tests_registry_djins(void)
                            (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     D_TESTS_REGISTRY_CHECK(other.parent == NULL);
     d_option_env_detach(&machine);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry, &other)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_add(&registry,
+                                                     &other)
                            .payload.value == 2u);
 
     // removed: let go, and the list closes up
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_remove(&registry, &printer)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_remove(&registry,
+                                                        &printer)
                            .payload.value == 0u);
     D_TESTS_REGISTRY_CHECK( (printer.parent == NULL) &&
                             (d_option_env_registry_count(&registry) == 2u) &&
-                            (d_option_env_registry_at(&registry, 0u) ==
+                            (d_option_env_registry_at(&registry,
+                                                      0u) ==
                              &logger) );
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_remove(&registry, &printer)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_remove(&registry,
+                                                        &printer)
                            .payload.error ==
                            (int32_t)D_OPTION_STATUS_KEY_ABSENT);
 
     return;
 }
 
-/*
-d_tests_registry_machine
-  Tests the following:
-  - a machine beneath the printer djin
-*/
+/**
+ * @brief A machine beneath the printer djin.
+ *
+ * @param[in,out] _machine_storage  the machine's storage.
+ * @param[in,out] _printer          the printer djin.
+ * @param[out]    _machine          the machine's frame.
+ * @param[in]     _style            the style the machine binds.
+ *
+ * Tests that a machine's frame beneath a djin reads the djin's bindings
+ * through its own.
+ */
 static void
 d_tests_registry_machine(
     struct dj_tests_machine_storage* _machine_storage,
@@ -276,18 +363,30 @@ d_tests_registry_machine(
 )
 {
     // a machine beneath the printer djin
-    (void)D_OPTION_ENV_VIEW(_machine, *_machine_storage);
-    D_TESTS_REGISTRY_CHECK(d_option_env_set_parent(_machine, _printer).is_ok);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine, 0u, _style),
+    (void)D_OPTION_ENV_VIEW(_machine,
+                            *_machine_storage);
+    D_TESTS_REGISTRY_CHECK(d_option_env_set_parent(_machine,
+                                                   _printer).is_ok);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine,
+                                                    0u,
+                                                    _style),
                                   "json") == 0);
-    (void)d_option_env_put(_machine, "style=text");
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine, 0u, _style),
+    (void)d_option_env_put(_machine,
+                           "style=text");
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine,
+                                                    0u,
+                                                    _style),
                                   "json") == 0);
-    (void)d_option_env_put_from(_machine, "style=text",
+    (void)d_option_env_put_from(_machine,
+                                "style=text",
                                 D_OPTION_ENV_SOURCE_FILE);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine, 0u, _style),
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_machine,
+                                                    0u,
+                                                    _style),
                                   "text") == 0);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_printer, 0u, _style),
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_printer,
+                                                    0u,
+                                                    _style),
                                   "json") == 0);
     d_option_env_detach(_machine);
 
@@ -296,6 +395,7 @@ d_tests_registry_machine(
 
 /*
 d_tests_registry_names
+  Full names: djins, scopes, the root and sources.
   Tests the following:
   - a full name reaches a djin's variable, scoped or not, and the root's;
     the frame a name addresses
@@ -315,53 +415,97 @@ d_tests_registry_names(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_machine_storage      machine_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_option_env                 machine;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_option_env                 machine = { 0 };
     size_t                               offset = 0u;
 
     printf("  settings by full name\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
 
-    const uint32_t style = d_option_env_find(&printer, "style", 5u)
+    const uint32_t style = d_option_env_find(&printer,
+                                             "style",
+                                             5u)
                                .payload.value;
     const uint32_t width = style + 1u;
-    const uint32_t level = d_option_env_find(&logger, "level", 5u)
+    const uint32_t level = d_option_env_find(&logger,
+                                             "level",
+                                             5u)
                                .payload.value;
 
     D_TESTS_REGISTRY_CHECK(d_option_env_registry_target(&registry,
-                                                        "printer.style", 13u)
+                                                        "printer.style",
+                                                        13u)
                            == &printer);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_target(&registry, "color",
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_target(&registry,
+                                                        "color",
                                                         5u)
                            == &registry.frame);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(&registry,
-        "printer.style", 13u, "json", 4u, D_OPTION_ENV_SOURCE_FILE).is_ok);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u, style),
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(
+                               &registry,
+                               "printer.style",
+                               13u,
+                               "json",
+                               4u,
+                               D_OPTION_ENV_SOURCE_FILE).is_ok);
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer,
+                                                    0u,
+                                                    style),
                                   "json") == 0);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(&registry,
-        "printer.compiler.key_width", 26u, "40",
-        2u, D_OPTION_ENV_SOURCE_FILE).is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&printer, (1u << 20) | 2u, width)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(
+                               &registry,
+                               "printer.compiler.key_width",
+                               26u,
+                               "40",
+                               2u,
+                               D_OPTION_ENV_SOURCE_FILE).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&printer,
+                                            (1u << 20) | 2u,
+                                            width)
                            == 40);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(&registry, "color",
-        5u, "yes", 3u, D_OPTION_ENV_SOURCE_PROGRAM).is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger, 0u, 0u));
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(&registry,
-        "logger.levle", 12u, "1", 1u, D_OPTION_ENV_SOURCE_FILE)
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(
+                               &registry,
+                               "color",
+                               5u,
+                               "yes",
+                               3u,
+                               D_OPTION_ENV_SOURCE_PROGRAM).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger,
+                                             0u,
+                                             0u));
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_assign(
+                               &registry,
+                               "logger.levle",
+                               12u,
+                               "1",
+                               1u,
+                               D_OPTION_ENV_SOURCE_FILE)
         .payload.error == (int32_t)D_OPTION_STATUS_KEY_ABSENT);
 
     // the command line, then a file: the command line holds
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(&registry,
-        "logger.level=4", D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(&registry,
-        "logger.level=1", D_OPTION_ENV_SOURCE_FILE).is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u, level) == 4);
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(&registry,
-        "-logger.level", D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u, level) == 1);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(
+                               &registry,
+                               "logger.level=4",
+                               D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(
+                               &registry,
+                               "logger.level=1",
+                               D_OPTION_ENV_SOURCE_FILE).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
+                                            level) == 4);
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(
+                               &registry,
+                               "-logger.level",
+                               D_OPTION_ENV_SOURCE_COMMAND_LINE).is_ok);
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
+                                            level) == 1);
 
     // a script across frames
     const struct dj_option_result done = d_option_env_registry_load(
@@ -375,11 +519,19 @@ d_tests_registry_names(void)
 
     D_TESTS_REGISTRY_CHECK( (done.is_ok) &&
                             (done.payload.value == 4u) );
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u, style + 2u),
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer,
+                                                    0u,
+                                                    style + 2u),
                                   "a; b") == 0);
-    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger, 0u, level + 1u));
-    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&printer, 0u, 0u));
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&printer, (1u << 20) | 1u, width)
+    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger,
+                                             0u,
+                                             level + 1u));
+    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&printer,
+                                              0u,
+                                              0u));
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&printer,
+                                            (1u << 20) | 1u,
+                                            width)
                            == 12);
 
     const struct dj_option_result failed = d_option_env_registry_load(
@@ -390,15 +542,21 @@ d_tests_registry_names(void)
 
     D_TESTS_REGISTRY_CHECK( (!failed.is_ok) &&
                             (offset == 16u) );
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u, level) == 3);
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
+                                            level) == 3);
 
-    d_tests_registry_machine(&machine_storage, &printer, &machine, style);
+    d_tests_registry_machine(&machine_storage,
+                             &printer,
+                             &machine,
+                             style);
 
     return;
 }
 
 /*
 d_tests_registry_environment
+  Importing the root's and the djins' variables.
   Tests the following:
   - the root's variables under the prefix; a djin's under the prefix and its
     name; a root variable set for one djin alone under that djin's prefix
@@ -411,44 +569,68 @@ d_tests_registry_environment(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
 
     printf("  the process environment\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
-    d_tests_registry_setenv("DJREG_COLOR", "on");
-    d_tests_registry_setenv("DJREG_PRINTER_STYLE", "json");
-    d_tests_registry_setenv("DJREG_PRINTER_COLOR", "off");
-    d_tests_registry_setenv("DJREG_LOGGER_LEVEL", "5");
+    d_tests_registry_setenv("DJREG_COLOR",
+                            "on");
+    d_tests_registry_setenv("DJREG_PRINTER_STYLE",
+                            "json");
+    d_tests_registry_setenv("DJREG_PRINTER_COLOR",
+                            "off");
+    d_tests_registry_setenv("DJREG_LOGGER_LEVEL",
+                            "5");
 
     const struct dj_option_result imported =
-        d_option_env_registry_import(&registry, "DJREG_");
+        d_option_env_registry_import(&registry,
+                                     "DJREG_");
 
     D_TESTS_REGISTRY_CHECK( (imported.is_ok) &&
                             (imported.payload.value == 4u) );
-    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger, 0u, 0u));
-    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&printer, 0u, 0u));
-    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer, 0u, 0u) ==
+    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger,
+                                             0u,
+                                             0u));
+    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&printer,
+                                              0u,
+                                              0u));
+    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer,
+                                               0u,
+                                               0u) ==
                            D_OPTION_ENV_SOURCE_ENVIRONMENT);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u,
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
                                             d_option_env_find(&logger,
-                                                              "level", 5u)
+                                                              "level",
+                                                              5u)
                                                 .payload.value) == 5);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u,
-                                      d_option_env_find(&printer, "style",
-                                                        5u).payload.value),
-                                  "json") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(
+                               d_option_env_text(
+                                   &printer,
+                                   0u,
+                                   d_option_env_find(&printer,
+                                                     "style",
+                                                     5u).payload.value),
+                               "json") == 0);
 
     return;
 }
 
-/*
-d_tests_registry_bad_options
-  Tests the following:
-  - not settings, and settings named badly; at stays where it was
-*/
+/**
+ * @brief Command lines that are not settings, and settings named badly.
+ *
+ * @param[in,out] _registry  the registry.
+ * @param[in]     _argv      the arguments.
+ * @param[in]     _argc      how many.
+ *
+ * Tests that each is refused and at stays where it was.
+ */
 static void
 d_tests_registry_bad_options(
     struct dj_option_env_registry* _registry,
@@ -456,57 +638,74 @@ d_tests_registry_bad_options(
     int                            _argc
 )
 {
-    struct dj_option_result result;
-    int                     at = 0;
+    struct dj_option_result result = { 0 };
 
     // not settings, and settings named badly
-    at = 6;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry, _argc,
-                                                             _argv, &at,
+    int at = 6;
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry,
+                                                             _argc,
+                                                             _argv,
+                                                             &at,
                                                              NULL) == 0);
     D_TESTS_REGISTRY_CHECK(at == 6);
     at = 7;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry, _argc,
-                                                             _argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry,
+                                                             _argc,
+                                                             _argv,
+                                                             &at,
                                                              NULL) == 0);
     at = 8;
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_take_option(_registry,
-                                                               _argc, _argv,
-                                                               &at, &result)
+                                                               _argc,
+                                                               _argv,
+                                                               &at,
+                                                               &result)
                              == -1) &&
                             (result.payload.error ==
                              (int32_t)D_OPTION_STATUS_KEY_ABSENT) );
     at = 9;
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_take_option(_registry,
-                                                               _argc, _argv,
-                                                               &at, &result)
+                                                               _argc,
+                                                               _argv,
+                                                               &at,
+                                                               &result)
                              == -1) &&
                             (result.payload.error ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) );
     at = 10;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry, _argc,
-                                                             _argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry,
+                                                             _argc,
+                                                             _argv,
+                                                             &at,
                                                              NULL) == -1);
     D_TESTS_REGISTRY_CHECK(at == 10);
     at = 11;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry, _argc,
-                                                             _argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry,
+                                                             _argc,
+                                                             _argv,
+                                                             &at,
                                                              NULL) == 0);
     at = _argc;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry, _argc,
-                                                             _argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(_registry,
+                                                             _argc,
+                                                             _argv,
+                                                             &at,
                                                              NULL) == 0);
 
     return;
 }
 
-/*
-d_tests_registry_bare_forms
-  Tests the following:
-  - "--NAME" and "--no-NAME" on a TEXT setting are -1, INVALID_ARGUMENT,
-    and bind nothing: the title stays its default (option_env's decision
-    37)
-*/
+/**
+ * @brief "--NAME" and "--no-NAME" on a TEXT setting.
+ *
+ * @param[in,out] _registry  the registry.
+ * @param[in]     _printer   the printer djin.
+ * @param[in]     _argv      the arguments.
+ * @param[in]     _argc      how many.
+ *
+ * Tests that each is -1, INVALID_ARGUMENT, and binds nothing: the title stays
+ * its default (option_env's decision 37).
+ */
 static void
 d_tests_registry_bare_forms(
     struct dj_option_env_registry* _registry,
@@ -515,26 +714,32 @@ d_tests_registry_bare_forms(
     int                            _argc
 )
 {
-    struct dj_option_result result;
+    struct dj_option_result result = { 0 };
     const uint32_t          title =
-        d_option_env_find(_printer, "title", 5u).payload.value;
-    int                     at;
+        d_option_env_find(_printer,
+                          "title",
+                          5u).payload.value;
 
-    for (at = 12; at <= 13; ++at)
+    for (int at = 12; at <= 13; ++at)
     {
         const int start = at;
 
         D_TESTS_REGISTRY_CHECK( (d_option_env_registry_take_option(_registry,
                                                                    _argc,
-                                                                   _argv, &at,
+                                                                   _argv,
+                                                                   &at,
                                                                    &result)
                                  == -1) &&
                                 (result.payload.error ==
                                  (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) );
         D_TESTS_REGISTRY_CHECK(at == start);
-        D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_printer, 0u, title),
+        D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(_printer,
+                                                        0u,
+                                                        title),
                                       "report") == 0);
-        D_TESTS_REGISTRY_CHECK(d_option_env_source(_printer, 0u, title) ==
+        D_TESTS_REGISTRY_CHECK(d_option_env_source(_printer,
+                                                   0u,
+                                                   title) ==
                                D_OPTION_ENV_SOURCE_DEFAULT);
     }
 
@@ -543,6 +748,7 @@ d_tests_registry_bare_forms(
 
 /*
 d_tests_registry_command_line
+  Binding settings from a command line.
   Tests the following:
   - "--set NAME=VALUE", "--NAME=VALUE", "--NAME", "--no-NAME", each bound
     from the command line
@@ -559,9 +765,9 @@ d_tests_registry_command_line(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_option_result              result;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_option_result              result = { 0 };
     char*                                argv[] =
     {
         (char*)"prog",
@@ -585,51 +791,77 @@ d_tests_registry_command_line(void)
 
     printf("  the command line\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
-    (void)d_option_env_registry_put(&registry, "color=yes",
+    (void)d_option_env_registry_put(&registry,
+                                    "color=yes",
                                     D_OPTION_ENV_SOURCE_ENVIRONMENT);
 
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry, argc,
-                                                             argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry,
+                                                             argc,
+                                                             argv,
+                                                             &at,
                                                              &result) == 1);
     D_TESTS_REGISTRY_CHECK(at == 2);
     at = 3;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry, argc,
-                                                             argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry,
+                                                             argc,
+                                                             argv,
+                                                             &at,
                                                              &result) == 1);
     D_TESTS_REGISTRY_CHECK(at == 3);
     at = 4;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry, argc,
-                                                             argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry,
+                                                             argc,
+                                                             argv,
+                                                             &at,
                                                              NULL) == 1);
     at = 5;
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry, argc,
-                                                             argv, &at,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_take_option(&registry,
+                                                             argc,
+                                                             argv,
+                                                             &at,
                                                              NULL) == 1);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u,
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
                                             d_option_env_find(&logger,
-                                                              "level", 5u)
+                                                              "level",
+                                                              5u)
                                                 .payload.value) == 1);
-    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer, 0u,
+    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer,
+                                               0u,
                                                d_option_env_find(&printer,
-                                                                 "style", 5u)
+                                                                 "style",
+                                                                 5u)
                                                    .payload.value)
                            == D_OPTION_ENV_SOURCE_COMMAND_LINE);
-    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger, 0u,
+    D_TESTS_REGISTRY_CHECK(d_option_env_bool(&logger,
+                                             0u,
                                              d_option_env_find(&logger,
-                                                               "json", 4u)
+                                                               "json",
+                                                               4u)
                                                  .payload.value));
-    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&registry.frame, 0u, 0u));
+    D_TESTS_REGISTRY_CHECK(!d_option_env_bool(&registry.frame,
+                                              0u,
+                                              0u));
 
-    d_tests_registry_bad_options(&registry, argv, argc);
-    d_tests_registry_bare_forms(&registry, &printer, argv, argc);
+    d_tests_registry_bad_options(&registry,
+                                 argv,
+                                 argc);
+    d_tests_registry_bare_forms(&registry,
+                                &printer,
+                                argv,
+                                argc);
 
     return;
 }
 
 /*
 d_tests_registry_suggestions
+  Suggestions for a mistyped full name.
   Tests the following:
   - the failing part replaced, the rest kept: a djin, a variable in a djin,
     a scope in a djin, the root's variable
@@ -643,47 +875,83 @@ d_tests_registry_suggestions(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    char                                 hint[64];
-    char                                 small[8];
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    char                                 hint[64] = { 0 };
+    char                                 small[8] = { 0 };
 
     printf("  did you mean\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
 
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "printr.style", 12u, hint, sizeof(hint))
+                                                           "printr.style",
+                                                           12u,
+                                                           hint,
+                                                           sizeof(hint))
                              == 13u) &&
-                            (strcmp(hint, "printer.style") == 0) );
+                            (strcmp(hint,
+                                    "printer.style") == 0) );
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "printer.stlye", 13u, hint, sizeof(hint))
+                                                           "printer.stlye",
+                                                           13u,
+                                                           hint,
+                                                           sizeof(hint))
                              > 0u) &&
-                            (strcmp(hint, "printer.style") == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "printer.compilr.key_width", 25u, hint,
+                            (strcmp(hint,
+                                    "printer.style") == 0) );
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(
+                                 &registry,
+                                 "printer.compilr.key_width",
+                                 25u,
+                                 hint,
                                  sizeof(hint)) > 0u) &&
-                            (strcmp(hint, "printer.compiler.key_width")
+                            (strcmp(hint,
+                                    "printer.compiler.key_width")
                              == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "printer.compiler.key_widht", 26u, hint,
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(
+                                 &registry,
+                                 "printer.compiler.key_widht",
+                                 26u,
+                                 hint,
                                  sizeof(hint)) > 0u) &&
-                            (strcmp(hint, "printer.compiler.key_width")
+                            (strcmp(hint,
+                                    "printer.compiler.key_width")
                              == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "logr.levl", 9u, hint, sizeof(hint)) > 0u) &&
-                            (strcmp(hint, "logger.level") == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "colour", 6u, hint, sizeof(hint)) > 0u) &&
-                            (strcmp(hint, "color") == 0) );
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(
+                                 &registry,
+                                 "logr.levl",
+                                 9u,
+                                 hint,
+                                 sizeof(hint)) > 0u) &&
+                            (strcmp(hint,
+                                    "logger.level") == 0) );
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(
+                                 &registry,
+                                 "colour",
+                                 6u,
+                                 hint,
+                                 sizeof(hint)) > 0u) &&
+                            (strcmp(hint,
+                                    "color") == 0) );
     D_TESTS_REGISTRY_CHECK(d_option_env_registry_suggest(&registry,
-                               "nothing.here", 12u, hint, sizeof(hint))
+                                                         "nothing.here",
+                                                         12u,
+                                                         hint,
+                                                         sizeof(hint))
                            == 0u);
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_suggest(&registry,
-                                 "printr.style", 12u, small, sizeof(small))
+                                                           "printr.style",
+                                                           12u,
+                                                           small,
+                                                           sizeof(small))
                              == 13u) &&
-                            (strcmp(small, "printer") == 0) );
+                            (strcmp(small,
+                                    "printer") == 0) );
 
     return;
 }
@@ -697,10 +965,12 @@ struct dj_tests_heard
     char     settings[128];
 };
 
-/*
-d_tests_registry_heard
-  A report that joins every name it is told.
-*/
+/**
+ * @brief A report hook that joins every name it is told.
+ *
+ * @param[out] _context  the names heard.
+ * @param[in]  _report   the failure.
+ */
 static void
 d_tests_registry_heard(
     void*                              _context,
@@ -712,16 +982,21 @@ d_tests_registry_heard(
     const size_t                 more  = strlen(heard->settings);
 
     ++heard->count;
-    (void)snprintf(heard->names + used, sizeof(heard->names) - used, "%s;",
+    (void)snprintf(heard->names + used,
+                   sizeof(heard->names) - used,
+                   "%s;",
                    _report->variable);
-    (void)snprintf(heard->settings + more, sizeof(heard->settings) - more,
-                   "%s;", _report->setting);
+    (void)snprintf(heard->settings + more,
+                   sizeof(heard->settings) - more,
+                   "%s;",
+                   _report->setting);
 
     return;
 }
 
 /*
 d_tests_registry_import_each
+  Importing with a report of each failure, by full name.
   Tests the following:
   - every failure in the root and in each djin is reported under its full
     environment name, and the rest still bind
@@ -734,22 +1009,32 @@ d_tests_registry_import_each(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_tests_heard                heard;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_tests_heard                heard = { 0 };
 
     printf("  the process environment, each failure reported\n");
 
-    memset(&heard, 0, sizeof(heard));
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    memset(&heard,
+           0,
+           sizeof(heard));
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
-    d_tests_registry_setenv("DJEACHREG_COLOR", "maybe");
-    d_tests_registry_setenv("DJEACHREG_PRINTER_KEY_WIDTH", "999");
-    d_tests_registry_setenv("DJEACHREG_LOGGER_LEVEL", "4");
+    d_tests_registry_setenv("DJEACHREG_COLOR",
+                            "maybe");
+    d_tests_registry_setenv("DJEACHREG_PRINTER_KEY_WIDTH",
+                            "999");
+    d_tests_registry_setenv("DJEACHREG_LOGGER_LEVEL",
+                            "4");
 
     const struct dj_option_result imported =
-        d_option_env_registry_import_each(&registry, "DJEACHREG_",
-                                          d_tests_registry_heard, &heard);
+        d_option_env_registry_import_each(&registry,
+                                          "DJEACHREG_",
+                                          d_tests_registry_heard,
+                                          &heard);
 
     D_TESTS_REGISTRY_CHECK(!imported.is_ok);
     D_TESTS_REGISTRY_CHECK(heard.count == 2u);
@@ -759,9 +1044,11 @@ d_tests_registry_import_each(void)
     // each setting by the full name the registry resolves
     D_TESTS_REGISTRY_CHECK(strcmp(heard.settings,
                                   "color;printer.key_width;") == 0);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u,
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
                                             d_option_env_find(&logger,
-                                                              "level", 5u)
+                                                              "level",
+                                                              5u)
                                                 .payload.value) == 4);
 
     return;
@@ -776,10 +1063,17 @@ struct dj_tests_registry_env
     unsigned           asked;
 };
 
-/*
-d_tests_registry_reader
-  A reader over the test's own environment, as fn_option_env_getenv reads.
-*/
+/**
+ * @brief A reader over the test's own environment, keeping
+ *        fn_option_env_getenv's contract.
+ *
+ * @param[in]  _context  the environment.
+ * @param[in]  _name     the variable's name.
+ * @param[out] _value    its value.
+ * @param[in]  _size     the buffer's room.
+ * @param[out] _length   the value's length.
+ * @return 1 when it is set, 0 when it is not, -1 when the buffer is too small.
+ */
 static int32_t
 d_tests_registry_reader(
     void*       _context,
@@ -796,7 +1090,8 @@ d_tests_registry_reader(
 
     for (unsigned i = 0u; i < env->count; ++i)
     {
-        if (strcmp(env->pairs[2u * i], _name) == 0)
+        if (strcmp(env->pairs[2u * i],
+                   _name) == 0)
         {
             const size_t size = strlen(env->pairs[2u * i + 1u]);
 
@@ -807,7 +1102,9 @@ d_tests_registry_reader(
                 return -1;
             }
 
-            memcpy(_value, env->pairs[2u * i + 1u], size + 1u);
+            memcpy(_value,
+                   env->pairs[2u * i + 1u],
+                   size + 1u);
 
             return 1;
         }
@@ -818,6 +1115,7 @@ d_tests_registry_reader(
 
 /*
 d_tests_registry_scoped
+  The registry's reader, and scoped import into djins.
   Tests the following:
   - the registry's reader is its root's, and every djin's import asks it
     rather than getenv
@@ -840,50 +1138,70 @@ d_tests_registry_scoped(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_tests_heard                heard;
-    struct dj_tests_registry_env         env;
-    struct dj_option_result              imported;
-    uint32_t                             title;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_tests_heard                heard = { 0 };
+    struct dj_tests_registry_env         env = { 0 };
 
     printf("  a reader of its own, and scopes from the environment\n");
 
-    memset(&heard, 0, sizeof(heard));
+    memset(&heard,
+           0,
+           sizeof(heard));
     env.pairs = PAIRS;
     env.count = 4u;
     env.asked = 0u;
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
-    d_tests_registry_setenv("DJSREG_PRINTER_STYLE", "text");
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_set_getenv(&registry,
-                               d_tests_registry_reader, &env).is_ok);
+    d_tests_registry_setenv("DJSREG_PRINTER_STYLE",
+                            "text");
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_set_getenv(
+                               &registry,
+                               d_tests_registry_reader,
+                               &env).is_ok);
     D_TESTS_REGISTRY_CHECK(D_TESTS_REGISTRY_STATUS(
-                               d_option_env_registry_set_getenv(NULL, NULL,
+                               d_option_env_registry_set_getenv(NULL,
+                                                                NULL,
                                                                 NULL)) ==
                            (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 
-    imported = d_option_env_registry_import_each(&registry, "DJSREG_",
-                                                 d_tests_registry_heard,
-                                                 &heard);
-    title    = d_option_env_find(&printer, "title", 5u).payload.value;
+    struct dj_option_result imported = d_option_env_registry_import_each(
+                                           &registry,
+                                           "DJSREG_",
+                                           d_tests_registry_heard,
+                                           &heard);
+    uint32_t title = d_option_env_find(&printer,
+                                       "title",
+                                       5u).payload.value;
     D_TESTS_REGISTRY_CHECK(env.asked != 0u);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u,
-                                      d_option_env_find(&printer, "style",
-                                                        5u).payload.value),
-                                  "json") == 0);
-    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger, 0u,
+    D_TESTS_REGISTRY_CHECK(strcmp(
+                               d_option_env_text(
+                                   &printer,
+                                   0u,
+                                   d_option_env_find(&printer,
+                                                     "style",
+                                                     5u).payload.value),
+                               "json") == 0);
+    D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                            0u,
                                             d_option_env_find(&logger,
-                                                              "level", 5u)
+                                                              "level",
+                                                              5u)
                                                 .payload.value) == 3);
 
 #if D_CFG_OPTION_ENV_SCOPED_IMPORT
     D_TESTS_REGISTRY_CHECK(!imported.is_ok);
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer,
-                                      d_option_env_find_scope(&printer,
-                                          "language", 8u).payload.value,
-                                      title),
-                                  "le titre") == 0);
+    D_TESTS_REGISTRY_CHECK(strcmp(
+                               d_option_env_text(
+                                   &printer,
+                                   d_option_env_find_scope(&printer,
+                                                           "language",
+                                                           8u).payload.value,
+                                   title),
+                               "le titre") == 0);
     D_TESTS_REGISTRY_CHECK( (heard.count == 1u) &&
                             (strcmp(heard.names,
                                     "DJSREG_PRINTER_COMPILER_KEY_WIDTH;")
@@ -893,24 +1211,33 @@ d_tests_registry_scoped(void)
 #else
     D_TESTS_REGISTRY_CHECK( (imported.is_ok) &&
                             (heard.count == 0u) );
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u, title),
+    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer,
+                                                    0u,
+                                                    title),
                                   "report") == 0);
 #endif  // D_CFG_OPTION_ENV_SCOPED_IMPORT
 
     // given back to getenv
-    D_TESTS_REGISTRY_CHECK(d_option_env_registry_set_getenv(&registry, NULL,
+    D_TESTS_REGISTRY_CHECK(d_option_env_registry_set_getenv(&registry,
+                                                            NULL,
                                                             NULL).is_ok);
-    (void)d_option_env_registry_import(&registry, "DJSREG_");
-    D_TESTS_REGISTRY_CHECK(strcmp(d_option_env_text(&printer, 0u,
-                                      d_option_env_find(&printer, "style",
-                                                        5u).payload.value),
-                                  "text") == 0);
+    (void)d_option_env_registry_import(&registry,
+                                       "DJSREG_");
+    D_TESTS_REGISTRY_CHECK(strcmp(
+                               d_option_env_text(
+                                   &printer,
+                                   0u,
+                                   d_option_env_find(&printer,
+                                                     "style",
+                                                     5u).payload.value),
+                               "text") == 0);
 
     return;
 }
 
 /*
 d_tests_registry_checking
+  Checking a full name's value without binding it.
   Tests the following:
   - "NAME=VALUE" by full name is checked in the frame the name addresses,
     as binding it from the source would, and its value written as a file
@@ -929,48 +1256,87 @@ d_tests_registry_checking(void)
                                              D_OPTION_ENV_STORAGE_INIT;
     struct dj_tests_djin_storage         logger_storage =
                                              D_OPTION_ENV_STORAGE_INIT;
-    struct dj_option_env                 printer;
-    struct dj_option_env                 logger;
-    struct dj_option_result              result;
-    char                                 buffer[32];
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+    struct dj_option_result              result = { 0 };
+    char                                 buffer[32] = { 0 };
     const int32_t                        file = D_OPTION_ENV_SOURCE_FILE;
 
     printf("  checking a setting without binding it\n");
 
-    d_tests_registry_make(&registry, &printer, &printer_storage, &logger,
+    d_tests_registry_make(&registry,
+                          &printer,
+                          &printer_storage,
+                          &logger,
                           &logger_storage);
 
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "printer.style=json", 18u, file, buffer,
-                                 sizeof(buffer), &result) == 4u) &&
+                                                         "printer.style=json",
+                                                         18u,
+                                                         file,
+                                                         buffer,
+                                                         sizeof(buffer),
+                                                         &result) == 4u) &&
                             (result.is_ok)                       &&
-                            (strcmp(buffer, "json") == 0) );
+                            (strcmp(buffer,
+                                    "json") == 0) );
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(
+                                 &registry,
+                                 "printer.language.title=a b ",
+                                 27u,
+                                 file,
+                                 buffer,
+                                 sizeof(buffer),
+                                 &result) == 6u) &&
+                            (strcmp(buffer,
+                                    "\"a b \"") == 0) );
     D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "printer.language.title=a b ", 27u, file,
-                                 buffer, sizeof(buffer), &result) == 6u) &&
-                            (strcmp(buffer, "\"a b \"") == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "color=yes", 9u, file, buffer,
-                                 sizeof(buffer), &result) == 4u) &&
-                            (strcmp(buffer, "true") == 0) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "logger.level=9", 14u, file, buffer,
-                                 sizeof(buffer), &result) == (size_t)-1) &&
+                                                         "color=yes",
+                                                         9u,
+                                                         file,
+                                                         buffer,
+                                                         sizeof(buffer),
+                                                         &result) == 4u) &&
+                            (strcmp(buffer,
+                                    "true") == 0) );
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(
+                                 &registry,
+                                 "logger.level=9",
+                                 14u,
+                                 file,
+                                 buffer,
+                                 sizeof(buffer),
+                                 &result) == (size_t)-1) &&
                             (D_TESTS_REGISTRY_STATUS(result) ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) &&
                             (buffer[0] == '\0') );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "printer.nothing=1", 17u, file, buffer,
-                                 sizeof(buffer), &result) == (size_t)-1) &&
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(
+                                 &registry,
+                                 "printer.nothing=1",
+                                 17u,
+                                 file,
+                                 buffer,
+                                 sizeof(buffer),
+                                 &result) == (size_t)-1) &&
                             (D_TESTS_REGISTRY_STATUS(result) ==
                              (int32_t)D_OPTION_STATUS_KEY_ABSENT) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "printer.style", 13u, file, buffer,
-                                 sizeof(buffer), &result) == (size_t)-1) &&
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(
+                                 &registry,
+                                 "printer.style",
+                                 13u,
+                                 file,
+                                 buffer,
+                                 sizeof(buffer),
+                                 &result) == (size_t)-1) &&
                             (D_TESTS_REGISTRY_STATUS(result) ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) );
-    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(&registry,
-                                 "=json", 5u, file, buffer, sizeof(buffer),
+    D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check(
+                                 &registry,
+                                 "=json",
+                                 5u,
+                                 file,
+                                 buffer,
+                                 sizeof(buffer),
                                  &result) == (size_t)-1) &&
                             (D_TESTS_REGISTRY_STATUS(result) ==
                              (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) );
@@ -978,29 +1344,52 @@ d_tests_registry_checking(void)
     // the name and the value apart: the value never split again, and the
     // record says where the name resolved, and why a value is refused
     {
-        struct dj_option_env_checked record;
+        struct dj_option_env_checked record = { 0 };
 
         record.size = (uint32_t)sizeof(record);
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "printer.language.title", 22u, "a;b",
-                                     3u, file, buffer, sizeof(buffer),
-                                     &result, &record) == 5u) &&
-                                (strcmp(buffer, "\"a;b\"") == 0) &&
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "printer.language.title",
+                                     22u,
+                                     "a;b",
+                                     3u,
+                                     file,
+                                     buffer,
+                                     sizeof(buffer),
+                                     &result,
+                                     &record) == 5u) &&
+                                (strcmp(buffer,
+                                        "\"a;b\"") == 0) &&
                                 (record.frame == &printer)       &&
                                 (record.scope != 0u)             &&
                                 (record.var == result.payload.value) &&
                                 (record.reason ==
                                  (int32_t)D_OPTION_ENV_REASON_NONE) );
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "logger.level", 12u, "9", 1u, file,
-                                     buffer, sizeof(buffer), &result,
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "logger.level",
+                                     12u,
+                                     "9",
+                                     1u,
+                                     file,
+                                     buffer,
+                                     sizeof(buffer),
+                                     &result,
                                      &record) == (size_t)-1) &&
                                 (record.frame == &logger) &&
                                 (record.reason ==
                                  (int32_t)D_OPTION_ENV_REASON_RANGE) );
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "printer.nothing", 15u, "1", 1u, file,
-                                     NULL, 0u, &result, &record) ==
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "printer.nothing",
+                                     15u,
+                                     "1",
+                                     1u,
+                                     file,
+                                     NULL,
+                                     0u,
+                                     &result,
+                                     &record) ==
                                  (size_t)-1) &&
                                 (record.frame == &printer) &&
                                 (record.var == D_OPTION_ENV_NONE) &&
@@ -1009,8 +1398,15 @@ d_tests_registry_checking(void)
 
         // no djin net, and nothing in the root by that name
         D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "net.timeout", 11u, "5", 1u, file,
-                                     NULL, 0u, &result, &record) ==
+                                                                  "net.timeout",
+                                                                  11u,
+                                                                  "5",
+                                                                  1u,
+                                                                  file,
+                                                                  NULL,
+                                                                  0u,
+                                                                  &result,
+                                                                  &record) ==
                                  (size_t)-1) &&
                                 (D_TESTS_REGISTRY_STATUS(result) ==
                                  (int32_t)D_OPTION_STATUS_KEY_ABSENT) &&
@@ -1020,16 +1416,31 @@ d_tests_registry_checking(void)
                                  (int32_t)D_OPTION_ENV_REASON_FRAME) );
 
         // the root's own name leads its own settings, known or not
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "tests.color", 11u, "yes", 3u, file,
-                                     buffer, sizeof(buffer), &result,
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "tests.color",
+                                     11u,
+                                     "yes",
+                                     3u,
+                                     file,
+                                     buffer,
+                                     sizeof(buffer),
+                                     &result,
                                      &record) == 4u) &&
                                 (record.frame == &registry.frame) &&
                                 (record.reason ==
                                  (int32_t)D_OPTION_ENV_REASON_NONE) );
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "tests.nothing", 13u, "1", 1u, file,
-                                     NULL, 0u, &result, &record) ==
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "tests.nothing",
+                                     13u,
+                                     "1",
+                                     1u,
+                                     file,
+                                     NULL,
+                                     0u,
+                                     &result,
+                                     &record) ==
                                  (size_t)-1) &&
                                 (record.frame == &registry.frame) &&
                                 (record.reason ==
@@ -1037,31 +1448,56 @@ d_tests_registry_checking(void)
 
         // a root scope named net takes net's names: known, or NAME
         D_TESTS_REGISTRY_CHECK(d_option_env_set_scopes(&registry.frame,
-                                   D_TESTS_ROOT_SCOPES, 1u).is_ok);
+                                                       D_TESTS_ROOT_SCOPES,
+                                                       1u).is_ok);
         D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "net.timeout", 11u, "5", 1u, file,
-                                     NULL, 0u, &result, &record) ==
+                                                                  "net.timeout",
+                                                                  11u,
+                                                                  "5",
+                                                                  1u,
+                                                                  file,
+                                                                  NULL,
+                                                                  0u,
+                                                                  &result,
+                                                                  &record) ==
                                  (size_t)-1) &&
                                 (record.frame == &registry.frame) &&
                                 (record.scope != D_OPTION_ENV_GLOBAL) &&
                                 (record.var == D_OPTION_ENV_NONE) &&
                                 (record.reason ==
                                  (int32_t)D_OPTION_ENV_REASON_NAME) );
-        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(&registry,
-                                     "net.color", 9u, "yes", 3u, file,
-                                     buffer, sizeof(buffer), &result,
+        D_TESTS_REGISTRY_CHECK( (d_option_env_registry_check_from(
+                                     &registry,
+                                     "net.color",
+                                     9u,
+                                     "yes",
+                                     3u,
+                                     file,
+                                     buffer,
+                                     sizeof(buffer),
+                                     &result,
                                      &record) == 4u) &&
                                 (record.frame == &registry.frame) &&
                                 (record.scope != D_OPTION_ENV_GLOBAL) &&
                                 (record.reason ==
                                  (int32_t)D_OPTION_ENV_REASON_NONE) );
-        D_TESTS_REGISTRY_CHECK(d_option_env_registry_check_from(NULL, "x",
-                                   1u, "1", 1u, file, NULL, 0u, NULL,
+        D_TESTS_REGISTRY_CHECK(d_option_env_registry_check_from(
+                                   NULL,
+                                   "x",
+                                   1u,
+                                   "1",
+                                   1u,
+                                   file,
+                                   NULL,
+                                   0u,
+                                   NULL,
                                    &record) == (size_t)-1);
     }
 
     // nothing was bound
-    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer, 0u, 0u) ==
+    D_TESTS_REGISTRY_CHECK(d_option_env_source(&printer,
+                                               0u,
+                                               0u) ==
                            D_OPTION_ENV_SOURCE_DEFAULT);
 
     return;

@@ -21,11 +21,28 @@
 *                 D_CFG_OPTION_ENV_DJIN_TEXT
 *   requires: cfg_common.h
 *
+* HOW TO USE
+* ----------
+*   option_env.h includes it. A build sets a knob by defining it before the
+* first include, or on the command line; each knob left undefined takes the
+* default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OPTION_ENV_VALUE_MAX, D_CFG_OPTION_ENV_GETENV,
+* D_CFG_OPTION_ENV_IMPORT_REPORT, D_CFG_OPTION_ENV_SCOPED_IMPORT,
+* D_CFG_OPTION_ENV_DJIN_TEXT and the registry's D_CFG_OPTION_ENV_REGISTRY_*
+* room, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/option/cfg_option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

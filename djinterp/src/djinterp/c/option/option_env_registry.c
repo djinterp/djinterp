@@ -4,13 +4,13 @@
 *   The djin registry (option_env_registry.h): the program's root frame, its
 * list of djins, and settings by full name routed to the frame they name.
 *
-*   A FULL NAME IS RESOLVED BY THE FRAME IT NAMES. The registry only picks the
+*   A full name is resolved by the frame it names. The registry only picks the
 * frame - the djin a name's first part names, or the root - and hands it
 * the name whole: a named frame takes its own name off the front of what it
 * resolves (option_env.c), so "env_printer.cpp_features.key_width" reads in
 * the djin env_printer as "cpp_features.key_width" does.
 *
-*   THE PROGRAM'S REGISTRY IS INITIALISED STATICALLY. Its root frame points
+*   The program's registry is initialised statically. Its root frame points
 * into its own storage, and those addresses are constants, so the whole
 * object is a designated initialiser: there is no first call to race.
 *
@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -75,9 +75,8 @@ static struct dj_option_env_registry d_internal_option_env_program =
     .djin_count = 0u
 };
 
-
 //==============================================================================
-// THE REGISTRY
+// 1.  THE REGISTRY
 //==============================================================================
 
 /*
@@ -106,7 +105,8 @@ d_option_env_registry_init(
     }
 
     const struct dj_option_result viewed =
-        D_OPTION_ENV_VIEW(&_registry->frame, _registry->storage);
+        D_OPTION_ENV_VIEW(&_registry->frame,
+                          _registry->storage);
 
     if (!viewed.is_ok)
     {
@@ -116,7 +116,8 @@ d_option_env_registry_init(
     _registry->djin_count = 0u;
     _registry->reserved   = 0u;
 
-    return d_option_env_set_name(&_registry->frame, _name);
+    return d_option_env_set_name(&_registry->frame,
+                                 _name);
 }
 
 /*
@@ -163,7 +164,8 @@ d_option_env_registry_add(
     }
 
     const struct dj_option_result attached =
-        d_option_env_set_parent(_djin, &_registry->frame);
+        d_option_env_set_parent(_djin,
+                                &_registry->frame);
 
     if (!attached.is_ok)
     {
@@ -260,7 +262,9 @@ d_option_env_registry_find(
         const char* const name = _registry->djins[i]->name;
 
         if ( (strlen(name) == _size) &&
-             (memcmp(name, _name, _size) == 0) )
+             (memcmp(name,
+                     _name,
+                     _size) == 0) )
         {
             return _registry->djins[i];
         }
@@ -287,7 +291,9 @@ d_option_env_registry_target(
         return NULL;
     }
 
-    const char* const dot = (const char*)memchr(_name, '.', _size);
+    const char* const dot = (const char*)memchr(_name,
+                                                '.',
+                                                _size);
 
     if (dot != NULL)
     {
@@ -305,9 +311,8 @@ d_option_env_registry_target(
     return &_registry->frame;
 }
 
-
 //==============================================================================
-// SETTINGS BY FULL NAME
+// 2.  SETTINGS BY FULL NAME
 //==============================================================================
 
 /**
@@ -340,10 +345,13 @@ d_internal_option_env_registry_route(
     const size_t start = at;
 
     while ( (at < _size) &&
-            ( ((_text[at] >= 'a') && (_text[at] <= 'z')) ||
-              ((_text[at] >= 'A') && (_text[at] <= 'Z')) ||
-              ((_text[at] >= '0') && (_text[at] <= '9')) ||
-              (_text[at] == '_')                         ||
+            ( ( (_text[at] >= 'a') &&
+                (_text[at] <= 'z') ) ||
+              ( (_text[at] >= 'A') &&
+                (_text[at] <= 'Z') ) ||
+              ( (_text[at] >= '0') &&
+                (_text[at] <= '9') ) ||
+              (_text[at] == '_') ||
               (_text[at] == '.') ) )
     {
         ++at;
@@ -369,7 +377,9 @@ d_option_env_registry_assign(
 )
 {
     struct dj_option_env* const target =
-        d_option_env_registry_target(_registry, _name, _name_size);
+        d_option_env_registry_target(_registry,
+                                     _name,
+                                     _name_size);
 
     if (target == NULL)
     {
@@ -400,24 +410,32 @@ d_internal_option_env_registry_no_djin(
     size_t                         _size
 )
 {
-    const char* const dot  = (const char*)memchr(_name, '.', _size);
+    const char* const dot  = (const char*)memchr(_name,
+                                                 '.',
+                                                 _size);
     const char* const own  = _registry->frame.name;
     const size_t      head = (dot != NULL) ? (size_t)(dot - _name) : 0u;
 
     if ( (head == 0u) ||
-         (d_option_env_registry_find(_registry, _name, head) != NULL) )
+         (d_option_env_registry_find(_registry,
+                                     _name,
+                                     head) != NULL) )
     {
         return false;
     }
 
     if ( (own != NULL) &&
          (strlen(own) == head) &&
-         (memcmp(own, _name, head) == 0) )
+         (memcmp(own,
+                 _name,
+                 head) == 0) )
     {
         return false;
     }
 
-    return !d_option_env_find_scope(&_registry->frame, _name, head).is_ok;
+    return !d_option_env_find_scope(&_registry->frame,
+                                    _name,
+                                    head).is_ok;
 }
 
 /*
@@ -442,20 +460,30 @@ d_option_env_registry_check_from(
 {
     struct dj_option_env* const target =
         (_name_size != 0u)
-            ? d_option_env_registry_target(_registry, _name, _name_size)
+            ? d_option_env_registry_target(_registry,
+                                           _name,
+                                           _name_size)
             : NULL;
 
     // the frame's check answers a null frame, and fills the record, alike
     const size_t written =
-        d_option_env_check_from(target, _name, _name_size, _value,
-                                _value_size, _source, _buffer, _capacity,
-                                _result, _checked);
+        d_option_env_check_from(target,
+                                _name,
+                                _name_size,
+                                _value,
+                                _value_size,
+                                _source,
+                                _buffer,
+                                _capacity,
+                                _result,
+                                _checked);
 
     if ( (_checked != NULL) &&
          (_checked->size >= (uint32_t)sizeof(struct dj_option_env_checked)) &&
          (_checked->reason == (int32_t)D_OPTION_ENV_REASON_NAME) &&
          (target == &_registry->frame) &&
-         d_internal_option_env_registry_no_djin(_registry, _name,
+         d_internal_option_env_registry_no_djin(_registry,
+                                                _name,
                                                 _name_size) )
     {
         _checked->reason = (int32_t)D_OPTION_ENV_REASON_FRAME;
@@ -481,19 +509,26 @@ d_option_env_registry_check(
 )
 {
     const char* const equals = (_setting != NULL)
-                                   ? (const char*)memchr(_setting, '=', _size)
+                                   ? (const char*)memchr(_setting,
+                                                         '=',
+                                                         _size)
                                    : NULL;
     const size_t      name   = (equals != NULL)
                                    ? (size_t)(equals - _setting)
                                    : 0u;
 
-    return d_option_env_registry_check_from(_registry, _setting, name,
+    return d_option_env_registry_check_from(_registry,
+                                            _setting,
+                                            name,
                                             (equals != NULL) ? equals + 1
                                                              : NULL,
                                             (equals != NULL)
                                                 ? _size - name - 1u : 0u,
-                                            _source, _buffer, _capacity,
-                                            _result, NULL);
+                                            _source,
+                                            _buffer,
+                                            _capacity,
+                                            _result,
+                                            NULL);
 }
 
 /*
@@ -550,7 +585,8 @@ d_option_env_registry_load(
     {
         const size_t start = at;
 
-        at = d_option_env_statement_end(_script, at);
+        at = d_option_env_statement_end(_script,
+                                        at);
 
         // a statement of nothing but space is skipped
         size_t first = start;
@@ -566,9 +602,10 @@ d_option_env_registry_load(
         if (first < at)
         {
             const struct dj_option_result result = d_option_env_put_n_from(
-                d_internal_option_env_registry_route(_registry,
-                                                     _script + first,
-                                                     at - first),
+                d_internal_option_env_registry_route(
+                    _registry,
+                    _script + first,
+                    at - first),
                 _script + first,
                 at - first,
                 _source);
@@ -620,7 +657,7 @@ d_option_env_registry_import_each(
     void*                          _context
 )
 {
-    char              prefix[D_INTERNAL_OPTION_ENV_REGISTRY_PREFIX];
+    char              prefix[D_INTERNAL_OPTION_ENV_REGISTRY_PREFIX] = { 0 };
     const char* const base   = (_prefix != NULL) ? _prefix : "";
     const size_t      length = strlen(base);
 
@@ -631,7 +668,10 @@ d_option_env_registry_import_each(
 
     struct dj_option_result failure = d_option_ok(0u);
     struct dj_option_result result  =
-        d_option_env_import_each(&_registry->frame, base, _report, _context);
+        d_option_env_import_each(&_registry->frame,
+                                 base,
+                                 _report,
+                                 _context);
     uint32_t                count   = result.is_ok ? result.payload.value : 0u;
 
     failure = result.is_ok ? failure : result;
@@ -646,7 +686,9 @@ d_option_env_registry_import_each(
             continue;
         }
 
-        memcpy(prefix, base, length);
+        memcpy(prefix,
+               base,
+               length);
 
         for (size_t c = 0u; c < size; ++c)
         {
@@ -658,8 +700,10 @@ d_option_env_registry_import_each(
 
         prefix[length + size]      = '_';
         prefix[length + size + 1u] = '\0';
-        result = d_option_env_import_each(_registry->djins[i], prefix,
-                                          _report, _context);
+        result = d_option_env_import_each(_registry->djins[i],
+                                          prefix,
+                                          _report,
+                                          _context);
         count += result.is_ok ? result.payload.value : 0u;
 
         if ( (!result.is_ok) &&
@@ -688,7 +732,9 @@ d_option_env_registry_set_getenv(
         return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
-    return d_option_env_set_getenv(&_registry->frame, _reader, _context);
+    return d_option_env_set_getenv(&_registry->frame,
+                                   _reader,
+                                   _context);
 }
 
 /*
@@ -703,7 +749,8 @@ d_option_env_registry_import(
 )
 {
     return d_option_env_registry_import_each(
-               _registry, _prefix,
+               _registry,
+               _prefix,
                D_INTERNAL_OPTION_ENV_REGISTRY_REPORT,
                NULL);
 }
@@ -726,8 +773,10 @@ d_internal_option_env_registry_is_bool(
 )
 {
     struct dj_option_env* const target =
-        d_option_env_registry_target(_registry, _name, _size);
-    struct dj_option_env_value  value;
+        d_option_env_registry_target(_registry,
+                                     _name,
+                                     _size);
+    struct dj_option_env_value  value = { 0 };
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
 
     if (target == NULL)
@@ -736,10 +785,15 @@ d_internal_option_env_registry_is_bool(
     }
 
     const struct dj_option_result found =
-        d_option_env_resolve(target, _name, _size, &scope);
+        d_option_env_resolve(target,
+                             _name,
+                             _size,
+                             &scope);
 
     if ( (!found.is_ok) ||
-         (!d_option_env_get(target, scope, found.payload.value,
+         (!d_option_env_get(target,
+                            scope,
+                            found.payload.value,
                             &value).is_ok) )
     {
         return -1;
@@ -772,7 +826,9 @@ d_option_env_registry_take_option(
          (*_at < 0)              ||
          (*_at >= _argc)         ||
          (_argv[*_at] == NULL)   ||
-         (strncmp(_argv[*_at], "--", 2u) != 0) ||
+         (strncmp(_argv[*_at],
+                  "--",
+                  2u) != 0) ||
          (_argv[*_at][2] == '\0') )
     {
         return 0;
@@ -782,10 +838,12 @@ d_option_env_registry_take_option(
     const char* value = "true";
 
     // "--set NAME=VALUE" takes the next argument, which must have a value
-    if (strcmp(_argv[*_at], "--set") == 0)
+    if (strcmp(_argv[*_at],
+               "--set") == 0)
     {
         if ( (*_at + 1 >= _argc) ||
-             (strchr(_argv[*_at + 1], '=') == NULL) )
+             (strchr(_argv[*_at + 1],
+                     '=') == NULL) )
         {
             if (_result != NULL)
             {
@@ -798,13 +856,16 @@ d_option_env_registry_take_option(
         body = _argv[++*_at];
     }
 
-    const char* const equals = strchr(body, '=');
+    const char* const equals = strchr(body,
+                                      '=');
 
     if (equals != NULL)
     {
         value = equals + 1;
     }
-    else if (strncmp(body, "no-", 3u) == 0)
+    else if (strncmp(body,
+                     "no-",
+                     3u) == 0)
     {
         body += 3;
         value = "false";
@@ -814,7 +875,9 @@ d_option_env_registry_take_option(
                                          : strlen(body);
 
     if ( (equals == NULL) &&
-         (d_internal_option_env_registry_is_bool(_registry, body, size) == 0) )
+         (d_internal_option_env_registry_is_bool(_registry,
+                                                 body,
+                                                 size) == 0) )
     {
         if (_result != NULL)
         {
@@ -893,7 +956,9 @@ d_internal_option_env_registry_nearest(
     for (uint32_t i = 0u; i < _registry->djin_count; ++i)
     {
         const uint32_t distance =
-            d_option_env_distance(_registry->djins[i]->name, _text, _size);
+            d_option_env_distance(_registry->djins[i]->name,
+                                  _text,
+                                  _size);
 
         if (distance < most)
         {
@@ -927,8 +992,12 @@ d_internal_option_env_registry_within(
     size_t*                     _length
 )
 {
-    const char* const near = d_option_env_suggest(_frame, _name, _size);
-    const char* const dot  = (const char*)memchr(_name, '.', _size);
+    const char* const near = d_option_env_suggest(_frame,
+                                                  _name,
+                                                  _size);
+    const char* const dot  = (const char*)memchr(_name,
+                                                 '.',
+                                                 _size);
 
     if (near == NULL)
     {
@@ -941,9 +1010,14 @@ d_internal_option_env_registry_within(
                                    _name,
                                    (size_t)(dot - _name)).is_ok) )
     {
-        d_internal_option_env_registry_append(_buffer, _capacity, _length,
-                                              near, strlen(near));
-        d_internal_option_env_registry_append(_buffer, _capacity, _length,
+        d_internal_option_env_registry_append(_buffer,
+                                              _capacity,
+                                              _length,
+                                              near,
+                                              strlen(near));
+        d_internal_option_env_registry_append(_buffer,
+                                              _capacity,
+                                              _length,
                                               dot,
                                               _size - (size_t)(dot - _name));
 
@@ -952,12 +1026,17 @@ d_internal_option_env_registry_within(
 
     if (dot != NULL)
     {
-        d_internal_option_env_registry_append(_buffer, _capacity, _length,
+        d_internal_option_env_registry_append(_buffer,
+                                              _capacity,
+                                              _length,
                                               _name,
                                               (size_t)(dot - _name) + 1u);
     }
 
-    d_internal_option_env_registry_append(_buffer, _capacity, _length, near,
+    d_internal_option_env_registry_append(_buffer,
+                                          _capacity,
+                                          _length,
+                                          near,
                                           strlen(near));
 
     return 1;
@@ -987,17 +1066,25 @@ d_option_env_registry_suggest(
         return 0u;
     }
 
-    const char* const     dot  = (const char*)memchr(_name, '.', _size);
+    const char* const     dot  = (const char*)memchr(_name,
+                                                     '.',
+                                                     _size);
     const size_t          head = (dot != NULL) ? (size_t)(dot - _name) : 0u;
     struct dj_option_env* djin =
-        (dot != NULL) ? d_option_env_registry_find(_registry, _name, head)
+        (dot != NULL) ? d_option_env_registry_find(_registry,
+                                                   _name,
+                                                   head)
                       : NULL;
 
     if ( (dot != NULL) &&
          (djin == NULL) &&
-         (!d_option_env_find_scope(&_registry->frame, _name, head).is_ok) )
+         (!d_option_env_find_scope(&_registry->frame,
+                                   _name,
+                                   head).is_ok) )
     {
-        djin = d_internal_option_env_registry_nearest(_registry, _name, head);
+        djin = d_internal_option_env_registry_nearest(_registry,
+                                                      _name,
+                                                      head);
     }
 
     if (djin != NULL)
@@ -1005,29 +1092,47 @@ d_option_env_registry_suggest(
         const char* const rest = dot + 1;
         const size_t      size = _size - head - 1u;
 
-        d_internal_option_env_registry_append(_buffer, _capacity, &length,
-                                              djin->name, strlen(djin->name));
-        d_internal_option_env_registry_append(_buffer, _capacity, &length,
-                                              ".", 1u);
+        d_internal_option_env_registry_append(_buffer,
+                                              _capacity,
+                                              &length,
+                                              djin->name,
+                                              strlen(djin->name));
+        d_internal_option_env_registry_append(_buffer,
+                                              _capacity,
+                                              &length,
+                                              ".",
+                                              1u);
 
         uint32_t scope = D_OPTION_ENV_GLOBAL;
 
         // the rest may be right already, when only the djin was wrong
-        if (d_option_env_resolve(djin, rest, size, &scope).is_ok)
+        if (d_option_env_resolve(djin,
+                                 rest,
+                                 size,
+                                 &scope).is_ok)
         {
-            d_internal_option_env_registry_append(_buffer, _capacity,
-                                                  &length, rest, size);
+            d_internal_option_env_registry_append(_buffer,
+                                                  _capacity,
+                                                  &length,
+                                                  rest,
+                                                  size);
         }
-        else if (d_internal_option_env_registry_within(djin, rest, size,
-                                                         _buffer, _capacity,
-                                                         &length) == 0)
+        else if (d_internal_option_env_registry_within(djin,
+                                                       rest,
+                                                       size,
+                                                       _buffer,
+                                                       _capacity,
+                                                       &length) == 0)
         {
             length = 0u;
         }
     }
-    else if (d_internal_option_env_registry_within(&_registry->frame, _name,
-                                                     _size, _buffer,
-                                                     _capacity, &length) == 0)
+    else if (d_internal_option_env_registry_within(&_registry->frame,
+                                                   _name,
+                                                   _size,
+                                                   _buffer,
+                                                   _capacity,
+                                                   &length) == 0)
     {
         length = 0u;
     }
@@ -1039,6 +1144,5 @@ d_option_env_registry_suggest(
 
     return length;
 }
-
 
 #endif  // RE_STD_HAS_INT64

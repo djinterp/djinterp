@@ -28,11 +28,29 @@
 *
 *   On the option core's 64-bit floor, as option_env.h is.
 *
+* HOW TO USE
+* ----------
+*   Include option_env_registry.h to find settings by full name.
+* d_option_env_registry gives the program's registry, ready before anything sets
+* it up; d_option_env_registry_add lists a djin under it;
+* d_option_env_registry_assign, _load and _import bind by full name -
+* net.timeout - from a statement, a script, the environment or the command line.
+*
+* OPTIONS
+* -------
+*   The full names of the root's variables and every djin's, and the command
+* line's forms: `--set NAME=VALUE`, `--NAME=VALUE`, `--NAME` and `--no-NAME`.
+*
+* CONFIGURATION
+* -------------
+*   cfg_option_env.h: D_CFG_OPTION_ENV_REGISTRY_DJINS, _VARIABLES, _BINDINGS and
+* _TEXT, the program registry's room.
+*
 *
 * path:      /inc/djinterp/c/option/option_env_registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -111,7 +129,7 @@ struct dj_option_env_registry
  * @return the registry; never null.
  */
 struct dj_option_env_registry*
-        d_option_env_registry(void);
+d_option_env_registry(void);
 
 /**
  * @brief Makes a registry of the caller's own - a test's, a sandbox's -
@@ -122,14 +140,23 @@ struct dj_option_env_registry*
  * @return D_OPTION_STATUS_OK, or INVALID_ARGUMENT for a null registry or a
  *         name that is not an identifier.
  */
-struct dj_option_result d_option_env_registry_init(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _name);
+struct dj_option_result
+d_option_env_registry_init(
+    struct dj_option_env_registry* _registry,
+    const char*                    _name
+);
 
-// the registry's root frame, for program-wide declarations and for a frame
-// that wants it as parent without being a djin
+/**
+ * @brief The registry's root frame, for program-wide declarations and for a
+ *        frame that wants it as its parent without being a djin.
+ *
+ * @param[in,out] _registry  the registry.
+ * @return the frame; null for a null registry.
+ */
 struct dj_option_env*
-        d_option_env_registry_frame(struct dj_option_env_registry* _registry);
+d_option_env_registry_frame(
+    struct dj_option_env_registry* _registry
+);
 
 // 1.3    Djins
 //------------------------------------------------------------------------------
@@ -145,9 +172,11 @@ struct dj_option_env*
  * @post The djin's own bindings are gone (d_option_env_set_parent), and its
  *       own variables' ids carry its new depth, 1.
  */
-struct dj_option_result d_option_env_registry_add(
-                            struct dj_option_env_registry* _registry,
-                            struct dj_option_env*          _djin);
+struct dj_option_result
+d_option_env_registry_add(
+    struct dj_option_env_registry* _registry,
+    struct dj_option_env*          _djin
+);
 
 /**
  * @brief Takes a djin off the list, and lets go of it as its parent.
@@ -156,23 +185,50 @@ struct dj_option_result d_option_env_registry_add(
  * @param[in,out] _djin      the djin.
  * @return its place in the list; KEY_ABSENT for one not listed.
  */
-struct dj_option_result d_option_env_registry_remove(
-                            struct dj_option_env_registry* _registry,
-                            struct dj_option_env*          _djin);
+struct dj_option_result
+d_option_env_registry_remove(
+    struct dj_option_env_registry* _registry,
+    struct dj_option_env*          _djin
+);
 
-// the djins listed; the one at a place, or null past the last; the one of a
-// name, or null
-uint32_t    d_option_env_registry_count(
-                const struct dj_option_env_registry* _registry);
+/**
+ * @brief How many djins are listed.
+ *
+ * @param[in] _registry  the registry.
+ * @return the count; 0 for a null registry.
+ */
+uint32_t
+d_option_env_registry_count(
+    const struct dj_option_env_registry* _registry
+);
+
+/**
+ * @brief The djin at a place in the list.
+ *
+ * @param[in] _registry  the registry.
+ * @param[in] _index     the place.
+ * @return the djin, or null past the last.
+ */
 struct dj_option_env*
-            d_option_env_registry_at(
-                const struct dj_option_env_registry* _registry,
-                uint32_t                             _index);
+d_option_env_registry_at(
+    const struct dj_option_env_registry* _registry,
+    uint32_t                             _index
+);
+
+/**
+ * @brief The djin of a name.
+ *
+ * @param[in] _registry  the registry.
+ * @param[in] _name      the name.
+ * @param[in] _size      its length in bytes.
+ * @return the djin, or null for none.
+ */
 struct dj_option_env*
-            d_option_env_registry_find(
-                const struct dj_option_env_registry* _registry,
-                const char*                          _name,
-                size_t                               _size);
+d_option_env_registry_find(
+    const struct dj_option_env_registry* _registry,
+    const char*                          _name,
+    size_t                               _size
+);
 
 /**
  * @brief The frame a full name addresses: the djin its first part names,
@@ -185,10 +241,11 @@ struct dj_option_env*
  *         registry or name.
  */
 struct dj_option_env*
-            d_option_env_registry_target(
-                struct dj_option_env_registry* _registry,
-                const char*                    _name,
-                size_t                         _size);
+d_option_env_registry_target(
+    struct dj_option_env_registry* _registry,
+    const char*                    _name,
+    size_t                         _size
+);
 
 
 //==============================================================================
@@ -211,13 +268,15 @@ struct dj_option_env*
  * @param[in]     _source      the source.
  * @return as d_option_env_assign_from, in the frame the name addresses.
  */
-struct dj_option_result d_option_env_registry_assign(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _name,
-                            size_t                         _name_size,
-                            const char*                    _value,
-                            size_t                         _value_size,
-                            int32_t                        _source);
+struct dj_option_result
+d_option_env_registry_assign(
+    struct dj_option_env_registry* _registry,
+    const char*                    _name,
+    size_t                         _name_size,
+    const char*                    _value,
+    size_t                         _value_size,
+    int32_t                        _source
+);
 
 /**
  * @brief Carries out one statement whose name is a full name.
@@ -227,10 +286,12 @@ struct dj_option_result d_option_env_registry_assign(
  * @param[in]     _source     the source.
  * @return as d_option_env_put_from.
  */
-struct dj_option_result d_option_env_registry_put(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _statement,
-                            int32_t                        _source);
+struct dj_option_result
+d_option_env_registry_put(
+    struct dj_option_env_registry* _registry,
+    const char*                    _statement,
+    int32_t                        _source
+);
 
 /**
  * @brief Carries out a script of statements whose names are full names, as
@@ -244,11 +305,13 @@ struct dj_option_result d_option_env_registry_put(
  *                               null.
  * @return the number of statements done; or the first failure.
  */
-struct dj_option_result d_option_env_registry_load(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _script,
-                            int32_t                        _source,
-                            size_t*                        _error_offset);
+struct dj_option_result
+d_option_env_registry_load(
+    struct dj_option_env_registry* _registry,
+    const char*                    _script,
+    int32_t                        _source,
+    size_t*                        _error_offset
+);
 
 /**
  * @brief Binds settings from the process's environment: the root's under
@@ -262,9 +325,11 @@ struct dj_option_result d_option_env_registry_load(
  * @param[in]     _prefix    the prefix; null or empty for none.
  * @return the number bound; or the first failure, the rest still read.
  */
-struct dj_option_result d_option_env_registry_import(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _prefix);
+struct dj_option_result
+d_option_env_registry_import(
+    struct dj_option_env_registry* _registry,
+    const char*                    _prefix
+);
 
 /**
  * @brief d_option_env_registry_import, telling a report of every variable
@@ -277,11 +342,13 @@ struct dj_option_result d_option_env_registry_import(
  * @param[in]     _context   passed to it.
  * @return as d_option_env_registry_import.
  */
-struct dj_option_result d_option_env_registry_import_each(
-                            struct dj_option_env_registry* _registry,
-                            const char*                    _prefix,
-                            fn_option_env_report           _report,
-                            void*                          _context);
+struct dj_option_result
+d_option_env_registry_import_each(
+    struct dj_option_env_registry* _registry,
+    const char*                    _prefix,
+    fn_option_env_report           _report,
+    void*                          _context
+);
 
 /**
  * @brief Gives a registry the reader its imports ask: its root's, which
@@ -294,10 +361,12 @@ struct dj_option_result d_option_env_registry_import_each(
  * @param[in]     _context   passed to it.
  * @return as d_option_env_set_getenv.
  */
-struct dj_option_result d_option_env_registry_set_getenv(
-                            struct dj_option_env_registry* _registry,
-                            fn_option_env_getenv           _reader,
-                            void*                          _context);
+struct dj_option_result
+d_option_env_registry_set_getenv(
+    struct dj_option_env_registry* _registry,
+    fn_option_env_getenv           _reader,
+    void*                          _context
+);
 
 // 2.2    The command line
 //------------------------------------------------------------------------------
@@ -323,12 +392,14 @@ struct dj_option_result d_option_env_registry_set_getenv(
  *         setting badly: the result says why, and
  *         d_option_env_registry_suggest what was meant.
  */
-int32_t d_option_env_registry_take_option(
-            struct dj_option_env_registry* _registry,
-            int                            _argc,
-            char* const*                   _argv,
-            int*                           _at,
-            struct dj_option_result*       _result);
+int32_t
+d_option_env_registry_take_option(
+    struct dj_option_env_registry* _registry,
+    int                            _argc,
+    char* const*                   _argv,
+    int*                           _at,
+    struct dj_option_result*       _result
+);
 
 // 2.3    Did you mean
 //------------------------------------------------------------------------------
@@ -345,12 +416,14 @@ int32_t d_option_env_registry_take_option(
  * @return the suggestion's length, written as snprintf writes; 0 when
  *         nothing is near.
  */
-size_t d_option_env_registry_suggest(
-           struct dj_option_env_registry* _registry,
-           const char*                    _name,
-           size_t                         _size,
-           char*                          _buffer,
-           size_t                         _capacity);
+size_t
+d_option_env_registry_suggest(
+    struct dj_option_env_registry* _registry,
+    const char*                    _name,
+    size_t                         _size,
+    char*                          _buffer,
+    size_t                         _capacity
+);
 
 // 2.4    Checking without binding
 //------------------------------------------------------------------------------
@@ -387,17 +460,19 @@ size_t d_option_env_registry_suggest(
  * @return as d_option_env_check_from: the text's length as snprintf counts
  *         it, whatever the capacity; (size_t)-1 when the check failed.
  */
-size_t d_option_env_registry_check_from(
-           struct dj_option_env_registry* _registry,
-           const char*                    _name,
-           size_t                         _name_size,
-           const char*                    _value,
-           size_t                         _value_size,
-           int32_t                        _source,
-           char*                          _buffer,
-           size_t                         _capacity,
-           struct dj_option_result*       _result,
-           struct dj_option_env_checked*  _checked);
+size_t
+d_option_env_registry_check_from(
+    struct dj_option_env_registry* _registry,
+    const char*                    _name,
+    size_t                         _name_size,
+    const char*                    _value,
+    size_t                         _value_size,
+    int32_t                        _source,
+    char*                          _buffer,
+    size_t                         _capacity,
+    struct dj_option_result*       _result,
+    struct dj_option_env_checked*  _checked
+);
 
 /**
  * @brief Checks a setting, "NAME=VALUE" with NAME a full name, as binding it
@@ -420,14 +495,16 @@ size_t d_option_env_registry_check_from(
  * @param[out] _result    the variable's id, or why not; may be null.
  * @return as d_option_env_check_from.
  */
-size_t d_option_env_registry_check(
-           struct dj_option_env_registry* _registry,
-           const char*                    _setting,
-           size_t                         _size,
-           int32_t                        _source,
-           char*                          _buffer,
-           size_t                         _capacity,
-           struct dj_option_result*       _result);
+size_t
+d_option_env_registry_check(
+    struct dj_option_env_registry* _registry,
+    const char*                    _setting,
+    size_t                         _size,
+    int32_t                        _source,
+    char*                          _buffer,
+    size_t                         _capacity,
+    struct dj_option_result*       _result
+);
 
 
 D_EXTERN_C_END
