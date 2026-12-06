@@ -226,6 +226,17 @@ the files that you saved are open
 the test that failed ran again
 push the number that is on top
 
+## after "X of Y", or after a clause: a phrase, a clause or a list goes
+## with the nearer noun, unless agreement says otherwise
+the top of the stack that is empty is 5
+the files of the stacks that are empty are open
+the top of the stack that you saved is 5
+the top of the stack on the table is 5
+the size of the stack or the file is 5
+the size of 5 and 8 is 2
+the file that is empty or full is open
+the file that is empty and the stack are open
+
 ## pronouns, as subjects and as objects
 I see it
 it sees me

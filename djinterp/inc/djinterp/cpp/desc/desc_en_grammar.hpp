@@ -451,17 +451,19 @@ namespace en {
     static const DConstruction<lang::english> whnp_how_many = { "whnp.how-many", "WHNP" };
     // COORD c : {ITEM} => $1
     static const DConstruction<lang::english> c = { "c", "COORD" };
-    // COORD c.and : {list ITEM and} => (and $1...)
+    // COORD c.npm : {NPM} => $1
+    static const DConstruction<lang::english> c_npm = { "c.npm", "COORD" };
+    // COORD c.and : {list LITEM and} => (and $1...)
     static const DConstruction<lang::english> c_and = { "c.and", "COORD" };
-    // COORD c.or : {list ITEM or} => (or $1...)
+    // COORD c.or : {list LITEM or} => (or $1...)
     static const DConstruction<lang::english> c_or = { "c.or", "COORD" };
     // COORD c.colon : {NPC} => $1
     static const DConstruction<lang::english> c_colon = { "c.colon", "COORD" };
     // CCOORD cc : {CITEM} => $1
     static const DConstruction<lang::english> cc = { "cc", "CCOORD" };
-    // CCOORD cc.and : {list CITEM and} => (and $1...)
+    // CCOORD cc.and : {list LCITEM and} => (and $1...)
     static const DConstruction<lang::english> cc_and = { "cc.and", "CCOORD" };
-    // CCOORD cc.or : {list CITEM or} => (or $1...)
+    // CCOORD cc.or : {list LCITEM or} => (or $1...)
     static const DConstruction<lang::english> cc_or = { "cc.or", "CCOORD" };
     // CCOORD cc.colon : {NPC} => $1
     static const DConstruction<lang::english> cc_colon = { "cc.colon", "CCOORD" };
@@ -473,30 +475,62 @@ namespace en {
     static const DConstruction<lang::english> i_text = { "i.text", "ITEM" };
     // CITEM ci : {ITEM} => $1
     static const DConstruction<lang::english> ci = { "ci", "CITEM" };
+    // CITEM ci.npm : {NPM} => $1
+    static const DConstruction<lang::english> ci_npm = { "ci.npm", "CITEM" };
     // CITEM ci.adj : {adj} => (adj $1)
     static const DConstruction<lang::english> ci_adj = { "ci.adj", "CITEM" };
     // CITEM ci.adj.very : very {adj} => (adj $1 very)
     static const DConstruction<lang::english> ci_adj_very = { "ci.adj.very", "CITEM" };
-    // NP np : {DET} {many PRE} {noun.new.sg} {many POSTS} => (np $3 $1 $2... ...
+    // LITEM li : {ITEM} => $1
+    static const DConstruction<lang::english> li = { "li", "LITEM" };
+    // LITEM li.npm cost=1 : {NPM} => $1
+    static const DConstruction<lang::english> li_npm = { "li.npm", "LITEM" };
+    // LCITEM lci : {LITEM} => $1
+    static const DConstruction<lang::english> lci = { "lci", "LCITEM" };
+    // LCITEM lci.adj : {adj} => (adj $1)
+    static const DConstruction<lang::english> lci_adj = { "lci.adj", "LCITEM" };
+    // LCITEM lci.adj.very : very {adj} => (adj $1 very)
+    static const DConstruction<lang::english> lci_adj_very = { "lci.adj.very", "LCITEM" };
+    // NP np : {DET} {many PRE} {noun.new.sg} => (np $3 $1 $2...)
     static const DConstruction<lang::english> np = { "np", "NP" };
-    // NP np.pl : {DETS} {many PRE} {noun.new.pl} {many POSTP} => (np $3 $1 (p...
+    // NP np.pl : {DETS} {many PRE} {noun.new.pl} => (np $3 $1 (plural) $2...)
     static const DConstruction<lang::english> np_pl = { "np.pl", "NP" };
-    // NP np.count : {number} {many PRE} {noun.new@1} {many POST} => (np $3 (n...
+    // NP np.count : {number} {many PRE} {noun.new@1} => (np $3 (num $1) $2...)
     static const DConstruction<lang::english> np_count = { "np.count", "NP" };
-    // NP np.bare : {many PRE} {noun.new.pl} {many POSTP} => (np $2 (plural) $...
+    // NP np.bare : {many PRE} {noun.new.pl} => (np $2 (plural) $1...)
     static const DConstruction<lang::english> np_bare = { "np.bare", "NP" };
-    // NP np.mass cost=1 : {noun.sg} {many POSTS} => (np $1 $2...)
+    // NP np.mass cost=1 : {noun.sg} => (np $1)
     static const DConstruction<lang::english> np_mass = { "np.mass", "NP" };
-    // NP np.of : {DET} {many PRE} {noun.new.sg} {OF} {many POSTS} => (np $3 $...
-    static const DConstruction<lang::english> np_of = { "np.of", "NP" };
-    // NP np.pl.of : {DETS} {many PRE} {noun.new.pl} {OF} {many POSTP} => (np ...
-    static const DConstruction<lang::english> np_pl_of = { "np.pl.of", "NP" };
-    // NP np.count.of : {number} {many PRE} {noun.new@1} {OF} {many POST} => (...
-    static const DConstruction<lang::english> np_count_of = { "np.count.of", "NP" };
-    // NP np.bare.of : {many PRE} {noun.new.pl} {OF} {many POSTP} => (np $2 (p...
-    static const DConstruction<lang::english> np_bare_of = { "np.bare.of", "NP" };
-    // NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS} => (np $1 (of $2) $3...
-    static const DConstruction<lang::english> np_mass_of = { "np.mass.of", "NP" };
+    // NPM np.post : {DET} {many PRE} {noun.new.sg} {POSTS} {many POSTS} => (n...
+    static const DConstruction<lang::english> np_post = { "np.post", "NPM" };
+    // NPM np.pl.post : {DETS} {many PRE} {noun.new.pl} {POSTP} {many POSTP} =...
+    static const DConstruction<lang::english> np_pl_post = { "np.pl.post", "NPM" };
+    // NPM np.count.post : {number} {many PRE} {noun.new@1} {POST} {many POST}...
+    static const DConstruction<lang::english> np_count_post = { "np.count.post", "NPM" };
+    // NPM np.bare.post : {many PRE} {noun.new.pl} {POSTP} {many POSTP} => (np...
+    static const DConstruction<lang::english> np_bare_post = { "np.bare.post", "NPM" };
+    // NPM np.mass.post cost=1 : {noun.sg} {POSTS} {many POSTS} => (np $1 $2 $...
+    static const DConstruction<lang::english> np_mass_post = { "np.mass.post", "NPM" };
+    // NPM np.of : {DET} {many PRE} {noun.new.sg} {OF} => (np $3 $1 $2... (of ...
+    static const DConstruction<lang::english> np_of = { "np.of", "NPM" };
+    // NPM np.pl.of : {DETS} {many PRE} {noun.new.pl} {OF} => (np $3 $1 (plura...
+    static const DConstruction<lang::english> np_pl_of = { "np.pl.of", "NPM" };
+    // NPM np.count.of : {number} {many PRE} {noun.new@1} {OF} => (np $3 (num ...
+    static const DConstruction<lang::english> np_count_of = { "np.count.of", "NPM" };
+    // NPM np.bare.of : {many PRE} {noun.new.pl} {OF} => (np $2 (plural) $1......
+    static const DConstruction<lang::english> np_bare_of = { "np.bare.of", "NPM" };
+    // NPM np.mass.of cost=1 : {noun.sg} {OF} => (np $1 (of $2))
+    static const DConstruction<lang::english> np_mass_of = { "np.mass.of", "NPM" };
+    // NPM np.of.post cost=1 : {DET} {many PRE} {noun.new.sg} {OF} {POSTS} {ma...
+    static const DConstruction<lang::english> np_of_post = { "np.of.post", "NPM" };
+    // NPM np.pl.of.post cost=1 : {DETS} {many PRE} {noun.new.pl} {OF} {POSTP}...
+    static const DConstruction<lang::english> np_pl_of_post = { "np.pl.of.post", "NPM" };
+    // NPM np.count.of.post cost=1 : {number} {many PRE} {noun.new@1} {OF} {PO...
+    static const DConstruction<lang::english> np_count_of_post = { "np.count.of.post", "NPM" };
+    // NPM np.bare.of.post cost=1 : {many PRE} {noun.new.pl} {OF} {POSTP} {man...
+    static const DConstruction<lang::english> np_bare_of_post = { "np.bare.of.post", "NPM" };
+    // NPM np.mass.of.post cost=2 : {noun.sg} {OF} {POSTS} {many POSTS} => (np...
+    static const DConstruction<lang::english> np_mass_of_post = { "np.mass.of.post", "NPM" };
     // OF of : of {COORD} => $1
     static const DConstruction<lang::english> of = { "of", "OF" };
     // NPC npc.count : {number} {many PRE} {noun.new@1} ":" {COORD} => (np $3 ...
