@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -312,6 +312,23 @@ struct dj_desc_construction
 
 #define D_DESC_CATEGORIES_MOST ((unsigned)D_CFG_DESC_CATEGORIES)
 
+// dj_desc_expect
+//   struct: a conflict a grammar declares it expects (DS3 A): "expect A B on
+// W... # why", or "expect A shift on W...". A and B are each a construction's
+// name or a piece, which step 4's frontend makes a rule of, by the piece's
+// name (d_desc_piece_name: [that], {many PRE}); the words are terminals, as
+// the report names them (d_desc_terminal_name). Step 4's frontend checks
+// them against the tables (desc_lr.c).
+struct dj_desc_expect
+{
+    uint32_t   first;       // a symbol: a name, or a piece's name
+    uint32_t   second;      // likewise; 0 for the shift
+    uint32_t   words;       // its first word in the grammar's expect_words
+    uint32_t   line;        // its line in the text it was added from
+    uint16_t   word_count;
+    uint16_t   text;        // that text: the grammar's texts before it
+};
+
 struct dj_desc_grammar
 {
     struct dj_desc_elem*           elems;
@@ -324,7 +341,52 @@ struct dj_desc_grammar
     size_t                         category_count;
     uint32_t                       sentence;    // S's id
     uint32_t                       question;    // Q's id
+    struct dj_desc_expect*         expects;     // its expect lines
+    size_t                         expect_count;
+    size_t                         expect_capacity;
+    uint32_t*                      expect_words;    // theirs, in turn
+    size_t                         expect_word_count;
+    size_t                         expect_word_capacity;
+    size_t                         texts;   // the texts given d_desc_grammar
 };
+
+// a terminal's name, as step 4's frontend and an expect line give it: a word
+// or a mark, folded; the article "a"; a word slot {take[.new][.base]
+// [.features]}; a lemma {=lemma[.new][.base][.features]}. .silent is not in
+// it: the reader reads a silent slot as it reads any other. Returns its
+// length, as snprintf does; 0 for an element that is no terminal.
+size_t d_desc_terminal_name(const struct dj_desc*        _session,
+                            const struct dj_desc_elem*   _e,
+                            char*                        _out,
+                            size_t                       _capacity);
+
+// the name of the piece that begins at the grammar's element _index, as an
+// expect line and step 4's frontend give it, one way for every way of
+// writing it: a terminal's name; {CAT}, without the features it wants; [...];
+// {a b|c}; {is|are}, without its agreement; {many X}; {list X w}, {list1 X w},
+// {join X w}, X a category's name or a word slot's terminal name without its
+// braces. Pieces in a piece are one space apart. Returns its length, as
+// snprintf does.
+size_t d_desc_piece_name(const struct dj_desc*   _session,
+                         size_t                  _index,
+                         char*                   _out,
+                         size_t                  _capacity);
+
+// the element after the piece that begins at _index
+size_t d_desc_piece_end(const struct dj_desc_grammar*   _grammar,
+                        size_t                          _index);
+
+// a build of the LR tables (desc_lr.h), as step 5's parser sees it: the
+// element a table terminal was made from - the first of its name, or the
+// article's - and the element a piece's handle was made from; NULL for the
+// end of the input, for a handle that is a construction's, and for none
+struct dj_desc_lr;
+const struct dj_desc_elem* d_desc_lr_terminal_elem(
+    const struct dj_desc_lr*   _lr,
+    uint32_t                   _terminal);
+const struct dj_desc_elem* d_desc_lr_piece_elem(
+    const struct dj_desc_lr*   _lr,
+    uint32_t                   _handle);
 
 int d_desc_grammar_category(struct dj_desc*     _session,
                             const char*         _name,

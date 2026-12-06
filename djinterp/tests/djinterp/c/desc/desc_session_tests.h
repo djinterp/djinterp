@@ -2,15 +2,15 @@
 * djinterp [c][desc]                                        desc_session_tests.h
 *
 *   desc's tests: the engine (tokens, exact numbers, lexicons, English, the
-* grammar, reading and writing) and its first receiver, a min_stack spoken to in
-* words. Every reply the stack writes is read back to the term it was written
-* from: what desc can say, it can read.
+* grammar, reading and writing), its frontend to parsegen, and its first
+* receiver, a min_stack spoken to in words. Every reply the stack writes is
+* read back to the term it was written from: what desc can say, it can read.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -35,6 +35,16 @@ d_tests_desc_data
 the feature layout, features by name, forms by rules, live words, the pack.
 */
 void d_tests_desc_data(
+    struct dj_test_suite* _suite
+);
+
+/*
+d_tests_desc_lr
+  section: desc's frontend to parsegen (desc_lr.h): a small grammar's
+conflicts found and declared, lines' findings, and English's core grammar
+with every conflict of its tables declared.
+*/
+void d_tests_desc_lr(
     struct dj_test_suite* _suite
 );
 

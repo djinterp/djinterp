@@ -169,8 +169,8 @@
 <h1 class="title">desc: bringing in djinterp parse and parsegen, and the
 parser to build</h1>
 </header>
-<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); owner rulings marked RULED
-date: 2026-11-30
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); owner rulings marked RULED
+date: 2026-11-30; revised 2026-12-06
 rulings:
   - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
   - &quot;RULED 2026-11-28: parse and parsegen will be backported later&quot;
@@ -184,8 +184,12 @@ the owner's rulings folded in (three of 2026-11-28, and those of
 2026-11-30 on <code>decisions.html</code>, L4 to L61; every one is
 ruled). Where the text below still says "decide" for a point now ruled,
 the ruling is in the frontmatter and on <code>decisions.html</code>.
-Step 1 is built (2026-11-30, provisional); nothing else is. Where it
-says "decide", the decision is the owner's.</p>
+Step 1 is built (2026-11-30, provisional); steps 3 and 4 are built in
+desc's tree (2026-12-06): <code>desc_lr.h</code> makes a session's
+grammar parsegen's, lowers it and makes its IELR(1) or LALR(1) tables,
+and the grammars' expect lines (DS3 A) declare every conflict, which
+<code>desc_conflicts</code> holds them to. Where it says "decide", the
+decision is the owner's.</p>
 <h2 id="1-where-things-stand">1. Where things stand</h2>
 <ul>
 <li><strong>desc uses none of djinterp parse.</strong> It has its own
@@ -522,14 +526,23 @@ ms worst today, at -O2)</td>
 <td>desugaring pass to BNF, with terminal classes and production
 attributes</td>
 <td>a BNF dump of <code>core.gram</code>; every construction accounted
-for</td>
+for. <strong>Built 2026-12-06</strong> in desc's tree
+(<code>desc_lr.h</code>): 285 constructions a production each, 18
+pieces a rule each, named as written; a construction no reading can use
+is a finding (none)</td>
 </tr>
 <tr class="even">
 <td>4</td>
 <td>LR(0), SLR(1) and LALR(1) generation in parsegen, plus minimal LR(1)
 conflict reports with counterexamples; run on
 <code>core.gram</code></td>
-<td>a conflict report the owner reviews</td>
+<td>a conflict report the owner reviews. <strong>Built
+2026-12-06</strong>: the generator is parsegen's (main 6edfb965); the
+report is each conflict as a sentence, grouped by what made it (29
+groups, 984 conflicts in 1,548 IELR(1) states), every one declared by an
+expect line with why (DS3 A); <code>desc_conflicts</code> fails on an
+undeclared conflict or a stale word, and runs in
+<code>check_desc.sh</code> and CTest</td>
 </tr>
 <tr class="odd">
 <td>5</td>

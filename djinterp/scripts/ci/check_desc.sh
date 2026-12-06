@@ -32,11 +32,14 @@ for cc in gcc clang; do for std in c99 c11 c17 c2x; do
     say "C $cc $std" "warnings $w;$r; transcript $t"
 done; done
 
+# step 4's gate: English's grammars as LR tables, every conflict declared
+say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(core|stack): pass') of 2 pass; LALR(1) $(./desc_conflicts --lalr | grep -cE '^(core|stack): pass') of 2 pass"
+
 "$H/cxx_ladder.sh" "$N" | while read -r l; do say "C++" "$l"; done
 
 mkdir -p asan && cd asan
 w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" 2>&1 | grep -cE "warning|error")
-say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
+say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL)"
 cd ..
 
 # the feature word 64 bits wide (L10 A): a build and its tests; and the knob

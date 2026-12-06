@@ -20,7 +20,8 @@
 ; space between them where a bracket or a quote ends one; a word in a pattern
 ; that holds a bracket, a brace or "="; and text after a slot's "@N"; an
 ; alternative or a symbol that begins with # where no white space is before
-; it, as in {#a|b} or (#a). It
+; it, as in {#a|b} or (#a); an expect line with no note, or one whose
+; second name is a construction called shift (it reads the shift). It
 ; finds the header's ":" as the first one with a space before it and white
 ; space after it, and the meaning's "=>" as the first after that, so a
 ; pattern can hold no "=>" at all, quoted or not: this spec keeps "=" out of
@@ -35,12 +36,12 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.05
+;                                                            revised: 2026.12.06
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
 
-gram-file    = *( gram-blank / gram-comment / gram-line )
+gram-file    = *( gram-blank / gram-comment / gram-expect / gram-line )
 gram-blank   = *WSP eol
 gram-comment = *WSP "#" *char eol
 
@@ -69,6 +70,45 @@ gram-tone    = %s"terse" / %s"plain" / %s"elegant"
 gram-use     = %s"read" / %s"say"
 gram-rank    = %s"rank=" [ "-" ] 1*5DIGIT
 gram-cost    = %s"cost=" 1*3DIGIT
+
+; ---- expect lines ------------------------------------------------------------
+
+; expect A B on W... # why: a conflict the grammar expects (DS3 A), between
+; two reductions or one and the shift, on each word listed. A reduction is a
+; construction, by its name, or a piece, which step 4's frontend makes a
+; rule of ([that], {many PRE}); a word is a terminal as the report names it:
+; a word or a mark, folded, or a word slot or a lemma ({noun.sg},
+; {=be.past}). Step 4's gate fails on a conflict no line expects, and on a
+; word of a line no conflict is on. The note says why. The reader reads a
+; piece as a pattern of one piece and names it one way however it is
+; written ({many NP.pl} is {many NP}, [ that ] is [that]); it refuses one
+; that is no such pattern - two pieces, a slot in [ ], a word slot of no
+; class - which ABNF does not see.
+gram-expect  = %s"expect" gram-sp e-name gram-sp e-second gram-sp %s"on"
+               1*( gram-sp e-word ) gram-note eol
+e-name       = gram-name / e-piece
+e-second     = e-piece / e-other / %s"shift"
+e-piece      = "[" e-inner "]" / "{" e-inner "}"
+e-inner      = 1*( e-pchar / SP / e-piece )
+e-pchar      = %x21-22 / %x24-5A / %x5C / %x5E-7A / %x7C / %x7E
+             / %x80-D7FF / %xE000-10FFFF
+e-word       = e-slot / e-lemma / e-quoted / g-word
+e-slot       = "{" g-take *( "." g-mode ) "}"
+e-lemma      = "{=" 1*g-lchar *( "." g-mode ) "}"
+e-quoted     = DQUOTE 1*( %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF ) DQUOTE
+
+; a construction's name other than "shift", which names the shift
+e-other      = ( %x61-72 / %x74-7A ) *e-nchar
+             / %x73 [ e-not-h *e-nchar ]
+             / %s"sh" [ e-not-i *e-nchar ]
+             / %s"shi" [ e-not-f *e-nchar ]
+             / %s"shif" [ e-not-t *e-nchar ]
+             / %s"shift" 1*e-nchar
+e-nchar      = LCALPHA / DIGIT / "." / "-"
+e-not-h      = %x61-67 / %x69-7A / DIGIT / "." / "-"
+e-not-i      = %x61-68 / %x6A-7A / DIGIT / "." / "-"
+e-not-f      = %x61-65 / %x67-7A / DIGIT / "." / "-"
+e-not-t      = %x61-73 / %x75-7A / DIGIT / "." / "-"
 
 ; ---- the pattern -------------------------------------------------------------
 

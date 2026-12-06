@@ -1,16 +1,17 @@
 /*******************************************************************************
 * djinterp [c][desc]                                 desc_session_tests_runner.c
 *
-*   The runner for c/desc's suite: options, then its two sections,
-* d_tests_desc over the engine and d_tests_desc_min_stack over its first
-* receiver, a min_stack in words, each building desc's module call by call
+*   The runner for c/desc's suite: options, then its sections, d_tests_desc
+* over the engine, d_tests_desc_data over its data, d_tests_desc_lr over its
+* frontend to parsegen, and d_tests_desc_min_stack over its first receiver,
+* a min_stack in words, each building desc's module call by call
 * (test_suite.h 3.2).
 *
 *
 * path:      /build/cmake/config/testing/djinterp/c/desc/desc_session_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include <stdio.h>  // fprintf, stderr
 
@@ -51,6 +52,7 @@ main(
     d_test_suite_set_options(suite, &options);
     d_tests_desc(suite);
     d_tests_desc_data(suite);
+    d_tests_desc_lr(suite);
     d_tests_desc_min_stack(suite);
 
     rc = d_test_suite_run(suite, NULL);

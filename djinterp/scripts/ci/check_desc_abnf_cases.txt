@@ -165,6 +165,25 @@ S x : {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {nou
 === gram ok: a line of more than 1,023 octets [a limit]
 S x : word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word => (x)
 
+=== gram ok: expect lines: two constructions, one and the shift (DS3 A)
+expect np.of np.mass on {noun.sg} # two readings of one phrase
+expect c shift on or and , # a list after "X of Y" goes with the nearer noun
+=== gram ok: expect lines: pieces, word slots, a lemma, a quoted word
+expect [that] d.that on {adj} very # one more word decides
+expect {many PRE} shift on {noun.new.pl} {=be.past} "of" # a run ends or goes on
+=== gram ok: an expect line folded, and one whose name begins with shift
+expect shift.x shift
+    on of # a name that begins with shift is a name
+=== gram no: an expect line with no note [reader takes it]
+expect c shift on or
+=== gram no: an expect line with no words
+expect c shift on # nothing
+=== gram no: an expect line whose piece does not close
+expect [that d.that on {adj} # open
+=== gram no: an expect line that names a category for a word
+expect c shift on {NP} # a category is no terminal
+=== gram no: an expect line without on
+expect c shift or # no on
 === lex ok: a domain, entries, comments
 # a comment
 @domain core

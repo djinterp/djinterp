@@ -768,7 +768,13 @@ TAKE     = noun | name | adj | verb | number | text | word | unit
          | pronoun | adv | prep | modal | wh | CAT
 MODE     = new | base | silent | FEATURE      ; sg, pl, past, part, ger,
                                               ; pres, nom, acc, 3, ...
-meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items</code></pre>
+meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items
+
+expect   = &quot;expect&quot; SP NAME SP (NAME | &quot;shift&quot;) SP &quot;on&quot; 1*(SP WORD) SP &quot;#&quot; why
+NAME     = a construction&#39;s name, or a piece: [that], {a|b}, {is|are@1},
+           {many SPEC}, {list SPEC CONJ}, {join SPEC SEP}
+WORD     = a terminal: a word or a mark, folded; &quot;a&quot; (the article);
+           a word slot, {noun.sg}; a lemma, {=be.past}</code></pre>
 <p>What the pattern elements do:</p>
 <ul>
 <li><code>{noun.new.pl}</code> reads a known plural noun, or one no
@@ -786,6 +792,18 @@ total penalty wins.</li>
 <li>The writer prefers, in this order: the style's preference, then the
 construction whose meaning has the most fixed atoms, then echo, then
 tone, then file order.</li>
+<li><code>expect np.of shift on {prep} # why</code> declares a conflict
+of the grammar's LR tables (DS3 A; <code>desc_lr.h</code>): where the next
+word does not say which construction goes on, here <code>np.of</code>
+ending or a <code>{prep}</code> read on. Its names are what made the
+conflict's two actions, a construction or a piece, or one and
+<code>shift</code>; its words are the terminals it is on. A piece has
+one name however it is written: <code>{many NP.pl}</code> is
+<code>{many NP}</code>, <code>{is|are@1}</code> is
+<code>{is|are}</code>, <code>[ that ]</code> is <code>[that]</code>. A
+list's helper answers to the list's name. A line may name a construction
+of another grammar: the stack's lines declare what its
+<code>{name}</code> adds to the core's conflicts.</li>
 </ul>
 <p>The grammar rules:</p>
 <table>
@@ -870,6 +888,18 @@ has no <code>(tense past)</code> reads <code>{=be.pres@N}</code>, and
 its past twin reads <code>{=be.past@N}</code> with
 <code>(tense past)</code>. Never <code>{=be@N}</code>, which reads a
 past form as present.</td>
+</tr>
+<tr class="odd">
+<td>G11</td>
+<td>Every conflict of the grammars' IELR(1) tables MUST be declared by
+an expect line, with why (DS3 A). The gate
+(<code>tests/djinterp/c/desc/probe/desc_conflicts.c</code>, the core
+grammar and then with the stack's) fails on a conflict no line
+declares, giving a sentence it reads two ways and the line that would
+declare it; on a line's word with no conflict left on it; on a name or a
+word that is nothing; and on a construction no reading can use. Declare
+a conflict only where its sentence is meant to read both ways, or a word
+further on decides; otherwise change the grammar.</td>
 </tr>
 </tbody>
 </table>
