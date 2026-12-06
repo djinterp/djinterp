@@ -377,6 +377,21 @@ static const struct
       "(command (clause pop (obj (np number (num 2)))))" },
     { "pop 2 nubmers",
       "(command (clause pop (obj (np nubmer* (num 2)))))" },
+    // after "X of Y" or a clause, the nearer noun's: a clause, a phrase, a
+    // list; and agreement over that, "are" taking the list of two
+    { "the top of the stack that is empty is 5",
+      "(statement (clause be (subj (np top (det the) (of (np stack (det the) "
+      "(rel (clause be (subj (gap)) (comp (adj empty)))))))) (comp 5)))" },
+    { "the top of the stack on the table is 5",
+      "(statement (clause be (subj (np top (det the) (of (np stack (det the) "
+      "(on (np table (det the))))))) (comp 5)))" },
+    { "the size of the stack or the file is 5",
+      "(statement (clause be (subj (np size (det the) (of (or (np stack "
+      "(det the)) (np file (det the)))))) (comp 5)))" },
+    { "the file that is empty and the stack are open",
+      "(statement (clause be (subj (and (np file (det the) (rel (clause be "
+      "(subj (gap)) (comp (adj empty))))) (np stack (det the)))) (comp (adj "
+      "open))))" },
     // contractions, read as the words they stand for (L30 B); one read two
     // ways reads the way that reads, the commoner where both do
     { "don't pop",

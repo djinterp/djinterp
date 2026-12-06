@@ -4,8 +4,8 @@
 #     CATEGORY name [tone] [read|say] [rank=N] [cost=N] : pattern => meaning
 # A pattern is words, marks and slots: {noun.new.pl} a slot, {=be.pres@1} a
 # word by its lemma in the present form its slot 1 agrees with (be says its
-# tense: a present construction has a past twin, {=be.past@1}), {list ITEM and}
-# items joined, {many ARG} none or more, {a|b} one of the words, [the] words
+# tense: a present construction has a past twin, {=be.past@1}), {list LITEM and}
+# two items or more joined, {many ARG} none or more, {a|b} one of the words, [the] words
 # that may be left out. S reads a statement or a command, Q a question; the
 # other categories are their parts. A read line is read and never written:
 # another way of saying what a line before it says, which writing says that
@@ -284,38 +284,64 @@ WHNP whnp.how-many  : how many {many PRE} {noun.new.pl} {many POSTP} => (np $2 (
 
 # ---- coordination and items. An adjective is an item of a complement only
 # ("the stack is empty and full"), never of a subject or an object, so "it
-# has empty" is not read
+# has empty" is not read. A list's items are LITEMs (LCITEMs in a
+# complement): a noun phrase that ends in a phrase or a clause of its own,
+# an NPM, costs one more there than in a single item, so that a list just
+# after such a phrase or clause is the phrase's or the clause's own, the
+# nearer noun's ("the file of 5 or the stack": the file of either; "the
+# file that is empty or full": the file is one or the other)
 COORD c             : {ITEM}             => $1
-COORD c.and         : {list ITEM and}    => (and $1...)
-COORD c.or          : {list ITEM or}     => (or $1...)
+COORD c.npm         : {NPM}              => $1
+COORD c.and         : {list LITEM and}   => (and $1...)
+COORD c.or          : {list LITEM or}    => (or $1...)
 COORD c.colon       : {NPC}              => $1
 CCOORD cc           : {CITEM}            => $1
-CCOORD cc.and       : {list CITEM and}   => (and $1...)
-CCOORD cc.or        : {list CITEM or}    => (or $1...)
+CCOORD cc.and       : {list LCITEM and}  => (and $1...)
+CCOORD cc.or        : {list LCITEM or}   => (or $1...)
 CCOORD cc.colon     : {NPC}              => $1
 ITEM i.np           : {NP}               => $1
 ITEM i.number       : {number}           => $1
 ITEM i.text         : {text}             => $1
 CITEM ci            : {ITEM}             => $1
+CITEM ci.npm        : {NPM}              => $1
 CITEM ci.adj        : {adj}              => (adj $1)
 CITEM ci.adj.very   : very {adj}         => (adj $1 very)
+LITEM li            : {ITEM}             => $1
+LITEM li.npm cost=1 : {NPM}              => $1
+LCITEM lci          : {LITEM}            => $1
+LCITEM lci.adj      : {adj}              => (adj $1)
+LCITEM lci.adj.very : very {adj}         => (adj $1 very)
 
 # ---- noun phrases: a noun, what is said before it, and what after it. A
 # phrase after a noun ("the number on top") costs one, so that one that
 # could go with the verb goes with it ("there are 2 numbers on the stack":
 # where they are, not which). "of" goes with the noun just before it, as no
 # verb takes it, and a noun has one ("the top of the stack of numbers": the
-# stack's numbers, and that stack's top)
-NP np               : {DET} {many PRE} {noun.new.sg} {many POSTS}   => (np $3 $1 $2... $4...)
-NP np.pl            : {DETS} {many PRE} {noun.new.pl} {many POSTP}  => (np $3 $1 (plural) $2... $4...)
-NP np.count         : {number} {many PRE} {noun.new@1} {many POST}  => (np $3 (num $1) $2... $4...)
-NP np.bare          : {many PRE} {noun.new.pl} {many POSTP}         => (np $2 (plural) $1... $3...)
-NP np.mass cost=1   : {noun.sg} {many POSTS}                        => (np $1 $2...)
-NP np.of            : {DET} {many PRE} {noun.new.sg} {OF} {many POSTS}  => (np $3 $1 $2... (of $4) $5...)
-NP np.pl.of         : {DETS} {many PRE} {noun.new.pl} {OF} {many POSTP} => (np $3 $1 (plural) $2... (of $4) $5...)
-NP np.count.of      : {number} {many PRE} {noun.new@1} {OF} {many POST} => (np $3 (num $1) $2... (of $4) $5...)
-NP np.bare.of       : {many PRE} {noun.new.pl} {OF} {many POSTP}        => (np $2 (plural) $1... (of $3) $4...)
-NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $1 (of $2) $3...)
+# stack's numbers, and that stack's top). A phrase or a clause after "X of
+# Y" goes with Y, the nearer noun, and with X costs one more ("the top of
+# the stack that is empty": the stack is empty). An NP ends in its noun; an
+# NPM ends in what is said after its noun, so that a list can tell the two
+# apart (above)
+NP np               : {DET} {many PRE} {noun.new.sg}    => (np $3 $1 $2...)
+NP np.pl            : {DETS} {many PRE} {noun.new.pl}   => (np $3 $1 (plural) $2...)
+NP np.count         : {number} {many PRE} {noun.new@1}  => (np $3 (num $1) $2...)
+NP np.bare          : {many PRE} {noun.new.pl}          => (np $2 (plural) $1...)
+NP np.mass cost=1   : {noun.sg}                         => (np $1)
+NPM np.post         : {DET} {many PRE} {noun.new.sg} {POSTS} {many POSTS}   => (np $3 $1 $2... $4 $5...)
+NPM np.pl.post      : {DETS} {many PRE} {noun.new.pl} {POSTP} {many POSTP}  => (np $3 $1 (plural) $2... $4 $5...)
+NPM np.count.post   : {number} {many PRE} {noun.new@1} {POST} {many POST}   => (np $3 (num $1) $2... $4 $5...)
+NPM np.bare.post    : {many PRE} {noun.new.pl} {POSTP} {many POSTP}         => (np $2 (plural) $1... $3 $4...)
+NPM np.mass.post cost=1 : {noun.sg} {POSTS} {many POSTS}                    => (np $1 $2 $3...)
+NPM np.of           : {DET} {many PRE} {noun.new.sg} {OF}    => (np $3 $1 $2... (of $4))
+NPM np.pl.of        : {DETS} {many PRE} {noun.new.pl} {OF}   => (np $3 $1 (plural) $2... (of $4))
+NPM np.count.of     : {number} {many PRE} {noun.new@1} {OF}  => (np $3 (num $1) $2... (of $4))
+NPM np.bare.of      : {many PRE} {noun.new.pl} {OF}          => (np $2 (plural) $1... (of $3))
+NPM np.mass.of cost=1 : {noun.sg} {OF}                       => (np $1 (of $2))
+NPM np.of.post cost=1       : {DET} {many PRE} {noun.new.sg} {OF} {POSTS} {many POSTS}  => (np $3 $1 $2... (of $4) $5 $6...)
+NPM np.pl.of.post cost=1    : {DETS} {many PRE} {noun.new.pl} {OF} {POSTP} {many POSTP} => (np $3 $1 (plural) $2... (of $4) $5 $6...)
+NPM np.count.of.post cost=1 : {number} {many PRE} {noun.new@1} {OF} {POST} {many POST} => (np $3 (num $1) $2... (of $4) $5 $6...)
+NPM np.bare.of.post cost=1  : {many PRE} {noun.new.pl} {OF} {POSTP} {many POSTP}        => (np $2 (plural) $1... (of $3) $4 $5...)
+NPM np.mass.of.post cost=2  : {noun.sg} {OF} {POSTS} {many POSTS}                      => (np $1 (of $2) $3 $4...)
 OF  of              : of {COORD}  => $1
 
 # things named, then listed after a colon ("two numbers: 13 and 5"): a
