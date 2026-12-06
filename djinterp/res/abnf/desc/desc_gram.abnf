@@ -35,7 +35,7 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.11.30
+;                                                            revised: 2026.12.05
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -49,7 +49,8 @@ gram-line    = gram-header gram-colon gram-sp gram-pattern gram-sp "=>"
                gram-sp m-term gram-end
 
 ; the end of a construction's line: a comment, if any, and white space
-gram-end     = [ gram-note ] *WSP eol
+; a note runs to the end of its line, white space and all
+gram-end     = ( gram-note / *WSP ) eol
 gram-note    = 1*WSP "#" *char
 gram-header  = gram-cat gram-sp gram-name [ gram-sp gram-tone ]
                [ gram-sp gram-use ] [ gram-sp gram-rank ] [ gram-sp gram-cost ]
@@ -82,16 +83,19 @@ g-spec       = ( g-take / gram-cat ) *( "." g-mode ) [ "@" slot-number ]
 g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
              / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
              / %s"prep" / %s"modal" / %s"wh"
-g-mode       = %s"new" / %s"base" / %s"silent" / value-name
+; new, base and silent, and a feature's value, are each a
+; value-name: the reader tells which a mode is
+g-mode       = value-name
 
 ; {=be.past@1}: a word by its lemma, which binds no slot
 g-lemma      = "{=" 1*g-lchar *( "." g-mode ) [ "@" slot-number ] "}"
 g-lchar      = %x21 / %x23-2D / %x2F-3C / %x3F / %x41-5A / %x5C / %x5E-7A
              / %x7E / %x80-D7FF / %xE000-10FFFF
 
-; {many ARG}: none or more; {list ITEM and}, {list1 ITEM and}: one or more
-; (list1: two or more) joined, the last by the word; {join CL ;}: joined by
-; the word
+; {many ARG}: none or more; {list ITEM and}: two or more, joined, the
+; last by the word; {list1 ITEM and}: one or more, as {list} or one
+; alone; {join CL ;}: two or more, joined by the word (as desc_read.c
+; reads them: d_internal_desc_list)
 g-many       = "{" %s"many" 1*SP g-spec "}"
 g-list       = "{" ( %s"list" / %s"list1" / %s"join" ) 1*SP g-spec 1*SP
                g-aword "}"
@@ -132,12 +136,12 @@ m-any        = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
 m-slot       = "$" slot-number [ "..." ]
 m-number     = [ "-" / %x2212 ] 1*DIGIT [ "." 1*DIGIT ]
 m-symbol     = m-sym-first *sym-char
-             / "-" [ sym-nondigit *sym-char ]
+             / ( "-" / %x2212 ) [ sym-nondigit *sym-char ]
 
 ; desc_term.abnf's sym-first, but not #: a # after white space begins a
 ; comment
-m-sym-first  = %x21 / %x25-27 / %x2A-2C / %x2E-2F / %x3A-7E / %x80-D7FF
-             / %xE000-10FFFF
+m-sym-first  = %x21 / %x25-27 / %x2A-2C / %x2E-2F / %x3A-7E
+             / %x80-2211 / %x2213-D7FF / %xE000-10FFFF
 
 ; ---- shared with desc_term.abnf --------------------------------------------
 

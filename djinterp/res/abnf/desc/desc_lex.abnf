@@ -27,13 +27,13 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.11.30
+;                                                            revised: 2026.12.05
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
 
 lex-file     = *lex-line
-lex-line     = *WSP [ lex-item [ 1*WSP comment ] / comment ] *WSP eol
+lex-line     = *WSP [ lex-item ( 1*WSP comment / *WSP ) / comment ] eol
 lex-item     = lex-domain / lex-entry
 
 ; @domain core: the domain of the entries after it, until the next
@@ -52,7 +52,11 @@ lex-wchars   = 1*lex-wchar
 lex-wchar    = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
 lex-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
 
-lex-field    = flag / feature-set / lex-form / lex-key
+; an entry's flags (bindings.html, L2 to L4) are fields: an, a,
+; invariant, mass, the, double, function, spelled, aspirate and
+; plural-only. All but plural-only have a feature-set's shape, and
+; the reader tells a flag from a feature
+lex-field    = %s"plural-only" / feature-set / lex-form / lex-key
 
 ; a form the rules do not give: past=held, acc=me
 lex-form     = lex-form-key "=" lex-value
@@ -108,11 +112,6 @@ lex-but-s    = %x61-72 / %x74-7A
 category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
              / %s"adj" / %s"adv" / %s"det" / %s"prep" / %s"conj" / %s"wh"
              / %s"filler" / %s"unit" / %s"particle" / %s"modal"
-
-; an entry's flags (bindings.html, L2 to L4)
-flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
-             / %s"the" / %s"double" / %s"function" / %s"spelled"
-             / %s"aspirate"
 
 ; features by their values' names, joined by ".": 3.sg, acc.pl
 feature-set  = value-name *( "." value-name )
