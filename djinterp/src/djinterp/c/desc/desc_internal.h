@@ -714,7 +714,8 @@ const struct dj_desc_term* d_desc_term_parse(
     ( (D_DESC_DIM(_l, _d) != 0u) &&                                           \
       (((_f) & D_DESC_DIM(_l, _d)) == D_DESC_FEATURE_##_v) )
 
-// the lexemes a token begins, through every layer
+// the lexemes a token begins, through every layer; and whether an entry is
+// never read as a new word: a function word or a filler (DS7 A)
 const struct dj_desc_spot* d_desc_spot(struct dj_desc*             _session,
                                        struct dj_desc_chart*       _chart,
                                        size_t                      _at);

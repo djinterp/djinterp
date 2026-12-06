@@ -734,6 +734,15 @@ d_internal_desc_trace(
 // 3.  LEXEMES
 //==============================================================================
 
+/*
+d_desc_function_word
+  Whether a slot that takes a word no lexicon has never reads this one as new:
+a word of a closed class (a determiner, a preposition, a conjunction, an
+auxiliary, a wh word, a particle, a pronoun, a modal), one flagged function,
+or a filler ("please", "just", "kindly"), which a sentence can lose and mean
+the same (DS7 A). Both readers ask here, so neither reads "push please" as
+pushing a new noun.
+*/
 int
 d_desc_function_word(
     const struct dj_desc_entry* _entry
@@ -749,6 +758,7 @@ d_desc_function_word(
         case D_DESC_CATEGORY_PARTICLE:
         case D_DESC_CATEGORY_PRONOUN:
         case D_DESC_CATEGORY_MODAL:
+        case D_DESC_CATEGORY_FILLER:
             return 1;
 
         default:

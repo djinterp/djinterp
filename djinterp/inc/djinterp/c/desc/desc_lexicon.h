@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -91,7 +91,10 @@ D_EXTERN_C_BEGIN
 
 // 1.1
 // D_DESC_CATEGORY_*
-//   constants: a word's category. The names are the .lex format's.
+//   constants: a word's category. The names are the .lex format's. A slot
+// that takes a word no lexicon has ({noun.new}) never takes a word the
+// lexicon has as a determiner, preposition, conjunction, auxiliary, wh word,
+// particle, pronoun, modal or filler, or one flagged function (DS7 A).
 #define D_DESC_CATEGORY_NOUN        1u   // noun: keeper, box
 #define D_DESC_CATEGORY_NAME        2u   // name: rk, SQLite
 #define D_DESC_CATEGORY_PRONOUN     3u   // pronoun: it, they
@@ -187,7 +190,7 @@ struct dj_desc_layout
 #define D_DESC_FLAG_MASS          0x0010u  // mass: "water"
 #define D_DESC_FLAG_THE           0x0020u  // the: a name said with "the"
 #define D_DESC_FLAG_DOUBLE        0x0040u  // double: "stop", "stopped"
-#define D_DESC_FLAG_FUNCTION      0x0080u  // function: never a new name
+#define D_DESC_FLAG_FUNCTION      0x0080u  // function: never a new word
 #define D_DESC_FLAG_SPELLED       0x0100u  // spelled: said letter by letter
 #define D_DESC_FLAG_ASPIRATE      0x0200u  // aspirate: a word before which
                                            // nothing elides ("le haricot")

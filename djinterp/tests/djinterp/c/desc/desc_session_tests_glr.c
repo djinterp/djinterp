@@ -6,8 +6,9 @@
 * read a small grammar's sentences alike - their meanings in order, their
 * penalties, and what is said where nothing reads; a filler word is left out
 * at a cost of 1, which the penalty leaves out and the report names, while a
-* construction that reads the filler is the better reading (DS6 A); and a
-* grammar with a category that reads no words is read by the chart.
+* construction that reads the filler is the better reading (DS6 A); a filler
+* is never read as a new word, by either reader (DS7 A); and a grammar with a
+* category that reads no words is read by the chart.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
@@ -256,6 +257,69 @@ d_tests_desc_glr_fillers(
 }
 
 static void
+d_tests_desc_glr_new(
+    struct dj_test_suite*            _suite,
+    const struct dj_desc_language*   _language
+)
+{
+    static const char* const go =
+        "S g.go    : go              => (command (clause go))\n"
+        "S g.go.to : go {noun.new}   => (command (clause go (to $1)))\n"
+        "S g.drop  : drop {noun.new} => (command (clause drop (obj $1)))\n";
+    static const unsigned readers[2] =
+    {
+        D_DESC_READER_GLR, D_DESC_READER_CHART
+    };
+    struct dj_desc*                 session = d_desc_new(_language);
+    struct dj_tests_desc_glr_look   look;
+    char                            said[D_DESC_REPORT_TEXT];
+    size_t                          r;
+
+    (void)d_test_suite_test(_suite, "a word the lexicon has as a filler is "
+                            "never read as a new word, by either reader "
+                            "(DS7 A)");
+
+    D_TEST_CHECK(_suite, (session != NULL) &&
+                         (d_desc_grammar(session, go, strlen(go), NULL,
+                                         0u) == 0));
+    said[0] = '\0';
+
+    for (r = 0; (session != NULL) && (r < 2u); ++r)
+    {
+        // a word no lexicon has is still a new noun, at a penalty of 1
+        d_tests_desc_glr_look(session, readers[r], "go blicket", &look);
+        D_TEST_CHECK_TEXT(_suite, "go blicket",
+                          d_test_text_cstr(look.meanings),
+                          d_test_text_cstr("(command (clause go (to "
+                                           "blicket*)))"));
+        D_TEST_CHECK(_suite, look.penalty == 1u);
+
+        // "please" is left out, and is not where one goes: one reading
+        d_tests_desc_glr_look(session, readers[r], "go please", &look);
+        D_TEST_CHECK_TEXT(_suite, "go please",
+                          d_test_text_cstr(look.meanings),
+                          d_test_text_cstr("(command (clause go))"));
+        D_TEST_CHECK_TEXT(_suite, "ignored", d_test_text_cstr(look.ignored),
+                          d_test_text_cstr("'please'"));
+        D_TEST_CHECK(_suite, (look.status == D_DESC_OK) &&
+                             (look.penalty == 0u));
+
+        // where only a new word would read, nothing reads, and both
+        // readers say the same of it
+        d_tests_desc_glr_look(session, readers[r], "drop kindly", &look);
+        D_TEST_CHECK(_suite, (look.status == D_DESC_NO_READING) &&
+                             (look.count == 0u) &&
+                             (look.message[0] != '\0'));
+        D_TEST_CHECK(_suite, (r == 0u) || (strcmp(said, look.message) == 0));
+        (void)snprintf(said, sizeof(said), "%s", look.message);
+    }
+
+    d_desc_free(session);
+
+    return;
+}
+
+static void
 d_tests_desc_glr_chart(
     struct dj_test_suite*            _suite,
     const struct dj_desc_language*   _language
@@ -295,6 +359,7 @@ d_tests_desc_glr(
     d_tests_desc_glr_reader(_suite, &small);
     d_tests_desc_glr_alike(_suite, &small);
     d_tests_desc_glr_fillers(_suite, &small);
+    d_tests_desc_glr_new(_suite, &small);
     d_tests_desc_glr_chart(_suite, &small);
 
     return;
