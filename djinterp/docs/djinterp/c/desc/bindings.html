@@ -778,7 +778,9 @@ WORD     = a terminal: a word or a mark, folded; &quot;a&quot; (the article);
 <p>What the pattern elements do:</p>
 <ul>
 <li><code>{noun.new.pl}</code> reads a known plural noun, or one no
-lexicon has.</li>
+lexicon has. A word the lexicon has as a function word (the, of, and) or as
+a filler (please, just, kindly) is never read as a new one, by either reader
+(DS7 A).</li>
 <li><code>{verb@1}</code> reads a verb that agrees with slot 1.</li>
 <li><code>{=be.past@1}</code> reads be's past form ("was" or "were")
 that agrees with slot 1. A <code>{=...}</code> element binds no slot
