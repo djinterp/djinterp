@@ -23,10 +23,11 @@
 #       and mem_common; parse/source's source_reader, for its UTF-8 decoder;
 #       text/symbol/emoji, for its UTF-8 encoder), min_stack and its node,
 #       number_to_string_en (the writer desc's English numbers are checked
-#       against), beside DTest's C face; and desc's frontend to parsegen
-#       (desc_lr.c) with the units of parse and parsegen it uses, for its
-#       section. tests/djinterp/c/desc/probe/units.sh lists the same units
-#       for the builds outside CMake.
+#       against), beside DTest's C face; and step 5's parser (desc_glr.c)
+#       and desc's frontend to parsegen (desc_lr.c), with the units of parse
+#       and parsegen they use, which the session reads with
+#       (D_CFG_DESC_GLR). tests/djinterp/c/desc/probe/units.sh lists the
+#       same units for the builds outside CMake.
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
 #       every conflict declared by an expect line (DS3 A); the session's
 #       units and the frontend's.
@@ -74,12 +75,14 @@ set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
 
-# desc's frontend to parsegen and the units of parse and parsegen it uses:
-# grammars, lowering, LR tables and counterexamples, and the pool, sink and
-# sets they stand on (units.sh's "lr")
+# step 5's parser, desc's frontend to parsegen, and the units of parse and
+# parsegen they use: grammars, lowering, LR tables and counterexamples, the
+# generalized parser, its forest and k-best, and the pool, sink and sets
+# they stand on (in every list units.sh gives)
 set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
 set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
 set(_lr
+    "${_desc}/desc_glr.c"
     "${_desc}/desc_lr.c"
     "${_parse}/charset.c"
     "${_parse}/diagnostic.c"
@@ -95,7 +98,10 @@ set(_lr
     "${_parsegen}/lr_ielr.c"
     "${_parsegen}/lr_io.c"
     "${_parsegen}/lr_tables.c"
-    "${_parsegen}/termset.c")
+    "${_parsegen}/termset.c"
+    "${_parsegen}/glr.c"
+    "${_parsegen}/forest.c"
+    "${_parsegen}/kbest.c")
 
 # desc's units, the English pack and its data, the stack and its data, and
 # the djinterp units desc uses (units.sh's "stack")
@@ -128,6 +134,7 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests.c"
         "${_tests_dir}/desc_session_tests_data.c"
         "${_tests_dir}/desc_session_tests_lr.c"
+        "${_tests_dir}/desc_session_tests_glr.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
         ${_session}
         ${_lr}

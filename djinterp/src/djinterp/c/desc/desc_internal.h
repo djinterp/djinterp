@@ -352,9 +352,12 @@ struct dj_desc_grammar
 
 // a terminal's name, as step 4's frontend and an expect line give it: a word
 // or a mark, folded; the article "a"; a word slot {take[.new][.base]
-// [.features]}; a lemma {=lemma[.new][.base][.features]}. .silent is not in
-// it: the reader reads a silent slot as it reads any other. Returns its
-// length, as snprintf does; 0 for an element that is no terminal.
+// [.features]}; a lemma {=lemma[.new][.base][.features]}. The features are
+// those the reader reads by: a verb slot that agrees and says no tense or
+// mood reads the present indicative, so its features say so. .silent is not
+// in it: the reader reads a silent slot as it reads any other. Two elements
+// of one name read the same tokens the same way. Returns its length, as
+// snprintf does; 0 for an element that is no terminal.
 size_t d_desc_terminal_name(const struct dj_desc*        _session,
                             const struct dj_desc_elem*   _e,
                             char*                        _out,
@@ -422,7 +425,9 @@ struct dj_desc_trace
 
 // dj_desc_result
 //   struct: one way a category reads from a token on: where it ends, its
-// term, and what it saw.
+// term, and what it saw. A reading step 5's parser made also says how many
+// fillers it left out (DS6 A), which its penalty leaves out, and their words
+// as the report's ignored says them (NULL for none).
 struct dj_desc_result
 {
     struct dj_desc_result*        next;
@@ -431,6 +436,7 @@ struct dj_desc_result
     struct dj_desc_tally          values;   // numbers seen as values
     struct dj_desc_tally          counts;   // and as counts
     const struct dj_desc_entry*   entry;    // a word's: its entry and form
+    const char*                   skipped;  // the fillers left out, or NULL
     dj_desc_features              features; // D_DESC_FEATURE_*
     uint8_t                       form;
     uint16_t                      end;
@@ -438,6 +444,7 @@ struct dj_desc_result
     uint8_t                       plural;
     uint8_t                       serial;
     uint8_t                       grouping;
+    uint8_t                       ignored;  // how many fillers left out
 };
 
 // the lexical analyses at one token; analysis.words counts tokens
@@ -476,6 +483,8 @@ struct dj_desc_chart
                                            // takes ("a noun")
     size_t                        expected_count;
     int                           spent;
+    int                           quiet;   // 1: a match that fails records
+                                           // nothing (step 5's lattice)
 };
 
 int d_desc_chart_open(struct dj_desc*                 _session,
@@ -486,9 +495,124 @@ struct dj_desc_result* d_desc_chart_read(struct dj_desc*             _session,
                                          struct dj_desc_chart*       _chart,
                                          uint32_t                    _category);
 
+// dj_desc_piece
+//   struct: what a node of step 5's forest read (desc_glr.c), as the reader
+// hands it on: a word or a mark (nothing more to say); a slot's, a list's or
+// a construction's reading (result); a lemma's word (entry, form, have, and
+// the tokens it took); an agreement's form (said: 0 the first, 1 the second);
+// an optional (said: 0 left out, 1 said) or a choice (said: its alternative),
+// with the pieces it read; a run of a {many X} (result: its items so far,
+// NULL for none); a list's tail (said: 0 "w X", 1 ", w X", 2 ", X" and
+// kids[0] the rest; result: its X). `at` is its first token, past any filler
+// the parser left out before it: D_DESC_PIECE_NOWHERE for a piece that read
+// none. Pieces are made once and shared: the parser's forest packs what
+// reads alike.
+#define D_DESC_PIECE_WORD     1u
+#define D_DESC_PIECE_RESULT   2u
+#define D_DESC_PIECE_LEMMA    3u
+#define D_DESC_PIECE_AGREE    4u
+#define D_DESC_PIECE_OPT      5u
+#define D_DESC_PIECE_ALT      6u
+#define D_DESC_PIECE_RUN      7u
+#define D_DESC_PIECE_TAIL     8u
+#define D_DESC_PIECE_NOWHERE  0xFFFFu
+struct dj_desc_piece
+{
+    const struct dj_desc_result*         result;
+    const struct dj_desc_piece* const*   kids;
+    const struct dj_desc_entry*          entry;
+    dj_desc_features                     have;
+    uint16_t                             kid_count;
+    uint16_t                             at;
+    uint8_t                              kind;
+    uint8_t                              said;
+    uint8_t                              form;
+    uint8_t                              words;
+};
+
+// the reader's own matching at a token, for step 5's lattice, recording
+// nothing when it fails: what fills a word slot - or takes a number, a text,
+// a word - there; a lemma's words there, one piece an entry, into _out, up to
+// _capacity; how many
+struct dj_desc_result* d_desc_read_slot(struct dj_desc*              _session,
+                                        struct dj_desc_chart*        _chart,
+                                        const struct dj_desc_elem*   _e,
+                                        size_t                       _at);
+size_t d_desc_read_lemma(struct dj_desc*              _session,
+                         struct dj_desc_chart*        _chart,
+                         const struct dj_desc_elem*   _e,
+                         size_t                       _at,
+                         struct dj_desc_piece*        _out,
+                         size_t                       _capacity);
+
+// what the reader says it expected of a terminal's element at a token,
+// recorded in the chart as a failed match records it (the message of a
+// sentence step 5's parser cannot read)
+void d_desc_read_expect(struct dj_desc*              _session,
+                        struct dj_desc_chart*        _chart,
+                        const struct dj_desc_elem*   _e,
+                        size_t                       _at);
+
+// step 5's reductions, as the chart's reader reads: a construction read from
+// its first token, _at, with its pieces' readings, one a top-level piece,
+// each where its piece says it was read; a list from its
+// first item and its tail; a join from its items so far (NULL for its first)
+// and one more; a run from its items so far and one more. Each gives the
+// result, whose penalty is 0, and *_cost what the reduction adds to its
+// pieces' cost: a construction's own cost and 2 for each agreement not kept,
+// 1 for a list of two with a comma before its conjunction. NULL when the
+// reader would not read it so (a slot's features refused, no meaning made)
+// or the scratch is spent (the chart says so).
+struct dj_desc_result* d_desc_read_construction(
+    struct dj_desc*                      _session,
+    struct dj_desc_chart*                _chart,
+    const struct dj_desc_construction*   _x,
+    size_t                               _at,
+    const struct dj_desc_piece* const*   _kids,
+    size_t                               _count,
+    unsigned*                            _cost);
+struct dj_desc_result* d_desc_read_list(struct dj_desc*              _session,
+                                        struct dj_desc_chart*        _chart,
+                                        const struct dj_desc_elem*   _e,
+                                        size_t                       _at,
+                                        const struct dj_desc_result* _first,
+                                        const struct dj_desc_piece*  _tail,
+                                        unsigned*                    _cost);
+struct dj_desc_result* d_desc_read_join(struct dj_desc*              _session,
+                                        struct dj_desc_chart*        _chart,
+                                        size_t                       _at,
+                                        const struct dj_desc_result* _so_far,
+                                        const struct dj_desc_result* _first,
+                                        const struct dj_desc_result* _more);
+struct dj_desc_result* d_desc_read_run(struct dj_desc*              _session,
+                                       struct dj_desc_chart*        _chart,
+                                       size_t                       _at,
+                                       const struct dj_desc_result* _so_far,
+                                       const struct dj_desc_result* _more);
+
 // a term's number: 0 one, 1 more than one, 2 not known
 unsigned d_desc_plural(const struct dj_desc*          _session,
                        const struct dj_desc_term*     _term);
+
+// step 5's parser (desc_glr.c): the readings of tokens as the category
+// _first, else as _second - S and Q in one parse - best first, by cost and
+// then construction, each made from its best derivation and leaving out the
+// fewest fillers among those, its penalty without them (DS6 A). Returns
+// D_DESC_OK with them in *_found; D_DESC_NO_READING; D_DESC_BUDGET; or
+// D_DESC_GLR_NONE when the parser cannot read the session's grammar
+// (parsegen's heap off, a category that reads no words, a build without
+// it), which the chart reader then reads. The parser's tables are made at
+// the first reading and again when the grammar grows; d_desc_glr_free frees
+// them.
+#define D_DESC_GLR_NONE (-1)
+struct dj_desc_glr;
+int  d_desc_glr_read(struct dj_desc*                 _session,
+                     const struct dj_desc_token*     _tokens,
+                     size_t                          _count,
+                     uint32_t                        _first,
+                     uint32_t                        _second,
+                     struct dj_desc_result**         _found);
+void d_desc_glr_free(struct dj_desc_glr* _glr);
 
 
 //==============================================================================
@@ -501,6 +625,17 @@ struct dj_desc_symbols
     uint32_t statement, question, command, clause, np, name, det, the;
     uint32_t plural, num, and_, or_, either, quantity, pronoun, apposition;
     uint32_t comma, semicolon, colon, open, close, a, an;
+};
+
+// dj_desc_seen
+//   struct: what a reading saw, as the session keeps it: a reading's seen
+// points at `evidence`, its first member, and the session reads the rest -
+// the words of the fillers the reading left out, as the report's ignored
+// says them, NULL for none.
+struct dj_desc_seen
+{
+    struct dj_desc_evidence   evidence;
+    const char*               ignored;
 };
 
 struct dj_desc
@@ -534,6 +669,11 @@ struct dj_desc
     const char* const*               grammars[D_CFG_DESC_LEXICONS];
     size_t                           grammar_count;  // the lines added
     struct dj_desc_ties              ties;   // what it does with a tie
+    // the reader it reads with (D_DESC_READER_*), the one that read its last
+    // sentence, and step 5's parser, made at its first reading
+    uint8_t                          reader;
+    uint8_t                          read_with;
+    struct dj_desc_glr*              glr;
     // a reading's parts, as d_desc_reading_parts finds them, before it
     // copies them to the reading's arena
     struct dj_desc_part              parts[D_CFG_DESC_PARTS];
@@ -602,8 +742,8 @@ int d_desc_reading_parts(struct dj_desc*                 _session,
                          uint16_t*                       _count);
 
 // ranks a report's readings by the session's ties: in each group of one
-// penalty, as its rules part them; then sorts them by penalty and rank, and
-// sets the report's tied and parted
+// cost (penalty and words left out), as its rules part them; then sorts each
+// group by rank, and sets the report's tied and parted
 void d_desc_rank_readings(struct dj_desc*           _session,
                           struct dj_desc_report*    _report);
 

@@ -2,9 +2,10 @@
 * djinterp [c][desc]                                        desc_session_tests.h
 *
 *   desc's tests: the engine (tokens, exact numbers, lexicons, English, the
-* grammar, reading and writing), its frontend to parsegen, and its first
-* receiver, a min_stack spoken to in words. Every reply the stack writes is
-* read back to the term it was written from: what desc can say, it can read.
+* grammar, reading and writing), its frontend to parsegen, step 5's parser,
+* and its first receiver, a min_stack spoken to in words. Every reply the
+* stack writes is read back to the term it was written from: what desc can
+* say, it can read.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
@@ -45,6 +46,16 @@ conflicts found and declared, lines' findings, and English's core grammar
 with every conflict of its tables declared.
 */
 void d_tests_desc_lr(
+    struct dj_test_suite* _suite
+);
+
+/*
+d_tests_desc_glr
+  section: step 5's parser (desc_glr.c): a session reads with it, or with
+the chart reader it replaced; the two read alike; a filler word left out at
+a cost (DS6 A); and a grammar the parser cannot take, read by the chart.
+*/
+void d_tests_desc_glr(
     struct dj_test_suite* _suite
 );
 

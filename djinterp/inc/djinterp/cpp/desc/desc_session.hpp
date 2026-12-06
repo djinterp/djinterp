@@ -37,9 +37,11 @@
 *
 * OPTIONS
 * -------
-*   The DStyle each write is given; and a session's ties (ties, set_ties):
-* whether it parts readings that mean different things at the best penalty,
-* by which rules, and whether it offers the ones the rules set aside.
+*   The DStyle each write is given; a session's ties (ties, set_ties):
+* whether it parts readings that mean different things at the best cost,
+* by which rules, and whether it offers the ones the rules set aside; and
+* the reader it reads with (reader, set_reader): step 5's parser, or the
+* chart reader it replaced.
 *
 * CONFIGURATION
 * -------------
@@ -50,7 +52,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -138,10 +140,11 @@ public:
 
     bool ok() const D_NOEXCEPT { return (m_report.status == D_DESC_OK); }
 
-    // count, found, reading, penalty, construction
-    //   functions: the readings kept (best first) and found; one of them,
-    // empty past the end; its penalty (lower reads better); and the name of
-    // the construction that read it.
+    // count, found, reading, penalty, left_out, construction
+    //   functions: the readings kept (best first, by cost) and found; one of
+    // them, empty past the end; its penalty (lower reads better); the filler
+    // words it left out, each costing 1 when readings are ranked (DS6 A);
+    // and the name of the construction that read it.
     std::size_t
     count() const D_NOEXCEPT
     {
@@ -172,6 +175,14 @@ public:
         return (_index < count()) ? m_report.readings[_index].penalty : 0u;
     }
 
+    unsigned
+    left_out(
+        std::size_t _index = 0u
+    ) const D_NOEXCEPT
+    {
+        return (_index < count()) ? m_report.readings[_index].left_out : 0u;
+    }
+
     std::string
     construction(
         std::size_t _index = 0u
@@ -185,10 +196,10 @@ public:
     }
 
     // rank, tied, parted
-    //   functions: a reading's rank among the readings of its penalty, as
-    // the session's ties placed it (0 first; readings the rules do not part
+    //   functions: a reading's rank among the readings of its cost, as the
+    // session's ties placed it (0 first; readings the rules do not part
     // share one); the readings that meant different things at the best
-    // penalty (0 for none); and the rule that left one of them first
+    // cost (0 for none); and the rule that left one of them first
     // (D_DESC_TIE_*; 0 if none did).
     unsigned
     rank(
@@ -800,7 +811,7 @@ public:
     // 3.1.6  Ties
     // ties, set_ties
     //   functions: what the session does with readings that mean different
-    // things at the best penalty (desc_session.h, 3.7); and sets it, from
+    // things at the best cost (desc_session.h, 3.7); and sets it, from
     // the next reading on, whole or as desc's djin holds it - whether to
     // part a tie, whether to offer a reading set aside, the rules as text,
     // the machine kept. 0, or DStatus::bad_argument, the session unchanged.
@@ -830,6 +841,26 @@ public:
     {
         return ::d_desc_set_ties_text(m_session, _accept, _offer,
                                       _rules.data(), _rules.size());
+    }
+
+    // reader, set_reader
+    //   functions: the reader that read the session's last sentence
+    // (D_DESC_READER_GLR, step 5's parser, or D_DESC_READER_CHART, the chart
+    // reader it replaced; desc_session.h, 3.3); and sets the one it reads
+    // with from the next reading on. 0, or DStatus::bad_argument, the
+    // session unchanged.
+    unsigned
+    reader() const D_NOEXCEPT
+    {
+        return ::d_desc_reader(m_session);
+    }
+
+    int
+    set_reader(
+        unsigned _reader
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_reader(m_session, _reader);
     }
 
     // 3.1.7  Terms

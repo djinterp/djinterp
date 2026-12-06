@@ -1,14 +1,15 @@
 /*******************************************************************************
 * djinterp [cpp][desc]                                    desc_session_tests.cpp
 *
-*   Tests of desc's C++ face itself: sessions and reports, ties, terms,
-* lexicons, styles and the English pack, each against what the C core gives.
+*   Tests of desc's C++ face itself: sessions and reports, ties, the reader
+* a session reads with, terms, lexicons, styles and the English pack, each
+* against what the C core gives.
 *
 *
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -180,6 +181,43 @@ d_tests_desc_face_ties(
 }
 
 
+static void
+d_tests_desc_face_reader(
+    struct dj_test_suite* _suite
+)
+{
+    DSession    session(english());
+    DLexicon    words(english(), "stack");
+    DReport     report;
+    std::string why;
+
+    (void)d_test_suite_test(_suite, "the reader a session reads with, and "
+                            "the filler words a reading left out");
+
+    D_TEST_CHECK(_suite, (words.load(STACK_WORDS, &why) == 0) &&
+                         (session.use(words) == 0));
+
+    report = session.read("please push 5");
+    D_TEST_CHECK(_suite, report.ok() && (report.penalty(0) == 0u));
+    check_text(_suite, "please push 5: ignored", report.ignored(), "'please'");
+#if (D_CFG_DESC_GLR == 1)
+    D_TEST_CHECK(_suite, (session.reader() == D_DESC_READER_GLR) &&
+                         (report.left_out(0) == 1u));
+#endif
+    D_TEST_CHECK(_suite, session.set_reader(D_DESC_READER_CHART) == 0);
+
+    report = session.read("please push 5");
+    D_TEST_CHECK(_suite, report.ok() && (report.left_out(0) == 0u) &&
+                         (session.reader() == D_DESC_READER_CHART));
+    check_text(_suite, "the chart reader's ignored", report.ignored(),
+               "'please'");
+    D_TEST_CHECK(_suite, (session.set_reader(9u) == D_DESC_BAD_ARGUMENT) &&
+                         (report.left_out(99u) == 0u));
+
+    return;
+}
+
+
 //==============================================================================
 // 2.  TERMS AND WRITING
 //==============================================================================
@@ -327,6 +365,7 @@ d_tests_desc_face(
     (void)d_test_suite_block(_suite, "desc_session.hpp");
     d_tests_desc_face_sessions(_suite);
     d_tests_desc_face_ties(_suite);
+    d_tests_desc_face_reader(_suite);
     d_tests_desc_face_terms(_suite);
 
     (void)d_test_suite_block(_suite, "desc_lexicon.hpp, desc_style.hpp, "

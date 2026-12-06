@@ -13,12 +13,17 @@
 * not kept ("the stack are") 2, and a construction its own cost. Where reading
 * fails, the furthest token reached and what was expected there are kept, for
 * the message.
+*   This is the chart reader, which step 5's parser (desc_glr.c) replaced and
+* keeps as its oracle (D_DESC_READER_CHART), and which still says why when
+* nothing reads a sentence. Section 8 gives the parser the reader's own
+* matching at a token and its reading of a construction, a list, a join and a
+* run from what their pieces read, so the two read alike.
 *
 *
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -321,6 +326,11 @@ d_internal_desc_expect(
     const char*                     text;
     size_t                          i;
     uint8_t                         word;
+
+    if (c->quiet)
+    {
+        return;
+    }
 
     if (_at > c->far)
     {
@@ -1553,6 +1563,51 @@ d_internal_desc_agreement(
     return;
 }
 
+// whether a slot takes what was read: a category's reading must be what the
+// slot wants ({SUBJ.nom})
+static int
+d_internal_desc_takes(
+    const struct dj_internal_desc_reader*   _r,
+    const struct dj_desc_elem*              _e,
+    const struct dj_desc_result*            _result
+)
+{
+    return !(_e->take & D_DESC_TAKE_CATEGORY) ||
+           d_desc_features_agree(_r->session->language, _result->features,
+                                 _e->want);
+}
+
+// a slot filled in a way of reading, in place
+static void
+d_internal_desc_fill_in(
+    struct dj_internal_desc_reader*   _r,
+    struct dj_internal_desc_state*    _s,
+    const struct dj_desc_elem*        _e,
+    const struct dj_desc_result*      _result
+)
+{
+    _s->slot[_e->slot]     = _result->term;
+    _s->trace[_e->slot]    = _result->trace;
+    _s->plural[_e->slot]   = _result->plural;
+    _s->counted[_e->slot]  = (uint8_t)(_result->counts.forms != 0u);
+    _s->features[_e->slot] = d_desc_features_merge(_r->session->language,
+                                                   _result->features,
+                                                   _e->want);
+    _s->pos                = _result->end;
+    d_internal_desc_merge(_s, _result, 1);
+
+    if (_e->agree != 0u)
+    {
+        d_internal_desc_agreement(_r->session->language, _s, _e,
+                                  _result->plural, _result->features,
+                                  _result->entry, _result->form);
+    }
+
+    return;
+}
+
+// a way of reading on from a slot filled, or NULL when the slot refuses
+// what was read or the scratch is spent
 static struct dj_internal_desc_state*
 d_internal_desc_fill_slot(
     struct dj_internal_desc_reader*        _r,
@@ -1563,36 +1618,16 @@ d_internal_desc_fill_slot(
 {
     struct dj_internal_desc_state* s;
 
-    // a category's reading must be what the slot wants ({SUBJ.nom})
-    if ( (_e->take & D_DESC_TAKE_CATEGORY) &&
-         !d_desc_features_agree(_r->session->language, _result->features,
-                                _e->want) )
+    if (!d_internal_desc_takes(_r, _e, _result))
     {
         return NULL;
     }
 
     s = d_internal_desc_copy_state(_r, _from);
 
-    if (s == NULL)
+    if (s != NULL)
     {
-        return NULL;
-    }
-
-    s->slot[_e->slot]     = _result->term;
-    s->trace[_e->slot]    = _result->trace;
-    s->plural[_e->slot]   = _result->plural;
-    s->counted[_e->slot]  = (uint8_t)(_result->counts.forms != 0u);
-    s->features[_e->slot] = d_desc_features_merge(_r->session->language,
-                                                  _result->features,
-                                                  _e->want);
-    s->pos                = _result->end;
-    d_internal_desc_merge(s, _result, 1);
-
-    if (_e->agree != 0u)
-    {
-        d_internal_desc_agreement(_r->session->language, s, _e,
-                                  _result->plural, _result->features,
-                                  _result->entry, _result->form);
+        d_internal_desc_fill_in(_r, s, _e, _result);
     }
 
     return s;
@@ -2366,6 +2401,153 @@ d_internal_desc_tally_slots(
     return;
 }
 
+/*
+d_internal_desc_complete
+  What a construction read whole means, from one way of reading it: its
+meaning with the slots filled (a list made new carries the span it read,
+_at to the way's token); its features - its lead slot's, else its lemma
+words', a number read as a thing one, and where they say no number the
+meaning's; its number, where the features say one; and what it adds to the
+penalty of what filled it, its own cost and 2 for each agreement not kept.
+-1 when no meaning is made.
+*/
+static int
+d_internal_desc_complete(
+    struct dj_internal_desc_reader*        _r,
+    const struct dj_desc_construction*     _x,
+    const struct dj_internal_desc_state*   _s,
+    size_t                                 _at,
+    const struct dj_desc_term**            _term,
+    dj_desc_features*                      _features,
+    unsigned*                              _plural,
+    unsigned*                              _added
+)
+{
+    const struct dj_desc_language*   language = _r->session->language;
+    struct dj_desc_term*             made;
+    dj_desc_features                 features;
+    unsigned                         plural;
+    size_t                           k;
+
+    // every agreement against the slot it agrees with
+    *_added = _x->cost;
+
+    for (k = 0; k < _s->agrees; ++k)
+    {
+        if (d_internal_desc_disagrees(_r, _s, k))
+        {
+            *_added += 2u;
+        }
+    }
+
+    if (_x->meaning->kind == D_DESC_TERM_LIST)
+    {
+        made = d_internal_desc_fill_list(_r, _x->meaning, _s->slot);
+
+        // a term made here carries the span it read
+        if ( (made != NULL) && (_s->pos > _at) )
+        {
+            made->start = _r->chart->tokens[_at].start;
+            made->size  = _r->chart->tokens[_s->pos - 1u].start +
+                          _r->chart->tokens[_s->pos - 1u].size -
+                          _r->chart->tokens[_at].start;
+        }
+
+        *_term = made;
+    }
+    else
+    {
+        *_term = d_internal_desc_fill(_r, _x->meaning, _s->slot);
+    }
+
+    if (*_term == NULL)
+    {
+        return -1;
+    }
+
+    plural = d_desc_plural(_r->session, *_term);
+
+    // its features are its lead slot's, else its lemma words'; and where
+    // those say no number, the meaning's ("3, 8 and 13")
+    features = (_x->lead < _x->slots) ? _s->features[_x->lead] : _s->lemmas;
+
+    // a number read as a thing is one ("8 est sur la pile"); only a count,
+    // a number its noun agrees with, says how many
+    if ( (_x->lead < _x->slots) &&
+         d_internal_desc_takes_number(_r, _x, _x->lead) )
+    {
+        features = D_DESC_VAL(language, NUMBER, SG) |
+                   D_DESC_VAL(language, PERSON, THIRD);
+    }
+
+    if ( ((features & D_DESC_DIM(language, NUMBER)) == 0u) &&
+         (plural != 2u) )
+    {
+        features = d_desc_features_merge(
+                       language, features,
+                       D_DESC_VAL(language, PERSON, THIRD) |
+                       ( (plural == 1u) ? D_DESC_VAL(language, NUMBER, PL)
+                                        : D_DESC_VAL(language, NUMBER, SG) ));
+    }
+
+    // its number, where its features say one: "vacui" is plural though
+    // (adj empty) says nothing of it
+    if (D_DESC_IS(language, features, NUMBER, PL))
+    {
+        plural = 1u;
+    }
+    else if (D_DESC_IS(language, features, NUMBER, SG))
+    {
+        plural = 0u;
+    }
+
+    *_features = features;
+    *_plural   = plural;
+
+    return 0;
+}
+
+/*
+d_internal_desc_made
+  The result a construction read whole makes: its meaning, penalty, number
+and features (d_internal_desc_complete), what it saw - its serial comma,
+its grouping, its numbers as values and as counts - and its trace. NULL
+when the scratch is spent.
+*/
+static struct dj_desc_result*
+d_internal_desc_made(
+    struct dj_internal_desc_reader*        _r,
+    const struct dj_desc_construction*     _x,
+    const struct dj_internal_desc_state*   _s,
+    size_t                                 _at,
+    const struct dj_desc_term*             _term,
+    dj_desc_features                       _features,
+    unsigned                               _plural,
+    unsigned                               _penalty
+)
+{
+    struct dj_desc_result* result;
+
+    result = d_internal_desc_result(_r, _s->pos, _term, _penalty, _plural);
+
+    if (result == NULL)
+    {
+        return NULL;
+    }
+
+    result->serial   = _s->serial;
+    result->grouping = _s->grouping;
+    result->values   = _s->values;
+    result->counts   = _s->counts;
+    result->features = _features;
+    d_internal_desc_tally_slots(_x, _s, result);
+    result->trace    = d_internal_desc_trace(_r, D_DESC_TRACE_CONSTRUCTION,
+                                             _x->name, _s->choices, _s->trace,
+                                             _x->slots, _at, _s->pos);
+
+    return result;
+}
+
 static struct dj_desc_result*
 d_internal_desc_category(
     struct dj_internal_desc_reader*   _r,
@@ -2374,7 +2556,6 @@ d_internal_desc_category(
 )
 {
     const struct dj_desc_grammar*        g = &_r->session->grammar;
-    const struct dj_desc_language*       language = _r->session->language;
     const struct dj_desc_construction*   x;
     struct dj_desc_memo*                 memo;
     struct dj_internal_desc_states       states;
@@ -2384,10 +2565,9 @@ d_internal_desc_category(
     struct dj_desc_result*               result;
     struct dj_desc_result*               same;
     const struct dj_desc_term*           term;
-    struct dj_desc_term*                 made;
     size_t                               i;
-    size_t                               k;
     unsigned                             penalty;
+    unsigned                             added;
     unsigned                             plural;
     dj_desc_features                     features;
 
@@ -2428,79 +2608,13 @@ d_internal_desc_category(
 
         for (s = states.head; s != NULL; s = s->next)
         {
-            // every agreement against the slot it agrees with
-            penalty = (unsigned)s->penalty + x->cost;
-
-            for (k = 0; k < s->agrees; ++k)
-            {
-                if (d_internal_desc_disagrees(_r, s, k))
-                {
-                    penalty += 2u;
-                }
-            }
-
-            if (x->meaning->kind == D_DESC_TERM_LIST)
-            {
-                made = d_internal_desc_fill_list(_r, x->meaning, s->slot);
-
-                // a term made here carries the span it read
-                if ( (made != NULL) && (s->pos > _at) )
-                {
-                    made->start = _r->chart->tokens[_at].start;
-                    made->size  = _r->chart->tokens[s->pos - 1u].start +
-                                  _r->chart->tokens[s->pos - 1u].size -
-                                  _r->chart->tokens[_at].start;
-                }
-
-                term = made;
-            }
-            else
-            {
-                term = d_internal_desc_fill(_r, x->meaning, s->slot);
-            }
-
-            if (term == NULL)
+            if (d_internal_desc_complete(_r, x, s, _at, &term, &features,
+                                         &plural, &added) != 0)
             {
                 continue;
             }
 
-            plural = d_desc_plural(_r->session, term);
-
-            // its features are its lead slot's, else its lemma words'; and
-            // where those say no number, the meaning's ("3, 8 and 13")
-            features = (x->lead < x->slots) ? s->features[x->lead]
-                                            : s->lemmas;
-
-            // a number read as a thing is one ("8 est sur la pile"); only
-            // a count, a number its noun agrees with, says how many
-            if ( (x->lead < x->slots) &&
-                 d_internal_desc_takes_number(_r, x, x->lead) )
-            {
-                features = D_DESC_VAL(language, NUMBER, SG) |
-                           D_DESC_VAL(language, PERSON, THIRD);
-            }
-
-            if ( ((features & D_DESC_DIM(language, NUMBER)) == 0u) &&
-                 (plural != 2u) )
-            {
-                features = d_desc_features_merge(
-                               language, features,
-                               D_DESC_VAL(language, PERSON, THIRD) |
-                               ( (plural == 1u)
-                                     ? D_DESC_VAL(language, NUMBER, PL)
-                                     : D_DESC_VAL(language, NUMBER, SG) ));
-            }
-
-            // its number, where its features say one: "vacui" is plural
-            // though (adj empty) says nothing of it
-            if (D_DESC_IS(language, features, NUMBER, PL))
-            {
-                plural = 1u;
-            }
-            else if (D_DESC_IS(language, features, NUMBER, SG))
-            {
-                plural = 0u;
-            }
+            penalty = (unsigned)s->penalty + added;
 
             // one reading of a term once - but a term read with other
             // features is another reading: "numeri" the nominative plural
@@ -2524,24 +2638,14 @@ d_internal_desc_category(
                 continue;
             }
 
-            result = d_internal_desc_result(_r, s->pos, term, penalty,
-                                            plural);
+            result = d_internal_desc_made(_r, x, s, _at, term, features,
+                                          plural, penalty);
 
             if (result == NULL)
             {
                 break;
             }
 
-            result->serial       = s->serial;
-            result->grouping     = s->grouping;
-            result->values       = s->values;
-            result->counts       = s->counts;
-            result->features     = features;
-            d_internal_desc_tally_slots(x, s, result);
-            result->trace        = d_internal_desc_trace(
-                                       _r, D_DESC_TRACE_CONSTRUCTION,
-                                       x->name, s->choices, s->trace,
-                                       x->slots, _at, s->pos);
             d_internal_desc_add_result(&out, result);
         }
     }
@@ -2624,4 +2728,587 @@ d_desc_chart_read(
     }
 
     return out.head;
+}
+
+
+//==============================================================================
+// 8.  THE READER, AS STEP 5'S PARSER SEES IT
+//==============================================================================
+
+struct dj_desc_result*
+d_desc_read_slot(
+    struct dj_desc*              _session,
+    struct dj_desc_chart*        _chart,
+    const struct dj_desc_elem*   _e,
+    size_t                       _at
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_desc_result*           results;
+    int                              quiet = _chart->quiet;
+
+    if (_e->take & D_DESC_TAKE_CATEGORY)
+    {
+        return NULL;
+    }
+
+    r.session     = _session;
+    r.chart       = _chart;
+    _chart->quiet = 1;
+    results       = d_internal_desc_slot(&r, _e, _at);
+    _chart->quiet = quiet;
+
+    return results;
+}
+
+size_t
+d_desc_read_lemma(
+    struct dj_desc*              _session,
+    struct dj_desc_chart*        _chart,
+    const struct dj_desc_elem*   _e,
+    size_t                       _at,
+    struct dj_desc_piece*        _out,
+    size_t                       _capacity
+)
+{
+    const struct dj_desc_spot*    spot;
+    const struct dj_desc_entry*   entry;
+    const char*                   lemma;
+    dj_desc_features              have;
+    unsigned                      form;
+    size_t                        n = 0;
+    size_t                        i;
+    size_t                        k;
+
+    if (_at >= _chart->count)
+    {
+        return 0;
+    }
+
+    lemma = d_desc_symbol_text(_session, _e->symbol);
+    spot  = d_desc_spot(_session, _chart, _at);
+
+    // as d_internal_desc_lemma: an entry with that lemma or sense, in a
+    // form that agrees with what the element wants; its first such form
+    for (i = 0; (i < spot->count) && (n < _capacity); ++i)
+    {
+        entry = spot->lexemes[i].analysis.entry;
+        form  = spot->lexemes[i].analysis.form;
+        have  = d_desc_form_features(_session->language, entry, form);
+
+        if ( ( (strcmp(entry->lemma, lemma) != 0) &&
+               ( (entry->sense == NULL) ||
+                 (strcmp(entry->sense, lemma) != 0) ) ) ||
+             !d_desc_features_agree(_session->language, have, _e->want) )
+        {
+            continue;
+        }
+
+        for (k = 0; (k < n) && (_out[k].entry != entry); ++k)
+        {
+        }
+
+        if (k < n)
+        {
+            continue;
+        }
+
+        memset(&_out[n], 0, sizeof(_out[n]));
+        _out[n].kind  = D_DESC_PIECE_LEMMA;
+        _out[n].entry = entry;
+        _out[n].form  = (uint8_t)form;
+        _out[n].have  = have;
+        _out[n].words = (uint8_t)spot->lexemes[i].analysis.words;
+        _out[n].at    = (uint16_t)_at;
+        ++n;
+    }
+
+    return n;
+}
+
+void
+d_desc_read_expect(
+    struct dj_desc*              _session,
+    struct dj_desc_chart*        _chart,
+    const struct dj_desc_elem*   _e,
+    size_t                       _at
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_internal_desc_state    none;
+    uint32_t                         wanted;
+    int                              word;
+
+    r.session = _session;
+    r.chart   = _chart;
+    memset(&none, 0, sizeof(none));
+
+    switch (_e->type)
+    {
+        case D_DESC_ELEM_LIT:
+            d_internal_desc_expect(&r, _at, _e->symbol, 1);
+            break;
+
+        case D_DESC_ELEM_ART:
+            d_internal_desc_expect(&r, _at, d_desc_symbol(_session, "a", 1),
+                                   1);
+            break;
+
+        case D_DESC_ELEM_SLOT:
+            d_internal_desc_expect(&r, _at,
+                                   d_internal_desc_slot_name(&r, _e->take),
+                                   0);
+            break;
+
+        case D_DESC_ELEM_LEMMA:
+            wanted = d_internal_desc_lemma_wanted(&r, &none, _e, &word);
+            d_internal_desc_expect(&r, _at, wanted, word);
+            break;
+
+        default:
+            break;
+    }
+
+    return;
+}
+
+// the elements of a choice's alternative _n, [*_lo, *_hi)
+static void
+d_internal_desc_alternative(
+    const struct dj_desc_grammar*   _g,
+    const struct dj_desc_elem*      _e,
+    unsigned                        _n,
+    size_t*                         _lo,
+    size_t*                         _hi
+)
+{
+    size_t     i;
+    unsigned   k = 0;
+
+    for (*_lo = _e->lo, i = _e->lo; i <= _e->hi; ++i)
+    {
+        if ( (i < _e->hi) &&
+             !( (_g->elems[i].type == D_DESC_ELEM_LIT) &&
+                (_g->elems[i].symbol == 0u) ) )
+        {
+            continue;
+        }
+
+        if (k++ == _n)
+        {
+            *_hi = i;
+
+            return;
+        }
+
+        *_lo = i + 1u;
+    }
+
+    *_lo = _e->hi;
+    *_hi = _e->hi;
+
+    return;
+}
+
+/*
+d_internal_desc_replay
+  A way of reading elements _lo to _hi made, in place, from the pieces step
+5's parser read for them, one a piece, as d_internal_desc_step makes it from
+what it finds: a word, an agreement's form and a lemma's word move on past
+their tokens, where the parser read them (a filler it left out may come
+before), and the last two record what they agree in; a slot or a list is
+filled as d_internal_desc_fill_slot fills it; a run fills its slot with its
+items; an optional said, and a choice, read their own pieces in turn, and
+record the option taken. -1 when the reader would not read it so.
+*/
+// a word's, an agreement's or a lemma's piece in a way of reading: past its
+// tokens, and what it agrees in recorded
+static void
+d_internal_desc_replay_word(
+    struct dj_internal_desc_reader*   _r,
+    const struct dj_desc_elem*        _e,
+    const struct dj_desc_piece*       _p,
+    struct dj_internal_desc_state*    _s
+)
+{
+    const struct dj_desc_language* language = _r->session->language;
+
+    if (_e->type == D_DESC_ELEM_AGREE)
+    {
+        _s->pos = (uint16_t)(_p->at + 1u);
+        d_internal_desc_agreement(
+            language, _s, _e, _p->said,
+            (_p->said != 0u) ? D_DESC_VAL(language, NUMBER, PL)
+                             : D_DESC_VAL(language, NUMBER, SG),
+            NULL, 0u);
+
+        return;
+    }
+
+    if (_e->type != D_DESC_ELEM_LEMMA)
+    {
+        _s->pos = (uint16_t)(_p->at + 1u);
+
+        return;
+    }
+
+    _s->pos    = (uint16_t)(_p->at + _p->words);
+    _s->lemmas = d_desc_features_merge(language, _s->lemmas, _p->have);
+
+    if (_e->agree != 0u)
+    {
+        d_internal_desc_agreement(
+            language, _s, _e, d_internal_desc_plural_of(language, _p->have),
+            _p->have, _p->entry, _p->form);
+    }
+
+    return;
+}
+
+static int
+d_internal_desc_replay(
+    struct dj_internal_desc_reader*      _r,
+    size_t                               _lo,
+    size_t                               _hi,
+    const struct dj_desc_piece* const*   _kids,
+    size_t                               _count,
+    struct dj_internal_desc_state*       _s
+)
+{
+    const struct dj_desc_grammar*    g = &_r->session->grammar;
+    const struct dj_desc_elem*       e;
+    const struct dj_desc_piece*      p;
+    size_t                           lo;
+    size_t                           hi;
+    size_t                           k = 0;
+    size_t                           i;
+
+    for (i = _lo; i < _hi; i = d_desc_piece_end(g, i), ++k)
+    {
+        e = &g->elems[i];
+        p = (k < _count) ? _kids[k] : NULL;
+
+        if (p == NULL)
+        {
+            return -1;
+        }
+
+        switch (e->type)
+        {
+            case D_DESC_ELEM_LIT:
+            case D_DESC_ELEM_ART:
+            case D_DESC_ELEM_AGREE:
+            case D_DESC_ELEM_LEMMA:
+                d_internal_desc_replay_word(_r, e, p, _s);
+                break;
+
+            case D_DESC_ELEM_SLOT:
+            case D_DESC_ELEM_LIST:
+                if ( (p->result == NULL) ||
+                     !d_internal_desc_takes(_r, e, p->result) )
+                {
+                    return -1;
+                }
+
+                d_internal_desc_fill_in(_r, _s, e, p->result);
+                break;
+
+            case D_DESC_ELEM_MANY:
+                if (p->result == NULL)
+                {
+                    _s->slot[e->slot]  = d_internal_desc_list_term(_r, NULL,
+                                                                   0, NULL);
+                    _s->trace[e->slot] = d_internal_desc_trace(
+                                             _r, D_DESC_TRACE_RUN, 0, 0, NULL,
+                                             0, _s->pos, _s->pos);
+                }
+                else
+                {
+                    _s->slot[e->slot]  = p->result->term;
+                    _s->trace[e->slot] = p->result->trace;
+                    _s->pos            = p->result->end;
+                    d_internal_desc_merge(_s, p->result, 0);
+                }
+
+                break;
+
+            case D_DESC_ELEM_OPT:
+                if (p->said != 0u)
+                {
+                    _s->choices |= (uint32_t)1u << e->bit;
+
+                    if (d_internal_desc_replay(_r, e->lo, e->hi, p->kids,
+                                               p->kid_count, _s) != 0)
+                    {
+                        return -1;
+                    }
+                }
+
+                break;
+
+            case D_DESC_ELEM_ALT:
+                _s->choices |= (uint32_t)p->said << e->bit;
+                d_internal_desc_alternative(g, e, p->said, &lo, &hi);
+
+                if (d_internal_desc_replay(_r, lo, hi, p->kids, p->kid_count,
+                                           _s) != 0)
+                {
+                    return -1;
+                }
+
+                break;
+
+            default:
+                return -1;
+        }
+    }
+
+    return ( (k == _count) && !_r->chart->spent ) ? 0 : -1;
+}
+
+struct dj_desc_result*
+d_desc_read_construction(
+    struct dj_desc*                      _session,
+    struct dj_desc_chart*                _chart,
+    const struct dj_desc_construction*   _x,
+    size_t                               _at,
+    const struct dj_desc_piece* const*   _kids,
+    size_t                               _count,
+    unsigned*                            _cost
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_internal_desc_state    s;
+    const struct dj_desc_term*       term;
+    dj_desc_features                 features;
+    unsigned                         plural;
+
+    r.session = _session;
+    r.chart   = _chart;
+    *_cost    = 0;
+    memset(&s, 0, sizeof(s));
+    s.pos = (uint16_t)_at;
+    d_internal_desc_tally_open(&s.values);
+    d_internal_desc_tally_open(&s.counts);
+
+    if ( (d_internal_desc_replay(&r, _x->lo, _x->hi, _kids, _count, &s) !=
+          0) ||
+         (d_internal_desc_complete(&r, _x, &s, _at, &term, &features,
+                                   &plural, _cost) != 0) )
+    {
+        return NULL;
+    }
+
+    return d_internal_desc_made(&r, _x, &s, _at, term, features, plural, 0u);
+}
+
+// a list's first item, as d_internal_desc_list begins one: a list of it
+static struct dj_desc_result*
+d_internal_desc_list_first(
+    struct dj_internal_desc_reader*   _r,
+    size_t                            _at,
+    const struct dj_desc_result*      _first
+)
+{
+    struct dj_desc_result* f;
+
+    f = d_internal_desc_result(_r, _first->end,
+                               d_internal_desc_list_term(_r, NULL, 0,
+                                                         _first->term),
+                               0u, 0u);
+
+    if (f == NULL)
+    {
+        return NULL;
+    }
+
+    f->values   = _first->values;
+    f->counts   = _first->counts;
+    f->grouping = _first->grouping;
+    f->trace    = d_internal_desc_trace(_r, D_DESC_TRACE_LIST, 0, 0,
+                                        &_first->trace, 1, _at,
+                                        _first->end);
+
+    return f;
+}
+
+// one item more, by a step of d_internal_desc_list: 0 the conjunction, 1 a
+// separator and the conjunction, 2 a separator; what it adds to the cost
+static struct dj_desc_result*
+d_internal_desc_list_more(
+    struct dj_internal_desc_reader*   _r,
+    size_t                            _at,
+    const struct dj_desc_result*      _f,
+    const struct dj_desc_result*      _more,
+    unsigned                          _step,
+    unsigned*                         _extra
+)
+{
+    const struct dj_desc_trace*   kids[2];
+    struct dj_desc_result*        g;
+    unsigned                      serial = 0;
+
+    *_extra = 0;
+
+    if ( (_step == 0u) && (_f->term->count >= 2u) )
+    {
+        serial = 1;
+    }
+    else if (_step == 1u)
+    {
+        serial  = (_f->term->count >= 2u) ? 2u : 0u;
+        *_extra = (_f->term->count < 2u) ? 1u : 0u;
+    }
+
+    g = d_internal_desc_result(_r, _more->end,
+                               d_internal_desc_list_term(_r, _f->term->items,
+                                                         _f->term->count,
+                                                         _more->term),
+                               0u, 0u);
+
+    if (g == NULL)
+    {
+        return NULL;
+    }
+
+    g->values   = _f->values;
+    g->counts   = _f->counts;
+    d_internal_desc_tally_add(&g->values, &_more->values);
+    d_internal_desc_tally_add(&g->counts, &_more->counts);
+    g->grouping = (_f->grouping > _more->grouping) ? _f->grouping
+                                                   : _more->grouping;
+    g->serial   = (uint8_t)( (serial > _f->serial) ? serial : _f->serial );
+    kids[0]     = _f->trace;
+    kids[1]     = _more->trace;
+    g->trace    = d_internal_desc_trace(_r, D_DESC_TRACE_LIST, 0, 0, kids, 2,
+                                        _at, _more->end);
+
+    return g;
+}
+
+struct dj_desc_result*
+d_desc_read_list(
+    struct dj_desc*                _session,
+    struct dj_desc_chart*          _chart,
+    const struct dj_desc_elem*     _e,
+    size_t                         _at,
+    const struct dj_desc_result*   _first,
+    const struct dj_desc_piece*    _tail,
+    unsigned*                      _cost
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_desc_result*           f;
+    const struct dj_desc_piece*      t;
+    unsigned                         extra;
+
+    r.session = _session;
+    r.chart   = _chart;
+    *_cost    = 0;
+    f         = d_internal_desc_list_first(&r, _at, _first);
+
+    // list1: one item, as it stands
+    if ( (_tail == NULL) && (f != NULL) && !(_e->mode & D_DESC_MODE_ONE) )
+    {
+        return NULL;
+    }
+
+    for (t = _tail; (t != NULL) && (f != NULL);
+         t = (t->said == 2u) ? t->kids[0] : NULL)
+    {
+        if ( (t->kind != D_DESC_PIECE_TAIL) || (t->result == NULL) ||
+             ( (t->said == 2u) && (t->kid_count == 0u) ) )
+        {
+            return NULL;
+        }
+
+        f       = d_internal_desc_list_more(&r, _at, f, t->result, t->said,
+                                            &extra);
+        *_cost += extra;
+    }
+
+    return f;
+}
+
+struct dj_desc_result*
+d_desc_read_join(
+    struct dj_desc*                _session,
+    struct dj_desc_chart*          _chart,
+    size_t                         _at,
+    const struct dj_desc_result*   _so_far,
+    const struct dj_desc_result*   _first,
+    const struct dj_desc_result*   _more
+)
+{
+    struct dj_internal_desc_reader   r;
+    const struct dj_desc_result*     f = _so_far;
+    unsigned                         extra;
+
+    r.session = _session;
+    r.chart   = _chart;
+
+    if (f == NULL)
+    {
+        f = d_internal_desc_list_first(&r, _at, _first);
+    }
+
+    return (f != NULL)
+               ? d_internal_desc_list_more(&r, _at, f, _more, 2u, &extra)
+               : NULL;
+}
+
+struct dj_desc_result*
+d_desc_read_run(
+    struct dj_desc*                _session,
+    struct dj_desc_chart*          _chart,
+    size_t                         _at,
+    const struct dj_desc_result*   _so_far,
+    const struct dj_desc_result*   _more
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_desc_result*           run;
+    const struct dj_desc_trace*      kids[2];
+
+    r.session = _session;
+    r.chart   = _chart;
+    kids[0]   = (_so_far != NULL)
+                    ? _so_far->trace
+                    : d_internal_desc_trace(&r, D_DESC_TRACE_RUN, 0, 0, NULL,
+                                            0, _at, _at);
+    kids[1]   = _more->trace;
+    run       = d_internal_desc_result(
+                    &r, _more->end,
+                    d_internal_desc_list_term(
+                        &r, (_so_far != NULL) ? _so_far->term->items : NULL,
+                        (_so_far != NULL) ? _so_far->term->count : 0u,
+                        _more->term),
+                    0u, 0u);
+
+    if (run == NULL)
+    {
+        return NULL;
+    }
+
+    // what its items saw, as d_internal_desc_merge adds each one's
+    if (_so_far != NULL)
+    {
+        run->values   = _so_far->values;
+        run->counts   = _so_far->counts;
+        run->serial   = _so_far->serial;
+        run->grouping = _so_far->grouping;
+    }
+
+    d_internal_desc_tally_add(&run->values, &_more->values);
+    d_internal_desc_tally_add(&run->counts, &_more->counts);
+    run->serial   = (_more->serial > run->serial) ? _more->serial
+                                                  : run->serial;
+    run->grouping = (_more->grouping > run->grouping) ? _more->grouping
+                                                      : run->grouping;
+    run->trace    = d_internal_desc_trace(&r, D_DESC_TRACE_RUN, 0, 0, kids, 2,
+                                          (kids[0] != NULL) ? kids[0]->start
+                                                            : _at,
+                                          _more->end);
+
+    return run;
 }

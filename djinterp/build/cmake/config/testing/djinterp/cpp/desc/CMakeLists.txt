@@ -13,7 +13,8 @@
 #   The face is header-only (recipe R1): the executable is the runner, the
 # sections, and the C units the face forwards to - desc's, the three
 # packs', the stack's, and the djinterp units desc uses (text_intern, the
-# arena and the memory it draws on, the UTF-8 decoder and encoder) - with
+# arena and the memory it draws on, the UTF-8 decoder and encoder, and the
+# units of parse and parsegen step 5's parser reads with) - with
 # DTest's C face, which the sections use so that they build at every C++
 # level from C++98. The C suite's target is
 # c_desc_session_tests; this one keeps the plain name.
@@ -21,13 +22,36 @@
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.01
+#                                                            revised: 2026.12.06
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
 set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
+
+# the units of parse and parsegen step 5's parser and desc's frontend use
+set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
+set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
+set(_glr
+    "${_parse}/charset.c"
+    "${_parse}/diagnostic.c"
+    "${_parse}/pool.c"
+    "${_parse}/storage.c"
+    "${_parsegen}/compose.c"
+    "${_parsegen}/grammar.c"
+    "${_parsegen}/identity.c"
+    "${_parsegen}/lower.c"
+    "${_parsegen}/lr_automaton.c"
+    "${_parsegen}/lr_example.c"
+    "${_parsegen}/lr_grammar.c"
+    "${_parsegen}/lr_ielr.c"
+    "${_parsegen}/lr_io.c"
+    "${_parsegen}/lr_tables.c"
+    "${_parsegen}/termset.c"
+    "${_parsegen}/glr.c"
+    "${_parsegen}/forest.c"
+    "${_parsegen}/kbest.c")
 
 djinterp_add_test_executable(desc_session_tests
     SOURCES
@@ -44,6 +68,8 @@ djinterp_add_test_executable(desc_session_tests
         "${_desc}/desc_say.c"
         "${_desc}/desc_session.c"
         "${_desc}/desc_ties.c"
+        "${_desc}/desc_glr.c"
+        "${_desc}/desc_lr.c"
         "${_desc}/desc_rules.c"
         "${_desc}/desc_en.c"
         "${_desc}/desc_en_data.c"
@@ -57,5 +83,6 @@ djinterp_add_test_executable(desc_session_tests
         "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c"
+        ${_glr}
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
