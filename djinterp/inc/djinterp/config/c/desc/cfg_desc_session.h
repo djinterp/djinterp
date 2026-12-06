@@ -27,9 +27,10 @@
 * CONFIGURATION
 * -------------
 *   The parts: D_CFG_DESC_ENABLED (1), D_CFG_DESC_ENGLISH (1),
-* D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2) and
-* D_CFG_DESC_ECHO (1); a language's knob is D_CFG_DESC_ and its name, as
-* scripts/gen_desc.py names it from res/desc/<tag>/language.def. The bounds:
+* D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2),
+* D_CFG_DESC_ECHO (1) and D_CFG_DESC_GLR (1, step 5's parser); a
+* language's knob is D_CFG_DESC_ and its name, as scripts/gen_desc.py names
+* it from res/desc/<tag>/language.def. The bounds:
 * D_CFG_DESC_TOKENS (256), D_CFG_DESC_SLOTS (12), D_CFG_DESC_READINGS
 * (8), D_CFG_DESC_NAME_WORDS (4), D_CFG_DESC_LEXICONS (16),
 * D_CFG_DESC_BUDGET (4 MiB, the scratch a sentence may use),
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -62,6 +63,7 @@ TABLE OF CONTENTS
          3.  D_CFG_DESC_SUGGEST
          4.  D_CFG_DESC_SUGGEST_DISTANCE
          5.  D_CFG_DESC_ECHO
+         6.  D_CFG_DESC_GLR
     2.  Bounds
          1.  D_CFG_DESC_TOKENS
          2.  D_CFG_DESC_SLOTS
@@ -155,6 +157,18 @@ TABLE OF CONTENTS
 // reply written as its question was. 1 by default.
 #ifndef D_CFG_DESC_ECHO
     #define D_CFG_DESC_ECHO 1
+#endif
+
+// 1.1.6
+// D_CFG_DESC_GLR
+//   configuration: 1 builds step 5's parser (desc_glr.c), parsegen's
+// generalized LR parser on the LALR(1) tables of a session's grammar, and
+// reads with it; a session may still read with the chart reader it replaced,
+// kept as its oracle (d_desc_set_reader). It needs parsegen's units and its
+// heap: a build without the heap reads with the chart. 0 leaves the parser
+// out, and every session reads with the chart. 1 by default.
+#ifndef D_CFG_DESC_GLR
+    #define D_CFG_DESC_GLR 1
 #endif
 
 
@@ -404,7 +418,7 @@ TABLE OF CONTENTS
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
-// penalty. What a session does with one is a setting of its own
+// cost. What a session does with one is a setting of its own
 // (d_desc_set_ties) and of desc's djin (desc.ties, desc.tie_rules and
 // desc.tie_offer), each defaulting to these (desc_session.h, 3.7).
 
@@ -508,6 +522,9 @@ TABLE OF CONTENTS
     #if (D_CFG_DESC_FEATURE_BITS != 32) && (D_CFG_DESC_FEATURE_BITS != 64)
         #error "D_CFG_DESC_FEATURE_BITS must be 32 or 64"
     #endif
+#endif
+#if (D_CFG_DESC_GLR != 0) && (D_CFG_DESC_GLR != 1)
+    #error "D_CFG_DESC_GLR must be 0 or 1"
 #endif
 
 // 2.2

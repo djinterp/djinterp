@@ -43,13 +43,15 @@
 *
 * OPTIONS
 * -------
-*   The style (desc_style.h) each write is given; and the ties (section
-* 3.7): whether a session parts readings that mean different things at the
-* best penalty, by which rules in what order, and whether it offers the ones
-* the rules set aside. Each session has its own (d_desc_set_ties), made as
-* the knobs D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES and D_CFG_DESC_TIE_OFFER
-* give them; desc's djin holds the same three for a run to set
-* (desc_options.h).
+*   The style (desc_style.h) each write is given; the ties (section 3.7):
+* whether a session parts readings that mean different things at the best
+* cost, by which rules in what order, and whether it offers the ones the
+* rules set aside. Each session has its own (d_desc_set_ties), made as the
+* knobs D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES and D_CFG_DESC_TIE_OFFER give
+* them; desc's djin holds the same three for a run to set (desc_options.h).
+* And the reader a session reads with (d_desc_set_reader, section 3.3):
+* step 5's parser, or the chart reader it replaced, kept as its oracle; the
+* knob D_CFG_DESC_GLR gives the first.
 *
 * CONFIGURATION
 * -------------
@@ -59,7 +61,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -143,8 +145,10 @@ struct dj_desc_part
 // 1.3
 // dj_desc_reading
 //   struct: one reading: its meaning, the construction that read it and its
-// parts, how its sentence was written, its penalty, and its rank among the
-// readings of that penalty.
+// parts, how its sentence was written, its penalty, the filler words it
+// left out, and its rank among the readings as good. A reading's cost, by
+// which readings are ranked, is its penalty and the words it left out, each
+// 1 (DS6 A); the penalty says only what was read.
 struct dj_desc_reading
 {
     const struct dj_desc_term*       meaning;
@@ -159,18 +163,23 @@ struct dj_desc_reading
                                               // word no lexicon had costs 1
     uint16_t                         part_count;
     uint8_t                          rank;    // among the readings of its
-                                              // penalty, as the tie's rules
+                                              // cost, as the tie's rules
                                               // place it: 0 first; readings
                                               // the rules do not part share
                                               // a rank (section 3.7)
-    uint8_t                          reserved[3];
+    uint8_t                          left_out;  // filler words it left out
+                                                // ("please"), which the
+                                                // report's ignored names for
+                                                // the first
+    uint8_t                          reserved[2];
 };
 
 // 1.4
 // dj_desc_report
 //   struct: what reading one sentence came to: its readings, best first - by
-// penalty, then rank - and how the first saw the sentence written. Its terms,
-// parts and evidence last until the session's next reading.
+// cost (penalty and words left out), then rank - and how the first saw the
+// sentence written. Its terms, parts and evidence last until the session's
+// next reading.
 struct dj_desc_report
 {
     int                       status;
@@ -178,7 +187,7 @@ struct dj_desc_report
     uint16_t                  found;   // readings found, before the cap
     uint16_t                  tied;    // readings kept that mean
                                        // different things at the best
-                                       // penalty, when two or more; else 0
+                                       // cost, when two or more; else 0
     uint8_t                   parted;  // the rule that left one of them
                                        // first (D_DESC_TIE_*); 0 if none
                                        // did
@@ -191,7 +200,8 @@ struct dj_desc_report
                                        // the text, when nothing read it
     char                      message[D_DESC_REPORT_TEXT];
     char                      suggestion[D_DESC_REPORT_TEXT];
-    char                      ignored[128];  // words left out to read it
+    char                      ignored[128];  // words left out to read it,
+                                             // the first reading's
 };
 
 
@@ -311,6 +321,28 @@ int d_desc_read(struct dj_desc*            _session,
                 size_t                     _size,
                 struct dj_desc_report*     _report);
 
+// D_DESC_READER_CHART, D_DESC_READER_GLR
+//   constants: the readers a session reads with. GLR is step 5's parser:
+// parsegen's generalized LR parser on the LALR(1) tables of the session's
+// grammar, reading S and Q in one parse, a filler word left out at a cost of
+// 1 (DS6 A). CHART is the chart reader it replaced, kept as its oracle: it
+// reads S, then Q, and leaves out filler words only when nothing reads the
+// sentence with them, at no cost.
+#define D_DESC_READER_CHART   0u
+#define D_DESC_READER_GLR     1u
+
+// d_desc_set_reader, d_desc_reader
+//   functions: sets the reader a session reads with from its next reading on
+// (the knob D_CFG_DESC_GLR gives a session's first), returning 0, or
+// D_DESC_BAD_ARGUMENT, the session unchanged, for a reader there is not or
+// one the build left out; and the reader that read the session's last
+// sentence, or the one set before any. A grammar the parser cannot take
+// (parsegen's heap off, a category that reads no words) is read by the
+// chart. When nothing reads a sentence, where the report says reading
+// stopped, and what was expected there, are the chart reader's.
+int      d_desc_set_reader(struct dj_desc* _session, unsigned _reader);
+unsigned d_desc_reader(const struct dj_desc* _session);
+
 // d_desc_message, d_desc_message_fill
 //   functions: one of the engine's sentences (D_DESC_MESSAGE_*), in the
 // session's language, "" where its pack gives none; and that sentence with
@@ -347,7 +379,7 @@ size_t d_desc_source(const struct dj_desc*          _session,
 // d_desc_offer
 //   function: offers a report's readings to a receiver, best first, and
 // tells it the one it accepts. Two readings it would accept, equally good -
-// of one penalty and one rank (section 3.7) - are AMBIGUOUS, and it is told
+// of one cost and one rank (section 3.7) - are AMBIGUOUS, and it is told
 // neither. A reading the tie's rules set aside is offered only when the
 // session's ties say so, and then only when every reading before it is
 // refused. When it refuses every reading, the
@@ -394,12 +426,12 @@ int d_desc_converse(struct dj_desc*                _session,
 // 3.7    Ties
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
-// penalty. A receiver parts many, as a reading it refuses is never acted on.
+// cost. A receiver parts many, as a reading it refuses is never acted on.
 // What the session does with the rest is its ties (DS5 A): it refuses them,
 // as AMBIGUOUS, or it parts them by rules taken in order, each keeping, of the
 // readings still tied, the ones it likes best, until one is left. A tie the
 // rules leave is refused, unless a rule that always parts ends the chain
-// (first). The rules order the readings of each lower penalty the same way,
+// (first). The rules order the readings of each higher cost the same way,
 // for when the better ones are refused. A session is made with the ties the
 // knobs give (D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES, D_CFG_DESC_TIE_OFFER);
 // desc's djin holds the same three for a run to set (desc.ties,

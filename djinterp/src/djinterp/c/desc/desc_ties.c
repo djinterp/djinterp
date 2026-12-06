@@ -2,7 +2,8 @@
 * djinterp [c][desc]                                                 desc_ties.c
 *
 *   desc's ties: what a session does with readings that mean different things
-* at one penalty (DS5 A). It refuses them, or parts them by rules taken in
+* at one cost (DS5 A; DS6 A: a reading's penalty and the filler words it left
+* out). It refuses them, or parts them by rules taken in
 * order, each keeping, of the readings still tied, the ones it likes best: by
 * where each phrase, clause and list stands (near, far), how many
 * constructions read it (fewer, more), how nested its meaning is (shallow,
@@ -16,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -853,9 +854,10 @@ d_internal_desc_tie_rule(
 
 /*
 d_internal_desc_tie_group
-  Ranks readings of one penalty: of those not ranked yet, the ones the chain
-keeps take the next rank, until all have one; refused ties rank all 0.
-Returns the rule that left one reading first, 0 if none did.
+  Ranks readings of one cost - penalty and words left out (DS6 A): of those
+not ranked yet, the ones the chain keeps take the next rank, until all have
+one; refused ties rank all 0. Returns the rule that left one reading first,
+0 if none did.
 */
 static unsigned
 d_internal_desc_tie_group(
@@ -938,9 +940,12 @@ d_desc_rank_readings(
 
     for (lo = 0; lo < _report->count; lo = hi)
     {
-        for (hi = lo + 1u; (hi < _report->count) &&
-                           (_report->readings[hi].penalty ==
-                            _report->readings[lo].penalty); ++hi)
+        for (hi = lo + 1u;
+             (hi < _report->count) &&
+             ( (unsigned)_report->readings[hi].penalty +
+               _report->readings[hi].left_out ==
+               (unsigned)_report->readings[lo].penalty +
+               _report->readings[lo].left_out ); ++hi)
         {
         }
 

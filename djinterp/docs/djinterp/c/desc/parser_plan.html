@@ -169,7 +169,7 @@
 <h1 class="title">desc: bringing in djinterp parse and parsegen, and the
 parser to build</h1>
 </header>
-<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); owner rulings marked RULED
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A); owner rulings marked RULED
 date: 2026-11-30; revised 2026-12-06
 rulings:
   - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
@@ -188,15 +188,20 @@ Step 1 is built (2026-11-30, provisional); steps 3 and 4 are built in
 desc's tree (2026-12-06): <code>desc_lr.h</code> makes a session's
 grammar parsegen's, lowers it and makes its IELR(1) or LALR(1) tables,
 and the grammars' expect lines (DS3 A) declare every conflict, which
-<code>desc_conflicts</code> holds them to. Where it says "decide", the
-decision is the owner's.</p>
+<code>desc_conflicts</code> holds them to. Step 5 is built there too
+(2026-12-06): a session reads with parsegen's GLR parser on its
+grammar's LALR(1) tables (<code>desc_glr.c</code>), the reader below
+kept as its oracle; the corpus reads alike by both. Where it says
+"decide", the decision is the owner's.</p>
 <h2 id="1-where-things-stand">1. Where things stand</h2>
 <ul>
 <li><strong>desc uses none of djinterp parse.</strong> It has its own
 tokenizer (<code>desc_text.c</code>) and grammar compiler
 (<code>desc_grammar.c</code>). Its reader (<code>desc_read.c</code>) is
 a memoized top-down search over constructions, with costs and
-agreement.</li>
+agreement. (Since step 5, 2026-12-06, desc reads with parsegen; this
+reader is the parser's oracle, and lends it its matching at a token and
+its reading of a construction.)</li>
 <li><strong>parse's C99 half</strong> has:
 <ul>
 <li>the substrate: machine, program (12-byte instructions, hashed and
@@ -548,7 +553,26 @@ undeclared conflict or a stale word, and runs in
 <td>5</td>
 <td>GLR driver: lattice input, packed forest, semiring costs, agreement
 at reduce; swap it in behind desc's API</td>
-<td>the corpus gives the same meanings; all gates pass</td>
+<td>the corpus gives the same meanings; all gates pass. <strong>Built
+2026-12-06</strong> in desc's tree (<code>desc_glr.c</code>): a session
+reads S and Q in one parse, by parsegen's RNGLR parser on its grammar's
+LALR(1) tables, made at its first reading and again when the grammar
+grows. The lattice is each token's terminals as the reader matches them,
+and a skip over each one-word filler at a cost of 1 (DS6 A); each
+reduction is read by the reader's own code (agreement, the features a
+slot wants, the meaning, the cost) and rejected where the reader would
+not read it; what reads alike is made once, so the forest packs it. Of
+a meaning read more than one way, its cheapest derivation is made again
+for its parts; readings of one cost come in the chart reader's order.
+The gate, <code>corpus --oracle</code> in <code>check_desc.sh</code>:
+377 of 377 sentences read alike by the parser and the chart reader
+(status, meanings in order, penalties and ranks); 376 with the same
+parts, as &ldquo;please push 5&rdquo; counts its parts in the sentence's
+own positions; the 9 not read say the same. A sentence takes 1.1 ms,
+the chart reader 22.7 (-O2, suggestions in). The chart reader stays as
+the oracle (<code>d_desc_set_reader</code>, <code>D_CFG_DESC_GLR</code>)
+and still says why when nothing reads; a grammar the parser cannot take
+(a category that reads no words) is read by it.</td>
 </tr>
 <tr class="even">
 <td>6</td>

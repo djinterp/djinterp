@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
@@ -187,7 +187,7 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
                              "says, replace, or refuse"),
     D_OPTION_ENV_CHOICE_KNOB("ties", TIES, D_CFG_DESC_TIES,
                              "what a session does with readings that mean "
-                             "different things at the best penalty: refuse "
+                             "different things at the best cost: refuse "
                              "them, or resolve them by tie_rules"),
     D_OPTION_ENV_TEXT_KNOB("tie_rules", D_CFG_DESC_TIE_RULES,
                            "the rules that resolve a tie, in order, joined "

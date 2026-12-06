@@ -1274,13 +1274,32 @@ d_desc_terminal_name(
     size_t                       _capacity
 )
 {
-    char     features[128];
-    size_t   length = 0;
-    size_t   k;
+    char               features[128];
+    size_t             length = 0;
+    size_t             k;
+    dj_desc_features   want   = _e->want;
 
     if ( (_out != NULL) && (_capacity != 0u) )
     {
         _out[0] = '\0';
+    }
+
+    // a verb slot that agrees reads the present indicative where it says no
+    // tense or mood, as the reader reads it (d_internal_desc_verb_want): its
+    // terminal is that one, and a verb slot that agrees with nothing and
+    // wants nothing, which reads only the lemma, is another
+    if ( (_e->type == D_DESC_ELEM_SLOT) && (_e->take == D_DESC_TAKE_VERB) &&
+         (_e->agree != 0u) )
+    {
+        if ((want & D_DESC_DIM(_session->language, TENSE)) == 0u)
+        {
+            want |= D_DESC_VAL(_session->language, TENSE, PRESENT);
+        }
+
+        if ((want & D_DESC_DIM(_session->language, MOOD)) == 0u)
+        {
+            want |= D_DESC_VAL(_session->language, MOOD, INDICATIVE);
+        }
     }
 
     if ( (_e->type == D_DESC_ELEM_LIT) || (_e->type == D_DESC_ELEM_ART) )
@@ -1319,8 +1338,8 @@ d_desc_terminal_name(
     d_internal_desc_put(_out, _capacity, &length,
                         (_e->mode & D_DESC_MODE_BASE) ? ".base" : "");
 
-    if ( (_e->want != 0u) &&
-         (d_desc_features_write(_session->language, _e->want, features,
+    if ( (want != 0u) &&
+         (d_desc_features_write(_session->language, want, features,
                                 sizeof(features)) < sizeof(features)) )
     {
         d_internal_desc_put(_out, _capacity, &length, ".");

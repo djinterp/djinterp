@@ -35,11 +35,26 @@ done; done
 # step 4's gate: English's grammars as LR tables, every conflict declared
 say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(core|stack): pass') of 2 pass; LALR(1) $(./desc_conflicts --lalr | grep -cE '^(core|stack): pass') of 2 pass"
 
+# step 5's gate: the corpus, read by step 5's parser, and again by the chart
+# reader it replaced, every sentence to the same meanings in the same order
+gcc -std=c99 -O2 -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack) -o corpus > /dev/null 2>&1
+c=$(./corpus --stack --oracle < "$H/corpus.txt" 2>&1)
+say "corpus (step 5)" "$(echo "$c" | grep -oE '^[0-9]+ of [0-9]+ sentences' | sed 's/sentences/pass/'); $(echo "$c" | grep -c '^ORACLE') differ from the chart reader"
+say "oracle (step 5)" "$(echo "$c" | grep '^oracle:' | sed 's/^oracle: //')"
+
+# the chart reader alone, step 5's parser left out (D_CFG_DESC_GLR 0)
+mkdir -p chart && cd chart
+w=$("$H/build.sh" "$N" gcc c99 g++ c++98 "-DD_CFG_DESC_GLR=0" 2>&1 | grep -cE "warning|error")
+say "chart reader alone" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
+cd ..
+
 "$H/cxx_ladder.sh" "$N" | while read -r l; do say "C++" "$l"; done
 
 mkdir -p asan && cd asan
-w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" 2>&1 | grep -cE "warning|error")
-say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL)"
+S="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "$S" 2>&1 | grep -cE "warning|error")
+gcc -std=c99 -O1 -g $S -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack) -o corpus > /dev/null 2>&1
+say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL); corpus $(./corpus --stack < "$H/corpus.txt" > corpus.txt 2>&1 && echo pass || echo FAIL)"
 cd ..
 
 # the feature word 64 bits wide (L10 A): a build and its tests; and the knob
