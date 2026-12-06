@@ -7,13 +7,14 @@
 * term the words mean, with $1, $2 for what the slots read and $1... for a
 * list's items. A grammar whose categories could begin with themselves (left
 * recursion) is refused, naming them, so every grammar that loads reads every
-* sentence in finite time.
+* sentence in finite time. A line "expect A B on W... # why" declares a
+* conflict the grammar expects (DS3 A), for step 4's frontend to check.
 *
 *
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1237,7 +1238,634 @@ d_internal_desc_left(
 
 
 //==============================================================================
-// 5.  LOADING A GRAMMAR
+// 5.  EXPECT LINES AND TERMINALS
+//==============================================================================
+
+/*
+d_internal_desc_put
+  Puts text after the *_length bytes written, as much as fits with its NUL,
+and counts all of it, as snprintf does.
+*/
+static void
+d_internal_desc_put(
+    char*         _out,
+    size_t        _capacity,
+    size_t*       _length,
+    const char*   _text
+)
+{
+    for (; *_text != '\0'; ++_text, ++*_length)
+    {
+        if ( (_out != NULL) && (*_length + 1u < _capacity) )
+        {
+            _out[*_length]      = *_text;
+            _out[*_length + 1u] = '\0';
+        }
+    }
+
+    return;
+}
+
+size_t
+d_desc_terminal_name(
+    const struct dj_desc*        _session,
+    const struct dj_desc_elem*   _e,
+    char*                        _out,
+    size_t                       _capacity
+)
+{
+    char     features[128];
+    size_t   length = 0;
+    size_t   k;
+
+    if ( (_out != NULL) && (_capacity != 0u) )
+    {
+        _out[0] = '\0';
+    }
+
+    if ( (_e->type == D_DESC_ELEM_LIT) || (_e->type == D_DESC_ELEM_ART) )
+    {
+        d_internal_desc_put(_out, _capacity, &length,
+                            (_e->type == D_DESC_ELEM_ART)
+                                ? "a" : d_desc_symbol_text(_session,
+                                                           _e->symbol));
+
+        return length;
+    }
+
+    if ( (_e->type != D_DESC_ELEM_LEMMA) &&
+         ( (_e->type != D_DESC_ELEM_SLOT) ||
+           (_e->take & D_DESC_TAKE_CATEGORY) ) )
+    {
+        return 0;
+    }
+
+    d_internal_desc_put(_out, _capacity, &length,
+                        (_e->type == D_DESC_ELEM_LEMMA) ? "{=" : "{");
+
+    for (k = 0; (_e->type == D_DESC_ELEM_SLOT) &&
+                (d_internal_desc_takes[k].name != NULL) &&
+                (d_internal_desc_takes[k].take != _e->take); ++k)
+    {
+    }
+
+    d_internal_desc_put(_out, _capacity, &length,
+                        (_e->type == D_DESC_ELEM_LEMMA)
+                            ? d_desc_symbol_text(_session, _e->symbol)
+                            : (d_internal_desc_takes[k].name != NULL)
+                                  ? d_internal_desc_takes[k].name : "?");
+    d_internal_desc_put(_out, _capacity, &length,
+                        (_e->mode & D_DESC_MODE_NEW) ? ".new" : "");
+    d_internal_desc_put(_out, _capacity, &length,
+                        (_e->mode & D_DESC_MODE_BASE) ? ".base" : "");
+
+    if ( (_e->want != 0u) &&
+         (d_desc_features_write(_session->language, _e->want, features,
+                                sizeof(features)) < sizeof(features)) )
+    {
+        d_internal_desc_put(_out, _capacity, &length, ".");
+        d_internal_desc_put(_out, _capacity, &length, features);
+    }
+
+    d_internal_desc_put(_out, _capacity, &length, "}");
+
+    return length;
+}
+
+size_t
+d_desc_piece_end(
+    const struct dj_desc_grammar*   _grammar,
+    size_t                          _index
+)
+{
+    const struct dj_desc_elem*   e = &_grammar->elems[_index];
+
+    return ( (e->type == D_DESC_ELEM_OPT) || (e->type == D_DESC_ELEM_ALT) )
+               ? (size_t)e->hi : _index + 1u;
+}
+
+/*
+d_internal_desc_item_name
+  What a {many X} or a list takes, as a piece's name writes it: a category's
+name, without the features it wants, which a reduction checks; a word slot's
+terminal name, without its braces.
+*/
+static void
+d_internal_desc_item_name(
+    const struct dj_desc*        _session,
+    const struct dj_desc_elem*   _e,
+    char*                        _out,
+    size_t                       _capacity,
+    size_t*                      _length
+)
+{
+    struct dj_desc_elem   slot = *_e;
+    char                  name[256];
+    size_t                n;
+
+    if (_e->take & D_DESC_TAKE_CATEGORY)
+    {
+        d_internal_desc_put(_out, _capacity, _length,
+                            d_desc_symbol_text(
+                                _session,
+                                _session->grammar.categories[_e->take &
+                                                             0xFFu]));
+
+        return;
+    }
+
+    slot.type = D_DESC_ELEM_SLOT;
+    n         = d_desc_terminal_name(_session, &slot, name, sizeof(name));
+
+    if ( (n >= 2u) && (n < sizeof(name)) )
+    {
+        name[n - 1u] = '\0';
+        d_internal_desc_put(_out, _capacity, _length, name + 1);
+    }
+
+    return;
+}
+
+static void
+d_internal_desc_run_name(
+    const struct dj_desc*   _session,
+    size_t                  _lo,
+    size_t                  _hi,
+    char*                   _out,
+    size_t                  _capacity,
+    size_t*                 _length
+);
+
+/*
+d_internal_desc_choice_name
+  An ALT's name: its runs of words, split at the LIT elements whose symbol is
+0, between braces and bars.
+*/
+static void
+d_internal_desc_choice_name(
+    const struct dj_desc*        _session,
+    const struct dj_desc_elem*   _e,
+    char*                        _out,
+    size_t                       _capacity,
+    size_t*                      _length
+)
+{
+    const struct dj_desc_elem*   elems = _session->grammar.elems;
+    size_t                       lo;
+    size_t                       i;
+
+    d_internal_desc_put(_out, _capacity, _length, "{");
+
+    for (lo = _e->lo, i = _e->lo; i <= _e->hi; ++i)
+    {
+        if ( (i < _e->hi) &&
+             !( (elems[i].type == D_DESC_ELEM_LIT) &&
+                (elems[i].symbol == 0u) ) )
+        {
+            continue;
+        }
+
+        d_internal_desc_put(_out, _capacity, _length,
+                            (lo != _e->lo) ? "|" : "");
+        d_internal_desc_run_name(_session, lo, i, _out, _capacity, _length);
+        lo = i + 1u;
+    }
+
+    d_internal_desc_put(_out, _capacity, _length, "}");
+
+    return;
+}
+
+/*
+d_internal_desc_piece_name
+  One piece's name after the *_length bytes written (d_desc_piece_name).
+*/
+static void
+d_internal_desc_piece_name(
+    const struct dj_desc*   _session,
+    size_t                  _index,
+    char*                   _out,
+    size_t                  _capacity,
+    size_t*                 _length
+)
+{
+    const struct dj_desc_elem*   e = &_session->grammar.elems[_index];
+    char                         name[256];
+
+    switch (e->type)
+    {
+        case D_DESC_ELEM_OPT:
+            d_internal_desc_put(_out, _capacity, _length, "[");
+            d_internal_desc_run_name(_session, e->lo, e->hi, _out, _capacity,
+                                     _length);
+            d_internal_desc_put(_out, _capacity, _length, "]");
+            break;
+
+        case D_DESC_ELEM_ALT:
+            d_internal_desc_choice_name(_session, e, _out, _capacity,
+                                        _length);
+            break;
+
+        case D_DESC_ELEM_AGREE:
+            d_internal_desc_put(_out, _capacity, _length, "{");
+            d_internal_desc_put(_out, _capacity, _length,
+                                d_desc_symbol_text(_session, e->symbol));
+            d_internal_desc_put(_out, _capacity, _length, "|");
+            d_internal_desc_put(_out, _capacity, _length,
+                                d_desc_symbol_text(_session, e->separator));
+            d_internal_desc_put(_out, _capacity, _length, "}");
+            break;
+
+        case D_DESC_ELEM_MANY:
+        case D_DESC_ELEM_LIST:
+            d_internal_desc_put(_out, _capacity, _length,
+                                (e->type == D_DESC_ELEM_MANY)
+                                    ? "{many "
+                                    : (e->symbol == e->separator)
+                                          ? "{join "
+                                          : (e->mode & D_DESC_MODE_ONE)
+                                                ? "{list1 " : "{list ");
+            d_internal_desc_item_name(_session, e, _out, _capacity, _length);
+
+            if (e->type == D_DESC_ELEM_LIST)
+            {
+                d_internal_desc_put(_out, _capacity, _length, " ");
+                d_internal_desc_put(_out, _capacity, _length,
+                                    d_desc_symbol_text(_session, e->symbol));
+            }
+
+            d_internal_desc_put(_out, _capacity, _length, "}");
+            break;
+
+        default:
+            if ( (e->type == D_DESC_ELEM_SLOT) &&
+                 (e->take & D_DESC_TAKE_CATEGORY) )
+            {
+                d_internal_desc_put(_out, _capacity, _length, "{");
+                d_internal_desc_item_name(_session, e, _out, _capacity,
+                                          _length);
+                d_internal_desc_put(_out, _capacity, _length, "}");
+
+                break;
+            }
+
+            if (d_desc_terminal_name(_session, e, name, sizeof(name)) <
+                sizeof(name))
+            {
+                d_internal_desc_put(_out, _capacity, _length, name);
+            }
+
+            break;
+    }
+
+    return;
+}
+
+/*
+d_internal_desc_run_name
+  The pieces of elements _lo to _hi, one space apart.
+*/
+static void
+d_internal_desc_run_name(
+    const struct dj_desc*   _session,
+    size_t                  _lo,
+    size_t                  _hi,
+    char*                   _out,
+    size_t                  _capacity,
+    size_t*                 _length
+)
+{
+    size_t   i;
+
+    for (i = _lo; i < _hi; i = d_desc_piece_end(&_session->grammar, i))
+    {
+        d_internal_desc_put(_out, _capacity, _length, (i != _lo) ? " " : "");
+        d_internal_desc_piece_name(_session, i, _out, _capacity, _length);
+    }
+
+    return;
+}
+
+size_t
+d_desc_piece_name(
+    const struct dj_desc*   _session,
+    size_t                  _index,
+    char*                   _out,
+    size_t                  _capacity
+)
+{
+    size_t   length = 0;
+
+    if ( (_out != NULL) && (_capacity != 0u) )
+    {
+        _out[0] = '\0';
+    }
+
+    d_internal_desc_piece_name(_session, _index, _out, _capacity, &length);
+
+    return length;
+}
+
+/*
+d_internal_desc_item
+  The next item of an expect line, from *_at: a run of characters to white
+space outside brackets and braces, its start in *_start. Returns its length,
+0 at the line's end, and moves *_at past it.
+*/
+static size_t
+d_internal_desc_item(
+    const char*   _line,
+    size_t        _size,
+    size_t*       _at,
+    size_t*       _start
+)
+{
+    size_t   depth = 0;
+    size_t   i;
+
+    while ( (*_at < _size) &&
+            ( (_line[*_at] == ' ') || (_line[*_at] == '\t') ) )
+    {
+        ++*_at;
+    }
+
+    for (*_start = *_at, i = *_at; i < _size; ++i)
+    {
+        if ( (_line[i] == '[') || (_line[i] == '{') )
+        {
+            ++depth;
+        }
+        else if ( ( (_line[i] == ']') || (_line[i] == '}') ) &&
+                  (depth != 0u) )
+        {
+            --depth;
+        }
+        else if ( ( (_line[i] == ' ') || (_line[i] == '\t') ) &&
+                  (depth == 0u) )
+        {
+            break;
+        }
+    }
+
+    *_at = i;
+
+    return i - *_start;
+}
+
+/*
+d_internal_desc_expect_name
+  An expect line's A or B, as a symbol: a construction's name, or a piece
+([that], {many PRE}) by its name, one way for every way of writing it
+(d_desc_piece_name): the piece is compiled as a pattern of one piece, named,
+and taken back, with any category it named first. 0 for neither, refused
+with why when the piece is no piece.
+*/
+static uint32_t
+d_internal_desc_expect_name(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _text,
+    size_t                             _size
+)
+{
+    struct dj_desc_grammar*           g = &_c->session->grammar;
+    struct dj_internal_desc_compile   piece = *_c;
+    const size_t                      elems      = g->elem_count;
+    const size_t                      categories = g->category_count;
+    char                              name[D_CFG_DESC_LINE];
+    uint32_t                          symbol = 0;
+    size_t                            n;
+    size_t                            i;
+
+    if ( (_size == 0u) || (_size >= D_CFG_DESC_LINE) )
+    {
+        return 0;
+    }
+
+    if ( (_text[0] != '[') && (_text[0] != '{') )
+    {
+        for (i = 0; i < _size; ++i)
+        {
+            if ( !( ( (_text[i] >= 'a') && (_text[i] <= 'z') ) ||
+                    ( (i != 0u) &&
+                      ( ( (_text[i] >= '0') && (_text[i] <= '9') ) ||
+                        (_text[i] == '.') || (_text[i] == '-') ) ) ) )
+            {
+                return 0;
+            }
+        }
+
+        return d_desc_symbol(_c->session, _text, _size);
+    }
+
+    piece.slots = 0;
+    piece.bits  = 0;
+
+    if ( (d_internal_desc_pattern(&piece, _text, _size, 0) == 0) &&
+         (g->elem_count > elems) &&
+         (d_desc_piece_end(g, elems) == g->elem_count) )
+    {
+        n      = d_desc_piece_name(_c->session, elems, name, sizeof(name));
+        symbol = (n < sizeof(name)) ? d_desc_symbol(_c->session, name, n)
+                                    : 0u;
+    }
+    else if (!piece.failed)
+    {
+        d_internal_desc_refuse(&piece, "not one piece", _text, _size);
+    }
+
+    _c->failed        = piece.failed;
+    g->elem_count     = elems;
+    g->category_count = categories;
+
+    return symbol;
+}
+
+/*
+d_internal_desc_expect_word
+  An expect line's word, as a terminal's name (d_desc_terminal_name), as a
+symbol: a word or a mark, folded, or "quoted"; a word slot or a lemma in
+braces ({noun.sg}, {=be.past}). 0, refused, for anything else.
+*/
+static uint32_t
+d_internal_desc_expect_word(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _text,
+    size_t                             _size
+)
+{
+    struct dj_desc_elem   e;
+    char                  name[256];
+    size_t                n;
+
+    memset(&e, 0, sizeof(e));
+    e.type = D_DESC_ELEM_LIT;
+
+    if ( (_size >= 2u) && (_text[0] == '{') && (_text[_size - 1] == '}') )
+    {
+        e.type = D_DESC_ELEM_SLOT;
+
+        if ( (_size == 2u) || ( (_text[1] >= 'A') && (_text[1] <= 'Z') ) ||
+             (d_internal_desc_spec(_c, _text + 1, _size - 2u, &e) != 0) )
+        {
+            d_internal_desc_refuse(_c, "an expected word that is no "
+                                   "terminal", _text, _size);
+
+            return 0;
+        }
+    }
+    else
+    {
+        if ( (_size >= 2u) && (_text[0] == '"') &&
+             (_text[_size - 1] == '"') )
+        {
+            ++_text;
+            _size -= 2u;
+        }
+
+        if ( (_size == 0u) || (_size >= sizeof(name)) || (_text[0] == '[') ||
+             (_text[0] == '{') )
+        {
+            d_internal_desc_refuse(_c, "not a word", _text, _size);
+
+            return 0;
+        }
+
+        d_desc_fold(_text, _size, name);
+        e.symbol = d_desc_symbol(_c->session, name, _size);
+    }
+
+    n = d_desc_terminal_name(_c->session, &e, name, sizeof(name));
+
+    return ( (n == 0u) || (n >= sizeof(name)) )
+               ? 0u : d_desc_symbol(_c->session, name, n);
+}
+
+/*
+d_internal_desc_expect_grow
+  Room for one more expect line and _words more words.
+*/
+static int
+d_internal_desc_expect_grow(
+    struct dj_desc_grammar*   _g,
+    size_t                    _words
+)
+{
+    struct dj_desc_expect*   lines;
+    uint32_t*                words;
+    size_t                   capacity;
+
+    if (_g->expect_count == _g->expect_capacity)
+    {
+        capacity = (_g->expect_capacity == 0u) ? 32u
+                                               : _g->expect_capacity * 2u;
+        lines    = (struct dj_desc_expect*)realloc(_g->expects,
+                                                   sizeof(*lines) * capacity);
+
+        if (lines == NULL)
+        {
+            return -1;
+        }
+
+        _g->expects         = lines;
+        _g->expect_capacity = capacity;
+    }
+
+    if (_g->expect_word_count + _words > _g->expect_word_capacity)
+    {
+        capacity = _g->expect_word_capacity + _words + 64u;
+        words    = (uint32_t*)realloc(_g->expect_words,
+                                      sizeof(*words) * capacity);
+
+        if (words == NULL)
+        {
+            return -1;
+        }
+
+        _g->expect_words         = words;
+        _g->expect_word_capacity = capacity;
+    }
+
+    return 0;
+}
+
+/*
+d_internal_desc_expect
+  An expect line: "expect A B on W..." or "expect A shift on W...", its
+comment already gone. Kept, for step 4's frontend to check its names and
+words against the tables.
+*/
+static int
+d_internal_desc_expect(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _line,
+    size_t                             _size,
+    int                                _number
+)
+{
+    struct dj_desc_grammar*   g = &_c->session->grammar;
+    struct dj_desc_expect     x;
+    size_t                    at = 0;
+    size_t                    start;
+    size_t                    n;
+    uint32_t                  word;
+
+    memset(&x, 0, sizeof(x));
+    (void)d_internal_desc_item(_line, _size, &at, &start);   // "expect"
+    n       = d_internal_desc_item(_line, _size, &at, &start);
+    x.first = d_internal_desc_expect_name(_c, _line + start, n);
+    n       = d_internal_desc_item(_line, _size, &at, &start);
+
+    if ( (n != 5u) || (memcmp(_line + start, "shift", 5) != 0) )
+    {
+        x.second = d_internal_desc_expect_name(_c, _line + start, n);
+    }
+
+    if ( (x.first == 0u) ||
+         ( (x.second == 0u) &&
+           ( (n != 5u) || (memcmp(_line + start, "shift", 5) != 0) ) ) ||
+         (d_internal_desc_item(_line, _size, &at, &start) != 2u) ||
+         (memcmp(_line + start, "on", 2) != 0) || (at >= _size) )
+    {
+        d_internal_desc_refuse(_c, "not expect A B|shift on WORD...", _line,
+                               _size);
+
+        return -1;
+    }
+
+    x.line  = (uint32_t)_number;
+    x.text  = (uint16_t)( (g->texts > 0xFFFFu) ? 0xFFFFu : g->texts - 1u );
+    x.words = (uint32_t)g->expect_word_count;
+
+    while ( (n = d_internal_desc_item(_line, _size, &at, &start)) != 0u )
+    {
+        word = d_internal_desc_expect_word(_c, _line + start, n);
+
+        if ( (word == 0u) || (d_internal_desc_expect_grow(g, 1u) != 0) )
+        {
+            _c->failed = 1;
+
+            return -1;
+        }
+
+        g->expect_words[g->expect_word_count++] = word;
+        ++x.word_count;
+    }
+
+    if (d_internal_desc_expect_grow(g, 0u) != 0)
+    {
+        _c->failed = 1;
+
+        return -1;
+    }
+
+    g->expects[g->expect_count++] = x;
+
+    return 0;
+}
+
+
+//==============================================================================
+// 6.  LOADING A GRAMMAR
 //==============================================================================
 
 // what a logical line is: nothing (blank, or a comment), a construction, or
@@ -1431,6 +2059,8 @@ d_desc_grammar(
     size_t                            at = 0;
     size_t                            count;
     size_t                            elems;
+    size_t                            expects;
+    size_t                            words;
     size_t                            n;
     size_t                            first;
     char                              line[D_CFG_DESC_LINE];
@@ -1448,8 +2078,11 @@ d_desc_grammar(
     c.why          = _why;
     c.why_capacity = _why_capacity;
     c.failed       = 0;
+    ++_session->grammar.texts;
     count          = _session->grammar.count;
     elems          = _session->grammar.elem_count;
+    expects        = _session->grammar.expect_count;
+    words          = _session->grammar.expect_word_count;
 
     if ( (_why != NULL) && (_why_capacity != 0u) )
     {
@@ -1486,8 +2119,13 @@ d_desc_grammar(
                 --n;
             }
 
-            bad = (d_internal_desc_construction(&c, line + first,
-                                                n - first) != 0);
+            bad = ( (n - first > 7u) &&
+                    (memcmp(line + first, "expect", 6) == 0) &&
+                    ( (line[first + 6] == ' ') || (line[first + 6] == '\t') ) )
+                      ? (d_internal_desc_expect(&c, line + first, n - first,
+                                                number - lines + 1) != 0)
+                      : (d_internal_desc_construction(&c, line + first,
+                                                      n - first) != 0);
         }
 
         number -= bad ? (lines - 1) : 0;
@@ -1495,8 +2133,10 @@ d_desc_grammar(
 
     if ( bad || (d_internal_desc_left(&c) != 0) )
     {
-        _session->grammar.count      = count;
-        _session->grammar.elem_count = elems;
+        _session->grammar.count             = count;
+        _session->grammar.elem_count        = elems;
+        _session->grammar.expect_count      = expects;
+        _session->grammar.expect_word_count = words;
 
         return number;
     }

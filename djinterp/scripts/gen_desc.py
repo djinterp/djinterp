@@ -504,9 +504,13 @@ def gram_uncomment(line):
 
 def constructions(lines):
     """a .gram's constructions: [(category, name, line)], each line without
-    its comment."""
+    its comment. An expect line (DS3 A: "expect A B on W... # why") is none:
+    it goes into the pack with the other lines, and desc_grammar.c reads it
+    for step 4's frontend."""
     out = []
     for line in lines:
+        if re.match(r"^expect[ \t]", line):
+            continue
         m = re.match(r"^([A-Z][A-Z0-9]*)\s+([a-z][a-z0-9.\-]*)\b(.*)$", line)
         if m:
             out.append((m.group(1), m.group(2),

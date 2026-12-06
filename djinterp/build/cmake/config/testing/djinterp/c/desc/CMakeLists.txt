@@ -23,14 +23,19 @@
 #       and mem_common; parse/source's source_reader, for its UTF-8 decoder;
 #       text/symbol/emoji, for its UTF-8 encoder), min_stack and its node,
 #       number_to_string_en (the writer desc's English numbers are checked
-#       against), beside DTest's C face. tests/djinterp/c/desc/probe/
-#       units.sh lists the same units for the builds outside CMake.
+#       against), beside DTest's C face; and desc's frontend to parsegen
+#       (desc_lr.c) with the units of parse and parsegen it uses, for its
+#       section. tests/djinterp/c/desc/probe/units.sh lists the same units
+#       for the builds outside CMake.
+#     - desc_conflicts: step 4's gate, English's grammars as LR tables with
+#       every conflict declared by an expect line (DS3 A); the session's
+#       units and the frontend's.
 #
 #
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.01
+#                                                            revised: 2026.12.06
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -69,33 +74,71 @@ set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
 
+# desc's frontend to parsegen and the units of parse and parsegen it uses:
+# grammars, lowering, LR tables and counterexamples, and the pool, sink and
+# sets they stand on (units.sh's "lr")
+set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
+set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
+set(_lr
+    "${_desc}/desc_lr.c"
+    "${_parse}/charset.c"
+    "${_parse}/diagnostic.c"
+    "${_parse}/pool.c"
+    "${_parse}/storage.c"
+    "${_parsegen}/compose.c"
+    "${_parsegen}/grammar.c"
+    "${_parsegen}/identity.c"
+    "${_parsegen}/lower.c"
+    "${_parsegen}/lr_automaton.c"
+    "${_parsegen}/lr_example.c"
+    "${_parsegen}/lr_grammar.c"
+    "${_parsegen}/lr_ielr.c"
+    "${_parsegen}/lr_io.c"
+    "${_parsegen}/lr_tables.c"
+    "${_parsegen}/termset.c")
+
+# desc's units, the English pack and its data, the stack and its data, and
+# the djinterp units desc uses (units.sh's "stack")
+set(_session
+    "${_desc}/desc_text.c"
+    "${_desc}/desc_term.c"
+    "${_desc}/desc_lexicon.c"
+    "${_desc}/desc_grammar.c"
+    "${_desc}/desc_read.c"
+    "${_desc}/desc_say.c"
+    "${_desc}/desc_session.c"
+    "${_desc}/desc_ties.c"
+    "${_desc}/desc_rules.c"
+    "${_desc}/desc_en.c"
+    "${_desc}/desc_en_data.c"
+    "${_stack}/min_stack.c"
+    "${_stack}/min_stack_desc.c"
+    "${_stack}/min_stack_desc_data.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/container/node/linked_node.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_intern.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/memory/arena.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_source.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_common.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c")
+
 djinterp_add_test_executable(c_desc_session_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/desc_session_tests_runner.c"
         "${_tests_dir}/desc_session_tests.c"
         "${_tests_dir}/desc_session_tests_data.c"
+        "${_tests_dir}/desc_session_tests_lr.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
-        "${_desc}/desc_text.c"
-        "${_desc}/desc_term.c"
-        "${_desc}/desc_lexicon.c"
-        "${_desc}/desc_grammar.c"
-        "${_desc}/desc_read.c"
-        "${_desc}/desc_say.c"
-        "${_desc}/desc_session.c"
-        "${_desc}/desc_ties.c"
-        "${_desc}/desc_rules.c"
-        "${_desc}/desc_en.c"
-        "${_desc}/desc_en_data.c"
-        "${_stack}/min_stack.c"
-        "${_stack}/min_stack_desc.c"
-        "${_stack}/min_stack_desc_data.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/container/node/linked_node.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_intern.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/arena.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_source.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_common.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c"
+        ${_session}
+        ${_lr}
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/number_to_string_en.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
+
+# step 4's gate: English's grammars' tables, every conflict declared
+djinterp_add_test_executable(desc_conflicts
+    SOURCES
+        "${_tests_dir}/probe/desc_conflicts.c"
+        ${_session}
+        ${_lr})
+

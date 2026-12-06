@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -305,6 +305,8 @@ d_desc_free(
     d_desc_lexicon_free(_session->core);
     free(_session->grammar.elems);
     free(_session->grammar.constructions);
+    free(_session->grammar.expects);
+    free(_session->grammar.expect_words);
     d_arena_release(&_session->keep);
     d_arena_release(&_session->reading);
     d_arena_release(&_session->trial);

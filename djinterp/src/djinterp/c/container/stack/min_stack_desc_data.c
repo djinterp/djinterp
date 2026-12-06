@@ -53,6 +53,14 @@ static const char* const d_internal_min_stack_en_grammar[] =
     "CL    cl.named    : {SUBJ} {=name.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))",
     "NAMED named       : {name.new}                         => $1",
     "ITEM  i.name      : {name}                             => $1",
+    "# a name begins an item (i.name), as a noun or a number may, so the conflicts",
+    "# the core grammar declares on a word that begins a thing are on a name too",
+    "# (core.gram's last lines, DS3 A)",
+    "expect [that] shift on {name} # left out: a clause, or an object",
+    "expect relp.past.intr shift on {name} # ends at its verb, or an object",
+    "expect relp.verb.intr shift on {name} # ends at its verb, or an object",
+    "expect rels.past.intr shift on {name} # ends at its verb, or an object",
+    "expect rels.verb.intr shift on {name} # ends at its verb, or an object",
     NULL
 };
 #endif  // D_CFG_DESC_ENGLISH
