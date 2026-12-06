@@ -669,13 +669,22 @@ d_internal_desc_list_term(
     return term;
 }
 
+/*
+d_internal_desc_trace
+  A trace's node: a construction's (D_DESC_TRACE_CONSTRUCTION, with its name
+and choices), a list's or a run's, its children, and the tokens it stood on,
+[_start, _end).
+*/
 static const struct dj_desc_trace*
 d_internal_desc_trace(
     struct dj_internal_desc_reader*      _r,
+    unsigned                             _kind,
     uint32_t                             _name,
     uint32_t                             _choices,
     const struct dj_desc_trace* const*   _kids,
-    size_t                               _count
+    size_t                               _count,
+    size_t                               _start,
+    size_t                               _end
 )
 {
     struct dj_desc_trace*          node;
@@ -698,10 +707,14 @@ d_internal_desc_trace(
         memcpy((void*)kids, (const void*)_kids, sizeof(*kids) * _count);
     }
 
-    node->kids    = kids;
-    node->name    = _name;
-    node->choices = _choices;
-    node->count   = (uint16_t)_count;
+    node->kids     = kids;
+    node->name     = _name;
+    node->choices  = _choices;
+    node->count    = (uint16_t)_count;
+    node->start    = (uint16_t)_start;
+    node->end      = (uint16_t)_end;
+    node->kind     = (uint8_t)_kind;
+    node->reserved = 0u;
 
     return node;
 }
@@ -1635,7 +1648,9 @@ d_internal_desc_list(
         f->values       = first->values;
         f->counts       = first->counts;
         f->grouping     = first->grouping;
-        f->trace        = d_internal_desc_trace(_r, 0, 0, &first->trace, 1);
+        f->trace        = d_internal_desc_trace(_r, D_DESC_TRACE_LIST, 0, 0,
+                                                &first->trace, 1, _at,
+                                                first->end);
         d_internal_desc_add_result(&frontier, f);
     }
 
@@ -1732,7 +1747,10 @@ d_internal_desc_list(
 
                         kids[0]  = f->trace;
                         kids[1]  = more->trace;
-                        g->trace = d_internal_desc_trace(_r, 0, 0, kids, 2);
+                        g->trace = d_internal_desc_trace(_r,
+                                                         D_DESC_TRACE_LIST,
+                                                         0, 0, kids, 2, _at,
+                                                         more->end);
                     }
 
                     if ( join || (step != 2u) )
@@ -2058,7 +2076,10 @@ d_internal_desc_step(
                 // none, then one more at a time
                 s->slot[_e->slot]  = d_internal_desc_list_term(_r, NULL, 0,
                                                                NULL);
-                s->trace[_e->slot] = d_internal_desc_trace(_r, 0, 0, NULL, 0);
+                s->trace[_e->slot] = d_internal_desc_trace(_r,
+                                                           D_DESC_TRACE_RUN,
+                                                           0, 0, NULL, 0,
+                                                           s->pos, s->pos);
                 frontier.head = NULL;
                 frontier.tail = NULL;
                 c = d_internal_desc_copy_state(_r, s);
@@ -2101,7 +2122,9 @@ d_internal_desc_step(
                             kids[0] = c->trace[_e->slot];
                             kids[1] = r->trace;
                             m->trace[_e->slot] = d_internal_desc_trace(
-                                                     _r, 0, 0, kids, 2);
+                                _r, D_DESC_TRACE_RUN, 0, 0, kids, 2,
+                                (kids[0] != NULL) ? kids[0]->start : c->pos,
+                                r->end);
                             m->pos = r->end;
                             d_internal_desc_merge(m, r, 0);
                             d_internal_desc_add_state(&next, m);
@@ -2515,9 +2538,10 @@ d_internal_desc_category(
             result->counts       = s->counts;
             result->features     = features;
             d_internal_desc_tally_slots(x, s, result);
-            result->trace        = d_internal_desc_trace(_r, x->name,
-                                                         s->choices,
-                                                         s->trace, x->slots);
+            result->trace        = d_internal_desc_trace(
+                                       _r, D_DESC_TRACE_CONSTRUCTION,
+                                       x->name, s->choices, s->trace,
+                                       x->slots, _at, s->pos);
             d_internal_desc_add_result(&out, result);
         }
     }

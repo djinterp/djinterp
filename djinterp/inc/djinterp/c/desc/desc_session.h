@@ -43,7 +43,13 @@
 *
 * OPTIONS
 * -------
-*   The style (desc_style.h) each write is given.
+*   The style (desc_style.h) each write is given; and the ties (section
+* 3.7): whether a session parts readings that mean different things at the
+* best penalty, by which rules in what order, and whether it offers the ones
+* the rules set aside. Each session has its own (d_desc_set_ties), made as
+* the knobs D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES and D_CFG_DESC_TIE_OFFER
+* give them; desc's djin holds the same three for a run to set
+* (desc_options.h).
 *
 * CONFIGURATION
 * -------------
@@ -53,7 +59,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -62,8 +68,9 @@ TABLE OF CONTENTS
 1.  RESULTS
     -------
     1.  D_DESC_* (status)
-    2.  dj_desc_reading
-    3.  dj_desc_report
+    2.  dj_desc_part
+    3.  dj_desc_reading
+    4.  dj_desc_report
 2.  RECEIVERS
     ---------
     1.  dj_desc_reply
@@ -77,6 +84,7 @@ TABLE OF CONTENTS
     4.  Offering
     5.  Writing
     6.  Running a text
+    7.  Ties
 */
 
 #ifndef DJINTERP_C_DESC_SESSION_H
@@ -116,28 +124,67 @@ D_EXTERN_C_BEGIN
 #define D_DESC_REPORT_TEXT D_CFG_DESC_REPORT_TEXT
 
 // 1.2
-// dj_desc_reading
-//   struct: one reading: its meaning and the construction that read it.
-struct dj_desc_reading
+// dj_desc_part
+//   struct: one part of what read a sentence: a construction, or a list
+// ({list X and}, {join X ;}), where it stood - tokens [start, end) of the
+// sentence as it was read, without its mark - and the part it is in, by its
+// index. The whole is part 0, in itself; a part comes after the part it is
+// in, and before the parts after it in the sentence. A run's items ({many
+// X}) are parts of the construction whose run they are.
+struct dj_desc_part
 {
-    const struct dj_desc_term*   meaning;
-    uint32_t                     name;     // the construction's, a symbol
-    uint16_t                     penalty;  // lower reads better: a word no
-                                           // lexicon had costs 1
-    uint16_t                     reserved;
+    uint32_t name;      // the construction's, a symbol; 0 for a list
+    uint16_t start;     // its first token
+    uint16_t end;       // the token after its last
+    uint16_t parent;    // the part it is in; 0 for the whole
+    uint16_t reserved;
 };
 
 // 1.3
+// dj_desc_reading
+//   struct: one reading: its meaning, the construction that read it and its
+// parts, how its sentence was written, its penalty, and its rank among the
+// readings of that penalty.
+struct dj_desc_reading
+{
+    const struct dj_desc_term*       meaning;
+    const struct dj_desc_part*       parts;   // the whole first; NULL when
+                                              // more than D_CFG_DESC_PARTS
+    const struct dj_desc_evidence*   seen;    // how its sentence was
+                                              // written, as this reading
+                                              // reads it (desc_style.h)
+    uint32_t                         name;    // the construction's, a
+                                              // symbol
+    uint16_t                         penalty; // lower reads better: a
+                                              // word no lexicon had costs 1
+    uint16_t                         part_count;
+    uint8_t                          rank;    // among the readings of its
+                                              // penalty, as the tie's rules
+                                              // place it: 0 first; readings
+                                              // the rules do not part share
+                                              // a rank (section 3.7)
+    uint8_t                          reserved[3];
+};
+
+// 1.4
 // dj_desc_report
-//   struct: what reading one sentence came to. Its terms last until the
-// session's next reading.
+//   struct: what reading one sentence came to: its readings, best first - by
+// penalty, then rank - and how the first saw the sentence written. Its terms,
+// parts and evidence last until the session's next reading.
 struct dj_desc_report
 {
     int                       status;
     uint16_t                  count;   // readings kept, best first
     uint16_t                  found;   // readings found, before the cap
+    uint16_t                  tied;    // readings kept that mean
+                                       // different things at the best
+                                       // penalty, when two or more; else 0
+    uint8_t                   parted;  // the rule that left one of them
+                                       // first (D_DESC_TIE_*); 0 if none
+                                       // did
+    uint8_t                   reserved;
     struct dj_desc_reading    readings[D_CFG_DESC_READINGS];
-    struct dj_desc_evidence   seen;    // of the best reading
+    struct dj_desc_evidence   seen;    // the first reading's
     uint32_t                  start;   // the sentence, in the text given
     uint32_t                  size;
     uint32_t                  stop;    // where reading stopped, a byte of
@@ -299,8 +346,11 @@ size_t d_desc_source(const struct dj_desc*          _session,
 //------------------------------------------------------------------------------
 // d_desc_offer
 //   function: offers a report's readings to a receiver, best first, and
-// tells it the one it accepts. Two readings it would accept, equally good,
-// are AMBIGUOUS, and it is told neither. When it refuses every reading, the
+// tells it the one it accepts. Two readings it would accept, equally good -
+// of one penalty and one rank (section 3.7) - are AMBIGUOUS, and it is told
+// neither. A reading the tie's rules set aside is offered only when the
+// session's ties say so, and then only when every reading before it is
+// refused. When it refuses every reading, the
 // first refusal is reported, with a suggestion where the refused part holds
 // a word no lexicon had and a nearby word would be accepted. A receiver that
 // refuses as it acts has its why reported the same way.
@@ -340,6 +390,136 @@ int d_desc_converse(struct dj_desc*                _session,
                     const struct dj_desc_style*    _style,
                     fn_desc_put                    _put,
                     void*                          _context);
+
+// 3.7    Ties
+//------------------------------------------------------------------------------
+//   A tie is two readings or more that mean different things at the best
+// penalty. A receiver parts many, as a reading it refuses is never acted on.
+// What the session does with the rest is its ties (DS5 A): it refuses them,
+// as AMBIGUOUS, or it parts them by rules taken in order, each keeping, of the
+// readings still tied, the ones it likes best, until one is left. A tie the
+// rules leave is refused, unless a rule that always parts ends the chain
+// (first). The rules order the readings of each lower penalty the same way,
+// for when the better ones are refused. A session is made with the ties the
+// knobs give (D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES, D_CFG_DESC_TIE_OFFER);
+// desc's djin holds the same three for a run to set (desc.ties,
+// desc.tie_rules, desc.tie_offer; desc_options.h), and d_desc_set_ties_text
+// takes them as it holds them.
+
+// D_DESC_TIE_*
+//   constants: the rules, by the names a chain's text gives them. Each
+// compares the readings still tied and keeps those it likes best; one that
+// cannot compare them keeps them all.
+#define D_DESC_TIE_END        0u   // ends a chain
+#define D_DESC_TIE_NEAR       1u   // near: each phrase, clause and list with
+                                   // the nearest word that can take it: the
+                                   // least sum, over the parts that hold
+                                   // words, of where each starts less where
+                                   // the part it is in starts
+#define D_DESC_TIE_FAR        2u   // far: the greatest such sum
+#define D_DESC_TIE_FEWER      3u   // fewer: the fewest constructions
+#define D_DESC_TIE_MORE       4u   // more: the most constructions
+#define D_DESC_TIE_SHALLOW    5u   // shallow: the meaning least nested
+#define D_DESC_TIE_DEEP       6u   // deep: the meaning most nested
+#define D_DESC_TIE_ORDER      7u   // order: the constructions the grammars
+                                   // give first, compared as they read the
+                                   // sentence, left to right: it hangs on
+                                   // the order grammars were added in
+#define D_DESC_TIE_RANK       8u   // rank: the least sum of the
+                                   // constructions' rank=, the order the
+                                   // writer tries them in
+#define D_DESC_TIE_KNOWN      9u   // known: the fewest words no lexicon had
+#define D_DESC_TIE_HEARD      10u  // heard: the most constructions the
+                                   // session has lately read with (what echo
+                                   // keeps; d_desc_heard)
+#define D_DESC_TIE_MACHINE    11u  // machine: the ties' fn_desc_tie
+#define D_DESC_TIE_FIRST      12u  // first: the first as read; always parts
+#define D_DESC_TIE_RULE_COUNT 13u
+
+// D_DESC_TIES_REFUSE, D_DESC_TIES_RESOLVE
+//   constants: what a session does with a tie its receiver does not part.
+#define D_DESC_TIES_REFUSE   0u  // refuses it: AMBIGUOUS
+#define D_DESC_TIES_RESOLVE  1u  // parts it by its rules
+
+// D_DESC_TIE_CHAIN
+//   constant: the most rules a chain holds.
+#define D_DESC_TIE_CHAIN ((unsigned)D_CFG_DESC_TIE_CHAIN)
+
+// fn_desc_tie
+//   function type: the machine rule (D_DESC_TIE_MACHINE), a program's own.
+// Given the readings still tied, in the order read, it sets _keep[i] to 1 for
+// each it keeps and to 0 for the rest, and returns 0; or it returns nonzero,
+// and they are all kept (it cannot tell them apart). One that keeps none
+// keeps them all.
+typedef int (*fn_desc_tie)(void*                            _context,
+                           const struct dj_desc*            _session,
+                           const struct dj_desc_reading*    _tied,
+                           size_t                           _count,
+                           uint8_t*                         _keep);
+
+// dj_desc_ties
+//   struct: what a session does with a tie: refuse it or part it, by which
+// rules in which order, and whether d_desc_offer offers a reading the rules
+// set aside.
+struct dj_desc_ties
+{
+    uint8_t        accept;   // D_DESC_TIES_REFUSE or D_DESC_TIES_RESOLVE
+    uint8_t        offer;    // 1: a reading the rules set aside is offered
+                             // when every reading before it is refused; 0:
+                             // it is never offered, as if it were not read
+    uint8_t        count;    // rules in the chain
+    uint8_t        reserved;
+    uint8_t        rules[D_DESC_TIE_CHAIN];  // D_DESC_TIE_*, in order
+    fn_desc_tie    machine;  // D_DESC_TIE_MACHINE's; NULL keeps all
+    void*          context;  // given to it
+};
+
+// d_desc_ties_default
+//   function: the ties the knobs give: D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES
+// and D_CFG_DESC_TIE_OFFER, and no machine. Returns 0, or D_DESC_BAD_ARGUMENT
+// when the rules' text is not a chain (d_desc_ties_parse), and then the chain
+// is near alone.
+int d_desc_ties_default(struct dj_desc_ties* _ties);
+
+// d_desc_set_ties, d_desc_ties
+//   functions: sets a session's ties for its next reading on, returning 0, or
+// D_DESC_BAD_ARGUMENT, the session unchanged, for an accept or an offer that
+// is not 0 or 1, a chain past D_DESC_TIE_CHAIN or a rule there is not; and a
+// session's ties.
+int d_desc_set_ties(struct dj_desc*                _session,
+                    const struct dj_desc_ties*     _ties);
+const struct dj_desc_ties* d_desc_ties(const struct dj_desc* _session);
+
+// d_desc_set_ties_text
+//   function: sets a session's ties as desc's djin holds them: whether to
+// part a tie, whether to offer a reading set aside, and the chain as text
+// (d_desc_ties_parse). The session's machine is kept. Returns as
+// d_desc_set_ties.
+int d_desc_set_ties_text(struct dj_desc*     _session,
+                         unsigned            _accept,
+                         unsigned            _offer,
+                         const char*         _rules,
+                         size_t              _size);
+
+// d_desc_ties_parse, d_desc_ties_write
+//   functions: reads a chain - rules' names, any case, joined by commas, white
+// space around each skipped; "" is no rule - into _ties's rules and count;
+// and writes a chain as such text, its names joined by commas. Parse returns
+// 0, or D_DESC_BAD_ARGUMENT, _ties unchanged, for a name there is not, an
+// empty name or a chain past D_DESC_TIE_CHAIN. Write returns the text's
+// length, as snprintf does: _capacity or more, it did not fit.
+int    d_desc_ties_parse(struct dj_desc_ties*    _ties,
+                         const char*             _text,
+                         size_t                  _size);
+size_t d_desc_ties_write(const struct dj_desc_ties*   _ties,
+                         char*                        _out,
+                         size_t                       _capacity);
+
+// d_desc_tie_name, d_desc_tie_find
+//   functions: a rule's name ("" for none); and the rule a name is, any case
+// (D_DESC_TIE_END for none).
+const char* d_desc_tie_name(unsigned _rule);
+unsigned    d_desc_tie_find(const char* _name, size_t _size);
 
 
 D_EXTERN_C_END

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #include "./desc_tests.h"  // corresponding header
@@ -794,6 +794,51 @@ d_tests_desc_units_options(
 }
 
 /*
+d_tests_desc_units_tie_options
+  Checks the following:
+  - without settings, the ties desc's djin holds for a session are the
+    knobs'
+  - desc.ties, desc.tie_rules and desc.tie_offer set in the djin reach their
+    getters, and a choice there is not is refused
+*/
+static void
+d_tests_desc_units_tie_options(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite, "desc's djin holds a session's ties");
+    D_TEST_CHECK(_suite,
+                 (d_desc_option_ties() == (uint32_t)D_CFG_DESC_TIES) &&
+                 (strcmp(d_desc_option_tie_rules(),
+                         D_CFG_DESC_TIE_RULES) == 0) &&
+                 (d_desc_option_tie_offer() ==
+                  (uint32_t)D_CFG_DESC_TIE_OFFER));
+#if D_DESC_OPTIONS_BUILT
+    D_TEST_CHECK(_suite,
+                 d_option_env_put(d_desc_djin(), "ties=refuse").is_ok &&
+                 d_option_env_put(d_desc_djin(),
+                                  "tie_rules=far, first").is_ok &&
+                 d_option_env_put(d_desc_djin(), "tie_offer=chosen").is_ok);
+    D_TEST_CHECK(_suite,
+                 (d_desc_option_ties() == 0u) &&
+                 (strcmp(d_desc_option_tie_rules(), "far, first") == 0) &&
+                 (d_desc_option_tie_offer() == 0u));
+    D_TEST_CHECK(_suite,
+                 !d_option_env_put(d_desc_djin(), "ties=maybe").is_ok &&
+                 !d_option_env_put(d_desc_djin(), "tie_offer=some").is_ok &&
+                 (d_desc_option_ties() == 0u) &&
+                 (d_desc_option_tie_offer() == 0u));
+    d_option_env_clear(d_desc_djin());
+    D_TEST_CHECK(_suite,
+                 (d_desc_option_ties() == (uint32_t)D_CFG_DESC_TIES) &&
+                 (strcmp(d_desc_option_tie_rules(),
+                         D_CFG_DESC_TIE_RULES) == 0));
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_units_say_options
   Checks the following:
   - D_DESC_RING_OPTION and D_DESC_LAYERS_OPTION take what the djin says
@@ -899,6 +944,7 @@ d_tests_desc_units(
     d_tests_desc_units_stop(_suite);
     d_tests_desc_units_facts(_suite);
     d_tests_desc_units_options(_suite);
+    d_tests_desc_units_tie_options(_suite);
     d_tests_desc_units_say_options(_suite);
     d_tests_desc_units_macro(_suite);
 

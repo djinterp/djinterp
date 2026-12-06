@@ -818,9 +818,12 @@ list. Either would make a splice swallow markers.</td>
 <tr class="even">
 <td>G4</td>
 <td>Every construction MUST read exactly one meaning for each sentence
-it is meant for. Resolve a real attachment ambiguity with
-<code>cost=</code>, as the core does for a phrase after a noun
-(<code>post cost=1</code>), never by leaving two readings.</td>
+it is meant for, once the session's ties have parted the readings of one
+penalty (DS5 A). By default a phrase, a clause or a list goes with the
+nearest word that can take it (the <code>near</code> rule); where the
+meaning meant is another, say so with <code>cost=</code>, as the core
+does for a phrase after a noun (<code>post cost=1</code>). Never leave
+two readings that no rule parts.</td>
 </tr>
 <tr class="odd">
 <td>G5</td>
@@ -1176,10 +1179,12 @@ reads back to the same term.</td>
 <td>T3</td>
 <td><strong>Corpus</strong>
 (<code>tests/djinterp/c/desc/probe/corpus.txt</code>): one section per
-family. A plain line must read one meaning, write back as itself (or as
-its <code>=&gt; canonical</code> form) and read back the same. An
+family. A plain line must read one meaning (at the best penalty, and the
+first rank the session's ties give), write back as itself (or as its
+<code>=&gt; canonical</code> form) and read back the same. An
 <code>x LINE</code> must not read without a penalty. A
-<code>~ LINE</code> is English's own ambiguity, kept on record.</td>
+<code>~ LINE</code> is English's own ambiguity, kept on record: two
+meanings no rule parts.</td>
 <td><code>N of N sentences</code></td>
 </tr>
 <tr class="even">

@@ -19,8 +19,10 @@
 * -------
 *   None: nothing in this header is chosen at run time. What is (tone, number
 * forms, the serial comma, echo) is a session's style, in desc_style.h,
-* whose defaults are the knobs of section 1.4. Every limit and every default
-* desc has is a knob here (L61 A); types and widths are knobs only.
+* whose defaults are the knobs of section 1.4; and how a session parts a tie
+* (desc_session.h, section 3.7; desc's djin, desc_options.h), whose defaults
+* are the knobs of section 1.5. Every limit and every default desc has is a
+* knob here (L61 A); types and widths are knobs only.
 *
 * CONFIGURATION
 * -------------
@@ -34,15 +36,19 @@
 * D_CFG_DESC_CATEGORIES (64), D_CFG_DESC_LEMMA_WORDS (6),
 * D_CFG_DESC_LINE (1,024), D_CFG_DESC_EXPECTED (8),
 * D_CFG_DESC_EVIDENCE (16), D_CFG_DESC_REPLY_TERMS (8),
-* D_CFG_DESC_REPORT_TEXT (512) and D_CFG_DESC_CONTRACTIONS (4). The
-* width: D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the
-* built languages need). The style's defaults: D_CFG_DESC_STYLE_*.
+* D_CFG_DESC_REPORT_TEXT (512), D_CFG_DESC_CONTRACTIONS (4),
+* D_CFG_DESC_TIE_CHAIN (12) and D_CFG_DESC_PARTS (1,024). The width:
+* D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
+* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties'
+* defaults: D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and
+* D_CFG_DESC_TIE_OFFER (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's
+* djin keeps for the rules' text.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -71,6 +77,8 @@ TABLE OF CONTENTS
         12.  D_CFG_DESC_REPLY_TERMS
         13.  D_CFG_DESC_REPORT_TEXT
         14.  D_CFG_DESC_CONTRACTIONS
+        15.  D_CFG_DESC_TIE_CHAIN
+        16.  D_CFG_DESC_PARTS
     3.  The width
          1.  D_CFG_DESC_FEATURE_BITS
     4.  The style's defaults
@@ -82,10 +90,16 @@ TABLE OF CONTENTS
          6.  D_CFG_DESC_STYLE_CAPITALS, D_CFG_DESC_STYLE_MARKS
          7.  D_CFG_DESC_STYLE_GROUP
          8.  D_CFG_DESC_STYLE_ECHO
+    5.  The ties' defaults
+         1.  D_CFG_DESC_TIES
+         2.  D_CFG_DESC_TIE_RULES
+         3.  D_CFG_DESC_TIE_OFFER
+         4.  D_CFG_DESC_TIE_TEXT
 2.  VALIDATION
     ----------
     1.  Ranges
     2.  The style's defaults
+    3.  The ties' defaults
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -268,6 +282,26 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_CONTRACTIONS 4
 #endif
 
+// 1.2.15
+// D_CFG_DESC_TIE_CHAIN
+//   configuration: the most rules a chain that parts a tie holds
+// (desc_session.h, 3.7): a byte each, in every session and in desc's djin's
+// text. 12, every rule once, by default.
+#ifndef D_CFG_DESC_TIE_CHAIN
+    #define D_CFG_DESC_TIE_CHAIN 12
+#endif
+
+// 1.2.16
+// D_CFG_DESC_PARTS
+//   configuration: the most parts a reading records: each construction and
+// list that read it, with where it stood (desc_session.h, dj_desc_part). The
+// rules that part a tie by its parts read them; a reading of more records
+// none, and those rules keep it with the rest. Twelve bytes each, in a
+// buffer of each session's. 1,024 by default.
+#ifndef D_CFG_DESC_PARTS
+    #define D_CFG_DESC_PARTS 1024
+#endif
+
 
 // 1.3    The width
 //------------------------------------------------------------------------------
@@ -367,6 +401,55 @@ TABLE OF CONTENTS
 #endif
 
 
+// 1.5    The ties' defaults
+//------------------------------------------------------------------------------
+//   A tie is two readings or more that mean different things at the best
+// penalty. What a session does with one is a setting of its own
+// (d_desc_set_ties) and of desc's djin (desc.ties, desc.tie_rules and
+// desc.tie_offer), each defaulting to these (desc_session.h, 3.7).
+
+// 1.5.1
+// D_CFG_DESC_TIES
+//   configuration: 1 has a session part a tie by its rules (DS5 A), and 0
+// leave it, as before, to the receiver: a reading the receiver refuses is
+// never acted on, and a tie it would accept two ways is refused as
+// ambiguous. 1 by default.
+#ifndef D_CFG_DESC_TIES
+    #define D_CFG_DESC_TIES 1
+#endif
+
+// 1.5.2
+// D_CFG_DESC_TIE_RULES
+//   configuration: the rules that part a tie, in order, as text: their names
+// (near, far, fewer, more, shallow, deep, order, rank, known, heard,
+// machine, first) joined by commas. Each keeps, of the readings still tied,
+// the ones it likes best; a tie the rules leave is refused. "near" by
+// default: each phrase, clause and list goes with the nearest word that can
+// take it.
+#ifndef D_CFG_DESC_TIE_RULES
+    #define D_CFG_DESC_TIE_RULES "near"
+#endif
+
+// 1.5.3
+// D_CFG_DESC_TIE_OFFER
+//   configuration: 1 has d_desc_offer offer a reading the rules set aside
+// when every reading before it is refused; 0 never offers it, as if it were
+// not read, so that the receiver's refusal of the reading the rules chose
+// stands. 1 by default.
+#ifndef D_CFG_DESC_TIE_OFFER
+    #define D_CFG_DESC_TIE_OFFER 1
+#endif
+
+// 1.5.4
+// D_CFG_DESC_TIE_TEXT
+//   configuration: the bytes desc's djin keeps for desc.tie_rules' text, each
+// source that sets it (a settings file, the environment, the command line)
+// its own copy. 256 by default: every rule's name, joined, is 70.
+#ifndef D_CFG_DESC_TIE_TEXT
+    #define D_CFG_DESC_TIE_TEXT 256
+#endif
+
+
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
@@ -415,6 +498,12 @@ TABLE OF CONTENTS
 #if (D_CFG_DESC_CONTRACTIONS < 0) || (D_CFG_DESC_CONTRACTIONS > 8)
     #error "D_CFG_DESC_CONTRACTIONS must be 0 to 8"
 #endif
+#if (D_CFG_DESC_TIE_CHAIN < 1) || (D_CFG_DESC_TIE_CHAIN > 32)
+    #error "D_CFG_DESC_TIE_CHAIN must be 1 to 32"
+#endif
+#if (D_CFG_DESC_PARTS < 16) || (D_CFG_DESC_PARTS > 65535)
+    #error "D_CFG_DESC_PARTS must be 16 to 65535"
+#endif
 #if defined(D_CFG_DESC_FEATURE_BITS)
     #if (D_CFG_DESC_FEATURE_BITS != 32) && (D_CFG_DESC_FEATURE_BITS != 64)
         #error "D_CFG_DESC_FEATURE_BITS must be 32 or 64"
@@ -443,6 +532,19 @@ TABLE OF CONTENTS
 #endif
 #if (D_CFG_DESC_STYLE_ECHO != 0) && (D_CFG_DESC_ECHO == 0)
     #error "D_CFG_DESC_STYLE_ECHO needs D_CFG_DESC_ECHO"
+#endif
+
+// 2.3
+// The ties' defaults: the rules' text is checked as a session is made
+// (d_desc_ties_default), since the preprocessor cannot read a string
+#if (D_CFG_DESC_TIES != 0) && (D_CFG_DESC_TIES != 1)
+    #error "D_CFG_DESC_TIES must be 0 or 1"
+#endif
+#if (D_CFG_DESC_TIE_OFFER != 0) && (D_CFG_DESC_TIE_OFFER != 1)
+    #error "D_CFG_DESC_TIE_OFFER must be 0 or 1"
+#endif
+#if (D_CFG_DESC_TIE_TEXT < 16) || (D_CFG_DESC_TIE_TEXT > 65535)
+    #error "D_CFG_DESC_TIE_TEXT must be 16 to 65535"
 #endif
 
 

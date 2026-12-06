@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][desc]                                    desc_session_tests.cpp
 *
-*   Tests of desc's C++ face itself: sessions and reports, terms, lexicons,
-* styles and the English pack, each against what the C core gives.
+*   Tests of desc's C++ face itself: sessions and reports, ties, terms,
+* lexicons, styles and the English pack, each against what the C core gives.
 *
 *
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -128,6 +128,53 @@ d_tests_desc_face_sessions(
         check_text(_suite, "the new word, as written", noun.source(),
                    "nubmers");
     }
+
+    return;
+}
+
+
+static void
+d_tests_desc_face_ties(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const top = "the top of the stack that is empty is 5";
+    DSession       session(english());
+    DLexicon       words(english(), "stack");
+    DReport        report;
+    std::string    why;
+    ::dj_desc_ties ties;
+
+    (void)d_test_suite_test(_suite, "a session's ties, read and set, and "
+                            "what a report says of a tie");
+
+    D_TEST_CHECK(_suite, (words.load(STACK_WORDS, &why) == 0) &&
+                         (session.use(words) == 0));
+    D_TEST_CHECK(_suite, (session.ties().accept == D_CFG_DESC_TIES) &&
+                         (session.ties().count != 0u));
+    D_TEST_CHECK(_suite, session.set_ties(D_DESC_TIES_RESOLVE, 1u, "near") ==
+                         0);
+
+    report = session.read(top);
+    D_TEST_CHECK(_suite, report.ok() && (report.tied() == 2u) &&
+                         (report.parted() == D_DESC_TIE_NEAR) &&
+                         (report.rank(0) == 0u) && (report.rank(1) == 1u));
+    D_TEST_CHECK(_suite, (report.part_count() > 2u) &&
+                         (report.parts() != D_NULLPTR) &&
+                         (report.parts()[0].parent == 0u));
+    D_TEST_CHECK(_suite, (report.part_count(99u) == 0u) &&
+                         (report.parts(99u) == D_NULLPTR) &&
+                         (report.rank(99u) == 0u));
+    D_TEST_CHECK(_suite, session.set_ties(D_DESC_TIES_RESOLVE, 1u, "nigh") ==
+                         D_DESC_BAD_ARGUMENT);
+
+    ties        = session.ties();
+    ties.accept = D_DESC_TIES_REFUSE;
+    D_TEST_CHECK(_suite, session.set_ties(ties) == 0);
+
+    report = session.read(top);
+    D_TEST_CHECK(_suite, report.ok() && (report.tied() == 2u) &&
+                         (report.parted() == 0u) && (report.rank(1) == 0u));
 
     return;
 }
@@ -279,6 +326,7 @@ d_tests_desc_face(
 
     (void)d_test_suite_block(_suite, "desc_session.hpp");
     d_tests_desc_face_sessions(_suite);
+    d_tests_desc_face_ties(_suite);
     d_tests_desc_face_terms(_suite);
 
     (void)d_test_suite_block(_suite, "desc_lexicon.hpp, desc_style.hpp, "

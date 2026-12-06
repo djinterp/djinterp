@@ -82,6 +82,7 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_desc}/desc_read.c"
         "${_desc}/desc_say.c"
         "${_desc}/desc_session.c"
+        "${_desc}/desc_ties.c"
         "${_desc}/desc_rules.c"
         "${_desc}/desc_en.c"
         "${_desc}/desc_en_data.c"

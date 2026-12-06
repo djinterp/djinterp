@@ -2,13 +2,14 @@
 * djinterp [c][desc]                                              desc_options.c
 *
 *   desc's djin, "desc", and what the units engine asks of it: the ring and
-* the layers in force. Without the djin, the knobs answer.
+* the layers in force; and what a program gives a session of desc's natural
+* language: what it does with a tie. Without the djin, the knobs answer.
 *
 *
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
@@ -101,6 +102,19 @@ static const struct dj_option_env_name JSON_UTF8S[] =
     { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
 };
 
+// TIES, TIE_OFFERS
+//   constants: what a session does with a tie (desc_session.h's
+// D_DESC_TIES_*), and whether a reading the rules set aside is offered.
+static const struct dj_option_env_name TIES[] =
+{
+    { "refuse", 0 }, { "resolve", 1 }
+};
+
+static const struct dj_option_env_name TIE_OFFERS[] =
+{
+    { "chosen", 0 }, { "all", 1 }
+};
+
 // D_INTERNAL_DESC_*_BUILT
 //   macros: each variable's built names and its unbuilt ones, as a row's
 // names, name_count, unbuilt, unbuilt_count.
@@ -170,7 +184,19 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
                              "string"),
     D_OPTION_ENV_CHOICE_KNOB("json_utf8", JSON_UTF8S, D_CFG_DESC_JSON_UTF8,
                              "invalid UTF-8 in describe's JSON: as the stream "
-                             "says, replace, or refuse")
+                             "says, replace, or refuse"),
+    D_OPTION_ENV_CHOICE_KNOB("ties", TIES, D_CFG_DESC_TIES,
+                             "what a session does with readings that mean "
+                             "different things at the best penalty: refuse "
+                             "them, or resolve them by tie_rules"),
+    D_OPTION_ENV_TEXT_KNOB("tie_rules", D_CFG_DESC_TIE_RULES,
+                           "the rules that resolve a tie, in order, joined "
+                           "by commas: near, far, fewer, more, shallow, "
+                           "deep, order, rank, known, heard, machine, first"),
+    D_OPTION_ENV_CHOICE_KNOB("tie_offer", TIE_OFFERS, D_CFG_DESC_TIE_OFFER,
+                             "whether a reading the rules set aside is "
+                             "offered once those before it are refused: "
+                             "chosen (never) or all")
 };
 
 
@@ -179,11 +205,12 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
 //==============================================================================
 
 // dj_internal_desc_djin_storage
-//   struct: the djin's storage: its bindings, its two variables, no text.
+//   struct: the djin's storage: its bindings, its variables, and the room
+// for tie_rules' text.
 D_OPTION_ENV_DECLARE(dj_internal_desc_djin_storage,
                      D_CFG_DESC_BINDINGS,
                      D_DESC_VARS,
-                     0u);
+                     D_CFG_DESC_TIE_TEXT);
 
 // dj_internal_desc_djin
 //   struct: the djin: its frame, its storage, and its scopes' names, one per
@@ -218,7 +245,7 @@ static struct dj_internal_desc_djin d_internal_desc_djin =
         .scopes        = (const char* const*)d_internal_desc_djin.scopes,
         .name          = "desc",
         .text          = d_internal_desc_djin.storage.text_block,
-        .text_capacity = 0u,
+        .text_capacity = (uint32_t)D_CFG_DESC_TIE_TEXT,
         .var_count     = (uint32_t)D_DESC_VARS,
         .var_capacity  = (uint32_t)D_DESC_VARS,
         .scope_count   = 0u
@@ -235,7 +262,10 @@ static struct dj_internal_desc_djin d_internal_desc_djin =
             &SCHEMA[D_DESC_VAR_TEXT],
             &SCHEMA[D_DESC_VAR_JSON_INTEGERS],
             &SCHEMA[D_DESC_VAR_JSON_NONFINITE],
-            &SCHEMA[D_DESC_VAR_JSON_UTF8]
+            &SCHEMA[D_DESC_VAR_JSON_UTF8],
+            &SCHEMA[D_DESC_VAR_TIES],
+            &SCHEMA[D_DESC_VAR_TIE_RULES],
+            &SCHEMA[D_DESC_VAR_TIE_OFFER]
         }
     }
 };
@@ -442,6 +472,33 @@ d_desc_option_layers(void)
            (uint32_t)D_DESC_LAYERS_ALL;
 }
 
+uint32_t
+d_desc_option_ties(void)
+{
+    return d_internal_desc_option(NULL, D_DESC_VAR_TIES, 2u,
+                                  (uint32_t)D_CFG_DESC_TIES);
+}
+
+const char*
+d_desc_option_tie_rules(void)
+{
+    const struct dj_option_env* frame = &d_internal_desc_djin.frame;
+    const char*                 text;
+
+    text = d_option_env_text(frame, D_OPTION_ENV_GLOBAL,
+                             D_OPTION_ENV_ID(frame->depth,
+                                             D_DESC_VAR_TIE_RULES));
+
+    return (text != NULL) ? text : D_CFG_DESC_TIE_RULES;
+}
+
+uint32_t
+d_desc_option_tie_offer(void)
+{
+    return d_internal_desc_option(NULL, D_DESC_VAR_TIE_OFFER, 2u,
+                                  (uint32_t)D_CFG_DESC_TIE_OFFER);
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 int
@@ -536,6 +593,24 @@ d_desc_option_json_utf8(
     (void)_type;
 
     return (uint32_t)D_CFG_DESC_JSON_UTF8;
+}
+
+uint32_t
+d_desc_option_ties(void)
+{
+    return (uint32_t)D_CFG_DESC_TIES;
+}
+
+const char*
+d_desc_option_tie_rules(void)
+{
+    return D_CFG_DESC_TIE_RULES;
+}
+
+uint32_t
+d_desc_option_tie_offer(void)
+{
+    return (uint32_t)D_CFG_DESC_TIE_OFFER;
 }
 
 #endif  // D_DESC_OPTIONS_BUILT
