@@ -22,7 +22,7 @@
 ; path:      /res/abnf/desc/desc_language.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.11.30
+;                                                            revised: 2026.12.05
 ;*******************************************************************************
 
 language-file = *( skip-line / language-line )
@@ -96,10 +96,12 @@ gen-qchar    = HTAB / %x20-21 / %x23-5B / %x5D-7E / %x80-D7FF / %xE000-10FFFF
 
 ; ---- logical lines, as gen_desc.py reads them ------------------------------
 
-line-end     = [ 1*WSP comment ] *WSP eol
+; a comment runs to the end of its line, white space and all, so the
+; line's own trailing white space is only for a line without one
+line-end     = ( 1*WSP comment / *WSP ) eol
 skip-line    = *WSP [ comment ] eol
 fsp          = 1*WSP / gen-fold
-gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+gen-fold     = ( 1*WSP comment / *WSP ) eol *skip-line 1*WSP
 comment      = "#" *char
 char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
 eol          = [ CR ] LF

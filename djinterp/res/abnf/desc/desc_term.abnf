@@ -17,7 +17,7 @@
 ; path:      /res/abnf/desc/desc_term.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.11.30
+;                                                            revised: 2026.12.05
 ;*******************************************************************************
 
 ; ---- a term, alone: what d_desc_term_read takes ----------------------------
@@ -47,13 +47,15 @@ term-number  = [ "-" / %x2212 ] 1*DIGIT [ "." 1*DIGIT ]
 
 ; a symbol: a lemma, a role, a marker (clause, subj, past, ...). A symbol
 ; that ends in * is a word no lexicon has (D_DESC_TERM_FLAG_NEW)
+; a symbol begins with - or U+2212 only where no digit follows, so
+; -5, and 5 after U+2212, are numbers
 term-symbol  = sym-first *sym-char
-             / "-" [ sym-nondigit *sym-char ]
+             / ( "-" / %x2212 ) [ sym-nondigit *sym-char ]
 sym-char     = %x21 / %x23-27 / %x2A-7E / %x80-D7FF / %xE000-10FFFF
 sym-nondigit = %x21 / %x23-27 / %x2A-2F / %x3A-7E / %x80-D7FF
              / %xE000-10FFFF
 sym-first    = %x21 / %x23 / %x25-27 / %x2A-2C / %x2E-2F / %x3A-7E
-             / %x80-D7FF / %xE000-10FFFF
+             / %x80-2211 / %x2213-D7FF / %xE000-10FFFF
 
 ; white space between items
 tws          = WSP / CR / LF
