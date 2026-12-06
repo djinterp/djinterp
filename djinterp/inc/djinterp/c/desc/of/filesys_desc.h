@@ -4,7 +4,7 @@
 *   desc's describers of filesys's types (desc's decisions 34, 68 and 82): a
 * file's status (struct dj_stat64_t and dj_stat32_t), a directory entry
 * (dj_dirent64_t and dj_dirent32_t) and a filesys notice (dj_file_notice),
-* each a struct dj_desc_type, so d_desc_say writes it in prose and
+* each a struct dj_desc_type, so d_desc_units_say writes it in prose and
 * d_desc_facts as facts. They are desc's, in djinterp_c_desc_of: filesys
 * includes nothing of desc, and a program that describes none of these
 * links none of this.
@@ -23,7 +23,8 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_say(D_DESC_OF(dj_stat_t), &status, ring, layers, 0, put, context)
+*   d_desc_units_say(D_DESC_OF(dj_stat_t), &status, ring, layers, 0, put,
+*                    context)
 * writes a file's status in prose: "a regular file with 1234 bytes";
 * d_desc_facts(D_DESC_OF(dj_file_notice), &notice, sink) gives a notice's
 * facts, as a log record's might.
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/c/desc/of/filesys_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*

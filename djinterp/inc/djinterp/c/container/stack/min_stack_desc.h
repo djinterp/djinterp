@@ -1,0 +1,123 @@
+/*******************************************************************************
+* djinterp [c][container]                                       min_stack_desc.h
+*
+*   min_stack in words: a desc receiver for a min_stack of numbers. It takes
+* commands (push 3, 8 and 13; pop; pop two numbers; clear the stack; describe
+* the stack), answers questions (what is on top? how many numbers are on the
+* stack? is the stack empty? is 4 on the stack?), and describes the stack ("The
+* stack holds three numbers: 13, 8 and 3; 13 is on top."). Every reply is a term
+* in desc's intermediate form, written by desc's grammar in the session's
+* style, so the same reply comes back in words or digits, with or without a
+* serial comma, or as the question was asked.
+*
+*   It brings its own words - stack, number, top, push, pop, clear, describe,
+* hold, call, name, empty - as a lexicon the session uses, its own
+* constructions, and its own sentences, in the session's language, all of them
+* data (res/desc/<tag>/container.stack.lex, .gram and .msg, made C by
+* scripts/gen_desc.py): another language's words mean what these do, so the
+* same command is the same term. And it can be named: "call the stack todo"
+* makes "todo" a word, a name of the stack's, for as long as the stack is called
+* so ("push 5 onto todo"); a word the session already knows is refused as a
+* name, and "call the stack list" makes "todo" unknown again. The name is a live
+* word: the stack's lexicon reads it from the stack as it stands
+* (dj_desc_source), not from a copy. The stack holds copies of the exact
+* numbers it was given (2.5 is 25 x 10^-1, not a double).
+*
+* HOW TO USE
+* ----------
+*   d_min_stack_desc_new(session) makes the stack and its words; give
+* d_min_stack_desc_receiver to d_desc_offer or d_desc_converse. The stack is
+* the receiver's: push and pop it only through words, or through
+* d_min_stack_desc_stack's nodes if their values are left as numbers.
+*
+* OPTIONS
+* -------
+*   None; the session's style says how the replies are written.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_ENABLED; each language's knob (D_CFG_DESC_ENGLISH) gives
+* the stack that language's words, where its data has them.
+*
+*
+* path:      /inc/djinterp/c/container/stack/min_stack_desc.h
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.11.25
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE RECEIVER
+    ------------
+    1.  dj_min_stack_desc
+    2.  Making and freeing
+    3.  Reading it
+*/
+
+#ifndef DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_H
+#define DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_H 1
+
+// std
+#include <stddef.h>  // size_t
+// djinterp
+#include "./min_stack.h"               // dj_min_stack
+#include "../../desc/desc_session.h"   // dj_desc, dj_desc_receiver
+
+
+D_EXTERN_C_BEGIN
+
+
+//==============================================================================
+// 1.  THE RECEIVER
+//==============================================================================
+
+// 1.1
+// dj_min_stack_desc
+//   struct: a stack of numbers and the receiver that speaks for it.
+struct dj_min_stack_desc;
+
+// 1.2    Making and freeing
+//------------------------------------------------------------------------------
+// d_min_stack_desc_new
+//   function: an empty stack whose words the session now uses; NULL when it
+// has no words in the session's language, when they do not load, or when
+// there is no memory. The session must outlive it.
+struct dj_min_stack_desc* d_min_stack_desc_new(struct dj_desc* _session);
+void d_min_stack_desc_free(struct dj_min_stack_desc* _stack);
+
+// 1.3    Reading it
+//------------------------------------------------------------------------------
+// d_min_stack_desc_receiver
+//   function: the receiver to offer readings to.
+const struct dj_desc_receiver* d_min_stack_desc_receiver(
+    const struct dj_min_stack_desc* _stack
+);
+
+// d_min_stack_desc_stack, d_min_stack_desc_count
+//   functions: the stack itself, its values each a struct dj_desc_number;
+// how many it holds.
+struct dj_min_stack* d_min_stack_desc_stack(
+    struct dj_min_stack_desc* _stack
+);
+size_t d_min_stack_desc_count(const struct dj_min_stack_desc* _stack);
+
+// d_min_stack_desc_name
+//   function: what the stack is called ("todo"), "" while it has no name.
+const char* d_min_stack_desc_name(const struct dj_min_stack_desc* _stack);
+
+// d_min_stack_desc_describe
+//   function: the stack described, as a term to write (d_desc_say): "The
+// stack is empty.", "The stack holds one number: 5.", "The stack holds
+// three numbers: 13, 8 and 3; 13 is on top." It lasts until the session's
+// next reading.
+const struct dj_desc_term* d_min_stack_desc_describe(
+    struct dj_min_stack_desc* _stack
+);
+
+
+D_EXTERN_C_END
+
+
+#endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_H

@@ -1,0 +1,211 @@
+/*******************************************************************************
+* djinterp [cpp][desc]                                               desc_en.hpp
+*
+*   English in C++: DEnglish, the pack as a language object; DBritishEnglish,
+* English but for one hook; English's features, constructions and numbers.
+*
+*   DBritishEnglish is the shape a variety takes when it differs in code: one
+* override, number_write, so that "105" is "one hundred and five", called by the
+* C engine through its pack's hook, and every table English's. (Here a flag
+* would do as well - D_DESC_EN_AND - and the data is where a difference that
+* a table or a flag can hold belongs; the class shows the path that code takes
+* when it must.) features<lang::english> is as many octets as English's word
+* is: two, since its pronouns tell case apart (I, me).
+*
+* HOW TO USE
+* ----------
+*   DEnglish english; DSession session(english) - or DSession
+* session(english()), the C pack itself. DBritishEnglish british; DSession
+* uk(british). english_cardinal(21) is "twenty-one"; english_ordinal(21) is
+* "twenty-first"; english_article("hour") is "an".
+*
+* OPTIONS
+* -------
+*   The flags of english_cardinal and english_ordinal, desc_en.h's
+* D_DESC_EN_*: hyphens, commas, "and".
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_ENGLISH builds the pack; without it this header declares
+* nothing. C++98 or later.
+*
+*
+* path:      /inc/djinterp/cpp/desc/desc_en.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.11.26
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE PACK
+    --------
+    1.  english
+    2.  DEnglish
+    3.  DBritishEnglish
+2.  WORDS
+    -----
+    1.  english_cardinal, english_ordinal
+    2.  english_article
+*/
+
+#ifndef DJINTERP_DESC_EN_HPP
+#define DJINTERP_DESC_EN_HPP 1
+
+// std
+#include <string>  // std::string
+// djinterp
+#include "./desc_common.hpp"           // NS_DESC, whole_text
+#include "./desc_language.hpp"         // DLanguage
+#include "./desc_features.hpp"         // features
+#include "./desc_en_grammar.hpp"       // en::*, English's constructions
+#include "../../c/desc/desc_en.h"      // the English pack
+
+
+#if D_CFG_DESC_ENGLISH
+
+NS_DJINTERP
+NS_DESC
+
+
+//==============================================================================
+// 1.  THE PACK
+//==============================================================================
+
+// 1.1
+// english
+//   function: the English pack.
+inline const ::dj_desc_language&
+english() D_NOEXCEPT
+{
+    return ::d_desc_en;
+}
+
+// 1.2
+// DEnglish
+//   class: the English pack as a language object, hook for hook its own.
+class DEnglish : public DLanguage
+{
+    D_DESC_OBJECT(DEnglish, DLanguage)
+
+public:
+    DEnglish()
+        : DLanguage(::d_desc_en)
+    {}
+};
+
+// 1.3
+// DBritishEnglish
+//   class: English as written in Britain, where a number's hundreds and its
+// last two digits are joined by "and": number_write with D_DESC_EN_AND.
+class DBritishEnglish : public DEnglish
+{
+    D_DESC_OBJECT(DBritishEnglish, DEnglish)
+
+public:
+    DBritishEnglish()
+        : DEnglish()
+    {
+        retag("en-GB", "British English");
+    }
+
+    std::size_t
+    number_write(
+        const ::dj_desc_number&   _value,
+        unsigned                  _flags,
+        ::dj_desc_features        _features,
+        char*                     _out,
+        std::size_t               _capacity
+    ) const D_OVERRIDE
+    {
+        return DEnglish::number_write(_value, _flags | D_DESC_EN_AND,
+                                      _features, _out, _capacity);
+    }
+};
+
+// English's word is the octets its layout says, and features<lang::english>
+// holds them and no more
+D_STATIC_ASSERT(sizeof(features<lang::english>) == D_DESC_EN_OCTETS,
+                "features<lang::english> holds English's octets, and no more");
+
+
+//==============================================================================
+// 2.  WORDS
+//==============================================================================
+
+NS_INTERNAL
+
+    // write_english
+    //   struct: d_desc_en_cardinal or _ordinal, as whole_text calls a
+    // writer.
+    struct write_english
+    {
+        int64_t  value;
+        unsigned flags;
+        bool     ordinal;
+
+        std::size_t
+        operator()(
+            char*       _out,
+            std::size_t _capacity
+        ) const
+        {
+            return ordinal
+                       ? ::d_desc_en_ordinal(value, flags, _out, _capacity)
+                       : ::d_desc_en_cardinal(value, flags, _out,
+                                              _capacity);
+        }
+    };
+
+NS_END  // internal
+
+// 2.1
+// english_cardinal, english_ordinal
+//   functions: a number in English words, with hyphens by default:
+// "twenty-one", "twenty-first".
+inline std::string
+english_cardinal(
+    int64_t  _value,
+    unsigned _flags = D_DESC_EN_HYPHENS
+)
+{
+    internal::write_english writer = { _value, _flags, false };
+
+    return internal::whole_text(writer);
+}
+
+inline std::string
+english_ordinal(
+    int64_t  _value,
+    unsigned _flags = D_DESC_EN_HYPHENS
+)
+{
+    internal::write_english writer = { _value, _flags, true };
+
+    return internal::whole_text(writer);
+}
+
+// 2.2
+// english_article
+//   function: "a" or "an" before a word, by how it is said: "an hour", "a
+// unicorn", "an SQLite"; _flags are an entry's D_DESC_FLAG_AN, _A or
+// _SPELLED, or 0.
+inline std::string
+english_article(
+    const std::string& _word,
+    unsigned           _flags = 0u
+)
+{
+    return std::string(::d_desc_en_article(_word.data(), _word.size(),
+                                           _flags));
+}
+
+
+NS_END  // desc
+NS_END  // djinterp
+
+#endif  // D_CFG_DESC_ENGLISH
+
+
+#endif  // DJINTERP_DESC_EN_HPP

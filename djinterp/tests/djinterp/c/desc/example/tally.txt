@@ -1,0 +1,11 @@
+what is the total?
+add 5
+add 3, then subtract 2
+what's the total?
+ad 4
+add 5 twice
+add 1 and add 5 twice
+add 1 and push 5
+reset the tally
+add twenty-one
+push 5

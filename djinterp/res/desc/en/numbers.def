@@ -1,0 +1,35 @@
+# English's number words: what desc_en.c's number reader and writer say and
+# read (d_desc_en_cardinal, d_desc_en_ordinal, d_desc_en_number_read).
+# How the words combine - "twenty-one", "three hundred and five", "a
+# million" - is the code's; which words they are is here. Each list is in
+# order: units from zero, tens from twenty, scales from a thousand.
+
+units          zero one two three four five six seven eight nine ten eleven
+               twelve thirteen fourteen fifteen sixteen seventeen eighteen
+               nineteen
+unit-ordinals  zeroth first second third fourth fifth sixth seventh eighth
+               ninth tenth eleventh twelfth thirteenth fourteenth fifteenth
+               sixteenth seventeenth eighteenth nineteenth
+tens           twenty thirty forty fifty sixty seventy eighty ninety
+tens-ordinals  twentieth thirtieth fortieth fiftieth sixtieth seventieth
+               eightieth ninetieth
+hundred        hundred hundredth
+scales         thousand million billion trillion quadrillion quintillion
+scale-ordinals thousandth millionth billionth trillionth quadrillionth
+               quintillionth
+
+# a sign before a number (the first is the one written), "point" before its
+# decimals, "and" after a hundred or a scale, and "a" for one before them
+negative       negative minus
+point          point
+and            and
+one            a
+
+# the words a suggestion may offer for a number word mistyped
+suggest        zero one two three four five six seven eight nine ten eleven
+               twelve thirteen fourteen fifteen sixteen seventeen eighteen
+               nineteen twenty thirty forty fifty sixty seventy eighty ninety
+               hundred thousand million billion trillion quadrillion
+               quintillion first second third fourth fifth sixth seventh
+               eighth ninth tenth eleventh twelfth twentieth thirtieth
+               hundredth thousandth millionth point negative minus

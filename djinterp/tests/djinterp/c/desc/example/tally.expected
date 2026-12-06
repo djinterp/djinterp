@@ -1,0 +1,22 @@
+> what is the total?
+   The total is 0.
+> add 5
+   The total is 5.
+> add 3, then subtract 2
+   The total is 6.
+> what's the total?
+   The total is 6.
+> ad 4
+   I don't know the word 'ad'.
+> add 5 twice
+   I add a whole number and nothing more: add 5.
+> add 1 and add 5 twice
+   I add a whole number and nothing more: add 5.
+> add 1 and push 5
+   Nothing here is for the tally.
+> reset the tally
+   The total is 0.
+> add twenty-one
+   The total is 21.
+> push 5
+   Nothing here is for the tally.

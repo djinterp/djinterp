@@ -1,0 +1,123 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                            desc_lex.abnf
+;
+; A desc lexicon: res/desc/<tag>/core.lex and each module's
+; res/desc/<tag>/<domain>.lex, one entry a line, which desc_lexicon.c
+; reads at run time (d_desc_lexicon_load). bindings.html section 6.1
+; says what each field does; this says what a file MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines. Each line stands alone: no line carries on another. A comment
+; starts with a # that begins a field, at the line's start or after white
+; space, and runs to the line's end.
+;   Names the language gives. A field that is neither a flag nor a key below
+; is the word's features, by the value names of res/desc/features.dims that
+; the language uses (3.sg); a form's key (s, past, plural, acc, am, ...) is a
+; name language.def's form lines give the entry's category, and none of
+; sense, gloss, domain, class and rank. This spec takes any lower-case name
+; but those five; the reader takes only the language's.
+;   Where the reader takes more. It also reads: a quote that opens or closes
+; in the middle of a field; a @domain that is any word; and the same key
+; twice, the last one kept.
+;   Limits: a quoted lemma holds at most six words (D_DESC_LEMMA_WORDS),
+; which this spec counts; the reader refuses a line of more than 64 fields
+; (D_DESC_LEX_FIELDS) and a class over 255, which it does not.
+;
+;
+; path:      /res/abnf/desc/desc_lex.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+; ---- the file ----------------------------------------------------------------
+
+lex-file     = *lex-line
+lex-line     = *WSP [ lex-item [ 1*WSP comment ] / comment ] *WSP eol
+lex-item     = lex-domain / lex-entry
+
+; @domain core: the domain of the entries after it, until the next
+lex-domain   = %s"@domain" 1*WSP domain-name
+domain-name  = lex-dname *( "." lex-dname )
+lex-dname    = LCALPHA *( LCALPHA / DIGIT / "-" )
+
+; ---- an entry: category lemma [field]... ------------------------------------
+
+lex-entry    = category 1*WSP lex-lemma *( 1*WSP lex-field )
+
+; a word, or up to six words quoted ("no one")
+lex-lemma    = lex-word / DQUOTE lex-wchars *5( SP lex-wchars ) DQUOTE
+lex-word     = lex-wfirst *lex-wchar
+lex-wchars   = 1*lex-wchar
+lex-wchar    = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+lex-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
+
+lex-field    = flag / feature-set / lex-form / lex-key
+
+; a form the rules do not give: past=held, acc=me
+lex-form     = lex-form-key "=" lex-value
+
+; sense=, gloss=, domain=: a text; class=, rank=: a number
+lex-key      = ( %s"sense" / %s"gloss" / %s"domain" ) "=" lex-value
+             / ( %s"class" / %s"rank" ) "=" 1*DIGIT
+
+lex-value    = 1*lex-wchar / DQUOTE *lex-qchar DQUOTE
+lex-qchar    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- a form's key: a lower-case name, and none of lex-key's -----------------
+;
+; Each key below is a name and a tail: the name starts with another letter,
+; or with the key's first letter and then not the rest of it (lex-not-TAIL:
+; it stops short, or a letter differs, or it runs on).
+
+lex-form-key = lex-other *LCALPHA / "c" lex-not-lass / "d" lex-not-omain
+             / "g" lex-not-loss / "r" lex-not-ank / "s" lex-not-ense
+lex-other    = %x61-62 / %x65-66 / %x68-71 / %x74-7A
+lex-not-lass = [ lex-but-l *LCALPHA / "l" lex-not-ass ]
+lex-not-ass  = [ lex-but-a *LCALPHA / "a" lex-not-ss ]
+lex-not-ss   = [ lex-but-s *LCALPHA / "s" lex-not-s ]
+lex-not-s    = [ lex-but-s *LCALPHA / "s" 1*LCALPHA ]
+lex-not-omain = [ lex-but-o *LCALPHA / "o" lex-not-main ]
+lex-not-main = [ lex-but-m *LCALPHA / "m" lex-not-ain ]
+lex-not-ain  = [ lex-but-a *LCALPHA / "a" lex-not-in ]
+lex-not-in   = [ lex-but-i *LCALPHA / "i" lex-not-n ]
+lex-not-n    = [ lex-but-n *LCALPHA / "n" 1*LCALPHA ]
+lex-not-loss = [ lex-but-l *LCALPHA / "l" lex-not-oss ]
+lex-not-oss  = [ lex-but-o *LCALPHA / "o" lex-not-ss ]
+lex-not-ank  = [ lex-but-a *LCALPHA / "a" lex-not-nk ]
+lex-not-nk   = [ lex-but-n *LCALPHA / "n" lex-not-k ]
+lex-not-k    = [ lex-but-k *LCALPHA / "k" 1*LCALPHA ]
+lex-not-ense = [ lex-but-e *LCALPHA / "e" lex-not-nse ]
+lex-not-nse  = [ lex-but-n *LCALPHA / "n" lex-not-se ]
+lex-not-se   = [ lex-but-s *LCALPHA / "s" lex-not-e ]
+lex-not-e    = [ lex-but-e *LCALPHA / "e" 1*LCALPHA ]
+lex-but-a    = %x62-7A
+lex-but-e    = %x61-64 / %x66-7A
+lex-but-i    = %x61-68 / %x6A-7A
+lex-but-k    = %x61-6A / %x6C-7A
+lex-but-l    = %x61-6B / %x6D-7A
+lex-but-m    = %x61-6C / %x6E-7A
+lex-but-n    = %x61-6D / %x6F-7A
+lex-but-o    = %x61-6E / %x70-7A
+lex-but-s    = %x61-72 / %x74-7A
+
+; ---- shared with desc's other formats --------------------------------------
+
+; the categories of desc_lexicon.h, as a lexicon and morphology.rules name
+; them
+category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
+             / %s"adj" / %s"adv" / %s"det" / %s"prep" / %s"conj" / %s"wh"
+             / %s"filler" / %s"unit" / %s"particle" / %s"modal"
+
+; an entry's flags (bindings.html, L2 to L4)
+flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
+             / %s"the" / %s"double" / %s"function" / %s"spelled"
+             / %s"aspirate"
+
+; features by their values' names, joined by ".": 3.sg, acc.pl
+feature-set  = value-name *( "." value-name )
+value-name   = 1*( LCALPHA / DIGIT )
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

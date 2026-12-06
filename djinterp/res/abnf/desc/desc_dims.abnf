@@ -1,0 +1,51 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                           desc_dims.abnf
+;
+; desc's feature dimensions: res/desc/features.dims, the registry every
+; language draws its features from, which scripts/gen_desc.py reads
+; (read_dims). The file's own comment says what each part does; this says
+; what it MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on.
+;   What ABNF does not say: a dimension's codes run 1, 2, 3 ... with none
+; left out; a value's name is unique across every dimension.
+;   Where the reader takes more: no space before the first value; a
+; dimension with no values.
+;
+;
+; path:      /res/abnf/desc/desc_dims.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+dims-file    = *( skip-line / dims-line )
+dims-line    = dims-item line-end
+
+; dimension NAME rank=R : CODE=value[/name] ...
+dims-item    = %s"dimension" fsp dim-name fsp %s"rank=" 1*DIGIT [ fsp ] ":"
+               1*( fsp dim-value )
+dim-name     = 1*LCALPHA
+
+; 2=pl; 1=1/first, where "first" is what C calls it (D_DESC_FEATURE_FIRST)
+dim-value    = 1*DIGIT "=" value-name [ "/" 1*LCALPHA ]
+
+; ---- shared with desc's other formats --------------------------------------
+
+value-name   = 1*( LCALPHA / DIGIT )
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+line-end     = [ 1*WSP comment ] *WSP eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

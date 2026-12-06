@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_units.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -159,7 +159,7 @@ d_internal_desc_put_string(
 
 // 2.2
 // say
-//   function: describes an object to a put, as d_desc_say.
+//   function: describes an object to a put, as d_desc_units_say.
 template<typename T>
 int
 say(
@@ -171,8 +171,8 @@ say(
     uint32_t    _flags  = 0u
 )
 {
-    return d_desc_say(&units<T>::type(), &_object, _ring, _layers, _flags,
-                      _put, _context);
+    return d_desc_units_say(&units<T>::type(), &_object, _ring, _layers, _flags,
+                            _put, _context);
 }
 
 // 2.3
@@ -189,8 +189,8 @@ describe(
 {
     std::string text;
 
-    (void)d_desc_say(&units<T>::type(), &_object, _ring, _layers, _flags,
-                     d_internal_desc_put_string, &text);
+    (void)d_desc_units_say(&units<T>::type(), &_object, _ring, _layers, _flags,
+                           d_internal_desc_put_string, &text);
 
     return text;
 }

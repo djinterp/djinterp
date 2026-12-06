@@ -1,0 +1,49 @@
+> describe the stack
+   The stack is empty.
+> push 5
+   I pushed 5; 5 is on top.
+> push 3, 8 and 13
+   I pushed 3, 8, and 13; 13 is on top.
+> what is on top?
+   13 is on top.
+> how many numbers are on the stack?
+   There are four numbers on the stack.
+> is the stack empty?
+   No, the stack is not empty.
+> is 8 on the stack?
+   Yes, 8 is on the stack.
+> describe the stack
+   The stack holds four numbers: 13, 8, 3, and 5; 13 is on top.
+> pop
+   I popped 13; 8 is on top.
+> pop two numbers
+   I popped 8 and 3; 5 is on top.
+> what is on the stack?
+   The stack holds one number: 5.
+> psh 5
+   I don't know the word 'psh'.
+   Did you mean: push 5?
+> pop 2 nubmers
+   I don't know the word 'nubmers'.
+   Did you mean: pop 2 numbers?
+> push the frobnicator
+   I don't know the word 'frobnicator'.
+> push 3; pop
+   I pushed 3; 3 is on top.
+   I popped 3; 5 is on top.
+> please push 1.5
+   I pushed 1.5; 1.5 is on top.
+> pop 9 numbers
+   The stack holds two numbers.
+> pop 2
+   A stack pops from its top; say how many: pop 2 numbers.
+> push -3
+   I pushed -3; -3 is on top.
+> pop -1 numbers
+   I pop a whole number of numbers, at least one.
+> clear the stack
+   I cleared the stack; it is empty.
+> pop
+   The stack is empty. There is nothing to pop.
+> is the stack empty?
+   Yes, the stack is empty.

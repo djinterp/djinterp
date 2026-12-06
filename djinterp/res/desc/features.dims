@@ -1,0 +1,32 @@
+# desc's feature dimensions: what a word's features can say, in any
+# language desc knows. A language names the dimensions its forms tell apart
+# (res/desc/<tag>/language.def) and the values of each it uses; it names no
+# dimension its forms do not distinguish (English's verbs have no mood: its
+# imperative is its base form).
+#
+# A line is
+#     dimension NAME rank=R : CODE=value[/name] ...
+# where a value's name, when it has one, is what C calls it
+# (D_DESC_FEATURE_FIRST for the value 1 of person); else its value is.
+# Code 0 is every dimension's "not said", which agreement needs (two words
+# agree when every dimension both say is the same), so codes start at 1.
+# Codes go most common first, so that a dimension most languages use little
+# of stays narrow: a dimension is as wide as the largest code any built
+# language uses. Value names are unique across every dimension, since .lex and
+# .gram name features by value alone ("acc.pl").
+#
+# rank orders dimensions that as many languages use: the commoner a dimension
+# across the world's languages, the lower its rank, and the more significant
+# the place gen_desc.py gives it. The layout itself is made, not written:
+# gen_desc.py places each dimension once, coded one way, for every language
+# that has it (most common first), and lets dimensions that no one language
+# shares sit on the same bits.
+
+dimension number   rank=1 : 1=sg 2=pl 3=du/dual
+dimension person   rank=2 : 1=1/first 2=2/second 3=3/third
+dimension tense    rank=3 : 1=pres/present 2=past 3=fut/future
+dimension verbform rank=4 : 1=inf/infinitive 2=part/participle 3=ger/gerund
+dimension mood     rank=5 : 1=ind/indicative 2=imp/imperative 3=subj/subjunctive
+dimension gender   rank=6 : 1=m/masc 2=f/fem 3=n/neut
+dimension case     rank=7 : 1=nom 2=acc 3=gen 4=dat 5=abl 6=voc 7=loc
+dimension shape    rank=8 : 1=elided

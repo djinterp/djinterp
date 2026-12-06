@@ -531,7 +531,7 @@ that field is read once for both; a capital, asked for with
 out.</li>
 </ol>
 <h3 id="describing">Describing</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> d_desc_say<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> dj_desc_type<span class="op">*</span> type<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> object<span class="op">,</span></span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> d_desc_units_say<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> dj_desc_type<span class="op">*</span> type<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span><span class="op">*</span> object<span class="op">,</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>               <span class="dt">uint32_t</span> ring<span class="op">,</span> <span class="dt">uint32_t</span> layers<span class="op">,</span> <span class="dt">uint32_t</span> flags<span class="op">,</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>               fn_desc_put put<span class="op">,</span> <span class="dt">void</span><span class="op">*</span> context<span class="op">);</span></span></code></pre></div>
 <p>The text goes to desc.h's <code>fn_desc_put</code>, only ever

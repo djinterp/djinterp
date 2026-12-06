@@ -1,0 +1,118 @@
+# English, as desc's engine needs it: what is not a word (core.lex), a
+# construction (core.gram), a rule of its forms (morphology.rules) or a
+# sentence the engine says (messages.msg). gen_desc.py makes all of it C, in
+# src/djinterp/c/desc/desc_en_data.c.
+
+language en English
+
+# the profile: the order of a clause's parts, where adjectives and adpositions
+# go, whether it has articles and a serial comma, and how digits are grouped
+order        svo
+adjectives   before
+adpositions  before
+articles     yes
+serial-comma yes
+group        ","
+decimal      "."
+number-flags hyphens
+
+# the dimensions its words tell apart, and the values of each it uses: case
+# only in its pronouns (I, me), which are its forms that tell it apart
+features number=sg,pl person=1,2,3 tense=pres,past verbform=part,ger
+         case=nom,acc
+
+# its forms: a category, the form's place, its name in .lex (- the lemma's,
+# which has none) and what it is (- nothing). A noun has two; a verb five; an
+# auxiliary lists its own (be s=is past=was am=am are=are were=were), which
+# the features a slot wants choose among ("I am", "you are", "they were"); a
+# pronoun two, its subject's and its object's (I acc=me); every other
+# category its lemma. A verb's lemma is its present too, but for the third
+# person singular's ("I push", "they push"), and never its past ("I pushed"),
+# though it is its infinitive and its imperative as well, which a slot that
+# wants the base form (verb.base) reads whatever its features
+form noun 0 -          sg
+form noun 1 plural     pl
+form verb 0 -          pres
+form verb 1 s          pres.3.sg
+form verb 2 past       past
+form verb 3 participle part.past
+form verb 4 ing        ger
+form aux  0 -          -
+form aux  1 s          pres.3.sg
+form aux  2 past       past
+form aux  3 participle part.past
+form aux  4 ing        ger
+form aux  5 am         pres.1.sg
+form aux  6 are        pres.pl
+form aux  7 were       past.pl
+form pronoun 0 -       nom
+form pronoun 1 acc     acc
+
+# the orthography: the suffixes of an ordinal in digits (1st, 2nd, 3rd, 4th),
+# and what a space goes before (nothing: "is it?") and is
+ordinals     st nd rd th
+space-before ""
+space        " "
+
+# contractions, read as the words they stand for and never written (L30 B).
+# One with two readings is read both ways, and the grammar chooses: "it's
+# empty" reads only as it is, "they'd pushed 5" only as they had. The
+# commoner reading is listed first; a later one costs one more, so where
+# both read, the first is the better reading ("what's on top?": what is). A
+# word that ends in 's (the stack's) is the possessive, not one of these. A
+# curly apostrophe reads as a straight one.
+contraction "don't"     "do not"
+contraction "doesn't"   "does not"
+contraction "didn't"    "did not"
+contraction "isn't"     "is not"
+contraction "aren't"    "are not"
+contraction "wasn't"    "was not"
+contraction "weren't"   "were not"
+contraction "can't"     "cannot"
+contraction "couldn't"  "could not"
+contraction "won't"     "will not"
+contraction "wouldn't"  "would not"
+contraction "shouldn't" "should not"
+contraction "mustn't"   "must not"
+contraction "haven't"   "have not"
+contraction "hasn't"    "has not"
+contraction "hadn't"    "had not"
+contraction "i'm"       "i am"
+contraction "you're"    "you are"
+contraction "we're"     "we are"
+contraction "they're"   "they are"
+contraction "i've"      "i have"
+contraction "you've"    "you have"
+contraction "we've"     "we have"
+contraction "they've"   "they have"
+contraction "i'll"      "i will"
+contraction "you'll"    "you will"
+contraction "he'll"     "he will"
+contraction "she'll"    "she will"
+contraction "it'll"     "it will"
+contraction "we'll"     "we will"
+contraction "they'll"   "they will"
+contraction "i'd"       "i would"    "i had"
+contraction "you'd"     "you would"  "you had"
+contraction "he'd"      "he would"   "he had"
+contraction "she'd"     "she would"  "she had"
+contraction "we'd"      "we would"   "we had"
+contraction "they'd"    "they would" "they had"
+contraction "it's"      "it is"      "it has"
+contraction "he's"      "he is"      "he has"
+contraction "she's"     "she is"     "she has"
+contraction "that's"    "that is"    "that has"
+contraction "what's"    "what is"    "what has"
+contraction "who's"     "who is"     "who has"
+contraction "there's"   "there is"   "there has"
+contraction "where's"   "where is"
+contraction "how's"     "how is"
+contraction "here's"    "here is"
+contraction "let's"     "let us"
+
+# what tables cannot hold: the functions, in desc_en.c, that read and write
+# its numbers in words and choose its article (from articles.def and
+# numbers.def). Its forms are morphology.rules', applied by the engine.
+hook article      d_internal_desc_en_article
+hook number-read  d_internal_desc_en_number_read
+hook number-write d_internal_desc_en_number_write

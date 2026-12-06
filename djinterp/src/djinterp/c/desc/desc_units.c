@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
@@ -558,7 +558,7 @@ d_internal_desc_begin(
 }
 
 int
-d_desc_say(
+d_desc_units_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,
@@ -602,7 +602,7 @@ d_desc_say(
 #else  // !(D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS)
 
 int
-d_desc_say(
+d_desc_units_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,

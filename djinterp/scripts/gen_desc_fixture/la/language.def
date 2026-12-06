@@ -1,0 +1,2 @@
+language la Latin
+features number=sg,pl person=1,2,3 tense=pres,past,fut verbform=inf,part,ger mood=ind,imp gender=m,f,n case=nom,gen,dat,acc,abl,voc

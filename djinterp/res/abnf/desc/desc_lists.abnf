@@ -1,0 +1,51 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                          desc_lists.abnf
+;
+; A language's lists: every res/desc/<tag>/<name>.def but language.def
+; (articles.def, numbers.def), named lists of words that a language's hooks
+; read, which scripts/gen_desc.py reads (read_lists). The file's own
+; comments say what each list is for; this says what a file MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on. A "quoted" word keeps its
+; spaces; in it, \" is a quote and \\ a backslash.
+;   Where the reader takes more: a list with no words; a name that is any
+; word; and a quote with a word right after it.
+;
+;
+; path:      /res/abnf/desc/desc_lists.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+lists-file   = *( skip-line / lists-line )
+lists-line   = lists-item line-end
+
+; units zero one two ...: a list's name, then its words in order
+lists-item   = lists-name 1*( fsp gen-token )
+lists-name   = LCALPHA *( LCALPHA / DIGIT / "-" )
+
+; ---- words, as gen_desc.py reads them (tokens) -----------------------------
+
+gen-token    = gen-word / gen-quoted
+gen-word     = gen-wfirst *gen-wchar
+gen-wchar    = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+gen-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
+gen-quoted   = DQUOTE *( gen-qchar / "\" char ) DQUOTE
+gen-qchar    = HTAB / %x20-21 / %x23-5B / %x5D-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+line-end     = [ 1*WSP comment ] *WSP eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

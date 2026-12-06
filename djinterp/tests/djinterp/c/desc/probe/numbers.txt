@@ -1,0 +1,5 @@
+push 105
+push 3, 8 and 13
+call the stack todo
+how many numbers are on todo?
+pop 2 numbers

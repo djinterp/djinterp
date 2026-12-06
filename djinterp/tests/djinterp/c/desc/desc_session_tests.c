@@ -1,0 +1,729 @@
+/*******************************************************************************
+* djinterp [c][desc]                                        desc_session_tests.c
+*
+*   desc's engine, tested: tokens, text that is not UTF-8, capitals past
+* ASCII, messages cut between characters, numbers in digits read and written
+* exactly, lexicons (forms, analyses, merging and splitting by hash), English
+* (plurals, verb forms, articles, numbers in words against djinterp's own
+* writer), the grammar (loaded, and refused when bad), lines the readers
+* refuse rather than misread, and reading.
+*
+*
+* path:      /tests/djinterp/c/desc/desc_session_tests.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.12.01
+*******************************************************************************/
+#include "./desc_session_tests.h"  // corresponding header
+// std
+#include <string.h>  // memcpy, memset, strcmp, strlen, strstr
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
+#include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
+#include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
+
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
+
+// a reading's meaning as its s-expression, or "" when none
+static const char*
+d_tests_desc_meaning(
+    struct dj_desc*   _session,
+    const char*       _sentence
+)
+{
+    static char             text[1024];
+    struct dj_desc_report   report;
+
+    text[0] = '\0';
+
+    if ( (d_desc_read(_session, _sentence, strlen(_sentence), &report) ==
+          D_DESC_OK) && (report.count != 0u) )
+    {
+        (void)d_desc_term_write(_session, report.readings[0].meaning, text,
+                                sizeof(text));
+    }
+
+    return text;
+}
+
+static const char* const d_tests_desc_stack_words =
+    "noun stack\nnoun number\nnoun top\nverb push\nverb pop\nverb hold "
+    "past=held\nadj empty\n";
+
+
+//==============================================================================
+// 2.  TEXT AND NUMBERS
+//==============================================================================
+
+static void
+d_tests_desc_numbers(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*              session;
+    const struct dj_desc_term*   term;
+    struct dj_desc_number        value;
+    char                         text[256];
+    char                         nts[256];
+    int64_t                 i;
+    unsigned                flags;
+    int                     same = 1;
+
+    (void)d_test_suite_test(_suite, "an exact number, read and written back");
+
+    session = d_desc_new(&d_desc_en);
+    D_TEST_CHECK(_suite, session != NULL);
+
+    if (session != NULL)
+    {
+        term = d_desc_term_read(session, "(22.692 -3 0.1 2.50)", 20);
+        (void)d_desc_term_write(session, term, text, sizeof(text));
+        D_TEST_CHECK_TEXT(_suite, "exact",
+                          d_test_text_cstr(text),
+                          d_test_text_cstr("(22.692 -3 0.1 2.50)"));
+        D_TEST_CHECK(_suite, (term != NULL) && (term->count == 4u) &&
+                             (term->items[0]->number.digits == 22692) &&
+                             (term->items[0]->number.exponent == -3));
+        d_desc_free(session);
+    }
+
+    (void)d_test_suite_test(_suite, "numbers in words agree with "
+                            "nts_cardinal_i64, -1,000 to 100,000, all flags");
+
+    for (flags = 0; flags < 8u; ++flags)
+    {
+        for (i = -1000; (i <= 100000) && same; ++i)
+        {
+            (void)d_desc_en_cardinal(i, flags, text, sizeof(text));
+            (void)nts_cardinal_i64(nts, sizeof(nts), i, flags);
+            same = (strcmp(text, nts) == 0);
+        }
+    }
+
+    D_TEST_CHECK(_suite, same);
+
+    (void)d_test_suite_test(_suite, "numbers in words and digits as written");
+
+    (void)d_desc_en_ordinal(21, D_DESC_EN_HYPHENS, text, sizeof(text));
+    D_TEST_CHECK_TEXT(_suite, "21st",
+                      d_test_text_cstr(text),
+                      d_test_text_cstr("twenty-first"));
+    value.digits   = 22692;
+    value.exponent = -3;
+    value.ordinal  = 0;
+    value.form     = 0;
+    (void)d_desc_en.number_write(&d_desc_en, &value, D_DESC_EN_HYPHENS,
+                                 0u, text, sizeof(text));
+    D_TEST_CHECK_TEXT(_suite, "22.692",
+                      d_test_text_cstr(text),
+                      d_test_text_cstr("twenty-two point six nine two"));
+
+    return;
+}
+
+static void
+d_tests_desc_articles(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const an[] =
+    {
+        "hour", "honest", "unusual", "umbrella", "SQLite", "SQL", "X-ray",
+        "8-slot", "11", "18th", "80", "800", "error", NULL
+    };
+    static const char* const a[] =
+    {
+        "unicorn", "university", "one", "European", "user", "utility",
+        "uranium", "UTF-8", "1", "keeper", "rhombicosidodecahedron", NULL
+    };
+    size_t i;
+    int    all = 1;
+
+    (void)d_test_suite_test(_suite, "a or an, by how the next word is said");
+
+    for (i = 0; an[i] != NULL; ++i)
+    {
+        all = all && (strcmp(d_desc_en_article(an[i], strlen(an[i]), 0),
+                             "an") == 0);
+    }
+
+    for (i = 0; a[i] != NULL; ++i)
+    {
+        all = all && (strcmp(d_desc_en_article(a[i], strlen(a[i]), 0),
+                             "a") == 0);
+    }
+
+    D_TEST_CHECK(_suite, all);
+    D_TEST_CHECK(_suite, strcmp(d_desc_en_article("one", 3,
+                                                  D_DESC_FLAG_AN),
+                                "an") == 0);
+
+    return;
+}
+
+
+// whether a text is UTF-8 throughout, by djinterp's own reading of it
+static int
+d_tests_desc_utf8(
+    const char* _text
+)
+{
+    size_t   size = strlen(_text);
+    size_t   at   = 0;
+    size_t   n;
+    uint32_t code;
+
+    for (; at < size; at += n)
+    {
+        n = d_source_utf8_decode(_text + at, size - at, &code);
+
+        if (n == 0u)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+// sentences with a byte that is not UTF-8 in them: each such byte a mark of
+// its own, where reading stops, quoted as U+FFFD
+static const char* const d_tests_desc_not_utf8[] =
+{
+    "pop 2 \x80",                 // a stray continuation byte
+    "pop \xC0\xAF 2",             // an overlong '/'
+    "pop 2 \xED\xA0\x80",         // a surrogate, U+D800
+    "pop \xE2\x80 2",             // a sequence cut short
+    "pop \xF4\x90\x80\x80 2",     // past U+10FFFF
+    NULL
+};
+
+static void
+d_tests_desc_characters(
+    struct dj_test_suite* _suite
+)
+{
+    // a word whose first letter is the ligature oe
+    static const char       oeuvre[] = "noun \xC5\x93uvre\n";
+    struct dj_desc*         session;
+    struct dj_desc_report   report;
+    char                    upper[64];
+    char                    message[64];
+    size_t                  i;
+    int                     all = 1;
+
+    session = d_desc_new(&d_desc_en);
+    D_TEST_CHECK(_suite, session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite, "a byte that is not UTF-8 is a mark of "
+                                    "its own, quoted as U+FFFD");
+
+    for (i = 0; d_tests_desc_not_utf8[i] != NULL; ++i)
+    {
+        all = all && (d_desc_read(session, d_tests_desc_not_utf8[i],
+                                  strlen(d_tests_desc_not_utf8[i]),
+                                  &report) == D_DESC_NO_READING) &&
+              (strstr(report.message, "\xEF\xBF\xBD") != NULL) &&
+              d_tests_desc_utf8(report.message);
+    }
+
+    D_TEST_CHECK(_suite, all);
+
+    (void)d_test_suite_test(_suite, "capitals past ASCII are read as their "
+                                    "small letters");
+
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(d_desc_words(session),
+                                             oeuvre, sizeof(oeuvre) - 1u,
+                                             NULL, 0u) == 0);
+    memcpy(upper, "\xC5\x92UVRE", 7u);  // capital OE, then UVRE
+    D_TEST_CHECK(_suite, d_desc_known(session, upper, 6u) == 1);
+    memcpy(upper, "\xC3\x97uvre", 7u);  // the sign x is not a letter's case
+    D_TEST_CHECK(_suite, d_desc_known(session, upper, 6u) == 0);
+
+    (void)d_test_suite_test(_suite, "a message cut short is cut between "
+                                    "characters");
+
+    // room for "I don't know the word 'caf" and one byte of the e acute
+    d_desc_message_fill(session, D_DESC_MESSAGE_UNKNOWN_WORD,
+                        "caf\xC3\xA9", 5u, message, 28u);
+    D_TEST_CHECK_TEXT(_suite, "cut", d_test_text_cstr(message),
+                      d_test_text_cstr("I don't know the word 'caf"));
+    d_desc_message_fill(session, D_DESC_MESSAGE_UNKNOWN_WORD,
+                        "caf\x80", 4u, message, sizeof(message));
+    D_TEST_CHECK_TEXT(_suite, "not UTF-8", d_test_text_cstr(message),
+                      d_test_text_cstr("I don't know the word "
+                                       "'caf\xEF\xBF\xBD'."));
+
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  LEXICONS
+//==============================================================================
+
+static void
+d_tests_desc_lexicons(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const solids_text =
+        "@domain math.solids\n"
+        "noun rhombicosidodecahedron plural=rhombicosidodecahedra\n"
+        "noun polyhedron plural=polyhedra\nadj spherical\n"
+        "@domain math\nnoun vertex plural=vertices\n";
+    static const char* const core_text =
+        "noun box\nnoun party\nnoun leaf\nnoun sheep invariant\n"
+        "noun \"goal box\"\nverb stop\nverb go s=goes past=went "
+        "participle=gone\n";
+    struct dj_desc_lexicon* core;
+    struct dj_desc_lexicon* solids;
+    struct dj_desc_lexicon* both;
+    struct dj_desc_lexicon* back;
+    struct dj_desc_analysis found[4];
+    const struct dj_desc_entry* entry;
+    char                      form[64];
+
+    core   = d_desc_lexicon_new(&d_desc_en, "core");
+    solids = d_desc_lexicon_new(&d_desc_en, "math.solids");
+    both   = d_desc_lexicon_new(&d_desc_en, "both");
+    back   = d_desc_lexicon_new(&d_desc_en, "back");
+
+    (void)d_test_suite_test(_suite, "every form indexed, by rule or listed");
+
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(core, core_text,
+                                             strlen(core_text), NULL,
+                                             0) == 0);
+    D_TEST_CHECK(_suite, d_desc_lexicon_analyse(core, "parties", 7, found,
+                                                4) == 1u);
+    D_TEST_CHECK(_suite, d_desc_lexicon_analyse(core, "Goal Boxes", 10,
+                                                found, 4) == 1u);
+    D_TEST_CHECK(_suite, found[0].form == D_DESC_WORD_FORM_PLURAL);
+    D_TEST_CHECK(_suite, d_desc_lexicon_analyse(core, "went", 4, found,
+                                                4) == 1u);
+    D_TEST_CHECK(_suite, d_desc_lexicon_analyse(core, "sheep", 5, found,
+                                                4) == 2u);
+    entry = d_desc_lexicon_find(core, "stop", D_DESC_CATEGORY_VERB);
+    (void)d_desc_lexicon_form(core, entry, D_DESC_WORD_FORM_ING, form,
+                              sizeof(form));
+    D_TEST_CHECK_TEXT(_suite, "stopping",
+                      d_test_text_cstr(form),
+                      d_test_text_cstr("stopping"));
+    entry = d_desc_lexicon_find(core, "leaf", D_DESC_CATEGORY_NOUN);
+    (void)d_desc_lexicon_form(core, entry, D_DESC_WORD_FORM_PLURAL, form,
+                              sizeof(form));
+    D_TEST_CHECK_TEXT(_suite, "leaves",
+                      d_test_text_cstr(form),
+                      d_test_text_cstr("leaves"));
+
+    (void)d_test_suite_test(_suite, "merged, then split back, by hash");
+
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(solids, solids_text,
+                                             strlen(solids_text), NULL,
+                                             0) == 0);
+    D_TEST_CHECK(_suite, d_desc_lexicon_analyse(core,
+                                                "rhombicosidodecahedra", 21,
+                                                found, 4) == 0u);
+    D_TEST_CHECK(_suite, d_desc_lexicon_merge(both, solids,
+                                              D_DESC_POLICY_KEEP) == 0);
+    D_TEST_CHECK(_suite, d_desc_lexicon_merge(both, core,
+                                              D_DESC_POLICY_KEEP) == 0);
+    D_TEST_CHECK(_suite, d_desc_lexicon_split(back, both, "math") == 4);
+    D_TEST_CHECK(_suite, d_desc_lexicon_hash(back) ==
+                         d_desc_lexicon_hash(solids));
+
+    d_desc_lexicon_free(core);
+    d_desc_lexicon_free(solids);
+    d_desc_lexicon_free(both);
+    d_desc_lexicon_free(back);
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  THE GRAMMAR AND READING
+//==============================================================================
+
+// sentences and the meanings they read to, best reading first
+static const struct
+{
+    const char* said;
+    const char* means;
+} d_tests_desc_readings[] =
+{
+    { "push 3, 8 and 13",
+      "(command (clause push (obj (and 3 8 13))))" },
+    { "push twenty-one onto the stack",
+      "(command (clause push (obj 21) (onto (np stack (det the)))))" },
+    { "is the stack empty?",
+      "(question (clause be (subj (np stack (det the))) (comp (adj "
+      "empty))))" },
+    { "how many numbers are on the stack?",
+      "(question (clause be (subj (np number (det how-many) (plural))) (on "
+      "(np stack (det the)))))" },
+    { "pop two numbers",
+      "(command (clause pop (obj (np number (num 2)))))" },
+    { "pop 2 nubmers",
+      "(command (clause pop (obj (np nubmer* (num 2)))))" },
+    // contractions, read as the words they stand for (L30 B); one read two
+    // ways reads the way that reads, the commoner where both do
+    { "don't pop",
+      "(command (not (clause pop)))" },
+    { "isn't the stack empty?",
+      "(question (clause be (subj (np stack (det the))) (comp (adj empty)) "
+      "(not)))" },
+    { "what\xE2\x80\x99s on top?",
+      "(question (clause be (subj (wh what)) (on (np top))))" },
+    { "it's empty",
+      "(statement (clause be (subj (pronoun it)) (comp (adj empty))))" },
+    { NULL, NULL }
+};
+
+/*
+d_tests_desc_budget
+  With a budget small enough (a build with D_CFG_DESC_BUDGET at 256 KiB or
+less, as check_desc.sh makes one), a sentence of 121 numbers is past it:
+its reading stops with D_DESC_BUDGET, and the next sentence reads.
+*/
+static void
+d_tests_desc_budget(
+    struct dj_test_suite* _suite,
+    struct dj_desc*       _session
+)
+{
+#if (D_CFG_DESC_BUDGET != 0) && (D_CFG_DESC_BUDGET <= 262144)
+    struct dj_desc_report   report;
+    char                    many[1024];
+    size_t                  at = 6;
+    unsigned                k;
+
+    (void)d_test_suite_test(_suite, "a reading past its budget stops there, "
+                                    "and the next one reads");
+
+    // "push 1, 2, ... 120 and 121"
+    memcpy(many, "push 1", 6u);
+
+    for (k = 2; k <= 121u; ++k)
+    {
+        memcpy(many + at, (k == 121u) ? " and " : ", ",
+               (k == 121u) ? 5u : 2u);
+        at += (k == 121u) ? 5u : 2u;
+
+        if (k >= 100u)
+        {
+            many[at++] = (char)('0' + k / 100u);
+        }
+
+        if (k >= 10u)
+        {
+            many[at++] = (char)('0' + (k / 10u) % 10u);
+        }
+
+        many[at++] = (char)('0' + k % 10u);
+    }
+
+    many[at] = '\0';
+    D_TEST_CHECK(_suite, d_desc_read(_session, many, at, &report) ==
+                         D_DESC_BUDGET);
+    D_TEST_CHECK(_suite, d_desc_read(_session, "pop two numbers", 15u,
+                                     &report) == D_DESC_OK);
+#else
+    (void)_suite;
+    (void)_session;
+#endif  // D_CFG_DESC_BUDGET
+
+    return;
+}
+
+static void
+d_tests_desc_grammar(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const  bad  = "\nX x.y : {nown} => (x)\n";
+    static const char* const  loop = "LOOP x : {LOOP} b => $1\n";
+    static const char* const  note = "S x.noted : zork \"zap\"  # a note\n"
+                                     "    => (statement (say \"a # b\")) # a "
+                                     "note\n";
+    struct dj_desc*           session;
+    struct dj_desc_lexicon*   words;
+    char                      why[256];
+    size_t                    i;
+
+    session = d_desc_new(&d_desc_en);
+
+    (void)d_test_suite_test(_suite, "the English core grammar loads");
+
+    D_TEST_CHECK(_suite, session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite, "a bad grammar is refused by its line");
+
+    D_TEST_CHECK(_suite, d_desc_grammar(session, bad, strlen(bad), why,
+                                        sizeof(why)) == 2);
+    D_TEST_CHECK(_suite, strstr(why, "not a slot") != NULL);
+    D_TEST_CHECK(_suite, d_desc_grammar(session, loop, strlen(loop), why,
+                                        sizeof(why)) != 0);
+    D_TEST_CHECK(_suite, strstr(why, "left recursion") != NULL);
+
+    (void)d_test_suite_test(_suite, "a comment after a construction's line "
+                            "is not part of it (L50 B)");
+
+    D_TEST_CHECK(_suite, d_desc_grammar(session, note, strlen(note), why,
+                                        sizeof(why)) == 0);
+    D_TEST_CHECK_TEXT(_suite, "zork zap",
+                      d_test_text_cstr(d_tests_desc_meaning(session,
+                                                            "zork zap")),
+                      d_test_text_cstr("(statement (say \"a # b\"))"));
+
+    words = d_desc_lexicon_new(&d_desc_en, "stack");
+    (void)d_desc_lexicon_load(words, d_tests_desc_stack_words,
+                              strlen(d_tests_desc_stack_words), NULL, 0);
+    (void)d_desc_use(session, words);
+
+    (void)d_test_suite_test(_suite, "sentences read into the intermediate "
+                            "form");
+
+    for (i = 0; d_tests_desc_readings[i].said != NULL; ++i)
+    {
+        D_TEST_CHECK_TEXT(_suite, d_tests_desc_readings[i].said,
+                          d_test_text_cstr(d_tests_desc_meaning(
+                              session, d_tests_desc_readings[i].said)),
+                          d_test_text_cstr(d_tests_desc_readings[i].means));
+    }
+
+    d_tests_desc_budget(_suite, session);
+
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+// lines that the readers once misread, each now refused by its line, with
+// why (res/abnf/desc/desc_gram.abnf and desc_lex.abnf say what a line is)
+static const struct
+{
+    const char* text;
+    int         line;
+    const char* why;
+} d_tests_desc_bad_grammars[] =
+{
+    { "s x : a => (b)\n",                 1, "not a category" },
+    { "S X : a => (b)\n",                 1, "not a name" },
+    { "S x : {CL => (b)\n",               1, "an unclosed { or [" },
+    { "S x : [the} {CL} => (b)\n",        1, "an unclosed { or [" },
+    { "S x : \"no one {CL} => (b)\n",     1, "an unended quote" },
+    { "S x : => (b)\n",                   1, "a construction with no pattern" },
+    { "# a note\n    S x : a => (b)\n",   2, "carries on no construction" },
+    { "S x : a => (b)\n\n    S y : a => (b)\n", 3,
+      "carries on no construction" },
+    { "S x : a\n    b => (b\n    c)\nS y : {=} => (b)\n", 4,
+      "a lemma slot with no lemma" },
+    { NULL, 0, NULL }
+}, d_tests_desc_bad_words[] =
+{
+    { "noun x gloss=\"unended\n",         1, "an unended quote" },
+    { "noun x\nnoun y rank=-1\n",         2, "not a number" },
+    { "noun x class=256\n",               1, "not a number" },
+    { "noun x class=two\n",               1, "not a number" },
+    { "pronoun \"a b c d e f g\" 3.sg\n", 1, "more words" },
+    { NULL, 0, NULL }
+};
+
+static void
+d_tests_desc_refusals(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*           session;
+    struct dj_desc_lexicon*   words;
+    const char*               text;
+    char                      why[256];
+    char                      line[1200];
+    size_t                    i;
+
+    session = d_desc_new(&d_desc_en);
+    words   = d_desc_lexicon_new(&d_desc_en, "probe");
+
+    if ( (session == NULL) || (words == NULL) )
+    {
+        D_TEST_CHECK(_suite, (session != NULL) && (words != NULL));
+        d_desc_free(session);
+        d_desc_lexicon_free(words);
+
+        return;
+    }
+
+    (void)d_test_suite_test(_suite, "a grammar line once misread is refused "
+                            "by its line, with why");
+
+    for (i = 0; d_tests_desc_bad_grammars[i].text != NULL; ++i)
+    {
+        text = d_tests_desc_bad_grammars[i].text;
+        D_TEST_CHECK(_suite, d_desc_grammar(session, text, strlen(text), why,
+                                            sizeof(why)) ==
+                             d_tests_desc_bad_grammars[i].line);
+        D_TEST_CHECK(_suite, strstr(why, d_tests_desc_bad_grammars[i].why)
+                             != NULL);
+    }
+
+#if (D_CFG_DESC_LINE <= 1100)
+    memset(line, 0, sizeof(line));
+    memcpy(line, "S x : ", 6u);
+    memset(line + 6, 'w', 1100u);
+    memcpy(line + 1106, " => (x)\n", 8u);
+    D_TEST_CHECK(_suite, d_desc_grammar(session, line, strlen(line), why,
+                                        sizeof(why)) == 1);
+    D_TEST_CHECK(_suite, strstr(why, "longer than a line may be") != NULL);
+#endif  // D_CFG_DESC_LINE
+
+    (void)d_test_suite_test(_suite, "a lexicon line once misread is refused "
+                            "by its line, with why");
+
+    for (i = 0; d_tests_desc_bad_words[i].text != NULL; ++i)
+    {
+        text = d_tests_desc_bad_words[i].text;
+        D_TEST_CHECK(_suite, d_desc_lexicon_load(words, text, strlen(text),
+                                                 why, sizeof(why)) ==
+                             d_tests_desc_bad_words[i].line);
+        D_TEST_CHECK(_suite, strstr(why, d_tests_desc_bad_words[i].why)
+                             != NULL);
+    }
+
+    memset(line, 0, sizeof(line));
+    memcpy(line, "noun x", 6u);
+
+    for (i = 0; i < D_DESC_LEX_FIELDS - 1u; ++i)
+    {
+        memcpy(line + 6u + i * 5u, " mass", 5u);
+    }
+
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(words, line, strlen(line), why,
+                                             sizeof(why)) == 1);
+    D_TEST_CHECK(_suite, strstr(why, "more fields") != NULL);
+
+    (void)d_test_suite_test(_suite, "the most a lexicon line holds loads");
+
+    line[6u + (D_DESC_LEX_FIELDS - 2u) * 5u] = '\0';
+    text = "pronoun \"a b c d e f\" 3.sg class=255 rank=4294967295\n";
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(words, line, strlen(line), NULL,
+                                             0u) == 0);
+    D_TEST_CHECK(_suite, d_desc_lexicon_load(words, text, strlen(text), NULL,
+                                             0u) == 0);
+
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+//==============================================================================
+// 5.  STYLE
+//==============================================================================
+
+static void
+d_tests_desc_evidence(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_evidence heard;
+    struct dj_desc_evidence   said;
+    size_t                    i;
+
+    memset(&heard, 0, sizeof(heard));
+    memset(&said, 0, sizeof(said));
+
+    (void)d_test_suite_test(_suite, "a conversation's evidence keeps what a "
+                            "sentence did not see");
+
+    said.grouping   = 2u;
+    said.serial     = 1u;
+    said.used       = 2u;
+    said.names[0]   = 7u;
+    said.choices[0] = 1u;
+    said.names[1]   = 9u;
+    d_desc_evidence_fold(&heard, &said);
+
+    memset(&said, 0, sizeof(said));
+    said.mark       = '?';
+    said.used       = 1u;
+    said.names[0]   = 7u;
+    said.choices[0] = 2u;
+    d_desc_evidence_fold(&heard, &said);
+
+    D_TEST_CHECK(_suite, (heard.grouping == 2u) && (heard.serial == 1u) &&
+                         (heard.mark == '?'));
+    D_TEST_CHECK(_suite, (heard.used == 2u) && (heard.names[0] == 9u) &&
+                         (heard.names[1] == 7u) && (heard.choices[1] == 2u));
+
+    (void)d_test_suite_test(_suite, "constructions past its room push out "
+                            "the longest unused");
+
+    for (i = 0; i < D_DESC_EVIDENCE_USED; ++i)
+    {
+        memset(&said, 0, sizeof(said));
+        said.used     = 1u;
+        said.names[0] = (uint32_t)(100u + i);
+        d_desc_evidence_fold(&heard, &said);
+    }
+
+    D_TEST_CHECK(_suite, (heard.used == D_DESC_EVIDENCE_USED) &&
+                         (heard.names[0] == 100u) &&
+                         (heard.names[D_DESC_EVIDENCE_USED - 1u] ==
+                          100u + D_DESC_EVIDENCE_USED - 1u));
+
+    return;
+}
+
+
+//==============================================================================
+// 6.  THE SECTION
+//==============================================================================
+
+void
+d_tests_desc(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_module(_suite, "desc");
+    (void)d_test_suite_describe(_suite,
+                                "desc: one lexer, parser and intermediate "
+                                "form for djinterp's natural language");
+
+    (void)d_test_suite_block(_suite, "desc_text");
+    d_tests_desc_characters(_suite);
+
+    (void)d_test_suite_block(_suite, "desc_en");
+    d_tests_desc_numbers(_suite);
+    d_tests_desc_articles(_suite);
+
+    (void)d_test_suite_block(_suite, "desc_lexicon");
+    d_tests_desc_lexicons(_suite);
+
+    (void)d_test_suite_block(_suite, "desc_style");
+    d_tests_desc_evidence(_suite);
+
+    (void)d_test_suite_block(_suite, "desc");
+    d_tests_desc_grammar(_suite);
+    d_tests_desc_refusals(_suite);
+
+    return;
+}

@@ -1,0 +1,413 @@
+# corpus.txt: the core grammar's sentences, a section a family. Each must read
+# one meaning, write back as itself (or as what follows "=>", its canonical
+# form), and read back the same. "~ " marks a sentence English itself reads
+# two ways, kept on record.
+
+## the stack, as it was
+push 5 onto the stack
+what is on top?
+how many numbers are on the stack?
+is the stack empty?
+the stack holds 5
+I pushed 5 onto the stack
+there are 2 numbers on the stack => there are two numbers on the stack
+
+## be: what a thing is, and where
+the stack is empty
+the stack is not empty
+the stack was empty
+the stack was not empty
+the stack can be empty
+the stack cannot be empty
+the stack must not be empty
+the stack is always empty
+the stack can not be empty => the stack cannot be empty
+the file is open
+the files are open
+I am ready
+you are ready
+we were ready
+they were not ready
+he is busy
+it is a stack
+the number is on top
+5 is on the stack
+the numbers are not on the stack
+the file was in the folder
+the file will be in the folder
+the stack is empty and full
+the stack is very big
+
+## there is
+there is a number on the stack
+there are numbers on the stack
+there were 3 numbers on the stack => there were three numbers on the stack
+there was nothing on the stack
+there will be a file in the folder
+
+## a verb: now, then, how often
+the stack holds numbers
+the stacks hold numbers
+I push 5 onto the stack
+you push 5 onto the stack
+the program runs
+the program ran
+the parser reads the text
+the parser read the text
+I always check the result
+I never delete files
+the test sometimes fails
+the server often restarted
+the program does not run
+the program did not run
+I do not see the file
+you do not see it
+
+## a verb with a modal
+the program can read the file
+the program cannot read the file
+the program must not delete the file
+you should save the file
+we will compile the program
+the server may restart
+
+## in progress, done, done to
+I am reading the file
+the test is running
+the tests were running
+I was not reading the file
+I have read the file
+the program has stopped
+I had saved the file
+I have not saved the file
+the file was deleted
+the file was deleted by the program
+the files were sorted
+the file is not saved
+the file can be read
+5 was pushed onto the stack
+
+## clauses joined, and under another
+the stack is empty; the file is open
+the stack is empty, and the file is open => the stack is empty; the file is open
+the stack is empty, but the file is open
+the stack is empty, or the file is open
+if the stack is empty, the test fails
+the test fails if the stack is empty => if the stack is empty, the test fails
+when the program stops, the file is saved
+although the stack is empty, the test passes
+the test fails because the stack is empty
+because the stack is empty, the test fails => the test fails because the stack is empty
+the program waits until the file is ready
+the program stops before the file is saved
+the test ran after the program stopped
+the server runs while the client waits
+the test passes unless the stack is empty
+
+## commands
+push 5
+pop
+push 3, 8 and 13 => push 3, 8, and 13
+pop 2 numbers => pop two numbers
+clear the stack
+open the file
+open the file now
+save the file again
+read the file carefully
+be ready
+do not delete the file
+do not push 5
+push 5 and pop
+push 5, then pop => push 5 and pop
+push 5 then pop => push 5 and pop
+push 5 and then pop => push 5 and pop
+push 5; pop => push 5 and pop
+push 5; then pop => push 5 and pop
+push 1, push 2 and pop => push 1, push 2, and pop
+push 1; push 2; pop => push 1, push 2, and pop
+clear the stack, push 1, and describe it
+if the stack is empty, push 1
+push 1 if the stack is empty => if the stack is empty, push 1
+when the file is open, read it
+push 1 unless the stack is full
+wait until the server is ready
+save the file before you close it
+close the file after you save it
+copy the file while the server runs
+could you please push 5 => push 5
+please push 5 => push 5
+thank you
+thanks => thank you
+
+## questions: yes or no
+is the stack empty?
+is the stack not empty?
+was the stack empty?
+is 5 on the stack?
+is 5 not on the stack?
+was 5 on the stack?
+can the stack be empty?
+is there a number on the stack?
+are there numbers on the stack?
+were there numbers on the stack?
+does the stack hold 5?
+do you read files?
+does the program run?
+does the program not run?
+did the program run?
+did you save the file?
+can you read the file?
+will the server restart?
+is the program running?
+are the tests running?
+have you saved the file?
+has the program stopped?
+is the file saved?
+was the file deleted?
+the stack is empty? => is the stack empty?
+
+## questions: what, which, who, how many
+what is on top?
+what was on the stack?
+what is the top?
+what is the name of the stack?
+who is the owner?
+what holds the numbers?
+who wrote the file?
+what can read the file?
+what was deleted?
+what did you push?
+what does the stack hold?
+what will you save?
+which number is on top?
+which numbers are on the stack?
+which file did you open?
+what file is open?
+how many numbers are on the stack?
+how many numbers are there?
+how many files did you open?
+how many tests failed?
+
+## questions: where, when, why, how
+where is the file?
+where are the files?
+when was the file saved?
+why is the stack empty?
+how is the server?
+where did you save the file?
+when does the test run?
+why did the test fail?
+how can I read the file?
+
+## noun phrases
+the top of the stack is 5
+my stack is empty
+your file is open
+their tests passed
+every file is open
+each test passed
+all the tests passed => all tests passed
+no number is on the stack
+some numbers are on the stack
+both files are open
+several tests failed
+a few tests failed
+many tests failed
+these files are open
+those files are not open
+the big stack is empty
+a very big stack is empty
+an old file is open
+the number that is on top is 5
+the numbers that are on the stack are big
+the file that holds the data is open
+the file that you saved is open
+the files that you saved are open
+the test that failed ran again
+push the number that is on top
+
+## pronouns, as subjects and as objects
+I see it
+it sees me
+we see them
+they see us
+he sees her
+she sees him
+push it onto the stack
+something is on the stack
+nothing is on the stack
+everything is ready
+this is the top
+that is the file
+
+## English's own ambiguity: a verb whose past is its base, after a plural
+~ the parsers read the text
+
+## what is said or known, and what is wanted
+I think the stack is empty
+I think that the stack is empty => I think the stack is empty
+I know the file is open
+I said the stack was empty
+you said that the test failed => you said the test failed
+I want to push 5
+I wanted to save the file
+I do not want to delete the file
+I will try to read the file
+try to push 5
+do you think the stack is empty?
+do you want to save the file?
+did you try to open the file?
+
+## more together
+if the file is open, do not delete it
+push 5 onto the stack and pop 2 numbers => push 5 onto the stack and pop two numbers
+the number on top of the stack is 5
+the top of the stack of numbers is 5
+the name of the owner of the file is new
+I pushed the number that you popped onto the stack
+the stack that holds the numbers is empty
+who saved the file that is open?
+the file is in the folder that you opened
+3 numbers are on the stack => three numbers are on the stack
+one number is on the stack
+push twenty-one => push 21
+the file and the folder are open
+the file or the folder is open
+the stack is empty or full
+she pushed her number
+where did you put the file?
+the server stopped, but the client is running
+I want the file
+I know the answer
+
+## the past, kept: every construction with be has a past twin, and a
+## present one asks for the present, so a past form is never read as present
+was the stack not empty?
+was 5 not on the stack?
+was the program running?
+was the program reading the file?
+how many numbers were on the stack?
+how many files were open?
+how many numbers were there?
+why was the file open?
+the stack was always empty
+the program was not running
+were the files saved?
+what was the top?
+
+## not English: nothing reads these without a penalty
+x is what on top
+x what are on top
+x I is ready
+x the stack are empty
+x they was ready
+x he see me
+x me see him
+x push the the file
+x a numbers are on the stack
+x the information are new
+x I pushing the number
+x the test is fail
+x did you saved the file
+x does the stack holds 5
+x the numbers that is on the stack are big
+
+## long
+if the file that you saved is open, read the file that holds the data carefully and push the number that is on top onto the stack
+the user who saved the file said the server was not running because the client had stopped => the user that saved the file said the server was not running because the client had stopped
+when the test that failed is fixed, the numbers that are on the stack will be sorted by the program
+
+## the rest of the grammar, a sentence a construction
+push 5 onto it
+5 was not on the stack
+the program cannot run
+I did not push 5
+the server will not restart
+the file was not deleted
+I always pushed 5
+I am not reading the file
+the test is not running
+I was reading the file
+another file is open
+is any file open?
+either file is open
+much memory is free
+neither file is open
+that file is open
+this file is open
+are any files open?
+no files are open
+other files are open
+the test rarely fails
+the server usually runs
+push "hello"
+push 5 and then pop => push 5 and pop
+names of files are short
+2 copies of the file are open => two copies of the file are open
+the names of the files are short
+his file is open
+its top is 5
+our stack is empty
+the stack holds 2 numbers: 13 and 5 => the stack holds two numbers: 13 and 5
+the stack holds the numbers: 13, 8 and 5 => the stack holds the numbers: 13, 8, and 5
+the numbers on the stack are big
+do you not see the file?
+are you reading the file?
+what was the top?
+what is saved?
+what failed?
+what runs?
+where was the file?
+where do you save the file?
+when will the server restart?
+where is the file saved?
+which file do you want?
+which test opened the file?
+which program reads the file?
+which test fails?
+the files that are open are big
+the numbers that you push are big
+the programs that opened the file stopped
+the tests that failed ran again
+the programs that hold the files are busy
+the servers that run are busy
+the file that you save is open
+the test that runs is new
+yes, the stack is empty
+no, the stack is not empty
+the file is saved when the program stops => when the program stops, the file is saved
+what files are open?
+
+## words added on review
+I assume the stack is empty
+we suppose the test failed
+the program ignored the error
+combine the files
+the list was divided into 3 parts => the list was divided into three parts
+prepend 5 to the list
+fold the list
+kill the process
+collate the reports
+arrange the files by name
+the parser delineates the sections
+the buffer absorbs the data
+subdivide each section
+
+## contractions, read as the words they stand for and written out (L30 B)
+don't pop => do not pop
+isn't the stack empty? => is the stack not empty?
+wasn't the stack empty? => was the stack not empty?
+aren't the numbers on the stack? => are the numbers not on the stack?
+doesn't the stack hold 5? => does the stack not hold 5?
+didn't the test fail? => did the test not fail?
+did the test not fail?
+it's empty => it is empty
+it’s empty => it is empty
+what's on top? => what is on top?
+there's a number on the stack => there is a number on the stack
+I'm ready => I am ready
+you're ready => you are ready
+they'd pushed 5 => they had pushed 5
+I'd push 5 => I would push 5
+the stack can't be empty => the stack cannot be empty
+the file won't open => the file will not open
