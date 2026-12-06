@@ -1,0 +1,59 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                           desc_term.abnf
+;
+; The written form of desc's intermediate form (IR): a term, as
+; d_desc_term_read reads one and d_desc_term_write writes one (desc_session.h,
+; desc_term.h). A construction's meaning in a .gram file is a term too;
+; desc_gram.abnf gives the same shape under the names m-*, with .gram's
+; line folding as the space between items.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the text is UTF-8.
+;   This is what a term MUST be. The reader (desc_term.c) also takes two
+; things this does not: items with no space between them where a bracket or
+; a quote ends one ("(a(b))"), and a list or a nesting past its limits, which
+; it refuses (see the notes at each rule).
+;
+;
+; path:      /res/abnf/desc/desc_term.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+; ---- a term, alone: what d_desc_term_read takes ----------------------------
+
+term-text    = *tws term *tws
+
+; a term: a list of terms, a text, a slot, a number or a symbol
+term         = term-list / term-string / term-slot / term-number / term-symbol
+
+; at most 64 items, nested at most 32 deep
+term-list    = "(" *tws [ term *( 1*tws term ) *tws ] ")"
+
+; "quoted text": \" is a quote, \\ a backslash; a backslash takes the
+; character after it as it is
+term-string  = DQUOTE *( term-schar / "\" term-any ) DQUOTE
+term-schar   = HTAB / CR / LF / %x20-21 / %x23-5B / %x5D-7E
+             / %x80-D7FF / %xE000-10FFFF
+term-any     = HTAB / CR / LF / %x20-7E / %x80-D7FF / %xE000-10FFFF
+
+; $1 to $12 (D_CFG_DESC_SLOTS): a construction's slot; $N... splices the
+; items of a list slot into the list it stands in
+term-slot    = "$" slot-number [ "..." ]
+slot-number  = "1" [ %x30-32 ] / %x32-39
+
+; an exact number, at most 18 digits in all; the sign is - or U+2212
+term-number  = [ "-" / %x2212 ] 1*DIGIT [ "." 1*DIGIT ]
+
+; a symbol: a lemma, a role, a marker (clause, subj, past, ...). A symbol
+; that ends in * is a word no lexicon has (D_DESC_TERM_FLAG_NEW)
+term-symbol  = sym-first *sym-char
+             / "-" [ sym-nondigit *sym-char ]
+sym-char     = %x21 / %x23-27 / %x2A-7E / %x80-D7FF / %xE000-10FFFF
+sym-nondigit = %x21 / %x23-27 / %x2A-2F / %x3A-7E / %x80-D7FF
+             / %xE000-10FFFF
+sym-first    = %x21 / %x23 / %x25-27 / %x2A-2C / %x2E-2F / %x3A-7E
+             / %x80-D7FF / %xE000-10FFFF
+
+; white space between items
+tws          = WSP / CR / LF

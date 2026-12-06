@@ -1,0 +1,164 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                           desc_gram.abnf
+;
+; A desc grammar: res/desc/<tag>/core.gram and each module's
+; res/desc/<tag>/<domain>.gram, one construction a line, which
+; desc_grammar.c compiles at run time (d_desc_grammar). bindings.html
+; section 6.2 says what each part does; this says what a file MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines. A line that begins with a space or a tab carries on the
+; construction before it (gram-fold); the reader joins them with one space,
+; and skips a carried line that is blank or a comment. A comment is a line
+; whose first mark is #, or the end of a construction's line from a # after
+; white space and outside quotes (gram-note). So no word, alternative or
+; symbol of a construction begins with #. A line that begins with white
+; space and is not a comment carries on a construction, and so MUST NOT
+; follow a blank line or a comment.
+;   Where the reader takes more. It also reads: attributes in any order or
+; twice; "=>" with no space before or after it; items of a meaning with no
+; space between them where a bracket or a quote ends one; a word in a pattern
+; that holds a bracket, a brace or "="; and text after a slot's "@N"; an
+; alternative or a symbol that begins with # where no white space is before
+; it, as in {#a|b} or (#a). It
+; finds the header's ":" as the first one with a space before it and white
+; space after it, and the meaning's "=>" as the first after that, so a
+; pattern can hold no "=>" at all, quoted or not: this spec keeps "=" out of
+; a pattern's words for that reason.
+;   Limits the reader holds a construction to, and refuses past, which ABNF
+; does not count: D_CFG_DESC_SLOTS (12) slots; 32 bits of choices, one for
+; each [ ] and two for each { | }; a word of at most 63 octets;
+; D_DESC_CATEGORIES_MOST (64) categories in a session; a line of at most
+; D_CFG_DESC_LINE - 1 (1,023) octets, folded lines joined.
+;
+;
+; path:      /res/abnf/desc/desc_gram.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+; ---- the file ----------------------------------------------------------------
+
+gram-file    = *( gram-blank / gram-comment / gram-line )
+gram-blank   = *WSP eol
+gram-comment = *WSP "#" *char eol
+
+; CATEGORY name [tone] [read|say] [rank=N] [cost=N] : pattern => meaning
+gram-line    = gram-header gram-colon gram-sp gram-pattern gram-sp "=>"
+               gram-sp m-term gram-end
+
+; the end of a construction's line: a comment, if any, and white space
+gram-end     = [ gram-note ] *WSP eol
+gram-note    = 1*WSP "#" *char
+gram-header  = gram-cat gram-sp gram-name [ gram-sp gram-tone ]
+               [ gram-sp gram-use ] [ gram-sp gram-rank ] [ gram-sp gram-cost ]
+
+; the header's ":" has a space before it and white space after it
+gram-colon   = *WSP SP ":" / gram-fold ":"
+
+; an upper-case category (S, Q, CL, NP, ...); a slot names one by its first
+; letter's case
+gram-cat     = UCALPHA *( UCALPHA / DIGIT )
+
+; {cat-prefix}.{what}[.variant], unique across every grammar in a session
+gram-name    = LCALPHA *( LCALPHA / DIGIT / "." / "-" )
+
+gram-tone    = %s"terse" / %s"plain" / %s"elegant"
+gram-use     = %s"read" / %s"say"
+gram-rank    = %s"rank=" [ "-" ] 1*5DIGIT
+gram-cost    = %s"cost=" 1*3DIGIT
+
+; ---- the pattern -------------------------------------------------------------
+
+gram-pattern = g-piece *( gram-sp g-piece )
+g-piece      = g-slot / g-lemma / g-many / g-list / g-alt / g-agree / g-opt
+             / g-quoted / g-word
+
+; {noun.new.pl}, {verb@1}, {CL}, {WHO.3.sg}: what the slot takes, its modes
+; and the features it wants, and the slot it agrees with
+g-slot       = "{" g-spec "}"
+g-spec       = ( g-take / gram-cat ) *( "." g-mode ) [ "@" slot-number ]
+g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
+             / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
+             / %s"prep" / %s"modal" / %s"wh"
+g-mode       = %s"new" / %s"base" / %s"silent" / value-name
+
+; {=be.past@1}: a word by its lemma, which binds no slot
+g-lemma      = "{=" 1*g-lchar *( "." g-mode ) [ "@" slot-number ] "}"
+g-lchar      = %x21 / %x23-2D / %x2F-3C / %x3F / %x41-5A / %x5C / %x5E-7A
+             / %x7E / %x80-D7FF / %xE000-10FFFF
+
+; {many ARG}: none or more; {list ITEM and}, {list1 ITEM and}: one or more
+; (list1: two or more) joined, the last by the word; {join CL ;}: joined by
+; the word
+g-many       = "{" %s"many" 1*SP g-spec "}"
+g-list       = "{" ( %s"list" / %s"list1" / %s"join" ) 1*SP g-spec 1*SP
+               g-aword "}"
+
+; {that|which|who}: one of the words, or of the runs of words
+g-alt        = "{" g-choice 1*( "|" g-choice ) "}"
+g-choice     = *SP g-aword *( 1*SP g-aword ) *SP
+
+; {is|are@1}: the first form or the second, as slot 1 agrees
+g-agree      = "{" 1*g-achar "|" 1*g-achar "@" slot-number "}"
+
+g-achar      = "#" / g-afirst
+g-afirst     = %x21 / %x24-3C / %x3E-3F / %x41-5A / %x5C / %x5E-7A / %x7E
+             / %x80-D7FF / %xE000-10FFFF
+g-aword      = g-afirst *g-achar
+
+; [the]: words that may be left out, written only when they were read; it
+; holds no slot
+g-opt        = "[" *WSP g-opt-piece *( 1*WSP g-opt-piece ) *WSP "]"
+g-opt-piece  = g-lemma / g-alt / g-agree / g-opt / g-quoted / g-word
+
+; a word, a mark (, ; ? :) or "a quoted word": a literal, matched with case
+; ignored. A bare "a" is the article, in a language whose pack chooses one
+g-quoted     = DQUOTE 1*g-qchar DQUOTE
+g-qchar      = SP / %x21 / %x23-3C / %x3E-7E / %x80-D7FF / %xE000-10FFFF
+g-word       = g-wfirst *g-wchar
+g-wfirst     = %x21 / %x24-3C / %x3E-5A / %x5C / %x5E-7A / %x7C / %x7E
+             / %x80-D7FF / %xE000-10FFFF
+g-wchar      = g-wfirst / "#"
+
+; ---- the meaning: desc_term.abnf's term, with folded lines as space --------
+
+m-term       = m-list / m-string / m-slot / m-number / m-symbol
+m-list       = "(" [ gram-sp ] [ m-term *( gram-sp m-term ) [ gram-sp ] ] ")"
+m-string     = DQUOTE *( m-schar / "\" m-any ) DQUOTE
+m-schar      = HTAB / %x20-21 / %x23-5B / %x5D-7E / %x80-D7FF / %xE000-10FFFF
+m-any        = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+m-slot       = "$" slot-number [ "..." ]
+m-number     = [ "-" / %x2212 ] 1*DIGIT [ "." 1*DIGIT ]
+m-symbol     = m-sym-first *sym-char
+             / "-" [ sym-nondigit *sym-char ]
+
+; desc_term.abnf's sym-first, but not #: a # after white space begins a
+; comment
+m-sym-first  = %x21 / %x25-27 / %x2A-2C / %x2E-2F / %x3A-7E / %x80-D7FF
+             / %xE000-10FFFF
+
+; ---- shared with desc_term.abnf --------------------------------------------
+
+slot-number  = "1" [ %x30-32 ] / %x32-39
+sym-char     = %x21 / %x23-27 / %x2A-7E / %x80-D7FF / %xE000-10FFFF
+sym-nondigit = %x21 / %x23-27 / %x2A-2F / %x3A-7E / %x80-D7FF
+             / %xE000-10FFFF
+
+; ---- space, and lines folded -------------------------------------------------
+
+gram-sp      = 1*WSP / gram-fold
+
+; the end of a line, with its comment if it has one; any blank or comment
+; lines that begin with white space; and a line that begins with white space
+; and carries on
+gram-fold    = gram-end *( 1*WSP [ "#" *char ] eol ) 1*WSP
+
+; ---- shared with desc's other formats --------------------------------------
+
+value-name   = 1*( LCALPHA / DIGIT )
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A
+UCALPHA      = %x41-5A

@@ -9,7 +9,7 @@
 *   A TYPE IS AUTHORED ONCE. A type gives desc a field list - each value's
 * key, label, layer, importance and truth - one reader for those fields, a
 * plan, and units that name the fields. Prose comes from the units
-* (d_desc_say); facts come from the field list (d_desc_facts), through
+* (d_desc_units_say); facts come from the field list (d_desc_facts), through
 * desc.h's sink to any machine. Both read the same reader, so they cannot
 * disagree, and a field nobody asked for is never read.
 *
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 3.  DESCRIBING
     ----------
     1.  D_DESC_CAPITAL, D_DESC_LAYERS_OPTION
-    2.  d_desc_say
+    2.  d_desc_units_say
     3.  dj_desc_buffer
     4.  d_desc_buffer_init
     5.  d_desc_put_buffer
@@ -95,7 +95,7 @@ D_EXTERN_C_BEGIN
 #define D_DESC_RING_SENTENCE  2u     // its policies, and a sentence more
 #define D_DESC_RING_DETAILED  3u     // what costs a walk to know
 #define D_DESC_RING_COUNT     4u
-#define D_DESC_RING_OPTION    0xFEu  // d_desc_say: what desc.ring says
+#define D_DESC_RING_OPTION    0xFEu  // d_desc_units_say: what desc.ring says
 #define D_DESC_RING_NEVER     0xFFu  // a unit no ring shows
 
 // 1.2
@@ -299,7 +299,7 @@ struct dj_desc_type
 
 // 3.1
 // D_DESC_CAPITAL, D_DESC_LAYERS_OPTION
-//   constants: d_desc_say's flag to begin with a capital letter; and its
+//   constants: d_desc_units_say's flag to begin with a capital letter; and its
 // layers argument to take desc.layers.
 #define D_DESC_CAPITAL        1u
 #define D_DESC_LAYERS_OPTION  0xFFFFFFFFu
@@ -322,13 +322,13 @@ struct dj_desc_type
  * @return 0 once written; 1 when the put asked to stop; -1 for a null type,
  *         object or put, or a build without units.
  */
-int d_desc_say(const struct dj_desc_type* _type,
-               const void*                _object,
-               uint32_t                   _ring,
-               uint32_t                   _layers,
-               uint32_t                   _flags,
-               fn_desc_put                _put,
-               void*                      _context);
+int d_desc_units_say(const struct dj_desc_type* _type,
+                     const void*                _object,
+                     uint32_t                   _ring,
+                     uint32_t                   _layers,
+                     uint32_t                   _flags,
+                     fn_desc_put                _put,
+                     void*                      _context);
 
 // 3.3
 // dj_desc_buffer

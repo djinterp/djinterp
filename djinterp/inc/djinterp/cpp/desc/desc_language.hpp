@@ -1,0 +1,369 @@
+/*******************************************************************************
+* djinterp [cpp][desc]                                         desc_language.hpp
+*
+*   desc's languages in C++: DLanguage, a language pack as an object whose
+* hooks are virtual functions. A language is data first - its pack, made from
+* res/desc/<tag>/ - and a DLanguage holds a copy of the pack it is made from,
+* the same tables, with each hook the pack has pointing at a C function that
+* calls this object's virtual. So the C engine, calling a hook as it calls any
+* pack's, calls the C++ override, and a language that differs from another only
+* where code must - its number words, say - is a class of one function:
+* DBritishEnglish (desc_en.hpp) overrides number_write and is otherwise
+* English, table for table. A difference a table can hold belongs in the data,
+* not here.
+*
+*   A hook's default is the pack's own, so a DLanguage that overrides nothing
+* speaks as its pack does. An exception a hook throws stops at the C boundary:
+* the hook says nothing (no form, no number), and desc's C frames never see
+* it.
+*
+* HOW TO USE
+* ----------
+*   DEnglish english; DSession session(english); - or derive a class from
+* DLanguage (or DEnglish), override a hook, and make a session from it. The
+* language must outlive every session and lexicon made from it, which hold its
+* pack (core()).
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None. C++98 or later.
+*
+*
+* path:      /inc/djinterp/cpp/desc/desc_language.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
+*                                                            revised: 2026.11.25
+*******************************************************************************/
+
+#ifndef DJINTERP_DESC_LANGUAGE_HPP
+#define DJINTERP_DESC_LANGUAGE_HPP 1
+
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+// djinterp
+#include "./desc_object.hpp"                 // DObject
+#include "../../c/desc/desc_language.h"       // dj_desc_language
+#include "../../env/cpp/env_cpp98.h"          // D_ENV_CPP98_HAS_EXCEPTION
+
+
+NS_DJINTERP
+NS_DESC
+
+
+class DLanguage;
+
+NS_INTERNAL
+
+    extern "C"
+    {
+        // the C side of DLanguage's hooks: each finds its object through
+        // the pack's context and calls its virtual (section 3)
+        inline std::size_t d_internal_desc_cpp_inflect(
+            const ::dj_desc_language*, const ::dj_desc_entry*, unsigned,
+            char*, std::size_t);
+        inline std::size_t d_internal_desc_cpp_lemma(
+            const ::dj_desc_language*, const char*, std::size_t, unsigned,
+            unsigned, char*, std::size_t);
+        inline const char* d_internal_desc_cpp_article(
+            const ::dj_desc_language*, const char*, std::size_t, unsigned);
+        inline std::size_t d_internal_desc_cpp_number_read(
+            const ::dj_desc_language*, const char* const*,
+            const std::size_t*, std::size_t, ::dj_desc_number*);
+        inline std::size_t d_internal_desc_cpp_number_write(
+            const ::dj_desc_language*, const ::dj_desc_number*, unsigned,
+            ::dj_desc_features, char*, std::size_t);
+    }
+
+NS_END  // internal
+
+
+//==============================================================================
+// 1.  A LANGUAGE
+//==============================================================================
+
+// 1.1
+// DLanguage
+//   class: a language pack as an object. Its forms are its pack's rules,
+// unless a derived class overrides inflect and lemma; its article and its
+// numbers are its pack's hooks, unless it overrides them. Not copied nor
+// moved: the pack it holds points at it.
+class DLanguage : public DObject
+{
+    D_DESC_OBJECT(DLanguage, DObject)
+
+public:
+    explicit DLanguage(
+        const ::dj_desc_language& _pack
+    )
+        : m_base(&_pack),
+          m_pack(_pack)
+    {
+        m_pack.context = this;
+        m_pack.inflect = &internal::d_internal_desc_cpp_inflect;
+        m_pack.lemma   = &internal::d_internal_desc_cpp_lemma;
+
+        // a hook the pack has is this object's; one it has not, it has not
+        if (_pack.article != D_NULLPTR)
+        {
+            m_pack.article = &internal::d_internal_desc_cpp_article;
+        }
+
+        if (_pack.number_read != D_NULLPTR)
+        {
+            m_pack.number_read = &internal::d_internal_desc_cpp_number_read;
+        }
+
+        if (_pack.number_write != D_NULLPTR)
+        {
+            m_pack.number_write =
+                &internal::d_internal_desc_cpp_number_write;
+        }
+    }
+
+    virtual ~DLanguage() {}
+
+    // core, base
+    //   functions: the pack this object is, which sessions and lexicons are
+    // made from; and the pack it was made from.
+    const ::dj_desc_language& core() const D_NOEXCEPT { return m_pack; }
+    const ::dj_desc_language& base() const D_NOEXCEPT { return *m_base; }
+
+    // tag, name
+    //   functions: its BCP 47 tag ("en", "en-GB") and its name.
+    std::string tag() const { return std::string(m_pack.tag); }
+    std::string name() const { return std::string(m_pack.name); }
+
+    std::string
+    summary() const D_OVERRIDE
+    {
+        return std::string(class_name()) + " " + tag() + " (" + name() + ")";
+    }
+
+    // 1.1.1  The hooks
+    // inflect, lemma
+    //   functions: an entry's form that it does not list, and the lemma a
+    // form no lexicon has would come from, as fn_desc_inflect and
+    // fn_desc_lemma; by default the pack's hook, or its rules.
+    virtual std::size_t
+    inflect(
+        const ::dj_desc_entry&   _entry,
+        unsigned                 _form,
+        char*                    _out,
+        std::size_t              _capacity
+    ) const
+    {
+        return ::d_desc_inflect(m_base, &_entry, _form, _out, _capacity);
+    }
+
+    virtual std::size_t
+    lemma(
+        const char* _word,
+        std::size_t _size,
+        unsigned    _category,
+        unsigned    _form,
+        char*       _out,
+        std::size_t _capacity
+    ) const
+    {
+        return ::d_desc_lemma(m_base, _word, _size, _category, _form, _out,
+                              _capacity);
+    }
+
+    // article
+    //   function: the indefinite article before a word, as fn_desc_article;
+    // by default the pack's.
+    virtual const char*
+    article(
+        const char* _word,
+        std::size_t _size,
+        unsigned    _flags
+    ) const
+    {
+        return m_base->article(m_base, _word, _size, _flags);
+    }
+
+    // number_read, number_write
+    //   functions: a number in words, read and written, as
+    // fn_desc_number_read and fn_desc_number_write; by default the
+    // pack's.
+    virtual std::size_t
+    number_read(
+        const char* const*  _words,
+        const std::size_t*  _sizes,
+        std::size_t         _count,
+        ::dj_desc_number&   _out
+    ) const
+    {
+        return m_base->number_read(m_base, _words, _sizes, _count, &_out);
+    }
+
+    virtual std::size_t
+    number_write(
+        const ::dj_desc_number&   _value,
+        unsigned                  _flags,
+        ::dj_desc_features        _features,
+        char*                     _out,
+        std::size_t               _capacity
+    ) const
+    {
+        return m_base->number_write(m_base, &_value, _flags, _features, _out,
+                                    _capacity);
+    }
+
+protected:
+    // retag
+    //   function: names a variety of its pack ("en-GB", "British English"),
+    // whose data is the pack's; the texts must last as long as the object.
+    void
+    retag(
+        const char* _tag,
+        const char* _name
+    ) D_NOEXCEPT
+    {
+        m_pack.tag  = _tag;
+        m_pack.name = _name;
+    }
+
+private:
+    const ::dj_desc_language*   m_base;
+    ::dj_desc_language          m_pack;
+};
+
+
+//==============================================================================
+// 2.  THE C BOUNDARY
+//==============================================================================
+
+NS_INTERNAL
+
+    // the object a pack made by a DLanguage belongs to
+    inline const DLanguage*
+    d_internal_desc_cpp_language(
+        const ::dj_desc_language* _pack
+    )
+    {
+        return static_cast<const DLanguage*>(_pack->context);
+    }
+
+    // a writer's answer when its hook threw: nothing written
+    inline std::size_t
+    d_internal_desc_cpp_nothing(
+        char*       _out,
+        std::size_t _capacity
+    )
+    {
+        if (_capacity != 0u)
+        {
+            _out[0] = '\0';
+        }
+
+        return 0u;
+    }
+
+#if D_ENV_CPP98_HAS_EXCEPTION
+    #define D_INTERNAL_DESC_CPP_TRY         try {
+    #define D_INTERNAL_DESC_CPP_CATCH(_x)   } catch (...) { _x; }
+#else
+    #define D_INTERNAL_DESC_CPP_TRY
+    #define D_INTERNAL_DESC_CPP_CATCH(_x)
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+    extern "C"
+    {
+        inline std::size_t
+        d_internal_desc_cpp_inflect(
+            const ::dj_desc_language*   _language,
+            const ::dj_desc_entry*      _entry,
+            unsigned                    _form,
+            char*                       _out,
+            std::size_t                 _capacity
+        )
+        {
+            D_INTERNAL_DESC_CPP_TRY
+            return d_internal_desc_cpp_language(_language)->inflect(
+                       *_entry, _form, _out, _capacity);
+            D_INTERNAL_DESC_CPP_CATCH(
+                return d_internal_desc_cpp_nothing(_out, _capacity))
+        }
+
+        inline std::size_t
+        d_internal_desc_cpp_lemma(
+            const ::dj_desc_language*   _language,
+            const char*                 _word,
+            std::size_t                 _size,
+            unsigned                    _category,
+            unsigned                    _form,
+            char*                       _out,
+            std::size_t                 _capacity
+        )
+        {
+            D_INTERNAL_DESC_CPP_TRY
+            return d_internal_desc_cpp_language(_language)->lemma(
+                       _word, _size, _category, _form, _out, _capacity);
+            D_INTERNAL_DESC_CPP_CATCH(
+                return d_internal_desc_cpp_nothing(_out, _capacity))
+        }
+
+        inline const char*
+        d_internal_desc_cpp_article(
+            const ::dj_desc_language*   _language,
+            const char*                 _word,
+            std::size_t                 _size,
+            unsigned                    _flags
+        )
+        {
+            D_INTERNAL_DESC_CPP_TRY
+            return d_internal_desc_cpp_language(_language)->article(
+                       _word, _size, _flags);
+            D_INTERNAL_DESC_CPP_CATCH(return "")
+        }
+
+        inline std::size_t
+        d_internal_desc_cpp_number_read(
+            const ::dj_desc_language*   _language,
+            const char* const*          _words,
+            const std::size_t*          _sizes,
+            std::size_t                 _count,
+            ::dj_desc_number*           _out
+        )
+        {
+            D_INTERNAL_DESC_CPP_TRY
+            return d_internal_desc_cpp_language(_language)->number_read(
+                       _words, _sizes, _count, *_out);
+            D_INTERNAL_DESC_CPP_CATCH(return 0u)
+        }
+
+        inline std::size_t
+        d_internal_desc_cpp_number_write(
+            const ::dj_desc_language*   _language,
+            const ::dj_desc_number*     _value,
+            unsigned                    _flags,
+            ::dj_desc_features          _features,
+            char*                       _out,
+            std::size_t                 _capacity
+        )
+        {
+            D_INTERNAL_DESC_CPP_TRY
+            return d_internal_desc_cpp_language(_language)->number_write(
+                       *_value, _flags, _features, _out, _capacity);
+            D_INTERNAL_DESC_CPP_CATCH(
+                return d_internal_desc_cpp_nothing(_out, _capacity))
+        }
+    }
+
+    #undef D_INTERNAL_DESC_CPP_TRY
+    #undef D_INTERNAL_DESC_CPP_CATCH
+
+NS_END  // internal
+
+
+NS_END  // desc
+NS_END  // djinterp
+
+
+#endif  // DJINTERP_DESC_LANGUAGE_HPP

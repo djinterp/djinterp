@@ -1,0 +1,289 @@
+/*******************************************************************************
+* djinterp [cpp][desc]                                    desc_session_tests.cpp
+*
+*   Tests of desc's C++ face itself: sessions and reports, terms, lexicons,
+* styles and the English pack, each against what the C core gives.
+*
+*
+* path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.11.26
+*******************************************************************************/
+#include "./desc_session_tests.hpp"  // corresponding header
+// std
+#include <string>  // std::string
+// djinterp
+#include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
+#include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
+
+
+using namespace djinterp::desc;
+
+namespace
+{
+
+// words for a stack, as a module's lexicon gives them
+const char* const STACK_WORDS =
+    "@domain container.stack\n"
+    "noun stack\nnoun number\nnoun top\n"
+    "verb push\nverb pop\nadj empty\n";
+
+void
+check_text(
+    struct dj_test_suite* _suite,
+    const char*           _name,
+    const std::string&    _actual,
+    const char*           _expected
+)
+{
+    D_TEST_CHECK_TEXT(_suite, _name, d_test_text_cstr(_actual.c_str()),
+                      d_test_text_cstr(_expected));
+}
+
+}  // namespace
+
+
+//==============================================================================
+// 1.  SESSIONS AND REPORTS
+//==============================================================================
+
+static void
+d_tests_desc_face_sessions(
+    struct dj_test_suite* _suite
+)
+{
+    DSession    session(english());
+    DLexicon    words(english(), "stack");
+    DReport     report;
+    std::string why;
+
+    (void)d_test_suite_test(_suite, "a session opens for a pack, and reads "
+                            "with a module's words");
+
+    D_TEST_CHECK(_suite, session.is_open() && words.is_open());
+    D_TEST_CHECK(_suite, (session.language() != D_NULLPTR) &&
+                         (std::string(session.language()->tag) == "en"));
+    D_TEST_CHECK(_suite, words.load(STACK_WORDS, &why) == 0);
+    D_TEST_CHECK(_suite, session.use(words) == 0);
+
+    report = session.read("push 3, 8 and 13");
+    D_TEST_CHECK(_suite, report.ok() && (report.count() >= 1u));
+    check_text(_suite, "push 3, 8 and 13", report.reading().write(),
+               "(command (clause push (obj (and 3 8 13))))");
+    D_TEST_CHECK(_suite, report.construction() == "cmd");
+
+    (void)d_test_suite_test(_suite, "a reading is looked into as the C core "
+                            "would");
+    {
+        DTerm   meaning = report.reading();
+        DTerm   clause  = meaning.item(1);
+        DTerm   items   = clause.part("obj").item(1);
+        int64_t first   = 0;
+
+        D_TEST_CHECK(_suite, meaning.is("command") && clause.is("clause"));
+        D_TEST_CHECK(_suite, clause.item(1).named("push") &&
+                             (clause.item(1).name() == "push"));
+        D_TEST_CHECK(_suite, items.is("and") && (items.count() == 4u));
+        D_TEST_CHECK(_suite, items.item(1).integer(first) && (first == 3));
+        D_TEST_CHECK(_suite, (items.head() == "and") &&
+                             (clause.part("subj").valid() == false));
+        D_TEST_CHECK(_suite, items.item(3).source() == "13");
+    }
+
+    (void)d_test_suite_test(_suite, "an empty term is safe to ask");
+    {
+        DTerm   none;
+        int64_t value = 7;
+
+        D_TEST_CHECK(_suite, !none.valid() &&
+                             (none.kind() == DTermKind::none) &&
+                             (none.count() == 0u) && !none.is("x") &&
+                             !none.item(0).valid() && !none.part("x").valid());
+        D_TEST_CHECK(_suite, none.name().empty() && none.head().empty() &&
+                             !none.integer(value) && (value == 7) &&
+                             !none.named("x") && none.source().empty());
+    }
+
+    (void)d_test_suite_test(_suite, "nothing read: where it stopped, and a "
+                            "suggestion");
+
+    report = session.read(std::string("psh 5"));
+    D_TEST_CHECK(_suite, (report.status() == DStatus::no_reading) &&
+                         (report.count() == 0u) && !report.reading().valid());
+    check_text(_suite, "psh 5: why", report.message(),
+               "I don't know the word 'psh'.");
+    check_text(_suite, "psh 5: suggested", report.suggestion(), "push 5");
+    D_TEST_CHECK(_suite, std::string(DStatus::name(report.status())) ==
+                         "no_reading");
+
+    (void)d_test_suite_test(_suite, "a reading quotes its own copy of the "
+                            "sentence, though the caller's is gone");
+
+    report = session.read(std::string("pop 2 nubmers"));
+    {
+        DTerm noun = report.reading().item(1).part("obj").item(1).item(1);
+
+        D_TEST_CHECK(_suite, noun.is_new() && (noun.name() == "nubmer"));
+        check_text(_suite, "the new word, as written", noun.source(),
+                   "nubmers");
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 2.  TERMS AND WRITING
+//==============================================================================
+
+static void
+d_tests_desc_face_terms(
+    struct dj_test_suite* _suite
+)
+{
+    DSession session(english());
+    DLexicon words(english(), "stack");
+
+    (void)words.load(STACK_WORDS);
+    (void)session.use(words);
+
+    (void)d_test_suite_test(_suite, "terms made and read write back");
+    {
+        DTerm parts[3];
+        DTerm made;
+
+        parts[0] = session.symbol("members");
+        parts[1] = session.integer(-12);
+        parts[2] = session.text("Try again");
+        made     = session.list(parts, 3u);
+
+        check_text(_suite, "made", made.write(),
+                   "(members -12 \"Try again\")");
+        D_TEST_CHECK(_suite, made == session.term("(members -12 \"Try "
+                                                  "again\")"));
+        D_TEST_CHECK(_suite, made != session.term("(members 12)"));
+        D_TEST_CHECK(_suite, session.keep(made) == made);
+        D_TEST_CHECK(_suite, parts[2].is_text() &&
+                             (parts[2].name() == "Try again"));
+    }
+
+    (void)d_test_suite_test(_suite, "a term said in a style");
+    {
+        DTerm empty = session.term("(statement (clause be (subj (np stack "
+                                   "(det the))) (comp (adj empty))))");
+        DTerm three = session.term("(statement (clause exist (subj (np "
+                                   "number (num 3))) (on (np stack (det "
+                                   "the)))))");
+
+        check_text(_suite, "empty", session.say(empty),
+                   "The stack is empty.");
+        check_text(_suite, "three, plain", session.say(three),
+                   "There are three numbers on the stack.");
+        check_text(_suite, "three, counts in digits",
+                   session.say(three, DStyle().counts(DNumbers::digits)),
+                   "There are 3 numbers on the stack.");
+        D_TEST_CHECK(_suite, session.say(DTerm()).empty());
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  LEXICONS, STYLES AND ENGLISH
+//==============================================================================
+
+static void
+d_tests_desc_face_lexicons(
+    struct dj_test_suite* _suite
+)
+{
+    DLexicon    solids(english(), "math.solids");
+    DLexicon    core(english(), "core");
+    DLexicon    both(english(), "both");
+    DLexicon    back(english(), "back");
+    std::string why;
+
+    (void)d_test_suite_test(_suite, "lexicons load, find, merge and split "
+                            "back, by hash");
+
+    D_TEST_CHECK(_suite, solids.load("@domain math.solids\nnoun "
+                                     "rhombicosidodecahedron plural="
+                                     "rhombicosidodecahedra\n@domain "
+                                     "math\nnoun vertex plural=vertices\n",
+                                     &why) == 0);
+    D_TEST_CHECK(_suite, core.load("noun box\nverb go s=goes past=went\n")
+                         == 0);
+    D_TEST_CHECK(_suite, core.load("nown box\n", &why) == 1);
+    D_TEST_CHECK(_suite, !why.empty());
+    D_TEST_CHECK(_suite, (solids.count() == 2u) && (solids.name() ==
+                                                    "math.solids"));
+    D_TEST_CHECK(_suite, core.find("go", D_DESC_CATEGORY_VERB).form(
+                             D_DESC_WORD_FORM_PAST) == "went");
+    D_TEST_CHECK(_suite, core.find("box").form(D_DESC_WORD_FORM_PLURAL) ==
+                         "boxes");
+    D_TEST_CHECK(_suite, !core.find("rhombicosidodecahedron").valid());
+    D_TEST_CHECK(_suite, (both.merge(solids) == 0) &&
+                         (both.merge(core) == 0));
+    D_TEST_CHECK(_suite, back.split(both, "math") == 2);
+    D_TEST_CHECK(_suite, (back.hash() == solids.hash()) &&
+                         (back.write() == solids.write()));
+    D_TEST_CHECK(_suite, back.hash() ==
+                         ::d_desc_lexicon_hash(solids.core()));
+
+    (void)d_test_suite_test(_suite, "a style is its C struct, set in one "
+                            "expression");
+    {
+        DStyle style;
+
+        (void)style.tone(DTone::terse).serial(false).echo(true)
+                   .values(DNumbers::words).group(1u);
+
+        D_TEST_CHECK(_suite, (style.core().tone == D_DESC_TONE_TERSE) &&
+                             (style.core().serial == D_DESC_SERIAL_OFF) &&
+                             (style.core().echo == 1u) &&
+                             (style.core().values == D_DESC_NUMBERS_WORDS) &&
+                             (style.core().group == 1u));
+    }
+
+    (void)d_test_suite_test(_suite, "English numbers and articles as "
+                            "strings");
+
+    D_TEST_CHECK(_suite, english_cardinal(21) == "twenty-one");
+    D_TEST_CHECK(_suite, english_ordinal(21) == "twenty-first");
+    D_TEST_CHECK(_suite, english_cardinal(-1000000, 0u) ==
+                         "negative one million");
+    D_TEST_CHECK(_suite, (english_article("hour") == "an") &&
+                         (english_article("unicorn") == "a") &&
+                         (english_article("SQLite") == "an"));
+
+
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  THE SECTION
+//==============================================================================
+
+void
+d_tests_desc_face(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_module(_suite, "desc (C++)");
+    (void)d_test_suite_describe(_suite, "desc's C++ face: the C core "
+                                "wearing C++ clothes");
+
+    (void)d_test_suite_block(_suite, "desc_session.hpp");
+    d_tests_desc_face_sessions(_suite);
+    d_tests_desc_face_terms(_suite);
+
+    (void)d_test_suite_block(_suite, "desc_lexicon.hpp, desc_style.hpp, "
+                             "desc_en.hpp");
+    d_tests_desc_face_lexicons(_suite);
+
+    return;
+}

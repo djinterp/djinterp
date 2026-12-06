@@ -1,0 +1,100 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                          desc_rules.abnf
+;
+; A language's regular forms: res/desc/<tag>/morphology.rules, its letter
+; classes, its word lists, its multi-word heads and its rules, which
+; scripts/gen_desc.py makes into tables (read_rules) and desc_rules.c
+; applies. The file's own comment says what each part does; this says what
+; it MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on.
+;   What ABNF does not say: a class, a list or a form a line names is one the
+; file or language.def has given before it; groups= counts class V, which
+; the file MUST give.
+;   Where the reader takes more: a negated class after letters; a list, or an
+; ends= alternative, with no letters; and "+" with nothing after it.
+;
+;
+; path:      /res/abnf/desc/desc_rules.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+rules-file   = *( skip-line / rules-line )
+rules-line   = rules-item line-end
+rules-item   = rules-class / rules-list / rules-head / rules-rule
+
+; class C = !V: a set of letters; !NAME is every letter not in NAME, and any
+; letters after it too
+rules-class  = %s"class" fsp class-name [ fsp ] "=" [ fsp ]
+               ( "!" class-name / letters ) *( fsp letters )
+class-name   = UCALPHA
+
+; list oes = hero potato ...: words matched whole, case ignored
+rules-list   = %s"list" fsp list-name [ fsp ] "=" [ fsp ] letters
+               *( fsp letters )
+list-name    = 1*LCALPHA
+
+; head noun = before " of " | last: of a lemma of more than one word, the
+; word that inflects
+rules-head   = %s"head" fsp category [ fsp ] "=" [ fsp ] %s"before" fsp
+               DQUOTE *head-char DQUOTE [ fsp ] "|" [ fsp ] %s"last"
+head-char    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+
+; noun plural, verb s : ends=[C]y !capital => -1 +ies; a form's rules are
+; tried in order. A lemma rule goes the other way: from a form to its lemma
+rules-rule   = [ %s"lemma" fsp ] rule-target *( [ fsp ] "," [ fsp ]
+               rule-target ) [ fsp ] ":" [ [ fsp ] rule-test
+               *( fsp rule-test ) ] [ fsp ] "=>" [ fsp ] rule-step
+               *( fsp rule-step )
+
+; a category and one of its forms, with one space between them; "base" is
+; the lemma's own
+rule-target  = category SP form-name
+
+rule-test    = [ "!" ] ( %s"capital"
+                       / %s"ends=" rule-ends *( "|" rule-ends )
+                       / %s"in=" list-name
+                       / %s"flag=" flag *( "|" flag )
+                       / %s"listed=" form-name
+                       / %s"groups=" 1*DIGIT
+                       / %s"size" ( ">=" / ">" / "<" ) 1*DIGIT )
+
+; letters, and a class as [C]
+rule-ends    = 1*( letter / "[" class-name "]" )
+
+; keep, none, -N (drop N letters), +TEXT, +@ (the last letter again), =FORM
+; (the entry's listed FORM), as=FORM (FORM's rules)
+rule-step    = %s"keep" / %s"none" / "-" 1*DIGIT / "+@" / "+" letters
+             / "=" form-name / %s"as=" form-name
+
+letters      = 1*letter
+letter       = LCALPHA / %x80-D7FF / %xE000-10FFFF
+
+; ---- shared with desc's other formats --------------------------------------
+
+category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
+             / %s"adj" / %s"adv" / %s"det" / %s"prep" / %s"conj" / %s"wh"
+             / %s"filler" / %s"unit" / %s"particle" / %s"modal"
+flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
+             / %s"the" / %s"double" / %s"function" / %s"spelled"
+             / %s"aspirate"
+form-name    = 1*LCALPHA
+UCALPHA      = %x41-5A
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+line-end     = [ 1*WSP comment ] *WSP eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

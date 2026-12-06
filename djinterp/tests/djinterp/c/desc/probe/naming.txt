@@ -1,0 +1,16 @@
+push 5 onto todo
+call the stack todo
+push 3 onto todo
+what is on todo?
+push 4 onto tood
+is todo empty?
+call the stack
+call the stack top
+call 5 todo
+call it scratchpad
+push 1 onto todo
+push 1 onto scratchpad
+name the stack ToDo
+describe todo
+call the frobnicator box
+call the stack todo

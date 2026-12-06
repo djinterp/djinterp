@@ -1,0 +1,239 @@
+/*******************************************************************************
+* djinterp [cpp][desc]                                         desc_features.hpp
+*
+*   desc's features in C++: features<L>, a word's grammatical features in
+* language L, as narrow as L's word is (two octets for English) and checked at
+* compile time against what L has. desc_layout.hpp, generated from the data,
+* says which dimensions and values each language has; features<lang::english>
+* can be set to a number, a person, a tense or a verb form, and setting it to a
+* gender is a compile error, since English's words have none. What a value
+* means is the layout's: features<L> is only its bits, a value type, copied
+* freely.
+*
+*   From C++20 the same checks are concepts: language<L> (a type desc has a
+* layout for) and has_dimension_v<L, D>, which constrain features<L> and its
+* functions so that a misuse is refused where it is named.
+*
+* HOW TO USE
+* ----------
+*   features<lang::english> f;
+* f.set(dimension::number::pl).set(dimension::person::third);
+* f.get<dimension::number>() is dimension::number::pl; f.word() is the engine's
+* dj_desc_features (D_CFG_DESC_FEATURE_BITS wide), and
+* features<lang::english>(word) reads one back. a.agrees(b) is
+* d_desc_features_agree's, all fields at once.
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None. C++98 or later; concepts from C++20.
+*
+*
+* path:      /inc/djinterp/cpp/desc/desc_features.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
+*                                                            revised: 2026.11.26
+*******************************************************************************/
+
+#ifndef DJINTERP_DESC_FEATURES_HPP
+#define DJINTERP_DESC_FEATURES_HPP 1
+
+// djinterp
+#include "./desc_layout.hpp"  // language_traits, has_dimension, dimension
+
+
+NS_DJINTERP
+NS_DESC
+
+
+//==============================================================================
+// 1.  CONCEPTS (C++20)
+//==============================================================================
+
+#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+
+// 1.1
+// language, has_dimension_v
+//   concept and constant: a type desc has a layout for; and whether its
+// words say a dimension.
+template<typename L>
+concept language = requires
+{
+    typename language_traits<L>::storage;
+    language_traits<L>::fields;
+};
+
+template<typename L,
+         typename D>
+inline constexpr bool has_dimension_v = has_dimension<L, D>::value;
+
+    #define D_INTERNAL_DESC_LANGUAGE           language
+    #define D_INTERNAL_DESC_REQUIRES(_cond)    requires (_cond)
+#else
+    #define D_INTERNAL_DESC_LANGUAGE         typename
+    #define D_INTERNAL_DESC_REQUIRES(_cond)
+#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+
+
+//==============================================================================
+// 2.  FEATURES
+//==============================================================================
+
+// 2.1
+// features
+//   class: a word's features in a language: its traits' storage, two octets
+// for English. Setting or getting a dimension the language does not have is
+// a compile error.
+template<D_INTERNAL_DESC_LANGUAGE Language>
+class features
+{
+public:
+    typedef language_traits<Language>  traits;
+    typedef typename traits::storage   storage;
+    typedef ::dj_desc_features         word_type;  // the engine's
+
+    features() D_NOEXCEPT
+        : m_bits(0)
+    {}
+
+    // the engine's word, its bits outside the language's fields dropped
+    explicit features(
+        word_type _word
+    ) D_NOEXCEPT
+        : m_bits(static_cast<storage>(_word & traits::fields))
+    {}
+
+    // set
+    //   function: a dimension set to a value (dimension::number::pl); the
+    // dimension is the value's type's, and the language must have it.
+    template<typename Value>
+        D_INTERNAL_DESC_REQUIRES((has_dimension<
+            Language, typename dimension_of<Value>::type>::value))
+    features&
+    set(
+        Value _value
+    ) D_NOEXCEPT
+    {
+        typedef typename dimension_of<Value>::type dim;
+
+        D_STATIC_ASSERT((has_dimension<Language, dim>::value),
+                        "the language's words have no such dimension");
+
+        m_bits = static_cast<storage>(
+                     (static_cast<word_type>(m_bits) & ~dim::mask) |
+                     ((static_cast<word_type>(_value) << dim::shift) &
+                      dim::mask));
+
+        return *this;
+    }
+
+    // get, says
+    //   functions: a dimension's value (none when not said); and whether it
+    // says one.
+    template<typename Dimension>
+        D_INTERNAL_DESC_REQUIRES((has_dimension<Language, Dimension>::value))
+    typename Dimension::value
+    get() const D_NOEXCEPT
+    {
+        D_STATIC_ASSERT((has_dimension<Language, Dimension>::value),
+                        "the language's words have no such dimension");
+
+        return static_cast<typename Dimension::value>(
+                   (static_cast<word_type>(m_bits) & Dimension::mask) >>
+                   Dimension::shift);
+    }
+
+    template<typename Dimension>
+        D_INTERNAL_DESC_REQUIRES((has_dimension<Language, Dimension>::value))
+    bool
+    says() const D_NOEXCEPT
+    {
+        return (get<Dimension>() != Dimension::none);
+    }
+
+    // uses
+    //   function: whether the language's words use a value at all (English
+    // has number's sg and pl, not its dual): what set cannot check of a
+    // value known only at run time.
+    template<typename Value>
+    static bool
+    uses(
+        Value _value
+    ) D_NOEXCEPT
+    {
+        typedef typename dimension_of<Value>::type dim;
+
+        return has_dimension<Language, dim>::value &&
+               traits::uses(dim::id, static_cast<unsigned>(_value));
+    }
+
+    // agrees, merged
+    //   functions: whether every dimension both say is the same, every field
+    // at once (D_DESC_AGREE); and these features with the other's where
+    // these say nothing.
+    bool
+    agrees(
+        const features& _other
+    ) const D_NOEXCEPT
+    {
+        return D_DESC_AGREE(static_cast<word_type>(m_bits),
+                            static_cast<word_type>(_other.m_bits),
+                            traits::fields, traits::lo, traits::hi);
+    }
+
+    features
+    merged(
+        const features& _other
+    ) const D_NOEXCEPT
+    {
+        word_type out = m_bits;
+        word_type mask;
+        unsigned  d;
+
+        for (d = 0; d < D_DESC_DIMENSIONS; ++d)
+        {
+            mask = traits::dimension_bits(d);
+
+            if ( (mask != 0u) &&
+                 ((static_cast<word_type>(m_bits) & mask) == 0u) )
+            {
+                out |= static_cast<word_type>(_other.m_bits) & mask;
+            }
+        }
+
+        return features(out);
+    }
+
+    // word
+    //   function: the engine's word (dj_desc_features).
+    word_type word() const D_NOEXCEPT { return m_bits; }
+
+    bool
+    operator==(
+        const features& _other
+    ) const D_NOEXCEPT
+    {
+        return (m_bits == _other.m_bits);
+    }
+
+    bool
+    operator!=(
+        const features& _other
+    ) const D_NOEXCEPT
+    {
+        return (m_bits != _other.m_bits);
+    }
+
+private:
+    storage m_bits;
+};
+
+
+NS_END  // desc
+NS_END  // djinterp
+
+
+#endif  // DJINTERP_DESC_FEATURES_HPP

@@ -1,0 +1,2 @@
+language en English
+features number=sg,pl person=1,2,3 tense=pres,past verbform=part,ger

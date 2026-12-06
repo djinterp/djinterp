@@ -1,0 +1,60 @@
+# =============================================================================
+# djinterp [test]  -  build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
+#
+#   Test leaf for desc's C++ face (cpp/desc/*.hpp and
+# cpp/container/stack/min_stack_desc.hpp), a CTest test with its runner in
+# this directory:
+#     - desc_session_tests: the face (sessions, reports, terms, lexicons,
+#       styles, English's numbers), a receiver written in C++ and the C
+#       boundary it crosses, the stack spoken to through the face, line for
+#       line against the same conversations through C, and the C++
+#       hierarchy and typed views (DObject, DLanguage's hooks, features<L>,
+#       construction handles, sources).
+#   The face is header-only (recipe R1): the executable is the runner, the
+# sections, and the C units the face forwards to - desc's, the three
+# packs', the stack's, and the djinterp units desc uses (text_intern, the
+# arena and the memory it draws on, the UTF-8 decoder and encoder) - with
+# DTest's C face, which the sections use so that they build at every C++
+# level from C++98. The C suite's target is
+# c_desc_session_tests; this one keeps the plain name.
+#
+#
+# path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
+# author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+#                                                            revised: 2026.12.01
+# =============================================================================
+
+set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
+set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
+set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
+set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
+
+djinterp_add_test_executable(desc_session_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/desc_session_tests_runner.cpp"
+        "${_tests_dir}/desc_session_tests.cpp"
+        "${_tests_dir}/desc_session_tests_receiver.cpp"
+        "${_tests_dir}/desc_session_tests_min_stack.cpp"
+        "${_tests_dir}/desc_session_tests_object.cpp"
+        "${_desc}/desc_text.c"
+        "${_desc}/desc_term.c"
+        "${_desc}/desc_lexicon.c"
+        "${_desc}/desc_grammar.c"
+        "${_desc}/desc_read.c"
+        "${_desc}/desc_say.c"
+        "${_desc}/desc_session.c"
+        "${_desc}/desc_rules.c"
+        "${_desc}/desc_en.c"
+        "${_desc}/desc_en_data.c"
+        "${_stack}/min_stack.c"
+        "${_stack}/min_stack_desc.c"
+        "${_stack}/min_stack_desc_data.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/container/node/linked_node.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_intern.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/arena.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_source.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/memory/mem_common.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c"
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")

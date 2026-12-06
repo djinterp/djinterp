@@ -3,7 +3,7 @@
 *
 *   desc's describers of memory's types (desc's decisions 34, 68 and 82):
 * the arena, the pool, a memory source, a memory block and an allocation
-* tally (struct dj_mem_stats), each a struct dj_desc_type, so d_desc_say
+* tally (struct dj_mem_stats), each a struct dj_desc_type, so d_desc_units_say
 * writes it in prose and d_desc_facts as facts. They are desc's, written
 * with desc rather than by memory, in a library above both: memory includes
 * nothing of desc, and a program that describes none of these links none
@@ -22,7 +22,7 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_say(D_DESC_OF(dj_arena), &arena, ring, layers, 0, put, context)
+*   d_desc_units_say(D_DESC_OF(dj_arena), &arena, ring, layers, 0, put, context)
 * writes an arena in prose; d_desc_facts(D_DESC_OF(dj_pool), &pool, sink)
 * gives a pool's facts. A program linked against djinterp_c_desc_of can ask
 * d_desc_of_mem_agrees whether the library was built with its own memory
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 /*

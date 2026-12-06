@@ -1,0 +1,23 @@
+# what min_stack says in English besides what desc writes from terms: why it
+# will not do a thing. Every language the stack speaks gives these names.
+
+push-what    = Push what? Say a number: push 5.
+numbers-only = A stack of numbers takes numbers only.
+onto-only    = I push onto the stack, and nowhere else.
+from-top     = A stack pops from its top; say how many: pop 2 numbers.
+pop-numbers  = I pop numbers from the stack.
+pop-whole    = I pop a whole number of numbers, at least one.
+nothing      = There is nothing to pop.
+at-most      = I pop at most 64 at a time.
+one-stack    = I know one stack: say the stack.
+can-say      = I can say what is on top, how many numbers are on the stack, whether it is empty, and whether a number is on it.
+tell-me      = Tell me what to do with the stack, or ask me about it.
+call-what    = Call it what? Say a name: call the stack todo.
+known-word   = I know '%s' as a word already; call the stack something that is not one.
+now-only     = I can say only how the stack is now.
+once-now     = I do that once, now; say it without '%s'.
+none-done    = I did none of it.
+not-stack    = That is not for the stack, so I did none of it.
+too-few-then = By then the stack would hold too few for that, so I did none of it.
+name-alone   = I name the stack only when that is all you say, so I did none of it.
+at-most-do   = I do at most %s things at a time, so I did none of it.

@@ -1,0 +1,11 @@
+# min_stack's English constructions, beside the core grammar's: naming the
+# stack. "call the stack todo" makes todo a word, a name of the stack's, for
+# as long as the stack is called so; "name the stack todo" means the same, and
+# either says it back. A {=lemma} binds no slot; a name slot reads (name
+# X), X the name's sense (the stack), or a new word.
+S     cmd.call    : {=call.base} {OBJ} {NAMED}         => (command (clause call (obj $1) (as $2)))
+S     cmd.name    : {=name.base} {OBJ} {NAMED}         => (command (clause call (obj $1) (as $2)))
+CL    cl.called   : {SUBJ} {=call.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
+CL    cl.named    : {SUBJ} {=name.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
+NAMED named       : {name.new}                         => $1
+ITEM  i.name      : {name}                             => $1

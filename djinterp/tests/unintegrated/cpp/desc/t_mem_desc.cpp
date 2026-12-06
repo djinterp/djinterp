@@ -4,7 +4,7 @@
 *   The harness of the C++ face of desc's describers of memory's types
 * (cpp/desc/of/mem_desc.hpp), at every level from C++98: each type's units
 * are its C description and its name is its noun; describe() writes what
-* d_desc_say writes, over a real arena and pool; facts() reaches the field
+* d_desc_units_say writes, over a real arena and pool; facts() reaches the field
 * list; and the describers' unit lays memory's types out as this program
 * does. memory's headers use variadic macros, which C++98 has only as an
 * extension: build at C++98 with -Wno-variadic-macros beside
@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.01
 *******************************************************************************/
 
 // std
@@ -70,7 +70,7 @@ d_tests_count_fact(
 }
 
 // d_tests_said
-//   function: what d_desc_say writes of an object at a ring, as a string.
+//   function: what d_desc_units_say writes of an object at a ring, as a string.
 static std::string
 d_tests_said(
     const struct dj_desc_type* _type,
@@ -82,8 +82,8 @@ d_tests_said(
     struct dj_desc_buffer buffer;
 
     d_desc_buffer_init(&buffer, room, sizeof(room));
-    (void)d_desc_say(_type, _object, _ring, D_DESC_LAYERS_ALL, 0u,
-                     d_desc_put_buffer, &buffer);
+    (void)d_desc_units_say(_type, _object, _ring, D_DESC_LAYERS_ALL, 0u,
+                           d_desc_put_buffer, &buffer);
 
     return std::string(room);
 }
@@ -116,7 +116,7 @@ main()
     D_TESTS_CHECK(std::strcmp(type_name<dj_mem_source>::text(),
                               "memory source") == 0);
 
-    std::printf("  describe() is d_desc_say\n");
+    std::printf("  describe() is d_desc_units_say\n");
     D_TESTS_CHECK(d_arena_init_buffer(&arena, storage, sizeof(storage)) ==
                   D_MEM_OK);
     D_TESTS_CHECK(d_arena_allocate(&arena, 40u, 8u) != NULL);

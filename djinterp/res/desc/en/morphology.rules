@@ -1,0 +1,82 @@
+# English's regular forms: what a word's forms are when its entry lists none
+# (core.lex lists the irregular: hold past=held), and what lemma a form no
+# lexicon has would come from ("keepers": keeper). gen_desc.py makes these
+# tables; desc_rules.c applies them to any language's.
+#
+# class NAME = letters             a set of letters; !NAME, every letter not
+#                                  in NAME, and any letters after it too
+# list NAME = words                words, matched whole, case ignored
+# head CATEGORY = before "TEXT" | last
+#                                  of a lemma of more than one word, the word
+#                                  that inflects: the one before TEXT, else
+#                                  the last ("goal boxes", "points of view")
+#
+# CATEGORY FORM[, CATEGORY FORM] : CONDITION... => ACTION...
+#                                  a form's rule; a form's rules are tried in
+#                                  order, the first whose conditions all hold
+#                                  is the one used, and a form with none that
+#                                  holds has no such form
+# lemma CATEGORY FORM[, ...] : CONDITION... => ACTION...
+#                                  the same, the other way: from a form to
+#                                  the lemma it would come from
+#
+# conditions: ends=X|Y (letters, a class as [C]), !ends=..., in=LIST,
+# !in=LIST, size>N, size>=N, size<N (in letters), flag=NAME|NAME (the
+# entry's: invariant, double, ...), listed=FORM (the entry lists that form),
+# capital (the word begins with a capital letter), !capital, groups=N (the
+# runs of the class V the word holds: one, for one syllable)
+#
+# actions: keep (the word), none (no form), -N (drop its last N letters),
+# +TEXT (add TEXT), +@ (add its last letter again), =FORM (the entry's listed
+# FORM), as=FORM (FORM's rules)
+
+class V = a e i o u
+class C = !V
+class K = !V w x y
+
+list oes = hero potato tomato echo veto torpedo embargo volcano domino
+           mosquito
+list ves = leaf loaf thief wife knife life half wolf shelf calf self elf sheaf
+
+head noun = before " of " | last
+
+# ---- a noun's plural, and a verb's -s (keeps, boxes, parties, wolves,
+# analyses); a mass noun has none ("information")
+noun plural         : flag=mass                        => none
+noun plural         : flag=invariant|plural-only       => keep
+noun plural         : in=ves ends=fe                   => -2 +ves
+noun plural         : in=ves                           => -1 +ves
+noun plural         : ends=sis|xis                     => -2 +es
+noun plural, verb s : ends=s|x|z|ch|sh                 => +es
+verb s              : ends=[C]o                        => +es
+noun plural         : in=oes                           => +es
+noun plural, verb s : ends=[C]y !capital               => -1 +ies
+noun plural, verb s :                                  => +s
+
+# ---- a verb's past, and its participle where the entry lists no past
+# (panic: panicked)
+verb past           : ends=ic                          => +ked
+verb past           : ends=e                           => +d
+verb past           : ends=[C]y                        => -1 +ied
+verb past           : flag=double                      => +@ +ed
+verb past           : ends=[C][V][K] groups=1          => +@ +ed
+verb past           :                                  => +ed
+verb participle     : listed=past                      => =past
+verb participle     :                                  => as=past
+
+# ---- a verb's -ing
+verb ing            : ends=ic                          => +king
+verb ing            : ends=ie                          => -2 +ying
+verb ing            : size>2 ends=e !ends=ee|ye|oe     => -1 +ing
+verb ing            : flag=double                      => +@ +ing
+verb ing            : ends=[C][V][K] groups=1          => +@ +ing
+verb ing            :                                  => +ing
+
+# ---- the lemma an unknown plural or -s form would have
+lemma noun plural, verb s : size<3                          => none
+lemma noun plural, verb s : !ends=s                         => none
+lemma noun plural, verb s : ends=ss|us|is                   => none
+lemma noun plural, verb s : size>4 ends=ies                 => -3 +y
+lemma noun plural         : size>4 ends=ves                 => -3 +f
+lemma noun plural, verb s : ends=ches|shes|sses|xes|zes|oes => -2
+lemma noun plural, verb s :                                 => -1

@@ -1,0 +1,371 @@
+check_desc_abnf.py --selftest reads these cases. Each is a line
+    === SPEC ok|no: what it shows
+and the lines after it, up to the next such line: a text that matches the
+spec's first rule whole (ok), or does not (no). SPEC is the spec's short
+name: term, gram, lex, dims, language, rules, lists, msg. Lines before the
+first case, these, are not read.
+    A "no" that the reader takes even so is marked [reader takes it]: the
+spec is stricter there on purpose, and the spec's banner says so. An "ok"
+that the reader refuses for a limit it counts, which ABNF does not, is
+marked [a limit]. tests/djinterp/c/desc/probe/abnf_differential.py holds
+the readers to these.
+
+=== term ok: a symbol
+push
+=== term ok: a clause, nested
+(clause push (obj (np number (num 5))) (onto (np stack (det the))))
+=== term ok: white space and lines around and inside
+  (statement
+     (clause be (subj (np stack)) (comp (adj empty))) )
+=== term ok: an empty list
+()
+=== term ok: slots, a splice, the highest slot
+(clause $1 (obj $2) $3... $12)
+=== term ok: numbers: whole, decimal, negative, U+2212's minus
+(sum 5 2.5 -3 −7)
+=== term ok: a text, with an escaped quote and backslash
+(say "she said \"hi\" \\ then left")
+=== term ok: a new word, marked *
+(np frobnicate*)
+=== term ok: symbols with marks: how-many, a lone -, -x
+(det how-many - -x)
+=== term no: an unclosed list
+(clause push
+=== term no: two terms, not one
+push pop
+=== term no: slot 0
+(clause $0)
+=== term no: slot 13, past D_CFG_DESC_SLOTS
+(clause $13)
+=== term no: a splice with two dots
+(clause $1..)
+=== term no: a number run into a word
+(num 5x)
+=== term no: a symbol that starts with $
+(clause $x)
+=== term no: an unended text
+(say "hi)
+=== term no: items run together [reader takes it]
+(a(b))
+=== term ok: a list of 65 items [a limit]
+(a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a)
+=== term ok: a list of 64 items
+(a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a)
+=== term ok: a number of 19 digits [a limit]
+(n 1234567890123456789)
+
+=== gram ok: one construction
+S st                : {CL}                       => (statement $1)
+=== gram ok: a header with each attribute, in order
+S x terse read rank=-2 cost=1 : a => (b)
+=== gram ok: tone say rank
+NP x.y-z elegant say rank=10 : {noun} => (np $1)
+=== gram ok: comments, blank lines, an indented comment
+# a comment
+
+   # an indented one
+S st : {CL} => (statement $1)
+=== gram ok: a construction folded over lines, with a skipped line between
+S cmd.long : {IMPS}
+    # a comment the reader skips
+    if {CL} => (command
+        (if $2 $1))
+=== gram ok: the colon on the next line
+S st
+    : {CL} => (statement $1)
+=== gram ok: every slot kind
+CL x : {noun.new.pl} {verb@1} {=be.past@1} {WHO.3.sg} {many ARG} {list ITEM and} {list1 ITEM or} {join CL ;} => (clause $2 (subj $1) $3 $4... $5 $6 $7)
+=== gram ok: alternatives, agreement, optional words, quoted words, marks
+Q x : {could|would|can|will} you [please] {is|are@1} "no one" , ; ? : {SUBJ} => (question $1)
+=== gram ok: alternatives of runs of words, and nested optional words
+S x : { do not | never } [ the [very] ] {CL} => (statement $1)
+=== gram ok: a lemma slot inside optional words
+S x : [{=please}] {IMP} => (command $1)
+=== gram ok: a meaning with text, a number and a new word
+S x : {CL} => (statement $1 (say "a \"b\"") (n -2.5) frob*)
+=== gram no: no meaning
+S st : {CL}
+=== gram no: no colon
+S st {CL} => (statement $1)
+=== gram no: a category in lower case
+s st : {CL} => (statement $1)
+=== gram no: a name in upper case
+S ST : {CL} => (statement $1)
+=== gram no: an attribute the reader does not know
+S st fast : {CL} => (statement $1)
+=== gram no: attributes out of order [reader takes it]
+S st cost=1 read : {CL} => (statement $1)
+=== gram no: a slot left out by [ ]
+S x : [the {CL}] => (statement $1)
+=== gram no: a slot that takes nothing the reader has
+S x : {thing} => (statement $1)
+=== gram no: a lemma slot with no lemma
+S x : {=} => (statement $1)
+=== gram no: agreement with three forms
+S x : {am|is|are@1} => (statement $1)
+=== gram no: agreement with no slot
+S x : {is|are@} => (statement $1)
+=== gram no: many with nothing to take
+S x : {many} => (statement $1)
+=== gram no: a list with no joining word
+S x : {list ITEM} => (statement $1)
+=== gram no: a space inside a single slot
+S x : { CL } => (statement $1)
+=== gram no: an unclosed brace
+S x : {CL => (statement $1)
+=== gram no: an = in a pattern's word, which could make a false => [reader takes it]
+S x : a=b {CL} => (statement $1)
+=== gram ok: a comment after a construction (L50 B)
+S st : {CL} => (statement $1) # a note
+=== gram ok: a comment after each line of a folded construction, the header's too
+S st	# the header
+    : {CL}	# the pattern
+    => (statement $1) # the meaning
+=== gram ok: a # in quotes is not a comment: a pattern's word, a meaning's text
+S x : "#1" {CL} => (statement $1 (say "a \" # b")) # a note
+=== gram ok: a pattern's quoted word has no escapes, so its backslash is its own
+S x : "a\" {CL} => (statement $1) # a note
+=== gram ok: a # inside a word or a symbol, with no white space before it
+S x : C# {CL} => (statement $1 a#b)
+=== gram ok: a comment that would be a symbol, after the meaning
+S x : a => b #c
+=== gram no: a comment with no white space before it
+S st : {CL} => (statement $1)# no
+=== gram no: a # after white space in a list ends it: the list is left open
+S x : a => (b #c)
+=== gram no: a # after white space in an alternative ends it: the brace is left open
+S x : {a | #b} => (statement)
+=== gram no: an alternative that begins with #, no space before it [reader takes it]
+S x : {#a|b} => (statement)
+=== gram no: a symbol that begins with #, no space before it [reader takes it]
+S x : a => (#b)
+=== gram no: an indented construction after a comment, which the comment would swallow
+# a comment
+    S st : {CL} => (statement $1)
+=== gram no: an indented construction after a blank line
+S x : a => (b)
+
+    S st : {CL} => (statement $1)
+=== gram no: a meaning that is not a term
+S st : {CL} => (statement $1
+=== gram no: a meaning naming slot 0
+S st : {CL} => (statement $0)
+=== gram no: items run together in a meaning [reader takes it]
+S st : {CL} => (statement(and $1))
+=== gram no: a pattern with nothing in it
+S st : => (statement)
+=== gram no: a tab before the header's colon
+S st	: {CL} => (statement $1)
+=== gram no: an unended quote in a pattern
+S st : "no one {CL} => (statement $1)
+=== gram no: a bracket closed by a brace
+S st : [the} {CL} => (statement $1)
+=== gram ok: thirteen slots [a limit]
+S x : {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} => (x $1)
+=== gram ok: a line of more than 1,023 octets [a limit]
+S x : word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word => (x)
+
+=== lex ok: a domain, entries, comments
+# a comment
+@domain core
+det a function
+pronoun I 1.sg acc=me function
+noun person plural=people gloss="a human being"   # a comment
+verb hold past=held
+=== lex ok: a quoted lemma of six words
+pronoun "one two three four five six" 3.sg acc=x function
+=== lex ok: every key
+noun x sense=y gloss="z z" domain=a.b class=2 rank=10 mass an a the
+=== lex ok: a # inside a word and inside quotes
+noun C# gloss="the # mark"
+=== lex ok: an entry with no fields; white space at the ends
+   noun stack
+=== lex ok: a dotted domain
+@domain container.stack
+=== lex no: a category the reader does not know
+nonn person
+=== lex no: a category with no word
+noun
+=== lex no: a quoted lemma of seven words
+pronoun "one two three four five six seven" 3.sg
+=== lex no: an unended quote
+noun x gloss="unended
+=== lex no: @domain with no name
+@domain
+=== lex no: @domain with two names
+@domain core extra
+=== lex no: a lemma that starts a comment
+noun #x
+=== lex no: a key with a space after its =
+verb hold past= held
+=== lex no: rank= with a sign
+noun x rank=-1
+=== lex no: class= that is not a number
+noun x class=two
+=== lex ok: a form whose key starts as a key's does (s, beside sense)
+verb x s=xes past=xed
+=== lex ok: sixty-five fields [a limit]
+noun x mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass
+=== lex ok: sixty-four fields
+noun x mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass mass
+=== lex ok: class=256, past what a class holds [a limit]
+noun x class=256
+=== lex no: a quote that opens inside a word [reader takes it]
+noun x gloss=a"b c"
+=== lex no: a domain that is not a dotted name [reader takes it]
+@domain Core!
+
+=== dims ok: the registry's shape
+# a comment
+dimension number   rank=1 : 1=sg 2=pl 3=du/dual
+dimension case     rank=7 : 1=nom 2=acc   # a comment
+=== dims ok: values carried onto the next line, a comment between
+dimension person rank=2 :
+# a comment the reader skips
+    1=1/first 2=2/second
+    3=3/third
+=== dims ok: no space before the colon
+dimension shape rank=8: 1=elided
+=== dims no: no space after the colon [reader takes it]
+dimension shape rank=8 :1=elided
+=== dims no: no rank
+dimension number : 1=sg
+=== dims no: a value with no code
+dimension number rank=1 : sg
+=== dims no: a value name in upper case
+dimension number rank=1 : 1=SG
+=== dims no: no values [reader takes it]
+dimension number rank=1 :
+=== dims no: a line that carries on nothing before it
+    1=sg
+
+=== language ok: the English pack's lines
+language en English
+order        svo
+adjectives   before
+adpositions  after
+articles     yes
+serial-comma no
+group        ","
+decimal      "."
+number-flags hyphens
+features number=sg,pl person=1,2,3 tense=pres,past verbform=part,ger
+         case=nom,acc
+form noun 0 -          sg
+form verb 3 participle part.past
+form aux  7 were       past.pl
+ordinals     st nd rd th
+space-before ""
+space        " "
+hook article      d_internal_desc_en_article
+=== language ok: a region subtag; a name of two words; a quoted escape
+language en-GB British English
+group "\"" # a comment
+=== language no: an order the generator has no C name for
+order xyz
+=== language no: articles that are neither yes nor no
+articles maybe
+=== language no: a form with three parts
+form noun 0 sg
+=== language no: a form of a category the engine does not have
+form thing 0 - sg
+=== language no: a hook the generator does not know
+hook inflection d_x
+=== language no: a hook whose function is not a C name
+hook article 9x
+=== language no: a key the generator does not know
+alphabet latin
+=== language no: features with no values
+features number=
+=== language no: a word on a profile line after its value
+order svo sov
+=== language no: a quote and a word with no space between [reader takes it]
+ordinals "st"nd
+=== language no: a word and a quote with no space between
+ordinals st"nd"
+
+=== rules ok: classes, lists, heads, rules, a lemma rule
+class V = a e i o u
+class C = !V
+class K = !V w x y
+list oes = hero potato
+           tomato
+head noun = before " of " | last
+noun plural         : flag=mass                        => none
+noun plural, verb s : ends=s|x|z|ch|sh                 => +es
+verb past           : ends=[C][V][K] groups=1          => +@ +ed
+verb ing            : size>2 ends=e !ends=ee|ye|oe     => -1 +ing
+verb participle     : listed=past                      => =past
+verb participle     :                                  => as=past
+lemma noun plural, verb s : size<3                     => none
+lemma noun plural   : in=oes !capital size>=4          => -2
+=== rules ok: a rule with no space around : or =>
+verb s :=> keep
+=== rules no: a rule with nothing to do
+verb past : ends=e =>
+=== rules no: a condition the generator does not know
+verb past : rhymes=e => +d
+=== rules no: size with no number
+verb past : size>x => +d
+=== rules no: groups= that is not a number
+class V = a e i o u
+verb past : groups=one => +d
+=== rules no: two spaces between a category and its form
+verb  past : ends=e => +d
+=== rules no: a target with no form
+verb : ends=e => +d
+=== rules no: a class of two letters' name
+class VV = a e
+=== rules no: a head with no quoted text
+head noun = before of | last
+=== rules no: an action the generator does not know
+verb past : ends=e => +d twice
+=== rules no: a negated class after letters [reader takes it]
+class V = a e i o u
+class K = w x y !V
+=== rules no: a class in ends= that is not closed
+class C = b c d
+verb past : ends=[C => +d
+=== rules no: + with nothing after it [reader takes it]
+verb past : ends=e => +
+
+=== lists ok: lists of words, carried onto more lines, quoted words
+units          zero one two
+               three four
+an-prefixes hour "honest"   # a comment
+=== lists ok: a quoted word with an escape
+marks "a \"b\" c"
+=== lists no: a list with no words [reader takes it]
+units
+=== lists no: a name in upper case [reader takes it]
+Units zero one
+=== lists no: an unended quote
+units "zero
+=== lists no: a quote inside a word
+units ze"ro
+
+=== msg ok: plain and quoted sentences
+unknown-word = I don't know the word '%s'.
+expected     = ": I expected "
+question     = ?
+did-you-mean = "Did you mean: "   # a comment
+=== msg ok: a sentence carried onto the next line
+can-say      = I can say what is on top,
+               and whether it is empty.
+=== msg ok: a # inside a word, and an empty sentence
+tag = C# and F#
+empty =
+=== msg ok: no space around the =
+key=text
+=== msg ok: a quoted sentence with an escaped quote
+said = "she said \"no\"" # a comment
+=== msg ok: a quoted sentence with one escaped quote, then a comment
+said = "a \" b" # a comment
+=== msg no: a key in upper case
+Unknown-word = x
+=== msg no: no =
+unknown-word x
+=== msg no: a quoted sentence with more after it
+said = "a" b
+=== msg no: a quote in an unquoted sentence [reader takes it]
+said = she said "no"

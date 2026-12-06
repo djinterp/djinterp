@@ -1,0 +1,24 @@
+# English's indefinite article: "an" before a vowel's sound, "a" before a
+# consonant's, which its spelling mostly shows and these tables the rest.
+# desc_en.c reads them (d_desc_en_article): an entry's an or a flag first;
+# then a number, by the word it is said starting with; then a word said letter
+# by letter, by its first letter's name; then these prefixes; then the first
+# letter. Prefixes are matched case ignored.
+
+# said starting with a vowel's sound, though spelled with a consonant
+an-prefixes hour honest honor honour heir
+
+# said starting with a consonant's sound, though spelled with a vowel
+a-prefixes unic unif unio uniq unit univ unil unis unia unix unan use usu usur
+           ute uti uto ura ure uri uro uvu ubi uku eu ewe one once
+
+# the letters whose names start with a vowel's sound: an SQL, an HTML, an x
+spelled-an a e f h i l m n o r s x
+
+# a number is said as its leading group of three, and that as its first word:
+# an 11 and an 18,000 ("eleven", "eighteen"), an 8 and an 800 ("eight")
+digits-an-groups 11 18
+digits-an-leads  8
+
+# the vowels whose letter starts a word said with one
+vowels a e i o u

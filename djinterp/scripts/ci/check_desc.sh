@@ -1,0 +1,94 @@
+#!/bin/sh
+# check_desc.sh DJINTERP [WORK] [PROTOTYPE]: every gate desc is held to,
+# on a fresh copy of a djinterp checkout with desc's tree (the tree this
+# script is in) laid over it; one line per gate. With PROTOTYPE, the folder
+# that holds the prototype's baseline/ and oracle/, it also checks that the
+# engine reads as prototype B did, but for the changes meant.
+D=${1:?usage: check_desc.sh DJINTERP [WORK] [PROTOTYPE]}
+W=${2:-/tmp/desc-gates}
+X=${3:-}
+[ -n "$X" ] && X=$(cd "$X" && pwd)
+P=$(cd "$(dirname "$0")/../.." && pwd)
+H="$P/tests/djinterp/c/desc/probe"
+E="$P/tests/djinterp/c/desc/example"
+rm -rf "$W" && mkdir -p "$W/new" "$W/old" "$W/out"
+cp -a "$D/." "$W/new/" && cp -a "$P/." "$W/new/"
+[ -n "$X" ] && cp -a "$D/." "$W/old/" && cp -a "$X/baseline/." "$W/old/"
+N="$W/new"
+cd "$W/out"
+say() { printf '%-28s %s\n' "$1" "$2"; }
+
+say "generator up to date" "$(cd "$N" && python3 -I scripts/gen_desc.py --check > /dev/null && echo pass || echo FAIL)"
+say "generator self-test" "$(cd "$N" && python3 -I scripts/gen_desc.py --selftest | tail -1)"
+say "ABNF specs" "$(cd "$N" && python3 -I scripts/ci/check_desc_abnf.py | tail -1)"
+say "ABNF self-test" "$(cd "$N" && python3 -I scripts/ci/check_desc_abnf.py --selftest | tail -1)"
+say "ABNF readers" "$(python3 -I "$H/abnf_differential.py" "$N" | tail -1)"
+
+for cc in gcc clang; do for std in c99 c11 c17 c2x; do
+    rm -f desc_session_tests desc_talk
+    w=$("$H/build.sh" "$N" $cc $std g++ c++17 2>&1 | grep -cE "warning|error")
+    r=$(./desc_session_tests 2>&1 | grep -E "checks:" | tr -s ' ')
+    t=$(./desc_talk < "$H/english.txt" | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)
+    say "C $cc $std" "warnings $w;$r; transcript $t"
+done; done
+
+"$H/cxx_ladder.sh" "$N" | while read -r l; do say "C++" "$l"; done
+
+mkdir -p asan && cd asan
+w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" 2>&1 | grep -cE "warning|error")
+say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
+cd ..
+
+# the feature word 64 bits wide (L10 A): a build and its tests; and the knob
+# refused narrower than a built language, or of another width
+mkdir -p w64 && cd w64
+w=$("$H/build.sh" "$N" gcc c99 g++ c++98 "-DD_CFG_DESC_FEATURE_BITS=64" 2>&1 | grep -cE "warning|error")
+w2=$("$H/build.sh" "$N" clang c99 clang++ c++98 "-DD_CFG_DESC_FEATURE_BITS=64" 2>&1 | grep -cE "warning|error")
+say "feature word 64 bits" "warnings $w and $w2 (gcc, clang); C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
+cd ..
+printf '#include "djinterp/c/desc/desc_session.h"\nint main(void) { return (int)sizeof(dj_desc_features); }\n' > width.c
+k=""; for b in 32 64 16 48; do gcc -std=c99 -fsyntax-only -I"$N/inc" -DD_CFG_DESC_FEATURE_BITS=$b width.c 2>/dev/null && k="$k $b:builds" || k="$k $b:refused"; done
+say "feature word knob" "$k"
+
+# a small reading budget, which djinterp's arena holds the reading to (its
+# max_bytes): a sentence past it stops with D_DESC_BUDGET, and the next
+# reads (the other tests, whose sentences need more, are not counted here)
+mkdir -p budget && cd budget
+w=$("$H/build.sh" "$N" gcc c99 g++ c++98 "-DD_CFG_DESC_BUDGET=262144" 2>&1 | grep -cE "warning|error")
+say "budget 256 KiB" "warnings $w; $(./desc_session_tests 2>&1 | grep -m1 -oE '\[(PASS|FAIL)\] a reading past its budget[a-z ,]*')"
+cd ..
+
+# the minimum working example: built by gcc and clang, its transcript as meant
+mkdir -p mwe && cd mwe
+w=$("$E/build.sh" "$N" gcc c99 2>&1 | grep -cE "warning|error")
+t1=$(./tally < "$E/tally.txt" 2>&1 | cmp -s - "$E/tally.expected" && echo same || echo DIFFERS)
+w2=$("$E/build.sh" "$N" clang c99 2>&1 | grep -cE "warning|error")
+t2=$(./tally < "$E/tally.txt" 2>&1 | cmp -s - "$E/tally.expected" && echo same || echo DIFFERS)
+say "example (tally)" "warnings $w and $w2 (gcc, clang); transcript $t1 and $t2"
+cd ..
+
+f=0; for u in $("$H/units.sh" "$N" own); do
+    gcc -std=c99 -pedantic -Wall -Wextra -Werror -DD_CFG_DESC_ENGLISH=0 -I"$N/inc" -c "$u" -o off.o 2>/dev/null || f=$((f+1)); done
+say "English switched off" "$f units fail"
+
+say "negative compiles" "$("$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" g++ c++98 c++20 > neg_g.txt && "$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" clang++ c++98 c++20 > neg_c.txt && echo "all as meant ($(cat neg_g.txt neg_c.txt | wc -l) builds)" || echo WRONG)"
+
+U=$(cd "$P" && find inc src -type f \( -name "*.h" -o -name "*.c" -o -name "*.hpp" -o -name "*.cpp" \) | sort | tr '\n' ' ')
+say "ladder (C and C++)" "$(cd "$N" && python3 scripts/ci/ladder.py --lang both --jobs 8 $U 2>&1 | tail -1)"
+F=$(cd "$P" && find inc src tests build -type f \( -name "*.h" -o -name "*.c" -o -name "*.hpp" -o -name "*.cpp" \) | sort | tr '\n' ' ')
+say "check_style" "$(cd "$N" && python3 scripts/ci/check_style.py $F 2>&1 | tail -1)"
+say "check_style warnings" "$(cd "$N" && python3 scripts/ci/check_style.py $F 2>&1 | grep -E '^ +T ' | sed -E 's/.*(W [0-9]+).*(F [0-9]+).*/\1 (lines over 80), \2 (functions over 100 lines)/')"
+say "check_stdint_includes" "$(cd "$N" && python3 scripts/ci/check_stdint_includes.py $F 2>&1 | tail -1)"
+A=$(cd "$P" && find . -type f | sed 's|^\./||' | sort | tr '\n' ' ')
+say "file kinds" "$(cd "$N" && python3 scripts/ci/check_file_kinds.py $A 2>&1 | tail -1)"
+(cd "$P/.." && rm -f "$W/desc_tree.zip" && zip -qr "$W/desc_tree.zip" "$(basename "$P")")
+say "lane names" "$(cd "$D" && python3 scripts/ci/check_lane_names.py --zip "$W/desc_tree.zip" 2>&1 | tail -1)"
+
+mkdir -p cmb && cd cmb
+cmake -G Ninja -DBUILD_TESTING=ON "$N/build/cmake/config" > cfg.log 2>&1 && ninja djinterp_tests_desc > build.log 2>&1
+say "CMake + CTest" "$(ctest -R desc 2>&1 | grep 'tests passed')"
+cd ..
+
+if [ -n "$X" ]; then
+    "$X/oracle/check.sh" "$W/old" "$N" | while read -r l; do say "equivalence" "$l"; done
+fi

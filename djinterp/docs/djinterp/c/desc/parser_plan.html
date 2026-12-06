@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>desc: bringing in djinterp parse and parsegen, and the parser to build</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">desc: bringing in djinterp parse and parsegen, and the
+parser to build</h1>
+</header>
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); owner rulings marked RULED
+date: 2026-11-30
+rulings:
+  - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
+  - &quot;RULED 2026-11-28: parse and parsegen will be backported later&quot;
+  - &quot;RULED 2026-11-28: LR/LALR parsers will be added to parsegen&quot;
+  - &quot;RULED 2026-11-30: the LR generator is written in C99, in parsegen&quot;
+  - &quot;RULED 2026-11-30: the core grammar has no LALR(1) conflicts except at points it declares&quot;
+  - &quot;RULED 2026-11-30, 13:03 (decisions.html): L17 A IELR(1) for the conflict reports; L18 A RNGLR; L19 A a gate on reading time; L20 A (calc TREE); L21 A scoped senses; L22 A tolerant readings say what they understood; L23 A glosses in the lexicon&#39;s own words, a gate; L48 B readers as strict as the specs; L49 A readers made from the specs&quot;
+  - &quot;RULED 2026-11-30, 15:32 (decisions.html): L10 A the feature word&#39;s width is a knob only, D_CFG_DESC_FEATURE_BITS (32 or 64); L61 A desc&#39;s settings in three layers (knobs, a djin, machines), with types and widths knobs only, for now. Every decision is ruled.&quot;</code></pre>
+<p>This is the plan from the 2026-11-27 and 2026-11-28 discussions, with
+the owner's rulings folded in (three of 2026-11-28, and those of
+2026-11-30 on <code>decisions.html</code>, L4 to L61; every one is
+ruled). Where the text below still says "decide" for a point now ruled,
+the ruling is in the frontmatter and on <code>decisions.html</code>.
+Step 1 is built (2026-11-30, provisional); nothing else is. Where it
+says "decide", the decision is the owner's.</p>
+<h2 id="1-where-things-stand">1. Where things stand</h2>
+<ul>
+<li><strong>desc uses none of djinterp parse.</strong> It has its own
+tokenizer (<code>desc_text.c</code>) and grammar compiler
+(<code>desc_grammar.c</code>). Its reader (<code>desc_read.c</code>) is
+a memoized top-down search over constructions, with costs and
+agreement.</li>
+<li><strong>parse's C99 half</strong> has:
+<ul>
+<li>the substrate: machine, program (12-byte instructions, hashed and
+transportable), charset (256 bits), pool, diagnostics with spans, and
+the growth policy;</li>
+<li>the lexers in <code>lex/</code>, with Unicode tables and
+dialects;</li>
+<li>expression core v2 (<code>parse/expr/</code>): a precedence and
+mixfix parser over a pulled token source, with a sub-parse mode.</li>
+</ul></li>
+<li><strong>parsegen's C99 half</strong> has the notation-neutral
+grammar (a node arena, with ordered and unordered choice as separate
+kinds, bounded repeats, and node kinds from 64 up for users) and its
+analysis (nullable, FIRST sets as 256-bit charsets, left recursion as a
+fact, reachability, productivity). It also has the registry, whose
+stages declare <code>provides</code>, <code>needs</code> and
+<code>rejects</code> masks, with user feature bits from 48 up. It has no
+family in C that can run a grammar.</li>
+<li><strong>vparse's library</strong> (PEG, gen, notation, EBNF, LR,
+corpus, session) is C++11 and up. LR tables there are supplied by hand,
+not generated. vparse is out of scope for now (RULED).</li>
+</ul>
+<h2 id="2-using-parse-now">2. Using parse now</h2>
+<p>What desc needs from parse and parsegen is already C99. The backport
+(RULED, later) does not block any of it.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Use</th>
+<th>Work</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>diagnostic.h</code></td>
+<td>desc's load and read errors go to <code>d_parse_diag_sink</code>,
+with spans and a desc domain of codes. djinterp's error space
+(<code>derror.h</code>) is being built elsewhere: coordinate with
+it.</td>
+<td>small</td>
+</tr>
+<tr class="even">
+<td>UTF-8</td>
+<td><strong>done 2026-12-01</strong>: desc's own decoding is gone. Every
+character is read by <code>parse/source</code>'s
+<code>d_source_utf8_decode</code>, the decoder
+<code>lex_unicode.h</code> names as phase 1's, and written by
+<code>d_text_emoji_utf8_encode</code>. One UTF-8 unit for all of
+djinterp (decode, encode, length, step back), in place of the three
+places these are now, is a request to djinterp</td>
+<td>done</td>
+</tr>
+<tr class="odd">
+<td><code>memory/arena.h</code></td>
+<td><strong>done 2026-12-01</strong>: every desc arena is djinterp's, a
+reading's bounded by <code>D_CFG_DESC_BUDGET</code> as its
+<code>max_bytes</code></td>
+<td>done</td>
+</tr>
+<tr class="even">
+<td><code>program.h</code> digests</td>
+<td>the cache key for compiled grammars and LR tables</td>
+<td>small</td>
+</tr>
+<tr class="odd">
+<td>ABNF specs</td>
+<td><strong>built 2026-11-30</strong>:
+<code>res/abnf/desc/desc_{term,gram,lex,dims,language,rules,lists,msg}.abnf</code>,
+making the formats in the bindings guide (<code>bindings.html</code>)
+normative. <code>parse_abnf.h</code> declares an ABNF reader but has no
+implementation, so <code>scripts/ci/check_desc_abnf.py</code> reads and
+matches them for now</td>
+<td>the readers come from parsegen once it has a C family</td>
+</tr>
+<tr class="even">
+<td>a word dialect for <code>lex_scan</code></td>
+<td>words with apostrophes and hyphens, quoted text, digit grouping by
+locale</td>
+<td>moderate</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-parsegen-needs">3. What parsegen needs</h2>
+<ol type="1">
+<li><p><strong>A desc frontend.</strong> It turns constructions into the
+neutral grammar. Slots, lemma slots, agreement and lists become user
+node kinds (64 and up), and a meaning rides on an <code>ACTION</code>
+node as a pool payload.</p></li>
+<li><p><strong>New capability bits:</strong></p>
+<ul>
+<li><code>TOKEN_LATTICE</code>: a position can have several analyses,
+and one word can span several tokens;</li>
+<li><code>WEIGHTED</code>: costs;</li>
+<li><code>AGREEMENT</code>.</li>
+</ul>
+<p>The first two are worth core bits, because other parsers need them;
+agreement can use the user range.</p></li>
+<li><p><strong>Terminal ids under 256, so FIRST sets and LALR lookahead
+sets stay charsets.</strong> The core needs about 125: the slot classes,
+the 74 literal words of <code>core.gram</code>, and punctuation. Packs
+(§6) can pass 256, so a wider set type in parsegen is a real
+need.</p></li>
+<li><p><strong>An LR table generator: LR(0), SLR(1) and LALR(1) (RULED),
+plus canonical or minimal LR(1) for reporting conflicts.</strong>
+Merging states in LALR can make reduce/reduce conflicts the grammar
+itself doesn't have. It is written in C99, in parsegen's C half, where
+its inputs already are (RULED 2026-11-30).</p></li>
+<li><p><strong>A GLR driver over those tables</strong> (§4).</p></li>
+</ol>
+<h2 id="4-the-parser-glr-on-lalr1-tables">4. The parser: GLR on LALR(1)
+tables</h2>
+<p>LALR(1) alone can't read desc's grammar:</p>
+<ul>
+<li>A token is often several things at once: "test" is a noun and a
+verb, and "that" is three things.</li>
+<li>The grammar is allowed real ambiguity, so that ambiguity can be
+found and refused.</li>
+</ul>
+<p>GLR (Tomita) runs on the same tables. Where a table cell holds more
+than one action, it forks onto a graph-structured stack. It was made for
+natural language and speech lattices, and on a grammar that is
+deterministic almost everywhere it runs close to plain LR.</p>
+<p>How desc's grammar maps onto it:</p>
+<ul>
+<li><strong>Desugar constructions to plain BNF first.</strong> Each
+<code>[the]</code> and <code>{a|b}</code> becomes extra productions.
+Each <code>{list X and}</code>, <code>{many X}</code> and
+<code>{join X ;}</code> becomes a left-recursive helper rule. Meaning,
+agreement and cost become attributes of the production. desc's compiler
+can then stop refusing left recursion.</li>
+<li><strong>Terminals are classes of tokens, not words.</strong>
+Examples are <code>verb.past</code>, <code>noun.new.pl</code> and
+<code>{=be}</code>, plus the literal words. A token is shifted once for
+each class it is in. The tables depend only on the grammar, so new words
+never rebuild them; only new constructions do.</li>
+<li><strong>Agreement happens at reduce.</strong> The SWAR
+<code>AGREE</code> runs over the children's feature words; stack nodes
+carry the language's dense feature word, whose width is the build's
+(<code>D_CFG_DESC_FEATURE_BITS</code>, 32 or 64; RULED L10 A).</li>
+<li><strong>Costs are weights in a semiring, over a shared packed parse
+forest (Goodman).</strong> The same forest gives:
+<ul>
+<li>recognition, in the Boolean semiring;</li>
+<li>the best reading, with min-plus over costs;</li>
+<li>how many readings there are, with the counting semiring, so
+ambiguity is a number;</li>
+<li>the next best readings, by lazy k-best (Huang and Chiang).</li>
+</ul></li>
+<li><strong>Fillers are lattice edges that may be skipped, at a
+cost.</strong> "please" no longer needs a second pass, and S and Q are
+both start symbols, so today's four tries become one.</li>
+<li><strong>Sub-parsers join through the lattice.</strong> Multi-word
+lexemes, spelled numbers ("twenty-one", "1,234"), quoted text, live
+names and <code>expr</code> expressions (§5) each become an edge
+spanning tokens i to j, made before GLR runs.</li>
+<li><strong>Use a GLR variant that handles empty rules
+correctly</strong>, such as Scott and Johnstone's RNGLR. The desugaring
+makes many empty productions, and plain Tomita mishandles some of them.
+Decide which variant.</li>
+<li><strong>"I expected ..." is exact.</strong> It is the union of the
+action rows of the stack tops still alive at the furthest position.</li>
+</ul>
+<p>Conflicts become the main diagnostic:</p>
+<ul>
+<li>An LR(1) conflict marks exactly where the grammar is not
+deterministic with one word of lookahead. A grammar with no conflicts is
+provably unambiguous.</li>
+<li>Make a counterexample sentence for each conflict, as Bison's
+<code>-Wcounterexamples</code> does. The report then reads "'push the
+number on top onto the stack' reads two ways here", not "state 212,
+shift/reduce".</li>
+<li>A grammar declares the conflicts it expects
+(<code>%expect</code>-style). The core grammar has none except at the
+points it declares (RULED 2026-11-30): an undeclared conflict fails a
+gate, with its counterexample sentence.</li>
+<li>Run the generator over <code>core.gram</code> as a diagnostic before
+swapping any parser. It will say where the core is not deterministic
+today: probably phrase attachment, "that", and relative clauses.</li>
+</ul>
+<p>The swap is gated: the GLR reader MUST give the same meaning as
+today's reader for every corpus sentence
+(<code>tests/djinterp/c/desc/probe/corpus.txt</code>, 328 lines),
+checked like the morphology oracle.</p>
+<h2 id="5-the-expression-subframework-parseexpr">5. The expression
+subframework (<code>parse/expr</code>)</h2>
+<p><code>expr</code> is C99 and unaffected by the backport. desc hands
+it numeric expressions: "push 2 plus 3", "pop until the top is greater
+than 5", "5 seconds".</p>
+<p>Already there:</p>
+<ul>
+<li>tokens come from a pull source, told whether it stands in operand or
+operator position;</li>
+<li>exact numbers can be leaves through an atom table;</li>
+<li>it can parse part of a stream and say where it stopped, so it ends
+before "onto the stack";</li>
+<li>words can be operators (<code>_WORD</code>);</li>
+<li>juxtaposition can glue a number to its unit.</li>
+</ul>
+<p>Expansions it needs:</p>
+<ol type="1">
+<li><strong>A list hole with a different last separator.</strong> "the
+sum of 3, 4 and 5" has commas, then "and", with an optional serial
+comma.</li>
+<li><strong>A spoken renderer.</strong> It never leans on precedence:
+wherever written math would need brackets, it writes an explicit form
+("two plus the product of three and four"). The atom hook writes numbers
+as desc's words.</li>
+<li><strong>A bridge between expr terms and desc terms.</strong> Decide
+the IR shape: for example <code>(calc (+ 2 (* 3 4)))</code>.</li>
+</ol>
+<p>Multi-word operators ("divided by", "to the power of", "is at least")
+are joined into single tokens by desc's lexicon, which takes keys of up
+to six words, so expr needs no change for them. Numeric relations and
+chains ("between 1 and 5") go to expr. Gradable comparatives ("bigger",
+"more X than") stay in desc's grammar; that is the comparatives open
+item.</p>
+<h2 id="6-sub-grammars-loaded-at-run-time-packs">6. Sub-grammars loaded
+at run time (packs)</h2>
+<ul>
+<li><strong>A pack holds:</strong>
+<ul>
+<li>a manifest: its name, version, language, the IR version it targets,
+the open categories it extends, and the categories it defines;</li>
+<li>its lexicon, grammar and messages;</li>
+<li>a corpus;</li>
+<li>the digest of the core grammar it was checked against;</li>
+<li>its declared conflicts;</li>
+<li>optionally, a native receiver.</li>
+</ul></li>
+<li><strong>Extension points are declared.</strong> The core marks each
+category open (ARG, ITEM, IMP, CL, NP) or sealed. Pack names are
+namespaced (<code>stack:cmd.call</code>).</li>
+<li><strong>Load order must not matter.</strong> Today the writer breaks
+ties by file order; that must become declared priority, then name.</li>
+<li><strong>Checking happens when a pack is built, and is stamped with
+the core's digest.</strong> At load time a matching digest is trusted. A
+mismatch means the pack is checked again or refused. Loading rebuilds
+the LR tables, cached by grammar digest. A pack that adds a conflict it
+didn't declare is refused, with the counterexample sentence as the
+reason.</li>
+<li><strong>Unloading.</strong> Constructions and lexicon layers are
+tagged by pack.</li>
+<li><strong>Senses should be scoped.</strong> Today a module's sense of
+a word hides the core's for the whole session. Better: every sense
+reaches the receivers, and each receiver takes its own. Decide.</li>
+<li><strong>A pack is untrusted input.</strong> It is parsed with
+limits. Meanings are data and never run code; only a native receiver
+carries code.</li>
+</ul>
+<h2 id="7-the-word-form-elicitation">7. The word form (elicitation)</h2>
+<p>It asks people to judge sentences, not linguistic properties.</p>
+<p><strong>What an entry needs:</strong></p>
+<ul>
+<li><strong>Noun:</strong> its forms, its article exceptions, whether it
+can be counted, its gloss, which existing sense it is (for homographs),
+its semantic type, and whether it can be a name.</li>
+<li><strong>Verb:</strong> its forms (irregular forms, doubling) and its
+frames: no object, an object, two objects, a "that" clause, "to" plus a
+verb. Also which prepositions it takes and the role each marks, whether
+it is stative, whether a passive is allowed, what its subject and object
+can be, its gloss, and what the receiver does with it.</li>
+<li><strong>Adjective:</strong> whether it is gradable, its comparative
+forms, and its complements.</li>
+<li><strong>Adverb:</strong> its position and kind.</li>
+</ul>
+<p><strong>Kinds of question:</strong></p>
+<ul>
+<li>confirming the forms the rules make;</li>
+<li>asking only where the rules could be wrong: doubling, "-o" plurals,
+"a" or "an";</li>
+<li>minimal pairs of sentences, for frames and aspect;</li>
+<li>picks from typed lists;</li>
+<li>a gloss, checked to use only words already in the lexicon. Decide
+whether that check is a rule.</li>
+</ul>
+<p><strong>How it chooses and finishes:</strong></p>
+<ul>
+<li>The next question is the one with the most information gain, against
+priors from similar words. It skips what is already implied, and stops
+when the entry is settled.</li>
+<li>It ends by showing generated sentences to accept and near-misses to
+reject. A "no" leads to the one question that explains it.</li>
+<li>It outputs the <code>.lex</code> line, the frames, new corpus lines
+and a review-sheet row.</li>
+<li>It runs the corpus and the conflict check again.</li>
+</ul>
+<p><strong>Where it lives:</strong></p>
+<ul>
+<li>A UI-agnostic state machine in the C library (next question, take an
+answer).</li>
+<li>Its questions are per-language data
+(<code>res/desc/{tag}/elicit.def</code>).</li>
+<li>A CLI tool on djinterp's argument parser, and batch runs from the
+review Sheet's rows, both drive it.</li>
+</ul>
+<p>Verb frames also feed §4: a frame-specific production removes the
+attachment conflicts for its verb.</p>
+<h2 id="8-the-order">8. The order</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Step</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>ABNF specs of desc's file formats</td>
+<td>every file in <code>res/desc/</code> matches its spec. <strong>Built
+2026-11-30</strong>: 15 of 15 files, 134 self-test cases, and the
+readers held to the specs (the prototype's log)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>desc frontend to the neutral grammar, plus analysis; use the FIRST
+sets to prune today's reader</td>
+<td>corpus 328/328 unchanged; reading faster (measure: 19 ms mean, 141
+ms worst today, at -O2)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>desugaring pass to BNF, with terminal classes and production
+attributes</td>
+<td>a BNF dump of <code>core.gram</code>; every construction accounted
+for</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>LR(0), SLR(1) and LALR(1) generation in parsegen, plus minimal LR(1)
+conflict reports with counterexamples; run on
+<code>core.gram</code></td>
+<td>a conflict report the owner reviews</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>GLR driver: lattice input, packed forest, semiring costs, agreement
+at reduce; swap it in behind desc's API</td>
+<td>the corpus gives the same meanings; all gates pass</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>expr</code> as lattice edges, plus the spoken renderer</td>
+<td>a new corpus section for math</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>packs</td>
+<td>the stack binding becomes a pack and still passes its
+conversation</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>the word form</td>
+<td>it can start any time; verb frames feed steps 4 and 5</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

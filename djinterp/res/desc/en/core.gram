@@ -1,0 +1,385 @@
+# desc's core English grammar: constructions from English into the
+# intermediate form (desc_session.h), read and written by the same lines.
+# A line is
+#     CATEGORY name [tone] [read|say] [rank=N] [cost=N] : pattern => meaning
+# A pattern is words, marks and slots: {noun.new.pl} a slot, {=be.pres@1} a
+# word by its lemma in the present form its slot 1 agrees with (be says its
+# tense: a present construction has a past twin, {=be.past@1}), {list ITEM and}
+# items joined, {many ARG} none or more, {a|b} one of the words, [the] words
+# that may be left out. S reads a statement or a command, Q a question; the
+# other categories are their parts. A read line is read and never written:
+# another way of saying what a line before it says, which writing says that
+# way.
+#
+# The meaning of a clause, in this order, so that each line's meaning fits it:
+#     (clause VERB (subj S) (obj O) (comp C) (wh W) (freq F) (tense past)
+#             (modal M) (aspect A) (voice passive) ROLE... (not))
+# each part there only when said. VERB is a lemma; S, O and C are things; a
+# ROLE is a preposition's, (on X), (onto X), an adverb's, (adv now), or a
+# clause's, (that CLAUSE) for what is said or known, (to CLAUSE) for what is
+# wanted or tried. (wh W)
+# is what a question asks of where, when, why or how; a question asking for a
+# thing has (wh what) or (wh who) where the thing would be, (subj (wh what)).
+# A passive's subject is what the verb is done to: (obj O) (voice passive),
+# and by whom is (by X). A relative clause's missing part is (gap). The
+# present, the indicative, the active and the affirmative are said by saying
+# nothing.
+
+# ---- sentences: statements
+S st                : {CL}                       => (statement $1)
+S st.yes            : yes , {CL}                 => (statement $1 (yes))
+S st.no             : no , {CL}                  => (statement $1 (no))
+S st.join           : {join CL ;}                => (statement (and $1...))
+S st.and read       : {CL} , and {CL}            => (statement (and $1 $2))
+S st.but            : {CL} , but {CL}            => (statement (but $1 $2))
+S st.or             : {CL} , or {CL}             => (statement (or $1 $2))
+
+# statements whose clause is said under another: what the other says of it
+# wraps it, (if C M), so that a reader that knows only M's verb still knows
+# M is said only if C. "if", "when" and "although" lead; the rest follow
+S st.if             : if {CL} , {CL}             => (statement (if $1 $2))
+S st.if.late read   : {CL} if {CL}               => (statement (if $2 $1))
+S st.when           : when {CL} , {CL}           => (statement (when $1 $2))
+S st.when.late read : {CL} when {CL}             => (statement (when $2 $1))
+S st.although       : although {CL} , {CL}       => (statement (although $1 $2))
+S st.because        : {CL} because {CL}          => (statement (because $2 $1))
+S st.because.early read : because {CL} , {CL}    => (statement (because $1 $2))
+S st.before         : {CL} before {CL}           => (statement (before $2 $1))
+S st.after          : {CL} after {CL}            => (statement (after $2 $1))
+S st.until          : {CL} until {CL}            => (statement (until $2 $1))
+S st.while          : {CL} while {CL}            => (statement (while $2 $1))
+S st.unless         : {CL} unless {CL}           => (statement (unless $2 $1))
+
+# ---- sentences: commands. A command wraps what it is said under, as a
+# statement does, and a command not to: (command (not CLAUSE)), so that a
+# receiver that does not know "not" refuses it rather than doing it
+S cmd               : {IMPS}                     => (command $1)
+S cmd.not           : do not {IMP}               => (command (not $1))
+S cmd.if            : if {CL} , {IMPS}           => (command (if $1 $2))
+S cmd.if.not        : if {CL} , do not {IMP}     => (command (if $1 (not $2)))
+S cmd.if.late read  : {IMPS} if {CL}             => (command (if $2 $1))
+S cmd.when          : when {CL} , {IMPS}         => (command (when $1 $2))
+S cmd.unless        : {IMPS} unless {CL}         => (command (unless $2 $1))
+S cmd.until         : {IMPS} until {CL}          => (command (until $2 $1))
+S cmd.before        : {IMPS} before {CL}         => (command (before $2 $1))
+S cmd.after         : {IMPS} after {CL}          => (command (after $2 $1))
+S cmd.while         : {IMPS} while {CL}          => (command (while $2 $1))
+# a request asked as a question, which "please" makes one: "could you push 5"
+# is asked of what you can do (Q q.modal), "could you please push 5" is asked
+# for
+S cmd.could.please read : {could|would|can|will} you please {IMP} => (command $1)
+S thanks            : thank you                  => (thanks)
+S thanks.short read : thanks                     => (thanks)
+
+# what a command says: a clause, or several to do one after the other, in
+# order (L28 A): "push 3 and pop", "push 1, push 2, and pop", "push 3; pop",
+# "push 3, then pop"; each receiver does them
+IMPS imps           : {IMP}                      => $1
+IMPS imps.and       : {list IMP and}             => (and $1...)
+IMPS imps.join read : {join IMP ;}               => (and $1...)
+IMPS imps.then read : {IMP} [{,|;|and}] then {IMP} => (and $1 $2)
+
+# the clause a command says: its verb's base, and no subject
+IMP imp             : {verb.base} {many ARG}         => (clause $1 $2...)
+IMP imp.obj         : {verb.base} {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
+IMP imp.be          : be {COMP}                      => (clause be (comp $1))
+IMP imp.to          : {verb.base} to {IMP}           => (clause $1 (to $2))
+
+# ---- questions: yes or no, the auxiliary first
+Q q.be              : {=be.pres@1} {SUBJ} {COMP}          => (question (clause be (subj $1) (comp $2)))
+Q q.be.not          : {=be.pres@1} {SUBJ} not {COMP}      => (question (clause be (subj $1) (comp $2) (not)))
+Q q.be.past.not     : {=be.past@1} {SUBJ} not {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (not)))
+Q q.be.past         : {=be.past@1} {SUBJ} {COMP}     => (question (clause be (subj $1) (comp $2) (tense past)))
+Q q.be.where        : {=be.pres@1} {SUBJ} {ARG}           => (question (clause be (subj $1) $2))
+Q q.be.where.not    : {=be.pres@1} {SUBJ} not {ARG}       => (question (clause be (subj $1) $2 (not)))
+Q q.be.where.past.not : {=be.past@1} {SUBJ} not {ARG} => (question (clause be (subj $1) (tense past) $2 (not)))
+Q q.be.where.past   : {=be.past@1} {SUBJ} {ARG}      => (question (clause be (subj $1) (tense past) $2))
+Q q.be.modal        : {modal} {SUBJ} be {COMP}       => (question (clause be (subj $2) (comp $3) (modal $1)))
+Q q.exist           : {=be.pres@1} there {SUBJ} {many ARG}      => (question (clause exist (subj $1) $2...))
+Q q.exist.past      : {=be.past@1} there {SUBJ} {many ARG} => (question (clause exist (subj $1) (tense past) $2...))
+Q q.do              : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) $4...))
+Q q.do.intr         : {=do@1} {SUBJ} {verb.base} {many ARG}          => (question (clause $2 (subj $1) $3...))
+Q q.do.not          : {=do@1} {SUBJ} not {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) $4... (not)))
+Q q.do.not.intr     : {=do@1} {SUBJ} not {verb.base} {many ARG}       => (question (clause $2 (subj $1) $3... (not)))
+# "not" before the subject, as a contraction puts it ("isn't the stack
+# empty?" is is not the stack empty): read, and written with "not" after it
+Q q.be.not.first read : {=be.pres@1} not {SUBJ} {COMP} => (question (clause be (subj $1) (comp $2) (not)))
+Q q.be.past.not.first read : {=be.past@1} not {SUBJ} {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (not)))
+Q q.be.where.not.first read : {=be.pres@1} not {SUBJ} {ARG} => (question (clause be (subj $1) $2 (not)))
+Q q.be.where.past.not.first read : {=be.past@1} not {SUBJ} {ARG} => (question (clause be (subj $1) (tense past) $2 (not)))
+Q q.do.not.first read : {=do@1} not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) $4... (not)))
+Q q.do.not.first.intr read : {=do@1} not {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) $3... (not)))
+Q q.did.not.first read : did not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
+Q q.did.not.first.intr read : did not {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) (tense past) $3... (not)))
+Q q.did             : did {SUBJ} {verb.base} {OBJ} {many ARG}        => (question (clause $2 (subj $1) (obj $3) (tense past) $4...))
+Q q.did.intr        : did {SUBJ} {verb.base} {many ARG}              => (question (clause $2 (subj $1) (tense past) $3...))
+Q q.did.not         : did {SUBJ} not {verb.base} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
+Q q.did.not.intr    : did {SUBJ} not {verb.base} {many ARG}          => (question (clause $2 (subj $1) (tense past) $3... (not)))
+Q q.do.that         : {=do@1} {SUBJ} {verb.base} [that] {CL}         => (question (clause $2 (subj $1) (that $3)))
+Q q.do.to           : {=do@1} {SUBJ} {verb.base} to {IMP}            => (question (clause $2 (subj $1) (to $3)))
+Q q.did.to          : did {SUBJ} {verb.base} to {IMP}                => (question (clause $2 (subj $1) (tense past) (to $3)))
+Q q.modal           : {modal} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $3 (subj $2) (obj $4) (modal $1) $5...))
+Q q.modal.intr      : {modal} {SUBJ} {verb.base} {many ARG}          => (question (clause $3 (subj $2) (modal $1) $4...))
+Q q.prog            : {=be.pres@1} {SUBJ} {verb.ger} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4...))
+Q q.prog.past       : {=be.past@1} {SUBJ} {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4...))
+Q q.prog.intr       : {=be.pres@1} {SUBJ} {verb.ger} {many ARG}           => (question (clause $2 (subj $1) (aspect progressive) $3...))
+Q q.prog.past.intr  : {=be.past@1} {SUBJ} {verb.ger} {many ARG}       => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3...))
+Q q.perf            : {=have@1} {SUBJ} {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4...))
+Q q.perf.intr       : {=have@1} {SUBJ} {verb.part.past} {many ARG}   => (question (clause $2 (subj $1) (aspect perfect) $3...))
+Q q.pass            : {=be.pres@1} {SUBJ} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
+Q q.pass.past       : {=be.past@1} {SUBJ} {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (voice passive) $3...))
+
+# ---- questions asking for a thing: the asked-for first, as itself where it
+# is the subject and with the auxiliary after it where it is the object
+Q q.wh.be.where     : {WHO.3.sg} {=be.pres@1} {ARG}             => (question (clause be (subj $1) $2))
+Q q.wh.be.where.past : {WHO.3.sg} {=be.past@1} {ARG}       => (question (clause be (subj $1) (tense past) $2))
+Q q.wh.be           : {WHO} {=be.pres@2} {SUBJ}                 => (question (clause be (subj $2) (comp $1)))
+Q q.wh.be.past      : {WHO} {=be.past@2} {SUBJ}            => (question (clause be (subj $2) (comp $1) (tense past)))
+Q q.wh.verb         : {WHO.3.sg} {verb@1} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) $4...))
+Q q.wh.verb.intr    : {WHO.3.sg} {verb@1} {many ARG}       => (question (clause $2 (subj $1) $3...))
+Q q.wh.past         : {WHO} {verb.past} {OBJ} {many ARG}   => (question (clause $2 (subj $1) (obj $3) (tense past) $4...))
+Q q.wh.past.intr    : {WHO} {verb.past} {many ARG}         => (question (clause $2 (subj $1) (tense past) $3...))
+Q q.wh.modal        : {WHO} {modal} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (modal $2) $5...))
+Q q.wh.pass         : {WHO.3.sg} {=be.pres@1} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
+Q q.wh.pass.past    : {WHO.3.sg} {=be.past@1} {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (voice passive) $3...))
+Q q.wh.obj          : {WHO} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
+Q q.wh.obj.past     : {WHO} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
+Q q.wh.obj.modal    : {WHO} {modal} {SUBJ} {verb.base} {many ARG} => (question (clause $4 (subj $3) (obj $1) (modal $2) $5...))
+Q q.whnp.be.where   : {WHNP} {=be.pres@1} {ARG}                 => (question (clause be (subj $1) $2))
+Q q.whnp.be.where.past : {WHNP} {=be.past@1} {ARG}           => (question (clause be (subj $1) (tense past) $2))
+Q q.whnp.be         : {WHNP} {=be.pres@1} {COMP}                => (question (clause be (subj $1) (comp $2)))
+Q q.whnp.be.past    : {WHNP} {=be.past@1} {COMP}           => (question (clause be (subj $1) (comp $2) (tense past)))
+Q q.whnp.exist      : {WHNP} {=be.pres@1} there {many ARG}      => (question (clause exist (subj $1) $2...))
+Q q.whnp.exist.past : {WHNP} {=be.past@1} there {many ARG} => (question (clause exist (subj $1) (tense past) $2...))
+Q q.whnp.verb       : {WHNP} {verb@1} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) $4...))
+Q q.whnp.past       : {WHNP} {verb.past} {OBJ} {many ARG}  => (question (clause $2 (subj $1) (obj $3) (tense past) $4...))
+Q q.whnp.verb.intr  : {WHNP} {verb@1} {many ARG}           => (question (clause $2 (subj $1) $3...))
+Q q.whnp.past.intr  : {WHNP} {verb.past} {many ARG}        => (question (clause $2 (subj $1) (tense past) $3...))
+Q q.whnp.obj        : {WHNP} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
+Q q.whnp.obj.past   : {WHNP} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
+
+# questions asking where, when, why or how
+Q q.wha.be          : {WHA} {=be.pres@2} {SUBJ}                         => (question (clause be (subj $2) $1))
+Q q.wha.be.comp     : {WHA} {=be.pres@2} {SUBJ} {COMP}                  => (question (clause be (subj $2) (comp $3) $1))
+Q q.wha.be.comp.past : {WHA} {=be.past@2} {SUBJ} {COMP}             => (question (clause be (subj $2) (comp $3) $1 (tense past)))
+Q q.wha.be.past     : {WHA} {=be.past@2} {SUBJ}                    => (question (clause be (subj $2) $1 (tense past)))
+Q q.wha.do          : {WHA} {=do@2} {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 $5...))
+Q q.wha.do.intr     : {WHA} {=do@2} {SUBJ} {verb.base} {many ARG}  => (question (clause $3 (subj $2) $1 $4...))
+Q q.wha.did         : {WHA} did {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (tense past) $5...))
+Q q.wha.did.intr    : {WHA} did {SUBJ} {verb.base} {many ARG}      => (question (clause $3 (subj $2) $1 (tense past) $4...))
+Q q.wha.modal       : {WHA} {modal} {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $4 (subj $3) (obj $5) $1 (modal $2) $6...))
+Q q.wha.modal.intr  : {WHA} {modal} {SUBJ} {verb.base} {many ARG}  => (question (clause $4 (subj $3) $1 (modal $2) $5...))
+Q q.wha.pass        : {WHA} {=be.pres@2} {SUBJ} {verb.part.past} {many ARG}      => (question (clause $3 (obj $2) $1 (voice passive) $4...))
+Q q.wha.pass.past   : {WHA} {=be.past@2} {SUBJ} {verb.part.past} {many ARG} => (question (clause $3 (obj $2) $1 (tense past) (voice passive) $4...))
+
+# a statement asked, its words in a statement's order: "the stack is empty?"
+Q q                 : {CL}                                         => (question $1)
+
+# ---- clauses: be
+CL cl.be            : {SUBJ} {=be.pres@1} {COMP}                => (clause be (subj $1) (comp $2))
+CL cl.be.not        : {SUBJ} {=be.pres@1} not {COMP}            => (clause be (subj $1) (comp $2) (not))
+CL cl.be.past       : {SUBJ} {=be.past@1} {COMP}           => (clause be (subj $1) (comp $2) (tense past))
+CL cl.be.past.not   : {SUBJ} {=be.past@1} not {COMP}       => (clause be (subj $1) (comp $2) (tense past) (not))
+CL cl.be.cannot     : {SUBJ} cannot be {COMP}              => (clause be (subj $1) (comp $2) (modal can) (not))
+CL cl.be.modal      : {SUBJ} {modal} be {COMP}             => (clause be (subj $1) (comp $3) (modal $2))
+CL cl.be.modal.not  : {SUBJ} {modal} not be {COMP}         => (clause be (subj $1) (comp $3) (modal $2) (not))
+CL cl.be.where      : {SUBJ} {=be.pres@1} {ARG}                 => (clause be (subj $1) $2)
+CL cl.be.where.not  : {SUBJ} {=be.pres@1} not {ARG}             => (clause be (subj $1) $2 (not))
+CL cl.be.where.past : {SUBJ} {=be.past@1} {ARG}            => (clause be (subj $1) (tense past) $2)
+CL cl.be.where.past.not : {SUBJ} {=be.past@1} not {ARG}    => (clause be (subj $1) (tense past) $2 (not))
+CL cl.be.where.modal : {SUBJ} {modal} be {ARG}             => (clause be (subj $1) (modal $2) $3)
+CL cl.exist         : there {=be.pres@1} {SUBJ} {many ARG}      => (clause exist (subj $1) $2...)
+CL cl.exist.past    : there {=be.past@1} {SUBJ} {many ARG} => (clause exist (subj $1) (tense past) $2...)
+CL cl.exist.modal   : there {modal} be {SUBJ} {many ARG}   => (clause exist (subj $2) (modal $1) $3...)
+
+# ---- clauses: a verb, with an object or without one; how often, before
+# the verb ("I always push 5"), as (freq always)
+CL cl.verb          : {SUBJ} {verb@1} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) $4...)
+CL cl.verb.intr     : {SUBJ} {verb@1} {many ARG}           => (clause $2 (subj $1) $3...)
+CL cl.past          : {SUBJ} {verb.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (tense past) $4...)
+CL cl.past.intr     : {SUBJ} {verb.past} {many ARG}        => (clause $2 (subj $1) (tense past) $3...)
+CL cl.verb.freq     : {SUBJ} {FREQ} {verb@1} {OBJ} {many ARG}    => (clause $3 (subj $1) (obj $4) (freq $2) $5...)
+CL cl.verb.freq.intr : {SUBJ} {FREQ} {verb@1} {many ARG}         => (clause $3 (subj $1) (freq $2) $4...)
+CL cl.past.freq     : {SUBJ} {FREQ} {verb.past} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (tense past) $5...)
+CL cl.past.freq.intr : {SUBJ} {FREQ} {verb.past} {many ARG}      => (clause $3 (subj $1) (freq $2) (tense past) $4...)
+CL cl.be.freq       : {SUBJ} {=be.pres@1} {FREQ} {COMP}               => (clause be (subj $1) (comp $3) (freq $2))
+CL cl.be.freq.past  : {SUBJ} {=be.past@1} {FREQ} {COMP}          => (clause be (subj $1) (comp $3) (freq $2) (tense past))
+CL cl.do.not        : {SUBJ} {=do@1} not {verb.base} {OBJ} {many ARG}   => (clause $2 (subj $1) (obj $3) $4... (not))
+CL cl.do.not.intr   : {SUBJ} {=do@1} not {verb.base} {many ARG}         => (clause $2 (subj $1) $3... (not))
+CL cl.did.not       : {SUBJ} did not {verb.base} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) (tense past) $4... (not))
+CL cl.did.not.intr  : {SUBJ} did not {verb.base} {many ARG}             => (clause $2 (subj $1) (tense past) $3... (not))
+
+# what is said, thought or known, as a clause ("I think the stack is empty"),
+# and what is wanted or tried, as one without its subject ("I want to push
+# 5"): a role, (that CLAUSE) or (to CLAUSE)
+CL cl.that          : {SUBJ} {verb@1} [that] {CL}           => (clause $2 (subj $1) (that $3))
+CL cl.past.that     : {SUBJ} {verb.past} [that] {CL}        => (clause $2 (subj $1) (tense past) (that $3))
+CL cl.to            : {SUBJ} {verb@1} to {IMP}              => (clause $2 (subj $1) (to $3))
+CL cl.past.to       : {SUBJ} {verb.past} to {IMP}           => (clause $2 (subj $1) (tense past) (to $3))
+CL cl.do.not.to     : {SUBJ} {=do@1} not {verb.base} to {IMP} => (clause $2 (subj $1) (to $3) (not))
+CL cl.modal.to      : {SUBJ} {modal} {verb.base} to {IMP}   => (clause $3 (subj $1) (modal $2) (to $4))
+
+# with a modal: can, may, must, will, ...; "cannot" is one word
+CL cl.cannot        : {SUBJ} cannot {verb.base} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (modal can) $4... (not))
+CL cl.cannot.intr   : {SUBJ} cannot {verb.base} {many ARG}              => (clause $2 (subj $1) (modal can) $3... (not))
+CL cl.modal         : {SUBJ} {modal} {verb.base} {OBJ} {many ARG}       => (clause $3 (subj $1) (obj $4) (modal $2) $5...)
+CL cl.modal.intr    : {SUBJ} {modal} {verb.base} {many ARG}             => (clause $3 (subj $1) (modal $2) $4...)
+CL cl.modal.not     : {SUBJ} {modal} not {verb.base} {OBJ} {many ARG}   => (clause $3 (subj $1) (obj $4) (modal $2) $5... (not))
+CL cl.modal.not.intr : {SUBJ} {modal} not {verb.base} {many ARG}        => (clause $3 (subj $1) (modal $2) $4... (not))
+
+# in progress: be and the -ing form
+CL cl.prog          : {SUBJ} {=be.pres@1} {verb.ger} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (aspect progressive) $4...)
+CL cl.prog.intr     : {SUBJ} {=be.pres@1} {verb.ger} {many ARG}              => (clause $2 (subj $1) (aspect progressive) $3...)
+CL cl.prog.not      : {SUBJ} {=be.pres@1} not {verb.ger} {OBJ} {many ARG}    => (clause $2 (subj $1) (obj $3) (aspect progressive) $4... (not))
+CL cl.prog.past     : {SUBJ} {=be.past@1} {verb.ger} {OBJ} {many ARG}   => (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4...)
+CL cl.prog.past.intr : {SUBJ} {=be.past@1} {verb.ger} {many ARG}        => (clause $2 (subj $1) (tense past) (aspect progressive) $3...)
+CL cl.prog.past.not : {SUBJ} {=be.past@1} not {verb.ger} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4... (not))
+CL cl.prog.not.intr : {SUBJ} {=be.pres@1} not {verb.ger} {many ARG}          => (clause $2 (subj $1) (aspect progressive) $3... (not))
+CL cl.prog.past.not.intr : {SUBJ} {=be.past@1} not {verb.ger} {many ARG} => (clause $2 (subj $1) (tense past) (aspect progressive) $3... (not))
+
+# done: have and the participle
+CL cl.perf          : {SUBJ} {=have@1} {verb.part.past} {OBJ} {many ARG}      => (clause $2 (subj $1) (obj $3) (aspect perfect) $4...)
+CL cl.perf.intr     : {SUBJ} {=have@1} {verb.part.past} {many ARG}            => (clause $2 (subj $1) (aspect perfect) $3...)
+CL cl.perf.not      : {SUBJ} {=have@1} not {verb.part.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (aspect perfect) $4... (not))
+CL cl.perf.past     : {SUBJ} had {verb.part.past} {OBJ} {many ARG}            => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4...)
+CL cl.perf.past.intr : {SUBJ} had {verb.part.past} {many ARG}                 => (clause $2 (subj $1) (tense past) (aspect perfect) $3...)
+
+# done to: be and the participle, the subject what it is done to
+CL cl.pass          : {SUBJ} {=be.pres@1} {verb.part.past} {many ARG}              => (clause $2 (obj $1) (voice passive) $3...)
+CL cl.pass.not      : {SUBJ} {=be.pres@1} not {verb.part.past} {many ARG}          => (clause $2 (obj $1) (voice passive) $3... (not))
+CL cl.pass.past     : {SUBJ} {=be.past@1} {verb.part.past} {many ARG}         => (clause $2 (obj $1) (tense past) (voice passive) $3...)
+CL cl.pass.past.not : {SUBJ} {=be.past@1} not {verb.part.past} {many ARG}     => (clause $2 (obj $1) (tense past) (voice passive) $3... (not))
+CL cl.pass.modal    : {SUBJ} {modal} be {verb.part.past} {many ARG}           => (clause $3 (obj $1) (modal $2) (voice passive) $4...)
+
+# ---- the parts of a clause. A subject is said in the subject's case and an
+# object in the object's (I, me); a question's word is never a subject here,
+# so that writing never puts it after its verb ("is what on top?")
+SUBJ subj           : {COORD}              => $1
+SUBJ subj.pronoun   : {pronoun.nom}        => (pronoun $1)
+OBJ  obj            : {COORD}              => $1
+OBJ  obj.pronoun    : {pronoun.acc}        => (pronoun $1)
+COMP comp           : {CCOORD}             => $1
+ARG  arg            : {prep} {COORD}       => ($1 $2)
+ARG  arg.pronoun    : {prep} {pronoun.acc} => ($1 (pronoun $2))
+ARG  arg.adv        : {adv}                => (adv $1)
+FREQ freq.always    : always               => always
+FREQ freq.never     : never                => never
+FREQ freq.often     : often                => often
+FREQ freq.sometimes : sometimes            => sometimes
+FREQ freq.usually   : usually              => usually
+FREQ freq.rarely    : rarely               => rarely
+
+# the words a question asks with: a thing, a thing of a kind, a circumstance
+WHO  who.what       : what                 => (wh what)
+WHO  who.who        : who                  => (wh who)
+WHA  wha.where      : where                => (wh where)
+WHA  wha.when       : when                 => (wh when)
+WHA  wha.why        : why                  => (wh why)
+WHA  wha.how        : how                  => (wh how)
+WHNP whnp.which     : which {many PRE} {noun.new.sg} {many POSTS}  => (np $2 (det which) $1... $3...)
+WHNP whnp.which.pl  : which {many PRE} {noun.new.pl} {many POSTP}  => (np $2 (det which) (plural) $1... $3...)
+WHNP whnp.what      : what {many PRE} {noun.new.sg} {many POSTS}   => (np $2 (det what) $1... $3...)
+WHNP whnp.what.pl   : what {many PRE} {noun.new.pl} {many POSTP}   => (np $2 (det what) (plural) $1... $3...)
+WHNP whnp.how-many  : how many {many PRE} {noun.new.pl} {many POSTP} => (np $2 (det how-many) (plural) $1... $3...)
+
+# ---- coordination and items. An adjective is an item of a complement only
+# ("the stack is empty and full"), never of a subject or an object, so "it
+# has empty" is not read
+COORD c             : {ITEM}             => $1
+COORD c.and         : {list ITEM and}    => (and $1...)
+COORD c.or          : {list ITEM or}     => (or $1...)
+COORD c.colon       : {NPC}              => $1
+CCOORD cc           : {CITEM}            => $1
+CCOORD cc.and       : {list CITEM and}   => (and $1...)
+CCOORD cc.or        : {list CITEM or}    => (or $1...)
+CCOORD cc.colon     : {NPC}              => $1
+ITEM i.np           : {NP}               => $1
+ITEM i.number       : {number}           => $1
+ITEM i.text         : {text}             => $1
+CITEM ci            : {ITEM}             => $1
+CITEM ci.adj        : {adj}              => (adj $1)
+CITEM ci.adj.very   : very {adj}         => (adj $1 very)
+
+# ---- noun phrases: a noun, what is said before it, and what after it. A
+# phrase after a noun ("the number on top") costs one, so that one that
+# could go with the verb goes with it ("there are 2 numbers on the stack":
+# where they are, not which). "of" goes with the noun just before it, as no
+# verb takes it, and a noun has one ("the top of the stack of numbers": the
+# stack's numbers, and that stack's top)
+NP np               : {DET} {many PRE} {noun.new.sg} {many POSTS}   => (np $3 $1 $2... $4...)
+NP np.pl            : {DETS} {many PRE} {noun.new.pl} {many POSTP}  => (np $3 $1 (plural) $2... $4...)
+NP np.count         : {number} {many PRE} {noun.new@1} {many POST}  => (np $3 (num $1) $2... $4...)
+NP np.bare          : {many PRE} {noun.new.pl} {many POSTP}         => (np $2 (plural) $1... $3...)
+NP np.mass cost=1   : {noun.sg} {many POSTS}                        => (np $1 $2...)
+NP np.of            : {DET} {many PRE} {noun.new.sg} {OF} {many POSTS}  => (np $3 $1 $2... (of $4) $5...)
+NP np.pl.of         : {DETS} {many PRE} {noun.new.pl} {OF} {many POSTP} => (np $3 $1 (plural) $2... (of $4) $5...)
+NP np.count.of      : {number} {many PRE} {noun.new@1} {OF} {many POST} => (np $3 (num $1) $2... (of $4) $5...)
+NP np.bare.of       : {many PRE} {noun.new.pl} {OF} {many POSTP}        => (np $2 (plural) $1... (of $3) $4...)
+NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $1 (of $2) $3...)
+OF  of              : of {COORD}  => $1
+
+# things named, then listed after a colon ("two numbers: 13 and 5"): a
+# whole, never an item of a list, so that the colon's list is all that
+# follows it
+NPC npc.count       : {number} {many PRE} {noun.new@1} ":" {COORD}  => (np $3 (num $1) $2... (apposition $4))
+NPC npc.pl          : {DETS} {many PRE} {noun.new.pl} ":" {COORD}   => (np $3 $1 (plural) $2... (apposition $4))
+DET  d.a            : a           => (det a)
+DET  d.the          : the         => (det the)
+DET  d.every        : every       => (det every)
+DET  d.each         : each        => (det each)
+DET  d.no           : no          => (det no)
+DET  d.this         : this        => (det this)
+DET  d.that         : that        => (det that)
+DET  d.another      : another     => (det another)
+DET  d.either       : either      => (det either)
+DET  d.neither      : neither     => (det neither)
+DET  d.any          : any         => (det any)
+DET  d.much         : much        => (det much)
+DET  d.poss         : {POSS}      => (det $1)
+DETS ds.the         : the         => (det the)
+DETS ds.all         : all [the]   => (det all)
+DETS ds.no          : no          => (det no)
+DETS ds.some        : some        => (det some)
+DETS ds.any         : any         => (det any)
+DETS ds.these       : these       => (det these)
+DETS ds.those       : those       => (det those)
+DETS ds.both        : both [the]  => (det both)
+DETS ds.many        : many        => (det many)
+DETS ds.few         : a few       => (det few)
+DETS ds.several     : several     => (det several)
+DETS ds.other       : other       => (det other)
+DETS ds.poss        : {POSS}      => (det $1)
+POSS poss.my        : my          => (poss I)
+POSS poss.your      : your        => (poss you)
+POSS poss.his       : his         => (poss he)
+POSS poss.her       : her         => (poss she)
+POSS poss.its       : its         => (poss it)
+POSS poss.our       : our         => (poss we)
+POSS poss.their     : their       => (poss they)
+PRE  pre.adj        : {adj}       => (adj $1)
+PRE  pre.adj.very   : very {adj}  => (adj $1 very)
+POST post cost=1    : {prep} {COORD}        => ($1 $2)
+
+# what follows a noun that is one, and a noun that is more than one: a
+# phrase, or a clause about it whose verb agrees with it - "the number that
+# is on top", "the numbers that are on the stack" - its missing part (gap).
+# A relative clause takes no phrase after its verb but the one be wants, so
+# one after it goes with the clause the noun is in
+POSTS posts         : {POST}                                  => $1
+POSTS rels.be.where : {that|which|who} is {ARG}                   => (rel (clause be (subj (gap)) $1))
+POSTS rels.be       : {that|which|who} is {COMP}                  => (rel (clause be (subj (gap)) (comp $1)))
+POSTS rels.verb     : {that|which|who} {verb.pres.3.sg} {OBJ}     => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTS rels.past     : {that|which|who} {verb.past} {OBJ}          => (rel (clause $1 (subj (gap)) (obj $2) (tense past)))
+POSTS rels.verb.intr : {that|which|who} {verb.pres.3.sg}          => (rel (clause $1 (subj (gap))))
+POSTS rels.past.intr : {that|which|who} {verb.past}               => (rel (clause $1 (subj (gap)) (tense past)))
+POSTS rels.obj      : {that|which|who} {SUBJ} {verb@1}            => (rel (clause $2 (subj $1) (obj (gap))))
+POSTS rels.obj.past : {that|which|who} {SUBJ} {verb.past}         => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
+POSTP postp         : {POST}                                  => $1
+POSTP relp.be.where : {that|which|who} are {ARG}                  => (rel (clause be (subj (gap)) $1))
+POSTP relp.be       : {that|which|who} are {COMP}                 => (rel (clause be (subj (gap)) (comp $1)))
+POSTP relp.verb     : {that|which|who} {verb.pres.pl} {OBJ}       => (rel (clause $1 (subj (gap)) (obj $2)))
+POSTP relp.past     : {that|which|who} {verb.past} {OBJ}          => (rel (clause $1 (subj (gap)) (obj $2) (tense past)))
+POSTP relp.verb.intr : {that|which|who} {verb.pres.pl}            => (rel (clause $1 (subj (gap))))
+POSTP relp.past.intr : {that|which|who} {verb.past}               => (rel (clause $1 (subj (gap)) (tense past)))
+POSTP relp.obj      : {that|which|who} {SUBJ} {verb@1}            => (rel (clause $2 (subj $1) (obj (gap))))
+POSTP relp.obj.past : {that|which|who} {SUBJ} {verb.past}         => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))

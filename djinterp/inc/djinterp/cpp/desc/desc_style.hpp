@@ -1,0 +1,300 @@
+/*******************************************************************************
+* djinterp [cpp][desc]                                            desc_style.hpp
+*
+*   desc's styles in C++: DStyle, how a session writes, held by value.
+*
+*   A DStyle is desc_style.h's dj_desc_style and nothing more: the tone,
+* how counts and values are written, the serial comma, digit grouping, and
+* whether replies echo the conversation, and the constructions it prefers. Its
+* setters return the style, so a style is made in one expression. Preferred
+* constructions are handles (DConstruction), typed by their language and
+* generated from its grammar, so a preference names a construction there is.
+*
+* HOW TO USE
+* ----------
+*   DStyle().tone(DTone::terse).serial(false).counts(DNumbers::digits) is a
+* terse style without the serial comma, counts in digits. Pass it to
+* DSessionView::say or run; with echo(true), run's replies follow how the
+* conversation is written (DSessionView::heard). DPreferences<lang::english>
+* p(en::stack::cl_named); style.prefer(p) says "named" where "called" would do.
+*
+* OPTIONS
+* -------
+*   Every member of dj_desc_style, through the setters or core().
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_ECHO builds echo. C++98 or later.
+*
+*
+* path:      /inc/djinterp/cpp/desc/desc_style.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.11.25
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  VOCABULARY
+    ----------
+    1.  DTone
+    2.  DNumbers
+    3.  DConstruction
+    4.  DPreferences
+2.  STYLES
+    ------
+    1.  DStyle
+*/
+
+#ifndef DJINTERP_DESC_STYLE_HPP
+#define DJINTERP_DESC_STYLE_HPP 1
+
+// djinterp
+#include "./desc_common.hpp"  // NS_DESC
+
+
+NS_DJINTERP
+NS_DESC
+
+
+//==============================================================================
+// 1.  VOCABULARY
+//==============================================================================
+
+// 1.1
+// DTone
+//   struct: how much a reply says, desc_style.h's D_DESC_TONE_* by name.
+struct DTone
+{
+    enum value
+    {
+        terse   = D_DESC_TONE_TERSE,
+        plain   = D_DESC_TONE_PLAIN,
+        elegant = D_DESC_TONE_ELEGANT
+    };
+};
+
+// 1.2
+// DNumbers
+//   struct: how numbers are written, D_DESC_NUMBERS_* by name.
+struct DNumbers
+{
+    enum value
+    {
+        digits   = D_DESC_NUMBERS_DIGITS,
+        words    = D_DESC_NUMBERS_WORDS,
+        upto     = D_DESC_NUMBERS_UPTO,
+        function = D_DESC_NUMBERS_FUNCTION
+    };
+};
+
+
+// 1.3
+// DConstruction
+//   struct: a construction of a language's grammar, as a handle: its name
+// and its category. gen_desc.py writes one for every construction a
+// language's grammar has (desc_en_grammar.hpp: en::cl_be), so a handle
+// names a construction that is there, of that language.
+template<typename Language>
+struct DConstruction
+{
+    const char* name;      // "cl.be"
+    const char* category;  // "CL"
+};
+
+// 1.4
+// DPreferences
+//   class: constructions a style prefers where they can say a meaning, all
+// of one language, as handles: DPreferences<lang::english>(en::d_the). It holds
+// their names as the C style takes them, up to Capacity.
+template<typename Language,
+         std::size_t Capacity = 8>
+class DPreferences
+{
+public:
+    DPreferences() D_NOEXCEPT
+        : m_count(0)
+    {
+        m_names[0] = D_NULLPTR;
+    }
+
+    explicit DPreferences(
+        const DConstruction<Language>& _first
+    ) D_NOEXCEPT
+        : m_count(0)
+    {
+        m_names[0] = D_NULLPTR;
+        add(_first);
+    }
+
+    // add
+    //   function: one more, after those before it; none past Capacity.
+    DPreferences&
+    add(
+        const DConstruction<Language>& _construction
+    ) D_NOEXCEPT
+    {
+        if (m_count < Capacity)
+        {
+            m_names[m_count++] = _construction.name;
+            m_names[m_count]   = D_NULLPTR;
+        }
+
+        return *this;
+    }
+
+    std::size_t count() const D_NOEXCEPT { return m_count; }
+
+    // names
+    //   function: the names, NULL-ended, as dj_desc_style's prefer.
+    const char* const* names() const D_NOEXCEPT { return m_names; }
+
+private:
+    const char* m_names[Capacity + 1u];
+    std::size_t m_count;
+};
+
+
+//==============================================================================
+// 2.  STYLES
+//==============================================================================
+
+// 2.1
+// DStyle
+//   class: a style, its C struct held by value. The default is
+// d_desc_style_init's: plain, the serial comma, counts in words up to
+// nine, values in digits, digits grouped from 10,000, no echo.
+class DStyle
+{
+public:
+    DStyle() D_NOEXCEPT
+        : m_style()
+    {
+        ::d_desc_style_init(&m_style);
+    }
+
+    explicit DStyle(
+        const ::dj_desc_style& _style
+    ) D_NOEXCEPT
+        : m_style(_style)
+    {}
+
+    // tone
+    //   function: sets the tone.
+    DStyle&
+    tone(
+        DTone::value _tone
+    ) D_NOEXCEPT
+    {
+        ::d_desc_style_tone(&m_style, static_cast<unsigned>(_tone));
+
+        return *this;
+    }
+
+    // counts, values
+    //   functions: how counts ("two numbers") and values ("push 3") are
+    // written, with the bound DNumbers::upto writes words up to.
+    DStyle&
+    counts(
+        DNumbers::value _mode,
+        int64_t         _words_upto = 9
+    ) D_NOEXCEPT
+    {
+        ::d_desc_style_numbers(&m_style, static_cast<unsigned>(_mode),
+                               _words_upto);
+
+        return *this;
+    }
+
+    DStyle&
+    values(
+        DNumbers::value _mode,
+        int64_t         _words_upto = 9
+    ) D_NOEXCEPT
+    {
+        m_style.values      = static_cast<uint8_t>(_mode);
+        m_style.values_upto = _words_upto;
+
+        return *this;
+    }
+
+    // serial, group, echo
+    //   functions: the serial comma; digit grouping (0 none, 1 from 1,000,
+    // 2 from 10,000); and whether run's replies echo the conversation.
+    DStyle&
+    serial(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        m_style.serial = _on ? D_DESC_SERIAL_ON : D_DESC_SERIAL_OFF;
+
+        return *this;
+    }
+
+    DStyle&
+    group(
+        unsigned _from
+    ) D_NOEXCEPT
+    {
+        m_style.group = static_cast<uint8_t>(_from);
+
+        return *this;
+    }
+
+    DStyle&
+    echo(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        m_style.echo = _on ? 1u : 0u;
+
+        return *this;
+    }
+
+    // prefer
+    //   function: the constructions preferred where they can say a meaning;
+    // the preferences must outlive the style's use.
+    template<typename Language,
+             std::size_t Capacity>
+    DStyle&
+    prefer(
+        const DPreferences<Language, Capacity>& _preferences
+    ) D_NOEXCEPT
+    {
+        m_style.prefer = _preferences.names();
+
+        return *this;
+    }
+
+    // follow
+    //   function: makes the style follow evidence now (a report's seen, or
+    // the session's heard), as d_desc_style_echo does; the evidence must
+    // outlive the style's use.
+    DStyle&
+    follow(
+        const ::dj_desc_evidence& _seen
+    ) D_NOEXCEPT
+    {
+        ::d_desc_style_echo(&m_style, &_seen);
+
+        return *this;
+    }
+
+    ::dj_desc_style&         core() D_NOEXCEPT       { return m_style; }
+    const ::dj_desc_style&   core() const D_NOEXCEPT { return m_style; }
+
+private:
+    ::dj_desc_style m_style;
+};
+
+// a style is its C struct, and no more
+D_STATIC_ASSERT(sizeof(DStyle) == sizeof(::dj_desc_style),
+                "DStyle holds a dj_desc_style and nothing else");
+
+
+NS_END  // desc
+NS_END  // djinterp
+
+
+#endif  // DJINTERP_DESC_STYLE_HPP

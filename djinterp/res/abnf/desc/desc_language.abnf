@@ -1,0 +1,106 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                       desc_language.abnf
+;
+; A language: res/desc/<tag>/language.def, its profile, the dimensions and
+; values it uses, its forms, its orthography and its hooks, which
+; scripts/gen_desc.py reads (read_language). The file's own comments say
+; what each line does; this says what it MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on. A "quoted" word keeps its
+; spaces; in it, \" is a quote and \\ a backslash.
+;   What ABNF does not say: there is one language line, and its tag is the
+; folder's name; a dimension and its values are res/desc/features.dims';
+; a form's features are value names of dimensions the language uses.
+;   Where the reader takes more: a quote with a word right after it.
+;
+;
+; path:      /res/abnf/desc/desc_language.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+language-file = *( skip-line / language-line )
+language-line = language-item line-end
+language-item = lang-name / lang-profile / lang-features / lang-form
+              / lang-ordinals / lang-spacing / lang-contraction / lang-hook
+
+; language en English
+lang-name    = %s"language" fsp lang-tag 1*( fsp gen-token )
+lang-tag     = 2*3LCALPHA *( "-" 1*8( ALPHA / DIGIT ) )
+
+; the profile: the order of a clause's parts, where adjectives and adpositions
+; go, whether it has articles and a serial comma, how its digits are grouped
+lang-profile = %s"order" fsp lang-order
+             / ( %s"adjectives" / %s"adpositions" ) fsp lang-side
+             / ( %s"articles" / %s"serial-comma" ) fsp lang-yes-no
+             / ( %s"group" / %s"decimal" ) fsp gen-token
+             / %s"number-flags" 1*( fsp lang-flag )
+lang-order   = %s"svo" / %s"sov" / %s"vso" / %s"vos" / %s"ovs" / %s"osv"
+lang-side    = %s"before" / %s"after"
+lang-yes-no  = %s"yes" / %s"no"
+lang-flag    = LCALPHA *( LCALPHA / DIGIT / "-" )
+
+; features number=sg,pl person=1,2,3 ...
+lang-features = %s"features" 1*( fsp dim-name "=" value-name
+                *( "," value-name ) )
+dim-name     = 1*LCALPHA
+
+; form CATEGORY PLACE NAME FEATURES: NAME is "-" for the lemma's own form,
+; FEATURES "-" for none
+lang-form    = %s"form" fsp category fsp 1*2DIGIT fsp ( "-" / form-name ) fsp
+               ( "-" / feature-set )
+
+; ordinals st nd rd th
+lang-ordinals = %s"ordinals" 1*( fsp gen-token )
+
+; space-before "", space " "
+lang-spacing = ( %s"space-before" / %s"space" ) fsp gen-token
+
+; contraction "it's" "it is" "it has": a contraction, read and never
+; written (L30 B), one word in small letters, and each run of words it is
+; read as, one space between them; one with two or more is read every way
+lang-contraction = %s"contraction" fsp lang-cform 1*( fsp lang-cways )
+lang-cform   = DQUOTE 1*( LCALPHA / "'" / %x80-D7FF / %xE000-10FFFF ) DQUOTE
+lang-cways   = DQUOTE lang-cword *( SP lang-cword ) DQUOTE
+lang-cword   = 1*( LCALPHA / "'" / %x80-D7FF / %xE000-10FFFF )
+
+; hook article d_internal_desc_en_article
+lang-hook    = %s"hook" fsp lang-hook-name fsp c-name
+lang-hook-name = %s"article" / %s"number-read" / %s"number-write"
+               / %s"inflect" / %s"lemma"
+c-name       = ( ALPHA / "_" ) *( ALPHA / DIGIT / "_" )
+
+; ---- shared with desc's other formats --------------------------------------
+
+category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
+             / %s"adj" / %s"adv" / %s"det" / %s"prep" / %s"conj" / %s"wh"
+             / %s"filler" / %s"unit" / %s"particle" / %s"modal"
+feature-set  = value-name *( "." value-name )
+value-name   = 1*( LCALPHA / DIGIT )
+form-name    = 1*LCALPHA
+
+; ---- words, as gen_desc.py reads them (tokens) -----------------------------
+
+gen-token    = gen-word / gen-quoted
+gen-word     = gen-wfirst *gen-wchar
+gen-wchar    = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+gen-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
+gen-quoted   = DQUOTE *( gen-qchar / "\" char ) DQUOTE
+gen-qchar    = HTAB / %x20-21 / %x23-5B / %x5D-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+line-end     = [ 1*WSP comment ] *WSP eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

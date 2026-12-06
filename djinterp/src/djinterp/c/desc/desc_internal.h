@@ -1,0 +1,529 @@
+/*******************************************************************************
+* djinterp [c][desc]                                             desc_internal.h
+*
+*   desc's parts as its sources share them: what desc adds to the djinterp
+* arena every part allocates from, characters, the tokens, the lexicon's
+* layout and index, the grammar's compiled constructions, the reader's chart,
+* and the session. Nothing here is a promise to callers; desc_session.h and
+* its parts are.
+*
+*
+* path:      /src/djinterp/c/desc/desc_internal.h
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
+*                                                            revised: 2026.12.01
+*******************************************************************************/
+
+#ifndef DJINTERP_SRC_DESC_INTERNAL_H
+#define DJINTERP_SRC_DESC_INTERNAL_H 1
+
+// std
+#include <stddef.h>  // size_t
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_session.h"    // the API
+#include "../../../../inc/djinterp/c/text/text_intern.h"     // symbols
+#include "../../../../inc/djinterp/c/memory/arena.h"         // dj_arena
+
+
+D_EXTERN_C_BEGIN
+
+
+//==============================================================================
+// 1.  THE ARENA
+//==============================================================================
+
+// desc allocates from djinterp's arenas (memory/arena.h): the session's
+// keep, its readings' scratch and a lexicon's text, each a struct dj_arena.
+// What desc adds to them: memory that starts zeroed, which every part
+// relies on, and a copy of a text of a given size, terminated. A request the
+// arena cannot meet, past its budget among them, gives NULL.
+void* d_desc_arena_get(struct dj_arena* _arena, size_t _size);
+char* d_desc_arena_text(struct dj_arena*   _arena,
+                        const char*        _text,
+                        size_t             _size);
+
+
+//==============================================================================
+// 2.  TEXT
+//==============================================================================
+
+// the tokens' kinds and flags
+#define D_DESC_TOKEN_WORD      1u
+#define D_DESC_TOKEN_NUMBER    2u   // digits, with groups and a point
+#define D_DESC_TOKEN_PUNCT     3u
+#define D_DESC_TOKEN_TEXT      4u   // quoted: text is the contents
+#define D_DESC_TOKEN_SLOT      5u   // {{...}} outside quotes
+
+#define D_DESC_TOKEN_SPACE      0x01u  // whitespace before it
+#define D_DESC_TOKEN_CAPITAL    0x02u  // starts with a capital
+#define D_DESC_TOKEN_UPPER      0x04u  // two or more letters, all capitals
+#define D_DESC_TOKEN_ORDINAL    0x08u  // digits and st, nd, rd or th
+
+// dj_desc_token
+//   struct: one token of a sentence: where it is, its text lower-cased (a
+// quoted text's contents as written), and that text's symbol.
+struct dj_desc_token
+{
+    uint32_t    start;
+    uint32_t    size;
+    const char* text;
+    uint32_t    length;
+    uint32_t    symbol;
+    uint16_t    kind;
+    uint16_t    flags;
+};
+
+struct dj_desc;
+
+size_t d_desc_ordinal_suffix(const struct dj_desc_language*     _language,
+                             const char*                        _text,
+                             size_t                             _size);
+size_t d_desc_tokenize(struct dj_desc*           _session,
+                       const char*               _text,
+                       size_t                    _size,
+                       struct dj_desc_token*     _out,
+                       size_t                    _capacity);
+
+// characters, as djinterp's d_source_utf8_decode reads UTF-8 (desc_text.c):
+// the bytes of the character at _text[_at] and its code point, a byte that
+// begins no well-formed sequence being one character, U+FFFD, so that a walk
+// always moves (0 past the end); where the character before _text[_at]
+// begins; the length of a letter, a space or a group separator at _text[_at],
+// 0 for none; a code point's lower and upper case, for the letters desc
+// cases (ASCII's, Latin-1's and the ligature oe), any other being its own;
+// ASCII's lower case of a byte; a text lower-cased a character at a time,
+// each as long as before (_out may be _text); and whether two terminated
+// words are one, case ignored
+#define D_DESC_SPACE_SHOWN   0x1u   // a space that shows between two words
+#define D_DESC_NOT_UTF8      0xFFFDu
+size_t d_desc_char_at(const char*   _text,
+                      size_t        _size,
+                      size_t        _at,
+                      uint32_t*     _code);
+size_t d_desc_char_before(const char*   _text,
+                          size_t        _at);
+size_t d_desc_letter_at(const char*   _text,
+                        size_t        _size,
+                        size_t        _at);
+size_t d_desc_space_at(const char*   _text,
+                       size_t        _size,
+                       size_t        _at,
+                       unsigned*     _kind);
+size_t d_desc_group_at(const char*   _text,
+                       size_t        _size,
+                       size_t        _at,
+                       const char*   _group);
+uint32_t d_desc_lower_code(uint32_t _code);
+uint32_t d_desc_upper_code(uint32_t _code);
+char     d_desc_lower(char _c);
+void     d_desc_fold(const char* _text, size_t _size, char* _out);
+int      d_desc_same_word(const char* _a, const char* _b);
+
+// optimal string alignment distance over characters, or _most + 1 when it
+// is past _most
+unsigned d_desc_distance(const char*   _a,
+                         size_t        _a_size,
+                         const char*   _b,
+                         size_t        _b_size,
+                         unsigned      _most);
+
+// FNV-1a 64
+uint64_t d_desc_fnv(const char* _text, size_t _size, uint64_t _hash);
+#define D_DESC_FNV_OFFSET 0xCBF29CE484222325ull
+
+// the digits of a number, and an exact number's own writing in digits
+int    d_desc_number_digits(const char*                _text,
+                            size_t                     _size,
+                            const char*                _group,
+                            const char*                _decimal,
+                            struct dj_desc_number*     _out);
+size_t d_desc_number_write_digits(const struct dj_desc_number*     _value,
+                                  const char*                      _group,
+                                  const char*                      _decimal,
+                                  unsigned                         _groups,
+                                  char*                            _out,
+                                  size_t                           _capacity);
+int    d_desc_number_integer(const struct dj_desc_number*     _value,
+                             int64_t*                         _out);
+
+
+//==============================================================================
+// 3.  THE LEXICON
+//==============================================================================
+
+// dj_desc_index_item
+//   struct: one form of one entry, by its key: the form lower-cased.
+struct dj_desc_index_item
+{
+    uint64_t    hash;
+    const char* key;
+    uint32_t    size;
+    uint32_t    entry;
+    uint32_t    next;
+    uint16_t    form;
+    uint16_t    words;
+};
+
+struct dj_desc_lexicon
+{
+    const struct dj_desc_language*   language;
+    char*                            name;
+    struct dj_arena                  arena;
+    struct dj_desc_entry*            entries;
+    uint8_t*                         dead;      // replaced entries
+    size_t                           count;
+    size_t                           live;
+    size_t                           capacity;
+    struct dj_desc_index_item*       items;
+    size_t                           item_count;
+    size_t                           item_capacity;
+    uint32_t*                        buckets;
+    size_t                           bucket_count;
+    uint16_t                         words_most;
+    const struct dj_desc_source*     source;    // live words, or NULL
+};
+
+#define D_DESC_NO_ITEM 0xFFFFFFFFu
+
+// every form an entry has, and its lemma, through the language
+// a category's forms, from the pack's table (desc_lexicon.c)
+const struct dj_desc_form_spec* d_desc_form_spec(
+    const struct dj_desc_language*   _language,
+    unsigned                         _category,
+    unsigned                         _form);
+const struct dj_desc_form_spec* d_desc_form_named(
+    const struct dj_desc_language*   _language,
+    unsigned                         _category,
+    const char*                      _name,
+    size_t                           _size);
+dj_desc_features
+d_desc_form_features(const struct dj_desc_language*     _language,
+                     const struct dj_desc_entry*        _entry,
+                     unsigned                           _form);
+unsigned d_desc_form_choose(const struct dj_desc_language*     _language,
+                            const struct dj_desc_entry*        _entry,
+                            dj_desc_features                   _wanted);
+size_t   d_desc_entry_form(const struct dj_desc_language*     _language,
+                           const struct dj_desc_entry*        _entry,
+                           unsigned                           _form,
+                           char*                              _out,
+                           size_t                             _capacity);
+const char* d_desc_category_name(unsigned _category);
+unsigned    d_desc_category_find(const char* _name, size_t _size);
+
+
+//==============================================================================
+// 4.  THE GRAMMAR
+//==============================================================================
+
+// elements of a pattern
+#define D_DESC_ELEM_LIT      1u   // a word or mark
+#define D_DESC_ELEM_ART      2u   // the indefinite article: "a" or "an"
+#define D_DESC_ELEM_SLOT     3u   // a word, a number, a text, a category
+#define D_DESC_ELEM_LIST     4u   // items joined by a separator and a
+                                  // conjunction
+#define D_DESC_ELEM_MANY     5u   // none or more items, side by side
+#define D_DESC_ELEM_OPT      6u   // [ ... ]: words that may be left out
+#define D_DESC_ELEM_ALT      7u   // {a|b}: words of which one is said
+#define D_DESC_ELEM_AGREE    8u   // {is|are@1}: the form agrees
+#define D_DESC_ELEM_LEMMA    9u   // {=avoir@1}: a word by its lemma, in the
+                                  // form its features and agreement want,
+                                  // binding no slot
+
+// what a slot takes
+#define D_DESC_TAKE_NOUN       1u
+#define D_DESC_TAKE_NAME       2u
+#define D_DESC_TAKE_ADJ        3u
+#define D_DESC_TAKE_VERB       4u
+#define D_DESC_TAKE_NUMBER     5u
+#define D_DESC_TAKE_TEXT       6u
+#define D_DESC_TAKE_WORD       7u
+#define D_DESC_TAKE_UNIT       8u
+#define D_DESC_TAKE_PRONOUN    9u
+#define D_DESC_TAKE_ADV       10u
+#define D_DESC_TAKE_PREP      11u
+#define D_DESC_TAKE_MODAL     12u
+#define D_DESC_TAKE_WH        13u
+#define D_DESC_TAKE_CATEGORY 0x100u   // | a category's id
+
+// a slot's modes
+#define D_DESC_MODE_NEW         0x01u   // a word no lexicon has, too
+#define D_DESC_MODE_PLURAL      0x02u
+#define D_DESC_MODE_SINGULAR    0x04u
+#define D_DESC_MODE_BASE        0x08u   // a verb's base form
+#define D_DESC_MODE_ONE         0x10u   // a list of one is a list
+#define D_DESC_MODE_PAST        0x20u   // a verb's past
+#define D_DESC_MODE_SILENT      0x40u   // bound and agreed with, never
+                                        // written: a subject Latin drops
+
+// dj_desc_elem
+//   struct: one element of a pattern. A slot's number is 0-based; an
+// OPT's or ALT's words are elements lo to hi, an ALT's alternatives split
+// at LIT elements whose symbol is 0.
+struct dj_desc_elem
+{
+    uint8_t            type;
+    uint8_t            slot;        // SLOT, LIST, MANY: the slot it fills
+    uint8_t            agree;       // AGREE, and a verb SLOT: the slot it
+                                    // agrees with, 1-based; 0 none
+    uint8_t            bit;         // OPT, ALT: its first bit among the choices
+    uint16_t           take;        // D_DESC_TAKE_*
+    uint16_t           mode;        // D_DESC_MODE_*
+    uint32_t           symbol;      // LIT: its word; LIST: its conjunction;
+                                    // LEMMA: the word's lemma or sense
+    uint32_t           separator;   // LIST: between items; AGREE: the plural
+                                    // form
+    dj_desc_features   want;        // SLOT, LEMMA: D_DESC_FEATURE_* it wants
+    uint16_t           lo;
+    uint16_t           hi;
+};
+
+#define D_DESC_USE_BOTH    0u
+#define D_DESC_USE_READ    1u   // read, never written
+#define D_DESC_USE_SAY     2u   // written, never read
+
+// dj_desc_construction
+//   struct: a pattern of words and the term it means.
+struct dj_desc_construction
+{
+    uint32_t                     name;
+    uint16_t                     category;
+    uint16_t                     lo;
+    uint16_t                     hi;
+    uint8_t                      slots;
+    uint8_t                      tone;
+    uint8_t                      use;
+    uint8_t                      bits;
+    int16_t                      rank;
+    uint8_t                      cost;      // added to a reading's penalty
+    uint8_t                      reserved;
+    const struct dj_desc_term*   meaning;
+    uint32_t                     head;      // the meaning's head, if fixed
+    uint8_t                      lead;      // the slot whose features the
+                                            // reading has: the one the
+                                            // meaning is, or names first;
+                                            // 0xFF none
+    uint8_t                      fixed;     // how much of its meaning is
+                                            // not slots: (on (np top)) 3,
+                                            // ($1 $2) 0; the more, the
+                                            // sooner it is written
+    uint8_t                      spare[2];
+};
+
+#define D_DESC_CATEGORIES_MOST ((unsigned)D_CFG_DESC_CATEGORIES)
+
+struct dj_desc_grammar
+{
+    struct dj_desc_elem*           elems;
+    size_t                         elem_count;
+    size_t                         elem_capacity;
+    struct dj_desc_construction*   constructions;
+    size_t                         count;
+    size_t                         capacity;
+    uint32_t                       categories[D_DESC_CATEGORIES_MOST];
+    size_t                         category_count;
+    uint32_t                       sentence;    // S's id
+    uint32_t                       question;    // Q's id
+};
+
+int d_desc_grammar_category(struct dj_desc*     _session,
+                            const char*         _name,
+                            size_t              _size);
+
+
+//==============================================================================
+// 5.  READING
+//==============================================================================
+
+// dj_desc_trace
+//   struct: which constructions read a result, as a tree; a node is shared
+// by every result that holds it, so its children are an array.
+struct dj_desc_trace
+{
+    const struct dj_desc_trace* const*   kids;
+    uint32_t                             name;     // 0 for a list's items
+    uint32_t                             choices;
+    uint16_t                             count;
+};
+
+// dj_desc_result
+//   struct: one way a category reads from a token on: where it ends, its
+// term, and what it saw.
+struct dj_desc_result
+{
+    struct dj_desc_result*        next;
+    const struct dj_desc_term*    term;
+    const struct dj_desc_trace*   trace;
+    struct dj_desc_tally          values;   // numbers seen as values
+    struct dj_desc_tally          counts;   // and as counts
+    const struct dj_desc_entry*   entry;    // a word's: its entry and form
+    dj_desc_features              features; // D_DESC_FEATURE_*
+    uint8_t                       form;
+    uint16_t                      end;
+    uint16_t                      penalty;
+    uint8_t                       plural;
+    uint8_t                       serial;
+    uint8_t                       grouping;
+};
+
+// the lexical analyses at one token; analysis.words counts tokens
+struct dj_desc_lexeme
+{
+    struct dj_desc_analysis   analysis;
+    uint16_t                  layer;
+};
+
+struct dj_desc_spot
+{
+    struct dj_desc_lexeme*   lexemes;
+    uint16_t                 count;
+    uint8_t                  done;
+    uint8_t                  known;   // any lexicon has it
+};
+
+struct dj_desc_memo
+{
+    struct dj_desc_result*   results;
+    uint8_t                  state;   // 0 not begun, 1 reading, 2 done
+};
+
+#define D_DESC_EXPECTED ((unsigned)D_CFG_DESC_EXPECTED)
+
+struct dj_desc_chart
+{
+    const struct dj_desc_token*   tokens;
+    size_t                        count;
+    struct dj_desc_spot*          spots;
+    struct dj_desc_memo*          memo;    // [category][token]
+    size_t                        far;     // the furthest token reached
+    uint32_t                      expected[D_DESC_EXPECTED];
+    uint8_t                       expected_word[D_DESC_EXPECTED];  // 1 a
+                                           // word to quote, 0 what a slot
+                                           // takes ("a noun")
+    size_t                        expected_count;
+    int                           spent;
+};
+
+int d_desc_chart_open(struct dj_desc*                 _session,
+                      struct dj_desc_chart*           _chart,
+                      const struct dj_desc_token*     _tokens,
+                      size_t                          _count);
+struct dj_desc_result* d_desc_chart_read(struct dj_desc*             _session,
+                                         struct dj_desc_chart*       _chart,
+                                         uint32_t                    _category);
+
+// a term's number: 0 one, 1 more than one, 2 not known
+unsigned d_desc_plural(const struct dj_desc*          _session,
+                       const struct dj_desc_term*     _term);
+
+
+//==============================================================================
+// 6.  THE SESSION
+//==============================================================================
+
+// the symbols the engine itself uses, made once
+struct dj_desc_symbols
+{
+    uint32_t statement, question, command, clause, np, name, det, the;
+    uint32_t plural, num, and_, or_, either, quantity, pronoun, apposition;
+    uint32_t comma, semicolon, colon, open, close, a, an;
+};
+
+struct dj_desc
+{
+    const struct dj_desc_language*   language;
+    struct dj_text_intern*           names;
+    // what lasts the session; a reading's (its tokens, chart and terms,
+    // which last until the next); a suggestion's trial reading's; and the
+    // one of the two a reading allocates from now
+    struct dj_arena                  keep;
+    struct dj_arena                  reading;
+    struct dj_arena                  trial;
+    struct dj_arena*                 scratch;
+    struct dj_desc_lexicon*          own;
+    struct dj_desc_lexicon*          core;
+    const struct dj_desc_lexicon*    layers[D_CFG_DESC_LEXICONS];
+    size_t                           layer_count;
+    struct dj_desc_grammar           grammar;
+    struct dj_desc_symbols           sym;
+    struct dj_desc_token             tokens[D_CFG_DESC_TOKENS + 1];
+    // contractions read more than one way, as the last tokenizing found
+    // them: how many, how many ways each of the first
+    // D_CFG_DESC_CONTRACTIONS has, and the way to take each (0 but while
+    // d_internal_desc_other_ways reads the others)
+    uint8_t                          ambiguous;
+    uint8_t                          ways[D_CFG_DESC_CONTRACTIONS + 1];
+    uint8_t                          way[D_CFG_DESC_CONTRACTIONS + 1];
+    const char*                      text;   // the last reading's text,
+    size_t                           size;   // which its caller holds
+    struct dj_desc_evidence          heard;  // every reading's, folded
+    const char* const*               grammars[D_CFG_DESC_LEXICONS];
+    size_t                           grammar_count;  // the lines added
+};
+
+// lines joined, each ended by a newline; the caller frees the text
+char* d_desc_join_lines(const char* const*   _lines,
+                        size_t*              _size);
+
+// terms in an arena
+struct dj_desc_term* d_desc_term_new(struct dj_arena*     _arena,
+                                     unsigned             _kind);
+const struct dj_desc_term* d_desc_term_copy(
+    struct dj_arena*             _arena,
+    const struct dj_desc_term*   _term
+);
+const struct dj_desc_term* d_desc_term_parse(
+    struct dj_desc*         _session,
+    struct dj_arena*        _arena,
+    const char*             _text,
+    size_t                  _size,
+    int                     _slots
+);
+
+// D_DESC_DIM, D_DESC_VAL, D_DESC_IS
+//   macros: the dimensions the engine itself names (number, person, tense,
+// mood, verb form, gender, case), as a language has them: a dimension's bits
+// in its words, a value of it there (0 where it has no such dimension, so a
+// default the engine adds says nothing), and whether a set of features says
+// that value (never, where it has no such dimension). The engine reads every
+// dimension through its language, since dimensions no one language has both
+// may share bits (desc_layout.h).
+#define D_DESC_DIM(_l, _d)                                                  \
+    ((_l)->layout->dims[D_DESC_DIMENSION_##_d])
+#define D_DESC_VAL(_l, _d, _v)                                              \
+    (D_DESC_FEATURE_##_v & D_DESC_DIM(_l, _d))
+#define D_DESC_IS(_l, _f, _d, _v)                                             \
+    ( (D_DESC_DIM(_l, _d) != 0u) &&                                           \
+      (((_f) & D_DESC_DIM(_l, _d)) == D_DESC_FEATURE_##_v) )
+
+// the lexemes a token begins, through every layer
+const struct dj_desc_spot* d_desc_spot(struct dj_desc*             _session,
+                                       struct dj_desc_chart*       _chart,
+                                       size_t                      _at);
+int d_desc_function_word(const struct dj_desc_entry* _entry);
+
+// an entry found through the layers, by lemma or sense, and its lexicon
+const struct dj_desc_entry* d_desc_find_word(
+    const struct dj_desc*            _session,
+    const char*                      _word,
+    unsigned                         _category,
+    const struct dj_desc_lexicon**   _lexicon
+);
+
+// the session's style when a caller gives none
+void d_desc_style_default(const struct dj_desc*      _session,
+                          struct dj_desc_style*      _style);
+
+// the writer's half
+size_t d_desc_say_in(struct dj_desc*                 _session,
+                     const struct dj_desc_term*      _term,
+                     uint32_t                        _category,
+                     const struct dj_desc_style*     _style,
+                     char*                           _out,
+                     size_t                          _capacity);
+
+
+D_EXTERN_C_END
+
+
+#endif  // DJINTERP_SRC_DESC_INTERNAL_H

@@ -1,0 +1,56 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                            desc_msg.abnf
+;
+; What desc says besides what it writes from terms: the engine's sentences,
+; res/desc/<tag>/messages.msg, and each module's, res/desc/<tag>/
+; <domain>.msg, one sentence a line, which scripts/gen_desc.py reads
+; (read_messages). bindings.html section 6.3 says what they are for;
+; this says what a file MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on.
+;   A sentence is the rest of its line, its outer spaces dropped, or a
+; "quoted" one, which keeps them; in a quoted one, \" is a quote and \\ a
+; backslash. An unquoted sentence holds no quote, and no # after a space.
+;   What ABNF does not say: a key comes once in a file; every language's file
+; for the same messages has the same keys in the same order (S1); the
+; engine's own are the names desc_language.h gives them.
+;   Where the reader takes more: a quote in an unquoted sentence.
+;
+;
+; path:      /res/abnf/desc/desc_msg.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
+;                                                            revised: 2026.11.30
+;*******************************************************************************
+
+msg-file     = *( skip-line / msg-line )
+msg-line     = msg-item line-end
+
+; key = text; %s in it is a word or a name, %lu a count
+msg-item     = msg-key [ fsp ] "=" [ [ fsp ] msg-text ]
+msg-key      = LCALPHA *( LCALPHA / DIGIT / "-" )
+msg-text     = gen-quoted / msg-plain
+msg-plain    = msg-first *( msg-char / fsp msg-first )
+msg-first    = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
+msg-char     = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- words, as gen_desc.py reads them (tokens) -----------------------------
+
+gen-quoted   = DQUOTE *( gen-qchar / "\" char ) DQUOTE
+gen-qchar    = HTAB / %x20-21 / %x23-5B / %x5D-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+line-end     = [ 1*WSP comment ] *WSP eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = [ 1*WSP comment ] *WSP eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A
