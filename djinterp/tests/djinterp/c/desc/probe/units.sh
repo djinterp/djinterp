@@ -12,7 +12,7 @@ R=${1:?usage: units.sh ROOT [stack|own]}
 C="$R/src/djinterp/c"
 for u in desc_session.c desc_en.c desc_en_data.c desc_grammar.c \
          desc_lexicon.c desc_read.c desc_rules.c desc_say.c \
-         desc_term.c desc_text.c; do
+         desc_term.c desc_text.c desc_ties.c; do
     echo "$C/desc/$u"
 done
 if [ "${2:-}" = own ]; then

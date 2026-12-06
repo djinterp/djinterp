@@ -3,18 +3,21 @@
 *
 *   A corpus of sentences against desc's English, each read and written back.
 * A line is a sentence; "#" a comment, "## title" a heading. For each sentence:
-* how many meanings it reads with (at the best penalty), and what the best
-* meaning writes back as. A sentence passes when it reads one meaning, writes
-* back as itself (its first letter's case and its last mark aside), and its
-* writing reads back to the same meaning. A line "TEXT => WRITTEN" passes when
-* TEXT writes back as WRITTEN instead: a sentence with a canonical form other
-* than itself. A line "~ TEXT" is English's own ambiguity, kept on record: it
-* passes when it reads two meanings or more. A line "x TEXT" is not English: it
-* passes when nothing reads it without a penalty (a reader that forgives "I is
-* ready" still charges for it).
+* how many meanings it reads with (at the best penalty, and the first rank
+* the session's ties give: a tie the rules part is one meaning), and what the
+* first meaning writes back as. A sentence passes when it reads one meaning,
+* writes back as itself (its first letter's case and its last mark aside), and
+* its writing reads back to the same meaning. A line "TEXT => WRITTEN" passes
+* when TEXT writes back as WRITTEN instead: a sentence with a canonical form
+* other than itself. A line "~ TEXT" is English's own ambiguity, kept on
+* record: it passes when it reads two meanings or more, the rules parting
+* neither. A line "x TEXT" is not English: it passes when nothing reads it
+* without a penalty (a reader that forgives "I is ready" still charges for
+* it).
 *   --stack also makes a min_stack, for its words; --terms prints each meaning;
 * --uses FILE writes, for each sentence that passes, a line per construction
-* its reading used: the construction's name, a tab, the sentence. corpus.sh
+* its reading used: the construction's name, a tab, the sentence. The last
+* lines count the ties the rules parted, by the rule that did. corpus.sh
 * builds and runs it.
 *   usage:   corpus [--stack] [--terms] [--uses FILE] < corpus.txt
 *
@@ -22,7 +25,7 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <ctype.h>  // isspace, tolower
@@ -46,7 +49,8 @@ bare(const char* _in, char* _out, size_t _cap)
     if (_out[0]) _out[0] = (char)tolower((unsigned char)_out[0]);
 }
 
-/* the meanings a report holds at its best penalty, told apart by text */
+/* the meanings a report holds at its best penalty and first rank, told
+   apart by text */
 static unsigned
 meanings(struct dj_desc* _s, const struct dj_desc_report* _r,
          char _first[2048])
@@ -56,7 +60,8 @@ meanings(struct dj_desc* _s, const struct dj_desc_report* _r,
 
     for (i = 0; i < _r->count; ++i)
     {
-        if (_r->readings[i].penalty != _r->readings[0].penalty) break;
+        if ( (_r->readings[i].penalty != _r->readings[0].penalty) ||
+             (_r->readings[i].rank != 0u) ) break;
         (void)d_desc_term_write(_s, _r->readings[i].meaning,
                                 seen[n < 8 ? n : 7],
                                 sizeof(seen[0]));
@@ -78,6 +83,7 @@ main(int argc, char** argv)
     int   terms = 0, i;
     FILE* uses = NULL;
     unsigned total = 0, pass = 0, n;
+    unsigned parted[D_DESC_TIE_RULE_COUNT] = { 0 };
 
     for (i = 1; i < argc; ++i)
     {
@@ -134,7 +140,8 @@ main(int argc, char** argv)
             {
                 (void)d_desc_term_write(s, report.readings[k].meaning,
                                         again, sizeof again);
-                printf("        [%u %s] %s\n", report.readings[k].penalty,
+                printf("        [%u/%u %s] %s\n", report.readings[k].penalty,
+                       report.readings[k].rank,
                        d_desc_symbol_text(s, report.readings[k].name), again);
             }
             continue;
@@ -154,6 +161,9 @@ main(int argc, char** argv)
         }
 
         n = meanings(s, &report, term);
+        if ( (n == 1) && (report.tied != 0u) )
+            ++parted[report.parted < D_DESC_TIE_RULE_COUNT ? report.parted
+                                                           : 0];
         if (n != 1)
         {
             unsigned k;
@@ -162,7 +172,8 @@ main(int argc, char** argv)
             {
                 (void)d_desc_term_write(s, report.readings[k].meaning,
                                         again, sizeof again);
-                printf("        [%u %s] %s\n", report.readings[k].penalty,
+                printf("        [%u/%u %s] %s\n", report.readings[k].penalty,
+                       report.readings[k].rank,
                        d_desc_symbol_text(s, report.readings[k].name), again);
             }
             continue;
@@ -206,6 +217,11 @@ main(int argc, char** argv)
 
     printf("\n%u of %u sentences: one meaning, written back as they were, "
            "read back the same\n", pass, total);
+    for (n = 1, i = 0; n < D_DESC_TIE_RULE_COUNT; ++n) i += (int)parted[n];
+    printf("%d ties parted by the rules:", i);
+    for (n = 1; n < D_DESC_TIE_RULE_COUNT; ++n)
+        if (parted[n]) printf(" %s %u", d_desc_tie_name(n), parted[n]);
+    printf("\n");
     if (uses) fclose(uses);
     d_min_stack_desc_free(stack);
     d_desc_free(s);

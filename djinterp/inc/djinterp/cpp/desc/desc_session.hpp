@@ -37,7 +37,9 @@
 *
 * OPTIONS
 * -------
-*   The DStyle each write is given.
+*   The DStyle each write is given; and a session's ties (ties, set_ties):
+* whether it parts readings that mean different things at the best penalty,
+* by which rules, and whether it offers the ones the rules set aside.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +50,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -182,6 +184,52 @@ public:
                    : std::string();
     }
 
+    // rank, tied, parted
+    //   functions: a reading's rank among the readings of its penalty, as
+    // the session's ties placed it (0 first; readings the rules do not part
+    // share one); the readings that meant different things at the best
+    // penalty (0 for none); and the rule that left one of them first
+    // (D_DESC_TIE_*; 0 if none did).
+    unsigned
+    rank(
+        std::size_t _index = 0u
+    ) const D_NOEXCEPT
+    {
+        return (_index < count()) ? m_report.readings[_index].rank : 0u;
+    }
+
+    std::size_t
+    tied() const D_NOEXCEPT
+    {
+        return static_cast<std::size_t>(m_report.tied);
+    }
+
+    unsigned parted() const D_NOEXCEPT { return m_report.parted; }
+
+    // part_count, parts
+    //   functions: a reading's parts - each construction and list that read
+    // it, where it stood and the part it is in, the whole first - and how
+    // many; none past the end, or past D_CFG_DESC_PARTS.
+    std::size_t
+    part_count(
+        std::size_t _index = 0u
+    ) const D_NOEXCEPT
+    {
+        return (_index < count())
+                   ? static_cast<std::size_t>(
+                         m_report.readings[_index].part_count)
+                   : 0u;
+    }
+
+    const ::dj_desc_part*
+    parts(
+        std::size_t _index = 0u
+    ) const D_NOEXCEPT
+    {
+        return (_index < count()) ? m_report.readings[_index].parts
+                                  : D_NULLPTR;
+    }
+
     // message, suggestion, ignored, stop
     //   functions: why it did not read, or why it was refused; a nearby
     // sentence that would ("" for none); the words left out to read it; and
@@ -197,7 +245,7 @@ public:
     }
 
     // seen, text
-    //   functions: what the best reading saw of how the sentence was
+    //   functions: what the first reading saw of how the sentence was
     // written; and the sentence.
     const ::dj_desc_evidence&
     seen() const D_NOEXCEPT
@@ -749,7 +797,42 @@ public:
                  Put&&              _put);
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-    // 3.1.6  Terms
+    // 3.1.6  Ties
+    // ties, set_ties
+    //   functions: what the session does with readings that mean different
+    // things at the best penalty (desc_session.h, 3.7); and sets it, from
+    // the next reading on, whole or as desc's djin holds it - whether to
+    // part a tie, whether to offer a reading set aside, the rules as text,
+    // the machine kept. 0, or DStatus::bad_argument, the session unchanged.
+    const ::dj_desc_ties&
+    ties() const D_NOEXCEPT
+    {
+        static const ::dj_desc_ties   none = ::dj_desc_ties();
+        const ::dj_desc_ties*         held = ::d_desc_ties(m_session);
+
+        return (held != D_NULLPTR) ? *held : none;
+    }
+
+    int
+    set_ties(
+        const ::dj_desc_ties& _ties
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_ties(m_session, &_ties);
+    }
+
+    int
+    set_ties(
+        unsigned            _accept,
+        unsigned            _offer,
+        const std::string&  _rules
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_ties_text(m_session, _accept, _offer,
+                                      _rules.data(), _rules.size());
+    }
+
+    // 3.1.7  Terms
     // symbol, integer, number, text, list, term, keep
     //   functions: a term made in the session's scratch, which lasts until
     // the next reading (empty when the scratch is spent); term reads one

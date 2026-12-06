@@ -6,13 +6,14 @@
 * exactly, lexicons (forms, analyses, merging and splitting by hash), English
 * (plurals, verb forms, articles, numbers in words against djinterp's own
 * writer), the grammar (loaded, and refused when bad), lines the readers
-* refuse rather than misread, and reading.
+* refuse rather than misread, reading, and ties: readings of one penalty
+* parted by a session's rules (DS5 A), each rule on a tie made for it.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -377,8 +378,9 @@ static const struct
       "(command (clause pop (obj (np number (num 2)))))" },
     { "pop 2 nubmers",
       "(command (clause pop (obj (np nubmer* (num 2)))))" },
-    // after "X of Y" or a clause, the nearer noun's: a clause, a phrase, a
-    // list; and agreement over that, "are" taking the list of two
+    // after "X of Y" or a clause, the nearer noun's, as the near rule parts
+    // the tie (DS5 A): a clause, a phrase, a list; and agreement over that,
+    // "are" taking the list of two
     { "the top of the stack that is empty is 5",
       "(statement (clause be (subj (np top (det the) (of (np stack (det the) "
       "(rel (clause be (subj (gap)) (comp (adj empty)))))))) (comp 5)))" },
@@ -392,6 +394,15 @@ static const struct
       "(statement (clause be (subj (and (np file (det the) (rel (clause be "
       "(subj (gap)) (comp (adj empty))))) (np stack (det the)))) (comp (adj "
       "open))))" },
+    // nested: the nearest of three nouns, and the last item of a list
+    { "the top of the file of 5 that is empty is 5",
+      "(statement (clause be (subj (np top (det the) (of (np file (det the) "
+      "(of 5) (rel (clause be (subj (gap)) (comp (adj empty)))))))) (comp "
+      "5)))" },
+    { "the size of 5 and the stack that is empty is 2",
+      "(statement (clause be (subj (np size (det the) (of (and 5 (np stack "
+      "(det the) (rel (clause be (subj (gap)) (comp (adj empty))))))))) "
+      "(comp 2)))" },
     // contractions, read as the words they stand for (L30 B); one read two
     // ways reads the way that reads, the commoner where both do
     { "don't pop",
@@ -651,7 +662,484 @@ d_tests_desc_refusals(
 }
 
 //==============================================================================
-// 5.  STYLE
+// 5.  TIES
+//==============================================================================
+
+// constructions that tie with core's, made for the rules to part: "push 5"
+// read flat, ranked before core's; "push the zork" read with no new word, at
+// what the new word costs
+static const char* const d_tests_desc_tie_grammar =
+    "S zz.flat read rank=-1 : push {number}  => (statement (flat $1))\n"
+    "S zz.zork read cost=1  : push the zork  => (statement (zork))\n";
+
+// what a session puts first with a chain, when the chain leaves one first;
+// "" when it leaves a tie, or nothing reads
+static const char*
+d_tests_desc_tie_first(
+    struct dj_desc*          _session,
+    const char*              _rules,
+    const char*              _sentence,
+    struct dj_desc_report*   _report
+)
+{
+    static char text[1024];
+
+    text[0] = '\0';
+
+    if ( (d_desc_set_ties_text(_session, D_DESC_TIES_RESOLVE, 1u, _rules,
+                               strlen(_rules)) == 0) &&
+         (d_desc_read(_session, _sentence, strlen(_sentence), _report) ==
+          D_DESC_OK) && (_report->count != 0u) &&
+         ( (_report->count == 1u) || (_report->readings[1].rank != 0u) ||
+           (_report->readings[1].penalty != _report->readings[0].penalty) ) )
+    {
+        (void)d_desc_term_write(_session, _report->readings[0].meaning, text,
+                                sizeof(text));
+    }
+
+    return text;
+}
+
+// whether a meaning is a statement
+static int
+d_tests_desc_tie_statement(
+    const struct dj_desc*        _session,
+    const struct dj_desc_term*   _meaning
+)
+{
+    return (_meaning != NULL) && (_meaning->kind == D_DESC_TERM_LIST) &&
+           (_meaning->count != 0u) &&
+           (strcmp(d_desc_symbol_text(_session, _meaning->items[0]->symbol),
+                   "statement") == 0);
+}
+
+// a receiver that accepts all; one that refuses a statement
+static int
+d_tests_desc_tie_take(
+    void*                        _context,
+    struct dj_desc*              _session,
+    const struct dj_desc_term*   _meaning,
+    int                          _dry,
+    struct dj_desc_reply*        _reply
+)
+{
+    (void)_dry;
+
+    if ( (_context != NULL) && d_tests_desc_tie_statement(_session, _meaning) )
+    {
+        memcpy(_reply->why, "No statements.", 15u);
+
+        return D_DESC_REFUSED;
+    }
+
+    return D_DESC_OK;
+}
+
+// a machine that keeps the statements, or cannot tell (context non-null)
+static int
+d_tests_desc_tie_machine(
+    void*                            _context,
+    const struct dj_desc*            _session,
+    const struct dj_desc_reading*    _tied,
+    size_t                           _count,
+    uint8_t*                         _keep
+)
+{
+    size_t i;
+
+    for (i = 0; i < _count; ++i)
+    {
+        _keep[i] = (uint8_t)d_tests_desc_tie_statement(_session,
+                                                       _tied[i].meaning);
+    }
+
+    return (_context != NULL) ? 1 : 0;
+}
+
+static void
+d_tests_desc_tie_text(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_ties  ties;
+    struct dj_desc_ties  knob;
+    char                 text[64];
+    char                 many[256];
+    size_t               i;
+
+    (void)d_test_suite_test(_suite, "a tie's rules, by their names in any "
+                            "case");
+
+    D_TEST_CHECK(_suite, (d_desc_tie_find("near", 4u) == D_DESC_TIE_NEAR) &&
+                         (d_desc_tie_find("FiRsT", 5u) == D_DESC_TIE_FIRST));
+    D_TEST_CHECK(_suite, (d_desc_tie_find("nearer", 6u) == D_DESC_TIE_END) &&
+                         (d_desc_tie_find("nea", 3u) == D_DESC_TIE_END) &&
+                         (d_desc_tie_find("", 0u) == D_DESC_TIE_END) &&
+                         (d_desc_tie_find(NULL, 4u) == D_DESC_TIE_END));
+
+    for (i = 1; i < D_DESC_TIE_RULE_COUNT; ++i)
+    {
+        D_TEST_CHECK(_suite, d_desc_tie_find(d_desc_tie_name((unsigned)i),
+                                             strlen(d_desc_tie_name(
+                                                 (unsigned)i))) == i);
+    }
+
+    D_TEST_CHECK(_suite, (d_desc_tie_name(D_DESC_TIE_END)[0] == '\0') &&
+                         (d_desc_tie_name(D_DESC_TIE_RULE_COUNT)[0] == '\0'));
+
+    (void)d_test_suite_test(_suite, "a chain read from text, and written "
+                            "back as snprintf would");
+
+    memset(&ties, 0, sizeof(ties));
+    D_TEST_CHECK(_suite, d_desc_ties_parse(&ties, " near , Fewer,first ",
+                                           20u) == 0);
+    D_TEST_CHECK(_suite, (ties.count == 3u) &&
+                         (ties.rules[0] == D_DESC_TIE_NEAR) &&
+                         (ties.rules[1] == D_DESC_TIE_FEWER) &&
+                         (ties.rules[2] == D_DESC_TIE_FIRST));
+    D_TEST_CHECK(_suite, (d_desc_ties_write(&ties, text, sizeof(text)) ==
+                          16u) && (strcmp(text, "near,fewer,first") == 0));
+    D_TEST_CHECK(_suite, (d_desc_ties_write(&ties, text, 5u) == 16u) &&
+                         (strcmp(text, "near") == 0));
+    D_TEST_CHECK(_suite, (d_desc_ties_parse(&ties, " \t", 2u) == 0) &&
+                         (ties.count == 0u) &&
+                         (d_desc_ties_write(&ties, text, sizeof(text)) ==
+                          0u) && (text[0] == '\0'));
+
+    (void)d_test_suite_test(_suite, "text that is not a chain is refused, "
+                            "the chain as it was");
+
+    (void)d_desc_ties_parse(&ties, "far", 3u);
+    D_TEST_CHECK(_suite, (d_desc_ties_parse(&ties, "near,,first", 11u) ==
+                          D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_ties_parse(&ties, "near,", 5u) ==
+                          D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_ties_parse(&ties, "nearest", 7u) ==
+                          D_DESC_BAD_ARGUMENT));
+
+    // a rule more than a chain holds
+    for (i = 0, many[0] = '\0'; i <= D_DESC_TIE_CHAIN; ++i)
+    {
+        strcat(many, (i != 0u) ? ",first" : "first");
+    }
+
+    D_TEST_CHECK(_suite, d_desc_ties_parse(&ties, many, strlen(many)) ==
+                         D_DESC_BAD_ARGUMENT);
+    D_TEST_CHECK(_suite, (ties.count == 1u) &&
+                         (ties.rules[0] == D_DESC_TIE_FAR));
+
+    (void)d_test_suite_test(_suite, "the knobs give the ties a session is "
+                            "made with");
+
+    memset(&knob, 0, sizeof(knob));
+    D_TEST_CHECK(_suite, (d_desc_ties_default(&ties) == 0) &&
+                         (d_desc_ties_parse(&knob, D_CFG_DESC_TIE_RULES,
+                                            strlen(D_CFG_DESC_TIE_RULES)) ==
+                          0));
+    D_TEST_CHECK(_suite, (ties.accept == D_CFG_DESC_TIES) &&
+                         (ties.offer == D_CFG_DESC_TIE_OFFER) &&
+                         (ties.machine == NULL) &&
+                         (ties.count == knob.count) &&
+                         (memcmp(ties.rules, knob.rules, knob.count) == 0));
+
+    return;
+}
+
+static void
+d_tests_desc_tie_reading(
+    struct dj_test_suite* _suite,
+    struct dj_desc*       _session
+)
+{
+    static const char* const   top = "the top of the stack that is empty is 5";
+    struct dj_desc_receiver    take = { "take", NULL, &d_tests_desc_tie_take };
+    struct dj_desc_report      report;
+    struct dj_desc_reply       reply;
+    struct dj_desc_ties        ties = *d_desc_ties(_session);
+    const struct dj_desc_part* part;
+    size_t                     i;
+    int                        nested = 1;
+
+    (void)d_test_suite_test(_suite, "near parts a tie: the clause with the "
+                            "nearer noun; far, the farther");
+
+    D_TEST_CHECK(_suite, strstr(d_tests_desc_tie_first(_session, "near", top,
+                                                       &report),
+                                "(of (np stack (det the) (rel") != NULL);
+    D_TEST_CHECK(_suite, (report.tied == 2u) &&
+                         (report.parted == D_DESC_TIE_NEAR) &&
+                         (report.readings[0].rank == 0u) &&
+                         (report.readings[1].rank == 1u));
+    D_TEST_CHECK(_suite, (d_desc_offer(_session, top, strlen(top), &take,
+                                       &report, &reply) == D_DESC_OK));
+    D_TEST_CHECK(_suite, strstr(d_tests_desc_tie_first(_session, "far", top,
+                                                       &report),
+                                "(of (np stack (det the))) (rel") != NULL);
+
+    (void)d_test_suite_test(_suite, "refused, a tie is ambiguous as before; "
+                            "one the rules leave, too");
+
+    D_TEST_CHECK(_suite, d_desc_set_ties_text(_session, D_DESC_TIES_REFUSE, 1u,
+                                              "near", 4u) == 0);
+    D_TEST_CHECK(_suite, (d_desc_read(_session, top, strlen(top), &report) ==
+                          D_DESC_OK) && (report.tied == 2u) &&
+                         (report.parted == 0u) &&
+                         (report.readings[1].rank == 0u));
+    D_TEST_CHECK(_suite, d_desc_offer(_session, top, strlen(top), &take,
+                                      &report, &reply) == D_DESC_AMBIGUOUS);
+    D_TEST_CHECK(_suite, d_tests_desc_tie_first(_session, "rank", top,
+                                                &report)[0] == '\0');
+    D_TEST_CHECK(_suite, d_desc_offer(_session, top, strlen(top), &take,
+                                      &report, &reply) == D_DESC_AMBIGUOUS);
+
+    (void)d_test_suite_test(_suite, "a reading's parts: the whole first, each "
+                            "within the part it is in");
+
+    D_TEST_CHECK(_suite, (d_desc_read(_session, "push 3, 8 and 13", 16u,
+                                      &report) == D_DESC_OK) &&
+                         (report.readings[0].part_count > 2u));
+    part = report.readings[0].parts;
+
+    for (i = 1; (part != NULL) && (i < report.readings[0].part_count); ++i)
+    {
+        nested = nested && (part[i].parent < i) &&
+                 (part[part[i].parent].start <= part[i].start) &&
+                 (part[i].start <= part[i].end) &&
+                 (part[i].end <= part[part[i].parent].end);
+    }
+
+    D_TEST_CHECK(_suite, (part != NULL) && (part[0].start == 0u) &&
+                         (part[0].end == 6u) && (part[0].parent == 0u) &&
+                         nested);
+
+    (void)d_test_suite_test(_suite, "a session's ties, set whole or as text, "
+                            "refused when wrong and unchanged");
+
+    D_TEST_CHECK(_suite, d_desc_set_ties(_session, &ties) == 0);
+    ties.accept = 2u;
+    D_TEST_CHECK(_suite, d_desc_set_ties(_session, &ties) ==
+                         D_DESC_BAD_ARGUMENT);
+    ties.accept   = D_DESC_TIES_RESOLVE;
+    ties.rules[0] = D_DESC_TIE_RULE_COUNT;
+    ties.count    = 1u;
+    D_TEST_CHECK(_suite, (d_desc_set_ties(_session, &ties) ==
+                          D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_set_ties_text(_session, 1u, 1u, "nigh",
+                                               4u) == D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_set_ties_text(_session, 1u, 2u, "near",
+                                               4u) == D_DESC_BAD_ARGUMENT));
+    D_TEST_CHECK(_suite, (d_desc_ties(_session)->accept == D_CFG_DESC_TIES) &&
+                         (d_desc_set_ties(NULL, &ties) ==
+                          D_DESC_BAD_ARGUMENT) && (d_desc_ties(NULL) == NULL));
+
+    return;
+}
+
+static void
+d_tests_desc_tie_rules(
+    struct dj_test_suite* _suite,
+    struct dj_desc*       _session
+)
+{
+    static const char* const   flat = "(statement (flat 5))";
+    static const char* const   core = "(command (clause push (obj 5)))";
+    struct dj_desc_receiver    picky = { "picky", &picky,
+                                         &d_tests_desc_tie_take };
+    struct dj_desc_report      report;
+    struct dj_desc_reply       reply;
+    struct dj_desc_ties        ties;
+
+    (void)d_test_suite_test(_suite, "each rule keeps the readings it likes "
+                            "best");
+
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "near",
+                                                        "push 5", &report),
+                                 flat) == 0) &&
+                         (strcmp(d_tests_desc_tie_first(_session, "far",
+                                                        "push 5", &report),
+                                 core) == 0));
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "fewer",
+                                                        "push 5", &report),
+                                 flat) == 0) &&
+                         (strcmp(d_tests_desc_tie_first(_session, "more",
+                                                        "push 5", &report),
+                                 core) == 0));
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "shallow",
+                                                        "push 5", &report),
+                                 flat) == 0) &&
+                         (strcmp(d_tests_desc_tie_first(_session, "deep",
+                                                        "push 5", &report),
+                                 core) == 0));
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "order",
+                                                        "push 5", &report),
+                                 core) == 0) &&
+                         (strcmp(d_tests_desc_tie_first(_session, "rank",
+                                                        "push 5", &report),
+                                 flat) == 0));
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "known",
+                                                        "push the zork",
+                                                        &report),
+                                 "(statement (zork))") == 0) &&
+                         (d_tests_desc_tie_first(_session, "known", "push 5",
+                                                 &report)[0] == '\0'));
+    D_TEST_CHECK(_suite, (d_tests_desc_tie_first(_session, "first", "push 5",
+                                                 &report)[0] != '\0') &&
+                         (report.parted == D_DESC_TIE_FIRST));
+
+    (void)d_test_suite_test(_suite, "a program's machine parts a tie, or "
+                            "keeps all when it cannot tell");
+
+    ties          = *d_desc_ties(_session);
+    ties.machine  = &d_tests_desc_tie_machine;
+    ties.context  = NULL;
+    (void)d_desc_set_ties(_session, &ties);
+    D_TEST_CHECK(_suite, (strcmp(d_tests_desc_tie_first(_session, "machine",
+                                                        "push 5", &report),
+                                 flat) == 0) &&
+                         (report.parted == D_DESC_TIE_MACHINE));
+    ties.context = &ties;
+    (void)d_desc_set_ties(_session, &ties);
+    D_TEST_CHECK(_suite, d_tests_desc_tie_first(_session, "machine",
+                                                "push 5", &report)[0] ==
+                         '\0');
+
+    (void)d_test_suite_test(_suite, "a reading the rules set aside is "
+                            "offered when the first is refused, or never");
+
+    (void)d_tests_desc_tie_first(_session, "fewer", "push 5", &report);
+    D_TEST_CHECK(_suite, d_desc_offer(_session, "push 5", 6u, &picky,
+                                      &report, &reply) == D_DESC_OK);
+    D_TEST_CHECK(_suite, (d_desc_set_ties_text(_session, 1u, 0u, "fewer",
+                                               5u) == 0) &&
+                         (d_desc_read(_session, "push 5", 6u, &report) ==
+                          D_DESC_OK) &&
+                         (d_desc_offer(_session, "push 5", 6u, &picky,
+                                       &report, &reply) == D_DESC_REFUSED));
+
+    return;
+}
+
+// a session with the stack's words and the constructions made to tie
+static struct dj_desc*
+d_tests_desc_tie_session(
+    const struct dj_desc_lexicon* _words
+)
+{
+    struct dj_desc* session = d_desc_new(&d_desc_en);
+
+    if ( (session != NULL) &&
+         ( (d_desc_use(session, _words) != 0) ||
+           (d_desc_grammar(session, d_tests_desc_tie_grammar,
+                           strlen(d_tests_desc_tie_grammar), NULL,
+                           0u) != 0) ) )
+    {
+        d_desc_free(session);
+        session = NULL;
+    }
+
+    return session;
+}
+
+static void
+d_tests_desc_tie_heard(
+    struct dj_test_suite*            _suite,
+    const struct dj_desc_lexicon*    _words
+)
+{
+    struct dj_desc*         flat = d_tests_desc_tie_session(_words);
+    struct dj_desc*         core = d_tests_desc_tie_session(_words);
+    struct dj_desc_report   report;
+    size_t                  i;
+    int                     seen = 0;
+
+    (void)d_test_suite_test(_suite, "how a sentence was written is its first "
+                            "reading's; heard keeps what a session has "
+                            "lately read with");
+
+    D_TEST_CHECK(_suite, (flat != NULL) && (core != NULL));
+
+    if ( (flat != NULL) && (core != NULL) )
+    {
+        (void)d_tests_desc_tie_first(flat, "fewer", "push 5", &report);
+
+        for (i = 0; i < report.seen.used; ++i)
+        {
+            seen = seen || (strcmp(d_desc_symbol_text(flat,
+                                                      report.seen.names[i]),
+                                   "zz.flat") == 0);
+        }
+
+        D_TEST_CHECK(_suite, seen && (report.readings[1].seen != NULL) &&
+                             (report.readings[1].seen->used >
+                              report.readings[0].seen->used));
+        D_TEST_CHECK(_suite, strcmp(d_tests_desc_tie_first(flat, "heard",
+                                                           "push 6",
+                                                           &report),
+                                    "(statement (flat 6))") == 0);
+        (void)d_tests_desc_tie_first(core, "more", "push 5", &report);
+        D_TEST_CHECK(_suite, strcmp(d_tests_desc_tie_first(core, "heard",
+                                                           "push 6",
+                                                           &report),
+                                    "(command (clause push (obj 6)))") ==
+                             0);
+    }
+
+    d_desc_free(flat);
+    d_desc_free(core);
+
+    return;
+}
+
+static void
+d_tests_desc_ties(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_lexicon*   words = d_desc_lexicon_new(&d_desc_en, "stack");
+    struct dj_desc*           session;
+
+    d_tests_desc_tie_text(_suite);
+
+    if ( (words == NULL) ||
+         (d_desc_lexicon_load(words, d_tests_desc_stack_words,
+                              strlen(d_tests_desc_stack_words), NULL,
+                              0) != 0) )
+    {
+        D_TEST_CHECK(_suite, words != NULL);
+        d_desc_lexicon_free(words);
+
+        return;
+    }
+
+    // the reading tests before the constructions made to tie are added
+    session = d_desc_new(&d_desc_en);
+    D_TEST_CHECK(_suite, (session != NULL) &&
+                         (d_desc_use(session, words) == 0));
+
+    if (session != NULL)
+    {
+        d_tests_desc_tie_reading(_suite, session);
+        d_desc_free(session);
+    }
+
+    session = d_tests_desc_tie_session(words);
+    D_TEST_CHECK(_suite, session != NULL);
+
+    if (session != NULL)
+    {
+        d_tests_desc_tie_rules(_suite, session);
+        d_desc_free(session);
+    }
+
+    d_tests_desc_tie_heard(_suite, words);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 6.  STYLE
 //==============================================================================
 
 static void
@@ -710,7 +1198,7 @@ d_tests_desc_evidence(
 
 
 //==============================================================================
-// 6.  THE SECTION
+// 7.  THE SECTION
 //==============================================================================
 
 void
@@ -739,6 +1227,9 @@ d_tests_desc(
     (void)d_test_suite_block(_suite, "desc");
     d_tests_desc_grammar(_suite);
     d_tests_desc_refusals(_suite);
+
+    (void)d_test_suite_block(_suite, "desc_ties");
+    d_tests_desc_ties(_suite);
 
     return;
 }

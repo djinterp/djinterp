@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -336,14 +336,26 @@ int d_desc_grammar_category(struct dj_desc*     _session,
 //==============================================================================
 
 // dj_desc_trace
-//   struct: which constructions read a result, as a tree; a node is shared
-// by every result that holds it, so its children are an array.
+//   struct: which constructions read a result, as a tree, and where each
+// stood; a node is shared by every result that holds it, so its children are
+// an array. A construction's children are its slots', in order: NULL for a
+// word's. A list's node ({list X and}) and a run's ({many X}) hold the node
+// of the list or run so far and the item it adds; a list's first holds its
+// first item alone, and a run's first, empty, nothing.
+#define D_DESC_TRACE_CONSTRUCTION  0u
+#define D_DESC_TRACE_LIST          1u
+#define D_DESC_TRACE_RUN           2u
+
 struct dj_desc_trace
 {
     const struct dj_desc_trace* const*   kids;
-    uint32_t                             name;     // 0 for a list's items
+    uint32_t                             name;     // 0 for a list or a run
     uint32_t                             choices;
     uint16_t                             count;
+    uint16_t                             start;    // its first token
+    uint16_t                             end;      // the token after its last
+    uint8_t                              kind;     // D_DESC_TRACE_*
+    uint8_t                              reserved;
 };
 
 // dj_desc_result
@@ -459,6 +471,10 @@ struct dj_desc
     struct dj_desc_evidence          heard;  // every reading's, folded
     const char* const*               grammars[D_CFG_DESC_LEXICONS];
     size_t                           grammar_count;  // the lines added
+    struct dj_desc_ties              ties;   // what it does with a tie
+    // a reading's parts, as d_desc_reading_parts finds them, before it
+    // copies them to the reading's arena
+    struct dj_desc_part              parts[D_CFG_DESC_PARTS];
 };
 
 // lines joined, each ended by a newline; the caller frees the text
@@ -513,6 +529,21 @@ const struct dj_desc_entry* d_desc_find_word(
 // the session's style when a caller gives none
 void d_desc_style_default(const struct dj_desc*      _session,
                           struct dj_desc_style*      _style);
+
+// the parts that read a result, from its trace, in the session's scratch:
+// the whole first, each part after the one it is in; 0, with none (NULL, 0)
+// for a reading of more than D_CFG_DESC_PARTS, or -1 when the scratch is
+// spent
+int d_desc_reading_parts(struct dj_desc*                 _session,
+                         const struct dj_desc_trace*     _trace,
+                         const struct dj_desc_part**     _parts,
+                         uint16_t*                       _count);
+
+// ranks a report's readings by the session's ties: in each group of one
+// penalty, as its rules part them; then sorts them by penalty and rank, and
+// sets the report's tied and parted
+void d_desc_rank_readings(struct dj_desc*           _session,
+                          struct dj_desc_report*    _report);
 
 // the writer's half
 size_t d_desc_say_in(struct dj_desc*                 _session,
