@@ -34,13 +34,19 @@
 #include <string.h>  // memcpy, strlen
 
 
+// D_CHECK_REAL_BLOCK
+//   constant: the cases in each block of the transcript.
 #define D_CHECK_REAL_BLOCK 10000
+
+// D_CHECK_REAL_SHOWN
+//   constant: the cases of each kind printed in full; the rest are hashed.
 #define D_CHECK_REAL_SHOWN 6
 
 static uint64_t g_state = 0x9e3779b97f4a7c15ull;
 
 // xorshift64*: the same numbers in both builds
-static uint64_t
+static
+uint64_t
 d_check_real_next(void)
 {
     g_state ^= g_state >> 12;
@@ -50,24 +56,55 @@ d_check_real_next(void)
     return g_state * 0x2545f4914f6cdd1dull;
 }
 
-static uint64_t
-d_check_real_below(uint64_t _n)
+/**
+ * @brief A random number below a bound.
+ *
+ * @param[in] _n  the bound.
+ * @return the number, from d_check_real_next.
+ */
+static
+uint64_t
+d_check_real_below(
+    uint64_t _n
+)
 {
     return d_check_real_next() % _n;
 }
 
-static double
-d_check_real_from_bits(uint64_t _bits)
+/**
+ * @brief A double from its bits.
+ *
+ * @param[in] _bits  the bits.
+ * @return the double.
+ */
+static
+double
+d_check_real_from_bits(
+    uint64_t _bits
+)
 {
     double x = 0.0;
 
-    memcpy(&x, &_bits, sizeof(x));
+    memcpy(&x,
+           &_bits,
+           sizeof(x));
 
     return x;
 }
 
-static uint64_t
-d_check_real_hash(uint64_t _hash, const char* _text)
+/**
+ * @brief FNV-1a, 64 bits, over a text.
+ *
+ * @param[in] _hash  the hash so far.
+ * @param[in] _text  the text.
+ * @return the hash with the text folded in.
+ */
+static
+uint64_t
+d_check_real_hash(
+    uint64_t    _hash,
+    const char* _text
+)
 {
     for (; *_text != '\0'; ++_text)
     {
@@ -86,15 +123,28 @@ struct dj_check_real_kind
     uint64_t    hash;
 };
 
-static void
-d_check_real_record(struct dj_check_real_kind* _kind, const char* _line)
+/**
+ * @brief Records one case's line: printed while few are shown, and hashed.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _line  the line.
+ */
+static
+void
+d_check_real_record(
+    struct dj_check_real_kind* _kind,
+    const char*                _line
+)
 {
     if (_kind->count < D_CHECK_REAL_SHOWN)
     {
-        printf("%s: %s\n", _kind->name, _line);
+        printf("%s: %s\n",
+               _kind->name,
+               _line);
     }
 
-    _kind->hash = d_check_real_hash(_kind->hash, _line);
+    _kind->hash = d_check_real_hash(_kind->hash,
+                                    _line);
     ++_kind->count;
 
     if ((_kind->count % D_CHECK_REAL_BLOCK) == 0)
@@ -106,9 +156,21 @@ d_check_real_record(struct dj_check_real_kind* _kind, const char* _line)
     return;
 }
 
-// one double through each conversion, at precisions drawn for it
-static void
-d_check_real_print(struct dj_check_real_kind* _kind, double _x)
+/**
+ * @brief Records one double through each conversion, at precisions drawn for
+ *        it.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _x     the double.
+ *
+ * One double through each conversion, at precisions drawn for it.
+ */
+static
+void
+d_check_real_print(
+    struct dj_check_real_kind* _kind,
+    double                     _x
+)
 {
     static const char conversions[] = "efgGaE";
     char              format[16];
@@ -119,22 +181,56 @@ d_check_real_print(struct dj_check_real_kind* _kind, double _x)
                                            : (int)d_check_real_below(26);
     const int         alt  = d_check_real_below(4) == 0;
 
-    snprintf(format, sizeof(format), "%%%s.%d%c", alt ? "#" : "", p, conv);
-    snprintf(text, sizeof(text), format, _x);
-    snprintf(line, sizeof(line), "%s %s|%a", format, text, _x);
-    d_check_real_record(_kind, line);
+    snprintf(format,
+             sizeof(format),
+             "%%%s.%d%c",
+             alt ? "#" : "",
+             p,
+             conv);
+    snprintf(text,
+             sizeof(text),
+             format,
+             _x);
+    snprintf(line,
+             sizeof(line),
+             "%s %s|%a",
+             format,
+             text,
+             _x);
+    d_check_real_record(_kind,
+                        line);
 
     // and with no precision
-    snprintf(format, sizeof(format), "%%%c", conv);
-    snprintf(text, sizeof(text), format, _x);
-    snprintf(line, sizeof(line), "%s %s|%a", format, text, _x);
-    d_check_real_record(_kind, line);
+    snprintf(format,
+             sizeof(format),
+             "%%%c",
+             conv);
+    snprintf(text,
+             sizeof(text),
+             format,
+             _x);
+    snprintf(line,
+             sizeof(line),
+             "%s %s|%a",
+             format,
+             text,
+             _x);
+    d_check_real_record(_kind,
+                        line);
 
     return;
 }
 
-static void
-d_check_real_printing(long _cases)
+/**
+ * @brief The printing cases.
+ *
+ * @param[in] _cases  how many random cases.
+ */
+static
+void
+d_check_real_printing(
+    long _cases
+)
 {
     struct dj_check_real_kind random = { "print bits", 0,
                                          0xcbf29ce484222325ull };
@@ -155,7 +251,8 @@ d_check_real_printing(long _cases)
             bits ^= (uint64_t)1 << 62;
         }
 
-        d_check_real_print(&random, d_check_real_from_bits(bits));
+        d_check_real_print(&random,
+                           d_check_real_from_bits(bits));
     }
 
     for (long i = 0; i < _cases; ++i)
@@ -175,7 +272,8 @@ d_check_real_printing(long _cases)
             x /= 2.0;
         }
 
-        d_check_real_print(&few, (d_check_real_below(2) == 0) ? x : -x);
+        d_check_real_print(&few,
+                           (d_check_real_below(2) == 0) ? x : -x);
     }
 
     const uint64_t edge_bits[] = {
@@ -192,7 +290,8 @@ d_check_real_printing(long _cases)
     {
         for (int k = 0; k < 40; ++k)
         {
-            d_check_real_print(&edges, d_check_real_from_bits(edge_bits[i]));
+            d_check_real_print(&edges,
+                               d_check_real_from_bits(edge_bits[i]));
         }
     }
 
@@ -200,7 +299,8 @@ d_check_real_printing(long _cases)
     {
         for (int k = 0; k < 40; ++k)
         {
-            d_check_real_print(&edges, tens[i]);
+            d_check_real_print(&edges,
+                               tens[i]);
         }
     }
 
@@ -212,9 +312,21 @@ d_check_real_printing(long _cases)
     return;
 }
 
-// one text read, with what strtod gives: its bits, where it stopped, ERANGE
-static void
-d_check_real_read(struct dj_check_real_kind* _kind, const char* _text)
+/**
+ * @brief Records one text read, with what strtod gives: its bits, where it
+ *        stopped, ERANGE.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _text  the text.
+ *
+ * One text read, with what strtod gives: its bits, where it stopped, ERANGE.
+ */
+static
+void
+d_check_real_read(
+    struct dj_check_real_kind* _kind,
+    const char*                _text
+)
 {
     char*        end  = NULL;
     uint64_t     bits = 0u;
@@ -223,30 +335,46 @@ d_check_real_read(struct dj_check_real_kind* _kind, const char* _text)
 
     errno = 0;
 
-    const double x     = strtod(_text, &end);
+    const double x     = strtod(_text,
+                                &end);
     const int    range = errno == ERANGE;
 
-    memcpy(&bits, &x, sizeof(bits));
+    memcpy(&bits,
+           &x,
+           sizeof(bits));
 
     // a long text by its length and its ends
     snprintf(line, sizeof(line), "%.*s%s%s %016llx %ld %d",
              (n > 40u) ? 20 : (int)n, _text, (n > 40u) ? "..." : "",
              (n > 40u) ? _text + n - 17 : "", (unsigned long long)bits,
              (long)(end - _text), range);
-    d_check_real_record(_kind, line);
+    d_check_real_record(_kind,
+                        line);
 
     return;
 }
 
-/*
-d_check_real_halfway
-  The exact halfway point between the double of _bits and the next one up,
-written whole into _text: (2m + 1) * 2^(e - 1), for the double m * 2^e, as
-its digits, times 5^(1 - e) when e < 1, then e-(1 - e). _nudge appends
-"000...0001" past the 800th digit, just above the half.
-*/
-static void
-d_check_real_halfway(uint64_t _bits, int _nudge, char* _text, size_t _size)
+/**
+ * @brief Writes the exact halfway point between a double and the next one up.
+ *
+ * @param[in]  _bits   the double's bits.
+ * @param[in]  _nudge  nonzero to put the text just above the half.
+ * @param[out] _text   receives the text.
+ * @param[in]  _size   its size in bytes.
+ *
+ * The exact halfway point between the double of _bits and the next one up,
+ * written whole into _text: (2m + 1) * 2^(e - 1), for the double m * 2^e, as
+ * its digits, times 5^(1 - e) when e < 1, then e-(1 - e). _nudge appends
+ * "000...0001" past the 800th digit, just above the half.
+ */
+static
+void
+d_check_real_halfway(
+    uint64_t _bits,
+    int      _nudge,
+    char*    _text,
+    size_t   _size
+)
 {
     const int field = (int)((_bits >> 52) & 0x7ffu);
     uint64_t  m     = _bits & (((uint64_t)1 << 52) - 1u);
@@ -295,11 +423,17 @@ d_check_real_halfway(uint64_t _bits, int _nudge, char* _text, size_t _size)
         k -= step;
     }
 
-    at = (size_t)snprintf(_text, _size, "%u", limbs[count - 1]);
+    at = (size_t)snprintf(_text,
+                          _size,
+                          "%u",
+                          limbs[count - 1]);
 
     for (int i = count - 2; i >= 0; --i)
     {
-        at += (size_t)snprintf(_text + at, _size - at, "%09u", limbs[i]);
+        at += (size_t)snprintf(_text + at,
+                               _size - at,
+                               "%09u",
+                               limbs[i]);
     }
 
     // the point's place: the digits are the value's times 10^-exp10
@@ -321,14 +455,25 @@ d_check_real_halfway(uint64_t _bits, int _nudge, char* _text, size_t _size)
     if ( _nudge ||
          (exp10 != 0) )
     {
-        snprintf(_text + at, _size - at, "e%d", exp10);
+        snprintf(_text + at,
+                 _size - at,
+                 "e%d",
+                 exp10);
     }
 
     return;
 }
 
-static void
-d_check_real_reading(long _cases)
+/**
+ * @brief The reading cases.
+ *
+ * @param[in] _cases  how many random cases.
+ */
+static
+void
+d_check_real_reading(
+    long _cases
+)
 {
     struct dj_check_real_kind random  = { "read random", 0,
                                           0xcbf29ce484222325ull };
@@ -365,7 +510,8 @@ d_check_real_reading(long _cases)
 
         snprintf(text + at, sizeof(text) - at, "e%d",
                  (int)d_check_real_below(661) - 350);
-        d_check_real_read(&random, text);
+        d_check_real_read(&random,
+                          text);
     }
 
     for (long i = 0; i < _cases / 4; ++i)
@@ -378,10 +524,18 @@ d_check_real_reading(long _cases)
             bits &= 0x3fffffffffffffffull;
         }
 
-        d_check_real_halfway(bits, 0, text, sizeof(text));
-        d_check_real_read(&halfway, text);
-        d_check_real_halfway(bits, 1, text, sizeof(text));
-        d_check_real_read(&nudged, text);
+        d_check_real_halfway(bits,
+                             0,
+                             text,
+                             sizeof(text));
+        d_check_real_read(&halfway,
+                          text);
+        d_check_real_halfway(bits,
+                             1,
+                             text,
+                             sizeof(text));
+        d_check_real_read(&nudged,
+                          text);
     }
 
     const char* edge_texts[] = {
@@ -404,7 +558,8 @@ d_check_real_reading(long _cases)
 
     for (size_t i = 0; i < sizeof(edge_texts) / sizeof(edge_texts[0]); ++i)
     {
-        d_check_real_read(&edges, edge_texts[i]);
+        d_check_real_read(&edges,
+                          edge_texts[i]);
     }
 
     printf("%s %ld: %016llx\n%s %ld: %016llx\n%s %ld: %016llx\n"
@@ -417,9 +572,18 @@ d_check_real_reading(long _cases)
     return;
 }
 
-// fmod over random pairs, finite; then its domain errors
-static void
-d_check_real_remainders(long _cases)
+/**
+ * @brief The fmod cases: random finite pairs, then its domain errors.
+ *
+ * @param[in] _cases  how many random cases.
+ *
+ * Fmod over random pairs, finite; then its domain errors.
+ */
+static
+void
+d_check_real_remainders(
+    long _cases
+)
 {
     struct dj_check_real_kind pairs = { "fmod", 0, 0xcbf29ce484222325ull };
     char                      line[200];
@@ -454,11 +618,14 @@ d_check_real_remainders(long _cases)
                                d_check_real_from_bits(yb));
         uint64_t     rb = 0u;
 
-        memcpy(&rb, &r, sizeof(rb));
+        memcpy(&rb,
+               &r,
+               sizeof(rb));
         snprintf(line, sizeof(line), "%016llx %016llx %016llx",
                  (unsigned long long)xb, (unsigned long long)yb,
                  (unsigned long long)rb);
-        d_check_real_record(&pairs, line);
+        d_check_real_record(&pairs,
+                            line);
     }
 
     printf("%s %ld: %016llx\n", pairs.name, pairs.count,
@@ -471,13 +638,22 @@ d_check_real_remainders(long _cases)
 
     // errno read after the call: an argument list's order is the compiler's
     errno = 0;
-    r     = fmod(1.0, zero);
-    printf("fmod(1, 0) nan %d EDOM %d\n", r != r, errno == EDOM);
+    r     = fmod(1.0,
+                 zero);
+    printf("fmod(1, 0) nan %d EDOM %d\n",
+           r != r,
+           errno == EDOM);
     errno = 0;
-    r     = fmod(infinite, 1.0);
-    printf("fmod(inf, 1) nan %d EDOM %d\n", r != r, errno == EDOM);
+    r     = fmod(infinite,
+                 1.0);
+    printf("fmod(inf, 1) nan %d EDOM %d\n",
+           r != r,
+           errno == EDOM);
     printf("fmod(5.5, inf) %g fmod(-0, 3) %g fmod(-6, 3) %g\n",
-           fmod(5.5, infinite), fmod(-0.0, 3.0), fmod(-6.0, 3.0));
+           fmod(5.5,
+                infinite), fmod(-0.0,
+                                3.0), fmod(-6.0,
+                                           3.0));
 
     return;
 }
@@ -486,7 +662,9 @@ int
 main(void)
 {
     const char* given = getenv("D_WASM_CHECK_REALS");
-    const long  cases = (given != NULL) ? strtol(given, NULL, 10) : 100000L;
+    const long  cases = (given != NULL) ? strtol(given,
+                                                 NULL,
+                                                 10) : 100000L;
 
     d_check_real_printing(cases);
     d_check_real_reading(cases);

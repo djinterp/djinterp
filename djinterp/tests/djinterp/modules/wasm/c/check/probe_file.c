@@ -25,18 +25,43 @@
 
 static int g_failed = 0;
 
-static void
-d_probe_file_check(const char* _what, int _held)
+/**
+ * @brief Prints one check's result, and counts it if it failed.
+ *
+ * @param[in] _what  what was checked.
+ * @param[in] _held  nonzero when it held.
+ */
+static
+void
+d_probe_file_check(
+    const char* _what,
+    int         _held
+)
 {
-    printf("%s %s\n", _held ? "held:  " : "FAILED:", _what);
+    printf("%s %s\n",
+           _held ? "held:  " : "FAILED:",
+           _what);
     g_failed += _held ? 0 : 1;
 
     return;
 }
 
-// by the first of two unsigned, the key, alone
-static int
-d_probe_file_by_key(const void* _a, const void* _b)
+/**
+ * @brief qsort's comparison by the key, the first of two unsigned.
+ *
+ * @param[in] _a  the first pair.
+ * @param[in] _b  the second.
+ * @return less than, equal to or greater than 0, as the first key is below, at
+ *         or above the second.
+ *
+ * By the first of two unsigned, the key, alone.
+ */
+static
+int
+d_probe_file_by_key(
+    const void* _a,
+    const void* _b
+)
 {
     const unsigned a = ((const unsigned*)_a)[0];
     const unsigned b = ((const unsigned*)_b)[0];
@@ -44,7 +69,8 @@ d_probe_file_by_key(const void* _a, const void* _b)
     return (a > b) - (a < b);
 }
 
-static void
+static
+void
 d_probe_file_sorting(void)
 {
     static unsigned records[20000][2];
@@ -60,7 +86,10 @@ d_probe_file_sorting(void)
         records[i][1] = i;
     }
 
-    qsort(records, 20000u, sizeof(records[0]), d_probe_file_by_key);
+    qsort(records,
+          20000u,
+          sizeof(records[0]),
+          d_probe_file_by_key);
 
     for (unsigned i = 1; i < 20000u; ++i)
     {
@@ -69,8 +98,10 @@ d_probe_file_sorting(void)
                              (records[i - 1][1] < records[i][1]) );
     }
 
-    d_probe_file_check("qsort sorts 20,000 elements", sorted);
-    d_probe_file_check("qsort keeps equal elements in their order", stable);
+    d_probe_file_check("qsort sorts 20,000 elements",
+                       sorted);
+    d_probe_file_check("qsort keeps equal elements in their order",
+                       stable);
 
     return;
 }
@@ -79,32 +110,39 @@ int
 main(void)
 {
     const char* name = getenv("D_WASM_CHECK_FILE");
-    FILE*       file = (name != NULL) ? fopen(name, "r") : NULL;
+    FILE*       file = (name != NULL) ? fopen(name,
+                                              "r") : NULL;
 
     d_probe_file_sorting();
-    d_probe_file_check("the host's file opens", file != NULL);
+    d_probe_file_check("the host's file opens",
+                       file != NULL);
 
     errno = 0;
     d_probe_file_check("fopen to write: NULL, EROFS",
-                       (fopen(name, "w") == NULL) && (errno == EROFS));
+                       (fopen(name,
+                              "w") == NULL) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("fopen to append: NULL, EROFS",
-                       (fopen(name, "a") == NULL) && (errno == EROFS));
+                       (fopen(name,
+                              "a") == NULL) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("fopen r+: NULL, EROFS",
-                       (fopen(name, "r+") == NULL) && (errno == EROFS));
+                       (fopen(name,
+                              "r+") == NULL) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("remove: -1, EROFS",
                        (remove(name) == -1) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("rename: -1, EROFS",
-                       (rename(name, "other") == -1) && (errno == EROFS));
+                       (rename(name,
+                               "other") == -1) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("tmpfile: NULL, EROFS",
                        (tmpfile() == NULL) && (errno == EROFS));
     errno = 0;
     d_probe_file_check("fputs to a file: EOF, EBADF, its error",
-                       (fputs("x", file) == EOF) && (errno == EBADF) &&
+                       (fputs("x",
+                              file) == EOF) && (errno == EBADF) &&
                        (ferror(file) != 0));
     errno = 0;
     d_probe_file_check("fgetc of standard output: EOF, EBADF",
@@ -115,13 +153,18 @@ main(void)
                        (ftell(stdout) == -1L) && (errno == ESPIPE));
     errno = 0;
     d_probe_file_check("freopen: NULL, ENOSYS",
-                       (freopen(name, "r", stdout) == NULL) &&
+                       (freopen(name,
+                                "r",
+                                stdout) == NULL) &&
                        (errno == ENOSYS));
     d_probe_file_check("strerror(ENOENT) is \"No such file\"",
-                       strcmp(strerror(ENOENT), "No such file") == 0);
+                       strcmp(strerror(ENOENT),
+                              "No such file") == 0);
     d_probe_file_check("strerror(9999) is \"Unknown error 9999\"",
-                       strcmp(strerror(9999), "Unknown error 9999") == 0);
-    d_probe_file_check("fclose", fclose(file) == 0);
+                       strcmp(strerror(9999),
+                              "Unknown error 9999") == 0);
+    d_probe_file_check("fclose",
+                       fclose(file) == 0);
 
     return g_failed;
 }
@@ -131,7 +174,8 @@ d_probe_file_none(void)
 {
     errno = 0;
     d_probe_file_check("a host with no files: fopen NULL, ENOSYS",
-                       (fopen("anything", "r") == NULL) &&
+                       (fopen("anything",
+                              "r") == NULL) &&
                        (errno == ENOSYS));
 
     return g_failed;

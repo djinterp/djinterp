@@ -17,32 +17,70 @@
 #include <stdio.h>   // snprintf
 
 
+/*
+memcpy
+  As C's memcpy.
+*/
 void*
-memcpy(void* _dst, const void* _src, size_t _size)
+memcpy(
+    void*       _dst,
+    const void* _src,
+    size_t      _size
+)
 {
-    __builtin_memcpy(_dst, _src, _size);
+    __builtin_memcpy(_dst,
+                     _src,
+                     _size);
 
     return _dst;
 }
 
+/*
+memmove
+  As C's memmove.
+*/
 void*
-memmove(void* _dst, const void* _src, size_t _size)
+memmove(
+    void*       _dst,
+    const void* _src,
+    size_t      _size
+)
 {
-    __builtin_memmove(_dst, _src, _size);
+    __builtin_memmove(_dst,
+                      _src,
+                      _size);
 
     return _dst;
 }
 
+/*
+memset
+  As C's memset.
+*/
 void*
-memset(void* _dst, int _byte, size_t _size)
+memset(
+    void*  _dst,
+    int    _byte,
+    size_t _size
+)
 {
-    __builtin_memset(_dst, _byte, _size);
+    __builtin_memset(_dst,
+                     _byte,
+                     _size);
 
     return _dst;
 }
 
+/*
+memcmp
+  As C's memcmp.
+*/
 int
-memcmp(const void* _a, const void* _b, size_t _size)
+memcmp(
+    const void* _a,
+    const void* _b,
+    size_t      _size
+)
 {
     const unsigned char* a = (const unsigned char*)_a;
     const unsigned char* b = (const unsigned char*)_b;
@@ -58,8 +96,16 @@ memcmp(const void* _a, const void* _b, size_t _size)
     return 0;
 }
 
+/*
+memchr
+  As C's memchr.
+*/
 void*
-memchr(const void* _block, int _byte, size_t _size)
+memchr(
+    const void* _block,
+    int         _byte,
+    size_t      _size
+)
 {
     const unsigned char* p = (const unsigned char*)_block;
 
@@ -74,8 +120,14 @@ memchr(const void* _block, int _byte, size_t _size)
     return NULL;
 }
 
+/*
+strlen
+  As C's strlen.
+*/
 size_t
-strlen(const char* _text)
+strlen(
+    const char* _text
+)
 {
     size_t n = 0;
 
@@ -87,8 +139,15 @@ strlen(const char* _text)
     return n;
 }
 
+/*
+strcmp
+  As C's strcmp.
+*/
 int
-strcmp(const char* _a, const char* _b)
+strcmp(
+    const char* _a,
+    const char* _b
+)
 {
     while ( (*_a != '\0') &&
             (*_a == *_b) )
@@ -100,8 +159,16 @@ strcmp(const char* _a, const char* _b)
     return (int)(unsigned char)*_a - (int)(unsigned char)*_b;
 }
 
+/*
+strncmp
+  As C's strncmp.
+*/
 int
-strncmp(const char* _a, const char* _b, size_t _size)
+strncmp(
+    const char* _a,
+    const char* _b,
+    size_t      _size
+)
 {
     for (size_t i = 0; i < _size; ++i)
     {
@@ -115,8 +182,15 @@ strncmp(const char* _a, const char* _b, size_t _size)
     return 0;
 }
 
+/*
+strchr
+  As C's strchr.
+*/
 char*
-strchr(const char* _text, int _c)
+strchr(
+    const char* _text,
+    int         _c
+)
 {
     for (;; ++_text)
     {
@@ -132,8 +206,15 @@ strchr(const char* _text, int _c)
     }
 }
 
+/*
+strrchr
+  As C's strrchr.
+*/
 char*
-strrchr(const char* _text, int _c)
+strrchr(
+    const char* _text,
+    int         _c
+)
 {
     const char* found = NULL;
 
@@ -151,14 +232,23 @@ strrchr(const char* _text, int _c)
     }
 }
 
+/*
+strstr
+  As C's strstr.
+*/
 char*
-strstr(const char* _text, const char* _part)
+strstr(
+    const char* _text,
+    const char* _part
+)
 {
     const size_t n = strlen(_part);
 
     for (; *_text != '\0'; ++_text)
     {
-        if (strncmp(_text, _part, n) == 0)
+        if (strncmp(_text,
+                    _part,
+                    n) == 0)
         {
             return (char*)_text;
         }
@@ -167,13 +257,21 @@ strstr(const char* _text, const char* _part)
     return (n == 0) ? (char*)_text : NULL;
 }
 
+/*
+strspn
+  As C's strspn.
+*/
 size_t
-strspn(const char* _text, const char* _set)
+strspn(
+    const char* _text,
+    const char* _set
+)
 {
     size_t n = 0;
 
     while ( (_text[n] != '\0') &&
-            (strchr(_set, _text[n]) != NULL) )
+            (strchr(_set,
+                    _text[n]) != NULL) )
     {
         ++n;
     }
@@ -181,13 +279,21 @@ strspn(const char* _text, const char* _set)
     return n;
 }
 
+/*
+strcspn
+  As C's strcspn.
+*/
 size_t
-strcspn(const char* _text, const char* _set)
+strcspn(
+    const char* _text,
+    const char* _set
+)
 {
     size_t n = 0;
 
     while ( (_text[n] != '\0') &&
-            (strchr(_set, _text[n]) == NULL) )
+            (strchr(_set,
+                    _text[n]) == NULL) )
     {
         ++n;
     }
@@ -195,22 +301,42 @@ strcspn(const char* _text, const char* _set)
     return n;
 }
 
+/*
+strcpy
+  As C's strcpy.
+*/
 char*
-strcpy(char* _dst, const char* _src)
+strcpy(
+    char*       _dst,
+    const char* _src
+)
 {
-    memcpy(_dst, _src, strlen(_src) + 1u);
+    memcpy(_dst,
+           _src,
+           strlen(_src) + 1u);
 
     return _dst;
 }
 
+/*
+strncpy
+  As C's strncpy.
+*/
 char*
-strncpy(char* _dst, const char* _src, size_t _size)
+strncpy(
+    char*       _dst,
+    const char* _src,
+    size_t      _size
+)
 {
     size_t i = 0;
 
-    for (; (i < _size) && (_src[i] != '\0'); ++i)
+    // the source, up to its terminator or _size
+    while ( (i < _size) &&
+            (_src[i] != '\0') )
     {
         _dst[i] = _src[i];
+        ++i;
     }
 
     for (; i < _size; ++i)
@@ -221,10 +347,18 @@ strncpy(char* _dst, const char* _src, size_t _size)
     return _dst;
 }
 
+/*
+strpbrk
+  As C's strpbrk.
+*/
 char*
-strpbrk(const char* _text, const char* _set)
+strpbrk(
+    const char* _text,
+    const char* _set
+)
 {
-    _text += strcspn(_text, _set);
+    _text += strcspn(_text,
+                     _set);
 
     return (*_text != '\0') ? (char*)_text : NULL;
 }
@@ -314,10 +448,15 @@ static const struct
     { ENOTCAPABLE, "Not capable" },
 };
 
-// strerror: a number that is none of them is "Unknown error N", held until
-// the next such call
+/*
+strerror
+  Strerror: a number that is none of them is "Unknown error N", held until
+the next such call
+*/
 char*
-strerror(int _errno)
+strerror(
+    int _errno
+)
 {
     static char unknown[32];
 
@@ -329,7 +468,10 @@ strerror(int _errno)
         }
     }
 
-    snprintf(unknown, sizeof(unknown), "Unknown error %d", _errno);
+    snprintf(unknown,
+             sizeof(unknown),
+             "Unknown error %d",
+             _errno);
 
     return unknown;
 }

@@ -30,5 +30,6 @@ d_libc_assert_fail(const char* _expression,
       : ((size_t)n >= sizeof(why)) ? (int)sizeof(why) - 1
                                    : n;
 
-    d_libc_stop(why, (size_t)n);
+    d_libc_stop(why,
+                (size_t)n);
 }

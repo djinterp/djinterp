@@ -26,23 +26,30 @@ d_probe_stop_streams(void)
 {
     errno = 0;
 
-    const int put         = fputs("abc", stdout);
+    const int put         = fputs("abc",
+                                  stdout);
     const int short_error = ferror(stdout);
     const int short_errno = errno;
 
     clearerr(stdout);
     errno = 0;
 
-    const int    printed       = printf("%d", 12345);
+    const int    printed       = printf("%d",
+                                        12345);
     const int    refused_errno = errno;
-    const size_t written       = fwrite("xy", 1, 2, stdout);
+    const size_t written       = fwrite("xy",
+                                        1,
+                                        2,
+                                        stdout);
 
     fprintf(stderr, "fputs %d ferror %d ENOSPC %d\n", put, short_error,
             short_errno == ENOSPC);
     fprintf(stderr, "printf %d EBADF %d fwrite %zu\n", printed,
             refused_errno == EBADF, written);
     clearerr(stdout);
-    fprintf(stderr, "cleared %d\n", ferror(stdout));
+    fprintf(stderr,
+            "cleared %d\n",
+            ferror(stdout));
 
     return 0;
 }

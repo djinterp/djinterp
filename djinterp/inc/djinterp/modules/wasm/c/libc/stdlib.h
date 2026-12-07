@@ -43,36 +43,94 @@
 
 #include <stddef.h>  // size_t, NULL
 
+
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif  // __cplusplus
 
-void*              malloc(size_t _size);
-void*              calloc(size_t _count, size_t _size);
-void*              realloc(void* _block, size_t _size);
-void*              aligned_alloc(size_t _alignment, size_t _size);
-void               free(void* _block);
-double             strtod(const char* _text, char** _end);
-long               strtol(const char* _text, char** _end, int _base);
-long long          strtoll(const char* _text, char** _end, int _base);
-unsigned long      strtoul(const char* _text, char** _end, int _base);
-unsigned long long strtoull(const char* _text, char** _end, int _base);
-char*              getenv(const char* _name);
-void               qsort(void*  _base,
-                         size_t _count,
-                         size_t _size,
-                         int    (*_compare)(const void*, const void*));
-void*              bsearch(const void* _key,
-                           const void* _base,
-                           size_t      _count,
-                           size_t      _size,
-                           int         (*_compare)(const void*, const void*));
-int                abs(int _value);
-long               labs(long _value);
+void*
+malloc(
+    size_t _size
+);
+void*
+calloc(
+    size_t _count,
+    size_t _size
+);
+void*
+realloc(
+    void*  _block,
+    size_t _size
+);
+void*
+aligned_alloc(
+    size_t _alignment,
+    size_t _size
+);
+void
+free(
+    void* _block
+);
+double
+strtod(
+    const char* _text,
+    char**      _end
+);
+long
+strtol(
+    const char* _text,
+    char**      _end,
+    int         _base
+);
+long long
+strtoll(
+    const char* _text,
+    char**      _end,
+    int         _base
+);
+unsigned long
+strtoul(
+    const char* _text,
+    char**      _end,
+    int         _base
+);
+unsigned long long
+strtoull(
+    const char* _text,
+    char**      _end,
+    int         _base
+);
+char*
+getenv(
+    const char* _name
+);
+void
+qsort(
+    void*  _base,
+    size_t _count,
+    size_t _size,
+    int (*_compare)(const void*, const void*)
+);
+void*
+bsearch(
+    const void* _key,
+    const void* _base,
+    size_t      _count,
+    size_t      _size,
+    int (*_compare)(const void*, const void*)
+);
+int
+abs(
+    int _value
+);
+long
+labs(
+    long _value
+);
 __attribute__((noreturn)) void abort(void);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_C_WASM_LIBC_STDLIB_H

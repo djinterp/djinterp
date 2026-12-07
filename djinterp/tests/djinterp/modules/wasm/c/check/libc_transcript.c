@@ -27,7 +27,8 @@
 #include <string.h>  // strlen, memcmp, ...
 
 
-// one snprintf case: its format, its text, and its count
+// D_CHECK_FORMAT
+//   macro: one snprintf case: its format, its text, and its count.
 #define D_CHECK_FORMAT(...)                                                    \
     do                                                                         \
     {                                                                          \
@@ -37,9 +38,19 @@
         printf("%-28s [%s] %d\n", #__VA_ARGS__, buffer, n);                    \
     } while (0)
 
-// errno, by name: no code may depend on its number
-static const char*
-d_check_errno_name(int _value)
+/**
+ * @brief An errno value's name, as the transcript prints it.
+ *
+ * @param[in] _value  the value.
+ * @return its name.
+ *
+ * Errno, by name: no code may depend on its number.
+ */
+static
+const char*
+d_check_errno_name(
+    int _value
+)
 {
     return (_value == 0)       ? "0"
          : (_value == EDOM)    ? "EDOM"
@@ -55,108 +66,265 @@ d_check_errno_name(int _value)
                                : "another";
 }
 
-static void
+static
+void
 d_check_formatting(void)
 {
     printf("== formatting\n");
 
-    D_CHECK_FORMAT("%d|%i|%u", 42, -42, 42u);
-    D_CHECK_FORMAT("%5d|%-5d|%05d", 42, 42, 42);
-    D_CHECK_FORMAT("%+d|% d|%+d", 7, 7, -7);
-    D_CHECK_FORMAT("%.3d|%8.3d|%-8.3d|", 7, -7, 7);
-    D_CHECK_FORMAT("%08.3d|%.0d|%.0d|", 7, 0, 1);
-    D_CHECK_FORMAT("%x|%X|%#x|%#X", 255u, 255u, 255u, 255u);
-    D_CHECK_FORMAT("%o|%#o|%#o|%#.0o", 8u, 8u, 0u, 0u);
-    D_CHECK_FORMAT("%#x|%#08x|%#-8x|", 0u, 26u, 26u);
-    D_CHECK_FORMAT("%hhd|%hd|%hhu", 300, 70000, 300);
-    D_CHECK_FORMAT("%ld|%lu|%lx", -123456789L, 123456789UL, 0xabcdefUL);
+    D_CHECK_FORMAT("%d|%i|%u",
+                   42,
+                   -42,
+                   42u);
+    D_CHECK_FORMAT("%5d|%-5d|%05d",
+                   42,
+                   42,
+                   42);
+    D_CHECK_FORMAT("%+d|% d|%+d",
+                   7,
+                   7,
+                   -7);
+    D_CHECK_FORMAT("%.3d|%8.3d|%-8.3d|",
+                   7,
+                   -7,
+                   7);
+    D_CHECK_FORMAT("%08.3d|%.0d|%.0d|",
+                   7,
+                   0,
+                   1);
+    D_CHECK_FORMAT("%x|%X|%#x|%#X",
+                   255u,
+                   255u,
+                   255u,
+                   255u);
+    D_CHECK_FORMAT("%o|%#o|%#o|%#.0o",
+                   8u,
+                   8u,
+                   0u,
+                   0u);
+    D_CHECK_FORMAT("%#x|%#08x|%#-8x|",
+                   0u,
+                   26u,
+                   26u);
+    D_CHECK_FORMAT("%hhd|%hd|%hhu",
+                   300,
+                   70000,
+                   300);
+    D_CHECK_FORMAT("%ld|%lu|%lx",
+                   -123456789L,
+                   123456789UL,
+                   0xabcdefUL);
     D_CHECK_FORMAT("%lld|%llu", -9223372036854775807LL - 1,
                    18446744073709551615ULL);
-    D_CHECK_FORMAT("%zu|%jd|%td", (size_t)99, (intmax_t)-5, (ptrdiff_t)-6);
-    D_CHECK_FORMAT("%*d|%-*d|%.*d", 6, 1, 6, 2, 4, 3);
-    D_CHECK_FORMAT("%*d|", -6, 1);
-    D_CHECK_FORMAT("%s|%10s|%-10s|", "abc", "abc", "abc");
-    D_CHECK_FORMAT("%.2s|%10.2s|%.*s", "abcdef", "abcdef", 3, "abcdef");
-    D_CHECK_FORMAT("%c|%3c|%-3c|", 'a', 'b', 'c');
+    D_CHECK_FORMAT("%zu|%jd|%td",
+                   (size_t)99,
+                   (intmax_t)-5,
+                   (ptrdiff_t)-6);
+    D_CHECK_FORMAT("%*d|%-*d|%.*d",
+                   6,
+                   1,
+                   6,
+                   2,
+                   4,
+                   3);
+    D_CHECK_FORMAT("%*d|",
+                   -6,
+                   1);
+    D_CHECK_FORMAT("%s|%10s|%-10s|",
+                   "abc",
+                   "abc",
+                   "abc");
+    D_CHECK_FORMAT("%.2s|%10.2s|%.*s",
+                   "abcdef",
+                   "abcdef",
+                   3,
+                   "abcdef");
+    D_CHECK_FORMAT("%c|%3c|%-3c|",
+                   'a',
+                   'b',
+                   'c');
     D_CHECK_FORMAT("100%%|");
-    D_CHECK_FORMAT("%f|%.0f|%.3f", 3.25, 2.5, -0.0005);
-    D_CHECK_FORMAT("%e|%.2E|%.0e", 12345.678, 0.000123, 5e10);
-    D_CHECK_FORMAT("%g|%g|%g|%g", 100000.0, 1000000.0, 0.0001, 0.00001);
-    D_CHECK_FORMAT("%#g|%#.3g|%.3g", 1.0, 2.0, 2.0);
-    D_CHECK_FORMAT("%010.3f|%-10.2f|%+.1f", -3.14159, 2.5, 0.05);
-    D_CHECK_FORMAT("% f|%+e", 1.0, 1.0);
+    D_CHECK_FORMAT("%f|%.0f|%.3f",
+                   3.25,
+                   2.5,
+                   -0.0005);
+    D_CHECK_FORMAT("%e|%.2E|%.0e",
+                   12345.678,
+                   0.000123,
+                   5e10);
+    D_CHECK_FORMAT("%g|%g|%g|%g",
+                   100000.0,
+                   1000000.0,
+                   0.0001,
+                   0.00001);
+    D_CHECK_FORMAT("%#g|%#.3g|%.3g",
+                   1.0,
+                   2.0,
+                   2.0);
+    D_CHECK_FORMAT("%010.3f|%-10.2f|%+.1f",
+                   -3.14159,
+                   2.5,
+                   0.05);
+    D_CHECK_FORMAT("% f|%+e",
+                   1.0,
+                   1.0);
     D_CHECK_FORMAT("%f|%F|%e|%G", 1.0 / 0.0, -1.0 / 0.0, 1.0 / 0.0,
                    -1.0 / 0.0);
-    D_CHECK_FORMAT("%08f|%-8f|", 1.0 / 0.0, -1.0 / 0.0);
-    D_CHECK_FORMAT("%.17g|%.17g", 0.1, 1e300);
-    D_CHECK_FORMAT("%.40f", 0.1);
-    D_CHECK_FORMAT("%.0f|%.0f|%.0f|%.0f", 0.5, 1.5, 2.5, 3.5);
-    D_CHECK_FORMAT("%f", 1e300);
+    D_CHECK_FORMAT("%08f|%-8f|",
+                   1.0 / 0.0,
+                   -1.0 / 0.0);
+    D_CHECK_FORMAT("%.17g|%.17g",
+                   0.1,
+                   1e300);
+    D_CHECK_FORMAT("%.40f",
+                   0.1);
+    D_CHECK_FORMAT("%.0f|%.0f|%.0f|%.0f",
+                   0.5,
+                   1.5,
+                   2.5,
+                   3.5);
+    D_CHECK_FORMAT("%f",
+                   1e300);
 
     // a precision past any buffer of digits
     char wide[400];
-    int  n = snprintf(wide, sizeof(wide), "%.120d|%.150f", 7, 1.0 / 3.0);
+    int  n = snprintf(wide,
+                      sizeof(wide),
+                      "%.120d|%.150f",
+                      7,
+                      1.0 / 3.0);
 
-    printf("%-28s [%s] %d\n", "wide precisions", wide, n);
+    printf("%-28s [%s] %d\n",
+           "wide precisions",
+           wide,
+           n);
 
     // what a short buffer holds, and what is counted
     char small[8];
 
-    memset(small, '#', sizeof(small));
-    n = snprintf(small, 5, "%s", "abcdefgh");
-    printf("%-28s [%s] %d %c\n", "five of eight", small, n, small[5]);
+    memset(small,
+           '#',
+           sizeof(small));
+    n = snprintf(small,
+                 5,
+                 "%s",
+                 "abcdefgh");
+    printf("%-28s [%s] %d %c\n",
+           "five of eight",
+           small,
+           n,
+           small[5]);
 
-    n = snprintf(NULL, 0, "%d-%s", 12345, "xyz");
-    printf("%-28s %d\n", "counted, none written", n);
+    n = snprintf(NULL,
+                 0,
+                 "%d-%s",
+                 12345,
+                 "xyz");
+    printf("%-28s %d\n",
+           "counted, none written",
+           n);
 
-    memset(small, '#', sizeof(small));
-    n = snprintf(small, 1, "abc");
-    printf("%-28s [%s] %d\n", "room for the NUL alone", small, n);
+    memset(small,
+           '#',
+           sizeof(small));
+    n = snprintf(small,
+                 1,
+                 "abc");
+    printf("%-28s [%s] %d\n",
+           "room for the NUL alone",
+           small,
+           n);
 
     return;
 }
 
-static void
+static
+void
 d_check_strings(void)
 {
     char        text[32];
     const char* s = "hello, world";
 
     printf("== strings\n");
-    printf("strlen %zu %zu\n", strlen(s), strlen(""));
-    printf("strcmp %d %d %d\n", strcmp("abc", "abd") < 0,
-           strcmp("abd", "abc") > 0, strcmp("abc", "abc") == 0);
-    printf("strcmp high %d\n", strcmp("a\xff", "a\x01") > 0);
-    printf("strncmp %d %d\n", strncmp("abcx", "abcy", 3) == 0,
-           strncmp("ab", "abc", 5) < 0);
-    printf("strchr %td %d %td\n", strchr(s, 'o') - s, strchr(s, 'z') == NULL,
-           strchr(s, '\0') - s);
-    printf("strrchr %td\n", strrchr(s, 'o') - s);
-    printf("strstr %td %td %d\n", strstr(s, "world") - s, strstr(s, "") - s,
-           strstr(s, "worlds") == NULL);
-    printf("strspn %zu strcspn %zu\n", strspn(s, "hel"), strcspn(s, ", "));
-    printf("strpbrk %td %d\n", strpbrk(s, " ,") - s,
-           strpbrk(s, "xyz") == NULL);
-    printf("memchr %td %d\n", (const char*)memchr(s, 'w', 12) - s,
-           memchr(s, 'w', 5) == NULL);
-    printf("memcmp %d %d\n", memcmp("ab\x80", "ab\x01", 3) > 0,
-           memcmp("abc", "abc", 3) == 0);
+    printf("strlen %zu %zu\n",
+           strlen(s),
+           strlen(""));
+    printf("strcmp %d %d %d\n", strcmp("abc",
+                                       "abd") < 0,
+           strcmp("abd",
+                  "abc") > 0, strcmp("abc",
+                                     "abc") == 0);
+    printf("strcmp high %d\n",
+           strcmp("a\xff",
+                  "a\x01") > 0);
+    printf("strncmp %d %d\n", strncmp("abcx",
+                                      "abcy",
+                                      3) == 0,
+           strncmp("ab",
+                   "abc",
+                   5) < 0);
+    printf("strchr %td %d %td\n", strchr(s,
+                                         'o') - s, strchr(s,
+                                                          'z') == NULL,
+           strchr(s,
+                  '\0') - s);
+    printf("strrchr %td\n",
+           strrchr(s,
+                   'o') - s);
+    printf("strstr %td %td %d\n", strstr(s,
+                                         "world") - s, strstr(s,
+                                                              "") - s,
+           strstr(s,
+                  "worlds") == NULL);
+    printf("strspn %zu strcspn %zu\n",
+           strspn(s,
+                  "hel"),
+           strcspn(s,
+                   ", "));
+    printf("strpbrk %td %d\n", strpbrk(s,
+                                       " ,") - s,
+           strpbrk(s,
+                   "xyz") == NULL);
+    printf("memchr %td %d\n", (const char*)memchr(s,
+                                                  'w',
+                                                  12) - s,
+           memchr(s,
+                  'w',
+                  5) == NULL);
+    printf("memcmp %d %d\n", memcmp("ab\x80",
+                                    "ab\x01",
+                                    3) > 0,
+           memcmp("abc",
+                  "abc",
+                  3) == 0);
 
-    strcpy(text, "0123456789");
-    memmove(text + 2, text, 6);
-    printf("memmove up [%s]\n", text);
-    memmove(text, text + 4, 5);
-    printf("memmove down [%s]\n", text);
+    strcpy(text,
+           "0123456789");
+    memmove(text + 2,
+            text,
+            6);
+    printf("memmove up [%s]\n",
+           text);
+    memmove(text,
+            text + 4,
+            5);
+    printf("memmove down [%s]\n",
+           text);
 
-    memset(text, 'z', sizeof(text));
-    strncpy(text, "ab", 5);
+    memset(text,
+           'z',
+           sizeof(text));
+    strncpy(text,
+            "ab",
+            5);
     printf("strncpy %d %d %d %c\n", text[2] == '\0', text[3] == '\0',
            text[4] == '\0', text[5]);
 
     return;
 }
 
-static void
+static
+void
 d_check_classes(void)
 {
     printf("== classes\n");
@@ -170,7 +338,9 @@ d_check_classes(void)
                          (ispunct(c) ? 256 : 0) | (isgraph(c) ? 512 : 0) |
                          (iscntrl(c) ? 1024 : 0) | (isblank(c) ? 2048 : 0);
 
-        printf("%03x%c", bits, ((c % 16) == 15) ? '\n' : ' ');
+        printf("%03x%c",
+               bits,
+               ((c % 16) == 15) ? '\n' : ' ');
     }
 
     printf("toupper %c%c%c tolower %c%c%c\n", toupper('a'), toupper('Z'),
@@ -179,18 +349,32 @@ d_check_classes(void)
     return;
 }
 
-static void
-d_check_one_integer(const char* _text, int _base)
+/**
+ * @brief Prints what strtoll and strtoull make of a text.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _base  the base.
+ */
+static
+void
+d_check_one_integer(
+    const char* _text,
+    int         _base
+)
 {
     char* end = NULL;
 
     errno = 0;
-    const long long ll = strtoll(_text, &end, _base);
+    const long long ll = strtoll(_text,
+                                 &end,
+                                 _base);
     const int       e1 = errno;
     const long      ending1 = (long)(end - _text);
 
     errno = 0;
-    const unsigned long long ull = strtoull(_text, &end, _base);
+    const unsigned long long ull = strtoull(_text,
+                                            &end,
+                                            _base);
     const int                e2  = errno;
 
     printf("%-26s base %2d: %lld %td %s | %llu %td %s\n", _text, _base, ll,
@@ -200,27 +384,44 @@ d_check_one_integer(const char* _text, int _base)
     return;
 }
 
-static void
+static
+void
 d_check_numbers(void)
 {
     printf("== numbers\n");
 
-    d_check_one_integer("42", 10);
-    d_check_one_integer("  -17xyz", 10);
-    d_check_one_integer("+0x1fz", 16);
-    d_check_one_integer("0x1f", 0);
-    d_check_one_integer("0755", 0);
-    d_check_one_integer("0x", 16);
-    d_check_one_integer("zz", 36);
-    d_check_one_integer("", 10);
-    d_check_one_integer("-", 10);
-    d_check_one_integer("9223372036854775807", 10);
-    d_check_one_integer("9223372036854775808", 10);
-    d_check_one_integer("-9223372036854775808", 10);
-    d_check_one_integer("-9223372036854775809", 10);
-    d_check_one_integer("18446744073709551615", 10);
-    d_check_one_integer("18446744073709551616", 10);
-    d_check_one_integer("-1", 10);
+    d_check_one_integer("42",
+                        10);
+    d_check_one_integer("  -17xyz",
+                        10);
+    d_check_one_integer("+0x1fz",
+                        16);
+    d_check_one_integer("0x1f",
+                        0);
+    d_check_one_integer("0755",
+                        0);
+    d_check_one_integer("0x",
+                        16);
+    d_check_one_integer("zz",
+                        36);
+    d_check_one_integer("",
+                        10);
+    d_check_one_integer("-",
+                        10);
+    d_check_one_integer("9223372036854775807",
+                        10);
+    d_check_one_integer("9223372036854775808",
+                        10);
+    d_check_one_integer("-9223372036854775808",
+                        10);
+    d_check_one_integer("-9223372036854775809",
+                        10);
+    d_check_one_integer("18446744073709551615",
+                        10);
+    d_check_one_integer("18446744073709551616",
+                        10);
+    d_check_one_integer("-1",
+                        10);
 
     const char* reals[] = { "3.25", "  -0.1e-3x", "1e400", "1e-400", "0x1.8p1",
                             "inf", "-Infinity", "nan", ".5", "5.", "abc" };
@@ -230,18 +431,23 @@ d_check_numbers(void)
         char* end = NULL;
 
         errno = 0;
-        const double v = strtod(reals[i], &end);
+        const double v = strtod(reals[i],
+                                &end);
 
         printf("strtod %-26s %.17g %td %s\n", reals[i], v, end - reals[i],
                d_check_errno_name(errno));
     }
 
-    printf("abs %d %d labs %ld\n", abs(-5), abs(5), labs(-7L));
+    printf("abs %d %d labs %ld\n",
+           abs(-5),
+           abs(5),
+           labs(-7L));
 
     return;
 }
 
-static void
+static
+void
 d_check_memory(void)
 {
     printf("== memory\n");
@@ -252,7 +458,9 @@ d_check_memory(void)
     for (int i = 0; i < 64; ++i)
     {
         blocks[i] = (char*)malloc((size_t)(i * 37 + 1));
-        memset(blocks[i], 'a' + (i % 26), (size_t)(i * 37 + 1));
+        memset(blocks[i],
+               'a' + (i % 26),
+               (size_t)(i * 37 + 1));
     }
 
     for (int i = 0; i < 64; i += 2)
@@ -270,13 +478,18 @@ d_check_memory(void)
         }
     }
 
-    printf("kept after frees %d\n", kept);
+    printf("kept after frees %d\n",
+           kept);
 
     char* grown = (char*)malloc(10);
 
-    memcpy(grown, "abcdefghi", 10);
-    grown = (char*)realloc(grown, 100000);
-    printf("realloc kept [%s]\n", grown);
+    memcpy(grown,
+           "abcdefghi",
+           10);
+    grown = (char*)realloc(grown,
+                           100000);
+    printf("realloc kept [%s]\n",
+           grown);
     free(grown);
 
     for (int i = 1; i < 64; i += 2)
@@ -284,7 +497,8 @@ d_check_memory(void)
         free(blocks[i]);
     }
 
-    unsigned char* zeros = (unsigned char*)calloc(1000, 3);
+    unsigned char* zeros = (unsigned char*)calloc(1000,
+                                                  3);
     int            all   = 1;
 
     for (int i = 0; i < 3000; ++i)
@@ -292,7 +506,8 @@ d_check_memory(void)
         all = all && (zeros[i] == 0u);
     }
 
-    printf("calloc zeros %d\n", all);
+    printf("calloc zeros %d\n",
+           all);
     free(zeros);
 
     // aligned blocks, freed and taken again
@@ -300,12 +515,15 @@ d_check_memory(void)
 
     for (size_t i = 0; i < sizeof(alignments) / sizeof(alignments[0]); ++i)
     {
-        void* a = aligned_alloc(alignments[i], alignments[i] * 3u);
+        void* a = aligned_alloc(alignments[i],
+                                alignments[i] * 3u);
         void* b = malloc(24);
 
         printf("aligned_alloc %6zu: %d\n", alignments[i],
                (a != NULL) && (((uintptr_t)a % alignments[i]) == 0u));
-        memset(a, 1, alignments[i] * 3u);
+        memset(a,
+               1,
+               alignments[i] * 3u);
         free(a);
         free(b);
     }
@@ -324,18 +542,21 @@ d_check_memory(void)
     printf("malloc(SIZE_MAX - 8) %d %s\n", refused == NULL,
            d_check_errno_name(errno));
     errno   = 0;
-    refused = calloc(most / 2u, 4u);
+    refused = calloc(most / 2u,
+                     4u);
     printf("calloc wraps %d %s\n", refused == NULL,
            d_check_errno_name(errno));
     errno   = 0;
-    refused = aligned_alloc(3, 8);
+    refused = aligned_alloc(3,
+                            8);
     printf("aligned_alloc(3) %d %s\n", refused == NULL,
            d_check_errno_name(errno));
 
     return;
 }
 
-static void
+static
+void
 d_check_environment(void)
 {
     const char* value = getenv("D_WASM_CHECK_LONG");
@@ -351,45 +572,90 @@ d_check_environment(void)
 
     printf("long value %zu, all x %d\n", (value != NULL) ? strlen(value) : 0u,
            all);
-    printf("unset %d\n", again == NULL);
+    printf("unset %d\n",
+           again == NULL);
 
     return;
 }
 
-static void
+static
+void
 d_check_streams(void)
 {
     printf("== streams\n");
 
-    int r1 = fputc('A', stdout);
-    int r2 = putc('B', stdout);
+    int r1 = fputc('A',
+                   stdout);
+    int r2 = putc('B',
+                  stdout);
     int r3 = putchar('\n');
 
-    printf("fputc %d putc %d putchar %d\n", r1, r2, r3);
-    printf("fputs %d\n", fputs("a line from fputs\n", stdout) >= 0);
-    printf("puts %d\n", puts("a line from puts") >= 0);
-    printf("fwrite %zu\n", fwrite("abcdef", 2, 3, stdout));
-    printf("\nfwrite none %zu\n", fwrite("abc", 0, 3, stdout));
-    printf("fflush %d ferror %d\n", fflush(stdout), ferror(stdout));
-    printf("fprintf %d\n", fprintf(stdout, "%s-%d|", "x", 5));
-    printf("\nprintf counts %d\n", printf("%s", ""));
+    printf("fputc %d putc %d putchar %d\n",
+           r1,
+           r2,
+           r3);
+    printf("fputs %d\n",
+           fputs("a line from fputs\n",
+                 stdout) >= 0);
+    printf("puts %d\n",
+           puts("a line from puts") >= 0);
+    printf("fwrite %zu\n",
+           fwrite("abcdef",
+                  2,
+                  3,
+                  stdout));
+    printf("\nfwrite none %zu\n",
+           fwrite("abc",
+                  0,
+                  3,
+                  stdout));
+    printf("fflush %d ferror %d\n",
+           fflush(stdout),
+           ferror(stdout));
+    printf("fprintf %d\n",
+           fprintf(stdout,
+                   "%s-%d|",
+                   "x",
+                   5));
+    printf("\nprintf counts %d\n",
+           printf("%s",
+                  ""));
 
     // a text longer than any buffer the stream holds
     char long_text[3000];
 
-    memset(long_text, 'y', sizeof(long_text) - 1u);
+    memset(long_text,
+           'y',
+           sizeof(long_text) - 1u);
     long_text[sizeof(long_text) - 1u] = '\0';
-    printf("long printf %d\n", printf("%s\n", long_text));
+    printf("long printf %d\n",
+           printf("%s\n",
+                  long_text));
 
-    fprintf(stderr, "to standard error %d\n", 7);
+    fprintf(stderr,
+            "to standard error %d\n",
+            7);
 
     return;
 }
 
-// by key; equal keys are not compared further, so that a stable sort's
-// order and any other's can differ only among equals
-static int
-d_check_by_key(const void* _a, const void* _b)
+/**
+ * @brief qsort's comparison by key alone.
+ *
+ * @param[in] _a  the first element.
+ * @param[in] _b  the second.
+ * @return less than, equal to or greater than 0, as the first key is below, at
+ *         or above the second.
+ *
+ * By key; equal keys are not compared further, so that a stable sort's order
+ * and any other's can differ only among equals.
+ */
+static
+int
+d_check_by_key(
+    const void* _a,
+    const void* _b
+)
 {
     const unsigned a = ((const unsigned*)_a)[0];
     const unsigned b = ((const unsigned*)_b)[0];
@@ -397,7 +663,8 @@ d_check_by_key(const void* _a, const void* _b)
     return (a > b) - (a < b);
 }
 
-static void
+static
+void
 d_check_sorting(void)
 {
     static unsigned records[3001][2];
@@ -415,7 +682,10 @@ d_check_sorting(void)
         records[i][1] = state >> 8;
     }
 
-    qsort(records, 3001u, sizeof(records[0]), d_check_by_key);
+    qsort(records,
+          3001u,
+          sizeof(records[0]),
+          d_check_by_key);
 
     for (unsigned i = 0; i < 3001u; ++i)
     {
@@ -423,7 +693,9 @@ d_check_sorting(void)
         hash   = hash * 31u + records[i][1];
     }
 
-    printf("qsort sorted %d, payloads %u\n", sorted, hash % 1000003u);
+    printf("qsort sorted %d, payloads %u\n",
+           sorted,
+           hash % 1000003u);
 
     const unsigned present[2] = { 1500u, 0u };
     const unsigned absent[2]  = { 3001u, 0u };
@@ -437,22 +709,36 @@ d_check_sorting(void)
            bsearch(present, records, 0u, sizeof(records[0]),
                    d_check_by_key) == NULL);
 
-    qsort(records, 1u, sizeof(records[0]), d_check_by_key);
-    qsort(records, 0u, sizeof(records[0]), d_check_by_key);
+    qsort(records,
+          1u,
+          sizeof(records[0]),
+          d_check_by_key);
+    qsort(records,
+          0u,
+          sizeof(records[0]),
+          d_check_by_key);
 
     char text[64];
-    int  n = sprintf(text, "%s-%05d-%.2f", "sprintf", 42, 2.5);
+    int  n = sprintf(text,
+                     "%s-%05d-%.2f",
+                     "sprintf",
+                     42,
+                     2.5);
 
-    printf("sprintf [%s] %d\n", text, n);
+    printf("sprintf [%s] %d\n",
+           text,
+           n);
 
     return;
 }
 
-static void
+static
+void
 d_check_files(void)
 {
     const char* name = getenv("D_WASM_CHECK_FILE");
-    FILE*       file = (name != NULL) ? fopen(name, "rb") : NULL;
+    FILE*       file = (name != NULL) ? fopen(name,
+                                              "rb") : NULL;
     char        line[64];
     char        block[700];
     long        count = 0;
@@ -487,58 +773,108 @@ d_check_files(void)
 
     rewind(file);
     place = ftell(file);
-    printf("rewound: feof %d ftell %ld\n", feof(file) != 0, place);
+    printf("rewound: feof %d ftell %ld\n",
+           feof(file) != 0,
+           place);
 
     for (int i = 0; i < 3; ++i)
     {
-        const char* got_line = fgets(line, sizeof(line), file);
+        const char* got_line = fgets(line,
+                                     sizeof(line),
+                                     file);
 
-        printf("fgets [%s]", got_line);
+        printf("fgets [%s]",
+               got_line);
     }
 
-    const char* part = fgets(line, 8, file);
+    const char* part = fgets(line,
+                             8,
+                             file);
 
-    printf("short fgets [%s]\n", part);
+    printf("short fgets [%s]\n",
+           part);
     place = ftell(file);
-    printf("ftell %ld\n", place);
+    printf("ftell %ld\n",
+           place);
 
     const int got = fgetc(file);
 
-    r1    = ungetc(got, file) == got;
+    r1    = ungetc(got,
+                   file) == got;
     r2    = fgetc(file) == got;
     place = ftell(file);
-    printf("ungetc %d, again %d, ftell %ld\n", r1, r2, place);
-    r1    = ungetc(got, file) == got;
+    printf("ungetc %d, again %d, ftell %ld\n",
+           r1,
+           r2,
+           place);
+    r1    = ungetc(got,
+                   file) == got;
     place = ftell(file);
-    printf("ungetc then ftell: %d %ld\n", r1, place);
+    printf("ungetc then ftell: %d %ld\n",
+           r1,
+           place);
 
-    const size_t read = fread(block, 1, sizeof(block), file);
+    const size_t read = fread(block,
+                              1,
+                              sizeof(block),
+                              file);
 
     place = ftell(file);
-    printf("fread %zu, from '%c', ftell %ld\n", read, block[0], place);
-    r1    = fseek(file, 100L, SEEK_SET);
+    printf("fread %zu, from '%c', ftell %ld\n",
+           read,
+           block[0],
+           place);
+    r1    = fseek(file,
+                  100L,
+                  SEEK_SET);
     place = ftell(file);
-    printf("fseek set %d ftell %ld\n", r1, place);
-    r1    = fseek(file, -40L, SEEK_CUR);
+    printf("fseek set %d ftell %ld\n",
+           r1,
+           place);
+    r1    = fseek(file,
+                  -40L,
+                  SEEK_CUR);
     place = ftell(file);
-    printf("fseek cur %d ftell %ld\n", r1, place);
-    r1    = fseek(file, -10L, SEEK_END);
+    printf("fseek cur %d ftell %ld\n",
+           r1,
+           place);
+    r1    = fseek(file,
+                  -10L,
+                  SEEK_END);
     place = ftell(file);
-    printf("fseek end %d ftell %ld\n", r1, place);
-    part = fgets(line, sizeof(line), file);
-    printf("the last ten [%s]\n", part);
-    r1 = fgets(line, sizeof(line), file) == NULL;
-    printf("past the end: fgets %d feof %d\n", r1, feof(file) != 0);
-    r1 = fseek(file, 100000L, SEEK_SET);
+    printf("fseek end %d ftell %ld\n",
+           r1,
+           place);
+    part = fgets(line,
+                 sizeof(line),
+                 file);
+    printf("the last ten [%s]\n",
+           part);
+    r1 = fgets(line,
+               sizeof(line),
+               file) == NULL;
+    printf("past the end: fgets %d feof %d\n",
+           r1,
+           feof(file) != 0);
+    r1 = fseek(file,
+               100000L,
+               SEEK_SET);
     r2 = fgetc(file) == EOF;
-    printf("fseek past the end %d, fgetc %d\n", r1, r2);
-    r1 = fseek(file, -1L, SEEK_SET) != 0;
-    printf("fseek before the start %d\n", r1);
-    printf("fclose %d\n", fclose(file));
+    printf("fseek past the end %d, fgetc %d\n",
+           r1,
+           r2);
+    r1 = fseek(file,
+               -1L,
+               SEEK_SET) != 0;
+    printf("fseek before the start %d\n",
+           r1);
+    printf("fclose %d\n",
+           fclose(file));
 
     errno = 0;
 
-    FILE* missing = fopen("d_wasm_check_no_such_file", "r");
+    FILE* missing = fopen("d_wasm_check_no_such_file",
+                          "r");
     const int missing_errno = errno;
 
     printf("missing: %d %s\n", missing == NULL,

@@ -30,25 +30,67 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif  // __cplusplus
 
-int isdigit(int _c);
-int isxdigit(int _c);
-int isalpha(int _c);
-int isalnum(int _c);
-int isspace(int _c);
-int isupper(int _c);
-int islower(int _c);
-int isprint(int _c);
-int ispunct(int _c);
-int isgraph(int _c);
-int iscntrl(int _c);
-int isblank(int _c);
-int toupper(int _c);
-int tolower(int _c);
+int
+isdigit(
+    int _c
+);
+int
+isxdigit(
+    int _c
+);
+int
+isalpha(
+    int _c
+);
+int
+isalnum(
+    int _c
+);
+int
+isspace(
+    int _c
+);
+int
+isupper(
+    int _c
+);
+int
+islower(
+    int _c
+);
+int
+isprint(
+    int _c
+);
+int
+ispunct(
+    int _c
+);
+int
+isgraph(
+    int _c
+);
+int
+iscntrl(
+    int _c
+);
+int
+isblank(
+    int _c
+);
+int
+toupper(
+    int _c
+);
+int
+tolower(
+    int _c
+);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_C_WASM_LIBC_CTYPE_H

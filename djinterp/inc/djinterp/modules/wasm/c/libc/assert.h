@@ -33,7 +33,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif  // __cplusplus
 
 // says "FILE:LINE: FUNCTION: assertion failed: EXPRESSION" to the host, then
 // traps
@@ -44,18 +44,23 @@ __attribute__((noreturn)) void d_libc_assert_fail(const char* _expression,
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
+// assert
+//   macro: nothing under NDEBUG; otherwise, when x is false, tells the host
+// what failed and where, then traps.
 #ifdef NDEBUG
     #define assert(x) ((void)0)
 #else
     #define assert(x)                                                          \
         ((x) ? (void)0                                                         \
              : d_libc_assert_fail(#x, __FILE__, __LINE__, __func__))
-#endif
+#endif  // NDEBUG
 
+// static_assert
+//   macro: C11's _Static_assert, by C++'s name; C++ has its own.
 #ifndef __cplusplus
     #define static_assert _Static_assert
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_C_WASM_LIBC_ASSERT_H

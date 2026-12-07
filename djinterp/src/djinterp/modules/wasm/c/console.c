@@ -26,8 +26,14 @@
 static const struct dj_wasm_console* g_console    = NULL;
 static size_t                        g_reply_size = 0u;
 
+/*
+d_wasm_console_set
+  Sets the handler and forgets the last reply's length.
+*/
 void
-d_wasm_console_set(const struct dj_wasm_console* _console)
+d_wasm_console_set(
+    const struct dj_wasm_console* _console
+)
 {
     g_console    = _console;
     g_reply_size = 0u;
@@ -35,15 +41,25 @@ d_wasm_console_set(const struct dj_wasm_console* _console)
     return;
 }
 
-// none, unless the program defines its own
-__attribute__((weak)) const struct dj_wasm_console*
+/*
+d_wasm_console_start
+  Weak: none, unless the program defines its own.
+*/
+__attribute__((weak))
+const struct dj_wasm_console*
 d_wasm_console_start(void)
 {
     return NULL;
 }
 
-// the handler: the one set, or the program's, asked for once
-static const struct dj_wasm_console*
+/**
+ * @brief The console's handler: the one set, or the program's, asked for
+ *        once.
+ *
+ * @return the handler, or `NULL` when there is none.
+ */
+static
+const struct dj_wasm_console*
 d_internal_wasm_console(void)
 {
     static int asked = 0;
@@ -58,29 +74,56 @@ d_internal_wasm_console(void)
     return g_console;
 }
 
-D_WASM_EXPORT(d_wasm_alloc) void*
-d_wasm_alloc(size_t _size)
+/*
+d_wasm_alloc
+  malloc, exported.
+*/
+D_WASM_EXPORT(d_wasm_alloc)
+void*
+d_wasm_alloc(
+    size_t _size
+)
 {
     return malloc(_size);
 }
 
-D_WASM_EXPORT(d_wasm_free) void
-d_wasm_free(void* _block)
+/*
+d_wasm_free
+  free, exported.
+*/
+D_WASM_EXPORT(d_wasm_free)
+void
+d_wasm_free(
+    void* _block
+)
 {
     free(_block);
 
     return;
 }
 
-D_WASM_EXPORT(d_wasm_form) const char*
+/*
+d_wasm_form
+  D_WASM_FORM, exported.
+*/
+D_WASM_EXPORT(d_wasm_form)
+const char*
 d_wasm_form(void)
 {
     return D_WASM_FORM;
 }
 
-// -1, with ENOSYS, when there is no handler or it has no open
-D_WASM_EXPORT(d_console_open) int
-d_console_open(const char* _config, size_t _size)
+/*
+d_console_open
+  -1, with ENOSYS, when there is no handler or it has no open; else the
+handler's open, with its context.
+*/
+D_WASM_EXPORT(d_console_open)
+int
+d_console_open(
+    const char* _config,
+    size_t      _size
+)
 {
     const struct dj_wasm_console* console = d_internal_wasm_console();
 
@@ -92,12 +135,23 @@ d_console_open(const char* _config, size_t _size)
         return -1;
     }
 
-    return console->open(console->context, _config, _size);
+    return console->open(console->context,
+                         _config,
+                         _size);
 }
 
-// NULL, with a reply size of 0, when there is no handler or it answers none
-D_WASM_EXPORT(d_console_line) const char*
-d_console_line(const char* _line, size_t _size)
+/*
+d_console_line
+  NULL, with a reply size of 0, when there is no handler or it answers none;
+else the handler's line, with its context, its reply's length kept for
+d_console_reply_size.
+*/
+D_WASM_EXPORT(d_console_line)
+const char*
+d_console_line(
+    const char* _line,
+    size_t      _size
+)
 {
     const struct dj_wasm_console* console = d_internal_wasm_console();
     const char*                   reply   = NULL;
@@ -106,7 +160,10 @@ d_console_line(const char* _line, size_t _size)
     if ( (console != NULL) &&
          (console->line != NULL) )
     {
-        reply = console->line(console->context, _line, _size, &size);
+        reply = console->line(console->context,
+                              _line,
+                              _size,
+                              &size);
     }
 
     g_reply_size = (reply != NULL) ? size : 0u;
@@ -114,7 +171,12 @@ d_console_line(const char* _line, size_t _size)
     return reply;
 }
 
-D_WASM_EXPORT(d_console_reply_size) size_t
+/*
+d_console_reply_size
+  The length kept by the last d_console_line.
+*/
+D_WASM_EXPORT(d_console_reply_size)
+size_t
 d_console_reply_size(void)
 {
     return g_reply_size;

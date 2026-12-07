@@ -32,24 +32,42 @@
 // 1.  OPENING AND CLOSING
 //==============================================================================
 
-// what a failed d_host_read means
-static int
-d_libc_read_error(int32_t _answer)
+/**
+ * @brief The errno a failed d_host_read means.
+ *
+ * @param[in] _answer  d_host_read's answer.
+ * @return ENOSYS for -2, ENOENT for -1, EIO for any other.
+ *
+ * What a failed d_host_read means.
+ */
+static
+int
+d_libc_read_error(
+    int32_t _answer
+)
 {
     return (_answer == -2) ? ENOSYS
          : (_answer == -1) ? ENOENT
                            : EIO;
 }
 
+/*
+fopen
+  As C's fopen.
+*/
 FILE*
-fopen(const char* _name, const char* _mode)
+fopen(
+    const char* _name,
+    const char* _mode
+)
 {
     unsigned char probe = 0u;
 
     if ( (_name == NULL) ||
          (_mode == NULL) ||
          (_mode[0] != 'r') ||
-         (strchr(_mode, '+') != NULL) )
+         (strchr(_mode,
+                 '+') != NULL) )
     {
         errno = ( (_name == NULL) ||
                   (_mode == NULL) ) ? EINVAL : EROFS;
@@ -58,7 +76,10 @@ fopen(const char* _name, const char* _mode)
     }
 
     // a read of no bytes says whether the host holds it
-    const int32_t answer = d_host_read(_name, 0u, &probe, 0u);
+    const int32_t answer = d_host_read(_name,
+                                       0u,
+                                       &probe,
+                                       0u);
 
     if (answer < 0)
     {
@@ -80,7 +101,9 @@ fopen(const char* _name, const char* _mode)
         return NULL;
     }
 
-    __builtin_memcpy(name, _name, length + 1u);
+    __builtin_memcpy(name,
+                     _name,
+                     length + 1u);
     stream->handle = D_LIBC_STREAM_FILE;
     stream->error  = 0;
     stream->eof    = 0;
@@ -94,8 +117,14 @@ fopen(const char* _name, const char* _mode)
     return stream;
 }
 
+/*
+fclose
+  As C's fclose.
+*/
 int
-fclose(FILE* _stream)
+fclose(
+    FILE* _stream
+)
 {
     if (_stream == NULL)
     {
@@ -114,8 +143,16 @@ fclose(FILE* _stream)
     return 0;
 }
 
+/*
+freopen
+  As C's freopen.
+*/
 FILE*
-freopen(const char* _name, const char* _mode, FILE* _stream)
+freopen(
+    const char* _name,
+    const char* _mode,
+    FILE*       _stream
+)
 {
     (void)_name;
     (void)_mode;
@@ -125,8 +162,14 @@ freopen(const char* _name, const char* _mode, FILE* _stream)
     return NULL;
 }
 
+/*
+remove
+  As C's remove.
+*/
 int
-remove(const char* _name)
+remove(
+    const char* _name
+)
 {
     (void)_name;
     errno = EROFS;
@@ -134,8 +177,15 @@ remove(const char* _name)
     return -1;
 }
 
+/*
+rename
+  As C's rename.
+*/
 int
-rename(const char* _old, const char* _new)
+rename(
+    const char* _old,
+    const char* _new
+)
 {
     (void)_old;
     (void)_new;
@@ -152,14 +202,23 @@ tmpfile(void)
     return NULL;
 }
 
-
 //==============================================================================
 // 2.  READING
 //==============================================================================
 
-// a file stream, or EBADF and the stream's error
-static int
-d_libc_readable(FILE* _stream)
+/**
+ * @brief Says whether a stream is a file's.
+ *
+ * @param[in,out] _stream  the stream; its error is set when it is not a file's.
+ * @return nonzero for a file stream; 0, with errno EBADF, otherwise.
+ *
+ * A file stream, or EBADF and the stream's error.
+ */
+static
+int
+d_libc_readable(
+    FILE* _stream
+)
 {
     if ( (_stream != NULL) &&
          (_stream->handle == D_LIBC_STREAM_FILE) )
@@ -177,10 +236,21 @@ d_libc_readable(FILE* _stream)
     return 0;
 }
 
-// the next buffer of the file; 1 when it holds bytes, 0 at the end, -1 for
-// an error
-static int
-d_libc_fill(FILE* _stream)
+/**
+ * @brief Reads the next buffer of a file.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return 1 when the buffer holds bytes; 0 at the end of the file; -1 for an
+ *         error.
+ *
+ * The next buffer of the file; 1 when it holds bytes, 0 at the end, -1 for an
+ * error.
+ */
+static
+int
+d_libc_fill(
+    FILE* _stream
+)
 {
     _stream->base += _stream->held;
     _stream->held  = 0u;
@@ -210,8 +280,14 @@ d_libc_fill(FILE* _stream)
     return 1;
 }
 
+/*
+fgetc
+  As C's fgetc.
+*/
 int
-fgetc(FILE* _stream)
+fgetc(
+    FILE* _stream
+)
 {
     if (!d_libc_readable(_stream))
     {
@@ -236,14 +312,27 @@ fgetc(FILE* _stream)
     return _stream->buffer[_stream->at++];
 }
 
+/*
+getc
+  As C's getc.
+*/
 int
-getc(FILE* _stream)
+getc(
+    FILE* _stream
+)
 {
     return fgetc(_stream);
 }
 
+/*
+ungetc
+  As C's ungetc.
+*/
 int
-ungetc(int _c, FILE* _stream)
+ungetc(
+    int   _c,
+    FILE* _stream
+)
 {
     if ( (_c == EOF) ||
          (!d_libc_readable(_stream)) ||
@@ -258,8 +347,16 @@ ungetc(int _c, FILE* _stream)
     return (unsigned char)_c;
 }
 
+/*
+fgets
+  As C's fgets.
+*/
 char*
-fgets(char* _text, int _size, FILE* _stream)
+fgets(
+    char* _text,
+    int   _size,
+    FILE* _stream
+)
 {
     int n = 0;
     int c = 0;
@@ -300,8 +397,17 @@ fgets(char* _text, int _size, FILE* _stream)
     return _text;
 }
 
+/*
+fread
+  As C's fread.
+*/
 size_t
-fread(void* _data, size_t _size, size_t _count, FILE* _stream)
+fread(
+    void*  _data,
+    size_t _size,
+    size_t _count,
+    FILE*  _stream
+)
 {
     unsigned char* out  = (unsigned char*)_data;
     size_t         want = 0u;
@@ -342,7 +448,9 @@ fread(void* _data, size_t _size, size_t _count, FILE* _stream)
         const size_t ready = _stream->held - _stream->at;
         const size_t part  = (want - done < ready) ? want - done : ready;
 
-        __builtin_memcpy(out + done, _stream->buffer + _stream->at, part);
+        __builtin_memcpy(out + done,
+                         _stream->buffer + _stream->at,
+                         part);
         _stream->at += (uint32_t)part;
         done        += part;
     }
@@ -350,14 +458,23 @@ fread(void* _data, size_t _size, size_t _count, FILE* _stream)
     return done / _size;
 }
 
-
 //==============================================================================
 // 3.  THE PLACE
 //==============================================================================
 
-// a file's length, read through to its end
-static long
-d_libc_length(FILE* _stream)
+/**
+ * @brief A file's length, read through to its end.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return the length in bytes; -1 for an error.
+ *
+ * A file's length, read through to its end.
+ */
+static
+long
+d_libc_length(
+    FILE* _stream
+)
 {
     uint32_t length = 0u;
 
@@ -383,17 +500,34 @@ d_libc_length(FILE* _stream)
     }
 }
 
-// where the next byte read comes from
-static long
-d_libc_place(const FILE* _stream)
+/**
+ * @brief Where the next byte read from a file comes from.
+ *
+ * @param[in] _stream  the stream.
+ * @return the place, in bytes from the file's start, one less while ungetc's
+ *         byte is held.
+ *
+ * Where the next byte read comes from.
+ */
+static
+long
+d_libc_place(
+    const FILE* _stream
+)
 {
     const long place = (long)(_stream->base + _stream->at);
 
     return (_stream->pushed != EOF) ? place - 1 : place;
 }
 
+/*
+ftell
+  As C's ftell.
+*/
 long
-ftell(FILE* _stream)
+ftell(
+    FILE* _stream
+)
 {
     if ( (_stream == NULL) ||
          (_stream->handle != D_LIBC_STREAM_FILE) )
@@ -406,8 +540,16 @@ ftell(FILE* _stream)
     return d_libc_place(_stream);
 }
 
+/*
+fseek
+  As C's fseek.
+*/
 int
-fseek(FILE* _stream, long _offset, int _whence)
+fseek(
+    FILE* _stream,
+    long  _offset,
+    int   _whence
+)
 {
     long from = 0;
 
@@ -461,10 +603,18 @@ fseek(FILE* _stream, long _offset, int _whence)
     return 0;
 }
 
+/*
+rewind
+  As C's rewind.
+*/
 void
-rewind(FILE* _stream)
+rewind(
+    FILE* _stream
+)
 {
-    if (fseek(_stream, 0L, SEEK_SET) == 0)
+    if (fseek(_stream,
+              0L,
+              SEEK_SET) == 0)
     {
         _stream->error = 0;
     }

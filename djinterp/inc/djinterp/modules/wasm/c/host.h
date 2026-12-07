@@ -65,9 +65,12 @@ D_EXTERN_C_BEGIN
 // had nowhere to put the rest (the library reports ENOSPC); -1 for no such
 // stream (EBADF). It never blocks, and passes the bytes as given.
 D_WASM_HOST_IMPORT(d_host_write)
-int32_t d_host_write(int32_t     _stream,
-                     const void* _bytes,
-                     uint32_t    _size);
+int32_t
+d_host_write(
+    int32_t     _stream,
+    const void* _bytes,
+    uint32_t    _size
+);
 
 // d_host_getenv
 //   Copies the value of the environment variable _name into _value: at most
@@ -75,9 +78,12 @@ int32_t d_host_write(int32_t     _stream,
 // otherwise its whole length without the NUL, which is _size or more when
 // the copy was cut short (ask again with that length and one).
 D_WASM_HOST_IMPORT(d_host_getenv)
-int32_t d_host_getenv(const char* _name,
-                      char*       _value,
-                      uint32_t    _size);
+int32_t
+d_host_getenv(
+    const char* _name,
+    char*       _value,
+    uint32_t    _size
+);
 
 // d_host_read
 //   Copies up to _size bytes of the file the host holds under _name, from
@@ -85,39 +91,60 @@ int32_t d_host_getenv(const char* _name,
 // no such file (ENOENT), -2 when it holds no files at all (ENOSYS). A module
 // writes no files.
 D_WASM_HOST_IMPORT(d_host_read)
-int32_t d_host_read(const char* _name,
-                    uint32_t    _offset,
-                    void*       _bytes,
-                    uint32_t    _size);
+int32_t
+d_host_read(
+    const char* _name,
+    uint32_t    _offset,
+    void*       _bytes,
+    uint32_t    _size
+);
 
 // d_host_clock
 //   0: the real time, in nanoseconds since 1970-01-01 00:00 UTC; 1: a
 // monotonic count of nanoseconds from an unspecified start. -1 when the host
 // has no such clock (ENOSYS). Never fed to a hash.
 D_WASM_HOST_IMPORT(d_host_clock)
-int64_t d_host_clock(int32_t _which);
+int64_t
+d_host_clock(
+    int32_t _which
+);
 
 // d_host_abort
 //   Says why the module stops, as _size bytes of text, just before it traps.
 // It returns, and the caller then traps.
 D_WASM_HOST_IMPORT(d_host_abort)
-void    d_host_abort(const char* _why,
-                     uint32_t    _size);
+void
+d_host_abort(
+    const char* _why,
+    uint32_t    _size
+);
 
-// d_wasm_getenv
-//   option_env's environment reader over d_host_getenv (host.c): 1 with the
-// value in _value and its length, without the NUL, in *_length; 0 when the
-// variable is unset; -1 when _value's _size bytes cannot hold it and its NUL,
-// with *_length its length, so that a caller allocates *_length + 1.
-int32_t d_wasm_getenv(void*       _context,
-                      const char* _name,
-                      char*       _value,
-                      size_t      _size,
-                      size_t*     _length);
+/**
+ * @brief Reads an environment variable through d_host_getenv: option_env's
+ *        environment reader.
+ *
+ * @param[in]  _context  unused.
+ * @param[in]  _name     the variable's name; `NULL` reads as unset.
+ * @param[out] _value    receives the value and its NUL; may be `NULL` to ask
+ *                       for the length alone.
+ * @param[in]  _size     `_value`'s size in bytes.
+ * @param[out] _length   receives the value's length, without the NUL; may be
+ *                       `NULL`.
+ * @return 1 with the value in `_value`; 0 when the variable is unset; -1 when
+ *         `_value` cannot hold it and its NUL, with `*_length` its length, so
+ *         that a caller allocates `*_length` + 1.
+ */
+int32_t
+d_wasm_getenv(
+    void*       _context,
+    const char* _name,
+    char*       _value,
+    size_t      _size,
+    size_t*     _length
+);
 
 D_EXTERN_C_END
 
 #endif  // D_WASM_HAS_HOST
-
 
 #endif  // DJINTERP_C_WASM_HOST_H

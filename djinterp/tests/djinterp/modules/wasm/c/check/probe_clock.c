@@ -22,10 +22,22 @@
 
 static int g_failed = 0;
 
-static void
-d_probe_clock_check(const char* _what, int _held)
+/**
+ * @brief Prints one check's result, and counts it if it failed.
+ *
+ * @param[in] _what  what was checked.
+ * @param[in] _held  nonzero when it held.
+ */
+static
+void
+d_probe_clock_check(
+    const char* _what,
+    int         _held
+)
 {
-    printf("%s %s\n", _held ? "held:  " : "FAILED:", _what);
+    printf("%s %s\n",
+           _held ? "held:  " : "FAILED:",
+           _what);
     g_failed += _held ? 0 : 1;
 
     return;
@@ -40,25 +52,31 @@ main(void)
     const time_t    now   = time(NULL);
     const clock_t   start = clock();
 
-    d_probe_clock_check("time() is past 2026-01-01", now > 1767225600);
+    d_probe_clock_check("time() is past 2026-01-01",
+                        now > 1767225600);
     d_probe_clock_check("clock_gettime(CLOCK_REALTIME) agrees with time()",
-                        (clock_gettime(CLOCK_REALTIME, &real) == 0) &&
+                        (clock_gettime(CLOCK_REALTIME,
+                                       &real) == 0) &&
                         (real.tv_sec - now >= 0) &&
                         (real.tv_sec - now <= 1) &&
                         (real.tv_nsec >= 0) &&
                         (real.tv_nsec < 1000000000L));
     d_probe_clock_check("CLOCK_MONOTONIC does not go back",
-                        (clock_gettime(CLOCK_MONOTONIC, &first) == 0) &&
-                        (clock_gettime(CLOCK_MONOTONIC, &second) == 0) &&
+                        (clock_gettime(CLOCK_MONOTONIC,
+                                       &first) == 0) &&
+                        (clock_gettime(CLOCK_MONOTONIC,
+                                       &second) == 0) &&
                         ( (second.tv_sec > first.tv_sec) ||
                           ( (second.tv_sec == first.tv_sec) &&
                             (second.tv_nsec >= first.tv_nsec) ) ));
     d_probe_clock_check("clock() starts at 0 and does not go back",
                         (start == 0) && (clock() >= start));
     d_probe_clock_check("timespec_get(TIME_UTC) gives TIME_UTC",
-                        timespec_get(&real, TIME_UTC) == TIME_UTC);
+                        timespec_get(&real,
+                                     TIME_UTC) == TIME_UTC);
     d_probe_clock_check("another clock is refused, EINVAL",
-                        (clock_gettime(7, &real) == -1) && (errno == EINVAL));
+                        (clock_gettime(7,
+                                       &real) == -1) && (errno == EINVAL));
 
     return g_failed;
 }
@@ -76,10 +94,12 @@ d_probe_clock_none(void)
                         (clock() == (clock_t)-1) && (errno == ENOSYS));
     errno = 0;
     d_probe_clock_check("clock_gettime fails, ENOSYS",
-                        (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) &&
+                        (clock_gettime(CLOCK_MONOTONIC,
+                                       &ts) == -1) &&
                         (errno == ENOSYS));
     d_probe_clock_check("timespec_get gives 0",
-                        timespec_get(&ts, TIME_UTC) == 0);
+                        timespec_get(&ts,
+                                     TIME_UTC) == 0);
 
     return g_failed;
 }

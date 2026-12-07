@@ -31,35 +31,67 @@ struct dj_probe_console
     int    lines;
 };
 
-static int
-d_probe_console_open(void* _context, const char* _config, size_t _size)
+/**
+ * @brief The probe's open: keeps its configuration, as much as fits.
+ *
+ * @param[in,out] _context  the probe's state.
+ * @param[in]     _config   the configuration text.
+ * @param[in]     _size     its length in bytes.
+ * @return 0; 7 for the configuration "bad".
+ */
+static
+int
+d_probe_console_open(
+    void*       _context,
+    const char* _config,
+    size_t      _size
+)
 {
     struct dj_probe_console* me = (struct dj_probe_console*)_context;
 
     if ( (_size == 3u) &&
-         (memcmp(_config, "bad", 3u) == 0) )
+         (memcmp(_config,
+                 "bad",
+                 3u) == 0) )
     {
         return 7;
     }
 
     me->config_size = (_size < sizeof(me->config)) ? _size
                                                    : sizeof(me->config) - 1u;
-    memcpy(me->config, _config, me->config_size);
+    memcpy(me->config,
+           _config,
+           me->config_size);
     me->lines = 0;
 
     return 0;
 }
 
-static const char*
-d_probe_console_line(void*       _context,
-                     const char* _line,
-                     size_t      _size,
-                     size_t*     _reply_size)
+/**
+ * @brief The probe's answer to a line: the configuration, the line and the
+ *        lines answered so far.
+ *
+ * @param[in,out] _context     the probe's state.
+ * @param[in]     _line        the line.
+ * @param[in]     _size        its length in bytes.
+ * @param[out]    _reply_size  receives the reply's length.
+ * @return the reply; `NULL` for the line "none".
+ */
+static
+const char*
+d_probe_console_line(
+    void*       _context,
+    const char* _line,
+    size_t      _size,
+    size_t*     _reply_size
+)
 {
     struct dj_probe_console* me = (struct dj_probe_console*)_context;
 
     if ( (_size == 4u) &&
-         (memcmp(_line, "none", 4u) == 0) )
+         (memcmp(_line,
+                 "none",
+                 4u) == 0) )
     {
         return NULL;
     }
@@ -89,13 +121,17 @@ d_wasm_console_start(void)
 }
 
 D_WASM_EXPORT(d_probe_console_getenv) int32_t
-d_probe_console_getenv(const char* _name, int32_t _name_size, int32_t _size)
+d_probe_console_getenv(const char* _name,
+                       int32_t _name_size,
+                       int32_t _size)
 {
     char   name[64];
     char   value[64];
     size_t length = 0u;
 
-    memcpy(name, _name, (size_t)_name_size);
+    memcpy(name,
+           _name,
+           (size_t)_name_size);
     name[_name_size] = '\0';
 
     const int32_t result = d_wasm_getenv(NULL, name,

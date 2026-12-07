@@ -40,17 +40,29 @@
 
 #include <stddef.h>  // size_t, NULL
 
+
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif  // __cplusplus
 
 typedef long long time_t;   // seconds since 1970-01-01 00:00 UTC
 typedef long long clock_t;  // CLOCKS_PER_SEC a second
 typedef int       clockid_t;
 
+// CLOCKS_PER_SEC
+//   constant: clock()'s ticks in a second.
 #define CLOCKS_PER_SEC  ((clock_t)1000000)
+
+// TIME_UTC
+//   constant: timespec_get's base, UTC.
 #define TIME_UTC        1
+
+// CLOCK_REALTIME
+//   constant: the wall clock, for clock_gettime.
 #define CLOCK_REALTIME  0
+
+// CLOCK_MONOTONIC
+//   constant: a clock that never goes back, for clock_gettime.
 #define CLOCK_MONOTONIC 1
 
 struct tm
@@ -73,34 +85,92 @@ struct timespec
 };
 
 // the clocks
-time_t     time(time_t* _timer);
-clock_t    clock(void);
-int        timespec_get(struct timespec* _ts, int _base);
-int        clock_gettime(clockid_t _clock, struct timespec* _ts);
-int        clock_getres(clockid_t _clock, struct timespec* _res);
-double     difftime(time_t _end, time_t _start);
+time_t
+time(
+    time_t* _timer
+);
+clock_t
+clock(void);
+int
+timespec_get(
+    struct timespec* _ts,
+    int              _base
+);
+int
+clock_gettime(
+    clockid_t        _clock,
+    struct timespec* _ts
+);
+int
+clock_getres(
+    clockid_t        _clock,
+    struct timespec* _res
+);
+double
+difftime(
+    time_t _end,
+    time_t _start
+);
 
 // the calendar
-struct tm* gmtime(const time_t* _timer);
-struct tm* gmtime_r(const time_t* _timer, struct tm* _result);
-struct tm* localtime(const time_t* _timer);
-struct tm* localtime_r(const time_t* _timer, struct tm* _result);
-time_t     timegm(struct tm* _tm);
-time_t     mktime(struct tm* _tm);
-void       tzset(void);
+struct tm*
+gmtime(
+    const time_t* _timer
+);
+struct tm*
+gmtime_r(
+    const time_t* _timer,
+    struct tm*    _result
+);
+struct tm*
+localtime(
+    const time_t* _timer
+);
+struct tm*
+localtime_r(
+    const time_t* _timer,
+    struct tm*    _result
+);
+time_t
+timegm(
+    struct tm* _tm
+);
+time_t
+mktime(
+    struct tm* _tm
+);
+void
+tzset(void);
 
 // as text
-size_t     strftime(char*            _buffer,
-                    size_t           _capacity,
-                    const char*      _format,
-                    const struct tm* _tm);
-char*      asctime(const struct tm* _tm);
-char*      asctime_r(const struct tm* _tm, char* _buffer);
-char*      ctime(const time_t* _timer);
-char*      ctime_r(const time_t* _timer, char* _buffer);
+size_t
+strftime(
+    char*            _buffer,
+    size_t           _capacity,
+    const char*      _format,
+    const struct tm* _tm
+);
+char*
+asctime(
+    const struct tm* _tm
+);
+char*
+asctime_r(
+    const struct tm* _tm,
+    char*            _buffer
+);
+char*
+ctime(
+    const time_t* _timer
+);
+char*
+ctime_r(
+    const time_t* _timer,
+    char*         _buffer
+);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_C_WASM_LIBC_TIME_H

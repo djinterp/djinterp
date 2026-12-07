@@ -96,7 +96,6 @@
 // it (d_wasm_form) to know what it is talking to; there is no version.
 #define D_WASM_FORM "djinterp-wasm/2026-11-18"
 
-
 #if D_WASM_HAS_HOST
 
 D_EXTERN_C_BEGIN
@@ -126,25 +125,98 @@ struct dj_wasm_console
     void*                context;
 };
 
-// the console's handler, held by its address; NULL takes it away
-void        d_wasm_console_set(const struct dj_wasm_console* _console);
+/**
+ * @brief Sets the console's handler.
+ *
+ * @param[in] _console  the handler, held by its address; `NULL` takes it
+ *                      away.
+ */
+void
+d_wasm_console_set(
+    const struct dj_wasm_console* _console
+);
 
-// the program's handler, asked for at the console's first call when none is
-// set: a program defines it to return its own; console.c's weak definition
-// returns NULL, for a program with no console
-const struct dj_wasm_console* d_wasm_console_start(void);
+/**
+ * @brief The program's handler, asked for at the console's first call when
+ *        none is set.
+ *
+ * @return the program's handler; `NULL`, from console.c's weak definition,
+ *         for a program with no console.
+ *
+ * A program defines it to return its own.
+ */
+const struct dj_wasm_console*
+d_wasm_console_start(void);
 
 // the exports every module shares (console.c)
-void*       d_wasm_alloc(size_t _size);
-void        d_wasm_free(void* _block);
-const char* d_wasm_form(void);
-int         d_console_open(const char* _config, size_t _size);
-const char* d_console_line(const char* _line, size_t _size);
-size_t      d_console_reply_size(void);
+/**
+ * @brief Allocates a block for the host to write into, as malloc does.
+ *
+ * @param[in] _size  the block's size in bytes.
+ * @return the block, or `NULL` when there is no room.
+ */
+void*
+d_wasm_alloc(
+    size_t _size
+);
+
+/**
+ * @brief Frees a block d_wasm_alloc gave, as free does.
+ *
+ * @param[in] _block  the block; may be `NULL`.
+ */
+void
+d_wasm_free(
+    void* _block
+);
+
+/**
+ * @brief The interface's name and date, for a loader to read.
+ *
+ * @return D_WASM_FORM.
+ */
+const char*
+d_wasm_form(void);
+
+/**
+ * @brief Starts a console session through the handler's open.
+ *
+ * @param[in] _config  the session's configuration text, not ended by a NUL.
+ * @param[in] _size    its length in bytes.
+ * @return the handler's open's result; -1, with errno ENOSYS, when there is
+ *         no handler or it has no open.
+ */
+int
+d_console_open(
+    const char* _config,
+    size_t      _size
+);
+
+/**
+ * @brief Answers one line through the handler's line.
+ *
+ * @param[in] _line  the line, not ended by a NUL.
+ * @param[in] _size  its length in bytes.
+ * @return the reply, held until the next call, its length then given by
+ *         d_console_reply_size; `NULL`, with a reply size of 0, when there is
+ *         no handler or it answers none.
+ */
+const char*
+d_console_line(
+    const char* _line,
+    size_t      _size
+);
+
+/**
+ * @brief The length of the last reply d_console_line gave.
+ *
+ * @return its length in bytes; 0 when it gave none.
+ */
+size_t
+d_console_reply_size(void);
 
 D_EXTERN_C_END
 
 #endif  // D_WASM_HAS_HOST
-
 
 #endif  // DJINTERP_C_WASM_H

@@ -26,13 +26,27 @@
 #include <time.h>    // the calendar
 
 
+// D_CHECK_TIME_FORMAT
+//   constant: every strftime conversion, each instant is written with.
 #define D_CHECK_TIME_FORMAT                                                    \
     "%a %A %b %B %C %d %D %e %F %g %G %h %H %I %j %m %M %n %p %r %R %S %t %T " \
     "%u %U %V %w %W %x %X %y %Y %z %% %c %Ec %EY %Od %OH"
 
-// FNV-1a, 64 bits, over a text
-static uint64_t
-d_check_time_hash(uint64_t _hash, const char* _text)
+/**
+ * @brief FNV-1a, 64 bits, over a text.
+ *
+ * @param[in] _hash  the hash so far.
+ * @param[in] _text  the text.
+ * @return the hash with the text folded in.
+ *
+ * FNV-1a, 64 bits, over a text.
+ */
+static
+uint64_t
+d_check_time_hash(
+    uint64_t    _hash,
+    const char* _text
+)
 {
     for (; *_text != '\0'; ++_text)
     {
@@ -43,17 +57,34 @@ d_check_time_hash(uint64_t _hash, const char* _text)
     return _hash;
 }
 
-// one instant's text: its fields, strftime's, asctime's, and the instant
-// timegm and mktime give back
-static void
-d_check_time_text(time_t _t, char* _out, size_t _size)
+/**
+ * @brief One instant's text.
+ *
+ * @param[in]  _t     the instant.
+ * @param[out] _out   receives the text.
+ * @param[in]  _size  its size in bytes.
+ *
+ * One instant's text: its fields, strftime's, asctime's, and the instant timegm
+ * and mktime give back.
+ */
+static
+void
+d_check_time_text(
+    time_t _t,
+    char*  _out,
+    size_t _size
+)
 {
-    struct tm tm;
+    struct tm tm = {0};
     char      formatted[512];
 
-    if (localtime_r(&_t, &tm) == NULL)
+    if (localtime_r(&_t,
+                    &tm) == NULL)
     {
-        snprintf(_out, _size, "%lld: no date\n", (long long)_t);
+        snprintf(_out,
+                 _size,
+                 "%lld: no date\n",
+                 (long long)_t);
 
         return;
     }
@@ -78,7 +109,8 @@ d_check_time_text(time_t _t, char* _out, size_t _size)
     return;
 }
 
-static void
+static
+void
 d_check_time_sweep(void)
 {
     struct tm first = { 0 };
@@ -97,7 +129,9 @@ d_check_time_sweep(void)
     int             century = 16;
     long long       count   = 0;
 
-    printf("== every day, %lld to %lld\n", from, to);
+    printf("== every day, %lld to %lld\n",
+           from,
+           to);
 
     for (long long day = from; day <= to; ++day)
     {
@@ -106,7 +140,8 @@ d_check_time_sweep(void)
         char         text[1024];
         struct tm    tm;
 
-        localtime_r(&t, &tm);
+        localtime_r(&t,
+                    &tm);
 
         if ((tm.tm_year + 1900) / 100 != century)
         {
@@ -116,19 +151,28 @@ d_check_time_sweep(void)
             century = (tm.tm_year + 1900) / 100;
         }
 
-        d_check_time_text(t, text, sizeof(text));
-        hash = d_check_time_hash(hash, text);
-        all  = d_check_time_hash(all, text);
+        d_check_time_text(t,
+                          text,
+                          sizeof(text));
+        hash = d_check_time_hash(hash,
+                                 text);
+        all  = d_check_time_hash(all,
+                                 text);
         ++count;
     }
 
-    printf("century %d: %016llx\n", century, (unsigned long long)hash);
-    printf("%lld days, all: %016llx\n", count, (unsigned long long)all);
+    printf("century %d: %016llx\n",
+           century,
+           (unsigned long long)hash);
+    printf("%lld days, all: %016llx\n",
+           count,
+           (unsigned long long)all);
 
     return;
 }
 
-static void
+static
+void
 d_check_time_cases(void)
 {
     const long long instants[] = {
@@ -145,8 +189,11 @@ d_check_time_cases(void)
     {
         char text[1024];
 
-        d_check_time_text((time_t)instants[i], text, sizeof(text));
-        fputs(text, stdout);
+        d_check_time_text((time_t)instants[i],
+                          text,
+                          sizeof(text));
+        fputs(text,
+              stdout);
     }
 
     // fields out of range, each normalized
@@ -186,27 +233,44 @@ d_check_time_cases(void)
     const time_t t = 1700000000;
     char         small[11];
 
-    gmtime_r(&t, &tm);
+    gmtime_r(&t,
+             &tm);
     printf("== buffers\n");
-    printf("too small %zu\n", strftime(small, 10, "%Y-%m-%d", &tm));
-    printf("enough %zu [%s]\n", strftime(small, 11, "%Y-%m-%d", &tm),
+    printf("too small %zu\n",
+           strftime(small,
+                    10,
+                    "%Y-%m-%d",
+                    &tm));
+    printf("enough %zu [%s]\n", strftime(small,
+                                         11,
+                                         "%Y-%m-%d",
+                                         &tm),
            small);
-    printf("empty %zu\n", strftime(small, sizeof(small), "", &tm));
+    printf("empty %zu\n",
+           strftime(small,
+                    sizeof(small),
+                    "",
+                    &tm));
 
     // gmtime's fields beside localtime's
     struct tm g;
     struct tm l;
 
-    gmtime_r(&t, &g);
-    localtime_r(&t, &l);
+    gmtime_r(&t,
+             &g);
+    localtime_r(&t,
+                &l);
     printf("gmtime and localtime agree %d\n",
            (g.tm_year == l.tm_year) && (g.tm_mon == l.tm_mon) &&
            (g.tm_mday == l.tm_mday) && (g.tm_hour == l.tm_hour) &&
            (g.tm_min == l.tm_min) && (g.tm_sec == l.tm_sec) &&
            (g.tm_wday == l.tm_wday) && (g.tm_yday == l.tm_yday) &&
            (g.tm_isdst == l.tm_isdst));
-    printf("ctime %s", ctime(&t));
-    printf("difftime %.1f\n", difftime((time_t)100, (time_t)-50));
+    printf("ctime %s",
+           ctime(&t));
+    printf("difftime %.1f\n",
+           difftime((time_t)100,
+                    (time_t)-50));
 
     return;
 }

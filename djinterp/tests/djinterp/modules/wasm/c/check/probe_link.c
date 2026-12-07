@@ -13,7 +13,10 @@
 *******************************************************************************/
 
 // declared, and defined nowhere
-int d_probe_link_nowhere(int _value);
+int
+d_probe_link_nowhere(
+    int _value
+);
 
 int
 main(void)

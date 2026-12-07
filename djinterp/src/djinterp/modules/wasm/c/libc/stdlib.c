@@ -28,22 +28,33 @@
 #include <stdint.h>    // int32_t, uint32_t
 #include "internal.h"  // the host's imports, d_libc_stop
 
+
 // the most memory, in bytes, the heap may grow the module's memory to; 0
 // leaves the engine's own limit. A build sets it with -D.
 #ifndef D_CFG_WASM_HEAP_MAX
     #define D_CFG_WASM_HEAP_MAX 0
-#endif
-
+#endif  // D_CFG_WASM_HEAP_MAX
 
 //==============================================================================
 // 1.  MEMORY
 //==============================================================================
 
+// D_LIBC_ALIGN
+//   constant: the alignment of every block malloc gives.
 #define D_LIBC_ALIGN  16u
+
+// D_LIBC_HEADER
+//   constant: the bytes before each payload, where its block's size is
+// kept, and, while it is free, the next free block.
 #define D_LIBC_HEADER 16u
+
+// D_LIBC_PAGE
+//   constant: a wasm page, the unit the memory grows by.
 #define D_LIBC_PAGE   65536u
-// what the heap grows by at the least, so that small blocks do not grow the
-// memory a page at a time
+
+// D_LIBC_GROWTH
+//   constant: what the heap grows by at the least, so that small blocks do
+// not grow the memory a page at a time.
 #define D_LIBC_GROWTH (4u * D_LIBC_PAGE)
 
 struct dj_libc_block
@@ -57,14 +68,32 @@ extern unsigned char __heap_base;
 static unsigned char*        g_heap_end = NULL;
 static struct dj_libc_block* g_free     = NULL;
 
-static size_t
-d_libc_round(size_t _size)
+/**
+ * @brief Rounds a size up to D_LIBC_ALIGN.
+ *
+ * @param[in] _size  the size in bytes.
+ * @return the size, a multiple of D_LIBC_ALIGN.
+ */
+static
+size_t
+d_libc_round(
+    size_t _size
+)
 {
     return (_size + (D_LIBC_ALIGN - 1u)) & ~(size_t)(D_LIBC_ALIGN - 1u);
 }
 
-static void
-d_libc_release(struct dj_libc_block* _block)
+/**
+ * @brief Puts a block on the free list, in address order, merged with the free
+ *        blocks it touches.
+ *
+ * @param[in,out] _block  the block.
+ */
+static
+void
+d_libc_release(
+    struct dj_libc_block* _block
+)
 {
     struct dj_libc_block* prev = NULL;
     struct dj_libc_block* at   = g_free;
@@ -107,15 +136,22 @@ d_libc_release(struct dj_libc_block* _block)
     return;
 }
 
-/*
-d_libc_grow
-  Adds a free block of _need bytes, a multiple of 16, at the heap's end,
-growing the memory when the block passes it. It refuses (0) a block whose
-end would pass the top of the address space or D_CFG_WASM_HEAP_MAX, and one
-the engine will not grow the memory to hold.
-*/
-static int
-d_libc_grow(size_t _need)
+/**
+ * @brief Adds a free block at the heap's end.
+ *
+ * @param[in] _need  its size in bytes, a multiple of 16.
+ * @return 1 when the block was added; 0 when it was refused.
+ *
+ * Adds a free block of _need bytes, a multiple of 16, at the heap's end,
+ * growing the memory when the block passes it. It refuses (0) a block whose end
+ * would pass the top of the address space or D_CFG_WASM_HEAP_MAX, and one the
+ * engine will not grow the memory to hold.
+ */
+static
+int
+d_libc_grow(
+    size_t _need
+)
 {
     if (g_heap_end == NULL)
     {
@@ -146,7 +182,8 @@ d_libc_grow(size_t _need)
         const size_t pages =
             (size_t)((want - have + D_LIBC_PAGE - 1u) / D_LIBC_PAGE);
 
-        if (__builtin_wasm_memory_grow(0, pages) == (size_t)-1)
+        if (__builtin_wasm_memory_grow(0,
+                                       pages) == (size_t)-1)
         {
             return 0;
         }
@@ -161,8 +198,14 @@ d_libc_grow(size_t _need)
     return 1;
 }
 
+/*
+malloc
+  As C's malloc.
+*/
 void*
-malloc(size_t _size)
+malloc(
+    size_t _size
+)
 {
     if (_size == 0u)
     {
@@ -238,8 +281,14 @@ malloc(size_t _size)
     return NULL;
 }
 
+/*
+free
+  As C's free.
+*/
 void
-free(void* _block)
+free(
+    void* _block
+)
 {
     if (_block != NULL)
     {
@@ -250,8 +299,15 @@ free(void* _block)
     return;
 }
 
+/*
+calloc
+  As C's calloc.
+*/
 void*
-calloc(size_t _count, size_t _size)
+calloc(
+    size_t _count,
+    size_t _size
+)
 {
     if ( (_size != 0u) &&
          (_count > (size_t)-1 / _size) )
@@ -266,14 +322,23 @@ calloc(size_t _count, size_t _size)
     // the instruction, memory.fill, as when the library was one source
     if (block != NULL)
     {
-        __builtin_memset(block, 0, _count * _size);
+        __builtin_memset(block,
+                         0,
+                         _count * _size);
     }
 
     return block;
 }
 
+/*
+realloc
+  As C's realloc.
+*/
 void*
-realloc(void* _block, size_t _size)
+realloc(
+    void*  _block,
+    size_t _size
+)
 {
     if (_block == NULL)
     {
@@ -294,7 +359,9 @@ realloc(void* _block, size_t _size)
     // the instruction, memory.copy, as when the library was one source
     if (fresh != NULL)
     {
-        __builtin_memcpy(fresh, _block, have);
+        __builtin_memcpy(fresh,
+                         _block,
+                         have);
         free(_block);
     }
 
@@ -310,7 +377,10 @@ that start is freed as a block of its own; free and realloc then read the
 aligned block's header as any other's.
 */
 void*
-aligned_alloc(size_t _alignment, size_t _size)
+aligned_alloc(
+    size_t _alignment,
+    size_t _size
+)
 {
     if ( (_alignment == 0u) ||
          ((_alignment & (_alignment - 1u)) != 0u) )
@@ -368,23 +438,51 @@ aligned_alloc(size_t _alignment, size_t _size)
     return (void*)at;
 }
 
-
 //==============================================================================
 // 2.  NUMBERS
 //==============================================================================
 
-int  abs(int _value)   { return (_value < 0) ? -_value : _value; }
-long labs(long _value) { return (_value < 0) ? -_value : _value; }
+/*
+abs
+  As C's abs.
+*/
+int
+abs(
+    int _value
+)
+{
+    return (_value < 0) ? -_value : _value;
+}
+
+/*
+labs
+  As C's labs.
+*/
+long
+labs(
+    long _value
+)
+{
+    return (_value < 0) ? -_value : _value;
+}
 
 #if D_CFG_WASM_REALS == D_CFG_WASM_REALS_HOST
 
-// the host reads it, as modules built before had it
+/*
+strtod
+  The host reads it, as modules built before had it
+*/
 double
-strtod(const char* _text, char** _end)
+strtod(
+    const char* _text,
+    char**      _end
+)
 {
     int          consumed = 0;
     int          range    = 0;
-    const double value    = gt_host_strtod(_text, &consumed, &range);
+    const double value    = gt_host_strtod(_text,
+                                           &consumed,
+                                           &range);
 
     if (_end != NULL)
     {
@@ -401,13 +499,21 @@ strtod(const char* _text, char** _end)
 
 #else
 
-// read here, exactly (real.c); ERANGE on overflow, and when the value was
-// below the least normal double and is not exact, as glibc reports it
+/*
+strtod
+  Read here, exactly (real.c); ERANGE on overflow, and when the value was
+below the least normal double and is not exact, as glibc reports it
+*/
 double
-strtod(const char* _text, char** _end)
+strtod(
+    const char* _text,
+    char**      _end
+)
 {
     int          range = 0;
-    const double value = d_libc_read_real(_text, _end, &range);
+    const double value = d_libc_read_real(_text,
+                                          _end,
+                                          &range);
 
     if (range)
     {
@@ -419,8 +525,18 @@ strtod(const char* _text, char** _end)
 
 #endif
 
-static int
-d_libc_digit(int _c)
+/**
+ * @brief A character's value as a digit of a base up to 36.
+ *
+ * @param[in] _c  the character.
+ * @return 0 to 9 for a decimal digit, 10 to 35 for a letter of either case; 99
+ *         for any other character.
+ */
+static
+int
+d_libc_digit(
+    int _c
+)
 {
     if (isdigit(_c))
     {
@@ -440,17 +556,28 @@ d_libc_digit(int _c)
     return 99;
 }
 
-/*
-d_libc_strtoull
-  The one reader under the four strto*l: it reads a magnitude and a sign, and
-says whether the magnitude overflowed; each caller clamps to its own type.
-*/
-static unsigned long long
-d_libc_strtoull(const char* _text,
-                 char**      _end,
-                 int         _base,
-                 int*        _negative,
-                 int*        _overflow)
+/**
+ * @brief Reads an integer's sign and magnitude.
+ *
+ * @param[in]  _text      the text.
+ * @param[out] _end       receives where the reading stopped; may be `NULL`.
+ * @param[in]  _base      the base: 0, or 2 to 36.
+ * @param[out] _negative  set to nonzero for a '-'.
+ * @param[out] _overflow  set to nonzero when the magnitude overflowed.
+ * @return the magnitude.
+ *
+ * The one reader under the four strto*l: it reads a magnitude and a sign, and
+ * says whether the magnitude overflowed; each caller clamps to its own type.
+ */
+static
+unsigned long long
+d_libc_strtoull(
+    const char* _text,
+    char**      _end,
+    int         _base,
+    int*        _negative,
+    int*        _overflow
+)
 {
     const char*        p     = _text;
     unsigned long long value = 0u;
@@ -512,8 +639,16 @@ d_libc_strtoull(const char* _text,
     return any ? value : 0u;
 }
 
+/*
+strtoll
+  As C's strtoll.
+*/
 long long
-strtoll(const char* _text, char** _end, int _base)
+strtoll(
+    const char* _text,
+    char**      _end,
+    int         _base
+)
 {
     int                      negative = 0;
     int                      overflow = 0;
@@ -533,10 +668,20 @@ strtoll(const char* _text, char** _end, int _base)
     return negative ? (long long)(0u - m) : (long long)m;
 }
 
+/*
+strtol
+  As C's strtol.
+*/
 long
-strtol(const char* _text, char** _end, int _base)
+strtol(
+    const char* _text,
+    char**      _end,
+    int         _base
+)
 {
-    const long long value = strtoll(_text, _end, _base);
+    const long long value = strtoll(_text,
+                                    _end,
+                                    _base);
 
     if (value > 0x7fffffffll)
     {
@@ -555,8 +700,16 @@ strtol(const char* _text, char** _end, int _base)
     return (long)value;
 }
 
+/*
+strtoull
+  As C's strtoull.
+*/
 unsigned long long
-strtoull(const char* _text, char** _end, int _base)
+strtoull(
+    const char* _text,
+    char**      _end,
+    int         _base
+)
 {
     int                      negative = 0;
     int                      overflow = 0;
@@ -573,10 +726,20 @@ strtoull(const char* _text, char** _end, int _base)
     return negative ? (0u - m) : m;
 }
 
+/*
+strtoul
+  As C's strtoul.
+*/
 unsigned long
-strtoul(const char* _text, char** _end, int _base)
+strtoul(
+    const char* _text,
+    char**      _end,
+    int         _base
+)
 {
-    const unsigned long long value = strtoull(_text, _end, _base);
+    const unsigned long long value = strtoull(_text,
+                                              _end,
+                                              _base);
 
     if (value > 0xffffffffull)
     {
@@ -588,17 +751,30 @@ strtoul(const char* _text, char** _end, int _base)
     return (unsigned long)value;
 }
 
-
 //==============================================================================
 // 3.  SORTING AND SEARCHING
 //==============================================================================
 
-// the run insertion sorts before the merges begin
+// D_LIBC_SORT_RUN
+//   constant: the run insertion sorts before the merges begin.
 #define D_LIBC_SORT_RUN 8u
 
-// swaps two elements of _size bytes, a byte at a time
-static void
-d_libc_swap(unsigned char* _a, unsigned char* _b, size_t _size)
+/**
+ * @brief Swaps two elements, a byte at a time.
+ *
+ * @param[in,out] _a     the first.
+ * @param[in,out] _b     the second.
+ * @param[in]     _size  their size in bytes.
+ *
+ * Swaps two elements of _size bytes, a byte at a time.
+ */
+static
+void
+d_libc_swap(
+    unsigned char* _a,
+    unsigned char* _b,
+    size_t         _size
+)
 {
     for (size_t i = 0; i < _size; ++i)
     {
@@ -611,39 +787,70 @@ d_libc_swap(unsigned char* _a, unsigned char* _b, size_t _size)
     return;
 }
 
-// sorts [_from, _to) by insertion, stably: an element moves left past those
-// greater than it, and no further
-static void
-d_libc_insertion_sort(unsigned char* _base,
-                      size_t         _from,
-                      size_t         _to,
-                      size_t         _size,
-                      int            (*_compare)(const void*, const void*))
+/**
+ * @brief Sorts a run of elements by insertion, stably.
+ *
+ * @param[in,out] _base     the array.
+ * @param[in]     _from     the run's first element.
+ * @param[in]     _to       the element after its last.
+ * @param[in]     _size     an element's size in bytes.
+ * @param[in]     _compare  the comparison, as qsort takes it.
+ *
+ * Sorts [_from, _to) by insertion, stably: an element moves left past those
+ * greater than it, and no further.
+ */
+static
+void
+d_libc_insertion_sort(
+    unsigned char* _base,
+    size_t         _from,
+    size_t         _to,
+    size_t         _size,
+    int (*_compare)(const void*, const void*)
+)
 {
     for (size_t i = _from + 1u; i < _to; ++i)
     {
         for (size_t j = i;
              (j > _from) &&
-             (_compare(_base + (j - 1u) * _size, _base + j * _size) > 0);
+             (_compare(_base + (j - 1u) * _size,
+                       _base + j * _size) > 0);
              --j)
         {
-            d_libc_swap(_base + (j - 1u) * _size, _base + j * _size, _size);
+            d_libc_swap(_base + (j - 1u) * _size,
+                        _base + j * _size,
+                        _size);
         }
     }
 
     return;
 }
 
-// merges the sorted [_lo, _mid) and [_mid, _hi) of _from into _to; on a tie
-// the left element goes first, which keeps the sort stable
-static void
-d_libc_merge(const unsigned char* _from,
-             unsigned char*       _to,
-             size_t               _lo,
-             size_t               _mid,
-             size_t               _hi,
-             size_t               _size,
-             int                  (*_compare)(const void*, const void*))
+/**
+ * @brief Merges two sorted runs of one array into another, stably.
+ *
+ * @param[in]  _from     the array the runs are in.
+ * @param[out] _to       receives the merged run, at the same places.
+ * @param[in]  _lo       the left run's first element.
+ * @param[in]  _mid      the right run's first element.
+ * @param[in]  _hi       the element after the right run's last.
+ * @param[in]  _size     an element's size in bytes.
+ * @param[in]  _compare  the comparison, as qsort takes it.
+ *
+ * Merges the sorted [_lo, _mid) and [_mid, _hi) of _from into _to; on a tie the
+ * left element goes first, which keeps the sort stable.
+ */
+static
+void
+d_libc_merge(
+    const unsigned char* _from,
+    unsigned char*       _to,
+    size_t               _lo,
+    size_t               _mid,
+    size_t               _hi,
+    size_t               _size,
+    int (*_compare)(const void*, const void*)
+)
 {
     size_t i = _lo;
     size_t j = _mid;
@@ -670,10 +877,12 @@ With no memory for the buffer, the whole is sorted by insertion: still
 stable, in time that grows as the square of the count.
 */
 void
-qsort(void*  _base,
-      size_t _count,
-      size_t _size,
-      int    (*_compare)(const void*, const void*))
+qsort(
+    void*  _base,
+    size_t _count,
+    size_t _size,
+    int (*_compare)(const void*, const void*)
+)
 {
     unsigned char* base = (unsigned char*)_base;
 
@@ -687,7 +896,11 @@ qsort(void*  _base,
 
     if (spare == NULL)
     {
-        d_libc_insertion_sort(base, 0u, _count, _size, _compare);
+        d_libc_insertion_sort(base,
+                              0u,
+                              _count,
+                              _size,
+                              _compare);
 
         return;
     }
@@ -710,7 +923,13 @@ qsort(void*  _base,
             const size_t mid = (_count - lo > width) ? lo + width : _count;
             const size_t hi  = (_count - mid > width) ? mid + width : _count;
 
-            d_libc_merge(in, out, lo, mid, hi, _size, _compare);
+            d_libc_merge(in,
+                         out,
+                         lo,
+                         mid,
+                         hi,
+                         _size,
+                         _compare);
         }
 
         unsigned char* const was = in;
@@ -721,7 +940,9 @@ qsort(void*  _base,
 
     if (in != base)
     {
-        __builtin_memcpy(base, in, _count * _size);
+        __builtin_memcpy(base,
+                         in,
+                         _count * _size);
     }
 
     free(spare);
@@ -729,12 +950,18 @@ qsort(void*  _base,
     return;
 }
 
+/*
+bsearch
+  As C's bsearch.
+*/
 void*
-bsearch(const void* _key,
-        const void* _base,
-        size_t      _count,
-        size_t      _size,
-        int         (*_compare)(const void*, const void*))
+bsearch(
+    const void* _key,
+    const void* _base,
+    size_t      _count,
+    size_t      _size,
+    int (*_compare)(const void*, const void*)
+)
 {
     const unsigned char* base = (const unsigned char*)_base;
     size_t               lo   = 0u;
@@ -743,7 +970,8 @@ bsearch(const void* _key,
     while (lo < hi)
     {
         const size_t mid   = lo + (hi - lo) / 2u;
-        const int    order = _compare(_key, base + mid * _size);
+        const int    order = _compare(_key,
+                                      base + mid * _size);
 
         if (order == 0)
         {
@@ -763,7 +991,6 @@ bsearch(const void* _key,
     return NULL;
 }
 
-
 //==============================================================================
 // 4.  THE ENVIRONMENT
 //==============================================================================
@@ -776,7 +1003,9 @@ length is read whole. When no memory is left for a longer buffer: NULL, with
 ENOMEM.
 */
 char*
-getenv(const char* _name)
+getenv(
+    const char* _name
+)
 {
     static char   small[256];
     static char*  held      = small;
@@ -784,7 +1013,9 @@ getenv(const char* _name)
 
     for (;;)
     {
-        const int32_t n = d_host_getenv(_name, held, (uint32_t)held_size);
+        const int32_t n = d_host_getenv(_name,
+                                        held,
+                                        (uint32_t)held_size);
 
         if (n < 0)
         {
@@ -814,20 +1045,22 @@ getenv(const char* _name)
     }
 }
 
-
 //==============================================================================
 // 5.  STOPPING
 //==============================================================================
 
 __attribute__((noreturn)) void
-d_libc_stop(const char* _why, size_t _size)
+d_libc_stop(const char* _why,
+            size_t _size)
 {
-    d_host_abort(_why, (uint32_t)_size);
+    d_host_abort(_why,
+                 (uint32_t)_size);
     __builtin_trap();
 }
 
 __attribute__((noreturn)) void
 abort(void)
 {
-    d_libc_stop("abort", 5u);
+    d_libc_stop("abort",
+                5u);
 }

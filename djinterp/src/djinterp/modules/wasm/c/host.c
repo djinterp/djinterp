@@ -23,12 +23,19 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // UINT32_MAX
 
 
+/*
+d_wasm_getenv
+  The host's count is 32 bits, so a buffer larger than UINT32_MAX bytes is
+offered as UINT32_MAX; with no buffer, only the length is asked for.
+*/
 int32_t
-d_wasm_getenv(void*       _context,
-              const char* _name,
-              char*       _value,
-              size_t      _size,
-              size_t*     _length)
+d_wasm_getenv(
+    void*       _context,
+    const char* _name,
+    char*       _value,
+    size_t      _size,
+    size_t*     _length
+)
 {
     // the host's count is 32 bits; a larger buffer is offered as its most
     const uint32_t size   = (_size > (size_t)UINT32_MAX) ? UINT32_MAX
@@ -43,7 +50,9 @@ d_wasm_getenv(void*       _context,
     }
 
     // with no buffer, only the length is asked for
-    answer = d_host_getenv(_name, _value, (_value != NULL) ? size : 0u);
+    answer = d_host_getenv(_name,
+                           _value,
+                           (_value != NULL) ? size : 0u);
 
     if (answer < 0)
     {

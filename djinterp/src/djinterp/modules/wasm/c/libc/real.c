@@ -31,12 +31,23 @@
 // 1.  THE DECIMAL
 //==============================================================================
 
-// the most bits one shift moves, so that its arithmetic fits 64 bits
+// D_LIBC_SHIFT_MOST
+//   constant: the most bits one shift moves, so that its arithmetic fits 64
+// bits.
 #define D_LIBC_SHIFT_MOST 28
 
-// drops trailing zeros; a decimal with no digits is 0
-static void
-d_libc_decimal_trim(struct dj_libc_decimal* _a)
+/**
+ * @brief Drops a decimal's trailing zeros.
+ *
+ * @param[in,out] _a  the decimal.
+ *
+ * Drops trailing zeros; a decimal with no digits is 0.
+ */
+static
+void
+d_libc_decimal_trim(
+    struct dj_libc_decimal* _a
+)
 {
     while ( (_a->nd > 0) &&
             (_a->d[_a->nd - 1] == 0u) )
@@ -52,9 +63,20 @@ d_libc_decimal_trim(struct dj_libc_decimal* _a)
     return;
 }
 
-// divides by 2^_k, 1 <= _k <= D_LIBC_SHIFT_MOST
-static void
-d_libc_decimal_rshift(struct dj_libc_decimal* _a, unsigned _k)
+/**
+ * @brief Divides a decimal by a power of two.
+ *
+ * @param[in,out] _a  the decimal.
+ * @param[in]     _k  the power, 1 to D_LIBC_SHIFT_MOST.
+ *
+ * Divides by 2^_k, 1 <= _k <= D_LIBC_SHIFT_MOST.
+ */
+static
+void
+d_libc_decimal_rshift(
+    struct dj_libc_decimal* _a,
+    unsigned                _k
+)
 {
     const uint64_t mask = ((uint64_t)1 << _k) - 1u;
     uint64_t       n    = 0u;
@@ -119,9 +141,20 @@ d_libc_decimal_rshift(struct dj_libc_decimal* _a, unsigned _k)
     return;
 }
 
-// multiplies by 2^_k, 1 <= _k <= D_LIBC_SHIFT_MOST
-static void
-d_libc_decimal_lshift(struct dj_libc_decimal* _a, unsigned _k)
+/**
+ * @brief Multiplies a decimal by a power of two.
+ *
+ * @param[in,out] _a  the decimal.
+ * @param[in]     _k  the power, 1 to D_LIBC_SHIFT_MOST.
+ *
+ * Multiplies by 2^_k, 1 <= _k <= D_LIBC_SHIFT_MOST.
+ */
+static
+void
+d_libc_decimal_lshift(
+    struct dj_libc_decimal* _a,
+    unsigned                _k
+)
 {
     unsigned char out[D_LIBC_DECIMAL_DIGITS + 16];
     int           w = (int)sizeof(out);
@@ -154,16 +187,29 @@ d_libc_decimal_lshift(struct dj_libc_decimal* _a, unsigned _k)
     }
 
     _a->dp += count - _a->nd;
-    __builtin_memcpy(_a->d, out + w, (size_t)keep);
+    __builtin_memcpy(_a->d,
+                     out + w,
+                     (size_t)keep);
     _a->nd = keep;
     d_libc_decimal_trim(_a);
 
     return;
 }
 
-// multiplies by 2^_k, or divides by 2^-_k
-static void
-d_libc_decimal_shift(struct dj_libc_decimal* _a, int _k)
+/**
+ * @brief Multiplies a decimal by a power of two, or divides it.
+ *
+ * @param[in,out] _a  the decimal.
+ * @param[in]     _k  the power; negative divides.
+ *
+ * Multiplies by 2^_k, or divides by 2^-_k.
+ */
+static
+void
+d_libc_decimal_shift(
+    struct dj_libc_decimal* _a,
+    int                     _k
+)
 {
     if (_a->nd == 0)
     {
@@ -172,30 +218,47 @@ d_libc_decimal_shift(struct dj_libc_decimal* _a, int _k)
 
     for (; _k > D_LIBC_SHIFT_MOST; _k -= D_LIBC_SHIFT_MOST)
     {
-        d_libc_decimal_lshift(_a, D_LIBC_SHIFT_MOST);
+        d_libc_decimal_lshift(_a,
+                              D_LIBC_SHIFT_MOST);
     }
 
     for (; _k < -D_LIBC_SHIFT_MOST; _k += D_LIBC_SHIFT_MOST)
     {
-        d_libc_decimal_rshift(_a, D_LIBC_SHIFT_MOST);
+        d_libc_decimal_rshift(_a,
+                              D_LIBC_SHIFT_MOST);
     }
 
     if (_k > 0)
     {
-        d_libc_decimal_lshift(_a, (unsigned)_k);
+        d_libc_decimal_lshift(_a,
+                              (unsigned)_k);
     }
     else if (_k < 0)
     {
-        d_libc_decimal_rshift(_a, (unsigned)-_k);
+        d_libc_decimal_rshift(_a,
+                              (unsigned)-_k);
     }
 
     return;
 }
 
-// whether rounding to _nd digits goes up: past half, or exactly half and
-// the digit before odd (half to even); what was dropped counts past half
-static int
-d_libc_decimal_rounds_up(const struct dj_libc_decimal* _a, int _nd)
+/**
+ * @brief Says whether rounding a decimal to a number of digits goes up.
+ *
+ * @param[in] _a   the decimal.
+ * @param[in] _nd  the digits it keeps.
+ * @return nonzero when it goes up: past half, or exactly half with the digit
+ *         before odd.
+ *
+ * Whether rounding to _nd digits goes up: past half, or exactly half and the
+ * digit before odd (half to even); what was dropped counts past half.
+ */
+static
+int
+d_libc_decimal_rounds_up(
+    const struct dj_libc_decimal* _a,
+    int                           _nd
+)
 {
     if ( (_nd < 0) ||
          (_nd >= _a->nd) )
@@ -214,8 +277,16 @@ d_libc_decimal_rounds_up(const struct dj_libc_decimal* _a, int _nd)
     return _a->d[_nd] >= 5u;
 }
 
+/*
+d_libc_decimal_round
+  Rounds half to even, by d_libc_decimal_rounds_up. Fewer than no digits
+make 0; a carry through every digit leaves 1, a place higher.
+*/
 void
-d_libc_decimal_round(struct dj_libc_decimal* _a, int _nd)
+d_libc_decimal_round(
+    struct dj_libc_decimal* _a,
+    int                     _nd
+)
 {
     // past the first digit: less than half of the place kept
     if (_nd < 0)
@@ -232,7 +303,8 @@ d_libc_decimal_round(struct dj_libc_decimal* _a, int _nd)
         return;
     }
 
-    if (d_libc_decimal_rounds_up(_a, _nd))
+    if (d_libc_decimal_rounds_up(_a,
+                                 _nd))
     {
         int i = _nd - 1;
 
@@ -265,12 +337,22 @@ d_libc_decimal_round(struct dj_libc_decimal* _a, int _nd)
     return;
 }
 
+/*
+d_libc_decimal_from_double
+  The double's mantissa, its implicit bit included, as decimal digits, then
+shifted by its power of two: every digit exact.
+*/
 void
-d_libc_decimal_from_double(struct dj_libc_decimal* _a, double _x)
+d_libc_decimal_from_double(
+    struct dj_libc_decimal* _a,
+    double                  _x
+)
 {
     uint64_t bits = 0u;
 
-    __builtin_memcpy(&bits, &_x, sizeof(bits));
+    __builtin_memcpy(&bits,
+                     &_x,
+                     sizeof(bits));
 
     const int      field = (int)((bits >> 52) & 0x7ffu);
     const uint64_t frac  = bits & (((uint64_t)1 << 52) - 1u);
@@ -297,11 +379,11 @@ d_libc_decimal_from_double(struct dj_libc_decimal* _a, double _x)
     _a->nd = n;
     _a->dp = n;
     d_libc_decimal_trim(_a);
-    d_libc_decimal_shift(_a, exp);
+    d_libc_decimal_shift(_a,
+                         exp);
 
     return;
 }
-
 
 //==============================================================================
 // 2.  TEXT TO A REAL
@@ -316,20 +398,43 @@ static const double g_tens[] = {
 // how far a shift may move a decimal of dp places toward [0.5, 1) at once
 static const int g_powtab[] = { 1, 3, 6, 9, 13, 16, 19, 23, 26 };
 
-static double
-d_libc_bits(uint64_t _bits)
+/**
+ * @brief A double from its bits.
+ *
+ * @param[in] _bits  the bits.
+ * @return the double.
+ */
+static
+double
+d_libc_bits(
+    uint64_t _bits
+)
 {
     double x = 0.0;
 
-    __builtin_memcpy(&x, &_bits, sizeof(x));
+    __builtin_memcpy(&x,
+                     &_bits,
+                     sizeof(x));
 
     return x;
 }
 
-// the whole number below the decimal point, cut (_round 0) or rounded half
-// to even
-static uint64_t
-d_libc_decimal_integer(const struct dj_libc_decimal* _a, int _round)
+/**
+ * @brief The whole number below a decimal's point.
+ *
+ * @param[in] _a      the decimal.
+ * @param[in] _round  0 to cut it; nonzero to round it half to even.
+ * @return the whole number.
+ *
+ * The whole number below the decimal point, cut (_round 0) or rounded half to
+ * even.
+ */
+static
+uint64_t
+d_libc_decimal_integer(
+    const struct dj_libc_decimal* _a,
+    int                           _round
+)
 {
     uint64_t n = 0u;
     int      i = 0;
@@ -339,9 +444,12 @@ d_libc_decimal_integer(const struct dj_libc_decimal* _a, int _round)
         return UINT64_MAX;
     }
 
-    for (; (i < _a->dp) && (i < _a->nd); ++i)
+    // the digits before the point
+    while ( (i < _a->dp) &&
+            (i < _a->nd) )
     {
         n = n * 10u + _a->d[i];
+        ++i;
     }
 
     for (; i < _a->dp; ++i)
@@ -350,19 +458,29 @@ d_libc_decimal_integer(const struct dj_libc_decimal* _a, int _round)
     }
 
     return ( _round &&
-             d_libc_decimal_rounds_up(_a, _a->dp) ) ? n + 1u : n;
+             d_libc_decimal_rounds_up(_a,
+                                      _a->dp) ) ? n + 1u : n;
 }
 
-/*
-d_libc_decimal_to_bits
-  The double nearest the decimal, as bits without a sign: scaled by powers of
-two into [0.5, 1), then 53 bits taken and rounded. _range is set when it
-overflowed, or when it was below the least normal double before rounding
-and is not exact (C's underflow, as glibc reports it). The decimal is used
-up.
-*/
-static uint64_t
-d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
+/**
+ * @brief The double nearest a decimal, as bits without a sign.
+ *
+ * @param[in,out] _a      the decimal; used up.
+ * @param[out]    _range  set when the value overflowed, or was below the least
+ *                        normal double and is not exact.
+ * @return the bits.
+ *
+ * The double nearest the decimal, as bits without a sign: scaled by powers of
+ * two into [0.5, 1), then 53 bits taken and rounded. _range is set when it
+ * overflowed, or when it was below the least normal double before rounding and
+ * is not exact (C's underflow, as glibc reports it). The decimal is used up.
+ */
+static
+uint64_t
+d_libc_decimal_to_bits(
+    struct dj_libc_decimal* _a,
+    int*                    _range
+)
 {
     int exp = 0;
 
@@ -389,7 +507,8 @@ d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
     {
         const int n = (_a->dp >= 9) ? 27 : g_powtab[_a->dp];
 
-        d_libc_decimal_shift(_a, -n);
+        d_libc_decimal_shift(_a,
+                             -n);
         exp += n;
     }
 
@@ -399,7 +518,8 @@ d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
     {
         const int n = (-_a->dp >= 9) ? 27 : g_powtab[-_a->dp];
 
-        d_libc_decimal_shift(_a, n);
+        d_libc_decimal_shift(_a,
+                             n);
         exp -= n;
     }
 
@@ -408,7 +528,8 @@ d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
 
     if (exp < -1022)
     {
-        d_libc_decimal_shift(_a, -(-1022 - exp));
+        d_libc_decimal_shift(_a,
+                             -(-1022 - exp));
         exp = -1022;
     }
 
@@ -419,13 +540,19 @@ d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
         return (uint64_t)0x7ff << 52;
     }
 
-    d_libc_decimal_shift(_a, 53);
+    d_libc_decimal_shift(_a,
+                         53);
 
-    const int inexact = (_a->nd > _a->dp) || _a->trunc;
-    const int tiny    = d_libc_decimal_integer(_a, 0) < ((uint64_t)1 << 52);
-    uint64_t  mant    = d_libc_decimal_integer(_a, 1);
+    const int inexact = ( (_a->nd > _a->dp) ||
+                          (_a->trunc) );
+    const int tiny    = d_libc_decimal_integer(_a,
+                                               0) < ((uint64_t)1 << 52);
+    uint64_t  mant    = d_libc_decimal_integer(_a,
+                                               1);
 
-    *_range = *_range || (tiny && inexact);
+    *_range = ( (*_range) ||
+                ( (tiny) &&
+                  (inexact) ) );
 
     if (mant == ((uint64_t)2 << 52))
     {
@@ -450,14 +577,28 @@ d_libc_decimal_to_bits(struct dj_libc_decimal* _a, int* _range)
            ((uint64_t)(exp + 1023) << 52);
 }
 
-/*
-d_libc_compose
-  The double nearest _mant * 2^_exp, _sticky saying whether nonzero bits lay
-below _mant, rounded half to even; as bits, with _range set as
-d_libc_decimal_to_bits sets it.
-*/
-static uint64_t
-d_libc_compose(uint64_t _mant, long _exp, int _sticky, int* _range)
+/**
+ * @brief The double nearest a mantissa times a power of two, as bits.
+ *
+ * @param[in]  _mant    the mantissa.
+ * @param[in]  _exp     the power of two.
+ * @param[in]  _sticky  nonzero when nonzero bits lay below the mantissa.
+ * @param[out] _range   set when the value overflowed, or was below the least
+ *                      normal double and is not exact.
+ * @return the bits, rounded half to even.
+ *
+ * The double nearest _mant * 2^_exp, _sticky saying whether nonzero bits lay
+ * below _mant, rounded half to even; as bits, with _range set as
+ * d_libc_decimal_to_bits sets it.
+ */
+static
+uint64_t
+d_libc_compose(
+    uint64_t _mant,
+    long     _exp,
+    int      _sticky,
+    int*     _range
+)
 {
     if (_mant == 0u)
     {
@@ -500,15 +641,18 @@ d_libc_compose(uint64_t _mant, long _exp, int _sticky, int* _range)
     const uint64_t half = (uint64_t)1 << (shift - 1);
     const int      up   = (rest > half) ||
                           ( (rest == half) &&
-                            (_sticky || ((kept & 1u) != 0u)) );
+                            ( (_sticky) ||
+                              ((kept & 1u) != 0u) ) );
     uint64_t       mant = kept + (up ? 1u : 0u);
-    const int      exact = (rest == 0u) && !_sticky;
+    const int      exact = ( (rest == 0u) &&
+                             (!_sticky) );
 
     if (e < -1022)
     {
         // below the least normal before rounding; a carry to 2^52 is the
         // least normal, as bits
-        *_range = *_range || !exact;
+        *_range = ( (*_range) ||
+                (!exact) );
 
         return mant;
     }
@@ -530,10 +674,25 @@ d_libc_compose(uint64_t _mant, long _exp, int _sticky, int* _range)
            ((uint64_t)(e + 1023) << 52);
 }
 
-// a hexadecimal real's digits and exponent, from just past its 0x; returns
-// where it ends, or NULL when it holds no digit
-static const char*
-d_libc_read_hex(const char* _p, uint64_t* _bits, int* _range)
+/**
+ * @brief Reads a hexadecimal real.
+ *
+ * @param[in]  _p      the text, just past its 0x.
+ * @param[out] _bits   receives the value, as bits without a sign.
+ * @param[out] _range  set when the value overflowed, or was below the least
+ *                     normal double and is not exact.
+ * @return where it ends; `NULL` when it holds no digit.
+ *
+ * A hexadecimal real's digits and exponent, from just past its 0x; returns
+ * where it ends, or NULL when it holds no digit.
+ */
+static
+const char*
+d_libc_read_hex(
+    const char* _p,
+    uint64_t*   _bits,
+    int*        _range
+)
 {
     uint64_t mant   = 0u;
     long     exp    = 0;
@@ -577,7 +736,8 @@ d_libc_read_hex(const char* _p, uint64_t* _bits, int* _range)
         }
         else
         {
-            sticky = sticky || (v != 0u);
+            sticky = ( (sticky) ||
+                       (v != 0u) );
             exp   += dot ? 0 : 4;
         }
     }
@@ -614,16 +774,30 @@ d_libc_read_hex(const char* _p, uint64_t* _bits, int* _range)
         }
     }
 
-    *_bits = d_libc_compose(mant, exp, sticky, _range);
+    *_bits = d_libc_compose(mant,
+                            exp,
+                            sticky,
+                            _range);
 
     return _p;
 }
 
-// a decimal real's digits and exponent; returns where it ends, or NULL when
-// it holds no digit
-static const char*
-d_libc_read_decimal(const char*             _p,
-                    struct dj_libc_decimal* _a)
+/**
+ * @brief Reads a decimal real's digits and exponent.
+ *
+ * @param[in]  _p  the text.
+ * @param[out] _a  receives the decimal.
+ * @return where it ends; `NULL` when it holds no digit.
+ *
+ * A decimal real's digits and exponent; returns where it ends, or NULL when it
+ * holds no digit.
+ */
+static
+const char*
+d_libc_read_decimal(
+    const char*             _p,
+    struct dj_libc_decimal* _a
+)
 {
     int any  = 0;
     int dot  = 0;
@@ -719,10 +893,23 @@ d_libc_read_decimal(const char*             _p,
     return _p;
 }
 
-// the decimal as bits, by Clinger's fast path where its digits and power of
-// ten are each exact in a double, so that one rounding gives the answer
-static uint64_t
-d_libc_decimal_bits(struct dj_libc_decimal* _a, int* _range)
+/**
+ * @brief A decimal as a double's bits.
+ *
+ * @param[in,out] _a      the decimal; used up.
+ * @param[out]    _range  set when the value overflowed, or was below the least
+ *                        normal double and is not exact.
+ * @return the bits.
+ *
+ * The decimal as bits, by Clinger's fast path where its digits and power of ten
+ * are each exact in a double, so that one rounding gives the answer.
+ */
+static
+uint64_t
+d_libc_decimal_bits(
+    struct dj_libc_decimal* _a,
+    int*                    _range
+)
 {
     const int exp10 = _a->dp - _a->nd;
 
@@ -743,17 +930,32 @@ d_libc_decimal_bits(struct dj_libc_decimal* _a, int* _range)
 
         x = (exp10 >= 0) ? (double)mant * g_tens[exp10]
                          : (double)mant / g_tens[-exp10];
-        __builtin_memcpy(&bits, &x, sizeof(bits));
+        __builtin_memcpy(&bits,
+                         &x,
+                         sizeof(bits));
 
         return bits;
     }
 
-    return d_libc_decimal_to_bits(_a, _range);
+    return d_libc_decimal_to_bits(_a,
+                                  _range);
 }
 
-// _p begins _word, without regard to case
-static int
-d_libc_begins(const char* _p, const char* _word)
+/**
+ * @brief Says whether a text begins with a word, without regard to case.
+ *
+ * @param[in] _p     the text.
+ * @param[in] _word  the word, in lower case.
+ * @return nonzero when it does.
+ *
+ * _p begins _word, without regard to case.
+ */
+static
+int
+d_libc_begins(
+    const char* _p,
+    const char* _word
+)
 {
     for (; *_word != '\0'; ++_p, ++_word)
     {
@@ -766,14 +968,23 @@ d_libc_begins(const char* _p, const char* _word)
     return 1;
 }
 
+/*
+d_libc_read_real
+  Reads the sign, then infinity, NaN, a hexadecimal real or a decimal one,
+as strtod does.
+*/
 double
-d_libc_read_real(const char* _text, char** _end, int* _range)
+d_libc_read_real(
+    const char* _text,
+    char**      _end,
+    int*        _range
+)
 {
     const char*            p        = _text;
     const char*            stop     = NULL;
     uint64_t               bits     = 0u;
     uint64_t               negative = 0u;
-    struct dj_libc_decimal a;
+    struct dj_libc_decimal a = {0};
 
     *_range = 0;
 
@@ -789,12 +1000,15 @@ d_libc_read_real(const char* _text, char** _end, int* _range)
         ++p;
     }
 
-    if (d_libc_begins(p, "inf"))
+    if (d_libc_begins(p,
+                      "inf"))
     {
-        stop = p + (d_libc_begins(p, "infinity") ? 8 : 3);
+        stop = p + (d_libc_begins(p,
+                                  "infinity") ? 8 : 3);
         bits = (uint64_t)0x7ff << 52;
     }
-    else if (d_libc_begins(p, "nan"))
+    else if (d_libc_begins(p,
+                           "nan"))
     {
         const char* q = p + 3;
 
@@ -804,8 +1018,13 @@ d_libc_read_real(const char* _text, char** _end, int* _range)
         // nan(chars), when its parenthesis closes
         if (*q == '(')
         {
-            for (++q; isalnum((unsigned char)*q) || (*q == '_'); ++q)
+            ++q;
+
+            // its letters, digits and underscores
+            while ( (isalnum((unsigned char)*q)) ||
+                    (*q == '_') )
             {
+                ++q;
             }
 
             stop = (*q == ')') ? q + 1 : stop;
@@ -816,16 +1035,20 @@ d_libc_read_real(const char* _text, char** _end, int* _range)
                 (p[1] == 'X') ) )
     {
         // with no hex digit, the 0 alone is the number
-        stop = d_libc_read_hex(p + 2, &bits, _range);
+        stop = d_libc_read_hex(p + 2,
+                               &bits,
+                               _range);
         stop = (stop != NULL) ? stop : p + 1;
     }
     else
     {
-        stop = d_libc_read_decimal(p, &a);
+        stop = d_libc_read_decimal(p,
+                                   &a);
 
         if (stop != NULL)
         {
-            bits = d_libc_decimal_bits(&a, _range);
+            bits = d_libc_decimal_bits(&a,
+                                       _range);
         }
     }
 

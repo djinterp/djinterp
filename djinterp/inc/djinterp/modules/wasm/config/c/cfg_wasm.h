@@ -57,12 +57,17 @@
 // system; D_CFG_WASM_LIBC_WASI (1) is wasi-sdk's libc and libc++, for C++
 // and for a host that speaks WASI. The kit's flags choose the library; this
 // says which, to djinterp's C.
+// D_CFG_WASM_LIBC_OWN
+//   constant: D_CFG_WASM_LIBC's value for the small library.
 #define D_CFG_WASM_LIBC_OWN  0
+
+// D_CFG_WASM_LIBC_WASI
+//   constant: D_CFG_WASM_LIBC's value for wasi-sdk's libc.
 #define D_CFG_WASM_LIBC_WASI 1
 
 #ifndef D_CFG_WASM_LIBC
 #   define D_CFG_WASM_LIBC D_CFG_WASM_LIBC_OWN
-#endif
+#endif  // D_CFG_WASM_LIBC
 
 #if ( (D_CFG_NORM(D_CFG_WASM_LIBC) != D_CFG_WASM_LIBC_OWN) &&                  \
       (D_CFG_NORM(D_CFG_WASM_LIBC) != D_CFG_WASM_LIBC_WASI) )
@@ -75,12 +80,17 @@
 // D_CFG_WASM_REALS_HOST (1): through the host's gt_host_format_real and
 // gt_host_strtod, as modules built before did. The library's build takes it
 // with -D, as its internal.h reads it.
+// D_CFG_WASM_REALS_C
+//   constant: D_CFG_WASM_REALS's value for the small library's conversions.
 #define D_CFG_WASM_REALS_C    0
+
+// D_CFG_WASM_REALS_HOST
+//   constant: D_CFG_WASM_REALS's value for the host's conversions.
 #define D_CFG_WASM_REALS_HOST 1
 
 #ifndef D_CFG_WASM_REALS
 #   define D_CFG_WASM_REALS D_CFG_WASM_REALS_C
-#endif
+#endif  // D_CFG_WASM_REALS
 
 #if ( (D_CFG_NORM(D_CFG_WASM_REALS) != D_CFG_WASM_REALS_C) &&                  \
       (D_CFG_NORM(D_CFG_WASM_REALS) != D_CFG_WASM_REALS_HOST) )
@@ -95,7 +105,7 @@
 // --max-memory), so that the engine knows it too.
 #ifndef D_CFG_WASM_HEAP_MAX
 #   define D_CFG_WASM_HEAP_MAX 0
-#endif
+#endif  // D_CFG_WASM_HEAP_MAX
 
 #if (D_CFG_NORM(D_CFG_WASM_HEAP_MAX) < 0)
 #   error "D_CFG_WASM_HEAP_MAX must be 0 or a number of bytes"
@@ -106,7 +116,7 @@
 // "link -zstack-size=1048576"; the two are changed together.
 #ifndef D_CFG_WASM_STACK_BYTES
 #   define D_CFG_WASM_STACK_BYTES 1048576
-#endif
+#endif  // D_CFG_WASM_STACK_BYTES
 
 #if (D_CFG_NORM(D_CFG_WASM_STACK_BYTES) < 65536)
 #   error "D_CFG_WASM_STACK_BYTES must be at least 65536"
@@ -118,7 +128,7 @@
 // routines are linked, and a build adds them to its link.
 #ifndef D_CFG_WASM_LONG_DOUBLE
 #   define D_CFG_WASM_LONG_DOUBLE 0
-#endif
+#endif  // D_CFG_WASM_LONG_DOUBLE
 
 #if ( (D_CFG_NORM(D_CFG_WASM_LONG_DOUBLE) < 0) ||                            \
       (D_CFG_NORM(D_CFG_WASM_LONG_DOUBLE) > 1) )
@@ -131,7 +141,7 @@
 // and a NaN is kept out of every hash. Relaxed SIMD is never a knob.
 #ifndef D_CFG_WASM_SIMD
 #   define D_CFG_WASM_SIMD 0
-#endif
+#endif  // D_CFG_WASM_SIMD
 
 #if ( (D_CFG_NORM(D_CFG_WASM_SIMD) < 0) ||                                   \
       (D_CFG_NORM(D_CFG_WASM_SIMD) > 1) )
@@ -161,6 +171,5 @@
 // D_INTERNAL_WASM_SIMD
 //   brief: the resolved SIMD switch.
 #define D_INTERNAL_WASM_SIMD         D_CFG_NORM(D_CFG_WASM_SIMD)
-
 
 #endif  // DJINTERP_CONFIG_C_WASM_CFG_WASM_H

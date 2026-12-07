@@ -30,7 +30,7 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif  // __cplusplus
 
 struct lconv
 {
@@ -39,10 +39,11 @@ struct lconv
     char* grouping;
 };
 
-struct lconv* localeconv(void);
+struct lconv*
+localeconv(void);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_C_WASM_LIBC_LOCALE_H
