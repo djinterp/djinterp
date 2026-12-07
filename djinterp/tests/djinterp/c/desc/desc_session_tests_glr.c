@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -481,6 +481,84 @@ d_tests_desc_glr_left(
     return;
 }
 
+// whether two messages name the same forms of "be" in the present
+static int
+d_tests_desc_glr_same_forms(
+    const char*   _parser,
+    const char*   _chart
+)
+{
+    static const char* const forms[3] = { "'am'", "'is'", "'are'" };
+    size_t                   k;
+
+    for (k = 0; k < 3u; ++k)
+    {
+        if ( (strstr(_parser, forms[k]) == NULL) !=
+             (strstr(_chart, forms[k]) == NULL) )
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+// an agreeing word inside an optional, and inside one in another: each named
+// in the form what was read before the optional asks for (DS9 A)
+static void
+d_tests_desc_glr_why_inside(
+    struct dj_test_suite*            _suite,
+    const struct dj_desc_language*   _language
+)
+{
+    static const char* const inside =
+        "S g.maybe : {pronoun} [{=be.pres@1}] set => "
+        "(statement (clause be (subj $1) (comp (adj set))))\n"
+        "S g.deep : the {noun} [not [{=be.pres@1}]] there => "
+        "(statement (clause be (subj $1) (comp (adj there))))\n";
+    static const char* const said[4][2] =
+    {
+        { "I quickly",              "'am'"  },
+        { "they quickly",           "'are'" },
+        { "the stacks not quickly", "'are'" },
+        { "the stack not quickly",  "'is'"  }
+    };
+    struct dj_desc*                 session = d_desc_new(_language);
+    struct dj_tests_desc_glr_look   parser;
+    struct dj_tests_desc_glr_look   chart;
+    size_t                          k;
+
+    (void)d_test_suite_test(_suite, "and inside an optional, and an optional "
+                            "inside another, as the chart reader names it "
+                            "(DS9 A)");
+
+    D_TEST_CHECK(_suite, (session != NULL) &&
+                         (d_desc_grammar(session, inside, strlen(inside),
+                                         NULL, 0u) == 0));
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    for (k = 0; k < sizeof(said) / sizeof(said[0]); ++k)
+    {
+        d_tests_desc_glr_look(session, D_DESC_READER_GLR, said[k][0],
+                              &parser);
+        d_tests_desc_glr_look(session, D_DESC_READER_CHART, said[k][0],
+                              &chart);
+        D_TEST_CHECK(_suite, (parser.status == D_DESC_NO_READING) &&
+                             (parser.stop == chart.stop) &&
+                             (strstr(parser.message, said[k][1]) != NULL) &&
+                             d_tests_desc_glr_same_forms(parser.message,
+                                                         chart.message));
+    }
+
+    d_desc_free(session);
+
+    return;
+}
+
 static void
 d_tests_desc_glr_why(
     struct dj_test_suite*            _suite,
@@ -489,10 +567,25 @@ d_tests_desc_glr_why(
 {
     static const char* const ready =
         "S g.ready : {pronoun} {=be.pres@1} ready => "
-        "(statement (clause be (subj $1) (comp (adj ready))))\n";
+        "(statement (clause be (subj $1) (comp (adj ready))))\n"
+        "S g.stack : the {noun} {=be.pres@1} ready => "
+        "(statement (clause be (subj $1) (comp (adj ready))))\n"
+        "Q g.ready.q : {=be.pres@1} {pronoun} ready => "
+        "(question (clause be (subj $1) (comp (adj ready))))\n";
+    // the form the subject read asks for, as the chart reader names it
+    static const char* const agree[5][2] =
+    {
+        { "I ready",          "'am'"  },
+        { "he ready",         "'is'"  },
+        { "they ready",       "'are'" },
+        { "the stacks ready", "'are'" },
+        { "the stack ready",  "'is'"  }
+    };
     struct dj_desc*                 session = d_desc_new(_language);
     struct dj_tests_desc_glr_look   parser;
     struct dj_tests_desc_glr_look   chart;
+    char                            said[128];
+    size_t                          k;
 
     (void)d_test_suite_test(_suite, "where nothing reads, the parser says "
                             "why itself: where it stopped, and what could "
@@ -516,21 +609,39 @@ d_tests_desc_glr_why(
                          (parser.stop == 4u) &&
                          (strstr(parser.message, "'the'") != NULL));
 
-    (void)d_test_suite_test(_suite, "a word that agrees is named by every "
-                            "form agreement could ask for, as the parser "
-                            "cannot see what it agrees with (DS9 C)");
+    (void)d_test_suite_test(_suite, "a word that agrees is named in the form "
+                            "what was read before it asks for, from the "
+                            "stacks the parse left, as the chart reader "
+                            "names it (DS9 A)");
 
-    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "I ready", &parser);
-    d_tests_desc_glr_look(session, D_DESC_READER_CHART, "I ready", &chart);
+    for (k = 0; k < sizeof(agree) / sizeof(agree[0]); ++k)
+    {
+        (void)snprintf(said, sizeof(said), "I could not read on from "
+                       "'ready': I expected %s.", agree[k][1]);
+        d_tests_desc_glr_look(session, D_DESC_READER_GLR, agree[k][0],
+                              &parser);
+        d_tests_desc_glr_look(session, D_DESC_READER_CHART, agree[k][0],
+                              &chart);
+        D_TEST_CHECK_TEXT(_suite, agree[k][0],
+                          d_test_text_cstr(parser.message),
+                          d_test_text_cstr(said));
+        D_TEST_CHECK(_suite, (parser.status == D_DESC_NO_READING) &&
+                             (parser.stop == chart.stop) &&
+                             (strcmp(parser.message, chart.message) == 0));
+    }
+
+    // where nothing was read before it: the form nothing asks for, as the
+    // chart reader names it, beside what else a sentence may begin with
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "ready he ready?",
+                          &parser);
+    d_tests_desc_glr_look(session, D_DESC_READER_CHART, "ready he ready?",
+                          &chart);
     D_TEST_CHECK(_suite, (parser.status == D_DESC_NO_READING) &&
                          (parser.stop == chart.stop) &&
-                         (strstr(parser.message, "'am'") != NULL) &&
-                         (strstr(parser.message, "'is'") != NULL) &&
-                         (strstr(parser.message, "'are'") != NULL));
-
-    // the chart reader, the oracle, has "I" in hand, and names "am" alone
-    D_TEST_CHECK(_suite, (strstr(chart.message, "'am'") != NULL) &&
-                         (strstr(chart.message, "'are'") == NULL));
+                         (strstr(parser.message, "'are'") != NULL) &&
+                         (strstr(chart.message, "'are'") != NULL) &&
+                         (strstr(parser.message, "'am'") == NULL) &&
+                         (strstr(parser.message, "'is'") == NULL));
     d_desc_free(session);
 
     return;
@@ -641,6 +752,7 @@ d_tests_desc_glr(
     d_tests_desc_glr_empty(_suite, &small);
     d_tests_desc_glr_left(_suite, &small);
     d_tests_desc_glr_why(_suite, &small);
+    d_tests_desc_glr_why_inside(_suite, &small);
     d_tests_desc_glr_read_as(_suite);
 
     return;

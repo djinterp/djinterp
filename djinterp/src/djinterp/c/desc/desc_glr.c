@@ -20,14 +20,16 @@
 * report. Where nothing reads, the parse's failure report - the furthest
 * token it was alive at, and the terminals that could have come there - is
 * kept as the chart reader keeps what it expected, for the message (DS8 A).
-* The parser reads every grammar desc loads; the chart reader reads only as
-* its oracle.
+* A word that agrees is named in the form what was read before it asks for,
+* found by walking back through the stacks the parse left (DS9 A). The
+* parser reads every grammar desc loads; the chart reader reads only as its
+* oracle.
 *
 *
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -2224,12 +2226,414 @@ d_internal_desc_glr_open(
              (_parse->words == NULL) ) ? -1 : 0;
 }
 
+// the most paths back through the stacks a word that agrees is named from,
+// and the most optionals and choices one path goes into; past either, it is
+// named in every form (DS9 C)
+#define D_INTERNAL_DESC_GLR_PATHS   64u
+#define D_INTERNAL_DESC_GLR_DEPTH    8u
+
+// a walk back through the stacks a failed parse left, from a place that
+// expects a word that agrees, to the construction it is in: at each level,
+// innermost first, the pieces read of what the path is in; and how many
+// paths were walked
+struct dj_internal_desc_glr_walk
+{
+    struct dj_internal_desc_glr_parse*   parse;
+    const struct dj_parsegen_forest*     forest;
+    const struct dj_desc_piece*
+        kids[D_INTERNAL_DESC_GLR_DEPTH + 1u][D_INTERNAL_DESC_GLR_KIDS];
+    struct dj_desc_into                  into[D_INTERNAL_DESC_GLR_DEPTH];
+    unsigned                             paths;
+};
+
+// the symbol after a production's dot, or NONE at its end
+static uint32_t
+d_internal_desc_glr_after(
+    const struct dj_parsegen_tables*   _t,
+    uint32_t                           _production,
+    uint32_t                           _dot
+)
+{
+    const uint32_t first = _t->production_rhs[_production];
+
+    return (first + _dot < _t->production_rhs[_production + 1u])
+               ? _t->rhs[first + _dot]
+               : D_INTERNAL_DESC_GLR_NONE;
+}
+
+// whether a state shifts a terminal
+static int
+d_internal_desc_glr_shifts(
+    const struct dj_parsegen_tables*   _t,
+    uint32_t                           _state,
+    uint32_t                           _terminal
+)
+{
+    uint32_t at;
+
+    for (at = _t->action_index[_state]; at < _t->action_index[_state + 1u];
+         ++at)
+    {
+        if ( (_t->actions[at].terminal == _terminal) &&
+             (_t->actions[at].kind == (uint16_t)D_PARSEGEN_ACTION_SHIFT) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_internal_desc_glr_predicted
+  The productions a state's closure adds - items [A -> . s b], nothing of
+them read - whose first symbol is _symbol: into _out, which holds one a
+production; how many, or -1 when the scratch is spent.
+*/
+static int
+d_internal_desc_glr_predicted(
+    struct dj_internal_desc_glr_parse*   _parse,
+    uint32_t                             _state,
+    uint32_t                             _symbol,
+    uint32_t*                            _out
+)
+{
+    const struct dj_parsegen_tables*   t = _parse->glr->tables;
+    uint8_t*                           seen;
+    uint32_t*                          queue;
+    uint32_t                           head = 0;
+    uint32_t                           tail = 0;
+    uint32_t                           at;
+    uint32_t                           p;
+    uint32_t                           s;
+    int                                found = 0;
+
+    seen  = (uint8_t*)d_desc_arena_get(_parse->session->scratch,
+                                       t->symbol_count);
+    queue = (uint32_t*)d_desc_arena_get(_parse->session->scratch,
+                                        sizeof(*queue) * t->symbol_count);
+
+    if ( (seen == NULL) || (queue == NULL) )
+    {
+        _parse->spent = 1;
+
+        return -1;
+    }
+
+    memset(seen, 0, t->symbol_count);
+
+    // the rules the kernel predicts, each once, then those their productions'
+    // first symbols predict
+    for (at = t->kernel_index[_state]; at < t->kernel_index[_state + 1u];
+         ++at)
+    {
+        s = d_internal_desc_glr_after(t, t->kernels[at].production,
+                                      t->kernels[at].dot);
+
+        if ( (s != D_INTERNAL_DESC_GLR_NONE) && (s >= t->terminal_count) &&
+             !seen[s] )
+        {
+            seen[s]       = 1u;
+            queue[tail++] = s;
+        }
+    }
+
+    while (head < tail)
+    {
+        const uint32_t rule = queue[head++];
+
+        for (p = 0; p < t->production_count; ++p)
+        {
+            if (t->production_lhs[p] != rule)
+            {
+                continue;
+            }
+
+            s = d_internal_desc_glr_after(t, p, 0u);
+
+            if (s == _symbol)
+            {
+                _out[found++] = p;
+            }
+
+            if ( (s != D_INTERNAL_DESC_GLR_NONE) &&
+                 (s >= t->terminal_count) && !seen[s] )
+            {
+                seen[s]       = 1u;
+                queue[tail++] = s;
+            }
+        }
+    }
+
+    return found;
+}
+
+static int d_internal_desc_glr_back(struct dj_internal_desc_glr_walk* _w,
+                                    uint32_t _node, uint32_t _production,
+                                    uint32_t _dot, uint32_t _left,
+                                    unsigned _level);
+
+/*
+d_internal_desc_glr_up
+  Where a path back of a production's pieces ended, at stack node _node: a
+construction's names what it expected after them, through the optionals and
+choices the walk went into (d_desc_read_expect_after); a path the reader would
+not read so names nothing, as the chart reader never reaches it. An
+optional's or a choice's goes up to each item there with its rule after the
+dot - each of the kernel's, whose pieces are walked back in turn, and each the
+closure adds, which read none. -1 for another piece's rule (a run's, a
+list's), too deep a walk, too many paths, or a spent scratch.
+*/
+static int
+d_internal_desc_glr_up(
+    struct dj_internal_desc_glr_walk*   _w,
+    uint32_t                            _node,
+    uint32_t                            _production,
+    uint32_t                            _dot,
+    unsigned                            _level
+)
+{
+    const struct dj_parsegen_tables*   t = _w->parse->glr->tables;
+    struct dj_desc_into                into[D_INTERNAL_DESC_GLR_DEPTH];
+    const uint32_t                     state =
+        _w->forest->stacks.nodes[_node].state;
+    const uint32_t                     rule  = t->production_lhs[_production];
+    const uint8_t                      shape =
+        _w->parse->glr->productions[_production].shape;
+    uint32_t*                          predicted;
+    unsigned                           start;
+    unsigned                           i;
+    uint32_t                           at;
+    int                                n;
+
+    if (shape == D_INTERNAL_DESC_GLR_CONSTRUCTION)
+    {
+        if (++_w->paths > D_INTERNAL_DESC_GLR_PATHS)
+        {
+            return -1;
+        }
+
+        // the levels gone into, the outermost first
+        for (i = 0; i < _level; ++i)
+        {
+            into[i] = _w->into[_level - 1u - i];
+        }
+
+        start = d_internal_desc_glr_first(_w->kids[_level], _dot);
+        start = (start != D_DESC_PIECE_NOWHERE)
+                    ? start : _w->forest->stacks.nodes[_node].position;
+        (void)d_desc_read_expect_after(
+                  _w->parse->session, _w->parse->chart,
+                  &_w->parse->session->grammar.constructions[
+                      t->production_handle[_production]],
+                  start, _w->kids[_level], _dot, into, _level,
+                  _w->parse->chart->far);
+
+        return 0;
+    }
+
+    if ( ( (shape != D_INTERNAL_DESC_GLR_OPT_SAID) &&
+           (shape != D_INTERNAL_DESC_GLR_ALT) ) ||
+         (_level >= D_INTERNAL_DESC_GLR_DEPTH) )
+    {
+        return -1;
+    }
+
+    _w->into[_level].kids  = _w->kids[_level];
+    _w->into[_level].count = _dot;
+    _w->into[_level].said  =
+        (shape == D_INTERNAL_DESC_GLR_ALT)
+            ? _w->parse->glr->productions[_production].said : 1u;
+
+    for (at = t->kernel_index[state]; at < t->kernel_index[state + 1u]; ++at)
+    {
+        if ( (d_internal_desc_glr_after(t, t->kernels[at].production,
+                                        t->kernels[at].dot) == rule) &&
+             (d_internal_desc_glr_back(_w, _node, t->kernels[at].production,
+                                       t->kernels[at].dot,
+                                       t->kernels[at].dot, _level + 1u) !=
+              0) )
+        {
+            return -1;
+        }
+    }
+
+    predicted = (uint32_t*)d_desc_arena_get(
+                    _w->parse->session->scratch,
+                    sizeof(*predicted) * (t->production_count + 1u));
+    n         = (predicted != NULL)
+                    ? d_internal_desc_glr_predicted(_w->parse, state, rule,
+                                                    predicted)
+                    : -1;
+
+    for (i = 0; (n > 0) && (i < (unsigned)n); ++i)
+    {
+        if (d_internal_desc_glr_back(_w, _node, predicted[i], 0u, 0u,
+                                     _level + 1u) != 0)
+        {
+            return -1;
+        }
+    }
+
+    return (n < 0) ? -1 : 0;
+}
+
+/*
+d_internal_desc_glr_back
+  An item [A -> a . b] at a stack node, a's last _left pieces still to walk
+back: each edge back, its label's piece kept as the piece it is of a, then
+the rest from where it leads; where none is left, where the path ended
+(d_internal_desc_glr_up). Every path back of |a| edges reads a (glr.h). -1
+as d_internal_desc_glr_up, or for a label with no piece.
+*/
+static int
+d_internal_desc_glr_back(
+    struct dj_internal_desc_glr_walk*   _w,
+    uint32_t                            _node,
+    uint32_t                            _production,
+    uint32_t                            _dot,
+    uint32_t                            _left,
+    unsigned                            _level
+)
+{
+    const struct dj_desc_piece*   piece;
+    uint32_t                      label = 0;
+    uint32_t                      to;
+    uint32_t                      i;
+
+    if (_dot > D_INTERNAL_DESC_GLR_KIDS)
+    {
+        return -1;
+    }
+
+    if (_left == 0u)
+    {
+        return d_internal_desc_glr_up(_w, _node, _production, _dot, _level);
+    }
+
+    for (i = 0; i < _w->forest->stacks.nodes[_node].edge_count; ++i)
+    {
+        to    = d_parsegen_forest_stack_edge(_w->forest, _node, i, &label);
+        piece = d_internal_desc_glr_piece_of(
+                    d_parsegen_forest_value(_w->forest, label));
+
+        if (piece == NULL)
+        {
+            return -1;
+        }
+
+        _w->kids[_level][_left - 1u] = piece;
+
+        if (d_internal_desc_glr_back(_w, to, _production, _dot, _left - 1u,
+                                     _level) != 0)
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_internal_desc_glr_agreeing
+  A word that agrees, expected where a failed parse stopped, named as the
+chart reader names it (DS9 A): at each of the stacks' tops that shifts its
+terminal, each item with the terminal after its dot - the kernel's, and those
+the closure adds - is walked back to the construction it is in, and names the
+form what was read before it asks for. 0 when every such place was walked;
+-1 when one could not be (no stacks; an agreeing word in a run or a list;
+too deep, too many paths; a spent scratch), and the caller names every form.
+*/
+static int
+d_internal_desc_glr_agreeing(
+    struct dj_internal_desc_glr_parse*   _parse,
+    const struct dj_parsegen_forest*     _forest,
+    uint32_t                             _terminal
+)
+{
+    const struct dj_parsegen_tables*   t = _parse->glr->tables;
+    struct dj_internal_desc_glr_walk*  w;
+    uint32_t*                          predicted;
+    uint32_t                           top;
+    uint32_t                           at;
+    uint32_t                           state;
+    unsigned                           places = 0;
+    int                                n;
+    int                                k;
+
+    w         = (struct dj_internal_desc_glr_walk*)d_desc_arena_get(
+                    _parse->session->scratch, sizeof(*w));
+    predicted = (uint32_t*)d_desc_arena_get(
+                    _parse->session->scratch,
+                    sizeof(*predicted) * (t->production_count + 1u));
+
+    if ( (w == NULL) || (predicted == NULL) )
+    {
+        _parse->spent = 1;
+
+        return -1;
+    }
+
+    memset(w, 0, sizeof(*w));
+    w->parse  = _parse;
+    w->forest = _forest;
+
+    for (top = 0; top < _forest->stacks.top_count; ++top)
+    {
+        state = _forest->stacks.nodes[top].state;
+
+        if (!d_internal_desc_glr_shifts(t, state, _terminal))
+        {
+            continue;
+        }
+
+        for (at = t->kernel_index[state]; at < t->kernel_index[state + 1u];
+             ++at)
+        {
+            if (d_internal_desc_glr_after(t, t->kernels[at].production,
+                                          t->kernels[at].dot) != _terminal)
+            {
+                continue;
+            }
+
+            ++places;
+
+            if (d_internal_desc_glr_back(w, top, t->kernels[at].production,
+                                         t->kernels[at].dot,
+                                         t->kernels[at].dot, 0u) != 0)
+            {
+                return -1;
+            }
+        }
+
+        n = d_internal_desc_glr_predicted(_parse, state, _terminal,
+                                          predicted);
+
+        for (k = 0; k < n; ++k, ++places)
+        {
+            if (d_internal_desc_glr_back(w, top, predicted[k], 0u, 0u, 0u) !=
+                0)
+            {
+                return -1;
+            }
+        }
+
+        if (n < 0)
+        {
+            return -1;
+        }
+    }
+
+    return (places > 0u) ? 0 : -1;
+}
+
 /*
 d_internal_desc_glr_stopped
   Where a parse that read nothing stopped, as the chart reader keeps it for
 the message (DS8 A): the furthest token the parse was alive at, and each
 terminal that could have come there, in the terminals' order, as the reader
-says it expected that terminal's element (d_desc_read_expect). The end of
+says it expected that terminal's element (d_desc_read_expect), and a word
+that agrees in the form what was read before it asks for (DS9 A). The end of
 the sentence is no element, and is left out, as the chart reader leaves it.
 */
 static void
@@ -2253,10 +2657,16 @@ d_internal_desc_glr_stopped(
     {
         e = d_desc_lr_terminal_elem(_parse->glr->lr, k);
 
-        if (e != NULL)
+        // a word that agrees: the form what was read before it asks for,
+        // from the stacks (DS9 A); every form where they cannot say
+        if ( (e == NULL) ||
+             ( (e->type == D_DESC_ELEM_LEMMA) && (e->agree != 0u) &&
+               (d_internal_desc_glr_agreeing(_parse, _forest, k) == 0) ) )
         {
-            d_desc_read_expect(_parse->session, chart, e, chart->far);
+            continue;
         }
+
+        d_desc_read_expect(_parse->session, chart, e, chart->far);
     }
 
     chart->quiet = 1;

@@ -169,8 +169,8 @@
 <h1 class="title">desc: bringing in djinterp parse and parsegen, and the
 parser to build</h1>
 </header>
-<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A) and finished (2026-12-06, DS8 A); step 2 done, its pruning superseded by step 5; owner rulings marked RULED
-date: 2026-11-30; revised 2026-12-06
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A) and finished (2026-12-06, DS8 A), a word that agrees named from parsegen&#39;s stacks (2026-12-07, DS9 A); step 2 done, its pruning superseded by step 5; owner rulings marked RULED
+date: 2026-11-30; revised 2026-12-07
 rulings:
   - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
   - &quot;RULED 2026-11-28: parse and parsegen will be backported later&quot;
@@ -374,10 +374,11 @@ Decide which variant.</li>
 <li><strong>"I expected ..." is exact.</strong> It is the union of the
 action rows of the stack tops still alive at the furthest position.
 (Built 2026-12-06, DS8 A: parsegen's failure report, put into desc's
-message writer. The report gives the grammar's terminals, not what the
-sentence said before them, so a word that agrees is named by every form
-agreement could ask for (DS9 C) until parsegen shows the stacks (DS9
-A, asked before its 12-11 freeze).)</li>
+message writer. The report gives the grammar's terminals; since
+2026-12-07, DS9 A, it also keeps the stacks alive where the parse stopped,
+and desc walks back through them to what the sentence said before a word
+that agrees, and names the form that asks for, as the chart reader
+does.)</li>
 </ul>
 <p>Conflicts become the main diagnostic:</p>
 <ul>
@@ -598,7 +599,14 @@ when told to (<code>d_desc_set_reader</code>), as the oracle, never a
 grammar whose category begins with itself; the knob that built desc
 without the parser is gone. A reading that saw past a slip is said
 back as it would be written, when that reads cheaper (L22 A,
-<code>d_desc_read_as</code>).</td>
+<code>d_desc_read_as</code>). <strong>And 2026-12-07</strong> (DS9 A):
+parsegen's failure report keeps the stacks alive where the parse
+stopped, and the parser walks back through them, into optionals too, to
+name a word that agrees in the form what came before it asks for, as the
+chart reader names it. Of the 3,000 changed sentences, 405 neither reads
+named every form of a word that agrees, where the chart reader named one;
+each now names the one. Where both stop at the same word, the chart reader
+names nothing the parser does not.</td>
 </tr>
 <tr class="even">
 <td>6</td>
