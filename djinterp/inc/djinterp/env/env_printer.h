@@ -1639,7 +1639,7 @@ d_env_print(
     const char*        _script
 )
 {
-    struct dj_env_printer printer = { 0 };
+    struct dj_env_printer printer;  // d_env_printer_init fills it first
 
     // a script that fails prints nothing, rather than something unasked for
     if ( (d_env_printer_init(&printer) == 0) ||
@@ -1672,8 +1672,8 @@ d_env_print_file(
     const char* _script
 )
 {
-    struct dj_ostream os = { 0 };
-    unsigned char     buffer[1024] = { 0 };
+    struct dj_ostream os;            // d_ostream_init_file fills it first
+    unsigned char     buffer[1024];  // the stream fills it before a read
 
     if ( (d_ostream_init_file(&os,
                               _file,
