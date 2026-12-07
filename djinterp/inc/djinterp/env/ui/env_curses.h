@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/env/ui/env_curses.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -205,11 +205,20 @@ TABLE OF CONTENTS
     #elif ( (defined(__PDCURSESMOD__))     ||                                  \
             ( (defined(PDC_VER_MAJOR)) &&                                      \
               (PDC_VER_MAJOR >= 4) ) )
+        // D_ENV_CURSES_TYPE
+        //   feature: the detected library, a D_ENV_CURSES_TYPE_* value: ncurses
+        // from NCURSES_VERSION, wide when NCURSES_WIDECHAR is 1 (#51);
         #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_PDCURSESMOD
     #elif ( (defined(PDC_VER_MAJOR)) ||                                        \
             (defined(__PDCURSES__)) )
+        // D_ENV_CURSES_TYPE
+        //   feature: the detected library, a D_ENV_CURSES_TYPE_* value: ncurses
+        // from NCURSES_VERSION, wide when NCURSES_WIDECHAR is 1 (#51);
         #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_PDCURSES
     #else
+        // D_ENV_CURSES_TYPE
+        //   feature: the detected library, a D_ENV_CURSES_TYPE_* value: ncurses
+        // from NCURSES_VERSION, wide when NCURSES_WIDECHAR is 1 (#51);
         #define D_ENV_CURSES_TYPE D_ENV_CURSES_TYPE_NONE
     #endif
 #endif  // D_ENV_CURSES_TYPE
@@ -345,10 +354,19 @@ TABLE OF CONTENTS
 #ifndef D_ENV_CURSES_EXPECTED_TYPE
     #if ( (D_INTERNAL_ENV_CURSES_PLATFORM == 1) ||                             \
           (D_INTERNAL_ENV_CURSES_PLATFORM == 3) )
+        // D_ENV_CURSES_EXPECTED_TYPE
+        //   constant: the curses the platform usually has
+        // (D_ENV_CURSES_TYPE_*).
         #define D_ENV_CURSES_EXPECTED_TYPE    D_ENV_CURSES_TYPE_NCURSES
     #elif (D_INTERNAL_ENV_CURSES_PLATFORM == 2)
+        // D_ENV_CURSES_EXPECTED_TYPE
+        //   constant: the curses the platform usually has
+        // (D_ENV_CURSES_TYPE_*).
         #define D_ENV_CURSES_EXPECTED_TYPE    D_ENV_CURSES_TYPE_PDCURSES
     #elif (D_INTERNAL_ENV_CURSES_PLATFORM == 4)
+        // D_ENV_CURSES_EXPECTED_TYPE
+        //   constant: the curses the platform usually has
+        // (D_ENV_CURSES_TYPE_*).
         #define D_ENV_CURSES_EXPECTED_TYPE    D_ENV_CURSES_TYPE_SYSV
     #endif
 #endif  // D_ENV_CURSES_EXPECTED_TYPE

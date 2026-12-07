@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/env/os/env_windows.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -379,26 +379,48 @@ TABLE OF CONTENTS
     #define D_ENV_WIN_TARGET_WINNT _WIN32_WINNT
 
     #if (_WIN32_WINNT >= D_ENV_WIN_WINNT_WIN10)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows 10+"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_WINBLUE)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows 8.1"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_WIN8)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows 8"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_WIN7)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows 7"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_VISTA)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows Vista"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_WS03)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows Server 2003"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_XP)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows XP"
     #elif (_WIN32_WINNT >= D_ENV_WIN_WINNT_2000)
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows 2000"
     #else
+        // D_ENV_WIN_TARGET_NAME
+        //   constant: the Windows version _WIN32_WINNT targets, as a string.
         #define D_ENV_WIN_TARGET_NAME  "Windows (Legacy)"
     #endif
 #else
+    // D_ENV_WIN_TARGET_WINNT
+    //   constant: the targeted _WIN32_WINNT and its display name.
     #define D_ENV_WIN_TARGET_WINNT     0
+    // D_ENV_WIN_TARGET_NAME
+    //   constant: the Windows version _WIN32_WINNT targets, as a string.
     #define D_ENV_WIN_TARGET_NAME      "Windows (Unspecified)"
 #endif  // _WIN32_WINNT
 
@@ -491,13 +513,23 @@ TABLE OF CONTENTS
       ( (defined(__CYGWIN__)) &&                                               \
         ( (defined(__x86_64__)) || (defined(__aarch64__)) ) ) )
     #define D_ENV_WIN_IS_64BIT  1
+    // D_ENV_WIN_IS_32BIT
+    //   feature: 1 for a 32-bit Windows target, 0 otherwise.
     #define D_ENV_WIN_IS_32BIT  0
 #elif ( (defined(_WIN32)) ||                                                   \
         (defined(__CYGWIN__)) )
+    // D_ENV_WIN_IS_64BIT
+    //   feature: detect if compiling for 64-bit or 32-bit Windows.
     #define D_ENV_WIN_IS_64BIT  0
+    // D_ENV_WIN_IS_32BIT
+    //   feature: 1 for a 32-bit Windows target, 0 otherwise.
     #define D_ENV_WIN_IS_32BIT  1
 #else
+    // D_ENV_WIN_IS_64BIT
+    //   feature: detect if compiling for 64-bit or 32-bit Windows.
     #define D_ENV_WIN_IS_64BIT  0
+    // D_ENV_WIN_IS_32BIT
+    //   feature: 1 for a 32-bit Windows target, 0 otherwise.
     #define D_ENV_WIN_IS_32BIT  0
 #endif
 
@@ -553,9 +585,16 @@ TABLE OF CONTENTS
 #if ( (defined(UNICODE)) ||                                                    \
       (defined(_UNICODE)) )
     #define D_ENV_WIN_UNICODE       1
+    // D_ENV_WIN_CHAR_MODE
+    //   constant: the Windows API's character mode, "Unicode" or "ANSI".
     #define D_ENV_WIN_CHAR_MODE     "Unicode"
 #else
+    // D_ENV_WIN_UNICODE
+    //   feature: detect if building in Unicode mode (UNICODE / _UNICODE), with
+    // D_ENV_WIN_CHAR_MODE naming the mode.
     #define D_ENV_WIN_UNICODE       0
+    // D_ENV_WIN_CHAR_MODE
+    //   constant: the Windows API's character mode, "Unicode" or "ANSI".
     #define D_ENV_WIN_CHAR_MODE     "ANSI"
 #endif
 
@@ -637,6 +676,8 @@ TABLE OF CONTENTS
         #define D_ENV_WIN_HAS_CRT_SECURE 0
     #endif
 #else
+    // D_ENV_WIN_HAS_CRT_SECURE
+    //   feature: detect if the secure CRT functions are available (MSVC).
     #define D_ENV_WIN_HAS_CRT_SECURE 0
 #endif  // _MSC_VER
 
@@ -656,12 +697,22 @@ TABLE OF CONTENTS
 #if ( (defined(_MT)) &&                                                        \
       (!defined(_DLL)) )
     #define D_ENV_WIN_STATIC_CRT    1
+    // D_ENV_WIN_DYNAMIC_CRT
+    //   feature: 1 if the C runtime is linked as a DLL (/MD), 0 otherwise.
     #define D_ENV_WIN_DYNAMIC_CRT   0
 #elif defined(_DLL)
+    // D_ENV_WIN_STATIC_CRT
+    //   feature: detect if linking the CRT statically or dynamically.
     #define D_ENV_WIN_STATIC_CRT    0
+    // D_ENV_WIN_DYNAMIC_CRT
+    //   feature: 1 if the C runtime is linked as a DLL (/MD), 0 otherwise.
     #define D_ENV_WIN_DYNAMIC_CRT   1
 #else
+    // D_ENV_WIN_STATIC_CRT
+    //   feature: detect if linking the CRT statically or dynamically.
     #define D_ENV_WIN_STATIC_CRT    0
+    // D_ENV_WIN_DYNAMIC_CRT
+    //   feature: 1 if the C runtime is linked as a DLL (/MD), 0 otherwise.
     #define D_ENV_WIN_DYNAMIC_CRT   0
 #endif
 
@@ -676,6 +727,8 @@ TABLE OF CONTENTS
         #define D_ENV_WIN_HAS_ITERATOR_DEBUG 0
     #endif
 #else
+    // D_ENV_WIN_HAS_ITERATOR_DEBUG
+    //   feature: detect if MSVC iterator debugging is enabled.
     #define D_ENV_WIN_HAS_ITERATOR_DEBUG 0
 #endif  // _ITERATOR_DEBUG_LEVEL
 
@@ -772,6 +825,10 @@ TABLE OF CONTENTS
         #define D_ENV_WIN_HAS_CPPWINRT  0
     #endif
 #else
+    // D_ENV_WIN_HAS_CPPWINRT
+    //   feature: detect if C++/WinRT is available: a Windows C++ build that has
+    // C++/WinRT's own header, winrt/base.h, either included (WINRT_BASE_H) or
+    // there to include (decision 36 of the register).
     #define D_ENV_WIN_HAS_CPPWINRT  0
 #endif
 
@@ -1098,6 +1155,8 @@ TABLE OF CONTENTS
         #define D_ENV_WIN_HAS_POPCNT 0
     #endif
 #else
+    // D_ENV_WIN_HAS_POPCNT
+    //   feature: detect if __popcnt / __popcnt64 intrinsics are available.
     #define D_ENV_WIN_HAS_POPCNT    0
 #endif  // _MSC_VER
 
@@ -1111,6 +1170,8 @@ TABLE OF CONTENTS
         #define D_ENV_WIN_HAS_LZCNT 0
     #endif
 #else
+    // D_ENV_WIN_HAS_LZCNT
+    //   feature: detect if __lzcnt / __lzcnt64 intrinsics are available.
     #define D_ENV_WIN_HAS_LZCNT     0
 #endif  // _MSC_VER
 

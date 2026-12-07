@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/env/env_os.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -703,28 +703,52 @@ TABLE OF CONTENTS
         //   checked first: Android also defines __linux__.
         #if defined(__ANDROID__)
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_ANDROID
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Android"
 
         // 3.1.1.2
         // BSD variants
         #elif defined(__DragonFly__)
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_DRAGONFLY
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "DragonFly BSD"
 
         #elif defined(__FreeBSD__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_FREE
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "FreeBSD"
 
         #elif defined(__OpenBSD__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_OPEN
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "OpenBSD"
 
         #elif defined(__NetBSD__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_NET
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "NetBSD"
 
         #elif defined(__bsdi__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_OS
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "BSD/OS"
 
         // 3.1.1.3
@@ -734,21 +758,41 @@ TABLE OF CONTENTS
             //   constant: 1 on 64-bit Windows; undefined elsewhere.
             #define D_ENV_OS_USING_WINDOWS64 1
 
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WIN_PC_10
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Windows (64-bit)"
 
         #elif defined(_WIN32)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WIN_PC_10
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Windows (32-bit)"
 
         #elif defined(_WIN16)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WIN_PC_PRE_XP
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Windows (16-bit)"
 
         #elif ( (defined(__WIN32__))   ||                                      \
                 (defined(__TOS_WIN__)) ||                                      \
                 (defined(__WINDOWS__)) )
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WIN_PC_10
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Windows"
 
         // 3.1.1.4
@@ -758,6 +802,8 @@ TABLE OF CONTENTS
                 (defined(__MSDOS__)) ||                                        \
                 (defined(__DOS__)) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_MSDOS
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "MS-DOS"
 
         // 3.1.1.5
@@ -767,10 +813,20 @@ TABLE OF CONTENTS
             #include <TargetConditionals.h>  // TARGET_OS_IPHONE
 
             #if TARGET_OS_IPHONE
+                // D_ENV_OS_ID
+                //   constant: the operating system env detected, as a
+                // D_ENV_OS_FLAG_* value.
                 #define D_ENV_OS_ID    D_ENV_OS_FLAG_IOS
+                // D_ENV_OS_NAME
+                //   constant: the operating system's name, as a string.
                 #define D_ENV_OS_NAME  "iOS"
             #else
+                // D_ENV_OS_ID
+                //   constant: the operating system env detected, as a
+                // D_ENV_OS_FLAG_* value.
                 #define D_ENV_OS_ID    D_ENV_OS_FLAG_MACOS
+                // D_ENV_OS_NAME
+                //   constant: the operating system's name, as a string.
                 #define D_ENV_OS_NAME  "macOS"
             #endif
 
@@ -778,6 +834,8 @@ TABLE OF CONTENTS
         // Linux
         #elif defined(__linux__)
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_LINUX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Linux"
 
         // 3.1.1.7
@@ -786,6 +844,8 @@ TABLE OF CONTENTS
                 (defined(__SVR4)) ||                                           \
                 (defined(__svr4__)) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_SOLARIS
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "solaris"
 
         // 3.1.1.8
@@ -795,14 +855,26 @@ TABLE OF CONTENTS
         // has its host alone.
         #elif defined(__wasi__)
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WASI
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "WASI"
 
         #elif defined(__EMSCRIPTEN__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_EMSCRIPTEN
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Emscripten"
 
         #elif defined(__wasm__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_WASM_HOST
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "WebAssembly host"
 
         // 3.1.1.9
@@ -811,6 +883,8 @@ TABLE OF CONTENTS
                 (defined(__unix))   ||                                         \
                 (defined(unix)) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_UNIX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Unix"
 
         // 3.1.1.10
@@ -818,30 +892,54 @@ TABLE OF CONTENTS
         #elif ( (defined(_AIX)) ||                                             \
                 (defined(__TOS_AIX__)) )
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_AIX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "AIX"
 
         #elif defined(__hpux)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_HP_UX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "HP-UX"
 
         #elif ( (defined(sgi)) ||                                              \
                 (defined(__sgi)) )
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_IRIX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "IRIX"
 
         #elif defined(__QNX__)
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_QNX
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "QNX"
 
         #elif ( (defined(__VMS)) ||                                            \
                 (defined(VMS)) )
+            // D_ENV_OS_ID
+            //   constant: the operating system env detected, as a
+            // D_ENV_OS_FLAG_* value.
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_VMS
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "OpenVMS"
 
         // 3.1.1.11
         // Unknown
         #else
             #define D_ENV_OS_ID    D_ENV_OS_FLAG_UNKNOWN
+            // D_ENV_OS_NAME
+            //   constant: the operating system's name, as a string.
             #define D_ENV_OS_NAME  "Unknown"
 
         #endif
@@ -858,71 +956,99 @@ TABLE OF CONTENTS
     // macOS
     #ifdef D_ENV_DETECTED_OS_MACOS
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_MACOS
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "macOS"
     // 3.2.1.2
     // iOS
     #elif defined(D_ENV_DETECTED_OS_IOS)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_IOS
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "iOS"
     // 3.2.1.3
     // Apple
     #elif defined(D_ENV_DETECTED_OS_APPLE)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_APPLE
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Apple"
     // 3.2.1.4
     // Linux
     #elif defined(D_ENV_DETECTED_OS_LINUX)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_LINUX
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Linux"
     // 3.2.1.5
     // Android
     #elif defined(D_ENV_DETECTED_OS_ANDROID)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_ANDROID
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Android"
     // 3.2.1.6
     // Windows
     #elif defined(D_ENV_DETECTED_OS_WINDOWS)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_WIN_PC_10
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Windows"
     // 3.2.1.7
     // BSD
     #elif defined(D_ENV_DETECTED_OS_BSD)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_BSD_FREE
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "BSD"
     // 3.2.1.8
     // Solaris
     #elif defined(D_ENV_DETECTED_OS_SOLARIS)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_SOLARIS
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "solaris"
     // 3.2.1.9
     // Unix
     #elif defined(D_ENV_DETECTED_OS_UNIX)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_UNIX
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Unix"
     // 3.2.1.10
     // MS-DOS
     #elif defined(D_ENV_DETECTED_OS_MSDOS)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_MSDOS
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "MS-DOS"
     // 3.2.1.11
     // WASI
     #elif defined(D_ENV_DETECTED_OS_WASI)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_WASI
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "WASI"
     // 3.2.1.12
     // WebAssembly host
     #elif defined(D_ENV_DETECTED_OS_WASM_HOST)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_WASM_HOST
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "WebAssembly host"
     // 3.2.1.13
     // Emscripten
     #elif defined(D_ENV_DETECTED_OS_EMSCRIPTEN)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_EMSCRIPTEN
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Emscripten"
     // 3.2.1.14
     // Unknown
     #elif defined(D_ENV_DETECTED_OS_UNKNOWN)
         #define D_ENV_OS_ID    D_ENV_OS_FLAG_UNKNOWN
+        // D_ENV_OS_NAME
+        //   constant: the operating system's name, as a string.
         #define D_ENV_OS_NAME  "Unknown"
     #endif  // D_ENV_DETECTED_OS_MACOS
 
@@ -949,17 +1075,29 @@ TABLE OF CONTENTS
     #define D_ENV_PLATFORM_ANDROID 1
 #elif ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) ||                                  \
         (D_ENV_IS_OS_MSDOS(D_ENV_OS_ID)) )
+    // D_ENV_PLATFORM_WINDOWS
+    //   feature: 1 when the platform is Windows.
     #define D_ENV_PLATFORM_WINDOWS 1
 #elif (D_ENV_OS_ID == D_ENV_OS_FLAG_LINUX)
+    // D_ENV_PLATFORM_LINUX
+    //   feature: 1 when the platform is Linux.
     #define D_ENV_PLATFORM_LINUX 1
 #elif (D_ENV_OS_ID == D_ENV_OS_FLAG_MACOS)
+    // D_ENV_PLATFORM_MACOS
+    //   feature: 1 when the platform is macOS.
     #define D_ENV_PLATFORM_MACOS 1
 #elif ( (D_ENV_IS_OS_FLAG_UNIX(D_ENV_OS_ID)) ||                                \
         (D_ENV_IS_OS_FLAG_IN_BLOCK(D_ENV_OS_ID, 0x4)) )
+    // D_ENV_PLATFORM_UNIX
+    //   feature: 1 when the platform is another Unix.
     #define D_ENV_PLATFORM_UNIX 1
 #elif (D_ENV_OS_ID == D_ENV_OS_FLAG_WASI)
+    // D_ENV_PLATFORM_WASI
+    //   feature: 1 when the platform is WASI.
     #define D_ENV_PLATFORM_WASI 1
 #else
+    // D_ENV_PLATFORM_UNKNOWN
+    //   feature: 1 when the platform is none env knows.
     #define D_ENV_PLATFORM_UNKNOWN 1
 #endif
 

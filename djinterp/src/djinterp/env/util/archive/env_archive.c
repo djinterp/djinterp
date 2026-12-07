@@ -10,7 +10,7 @@
 * path:      /src/djinterp/env/util/archive/env_archive.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // corresponding header
@@ -41,15 +41,33 @@
 //   constant (internal): the character that separates a path's directories.
 #if D_INTERNAL_ENV_ARCHIVE_OS_WINDOWS
     #define D_INTERNAL_ENV_ARCHIVE_ACCESS(p)  _access((p), 0)
+    // D_INTERNAL_ENV_ARCHIVE_PATH_SEP
+    //   constant: the separator between PATH's entries, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_PATH_SEP   ';'
+    // D_INTERNAL_ENV_ARCHIVE_DIR_SEP
+    //   constant: the platform's directory separator, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_DIR_SEP    '\\'
 #elif D_INTERNAL_ENV_ARCHIVE_OS_WASM_HOST
+    // D_INTERNAL_ENV_ARCHIVE_ACCESS
+    //   macro: 0 if the program at path p exists (and, off Windows, can be
+    // run); -1 where neither can be asked.
     #define D_INTERNAL_ENV_ARCHIVE_ACCESS(p)  ((void)(p), -1)
+    // D_INTERNAL_ENV_ARCHIVE_PATH_SEP
+    //   constant: the separator between PATH's entries, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_PATH_SEP   ':'
+    // D_INTERNAL_ENV_ARCHIVE_DIR_SEP
+    //   constant: the platform's directory separator, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_DIR_SEP    '/'
 #else
+    // D_INTERNAL_ENV_ARCHIVE_ACCESS
+    //   macro: 0 if the program at path p exists (and, off Windows, can be
+    // run); -1 where neither can be asked.
     #define D_INTERNAL_ENV_ARCHIVE_ACCESS(p)  access((p), X_OK)
+    // D_INTERNAL_ENV_ARCHIVE_PATH_SEP
+    //   constant: the separator between PATH's entries, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_PATH_SEP   ':'
+    // D_INTERNAL_ENV_ARCHIVE_DIR_SEP
+    //   constant: the platform's directory separator, as a char.
     #define D_INTERNAL_ENV_ARCHIVE_DIR_SEP    '/'
 #endif
 

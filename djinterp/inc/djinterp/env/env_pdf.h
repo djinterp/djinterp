@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/env/env_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -182,8 +182,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_LIBHARU_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_LIBHARU_NAME    "libHaru"
+// D_ENV_PDF_LIBHARU_VENDOR
+//   constant: who makes libHaru, as a string.
 #define D_ENV_PDF_LIBHARU_VENDOR  "Haru / Takeshi Kanno et al."
+// D_ENV_PDF_LIBHARU_LICENSE
+//   constant: libHaru's licence, as a string.
 #define D_ENV_PDF_LIBHARU_LICENSE "ZLIB/libpng"
+// D_ENV_PDF_LIBHARU_HEADER
+//   constant: libHaru's header, as a string.
 #define D_ENV_PDF_LIBHARU_HEADER  "hpdf.h"
 
 // 2.1.3
@@ -201,24 +207,36 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_PDF_LIBHARU_VERSION_MINOR
     #if defined(HPDF_MINOR_VERSION)
+        // D_ENV_PDF_LIBHARU_VERSION_MINOR
+        //   constant: libHaru's minor version, or 0.
         #define D_ENV_PDF_LIBHARU_VERSION_MINOR HPDF_MINOR_VERSION
     #else
+        // D_ENV_PDF_LIBHARU_VERSION_MINOR
+        //   constant: libHaru's minor version, or 0.
         #define D_ENV_PDF_LIBHARU_VERSION_MINOR 0
     #endif
 #endif  // D_ENV_PDF_LIBHARU_VERSION_MINOR
 
 #ifndef D_ENV_PDF_LIBHARU_VERSION_PATCH
     #if defined(HPDF_BUGFIX_VERSION)
+        // D_ENV_PDF_LIBHARU_VERSION_PATCH
+        //   constant: libHaru's patch version, or 0.
         #define D_ENV_PDF_LIBHARU_VERSION_PATCH HPDF_BUGFIX_VERSION
     #else
+        // D_ENV_PDF_LIBHARU_VERSION_PATCH
+        //   constant: libHaru's patch version, or 0.
         #define D_ENV_PDF_LIBHARU_VERSION_PATCH 0
     #endif
 #endif  // D_ENV_PDF_LIBHARU_VERSION_PATCH
 
 #ifndef D_ENV_PDF_LIBHARU_VERSION_STRING
     #if defined(HPDF_VERSION_TEXT)
+        // D_ENV_PDF_LIBHARU_VERSION_STRING
+        //   constant: libHaru's version, as a string, or "unknown".
         #define D_ENV_PDF_LIBHARU_VERSION_STRING HPDF_VERSION_TEXT
     #else
+        // D_ENV_PDF_LIBHARU_VERSION_STRING
+        //   constant: libHaru's version, as a string, or "unknown".
         #define D_ENV_PDF_LIBHARU_VERSION_STRING "unknown"
     #endif
 #endif  // D_ENV_PDF_LIBHARU_VERSION_STRING
@@ -246,8 +264,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_PDFHUMMUS_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_PDFHUMMUS_NAME    "PDFHummus (PDF-Writer)"
+// D_ENV_PDF_PDFHUMMUS_VENDOR
+//   constant: who makes PDF-Hummus, as a string.
 #define D_ENV_PDF_PDFHUMMUS_VENDOR  "Gal Kahana"
+// D_ENV_PDF_PDFHUMMUS_LICENSE
+//   constant: PDF-Hummus's licence, as a string.
 #define D_ENV_PDF_PDFHUMMUS_LICENSE "Apache-2.0"
+// D_ENV_PDF_PDFHUMMUS_HEADER
+//   constant: PDF-Hummus's header, as a string.
 #define D_ENV_PDF_PDFHUMMUS_HEADER  "PDFWriter.h"
 
 // 2.2.3
@@ -258,12 +282,18 @@ TABLE OF CONTENTS
     #define D_ENV_PDF_PDFHUMMUS_VERSION_MAJOR 0
 #endif  // D_ENV_PDF_PDFHUMMUS_VERSION_MAJOR
 #ifndef D_ENV_PDF_PDFHUMMUS_VERSION_MINOR
+    // D_ENV_PDF_PDFHUMMUS_VERSION_MINOR
+    //   constant: PDF-Hummus's minor version, or 0.
     #define D_ENV_PDF_PDFHUMMUS_VERSION_MINOR 0
 #endif  // D_ENV_PDF_PDFHUMMUS_VERSION_MINOR
 #ifndef D_ENV_PDF_PDFHUMMUS_VERSION_PATCH
+    // D_ENV_PDF_PDFHUMMUS_VERSION_PATCH
+    //   constant: PDF-Hummus's patch version, or 0.
     #define D_ENV_PDF_PDFHUMMUS_VERSION_PATCH 0
 #endif  // D_ENV_PDF_PDFHUMMUS_VERSION_PATCH
 #ifndef D_ENV_PDF_PDFHUMMUS_VERSION_STRING
+    // D_ENV_PDF_PDFHUMMUS_VERSION_STRING
+    //   constant: PDF-Hummus's version, as a string, or "unknown".
     #define D_ENV_PDF_PDFHUMMUS_VERSION_STRING "unknown"
 #endif  // D_ENV_PDF_PDFHUMMUS_VERSION_STRING
 
@@ -291,8 +321,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_PODOFO_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_PODOFO_NAME    "PoDoFo"
+// D_ENV_PDF_PODOFO_VENDOR
+//   constant: who makes PoDoFo, as a string.
 #define D_ENV_PDF_PODOFO_VENDOR  "PoDoFo project"
+// D_ENV_PDF_PODOFO_LICENSE
+//   constant: PoDoFo's licence, as a string.
 #define D_ENV_PDF_PODOFO_LICENSE "LGPL-2.0+/MPL-2.0"
+// D_ENV_PDF_PODOFO_HEADER
+//   constant: PoDoFo's header, as a string.
 #define D_ENV_PDF_PODOFO_HEADER  "podofo/podofo.h"
 
 // 2.3.3
@@ -310,21 +346,31 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_PDF_PODOFO_VERSION_MINOR
     #if defined(PODOFO_VERSION_MINOR)
+        // D_ENV_PDF_PODOFO_VERSION_MINOR
+        //   constant: PoDoFo's minor version, or 0.
         #define D_ENV_PDF_PODOFO_VERSION_MINOR PODOFO_VERSION_MINOR
     #else
+        // D_ENV_PDF_PODOFO_VERSION_MINOR
+        //   constant: PoDoFo's minor version, or 0.
         #define D_ENV_PDF_PODOFO_VERSION_MINOR 0
     #endif
 #endif  // D_ENV_PDF_PODOFO_VERSION_MINOR
 
 #ifndef D_ENV_PDF_PODOFO_VERSION_PATCH
     #if defined(PODOFO_VERSION_PATCH)
+        // D_ENV_PDF_PODOFO_VERSION_PATCH
+        //   constant: PoDoFo's patch version, or 0.
         #define D_ENV_PDF_PODOFO_VERSION_PATCH PODOFO_VERSION_PATCH
     #else
+        // D_ENV_PDF_PODOFO_VERSION_PATCH
+        //   constant: PoDoFo's patch version, or 0.
         #define D_ENV_PDF_PODOFO_VERSION_PATCH 0
     #endif
 #endif  // D_ENV_PDF_PODOFO_VERSION_PATCH
 
 #ifndef D_ENV_PDF_PODOFO_VERSION_STRING
+    // D_ENV_PDF_PODOFO_VERSION_STRING
+    //   constant: PoDoFo's version, as a string, or "unknown".
     #define D_ENV_PDF_PODOFO_VERSION_STRING "unknown"
 #endif  // D_ENV_PDF_PODOFO_VERSION_STRING
 
@@ -352,8 +398,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_CAIRO_PDF_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_CAIRO_PDF_NAME    "Cairo (PDF surface)"
+// D_ENV_PDF_CAIRO_PDF_VENDOR
+//   constant: who makes cairo's PDF surface, as a string.
 #define D_ENV_PDF_CAIRO_PDF_VENDOR  "cairographics.org"
+// D_ENV_PDF_CAIRO_PDF_LICENSE
+//   constant: cairo's PDF surface's licence, as a string.
 #define D_ENV_PDF_CAIRO_PDF_LICENSE "LGPL-2.1/MPL-1.1"
+// D_ENV_PDF_CAIRO_PDF_HEADER
+//   constant: cairo's PDF surface's header, as a string.
 #define D_ENV_PDF_CAIRO_PDF_HEADER  "cairo-pdf.h"
 
 // 2.4.3
@@ -383,24 +435,36 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_PDF_CAIRO_PDF_VERSION_MINOR
     #if defined(CAIRO_VERSION_MINOR)
+        // D_ENV_PDF_CAIRO_PDF_VERSION_MINOR
+        //   constant: cairo's PDF surface's minor version, or 0.
         #define D_ENV_PDF_CAIRO_PDF_VERSION_MINOR CAIRO_VERSION_MINOR
     #else
+        // D_ENV_PDF_CAIRO_PDF_VERSION_MINOR
+        //   constant: cairo's PDF surface's minor version, or 0.
         #define D_ENV_PDF_CAIRO_PDF_VERSION_MINOR 0
     #endif
 #endif  // D_ENV_PDF_CAIRO_PDF_VERSION_MINOR
 
 #ifndef D_ENV_PDF_CAIRO_PDF_VERSION_PATCH
     #if defined(CAIRO_VERSION_MICRO)
+        // D_ENV_PDF_CAIRO_PDF_VERSION_PATCH
+        //   constant: cairo's PDF surface's patch version, or 0.
         #define D_ENV_PDF_CAIRO_PDF_VERSION_PATCH CAIRO_VERSION_MICRO
     #else
+        // D_ENV_PDF_CAIRO_PDF_VERSION_PATCH
+        //   constant: cairo's PDF surface's patch version, or 0.
         #define D_ENV_PDF_CAIRO_PDF_VERSION_PATCH 0
     #endif
 #endif  // D_ENV_PDF_CAIRO_PDF_VERSION_PATCH
 
 #ifndef D_ENV_PDF_CAIRO_PDF_VERSION_STRING
     #if defined(CAIRO_VERSION_STRING)
+        // D_ENV_PDF_CAIRO_PDF_VERSION_STRING
+        //   constant: cairo's PDF surface's version, as a string, or "unknown".
         #define D_ENV_PDF_CAIRO_PDF_VERSION_STRING CAIRO_VERSION_STRING
     #else
+        // D_ENV_PDF_CAIRO_PDF_VERSION_STRING
+        //   constant: cairo's PDF surface's version, as a string, or "unknown".
         #define D_ENV_PDF_CAIRO_PDF_VERSION_STRING "unknown"
     #endif
 #endif  // D_ENV_PDF_CAIRO_PDF_VERSION_STRING
@@ -433,8 +497,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_POPPLER_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_POPPLER_NAME    "Poppler"
+// D_ENV_PDF_POPPLER_VENDOR
+//   constant: who makes Poppler, as a string.
 #define D_ENV_PDF_POPPLER_VENDOR  "freedesktop.org"
+// D_ENV_PDF_POPPLER_LICENSE
+//   constant: Poppler's licence, as a string.
 #define D_ENV_PDF_POPPLER_LICENSE "GPL-2.0+"
+// D_ENV_PDF_POPPLER_HEADER
+//   constant: Poppler's header, as a string.
 #define D_ENV_PDF_POPPLER_HEADER  "poppler/cpp/poppler-document.h"
 
 // 3.1.3
@@ -452,24 +522,36 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_PDF_POPPLER_VERSION_MINOR
     #if defined(POPPLER_VERSION_MINOR)
+        // D_ENV_PDF_POPPLER_VERSION_MINOR
+        //   constant: Poppler's minor version, or 0.
         #define D_ENV_PDF_POPPLER_VERSION_MINOR POPPLER_VERSION_MINOR
     #else
+        // D_ENV_PDF_POPPLER_VERSION_MINOR
+        //   constant: Poppler's minor version, or 0.
         #define D_ENV_PDF_POPPLER_VERSION_MINOR 0
     #endif
 #endif  // D_ENV_PDF_POPPLER_VERSION_MINOR
 
 #ifndef D_ENV_PDF_POPPLER_VERSION_PATCH
     #if defined(POPPLER_VERSION_MICRO)
+        // D_ENV_PDF_POPPLER_VERSION_PATCH
+        //   constant: Poppler's patch version, or 0.
         #define D_ENV_PDF_POPPLER_VERSION_PATCH POPPLER_VERSION_MICRO
     #else
+        // D_ENV_PDF_POPPLER_VERSION_PATCH
+        //   constant: Poppler's patch version, or 0.
         #define D_ENV_PDF_POPPLER_VERSION_PATCH 0
     #endif
 #endif  // D_ENV_PDF_POPPLER_VERSION_PATCH
 
 #ifndef D_ENV_PDF_POPPLER_VERSION_STRING
     #if defined(POPPLER_VERSION)
+        // D_ENV_PDF_POPPLER_VERSION_STRING
+        //   constant: Poppler's version, as a string, or "unknown".
         #define D_ENV_PDF_POPPLER_VERSION_STRING POPPLER_VERSION
     #else
+        // D_ENV_PDF_POPPLER_VERSION_STRING
+        //   constant: Poppler's version, as a string, or "unknown".
         #define D_ENV_PDF_POPPLER_VERSION_STRING "unknown"
     #endif
 #endif  // D_ENV_PDF_POPPLER_VERSION_STRING
@@ -496,8 +578,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_MUPDF_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_MUPDF_NAME    "MuPDF"
+// D_ENV_PDF_MUPDF_VENDOR
+//   constant: who makes MuPDF, as a string.
 #define D_ENV_PDF_MUPDF_VENDOR  "Artifex Software"
+// D_ENV_PDF_MUPDF_LICENSE
+//   constant: MuPDF's licence, as a string.
 #define D_ENV_PDF_MUPDF_LICENSE "AGPL-3.0 / commercial"
+// D_ENV_PDF_MUPDF_HEADER
+//   constant: MuPDF's header, as a string.
 #define D_ENV_PDF_MUPDF_HEADER  "mupdf/fitz.h"
 
 // 3.2.3
@@ -509,15 +597,23 @@ TABLE OF CONTENTS
     #define D_ENV_PDF_MUPDF_VERSION_MAJOR 0
 #endif  // D_ENV_PDF_MUPDF_VERSION_MAJOR
 #ifndef D_ENV_PDF_MUPDF_VERSION_MINOR
+    // D_ENV_PDF_MUPDF_VERSION_MINOR
+    //   constant: MuPDF's minor version, or 0.
     #define D_ENV_PDF_MUPDF_VERSION_MINOR 0
 #endif  // D_ENV_PDF_MUPDF_VERSION_MINOR
 #ifndef D_ENV_PDF_MUPDF_VERSION_PATCH
+    // D_ENV_PDF_MUPDF_VERSION_PATCH
+    //   constant: MuPDF's patch version, or 0.
     #define D_ENV_PDF_MUPDF_VERSION_PATCH 0
 #endif  // D_ENV_PDF_MUPDF_VERSION_PATCH
 #ifndef D_ENV_PDF_MUPDF_VERSION_STRING
     #if defined(FZ_VERSION)
+        // D_ENV_PDF_MUPDF_VERSION_STRING
+        //   constant: MuPDF's version, as a string, or "unknown".
         #define D_ENV_PDF_MUPDF_VERSION_STRING FZ_VERSION
     #else
+        // D_ENV_PDF_MUPDF_VERSION_STRING
+        //   constant: MuPDF's version, as a string, or "unknown".
         #define D_ENV_PDF_MUPDF_VERSION_STRING "unknown"
     #endif
 #endif  // D_ENV_PDF_MUPDF_VERSION_STRING
@@ -544,8 +640,14 @@ TABLE OF CONTENTS
 //   constant: D_ENV_PDF_PDFIUM_NAME, _VENDOR, _LICENSE, and _HEADER: the
 // library's name, vendor, license, and probed header, as strings.
 #define D_ENV_PDF_PDFIUM_NAME    "PDFium"
+// D_ENV_PDF_PDFIUM_VENDOR
+//   constant: who makes PDFium, as a string.
 #define D_ENV_PDF_PDFIUM_VENDOR  "Google / Foxit"
+// D_ENV_PDF_PDFIUM_LICENSE
+//   constant: PDFium's licence, as a string.
 #define D_ENV_PDF_PDFIUM_LICENSE "BSD-3-Clause / Apache-2.0"
+// D_ENV_PDF_PDFIUM_HEADER
+//   constant: PDFium's header, as a string.
 #define D_ENV_PDF_PDFIUM_HEADER  "fpdfview.h"
 
 // 3.3.3
@@ -556,12 +658,18 @@ TABLE OF CONTENTS
     #define D_ENV_PDF_PDFIUM_VERSION_MAJOR 0
 #endif  // D_ENV_PDF_PDFIUM_VERSION_MAJOR
 #ifndef D_ENV_PDF_PDFIUM_VERSION_MINOR
+    // D_ENV_PDF_PDFIUM_VERSION_MINOR
+    //   constant: PDFium's minor version, or 0.
     #define D_ENV_PDF_PDFIUM_VERSION_MINOR 0
 #endif  // D_ENV_PDF_PDFIUM_VERSION_MINOR
 #ifndef D_ENV_PDF_PDFIUM_VERSION_PATCH
+    // D_ENV_PDF_PDFIUM_VERSION_PATCH
+    //   constant: PDFium's patch version, or 0.
     #define D_ENV_PDF_PDFIUM_VERSION_PATCH 0
 #endif  // D_ENV_PDF_PDFIUM_VERSION_PATCH
 #ifndef D_ENV_PDF_PDFIUM_VERSION_STRING
+    // D_ENV_PDF_PDFIUM_VERSION_STRING
+    //   constant: PDFium's version, as a string, or "unknown".
     #define D_ENV_PDF_PDFIUM_VERSION_STRING "unknown"
 #endif  // D_ENV_PDF_PDFIUM_VERSION_STRING
 
@@ -676,19 +784,41 @@ TABLE OF CONTENTS
 #ifndef D_ENV_PDF_PREFERRED_BACKEND
     #if D_ENV_PDF_HAS_LIBHARU
         #define D_ENV_PDF_PREFERRED_BACKEND      D_ENV_PDF_BACKEND_LIBHARU
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME
+        //   constant: the preferred PDF back end's name, as a string.
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME D_ENV_PDF_LIBHARU_NAME
     #elif D_ENV_PDF_HAS_PDFHUMMUS
+        // D_ENV_PDF_PREFERRED_BACKEND
+        //   hint: a suggested generation backend, with
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME naming it, given what is installed.
         #define D_ENV_PDF_PREFERRED_BACKEND      D_ENV_PDF_BACKEND_PDFHUMMUS
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME
+        //   constant: the preferred PDF back end's name, as a string.
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME D_ENV_PDF_PDFHUMMUS_NAME
     #elif D_ENV_PDF_HAS_PODOFO
+        // D_ENV_PDF_PREFERRED_BACKEND
+        //   hint: a suggested generation backend, with
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME naming it, given what is installed.
         #define D_ENV_PDF_PREFERRED_BACKEND      D_ENV_PDF_BACKEND_PODOFO
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME
+        //   constant: the preferred PDF back end's name, as a string.
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME D_ENV_PDF_PODOFO_NAME
     #elif ( (D_ENV_PDF_HAS_CAIRO_PDF) &&                                       \
             (D_ENV_PDF_CAIRO_PDF_BACKEND_ENABLED) )
+        // D_ENV_PDF_PREFERRED_BACKEND
+        //   hint: a suggested generation backend, with
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME naming it, given what is installed.
         #define D_ENV_PDF_PREFERRED_BACKEND      D_ENV_PDF_BACKEND_CAIRO
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME
+        //   constant: the preferred PDF back end's name, as a string.
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME D_ENV_PDF_CAIRO_PDF_NAME
     #else
+        // D_ENV_PDF_PREFERRED_BACKEND
+        //   hint: a suggested generation backend, with
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME naming it, given what is installed.
         #define D_ENV_PDF_PREFERRED_BACKEND      D_ENV_PDF_BACKEND_NONE
+        // D_ENV_PDF_PREFERRED_BACKEND_NAME
+        //   constant: the preferred PDF back end's name, as a string.
         #define D_ENV_PDF_PREFERRED_BACKEND_NAME "djinterp builtin"
     #endif
 #endif  // D_ENV_PDF_PREFERRED_BACKEND

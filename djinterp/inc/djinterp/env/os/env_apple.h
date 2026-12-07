@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/env/os/env_apple.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -242,6 +242,11 @@ TABLE OF CONTENTS
         #define D_INTERNAL_ENV_APPLE_VISION 0
     #endif
 #else
+    // D_INTERNAL_ENV_APPLE_VISION
+    //   macro: 1 when the target is visionOS, by Xcode 15's TARGET_OS_VISION or
+    // by the compiler itself: clang's own TARGET_OS_* values, which an SDK's
+    // <TargetConditionals.h> defers to, have no visionOS before clang 19, and
+    // there only __is_target_os(xros) says it (decision 43 of the register).
     #define D_INTERNAL_ENV_APPLE_VISION 0
 #endif
 
@@ -469,24 +474,55 @@ TABLE OF CONTENTS
     #ifdef __MAC_OS_X_VERSION_MIN_REQUIRED
         #define D_ENV_MACOS_DEPLOY_TARGET                                      \
             __MAC_OS_X_VERSION_MIN_REQUIRED
+        // D_ENV_MACOS_DEPLOY_DETECTED
+        //   feature: 1 if the macOS deployment target is known, 0 otherwise.
         #define D_ENV_MACOS_DEPLOY_DETECTED 1
     #else
+        // D_ENV_MACOS_DEPLOY_TARGET
+        //   constant: the deployment target and SDK version, from
+        // <Availability.h>'s __MAC_OS_X_VERSION_MIN_REQUIRED and
+        // __MAC_OS_X_VERSION_MAX_ALLOWED, with D_ENV_MACOS_DEPLOY_DETECTED and
+        // D_ENV_MACOS_SDK_DETECTED set to 1 when each is found.
         #define D_ENV_MACOS_DEPLOY_TARGET   0
+        // D_ENV_MACOS_DEPLOY_DETECTED
+        //   feature: 1 if the macOS deployment target is known, 0 otherwise.
         #define D_ENV_MACOS_DEPLOY_DETECTED 0
     #endif  // __MAC_OS_X_VERSION_MIN_REQUIRED
 
     #ifdef __MAC_OS_X_VERSION_MAX_ALLOWED
+        // D_ENV_MACOS_SDK_VERSION
+        //   constant: the macOS SDK's version, __MAC_OS_X_VERSION_MAX_ALLOWED,
+        // or 0 where it is not known.
         #define D_ENV_MACOS_SDK_VERSION                                        \
             __MAC_OS_X_VERSION_MAX_ALLOWED
+        // D_ENV_MACOS_SDK_DETECTED
+        //   feature: 1 if the macOS SDK's version is known, 0 otherwise.
         #define D_ENV_MACOS_SDK_DETECTED    1
     #else
+        // D_ENV_MACOS_SDK_VERSION
+        //   constant: the macOS SDK's version, __MAC_OS_X_VERSION_MAX_ALLOWED,
+        // or 0 where it is not known.
         #define D_ENV_MACOS_SDK_VERSION     0
+        // D_ENV_MACOS_SDK_DETECTED
+        //   feature: 1 if the macOS SDK's version is known, 0 otherwise.
         #define D_ENV_MACOS_SDK_DETECTED    0
     #endif  // __MAC_OS_X_VERSION_MAX_ALLOWED
 #else
+    // D_ENV_MACOS_DEPLOY_TARGET
+    //   constant: the deployment target and SDK version, from
+    // <Availability.h>'s __MAC_OS_X_VERSION_MIN_REQUIRED and
+    // __MAC_OS_X_VERSION_MAX_ALLOWED, with D_ENV_MACOS_DEPLOY_DETECTED and
+    // D_ENV_MACOS_SDK_DETECTED set to 1 when each is found.
     #define D_ENV_MACOS_DEPLOY_TARGET       0
+    // D_ENV_MACOS_DEPLOY_DETECTED
+    //   feature: 1 if the macOS deployment target is known, 0 otherwise.
     #define D_ENV_MACOS_DEPLOY_DETECTED     0
+    // D_ENV_MACOS_SDK_VERSION
+    //   constant: the macOS SDK's version, __MAC_OS_X_VERSION_MAX_ALLOWED, or 0
+    // where it is not known.
     #define D_ENV_MACOS_SDK_VERSION         0
+    // D_ENV_MACOS_SDK_DETECTED
+    //   feature: 1 if the macOS SDK's version is known, 0 otherwise.
     #define D_ENV_MACOS_SDK_DETECTED        0
 #endif
 
@@ -1304,9 +1340,15 @@ TABLE OF CONTENTS
 //   feature: strlcpy/strlcat are available on all Apple platforms.
 #if D_ENV_APPLE_IS_APPLE
     #define D_ENV_APPLE_HAS_STRLCPY     1
+    // D_ENV_APPLE_HAS_STRLCAT
+    //   feature: 1 if the C library has strlcat, 0 otherwise.
     #define D_ENV_APPLE_HAS_STRLCAT     1
 #else
+    // D_ENV_APPLE_HAS_STRLCPY
+    //   feature: strlcpy/strlcat are available on all Apple platforms.
     #define D_ENV_APPLE_HAS_STRLCPY     0
+    // D_ENV_APPLE_HAS_STRLCAT
+    //   feature: 1 if the C library has strlcat, 0 otherwise.
     #define D_ENV_APPLE_HAS_STRLCAT     0
 #endif
 

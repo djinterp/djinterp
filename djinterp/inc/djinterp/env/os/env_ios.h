@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/env/os/env_ios.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -250,24 +250,53 @@ TABLE OF CONTENTS
     #ifdef __IPHONE_OS_VERSION_MIN_REQUIRED
         #define D_ENV_IOS_DEPLOY_TARGET                                        \
             __IPHONE_OS_VERSION_MIN_REQUIRED
+        // D_ENV_IOS_DEPLOY_DETECTED
+        //   feature: 1 if the iOS deployment target is known, 0 otherwise.
         #define D_ENV_IOS_DEPLOY_DETECTED   1
     #else
+        // D_ENV_IOS_DEPLOY_TARGET
+        //   constant: __IPHONE_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+        // D_ENV_IOS_DEPLOY_DETECTED and D_ENV_IOS_SDK_DETECTED set to 1 when
+        // each is known;
         #define D_ENV_IOS_DEPLOY_TARGET     0
+        // D_ENV_IOS_DEPLOY_DETECTED
+        //   feature: 1 if the iOS deployment target is known, 0 otherwise.
         #define D_ENV_IOS_DEPLOY_DETECTED   0
     #endif  // __IPHONE_OS_VERSION_MIN_REQUIRED
 
     #ifdef __IPHONE_OS_VERSION_MAX_ALLOWED
+        // D_ENV_IOS_SDK_VERSION
+        //   constant: the iOS SDK's version, __IPHONE_OS_VERSION_MAX_ALLOWED,
+        // or 0 where it is not known.
         #define D_ENV_IOS_SDK_VERSION                                          \
             __IPHONE_OS_VERSION_MAX_ALLOWED
+        // D_ENV_IOS_SDK_DETECTED
+        //   feature: 1 if the iOS SDK's version is known, 0 otherwise.
         #define D_ENV_IOS_SDK_DETECTED      1
     #else
+        // D_ENV_IOS_SDK_VERSION
+        //   constant: the iOS SDK's version, __IPHONE_OS_VERSION_MAX_ALLOWED,
+        // or 0 where it is not known.
         #define D_ENV_IOS_SDK_VERSION       0
+        // D_ENV_IOS_SDK_DETECTED
+        //   feature: 1 if the iOS SDK's version is known, 0 otherwise.
         #define D_ENV_IOS_SDK_DETECTED      0
     #endif  // __IPHONE_OS_VERSION_MAX_ALLOWED
 #else
+    // D_ENV_IOS_DEPLOY_TARGET
+    //   constant: __IPHONE_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+    // D_ENV_IOS_DEPLOY_DETECTED and D_ENV_IOS_SDK_DETECTED set to 1 when each
+    // is known;
     #define D_ENV_IOS_DEPLOY_TARGET         0
+    // D_ENV_IOS_DEPLOY_DETECTED
+    //   feature: 1 if the iOS deployment target is known, 0 otherwise.
     #define D_ENV_IOS_DEPLOY_DETECTED       0
+    // D_ENV_IOS_SDK_VERSION
+    //   constant: the iOS SDK's version, __IPHONE_OS_VERSION_MAX_ALLOWED, or 0
+    // where it is not known.
     #define D_ENV_IOS_SDK_VERSION           0
+    // D_ENV_IOS_SDK_DETECTED
+    //   feature: 1 if the iOS SDK's version is known, 0 otherwise.
     #define D_ENV_IOS_SDK_DETECTED          0
 #endif
 
@@ -368,24 +397,53 @@ TABLE OF CONTENTS
     #ifdef __TV_OS_VERSION_MIN_REQUIRED
         #define D_ENV_TVOS_DEPLOY_TARGET                                       \
             __TV_OS_VERSION_MIN_REQUIRED
+        // D_ENV_TVOS_DEPLOY_DETECTED
+        //   feature: 1 if the tvOS deployment target is known, 0 otherwise.
         #define D_ENV_TVOS_DEPLOY_DETECTED  1
     #else
+        // D_ENV_TVOS_DEPLOY_TARGET
+        //   constant: __TV_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+        // D_ENV_TVOS_DEPLOY_DETECTED and D_ENV_TVOS_SDK_DETECTED set to 1 when
+        // each is known;
         #define D_ENV_TVOS_DEPLOY_TARGET    0
+        // D_ENV_TVOS_DEPLOY_DETECTED
+        //   feature: 1 if the tvOS deployment target is known, 0 otherwise.
         #define D_ENV_TVOS_DEPLOY_DETECTED  0
     #endif  // __TV_OS_VERSION_MIN_REQUIRED
 
     #ifdef __TV_OS_VERSION_MAX_ALLOWED
+        // D_ENV_TVOS_SDK_VERSION
+        //   constant: the tvOS SDK's version, __TV_OS_VERSION_MAX_ALLOWED, or 0
+        // where it is not known.
         #define D_ENV_TVOS_SDK_VERSION                                         \
             __TV_OS_VERSION_MAX_ALLOWED
+        // D_ENV_TVOS_SDK_DETECTED
+        //   feature: 1 if the tvOS SDK's version is known, 0 otherwise.
         #define D_ENV_TVOS_SDK_DETECTED     1
     #else
+        // D_ENV_TVOS_SDK_VERSION
+        //   constant: the tvOS SDK's version, __TV_OS_VERSION_MAX_ALLOWED, or 0
+        // where it is not known.
         #define D_ENV_TVOS_SDK_VERSION      0
+        // D_ENV_TVOS_SDK_DETECTED
+        //   feature: 1 if the tvOS SDK's version is known, 0 otherwise.
         #define D_ENV_TVOS_SDK_DETECTED     0
     #endif  // __TV_OS_VERSION_MAX_ALLOWED
 #else
+    // D_ENV_TVOS_DEPLOY_TARGET
+    //   constant: __TV_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+    // D_ENV_TVOS_DEPLOY_DETECTED and D_ENV_TVOS_SDK_DETECTED set to 1 when each
+    // is known;
     #define D_ENV_TVOS_DEPLOY_TARGET        0
+    // D_ENV_TVOS_DEPLOY_DETECTED
+    //   feature: 1 if the tvOS deployment target is known, 0 otherwise.
     #define D_ENV_TVOS_DEPLOY_DETECTED      0
+    // D_ENV_TVOS_SDK_VERSION
+    //   constant: the tvOS SDK's version, __TV_OS_VERSION_MAX_ALLOWED, or 0
+    // where it is not known.
     #define D_ENV_TVOS_SDK_VERSION          0
+    // D_ENV_TVOS_SDK_DETECTED
+    //   feature: 1 if the tvOS SDK's version is known, 0 otherwise.
     #define D_ENV_TVOS_SDK_DETECTED         0
 #endif
 
@@ -445,24 +503,53 @@ TABLE OF CONTENTS
     #ifdef __WATCH_OS_VERSION_MIN_REQUIRED
         #define D_ENV_WATCHOS_DEPLOY_TARGET                                    \
             __WATCH_OS_VERSION_MIN_REQUIRED
+        // D_ENV_WATCHOS_DEPLOY_DETECTED
+        //   feature: 1 if the watchOS deployment target is known, 0 otherwise.
         #define D_ENV_WATCHOS_DEPLOY_DETECTED 1
     #else
+        // D_ENV_WATCHOS_DEPLOY_TARGET
+        //   constant: __WATCH_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+        // D_ENV_WATCHOS_DEPLOY_DETECTED and D_ENV_WATCHOS_SDK_DETECTED set to 1
+        // when each is known;
         #define D_ENV_WATCHOS_DEPLOY_TARGET 0
+        // D_ENV_WATCHOS_DEPLOY_DETECTED
+        //   feature: 1 if the watchOS deployment target is known, 0 otherwise.
         #define D_ENV_WATCHOS_DEPLOY_DETECTED 0
     #endif  // __WATCH_OS_VERSION_MIN_REQUIRED
 
     #ifdef __WATCH_OS_VERSION_MAX_ALLOWED
+        // D_ENV_WATCHOS_SDK_VERSION
+        //   constant: the watchOS SDK's version,
+        // __WATCH_OS_VERSION_MAX_ALLOWED, or 0 where it is not known.
         #define D_ENV_WATCHOS_SDK_VERSION                                      \
             __WATCH_OS_VERSION_MAX_ALLOWED
+        // D_ENV_WATCHOS_SDK_DETECTED
+        //   feature: 1 if the watchOS SDK's version is known, 0 otherwise.
         #define D_ENV_WATCHOS_SDK_DETECTED  1
     #else
+        // D_ENV_WATCHOS_SDK_VERSION
+        //   constant: the watchOS SDK's version,
+        // __WATCH_OS_VERSION_MAX_ALLOWED, or 0 where it is not known.
         #define D_ENV_WATCHOS_SDK_VERSION   0
+        // D_ENV_WATCHOS_SDK_DETECTED
+        //   feature: 1 if the watchOS SDK's version is known, 0 otherwise.
         #define D_ENV_WATCHOS_SDK_DETECTED  0
     #endif  // __WATCH_OS_VERSION_MAX_ALLOWED
 #else
+    // D_ENV_WATCHOS_DEPLOY_TARGET
+    //   constant: __WATCH_OS_VERSION_MIN_REQUIRED and _MAX_ALLOWED, with
+    // D_ENV_WATCHOS_DEPLOY_DETECTED and D_ENV_WATCHOS_SDK_DETECTED set to 1
+    // when each is known;
     #define D_ENV_WATCHOS_DEPLOY_TARGET     0
+    // D_ENV_WATCHOS_DEPLOY_DETECTED
+    //   feature: 1 if the watchOS deployment target is known, 0 otherwise.
     #define D_ENV_WATCHOS_DEPLOY_DETECTED   0
+    // D_ENV_WATCHOS_SDK_VERSION
+    //   constant: the watchOS SDK's version, __WATCH_OS_VERSION_MAX_ALLOWED, or
+    // 0 where it is not known.
     #define D_ENV_WATCHOS_SDK_VERSION       0
+    // D_ENV_WATCHOS_SDK_DETECTED
+    //   feature: 1 if the watchOS SDK's version is known, 0 otherwise.
     #define D_ENV_WATCHOS_SDK_DETECTED      0
 #endif
 
@@ -496,13 +583,25 @@ TABLE OF CONTENTS
     #ifdef __VISION_OS_VERSION_MIN_REQUIRED
         #define D_ENV_VISOS_DEPLOY_TARGET                                      \
             __VISION_OS_VERSION_MIN_REQUIRED
+        // D_ENV_VISOS_DEPLOY_DETECTED
+        //   feature: 1 if the visionOS deployment target is known, 0 otherwise.
         #define D_ENV_VISOS_DEPLOY_DETECTED 1
     #else
+        // D_ENV_VISOS_DEPLOY_TARGET
+        //   constant: __VISION_OS_VERSION_MIN_REQUIRED, with
+        // D_ENV_VISOS_DEPLOY_DETECTED set to 1 when it is known;
         #define D_ENV_VISOS_DEPLOY_TARGET   0
+        // D_ENV_VISOS_DEPLOY_DETECTED
+        //   feature: 1 if the visionOS deployment target is known, 0 otherwise.
         #define D_ENV_VISOS_DEPLOY_DETECTED 0
     #endif  // __VISION_OS_VERSION_MIN_REQUIRED
 #else
+    // D_ENV_VISOS_DEPLOY_TARGET
+    //   constant: __VISION_OS_VERSION_MIN_REQUIRED, with
+    // D_ENV_VISOS_DEPLOY_DETECTED set to 1 when it is known;
     #define D_ENV_VISOS_DEPLOY_TARGET       0
+    // D_ENV_VISOS_DEPLOY_DETECTED
+    //   feature: 1 if the visionOS deployment target is known, 0 otherwise.
     #define D_ENV_VISOS_DEPLOY_DETECTED     0
 #endif
 

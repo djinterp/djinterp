@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/env/os/env_linux.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -454,15 +454,40 @@ TABLE OF CONTENTS
 // value is 0 and every kernel-version gate below reads as not met.
 #if defined(LINUX_VERSION_CODE)
     #define D_ENV_LINUX_KVER            LINUX_VERSION_CODE
+    // D_ENV_LINUX_KVER_MAJOR
+    //   constant: the kernel headers' major version, or 0 where it is not
+    // known.
     #define D_ENV_LINUX_KVER_MAJOR      ((LINUX_VERSION_CODE >> 16) & 0xFF)
+    // D_ENV_LINUX_KVER_MINOR
+    //   constant: the kernel headers' minor version, or 0 where it is not
+    // known.
     #define D_ENV_LINUX_KVER_MINOR      ((LINUX_VERSION_CODE >> 8) & 0xFF)
+    // D_ENV_LINUX_KVER_PATCH
+    //   constant: the kernel headers' patch level, or 0 where it is not known.
     #define D_ENV_LINUX_KVER_PATCH      (LINUX_VERSION_CODE & 0xFF)
+    // D_ENV_LINUX_KVER_DETECTED
+    //   feature: 1 if LINUX_VERSION_CODE gave the kernel headers' version, 0
+    // otherwise.
     #define D_ENV_LINUX_KVER_DETECTED   1
 #else
+    // D_ENV_LINUX_KVER
+    //   constant: LINUX_VERSION_CODE and its major, minor, and patch parts,
+    // with D_ENV_LINUX_KVER_DETECTED set to 1 when it is known.
     #define D_ENV_LINUX_KVER            0
+    // D_ENV_LINUX_KVER_MAJOR
+    //   constant: the kernel headers' major version, or 0 where it is not
+    // known.
     #define D_ENV_LINUX_KVER_MAJOR      0
+    // D_ENV_LINUX_KVER_MINOR
+    //   constant: the kernel headers' minor version, or 0 where it is not
+    // known.
     #define D_ENV_LINUX_KVER_MINOR      0
+    // D_ENV_LINUX_KVER_PATCH
+    //   constant: the kernel headers' patch level, or 0 where it is not known.
     #define D_ENV_LINUX_KVER_PATCH      0
+    // D_ENV_LINUX_KVER_DETECTED
+    //   feature: 1 if LINUX_VERSION_CODE gave the kernel headers' version, 0
+    // otherwise.
     #define D_ENV_LINUX_KVER_DETECTED   0
 #endif
 
@@ -513,11 +538,20 @@ TABLE OF CONTENTS
         #define D_ENV_LINUX_GLIBC_MINOR 0
     #endif  // __GLIBC_MINOR__
 
+    // D_ENV_LINUX_LIBC_NAME
+    //   constant: the detected C library's name, or "Unknown" when none of the
+    // above was detected.
     #define D_ENV_LINUX_LIBC_NAME       "glibc"
 
 #else
+    // D_ENV_LINUX_LIBC_GLIBC
+    //   feature: detect if the GNU C Library (glibc) is in use.
     #define D_ENV_LINUX_LIBC_GLIBC      0
+    // D_ENV_LINUX_GLIBC_MAJOR
+    //   constant: glibc major version number.
     #define D_ENV_LINUX_GLIBC_MAJOR     0
+    // D_ENV_LINUX_GLIBC_MINOR
+    //   constant: glibc minor version number.
     #define D_ENV_LINUX_GLIBC_MINOR     0
 #endif
 
@@ -541,9 +575,14 @@ TABLE OF CONTENTS
 #if D_CFG_IS_ON(D_CFG_ENV_LINUX_MUSL)
     #define D_ENV_LINUX_LIBC_MUSL       1
     #ifndef D_ENV_LINUX_LIBC_NAME
+        // D_ENV_LINUX_LIBC_NAME
+        //   constant: the detected C library's name, or "Unknown" when none of
+        // the above was detected.
         #define D_ENV_LINUX_LIBC_NAME   "musl"
     #endif  // D_ENV_LINUX_LIBC_NAME
 #else
+    // D_ENV_LINUX_LIBC_MUSL
+    //   feature: detect if musl libc is in use.
     #define D_ENV_LINUX_LIBC_MUSL       0
 #endif
 
@@ -570,31 +609,55 @@ TABLE OF CONTENTS
     #define D_ENV_LINUX_LIBC_UCLIBC     1
 
     #ifdef __UCLIBC_MAJOR__
+        // D_ENV_LINUX_UCLIBC_MAJOR
+        //   constant: uClibc's major version, or 0.
         #define D_ENV_LINUX_UCLIBC_MAJOR __UCLIBC_MAJOR__
     #else
+        // D_ENV_LINUX_UCLIBC_MAJOR
+        //   constant: uClibc's major version, or 0.
         #define D_ENV_LINUX_UCLIBC_MAJOR 0
     #endif  // __UCLIBC_MAJOR__
 
     #ifdef __UCLIBC_MINOR__
+        // D_ENV_LINUX_UCLIBC_MINOR
+        //   constant: uClibc's minor version, or 0.
         #define D_ENV_LINUX_UCLIBC_MINOR __UCLIBC_MINOR__
     #else
+        // D_ENV_LINUX_UCLIBC_MINOR
+        //   constant: uClibc's minor version, or 0.
         #define D_ENV_LINUX_UCLIBC_MINOR 0
     #endif  // __UCLIBC_MINOR__
 
     #ifdef __UCLIBC_SUBLEVEL__
+        // D_ENV_LINUX_UCLIBC_PATCH
+        //   constant: uClibc's sublevel, or 0.
         #define D_ENV_LINUX_UCLIBC_PATCH __UCLIBC_SUBLEVEL__
     #else
+        // D_ENV_LINUX_UCLIBC_PATCH
+        //   constant: uClibc's sublevel, or 0.
         #define D_ENV_LINUX_UCLIBC_PATCH 0
     #endif  // __UCLIBC_SUBLEVEL__
 
     #ifndef D_ENV_LINUX_LIBC_NAME
+        // D_ENV_LINUX_LIBC_NAME
+        //   constant: the detected C library's name, or "Unknown" when none of
+        // the above was detected.
         #define D_ENV_LINUX_LIBC_NAME   "uClibc"
     #endif  // D_ENV_LINUX_LIBC_NAME
 
 #else
+    // D_ENV_LINUX_LIBC_UCLIBC
+    //   feature: detect if uClibc / uClibc-ng is in use (embedded Linux), with
+    // D_ENV_LINUX_UCLIBC_MAJOR, _MINOR, and _PATCH giving its version.
     #define D_ENV_LINUX_LIBC_UCLIBC     0
+    // D_ENV_LINUX_UCLIBC_MAJOR
+    //   constant: uClibc's major version, or 0.
     #define D_ENV_LINUX_UCLIBC_MAJOR    0
+    // D_ENV_LINUX_UCLIBC_MINOR
+    //   constant: uClibc's minor version, or 0.
     #define D_ENV_LINUX_UCLIBC_MINOR    0
+    // D_ENV_LINUX_UCLIBC_PATCH
+    //   constant: uClibc's sublevel, or 0.
     #define D_ENV_LINUX_UCLIBC_PATCH    0
 #endif
 
@@ -607,9 +670,14 @@ TABLE OF CONTENTS
 #if defined(__BIONIC__)
     #define D_ENV_LINUX_LIBC_BIONIC     1
     #ifndef D_ENV_LINUX_LIBC_NAME
+        // D_ENV_LINUX_LIBC_NAME
+        //   constant: the detected C library's name, or "Unknown" when none of
+        // the above was detected.
         #define D_ENV_LINUX_LIBC_NAME   "Bionic"
     #endif  // D_ENV_LINUX_LIBC_NAME
 #else
+    // D_ENV_LINUX_LIBC_BIONIC
+    //   feature: detect if Bionic, Android's libc, is in use;
     #define D_ENV_LINUX_LIBC_BIONIC     0
 #endif
 
@@ -1240,6 +1308,9 @@ TABLE OF CONTENTS
         #define D_ENV_LINUX_HAS_CGROUPS_V2 0
     #endif
 #else
+    // D_ENV_LINUX_HAS_CGROUPS_V2
+    //   feature: detect if cgroups v2 (unified hierarchy) is expected to be
+    // available (kernel 4.5+, widely adopted 5.x+).
     #define D_ENV_LINUX_HAS_CGROUPS_V2  0
 #endif
 
@@ -1593,6 +1664,8 @@ TABLE OF CONTENTS
         #define D_ENV_LINUX_HAS_SANITIZERS 0
     #endif
 #else
+    // D_ENV_LINUX_HAS_SANITIZERS
+    //   feature: detect if address/thread/undefined sanitizers are active.
     #define D_ENV_LINUX_HAS_SANITIZERS  0
 #endif
 
@@ -1613,9 +1686,17 @@ TABLE OF CONTENTS
 //   feature: detect if Position Independent Executable is being built.
 #if defined(__PIE__)
     #define D_ENV_LINUX_HAS_PIE         1
+    // D_ENV_LINUX_PIE_LEVEL
+    //   constant: __PIE__, the position-independent level (1 or 2), or 0 where
+    // the build is not PIE.
     #define D_ENV_LINUX_PIE_LEVEL       __PIE__
 #else
+    // D_ENV_LINUX_HAS_PIE
+    //   feature: detect if Position Independent Executable is being built.
     #define D_ENV_LINUX_HAS_PIE         0
+    // D_ENV_LINUX_PIE_LEVEL
+    //   constant: __PIE__, the position-independent level (1 or 2), or 0 where
+    // the build is not PIE.
     #define D_ENV_LINUX_PIE_LEVEL       0
 #endif
 

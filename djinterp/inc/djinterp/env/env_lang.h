@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/env/env_lang.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -212,24 +212,56 @@ TABLE OF CONTENTS
         // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #if D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP26
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP26
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++26"
         #elif D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP23
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP23
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++23"
         #elif D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP20
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP20
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++20"
         #elif D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP17
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP17
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++17"
         #elif D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP14
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP14
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++14"
         #elif D_INTERNAL_ENV_LANG_CPLUSPLUS >= D_ENV_LANG_CPP_STANDARD_CPP11
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP11
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++11"
         #else
+            // D_ENV_LANG_CPP_STANDARD
+            //   constant: the detected C++ standard, one of the 1.2
+            // identifiers, with D_ENV_LANG_CPP_STANDARD_NAME its name.
             #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP98
+            // D_ENV_LANG_CPP_STANDARD_NAME
+            //   constant: the C++ standard in use, as a string ("C++17").
             #define D_ENV_LANG_CPP_STANDARD_NAME "C++98"
         #endif
     #endif  // __cplusplus
@@ -246,22 +278,52 @@ TABLE OF CONTENTS
         #define D_ENV_LANG_DETECTED_C
 
         #if (__STDC_VERSION__ >= D_ENV_LANG_C_STANDARD_C23)
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C23"
         #elif (__STDC_VERSION__ >= D_ENV_LANG_C_STANDARD_C17)
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C17"
         #elif (__STDC_VERSION__ >= D_ENV_LANG_C_STANDARD_C11)
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C11"
         #elif (__STDC_VERSION__ >= D_ENV_LANG_C_STANDARD_C99)
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C99"
         #elif (__STDC_VERSION__ >= D_ENV_LANG_C_STANDARD_C95)
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C95"
         #else
+            // D_ENV_LANG_C_STANDARD
+            //   constant: the C standard in use, as __STDC_VERSION__ gives it
+            // (D_ENV_LANG_C_STANDARD_*).
             #define D_ENV_LANG_C_STANDARD      __STDC_VERSION__
+            // D_ENV_LANG_C_STANDARD_NAME
+            //   constant: the C standard in use, as a string ("C11").
             #define D_ENV_LANG_C_STANDARD_NAME "C90"
         #endif
     #elif ( (defined(_MSC_VER))     &&                                         \
@@ -279,10 +341,20 @@ TABLE OF CONTENTS
         // D_ENV_LANG_HAS_RESTRICT reports as absent here.
         #define D_ENV_LANG_C_INFERRED
 
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD      D_ENV_LANG_C_STANDARD_C99
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME "C99 (MSVC default mode)"
     #else
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD      199000L
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME "C90"
     #endif  // __STDC_VERSION__
 
@@ -295,24 +367,56 @@ TABLE OF CONTENTS
     //   the newest D_ENV_DETECTED_CPPnn defined selects the C++ standard.
     #if defined(D_ENV_DETECTED_CPP26)
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP26
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++26"
     #elif defined(D_ENV_DETECTED_CPP23)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP23
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++23"
     #elif defined(D_ENV_DETECTED_CPP20)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP20
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++20"
     #elif defined(D_ENV_DETECTED_CPP17)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP17
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++17"
     #elif defined(D_ENV_DETECTED_CPP14)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP14
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++14"
     #elif defined(D_ENV_DETECTED_CPP11)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP11
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++11"
     #elif defined(D_ENV_DETECTED_CPP98)
+        // D_ENV_LANG_CPP_STANDARD
+        //   constant: the detected C++ standard, one of the 1.2 identifiers,
+        // with D_ENV_LANG_CPP_STANDARD_NAME its name.
         #define D_ENV_LANG_CPP_STANDARD      D_ENV_LANG_CPP_STANDARD_CPP98
+        // D_ENV_LANG_CPP_STANDARD_NAME
+        //   constant: the C++ standard in use, as a string ("C++17").
         #define D_ENV_LANG_CPP_STANDARD_NAME "C++98"
     #endif  // D_ENV_DETECTED_CPP26
 
@@ -321,22 +425,46 @@ TABLE OF CONTENTS
     //   the newest D_ENV_DETECTED_Cnn defined selects the C standard.
     #if defined(D_ENV_DETECTED_C23)
         #define D_ENV_LANG_C_STANDARD        D_ENV_LANG_C_STANDARD_C23
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C23"
     #elif defined(D_ENV_DETECTED_C17)
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD        D_ENV_LANG_C_STANDARD_C17
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C17"
     #elif defined(D_ENV_DETECTED_C11)
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD        D_ENV_LANG_C_STANDARD_C11
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C11"
     #elif defined(D_ENV_DETECTED_C99)
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD        D_ENV_LANG_C_STANDARD_C99
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C99"
     #elif defined(D_ENV_DETECTED_C95)
+        // D_ENV_LANG_C_STANDARD
+        //   constant: the C standard in use, as __STDC_VERSION__ gives it
+        // (D_ENV_LANG_C_STANDARD_*).
         #define D_ENV_LANG_C_STANDARD        D_ENV_LANG_C_STANDARD_C95
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C95"
     #else
         // fallback when no manual C standard is specified
         #define D_ENV_LANG_C_STANDARD        199000L
+        // D_ENV_LANG_C_STANDARD_NAME
+        //   constant: the C standard in use, as a string ("C11").
         #define D_ENV_LANG_C_STANDARD_NAME   "C90"
     #endif
 
@@ -403,16 +531,31 @@ TABLE OF CONTENTS
     #define D_ENV_LANG_IS_CPP26_OR_HIGHER                                      \
         (D_ENV_LANG_CPP_STANDARD >= D_ENV_LANG_CPP_STANDARD_CPP26)
 #else
+    // D_ENV_LANG_USING_CPP
+    //   constant: 1 when a C++ standard was detected, 0 otherwise;
     #define D_ENV_LANG_USING_CPP 0
 
     // with no C++ standard every C++ predicate is 0, so a C build can test
     // one with #if without reading an undefined name
     #define D_ENV_LANG_IS_CPP98_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP11_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++11 or later.
     #define D_ENV_LANG_IS_CPP11_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP14_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++14 or later.
     #define D_ENV_LANG_IS_CPP14_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP17_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++17 or later.
     #define D_ENV_LANG_IS_CPP17_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP20_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++20 or later.
     #define D_ENV_LANG_IS_CPP20_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP23_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++23 or later.
     #define D_ENV_LANG_IS_CPP23_OR_HIGHER           0
+    // D_ENV_LANG_IS_CPP26_OR_HIGHER
+    //   macro: evaluates to 1 if detected C++ standard is C++26 or later, as
+    // the compilers give it before its publication (1.2.1.7).
     #define D_ENV_LANG_IS_CPP26_OR_HIGHER           0
 #endif  // D_ENV_LANG_CPP_STANDARD
 

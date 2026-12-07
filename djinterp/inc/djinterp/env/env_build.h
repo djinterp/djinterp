@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/env/env_build.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_ENV_BUILD_H
@@ -49,18 +49,30 @@
           (defined(_DEBUG)) ||                                                 \
           (!defined(NDEBUG)) )
         #define D_ENV_BUILD_DEBUG   1
+        // D_ENV_BUILD_TYPE
+        //   constant: the build's type, "Debug" or "Release".
         #define D_ENV_BUILD_TYPE    "Debug"
     #else
+        // D_ENV_BUILD_RELEASE
+        //   feature: 1 for a release build, 0 for a debug one.
         #define D_ENV_BUILD_RELEASE 1
+        // D_ENV_BUILD_TYPE
+        //   constant: the build's type, "Debug" or "Release".
         #define D_ENV_BUILD_TYPE    "Release"
     #endif
 #else
     // manual detection
     #ifdef D_ENV_DETECTED_BUILD_DEBUG
         #define D_ENV_BUILD_DEBUG   1
+        // D_ENV_BUILD_TYPE
+        //   constant: the build's type, "Debug" or "Release".
         #define D_ENV_BUILD_TYPE    "Debug"
     #elif defined(D_ENV_DETECTED_BUILD_RELEASE)
+        // D_ENV_BUILD_RELEASE
+        //   feature: 1 for a release build, 0 for a debug one.
         #define D_ENV_BUILD_RELEASE 1
+        // D_ENV_BUILD_TYPE
+        //   constant: the build's type, "Debug" or "Release".
         #define D_ENV_BUILD_TYPE    "Release"
     #endif  // D_ENV_DETECTED_BUILD_DEBUG
 #endif  // D_CFG_ENV_BUILD_ENABLED

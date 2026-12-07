@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/env/cpp/env_cpp98.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -299,6 +299,8 @@ TABLE OF CONTENTS
             #define D_ENV_CPP98_HAS_LOCALE 0
         #endif
     #else
+        // D_ENV_CPP98_HAS_LOCALE
+        //   feature: 1 if <locale> is available (C++98), 0 otherwise.
         #define D_ENV_CPP98_HAS_LOCALE 0
     #endif
 #endif  // D_ENV_CPP98_HAS_LOCALE
@@ -466,6 +468,9 @@ TABLE OF CONTENTS
             #define D_ENV_CPP98_HAS_TYPEINFO 1
         #endif
     #else
+        // D_ENV_CPP98_HAS_TYPEINFO
+        //   feature: 1 if <typeinfo> is available (C++98) and RTTI is on, 0
+        // otherwise.
         #define D_ENV_CPP98_HAS_TYPEINFO 0
     #endif
 #endif  // D_ENV_CPP98_HAS_TYPEINFO
@@ -485,6 +490,9 @@ TABLE OF CONTENTS
             #define D_ENV_CPP98_HAS_EXCEPTION 1
         #endif
     #else
+        // D_ENV_CPP98_HAS_EXCEPTION
+        //   feature: 1 if <exception> is available (C++98) and exceptions are
+        // on, 0 otherwise.
         #define D_ENV_CPP98_HAS_EXCEPTION 0
     #endif
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
@@ -504,6 +512,9 @@ TABLE OF CONTENTS
             #define D_ENV_CPP98_HAS_STDEXCEPT 1
         #endif
     #else
+        // D_ENV_CPP98_HAS_STDEXCEPT
+        //   feature: 1 if <stdexcept> is available (C++98) and exceptions are
+        // on, 0 otherwise, as for D_ENV_CPP98_HAS_EXCEPTION.
         #define D_ENV_CPP98_HAS_STDEXCEPT 0
     #endif
 #endif  // D_ENV_CPP98_HAS_STDEXCEPT

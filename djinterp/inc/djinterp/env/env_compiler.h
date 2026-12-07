@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/env/env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -138,37 +138,71 @@ TABLE OF CONTENTS
         #define D_ENV_COMPILER_CLANG 1
 
         #ifdef __apple_build_version__
+            // D_ENV_COMPILER_APPLE_CLANG
+            //   feature: 1 when the compiler is Apple's Clang.
             #define D_ENV_COMPILER_APPLE_CLANG  1
+            // D_ENV_COMPILER_NAME
+            //   constant: the compiler's short name, as a string.
             #define D_ENV_COMPILER_NAME         "Apple Clang"
+            // D_ENV_COMPILER_FULL_NAME
+            //   constant: the compiler's full name, as a string.
             #define D_ENV_COMPILER_FULL_NAME    "Apple Clang/LLVM"
         #else
+            // D_ENV_COMPILER_NAME
+            //   constant: the compiler's short name, as a string.
             #define D_ENV_COMPILER_NAME         "Clang"
+            // D_ENV_COMPILER_FULL_NAME
+            //   constant: the compiler's full name, as a string.
             #define D_ENV_COMPILER_FULL_NAME    "Clang/LLVM"
         #endif  // __apple_build_version__
 
+        // D_ENV_COMPILER_MAJOR
+        //   constant: the compiler's major version.
         #define D_ENV_COMPILER_MAJOR            __clang_major__
+        // D_ENV_COMPILER_MINOR
+        //   constant: the compiler's minor version.
         #define D_ENV_COMPILER_MINOR            __clang_minor__
+        // D_ENV_COMPILER_PATCHLEVEL
+        //   constant: the compiler's patch level.
         #define D_ENV_COMPILER_PATCHLEVEL       __clang_patchlevel__
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING   __clang_version__
 
     // 1.1.1.2
     // GCC
     #elif defined(__GNUC__)
         #define D_ENV_COMPILER_GCC 1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME             "GCC"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME        "GNU Compiler Collection"
+        // D_ENV_COMPILER_MAJOR
+        //   constant: the compiler's major version.
         #define D_ENV_COMPILER_MAJOR            __GNUC__
+        // D_ENV_COMPILER_MINOR
+        //   constant: the compiler's minor version.
         #define D_ENV_COMPILER_MINOR            __GNUC_MINOR__
 
         #ifdef __GNUC_PATCHLEVEL__
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   __GNUC_PATCHLEVEL__
         #else
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   0
         #endif  // __GNUC_PATCHLEVEL__
 
         #ifdef __VERSION__
+            // D_ENV_COMPILER_VERSION_STRING
+            //   constant: the compiler's version, as a string.
             #define D_ENV_COMPILER_VERSION_STRING __VERSION__
         #else
+            // D_ENV_COMPILER_VERSION_STRING
+            //   constant: the compiler's version, as a string.
             #define D_ENV_COMPILER_VERSION_STRING "GCC (version unknown)"
         #endif  // __VERSION__
 
@@ -176,7 +210,11 @@ TABLE OF CONTENTS
     // Microsoft Visual C++
     #elif defined(_MSC_VER)
         #define D_ENV_COMPILER_MSVC             1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME             "MSVC"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME        "Microsoft Visual C++"
 
         // version mapping for MSVC
@@ -198,8 +236,14 @@ TABLE OF CONTENTS
             #define D_ENV_COMPILER_MAJOR 9
         #endif
 
+        // D_ENV_COMPILER_MINOR
+        //   constant: the compiler's minor version.
         #define D_ENV_COMPILER_MINOR            ( (_MSC_VER % 100) / 10)
+        // D_ENV_COMPILER_PATCHLEVEL
+        //   constant: the compiler's patch level.
         #define D_ENV_COMPILER_PATCHLEVEL         (_MSC_VER % 10)
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING   "MSVC"
 
     // 1.1.1.4
@@ -208,18 +252,36 @@ TABLE OF CONTENTS
             (defined(__ICL))            ||                                     \
             (defined(__ICC)) )
         #define D_ENV_COMPILER_INTEL 1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME            "Intel C++"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME       "Intel C++ Compiler"
 
         #ifdef __INTEL_COMPILER
+            // D_ENV_COMPILER_MAJOR
+            //   constant: the compiler's major version.
             #define D_ENV_COMPILER_MAJOR        (__INTEL_COMPILER / 100)
+            // D_ENV_COMPILER_MINOR
+            //   constant: the compiler's minor version.
             #define D_ENV_COMPILER_MINOR        ((__INTEL_COMPILER % 100) / 10)
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   (__INTEL_COMPILER % 10)
         #else
+            // D_ENV_COMPILER_MAJOR
+            //   constant: the compiler's major version.
             #define D_ENV_COMPILER_MAJOR        0
+            // D_ENV_COMPILER_MINOR
+            //   constant: the compiler's minor version.
             #define D_ENV_COMPILER_MINOR        0
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   0
         #endif  // __INTEL_COMPILER
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING   "Intel C++"
 
     // 1.1.1.5
@@ -227,30 +289,60 @@ TABLE OF CONTENTS
     #elif ( (defined(__BORLANDC__)) ||                                         \
             (defined(__TURBOC__)) )
         #define D_ENV_COMPILER_BORLAND          1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME             "Borland C++"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME        "Borland C++ Compiler"
 
         #ifdef __BORLANDC__
+            // D_ENV_COMPILER_MAJOR
+            //   constant: the compiler's major version.
             #define D_ENV_COMPILER_MAJOR        (__BORLANDC__ >> 8)
+            // D_ENV_COMPILER_MINOR
+            //   constant: the compiler's minor version.
             #define D_ENV_COMPILER_MINOR        ((__BORLANDC__ & 0xFF) >> 4)
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   (__BORLANDC__ & 0x0F)
         #else
+            // D_ENV_COMPILER_MAJOR
+            //   constant: the compiler's major version.
             #define D_ENV_COMPILER_MAJOR        0
+            // D_ENV_COMPILER_MINOR
+            //   constant: the compiler's minor version.
             #define D_ENV_COMPILER_MINOR        0
+            // D_ENV_COMPILER_PATCHLEVEL
+            //   constant: the compiler's patch level.
             #define D_ENV_COMPILER_PATCHLEVEL   0
         #endif  // __BORLANDC__
 
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING   "Borland C++"
 
     // 1.1.1.6
     // Unknown compiler
     #else
         #define D_ENV_COMPILER_UNKNOWN          1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME             "unknown"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME        "unknown Compiler"
+        // D_ENV_COMPILER_MAJOR
+        //   constant: the compiler's major version.
         #define D_ENV_COMPILER_MAJOR            0
+        // D_ENV_COMPILER_MINOR
+        //   constant: the compiler's minor version.
         #define D_ENV_COMPILER_MINOR            0
+        // D_ENV_COMPILER_PATCHLEVEL
+        //   constant: the compiler's patch level.
         #define D_ENV_COMPILER_PATCHLEVEL       0
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING   "unknown"
     #endif
 #else
@@ -262,32 +354,74 @@ TABLE OF CONTENTS
     //   the first D_ENV_DETECTED_COMPILER_* defined selects the compiler.
     #ifdef D_ENV_DETECTED_COMPILER_APPLE_CLANG
         #define D_ENV_COMPILER_APPLE_CLANG 1
+        // D_ENV_COMPILER_CLANG
+        //   feature: 1 when the compiler is Clang.
         #define D_ENV_COMPILER_CLANG     1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "Apple Clang"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Apple Clang/LLVM"
     #elif defined(D_ENV_DETECTED_COMPILER_CLANG)
+        // D_ENV_COMPILER_CLANG
+        //   feature: 1 when the compiler is Clang.
         #define D_ENV_COMPILER_CLANG     1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "Clang"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Clang/LLVM"
     #elif defined(D_ENV_DETECTED_COMPILER_GCC)
+        // D_ENV_COMPILER_GCC
+        //   feature: 1 when the compiler is GCC.
         #define D_ENV_COMPILER_GCC       1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "GCC"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "GNU Compiler Collection"
     #elif defined(D_ENV_DETECTED_COMPILER_MSVC)
+        // D_ENV_COMPILER_MSVC
+        //   feature: 1 when the compiler is MSVC.
         #define D_ENV_COMPILER_MSVC      1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "MSVC"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Microsoft Visual C++"
     #elif defined(D_ENV_DETECTED_COMPILER_INTEL)
+        // D_ENV_COMPILER_INTEL
+        //   feature: 1 when the compiler is Intel's.
         #define D_ENV_COMPILER_INTEL     1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "Intel C++"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Intel C++ Compiler"
     #elif defined(D_ENV_DETECTED_COMPILER_BORLAND)
+        // D_ENV_COMPILER_BORLAND
+        //   feature: 1 when the compiler is Borland's (or Embarcadero's).
         #define D_ENV_COMPILER_BORLAND    1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "Borland C++"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Borland C++ Compiler"
     #elif defined(D_ENV_DETECTED_COMPILER_UNKNOWN)
+        // D_ENV_COMPILER_UNKNOWN
+        //   feature: 1 when the compiler is none env knows.
         #define D_ENV_COMPILER_UNKNOWN   1
+        // D_ENV_COMPILER_NAME
+        //   constant: the compiler's short name, as a string.
         #define D_ENV_COMPILER_NAME      "Unknown"
+        // D_ENV_COMPILER_FULL_NAME
+        //   constant: the compiler's full name, as a string.
         #define D_ENV_COMPILER_FULL_NAME "Unknown Compiler"
     #endif  // D_ENV_DETECTED_COMPILER_APPLE_CLANG
 
@@ -296,8 +430,14 @@ TABLE OF CONTENTS
     //   a simulated compiler reports version 0.0.0, "simulated".
     #ifndef D_ENV_COMPILER_MAJOR
         #define D_ENV_COMPILER_MAJOR          0
+        // D_ENV_COMPILER_MINOR
+        //   constant: the compiler's minor version.
         #define D_ENV_COMPILER_MINOR          0
+        // D_ENV_COMPILER_PATCHLEVEL
+        //   constant: the compiler's patch level.
         #define D_ENV_COMPILER_PATCHLEVEL     0
+        // D_ENV_COMPILER_VERSION_STRING
+        //   constant: the compiler's version, as a string.
         #define D_ENV_COMPILER_VERSION_STRING "simulated"
     #endif  // D_ENV_COMPILER_MAJOR
 #endif  // !D_CFG_ENV_COMPILER_ENABLED
@@ -387,11 +527,26 @@ TABLE OF CONTENTS
         #endif
     #elif defined(D_ENV_COMPILER_GCC)
         #if (D_ENV_COMPILER_MAJOR >= 5)
+            // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
+            //   constant: 1 when the compiler provides __builtin_add_overflow,
+            // __builtin_sub_overflow and __builtin_mul_overflow - checked
+            // arithmetic on any integer types, which GCC introduced in 5 and
+            // Clang in 3.8 - and 0 otherwise;
             #define D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS 1
         #else
+            // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
+            //   constant: 1 when the compiler provides __builtin_add_overflow,
+            // __builtin_sub_overflow and __builtin_mul_overflow - checked
+            // arithmetic on any integer types, which GCC introduced in 5 and
+            // Clang in 3.8 - and 0 otherwise;
             #define D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS 0
         #endif
     #else
+        // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
+        //   constant: 1 when the compiler provides __builtin_add_overflow,
+        // __builtin_sub_overflow and __builtin_mul_overflow - checked
+        // arithmetic on any integer types, which GCC introduced in 5 and Clang
+        // in 3.8 - and 0 otherwise;
         #define D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS 0
     #endif
 #endif  // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
@@ -408,8 +563,14 @@ TABLE OF CONTENTS
 #if D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
     #define D_ENV_COMPILER_ADD_OVERFLOW(a, b, result)                          \
         __builtin_add_overflow((a), (b), (result))
+    // D_ENV_COMPILER_SUB_OVERFLOW
+    //   macro: result = a - b; true if it overflowed. Only where
+    // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS is 1.
     #define D_ENV_COMPILER_SUB_OVERFLOW(a, b, result)                          \
         __builtin_sub_overflow((a), (b), (result))
+    // D_ENV_COMPILER_MUL_OVERFLOW
+    //   macro: result = a * b; true if it overflowed. Only where
+    // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS is 1.
     #define D_ENV_COMPILER_MUL_OVERFLOW(a, b, result)                          \
         __builtin_mul_overflow((a), (b), (result))
 #endif  // D_ENV_COMPILER_HAS_OVERFLOW_BUILTINS
@@ -560,14 +721,26 @@ TABLE OF CONTENTS
 #elif ( (defined(__GNUC__))                                    &&              \
         ( (!defined(__cplusplus)) || (__GNUC__ >= 13) )        &&              \
         ( (__GNUC__ > 4) || ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 6)) ) )
+    // D_INTERNAL_ENV_PP_VARIADIC_QUIET_PUSHES
+    //   constant: 1 when D_ENV_PP_VARIADIC_QUIET_BEGIN pushes a diagnostic
+    // state that _END pops.
     #define D_INTERNAL_ENV_PP_VARIADIC_QUIET_PUSHES 1
+    // D_ENV_PP_VARIADIC_QUIET_BEGIN
+    //   macro: silences the variadic-macro warning on the definitions that
+    // follow, to D_ENV_PP_VARIADIC_QUIET_END.
     #define D_ENV_PP_VARIADIC_QUIET_BEGIN                                      \
         _Pragma("GCC diagnostic push")                                         \
         _Pragma("GCC diagnostic ignored \"-Wvariadic-macros\"")
 #elif defined(__GNUC__)
+    // D_ENV_PP_VARIADIC_QUIET_BEGIN
+    //   macro: silences the variadic-macro warning on the definitions that
+    // follow, to D_ENV_PP_VARIADIC_QUIET_END.
     #define D_ENV_PP_VARIADIC_QUIET_BEGIN                                      \
         _Pragma("GCC system_header")
 #else
+    // D_ENV_PP_VARIADIC_QUIET_BEGIN
+    //   macro: silences the variadic-macro warning on the definitions that
+    // follow, to D_ENV_PP_VARIADIC_QUIET_END.
     #define D_ENV_PP_VARIADIC_QUIET_BEGIN
 #endif
 
@@ -632,15 +805,32 @@ TABLE OF CONTENTS
         //   macro (internal): the probe's argument-selection machinery.
         D_ENV_PP_VARIADIC_QUIET_BEGIN
         #define D_INTERNAL_ENV_VA_OPT_EXPAND(x) x
+        // D_INTERNAL_ENV_VA_OPT_THIRD_ARG_
+        //   macro: the third of its arguments.
         #define D_INTERNAL_ENV_VA_OPT_THIRD_ARG_(a, b, c, ...) c
+        // D_INTERNAL_ENV_VA_OPT_THIRD_ARG
+        //   macro: the third of its arguments, expanded first.
         #define D_INTERNAL_ENV_VA_OPT_THIRD_ARG(...)                           \
             D_INTERNAL_ENV_VA_OPT_EXPAND(                                      \
                 D_INTERNAL_ENV_VA_OPT_THIRD_ARG_(__VA_ARGS__))
+        // D_INTERNAL_ENV_VA_OPT_PROBE
+        //   macro: 1 if the preprocessor expands __VA_OPT__, 0 otherwise; read
+        // once, by D_ENV_PP_HAS_VA_OPT.
         #define D_INTERNAL_ENV_VA_OPT_PROBE(...)                               \
             D_INTERNAL_ENV_VA_OPT_THIRD_ARG(~ __VA_OPT__(,) ~, 1, 0, ~)
         #if D_INTERNAL_ENV_VA_OPT_PROBE(~)
+            // D_ENV_PP_HAS_VA_OPT
+            //   constant: 1 when __VA_OPT__ is available, 0 otherwise, decided
+            // in order: - without variadic macros
+            // (D_ENV_PP_HAS_VARIADIC_MACROS) there is no __VA_OPT__, and no
+            // probe, which would itself be variadic.
             #define D_ENV_PP_HAS_VA_OPT 1
         #else
+            // D_ENV_PP_HAS_VA_OPT
+            //   constant: 1 when __VA_OPT__ is available, 0 otherwise, decided
+            // in order: - without variadic macros
+            // (D_ENV_PP_HAS_VARIADIC_MACROS) there is no __VA_OPT__, and no
+            // probe, which would itself be variadic.
             #define D_ENV_PP_HAS_VA_OPT 0
         #endif
         D_ENV_PP_VARIADIC_QUIET_END
@@ -758,21 +948,60 @@ TABLE OF CONTENTS
 // _STRING_LENGTH: the 3.1 limits of the detected language standard.
 #ifdef D_ENV_LANG_CPP_STANDARD
     #define D_ENV_PP_MIN_MACRO_ARGS     D_ENV_PP_LIMIT_CPP_MACRO_ARGS
+    // D_ENV_PP_MIN_NESTING_DEPTH
+    //   constant: the #if and #include nesting the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_NESTING_DEPTH  D_ENV_PP_LIMIT_CPP_NESTING_DEPTH
+    // D_ENV_PP_MIN_MACRO_IDS
+    //   constant: the macros defined at once the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_MACRO_IDS      D_ENV_PP_LIMIT_CPP_MACRO_IDS
+    // D_ENV_PP_MIN_PARAMS
+    //   constant: the parameters to a function the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_PARAMS         D_ENV_PP_LIMIT_CPP_PARAMS
+    // D_ENV_PP_MIN_STRING_LENGTH
+    //   constant: the string literal length the language's standard guarantees.
     #define D_ENV_PP_MIN_STRING_LENGTH  D_ENV_PP_LIMIT_CPP_STRING_LENGTH
 #elif D_ENV_LANG_IS_C99_OR_HIGHER
+    // D_ENV_PP_MIN_MACRO_ARGS
+    //   constant: the arguments to a macro call the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_MACRO_ARGS     D_ENV_PP_LIMIT_C99_MACRO_ARGS
+    // D_ENV_PP_MIN_NESTING_DEPTH
+    //   constant: the #if and #include nesting the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_NESTING_DEPTH  D_ENV_PP_LIMIT_C99_NESTING_DEPTH
+    // D_ENV_PP_MIN_MACRO_IDS
+    //   constant: the macros defined at once the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_MACRO_IDS      D_ENV_PP_LIMIT_C99_MACRO_IDS
+    // D_ENV_PP_MIN_PARAMS
+    //   constant: the parameters to a function the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_PARAMS         D_ENV_PP_LIMIT_C99_PARAMS
+    // D_ENV_PP_MIN_STRING_LENGTH
+    //   constant: the string literal length the language's standard guarantees.
     #define D_ENV_PP_MIN_STRING_LENGTH  D_ENV_PP_LIMIT_C99_STRING_LENGTH
 #else
+    // D_ENV_PP_MIN_MACRO_ARGS
+    //   constant: the arguments to a macro call the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_MACRO_ARGS     D_ENV_PP_LIMIT_C89_MACRO_ARGS
+    // D_ENV_PP_MIN_NESTING_DEPTH
+    //   constant: the #if and #include nesting the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_NESTING_DEPTH  D_ENV_PP_LIMIT_C89_NESTING_DEPTH
+    // D_ENV_PP_MIN_MACRO_IDS
+    //   constant: the macros defined at once the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_MACRO_IDS      D_ENV_PP_LIMIT_C89_MACRO_IDS
+    // D_ENV_PP_MIN_PARAMS
+    //   constant: the parameters to a function the language's standard
+    // guarantees.
     #define D_ENV_PP_MIN_PARAMS         D_ENV_PP_LIMIT_C89_PARAMS
+    // D_ENV_PP_MIN_STRING_LENGTH
+    //   constant: the string literal length the language's standard guarantees.
     #define D_ENV_PP_MIN_STRING_LENGTH  D_ENV_PP_LIMIT_C89_STRING_LENGTH
 #endif  // D_ENV_LANG_CPP_STANDARD
 
@@ -791,9 +1020,19 @@ TABLE OF CONTENTS
     // GCC: No hard-coded limit; memory-constrained
     // tested to reliably handle 10000+ arguments
     #define D_ENV_PP_MAX_MACRO_ARGS         10000
+    // D_ENV_PP_MAX_NESTING_DEPTH
+    //   constant: the deepest #if and #include nesting this compiler takes.
     #define D_ENV_PP_MAX_NESTING_DEPTH      200
+    // D_ENV_PP_MAX_MACRO_IDS
+    //   constant: the most macros this compiler may define at once; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_MACRO_IDS          0       // 0: no hard limit
+    // D_ENV_PP_MAX_STRING_LENGTH
+    //   constant: the longest string literal this compiler takes; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_STRING_LENGTH      0       // 0: no hard limit
+    // D_ENV_PP_LIMIT_SOURCE
+    //   constant: where the preprocessor limits come from, as a string.
     #define D_ENV_PP_LIMIT_SOURCE           "GCC (practical)"
 
 #elif defined(D_ENV_COMPILER_CLANG)
@@ -801,18 +1040,38 @@ TABLE OF CONTENTS
     // default macro recursion depth is 256, adjustable via
     // -fmacro-backtrace-limit
     #define D_ENV_PP_MAX_MACRO_ARGS         10000
+    // D_ENV_PP_MAX_NESTING_DEPTH
+    //   constant: the deepest #if and #include nesting this compiler takes.
     #define D_ENV_PP_MAX_NESTING_DEPTH      256
+    // D_ENV_PP_MAX_MACRO_IDS
+    //   constant: the most macros this compiler may define at once; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_MACRO_IDS          0       // 0: no hard limit
+    // D_ENV_PP_MAX_STRING_LENGTH
+    //   constant: the longest string literal this compiler takes; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_STRING_LENGTH      0       // 0: no hard limit
+    // D_ENV_PP_LIMIT_SOURCE
+    //   constant: where the preprocessor limits come from, as a string.
     #define D_ENV_PP_LIMIT_SOURCE           "Clang (practical)"
 
 #elif defined(D_ENV_COMPILER_MSVC)
     // MSVC: More conservative, historically stricter limits
     // /Za (strict ANSI) mode may impose additional restrictions
     #define D_ENV_PP_MAX_MACRO_ARGS         127
+    // D_ENV_PP_MAX_NESTING_DEPTH
+    //   constant: the deepest #if and #include nesting this compiler takes.
     #define D_ENV_PP_MAX_NESTING_DEPTH      256
+    // D_ENV_PP_MAX_MACRO_IDS
+    //   constant: the most macros this compiler may define at once; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_MACRO_IDS          16380
+    // D_ENV_PP_MAX_STRING_LENGTH
+    //   constant: the longest string literal this compiler takes; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_STRING_LENGTH      16380
+    // D_ENV_PP_LIMIT_SOURCE
+    //   constant: where the preprocessor limits come from, as a string.
     #define D_ENV_PP_LIMIT_SOURCE           "MSVC (documented)"
 
 #elif defined(D_ENV_COMPILER_INTEL)
@@ -820,32 +1079,75 @@ TABLE OF CONTENTS
     // MSVC behavior on Windows
     #if defined(D_ENV_PLATFORM_WINDOWS)
         #define D_ENV_PP_MAX_MACRO_ARGS     127
+        // D_ENV_PP_MAX_NESTING_DEPTH
+        //   constant: the deepest #if and #include nesting this compiler takes.
         #define D_ENV_PP_MAX_NESTING_DEPTH  256
+        // D_ENV_PP_MAX_MACRO_IDS
+        //   constant: the most macros this compiler may define at once; 0, no
+        // hard limit.
         #define D_ENV_PP_MAX_MACRO_IDS      16380
+        // D_ENV_PP_MAX_STRING_LENGTH
+        //   constant: the longest string literal this compiler takes; 0, no
+        // hard limit.
         #define D_ENV_PP_MAX_STRING_LENGTH  16380
+        // D_ENV_PP_LIMIT_SOURCE
+        //   constant: where the preprocessor limits come from, as a string.
         #define D_ENV_PP_LIMIT_SOURCE       "Intel (Windows/MSVC-compat)"
     #else
+        // D_ENV_PP_MAX_MACRO_ARGS
+        //   constant: the most arguments a macro call may take with this
+        // compiler.
         #define D_ENV_PP_MAX_MACRO_ARGS     10000
+        // D_ENV_PP_MAX_NESTING_DEPTH
+        //   constant: the deepest #if and #include nesting this compiler takes.
         #define D_ENV_PP_MAX_NESTING_DEPTH  200
+        // D_ENV_PP_MAX_MACRO_IDS
+        //   constant: the most macros this compiler may define at once; 0, no
+        // hard limit.
         #define D_ENV_PP_MAX_MACRO_IDS      0
+        // D_ENV_PP_MAX_STRING_LENGTH
+        //   constant: the longest string literal this compiler takes; 0, no
+        // hard limit.
         #define D_ENV_PP_MAX_STRING_LENGTH  0
+        // D_ENV_PP_LIMIT_SOURCE
+        //   constant: where the preprocessor limits come from, as a string.
         #define D_ENV_PP_LIMIT_SOURCE       "Intel (Linux/GCC-compat)"
     #endif
 
 #elif defined(D_ENV_COMPILER_BORLAND)
     // Borland/Turbo C++: Legacy compiler with stricter limits
     #define D_ENV_PP_MAX_MACRO_ARGS         32
+    // D_ENV_PP_MAX_NESTING_DEPTH
+    //   constant: the deepest #if and #include nesting this compiler takes.
     #define D_ENV_PP_MAX_NESTING_DEPTH      32
+    // D_ENV_PP_MAX_MACRO_IDS
+    //   constant: the most macros this compiler may define at once; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_MACRO_IDS          1024
+    // D_ENV_PP_MAX_STRING_LENGTH
+    //   constant: the longest string literal this compiler takes; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_STRING_LENGTH      4096
+    // D_ENV_PP_LIMIT_SOURCE
+    //   constant: where the preprocessor limits come from, as a string.
     #define D_ENV_PP_LIMIT_SOURCE           "Borland (estimated)"
 
 #else
     // unknown compiler: fall back to standard minimums
     #define D_ENV_PP_MAX_MACRO_ARGS         D_ENV_PP_MIN_MACRO_ARGS
+    // D_ENV_PP_MAX_NESTING_DEPTH
+    //   constant: the deepest #if and #include nesting this compiler takes.
     #define D_ENV_PP_MAX_NESTING_DEPTH      D_ENV_PP_MIN_NESTING_DEPTH
+    // D_ENV_PP_MAX_MACRO_IDS
+    //   constant: the most macros this compiler may define at once; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_MACRO_IDS          D_ENV_PP_MIN_MACRO_IDS
+    // D_ENV_PP_MAX_STRING_LENGTH
+    //   constant: the longest string literal this compiler takes; 0, no hard
+    // limit.
     #define D_ENV_PP_MAX_STRING_LENGTH      D_ENV_PP_MIN_STRING_LENGTH
+    // D_ENV_PP_LIMIT_SOURCE
+    //   constant: where the preprocessor limits come from, as a string.
     #define D_ENV_PP_LIMIT_SOURCE           "Unknown (standard minimum)"
 
 #endif

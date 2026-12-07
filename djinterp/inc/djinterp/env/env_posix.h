@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/env/env_posix.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -268,39 +268,101 @@ TABLE OF CONTENTS
         #ifdef _POSIX_VERSION
             #if (_POSIX_VERSION >= D_ENV_POSIX_VERSION_2024)
                 #define D_ENV_POSIX_2024        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2024"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_2017)
+                // D_ENV_POSIX_2017
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-2017's.
                 #define D_ENV_POSIX_2017        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2017"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_2008)
+                // D_ENV_POSIX_2008
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-2008's.
                 #define D_ENV_POSIX_2008        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2008"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_2001)
+                // D_ENV_POSIX_2001
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-2001's.
                 #define D_ENV_POSIX_2001        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2001"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_1996)
+                // D_ENV_POSIX_1996
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1996's.
                 #define D_ENV_POSIX_1996        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1c-1995"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_1993)
+                // D_ENV_POSIX_1993
+                //   feature: 1 when _POSIX_VERSION is POSIX.1b-1993's.
                 #define D_ENV_POSIX_1993        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1b-1993"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_1990)
+                // D_ENV_POSIX_1990
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1990's.
                 #define D_ENV_POSIX_1990        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-1990"
             #elif (_POSIX_VERSION >= D_ENV_POSIX_VERSION_1988)
+                // D_ENV_POSIX_1988
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1988's.
                 #define D_ENV_POSIX_1988        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-1988"
             #else
+                // D_ENV_POSIX_UNKNOWN
+                //   feature: 1 when the system is POSIX, its version older than
+                // any env names.
                 #define D_ENV_POSIX_UNKNOWN     1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     _POSIX_VERSION
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX (Unknown)"
             #endif
 
@@ -308,31 +370,79 @@ TABLE OF CONTENTS
         #elif defined(_POSIX_C_SOURCE)
             #if (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_200809L)
                 #define D_ENV_POSIX_2008        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2008
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2008"
             #elif (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_200112L)
+                // D_ENV_POSIX_2001
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-2001's.
                 #define D_ENV_POSIX_2001        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2001
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-2001"
             #elif (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_199506L)
+                // D_ENV_POSIX_1996
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1996's.
                 #define D_ENV_POSIX_1996        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1996
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1c-1995"
             #elif (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_199309L)
+                // D_ENV_POSIX_1993
+                //   feature: 1 when _POSIX_VERSION is POSIX.1b-1993's.
                 #define D_ENV_POSIX_1993        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1993
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1b-1993"
             #elif (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_2)
+                // D_ENV_POSIX_1990
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1990's.
                 #define D_ENV_POSIX_1990        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1990
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-1990"
             #elif (_POSIX_C_SOURCE >= D_ENV_POSIX_C_SOURCE_1)
+                // D_ENV_POSIX_1988
+                //   feature: 1 when _POSIX_VERSION is POSIX.1-1988's.
                 #define D_ENV_POSIX_1988        1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1988
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX.1-1988"
             #else
+                // D_ENV_POSIX_UNKNOWN
+                //   feature: 1 when the system is POSIX, its version older than
+                // any env names.
                 #define D_ENV_POSIX_UNKNOWN     1
+                // D_ENV_POSIX_VERSION
+                //   constant: the POSIX version, as _POSIX_VERSION gives it, or
+                // 0L.
                 #define D_ENV_POSIX_VERSION     0L
+                // D_ENV_POSIX_NAME
+                //   constant: the POSIX version, as a string.
                 #define D_ENV_POSIX_NAME        "POSIX (Minimal)"
             #endif
 
@@ -347,13 +457,21 @@ TABLE OF CONTENTS
                 (defined(__NetBSD__))  ||                                      \
                 (defined(__sun)) )
             #define D_ENV_POSIX_LIKELY      1
+            // D_ENV_POSIX_VERSION
+            //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
             #define D_ENV_POSIX_VERSION     0L
+            // D_ENV_POSIX_NAME
+            //   constant: the POSIX version, as a string.
             #define D_ENV_POSIX_NAME        "POSIX (Likely)"
 
         // no POSIX detected
         #else
             #define D_ENV_POSIX_NONE        1
+            // D_ENV_POSIX_VERSION
+            //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
             #define D_ENV_POSIX_VERSION     0L
+            // D_ENV_POSIX_NAME
+            //   constant: the POSIX version, as a string.
             #define D_ENV_POSIX_NAME        "None"
         #endif  // _POSIX_VERSION
     #endif  // D_ENV_POSIX_VERSION
@@ -367,32 +485,80 @@ TABLE OF CONTENTS
         #ifdef _XOPEN_VERSION
             #if (_XOPEN_VERSION >= D_ENV_POSIX_XSI_VERSION_700)
                 #define D_ENV_POSIX_XSI_700     1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XSI 700"
             #elif (_XOPEN_VERSION >= D_ENV_POSIX_XSI_VERSION_600)
+                // D_ENV_POSIX_XSI_600
+                //   feature: 1 when _XOPEN_VERSION is 600 (SUSv3).
                 #define D_ENV_POSIX_XSI_600     1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XSI 600"
             #elif (_XOPEN_VERSION >= D_ENV_POSIX_XSI_VERSION_500)
+                // D_ENV_POSIX_XSI_500
+                //   feature: 1 when _XOPEN_VERSION is 500 (SUSv2).
                 #define D_ENV_POSIX_XSI_500     1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XSI 500"
             #elif (_XOPEN_VERSION >= D_ENV_POSIX_XSI_VERSION_4)
+                // D_ENV_POSIX_XSI_4
+                //   feature: 1 when _XOPEN_VERSION is XPG4's.
                 #define D_ENV_POSIX_XSI_4       1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XPG4"
             #elif (_XOPEN_VERSION >= D_ENV_POSIX_XSI_VERSION_3)
+                // D_ENV_POSIX_XSI_3
+                //   feature: 1 when _XOPEN_VERSION is XPG3's.
                 #define D_ENV_POSIX_XSI_3       1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XPG3"
             #else
+                // D_ENV_POSIX_XSI_UNKNOWN
+                //   feature: 1 when the X/Open version is older than any env
+                // names.
                 #define D_ENV_POSIX_XSI_UNKNOWN 1
+                // D_ENV_POSIX_XSI_VERSION
+                //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives
+                // it, or 0L.
                 #define D_ENV_POSIX_XSI_VERSION _XOPEN_VERSION
+                // D_ENV_POSIX_XSI_NAME
+                //   constant: the X/Open (XSI) version, as a string.
                 #define D_ENV_POSIX_XSI_NAME    "XSI (Unknown)"
             #endif
         #else
+            // D_ENV_POSIX_XSI_NONE
+            //   feature: 1 when the system has no X/Open (XSI) version.
             #define D_ENV_POSIX_XSI_NONE    1
+            // D_ENV_POSIX_XSI_VERSION
+            //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives it,
+            // or 0L.
             #define D_ENV_POSIX_XSI_VERSION 0L
+            // D_ENV_POSIX_XSI_NAME
+            //   constant: the X/Open (XSI) version, as a string.
             #define D_ENV_POSIX_XSI_NAME    "None"
         #endif  // _XOPEN_VERSION
     #endif  // D_ENV_POSIX_XSI_VERSION
@@ -478,39 +644,91 @@ TABLE OF CONTENTS
     //   the newest D_ENV_DETECTED_POSIX_<year> defined selects the version.
     #ifdef D_ENV_DETECTED_POSIX_2024
         #define D_ENV_POSIX_2024        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2024
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-2024"
     #elif defined(D_ENV_DETECTED_POSIX_2017)
+        // D_ENV_POSIX_2017
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-2017's.
         #define D_ENV_POSIX_2017        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2017
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-2017"
     #elif defined(D_ENV_DETECTED_POSIX_2008)
+        // D_ENV_POSIX_2008
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-2008's.
         #define D_ENV_POSIX_2008        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2008
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-2008"
     #elif defined(D_ENV_DETECTED_POSIX_2001)
+        // D_ENV_POSIX_2001
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-2001's.
         #define D_ENV_POSIX_2001        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_2001
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-2001"
     #elif defined(D_ENV_DETECTED_POSIX_1996)
+        // D_ENV_POSIX_1996
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-1996's.
         #define D_ENV_POSIX_1996        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1996
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1c-1995"
     #elif defined(D_ENV_DETECTED_POSIX_1993)
+        // D_ENV_POSIX_1993
+        //   feature: 1 when _POSIX_VERSION is POSIX.1b-1993's.
         #define D_ENV_POSIX_1993        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1993
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1b-1993"
     #elif defined(D_ENV_DETECTED_POSIX_1990)
+        // D_ENV_POSIX_1990
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-1990's.
         #define D_ENV_POSIX_1990        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1990
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-1990"
     #elif defined(D_ENV_DETECTED_POSIX_1988)
+        // D_ENV_POSIX_1988
+        //   feature: 1 when _POSIX_VERSION is POSIX.1-1988's.
         #define D_ENV_POSIX_1988        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     D_ENV_POSIX_VERSION_1988
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "POSIX.1-1988"
     #elif defined(D_ENV_DETECTED_POSIX_NONE)
+        // D_ENV_POSIX_NONE
+        //   feature: 1 when the system is not POSIX.
         #define D_ENV_POSIX_NONE        1
+        // D_ENV_POSIX_VERSION
+        //   constant: the POSIX version, as _POSIX_VERSION gives it, or 0L.
         #define D_ENV_POSIX_VERSION     0L
+        // D_ENV_POSIX_NAME
+        //   constant: the POSIX version, as a string.
         #define D_ENV_POSIX_NAME        "None"
     #endif  // D_ENV_DETECTED_POSIX_2024
 
@@ -519,11 +737,23 @@ TABLE OF CONTENTS
     //   defined: XSI 700; otherwise no XSI.
     #ifdef D_ENV_DETECTED_POSIX_XSI
         #define D_ENV_POSIX_XSI_700     1
+        // D_ENV_POSIX_XSI_VERSION
+        //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives it, or
+        // 0L.
         #define D_ENV_POSIX_XSI_VERSION D_ENV_POSIX_XSI_VERSION_700
+        // D_ENV_POSIX_XSI_NAME
+        //   constant: the X/Open (XSI) version, as a string.
         #define D_ENV_POSIX_XSI_NAME    "XSI 700"
     #else
+        // D_ENV_POSIX_XSI_NONE
+        //   feature: 1 when the system has no X/Open (XSI) version.
         #define D_ENV_POSIX_XSI_NONE    1
+        // D_ENV_POSIX_XSI_VERSION
+        //   constant: the X/Open (XSI) version, as _XOPEN_VERSION gives it, or
+        // 0L.
         #define D_ENV_POSIX_XSI_VERSION 0L
+        // D_ENV_POSIX_XSI_NAME
+        //   constant: the X/Open (XSI) version, as a string.
         #define D_ENV_POSIX_XSI_NAME    "None"
     #endif  // D_ENV_DETECTED_POSIX_XSI
 
@@ -538,30 +768,46 @@ TABLE OF CONTENTS
     #endif  // D_ENV_DETECTED_POSIX_THREADS
 
     #ifdef D_ENV_DETECTED_POSIX_REALTIME
+        // D_ENV_POSIX_FEATURE_REALTIME
+        //   feature: POSIX real-time extensions support detection.
         #define D_ENV_POSIX_FEATURE_REALTIME 1
     #else
+        // D_ENV_POSIX_FEATURE_REALTIME
+        //   feature: POSIX real-time extensions support detection.
         #define D_ENV_POSIX_FEATURE_REALTIME 0
     #endif  // D_ENV_DETECTED_POSIX_REALTIME
 
     #ifdef D_ENV_DETECTED_POSIX_SOCKETS
+        // D_ENV_POSIX_FEATURE_SOCKETS
+        //   feature: POSIX sockets/networking support detection.
         #define D_ENV_POSIX_FEATURE_SOCKETS 1
     #else
+        // D_ENV_POSIX_FEATURE_SOCKETS
+        //   feature: POSIX sockets/networking support detection.
         #define D_ENV_POSIX_FEATURE_SOCKETS 0
     #endif  // D_ENV_DETECTED_POSIX_SOCKETS
 
     #ifndef D_ENV_POSIX_FEATURE_SHARED_MEMORY
+        // D_ENV_POSIX_FEATURE_SHARED_MEMORY
+        //   feature: POSIX shared memory support detection.
         #define D_ENV_POSIX_FEATURE_SHARED_MEMORY 0
     #endif  // D_ENV_POSIX_FEATURE_SHARED_MEMORY
 
     #ifndef D_ENV_POSIX_FEATURE_SEMAPHORES
+        // D_ENV_POSIX_FEATURE_SEMAPHORES
+        //   feature: POSIX semaphores support detection.
         #define D_ENV_POSIX_FEATURE_SEMAPHORES 0
     #endif  // D_ENV_POSIX_FEATURE_SEMAPHORES
 
     #ifndef D_ENV_POSIX_FEATURE_MESSAGE_QUEUES
+        // D_ENV_POSIX_FEATURE_MESSAGE_QUEUES
+        //   feature: POSIX message queues support detection.
         #define D_ENV_POSIX_FEATURE_MESSAGE_QUEUES 0
     #endif  // D_ENV_POSIX_FEATURE_MESSAGE_QUEUES
 
     #ifndef D_ENV_POSIX_FEATURE_MEMORY_MAPPING
+        // D_ENV_POSIX_FEATURE_MEMORY_MAPPING
+        //   feature: POSIX memory mapping (mmap) support detection.
         #define D_ENV_POSIX_FEATURE_MEMORY_MAPPING 0
     #endif  // D_ENV_POSIX_FEATURE_MEMORY_MAPPING
 

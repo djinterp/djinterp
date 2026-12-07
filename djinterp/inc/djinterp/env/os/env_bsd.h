@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/env/os/env_bsd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -442,13 +442,26 @@ TABLE OF CONTENTS
 #if D_ENV_BSD_IS_FREEBSD
     #ifdef __FreeBSD_version
         #define D_ENV_FBSD_VER          __FreeBSD_version
+        // D_ENV_FBSD_VER_DETECTED
+        //   feature: 1 if __FreeBSD_version gave FreeBSD's version, 0
+        // otherwise.
         #define D_ENV_FBSD_VER_DETECTED 1
     #elif defined(__FreeBSD__)
         // __FreeBSD__ is the major version number
         #define D_ENV_FBSD_VER          (__FreeBSD__ * 100000)
+        // D_ENV_FBSD_VER_DETECTED
+        //   feature: 1 if __FreeBSD_version gave FreeBSD's version, 0
+        // otherwise.
         #define D_ENV_FBSD_VER_DETECTED 1
     #else
+        // D_ENV_FBSD_VER
+        //   constant: __FreeBSD_version, or the compiler's __FreeBSD__ major
+        // version scaled to match when <sys/param.h> was not included, with
+        // D_ENV_FBSD_VER_DETECTED set to 1 when either is known.
         #define D_ENV_FBSD_VER          0
+        // D_ENV_FBSD_VER_DETECTED
+        //   feature: 1 if __FreeBSD_version gave FreeBSD's version, 0
+        // otherwise.
         #define D_ENV_FBSD_VER_DETECTED 0
     #endif  // __FreeBSD_version
 
@@ -461,8 +474,16 @@ TABLE OF CONTENTS
     #endif  // __FreeBSD__
 
 #else
+    // D_ENV_FBSD_VER
+    //   constant: __FreeBSD_version, or the compiler's __FreeBSD__ major
+    // version scaled to match when <sys/param.h> was not included, with
+    // D_ENV_FBSD_VER_DETECTED set to 1 when either is known.
     #define D_ENV_FBSD_VER              0
+    // D_ENV_FBSD_VER_DETECTED
+    //   feature: 1 if __FreeBSD_version gave FreeBSD's version, 0 otherwise.
     #define D_ENV_FBSD_VER_DETECTED     0
+    // D_ENV_FBSD_MAJOR
+    //   constant: FreeBSD major version number.
     #define D_ENV_FBSD_MAJOR            0
 #endif
 
@@ -563,13 +584,25 @@ TABLE OF CONTENTS
 #if D_ENV_BSD_IS_OPENBSD
     #ifdef OpenBSD
         #define D_ENV_OBSD_VER          OpenBSD
+        // D_ENV_OBSD_VER_DETECTED
+        //   feature: 1 if OpenBSD's version macro was found, 0 otherwise.
         #define D_ENV_OBSD_VER_DETECTED 1
     #else
+        // D_ENV_OBSD_VER
+        //   constant: <sys/param.h>'s OpenBSD, with D_ENV_OBSD_VER_DETECTED set
+        // to 1 when it is known.
         #define D_ENV_OBSD_VER          0
+        // D_ENV_OBSD_VER_DETECTED
+        //   feature: 1 if OpenBSD's version macro was found, 0 otherwise.
         #define D_ENV_OBSD_VER_DETECTED 0
     #endif  // OpenBSD
 #else
+    // D_ENV_OBSD_VER
+    //   constant: <sys/param.h>'s OpenBSD, with D_ENV_OBSD_VER_DETECTED set to
+    // 1 when it is known.
     #define D_ENV_OBSD_VER              0
+    // D_ENV_OBSD_VER_DETECTED
+    //   feature: 1 if OpenBSD's version macro was found, 0 otherwise.
     #define D_ENV_OBSD_VER_DETECTED     0
 #endif
 
@@ -626,13 +659,27 @@ TABLE OF CONTENTS
 #if D_ENV_BSD_IS_NETBSD
     #ifdef __NetBSD_Version__
         #define D_ENV_NBSD_VER          __NetBSD_Version__
+        // D_ENV_NBSD_VER_DETECTED
+        //   feature: 1 if __NetBSD_Version__ gave NetBSD's version, 0
+        // otherwise.
         #define D_ENV_NBSD_VER_DETECTED 1
     #else
+        // D_ENV_NBSD_VER
+        //   constant: __NetBSD_Version__, with D_ENV_NBSD_VER_DETECTED set to 1
+        // when it is known.
         #define D_ENV_NBSD_VER          0
+        // D_ENV_NBSD_VER_DETECTED
+        //   feature: 1 if __NetBSD_Version__ gave NetBSD's version, 0
+        // otherwise.
         #define D_ENV_NBSD_VER_DETECTED 0
     #endif  // __NetBSD_Version__
 #else
+    // D_ENV_NBSD_VER
+    //   constant: __NetBSD_Version__, with D_ENV_NBSD_VER_DETECTED set to 1
+    // when it is known.
     #define D_ENV_NBSD_VER              0
+    // D_ENV_NBSD_VER_DETECTED
+    //   feature: 1 if __NetBSD_Version__ gave NetBSD's version, 0 otherwise.
     #define D_ENV_NBSD_VER_DETECTED     0
 #endif
 
@@ -679,13 +726,28 @@ TABLE OF CONTENTS
 #if D_ENV_BSD_IS_DRAGONFLY
     #ifdef __DragonFly_version
         #define D_ENV_DBSD_VER          __DragonFly_version
+        // D_ENV_DBSD_VER_DETECTED
+        //   feature: 1 if __DragonFly_version gave DragonFly BSD's version, 0
+        // otherwise.
         #define D_ENV_DBSD_VER_DETECTED 1
     #else
+        // D_ENV_DBSD_VER
+        //   constant: __DragonFly_version, with D_ENV_DBSD_VER_DETECTED set to
+        // 1 when it is known.
         #define D_ENV_DBSD_VER          0
+        // D_ENV_DBSD_VER_DETECTED
+        //   feature: 1 if __DragonFly_version gave DragonFly BSD's version, 0
+        // otherwise.
         #define D_ENV_DBSD_VER_DETECTED 0
     #endif  // __DragonFly_version
 #else
+    // D_ENV_DBSD_VER
+    //   constant: __DragonFly_version, with D_ENV_DBSD_VER_DETECTED set to 1
+    // when it is known.
     #define D_ENV_DBSD_VER              0
+    // D_ENV_DBSD_VER_DETECTED
+    //   feature: 1 if __DragonFly_version gave DragonFly BSD's version, 0
+    // otherwise.
     #define D_ENV_DBSD_VER_DETECTED     0
 #endif
 
@@ -857,9 +919,15 @@ TABLE OF CONTENTS
       (D_ENV_BSD_IS_NETBSD)  ||                                                \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_STRLCPY       1
+    // D_ENV_BSD_HAS_STRLCAT
+    //   feature: 1 if the C library has strlcat, 0 otherwise.
     #define D_ENV_BSD_HAS_STRLCAT       1
 #else
+    // D_ENV_BSD_HAS_STRLCPY
+    //   feature: detect if strlcpy() / strlcat() are available.
     #define D_ENV_BSD_HAS_STRLCPY       0
+    // D_ENV_BSD_HAS_STRLCAT
+    //   feature: 1 if the C library has strlcat, 0 otherwise.
     #define D_ENV_BSD_HAS_STRLCAT       0
 #endif
 
@@ -1549,13 +1617,23 @@ TABLE OF CONTENTS
 #if ( (D_ENV_BSD_IS_FREEBSD) ||                                                \
       (D_ENV_BSD_IS_DRAGONFLY) )
     #define D_ENV_BSD_HAS_LIBUTIL_H     1
+    // D_ENV_BSD_HAS_UTIL_H
+    //   feature: 1 if the system has <util.h>, 0 otherwise.
     #define D_ENV_BSD_HAS_UTIL_H        0
 #elif ( (D_ENV_BSD_IS_OPENBSD) ||                                              \
         (D_ENV_BSD_IS_NETBSD) )
+    // D_ENV_BSD_HAS_LIBUTIL_H
+    //   feature: detect if libutil.h (login_cap, openpty, etc.) is available.
     #define D_ENV_BSD_HAS_LIBUTIL_H     0
+    // D_ENV_BSD_HAS_UTIL_H
+    //   feature: 1 if the system has <util.h>, 0 otherwise.
     #define D_ENV_BSD_HAS_UTIL_H        1
 #else
+    // D_ENV_BSD_HAS_LIBUTIL_H
+    //   feature: detect if libutil.h (login_cap, openpty, etc.) is available.
     #define D_ENV_BSD_HAS_LIBUTIL_H     0
+    // D_ENV_BSD_HAS_UTIL_H
+    //   feature: 1 if the system has <util.h>, 0 otherwise.
     #define D_ENV_BSD_HAS_UTIL_H        0
 #endif
 
@@ -1590,23 +1668,51 @@ TABLE OF CONTENTS
 // NetBSD traditionally uses GCC.
 #if D_ENV_BSD_IS_FREEBSD
     #define D_ENV_BSD_DEFAULT_COMPILER_NAME "Clang"
+    // D_ENV_BSD_DEFAULT_IS_CLANG
+    //   feature: 1 if the BSD's system compiler is Clang, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_CLANG  1
+    // D_ENV_BSD_DEFAULT_IS_GCC
+    //   feature: 1 if the BSD's system compiler is GCC, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_GCC    0
 #elif D_ENV_BSD_IS_OPENBSD
+    // D_ENV_BSD_DEFAULT_COMPILER_NAME
+    //   constant: the name of the BSD's system compiler, as a string.
     #define D_ENV_BSD_DEFAULT_COMPILER_NAME "Clang"
+    // D_ENV_BSD_DEFAULT_IS_CLANG
+    //   feature: 1 if the BSD's system compiler is Clang, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_CLANG  1
+    // D_ENV_BSD_DEFAULT_IS_GCC
+    //   feature: 1 if the BSD's system compiler is GCC, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_GCC    0
 #elif D_ENV_BSD_IS_NETBSD
+    // D_ENV_BSD_DEFAULT_COMPILER_NAME
+    //   constant: the name of the BSD's system compiler, as a string.
     #define D_ENV_BSD_DEFAULT_COMPILER_NAME "GCC"
+    // D_ENV_BSD_DEFAULT_IS_CLANG
+    //   feature: 1 if the BSD's system compiler is Clang, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_CLANG  0
+    // D_ENV_BSD_DEFAULT_IS_GCC
+    //   feature: 1 if the BSD's system compiler is GCC, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_GCC    1
 #elif D_ENV_BSD_IS_DRAGONFLY
+    // D_ENV_BSD_DEFAULT_COMPILER_NAME
+    //   constant: the name of the BSD's system compiler, as a string.
     #define D_ENV_BSD_DEFAULT_COMPILER_NAME "GCC"
+    // D_ENV_BSD_DEFAULT_IS_CLANG
+    //   feature: 1 if the BSD's system compiler is Clang, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_CLANG  0
+    // D_ENV_BSD_DEFAULT_IS_GCC
+    //   feature: 1 if the BSD's system compiler is GCC, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_GCC    1
 #else
+    // D_ENV_BSD_DEFAULT_COMPILER_NAME
+    //   constant: the name of the BSD's system compiler, as a string.
     #define D_ENV_BSD_DEFAULT_COMPILER_NAME "Unknown"
+    // D_ENV_BSD_DEFAULT_IS_CLANG
+    //   feature: 1 if the BSD's system compiler is Clang, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_CLANG  0
+    // D_ENV_BSD_DEFAULT_IS_GCC
+    //   feature: 1 if the BSD's system compiler is GCC, 0 otherwise.
     #define D_ENV_BSD_DEFAULT_IS_GCC    0
 #endif
 

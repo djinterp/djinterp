@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/env/env_arch.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -1053,10 +1053,16 @@ TABLE OF CONTENTS
         #error "D_ENV_DETECTED_ARCH_POINTER_BITS must be 16, 32 or 64"
     #endif
 
+    // D_ENV_ARCH_POINTER_BITS
+    //   constant: the width of an object pointer (`void*`) in bits;
     #define D_ENV_ARCH_POINTER_BITS D_ENV_DETECTED_ARCH_POINTER_BITS
 #elif defined(D_ENV_ARCH_BITS)
+    // D_ENV_ARCH_POINTER_BITS
+    //   constant: the width of an object pointer (`void*`) in bits;
     #define D_ENV_ARCH_POINTER_BITS D_ENV_ARCH_BITS
 #else
+    // D_ENV_ARCH_POINTER_BITS
+    //   constant: the width of an object pointer (`void*`) in bits;
     #define D_ENV_ARCH_POINTER_BITS 0
 #endif
 

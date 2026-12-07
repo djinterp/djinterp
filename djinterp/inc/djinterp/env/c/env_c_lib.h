@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/env/c/env_c_lib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -177,6 +177,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_C11_THREADS 0
         #endif
     #else
+        // D_ENV_C_HAS_C11_THREADS
+        //   feature: detect if we can use C11 threads.h
         #define D_ENV_C_HAS_C11_THREADS 0
     #endif
 #endif  // D_ENV_C_HAS_C11_THREADS
@@ -270,8 +272,12 @@ TABLE OF CONTENTS
     #elif ( (defined(D_ENV_COMPILER_GCC))     ||                               \
             ( (defined(D_ENV_COMPILER_MSVC)) &&                                \
               (D_ENV_COMPILER_MAJOR >= 10) ) )
+        // D_ENV_C_HAS_STDINT_H
+        //   feature: detect if stdint.h is available.
         #define D_ENV_C_HAS_STDINT_H 1
     #else
+        // D_ENV_C_HAS_STDINT_H
+        //   feature: detect if stdint.h is available.
         #define D_ENV_C_HAS_STDINT_H 0
     #endif
 #endif  // D_ENV_C_HAS_STDINT_H
@@ -304,8 +310,16 @@ TABLE OF CONTENTS
     #elif ( (defined(D_ENV_COMPILER_GCC))     ||                               \
             ( (defined(D_ENV_COMPILER_MSVC)) &&                                \
               (D_ENV_COMPILER_MAJOR >= 12) ) )
+        // D_ENV_C_HAS_INTTYPES_H
+        //   feature: detect if inttypes.h is available, on the same terms as
+        // D_ENV_C_HAS_STDINT_H, except that no freestanding implementation has
+        // to provide it, so none is taken to;
         #define D_ENV_C_HAS_INTTYPES_H 1
     #else
+        // D_ENV_C_HAS_INTTYPES_H
+        //   feature: detect if inttypes.h is available, on the same terms as
+        // D_ENV_C_HAS_STDINT_H, except that no freestanding implementation has
+        // to provide it, so none is taken to;
         #define D_ENV_C_HAS_INTTYPES_H 0
     #endif
 #endif  // D_ENV_C_HAS_INTTYPES_H
@@ -358,6 +372,9 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_STDCKDINT_H 0
         #endif
     #else
+        // D_ENV_C_HAS_STDCKDINT_H
+        //   feature: detect if <stdckdint.h> is available: ckd_add, ckd_sub and
+        // ckd_mul, checked integer arithmetic (C23;
         #define D_ENV_C_HAS_STDCKDINT_H 0
     #endif
 #endif  // D_ENV_C_HAS_STDCKDINT_H
@@ -636,6 +653,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_TIMESPEC_GET 0
         #endif
     #else
+        // D_ENV_C_HAS_TIMESPEC_GET
+        //   feature: detect if timespec_get is available (C11)
         #define D_ENV_C_HAS_TIMESPEC_GET 0
     #endif
 #endif  // D_ENV_C_HAS_TIMESPEC_GET
@@ -707,6 +726,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_COMPLEX_H 0
         #endif
     #else
+        // D_ENV_C_HAS_COMPLEX_H
+        //   feature: detect if complex.h is available (C99+)
         #define D_ENV_C_HAS_COMPLEX_H 0
     #endif
 #endif  // D_ENV_C_HAS_COMPLEX_H
@@ -859,6 +880,9 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_ALIGNED_ALLOC 0
         #endif
     #else
+        // D_ENV_C_HAS_ALIGNED_ALLOC
+        //   feature: 1 where the C library has C11's aligned_alloc, from C11
+        // and C++17 on (decision 125 of the register).
         #define D_ENV_C_HAS_ALIGNED_ALLOC 1
     #endif
 #endif  // D_ENV_C_HAS_ALIGNED_ALLOC
@@ -927,6 +951,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_SSE 0
         #endif
     #else
+        // D_ENV_C_HAS_SSE
+        //   feature: detect if SSE intrinsics are available (x86/x64).
         #define D_ENV_C_HAS_SSE 0
     #endif
 #endif  // D_ENV_C_HAS_SSE
@@ -945,6 +971,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_SSE2 0
         #endif
     #else
+        // D_ENV_C_HAS_SSE2
+        //   feature: detect if SSE2 intrinsics are available (x86/x64)
         #define D_ENV_C_HAS_SSE2 0
     #endif
 #endif  // D_ENV_C_HAS_SSE2
@@ -961,6 +989,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_AVX 0
         #endif
     #else
+        // D_ENV_C_HAS_AVX
+        //   feature: detect if AVX intrinsics are available (x86/x64)
         #define D_ENV_C_HAS_AVX 0
     #endif
 #endif  // D_ENV_C_HAS_AVX
@@ -977,6 +1007,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_AVX2 0
         #endif
     #else
+        // D_ENV_C_HAS_AVX2
+        //   feature: detect if AVX2 intrinsics are available (x86/x64)
         #define D_ENV_C_HAS_AVX2 0
     #endif
 #endif  // D_ENV_C_HAS_AVX2
@@ -994,6 +1026,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_NEON 0
         #endif
     #else
+        // D_ENV_C_HAS_NEON
+        //   feature: detect if ARM NEON intrinsics are available
         #define D_ENV_C_HAS_NEON 0
     #endif
 #endif  // D_ENV_C_HAS_NEON
@@ -1011,6 +1045,8 @@ TABLE OF CONTENTS
             #define D_ENV_C_HAS_VLA 0
         #endif
     #else
+        // D_ENV_C_HAS_VLA
+        //   feature: detect if variable-length arrays are supported (C99+)
         #define D_ENV_C_HAS_VLA 0
     #endif
 #endif  // D_ENV_C_HAS_VLA

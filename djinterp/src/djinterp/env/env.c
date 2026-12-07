@@ -11,7 +11,7 @@
 * path:      /src/djinterp/env/env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #include "../../../inc/djinterp/env/env.h"  // corresponding header
@@ -129,13 +129,22 @@
             #include <type_traits>  // the traits a version check may test
 
 
+            // D_ENV_COMPILER_STATIC_ASSERT
+            //   macro: stops the build, with message where it can say one, when
+            // the constant expression condition is false.
             #define D_ENV_COMPILER_STATIC_ASSERT(condition, message)          \
                 static_assert(condition, message)
         #else
+            // D_ENV_COMPILER_STATIC_ASSERT
+            //   macro: stops the build, with message where it can say one, when
+            // the constant expression condition is false.
             #define D_ENV_COMPILER_STATIC_ASSERT(condition, message)          \
                 typedef char static_assertion_##__LINE__[(condition) ? 1 : -1]
         #endif  // __cplusplus >= ...
     #else
+        // D_ENV_COMPILER_STATIC_ASSERT
+        //   macro: stops the build, with message where it can say one, when the
+        // constant expression condition is false.
         #define D_ENV_COMPILER_STATIC_ASSERT(condition, message)              \
             typedef char static_assertion_##__LINE__[(condition) ? 1 : -1]
     #endif  // __cplusplus

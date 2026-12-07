@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -137,6 +137,8 @@ TABLE OF CONTENTS
 #endif
 #if defined(__clang__)
     #ifndef D_INTERNAL_ENV_ATTR_CLANG
+        // D_INTERNAL_ENV_ATTR_CLANG
+        //   constant: 1 when the compiler takes Clang's attribute spellings.
         #define D_INTERNAL_ENV_ATTR_CLANG 1
     #endif  // D_INTERNAL_ENV_ATTR_CLANG
 #endif
@@ -144,6 +146,8 @@ TABLE OF CONTENTS
       (!defined(__clang__))   &&                                               \
       (!defined(__GNUC__)) )
     #ifndef D_INTERNAL_ENV_ATTR_MSVC
+        // D_INTERNAL_ENV_ATTR_MSVC
+        //   constant: 1 when the compiler takes MSVC's attribute spellings.
         #define D_INTERNAL_ENV_ATTR_MSVC 1
     #endif  // D_INTERNAL_ENV_ATTR_MSVC
 #endif
@@ -190,6 +194,9 @@ TABLE OF CONTENTS
     #if ( (defined(_UCRT)) ||                                                  \
           ( (defined(__USE_MINGW_ANSI_STDIO)) &&                               \
             (__USE_MINGW_ANSI_STDIO) ) )
+        // D_INTERNAL_ENV_MINGW_C99_STDIO
+        //   constant: 1 when MinGW's printf family is the C99 one (the UCRT, or
+        // __USE_MINGW_ANSI_STDIO).
         #define D_INTERNAL_ENV_MINGW_C99_STDIO 1
     #endif
 #endif
@@ -340,6 +347,9 @@ TABLE OF CONTENTS
         #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
     #else
         #if D_ENV_PP_HAS_VARIADIC_MACROS
+        // D_ALLOC_SIZE
+        //   macro: names, by 1-based position, the parameters of an allocation
+        // function that give the size of the returned block.
         #define D_ALLOC_SIZE(...)
         #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
     #endif
@@ -451,6 +461,9 @@ TABLE OF CONTENTS
         #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
     #else
         #if D_ENV_PP_HAS_VARIADIC_MACROS
+        // D_NONNULL
+        //   macro: declares that the listed parameters, by 1-based position,
+        // must not be NULL.
         #define D_NONNULL(...)
         #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
     #endif
@@ -750,8 +763,14 @@ TABLE OF CONTENTS
 
 #ifndef D_DESTRUCTOR
     #if defined(D_INTERNAL_ENV_GCC_COMPAT)
+        // D_DESTRUCTOR
+        //   macro: marks a function to run when the program or library unloads;
+        // nothing where the compiler cannot.
         #define D_DESTRUCTOR __attribute__((destructor))
     #else
+        // D_DESTRUCTOR
+        //   macro: marks a function to run when the program or library unloads;
+        // nothing where the compiler cannot.
         #define D_DESTRUCTOR
     #endif
 #endif  // D_DESTRUCTOR
@@ -793,6 +812,8 @@ TABLE OF CONTENTS
 #endif  // D_EXPECT_TRUE
 
 #ifndef D_EXPECT_FALSE
+    // D_EXPECT_FALSE
+    //   macro: expr, hinted as usually false.
     #define D_EXPECT_FALSE(expr) D_EXPECT((expr), 0)
 #endif  // D_EXPECT_FALSE
 
@@ -825,12 +846,24 @@ TABLE OF CONTENTS
           (D_ENV_LANG_IS_CPP23_OR_HIGHER) )
         // std
         #include <utility>  // std::unreachable
+        // D_UNREACHABLE
+        //   macro: tells the compiler this point is never reached, by the best
+        // spelling it has; a loop that never ends where it has none.
         #define D_UNREACHABLE std::unreachable()
     #elif defined(D_INTERNAL_ENV_GCC_COMPAT)
+        // D_UNREACHABLE
+        //   macro: tells the compiler this point is never reached, by the best
+        // spelling it has; a loop that never ends where it has none.
         #define D_UNREACHABLE __builtin_unreachable()
     #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
+        // D_UNREACHABLE
+        //   macro: tells the compiler this point is never reached, by the best
+        // spelling it has; a loop that never ends where it has none.
         #define D_UNREACHABLE __assume(0)
     #else
+        // D_UNREACHABLE
+        //   macro: tells the compiler this point is never reached, by the best
+        // spelling it has; a loop that never ends where it has none.
         #define D_UNREACHABLE do { for(;;); } while(0)
     #endif
 #endif  // D_UNREACHABLE
@@ -883,12 +916,20 @@ TABLE OF CONTENTS
         #endif
     #else
         #if D_ENV_LANG_IS_C23_OR_HIGHER
+            // D_THREAD_LOCAL
+            //   macro: declares a variable with thread-local storage duration.
             #define D_THREAD_LOCAL thread_local
         #elif D_ENV_LANG_IS_C11_OR_HIGHER
+            // D_THREAD_LOCAL
+            //   macro: declares a variable with thread-local storage duration.
             #define D_THREAD_LOCAL _Thread_local
         #elif defined(D_INTERNAL_ENV_GCC_COMPAT)
+            // D_THREAD_LOCAL
+            //   macro: declares a variable with thread-local storage duration.
             #define D_THREAD_LOCAL __thread
         #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
+            // D_THREAD_LOCAL
+            //   macro: declares a variable with thread-local storage duration.
             #define D_THREAD_LOCAL __declspec(thread)
         #endif
     #endif

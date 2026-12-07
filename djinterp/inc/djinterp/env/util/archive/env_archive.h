@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/env/util/archive/env_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -204,6 +204,9 @@ TABLE OF CONTENTS
 #endif  // D_ENV_ARCHIVE_HAVE_BUILTIN_TAR
 
 #ifndef D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
+    // D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
+    //   configuration: 1, djinterp's own ZIP writer and reader being there;
+    // define it 0 to model an environment without them.
     #define D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP  1
 #endif  // D_ENV_ARCHIVE_HAVE_BUILTIN_ZIP
 
@@ -253,8 +256,12 @@ TABLE OF CONTENTS
 #endif
 
 #if defined(ARCHIVE_VERSION_STRING)
+    // D_ENV_ARCHIVE_LIBARCHIVE_VERSION_STR
+    //   constant: libarchive's version, as a string, or "unknown".
     #define D_ENV_ARCHIVE_LIBARCHIVE_VERSION_STR ARCHIVE_VERSION_STRING
 #else
+    // D_ENV_ARCHIVE_LIBARCHIVE_VERSION_STR
+    //   constant: libarchive's version, as a string, or "unknown".
     #define D_ENV_ARCHIVE_LIBARCHIVE_VERSION_STR "unknown"
 #endif
 

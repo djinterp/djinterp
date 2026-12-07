@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/env/ui/env_qt.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -438,8 +438,12 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_QT_AVAILABLE
     #if (D_ENV_QT_VER > 0)
+        // D_ENV_QT_AVAILABLE
+        //   feature: 1 if Qt's headers are present, 0 otherwise.
         #define D_ENV_QT_AVAILABLE      1
     #else
+        // D_ENV_QT_AVAILABLE
+        //   feature: 1 if Qt's headers are present, 0 otherwise.
         #define D_ENV_QT_AVAILABLE      0
     #endif
 #endif  // D_ENV_QT_AVAILABLE
@@ -491,8 +495,12 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_IS_QT5
     #if ( (D_ENV_QT_VER >= D_ENV_QT_VERSION_5) &&                              \
           (D_ENV_QT_VER <  D_ENV_QT_VERSION_6) )
+        // D_ENV_QT_IS_QT5
+        //   feature: 1 if Qt is Qt 5, 0 otherwise.
         #define D_ENV_QT_IS_QT5         1
     #else
+        // D_ENV_QT_IS_QT5
+        //   feature: 1 if Qt is Qt 5, 0 otherwise.
         #define D_ENV_QT_IS_QT5         0
     #endif
 #endif  // D_ENV_QT_IS_QT5
@@ -500,8 +508,12 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_IS_QT4
     #if ( (D_ENV_QT_VER >= D_ENV_QT_VERSION_4) &&                              \
           (D_ENV_QT_VER <  D_ENV_QT_VERSION_5) )
+        // D_ENV_QT_IS_QT4
+        //   feature: 1 if Qt is Qt 4, 0 otherwise.
         #define D_ENV_QT_IS_QT4         1
     #else
+        // D_ENV_QT_IS_QT4
+        //   feature: 1 if Qt is Qt 4, 0 otherwise.
         #define D_ENV_QT_IS_QT4         0
     #endif
 #endif  // D_ENV_QT_IS_QT4
@@ -509,8 +521,12 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_IS_QT3
     #if ( (D_ENV_QT_VER >= D_ENV_QT_VERSION_3) &&                              \
           (D_ENV_QT_VER <  D_ENV_QT_VERSION_4) )
+        // D_ENV_QT_IS_QT3
+        //   feature: 1 if Qt is Qt 3, 0 otherwise.
         #define D_ENV_QT_IS_QT3         1
     #else
+        // D_ENV_QT_IS_QT3
+        //   feature: 1 if Qt is Qt 3, 0 otherwise.
         #define D_ENV_QT_IS_QT3         0
     #endif
 #endif  // D_ENV_QT_IS_QT3
@@ -518,24 +534,40 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_IS_LEGACY
     #if ( (D_ENV_QT_AVAILABLE) &&                                              \
           (D_ENV_QT_VER < D_ENV_QT_VERSION_3) )
+        // D_ENV_QT_IS_LEGACY
+        //   feature: 1 if Qt is older than Qt 3, 0 otherwise.
         #define D_ENV_QT_IS_LEGACY      1
     #else
+        // D_ENV_QT_IS_LEGACY
+        //   feature: 1 if Qt is older than Qt 3, 0 otherwise.
         #define D_ENV_QT_IS_LEGACY      0
     #endif
 #endif  // D_ENV_QT_IS_LEGACY
 
 #ifndef D_ENV_QT_SERIES_NAME
     #if D_ENV_QT_IS_QT6
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "Qt 6"
     #elif D_ENV_QT_IS_QT5
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "Qt 5"
     #elif D_ENV_QT_IS_QT4
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "Qt 4"
     #elif D_ENV_QT_IS_QT3
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "Qt 3"
     #elif D_ENV_QT_IS_LEGACY
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "Qt (Legacy)"
     #else
+        // D_ENV_QT_SERIES_NAME
+        //   constant: Qt's series, as a string ("Qt 6").
         #define D_ENV_QT_SERIES_NAME    "None"
     #endif
 #endif  // D_ENV_QT_SERIES_NAME
@@ -565,10 +597,16 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_QT_LINKAGE
     #if D_ENV_QT_STATIC
+        // D_ENV_QT_LINKAGE
+        //   constant: how Qt is linked, "Shared" or "Static", as a string.
         #define D_ENV_QT_LINKAGE        "Static"
     #elif defined(QT_SHARED)
+        // D_ENV_QT_LINKAGE
+        //   constant: how Qt is linked, "Shared" or "Static", as a string.
         #define D_ENV_QT_LINKAGE        "Shared"
     #else
+        // D_ENV_QT_LINKAGE
+        //   constant: how Qt is linked, "Shared" or "Static", as a string.
         #define D_ENV_QT_LINKAGE        "Unknown (assuming Shared)"
     #endif
 #endif  // D_ENV_QT_LINKAGE// 2.4    Debug or release
@@ -589,18 +627,28 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_RELEASE
     #if ( (!D_ENV_QT_DEBUG) &&                                                 \
           (defined(QT_NO_DEBUG)) )
+        // D_ENV_QT_RELEASE
+        //   feature: 1 if Qt is a release build, 0 otherwise.
         #define D_ENV_QT_RELEASE        1
     #else
+        // D_ENV_QT_RELEASE
+        //   feature: 1 if Qt is a release build, 0 otherwise.
         #define D_ENV_QT_RELEASE        0
     #endif
 #endif  // D_ENV_QT_RELEASE
 
 #ifndef D_ENV_QT_BUILD_MODE
     #if D_ENV_QT_DEBUG
+        // D_ENV_QT_BUILD_MODE
+        //   constant: Qt's build, "Debug", "Release" or "Unknown".
         #define D_ENV_QT_BUILD_MODE     "Debug"
     #elif D_ENV_QT_RELEASE
+        // D_ENV_QT_BUILD_MODE
+        //   constant: Qt's build, "Debug", "Release" or "Unknown".
         #define D_ENV_QT_BUILD_MODE     "Release"
     #else
+        // D_ENV_QT_BUILD_MODE
+        //   constant: Qt's build, "Debug", "Release" or "Unknown".
         #define D_ENV_QT_BUILD_MODE     "Unknown"
     #endif
 #endif  // D_ENV_QT_BUILD_MODE// 2.5    Namespace
@@ -1156,6 +1204,8 @@ TABLE OF CONTENTS
             #define D_ENV_QT_PLATFORM_XCB   0
         #endif
     #else
+        // D_ENV_QT_PLATFORM_XCB
+        //   feature: 1 if Qt's XCB platform plugin is targeted.
         #define D_ENV_QT_PLATFORM_XCB       0
     #endif
 #endif  // D_ENV_QT_PLATFORM_XCB
@@ -1348,8 +1398,12 @@ TABLE OF CONTENTS
 
 #ifndef D_ENV_QT_OPENGL_ES
     #if (D_ENV_QT_OPENGL_ES_VER > 0)
+        // D_ENV_QT_OPENGL_ES
+        //   feature: 1 if Qt uses OpenGL ES, 0 otherwise.
         #define D_ENV_QT_OPENGL_ES      1
     #else
+        // D_ENV_QT_OPENGL_ES
+        //   feature: 1 if Qt uses OpenGL ES, 0 otherwise.
         #define D_ENV_QT_OPENGL_ES      0
     #endif
 #endif  // D_ENV_QT_OPENGL_ES
@@ -1537,8 +1591,12 @@ TABLE OF CONTENTS
 #ifndef D_ENV_QT_HAS_OPENSSL
     #if ( (D_ENV_QT_OPENSSL_LINKED) ||                                         \
           (defined(QT_RUNTIME_OPENSSL)) )
+        // D_ENV_QT_HAS_OPENSSL
+        //   feature: 1 if Qt is built with OpenSSL, 0 otherwise.
         #define D_ENV_QT_HAS_OPENSSL    1
     #else
+        // D_ENV_QT_HAS_OPENSSL
+        //   feature: 1 if Qt is built with OpenSSL, 0 otherwise.
         #define D_ENV_QT_HAS_OPENSSL    0
     #endif
 #endif  // D_ENV_QT_HAS_OPENSSL// 6.6    Regular expressions
@@ -1593,20 +1651,35 @@ TABLE OF CONTENTS
     #elif ( (D_ENV_QT_IS_QT5) &&                                               \
             (D_ENV_QT_VER >= D_ENV_QT_VERSION_5_7) )
         #ifdef D_ENV_LANG_CPP_STANDARD
+            // D_ENV_QT_CPP_MINIMUM_MET
+            //   feature: evaluates to 1 if the current C++ standard meets the
+            // minimum required by the detected Qt version.
             #define D_ENV_QT_CPP_MINIMUM_MET                                   \
                 (D_ENV_LANG_CPP_STANDARD >= D_ENV_LANG_CPP_STANDARD_CPP11)
         #else
+            // D_ENV_QT_CPP_MINIMUM_MET
+            //   feature: evaluates to 1 if the current C++ standard meets the
+            // minimum required by the detected Qt version.
             #define D_ENV_QT_CPP_MINIMUM_MET 0
         #endif  // D_ENV_LANG_CPP_STANDARD
     #elif ( (D_ENV_QT_IS_QT5) ||                                               \
             (D_ENV_QT_IS_QT4) )
         #ifdef D_ENV_LANG_CPP_STANDARD
+            // D_ENV_QT_CPP_MINIMUM_MET
+            //   feature: evaluates to 1 if the current C++ standard meets the
+            // minimum required by the detected Qt version.
             #define D_ENV_QT_CPP_MINIMUM_MET                                   \
                 (D_ENV_LANG_CPP_STANDARD >= D_ENV_LANG_CPP_STANDARD_CPP98)
         #else
+            // D_ENV_QT_CPP_MINIMUM_MET
+            //   feature: evaluates to 1 if the current C++ standard meets the
+            // minimum required by the detected Qt version.
             #define D_ENV_QT_CPP_MINIMUM_MET 0
         #endif  // D_ENV_LANG_CPP_STANDARD
     #else
+        // D_ENV_QT_CPP_MINIMUM_MET
+        //   feature: evaluates to 1 if the current C++ standard meets the
+        // minimum required by the detected Qt version.
         #define D_ENV_QT_CPP_MINIMUM_MET    0
     #endif
 #endif  // D_ENV_QT_CPP_MINIMUM_MET
@@ -1625,6 +1698,8 @@ TABLE OF CONTENTS
             #define D_ENV_QT_HAS_CPP17_API  0
         #endif  // D_ENV_LANG_CPP_STANDARD
     #else
+        // D_ENV_QT_HAS_CPP17_API
+        //   feature: evaluates to 1 if Qt C++17-era APIs are available.
         #define D_ENV_QT_HAS_CPP17_API      0
     #endif
 #endif  // D_ENV_QT_HAS_CPP17_API
@@ -1643,6 +1718,8 @@ TABLE OF CONTENTS
             #define D_ENV_QT_HAS_CPP20_API  0
         #endif  // D_ENV_LANG_CPP_STANDARD
     #else
+        // D_ENV_QT_HAS_CPP20_API
+        //   feature: evaluates to 1 if Qt C++20-era APIs are available.
         #define D_ENV_QT_HAS_CPP20_API      0
     #endif
 #endif  // D_ENV_QT_HAS_CPP20_API

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/env/c/env_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -111,6 +111,8 @@ TABLE OF CONTENTS
 #endif
 #if defined(__clang__)
     #ifndef D_INTERNAL_ENV_ATTR_CLANG
+        // D_INTERNAL_ENV_ATTR_CLANG
+        //   constant: 1 when the compiler takes Clang's attribute spellings.
         #define D_INTERNAL_ENV_ATTR_CLANG 1
     #endif  // D_INTERNAL_ENV_ATTR_CLANG
 #endif
@@ -118,6 +120,8 @@ TABLE OF CONTENTS
       (!defined(__clang__))   &&                                               \
       (!defined(__GNUC__)) )
     #ifndef D_INTERNAL_ENV_ATTR_MSVC
+        // D_INTERNAL_ENV_ATTR_MSVC
+        //   constant: 1 when the compiler takes MSVC's attribute spellings.
         #define D_INTERNAL_ENV_ATTR_MSVC 1
     #endif  // D_INTERNAL_ENV_ATTR_MSVC
 #endif
@@ -197,21 +201,42 @@ TABLE OF CONTENTS
 #ifndef D_DEPRECATED
     #if D_ENV_LANG_IS_CPP14_OR_HIGHER
         #define D_DEPRECATED              [[deprecated]]
+        // D_DEPRECATED_MSG
+        //   macro: marks a declaration deprecated with the message msg, by the
+        // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)     [[deprecated(msg)]]
     #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                              \
             (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+        // D_DEPRECATED
+        //   macro: marks an entity as deprecated.
         #define D_DEPRECATED              __attribute__((deprecated))
+        // D_DEPRECATED_MSG
+        //   macro: marks a declaration deprecated with the message msg, by the
+        // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)     __attribute__((deprecated(msg)))
     #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
+        // D_DEPRECATED
+        //   macro: marks an entity as deprecated.
         #define D_DEPRECATED              __declspec(deprecated)
+        // D_DEPRECATED_MSG
+        //   macro: marks a declaration deprecated with the message msg, by the
+        // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)     __declspec(deprecated(msg))
     #else
+        // D_DEPRECATED
+        //   macro: marks an entity as deprecated.
         #define D_DEPRECATED
+        // D_DEPRECATED_MSG
+        //   macro: marks a declaration deprecated with the message msg, by the
+        // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)
     #endif
 #endif  // D_DEPRECATED
 
 #ifndef D_DEPRECATED_MSG
+    // D_DEPRECATED_MSG
+    //   macro: marks a declaration deprecated with the message msg, by the best
+    // spelling the compiler has; nothing where it has none.
     #define D_DEPRECATED_MSG(msg) D_DEPRECATED
 #endif  // D_DEPRECATED_MSG
 
@@ -288,6 +313,9 @@ TABLE OF CONTENTS
     #endif
 
     #ifndef D_NO_UNIQUE_ADDRESS
+        // D_NO_UNIQUE_ADDRESS
+        //   macro: indicates that a non-static data member need not have an
+        // address distinct from all other non-static data members of its class.
         #define D_NO_UNIQUE_ADDRESS
     #endif  // D_NO_UNIQUE_ADDRESS
 #endif  // D_NO_UNIQUE_ADDRESS
@@ -308,14 +336,24 @@ TABLE OF CONTENTS
 #ifndef D_LIKELY
     #if D_ENV_LANG_IS_CPP20_OR_HIGHER
         #define D_LIKELY   [[likely]]
+        // D_UNLIKELY
+        //   macro: marks a branch as rarely taken; nothing before C++20.
         #define D_UNLIKELY [[unlikely]]
     #else
+        // D_LIKELY
+        //   macro: hints to the compiler which branch of an if/else or switch
+        // is the expected hot path, enabling better code layout and branch
+        // prediction.
         #define D_LIKELY
+        // D_UNLIKELY
+        //   macro: marks a branch as rarely taken; nothing before C++20.
         #define D_UNLIKELY
     #endif
 #endif  // D_LIKELY
 
 #ifndef D_UNLIKELY
+    // D_UNLIKELY
+    //   macro: marks a branch as rarely taken; nothing before C++20.
     #define D_UNLIKELY
 #endif  // D_UNLIKELY
 
@@ -348,13 +386,29 @@ TABLE OF CONTENTS
 
     #ifndef D_ASSUME
         #if defined(D_INTERNAL_ENV_ATTR_MSVC)
+            // D_ASSUME
+            //   macro: tells the compiler that `expr` is guaranteed to be true
+            // at the point of the annotation, enabling optimisations that
+            // exploit the invariant.
             #define D_ASSUME(expr) __assume(expr)
         #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                          \
                 (__GNUC__ >= 13) )
+            // D_ASSUME
+            //   macro: tells the compiler that `expr` is guaranteed to be true
+            // at the point of the annotation, enabling optimisations that
+            // exploit the invariant.
             #define D_ASSUME(expr) __attribute__((assume(expr)))
         #elif defined(D_INTERNAL_ENV_ATTR_CLANG)
+            // D_ASSUME
+            //   macro: tells the compiler that `expr` is guaranteed to be true
+            // at the point of the annotation, enabling optimisations that
+            // exploit the invariant.
             #define D_ASSUME(expr) __builtin_assume(expr)
         #else
+            // D_ASSUME
+            //   macro: tells the compiler that `expr` is guaranteed to be true
+            // at the point of the annotation, enabling optimisations that
+            // exploit the invariant.
             #define D_ASSUME(expr) ((void)sizeof((expr) ? 1 : 0))
         #endif
     #endif  // D_ASSUME
@@ -392,13 +446,21 @@ TABLE OF CONTENTS
 
     #ifndef D_NORETURN
         #if D_ENV_LANG_IS_C11_OR_HIGHER
+            // D_NORETURN
+            //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN _Noreturn
         #elif ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                          \
                 (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+            // D_NORETURN
+            //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN __attribute__((noreturn))
         #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
+            // D_NORETURN
+            //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN __declspec(noreturn)
         #else
+            // D_NORETURN
+            //   macro: indicates that a function does not return to its caller.
             #define D_NORETURN
         #endif
     #endif  // D_NORETURN
@@ -418,25 +480,46 @@ TABLE OF CONTENTS
 #ifndef D_DEPRECATED
     #if D_ENV_LANG_IS_C23_OR_HIGHER
         #define D_DEPRECATED              [[deprecated]]
+        // D_DEPRECATED_MSG
+        //   macro: marks a declaration deprecated with the message msg, by the
+        // best spelling the compiler has; nothing where it has none.
         #define D_DEPRECATED_MSG(msg)     [[deprecated(msg)]]
     #endif
 
     #ifndef D_DEPRECATED
         #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
               (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+            // D_DEPRECATED
+            //   macro: marks an entity as deprecated.
             #define D_DEPRECATED              __attribute__((deprecated))
+            // D_DEPRECATED_MSG
+            //   macro: marks a declaration deprecated with the message msg, by
+            // the best spelling the compiler has; nothing where it has none.
             #define D_DEPRECATED_MSG(msg)     __attribute__((deprecated(msg)))
         #elif defined(D_INTERNAL_ENV_ATTR_MSVC)
+            // D_DEPRECATED
+            //   macro: marks an entity as deprecated.
             #define D_DEPRECATED              __declspec(deprecated)
+            // D_DEPRECATED_MSG
+            //   macro: marks a declaration deprecated with the message msg, by
+            // the best spelling the compiler has; nothing where it has none.
             #define D_DEPRECATED_MSG(msg)     __declspec(deprecated(msg))
         #else
+            // D_DEPRECATED
+            //   macro: marks an entity as deprecated.
             #define D_DEPRECATED
+            // D_DEPRECATED_MSG
+            //   macro: marks a declaration deprecated with the message msg, by
+            // the best spelling the compiler has; nothing where it has none.
             #define D_DEPRECATED_MSG(msg)
         #endif
     #endif  // D_DEPRECATED
 #endif  // D_DEPRECATED
 
 #ifndef D_DEPRECATED_MSG
+    // D_DEPRECATED_MSG
+    //   macro: marks a declaration deprecated with the message msg, by the best
+    // spelling the compiler has; nothing where it has none.
     #define D_DEPRECATED_MSG(msg) D_DEPRECATED
 #endif  // D_DEPRECATED_MSG
 
@@ -457,8 +540,14 @@ TABLE OF CONTENTS
     #ifndef D_FALLTHROUGH
         #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
               (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+            // D_FALLTHROUGH
+            //   macro: placed in a case body before a fall-through to the next
+            // label, silencing the compiler's implicit-fallthrough warning.
             #define D_FALLTHROUGH __attribute__((fallthrough))
         #else
+            // D_FALLTHROUGH
+            //   macro: placed in a case body before a fall-through to the next
+            // label, silencing the compiler's implicit-fallthrough warning.
             #define D_FALLTHROUGH
         #endif
     #endif  // D_FALLTHROUGH
@@ -481,8 +570,14 @@ TABLE OF CONTENTS
     #ifndef D_MAYBE_UNUSED
         #if ( (defined(D_INTERNAL_ENV_ATTR_GCC)) ||                            \
               (defined(D_INTERNAL_ENV_ATTR_CLANG)) )
+            // D_MAYBE_UNUSED
+            //   macro: suppresses warnings about entities that are
+            // intentionally unused (e.g.
             #define D_MAYBE_UNUSED __attribute__((unused))
         #else
+            // D_MAYBE_UNUSED
+            //   macro: suppresses warnings about entities that are
+            // intentionally unused (e.g.
             #define D_MAYBE_UNUSED
         #endif
     #endif  // D_MAYBE_UNUSED
@@ -513,6 +608,8 @@ TABLE OF CONTENTS
     #define D_LIKELY
 #endif  // D_LIKELY
 #ifndef D_UNLIKELY
+    // D_UNLIKELY
+    //   macro: marks a branch as rarely taken; nothing before C++20.
     #define D_UNLIKELY
 #endif  // D_UNLIKELY
 
@@ -604,6 +701,9 @@ TABLE OF CONTENTS
             (defined(D_INTERNAL_ENV_ATTR_GCC)) &&                              \
             (defined(__has_c_attribute)) )
         #if __has_c_attribute(nodiscard)
+            // D_NODISCARD
+            //   macro: asks for a diagnostic when a caller discards the result
+            // of a function so marked;
             #define D_NODISCARD __extension__ [[nodiscard]]
         #endif
     #endif
@@ -617,8 +717,14 @@ TABLE OF CONTENTS
 #ifndef D_NODISCARD_MSG
     #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) ||                                  \
           (D_ENV_LANG_IS_C23_OR_HIGHER) )
+        // D_NODISCARD_MSG
+        //   macro: warns, with the message msg, when a call's result is
+        // dropped; D_NODISCARD's form where the language has no message.
         #define D_NODISCARD_MSG(msg) [[nodiscard(msg)]]
     #else
+        // D_NODISCARD_MSG
+        //   macro: warns, with the message msg, when a call's result is
+        // dropped; D_NODISCARD's form where the language has no message.
         #define D_NODISCARD_MSG(msg) D_NODISCARD
     #endif
 #endif  // D_NODISCARD_MSG

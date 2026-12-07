@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/env/util/compress/env_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -200,8 +200,12 @@ TABLE OF CONTENTS
 #endif
 
 #if defined(ZLIB_VERSION)
+    // D_ENV_COMPRESSION_ZLIB_VERSION_STR
+    //   constant: zlib's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_ZLIB_VERSION_STR  ZLIB_VERSION
 #else
+    // D_ENV_COMPRESSION_ZLIB_VERSION_STR
+    //   constant: zlib's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_ZLIB_VERSION_STR  "unknown"
 #endif
 
@@ -339,8 +343,12 @@ TABLE OF CONTENTS
 #endif
 
 #if defined(LZMA_VERSION_STRING)
+    // D_ENV_COMPRESSION_LZMA_VERSION_STR
+    //   constant: liblzma's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_LZMA_VERSION_STR      LZMA_VERSION_STRING
 #else
+    // D_ENV_COMPRESSION_LZMA_VERSION_STR
+    //   constant: liblzma's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_LZMA_VERSION_STR      "unknown"
 #endif
 
@@ -369,8 +377,12 @@ TABLE OF CONTENTS
 #endif
 
 #if defined(ZSTD_VERSION_STRING)
+    // D_ENV_COMPRESSION_ZSTD_VERSION_STR
+    //   constant: Zstandard's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_ZSTD_VERSION_STR      ZSTD_VERSION_STRING
 #else
+    // D_ENV_COMPRESSION_ZSTD_VERSION_STR
+    //   constant: Zstandard's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_ZSTD_VERSION_STR      "unknown"
 #endif
 
@@ -420,8 +432,12 @@ TABLE OF CONTENTS
 #endif
 
 #if defined(LZ4_VERSION_STRING)
+    // D_ENV_COMPRESSION_LZ4_VERSION_STR
+    //   constant: LZ4's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_LZ4_VERSION_STR       LZ4_VERSION_STRING
 #else
+    // D_ENV_COMPRESSION_LZ4_VERSION_STR
+    //   constant: LZ4's version, as a string, or "unknown".
     #define D_ENV_COMPRESSION_LZ4_VERSION_STR       "unknown"
 #endif
 
