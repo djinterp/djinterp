@@ -19,12 +19,16 @@
 *     empty derivations are evaluated once per parse, through the hook, into
 *     shared nodes; a right-nulled reduction's empty tail is each
 *     combination of its symbols' empty nodes.
+*   - A FAILURE KEEPS ITS STACKS. When nothing parses, the GSS nodes alive at
+*     the furthest position, after the reductions the expected set runs, and
+*     every node their edges lead back to, are copied for the forest with
+*     their edges and labels: what was read before the parse stopped.
 *
 *
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -2177,6 +2181,183 @@ uint32_t d_parsegen_glr_internal_expected(
 
 
 /**
+ * @brief After a failure: the order the stacks' nodes are given in - the
+ *        nodes at the furthest position, by state, then each node their edges
+ *        lead back to, as a walk back first meets it.
+ *
+ * @param[in,out] _glr       the parse, its expected set found.
+ * @param[in]     _furthest  the furthest position.
+ * @param[out]    _order     receives each given node's GSS node.
+ * @param[out]    _index     receives each GSS node's place in the order, or
+ *                           D_INTERNAL_GLR_NONE for one the stacks leave out.
+ * @param[out]    _tops      receives how many are at the furthest position.
+ * @param[out]    _edges     receives how many edges the given nodes have.
+ * @return How many nodes are given, or D_INTERNAL_GLR_NONE when the arena
+ *         refused.
+ */
+static
+uint32_t d_parsegen_glr_internal_stack_order(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _furthest,
+    uint32_t*                        _order,
+    uint32_t*                        _index,
+    uint32_t*                        _tops,
+    uint32_t*                        _edges
+)
+{
+    const uint32_t  states   = _glr->t->state_count;
+    uint32_t* const by_state = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                   _glr, states, 4u);
+    uint32_t        count    = 0u;
+
+    if (!by_state)
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    // a position has at most one node of a state, so a node's state is its
+    // place among the nodes there
+    memset(by_state, 0xFF, (size_t)((states > 0u) ? states : 1u) * 4u);
+    memset(_index, 0xFF, (size_t)_glr->gnodes.count * 4u);
+
+    for (uint32_t node = _glr->head[_furthest];
+         node != D_INTERNAL_GLR_NONE;
+         node = D_INTERNAL_GLR_GNODE(_glr, node).next)
+    {
+        by_state[D_INTERNAL_GLR_GNODE(_glr, node).state] = node;
+    }
+
+    for (uint32_t state = 0u; state < states; state++)
+    {
+        if (by_state[state] != D_INTERNAL_GLR_NONE)
+        {
+            _index[by_state[state]] = count;
+            _order[count++]         = by_state[state];
+        }
+    }
+
+    *_tops  = count;
+    *_edges = 0u;
+
+    // breadth first: the order grows as the walk meets nodes
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        for (uint32_t e = D_INTERNAL_GLR_GNODE(_glr, _order[at]).edges;
+             e != D_INTERNAL_GLR_NONE;
+             e = D_INTERNAL_GLR_GEDGE(_glr, e).next)
+        {
+            const uint32_t target = D_INTERNAL_GLR_GEDGE(_glr, e).target;
+
+            (*_edges)++;
+
+            if (_index[target] == D_INTERNAL_GLR_NONE)
+            {
+                _index[target]  = count;
+                _order[count++] = target;
+            }
+        }
+    }
+
+    return count;
+}
+
+
+/**
+ * @brief After a failure: the stacks alive at the furthest position, copied
+ *        for the forest, every node with its state, position and edges back,
+ *        each edge with its label and the node it leads to.
+ *
+ * @param[in,out] _glr       the parse, its expected set found.
+ * @param[in]     _furthest  the furthest position.
+ * @param[out]    _stacks    receives the stacks.
+ * @return 0 on success; -1 when the arena refused.
+ *
+ * A GSS node's edges are listed newest first; each is given in the order its
+ * edges were made.
+ */
+static
+int d_parsegen_glr_internal_stacks(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _furthest,
+    struct dj_parsegen_stacks*       _stacks
+)
+{
+    const uint32_t  all   = _glr->gnodes.count;
+    uint32_t* const order = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                _glr, all, 4u);
+    uint32_t* const index = (uint32_t*)d_parsegen_glr_internal_alloc(
+                                _glr, all, 4u);
+    uint32_t        tops  = 0u;
+    uint32_t        edges = 0u;
+    uint32_t        count = D_INTERNAL_GLR_NONE;
+
+    memset(_stacks, 0, sizeof(*_stacks));
+
+    if ( (order) && (index) )
+    {
+        count = d_parsegen_glr_internal_stack_order(_glr, _furthest, order,
+                                                    index, &tops, &edges);
+    }
+
+    if (count == D_INTERNAL_GLR_NONE)
+    {
+        return -1;
+    }
+
+    struct dj_parsegen_stack_node* const nodes =
+        (struct dj_parsegen_stack_node*)d_parsegen_glr_internal_alloc(
+            _glr, count, (uint32_t)sizeof(struct dj_parsegen_stack_node));
+    struct dj_parsegen_stack_edge* const links =
+        (struct dj_parsegen_stack_edge*)d_parsegen_glr_internal_alloc(
+            _glr, edges, (uint32_t)sizeof(struct dj_parsegen_stack_edge));
+    uint32_t next = 0u;
+
+    if ( (!nodes) || (!links) )
+    {
+        return -1;
+    }
+
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        const struct dj_parsegen_internal_glr_node* const node =
+            &D_INTERNAL_GLR_GNODE(_glr, order[at]);
+        uint32_t made = 0u;
+
+        for (uint32_t e = node->edges; e != D_INTERNAL_GLR_NONE;
+             e = D_INTERNAL_GLR_GEDGE(_glr, e).next)
+        {
+            made++;
+        }
+
+        nodes[at].state      = node->state;
+        nodes[at].position   = node->position;
+        nodes[at].first_edge = next;
+        nodes[at].edge_count = made;
+
+        // newest first in the list, so the last made is the first read
+        for (uint32_t e = node->edges; e != D_INTERNAL_GLR_NONE;
+             e = D_INTERNAL_GLR_GEDGE(_glr, e).next)
+        {
+            made--;
+            links[next + made].label  = D_INTERNAL_GLR_GEDGE(_glr, e).label;
+            links[next + made].target =
+                index[D_INTERNAL_GLR_GEDGE(_glr, e).target];
+        }
+
+        next += nodes[at].edge_count;
+    }
+
+    _stacks->nodes      = nodes;
+    _stacks->edges      = links;
+    _stacks->node_count = count;
+    _stacks->edge_count = edges;
+    _stacks->top_count  = tops;
+
+    return 0;
+}
+
+
+/**
  * @brief Whether one family comes before another of the same node: by
  *        production, then by its children's spans, then by the children
  *        themselves - all of it fixed by the tables and the input, never by how
@@ -2604,12 +2785,15 @@ int d_parsegen_glr_internal_finish(
         _forest->furthest = d_parsegen_glr_internal_expected(
                                 _glr, &_forest->expected);
 
-        if (_forest->furthest == D_INTERNAL_GLR_NONE)
+        if ( (_forest->furthest == D_INTERNAL_GLR_NONE)                     ||
+             (d_parsegen_glr_internal_stacks(_glr, _forest->furthest,
+                                             &_forest->stacks) != 0)        )
         {
             // even the failure's report reached a cap
             _forest->status   = (uint32_t)D_PARSEGEN_PARSE_LIMIT;
             _forest->furthest = 0u;
             d_parsegen_termset_clear(&_forest->expected);
+            memset(&_forest->stacks, 0, sizeof(_forest->stacks));
         }
     }
 
@@ -2833,4 +3017,34 @@ uint32_t d_parsegen_forest_handle(
     // which has no handle
     return _forest->tables->production_handle[
                _forest->families[_family].production];
+}
+
+
+/*
+d_parsegen_forest_stack_edge
+  An index into the stacks' edges, through the node's first edge.
+*/
+uint32_t d_parsegen_forest_stack_edge(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _node,
+    uint32_t                         _index,
+    uint32_t*                        _label
+)
+{
+    if ( (!_forest) || (_node >= _forest->stacks.node_count)            ||
+         (_index >= _forest->stacks.nodes[_node].edge_count)            )
+    {
+        return D_PARSEGEN_LR_NONE;
+    }
+
+    const struct dj_parsegen_stack_edge* const edge =
+        &_forest->stacks.edges[_forest->stacks.nodes[_node].first_edge +
+                               _index];
+
+    if (_label != NULL)
+    {
+        *_label = edge->label;
+    }
+
+    return edge->target;
 }

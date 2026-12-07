@@ -351,6 +351,7 @@ call MSVC refuses.</p>
 <tr><td>21, 22, 23</td><td>lattices, costs, skips, several starts</td><td><code>lattice</code></td></tr>
 <tr><td>24</td><td>the reduce hook: values, costs, rejection</td><td><code>hook</code></td></tr>
 <tr><td>28, 35</td><td>the furthest position and the exact expected set</td><td><code>failure</code></td></tr>
+<tr><td>28</td><td>the stacks a failed parse leaves: each node's state and its edges back, labelled with what was read and its value, every way of reading an edge of its own</td><td><code>stacks</code></td></tr>
 <tr><td>29, 37</td><td>caps, and LIMIT as a status</td><td><code>limits</code></td></tr>
 <tr><td>30</td><td>linear work</td><td><code>linear</code>, and the benchmark</td></tr>
 <tr><td>31</td><td>the ABNF frontend</td><td><code>abnf_read</code></td></tr>
@@ -623,6 +624,26 @@ by their digests before walking them. Which pair it takes, and so every
 example, is as before. That report now takes 93 MB at the default budget
 of 20,000, and a spec of four rules with 586 such conflicts over the four
 kinds takes 177 MB and half a minute.</li>
+</ul>
+
+<p>And on 12-07, on <code>d5073c6f</code>, for desc's decision DS9 A:</p>
+
+<ul>
+<li><strong>The stacks a failed parse leaves</strong> (item 28). When
+nothing parses, the forest gives, beside the furthest position and the
+expected set, the stacks alive there after the reductions the expected set
+runs: <code>stacks</code>, each node's LR state and position and its edges
+back, each labelled with the forest node, and so the value, of what was read
+between its two nodes. <code>d_parsegen_forest_stack_edge</code> walks them.
+The nodes at the furthest position come first, by state; then every node
+their edges lead back to, once each. From a node whose state has an item
+[A -&gt; a . b], every path back of |a| edges reads a, so a caller can say
+what was read when it says what was expected: desc names the form of a word
+that agrees with what came before it. The GSS is in the parse's arena
+already; a failure copies the part alive at the furthest position, and a
+parse that reads pays nothing. A failure whose stacks the arena cannot hold
+is LIMIT, as one whose expected set it cannot is. The new section,
+<code>stacks</code>, holds it on all four kinds of table.</li>
 </ul>
 
 <h2>Diagnostic codes added</h2>

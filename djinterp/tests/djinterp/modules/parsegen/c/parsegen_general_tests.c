@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -2324,6 +2324,354 @@ bool d_tests_general_failure(void)
 
 
 /*
+d_tests_general_ways
+  A reduce hook whose values say how a rule was read: `Sub` takes how many
+symbols it read, `X` 1 and `Y` 2, `Who` its child's value, and any other rule
+0. The context is the tables.
+*/
+static
+int d_tests_general_ways(
+    void*              _ctx,
+    uint32_t           _production,
+    uint32_t           _handle,
+    const void* const* _children,
+    uint32_t           _count,
+    uint32_t           _start,
+    uint32_t           _end,
+    void*              _value,
+    uint64_t*          _cost
+)
+{
+    const struct dj_parsegen_tables* const t =
+        (const struct dj_parsegen_tables*)_ctx;
+    const char* const lhs = d_parsegen_tables_symbol_name(
+                                t, t->production_lhs[_production]);
+    int64_t           value = 0;
+
+    (void)_handle;
+    (void)_start;
+    (void)_end;
+    (void)_cost;
+
+    if (strcmp(lhs, "Sub") == 0)
+    {
+        value = (int64_t)_count;
+    }
+    else if ( (strcmp(lhs, "X") == 0) || (strcmp(lhs, "Y") == 0) )
+    {
+        value = (lhs[0] == 'X') ? 1 : 2;
+    }
+    else if ( (strcmp(lhs, "Who") == 0) && (_count == 1u) )
+    {
+        memcpy(&value, _children[0], 8u);
+    }
+
+    memcpy(_value, &value, 8u);
+
+    return 1;
+}
+
+
+/*
+d_tests_general_ways_parse
+  Parses words, each a terminal's name, with the `ways` hook and the caps
+given; false when a word names no terminal or the parse is refused.
+*/
+static
+bool d_tests_general_ways_parse(
+    struct dj_tests_general_kit*     _kit,
+    const struct dj_parsegen_tables* _t,
+    const char* const*               _words,
+    uint32_t                         _count,
+    uint32_t                         _max_nodes,
+    struct dj_parsegen_edge*         _edges,
+    struct dj_parsegen_lattice*      _lattice,
+    struct dj_parsegen_forest*       _forest
+)
+{
+    struct dj_parsegen_parse_options options;
+
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        const uint32_t terminal = d_parsegen_tables_symbol(_t, _words[at]);
+
+        if ( (terminal == D_PARSEGEN_LR_NONE)   ||
+             (terminal >= _t->terminal_count)   )
+        {
+            return false;
+        }
+
+        d_tests_general_edge(&_edges[at], at, at + 1u, terminal, 0u);
+    }
+
+    memset(&options, 0, sizeof(options));
+    options.value_size      = 8u;
+    options.max_stack_nodes = _max_nodes;
+    options.reduce          = d_tests_general_ways;
+    options.reduce_ctx      = (void*)_t;
+    _lattice->edges         = _edges;
+    _lattice->edge_count    = _count;
+    _lattice->positions     = _count + 1u;
+
+    return (d_parsegen_parse(_t, _lattice, &options, &_kit->arena, _forest,
+                             &_kit->sink) == 0);
+}
+
+
+/*
+d_tests_general_shifter
+  The stacks' top whose state shifts a terminal, or D_PARSEGEN_LR_NONE.
+*/
+static
+uint32_t d_tests_general_shifter(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _terminal
+)
+{
+    const struct dj_parsegen_tables* const t = _forest->tables;
+
+    for (uint32_t top = 0u; top < _forest->stacks.top_count; top++)
+    {
+        const uint32_t state = _forest->stacks.nodes[top].state;
+
+        for (uint32_t at = t->action_index[state];
+             at < t->action_index[state + 1u];
+             at++)
+        {
+            if ( (t->actions[at].terminal == _terminal)                    &&
+                 (t->actions[at].kind ==
+                  (uint16_t)D_PARSEGEN_ACTION_SHIFT)                       )
+            {
+                return top;
+            }
+        }
+    }
+
+    return D_PARSEGEN_LR_NONE;
+}
+
+
+/*
+d_tests_general_label_is
+  Whether a stack edge's label is a symbol's node over a span, with a value.
+*/
+static
+bool d_tests_general_label_is(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _label,
+    const char*                      _symbol,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    int64_t                          _value
+)
+{
+    const void* const bytes = d_parsegen_forest_value(_forest, _label);
+    int64_t           value = -1;
+
+    if ( (_label >= _forest->node_count) || (!bytes) )
+    {
+        return false;
+    }
+
+    memcpy(&value, bytes, 8u);
+
+    return ( (_forest->nodes[_label].symbol ==
+              d_parsegen_tables_symbol(_forest->tables, _symbol))         &&
+             (_forest->nodes[_label].start == _start)                     &&
+             (_forest->nodes[_label].end == _end)                         &&
+             (value == _value)                                            );
+}
+
+
+/*
+d_tests_general_stacks_tops
+  Whether every one of a failed parse's tops is at its furthest position, in
+order of state.
+*/
+static
+bool d_tests_general_stacks_tops(
+    const struct dj_parsegen_forest* _forest
+)
+{
+    bool ok = (_forest->stacks.top_count > 0u);
+
+    for (uint32_t top = 0u; ok && (top < _forest->stacks.top_count); top++)
+    {
+        ok = ( (_forest->stacks.nodes[top].position == _forest->furthest) &&
+               ( (top == 0u)                                              ||
+                 (_forest->stacks.nodes[top - 1u].state <
+                  _forest->stacks.nodes[top].state)                       ) );
+    }
+
+    return ok;
+}
+
+
+/*
+d_tests_general_stacks_subject
+  "d n a" against `S = Sub v a`: the parse stops at 2, expecting v. The top
+that shifts v has one edge back, labelled with Sub over 0 to 2 and its value
+2, to the start's node; the other top, the one that read n, leads back to the
+node that read d, and that one to the start's.
+*/
+static
+bool d_tests_general_stacks_subject(
+    const struct dj_parsegen_forest* _forest
+)
+{
+    const struct dj_parsegen_tables* const t   = _forest->tables;
+    const uint32_t                         top = d_tests_general_shifter(
+                                                     _forest,
+                                                     d_parsegen_tables_symbol(
+                                                         t, "v"));
+    const uint32_t other = (top == 0u) ? 1u : 0u;
+    uint32_t       label = D_PARSEGEN_LR_NONE;
+    uint32_t       start = D_PARSEGEN_LR_NONE;
+    uint32_t       mid   = D_PARSEGEN_LR_NONE;
+    uint32_t       leaf  = D_PARSEGEN_LR_NONE;
+
+    if ( (top == D_PARSEGEN_LR_NONE)                                   ||
+         (_forest->stacks.node_count != 4u)                            ||
+         (_forest->stacks.edge_count != 3u)                            ||
+         (_forest->stacks.top_count != 2u)                             ||
+         (_forest->stacks.nodes[top].edge_count != 1u)                 )
+    {
+        return false;
+    }
+
+    start = d_parsegen_forest_stack_edge(_forest, top, 0u, &label);
+    mid   = d_parsegen_forest_stack_edge(_forest, other, 0u, &leaf);
+
+    return ( (d_tests_general_label_is(_forest, label, "Sub", 0u, 2u, 2)) &&
+             (start < _forest->stacks.node_count)                         &&
+             (_forest->stacks.nodes[start].position == 0u)                &&
+             (_forest->stacks.nodes[start].state == t->start_state[0])    &&
+             (_forest->stacks.nodes[start].edge_count == 0u)              &&
+             (d_parsegen_forest_stack_edge(_forest, top, 1u, NULL) ==
+              D_PARSEGEN_LR_NONE)                                         &&
+             (mid < _forest->stacks.node_count)                           &&
+             (_forest->nodes[leaf].flags & D_PARSEGEN_FOREST_LEAF)        &&
+             (_forest->nodes[leaf].start == 1u)                           &&
+             (_forest->stacks.nodes[mid].position == 1u)                  &&
+             (d_parsegen_forest_stack_edge(_forest, mid, 0u, NULL) ==
+              start)                                                      );
+}
+
+
+/*
+d_tests_general_stacks_ways
+  "n n" against `T = Who v`, Who read as X or as Y: the top that shifts v
+has two edges back to the start's node, one for each way, labelled with Who's
+two nodes, valued 1 and 2.
+*/
+static
+bool d_tests_general_stacks_ways(
+    const struct dj_parsegen_forest* _forest
+)
+{
+    const uint32_t top = d_tests_general_shifter(
+                             _forest,
+                             d_parsegen_tables_symbol(_forest->tables,
+                                                      "v"));
+    uint32_t       first  = D_PARSEGEN_LR_NONE;
+    uint32_t       second = D_PARSEGEN_LR_NONE;
+    uint32_t       to     = D_PARSEGEN_LR_NONE;
+
+    if ( (top == D_PARSEGEN_LR_NONE)                                   ||
+         (_forest->stacks.nodes[top].edge_count != 2u)                 )
+    {
+        return false;
+    }
+
+    to = d_parsegen_forest_stack_edge(_forest, top, 0u, &first);
+
+    return ( (d_parsegen_forest_stack_edge(_forest, top, 1u, &second) ==
+              to)                                                         &&
+             (to < _forest->stacks.node_count)                            &&
+             (_forest->stacks.nodes[to].position == 0u)                   &&
+             ( ( (d_tests_general_label_is(_forest, first, "Who", 0u, 1u,
+                                           1))                            &&
+                 (d_tests_general_label_is(_forest, second, "Who", 0u, 1u,
+                                           2)) )                          ||
+               ( (d_tests_general_label_is(_forest, first, "Who", 0u, 1u,
+                                           2))                            &&
+                 (d_tests_general_label_is(_forest, second, "Who", 0u, 1u,
+                                           1)) ) )                        );
+}
+
+
+/*
+d_tests_general_stacks
+  The stacks a failed parse leaves, on every kind of table: what was read
+before it stopped, with the hook's values.
+  Tests the following:
+  - the tops are at the furthest position, in order of state
+  - an edge back is labelled with what was read, and its value
+  - each way of reading what came before is an edge of its own
+  - a parse that reads, and one that reaches a cap, leave none
+*/
+static
+bool d_tests_general_stacks(void)
+{
+    static const char* const stops[3] = { "d", "n", "a" };
+    static const char* const reads[4] = { "d", "n", "v", "a" };
+    static const char* const which[2] = { "n", "n" };
+    struct dj_tests_general_kit kit;
+    struct dj_parsegen_edge     edges[4];
+    struct dj_parsegen_lattice  lattice;
+    struct dj_parsegen_forest   forest;
+    bool                        ok = false;
+
+    if (!d_tests_general_kit_open(&kit))
+    {
+        return false;
+    }
+
+    ok = true;
+
+    for (uint32_t kind = D_PARSEGEN_LR_IELR;
+         ok && (kind <= D_PARSEGEN_LR_LR0);
+         kind++)
+    {
+        const struct dj_parsegen_tables* const s =
+            d_tests_general_tables_of(&kit, "S = Sub v a ; Sub = n | d n ;",
+                                      kind);
+        const struct dj_parsegen_tables* const w =
+            d_tests_general_tables_of(&kit, "T = Who v ; Who = X | Y ; "
+                                            "X = n ; Y = n ;", kind);
+
+        ok = ( (s != NULL) && (w != NULL)                                  &&
+               (d_tests_general_ways_parse(&kit, s, stops, 3u, 0u, edges,
+                                           &lattice, &forest))             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)        &&
+               (forest.furthest == 2u)                                     &&
+               (d_parsegen_termset_count(&forest.expected) == 1u)          &&
+               (d_tests_general_stacks_tops(&forest))                      &&
+               (d_tests_general_stacks_subject(&forest))                   &&
+               (d_tests_general_ways_parse(&kit, w, which, 2u, 0u, edges,
+                                           &lattice, &forest))             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)        &&
+               (forest.furthest == 1u)                                     &&
+               (d_tests_general_stacks_tops(&forest))                      &&
+               (d_tests_general_stacks_ways(&forest))                      &&
+               (d_tests_general_ways_parse(&kit, s, reads, 4u, 0u, edges,
+                                           &lattice, &forest))             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)            &&
+               (forest.stacks.node_count == 0u)                            &&
+               (forest.stacks.nodes == NULL)                               &&
+               (d_tests_general_ways_parse(&kit, s, stops, 3u, 2u, edges,
+                                           &lattice, &forest))             &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_LIMIT)         &&
+               (forest.stacks.node_count == 0u)                            );
+    }
+
+    d_tests_general_kit_close(&kit);
+
+    return ok;
+}
+
+
+/*
 d_tests_general_limits
   Every cap a parameter, and reaching one a status of its own.
   Tests the following:
@@ -3609,6 +3957,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_lattice",        d_tests_general_lattice        },
     { "parsegen_general_hook",           d_tests_general_hook           },
     { "parsegen_general_failure",        d_tests_general_failure        },
+    { "parsegen_general_stacks",         d_tests_general_stacks         },
     { "parsegen_general_limits",         d_tests_general_limits         },
     { "parsegen_general_linear",         d_tests_general_linear         },
     { "parsegen_general_abnf_read",      d_tests_general_abnf_read      },

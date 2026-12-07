@@ -45,9 +45,12 @@
 * rules or sources were added.
 *
 *   FAILURE IS EXACT, LIMITS ARE A STATUS. When nothing parses,
-* the forest gives the furthest position reached and the terminals that
-* could have come there. A parse that reaches a cap stops with a status of its
-* own: neither a failure nor a partial result.
+* the forest gives the furthest position reached, the terminals that could
+* have come there, and the stacks alive there: each node's LR state, and its
+* edges back, each labelled with the forest node - and so the value - of what
+* was read between its two nodes. A caller can then say what was read when it
+* says what was expected. A parse that reaches a cap stops with a status of
+* its own: neither a failure nor a partial result.
 *
 *   PROVISIONAL. This interface is new in 0.9, and provisional through it:
 * it may change before 1.0, which holds it.
@@ -58,7 +61,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -72,7 +75,8 @@ TABLE OF CONTENTS
 2.  THE FOREST
     ----------
     1.  Nodes and families
-    2.  dj_parsegen_forest
+    2.  dj_parsegen_stacks
+    3.  dj_parsegen_forest
 3.  EVALUATION
     ----------
     1.  dj_parsegen_semiring
@@ -250,12 +254,57 @@ struct dj_parsegen_forest_family
 };
 
 
-// 2.2    dj_parsegen_forest
+// 2.2    dj_parsegen_stacks
+//------------------------------------------------------------------------------
+// dj_parsegen_stack_node
+//   struct: a node of the stacks a failed parse left: an LR state at a
+// position, and its edges back, `edge_count` of the stacks' edges from
+// `first_edge`.
+struct dj_parsegen_stack_node
+{
+    uint32_t state;
+    uint32_t position;
+    uint32_t first_edge;
+    uint32_t edge_count;
+};
+
+// dj_parsegen_stack_edge
+//   struct: an edge back from a stack node: the forest node it is labelled
+// with - what was read between the two nodes, with its value - and the older
+// node it leads to, an index into the stacks' nodes.
+struct dj_parsegen_stack_edge
+{
+    uint32_t label;
+    uint32_t target;
+};
+
+// dj_parsegen_stacks
+//   struct: the stacks alive where a failed parse stopped, after the
+// reductions its expected set runs. The first `top_count` nodes are those at
+// the furthest position, in order of state; the rest are every node their
+// edges lead back to, each once, in the order a walk back first meets them.
+// A node's edges are in the order they were made. From a node whose state
+// has an item [A -> a . b], every path back of |a| edges reads a: its labels,
+// last first, are a's symbols. Empty unless the parse failed.
+struct dj_parsegen_stacks
+{
+    const struct dj_parsegen_stack_node* nodes;
+    const struct dj_parsegen_stack_edge* edges;
+    uint32_t                             node_count;
+    uint32_t                             edge_count;
+    uint32_t                             top_count;
+    uint32_t                             reserved;
+};
+
+
+// 2.3    dj_parsegen_forest
 //------------------------------------------------------------------------------
 //   struct: a parse's result. `top` is the top node when the status is OK.
-// On failure `furthest` is the furthest position the parse was alive at and
+// On failure `furthest` is the furthest position the parse was alive at,
 // `expected` the terminals that could have come there, `$end` included
-// where the input could have stopped. `steps` counts the parse's work,
+// where the input could have stopped, and `stacks` the stacks alive there,
+// whose edges are labelled with this forest's nodes. `steps` counts the
+// parse's work,
 // for the linear-time check. `cyclic` is 1 when a derivation from the top
 // reaches a node again - a grammar where a symbol derives itself - and the
 // input has infinitely many parses.
@@ -274,6 +323,7 @@ struct dj_parsegen_forest
     uint32_t                               top;
     uint32_t                               furthest;
     struct dj_parsegen_termset             expected;
+    struct dj_parsegen_stacks              stacks;
     uint64_t                               steps;
     uint32_t                               stack_nodes;
     uint32_t                               stack_edges;
@@ -427,6 +477,24 @@ uint32_t d_parsegen_forest_child(
 uint32_t d_parsegen_forest_handle(
     const struct dj_parsegen_forest* _forest,
     uint32_t                         _family
+);
+/**
+ * @brief An edge back from a node of a failed parse's stacks: the node it
+ *        leads to, and what it is labelled with.
+ *
+ * @param[in]  _forest  the forest.
+ * @param[in]  _node    the stack node, an index into `stacks.nodes`.
+ * @param[in]  _index   which of its edges.
+ * @param[out] _label   receives the forest node the edge is labelled with;
+ *                      may be NULL.
+ * @return The stack node it leads to, or D_PARSEGEN_LR_NONE when there is no
+ *         such edge.
+ */
+uint32_t d_parsegen_forest_stack_edge(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _node,
+    uint32_t                         _index,
+    uint32_t*                        _label
 );
 /**
  * @brief Whether the forest has infinitely many parses: a derivation from the
