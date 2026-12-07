@@ -47,8 +47,8 @@
 *
 * path:      /inc/djinterp/config/cfg_testing.h
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.01
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -83,6 +83,7 @@ TABLE OF CONTENTS
 */
 
 #ifndef DJINTERP_CONFIG_CFG_TESTING_H
+#define DJINTERP_CONFIG_CFG_TESTING_H 1
 
 //   cfg_common.h defines D_INTERNAL_CFG_APPLYING_TESTING_PRESET for exactly
 // the span of its own include of this file, and only in testing mode. Any
@@ -91,14 +92,14 @@ TABLE OF CONTENTS
 // mode is on; after that, the root's guard makes it a no-op. Asking whether
 // cfg_common.h is defined could not tell the root's include from a later
 // direct one, which in a normal build would switch the test knobs on.
-//   The guard is defined in the applying branch rather than straight after
-// the #ifndef: a direct include that arrives first reaches cfg_common.h, which
-// includes this file again, and a guard defined on the way in would turn that
-// second, applying include into nothing.
+//   The redirect takes the guard back before it goes: a direct include that
+// arrives first reaches cfg_common.h, which includes this file again, and a
+// guard still defined then would turn that second, applying include into
+// nothing. So the guard stays defined only once the body has applied.
 #if !defined(D_INTERNAL_CFG_APPLYING_TESTING_PRESET)
+    #undef DJINTERP_CONFIG_CFG_TESTING_H
     #include "cfg_common.h"  // applies this preset, in testing mode only
 #else
-#define DJINTERP_CONFIG_CFG_TESTING_H 1
 
 
 //==============================================================================

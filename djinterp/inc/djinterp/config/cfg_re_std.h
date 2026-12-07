@@ -14,15 +14,33 @@
 *             so it is seen before any re_std header a djinterp unit reaches
 *             through djinterp's roots or config
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: cfg_common.h includes it last, so a unit that reaches
+* djinterp's root or any of its config before re_std carries djinterp's
+* settings into re_std.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_ISO_STRICT and D_CFG_TESTING turn on RE_STD_CFG_ISO_STRICT and
+* RE_STD_CFG_TESTING. Either re_std switch may be turned on alone; one set to
+* 0 under its djinterp setting stops the build.
+*
 *
 * path:      /inc/djinterp/config/cfg_re_std.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
 #ifndef DJINTERP_CONFIG_CFG_RE_STD_H
 #define DJINTERP_CONFIG_CFG_RE_STD_H 1
 
+// djinterp
 #include "./cfg_common.h"  // D_CFG_IS_ON, D_CFG_TESTING
 
 

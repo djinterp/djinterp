@@ -37,67 +37,90 @@
 *                                 D_CFG_TESTING_STRIP_CONSTEXPR
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides, D_CFG_TESTING)
 *
+* HOW TO USE
+* ----------
+*   djinterp.h and djinterp.hpp include it and read its effective values; a
+* unit asks the public queries, D_QUAL_TESTING_IS_ACTIVE,
+* D_QUAL_CONSTEXPR_IS_STRIPPED and D_QUAL_EXTERN_C_IS_ACTIVE, which are safe
+* in #if. To supply a qualifier yourself, set its D_CFG_DEFINE_ knob to 0
+* before the first djinterp header.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DEFINE_QUALIFIERS, D_CFG_DEFINE_STATIC, D_CFG_DEFINE_INLINE,
+* D_CFG_DEFINE_CONSTEXPR, D_CFG_DEFINE_EXTERN_C and D_CFG_EXTERN_C_LINKAGE in
+* every build; D_CFG_TESTING_DEFINE_STATIC, D_CFG_TESTING_DEFINE_INLINE and
+* D_CFG_TESTING_STRIP_CONSTEXPR, with the deprecated D_TESTING_CONSTEXPR, in
+* testing mode.
+*
 *
 * path:      /inc/djinterp/config/cfg_qualifiers.h
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                                created: TBA
-*                                                            revised: 2026.11.01
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  QUALIFIER CONFIGURATION
+    -----------------------
+    1.  Master switch
+         1.  D_CFG_DEFINE_QUALIFIERS
+    2.  Per-qualifier toggles
+         1.  D_CFG_DEFINE_STATIC
+         2.  D_CFG_DEFINE_INLINE
+         3.  D_CFG_DEFINE_CONSTEXPR
+         4.  D_CFG_DEFINE_EXTERN_C
+         5.  D_CFG_EXTERN_C_LINKAGE
+    3.  Testing-mode toggles
+         1.  D_CFG_TESTING_DEFINE_STATIC
+         2.  D_CFG_TESTING_DEFINE_INLINE
+         3.  D_CFG_TESTING_STRIP_CONSTEXPR
+    4.  Legacy bridges
+         1.  D_TESTING_CONSTEXPR
+    5.  Validation
+    6.  Effective values
+         1.  D_INTERNAL_QUAL_TESTING
+         2.  D_INTERNAL_CFG_STATIC
+         3.  D_INTERNAL_CFG_INLINE
+         4.  D_INTERNAL_CFG_CONSTEXPR
+         5.  D_INTERNAL_QUAL_STRIP_CONSTEXPR
+         6.  D_INTERNAL_CFG_EXTERN_C
+         7.  D_INTERNAL_QUAL_EXTERN_C_LINKAGE
+    7.  Public queries
+         1.  D_QUAL_TESTING_IS_ACTIVE
+         2.  D_QUAL_CONSTEXPR_IS_STRIPPED
+         3.  D_QUAL_EXTERN_C_IS_ACTIVE
+*/
 
 #ifndef DJINTERP_CONFIG_CFG_QUALIFIERS_H
 #define DJINTERP_CONFIG_CFG_QUALIFIERS_H 1
 
 // djinterp
 //   Root first, per the framework rule that every cfg_*.h includes it: it
-// supplies D_CFG_IS_BOOL (used throughout 0.6) and, more importantly, runs the
+// supplies D_CFG_IS_BOOL (used throughout 1.5) and, more importantly, runs the
 // custom-configuration pickup BEFORE the #ifndef defaults below.  Without this
 // include a cfg_custom.h setting D_CFG_DEFINE_INLINE 0 was ignored in silence,
 // because the defaults here had already won.
-#include "cfg_common.h"
-
-/*
-TABLE OF CONTENTS
-=================
-0.  QUALIFIER CONFIGURATION
-    -----------------------
-    1.    Master Switch
-    a. D_CFG_DEFINE_QUALIFIERS
-    2.    Per-Qualifier Toggles (all build modes)
-    a. D_CFG_DEFINE_STATIC
-    b. D_CFG_DEFINE_INLINE
-    c.    D_CFG_DEFINE_CONSTEXPR
-          d. D_CFG_DEFINE_EXTERN_C
-          e. D_CFG_EXTERN_C_LINKAGE
-          3.    Testing-Mode Toggles (consulted only in testing mode)
-          a. D_CFG_TESTING_DEFINE_STATIC
-          b. D_CFG_TESTING_DEFINE_INLINE
-    c.    D_CFG_TESTING_STRIP_CONSTEXPR
-          4.    Legacy / Compatibility Bridges
-          a. D_TESTING_CONSTEXPR   (deprecated alias)
-          5.    Configuration Validation
-          6.    Effective (Derived) Values
-          a. D_INTERNAL_QUAL_TESTING
-          b. D_INTERNAL_CFG_STATIC, D_INTERNAL_CFG_INLINE
-    c.    D_INTERNAL_CFG_CONSTEXPR
-          d. D_INTERNAL_QUAL_STRIP_CONSTEXPR
-          e. D_INTERNAL_CFG_EXTERN_C, D_INTERNAL_QUAL_EXTERN_C_LINKAGE
-          7.    Public Query Macros
-          a. D_QUAL_TESTING_IS_ACTIVE
-          b. D_QUAL_CONSTEXPR_IS_STRIPPED
-    c.    D_QUAL_EXTERN_C_IS_ACTIVE
-*/
+#include "cfg_common.h"  // D_CFG_IS_BOOL, D_CFG_IS_ON, overrides, preset
 
 
 //==============================================================================
-// 0.  QUALIFIER CONFIGURATION
+// 1.  QUALIFIER CONFIGURATION
 //==============================================================================
 //   Every knob follows the framework convention: pre-define it before
 // including this header to override; otherwise it takes the default here.
 // A value of 1 enables, 0 disables.
 
 
-// --- 0.1  Master Switch ---
-
+// 1.1    Master switch
+//------------------------------------------------------------------------------
+// 1.1.1
 // D_CFG_DEFINE_QUALIFIERS
 //   brief: master enable for the ENTIRE qualifier layer.  Set 0 to suppress
 // all D_STATIC / D_INLINE / D_CONSTEXPR / D_EXTERN_C (+ compound) definitions
@@ -105,29 +128,34 @@ TABLE OF CONTENTS
 // with it.
 #ifndef D_CFG_DEFINE_QUALIFIERS
     #define D_CFG_DEFINE_QUALIFIERS         1
-#endif
+#endif  // D_CFG_DEFINE_QUALIFIERS
 
+// 1.2    Per-qualifier toggles
+//------------------------------------------------------------------------------
+//   In every build mode.
 
-// --- 0.2  Per-Qualifier Toggles (all build modes) ---
-
+// 1.2.1
 // D_CFG_DEFINE_STATIC
 //   brief: define D_STATIC (and feed it to the compounds).
 #ifndef D_CFG_DEFINE_STATIC
     #define D_CFG_DEFINE_STATIC             1
-#endif
+#endif  // D_CFG_DEFINE_STATIC
 
+// 1.2.2
 // D_CFG_DEFINE_INLINE
 //   brief: define D_INLINE / D_STATIC_INLINE.
 #ifndef D_CFG_DEFINE_INLINE
     #define D_CFG_DEFINE_INLINE             1
-#endif
+#endif  // D_CFG_DEFINE_INLINE
 
+// 1.2.3
 // D_CFG_DEFINE_CONSTEXPR
 //   brief: define D_CONSTEXPR and the constexpr compounds.
 #ifndef D_CFG_DEFINE_CONSTEXPR
     #define D_CFG_DEFINE_CONSTEXPR          1
-#endif
+#endif  // D_CFG_DEFINE_CONSTEXPR
 
+// 1.2.4
 // D_CFG_DEFINE_EXTERN_C
 //   brief: define the D_EXTERN_C family (D_EXTERN_C, D_EXTERN_C_BEGIN,
 // D_EXTERN_C_END).  Set 0 to supply your own - same contract as
@@ -136,8 +164,9 @@ TABLE OF CONTENTS
 // is one sentence, not fifty diagnostics.
 #ifndef D_CFG_DEFINE_EXTERN_C
     #define D_CFG_DEFINE_EXTERN_C           1
-#endif
+#endif  // D_CFG_DEFINE_EXTERN_C
 
+// 1.2.5
 // D_CFG_EXTERN_C_LINKAGE
 //   brief: whether the family EMITS `extern "C"` under a C++ compiler.  Under
 // a C compiler the question does not arise and all three spellings expand to
@@ -158,18 +187,21 @@ TABLE OF CONTENTS
 //     C++ source, LINKAGE=0    _Z7d_fopenPKcS0_
 #ifndef D_CFG_EXTERN_C_LINKAGE
     #define D_CFG_EXTERN_C_LINKAGE          1
-#endif
+#endif  // D_CFG_EXTERN_C_LINKAGE
 
+// 1.3    Testing-mode toggles
+//------------------------------------------------------------------------------
+//   Consulted only in testing mode, D_CFG_TESTING.
 
-// --- 0.3  Testing-Mode Toggles (only in testing mode, D_CFG_TESTING) ---
-
+// 1.3.1
 // D_CFG_TESTING_DEFINE_STATIC
 //   brief: define D_STATIC in a test build.  Keep 1: internal linkage is what
 // prevents duplicate-symbol errors, so it is wanted in testing too.
 #ifndef D_CFG_TESTING_DEFINE_STATIC
     #define D_CFG_TESTING_DEFINE_STATIC     1
-#endif
+#endif  // D_CFG_TESTING_DEFINE_STATIC
 
+// 1.3.2
 // D_CFG_TESTING_DEFINE_INLINE
 //   brief: define D_INLINE / D_STATIC_INLINE in a test build.  Keep 1: the
 // definitions stay header- and linker-safe; only the force-inline optimizer
@@ -177,8 +209,9 @@ TABLE OF CONTENTS
 // breakpoints and coverage work.
 #ifndef D_CFG_TESTING_DEFINE_INLINE
     #define D_CFG_TESTING_DEFINE_INLINE     1
-#endif
+#endif  // D_CFG_TESTING_DEFINE_INLINE
 
+// 1.3.3
 // D_CFG_TESTING_STRIP_CONSTEXPR
 //   brief: STRIP semantics - when 1, D_CONSTEXPR expands to nothing in a test
 // build so otherwise constant-evaluated code can execute and be instrumented.
@@ -186,19 +219,19 @@ TABLE OF CONTENTS
 // expression (array bounds, template args, static_assert, ...).
 #ifndef D_CFG_TESTING_STRIP_CONSTEXPR
     #define D_CFG_TESTING_STRIP_CONSTEXPR   0
-#endif
+#endif  // D_CFG_TESTING_STRIP_CONSTEXPR
 
-
-// --- 0.4  Legacy / Compatibility Bridges ---
-
+// 1.4    Legacy bridges
+//------------------------------------------------------------------------------
+// 1.4.1
 // D_TESTING_CONSTEXPR
 //   brief: DEPRECATED predecessor of D_CFG_TESTING_STRIP_CONSTEXPR.  Not
 // defaulted here (its absence is meaningful).  If a project defines it to 1,
 // it is honoured as an alias that forces constexpr stripping in test builds
-// (see 0.6.d).  New code should use D_CFG_TESTING_STRIP_CONSTEXPR instead.
+// (see 1.6.5).  New code should use D_CFG_TESTING_STRIP_CONSTEXPR instead.
 
-
-// --- 0.5  Configuration Validation ---
+// 1.5    Validation
+//------------------------------------------------------------------------------
 //   Each boolean knob must be exactly 0 or 1.  D_CFG_IS_BOOL rather than the
 // arithmetic `!= 0 && != 1` idiom: the arithmetic form accepts -DKNOB=yes,
 // because `yes + 0` is 0, which is a legal value.  The literal probe does not.
@@ -230,11 +263,12 @@ TABLE OF CONTENTS
     #error "D_CFG_TESTING_STRIP_CONSTEXPR must be 0 or 1"
 #endif
 
-
-// --- 0.6  Effective (Derived) Values ---
+// 1.6    Effective values
+//------------------------------------------------------------------------------
 //   Internal 0/1 results consumed by djinterp.h / djinterp.hpp.  Do not
 // override these directly; set the D_CFG_* knobs above instead.
 
+// 1.6.1
 // D_INTERNAL_QUAL_TESTING
 //   brief: 1 in testing mode.  Follows the config layer's canonical
 // D_CFG_TESTING, which cfg_common.h derives from the D_TESTING build flag and
@@ -248,6 +282,7 @@ TABLE OF CONTENTS
     #define D_INTERNAL_QUAL_TESTING         0
 #endif
 
+// 1.6.2
 // D_INTERNAL_CFG_STATIC
 //   brief: effective enable for D_STATIC, folding in the master switch and the
 // active (normal vs testing) gate.
@@ -267,6 +302,7 @@ TABLE OF CONTENTS
     #endif
 #endif
 
+// 1.6.3
 // D_INTERNAL_CFG_INLINE
 //   brief: effective enable for D_INLINE / D_STATIC_INLINE (master + active
 // gate).
@@ -286,6 +322,7 @@ TABLE OF CONTENTS
     #endif
 #endif
 
+// 1.6.4
 // D_INTERNAL_CFG_CONSTEXPR
 //   brief: effective enable for the constexpr family.  Enabling is
 // mode-independent (stripping, below, is the test-mode behavior).
@@ -296,6 +333,7 @@ TABLE OF CONTENTS
     #define D_INTERNAL_CFG_CONSTEXPR        0
 #endif
 
+// 1.6.5
 // D_INTERNAL_QUAL_STRIP_CONSTEXPR
 //   brief: 1 when D_CONSTEXPR must expand to nothing - only in a test build,
 // and only if the strip config or the legacy D_TESTING_CONSTEXPR alias asks
@@ -308,6 +346,7 @@ TABLE OF CONTENTS
     #define D_INTERNAL_QUAL_STRIP_CONSTEXPR 0
 #endif
 
+// 1.6.6
 // D_INTERNAL_CFG_EXTERN_C
 //   brief: effective enable for the D_EXTERN_C family (master + toggle).
 // Mode-independent: linkage is not a thing test builds should differ on.
@@ -318,6 +357,7 @@ TABLE OF CONTENTS
     #define D_INTERNAL_CFG_EXTERN_C         0
 #endif
 
+// 1.6.7
 // D_INTERNAL_QUAL_EXTERN_C_LINKAGE
 //   brief: 1 when the family must actually emit `extern "C"`.  ALWAYS 0 under
 // a C compiler - there is no such thing to emit - which is the property that
@@ -328,17 +368,19 @@ TABLE OF CONTENTS
     #define D_INTERNAL_QUAL_EXTERN_C_LINKAGE 0
 #endif
 
-
-// --- 0.7  Public Query Macros ---
-
+// 1.7    Public queries
+//------------------------------------------------------------------------------
+// 1.7.1
 // D_QUAL_TESTING_IS_ACTIVE
-//   brief: 1 in a test build (D_TESTING == 1), else 0.  Safe in #if.
+//   brief: 1 in testing mode (D_CFG_TESTING), else 0.  Safe in #if.
 #define D_QUAL_TESTING_IS_ACTIVE            D_INTERNAL_QUAL_TESTING
 
+// 1.7.2
 // D_QUAL_CONSTEXPR_IS_STRIPPED
 //   brief: 1 when D_CONSTEXPR currently expands to nothing, else 0.
 #define D_QUAL_CONSTEXPR_IS_STRIPPED        D_INTERNAL_QUAL_STRIP_CONSTEXPR
 
+// 1.7.3
 // D_QUAL_EXTERN_C_IS_ACTIVE
 //   brief: 1 when the D_EXTERN_C family currently emits `extern "C"`, else 0.
 // Safe in #if.  Ask this rather than `defined(__cplusplus)` - the two differ

@@ -459,13 +459,6 @@ inc/djinterp/config/c/util/archive/cfg_archive.h	H	1
 inc/djinterp/config/c/util/cfg_dmacro.h	H	1
 inc/djinterp/config/c/util/compress/cfg_compress.h	H	1
 inc/djinterp/config/c/util/ostream/cfg_ostream.h	H	1
-inc/djinterp/config/cfg_common.h	B	1
-inc/djinterp/config/cfg_common.h	H	1
-inc/djinterp/config/cfg_qualifiers.h	B	1
-inc/djinterp/config/cfg_qualifiers.h	H	1
-inc/djinterp/config/cfg_re_std.h	H	1
-inc/djinterp/config/cfg_testing.h	B	1
-inc/djinterp/config/cfg_testing.h	G	1
 inc/djinterp/config/cpp/container/array/cfg_array.h	H	1
 inc/djinterp/config/cpp/container/iterator/cfg_container_iterator.h	H	1
 inc/djinterp/config/cpp/container/iterator/container_iterator_config.h	H	1
@@ -482,8 +475,6 @@ inc/djinterp/config/cpp/text/cfg_text.h	H	1
 inc/djinterp/config/cpp/text/text_config.h	H	1
 inc/djinterp/config/cpp/util/output/cfg_output_packaging.h	H	1
 inc/djinterp/config/cpp/util/sort/cfg_sort.h	H	1
-inc/djinterp/config/dconfig.h	B	1
-inc/djinterp/config/dconfig.h	H	1
 inc/djinterp/config/env/cfg_env.h	H	1
 inc/djinterp/config/env/cfg_env_arch.h	H	1
 inc/djinterp/config/env/cfg_env_build.h	H	1
