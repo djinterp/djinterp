@@ -540,7 +540,7 @@ ms worst today, at -O2). <strong>Done 2026-12-06</strong> (DS8 A): the
 frontend and its analysis are steps 3 and 4 (<code>desc_lr.h</code>);
 the pruning is not built, as step 5's parser replaced the reader it
 would have pruned, which now reads only as the oracle. The corpus is
-377 of 377; a sentence takes 0.04 ms on average and 0.6 at worst, each
+377 of 377; a sentence takes 0.04 ms on average and 0.5 at worst, each
 at its fastest of 50 readings (-O2). L19's gate holds it there:
 <code>desc_time.c</code>, in <code>check_desc.sh</code>, fails a run
 more than 20% over the machine's last record.</td>

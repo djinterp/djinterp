@@ -8,7 +8,7 @@
 * whether replies echo the conversation, and the constructions it prefers. Its
 * setters return the style, so a style is made in one expression. Preferred
 * constructions are handles (DConstruction), typed by their language and
-* generated from its grammar, so a preference names a construction there is.
+* made from its grammar, so a preference names a construction there is.
 *
 * HOW TO USE
 * ----------
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
