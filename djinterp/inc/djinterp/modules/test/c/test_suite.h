@@ -551,8 +551,14 @@ typedef bool (*fn_test_case)(void);
 //   struct: one test of a spec, a row of C++'s DTestSpec: its name (the
 // function's), a one-clause descriptor of what it verifies, the function,
 // and its own time limit, a trailing member that a row leaves 0, the run's.
-// A block and a module take trailing hooks the same way: every table
-// written before them still compiles, with none.
+// A block and a module take trailing hooks the same way.
+//   A row that leaves trailing members out still compiles and means what it
+// did: each member left out is 0 or NULL. But under -Wextra, GCC and Clang
+// warn on such a row (-Wmissing-field-initializers), in C and in C++, once
+// for each member it leaves out. So a table in a build that turns -Wextra
+// on gives every member: D_TEST_CASE and D_TEST_CASE_TIMEOUT write a test's
+// row in full where its name is its function's; a row written by hand gives
+// 0u for the time limit, and a block's or module's row NULL for each hook.
 struct dj_test_case_spec
 {
     const char*   name;
