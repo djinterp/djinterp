@@ -10,11 +10,11 @@
 * path:      /src/djinterp/env/util/archive/env_archive.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../../inc/djinterp/env/util/archive/env_archive.h"
-#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"
 
+#include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // corresponding header
+#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"  // link requests
 // std
 #include <stdio.h>   // printf
 #include <stdlib.h>  // getenv, or _dupenv_s and free (the Microsoft runtime)
@@ -26,12 +26,19 @@
 #endif
 
 
-// D_INTERNAL_ENV_ARCHIVE_ACCESS / _PATH_SEP / _DIR_SEP
-//   macro: the executable-access test, PATH-list separator, and directory
-// separator the tool probe (d_env_archive_has_tool) uses. They live here, not
-// in env_archive.h, whose includers need none of them (decision 122). A
-// WebAssembly module whose only system is its host can run no program, so
-// its access test finds none.
+// The three the tool probe (d_env_archive_has_tool) uses. They live here, not
+// in env_archive.h, whose includers need none of them (decision 122).
+
+// D_INTERNAL_ENV_ARCHIVE_ACCESS
+//   macro (internal): 0 when the path p names a file the process may execute.
+// A WebAssembly module whose only system is its host can run no program, so
+// its test finds none.
+
+// D_INTERNAL_ENV_ARCHIVE_PATH_SEP
+//   constant (internal): the character that separates PATH's directories.
+
+// D_INTERNAL_ENV_ARCHIVE_DIR_SEP
+//   constant (internal): the character that separates a path's directories.
 #if D_INTERNAL_ENV_ARCHIVE_OS_WINDOWS
     #define D_INTERNAL_ENV_ARCHIVE_ACCESS(p)  _access((p), 0)
     #define D_INTERNAL_ENV_ARCHIVE_PATH_SEP   ';'
@@ -46,13 +53,16 @@
     #define D_INTERNAL_ENV_ARCHIVE_DIR_SEP    '/'
 #endif
 
-// d_env_archive_backend_name
-//   function: human-readable name for a backend identifier.
-const char* d_env_archive_backend_name(
-    int backend
+/*
+d_env_archive_backend_name
+  A switch over the identifiers; an unknown one reads "none".
+*/
+const char*
+d_env_archive_backend_name(
+    int _backend
 )
 {
-    switch (backend)
+    switch (_backend)
     {
         case D_ENV_ARCHIVE_BACKEND_LIBARCHIVE: return "libarchive";
         case D_ENV_ARCHIVE_BACKEND_LIBZIP:     return "libzip";
@@ -70,9 +80,12 @@ const char* d_env_archive_backend_name(
     }
 }
 
-// d_env_archive_libarchive_runtime_version
-//   function: libarchive runtime version string, or "unavailable".
-const char* d_env_archive_libarchive_runtime_version(void)
+/*
+d_env_archive_libarchive_runtime_version
+  libarchive's own archive_version_string where the build has libarchive.
+*/
+const char*
+d_env_archive_libarchive_runtime_version(void)
 {
 #if D_ENV_ARCHIVE_HAVE_LIBARCHIVE
     return archive_version_string();
@@ -81,73 +94,111 @@ const char* d_env_archive_libarchive_runtime_version(void)
 #endif
 }
 
-// internal_tool_exists_at
-//   function: test whether joining `dir` and `tool` (optionally with a
-// Windows executable suffix) names an accessible file.
+/**
+ * @brief Says whether a directory holds the named file, with a suffix if one is
+ *        given.
+ *
+ * @param[in] _dir      the directory, not terminated.
+ * @param[in] _dir_len  its length.
+ * @param[in] _tool     the file name.
+ * @param[in] _suffix   a suffix to add, such as ".exe", or NULL.
+ * @return 1 when the joined path names a file the process may execute, 0 when
+ *         it does not or the path would not fit 2048 bytes.
+ */
 static
-int internal_tool_exists_at(
-    const char* dir,
-    size_t      dir_len,
-    const char* tool,
-    const char* suffix
+int
+internal_tool_exists_at(
+    const char* _dir,
+    size_t      _dir_len,
+    const char* _tool,
+    const char* _suffix
 )
 {
     char        path[2048];
-    size_t      tool_len = strlen(tool);
-    size_t      suf_len  = suffix ? strlen(suffix) : 0u;
-    size_t      need;
+    size_t      tool_len = strlen(_tool);
+    size_t      suf_len  = _suffix ? strlen(_suffix) : 0u;
+    size_t      need     = 0u;
 
-    /* dir + separator + tool + suffix + NUL */
-    need = dir_len + 1u + tool_len + suf_len + 1u;
+    // dir + separator + tool + suffix + NUL
+    need = _dir_len + 1u + tool_len + suf_len + 1u;
     if (need > sizeof(path))
     {
         return 0;
     }
 
-    memcpy(path, dir, dir_len);
-    path[dir_len] = D_INTERNAL_ENV_ARCHIVE_DIR_SEP;
-    memcpy(path + dir_len + 1u, tool, tool_len);
+    memcpy(path,
+           _dir,
+           _dir_len);
+    path[_dir_len] = D_INTERNAL_ENV_ARCHIVE_DIR_SEP;
+    memcpy(path + _dir_len + 1u,
+           _tool,
+           tool_len);
     if (suf_len > 0u)
     {
-        memcpy(path + dir_len + 1u + tool_len, suffix, suf_len);
+        memcpy(path + _dir_len + 1u + tool_len,
+               _suffix,
+               suf_len);
     }
-    path[dir_len + 1u + tool_len + suf_len] = '\0';
+
+    path[_dir_len + 1u + tool_len + suf_len] = '\0';
 
     return (D_INTERNAL_ENV_ARCHIVE_ACCESS(path) == 0) ? 1 : 0;
 }
 
-// internal_tool_on_path
-//   function: walk a PATH list for a directory holding an executable named
-// `tool_name`. returns 1 if one does, 0 otherwise. on Windows, common
-// executable suffixes are tried when the name carries no extension.
+/**
+ * @brief Walks a PATH list for a directory that holds the named executable.
+ *
+ * @param[in] _path_env   the PATH list, its directories separated as the
+ *                        platform has it.
+ * @param[in] _tool_name  the executable's name.
+ * @return 1 when a directory holds it, 0 when none does.
+ *
+ * On Windows the bare name is tried, then .exe, .com and .bat.
+ */
 static
-int internal_tool_on_path(
-    const char* path_env,
-    const char* tool_name
+int
+internal_tool_on_path(
+    const char* _path_env,
+    const char* _tool_name
 )
 {
-    const char* cursor;
+    const char* cursor = _path_env;
 
-    cursor = path_env;
     while (*cursor != '\0')
     {
-        const char* end = strchr(cursor, D_INTERNAL_ENV_ARCHIVE_PATH_SEP);
+        const char* end = strchr(cursor,
+                                 D_INTERNAL_ENV_ARCHIVE_PATH_SEP);
         size_t      len = (end != NULL) ? (size_t)(end - cursor)
                                         : strlen(cursor);
 
         if (len > 0u)
         {
 #if D_INTERNAL_ENV_ARCHIVE_OS_WINDOWS
-            /* try bare name, then .exe / .com / .bat */
-            if (internal_tool_exists_at(cursor, len, tool_name, NULL)    ||
-                internal_tool_exists_at(cursor, len, tool_name, ".exe")  ||
-                internal_tool_exists_at(cursor, len, tool_name, ".com")  ||
-                internal_tool_exists_at(cursor, len, tool_name, ".bat"))
+            // try bare name, then .exe / .com / .bat
+            if (internal_tool_exists_at(cursor,
+                                        len,
+                                        _tool_name,
+                                        NULL)    ||
+                internal_tool_exists_at(cursor,
+                                        len,
+                                        _tool_name,
+                                        ".exe")  ||
+                internal_tool_exists_at(cursor,
+                                        len,
+                                        _tool_name,
+                                        ".com")  ||
+                internal_tool_exists_at(cursor,
+                                        len,
+                                        _tool_name,
+                                        ".bat"))
             {
                 return 1;
             }
 #else
-            if (internal_tool_exists_at(cursor, len, tool_name, NULL))
+            if (internal_tool_exists_at(cursor,
+                                        len,
+                                        _tool_name,
+                                        NULL))
             {
                 return 1;
             }
@@ -158,47 +209,56 @@ int internal_tool_on_path(
         {
             break;
         }
+
         cursor = end + 1;
     }
 
     return 0;
 }
 
-// d_env_archive_has_tool
-//   function: probe PATH for an executable named `tool_name`. returns 1 if
-// found and executable, 0 otherwise. on Windows, common executable suffixes
-// are tried when the name carries no extension. the Microsoft runtime
-// deprecates getenv (an error under /sdl), so there PATH is read through
-// _dupenv_s's copy, as the argument parser reads a variable.
-int d_env_archive_has_tool(
-    const char* tool_name
+/*
+d_env_archive_has_tool
+  A name with a separator is tested as it is; otherwise each PATH directory is
+tried, on Windows with .exe, .com and .bat too. The Microsoft runtime deprecates
+getenv, an error under /sdl, so there PATH is read through _dupenv_s's copy, as
+the argument parser reads a variable.
+*/
+int
+d_env_archive_has_tool(
+    const char* _tool_name
 )
 {
-    if ((tool_name == NULL) || (tool_name[0] == '\0'))
+    if ( (_tool_name == NULL) ||
+         (_tool_name[0] == '\0') )
     {
         return 0;
     }
 
-    /* an explicit path (contains a separator) is tested directly */
-    if (strchr(tool_name, '/') != NULL ||
-        strchr(tool_name, '\\') != NULL)
+    // an explicit path (contains a separator) is tested directly
+    if ( (strchr(_tool_name,
+                 '/') != NULL) ||
+         (strchr(_tool_name,
+                 '\\') != NULL) )
     {
-        return (D_INTERNAL_ENV_ARCHIVE_ACCESS(tool_name) == 0) ? 1 : 0;
+        return (D_INTERNAL_ENV_ARCHIVE_ACCESS(_tool_name) == 0) ? 1 : 0;
     }
 
 #if D_ENV_COMPILER_MSVC_FAMILY
     {
         char*  path_env = NULL;
         size_t length   = 0u;
-        int    found;
+        int    found    = 0;
 
-        if ( (_dupenv_s(&path_env, &length, "PATH") != 0) ||
+        if ( (_dupenv_s(&path_env,
+                        &length,
+                        "PATH") != 0) ||
              (path_env == NULL) )
         {
             return 0;
         }
 
-        found = internal_tool_on_path(path_env, tool_name);
+        found = internal_tool_on_path(path_env,
+                                      _tool_name);
         free(path_env);
 
         return found;
@@ -207,22 +267,28 @@ int d_env_archive_has_tool(
     {
         const char* path_env = getenv("PATH");
 
-        return (path_env != NULL) ? internal_tool_on_path(path_env, tool_name)
+        return (path_env != NULL) ? internal_tool_on_path(path_env,
+                                                          _tool_name)
                                   : 0;
     }
 #endif
 }
 
-// d_env_archive_print_info
-//   function: print detected backends, versions, and the capability matrix.
-void d_env_archive_print_info(void)
+/*
+d_env_archive_print_info
+  One line for each backend, the tools found on PATH, then the read and write
+matrix.
+*/
+void
+d_env_archive_print_info(void)
 {
     printf("djinterp archive backends:\n");
 
     printf("  libarchive : %s",
            D_ENV_ARCHIVE_HAVE_LIBARCHIVE ? "yes" : "no");
 #if D_ENV_ARCHIVE_HAVE_LIBARCHIVE
-    printf(" (runtime %s)", d_env_archive_libarchive_runtime_version());
+    printf(" (runtime %s)",
+           d_env_archive_libarchive_runtime_version());
 #endif
     printf("\n");
 
@@ -249,17 +315,22 @@ void d_env_archive_print_info(void)
            d_env_archive_has_tool("tar"));
 
     printf("  zip   : read=%d write=%d\n",
-           D_ENV_ARCHIVE_CAN_READ_ZIP, D_ENV_ARCHIVE_CAN_WRITE_ZIP);
+           D_ENV_ARCHIVE_CAN_READ_ZIP,
+           D_ENV_ARCHIVE_CAN_WRITE_ZIP);
     printf("  tar   : read=%d write=%d\n",
-           D_ENV_ARCHIVE_CAN_READ_TAR, D_ENV_ARCHIVE_CAN_WRITE_TAR);
+           D_ENV_ARCHIVE_CAN_READ_TAR,
+           D_ENV_ARCHIVE_CAN_WRITE_TAR);
     printf("  gz    : read=%d write=%d\n",
-           D_ENV_ARCHIVE_CAN_READ_GZ, D_ENV_ARCHIVE_CAN_WRITE_GZ);
+           D_ENV_ARCHIVE_CAN_READ_GZ,
+           D_ENV_ARCHIVE_CAN_WRITE_GZ);
     printf("  tar.gz: write=%d\n",
            D_ENV_ARCHIVE_CAN_WRITE_TGZ);
     printf("  7z    : read=%d write=%d\n",
-           D_ENV_ARCHIVE_CAN_READ_7Z, D_ENV_ARCHIVE_CAN_WRITE_7Z);
+           D_ENV_ARCHIVE_CAN_READ_7Z,
+           D_ENV_ARCHIVE_CAN_WRITE_7Z);
     printf("  rar   : read=%d write=%d\n",
-           D_ENV_ARCHIVE_CAN_READ_RAR, D_ENV_ARCHIVE_CAN_WRITE_RAR);
+           D_ENV_ARCHIVE_CAN_READ_RAR,
+           D_ENV_ARCHIVE_CAN_WRITE_RAR);
 
     return;
 }

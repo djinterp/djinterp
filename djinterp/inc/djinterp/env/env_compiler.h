@@ -11,11 +11,25 @@
 * it gives the same answers whether a unit includes it directly or through
 * env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and read D_ENV_COMPILER_* and
+* D_ENV_PP_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_COMPILER_ENABLED (cfg_env_compiler.h): 0 skips detection, for a
+* build that pre-defines its answer; D_CFG_ENV_ISO_STRICT (cfg_env.h).
+*
 *
 * path:      /inc/djinterp/env/env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -91,8 +105,8 @@ TABLE OF CONTENTS
          4.  D_ENV_PP_EFFECTIVE_LIMIT
 */
 
-#ifndef DJINTERP_ENV_ENV_COMPILER_H
-#define DJINTERP_ENV_ENV_COMPILER_H 1
+#ifndef DJINTERP_ENV_COMPILER_H
+#define DJINTERP_ENV_COMPILER_H 1
 
 // djinterp
 #include "../config/env/cfg_env_compiler.h"  // D_CFG_ENV_COMPILER_ENABLED
@@ -592,7 +606,7 @@ TABLE OF CONTENTS
 #ifndef D_ENV_PP_HAS_VA_OPT
     #if !D_ENV_PP_HAS_VARIADIC_MACROS
         #define D_ENV_PP_HAS_VA_OPT 0
-    #elif ( (defined(__cpp_va_opt)) &&                                           \
+    #elif ( (defined(__cpp_va_opt)) &&                                         \
           (__cpp_va_opt >= 201803L) )
         #define D_ENV_PP_HAS_VA_OPT 1
     #elif ( (defined(__STRICT_ANSI__)) &&                                      \
@@ -870,4 +884,4 @@ TABLE OF CONTENTS
     (D_ENV_PP_IS_UNLIMITED(limit) ? 2147483647L : (limit))
 
 
-#endif  // DJINTERP_ENV_ENV_COMPILER_H
+#endif  // DJINTERP_ENV_COMPILER_H

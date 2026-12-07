@@ -13,11 +13,25 @@
 * with runtime functions for capabilities that only the running library can
 * report.
 *
+* HOW TO USE
+* ----------
+*   Include it and read its flags in #if; the runtime functions report what only
+* the running library can.
+*
+* OPTIONS
+* -------
+*   The runtime functions ask the running library; nothing else is chosen at run
+* time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own.
+*
 *
 * path:      /inc/djinterp/env/ui/env_curses.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.26
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -361,51 +375,66 @@ TABLE OF CONTENTS
  *
  * @return the D_ENV_CURSES_TYPE_* flags found, or `0` if none.
  */
-int d_env_curses_detect(void);
+int
+d_env_curses_detect(void);
+
 /**
  * @brief Returns the detected curses library's name.
  *
  * @return a description of the curses variant, or "None" if unavailable.
  */
-const char* d_env_curses_get_name(void);
+const char*
+d_env_curses_get_name(void);
+
 /**
  * @brief Returns the curses library's version.
  *
  * @return the version string, or "Unknown" if it cannot be determined.
  */
-const char* d_env_curses_get_version(void);
+const char*
+d_env_curses_get_version(void);
+
 /**
  * @brief Tests whether a curses feature is available.
  *
  * @param[in] _feature  the D_ENV_CURSES_FEAT_* flag to test.
  * @return `1` if the feature is available, `0` otherwise.
  */
-int d_env_curses_has_feature(
+int
+d_env_curses_has_feature(
     int _feature
 );
+
 /**
  * @brief Tests whether the curses library supports colors.
  *
  * @return `1` if color is supported, `0` otherwise.
  */
-int d_env_curses_supports_color(void);
+int
+d_env_curses_supports_color(void);
+
 /**
  * @brief Tests whether the curses library supports wide characters.
  *
  * @return `1` if wide characters are supported, `0` otherwise.
  */
-int d_env_curses_supports_wide(void);
+int
+d_env_curses_supports_wide(void);
+
 /**
  * @brief Tests whether the curses library supports mouse events.
  *
  * @return `1` if mouse events are supported, `0` otherwise.
  */
-int d_env_curses_supports_mouse(void);
+int
+d_env_curses_supports_mouse(void);
+
 /**
  * @brief Prints detailed information about the detected curses library, for
  *        debugging and capability reporting.
  */
-void d_env_curses_print_info(void);
+void
+d_env_curses_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

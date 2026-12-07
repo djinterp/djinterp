@@ -14,11 +14,24 @@
 * env_lang.h through its own include, and env_lang.h's include of this file is
 * then a no-op under the guard.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, env_lang.h or this header, and read its flags in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_ISO_STRICT (cfg_env.h): 1 reports long long only where the
+* standard guarantees it.
+*
 *
 * path:      /inc/djinterp/env/c/env_long_long.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.09.30
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_ENV_C_ENV_LONG_LONG_H

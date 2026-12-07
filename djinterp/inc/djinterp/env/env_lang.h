@@ -10,11 +10,25 @@
 * section, so it gives the same answers whether a unit includes it directly or
 * through env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and read D_ENV_LANG_* in #if: #if
+* D_ENV_LANG_IS_CPP17_OR_HIGHER.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_LANG_ENABLED (cfg_env_lang.h): 0 skips detection, for a build that
+* pre-defines its answer.
+*
 *
 * path:      /inc/djinterp/env/env_lang.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.11.06
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -75,8 +89,8 @@ TABLE OF CONTENTS
     3.  Integral-type availability
 */
 
-#ifndef DJINTERP_ENV_ENV_LANG_H
-#define DJINTERP_ENV_ENV_LANG_H 1
+#ifndef DJINTERP_ENV_LANG_H
+#define DJINTERP_ENV_LANG_H 1
 
 // djinterp
 #include "../config/env/cfg_env_lang.h"  // D_CFG_ENV_LANG_ENABLED
@@ -501,4 +515,4 @@ TABLE OF CONTENTS
 #include "./c/env_long_long.h"  // `long long` availability
 
 
-#endif  // DJINTERP_ENV_ENV_LANG_H
+#endif  // DJINTERP_ENV_LANG_H

@@ -32,11 +32,25 @@
 *   It requires env.h, for the D_ENV_LANG_* and D_ENV_COMPILER_* families it
 * reads, and includes it itself.
 *
+* HOW TO USE
+* ----------
+*   Write the D_* wrapper where the attribute goes: D_NODISCARD int f(void);.
+* Each expands to the spelling the build accepts, or to nothing.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the language standard and the compiler decide each
+* spelling.
+*
 *
 * path:      /inc/djinterp/env/c/env_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

@@ -33,11 +33,24 @@
 * while D_ENV_FBSD_, D_ENV_OBSD_, D_ENV_NBSD_, and D_ENV_DBSD_ prefixes are
 * FreeBSD-, OpenBSD-, NetBSD-, and DragonFly-specific.
 *
+* HOW TO USE
+* ----------
+*   Include it where BSD detail is needed, guarded by env_os.h's BSD check, and
+* read D_ENV_BSD_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own.
+*
 *
 * path:      /inc/djinterp/env/os/env_bsd.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1640,21 +1653,24 @@ TABLE OF CONTENTS
  *
  * @return the version from uname or sysctl, or "Unknown" on failure.
  */
-const char* d_env_bsd_get_version_string(void);
+const char*
+d_env_bsd_get_version_string(void);
 /**
  * @brief Returns the running BSD variant's name.
  *
  * @return "FreeBSD", "OpenBSD", "NetBSD", "DragonFly BSD", or
  *         "BSD (Unknown)".
  */
-const char* d_env_bsd_get_variant_name(void);
+const char*
+d_env_bsd_get_variant_name(void);
 /**
  * @brief Tests at runtime, through sysctl, whether a feature is present.
  *
  * @param[in] _feature_name  the sysctl MIB name, e.g. "kern.securelevel".
  * @return `1` if the sysctl exists and is readable, `0` otherwise.
  */
-int d_env_bsd_has_feature(
+int
+d_env_bsd_has_feature(
     const char* _feature_name
 );
 /**
@@ -1662,19 +1678,22 @@ int d_env_bsd_has_feature(
  *
  * @return the securelevel, or `-2` on failure.
  */
-int d_env_bsd_get_securelevel(void);
+int
+d_env_bsd_get_securelevel(void);
 /**
  * @brief Tests at runtime that kqueue works, not merely that it compiles.
  *
  * @return `1` if kqueue() succeeds, `0` otherwise.
  */
-int d_env_bsd_has_kqueue(void);
+int
+d_env_bsd_has_kqueue(void);
 /**
  * @brief Prints detailed information about the detected BSD environment:
  *        variant, version, security features, filesystem support, and
  *        available APIs.
  */
-void d_env_bsd_print_info(void);
+void
+d_env_bsd_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

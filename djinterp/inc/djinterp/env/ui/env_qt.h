@@ -22,11 +22,25 @@
 *     #include "./env_qt.h"
 *   Naming: D_ENV_QT_<CATEGORY>_<FEATURE> is 1 if available, 0 otherwise.
 *
+* HOW TO USE
+* ----------
+*   Include it and read D_ENV_QT_* in #if; before Qt 6.5, and in C, include a Qt
+* header first.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_QT_PROBE_VERSION (cfg_env_qt.h): 1, the default, includes
+* <QtCore/qtversionchecks.h> where it exists.
+*
 *
 * path:      /inc/djinterp/env/ui/env_qt.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1694,33 +1708,38 @@ TABLE OF CONTENTS
  *
  * @return qVersion()'s string, or "N/A" if Qt is not available at runtime.
  */
-const char* d_env_qt_get_runtime_version(void);
+const char*
+d_env_qt_get_runtime_version(void);
 /**
  * @brief Returns the Qt version the program was compiled against.
  *
  * @return QT_VERSION_STR, or "None" if Qt was not detected.
  */
-const char* d_env_qt_get_compile_version(void);
+const char*
+d_env_qt_get_compile_version(void);
 /**
  * @brief Tests whether the runtime Qt version matches the compile-time one.
  *
  * @return `1` if the major and minor versions match, `0` otherwise.
  */
-int d_env_qt_runtime_matches_compile(void);
+int
+d_env_qt_runtime_matches_compile(void);
 /**
  * @brief Tests at runtime whether a Qt module's shared library is loadable.
  *
  * @param[in] _module_name  the module's name, e.g. "QtWidgets" or "QtQml".
  * @return `1` if the module's library is loadable, `0` otherwise.
  */
-int d_env_qt_has_module(
+int
+d_env_qt_has_module(
     const char* _module_name
 );
 /**
  * @brief Prints the detected Qt environment: version, modules, platform,
  *        build configuration, and feature flags.
  */
-void d_env_qt_print_info(void);
+void
+d_env_qt_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

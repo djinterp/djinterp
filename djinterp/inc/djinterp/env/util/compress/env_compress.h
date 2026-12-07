@@ -19,11 +19,26 @@
 * metadata for a detected library; D_ENV_COMPRESSION_HAVE_<CODEC> is 1 when
 * some library provides the codec.
 *
+* HOW TO USE
+* ----------
+*   Include it and read D_ENV_COMPRESSION_* in #if; the runtime queries report
+* what the build linked.
+*
+* OPTIONS
+* -------
+*   The runtime queries ask the linked libraries; nothing else is chosen at run
+* time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_COMPRESSION_ENABLED (cfg_env_compress.h) turns detection on or
+* off; any D_ENV_COMPRESSION_HAVE_* may be pre-defined to force a result.
+*
 *
 * path:      /inc/djinterp/env/util/compress/env_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -111,7 +126,7 @@ TABLE OF CONTENTS
 
 
 // djinterp
-#include "../../../c/djinterp.h"  // D_EXTERN_C_BEGIN, D_EXTERN_C_END
+#include "../../../c/djinterp.h"  // framework root
 #include "../../env.h"            // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
 #include "../../../config/env/util/compress/cfg_env_compress.h"  // switch
 
@@ -661,22 +676,27 @@ D_EXTERN_C_BEGIN
  * @param[in] _codec  one of the D_ENV_COMPRESSION_CODEC_* constants.
  * @return a static, null-terminated codec name, or "none".
  */
-const char* d_env_compression_codec_name(
+const char*
+d_env_compression_codec_name(
     int _codec
 );
+
 /**
  * @brief Returns the version of the zlib linked at runtime.
  *
  * @return zlibVersion()'s static string, or "unavailable" when zlib was not
  *         linked.
  */
-const char* d_env_compression_zlib_runtime_version(void);
+const char*
+d_env_compression_zlib_runtime_version(void);
+
 /**
  * @brief Prints the detected codec libraries and their versions to stdout.
  *
  * @note Intended for diagnostics and build verification.
  */
-void d_env_compression_print_info(void);
+void
+d_env_compression_print_info(void);
 
 D_EXTERN_C_END
 

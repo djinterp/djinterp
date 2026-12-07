@@ -10,11 +10,26 @@
 * section, so it gives the same answers whether a unit includes it directly or
 * through env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and read D_ENV_POSIX_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_POSIX_ENABLED (cfg_env_posix.h): 0 skips detection, for a build
+* that pre-defines its answer; D_CFG_ENV_POSIX_UNISTD: 1, the default, includes
+* <unistd.h> where it exists, so detection is exact whatever the unit included
+* first.
+*
 *
 * path:      /inc/djinterp/env/env_posix.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -75,8 +90,8 @@ TABLE OF CONTENTS
          6.  D_ENV_XSI_VERSION_AT_LEAST
 */
 
-#ifndef DJINTERP_ENV_ENV_POSIX_H
-#define DJINTERP_ENV_ENV_POSIX_H 1
+#ifndef DJINTERP_ENV_POSIX_H
+#define DJINTERP_ENV_POSIX_H 1
 
 // djinterp
 #include "../config/env/cfg_env_posix.h"  // D_CFG_ENV_POSIX_*
@@ -602,4 +617,4 @@ TABLE OF CONTENTS
     (D_ENV_POSIX_XSI_VERSION >= (version))
 
 
-#endif  // DJINTERP_ENV_ENV_POSIX_H
+#endif  // DJINTERP_ENV_POSIX_H

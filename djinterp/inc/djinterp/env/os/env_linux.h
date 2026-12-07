@@ -27,11 +27,25 @@
 * on what the unit included first (decision 40 of the register); see 1.2.
 *   Naming: D_ENV_LINUX_<CATEGORY>_<FEATURE> is 1 if available, 0 otherwise.
 *
+* HOW TO USE
+* ----------
+*   Include it where Linux detail is needed, guarded by env_os.h's Linux check,
+* and read D_ENV_LINUX_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_LINUX_MUSL (cfg_env_linux.h): 1 when the C library is musl, which
+* names itself in no macro.
+*
 *
 * path:      /inc/djinterp/env/os/env_linux.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1638,7 +1652,8 @@ TABLE OF CONTENTS
  * @return uname's release string (e.g. "6.1.0-23-amd64"), or "Unknown" if
  *         uname fails.
  */
-const char* d_env_linux_get_kernel_version(void);
+const char*
+d_env_linux_get_kernel_version(void);
 /**
  * @brief Returns the distribution's name, read from /etc/os-release at
  *        runtime.
@@ -1646,21 +1661,24 @@ const char* d_env_linux_get_kernel_version(void);
  * @return the distribution's pretty name, or "Unknown" if it cannot be
  *         determined.
  */
-const char* d_env_linux_get_distro_name(void);
+const char*
+d_env_linux_get_distro_name(void);
 /**
  * @brief Returns the running C library's version string.
  *
  * @return gnu_get_libc_version()'s string under glibc, or a heuristic result
  *         for other C libraries.
  */
-const char* d_env_linux_get_libc_version(void);
+const char*
+d_env_linux_get_libc_version(void);
 /**
  * @brief Tests at runtime whether the kernel supports a system call.
  *
  * @param[in] _syscall_nr  the system call's number, from <sys/syscall.h>.
  * @return `1` if the system call is supported, `0` otherwise.
  */
-int d_env_linux_has_syscall(
+int
+d_env_linux_has_syscall(
     long _syscall_nr
 );
 /**
@@ -1669,20 +1687,23 @@ int d_env_linux_has_syscall(
  *
  * @return `1` if io_uring is supported, `0` otherwise.
  */
-int d_env_linux_has_io_uring(void);
+int
+d_env_linux_has_io_uring(void);
 /**
  * @brief Detects the active cgroup version at runtime.
  *
  * @return `2` for cgroups v2 (unified), `1` for cgroups v1, or `0` if
  *         detection fails.
  */
-int d_env_linux_get_cgroup_version(void);
+int
+d_env_linux_get_cgroup_version(void);
 /**
  * @brief Prints detailed information about the detected Linux environment:
  *        kernel version, distribution, C library, security features, and
  *        available APIs.
  */
-void d_env_linux_print_info(void);
+void
+d_env_linux_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

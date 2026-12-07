@@ -32,11 +32,25 @@
 * needs no such switch: static and import zlib both resolve as long as
 * ZLIB_DLL matches the artifact being linked.
 *
+* HOW TO USE
+* ----------
+*   Include it after env_compress.h and env_archive.h, in a unit built with MSVC
+* or clang-cl, to link the libraries they found.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_AUTOLINK (cfg_env_compress_link.h) turns the link requests off;
+* D_CFG_ENV_AUTOLINK_<LIB>_LIB names each library's import library.
+*
 *
 * path:      /inc/djinterp/env/util/compress/env_compress_link.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

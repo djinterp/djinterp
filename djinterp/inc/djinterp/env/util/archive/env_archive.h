@@ -16,11 +16,26 @@
 * library is available; D_ENV_ARCHIVE_<LIB>_<FIELD> carries version metadata;
 * D_ENV_ARCHIVE_CAN_<READ|WRITE>_<FORMAT> reports format capability.
 *
+* HOW TO USE
+* ----------
+*   Include it and read D_ENV_ARCHIVE_* in #if; the runtime probes report what
+* the build linked and the tools installed.
+*
+* OPTIONS
+* -------
+*   The runtime probes ask the linked libraries and the PATH; nothing else is
+* chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_ARCHIVE_ENABLED (cfg_env_archive.h) turns detection on or off; any
+* D_ENV_ARCHIVE_HAVE_* may be pre-defined to force a result.
+*
 *
 * path:      /inc/djinterp/env/util/archive/env_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -117,7 +132,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"       // D_EXTERN_C_BEGIN, D_EXTERN_C_END
+#include "../../../c/djinterp.h"  // framework root
 #include "../../env.h"                 // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
 #include "../../../config/env/util/archive/cfg_env_archive.h"  // switch
 #include "../compress/env_compress.h"  // D_ENV_HAS_INCLUDE,
@@ -746,16 +761,20 @@ D_EXTERN_C_BEGIN
  * @param[in] _backend  one of the D_ENV_ARCHIVE_BACKEND_* constants.
  * @return a static, null-terminated backend name, or "none".
  */
-const char* d_env_archive_backend_name(
+const char*
+d_env_archive_backend_name(
     int _backend
 );
+
 /**
  * @brief Returns the version of the libarchive linked at runtime.
  *
  * @return archive_version_string()'s static string, or "unavailable" when
  *         libarchive was not linked.
  */
-const char* d_env_archive_libarchive_runtime_version(void);
+const char*
+d_env_archive_libarchive_runtime_version(void);
+
 /**
  * @brief Probes PATH for an external archiver executable.
  *
@@ -765,14 +784,17 @@ const char* d_env_archive_libarchive_runtime_version(void);
  *                        "7z").
  * @return `1` if the tool is found and executable, `0` otherwise.
  */
-int d_env_archive_has_tool(
+int
+d_env_archive_has_tool(
     const char* _tool_name
 );
+
 /**
  * @brief Prints the detected archive backends, their versions, and the
  *        resulting per-format capability matrix to stdout.
  */
-void d_env_archive_print_info(void);
+void
+d_env_archive_print_info(void);
 
 D_EXTERN_C_END
 

@@ -10,11 +10,25 @@
 * section, so it gives the same answers whether a unit includes it directly or
 * through env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and test the OS with the D_ENV_IS_OS_*
+* helpers in #if: #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID).
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_OS_ENABLED (cfg_env_os.h): 0 skips detection, for a build that
+* pre-defines its answer.
+*
 *
 * path:      /inc/djinterp/env/env_os.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -156,8 +170,8 @@ TABLE OF CONTENTS
          2.  D_ENV_PLATFORM_NAME
 */
 
-#ifndef DJINTERP_ENV_ENV_OS_H
-#define DJINTERP_ENV_ENV_OS_H 1
+#ifndef DJINTERP_ENV_OS_H
+#define DJINTERP_ENV_OS_H 1
 
 // djinterp
 #include "../config/env/cfg_env_os.h"  // D_CFG_ENV_OS_ENABLED
@@ -955,4 +969,4 @@ TABLE OF CONTENTS
 #define D_ENV_PLATFORM_NAME D_ENV_OS_NAME
 
 
-#endif  // DJINTERP_ENV_ENV_OS_H
+#endif  // DJINTERP_ENV_OS_H

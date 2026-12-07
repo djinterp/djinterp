@@ -19,11 +19,24 @@
 *   It reads only the compiler's own predefined macros, __STDC_HOSTED__
 * among them, and includes nothing.
 *
+* HOW TO USE
+* ----------
+*   Include it and read D_ENV_CPP98_HAS_<HEADER> in #if before including that
+* header.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: every D_ENV_CPP98_HAS_<HEADER> is pre-definable.
+*
 *
 * path:      /inc/djinterp/env/cpp/env_cpp98.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

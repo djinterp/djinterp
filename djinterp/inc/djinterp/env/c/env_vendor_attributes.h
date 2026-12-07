@@ -24,11 +24,25 @@
 * header, so a file that uses one of these macros includes it itself
 * (decision 64 of the register, 2026.10.04).
 *
+* HOW TO USE
+* ----------
+*   Write the D_* wrapper where the attribute goes; each expands to the spelling
+* the build accepts, or to a safe fallback.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: every macro is pre-definable, to override the detected
+* spelling.
+*
 *
 * path:      /inc/djinterp/env/c/env_vendor_attributes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

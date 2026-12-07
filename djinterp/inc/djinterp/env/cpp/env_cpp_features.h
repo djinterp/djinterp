@@ -23,11 +23,25 @@
 * whatever the unit included first (decision 89 of the register); without
 * it, they see only what the unit included before this header.
 *
+* HOW TO USE
+* ----------
+*   Include it and read D_ENV_CPP_FEATURE_* in #if: #if
+* D_ENV_CPP_FEATURE_LANG_CONCEPTS.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: every flag, _VAL and rollup is #ifndef-guarded, so a build
+* or a test pins one by pre-defining it; a _VAL of 0 turns its feature off.
+*
 *
 * path:      /inc/djinterp/env/cpp/env_cpp_features.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.15
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -236,8 +250,8 @@ TABLE OF CONTENTS
          3.  D_ENV_CPP_FEATURE_HAS_ALL_CPP26
 */
 
-#ifndef DJINTERP_ENV_CPP_ENV_CPP_FEATURES_H
-#define DJINTERP_ENV_CPP_ENV_CPP_FEATURES_H 1
+#ifndef DJINTERP_ENV_CPP_FEATURES_H
+#define DJINTERP_ENV_CPP_FEATURES_H 1
 
 // std
 #if ( (defined(__cplusplus)) &&                                                \
@@ -1017,8 +1031,9 @@ TABLE OF CONTENTS
 #endif  // D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE
 #define D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE_NAME                      \
     "__cpp_constexpr_in_decltype"
-#define D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE_DESC                      \
-    "Generation of function and variable definitions when needed for constant evaluation"
+#define D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE_DESC                    \
+    "Generation of function and variable definitions when needed for "      \
+    "constant evaluation"
 #define D_ENV_CPP_FEATURE_LANG_CONSTEXPR_IN_DECLTYPE_VERS "(C++17)"
 
 // 1.3.5
@@ -4193,4 +4208,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_CPP26
 
 
-#endif  // DJINTERP_ENV_CPP_ENV_CPP_FEATURES_H
+#endif  // DJINTERP_ENV_CPP_FEATURES_H

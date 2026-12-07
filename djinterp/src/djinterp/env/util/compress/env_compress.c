@@ -10,28 +10,29 @@
 * path:      /src/djinterp/env/util/compress/env_compress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../../inc/djinterp/env/util/compress/env_compress.h"
-#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"
 
+#include "../../../../../inc/djinterp/env/util/compress/env_compress.h"  // corresponding header
+#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"  // link requests
 // std
 #include <stdio.h>  // printf
-
-
+// zlib, where the build has it
 #if D_ENV_COMPRESSION_HAVE_ZLIB
-    // zlib
-    #include <zlib.h>
+    #include <zlib.h>  // zlibVersion
 #endif
 
 
-// d_env_compression_codec_name
-//   function: human-readable name for a codec identifier.
-const char* d_env_compression_codec_name(
-    int codec
+/*
+d_env_compression_codec_name
+  A switch over the identifiers; an unknown one reads "none".
+*/
+const char*
+d_env_compression_codec_name(
+    int _codec
 )
 {
-    switch (codec)
+    switch (_codec)
     {
         case D_ENV_COMPRESSION_CODEC_ZLIB:       return "zlib";
         case D_ENV_COMPRESSION_CODEC_ZLIBNG:     return "zlib-ng";
@@ -47,9 +48,12 @@ const char* d_env_compression_codec_name(
     }
 }
 
-// d_env_compression_zlib_runtime_version
-//   function: zlib runtime version string, or "unavailable" when not linked.
-const char* d_env_compression_zlib_runtime_version(void)
+/*
+d_env_compression_zlib_runtime_version
+  zlib's own zlibVersion where the build has zlib.
+*/
+const char*
+d_env_compression_zlib_runtime_version(void)
 {
 #if D_ENV_COMPRESSION_HAVE_ZLIB
     return zlibVersion();
@@ -58,9 +62,13 @@ const char* d_env_compression_zlib_runtime_version(void)
 #endif
 }
 
-// d_env_compression_print_info
-//   function: print detected codec libraries and versions to stdout.
-void d_env_compression_print_info(void)
+/*
+d_env_compression_print_info
+  One line for each codec library, with its runtime version where it reports
+one.
+*/
+void
+d_env_compression_print_info(void)
 {
     printf("djinterp compression codecs:\n");
 

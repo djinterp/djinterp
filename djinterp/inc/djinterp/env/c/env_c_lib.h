@@ -25,11 +25,24 @@
 * them as well as cfg_env.h, so it gives the same answers whether a unit
 * includes it directly or through env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and read D_ENV_C_HAS_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_ISO_STRICT (cfg_env.h) limits the findings to what the language
+* level's standard guarantees.
+*
 *
 * path:      /inc/djinterp/env/c/env_c_lib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.08
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -116,8 +129,8 @@ TABLE OF CONTENTS
          2.  D_ENV_C_HAS_GETENTROPY
 */
 
-#ifndef DJINTERP_ENV_C_ENV_C_LIB_H
-#define DJINTERP_ENV_C_ENV_C_LIB_H 1
+#ifndef DJINTERP_ENV_C_LIB_H
+#define DJINTERP_ENV_C_LIB_H 1
 
 // djinterp
 #include "../../config/env/cfg_env.h"  // D_CFG_ENV_ISO_STRICT
@@ -1044,4 +1057,4 @@ TABLE OF CONTENTS
 
 
 
-#endif  // DJINTERP_ENV_C_ENV_C_LIB_H
+#endif  // DJINTERP_ENV_C_LIB_H

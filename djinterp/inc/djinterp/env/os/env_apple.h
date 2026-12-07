@@ -26,11 +26,25 @@
 *   Naming: D_ENV_APPLE_<CATEGORY>_<FEATURE> is shared across Apple platforms;
 * D_ENV_MACOS_<CATEGORY>_<FEATURE> is macOS-specific.
 *
+* HOW TO USE
+* ----------
+*   Include it where Apple detail is needed, guarded by env_os.h's Apple check,
+* and read D_ENV_APPLE_* and D_ENV_MACOS_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_APPLE_UNIVERSAL (cfg_env_apple.h): 1 when the build compiles one
+* slice of a Universal Binary.
+*
 *
 * path:      /inc/djinterp/env/os/env_apple.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1414,31 +1428,36 @@ TABLE OF CONTENTS
  * @return the version (e.g. "15.1.0" for macOS 15.1), or "Unknown" when it
  *         cannot be determined.
  */
-const char* d_env_apple_get_os_version(void);
+const char*
+d_env_apple_get_os_version(void);
 /**
  * @brief Returns the running platform's name.
  *
  * @return "macOS", "iOS", "tvOS", "watchOS", "visionOS", or "Apple (Unknown)".
  */
-const char* d_env_apple_get_platform_name(void);
+const char*
+d_env_apple_get_platform_name(void);
 /**
  * @brief Returns the Darwin (XNU) kernel's version string.
  *
  * @return uname's release string, or "Unknown".
  */
-const char* d_env_apple_get_darwin_version(void);
+const char*
+d_env_apple_get_darwin_version(void);
 /**
  * @brief Tests at runtime whether the process runs under Rosetta 2.
  *
  * @return `1` if Rosetta 2 is translating the process, `0` otherwise.
  */
-int d_env_apple_is_rosetta(void);
+int
+d_env_apple_is_rosetta(void);
 /**
  * @brief Tests at runtime whether the hardware is Apple Silicon.
  *
  * @return `1` on Apple Silicon, including under Rosetta; `0` on Intel.
  */
-int d_env_apple_is_apple_silicon(void);
+int
+d_env_apple_is_apple_silicon(void);
 /**
  * @brief Tests whether a framework can be loaded at runtime, via dlopen.
  *
@@ -1446,13 +1465,15 @@ int d_env_apple_is_apple_silicon(void);
  *                             "Security".
  * @return `1` if the framework is loadable, `0` otherwise.
  */
-int d_env_apple_has_framework(
+int
+d_env_apple_has_framework(
     const char* _framework_name
 );
 /**
  * @brief Prints detailed information about the detected Apple environment.
  */
-void d_env_apple_print_info(void);
+void
+d_env_apple_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

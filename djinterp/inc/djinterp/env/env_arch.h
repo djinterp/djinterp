@@ -14,11 +14,26 @@
 * section, so it gives the same answers whether a unit includes it directly or
 * through env.h.
 *
+* HOW TO USE
+* ----------
+*   Include env.h, or this header alone, and read D_ENV_ARCH_* in #if:
+* D_ENV_ARCH_BITS for the instruction set's width, D_ENV_ARCH_POINTER_BITS for a
+* pointer's.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_ARCH_ENABLED (cfg_env_arch.h): 0 skips detection, and the
+* D_ENV_DETECTED_ARCH_* macros the build pre-defines select the architecture.
+*
 *
 * path:      /inc/djinterp/env/env_arch.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -95,8 +110,8 @@ TABLE OF CONTENTS
          2.  D_ENV_ARCH_IS_BIG_ENDIAN
 */
 
-#ifndef DJINTERP_ENV_ENV_ARCH_H
-#define DJINTERP_ENV_ENV_ARCH_H 1
+#ifndef DJINTERP_ENV_ARCH_H
+#define DJINTERP_ENV_ARCH_H 1
 
 // djinterp
 #include "../config/env/cfg_env_arch.h"  // D_CFG_ENV_ARCH_ENABLED
@@ -1125,4 +1140,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG
 
 
-#endif  // DJINTERP_ENV_ENV_ARCH_H
+#endif  // DJINTERP_ENV_ARCH_H

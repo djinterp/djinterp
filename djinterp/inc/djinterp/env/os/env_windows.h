@@ -26,11 +26,25 @@
 * first supplies a default, and otherwise every version gate reads 0. See 1.3.
 *   Naming: D_ENV_WIN_<CATEGORY>_<FEATURE> is 1 if available, 0 otherwise.
 *
+* HOW TO USE
+* ----------
+*   Include it where Windows detail is needed, guarded by env_os.h's Windows
+* check, and read D_ENV_WIN_* in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own; NTDDI_VERSION and _WIN32_WINNT, set before it, choose the
+* targeted version.
+*
 *
 * path:      /inc/djinterp/env/os/env_windows.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

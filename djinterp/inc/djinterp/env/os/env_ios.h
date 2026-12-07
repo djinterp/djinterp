@@ -25,11 +25,24 @@
 * are iOS / iPadOS-, tvOS-, watchOS-, and visionOS-specific; D_ENV_MOBILE_ is
 * shared across the mobile Apple platforms.
 *
+* HOW TO USE
+* ----------
+*   Include it where mobile Apple detail is needed, guarded by env_os.h's check,
+* and read D_ENV_IOS_* and its siblings in #if.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own; env_apple.h's serves.
+*
 *
 * path:      /inc/djinterp/env/os/env_ios.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1076,39 +1089,45 @@ TABLE OF CONTENTS
  *
  * @return the version (e.g. "17.4.1"), or "Unknown".
  */
-const char* d_env_ios_get_os_version(void);
+const char*
+d_env_ios_get_os_version(void);
 /**
  * @brief Returns the device's model identifier at runtime (e.g.
  *        "iPhone16,1", "iPad14,1", "Watch7,2").
  *
  * @return sysctl hw.machine's string, or "Unknown".
  */
-const char* d_env_ios_get_device_model(void);
+const char*
+d_env_ios_get_device_model(void);
 /**
  * @brief Tests at runtime whether the device is an iPad.
  *
  * @return `1` on an iPad, `0` otherwise.
  */
-int d_env_ios_is_ipad(void);
+int
+d_env_ios_is_ipad(void);
 /**
  * @brief Tests at runtime whether the device has a notch or Dynamic Island,
  *        judged from its safe-area insets.
  *
  * @return `1` if it has either, `0` otherwise.
  */
-int d_env_ios_has_notch_or_island(void);
+int
+d_env_ios_has_notch_or_island(void);
 /**
  * @brief Tests at runtime whether the device supports ARKit, via
  *        ARWorldTrackingConfiguration.isSupported.
  *
  * @return `1` if AR is supported, `0` otherwise.
  */
-int d_env_ios_supports_ar(void);
+int
+d_env_ios_supports_ar(void);
 /**
  * @brief Prints detailed information about the detected iOS environment: OS
  *        version, device model, SDK, and available frameworks.
  */
-void d_env_ios_print_info(void);
+void
+d_env_ios_print_info(void);
 
 #if D_ENV_LANG_USING_CPP
     }

@@ -33,11 +33,26 @@
 * library's header is included); and D_ENV_PDF_<LIB>_VERSION_STRING is a
 * string ("unknown" when unavailable).
 *
+* HOW TO USE
+* ----------
+*   Include it, before or after the PDF library's own header, and read
+* D_ENV_PDF_HAS_<LIB> in #if; the version macros are filled only where the
+* library's header came first.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: every macro is pre-definable, for cross builds, vendored
+* copies and tests.
+*
 *
 * path:      /inc/djinterp/env/env_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -101,8 +116,8 @@ TABLE OF CONTENTS
          1.  D_ENV_PDF_PREFERRED_BACKEND
 */
 
-#ifndef DJINTERP_ENV_ENV_PDF_H
-#define DJINTERP_ENV_ENV_PDF_H 1
+#ifndef DJINTERP_ENV_PDF_H
+#define DJINTERP_ENV_PDF_H 1
 
 
 //==============================================================================
@@ -679,4 +694,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_PDF_PREFERRED_BACKEND
 
 
-#endif  // DJINTERP_ENV_ENV_PDF_H
+#endif  // DJINTERP_ENV_PDF_H

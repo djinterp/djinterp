@@ -24,11 +24,29 @@
 * selects the result that section reports, for testing code against environments
 * other than the host.
 *
+* HOW TO USE
+* ----------
+*   Include it, and read the D_ENV_* families in #if: #if
+* D_ENV_LANG_IS_C11_OR_HIGHER, #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID). A detail
+* header (env/os, env/ui, env/util and the like) is included on its own where
+* its detail is needed.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_CUSTOM (cfg_env.h), with each section's
+* D_CFG_ENV_<SECTION>_ENABLED, simulates another environment;
+* D_CFG_ENV_ISO_STRICT limits the findings to what the language level's standard
+* guarantees.
+*
 *
 * path:      /inc/djinterp/env/env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_ENV_ENV_H
@@ -57,7 +75,8 @@
      *
      * @note Declared only when D_DEBUG_ is defined.
      */
-    void d_env_print_compiler_info(void);
+    void
+    d_env_print_compiler_info(void);
 
     #if D_ENV_LANG_USING_CPP
         }
