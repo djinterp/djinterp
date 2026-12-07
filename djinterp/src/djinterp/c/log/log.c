@@ -11,9 +11,8 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
 #if RE_STD_HAS_INT64
@@ -25,18 +24,19 @@
 #include <string.h>  // memcmp, strcmp, strlen
 #include <time.h>    // clock_gettime, timespec_get, time
 // djinterp
-#include "../../../../inc/djinterp/c/event/event_common.h"      // keys
-#include "../../../../inc/djinterp/c/log/log_codes.h"            // below
+#include "../../../../inc/djinterp/c/event/event_common.h"         // keys
+#include "../../../../inc/djinterp/c/log/log_codes.h"              // below
 #include "../../../../inc/djinterp/c/log/codes/archive_codes.h"    // archive
 #include "../../../../inc/djinterp/c/log/codes/compress_codes.h"   // compress
-#include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // c/container
+#include "../../../../inc/djinterp/c/log/codes/container_codes.h"  // container
 #include "../../../../inc/djinterp/c/log/codes/ostream_codes.h"    // the stream
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // UTF-8
 #if D_CFG_LOG_THREADSAFE
-    #include "../../../../inc/djinterp/c/sync/dmutex.h"  // the lock
+    #include "../../../../inc/djinterp/c/sync/dmutex.h"            // the lock
 #endif
+
 
 #if !D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
     #error "the log collects facts with desc's collecting machine: build it"
@@ -50,9 +50,8 @@
 //   constant: 1 when the log has its djin.
 #define D_INTERNAL_LOG_OPTIONS  (D_CFG_LOG_OPTIONS)
 
-
 //==============================================================================
-// THE STATE
+// 1.  THE STATE
 //==============================================================================
 
 // dj_internal_log_cache
@@ -104,15 +103,16 @@ static dj_once_flag_t d_internal_log_once       = D_ONCE_FLAG_INIT;
 static dj_once_flag_t d_internal_log_cache_once = D_ONCE_FLAG_INIT;
 #endif
 
+//==============================================================================
+// 2.  LEVELS
+//==============================================================================
 
-//==============================================================================
-// LEVELS
-//==============================================================================
+// D_INTERNAL_LOG_EXTRA_LEVEL
+//   macro: a level of D_CFG_LOG_LEVELS_EXTRA as a row of BUILT_IN.
+#define D_INTERNAL_LOG_EXTRA_LEVEL(name, severity)  { #name, (severity) },
 
 // BUILT_IN
 //   constant: the seven levels, and a program's own (D_CFG_LOG_LEVELS 2, 3).
-#define D_INTERNAL_LOG_EXTRA_LEVEL(name, severity)  { #name, (severity) },
-
 static const struct dj_log_level BUILT_IN[] =
 {
     { "trace",   D_LOG_TRACE   },
@@ -127,12 +127,18 @@ static const struct dj_log_level BUILT_IN[] =
 #endif
 };
 
+// D_INTERNAL_LOG_BUILT_IN
+//   macro: the number of levels built in, BUILT_IN's rows.
 #define D_INTERNAL_LOG_BUILT_IN  (sizeof(BUILT_IN) / sizeof(BUILT_IN[0]))
 
-/*
-d_internal_log_same
-  Whether a counted name is a NUL-terminated one, ignoring ASCII case.
-*/
+/**
+ * @brief Whether a counted name is a NUL-terminated one, ignoring ASCII case.
+ *
+ * @param[in] _name   the counted name; need not end in a NUL.
+ * @param[in] _size   its length.
+ * @param[in] _other  the NUL-terminated name.
+ * @return 1 when they match, 0 otherwise.
+ */
 static int
 d_internal_log_same(
     const char* _name,
@@ -140,17 +146,18 @@ d_internal_log_same(
     const char* _other
 )
 {
-    size_t at;
-
-    for (at = 0u; at < _size; ++at)
+    for (size_t at = 0u; at < _size; ++at)
     {
         char a = _name[at];
         char b = _other[at];
 
-        a = ( (a >= 'A') && (a <= 'Z') ) ? (char)(a - 'A' + 'a') : a;
-        b = ( (b >= 'A') && (b <= 'Z') ) ? (char)(b - 'A' + 'a') : b;
+        a = ( (a >= 'A') &&
+              (a <= 'Z') ) ? (char)(a - 'A' + 'a') : a;
+        b = ( (b >= 'A') &&
+              (b <= 'Z') ) ? (char)(b - 'A' + 'a') : b;
 
-        if ( (b == '\0') || (a != b) )
+        if ( (b == '\0') ||
+             (a != b) )
         {
             return 0;
         }
@@ -159,10 +166,12 @@ d_internal_log_same(
     return (_other[_size] == '\0') ? 1 : 0;
 }
 
-/*
-d_internal_log_level_at
-  The i-th level: built in first, then those added.
-*/
+/**
+ * @brief The i-th level: the built-in ones first, then those added.
+ *
+ * @param[in] _index  the place, from 0.
+ * @return the level; null past the last.
+ */
 static const struct dj_log_level*
 d_internal_log_level_at(
     size_t _index
@@ -179,33 +188,44 @@ d_internal_log_level_at(
                ? &d_internal_log.levels[_index] : NULL;
 }
 
+/*
+d_log_level_find
+  A name is matched against every level, built in or added, ignoring case;
+failing that, it is read as a decimal number, which stops being read once it
+passes 24.
+*/
 uint32_t
 d_log_level_find(
     const char* _name,
     size_t      _size
 )
 {
-    const struct dj_log_level* level;
+    const struct dj_log_level* level = NULL;
     uint32_t                   number = 0u;
-    size_t                     index;
 
-    if ( (_name == NULL) || (_size == 0u) )
+    if ( (_name == NULL) ||
+         (_size == 0u) )
     {
         return 0u;
     }
 
-    for (index = 0u; (level = d_internal_log_level_at(index)) != NULL;
+    for (size_t index = 0u;
+         (level = d_internal_log_level_at(index)) != NULL;
          ++index)
     {
-        if (d_internal_log_same(_name, _size, level->name) != 0)
+        if (d_internal_log_same(_name,
+                                _size,
+                                level->name) != 0)
         {
             return level->severity;
         }
     }
 
-    for (index = 0u; index < _size; ++index)
+    for (size_t index = 0u; index < _size; ++index)
     {
-        if ( (_name[index] < '0') || (_name[index] > '9') || (number > 24u) )
+        if ( (_name[index] < '0') ||
+             (_name[index] > '9') ||
+             (number > 24u) )
         {
             return 0u;
         }
@@ -213,23 +233,30 @@ d_log_level_find(
         number = number * 10u + (uint32_t)(_name[index] - '0');
     }
 
-    return ( (number >= 1u) && (number <= 24u) ) ? number : 0u;
+    return ( (number >= 1u) &&
+             (number <= 24u) ) ? number : 0u;
 }
 
+/*
+d_log_level_name
+  Every level is walked for the highest severity at or below the one asked for,
+so an added level between two built-in ones names its own severities.
+*/
 const char*
 d_log_level_name(
     uint32_t _severity
 )
 {
-    const struct dj_log_level* level;
+    const struct dj_log_level* level = NULL;
     const struct dj_log_level* best = NULL;
-    size_t                     index;
 
-    for (index = 0u; (level = d_internal_log_level_at(index)) != NULL;
+    for (size_t index = 0u;
+         (level = d_internal_log_level_at(index)) != NULL;
          ++index)
     {
         if ( (level->severity <= _severity) &&
-             ( (best == NULL) || (level->severity > best->severity) ) )
+             ( (best == NULL) ||
+               (level->severity > best->severity) ) )
         {
             best = level;
         }
@@ -238,6 +265,12 @@ d_log_level_name(
     return (best != NULL) ? best->name : "unset";
 }
 
+/*
+d_log_level_add
+  The name must be an identifier and the severity 1 to 24. A name already known
+answers by its severity, the same or not; a new one takes the next place in the
+table the registry keeps, borrowed, while D_CFG_LOG_LEVELS_MAX leaves room.
+*/
 int
 d_log_level_add(
     const char* _name,
@@ -246,27 +279,34 @@ d_log_level_add(
 {
 #if D_CFG_LOG_LEVELS >= 3
     const size_t size  = (_name != NULL) ? strlen(_name) : 0u;
-    uint32_t     found;
-    size_t       at;
 
-    if ( (size == 0u) || (_severity < 1u) || (_severity > 24u) ||
-         ( (_name[0] >= '0') && (_name[0] <= '9') ) )
+    if ( (size == 0u) ||
+         (_severity < 1u) ||
+         (_severity > 24u) ||
+         ( (_name[0] >= '0') &&
+           (_name[0] <= '9') ) )
     {
         return -1;
     }
 
-    for (at = 0u; at < size; ++at)
+    for (size_t at = 0u; at < size; ++at)
     {
         const char c = _name[at];
 
-        if ( !( ((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) ||
-                ((c >= '0') && (c <= '9')) || (c == '_') ) )
+        if ( !( ( (c >= 'a') &&
+                  (c <= 'z') ) ||
+                ( (c >= 'A') &&
+                  (c <= 'Z') ) ||
+                ( (c >= '0') &&
+                  (c <= '9') ) ||
+                (c == '_') ) )
         {
             return -1;
         }
     }
 
-    found = d_log_level_find(_name, size);
+    uint32_t found = d_log_level_find(_name,
+                                      size);
 
     if (found != 0u)
     {
@@ -292,11 +332,12 @@ d_log_level_add(
 #endif
 }
 
-
 //==============================================================================
-// CODES
+// 3.  CODES
 //==============================================================================
 
+// D_INTERNAL_LOG_CLASS_NAME
+//   macro: a class's row as its dotted name, a row of CLASS_NAMES.
 #define D_INTERNAL_LOG_CLASS_NAME(id, name)  name,
 
 // CLASS_NAMES, GRADE_NAMES
@@ -312,6 +353,11 @@ static const char* const GRADE_NAMES[] =
     "ok", "note", "caveat", "soft", "rejected", "failed", "broken"
 };
 
+/*
+d_log_class_name
+  An index into the class names the classes' X-macro table writes; "?" past
+them.
+*/
 const char*
 d_log_class_name(
     uint32_t _class
@@ -320,6 +366,10 @@ d_log_class_name(
     return (_class < (uint32_t)D_LOG_CLASS_COUNT) ? CLASS_NAMES[_class] : "?";
 }
 
+/*
+d_log_grade_name
+  An index into the grade names; "?" past them.
+*/
 const char*
 d_log_grade_name(
     uint32_t _grade
@@ -330,22 +380,24 @@ d_log_grade_name(
 
 /*
 d_log_code_key
-  FNV-1a 64 over "module.name", or "module:number" without names, fed a
-part at a time, as d_event_key_of_name over the whole would be.
+  FNV-1a 64 over "module.name", or "module:number" where names are not built,
+fed a part at a time, as d_event_key_of_name over the whole text would be. A
+number is written backwards into a small buffer, its sign first, so no text is
+built.
 */
 uint64_t
 d_log_code_key(
     const struct dj_log_code* _code
 )
 {
-    char        digits[13];
-    const char* parts[3];
-    size_t      part;
-    size_t      at;
+    char        digits[13] = { 0 };
+    const char* parts[3] = { 0 };
+    size_t      at = 0u;
     uint64_t    hash = D_EVENT_FNV1A64_OFFSET;
-    uint32_t    number;
+    uint32_t    number = 0u;
 
-    if ( (_code == NULL) || (_code->module == NULL) )
+    if ( (_code == NULL) ||
+         (_code->module == NULL) )
     {
         return 0u;
     }
@@ -377,9 +429,11 @@ d_log_code_key(
         parts[2] = digits + at;
     }
 
-    for (part = 0u; part < 3u; ++part)
+    for (size_t part = 0u; part < 3u; ++part)
     {
-        for (at = 0u; (parts[part] != NULL) && (parts[part][at] != '\0');
+        for (at = 0u;
+             ( (parts[part] != NULL) &&
+               (parts[part][at] != '\0') );
              ++at)
         {
             hash ^= (uint64_t)(unsigned char)parts[part][at];
@@ -390,23 +444,57 @@ d_log_code_key(
     return (hash != 0u) ? hash : 1u;
 }
 
-/*
-d_internal_log_collides
-  Whether a module's codes collide: two numbers alike in it, or a key
-another registered code has (D_CFG_EVENT_KEY_CHECK: 1 in debug builds, 2
-always).
-*/
+#if (D_CFG_EVENT_KEY_CHECK == 2) ||                                            \
+    ( (D_CFG_EVENT_KEY_CHECK == 1) && !defined(NDEBUG) )
+
+/**
+ * @brief Whether a code of one module has the key a code of another has.
+ *
+ * @param[in] _module  the module being added.
+ * @param[in] _other   a module registered.
+ * @return 1 when two keys meet, 0 otherwise.
+ */
+static int
+d_internal_log_keys_meet(
+    const struct dj_log_module* _module,
+    const struct dj_log_module* _other
+)
+{
+    for (size_t a = 0u; a < _module->count; ++a)
+    {
+        for (size_t b = 0u; b < _other->count; ++b)
+        {
+            if (d_log_code_key(_module->codes[a]) ==
+                d_log_code_key(_other->codes[b]))
+            {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+#endif
+
+/**
+ * @brief Whether a module's codes collide: two numbers alike in it, or a key
+ *        another registered code has.
+ *
+ * @param[in] _module  the module.
+ * @return 1 when they collide, 0 otherwise.
+ *
+ * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks: 1 in debug
+ * builds, 2 always.
+ */
 static int
 d_internal_log_collides(
     const struct dj_log_module* _module
 )
 {
-    size_t a;
-    size_t b;
-
-    for (a = 0u; a < _module->count; ++a)
+    for (size_t a = 0u; a < _module->count; ++a)
     {
-        for (b = a + 1u; b < _module->count; ++b)
+        for (size_t b = a + 1u; b < _module->count; ++b)
         {
             if (_module->codes[a]->number == _module->codes[b]->number)
             {
@@ -417,25 +505,13 @@ d_internal_log_collides(
 
 #if (D_CFG_EVENT_KEY_CHECK == 2) ||                                            \
     ( (D_CFG_EVENT_KEY_CHECK == 1) && !defined(NDEBUG) )
+    // each registered module's keys against the new one's
+    for (size_t m = 0u; m < d_internal_log.module_count; ++m)
     {
-        size_t m;
-
-        for (m = 0u; m < d_internal_log.module_count; ++m)
+        if (d_internal_log_keys_meet(_module,
+                                     d_internal_log.modules[m]) != 0)
         {
-            const struct dj_log_module* const other =
-                d_internal_log.modules[m];
-
-            for (a = 0u; a < _module->count; ++a)
-            {
-                for (b = 0u; b < other->count; ++b)
-                {
-                    if (d_log_code_key(_module->codes[a]) ==
-                        d_log_code_key(other->codes[b]))
-                    {
-                        return 1;
-                    }
-                }
-            }
+            return 1;
         }
     }
 #endif
@@ -443,21 +519,26 @@ d_internal_log_collides(
     return 0;
 }
 
-/*
-d_internal_log_scope_name
-  A module's scope name: its name, each '.' as '_', as option_env's scopes
-are identifiers.
-*/
+/**
+ * @brief A module's scope name: its name, each '.' as '_', as option_env's
+ *        scopes are identifiers.
+ *
+ * @param[out] _scope  the name, D_INTERNAL_LOG_SCOPE_NAME bytes at most, its
+ *                     NUL among them.
+ * @param[in]  _name   the module's name.
+ */
 static void
 d_internal_log_scope_name(
     char*       _scope,
     const char* _name
 )
 {
-    size_t at;
+    size_t at = 0u;
 
-    for (at = 0u; (_name[at] != '\0') &&
-                  (at + 1u < D_INTERNAL_LOG_SCOPE_NAME); ++at)
+    for (at = 0u;
+         ( (_name[at] != '\0') &&
+           (at + 1u < D_INTERNAL_LOG_SCOPE_NAME) );
+         ++at)
     {
         _scope[at] = (_name[at] == '.') ? '_' : _name[at];
     }
@@ -467,17 +548,18 @@ d_internal_log_scope_name(
     return;
 }
 
-
 //==============================================================================
-// THE DJIN
+// 4.  THE DJIN
 //==============================================================================
 
 #if D_INTERNAL_LOG_OPTIONS
 
-// LEVEL_NAMES
-//   constant: the names log.level and the grades' rows take, with numbers.
+// D_INTERNAL_LOG_EXTRA_NAME
+//   macro: a level of D_CFG_LOG_LEVELS_EXTRA as a row of LEVEL_NAMES.
 #define D_INTERNAL_LOG_EXTRA_NAME(name, severity)  { #name, (severity) },
 
+// LEVEL_NAMES
+//   constant: the names log.level and the grades' rows take, with numbers.
 static const struct dj_option_env_name LEVEL_NAMES[] =
 {
     { "trace",   (int64_t)D_LOG_TRACE   },
@@ -492,11 +574,13 @@ static const struct dj_option_env_name LEVEL_NAMES[] =
 #endif
 };
 
-// FORMATS_BUILT, FORMATS_UNBUILT
-//   constants: log.format's names: the writers built, and those left out,
-// which are refused by name.
+// D_INTERNAL_LOG_HAS
+//   macro: whether the build has a format's writer, by its bit in
+// D_CFG_LOG_FORMATS.
 #define D_INTERNAL_LOG_HAS(format)  (((D_CFG_LOG_FORMATS) >> (format)) & 1)
 
+// FORMATS_BUILT
+//   constant: log.format's names for the writers built.
 static const struct dj_option_env_name FORMATS_BUILT[] =
 {
 #if D_INTERNAL_LOG_HAS(0)
@@ -511,6 +595,9 @@ static const struct dj_option_env_name FORMATS_BUILT[] =
 };
 
 #if (D_CFG_LOG_FORMATS != 0x7)
+// FORMATS_UNBUILT
+//   constant: log.format's names for the writers left out, which are refused
+// by name.
 static const struct dj_option_env_name FORMATS_UNBUILT[] =
 {
 #if !D_INTERNAL_LOG_HAS(0)
@@ -523,9 +610,14 @@ static const struct dj_option_env_name FORMATS_UNBUILT[] =
     { "otlp", (int64_t)D_LOG_FORMAT_OTLP },
 #endif
 };
-    #define D_INTERNAL_LOG_UNBUILT                                            \
+
+    // D_INTERNAL_LOG_UNBUILT
+    //   macro: FORMATS_UNBUILT and its count, for log.format's row.
+    #define D_INTERNAL_LOG_UNBUILT                                             \
         FORMATS_UNBUILT, (sizeof(FORMATS_UNBUILT) / sizeof(FORMATS_UNBUILT[0]))
 #else
+    // D_INTERNAL_LOG_UNBUILT
+    //   macro: no names left out, and none counted.
     #define D_INTERNAL_LOG_UNBUILT  NULL, 0u
 #endif
 
@@ -570,19 +662,30 @@ static const struct dj_option_env_name JSON_UTF8S[] =
 // D_INTERNAL_LOG_FORMAT_ROW
 //   macro: log.format's row, its unbuilt names a pair given whole, so they
 // are two of D_OPTION_ENV_ROW's arguments once expanded.
-#define D_INTERNAL_LOG_FORMAT_ROW(unbuilt)                                    \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, "format", FORMATS_BUILT,       \
-                     sizeof(FORMATS_BUILT) / sizeof(FORMATS_BUILT[0]),        \
-                     unbuilt, NULL, D_CFG_LOG_FORMAT, INT64_MIN, INT64_MAX,   \
-                     0.0, NULL, "D_CFG_LOG_FORMAT",                           \
+#define D_INTERNAL_LOG_FORMAT_ROW(unbuilt)                                     \
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,                                 \
+                     "format",                                                 \
+                     FORMATS_BUILT,                                            \
+                     sizeof(FORMATS_BUILT) / sizeof(FORMATS_BUILT[0]),         \
+                     unbuilt,                                                  \
+                     NULL,                                                     \
+                     D_CFG_LOG_FORMAT,                                         \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     "D_CFG_LOG_FORMAT",                                       \
                      "the writer: text, json or otlp")
 
 // D_INTERNAL_LOG_GRADE_ROW
 //   macro: a grade's level, a row whose default is the knob's.
-#define D_INTERNAL_LOG_GRADE_ROW(name, grade)                                 \
-    D_OPTION_ENV_INT_RANGE_KNOB_NAMED(name, D_CFG_LOG_GRADE_LEVEL(grade), 1,  \
-                                      24, LEVEL_NAMES,                        \
-                                      "this grade's level: a level's name "   \
+#define D_INTERNAL_LOG_GRADE_ROW(name, grade)                                  \
+    D_OPTION_ENV_INT_RANGE_KNOB_NAMED(name,                                    \
+                                      D_CFG_LOG_GRADE_LEVEL(grade),            \
+                                      1,                                       \
+                                      24,                                      \
+                                      LEVEL_NAMES,                             \
+                                      "this grade's level: a level's name "    \
                                       "or a severity")
 
 // SCHEMA
@@ -590,61 +693,101 @@ static const struct dj_option_env_name JSON_UTF8S[] =
 // the knobs.
 static const struct dj_option_env_var SCHEMA[D_LOG_VARS] =
 {
-    D_OPTION_ENV_INT_RANGE_KNOB_NAMED("level", D_CFG_LOG_LEVEL, 1, 24,
+    D_OPTION_ENV_INT_RANGE_KNOB_NAMED("level",
+                                      D_CFG_LOG_LEVEL,
+                                      1,
+                                      24,
                                       LEVEL_NAMES,
                                       "the threshold: a level's name or a "
                                       "severity, 1 to 24"),
-    D_OPTION_ENV_TEXT("levels", NULL,
+    D_OPTION_ENV_TEXT("levels",
+                      NULL,
                       "levels added, name=severity joined by ','"),
     D_INTERNAL_LOG_FORMAT_ROW(D_INTERNAL_LOG_UNBUILT),
-    D_OPTION_ENV_TEXT("destination", "stderr",
+    D_OPTION_ENV_TEXT("destination",
+                      "stderr",
                       "where records go: stderr, none, or a file's path"),
-    D_OPTION_ENV_CHOICE_KNOB("code_style", CODE_STYLES, D_CFG_LOG_CODE_STYLE,
+    D_OPTION_ENV_CHOICE_KNOB("code_style",
+                             CODE_STYLES,
+                             D_CFG_LOG_CODE_STYLE,
                              "a code in text: name, number or both"),
-    D_OPTION_ENV_INT_RANGE_KNOB("facts_max", D_CFG_LOG_FACTS_MAX, 0,
+    D_OPTION_ENV_INT_RANGE_KNOB("facts_max",
+                                D_CFG_LOG_FACTS_MAX,
+                                0,
                                 D_CFG_LOG_FACTS_MAX,
                                 "the facts a record keeps"),
-    D_OPTION_ENV_INT_RANGE_KNOB("depth_max", D_CFG_LOG_DEPTH_MAX, 0,
+    D_OPTION_ENV_INT_RANGE_KNOB("depth_max",
+                                D_CFG_LOG_DEPTH_MAX,
+                                0,
                                 D_CFG_LOG_DEPTH_MAX,
                                 "the deepest a record's facts nest"),
-    D_OPTION_ENV_CHOICE_KNOB("nesting", NESTINGS, D_CFG_LOG_NESTING,
+    D_OPTION_ENV_CHOICE_KNOB("nesting",
+                             NESTINGS,
+                             D_CFG_LOG_NESTING,
                              "nested facts in JSON: nested or dotted"),
-    D_INTERNAL_LOG_GRADE_ROW("grade_ok", 0),
-    D_INTERNAL_LOG_GRADE_ROW("grade_note", 1),
-    D_INTERNAL_LOG_GRADE_ROW("grade_caveat", 2),
-    D_INTERNAL_LOG_GRADE_ROW("grade_soft", 3),
-    D_INTERNAL_LOG_GRADE_ROW("grade_rejected", 4),
-    D_INTERNAL_LOG_GRADE_ROW("grade_failed", 5),
-    D_INTERNAL_LOG_GRADE_ROW("grade_broken", 6),
-    D_OPTION_ENV_BOOL("severity_number", 1, "write the severity's number"),
-    D_OPTION_ENV_BOOL_KNOB("scope", D_CFG_LOG_SCOPE,
+    D_INTERNAL_LOG_GRADE_ROW("grade_ok",
+                             0),
+    D_INTERNAL_LOG_GRADE_ROW("grade_note",
+                             1),
+    D_INTERNAL_LOG_GRADE_ROW("grade_caveat",
+                             2),
+    D_INTERNAL_LOG_GRADE_ROW("grade_soft",
+                             3),
+    D_INTERNAL_LOG_GRADE_ROW("grade_rejected",
+                             4),
+    D_INTERNAL_LOG_GRADE_ROW("grade_failed",
+                             5),
+    D_INTERNAL_LOG_GRADE_ROW("grade_broken",
+                             6),
+    D_OPTION_ENV_BOOL("severity_number",
+                      1,
+                      "write the severity's number"),
+    D_OPTION_ENV_BOOL_KNOB("scope",
+                           D_CFG_LOG_SCOPE,
                            "write the module as the scope"),
-    D_OPTION_ENV_BOOL("resource", 0,
+    D_OPTION_ENV_BOOL("resource",
+                      0,
                       "write the resource on every record; OTLP always does"),
-    D_OPTION_ENV_BOOL_KNOB("context", D_CFG_LOG_CONTEXT,
+    D_OPTION_ENV_BOOL_KNOB("context",
+                           D_CFG_LOG_CONTEXT,
                            "write trace and span ids, where built"),
-    D_OPTION_ENV_BOOL("observed_time", 0,
+    D_OPTION_ENV_BOOL("observed_time",
+                      0,
                       "write when the log saw a record, where built"),
-    D_OPTION_ENV_BOOL("dropped_count", 1, "write the facts not kept"),
-    D_OPTION_ENV_CHOICE_KNOB("time", TIMES, D_CFG_LOG_TIME,
+    D_OPTION_ENV_BOOL("dropped_count",
+                      1,
+                      "write the facts not kept"),
+    D_OPTION_ENV_CHOICE_KNOB("time",
+                             TIMES,
+                             D_CFG_LOG_TIME,
                              "UTC or local, to s, ms, us or ns"),
-    D_OPTION_ENV_CHOICE_KNOB("json_integers", INTEGERS,
+    D_OPTION_ENV_CHOICE_KNOB("json_integers",
+                             INTEGERS,
                              D_CFG_LOG_JSON_INTEGERS,
                              "integers in JSON lines: number or string"),
-    D_OPTION_ENV_CHOICE_KNOB("json_nonfinite", NONFINITES,
+    D_OPTION_ENV_CHOICE_KNOB("json_nonfinite",
+                             NONFINITES,
                              D_CFG_LOG_JSON_NONFINITE,
                              "NaN and infinities in JSON lines: null or "
                              "string"),
-    D_OPTION_ENV_TEXT("service", NULL,
+    D_OPTION_ENV_TEXT("service",
+                      NULL,
                       "the resource's service.name"),
-    D_OPTION_ENV_INT_RANGE_KNOB("real_digits", D_CFG_LOG_REAL_DIGITS, 0, 17,
+    D_OPTION_ENV_INT_RANGE_KNOB("real_digits",
+                                D_CFG_LOG_REAL_DIGITS,
+                                0,
+                                17,
                                 "a real's significant digits: 0 all, read "
                                 "back exactly; 1 to 17 rounds"),
-    D_OPTION_ENV_CHOICE_KNOB("otlp_names", OTLP_NAMES, D_CFG_LOG_OTLP_NAMES,
+    D_OPTION_ENV_CHOICE_KNOB("otlp_names",
+                             OTLP_NAMES,
+                             D_CFG_LOG_OTLP_NAMES,
                              "a fact in OTLP under its key, OpenTelemetry's "
                              "name, or the name else the key under its "
                              "module: keys, otel or scoped"),
-    D_OPTION_ENV_CHOICE_KNOB("json_utf8", JSON_UTF8S, D_CFG_LOG_JSON_UTF8,
+    D_OPTION_ENV_CHOICE_KNOB("json_utf8",
+                             JSON_UTF8S,
+                             D_CFG_LOG_JSON_UTF8,
                              "invalid UTF-8 in JSON lines and OTLP: as the "
                              "stream says, replace, or refuse the record")
 };
@@ -707,12 +850,24 @@ static struct dj_internal_log_djin d_internal_log_djin =
     }
 };
 
+/*
+d_log_djin
+  The djin's frame, made when the unit is; where the log's options are not
+built, there is no djin, and null.
+*/
 struct dj_option_env*
 d_log_djin(void)
 {
     return &d_internal_log_djin.frame;
 }
 
+/*
+d_log_register
+  The log's own tables are added first where they are built in
+(D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
+the djin goes in the registry given, or the program's. Without the log's
+options there is nothing to register.
+*/
 struct dj_option_result
 d_log_register(
     struct dj_option_env_registry* _registry
@@ -730,11 +885,14 @@ d_log_register(
                                      &d_internal_log_djin.frame);
 }
 
-/*
-d_internal_log_int
-  A variable in a scope, through the djin; the scope's own binding, else the
-global one, else the default.
-*/
+/**
+ * @brief An int setting in a scope, through the djin: the scope's own binding,
+ *        else the global one, else the default.
+ *
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for the global one.
+ * @param[in] _var    the setting, D_LOG_VAR_*.
+ * @return the value.
+ */
 static int64_t
 d_internal_log_int(
     uint32_t _scope,
@@ -743,14 +901,18 @@ d_internal_log_int(
 {
     const struct dj_option_env* const frame = &d_internal_log_djin.frame;
 
-    return d_option_env_int(frame, _scope,
-                            D_OPTION_ENV_ID(frame->depth, _var));
+    return d_option_env_int(frame,
+                            _scope,
+                            D_OPTION_ENV_ID(frame->depth,
+                                            _var));
 }
 
-/*
-d_internal_log_text
-  A text variable, globally.
-*/
+/**
+ * @brief A text setting, globally.
+ *
+ * @param[in] _var  the setting, D_LOG_VAR_*.
+ * @return the text, the djin's; null for none.
+ */
 static const char*
 d_internal_log_text(
     uint32_t _var
@@ -758,14 +920,19 @@ d_internal_log_text(
 {
     const struct dj_option_env* const frame = &d_internal_log_djin.frame;
 
-    return d_option_env_text(frame, D_OPTION_ENV_GLOBAL,
-                             D_OPTION_ENV_ID(frame->depth, _var));
+    return d_option_env_text(frame,
+                             D_OPTION_ENV_GLOBAL,
+                             D_OPTION_ENV_ID(frame->depth,
+                                             _var));
 }
 
-/*
-d_internal_log_bool
-  A bool variable in a scope.
-*/
+/**
+ * @brief A bool setting in a scope.
+ *
+ * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL for the global one.
+ * @param[in] _var    the setting, D_LOG_VAR_*.
+ * @return 1 when true, 0 otherwise.
+ */
 static uint32_t
 d_internal_log_bool(
     uint32_t _scope,
@@ -774,18 +941,32 @@ d_internal_log_bool(
 {
     const struct dj_option_env* const frame = &d_internal_log_djin.frame;
 
-    return d_option_env_bool(frame, _scope,
-                             D_OPTION_ENV_ID(frame->depth, _var)) ? 1u : 0u;
+    return d_option_env_bool(frame,
+                             _scope,
+                             D_OPTION_ENV_ID(frame->depth,
+                                             _var)) ? 1u : 0u;
 }
 
 #else  // !D_INTERNAL_LOG_OPTIONS: the knobs decide alone
 
+/*
+d_log_djin
+  The djin's frame, made when the unit is; where the log's options are not
+built, there is no djin, and null.
+*/
 struct dj_option_env*
 d_log_djin(void)
 {
     return NULL;
 }
 
+/*
+d_log_register
+  The log's own tables are added first where they are built in
+(D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
+the djin goes in the registry given, or the program's. Without the log's
+options there is nothing to register.
+*/
 struct dj_option_result
 d_log_register(
     struct dj_option_env_registry* _registry
@@ -798,23 +979,27 @@ d_log_register(
 
 #endif  // D_INTERNAL_LOG_OPTIONS
 
-/*
-d_internal_log_scope_of
-  The djin's scope for a module: its own when registered and in a scope,
-else the global one; and the cache's slot, 0 for the global.
-*/
+/**
+ * @brief The djin's scope for a module, and the cache's slot for it.
+ *
+ * @param[in]  _module  the module; null for none.
+ * @param[out] _slot    the cache's slot: the module's place and 1, or 0 for
+ *                      the global.
+ * @return the module's own scope when it is registered and has one; else
+ *         D_OPTION_ENV_GLOBAL.
+ */
 static uint32_t
 d_internal_log_scope_of(
     const struct dj_log_module* _module,
     size_t*                     _slot
 )
 {
-    size_t index;
-
     *_slot = 0u;
 
-    for (index = 0u; (_module != NULL) &&
-                     (index < d_internal_log.module_count); ++index)
+    for (size_t index = 0u;
+         ( (_module != NULL) &&
+           (index < d_internal_log.module_count) );
+         ++index)
     {
         if ( (d_internal_log.modules[index] == _module) &&
              (index < (size_t)D_CFG_LOG_SCOPES) )
@@ -823,7 +1008,8 @@ d_internal_log_scope_of(
 #if D_INTERNAL_LOG_OPTIONS
             {
                 const struct dj_option_result found = d_option_env_find_scope(
-                    &d_internal_log_djin.frame, d_internal_log.scopes[index],
+                    &d_internal_log_djin.frame,
+                    d_internal_log.scopes[index],
                     strlen(d_internal_log.scopes[index]));
 
                 return found.is_ok ? found.payload.value
@@ -838,21 +1024,23 @@ d_internal_log_scope_of(
     return D_OPTION_ENV_GLOBAL;
 }
 
-static void d_internal_log_lock(void);
-static void d_internal_log_unlock(void);
+static void
+d_internal_log_lock(void);
 
-/*
-d_internal_log_refresh
-  The cache made again, for the global scope and each module's, when the
-djin's generation moved since it was made; under the lock, so two threads
-that find it stale make it once. Settings are written before the program's
-threads start, and d_log_init makes the cache, so threads then only read.
-*/
+static void
+d_internal_log_unlock(void);
+
+/**
+ * @brief Makes the cache again, for the global scope and each module's, when
+ *        the djin's generation has moved since it was made.
+ *
+ * It runs under the lock, so two threads that find it stale make it once.
+ * Settings are written before the program's threads start, and d_log_init
+ * makes the cache, so threads then only read.
+ */
 static void
 d_internal_log_refresh(void)
 {
-    size_t   slot;
-    uint32_t grade;
 #if D_INTERNAL_LOG_OPTIONS
     const uint64_t generation =
         d_option_env_generation(&d_internal_log_djin.frame) + 1u;
@@ -867,12 +1055,14 @@ d_internal_log_refresh(void)
 
     d_internal_log_lock();
 
-    for (slot = 0u; (d_internal_log.generation != generation) &&
-                    (slot <= d_internal_log.module_count); ++slot)
+    for (size_t slot = 0u;
+         ( (d_internal_log.generation != generation) &&
+           (slot <= d_internal_log.module_count) );
+         ++slot)
     {
         struct dj_internal_log_cache* const cache = &d_internal_log.cache[slot];
         uint32_t scope = D_OPTION_ENV_GLOBAL;
-        size_t   unused;
+        size_t   unused = 0u;
 
         if (slot > (size_t)D_CFG_LOG_SCOPES)
         {
@@ -889,16 +1079,17 @@ d_internal_log_refresh(void)
         cache->threshold = (uint8_t)d_internal_log_int(scope,
                                                        D_LOG_VAR_LEVEL);
 
-        for (grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
+        for (uint32_t grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
         {
             cache->grades[grade] = (uint8_t)d_internal_log_int(
-                                       scope, D_LOG_VAR_GRADE_OK + grade);
+                                                scope,
+                                                D_LOG_VAR_GRADE_OK + grade);
         }
 #else
         (void)scope;
         cache->threshold = (uint8_t)D_CFG_LOG_LEVEL;
 
-        for (grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
+        for (uint32_t grade = 0u; grade < (uint32_t)D_LOG_GRADE_COUNT; ++grade)
         {
             cache->grades[grade] = (uint8_t)D_CFG_LOG_GRADE_LEVEL(grade);
         }
@@ -911,20 +1102,20 @@ d_internal_log_refresh(void)
     return;
 }
 
-/*
-d_internal_log_names_bad
-  Whether a module's table of OpenTelemetry's names is bad: null with a
-count, or a key or a name null, empty, or given twice among them (the log's
-decision 92). Two keys under one name would write one attribute twice.
-*/
+/**
+ * @brief Whether a module's table of OpenTelemetry's names is bad.
+ *
+ * @param[in] _module  the module.
+ * @return 1 for a table null with a count, or a key or a name null, empty, or
+ *         given twice among them (the log's decision 92); 0 otherwise.
+ *
+ * Two keys under one name would write one attribute twice.
+ */
 static int
 d_internal_log_names_bad(
     const struct dj_log_module* _module
 )
 {
-    size_t index;
-    size_t other;
-
     if (_module->name_count == 0u)
     {
         return 0;
@@ -935,20 +1126,24 @@ d_internal_log_names_bad(
         return 1;
     }
 
-    for (index = 0u; index < _module->name_count; ++index)
+    for (size_t index = 0u; index < _module->name_count; ++index)
     {
         const struct dj_log_fact_name* const row = &_module->names[index];
 
-        if ( (row->key == NULL)  || (row->key[0] == '\0') ||
-             (row->name == NULL) || (row->name[0] == '\0') )
+        if ( (row->key == NULL) ||
+             (row->key[0] == '\0') ||
+             (row->name == NULL) ||
+             (row->name[0] == '\0') )
         {
             return 1;
         }
 
-        for (other = 0u; other < index; ++other)
+        for (size_t other = 0u; other < index; ++other)
         {
-            if ( (strcmp(_module->names[other].key, row->key) == 0) ||
-                 (strcmp(_module->names[other].name, row->name) == 0) )
+            if ( (strcmp(_module->names[other].key,
+                         row->key) == 0) ||
+                 (strcmp(_module->names[other].name,
+                         row->name) == 0) )
             {
                 return 1;
             }
@@ -958,15 +1153,25 @@ d_internal_log_names_bad(
     return 0;
 }
 
+/*
+d_log_module_add
+  A module is checked before anything changes: its codes, its names
+(d_internal_log_names_bad) and, past the room, its collisions
+(d_internal_log_collides). One already added answers 0 again. While
+D_CFG_LOG_SCOPES leaves room it becomes a scope of the djin, its name made an
+identifier. The generation is reset, so the next record makes the cache again.
+*/
 int
 d_log_module_add(
     const struct dj_log_module* _module
 )
 {
-    size_t index;
+    size_t index = 0u;
 
-    if ( (_module == NULL) || (_module->name == NULL) ||
-         ( (_module->codes == NULL) && (_module->count != 0u) ) ||
+    if ( (_module == NULL) ||
+         (_module->name == NULL) ||
+         ( (_module->codes == NULL) &&
+           (_module->count != 0u) ) ||
          (d_internal_log_names_bad(_module) != 0) )
     {
         return -1;
@@ -1012,6 +1217,11 @@ d_log_module_add(
     return 0;
 }
 
+/*
+d_log_fact_otel_name
+  A walk over the module's table of names, comparing each key with the counted
+one.
+*/
 const char*
 d_log_fact_otel_name(
     const struct dj_log_module* _module,
@@ -1019,19 +1229,22 @@ d_log_fact_otel_name(
     size_t                      _size
 )
 {
-    size_t index;
-
-    if ( (_module == NULL) || (_key == NULL) || (_module->names == NULL) )
+    if ( (_module == NULL) ||
+         (_key == NULL) ||
+         (_module->names == NULL) )
     {
         return NULL;
     }
 
-    for (index = 0u; index < _module->name_count; ++index)
+    for (size_t index = 0u; index < _module->name_count; ++index)
     {
         const char* const key = _module->names[index].key;
 
-        if ( (key != NULL) && (strlen(key) == _size) &&
-             (memcmp(key, _key, _size) == 0) )
+        if ( (key != NULL) &&
+             (strlen(key) == _size) &&
+             (memcmp(key,
+                     _key,
+                     _size) == 0) )
         {
             return _module->names[index].name;
         }
@@ -1055,16 +1268,15 @@ static const struct dj_log_module* const d_internal_log_codes_below[] =
 
 /*
 d_log_codes_add
-  Each table below the log through d_log_module_add, the rest tried after a
-refusal.
+  Each table below the log through d_log_module_add; the rest are still tried
+after a refusal.
 */
 int
 d_log_codes_add(void)
 {
-    size_t index;
     int    failed = 0;
 
-    for (index = 0u; d_internal_log_codes_below[index] != NULL; ++index)
+    for (size_t index = 0u; d_internal_log_codes_below[index] != NULL; ++index)
     {
         if (d_log_module_add(d_internal_log_codes_below[index]) != 0)
         {
@@ -1075,6 +1287,11 @@ d_log_codes_add(void)
     return failed;
 }
 
+/*
+d_log_code_find
+  The registered modules are walked for the one of that name, and its codes for
+the number.
+*/
 const struct dj_log_code*
 d_log_code_find(
     const char* _module,
@@ -1082,22 +1299,23 @@ d_log_code_find(
     int32_t     _number
 )
 {
-    size_t index;
-    size_t code;
-
-    for (index = 0u; (_module != NULL) &&
-                     (index < d_internal_log.module_count); ++index)
+    for (size_t index = 0u;
+         ( (_module != NULL) &&
+           (index < d_internal_log.module_count) );
+         ++index)
     {
         const struct dj_log_module* const module =
             d_internal_log.modules[index];
 
         if ( (strlen(module->name) != _size) ||
-             (memcmp(module->name, _module, _size) != 0) )
+             (memcmp(module->name,
+                     _module,
+                     _size) != 0) )
         {
             continue;
         }
 
-        for (code = 0u; code < module->count; ++code)
+        for (size_t code = 0u; code < module->count; ++code)
         {
             if (module->codes[code]->number == _number)
             {
@@ -1109,14 +1327,23 @@ d_log_code_find(
     return NULL;
 }
 
+/*
+d_log_settings
+  Each setting is read through the djin for the module's scope: its own
+binding, else the global one, else the default. A few are masked by their
+knobs, so a part the build leaves out stays out. Where the log's options are
+not built, the knobs alone; a module that is not registered reads the global
+settings.
+*/
 void
 d_log_settings(
     struct dj_log_settings*     _settings,
     const struct dj_log_module* _module
 )
 {
-    size_t         slot;
-    const uint32_t scope = d_internal_log_scope_of(_module, &slot);
+    size_t         slot = 0u;
+    const uint32_t scope = d_internal_log_scope_of(_module,
+                                                   &slot);
 
     if (_settings == NULL)
     {
@@ -1125,38 +1352,47 @@ d_log_settings(
 
 #if D_INTERNAL_LOG_OPTIONS
     _settings->format          = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_FORMAT);
-    _settings->code_style      = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_CODE_STYLE);
-    _settings->nesting         = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_NESTING);
-    _settings->json_integers   = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_JSON_INTEGERS);
-    _settings->json_nonfinite  = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_JSON_NONFINITE);
+                                                              D_LOG_VAR_FORMAT);
+    _settings->code_style      = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_CODE_STYLE);
+    _settings->nesting         = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_NESTING);
+    _settings->json_integers   = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_JSON_INTEGERS);
+    _settings->json_nonfinite  = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_JSON_NONFINITE);
     _settings->time            = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_TIME);
+                                                              D_LOG_VAR_TIME);
     _settings->severity_number = d_internal_log_bool(scope,
-                                     D_LOG_VAR_SEVERITY_NUMBER);
-    _settings->scope           = d_internal_log_bool(scope,
+                                                     D_LOG_VAR_SEVERITY_NUMBER);
+    _settings->scope           = d_internal_log_bool(
+                                     scope,
                                      D_LOG_VAR_SCOPE) & (D_CFG_LOG_SCOPE);
     _settings->resource        = d_internal_log_bool(scope,
-                                     D_LOG_VAR_RESOURCE) &
+                                                     D_LOG_VAR_RESOURCE) &
                                  (D_CFG_LOG_RESOURCE);
-    _settings->context         = d_internal_log_bool(scope,
+    _settings->context         = d_internal_log_bool(
+                                     scope,
                                      D_LOG_VAR_CONTEXT) & (D_CFG_LOG_CONTEXT);
     _settings->observed_time   = d_internal_log_bool(scope,
-                                     D_LOG_VAR_OBSERVED_TIME) &
+                                                     D_LOG_VAR_OBSERVED_TIME) &
                                  (D_CFG_LOG_OBSERVED_TIME);
     _settings->dropped_count   = d_internal_log_bool(scope,
-                                     D_LOG_VAR_DROPPED_COUNT);
+                                                     D_LOG_VAR_DROPPED_COUNT);
     _settings->service         = d_internal_log_text(D_LOG_VAR_SERVICE);
-    _settings->real_digits     = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_REAL_DIGITS);
-    _settings->otlp_names      = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_OTLP_NAMES);
-    _settings->json_utf8       = (uint32_t)d_internal_log_int(scope,
-                                     D_LOG_VAR_JSON_UTF8);
+    _settings->real_digits     = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_REAL_DIGITS);
+    _settings->otlp_names      = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_OTLP_NAMES);
+    _settings->json_utf8       = (uint32_t)d_internal_log_int(
+                                               scope,
+                                               D_LOG_VAR_JSON_UTF8);
 #else
     (void)scope;
     _settings->format          = (uint32_t)D_CFG_LOG_FORMAT;
@@ -1180,18 +1416,21 @@ d_log_settings(
     return;
 }
 
-
 //==============================================================================
-// THE DESTINATION, THE WRITER AND THE CLOCK
+// 5.  THE DESTINATION, THE WRITER AND THE CLOCK
 //==============================================================================
 
-/*
-d_internal_log_now
-  The system's time now, in ns since 1970, UTC: clock_gettime where POSIX
-gives it, C11's timespec_get where that is all there is, else time(). Windows
-takes timespec_get: dtime.h names CLOCK_REALTIME there for its own
-d_clock_gettime, and the Microsoft runtime has no clock_gettime.
-*/
+/**
+ * @brief The system's time now, in nanoseconds since 1970, UTC.
+ *
+ * @param[in] _context  unused; a clock takes one.
+ * @return the time.
+ *
+ * clock_gettime where POSIX gives it, C11's timespec_get where that is all
+ * there is, else time(). Windows takes timespec_get: dtime.h names
+ * CLOCK_REALTIME there for its own d_clock_gettime, and the Microsoft runtime
+ * has no clock_gettime.
+ */
 static uint64_t
 d_internal_log_now(
     void* _context
@@ -1201,9 +1440,10 @@ d_internal_log_now(
 
 #if defined(CLOCK_REALTIME) && !defined(_WIN32)
     {
-        struct timespec now;
+        struct timespec now = { 0 };
 
-        if (clock_gettime(CLOCK_REALTIME, &now) == 0)
+        if (clock_gettime(CLOCK_REALTIME,
+                          &now) == 0)
         {
             return (uint64_t)now.tv_sec * 1000000000u +
                    (uint64_t)now.tv_nsec;
@@ -1211,9 +1451,10 @@ d_internal_log_now(
     }
 #elif defined(TIME_UTC)
     {
-        struct timespec now;
+        struct timespec now = { 0 };
 
-        if (timespec_get(&now, TIME_UTC) == TIME_UTC)
+        if (timespec_get(&now,
+                         TIME_UTC) == TIME_UTC)
         {
             return (uint64_t)now.tv_sec * 1000000000u +
                    (uint64_t)now.tv_nsec;
@@ -1224,10 +1465,11 @@ d_internal_log_now(
     return (uint64_t)time(NULL) * 1000000000u;
 }
 
-/*
-d_internal_log_clock_now
-  The time now, by the program's clock where it set one.
-*/
+/**
+ * @brief The time now, by the program's clock where it set one.
+ *
+ * @return the time, in nanoseconds since 1970.
+ */
 static uint64_t
 d_internal_log_clock_now(void)
 {
@@ -1237,12 +1479,12 @@ d_internal_log_clock_now(void)
 }
 
 #if D_CFG_LOG_THREADSAFE
-/*
-d_internal_log_lock_make
-  Makes the lock: run once, through d_call_once, so two threads that log
-first at the same moment make one lock between them. It lasts as long as
-the program.
-*/
+/**
+ * @brief Makes the lock, once, through d_call_once.
+ *
+ * Two threads that log first at the same moment make one lock between them. It
+ * lasts as long as the program.
+ */
 static void
 d_internal_log_lock_make(void)
 {
@@ -1253,15 +1495,18 @@ d_internal_log_lock_make(void)
 }
 #endif
 
-/*
-d_internal_log_lock, d_internal_log_unlock
-  The lock around the writer and its stream, where built.
-*/
+/**
+ * @brief Takes the lock around the writer and its stream, where it is built.
+ *
+ * The lock is made on first use; where it could not be made, records are
+ * written without it.
+ */
 static void
 d_internal_log_lock(void)
 {
 #if D_CFG_LOG_THREADSAFE
-    d_call_once(&d_internal_log_once, d_internal_log_lock_make);
+    d_call_once(&d_internal_log_once,
+                d_internal_log_lock_make);
 
     if (d_internal_log.lock_ready == 1)
     {
@@ -1272,6 +1517,9 @@ d_internal_log_lock(void)
     return;
 }
 
+/**
+ * @brief Lets go of the lock d_internal_log_lock took.
+ */
 static void
 d_internal_log_unlock(void)
 {
@@ -1285,10 +1533,9 @@ d_internal_log_unlock(void)
     return;
 }
 
-/*
-d_internal_log_close_own
-  Closes the log's own stream: flushed, and a file it opened closed.
-*/
+/**
+ * @brief Closes the log's own stream: flushed, and a file it opened closed.
+ */
 static void
 d_internal_log_close_own(void)
 {
@@ -1311,11 +1558,12 @@ d_internal_log_close_own(void)
     return;
 }
 
-/*
-d_internal_log_open_own
-  Opens the log's own stream as log.destination says: standard error, none,
-or a file, appended to. A file that cannot be opened leaves standard error.
-*/
+/**
+ * @brief Opens the log's own stream as log.destination says: standard error,
+ *        none, or a file, appended to.
+ *
+ * @return 0; -1 when a file could not be opened, which leaves standard error.
+ */
 static int
 d_internal_log_open_own(void)
 {
@@ -1331,17 +1579,21 @@ d_internal_log_open_own(void)
 
     d_internal_log_close_own();
 
-    if (strcmp(destination, "none") == 0)
+    if (strcmp(destination,
+               "none") == 0)
     {
         d_internal_log.none = 1;
 
         return 0;
     }
 
-    if ( (strcmp(destination, "stderr") != 0) &&
+    if ( (strcmp(destination,
+                 "stderr") != 0) &&
          (destination[0] != '\0') )
     {
-        if (d_ostream_open_file(&d_internal_log.own_os, destination, 1) != 0)
+        if (d_ostream_open_file(&d_internal_log.own_os,
+                                destination,
+                                1) != 0)
         {
             d_internal_log.own_file = 1;
         }
@@ -1355,11 +1607,13 @@ d_internal_log_open_own(void)
     {
         (void)d_ostream_init_console(&d_internal_log.own_os,
                                      &d_internal_log.console,
-                                     D_OSTREAM_CONSOLE_ERR, 0);
+                                     D_OSTREAM_CONSOLE_ERR,
+                                     0);
     }
 
 #if D_CFG_LOG_BUFFER > 0
-    (void)d_ostream_set_buffer(&d_internal_log.own_os, d_internal_log.buffer,
+    (void)d_ostream_set_buffer(&d_internal_log.own_os,
+                               d_internal_log.buffer,
                                (size_t)D_CFG_LOG_BUFFER);
 #endif
     d_internal_log.own_open = 1;
@@ -1367,11 +1621,12 @@ d_internal_log_open_own(void)
     return failed;
 }
 
-/*
-d_internal_log_stream
-  Where a record goes: the program's stream, else the log's own, opened on
-first use; null for none.
-*/
+/**
+ * @brief Where a record goes: the program's stream, else the log's own, opened
+ *        on first use.
+ *
+ * @return the stream; null for none.
+ */
 static struct dj_ostream*
 d_internal_log_stream(void)
 {
@@ -1389,10 +1644,13 @@ d_internal_log_stream(void)
     return (d_internal_log.none != 0) ? NULL : &d_internal_log.own_os;
 }
 
-/*
-d_internal_log_writer
-  The writer: the program's, else log.format's.
-*/
+/**
+ * @brief The writer: the program's, else the one log.format names.
+ *
+ * @param[in] _format  log.format, D_LOG_FORMAT_*.
+ * @return the writer; null where the build leaves that format out
+ *         (D_CFG_LOG_FORMATS).
+ */
 static const struct dj_log_writer*
 d_internal_log_writer(
     uint32_t _format
@@ -1408,11 +1666,12 @@ d_internal_log_writer(
                                           : d_log_writer_text();
 }
 
-/*
-d_internal_log_levels_from_text
-  log.levels: name=severity pairs joined by ',', each added; the names
-copied, since the djin's text may move.
-*/
+/**
+ * @brief Adds the levels log.levels names: name=severity pairs joined by ','.
+ *
+ * The names are copied into the log's own storage, since the djin's text may
+ * move.
+ */
 static void
 d_internal_log_levels_from_text(void)
 {
@@ -1421,20 +1680,27 @@ d_internal_log_levels_from_text(void)
     static size_t used;
     const char*  at = d_internal_log_text(D_LOG_VAR_LEVELS);
 
-    while ( (at != NULL) && (*at != '\0') && (used < sizeof(names) /
-                                                     sizeof(names[0])) )
+    while ( (at != NULL) &&
+            (*at != '\0') &&
+            (used < sizeof(names) /
+                    sizeof(names[0])) )
     {
-        const char* const end    = strchr(at, ',');
+        const char* const end    = strchr(at,
+                                          ',');
         const size_t      size   = (end != NULL) ? (size_t)(end - at)
                                                  : strlen(at);
-        const char* const equals = (const char*)memchr(at, '=', size);
+        const char* const equals = (const char*)memchr(at,
+                                                       '=',
+                                                       size);
 
         if ( (equals != NULL) &&
              ((size_t)(equals - at) < sizeof(names[0])) )
         {
             const size_t name = (size_t)(equals - at);
 
-            memcpy(names[used], at, name);
+            memcpy(names[used],
+                   at,
+                   name);
             names[used][name] = '\0';
 
             if (d_log_level_add(names[used],
@@ -1452,11 +1718,15 @@ d_internal_log_levels_from_text(void)
     return;
 }
 
+/*
+d_log_init
+  The tables below the log are added, log.levels read and the log's own stream
+opened, under the lock; then the cache is made, so the program's threads only
+read it.
+*/
 int
 d_log_init(void)
 {
-    int failed;
-
 #if D_CFG_LOG_CODES_BELOW
     // a program without the registry still finds their codes
     (void)d_log_codes_add();
@@ -1464,7 +1734,7 @@ d_log_init(void)
 
     d_internal_log_lock();
     d_internal_log_levels_from_text();
-    failed = d_internal_log_open_own();
+    int failed = d_internal_log_open_own();
     d_internal_log.generation = 0u;
     d_internal_log_unlock();
 
@@ -1474,6 +1744,11 @@ d_log_init(void)
     return failed;
 }
 
+/*
+d_log_shutdown
+  The log's own stream is closed under the lock; a program's stream is left to
+the program.
+*/
 void
 d_log_shutdown(void)
 {
@@ -1484,6 +1759,10 @@ d_log_shutdown(void)
     return;
 }
 
+/*
+d_log_set_stream
+  The stream is swapped under the lock, so no record is cut in two.
+*/
 void
 d_log_set_stream(
     struct dj_ostream* _os
@@ -1496,6 +1775,10 @@ d_log_set_stream(
     return;
 }
 
+/*
+d_log_set_writer
+  The writer and its context are swapped together under the lock.
+*/
 void
 d_log_set_writer(
     const struct dj_log_writer* _writer,
@@ -1510,6 +1793,10 @@ d_log_set_writer(
     return;
 }
 
+/*
+d_log_set_clock
+  Set before the program's threads start; the clock is read without the lock.
+*/
 void
 d_log_set_clock(
     fn_log_clock _clock,
@@ -1522,40 +1809,53 @@ d_log_set_clock(
     return;
 }
 
+/*
+d_log_failures
+  The count d_log_close keeps, read as it stands.
+*/
 uint64_t
 d_log_failures(void)
 {
     return d_internal_log.failures;
 }
 
-
 //==============================================================================
-// RECORDS
+// 6.  RECORDS
 //==============================================================================
 
-/*
-d_internal_log_cache_of
-  The cache's slot for a code's module, made again first if the settings
-moved.
-*/
+/**
+ * @brief The cache's slot for a code's module, made again first if the
+ *        settings moved.
+ *
+ * @param[in] _code  the code.
+ * @return the slot.
+ */
 static const struct dj_internal_log_cache*
 d_internal_log_cache_of(
     const struct dj_log_code* _code
 )
 {
-    size_t slot;
+    size_t slot = 0u;
 
     // the first cache made once, so threads that log first at the same
     // moment, before d_log_init, do not race to make it
 #if D_CFG_LOG_THREADSAFE
-    d_call_once(&d_internal_log_cache_once, d_internal_log_refresh);
+    d_call_once(&d_internal_log_cache_once,
+                d_internal_log_refresh);
 #endif
     d_internal_log_refresh();
-    (void)d_internal_log_scope_of(_code->module, &slot);
+    (void)d_internal_log_scope_of(_code->module,
+                                  &slot);
 
     return &d_internal_log.cache[slot];
 }
 
+/*
+d_log_wants
+  The code's grade gives the severity when none is asked; then one comparison
+with the cached threshold for its module, below D_CFG_LOG_LEVEL_MIN never true.
+With D_CFG_LOG_LEVELS 0 every record is wanted, and with the log off none.
+*/
 int
 d_log_wants(
     const struct dj_log_code* _code,
@@ -1563,9 +1863,10 @@ d_log_wants(
 )
 {
 #if D_CFG_LOG_ENABLED
-    const struct dj_internal_log_cache* cache;
+    const struct dj_internal_log_cache* cache = NULL;
 
-    if ( (_code == NULL) || (_code->grade >= (uint16_t)D_LOG_GRADE_COUNT) )
+    if ( (_code == NULL) ||
+         (_code->grade >= (uint16_t)D_LOG_GRADE_COUNT) )
     {
         return 0;
     }
@@ -1600,6 +1901,12 @@ d_log_wants(
 #endif
 }
 
+/*
+d_log_open
+  A record wanted is opened on the caller's stack: its code, severity and time,
+and desc's collecting machine over its items, as many as log.facts_max allows
+and nested as deep as log.depth_max, each read for the code's module.
+*/
 int
 d_log_open(
     struct dj_log_record*     _record,
@@ -1617,18 +1924,22 @@ d_log_open(
 
     _record->open = 0u;
 
-    if (d_log_wants(_code, _severity) == 0)
+    if (d_log_wants(_code,
+                    _severity) == 0)
     {
         return 0;
     }
 
 #if D_INTERNAL_LOG_OPTIONS
     {
-        size_t         slot;
-        const uint32_t scope = d_internal_log_scope_of(_code->module, &slot);
+        size_t         slot = 0u;
+        const uint32_t scope = d_internal_log_scope_of(_code->module,
+                                                       &slot);
 
-        facts = (size_t)d_internal_log_int(scope, D_LOG_VAR_FACTS_MAX);
-        depth = (size_t)d_internal_log_int(scope, D_LOG_VAR_DEPTH_MAX);
+        facts = (size_t)d_internal_log_int(scope,
+                                           D_LOG_VAR_FACTS_MAX);
+        depth = (size_t)d_internal_log_int(scope,
+                                           D_LOG_VAR_DEPTH_MAX);
     }
 #endif
 
@@ -1639,22 +1950,29 @@ d_log_open(
                                   ->grades[_code->grade];
     _record->open     = 1u;
     _record->time     = d_internal_log_clock_now();
-    d_desc_collect_init(&_record->collected, _record->items,
+    d_desc_collect_init(&_record->collected,
+                        _record->items,
                         (facts < (size_t)D_CFG_LOG_FACTS_MAX)
                             ? facts : (size_t)D_CFG_LOG_FACTS_MAX);
-    d_desc_sink_init(&_record->sink, d_desc_collect_machine(),
+    d_desc_sink_init(&_record->sink,
+                     d_desc_collect_machine(),
                      &_record->collected);
     _record->sink.max_depth = (uint32_t)depth;
 
     return 1;
 }
 
+/*
+d_log_sink
+  The record's sink while it is open.
+*/
 struct dj_desc_sink*
 d_log_sink(
     struct dj_log_record* _record
 )
 {
-    return ( (_record != NULL) && (_record->open != 0u) ) ? &_record->sink
+    return ( (_record != NULL) &&
+             (_record->open != 0u) ) ? &_record->sink
                                                           : NULL;
 }
 
@@ -1666,11 +1984,14 @@ struct dj_internal_log_fields
     const struct dj_desc_collect_state* facts;
 };
 
-/*
-d_internal_log_name_at
-  The i-th name of a list "(a, b, c)": where it starts and its length; 0
-when there is none.
-*/
+/**
+ * @brief The i-th name of a list "(a, b, c)": where it starts and its length.
+ *
+ * @param[in]  _names  the list, as a code writes its facts.
+ * @param[in]  _index  the place, from 0.
+ * @param[out] _start  where the name starts.
+ * @return its length; 0 when there is none.
+ */
 static size_t
 d_internal_log_name_at(
     const char*  _names,
@@ -1681,17 +2002,23 @@ d_internal_log_name_at(
     const char* at = _names;
     uint32_t    index = 0u;
 
-    while ( (at != NULL) && (*at != '\0') )
+    while ( (at != NULL) &&
+            (*at != '\0') )
     {
         size_t size = 0u;
 
-        while ( (*at == '(') || (*at == ',') || (*at == ' ') || (*at == ')') )
+        while ( (*at == '(') ||
+                (*at == ',') ||
+                (*at == ' ') ||
+                (*at == ')') )
         {
             ++at;
         }
 
-        while ( (at[size] != '\0') && (at[size] != ',') &&
-                (at[size] != ' ')  && (at[size] != ')') )
+        while ( (at[size] != '\0') &&
+                (at[size] != ',') &&
+                (at[size] != ' ') &&
+                (at[size] != ')') )
         {
             ++size;
         }
@@ -1715,10 +2042,14 @@ d_internal_log_name_at(
     return 0u;
 }
 
-/*
-d_internal_log_lookup
-  A template's field: its place in the code's list of facts.
-*/
+/**
+ * @brief A template's field: its place in the code's list of facts.
+ *
+ * @param[in] _context  the fields, struct dj_internal_log_fields.
+ * @param[in] _name     the field's name.
+ * @param[in] _size     its length.
+ * @return the place, from 0; -1 for a name the list lacks.
+ */
 static int32_t
 d_internal_log_lookup(
     void*       _context,
@@ -1728,14 +2059,20 @@ d_internal_log_lookup(
 {
     const struct dj_internal_log_fields* const fields =
         (const struct dj_internal_log_fields*)_context;
-    const char* start;
-    uint32_t    index;
-    size_t      size;
+    const char* start = NULL;
+    size_t      size = 0u;
 
-    for (index = 0u; (size = d_internal_log_name_at(fields->names, index,
-                                                    &start)) != 0u; ++index)
+    for (uint32_t index = 0u;
+         (size = d_internal_log_name_at(
+                     fields->names,
+                     index,
+                     &start)) != 0u;
+         ++index)
     {
-        if ( (size == _size) && (memcmp(start, _name, size) == 0) )
+        if ( (size == _size) &&
+             (memcmp(start,
+                     _name,
+                     size) == 0) )
         {
             return (int32_t)index;
         }
@@ -1744,10 +2081,14 @@ d_internal_log_lookup(
     return -1;
 }
 
-/*
-d_internal_log_resolve
-  A field's value: the record's fact of that key at the top level, or none.
-*/
+/**
+ * @brief A field's value: the record's fact of that key, at the top level.
+ *
+ * @param[in]  _context  the fields, struct dj_internal_log_fields.
+ * @param[in]  _field    the field's place in the code's list.
+ * @param[out] _value    the value; none for a fact the record lacks.
+ * @return 1: every field resolves, to none where the record lacks its fact.
+ */
 static int32_t
 d_internal_log_resolve(
     void*                    _context,
@@ -1758,20 +2099,26 @@ d_internal_log_resolve(
     const struct dj_internal_log_fields* const fields =
         (const struct dj_internal_log_fields*)_context;
     const char*  start = NULL;
-    const size_t size  = d_internal_log_name_at(fields->names, _field,
+    const size_t size  = d_internal_log_name_at(fields->names,
+                                                _field,
                                                 &start);
-    size_t       index;
 
     *_value = d_ostream_value_none();
 
-    for (index = 0u; (size != 0u) && (index < fields->facts->count); ++index)
+    for (size_t index = 0u;
+         ( (size != 0u) &&
+           (index < fields->facts->count) );
+         ++index)
     {
         const struct dj_desc_item* const item = &fields->facts->items[index];
 
-        if ( (item->kind == D_DESC_ITEM_FACT) && (item->fact.depth == 0u) &&
+        if ( (item->kind == D_DESC_ITEM_FACT) &&
+             (item->fact.depth == 0u) &&
              (item->fact.key != NULL) &&
              (strlen(item->fact.key) == size) &&
-             (memcmp(item->fact.key, start, size) == 0) )
+             (memcmp(item->fact.key,
+                     start,
+                     size) == 0) )
         {
             *_value = item->fact.value;
             break;
@@ -1781,12 +2128,17 @@ d_internal_log_resolve(
     return 1;
 }
 
-/*
-d_internal_log_body
-  The body: the code's template written from the record's facts, cut where
-a character starts if it is too long; the template as it is when it does
-not compile. Returns its length.
-*/
+/**
+ * @brief The body: the code's template written from the record's facts.
+ *
+ * @param[in]  _record    the record.
+ * @param[out] _body      the text, NUL-terminated.
+ * @param[in]  _capacity  the body's room.
+ * @return its length.
+ *
+ * Text too long is cut where a character starts; a template that does not
+ * compile is written as it is.
+ */
 static size_t
 d_internal_log_body(
     const struct dj_log_record* _record,
@@ -1794,13 +2146,12 @@ d_internal_log_body(
     size_t                      _capacity
 )
 {
-    struct dj_ostream_template_op    ops[D_CFG_LOG_TEMPLATE_OPS];
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_error error;
-    struct dj_internal_log_fields    fields;
-    struct dj_ostream                os;
-    struct dj_ostream_fixed          fixed;
-    size_t                           size;
+    struct dj_ostream_template_op    ops[D_CFG_LOG_TEMPLATE_OPS] = { 0 };
+    struct dj_ostream_template       compiled = { 0 };
+    struct dj_ostream_template_error error = { 0 };
+    struct dj_internal_log_fields    fields = { 0 };
+    struct dj_ostream                os = { 0 };
+    struct dj_ostream_fixed          fixed = { 0 };
 
     if (_record->code->text == NULL)
     {
@@ -1811,32 +2162,43 @@ d_internal_log_body(
 
     fields.names = _record->code->facts;
     fields.facts = &_record->collected;
-    (void)d_ostream_init_fixed(&os, &fixed, _body, _capacity, 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _body,
+                               _capacity,
+                               1);
 
-    if (d_ostream_template_compile(&compiled, ops,
+    if (d_ostream_template_compile(&compiled,
+                                   ops,
                                    (size_t)D_CFG_LOG_TEMPLATE_OPS,
                                    _record->code->text,
-                                   d_internal_log_lookup, &fields,
+                                   d_internal_log_lookup,
+                                   &fields,
                                    &error) == (int32_t)D_OSTREAM_TEMPLATE_OK)
     {
-        (void)d_ostream_template_render(&os, &compiled,
-                                        d_internal_log_resolve, &fields);
+        (void)d_ostream_template_render(&os,
+                                        &compiled,
+                                        d_internal_log_resolve,
+                                        &fields);
     }
     else
     {
-        (void)d_ostream_write_cstr(&os, _record->code->text);
+        (void)d_ostream_write_cstr(&os,
+                                   _record->code->text);
     }
 
     (void)d_ostream_close(&os);
-    size = d_ostream_fixed_length(&fixed);
+    size_t size = d_ostream_fixed_length(&fixed);
 
     // a cut never falls inside a character: a last one left short goes
-    if ( (d_ostream_fixed_truncated(&fixed) != 0) && (size > 0u) )
+    if ( (d_ostream_fixed_truncated(&fixed) != 0) &&
+         (size > 0u) )
     {
         size_t               lead = size - 1u;
         const unsigned char* text = (const unsigned char*)_body;
 
-        while ( (lead > 0u) && ((text[lead] & 0xC0u) == 0x80u) )
+        while ( (lead > 0u) &&
+                ((text[lead] & 0xC0u) == 0x80u) )
         {
             --lead;
         }
@@ -1854,6 +2216,11 @@ d_internal_log_body(
     return size;
 }
 
+/*
+d_log_module_check
+  Each code's template is compiled against its list of facts, as a record would
+compile it, into a table on the stack; the first that fails stops the walk.
+*/
 int32_t
 d_log_module_check(
     const struct dj_log_module*       _module,
@@ -1861,12 +2228,11 @@ d_log_module_check(
     struct dj_ostream_template_error* _error
 )
 {
-    struct dj_ostream_template_op    ops[D_CFG_LOG_TEMPLATE_OPS];
-    struct dj_ostream_template       compiled;
-    struct dj_ostream_template_error error;
-    struct dj_internal_log_fields    fields;
-    size_t                           index;
-    int32_t                          status;
+    struct dj_ostream_template_op    ops[D_CFG_LOG_TEMPLATE_OPS] = { 0 };
+    struct dj_ostream_template       compiled = { 0 };
+    struct dj_ostream_template_error error = { 0 };
+    struct dj_internal_log_fields    fields = { 0 };
+    int32_t                          status = 0;
 
     if (_bad != NULL)
     {
@@ -1874,14 +2240,15 @@ d_log_module_check(
     }
 
     if ( (_module == NULL) ||
-         ( (_module->codes == NULL) && (_module->count != 0u) ) )
+         ( (_module->codes == NULL) &&
+           (_module->count != 0u) ) )
     {
         return (int32_t)D_OSTREAM_TEMPLATE_INVALID;
     }
 
     fields.facts = NULL;
 
-    for (index = 0u; index < _module->count; ++index)
+    for (size_t index = 0u; index < _module->count; ++index)
     {
         const struct dj_log_code* const code = _module->codes[index];
 
@@ -1897,8 +2264,12 @@ d_log_module_check(
 
         fields.names = code->facts;
         status       = d_ostream_template_compile(
-                           &compiled, ops, (size_t)D_CFG_LOG_TEMPLATE_OPS,
-                           code->text, d_internal_log_lookup, &fields,
+                           &compiled,
+                           ops,
+                           (size_t)D_CFG_LOG_TEMPLATE_OPS,
+                           code->text,
+                           d_internal_log_lookup,
+                           &fields,
                            &error);
 
         if (status != (int32_t)D_OSTREAM_TEMPLATE_OK)
@@ -1920,28 +2291,31 @@ d_log_module_check(
     return (int32_t)D_OSTREAM_TEMPLATE_OK;
 }
 
-/*
-d_internal_log_round_reals
-  log.real_digits: each finite real fact rounded to that many significant
-digits before any writer sees it, so every format writes the same value; 0
-keeps them whole. snprintf and strtod read one decimal point, the locale's,
-so the text between them reads back as written.
-*/
+/**
+ * @brief Rounds each finite real fact to log.real_digits significant digits,
+ *        before any writer sees it, so every format writes the same value.
+ *
+ * @param[in,out] _facts   the record's facts.
+ * @param[in]     _digits  the digits; 0 keeps them whole.
+ *
+ * snprintf and strtod read one decimal point, the locale's, so the text
+ * between them reads back as written.
+ */
 static void
 d_internal_log_round_reals(
     struct dj_desc_collect_state* _facts,
     uint32_t                      _digits
 )
 {
-    char   text[40];
-    size_t index;
+    char   text[40] = { 0 };
 
-    if ( (_digits == 0u) || (_digits > 17u) )
+    if ( (_digits == 0u) ||
+         (_digits > 17u) )
     {
         return;
     }
 
-    for (index = 0u; index < _facts->count; ++index)
+    for (size_t index = 0u; index < _facts->count; ++index)
     {
         struct dj_ostream_value* const value =
             &_facts->items[index].fact.value;
@@ -1950,29 +2324,33 @@ d_internal_log_round_reals(
         if ( (value->kind == (int32_t)D_OSTREAM_VALUE_REAL) &&
              ((value->real - value->real) == 0.0) )
         {
-            (void)snprintf(text, sizeof(text), "%.*e", (int)_digits - 1,
+            (void)snprintf(text,
+                           sizeof(text),
+                           "%.*e",
+                           (int)_digits - 1,
                            value->real);
-            value->real = strtod(text, NULL);
+            value->real = strtod(text,
+                                 NULL);
         }
     }
 
     return;
 }
 
-/*
-d_internal_log_utf8
-  What a record's JSON does with invalid UTF-8, as D_OSTREAM_UTF8_*: the
-setting's choice; else the stream's; else the build's (the log's decision
-52).
-*/
+/**
+ * @brief What a record's JSON does with invalid UTF-8.
+ *
+ * @param[in] _settings  the record's settings.
+ * @param[in] _os        the stream.
+ * @return D_OSTREAM_UTF8_*: the setting's choice; else the stream's; else the
+ *         build's (the log's decision 52).
+ */
 static int32_t
 d_internal_log_utf8(
     const struct dj_log_settings* _settings,
     const struct dj_ostream*      _os
 )
 {
-    int32_t stream;
-
     if (_settings->json_utf8 == D_LOG_JSON_UTF8_REPLACE)
     {
         return D_OSTREAM_UTF8_REPLACE;
@@ -1983,7 +2361,7 @@ d_internal_log_utf8(
         return D_OSTREAM_UTF8_REFUSE;
     }
 
-    stream = d_ostream_utf8(_os);
+    int32_t stream = d_ostream_utf8(_os);
 
     if (stream != 0)
     {
@@ -1995,40 +2373,56 @@ d_internal_log_utf8(
                : D_OSTREAM_UTF8_REPLACE;
 }
 
-/*
-d_internal_log_refused
-  Whether one of the log's own writers would refuse a record for invalid
-UTF-8: it is written first to a stream that only counts and refuses, so a
-refusal fails that stream and not the log's.
-*/
+/**
+ * @brief Whether one of the log's own writers would refuse a record for
+ *        invalid UTF-8.
+ *
+ * @param[in] _writer  the writer.
+ * @param[in] _entry   the record.
+ * @return 1 when it would, 0 otherwise.
+ *
+ * The record is written first to a stream that only counts and refuses, so a
+ * refusal fails that stream and not the log's.
+ */
 static int
 d_internal_log_refused(
     const struct dj_log_writer* _writer,
     const struct dj_log_entry*  _entry
 )
 {
-    struct dj_ostream       dry;
-    struct dj_ostream_fixed fixed;
-    int                     refused;
+    struct dj_ostream       dry = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
 
-    (void)d_ostream_init_fixed(&dry, &fixed, NULL, 0u, 0);
-    (void)d_ostream_set_utf8(&dry, D_OSTREAM_UTF8_REFUSE);
-    (void)_writer->record(d_internal_log.writer_context, &dry, _entry);
-    refused = ( (d_ostream_status(&dry) == (int32_t)D_OSTREAM_INVALID) &&
-                (d_ostream_last_errno(&dry) == EILSEQ) ) ? 1 : 0;
+    (void)d_ostream_init_fixed(&dry,
+                               &fixed,
+                               NULL,
+                               0u,
+                               0);
+    (void)d_ostream_set_utf8(&dry,
+                             D_OSTREAM_UTF8_REFUSE);
+    (void)_writer->record(d_internal_log.writer_context,
+                          &dry,
+                          _entry);
+    int refused = ( (d_ostream_status(&dry) == (int32_t)D_OSTREAM_INVALID) &&
+                    (d_ostream_last_errno(&dry) == EILSEQ) ) ? 1 : 0;
     (void)d_ostream_close(&dry);
 
     return refused;
 }
 
-/*
-d_internal_log_write
-  A record through its writer, and the flush. Under log.json_utf8's own
-choice the stream takes it for the record and gets its own back after. A
-record one of the log's own JSON writers would refuse is not written at all,
-so the stream can take the next; a program's writer meets the stream's rule
-(d_log_set_writer). Returns 1 for a failure, a refusal included.
-*/
+/**
+ * @brief Writes a record through its writer, and flushes.
+ *
+ * @param[in,out] _os      the stream.
+ * @param[in]     _writer  the writer.
+ * @param[in]     _entry   the record.
+ * @return 1 for a failure, a refusal included; 0 otherwise.
+ *
+ * Under log.json_utf8's own choice the stream takes it for the record and gets
+ * its own back after. A record one of the log's own JSON writers would refuse
+ * is not written at all, so the stream can take the next; a program's writer
+ * meets the stream's rule (d_log_set_writer).
+ */
 static int
 d_internal_log_write(
     struct dj_ostream*          _os,
@@ -2036,7 +2430,8 @@ d_internal_log_write(
     const struct dj_log_entry*  _entry
 )
 {
-    const int32_t policy = d_internal_log_utf8(_entry->settings, _os);
+    const int32_t policy = d_internal_log_utf8(_entry->settings,
+                                               _os);
     const int32_t kept   = d_ostream_utf8(_os);
     const int     own    = (_entry->settings->json_utf8 !=
                             D_LOG_JSON_UTF8_STREAM) ? 1 : 0;
@@ -2044,49 +2439,62 @@ d_internal_log_write(
     if ( (policy == D_OSTREAM_UTF8_REFUSE) &&
          (d_internal_log.writer == NULL) &&
          (_entry->settings->format != D_LOG_FORMAT_TEXT) &&
-         (d_internal_log_refused(_writer, _entry) != 0) )
+         (d_internal_log_refused(_writer,
+                                 _entry) != 0) )
     {
         return 1;
     }
 
     if (own != 0)
     {
-        (void)d_ostream_set_utf8(_os, policy);
+        (void)d_ostream_set_utf8(_os,
+                                 policy);
     }
 
-    (void)_writer->record(d_internal_log.writer_context, _os, _entry);
+    (void)_writer->record(d_internal_log.writer_context,
+                          _os,
+                          _entry);
     (void)((_writer->flush != NULL)
-               ? _writer->flush(d_internal_log.writer_context, _os)
+               ? _writer->flush(d_internal_log.writer_context,
+                                _os)
                : d_ostream_flush(_os));
 
     if (own != 0)
     {
-        (void)d_ostream_set_utf8(_os, kept);
+        (void)d_ostream_set_utf8(_os,
+                                 kept);
     }
 
     return (d_ostream_is_ok(_os) == 0) ? 1 : 0;
 }
 
+/*
+d_log_close
+  The settings are read for the code's module, the reals rounded and the body
+written on the stack; then, under the lock, the record goes through the writer
+to the stream. A failure is counted (d_log_failures).
+*/
 int
 d_log_close(
     struct dj_log_record* _record
 )
 {
-    char                        body[D_CFG_LOG_BODY_MAX];
-    struct dj_log_settings      settings;
-    struct dj_log_entry         entry;
-    const struct dj_log_writer* writer;
-    struct dj_ostream*          os;
+    char                        body[D_CFG_LOG_BODY_MAX] = { 0 };
+    struct dj_log_settings      settings = { 0 };
+    struct dj_log_entry         entry = { 0 };
     int                         failed = 0;
 
-    if ( (_record == NULL) || (_record->open == 0u) )
+    if ( (_record == NULL) ||
+         (_record->open == 0u) )
     {
         return 0;
     }
 
     _record->open = 0u;
-    d_log_settings(&settings, _record->code->module);
-    d_internal_log_round_reals(&_record->collected, settings.real_digits);
+    d_log_settings(&settings,
+                   _record->code->module);
+    d_internal_log_round_reals(&_record->collected,
+                               settings.real_digits);
     entry.code      = _record->code;
     entry.severity  = _record->severity;
     entry.level     = d_log_level_name(_record->severity);
@@ -2094,18 +2502,24 @@ d_log_close(
     entry.observed  = (settings.observed_time != 0u)
                           ? d_internal_log_clock_now()
                           : entry.time;
-    entry.body_size = d_internal_log_body(_record, body, sizeof(body));
+    entry.body_size = d_internal_log_body(_record,
+                                          body,
+                                          sizeof(body));
     entry.body      = body;
     entry.facts     = &_record->collected;
     entry.dropped   = _record->collected.dropped;
     entry.settings  = &settings;
 
     d_internal_log_lock();
-    os     = d_internal_log_stream();
-    writer = d_internal_log_writer(settings.format);
+    struct dj_ostream* os = d_internal_log_stream();
+    const struct dj_log_writer* writer = d_internal_log_writer(settings.format);
 
-    if ( (os != NULL) && (writer != NULL) && (writer->record != NULL) &&
-         (d_internal_log_write(os, writer, &entry) != 0) )
+    if ( (os != NULL) &&
+         (writer != NULL) &&
+         (writer->record != NULL) &&
+         (d_internal_log_write(os,
+                               writer,
+                               &entry) != 0) )
     {
         ++d_internal_log.failures;
         failed = 1;
@@ -2116,6 +2530,10 @@ d_log_close(
     return failed;
 }
 
+/*
+d_log_emit
+  d_log_open, each fact through the record's sink, and d_log_close.
+*/
 int
 d_log_emit(
     const struct dj_log_code*  _code,
@@ -2124,19 +2542,27 @@ d_log_emit(
     size_t                     _count
 )
 {
-    struct dj_log_record record;
-    size_t               index;
+    struct dj_log_record record = { 0 };
 
-    if (d_log_open(&record, _code, _severity) == 0)
+    if (d_log_open(&record,
+                   _code,
+                   _severity) == 0)
     {
         return 0;
     }
 
-    for (index = 0u; (_facts != NULL) && (index < _count); ++index)
+    for (size_t index = 0u;
+         ( (_facts != NULL) &&
+           (index < _count) );
+         ++index)
     {
-        (void)d_desc_emit(&record.sink, _facts[index].key, _facts[index].label,
-                          _facts[index].value, _facts[index].layer,
-                          _facts[index].importance, _facts[index].truth);
+        (void)d_desc_emit(&record.sink,
+                          _facts[index].key,
+                          _facts[index].label,
+                          _facts[index].value,
+                          _facts[index].layer,
+                          _facts[index].importance,
+                          _facts[index].truth);
     }
 
     return d_log_close(&record);

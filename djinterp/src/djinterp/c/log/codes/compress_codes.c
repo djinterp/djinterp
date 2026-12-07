@@ -7,14 +7,15 @@
 * path:      /src/djinterp/c/log/codes/compress_codes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-
-#include "../../../../../inc/djinterp/c/log/codes/compress_codes.h"  // header
+#include "../../../../../inc/djinterp/c/log/codes/compress_codes.h"  // corresponding header
 
 
 //==============================================================================
 // 1.  THE TABLE
 //==============================================================================
 
-D_LOG_CODES_DEFINE(compress, "compress", D_COMPRESS_LOG_CODES)
+D_LOG_CODES_DEFINE(compress,
+                   "compress",
+                   D_COMPRESS_LOG_CODES)

@@ -5,9 +5,9 @@
 * stream's writer of values, so JSON is escaped by its one escaper; a
 * record's facts are given by desc's replay to a machine: desc's text
 * machine's line for text, desc's JSON machine (or a dotting wrapper) for
-* JSON lines, and an attribute machine of OTLP's own for OTLP/JSON.
+* JSON lines, and an attribute machine of otlp's own for otlp/JSON.
 *
-*   OTLP/JSON follows the specification's JSON encoding: field names in
+*   Otlp/JSON follows the specification's JSON encoding: field names in
 * lowerCamelCase, a 64-bit integer as a decimal string, an enum as its
 * number, a double's NaN and infinities as protobuf's strings.
 *
@@ -15,35 +15,46 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-
-#include "../../../../inc/djinterp/c/log/log.h"  // the writers' header
+#include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
 #if RE_STD_HAS_INT64
 
 // std
-#include <string.h>  // strlen
-#include <time.h>    // localtime_r, localtime_s, time_t, struct tm
+#include <string.h>       // strlen
+#include <time.h>         // localtime_r, localtime_s, time_t, struct tm
 #if defined(__unix__) || defined(__APPLE__)
-    #include <unistd.h>  // getpid
-    #define D_INTERNAL_LOG_PID  1
+    // std
+    #include <unistd.h>   // getpid
 #elif defined(_WIN32)
+    // std
     #include <process.h>  // _getpid
-    #define D_INTERNAL_LOG_PID  1
-#else
-    #define D_INTERNAL_LOG_PID  0
 #endif
 
 
+#if defined(__unix__) || defined(__APPLE__) || defined(_WIN32)
+    // D_INTERNAL_LOG_PID
+    //   constant: 1: the process's id can be read, for process.pid.
+    #define D_INTERNAL_LOG_PID  1
+#else
+    // D_INTERNAL_LOG_PID
+    //   constant: 0: no process id to read, so the resource has none.
+    #define D_INTERNAL_LOG_PID  0
+#endif
+
 //==============================================================================
-// WRITING
+// 1.  WRITING
 //==============================================================================
 
-/*
-d_internal_log_digits
-  A number of a fixed width, zero-padded.
-*/
+/**
+ * @brief Writes a number of a fixed width, zero-padded.
+ *
+ * @param[in,out] _os      the stream.
+ * @param[in]     _number  the number.
+ * @param[in]     _width   the digits, 20 at most; a number wider loses its
+ *                         high digits.
+ */
 static void
 d_internal_log_digits(
     struct dj_ostream* _os,
@@ -51,7 +62,7 @@ d_internal_log_digits(
     uint32_t           _width
 )
 {
-    char     digits[20];
+    char     digits[20] = { 0 };
     uint32_t at = _width;
 
     while (at > 0u)
@@ -60,15 +71,20 @@ d_internal_log_digits(
         _number     /= 10u;
     }
 
-    (void)d_ostream_write(_os, digits, _width);
+    (void)d_ostream_write(_os,
+                          digits,
+                          _width);
 
     return;
 }
 
-/*
-d_internal_log_value
-  A value, raw or converted, by the stream.
-*/
+/**
+ * @brief Writes a value, raw or converted, by the stream.
+ *
+ * @param[in,out] _os       the stream.
+ * @param[in]     _value    the value.
+ * @param[in]     _convert  D_OSTREAM_CONVERT_*, the conversion.
+ */
 static void
 d_internal_log_value(
     struct dj_ostream*             _os,
@@ -76,20 +92,25 @@ d_internal_log_value(
     uint32_t                       _convert
 )
 {
-    struct dj_ostream_spec spec;
+    struct dj_ostream_spec spec = { 0 };
 
     d_ostream_spec_init(&spec);
     spec.convert = (uint8_t)_convert;
-    (void)d_ostream_write_value(_os, _value, &spec);
+    (void)d_ostream_write_value(_os,
+                                _value,
+                                &spec);
 
     return;
 }
 
 #if (D_CFG_LOG_FORMATS & 0x6)
-/*
-d_internal_log_string
-  A text as a JSON string.
-*/
+/**
+ * @brief Writes a text as a JSON string.
+ *
+ * @param[in,out] _os    the stream.
+ * @param[in]     _text  the text.
+ * @param[in]     _size  its length.
+ */
 static void
 d_internal_log_string(
     struct dj_ostream* _os,
@@ -98,17 +119,24 @@ d_internal_log_string(
 )
 {
     const struct dj_ostream_value value =
-        d_ostream_value_text_n((_text != NULL) ? _text : "", _size);
+        d_ostream_value_text_n((_text != NULL) ? _text : "",
+                               _size);
 
-    d_internal_log_value(_os, &value, (uint32_t)D_OSTREAM_CONVERT_JSON);
+    d_internal_log_value(_os,
+                         &value,
+                         (uint32_t)D_OSTREAM_CONVERT_JSON);
 
     return;
 }
 
-/*
-d_internal_log_member
-  A JSON member's key, as "key":, after a comma unless it is the first.
-*/
+/**
+ * @brief Writes a JSON member's key, as "key":, after a comma unless it is the
+ *        first.
+ *
+ * @param[in,out] _os     the stream.
+ * @param[in]     _key    the key.
+ * @param[in]     _first  1 for the first member, without a comma.
+ */
 static void
 d_internal_log_member(
     struct dj_ostream* _os,
@@ -118,21 +146,30 @@ d_internal_log_member(
 {
     if (_first == 0)
     {
-        (void)d_ostream_write_char(_os, ',');
+        (void)d_ostream_write_char(_os,
+                                   ',');
     }
 
-    d_internal_log_string(_os, _key, strlen(_key));
-    (void)d_ostream_write_char(_os, ':');
+    d_internal_log_string(_os,
+                          _key,
+                          strlen(_key));
+    (void)d_ostream_write_char(_os,
+                               ':');
 
     return;
 }
 #endif  // D_CFG_LOG_FORMATS & 0x6
 
-/*
-d_internal_log_code
-  A code's name as a style says: "net.connect_timeout", "net:207", or both
-as "net.connect_timeout(207)"; by number where names are not built.
-*/
+/**
+ * @brief Writes a code's name as a style says.
+ *
+ * @param[in,out] _os     the stream.
+ * @param[in]     _code   the code.
+ * @param[in]     _style  log.code_style: 0 "net.connect_timeout", 1 "net:207",
+ *                        2 both, "net.connect_timeout(207)".
+ *
+ * Where names are not built, by number whatever the style.
+ */
 static void
 d_internal_log_code(
     struct dj_ostream*        _os,
@@ -143,34 +180,50 @@ d_internal_log_code(
     const struct dj_ostream_value number = d_ostream_value_long(
                                                (long)_code->number);
 
-    (void)d_ostream_write_cstr(_os, _code->module->name);
+    (void)d_ostream_write_cstr(_os,
+                               _code->module->name);
 
-    if ( (_code->name == NULL) || (_style == 1u) )
+    if ( (_code->name == NULL) ||
+         (_style == 1u) )
     {
-        (void)d_ostream_write_char(_os, ':');
-        d_internal_log_value(_os, &number, (uint32_t)D_OSTREAM_CONVERT_RAW);
+        (void)d_ostream_write_char(_os,
+                                   ':');
+        d_internal_log_value(_os,
+                             &number,
+                             (uint32_t)D_OSTREAM_CONVERT_RAW);
 
         return;
     }
 
-    (void)d_ostream_write_char(_os, '.');
-    (void)d_ostream_write_cstr(_os, _code->name);
+    (void)d_ostream_write_char(_os,
+                               '.');
+    (void)d_ostream_write_cstr(_os,
+                               _code->name);
 
     if (_style == 2u)
     {
-        (void)d_ostream_write_char(_os, '(');
-        d_internal_log_value(_os, &number, (uint32_t)D_OSTREAM_CONVERT_RAW);
-        (void)d_ostream_write_char(_os, ')');
+        (void)d_ostream_write_char(_os,
+                                   '(');
+        d_internal_log_value(_os,
+                             &number,
+                             (uint32_t)D_OSTREAM_CONVERT_RAW);
+        (void)d_ostream_write_char(_os,
+                                   ')');
     }
 
     return;
 }
 
 #if (D_CFG_LOG_FORMATS & 0x6)
-/*
-d_internal_log_code_text
-  A code's name as d_internal_log_code writes it, into a buffer.
-*/
+/**
+ * @brief A code's name as d_internal_log_code writes it, into a buffer.
+ *
+ * @param[in]  _code      the code.
+ * @param[in]  _style     log.code_style, as d_internal_log_code takes it.
+ * @param[out] _buffer    the name, NUL-terminated, cut to fit.
+ * @param[in]  _capacity  the buffer's room.
+ * @return the buffer.
+ */
 static const char*
 d_internal_log_code_text(
     const struct dj_log_code* _code,
@@ -179,27 +232,38 @@ d_internal_log_code_text(
     size_t                    _capacity
 )
 {
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
 
-    (void)d_ostream_init_fixed(&os, &fixed, _buffer, _capacity, 1);
-    d_internal_log_code(&os, _code, _style);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _buffer,
+                               _capacity,
+                               1);
+    d_internal_log_code(&os,
+                        _code,
+                        _style);
     (void)d_ostream_close(&os);
 
     return _buffer;
 }
 #endif  // D_CFG_LOG_FORMATS & 0x6
 
-
 //==============================================================================
-// TIMES
+// 2.  TIMES
 //==============================================================================
 
-/*
-d_internal_log_civil
-  A day's date from its number since 1970-01-01: Howard Hinnant's
-civil_from_days, exact for every day of the proleptic Gregorian calendar.
-*/
+/**
+ * @brief A day's date from its number since 1970-01-01.
+ *
+ * @param[in]  _days   the days since 1970-01-01, negative before it.
+ * @param[out] _year   the year.
+ * @param[out] _month  the month, 1 to 12.
+ * @param[out] _day    the day of the month, 1 to 31.
+ *
+ * Howard Hinnant's civil_from_days, exact for every day of the proleptic
+ * Gregorian calendar.
+ */
 static void
 d_internal_log_civil(
     int64_t   _days,
@@ -223,10 +287,16 @@ d_internal_log_civil(
     return;
 }
 
-/*
-d_internal_log_days
-  A date's number of days since 1970-01-01: Hinnant's days_from_civil.
-*/
+/**
+ * @brief A date's number of days since 1970-01-01.
+ *
+ * @param[in] _year   the year.
+ * @param[in] _month  the month, 1 to 12.
+ * @param[in] _day    the day of the month.
+ * @return the days, negative before 1970.
+ *
+ * Hinnant's days_from_civil.
+ */
 static int64_t
 d_internal_log_days(
     int64_t  _year,
@@ -244,26 +314,31 @@ d_internal_log_days(
     return era * 146097 + (int64_t)doe - 719468;
 }
 
-/*
-d_internal_log_offset
-  The local time's offset from UTC at a moment, in seconds: the local date
-and time, as days and seconds, less the UTC ones. 0 where the C library has
-no reentrant localtime.
-*/
+/**
+ * @brief The local time's offset from UTC at a moment.
+ *
+ * @param[in] _seconds  the moment, in seconds since 1970, UTC.
+ * @return the offset in seconds; 0 where the C library has no reentrant
+ *         localtime.
+ *
+ * The local date and time, as days and seconds, less the UTC ones.
+ */
 static int64_t
 d_internal_log_offset(
     int64_t _seconds
 )
 {
     const time_t moment = (time_t)_seconds;
-    struct tm    local;
-    int          ok = 0;
+    struct tm    local  = { 0 };
+    int          ok     = 0;
 
 #if defined(_WIN32)
-    ok = (localtime_s(&local, &moment) == 0) ? 1 : 0;
+    ok = (localtime_s(&local,
+                      &moment) == 0) ? 1 : 0;
 #elif defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE) ||                   \
       defined(__unix__) || defined(__APPLE__)
-    ok = (localtime_r(&moment, &local) != NULL) ? 1 : 0;
+    ok = (localtime_r(&moment,
+                      &local) != NULL) ? 1 : 0;
 #endif
 
     if (ok == 0)
@@ -278,6 +353,12 @@ d_internal_log_offset(
            (int64_t)local.tm_sec - _seconds;
 }
 
+/*
+d_log_write_time
+  The seconds are turned into a civil date and a time of day, after the local
+offset where the form asks for local time; the fraction is the nanoseconds cut
+to 0, 3, 6 or 9 digits. Nothing is allocated and no locale is read.
+*/
 void
 d_log_write_time(
     struct dj_ostream* _os,
@@ -293,66 +374,98 @@ d_log_write_time(
     const int64_t  local   = seconds + offset;
     const int64_t  days    = ((local >= 0) ? local : (local - 86399)) / 86400;
     const int64_t  second  = local - days * 86400;
-    int64_t        year;
-    uint32_t       month;
-    uint32_t       day;
+    int64_t        year = 0;
+    uint32_t       month = 0u;
+    uint32_t       day = 0u;
     uint32_t       digits  = DIGITS[_how & 3u];
     uint64_t       part    = nanos;
 
-    d_internal_log_civil(days, &year, &month, &day);
-    d_internal_log_digits(_os, (uint64_t)((year >= 0) ? year : 0), 4u);
-    (void)d_ostream_write_char(_os, '-');
-    d_internal_log_digits(_os, month, 2u);
-    (void)d_ostream_write_char(_os, '-');
-    d_internal_log_digits(_os, day, 2u);
-    (void)d_ostream_write_char(_os, 'T');
-    d_internal_log_digits(_os, (uint64_t)(second / 3600), 2u);
-    (void)d_ostream_write_char(_os, ':');
-    d_internal_log_digits(_os, (uint64_t)((second / 60) % 60), 2u);
-    (void)d_ostream_write_char(_os, ':');
-    d_internal_log_digits(_os, (uint64_t)(second % 60), 2u);
+    d_internal_log_civil(days,
+                         &year,
+                         &month,
+                         &day);
+    d_internal_log_digits(_os,
+                          (uint64_t)((year >= 0) ? year : 0),
+                          4u);
+    (void)d_ostream_write_char(_os,
+                               '-');
+    d_internal_log_digits(_os,
+                          month,
+                          2u);
+    (void)d_ostream_write_char(_os,
+                               '-');
+    d_internal_log_digits(_os,
+                          day,
+                          2u);
+    (void)d_ostream_write_char(_os,
+                               'T');
+    d_internal_log_digits(_os,
+                          (uint64_t)(second / 3600),
+                          2u);
+    (void)d_ostream_write_char(_os,
+                               ':');
+    d_internal_log_digits(_os,
+                          (uint64_t)((second / 60) % 60),
+                          2u);
+    (void)d_ostream_write_char(_os,
+                               ':');
+    d_internal_log_digits(_os,
+                          (uint64_t)(second % 60),
+                          2u);
 
     if (digits != 0u)
     {
-        uint32_t cut;
-
-        for (cut = digits; cut < 9u; ++cut)
+        for (uint32_t cut = digits; cut < 9u; ++cut)
         {
             part /= 10u;
         }
 
-        (void)d_ostream_write_char(_os, '.');
-        d_internal_log_digits(_os, part, digits);
+        (void)d_ostream_write_char(_os,
+                                   '.');
+        d_internal_log_digits(_os,
+                              part,
+                              digits);
     }
 
     if (_how < 4u)
     {
-        (void)d_ostream_write_char(_os, 'Z');
+        (void)d_ostream_write_char(_os,
+                                   'Z');
 
         return;
     }
 
-    (void)d_ostream_write_char(_os, (offset < 0) ? '-' : '+');
-    d_internal_log_digits(_os, (uint64_t)(((offset < 0) ? -offset : offset) /
-                                          3600), 2u);
-    (void)d_ostream_write_char(_os, ':');
-    d_internal_log_digits(_os, (uint64_t)((((offset < 0) ? -offset : offset) /
-                                           60) % 60), 2u);
+    (void)d_ostream_write_char(_os,
+                               (offset < 0) ? '-' : '+');
+    d_internal_log_digits(_os,
+                          (uint64_t)(((offset < 0) ? -offset : offset) /
+                                     3600),
+                          2u);
+    (void)d_ostream_write_char(_os,
+                               ':');
+    d_internal_log_digits(_os,
+                          (uint64_t)((((offset < 0) ? -offset : offset) /
+                                      60) % 60),
+                          2u);
 
     return;
 }
 
-
 //==============================================================================
-// THE TEXT WRITER
+// 3.  THE TEXT WRITER
 //==============================================================================
 
 #if (D_CFG_LOG_FORMATS & 0x1)
 
-/*
-d_internal_log_text_record
-  time level code: body key=value ..., one line.
-*/
+/**
+ * @brief Writes a record as one line of text: time level code: body key=value
+ *        ...
+ *
+ * @param[in]     _context  unused; a writer's context.
+ * @param[in,out] _os       the stream.
+ * @param[in]     _entry    the record.
+ * @return 0.
+ */
 static int
 d_internal_log_text_record(
     void*                      _context,
@@ -360,39 +473,62 @@ d_internal_log_text_record(
     const struct dj_log_entry* _entry
 )
 {
-    struct dj_desc_text_state line;
+    struct dj_desc_text_state line = { 0 };
 
     (void)_context;
-    d_log_write_time(_os, _entry->time, _entry->settings->time);
-    (void)d_ostream_write_char(_os, ' ');
-    (void)d_ostream_write_cstr(_os, _entry->level);
-    (void)d_ostream_write_char(_os, ' ');
-    d_internal_log_code(_os, _entry->code, _entry->settings->code_style);
+    d_log_write_time(_os,
+                     _entry->time,
+                     _entry->settings->time);
+    (void)d_ostream_write_char(_os,
+                               ' ');
+    (void)d_ostream_write_cstr(_os,
+                               _entry->level);
+    (void)d_ostream_write_char(_os,
+                               ' ');
+    d_internal_log_code(_os,
+                        _entry->code,
+                        _entry->settings->code_style);
 
     if (_entry->body_size != 0u)
     {
-        (void)d_ostream_write(_os, ": ", 2u);
-        (void)d_ostream_write(_os, _entry->body, _entry->body_size);
+        (void)d_ostream_write(_os,
+                              ": ",
+                              2u);
+        (void)d_ostream_write(_os,
+                              _entry->body,
+                              _entry->body_size);
     }
 
     if (_entry->facts->count != 0u)
     {
-        (void)d_ostream_write_char(_os, ' ');
-        d_desc_text_init(&line, _os, D_DESC_TEXT_LINE, 0u);
-        (void)d_desc_replay(_entry->facts, d_desc_text_machine(), &line);
+        (void)d_ostream_write_char(_os,
+                                   ' ');
+        d_desc_text_init(&line,
+                         _os,
+                         D_DESC_TEXT_LINE,
+                         0u);
+        (void)d_desc_replay(_entry->facts,
+                            d_desc_text_machine(),
+                            &line);
         d_desc_text_machine()->end(&line);
     }
 
-    if ( (_entry->settings->dropped_count != 0u) && (_entry->dropped != 0u) )
+    if ( (_entry->settings->dropped_count != 0u) &&
+         (_entry->dropped != 0u) )
     {
         const struct dj_ostream_value dropped =
             d_ostream_value_size(_entry->dropped);
 
-        (void)d_ostream_write(_os, " truncated=", 11u);
-        d_internal_log_value(_os, &dropped, (uint32_t)D_OSTREAM_CONVERT_RAW);
+        (void)d_ostream_write(_os,
+                              " truncated=",
+                              11u);
+        d_internal_log_value(_os,
+                             &dropped,
+                             (uint32_t)D_OSTREAM_CONVERT_RAW);
     }
 
-    (void)d_ostream_write_char(_os, '\n');
+    (void)d_ostream_write_char(_os,
+                               '\n');
 
     return 0;
 }
@@ -404,6 +540,10 @@ static const struct dj_log_writer TEXT_WRITER =
 
 #endif  // D_CFG_LOG_FORMATS & 0x1
 
+/*
+d_log_writer_text
+  The text writer, a static table; null where D_CFG_LOG_FORMATS leaves it out.
+*/
 const struct dj_log_writer*
 d_log_writer_text(void)
 {
@@ -414,9 +554,8 @@ d_log_writer_text(void)
 #endif
 }
 
-
 //==============================================================================
-// THE JSON LINES WRITER
+// 4.  THE JSON LINES WRITER
 //==============================================================================
 
 #if (D_CFG_LOG_FORMATS & 0x2)
@@ -430,6 +569,16 @@ struct dj_internal_log_dotted
     const char*                path[D_CFG_LOG_DEPTH_MAX + 1];
 };
 
+/**
+ * @brief A fact for desc's JSON machine at the top level, its key the path of
+ *        the objects it is in, joined by '.'.
+ *
+ * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
+ * @param[in]     _fact     the fact.
+ * @return what desc's JSON machine returns for the fact.
+ *
+ * The key is built in 256 bytes on the stack and cut to fit.
+ */
 static int
 d_internal_log_dotted_fact(
     void*                      _context,
@@ -438,30 +587,49 @@ d_internal_log_dotted_fact(
 {
     struct dj_internal_log_dotted* const dotted =
         (struct dj_internal_log_dotted*)_context;
-    char                    key[256];
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    char                    key[256] = { 0 };
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
     struct dj_desc_fact     flat = *_fact;
-    uint32_t                level;
 
-    (void)d_ostream_init_fixed(&os, &fixed, key, sizeof(key), 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               key,
+                               sizeof(key),
+                               1);
 
-    for (level = 0u; (level < _fact->depth) &&
-                     (level <= (uint32_t)D_CFG_LOG_DEPTH_MAX); ++level)
+    for (uint32_t level = 0u;
+         ( (level < _fact->depth) &&
+           (level <= (uint32_t)D_CFG_LOG_DEPTH_MAX) );
+         ++level)
     {
-        (void)d_ostream_write_cstr(&os, (dotted->path[level] != NULL)
-                                            ? dotted->path[level] : "?");
-        (void)d_ostream_write_char(&os, '.');
+        (void)d_ostream_write_cstr(&os,
+                                   (dotted->path[level] != NULL)
+                                       ? dotted->path[level] : "?");
+        (void)d_ostream_write_char(&os,
+                                   '.');
     }
 
-    (void)d_ostream_write_cstr(&os, (_fact->key != NULL) ? _fact->key : "?");
+    (void)d_ostream_write_cstr(&os,
+                               (_fact->key != NULL) ? _fact->key : "?");
     (void)d_ostream_close(&os);
     flat.key   = key;
     flat.depth = 0u;
 
-    return d_desc_json_machine()->fact(dotted->json, &flat);
+    return d_desc_json_machine()->fact(dotted->json,
+                                       &flat);
 }
 
+/**
+ * @brief Records an object's key as the path's part at its depth; nothing is
+ *        written.
+ *
+ * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
+ * @param[in]     _key      the object's key.
+ * @param[in]     _label    unused.
+ * @param[in]     _depth    the object's depth.
+ * @return 0.
+ */
 static int
 d_internal_log_dotted_enter(
     void*       _context,
@@ -489,30 +657,47 @@ static const struct dj_desc_machine DOTTED =
     NULL, NULL
 };
 
-/*
-d_internal_log_json_attributes
-  "attributes":{"code":...,"module":...,facts...}: the facts by desc's JSON
-machine, bare, nested or dotted.
-*/
+/**
+ * @brief Writes "attributes":{"code":...,"module":...,facts...}.
+ *
+ * @param[in,out] _os     the stream.
+ * @param[in]     _entry  the record.
+ *
+ * The facts go through desc's JSON machine, bare, nested or dotted as
+ * log.nesting says.
+ */
 static void
 d_internal_log_json_attributes(
     struct dj_ostream*         _os,
     const struct dj_log_entry* _entry
 )
 {
-    char                          code[160];
-    struct dj_desc_json_state     json;
-    struct dj_internal_log_dotted dotted;
+    char                          code[160] = { 0 };
+    struct dj_desc_json_state     json = { 0 };
+    struct dj_internal_log_dotted dotted = { 0 };
 
-    d_internal_log_member(_os, "attributes", 0);
-    (void)d_ostream_write(_os, "{\"code\":", 8u);
-    (void)d_internal_log_code_text(_entry->code, 0u, code, sizeof(code));
-    d_internal_log_string(_os, code, strlen(code));
-    d_internal_log_member(_os, "module", 0);
-    d_internal_log_string(_os, _entry->code->module->name,
+    d_internal_log_member(_os,
+                          "attributes",
+                          0);
+    (void)d_ostream_write(_os,
+                          "{\"code\":",
+                          8u);
+    (void)d_internal_log_code_text(_entry->code,
+                                   0u,
+                                   code,
+                                   sizeof(code));
+    d_internal_log_string(_os,
+                          code,
+                          strlen(code));
+    d_internal_log_member(_os,
+                          "module",
+                          0);
+    d_internal_log_string(_os,
+                          _entry->code->module->name,
                           strlen(_entry->code->module->name));
 
-    d_desc_json_init(&json, _os,
+    d_desc_json_init(&json,
+                     _os,
                      D_DESC_JSON_BARE |
                      ((_entry->settings->json_integers != 0u)
                           ? D_DESC_JSON_INTEGER_STRINGS : 0u) |
@@ -524,23 +709,30 @@ d_internal_log_json_attributes(
     if (_entry->settings->nesting != 0u)
     {
         dotted.json = &json;
-        (void)d_desc_replay(_entry->facts, &DOTTED, &dotted);
+        (void)d_desc_replay(_entry->facts,
+                            &DOTTED,
+                            &dotted);
     }
     else
     {
-        (void)d_desc_replay(_entry->facts, d_desc_json_machine(), &json);
+        (void)d_desc_replay(_entry->facts,
+                            d_desc_json_machine(),
+                            &json);
     }
 
     d_desc_json_machine()->end(&json);
-    (void)d_ostream_write_char(_os, '}');
+    (void)d_ostream_write_char(_os,
+                               '}');
 
     return;
 }
 
-/*
-d_internal_log_resource_json
-  "resource":{"service.name":...,"process.pid":...}.
-*/
+/**
+ * @brief Writes "resource":{"service.name":...,"process.pid":...}.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _settings  the record's settings.
+ */
 static void
 d_internal_log_resource_json(
     struct dj_ostream*            _os,
@@ -550,9 +742,15 @@ d_internal_log_resource_json(
     const char* const service = (_settings->service != NULL)
                                     ? _settings->service : "unknown_service";
 
-    d_internal_log_member(_os, "resource", 0);
-    (void)d_ostream_write(_os, "{\"service.name\":", 16u);
-    d_internal_log_string(_os, service, strlen(service));
+    d_internal_log_member(_os,
+                          "resource",
+                          0);
+    (void)d_ostream_write(_os,
+                          "{\"service.name\":",
+                          16u);
+    d_internal_log_string(_os,
+                          service,
+                          strlen(service));
 #if D_INTERNAL_LOG_PID
     {
 #if defined(_WIN32)
@@ -563,19 +761,29 @@ d_internal_log_resource_json(
                                                 (long)getpid());
 #endif
 
-        d_internal_log_member(_os, "process.pid", 0);
-        d_internal_log_value(_os, &pid, (uint32_t)D_OSTREAM_CONVERT_JSON);
+        d_internal_log_member(_os,
+                              "process.pid",
+                              0);
+        d_internal_log_value(_os,
+                             &pid,
+                             (uint32_t)D_OSTREAM_CONVERT_JSON);
     }
 #endif
-    (void)d_ostream_write_char(_os, '}');
+    (void)d_ostream_write_char(_os,
+                               '}');
 
     return;
 }
 
-/*
-d_internal_log_json_record
-  One object a line, with the data model's names.
-*/
+/**
+ * @brief Writes a record as one JSON object a line, with the data model's
+ *        names.
+ *
+ * @param[in]     _context  unused; a writer's context.
+ * @param[in,out] _os       the stream.
+ * @param[in]     _entry    the record.
+ * @return 0.
+ */
 static int
 d_internal_log_json_record(
     void*                      _context,
@@ -586,58 +794,96 @@ d_internal_log_json_record(
     const struct dj_log_settings* const settings = _entry->settings;
 
     (void)_context;
-    (void)d_ostream_write(_os, "{\"timestamp\":\"", 14u);
-    d_log_write_time(_os, _entry->time, settings->time);
-    (void)d_ostream_write_char(_os, '"');
+    (void)d_ostream_write(_os,
+                          "{\"timestamp\":\"",
+                          14u);
+    d_log_write_time(_os,
+                     _entry->time,
+                     settings->time);
+    (void)d_ostream_write_char(_os,
+                               '"');
 
     if (settings->observed_time != 0u)
     {
-        d_internal_log_member(_os, "observedTimestamp", 0);
-        (void)d_ostream_write_char(_os, '"');
-        d_log_write_time(_os, _entry->observed, settings->time);
-        (void)d_ostream_write_char(_os, '"');
+        d_internal_log_member(_os,
+                              "observedTimestamp",
+                              0);
+        (void)d_ostream_write_char(_os,
+                                   '"');
+        d_log_write_time(_os,
+                         _entry->observed,
+                         settings->time);
+        (void)d_ostream_write_char(_os,
+                                   '"');
     }
 
-    d_internal_log_member(_os, "severityText", 0);
-    d_internal_log_string(_os, _entry->level, strlen(_entry->level));
+    d_internal_log_member(_os,
+                          "severityText",
+                          0);
+    d_internal_log_string(_os,
+                          _entry->level,
+                          strlen(_entry->level));
 
     if (settings->severity_number != 0u)
     {
         const struct dj_ostream_value number = d_ostream_value_ulong(
                                                    _entry->severity);
 
-        d_internal_log_member(_os, "severityNumber", 0);
-        d_internal_log_value(_os, &number, (uint32_t)D_OSTREAM_CONVERT_JSON);
+        d_internal_log_member(_os,
+                              "severityNumber",
+                              0);
+        d_internal_log_value(_os,
+                             &number,
+                             (uint32_t)D_OSTREAM_CONVERT_JSON);
     }
 
-    d_internal_log_member(_os, "body", 0);
-    d_internal_log_string(_os, _entry->body, _entry->body_size);
-    d_internal_log_json_attributes(_os, _entry);
+    d_internal_log_member(_os,
+                          "body",
+                          0);
+    d_internal_log_string(_os,
+                          _entry->body,
+                          _entry->body_size);
+    d_internal_log_json_attributes(_os,
+                                   _entry);
 
-    if ( (settings->dropped_count != 0u) && (_entry->dropped != 0u) )
+    if ( (settings->dropped_count != 0u) &&
+         (_entry->dropped != 0u) )
     {
         const struct dj_ostream_value dropped = d_ostream_value_size(
                                                     _entry->dropped);
 
-        d_internal_log_member(_os, "droppedAttributesCount", 0);
-        d_internal_log_value(_os, &dropped, (uint32_t)D_OSTREAM_CONVERT_JSON);
+        d_internal_log_member(_os,
+                              "droppedAttributesCount",
+                              0);
+        d_internal_log_value(_os,
+                             &dropped,
+                             (uint32_t)D_OSTREAM_CONVERT_JSON);
     }
 
     if (settings->scope != 0u)
     {
-        d_internal_log_member(_os, "scope", 0);
-        (void)d_ostream_write(_os, "{\"name\":", 8u);
-        d_internal_log_string(_os, _entry->code->module->name,
+        d_internal_log_member(_os,
+                              "scope",
+                              0);
+        (void)d_ostream_write(_os,
+                              "{\"name\":",
+                              8u);
+        d_internal_log_string(_os,
+                              _entry->code->module->name,
                               strlen(_entry->code->module->name));
-        (void)d_ostream_write_char(_os, '}');
+        (void)d_ostream_write_char(_os,
+                                   '}');
     }
 
     if (settings->resource != 0u)
     {
-        d_internal_log_resource_json(_os, settings);
+        d_internal_log_resource_json(_os,
+                                     settings);
     }
 
-    (void)d_ostream_write(_os, "}\n", 2u);
+    (void)d_ostream_write(_os,
+                          "}\n",
+                          2u);
 
     return 0;
 }
@@ -649,6 +895,11 @@ static const struct dj_log_writer JSON_WRITER =
 
 #endif  // D_CFG_LOG_FORMATS & 0x2
 
+/*
+d_log_writer_json
+  The JSON lines writer, a static table; null where D_CFG_LOG_FORMATS leaves it
+out.
+*/
 const struct dj_log_writer*
 d_log_writer_json(void)
 {
@@ -659,9 +910,8 @@ d_log_writer_json(void)
 #endif
 }
 
-
 //==============================================================================
-// THE OTLP/JSON WRITER
+// 5.  THE OTLP/JSON WRITER
 //==============================================================================
 
 #if (D_CFG_LOG_FORMATS & 0x4)
@@ -679,11 +929,15 @@ struct dj_internal_log_otlp
     uint32_t                    names;   // D_LOG_OTLP_NAMES_*
 };
 
-/*
-d_internal_log_otlp_any
-  An AnyValue: a string, a 64-bit integer as a decimal string, a bool, a
-double (its NaN and infinities as protobuf's strings), or none as {}.
-*/
+/**
+ * @brief Writes an AnyValue.
+ *
+ * @param[in,out] _os     the stream.
+ * @param[in]     _value  the value.
+ *
+ * A string; a 64-bit integer as a decimal string; a bool; a double, its NaN
+ * and infinities as protobuf's strings; none as {}.
+ */
 static void
 d_internal_log_otlp_any(
     struct dj_ostream*             _os,
@@ -693,56 +947,76 @@ d_internal_log_otlp_any(
     switch (_value->kind)
     {
         case D_OSTREAM_VALUE_TEXT:
-            (void)d_ostream_write(_os, "{\"stringValue\":", 15u);
-            d_internal_log_value(_os, _value,
+            (void)d_ostream_write(_os,
+                                  "{\"stringValue\":",
+                                  15u);
+            d_internal_log_value(_os,
+                                 _value,
                                  (uint32_t)D_OSTREAM_CONVERT_JSON);
             break;
         case D_OSTREAM_VALUE_INTEGER:
-            (void)d_ostream_write(_os, "{\"intValue\":\"", 13u);
-            d_internal_log_value(_os, _value, (uint32_t)D_OSTREAM_CONVERT_RAW);
-            (void)d_ostream_write_char(_os, '"');
+            (void)d_ostream_write(_os,
+                                  "{\"intValue\":\"",
+                                  13u);
+            d_internal_log_value(_os,
+                                 _value,
+                                 (uint32_t)D_OSTREAM_CONVERT_RAW);
+            (void)d_ostream_write_char(_os,
+                                       '"');
             break;
         case D_OSTREAM_VALUE_BOOLEAN:
-            (void)d_ostream_write(_os, "{\"boolValue\":", 13u);
-            d_internal_log_value(_os, _value,
+            (void)d_ostream_write(_os,
+                                  "{\"boolValue\":",
+                                  13u);
+            d_internal_log_value(_os,
+                                 _value,
                                  (uint32_t)D_OSTREAM_CONVERT_JSON);
             break;
         case D_OSTREAM_VALUE_REAL:
-            (void)d_ostream_write(_os, "{\"doubleValue\":", 15u);
+            (void)d_ostream_write(_os,
+                                  "{\"doubleValue\":",
+                                  15u);
 
             if (_value->real != _value->real)
             {
-                (void)d_ostream_write_cstr(_os, "\"NaN\"");
+                (void)d_ostream_write_cstr(_os,
+                                           "\"NaN\"");
             }
             else if ( (_value->real > 1.7976931348623157e308) ||
                       (_value->real < -1.7976931348623157e308) )
             {
-                (void)d_ostream_write_cstr(_os, (_value->real > 0.0)
-                                                    ? "\"Infinity\""
-                                                    : "\"-Infinity\"");
+                (void)d_ostream_write_cstr(_os,
+                                           (_value->real > 0.0)
+                                               ? "\"Infinity\""
+                                               : "\"-Infinity\"");
             }
             else
             {
-                d_internal_log_value(_os, _value,
+                d_internal_log_value(_os,
+                                     _value,
                                      (uint32_t)D_OSTREAM_CONVERT_JSON);
             }
 
             break;
         default:
-            (void)d_ostream_write_char(_os, '{');
+            (void)d_ostream_write_char(_os,
+                                       '{');
             break;
     }
 
-    (void)d_ostream_write_char(_os, '}');
+    (void)d_ostream_write_char(_os,
+                               '}');
 
     return;
 }
 
-/*
-d_internal_log_otlp_key
-  A KeyValue's start, {"key":...,"value":, after a comma unless it is the
-level's first.
-*/
+/**
+ * @brief Writes a KeyValue's start, {"key":...,"value":, after a comma unless
+ *        it is its level's first.
+ *
+ * @param[in,out] _state  the list's state.
+ * @param[in]     _key    the key.
+ */
 static void
 d_internal_log_otlp_key(
     struct dj_internal_log_otlp* _state,
@@ -753,26 +1027,37 @@ d_internal_log_otlp_key(
 
     if ((_state->empty & bit) == 0u)
     {
-        (void)d_ostream_write_char(_state->os, ',');
+        (void)d_ostream_write_char(_state->os,
+                                   ',');
     }
 
     _state->empty &= ~bit;
-    (void)d_ostream_write(_state->os, "{\"key\":", 7u);
-    d_internal_log_string(_state->os, (_key != NULL) ? _key : "",
+    (void)d_ostream_write(_state->os,
+                          "{\"key\":",
+                          7u);
+    d_internal_log_string(_state->os,
+                          (_key != NULL) ? _key : "",
                           (_key != NULL) ? strlen(_key) : 0u);
-    (void)d_ostream_write(_state->os, ",\"value\":", 9u);
+    (void)d_ostream_write(_state->os,
+                          ",\"value\":",
+                          9u);
 
     return;
 }
 
-/*
-d_internal_log_otlp_named
-  A KeyValue's start for one of the record's facts, its key as
-log.otlp_names says (the log's decision 92): at the top level,
-OpenTelemetry's name where the module's table gives one; else, scoped, the
-key under the module, "db.vendor.message"; else the key. A fact within
-another keeps its key, in that one's list.
-*/
+/**
+ * @brief Writes a KeyValue's start for one of the record's facts, its key as
+ *        log.otlp_names says (the log's decision 92).
+ *
+ * @param[in,out] _state  the list's state.
+ * @param[in]     _key    the fact's key.
+ * @param[in]     _depth  the fact's depth.
+ *
+ * At the top level, unless log.otlp_names asks for keys, OpenTelemetry's name
+ * where the module's table gives one; else, where it asks for scoped names,
+ * the key under the module's name, module.key, built in 256 bytes on the
+ * stack; else the key. Nested, the key.
+ */
 static void
 d_internal_log_otlp_named(
     struct dj_internal_log_otlp* _state,
@@ -780,36 +1065,56 @@ d_internal_log_otlp_named(
     uint32_t                     _depth
 )
 {
-    const char*             name = NULL;
-    char                    key[256];
-    struct dj_ostream       os;
-    struct dj_ostream_fixed fixed;
+    char                    key[256] = { 0 };
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
 
-    if ( (_depth != 0u) || (_key == NULL) || (_state->module == NULL) ||
+    if ( (_depth != 0u) ||
+         (_key == NULL) ||
+         (_state->module == NULL) ||
          (_state->names == D_LOG_OTLP_NAMES_KEYS) )
     {
-        d_internal_log_otlp_key(_state, _key);
+        d_internal_log_otlp_key(_state,
+                                _key);
 
         return;
     }
 
-    name = d_log_fact_otel_name(_state->module, _key, strlen(_key));
+    const char* name = d_log_fact_otel_name(_state->module,
+                                            _key,
+                                            strlen(_key));
 
-    if ( (name == NULL) && (_state->names == D_LOG_OTLP_NAMES_SCOPED) )
+    if ( (name == NULL) &&
+         (_state->names == D_LOG_OTLP_NAMES_SCOPED) )
     {
-        (void)d_ostream_init_fixed(&os, &fixed, key, sizeof(key), 1);
-        (void)d_ostream_write_cstr(&os, _state->module->name);
-        (void)d_ostream_write_char(&os, '.');
-        (void)d_ostream_write_cstr(&os, _key);
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   key,
+                                   sizeof(key),
+                                   1);
+        (void)d_ostream_write_cstr(&os,
+                                   _state->module->name);
+        (void)d_ostream_write_char(&os,
+                                   '.');
+        (void)d_ostream_write_cstr(&os,
+                                   _key);
         (void)d_ostream_close(&os);
         name = key;
     }
 
-    d_internal_log_otlp_key(_state, (name != NULL) ? name : _key);
+    d_internal_log_otlp_key(_state,
+                            (name != NULL) ? name : _key);
 
     return;
 }
 
+/**
+ * @brief Writes a fact as a KeyValue.
+ *
+ * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
+ * @param[in]     _fact     the fact.
+ * @return 0.
+ */
 static int
 d_internal_log_otlp_fact(
     void*                      _context,
@@ -819,13 +1124,26 @@ d_internal_log_otlp_fact(
     struct dj_internal_log_otlp* const state =
         (struct dj_internal_log_otlp*)_context;
 
-    d_internal_log_otlp_named(state, _fact->key, _fact->depth);
-    d_internal_log_otlp_any(state->os, &_fact->value);
-    (void)d_ostream_write_char(state->os, '}');
+    d_internal_log_otlp_named(state,
+                              _fact->key,
+                              _fact->depth);
+    d_internal_log_otlp_any(state->os,
+                            &_fact->value);
+    (void)d_ostream_write_char(state->os,
+                               '}');
 
     return 0;
 }
 
+/**
+ * @brief Opens an object as a KeyValue whose value is a kvlistValue.
+ *
+ * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
+ * @param[in]     _key      the object's key.
+ * @param[in]     _label    unused.
+ * @param[in]     _depth    the object's depth.
+ * @return 0.
+ */
 static int
 d_internal_log_otlp_enter(
     void*       _context,
@@ -839,14 +1157,25 @@ d_internal_log_otlp_enter(
 
     (void)_label;
     state->depth = _depth;
-    d_internal_log_otlp_named(state, _key, _depth);
-    (void)d_ostream_write(state->os, "{\"kvlistValue\":{\"values\":[", 26u);
+    d_internal_log_otlp_named(state,
+                              _key,
+                              _depth);
+    (void)d_ostream_write(state->os,
+                          "{\"kvlistValue\":{\"values\":[",
+                          26u);
     state->depth  = _depth + 1u;
     state->empty |= (uint64_t)1u << state->depth;
 
     return 0;
 }
 
+/**
+ * @brief Closes the object d_internal_log_otlp_enter opened.
+ *
+ * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
+ * @param[in]     _depth    the object's depth.
+ * @return 0.
+ */
 static int
 d_internal_log_otlp_leave(
     void*    _context,
@@ -856,7 +1185,9 @@ d_internal_log_otlp_leave(
     struct dj_internal_log_otlp* const state =
         (struct dj_internal_log_otlp*)_context;
 
-    (void)d_ostream_write(state->os, "]}}}", 4u);
+    (void)d_ostream_write(state->os,
+                          "]}}}",
+                          4u);
     state->depth = _depth;
 
     return 0;
@@ -868,10 +1199,14 @@ static const struct dj_desc_machine OTLP_ATTRIBUTES =
     d_internal_log_otlp_leave, NULL, NULL
 };
 
-/*
-d_internal_log_otlp_text
-  A KeyValue of text, in a list whose state says whether it is the first.
-*/
+/**
+ * @brief Writes a KeyValue of text, in a list whose state says whether it is
+ *        the first.
+ *
+ * @param[in,out] _state  the list's state.
+ * @param[in]     _key    the key.
+ * @param[in]     _text   the text.
+ */
 static void
 d_internal_log_otlp_text(
     struct dj_internal_log_otlp* _state,
@@ -881,32 +1216,40 @@ d_internal_log_otlp_text(
 {
     const struct dj_ostream_value value = d_ostream_value_text(_text);
 
-    d_internal_log_otlp_key(_state, _key);
-    d_internal_log_otlp_any(_state->os, &value);
-    (void)d_ostream_write_char(_state->os, '}');
+    d_internal_log_otlp_key(_state,
+                            _key);
+    d_internal_log_otlp_any(_state->os,
+                            &value);
+    (void)d_ostream_write_char(_state->os,
+                               '}');
 
     return;
 }
 
-/*
-d_internal_log_otlp_resource
-  "resource":{"attributes":[service.name, process.pid]}.
-*/
+/**
+ * @brief Writes "resource":{"attributes":[service.name, process.pid]}.
+ *
+ * @param[in,out] _os        the stream.
+ * @param[in]     _settings  the record's settings.
+ */
 static void
 d_internal_log_otlp_resource(
     struct dj_ostream*            _os,
     const struct dj_log_settings* _settings
 )
 {
-    struct dj_internal_log_otlp list;
+    struct dj_internal_log_otlp list = { 0 };
 
     list.os     = _os;
     list.depth  = 0u;
     list.empty  = 1u;
     list.module = NULL;
     list.names  = D_LOG_OTLP_NAMES_KEYS;
-    (void)d_ostream_write(_os, "{\"resource\":{\"attributes\":[", 27u);
-    d_internal_log_otlp_text(&list, "service.name",
+    (void)d_ostream_write(_os,
+                          "{\"resource\":{\"attributes\":[",
+                          27u);
+    d_internal_log_otlp_text(&list,
+                             "service.name",
                              (_settings->service != NULL)
                                  ? _settings->service : "unknown_service");
 #if D_INTERNAL_LOG_PID
@@ -919,20 +1262,29 @@ d_internal_log_otlp_resource(
                                                 (long)getpid());
 #endif
 
-        d_internal_log_otlp_key(&list, "process.pid");
-        d_internal_log_otlp_any(_os, &pid);
-        (void)d_ostream_write_char(_os, '}');
+        d_internal_log_otlp_key(&list,
+                                "process.pid");
+        d_internal_log_otlp_any(_os,
+                                &pid);
+        (void)d_ostream_write_char(_os,
+                                   '}');
     }
 #endif
-    (void)d_ostream_write(_os, "]}", 2u);
+    (void)d_ostream_write(_os,
+                          "]}",
+                          2u);
 
     return;
 }
 
-/*
-d_internal_log_otlp_nanos_value
-  A time as a JSON string of nanoseconds, as OTLP writes a fixed64.
-*/
+/**
+ * @brief Writes a time as a JSON string of nanoseconds, as OTLP writes a
+ *        fixed64.
+ *
+ * @param[in,out] _os    the stream.
+ * @param[in]     _time  the time, in nanoseconds since 1970.
+ * @return what the stream returns for the last write.
+ */
 static int
 d_internal_log_otlp_nanos_value(
     struct dj_ostream* _os,
@@ -941,16 +1293,23 @@ d_internal_log_otlp_nanos_value(
 {
     const struct dj_ostream_value time = d_ostream_value_uint64(_time);
 
-    (void)d_ostream_write_char(_os, '"');
-    d_internal_log_value(_os, &time, (uint32_t)D_OSTREAM_CONVERT_RAW);
+    (void)d_ostream_write_char(_os,
+                               '"');
+    d_internal_log_value(_os,
+                         &time,
+                         (uint32_t)D_OSTREAM_CONVERT_RAW);
 
-    return d_ostream_write_char(_os, '"');
+    return d_ostream_write_char(_os,
+                                '"');
 }
 
-/*
-d_internal_log_otlp_nanos
-  A member whose value is a time in nanoseconds.
-*/
+/**
+ * @brief Writes a member whose value is a time in nanoseconds.
+ *
+ * @param[in,out] _os    the stream.
+ * @param[in]     _key   the member's key.
+ * @param[in]     _time  the time, in nanoseconds since 1970.
+ */
 static void
 d_internal_log_otlp_nanos(
     struct dj_ostream* _os,
@@ -958,17 +1317,83 @@ d_internal_log_otlp_nanos(
     uint64_t           _time
 )
 {
-    d_internal_log_member(_os, _key, 0);
-    (void)d_internal_log_otlp_nanos_value(_os, _time);
+    d_internal_log_member(_os,
+                          _key,
+                          0);
+    (void)d_internal_log_otlp_nanos_value(_os,
+                                          _time);
 
     return;
 }
 
-/*
-d_internal_log_otlp_record
-  One ExportLogsServiceRequest a line: the resource, the module's scope,
-and the record.
-*/
+/**
+ * @brief A record's attributes: its code and module, then its facts, and the
+ *        count of facts dropped where log.dropped_count asks for it.
+ *
+ * @param[in,out] _os     the stream.
+ * @param[in]     _entry  the record.
+ */
+static void
+d_internal_log_otlp_attributes(
+    struct dj_ostream*         _os,
+    const struct dj_log_entry* _entry
+)
+{
+    const struct dj_log_settings* const settings = _entry->settings;
+    struct dj_internal_log_otlp         list = { 0 };
+    char                                code[160] = { 0 };
+
+    d_internal_log_member(_os,
+                          "attributes",
+                          0);
+    (void)d_ostream_write_char(_os,
+                               '[');
+    list.os     = _os;
+    list.depth  = 0u;
+    list.empty  = 1u;
+    list.module = _entry->code->module;
+    list.names  = settings->otlp_names;
+    d_internal_log_otlp_text(&list,
+                             "code",
+                             d_internal_log_code_text(_entry->code,
+                                                      0u,
+                                                      code,
+                                                      sizeof(code)));
+    d_internal_log_otlp_text(&list,
+                             "module",
+                             _entry->code->module->name);
+    (void)d_desc_replay(_entry->facts,
+                        &OTLP_ATTRIBUTES,
+                        &list);
+    (void)d_ostream_write_char(_os,
+                               ']');
+
+    if ( (settings->dropped_count != 0u) &&
+         (_entry->dropped != 0u) )
+    {
+        const struct dj_ostream_value dropped = d_ostream_value_size(
+                                                    _entry->dropped);
+
+        d_internal_log_member(_os,
+                              "droppedAttributesCount",
+                              0);
+        d_internal_log_value(_os,
+                             &dropped,
+                             (uint32_t)D_OSTREAM_CONVERT_JSON);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a record as one ExportLogsServiceRequest a line: the resource,
+ *        the module's scope, and the record.
+ *
+ * @param[in]     _context  unused; a writer's context.
+ * @param[in,out] _os       the stream.
+ * @param[in]     _entry    the record.
+ * @return 0.
+ */
 static int
 d_internal_log_otlp_record(
     void*                      _context,
@@ -977,28 +1402,40 @@ d_internal_log_otlp_record(
 )
 {
     const struct dj_log_settings* const settings = _entry->settings;
-    struct dj_internal_log_otlp         list;
-    char                                code[160];
 
     (void)_context;
-    (void)d_ostream_write(_os, "{\"resourceLogs\":[", 17u);
-    d_internal_log_otlp_resource(_os, settings);
-    (void)d_ostream_write(_os, ",\"scopeLogs\":[{\"scope\":{", 24u);
+    (void)d_ostream_write(_os,
+                          "{\"resourceLogs\":[",
+                          17u);
+    d_internal_log_otlp_resource(_os,
+                                 settings);
+    (void)d_ostream_write(_os,
+                          ",\"scopeLogs\":[{\"scope\":{",
+                          24u);
 
     if (settings->scope != 0u)
     {
-        (void)d_ostream_write(_os, "\"name\":", 7u);
-        d_internal_log_string(_os, _entry->code->module->name,
+        (void)d_ostream_write(_os,
+                              "\"name\":",
+                              7u);
+        d_internal_log_string(_os,
+                              _entry->code->module->name,
                               strlen(_entry->code->module->name));
     }
 
-    (void)d_ostream_write(_os, "},\"logRecords\":[{", 17u);
-    (void)d_ostream_write(_os, "\"timeUnixNano\":", 15u);
-    (void)d_internal_log_otlp_nanos_value(_os, _entry->time);
+    (void)d_ostream_write(_os,
+                          "},\"logRecords\":[{",
+                          17u);
+    (void)d_ostream_write(_os,
+                          "\"timeUnixNano\":",
+                          15u);
+    (void)d_internal_log_otlp_nanos_value(_os,
+                                          _entry->time);
 
     if (settings->observed_time != 0u)
     {
-        d_internal_log_otlp_nanos(_os, "observedTimeUnixNano",
+        d_internal_log_otlp_nanos(_os,
+                                  "observedTimeUnixNano",
                                   _entry->observed);
     }
 
@@ -1007,42 +1444,39 @@ d_internal_log_otlp_record(
         const struct dj_ostream_value number = d_ostream_value_ulong(
                                                    _entry->severity);
 
-        d_internal_log_member(_os, "severityNumber", 0);
-        d_internal_log_value(_os, &number, (uint32_t)D_OSTREAM_CONVERT_JSON);
+        d_internal_log_member(_os,
+                              "severityNumber",
+                              0);
+        d_internal_log_value(_os,
+                             &number,
+                             (uint32_t)D_OSTREAM_CONVERT_JSON);
     }
 
-    d_internal_log_member(_os, "severityText", 0);
-    d_internal_log_string(_os, _entry->level, strlen(_entry->level));
-    d_internal_log_member(_os, "body", 0);
-    (void)d_ostream_write(_os, "{\"stringValue\":", 15u);
-    d_internal_log_string(_os, _entry->body, _entry->body_size);
-    (void)d_ostream_write_char(_os, '}');
+    d_internal_log_member(_os,
+                          "severityText",
+                          0);
+    d_internal_log_string(_os,
+                          _entry->level,
+                          strlen(_entry->level));
+    d_internal_log_member(_os,
+                          "body",
+                          0);
+    (void)d_ostream_write(_os,
+                          "{\"stringValue\":",
+                          15u);
+    d_internal_log_string(_os,
+                          _entry->body,
+                          _entry->body_size);
+    (void)d_ostream_write_char(_os,
+                               '}');
 
-    // the attributes: code and module, then the facts
-    d_internal_log_member(_os, "attributes", 0);
-    (void)d_ostream_write_char(_os, '[');
-    list.os     = _os;
-    list.depth  = 0u;
-    list.empty  = 1u;
-    list.module = _entry->code->module;
-    list.names  = settings->otlp_names;
-    d_internal_log_otlp_text(&list, "code",
-                             d_internal_log_code_text(_entry->code, 0u, code,
-                                                      sizeof(code)));
-    d_internal_log_otlp_text(&list, "module", _entry->code->module->name);
-    (void)d_desc_replay(_entry->facts, &OTLP_ATTRIBUTES, &list);
-    (void)d_ostream_write_char(_os, ']');
+    // the attributes: code and module, then the facts, and the dropped
+    d_internal_log_otlp_attributes(_os,
+                                   _entry);
 
-    if ( (settings->dropped_count != 0u) && (_entry->dropped != 0u) )
-    {
-        const struct dj_ostream_value dropped = d_ostream_value_size(
-                                                    _entry->dropped);
-
-        d_internal_log_member(_os, "droppedAttributesCount", 0);
-        d_internal_log_value(_os, &dropped, (uint32_t)D_OSTREAM_CONVERT_JSON);
-    }
-
-    (void)d_ostream_write(_os, "}]}]}]}\n", 8u);
+    (void)d_ostream_write(_os,
+                          "}]}]}]}\n",
+                          8u);
 
     return 0;
 }
@@ -1054,6 +1488,10 @@ static const struct dj_log_writer OTLP_WRITER =
 
 #endif  // D_CFG_LOG_FORMATS & 0x4
 
+/*
+d_log_writer_otlp
+  The OTLP writer, a static table; null where D_CFG_LOG_FORMATS leaves it out.
+*/
 const struct dj_log_writer*
 d_log_writer_otlp(void)
 {

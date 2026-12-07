@@ -27,11 +27,26 @@
 *                 D_CFG_LOG_THREADSAFE
 *   requires: cfg_common.h
 *
+* HOW TO USE
+* ----------
+*   log.h includes it. A build sets a knob by defining it before the first
+* include, or on the command line; each knob left undefined takes the default
+* shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. The log's djin chooses
+* among what these knobs build (log.h, section 5.2).
+*
+* CONFIGURATION
+* -------------
+*   Every D_CFG_LOG_* knob the targets list, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/log/cfg_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -106,7 +121,7 @@ TABLE OF CONTENTS
 // does nothing. 1 by default.
 #ifndef D_CFG_LOG_ENABLED
     #define D_CFG_LOG_ENABLED 1
-#endif
+#endif  // D_CFG_LOG_ENABLED
 
 
 // 1.2    Levels
@@ -121,7 +136,7 @@ TABLE OF CONTENTS
 // log.levels). 1 by default.
 #ifndef D_CFG_LOG_LEVELS
     #define D_CFG_LOG_LEVELS 1
-#endif
+#endif  // D_CFG_LOG_LEVELS
 
 // 1.2.2
 // D_CFG_LOG_LEVELS_EXTRA
@@ -131,7 +146,7 @@ TABLE OF CONTENTS
 // None by default.
 #ifndef D_CFG_LOG_LEVELS_EXTRA
     #define D_CFG_LOG_LEVELS_EXTRA(X)
-#endif
+#endif  // D_CFG_LOG_LEVELS_EXTRA
 
 // 1.2.3
 // D_CFG_LOG_LEVELS_MAX
@@ -139,7 +154,7 @@ TABLE OF CONTENTS
 // added, with D_CFG_LOG_LEVELS 3. 24 by default, one per severity.
 #ifndef D_CFG_LOG_LEVELS_MAX
     #define D_CFG_LOG_LEVELS_MAX 24
-#endif
+#endif  // D_CFG_LOG_LEVELS_MAX
 
 // 1.2.4
 // D_CFG_LOG_LEVEL
@@ -147,7 +162,7 @@ TABLE OF CONTENTS
 // a severity, 1 to 24; a record below it is not built. 9, info, by default.
 #ifndef D_CFG_LOG_LEVEL
     #define D_CFG_LOG_LEVEL 9
-#endif
+#endif  // D_CFG_LOG_LEVEL
 
 // 1.2.5
 // D_CFG_LOG_LEVEL_MIN
@@ -156,7 +171,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_LEVEL_MIN
     #define D_CFG_LOG_LEVEL_MIN 0
-#endif
+#endif  // D_CFG_LOG_LEVEL_MIN
 
 
 // 1.3    Records
@@ -168,7 +183,7 @@ TABLE OF CONTENTS
 // dropped attributes count. 32 by default.
 #ifndef D_CFG_LOG_FACTS_MAX
     #define D_CFG_LOG_FACTS_MAX 32
-#endif
+#endif  // D_CFG_LOG_FACTS_MAX
 
 // 1.3.2
 // D_CFG_LOG_DEPTH_MAX
@@ -176,7 +191,7 @@ TABLE OF CONTENTS
 // lower it. 4 by default.
 #ifndef D_CFG_LOG_DEPTH_MAX
     #define D_CFG_LOG_DEPTH_MAX 4
-#endif
+#endif  // D_CFG_LOG_DEPTH_MAX
 
 // 1.3.3
 // D_CFG_LOG_BODY_MAX
@@ -185,7 +200,7 @@ TABLE OF CONTENTS
 // 512 by default.
 #ifndef D_CFG_LOG_BODY_MAX
     #define D_CFG_LOG_BODY_MAX 512
-#endif
+#endif  // D_CFG_LOG_BODY_MAX
 
 // 1.3.4
 // D_CFG_LOG_TEMPLATE_OPS
@@ -194,7 +209,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_TEMPLATE_OPS
     #define D_CFG_LOG_TEMPLATE_OPS 64
-#endif
+#endif  // D_CFG_LOG_TEMPLATE_OPS
 
 
 // 1.4    Codes and grades
@@ -206,7 +221,7 @@ TABLE OF CONTENTS
 // may set its own, D_CFG_<MODULE>_LOG_CODES, with this as its default.
 #ifndef D_CFG_LOG_CODES
     #define D_CFG_LOG_CODES 1
-#endif
+#endif  // D_CFG_LOG_CODES
 
 // 1.4.2
 // D_CFG_LOG_MODULES_MAX
@@ -214,7 +229,7 @@ TABLE OF CONTENTS
 // d_log_code_find. 64 by default.
 #ifndef D_CFG_LOG_MODULES_MAX
     #define D_CFG_LOG_MODULES_MAX 64
-#endif
+#endif  // D_CFG_LOG_MODULES_MAX
 
 // 1.4.3
 // D_CFG_LOG_GRADE_LEVEL
@@ -229,7 +244,7 @@ TABLE OF CONTENTS
         ( ((grade) == 0) ?  5 : ((grade) == 1) ?  9 : ((grade) == 2) ? 10 :   \
           ((grade) == 3) ?  5 : ((grade) == 4) ? 13 : ((grade) == 5) ? 17 :   \
                              21 )
-#endif
+#endif  // D_CFG_LOG_GRADE_LEVEL
 
 // 1.4.4
 // D_CFG_LOG_CLASSES_EXTRA
@@ -241,7 +256,7 @@ TABLE OF CONTENTS
 // and the tree's own tables use only the vocabulary. None by default.
 #ifndef D_CFG_LOG_CLASSES_EXTRA
     #define D_CFG_LOG_CLASSES_EXTRA(X)
-#endif
+#endif  // D_CFG_LOG_CLASSES_EXTRA
 
 // 1.4.5
 // D_CFG_LOG_CODES_BELOW
@@ -253,7 +268,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_CODES_BELOW
     #define D_CFG_LOG_CODES_BELOW 1
-#endif
+#endif  // D_CFG_LOG_CODES_BELOW
 
 
 // 1.5    Writers
@@ -265,7 +280,7 @@ TABLE OF CONTENTS
 // one, 0x7, by default.
 #ifndef D_CFG_LOG_FORMATS
     #define D_CFG_LOG_FORMATS 0x7
-#endif
+#endif  // D_CFG_LOG_FORMATS
 
 // 1.5.2
 // D_CFG_LOG_FORMAT
@@ -273,7 +288,7 @@ TABLE OF CONTENTS
 // text, 1 JSON lines, 2 OTLP/JSON. 0 by default.
 #ifndef D_CFG_LOG_FORMAT
     #define D_CFG_LOG_FORMAT 0
-#endif
+#endif  // D_CFG_LOG_FORMAT
 
 // 1.5.3
 // D_CFG_LOG_CODE_STYLE
@@ -282,7 +297,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_CODE_STYLE
     #define D_CFG_LOG_CODE_STYLE 0
-#endif
+#endif  // D_CFG_LOG_CODE_STYLE
 
 // 1.5.4
 // D_CFG_LOG_NESTING
@@ -291,7 +306,7 @@ TABLE OF CONTENTS
 // attributes. 0 by default.
 #ifndef D_CFG_LOG_NESTING
     #define D_CFG_LOG_NESTING 0
-#endif
+#endif  // D_CFG_LOG_NESTING
 
 // 1.5.5
 // D_CFG_LOG_JSON_INTEGERS
@@ -302,7 +317,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_JSON_INTEGERS
     #define D_CFG_LOG_JSON_INTEGERS 0
-#endif
+#endif  // D_CFG_LOG_JSON_INTEGERS
 
 // 1.5.6
 // D_CFG_LOG_JSON_NONFINITE
@@ -311,7 +326,7 @@ TABLE OF CONTENTS
 // (the log's decision 49 (c)). 0 by default.
 #ifndef D_CFG_LOG_JSON_NONFINITE
     #define D_CFG_LOG_JSON_NONFINITE 0
-#endif
+#endif  // D_CFG_LOG_JSON_NONFINITE
 
 // 1.5.7
 // D_CFG_LOG_JSON_UTF8
@@ -323,7 +338,7 @@ TABLE OF CONTENTS
 // and the stream is left as it was. 0 by default.
 #ifndef D_CFG_LOG_JSON_UTF8
     #define D_CFG_LOG_JSON_UTF8 0
-#endif
+#endif  // D_CFG_LOG_JSON_UTF8
 
 // 1.5.7
 // D_CFG_LOG_REAL_DIGITS
@@ -333,7 +348,7 @@ TABLE OF CONTENTS
 // first, which is shorter but loses what it rounds away. 0 by default.
 #ifndef D_CFG_LOG_REAL_DIGITS
     #define D_CFG_LOG_REAL_DIGITS 0
-#endif
+#endif  // D_CFG_LOG_REAL_DIGITS
 
 
 // 1.6    OpenTelemetry's features
@@ -344,7 +359,7 @@ TABLE OF CONTENTS
 // log.scope turns it on or off. 1 by default.
 #ifndef D_CFG_LOG_SCOPE
     #define D_CFG_LOG_SCOPE 1
-#endif
+#endif  // D_CFG_LOG_SCOPE
 
 // 1.6.2
 // D_CFG_LOG_RESOURCE
@@ -353,7 +368,7 @@ TABLE OF CONTENTS
 // (JSON lines). 1 by default.
 #ifndef D_CFG_LOG_RESOURCE
     #define D_CFG_LOG_RESOURCE 1
-#endif
+#endif  // D_CFG_LOG_RESOURCE
 
 // 1.6.3
 // D_CFG_LOG_CONTEXT
@@ -362,7 +377,7 @@ TABLE OF CONTENTS
 // 0 by default: djinterp makes no traces.
 #ifndef D_CFG_LOG_CONTEXT
     #define D_CFG_LOG_CONTEXT 0
-#endif
+#endif  // D_CFG_LOG_CONTEXT
 
 // 1.6.4
 // D_CFG_LOG_OBSERVED_TIME
@@ -370,7 +385,7 @@ TABLE OF CONTENTS
 // log.observed_time turns it on. 1 by default.
 #ifndef D_CFG_LOG_OBSERVED_TIME
     #define D_CFG_LOG_OBSERVED_TIME 1
-#endif
+#endif  // D_CFG_LOG_OBSERVED_TIME
 
 // 1.6.5
 // D_CFG_LOG_TIME
@@ -379,7 +394,7 @@ TABLE OF CONTENTS
 // offset, the same. 1, UTC to the millisecond, by default.
 #ifndef D_CFG_LOG_TIME
     #define D_CFG_LOG_TIME 1
-#endif
+#endif  // D_CFG_LOG_TIME
 
 // 1.6.6
 // D_CFG_LOG_OTLP_NAMES
@@ -391,7 +406,7 @@ TABLE OF CONTENTS
 // key of djinterp's is read as one of OpenTelemetry's. 2 by default.
 #ifndef D_CFG_LOG_OTLP_NAMES
     #define D_CFG_LOG_OTLP_NAMES 2
-#endif
+#endif  // D_CFG_LOG_OTLP_NAMES
 
 
 // 1.7    Options, room and threads
@@ -404,7 +419,7 @@ TABLE OF CONTENTS
 // as 0.
 #ifndef D_CFG_LOG_OPTIONS
     #define D_CFG_LOG_OPTIONS 1
-#endif
+#endif  // D_CFG_LOG_OPTIONS
 
 // 1.7.2
 // D_CFG_LOG_SCOPES
@@ -413,14 +428,14 @@ TABLE OF CONTENTS
 // registered. 32 by default.
 #ifndef D_CFG_LOG_SCOPES
     #define D_CFG_LOG_SCOPES 32
-#endif
+#endif  // D_CFG_LOG_SCOPES
 
 // 1.7.3
 // D_CFG_LOG_BINDINGS
 //   configuration: the bindings the djin holds at once. 128 by default.
 #ifndef D_CFG_LOG_BINDINGS
     #define D_CFG_LOG_BINDINGS 128
-#endif
+#endif  // D_CFG_LOG_BINDINGS
 
 // 1.7.4
 // D_CFG_LOG_TEXT_ROOM
@@ -428,7 +443,7 @@ TABLE OF CONTENTS
 // destination, the service's name, the levels added. 512 by default.
 #ifndef D_CFG_LOG_TEXT_ROOM
     #define D_CFG_LOG_TEXT_ROOM 512
-#endif
+#endif  // D_CFG_LOG_TEXT_ROOM
 
 // 1.7.5
 // D_CFG_LOG_BUFFER
@@ -437,7 +452,7 @@ TABLE OF CONTENTS
 // 4096 by default.
 #ifndef D_CFG_LOG_BUFFER
     #define D_CFG_LOG_BUFFER 4096
-#endif
+#endif  // D_CFG_LOG_BUFFER
 
 // 1.7.6
 // D_CFG_LOG_THREADSAFE
@@ -447,7 +462,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_LOG_THREADSAFE
     #define D_CFG_LOG_THREADSAFE 1
-#endif
+#endif  // D_CFG_LOG_THREADSAFE
 
 
 //==============================================================================
@@ -457,7 +472,6 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-
 #if ( (D_CFG_LOG_LEVELS < 0) || (D_CFG_LOG_LEVELS > 3) )
     #error "D_CFG_LOG_LEVELS must be 0 (none) to 3 (added at run time)"
 #endif
