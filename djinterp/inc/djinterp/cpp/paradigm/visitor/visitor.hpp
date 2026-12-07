@@ -1,24 +1,22 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                           visitor.hpp
 *
-* djinterp visitor pattern template module:
-*   This header provides a comprehensive, version-portable implementation of
-* the visitor pattern supporting multiple dispatch strategies:
+* The visitor pattern, by four dispatch strategies.
+*   A comprehensive, version-portable implementation of the visitor pattern
+* supporting multiple dispatch strategies:
 *   - classic (Gamma-style) double dispatch via virtual accept/visit
 *   - acyclic visitor decoupling via dynamic_cast
 *   - static visitor via CRTP and compile-time dispatch
 *   - variant visitor for std::variant-based type-safe visitation (C++17+)
-*
-*   PORTABILITY:
-*   This header uses env.h for C++ version detection and cpp_features.h for
-* fine-grained feature detection. It provides:
-*   - C++98/03 : classic visitor (virtual-based, macro-assisted)
-*   - C++11    : acyclic visitor, static visitor (CRTP + variadic templates)
+*   Portability. This header uses env.h for C++ version detection and
+* cpp_features.h for fine-grained feature detection. It provides:
+*   - C++98/03 : nothing yet: below C++11 the header is empty, for now
+*   - C++11    : classic visitor (virtual-based, macro-assisted), acyclic
+*                visitor, static visitor (CRTP + variadic templates)
 *   - C++14    : generic lambdas in overload sets
 *   - C++17    : variant_visitor, overloaded (fold + deduction guides)
 *   - C++20    : concept-constrained visitors
-*
-* NAMING CONVENTIONS:
+*   Naming:
 *   visitor_base         - abstract visitor interface
 *   visitable_base       - abstract element interface
 *   acyclic_visitor      - type-erased acyclic visitor base
@@ -28,63 +26,72 @@
 *   overloaded           - lambda overload set builder
 *   visit_result         - return type deduction trait
 *
+* HOW TO USE
+* ----------
+*   Include it and pick the strategy: derive from visitor_base and
+* visitable_base for classic double dispatch, from acyclic_visitor and
+* visitor_of for acyclic, from static_visitor for compile-time dispatch, or
+* hand overloaded lambdas to variant_visitor for a std::variant.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    FORWARD DECLARATIONS & CONFIGURATION
-      ------------------------------------
-      i.    feature gate macros
-            a. D_VISITOR_HAS_VARIADIC_TEMPLATES
-            b. D_VISITOR_HAS_VARIANT
-            c.    D_VISITOR_HAS_CONCEPTS
-            d. D_VISITOR_HAS_FOLD_EXPRESSIONS
-            e. D_VISITOR_HAS_DEDUCTION_GUIDES
-      ii.   return type configuration
-            a. D_VISITOR_DEFAULT_RETURN_TYPE
+1.  FORWARD DECLARATIONS & CONFIGURATION
+    ------------------------------------
+    1.  feature gate macros
+    2.  return type configuration
 
-II.   CLASSIC VISITOR (C++98+)
-      ------------------------
-      i.    visitor_base
-      ii.   visitable_base
-      iii.  D_VISITABLE  (macro)
-      iv.   D_VISITOR_OF  (macro, C++98 only)
+2.  CLASSIC VISITOR (C++98+)
+    ------------------------
+    1.  visitor_base
+    2.  visitable_base
+    3.  D_VISITABLE  (macro)
+    4.  D_VISITOR_OF  (macro, C++98 only)
 
-III.  ACYCLIC VISITOR (C++11+)
-      ------------------------
-      i.    acyclic_visitor
-      ii.   visitor_of
-      iii.  acyclic_visitable
-      iv.   D_ACYCLIC_VISITABLE  (macro)
+3.  ACYCLIC VISITOR (C++11+)
+    ------------------------
+    1.  acyclic_visitor
+    2.  visitor_of
+    3.  acyclic_visitable
+    4.  D_ACYCLIC_VISITABLE  (macro)
 
-IV.   STATIC VISITOR (C++11+)
-      -----------------------
-      i.    visit_result (internal)
-      ii.   static_visitor
-      iii.  static_visitable
+4.  STATIC VISITOR (C++11+)
+    -----------------------
+    1.  visit_result (internal)
+    2.  static_visitor
+    3.  static_visitable
 
-V.    VARIANT VISITOR (C++17+)
-      ------------------------
-      i.    overloaded
-      ii.   make_visitor
-      iii.  variant_visit
-      iv.   variant_visit_with_index
+5.  VARIANT VISITOR (C++17+)
+    ------------------------
+    1.  overloaded
+    2.  make_visitor
+    3.  variant_visit
+    4.  variant_visit_with_index
 
-VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)
-      ------------------------------------
-      i.    visitable_type (concept)
-      ii.   visitor_for (concept)
-      iii.  acyclic_visitor_for (concept)
+6.  CONCEPT-CONSTRAINED VISITOR (C++20+)
+    ------------------------------------
+    1.  visitable_type (concept)
+    2.  visitor_for (concept)
+    3.  acyclic_visitor_for (concept)
 */
 
-#ifndef DJINTERP_PARADIGM_VISITOR_VISITOR_HPP
-#define DJINTERP_PARADIGM_VISITOR_VISITOR_HPP 1
+#ifndef DJINTERP_PARADIGM_VISITOR_HPP
+#define DJINTERP_PARADIGM_VISITOR_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -93,10 +100,10 @@ VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>
-#include <typeinfo>        // std::bad_cast - D_VISITABLE's dynamic_cast may throw
+#include <type_traits>  // std::decay, std::remove_reference
+#include <typeinfo>     // std::bad_cast - D_VISITABLE's dynamic_cast may throw
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
 #include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
@@ -104,27 +111,27 @@ VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <tuple>
-    #include <variant>
+    #include <tuple>    // std::get
+    #include <variant>  // std::variant, std::visit
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <utility>
+    #include <utility>  // std::forward, std::index_sequence
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
-    #include <concepts>    // std::derived_from - used by acyclic_visitor_for
+    #include <concepts>  // std::derived_from - used by acyclic_visitor_for
 #endif
 
 
-///////////////////////////////////////////////////////////////////////////////
-///           I.   FORWARD DECLARATIONS & CONFIGURATION                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  FORWARD DECLARATIONS & CONFIGURATION
+//==============================================================================
 
-// i.   feature gate macros
-//////////////////////////////////////////
+// 1.1    feature gate macros
+//------------------------------------------------------------------------------
 
 // D_VISITOR_HAS_VARIADIC_TEMPLATES
 //   macro: 1 if variadic templates are available (C++11+).
@@ -167,8 +174,8 @@ VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)
 #endif
 
 
-// ii.  return type configuration
-//////////////////////////////////////////
+// 1.2    return type configuration
+//------------------------------------------------------------------------------
 
 // D_VISITOR_DEFAULT_RETURN_TYPE
 //   macro: default return type for visitor visit() methods.
@@ -181,9 +188,9 @@ VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)
 NS_DJINTERP
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                  II.   CLASSIC VISITOR (C++98+)                         ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  CLASSIC VISITOR (C++98+)
+//==============================================================================
 
 // -----------------------------------------------------------------------------
 // visitor_base
@@ -249,12 +256,12 @@ using visitable_base = DVisitableBase<ReturnType>;
 //       D_VISITABLE(void)
 //   };
 //
-//   NOTE ON THE CAST: the visitor arrives type-erased as visitor_base<R>&, which
-// declares no visit() at all.  The concrete interface for this element type,
-// visitor_of_impl<R, ThisType>, is a SIBLING base of visitor_base<R> within the
-// concrete visitor - not a derived class of it - so recovering it is a
-// cross-cast.  static_cast cannot express that (the two types are unrelated, and
-// the cast is simply ill-formed); only dynamic_cast can, and both types are
+//   NOTE ON THE CAST: the visitor arrives type-erased as visitor_base<R>&,
+// which declares no visit() at all. The concrete interface for this element
+// type, visitor_of_impl<R, ThisType>, is a SIBLING base of visitor_base<R>
+// within the concrete visitor - not a derived class of it - so recovering it is
+// a cross-cast. static_cast cannot express that (the two types are unrelated,
+// and the cast is simply ill-formed); only dynamic_cast can, and both types are
 // polymorphic, so it is well-formed here.
 //
 //   The reference form is deliberate.  The classic visitor is a CLOSED set: a
@@ -288,10 +295,10 @@ using visitable_base = DVisitableBase<ReturnType>;
 //
 //   Declared BEFORE the overload-set chain below, because that chain now
 // INHERITS it: visitor_of_impl<R, X> must be a base of the visitor for every
-// element type X in the set, since that is the subobject D_VISITABLE recovers in
-// order to dispatch.  Previously the chain declared its own visit() overloads and
-// left visitor_of_impl unrelated to everything, so D_VISITABLE's cast had no
-// subobject to find.
+// element type X in the set, since that is the subobject D_VISITABLE recovers
+// in order to dispatch. Previously the chain declared its own visit() overloads
+// and left visitor_of_impl unrelated to everything, so D_VISITABLE's cast had
+// no subobject to find.
 template<typename ReturnType,
          typename ElementType>
 class visitor_of_impl
@@ -322,10 +329,10 @@ NS_INTERNAL
     };
 
     // visitor_of_base<ReturnType, Head>
-    //   trait: the recursion's BASE CASE - exactly one element type.  Inherits
-    // that type's interface and stops.  There is nothing below it to import, so
-    // it carries no using-declaration; this is the specialization that keeps the
-    // empty terminal above from ever being named by one.
+    //   trait: the recursion's BASE CASE - exactly one element type. Inherits
+    // that type's interface and stops. There is nothing below it to import, so
+    // it carries no using-declaration; this is the specialization that keeps
+    // the empty terminal above from ever being named by one.
     template<typename ReturnType,
              typename Head>
     struct visitor_of_base<ReturnType, Head>
@@ -333,11 +340,11 @@ NS_INTERNAL
     {};
 
     // visitor_of_base<ReturnType, Head, Next, Tail...>
-    //   trait: RECURSIVE case - two or more element types.  Inherits Head's
+    //   trait: RECURSIVE case - two or more element types. Inherits Head's
     // interface alongside the chain for the rest, and merges BOTH visit() names
-    // into this scope.  Both using-declarations are required: without them the
-    // name would be found in two distinct base subobjects and every call would be
-    // ambiguous before overload resolution ever ran.
+    // into this scope. Both using-declarations are required: without them the
+    // name would be found in two distinct base subobjects and every call would
+    // be ambiguous before overload resolution ever ran.
     template<typename    ReturnType,
              typename    Head,
              typename    Next,
@@ -376,9 +383,9 @@ public:
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                 III.  ACYCLIC VISITOR (C++11+)                          ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  ACYCLIC VISITOR (C++11+)
+//==============================================================================
 
 // The acyclic visitor breaks the cyclic dependency between the visitor
 // and element hierarchies by using dynamic_cast at the point of
@@ -489,9 +496,9 @@ using acyclic_visitable = DAcyclicVisitable<ReturnType>;
     }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                  IV.   STATIC VISITOR (C++11+)                          ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  STATIC VISITOR (C++11+)
+//==============================================================================
 
 // The static visitor uses CRTP to achieve compile-time dispatch. No
 // virtual functions are involved; the derived visitor type is known
@@ -618,9 +625,9 @@ using static_visitable = DStaticVisitable<Derived>;
 #endif  // D_VISITOR_HAS_VARIADIC_TEMPLATES
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                  V.    VARIANT VISITOR (C++17+)                         ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  VARIANT VISITOR (C++17+)
+//==============================================================================
 
 #if D_VISITOR_HAS_VARIANT
 
@@ -671,7 +678,8 @@ using overloaded = DOverloaded<Fns...>;
 // contexts where CTAD is unavailable or undesirable.
 template<typename... Fns>
 D_CONSTEXPR_INLINE
-DOverloaded<typename std::decay<Fns>::type...> make_visitor(
+DOverloaded<typename std::decay<Fns>::type...>
+make_visitor(
     Fns&&... _fns
 )
 {
@@ -689,7 +697,8 @@ DOverloaded<typename std::decay<Fns>::type...> make_visitor(
 template<typename Visitor,
          typename Variant>
 D_CONSTEXPR_INLINE
-decltype(auto) variant_visit(
+decltype(auto)
+variant_visit(
     Visitor&& _visitor,
     Variant&& _variant
 )
@@ -704,7 +713,8 @@ decltype(auto) variant_visit(
 template<typename    Visitor,
          typename... Variants>
 D_CONSTEXPR_INLINE
-decltype(auto) variant_visit(
+decltype(auto)
+variant_visit(
     Visitor&&     _visitor,
     Variants&&... _variants
 )
@@ -722,7 +732,8 @@ NS_INTERNAL
              typename Variant,
              std::size_t... Is>
     D_CONSTEXPR_INLINE
-    decltype(auto) variant_visit_with_index_impl(
+    decltype(auto)
+    variant_visit_with_index_impl(
         Visitor&& _visitor,
         Variant&& _variant,
         re_std::index_sequence<Is...>
@@ -737,11 +748,11 @@ NS_INTERNAL
         using dispatch_fn = return_type(*)(
             Visitor&&, Variant&&);
 
-        // dispatch table.  NOT `static`: a variable of static storage duration
+        // dispatch table. NOT `static`: a variable of static storage duration
         // is not permitted in a constexpr function before C++23, and this
         // function is D_CONSTEXPR_INLINE - so the `static` spelling made the
-        // whole header fail to compile at C++17 and C++20, the very dialects the
-        // variant visitor exists for.
+        // whole header fail to compile at C++17 and C++20, the very dialects
+        // the variant visitor exists for.
         constexpr dispatch_fn table[] =
         {
             [](
@@ -777,7 +788,8 @@ NS_END  // internal
 template<typename Visitor,
          typename Variant>
 D_CONSTEXPR_INLINE
-decltype(auto) variant_visit_with_index(
+decltype(auto)
+variant_visit_with_index(
     Visitor&& _visitor,
     Variant&& _variant
 )
@@ -786,16 +798,17 @@ decltype(auto) variant_visit_with_index(
         std::forward<Visitor>(_visitor),
         std::forward<Variant>(_variant),
         re_std::make_index_sequence<
-            std::variant_size<typename std::remove_reference<Variant>::type>::value>{});
+            std::variant_size<
+                typename std::remove_reference<Variant>::type>::value>{});
 }
 
 
 #endif  // D_VISITOR_HAS_VARIANT
 
 
-///////////////////////////////////////////////////////////////////////////////
-///            VI.   CONCEPT-CONSTRAINED VISITOR (C++20+)                   ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 6.  CONCEPT-CONSTRAINED VISITOR (C++20+)
+//==============================================================================
 
 #if D_VISITOR_HAS_CONCEPTS
 
@@ -833,7 +846,8 @@ concept acyclic_visitor_for =
 template<typename Element,
          typename Visitor>
     requires visitor_for<Visitor, Element>
-auto constrained_accept(
+auto
+constrained_accept(
     Element& _element,
     Visitor& _visitor
 )
@@ -850,4 +864,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_VISITOR_VISITOR_HPP
+#endif  // DJINTERP_PARADIGM_VISITOR_HPP

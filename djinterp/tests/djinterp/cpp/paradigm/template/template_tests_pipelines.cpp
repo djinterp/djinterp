@@ -1,33 +1,33 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                          template_tests_pipelines.cpp
 *
+*   Section III: stage pipelines.  Two conventions for building a transformation
+* out of smaller pieces, and the difference between them is the whole point:
+*
+*     stages(f_1, f_2, ... f_n)         F = f_n . ... . f_1
+*         only f_1 is binary - it alone consumes the (template, source) product.
+*         The template is CONSUMED at stage 1 and is invisible thereafter.
+*
+*     reader_stages(f_1, ... f_n)       F_t = (f_n)_t . ... . (f_1)_t
+*         every stage is binary (template, x) -> y.  The template is AMBIENT and
+*         threaded into all of them.
+*
+*   tests_reader_stages_threads_the_template is the test that actually separates
+* the two: it uses a second stage that can only produce the right answer if it
+* still sees the template, which under `stages` it could not.
+*
+*   Note on argument deduction: DStageChainHelper::operator() deduces a SINGLE
+* _Tau from both of its arguments, which is the homogeneity the algebra rests on
+* (a template and a source are both inhabitants of tau).  The tests therefore
+* pass explicit carrier values rather than string literals, whose array types
+* would differ by length and fail to deduce.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_pipelines.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_pipelines.cpp
-//   Section III: stage pipelines.  Two conventions for building a transformation
-// out of smaller pieces, and the difference between them is the whole point:
-//
-//     stages(f_1, f_2, ... f_n)         F = f_n . ... . f_1
-//         only f_1 is binary - it alone consumes the (template, source) product.
-//         The template is CONSUMED at stage 1 and is invisible thereafter.
-//
-//     reader_stages(f_1, ... f_n)       F_t = (f_n)_t . ... . (f_1)_t
-//         every stage is binary (template, x) -> y.  The template is AMBIENT and
-//         threaded into all of them.
-//
-//   tests_reader_stages_threads_the_template is the test that actually separates
-// the two: it uses a second stage that can only produce the right answer if it
-// still sees the template, which under `stages` it could not.
-//
-//   Note on argument deduction: DStageChainHelper::operator() deduces a SINGLE
-// _Tau from both of its arguments, which is the homogeneity the algebra rests on
-// (a template and a source are both inhabitants of tau).  The tests therefore
-// pass explicit carrier values rather than string literals, whose array types
-// would differ by length and fail to deduce.
 
 // std
 #include <cstddef>

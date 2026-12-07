@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                      publisher_tests_subscription.cpp
 *
-*   Tests of publisher.hpp's subscription handles (section III) and their
+*   Tests of publisher.hpp's subscription handles (section 3) and their
 * revocation model.
 *
 *
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
-//   The subscription handles (section III). The crux here is the revocation
+//   The subscription handles (section 3). The crux here is the revocation
 // model: subscription::unsubscribe() is a LAZY revoke (flips the shared flag;
 // the entry lingers until compact()), subscription::release() detaches WITHOUT
 // revoking (the registration keeps receiving), copies share one flag, and a

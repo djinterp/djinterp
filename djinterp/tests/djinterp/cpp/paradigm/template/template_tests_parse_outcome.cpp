@@ -1,30 +1,30 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                      template_tests_parse_outcome.cpp
 *
+*   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers -
+* only the choice of sigma, which is pinned to the sum
+*
+*       sigma  =  (rho x tau) + E
+*
+* a result rho paired with the remaining source tau on success, or an error E.
+* `DParseOutcome` is that sink, `parse_success` / `parse_failure` build it,
+* `is_parse_outcome` recognizes it, and `DParserSystem` is nothing more than a
+* DTemplateSystem with sigma pinned to it.
+*
+*   The storage is deliberately DIDACTIC rather than a true sum: all three
+* components share the object and the inactive ones are value-initialized (which
+* is why rho, tau and E must all be default-constructible).  That is an
+* observable design choice, not an accident, so
+* tests_parse_outcome_failure_value_initializes_inactive pins it explicitly - a
+* failed outcome reports a value-initialized value() and remaining() rather than
+* garbage or undefined behaviour.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_parse_outcome.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_parse_outcome.cpp
-//   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers -
-// only the choice of sigma, which is pinned to the sum
-//
-//       sigma  =  (rho x tau) + E
-//
-// a result rho paired with the remaining source tau on success, or an error E.
-// `DParseOutcome` is that sink, `parse_success` / `parse_failure` build it,
-// `is_parse_outcome` recognizes it, and `DParserSystem` is nothing more than a
-// DTemplateSystem with sigma pinned to it.
-//
-//   The storage is deliberately DIDACTIC rather than a true sum: all three
-// components share the object and the inactive ones are value-initialized (which
-// is why rho, tau and E must all be default-constructible).  That is an
-// observable design choice, not an accident, so
-// tests_parse_outcome_failure_value_initializes_inactive pins it explicitly - a
-// failed outcome reports a value-initialized value() and remaining() rather than
-// garbage or undefined behaviour.
 
 // std
 #include <cstddef>

@@ -1,21 +1,22 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                          sequence.hpp
 *
-* Ordered linear element sequence:
-*   A sequence is the simplest composite type in the container
-* framework: a contiguous, ordered collection of elements of a
-* single type.  It is the backbone of path operations - a path
-* is just a sequence of components where consecutive elements
-* have a parent-child relationship.
-*   Sequences are type-agnostic: string paths, integer keys,
-* node indices, bit patterns, and arbitrary payloads are all
-* expressible as sequence<T>.  The only requirement on T is
-* copyability.
-* Contents:
+* An ordered, linear sequence of elements.
+*   A sequence is the simplest composite type in the container framework: a
+* contiguous, ordered collection of elements of a single type. It is the
+* backbone of path operations - a path is just a sequence of components where
+* consecutive elements have a parent-child relationship.
+*   Sequences are type-agnostic: string paths, integer keys, node indices, bit
+* patterns, and arbitrary payloads are all expressible as sequence<T>. The only
+* requirement on T is copyability.
+*   Contents:
 *   - sequence              ordered, contiguous collection of T
 *   - make_sequence         factory functions
 *
-* Usage:
+* HOW TO USE
+* ----------
+*   Include it, and build a sequence from a list or from its elements:
+*
 *   // string path components
 *   sequence<component_view> sp = {cv("src"), cv("main.cpp")};
 *   // radix tree keys
@@ -25,15 +26,23 @@
 *   // variadic construction (compile-time type-checked)
 *   auto s = sequence<int>(1, 2, 3, 4, 5);
 *
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_PARADIGM_SEQUENCE_SEQUENCE_HPP
-#define DJINTERP_PARADIGM_SEQUENCE_SEQUENCE_HPP 1
+#ifndef DJINTERP_PARADIGM_SEQUENCE_HPP
+#define DJINTERP_PARADIGM_SEQUENCE_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -42,13 +51,13 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <iterator>
-#include <type_traits>
-#include <vector>
+#include <cstddef>           // std::size_t, std::ptrdiff_t
+#include <initializer_list>  // std::initializer_list
+#include <iterator>          // std::iterator_traits
+#include <type_traits>       // std::enable_if, std::is_convertible
+#include <vector>            // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // conjunction, void_t
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
@@ -126,8 +135,9 @@ public:
     // prevents this overload from matching pointer+count or
     // iterator pair calls.
     template<typename... Args,
-             typename = typename std::enable_if<(sizeof...(Args) > 0) &&
-                                         conjunction<std::is_same<Args, Type>...>::value>::type>
+             typename = typename std::enable_if<
+                 ( (sizeof...(Args) > 0) &&
+                   conjunction<std::is_same<Args, Type>...>::value )>::type>
     explicit DSequence(
         Args... _args
     )
@@ -517,7 +527,8 @@ using sequence = DSequence<Type>;
 //   factory: creates a sequence from a list of elements.
 template<typename    Type,
          typename... Args>
-DSequence<Type> make_sequence(
+DSequence<Type>
+make_sequence(
     Args... _args
 )
 {
@@ -527,7 +538,8 @@ DSequence<Type> make_sequence(
 // make_sequence (pointer + count)
 //   factory: creates a sequence from a contiguous array.
 template<typename Type>
-DSequence<Type> make_sequence(
+DSequence<Type>
+make_sequence(
     const Type* _data,
     std::size_t _count
 )
@@ -539,7 +551,8 @@ DSequence<Type> make_sequence(
 //   factory: creates a sequence from a C array.
 template<typename    Type,
          std::size_t N>
-DSequence<Type> make_sequence(
+DSequence<Type>
+make_sequence(
     const Type (&_arr)[N]
 )
 {
@@ -552,4 +565,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_SEQUENCE_SEQUENCE_HPP
+#endif  // DJINTERP_PARADIGM_SEQUENCE_HPP

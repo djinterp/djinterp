@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                          publisher_tests_registry.cpp
 *
-*   Tests of publisher.hpp's subscriber registry (section V), driven directly
+*   Tests of publisher.hpp's subscriber registry (section 5), driven directly
 * with hand-made tokens and liveness flags.
 *
 *
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_registry.cpp
-//   The subscriber registry (section V): the shared topic -> subscribers store
+//   The subscriber registry (section 5): the shared topic -> subscribers store
 // that every broker owns. Tested directly - without a broker wrapped around it -
 // by driving add() with hand-made tokens and liveness flags, so the lazy-revoke
 // paths (flag flipped behind the registry's back) can be exercised precisely.

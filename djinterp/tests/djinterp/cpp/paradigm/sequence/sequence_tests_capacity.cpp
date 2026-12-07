@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           sequence_tests_capacity.cpp
 *
+*   Capacity: size and empty. Both are thin forwards to the underlying vector,
+* so what is worth pinning is that they stay in step with every operation the
+* module exposes - including reserve, which must NOT change either.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_capacity.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_capacity.cpp
-//   Capacity: size and empty. Both are thin forwards to the underlying vector,
-// so what is worth pinning is that they stay in step with every operation the
-// module exposes - including reserve, which must NOT change either.
 
 // std
 #include <cstddef>

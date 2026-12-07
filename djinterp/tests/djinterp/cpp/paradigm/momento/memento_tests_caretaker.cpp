@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           memento_tests_caretaker.cpp
 *
+*   The memento_caretaker (section 5): the history stack that composes a
+* snapshot type with a history eviction policy. Covers push/size, pop, peek,
+* indexed at(), empty/clear, the two for_each traversals, the optional try_pop,
+* and the interaction with the coalescing and bounded policies.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_caretaker.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_caretaker.cpp
-//   The memento_caretaker (section V): the history stack that composes a
-// snapshot type with a history eviction policy. Covers push/size, pop, peek,
-// indexed at(), empty/clear, the two for_each traversals, the optional try_pop,
-// and the interaction with the coalescing and bounded policies.
 
 // std
 #include <cstddef>

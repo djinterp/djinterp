@@ -1,35 +1,35 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            visitor_tests_concepts.cpp
 *
+*   Section VI: the C++20 concept parallels.
+*
+*   None of the four strategies below them needs a concept to work.  What the
+* concepts buy is the DIAGNOSTIC: without them, handing a visitor an element it
+* cannot handle fails somewhere inside the dispatch machinery - inside a
+* static_cast in a CRTP base, or as a substitution failure with no ::type - and
+* the error names the header's internals rather than the caller's mistake.  With
+* them, the caller is turned away AT THE CONSTRAINT.
+*
+*   That only holds if the concepts are SOUND: if a concept admits a type, the code
+* it gates must actually work for it.  A constraint that accepts what the
+* constrained code then rejects is worse than no constraint at all, because it
+* moves the error later while claiming to have moved it earlier.  So each concept
+* is checked in both directions - what it admits, and what it turns away - and
+* tests_constrained_accept_is_gated_by_the_concept goes further, verifying that the
+* rejection is a DETECTABLE constraint failure rather than a hard error inside the
+* function body.
+*
+*   The whole section stands behind D_VISITOR_HAS_CONCEPTS.  Below C++20 the
+* predicates stand down and report success, so the module spec is identical across
+* dialects and the runner needs no conditional wiring.  The traits the concepts
+* parallel are covered in the sections that own them.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_concepts.cpp
-//   Section VI: the C++20 concept parallels.
-//
-//   None of the four strategies below them needs a concept to work.  What the
-// concepts buy is the DIAGNOSTIC: without them, handing a visitor an element it
-// cannot handle fails somewhere inside the dispatch machinery - inside a
-// static_cast in a CRTP base, or as a substitution failure with no ::type - and
-// the error names the header's internals rather than the caller's mistake.  With
-// them, the caller is turned away AT THE CONSTRAINT.
-//
-//   That only holds if the concepts are SOUND: if a concept admits a type, the code
-// it gates must actually work for it.  A constraint that accepts what the
-// constrained code then rejects is worse than no constraint at all, because it
-// moves the error later while claiming to have moved it earlier.  So each concept
-// is checked in both directions - what it admits, and what it turns away - and
-// tests_constrained_accept_is_gated_by_the_concept goes further, verifying that the
-// rejection is a DETECTABLE constraint failure rather than a hard error inside the
-// function body.
-//
-//   The whole section stands behind D_VISITOR_HAS_CONCEPTS.  Below C++20 the
-// predicates stand down and report success, so the module spec is identical across
-// dialects and the runner needs no conditional wiring.  The traits the concepts
-// parallel are covered in the sections that own them.
 
 // std
 #include <string>

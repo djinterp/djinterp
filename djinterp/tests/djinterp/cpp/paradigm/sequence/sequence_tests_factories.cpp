@@ -1,22 +1,22 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                          sequence_tests_factories.cpp
 *
+*   The make_sequence factories: the variadic form, the pointer+count form, and
+* the C-array form (whose extent is deduced).
+*
+*   The two-argument variadic case is repeated here deliberately. The factory
+* forwards its arguments straight into a sequence constructor, so the
+* constructor's overload-resolution bug propagated through it unchanged -
+* make_sequence<int>(1, 2) returned a ONE-element sequence holding 2. A factory
+* is exactly the kind of thin wrapper whose own tests are assumed to be
+* redundant, which is why it gets its own case.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_factories.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_factories.cpp
-//   The make_sequence factories: the variadic form, the pointer+count form, and
-// the C-array form (whose extent is deduced).
-//
-//   The two-argument variadic case is repeated here deliberately. The factory
-// forwards its arguments straight into a sequence constructor, so the
-// constructor's overload-resolution bug propagated through it unchanged -
-// make_sequence<int>(1, 2) returned a ONE-element sequence holding 2. A factory
-// is exactly the kind of thin wrapper whose own tests are assumed to be
-// redundant, which is why it gets its own case.
 
 // std
 #include <cstddef>

@@ -1,115 +1,124 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                           adapter.hpp
 *
-* Adapter Pattern Module:
-*   Provides a comprehensive, abstract, version-portable foundation for the
-* adapter pattern. Supports multiple adaptation strategies — object (compo-
-* sition), class (inheritance), interface (CRTP), function (callable trans-
-* form), and view (non-owning projection) — all decoupled from any specific
-* interface or container.
-*
-*   DESIGN:
-*   The module is organized in four layers:
-*     1. TRAITS — SFINAE-based detection of adaptable relationships between
+* The adapter pattern: object, class, interface, function and view adaptation.
+*   A comprehensive, abstract, version-portable foundation for the adapter
+* pattern, supporting several adaptation strategies - object (composition),
+* class (inheritance), interface (CRTP), function (callable transform), and view
+* (non-owning projection) - all decoupled from any specific interface or
+* container.
+*   Design. The module is organized in four layers:
+*     1. traits - SFINAE-based detection of adaptable relationships between
 *        types: compatible value types, invocable mappings, structural
 *        interface overlap.
-*     2. CORE — adapter bases parameterized on ownership and delegation
+*     2. core - adapter bases parameterized on ownership and delegation
 *        policy: object_adapter (composition), class_adapter (MI),
 *        interface_adapter (CRTP).
-*     3. FUNCTION ADAPTERS — callable wrappers that transform signatures,
+*     3. function adapters - callable wrappers that transform signatures,
 *        argument order, return types, or arity.
-*     4. VIEW ADAPTERS — non-owning projections that present one type's
+*     4. view adapters - non-owning projections that present one type's
 *        interface through another's lens without copying data.
-*
-*   PORTABILITY:
+*   Portability:
 *   - C++11  : object_adapter, class_adapter, interface_adapter,
 *              function_adapter, adapted_ref, adaptation traits
 *   - C++14  : generic lambda support in make_adapter, auto return
 *   - C++17  : if constexpr dispatch, deduction guides, CTAD
 *   - C++20  : concept-constrained adapters, adaptable_to concept
 *
+* HOW TO USE
+* ----------
+*   Include it, wrap the adaptee in the adapter that fits - object_adapter to
+* hold it, class_adapter to inherit it, interface_adapter to project an
+* interface by CRTP, function_adapter to reshape a call, adapted_ref to view it
+* without a copy - or let make_adapter choose; the traits say ahead of time
+* whether two types adapt.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONFIGURATION & FEATURE GATES
-      -----------------------------
-      i.    D_ADAPTER_HAS_IF_CONSTEXPR
-      ii.   D_ADAPTER_HAS_CONCEPTS
-      iii.  D_ADAPTER_HAS_DEDUCTION_GUIDES
+1.  CONFIGURATION & FEATURE GATES
+    -----------------------------
+    1.  D_ADAPTER_HAS_IF_CONSTEXPR
+    2.  D_ADAPTER_HAS_CONCEPTS
+    3.  D_ADAPTER_HAS_DEDUCTION_GUIDES
 
-II.   OWNERSHIP POLICIES
-      ------------------
-      i.    by_reference
-      ii.   by_pointer
-      iii.  by_value
-      iv.   by_shared_ptr
-      v.    by_unique_ptr
+2.  OWNERSHIP POLICIES
+    ------------------
+    1.  by_reference
+    2.  by_pointer
+    3.  by_value
+    4.  by_shared_ptr
+    5.  by_unique_ptr
 
-III.  ADAPTATION TRAITS
-      -----------------
-      i.    has_value_type (internal)
-      ii.   has_size_method (internal)
-      iii.  has_begin_end (internal)
-      iv.   are_value_type_compatible
-      v.    is_structurally_adaptable
-      vi.   is_invocable_adapter
-      vii.  adaptation_class (aggregate)
+3.  ADAPTATION TRAITS
+    -----------------
+    1.  Structural probes
+    2.  Value type compatibility
+    3.  Invocable mapping
 
-IV.   OBJECT ADAPTER (C++11+)
-      -----------------------
-      i.    object_adapter
+4.  OBJECT ADAPTER (C++11+)
+    -----------------------
+    1.  object_adapter
 
-V.    CLASS ADAPTER (C++11+)
-      ----------------------
-      i.    class_adapter
+5.  CLASS ADAPTER (C++11+)
+    ----------------------
+    1.  class_adapter
 
-VI.   INTERFACE ADAPTER — CRTP (C++11+)
-      ---------------------------------
-      i.    interface_adapter
+6.  INTERFACE ADAPTER - CRTP (C++11+)
+    ---------------------------------
+    1.  interface_adapter
 
-VII.  METHOD FORWARDING POLICIES
-      --------------------------
-      i.    forward_as_is
-      ii.   forward_with_transform
-      iii.  forward_with_rename
+7.  METHOD FORWARDING POLICIES
+    --------------------------
+    1.  forward_as_is
+    2.  forward_with_transform
+    3.  forward_with_rename
 
-VIII. FUNCTION ADAPTERS (C++11+)
-      --------------------------
-      i.    function_adapter
-      ii.   result_adapter
-      iii.  argument_adapter
-      iv.   bind_front_adapter (C++14+)
-      v.    compose_adapter
+8.  FUNCTION ADAPTERS (C++11+)
+    --------------------------
+    1.  function_adapter
+    2.  result_adapter
+    3.  argument_adapter
+    4.  bind_front_adapter (C++14+)
+    5.  compose_adapter
 
-IX.   VIEW ADAPTERS (C++11+)
-      ----------------------
-      i.    adapted_ref
-      ii.   adapted_const_ref
-      iii.  adapted_view
+9.  VIEW ADAPTERS (C++11+)
+    ----------------------
+    1.  adapted_ref
+    2.  adapted_const_ref
+    3.  adapted_view
 
-X.    CONVENIENCE FACTORIES (C++14+)
-      ------------------------------
-      i.    make_object_adapter
-      ii.   make_function_adapter
-      iii.  make_adapted_ref
-      iv.   adapt (universal factory)
+10. CONVENIENCE FACTORIES (C++14+)
+    ------------------------------
+    1.  make_object_adapter
+    2.  make_function_adapter
+    3.  make_adapted_ref
+    4.  adapt (universal factory)
 
-XI.   CONCEPT-CONSTRAINED ADAPTERS (C++20+)
-      -------------------------------------
-      i.    adaptable_to (concept)
-      ii.   adapter_for (concept)
-      iii.  function_adaptable (concept)
+11. CONCEPT-CONSTRAINED ADAPTERS (C++20+)
+    -------------------------------------
+    1.  adaptable_to (concept)
+    2.  adapter_for (concept)
+    3.  function_adaptable (concept)
 */
 
-#ifndef DJINTERP_PARADIGM_ADAPTER_ADAPTER_HPP
-#define DJINTERP_PARADIGM_ADAPTER_ADAPTER_HPP 1
+#ifndef DJINTERP_PARADIGM_ADAPTER_HPP
+#define DJINTERP_PARADIGM_ADAPTER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -118,32 +127,31 @@ XI.   CONCEPT-CONSTRAINED ADAPTERS (C++20+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::decay, std::true_type, std::is_convertible
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/type_traits.hpp"
+#include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
 #include "../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
                                                                  // make_index_sequence
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <functional>
-    #include <memory>
-    #include <utility>
+    #include <memory>   // std::shared_ptr, std::unique_ptr
+    #include <utility>  // std::move, std::forward, std::pair
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <tuple>
+    #include <tuple>  // std::get, std::make_tuple
 #endif
 
 
-///////////////////////////////////////////////////////////////////////////////
-///           I.    CONFIGURATION & FEATURE GATES                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  CONFIGURATION & FEATURE GATES
+//==============================================================================
 
 // D_ADAPTER_HAS_IF_CONSTEXPR
 //   macro: 1 if if-constexpr dispatch is available (C++17+).
@@ -175,9 +183,9 @@ NS_DJINTERP
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///            II.   OWNERSHIP POLICIES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  OWNERSHIP POLICIES
+//==============================================================================
 
 // Ownership policies control how the adapter holds a reference to the
 // adaptee. Each policy provides:
@@ -331,15 +339,14 @@ struct DByUniquePtr
 using by_unique_ptr = DByUniquePtr;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///           III.  ADAPTATION TRAITS                                       ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  ADAPTATION TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
-    // =====================================================================
-    // Structural probes
-    // =====================================================================
+    // 3.1    Structural probes
+    //--------------------------------------------------------------------------
 
     // has_value_type
     //   trait: detects T::value_type.
@@ -421,9 +428,8 @@ NS_INTERNAL
     >> : std::true_type
     {};
 
-    // =====================================================================
-    // Value type compatibility
-    // =====================================================================
+    // 3.2    Value type compatibility
+    //--------------------------------------------------------------------------
 
     // value_types_compatible
     //   trait: true if both types expose value_type and those types are
@@ -443,9 +449,8 @@ NS_INTERNAL
                              typename To::value_type>
     {};
 
-    // =====================================================================
-    // Invocable mapping
-    // =====================================================================
+    // 3.3    Invocable mapping
+    //--------------------------------------------------------------------------
 
     // is_invocable_mapping
     //   trait: true if Fn can be called with From& and produces a
@@ -575,9 +580,9 @@ template<typename Adaptee,
 using adaptation_class = DAdaptationClass<Adaptee, Target>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   OBJECT ADAPTER (C++11+)                              ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  OBJECT ADAPTER (C++11+)
+//==============================================================================
 
 // DObjectAdapter
 //   class: composition-based adapter. Holds an adaptee via the
@@ -690,12 +695,14 @@ private:
 template<typename Adaptee,
          typename AdaptationPolicy,
          typename OwnershipPolicy = DByReference>
-using object_adapter = DObjectAdapter<Adaptee, AdaptationPolicy, OwnershipPolicy>;
+using object_adapter = DObjectAdapter<Adaptee,
+                                      AdaptationPolicy,
+                                      OwnershipPolicy>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///              V.    CLASS ADAPTER (C++11+)                               ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  CLASS ADAPTER (C++11+)
+//==============================================================================
 
 // DClassAdapter
 //   class: multiple-inheritance-based adapter. Inherits publicly from
@@ -760,9 +767,9 @@ template<typename Target,
 using class_adapter = DClassAdapter<Target, Adaptee, Derived>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///         VI.   INTERFACE ADAPTER — CRTP (C++11+)                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 6.  INTERFACE ADAPTER - CRTP (C++11+)
+//==============================================================================
 
 // DInterfaceAdapter
 //   class: CRTP base for zero-overhead interface adaptation. Derived
@@ -828,9 +835,9 @@ template<typename Derived,
 using interface_adapter = DInterfaceAdapter<Derived, Adaptee, OwnershipPolicy>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///        VII.  METHOD FORWARDING POLICIES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 7.  METHOD FORWARDING POLICIES
+//==============================================================================
 
 // These are mix-in policies for object_adapter. Each defines how
 // individual method calls are mapped from the target to the adaptee.
@@ -883,9 +890,9 @@ template<typename Transform>
 using forward_with_transform = DForwardWithTransform<Transform>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          VIII. FUNCTION ADAPTERS (C++11+)                               ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 8.  FUNCTION ADAPTERS (C++11+)
+//==============================================================================
 
 // DFunctionAdapter
 //   class: wraps a callable and adapts its signature. Stores an inner
@@ -1002,7 +1009,8 @@ public:
     template<typename... Args>
     auto operator()(
         Args&&... _args
-    ) -> decltype(std::declval<ResultTransform>()( std::declval<Fn>()(std::forward<Args>(_args)...)))
+    ) -> decltype(std::declval<ResultTransform>()(
+           std::declval<Fn>()(std::forward<Args>(_args)...)))
     {
         return m_xform(m_fn(std::forward<Args>(_args)...));
     }
@@ -1010,7 +1018,8 @@ public:
     template<typename... Args>
     auto operator()(
         Args&&... _args
-    ) const -> decltype(std::declval<const ResultTransform>()( std::declval<const Fn>()(std::forward<Args>(_args)...)))
+    ) const -> decltype(std::declval<const ResultTransform>()(
+                 std::declval<const Fn>()(std::forward<Args>(_args)...)))
     {
         return m_xform(m_fn(std::forward<Args>(_args)...));
     }
@@ -1099,7 +1108,8 @@ public:
     template<typename... Args>
     auto operator()(
         Args&&... _args
-    ) -> decltype(std::declval<Outer>()( std::declval<Inner>()(std::forward<Args>(_args)...)))
+    ) -> decltype(std::declval<Outer>()(
+           std::declval<Inner>()(std::forward<Args>(_args)...)))
     {
         return m_outer(m_inner(std::forward<Args>(_args)...));
     }
@@ -1107,7 +1117,8 @@ public:
     template<typename... Args>
     auto operator()(
         Args&&... _args
-    ) const -> decltype(std::declval<const Outer>()( std::declval<const Inner>()(std::forward<Args>(_args)...)))
+    ) const -> decltype(std::declval<const Outer>()(
+                 std::declval<const Inner>()(std::forward<Args>(_args)...)))
     {
         return m_outer(m_inner(std::forward<Args>(_args)...));
     }
@@ -1123,9 +1134,9 @@ template<typename Outer,
 using compose_adapter = DComposeAdapter<Outer, Inner>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///            IX.   VIEW ADAPTERS (C++11+)                                 ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 9.  VIEW ADAPTERS (C++11+)
+//==============================================================================
 
 // DAdaptedRef
 //   class: non-owning mutable reference adapter. Holds a reference to
@@ -1282,7 +1293,9 @@ public:
                   m_proj(_proj)
             {}
 
-        auto operator*() -> decltype(std::declval<Projection>()(*std::declval<inner_iterator>()))
+        auto operator*()
+            -> decltype(std::declval<Projection>()(
+                   *std::declval<inner_iterator>()))
         {
             return (*m_proj)(*m_it);
         }
@@ -1353,9 +1366,9 @@ template<typename Adaptee,
 using adapted_view = DAdaptedView<Adaptee, Projection>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          X.    CONVENIENCE FACTORIES (C++14+)                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 10.  CONVENIENCE FACTORIES (C++14+)
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -1364,7 +1377,8 @@ using adapted_view = DAdaptedView<Adaptee, Projection>;
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
-auto make_object_adapter(
+auto
+make_object_adapter(
     Adaptee& _adaptee
 )
 {
@@ -1378,7 +1392,8 @@ auto make_object_adapter(
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
-auto make_owning_adapter(
+auto
+make_owning_adapter(
     Adaptee _adaptee
 )
 {
@@ -1392,7 +1407,8 @@ auto make_owning_adapter(
 template<typename Fn,
          typename Transform>
 inline
-auto make_function_adapter(
+auto
+make_function_adapter(
     Fn&&        _fn,
     Transform&& _xform
 )
@@ -1406,7 +1422,8 @@ auto make_function_adapter(
 // make_function_adapter (no transform)
 template<typename Fn>
 inline
-auto make_function_adapter(
+auto
+make_function_adapter(
     Fn&& _fn
 )
 {
@@ -1419,7 +1436,8 @@ auto make_function_adapter(
 template<typename Fn,
          typename ResultTransform>
 inline
-auto make_result_adapter(
+auto
+make_result_adapter(
     Fn&&              _fn,
     ResultTransform&& _xform
 )
@@ -1435,7 +1453,8 @@ auto make_result_adapter(
 template<typename Outer,
          typename Inner>
 inline
-auto make_compose(
+auto
+make_compose(
     Outer&& _outer,
     Inner&& _inner
 )
@@ -1451,7 +1470,8 @@ auto make_compose(
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
-auto make_adapted_ref(
+auto
+make_adapted_ref(
     Adaptee& _adaptee
 )
 {
@@ -1463,7 +1483,8 @@ auto make_adapted_ref(
 template<typename Adaptee,
          typename Projection>
 inline
-auto make_adapted_view(
+auto
+make_adapted_view(
     Adaptee&     _adaptee,
     Projection&& _proj
 )
@@ -1476,9 +1497,9 @@ auto make_adapted_view(
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///       XI.   CONCEPT-CONSTRAINED ADAPTERS (C++20+)                      ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 11.  CONCEPT-CONSTRAINED ADAPTERS (C++20+)
+//==============================================================================
 
 #if D_ADAPTER_HAS_CONCEPTS
 
@@ -1535,4 +1556,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_ADAPTER_ADAPTER_HPP
+#endif  // DJINTERP_PARADIGM_ADAPTER_HPP

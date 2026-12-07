@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             memento_tests_history.cpp
 *
+*   The history eviction policies (section 4): unlimited_history,
+* bounded_history (with its compile-time cap), and coalescing_history. Each is
+* tested at the policy level - should_push / after_push over a plain vector of
+* mementos - independent of the caretaker that composes them.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_history.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_history.cpp
-//   The history eviction policies (section IV): unlimited_history,
-// bounded_history (with its compile-time cap), and coalescing_history. Each is
-// tested at the policy level - should_push / after_push over a plain vector of
-// mementos - independent of the caretaker that composes them.
 
 // std
 #include <cstddef>

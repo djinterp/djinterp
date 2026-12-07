@@ -1,10 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                          observer.hpp
 *
-*   Standalone observer pattern in three cost tiers.  No UI knowledge.  No
-* component coupling.  Pure pattern - attach it to whatever you like.
-*
-*   The user controls every byte:
+* The observer pattern in three cost tiers.
+*   Standalone: no UI knowledge, no component coupling - pure pattern, to attach
+* to whatever you like. The user controls every byte:
 *
 *     ┌────────────────────────────────────────────────────────────────────┐
 *     │ Tier        Class             sizeof         Heap    Captures     │
@@ -21,30 +20,63 @@
 *     .disconnect_all()     detach all
 *     .count()              number of live observers
 *     operator()            alias for notify
-*
 *   What differs is cost, capacity, and lifetime management:
-*     - delegate:  single slot.  connect() replaces.  no connection handle.
-*     - event:     N slots.  connect() returns slot_id.  no heap.
-*     - observer:  unlimited.  connect() returns connection handle.  RAII.
-*
+*     - delegate:  single slot. connect() replaces. no connection handle.
+*     - event:     N slots. connect() returns slot_id. no heap.
+*     - observer:  unlimited. connect() returns connection handle. RAII.
 *   The Callable template parameter on each class controls what gets stored.
 * Default for delegate/event is a raw function pointer (zero overhead,
-* stateless lambdas decay to it).  Default for observer is std::function
-* (supports captures, heap-allocates if needed).  Override freely:
+* stateless lambdas decay to it). Default for observer is std::function
+* (supports captures, heap-allocates if needed). Override freely:
 *
 *     delegate<void(int), std::function<void(int)>>   // single, with captures
 *     event<void(int), 4, std::function<void(int)>>   // 4 inline, with captures
 *     observer<void(int), void(*)(int)>               // dynamic, fn_ptr only
 *
+* HOW TO USE
+* ----------
+*   Include it, pick the tier - delegate for one slot, event for N fixed slots,
+* observer for any number - connect callables, and notify (or call it) to
+* invoke them; an observer's connection handle disconnects when it goes.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef  DJINTERP_PARADIGM_OBSERVER_OBSERVER_HPP
-#define  DJINTERP_PARADIGM_OBSERVER_OBSERVER_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  SIGNATURE DECOMPOSITION
+    -----------------------
+2.  CONNECTION HANDLE
+    -----------------
+3.  TIER 0 - DELEGATE
+    -----------------
+4.  TIER 1 - EVENT
+    --------------
+5.  TIER 2 - OBSERVER
+    -----------------
+6.  OBSERVER TRAITS
+    ---------------
+7.  COMPOSITE IDENTITY TRAITS
+    -------------------------
+8.  CONVENIENCE ALIASES
+    -------------------
+*/
+
+#ifndef  DJINTERP_PARADIGM_OBSERVER_HPP
+#define  DJINTERP_PARADIGM_OBSERVER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -53,25 +85,25 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <type_traits>
-#include <vector>
+#include <algorithm>    // std::remove_if
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <memory>       // std::shared_ptr, std::make_shared
+#include <type_traits>  // std::enable_if, std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"  // conjunction
+#include "../../djinterp.hpp"           // framework root
+#include "../../meta/type_traits.hpp"   // conjunction
 #include "../../meta/type_utility.hpp"  // void_t
 
 
 NS_DJINTERP
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §1  SIGNATURE DECOMPOSITION
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 1.  SIGNATURE DECOMPOSITION
+//==============================================================================
 //   Extracts return type, argument types, function pointer type, and arity
 // from a function signature like R(Args...).
 
@@ -91,9 +123,10 @@ struct sig_decompose<Ret(Args...)>
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §2  CONNECTION HANDLE  (for observer<> tier only)
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 2.  CONNECTION HANDLE
+//==============================================================================
+//   For observer<> tier only.
 //   A connection is a lightweight handle that marks a slot as dead when
 // disconnected or destroyed (via scoped_connection).  The observer owns the
 // actual callable; the connection just flips a boolean.
@@ -123,7 +156,8 @@ public:
 
     // connected
     //   True if the slot is still live.
-    D_NODISCARD bool connected() const noexcept
+    D_NODISCARD
+    bool connected() const noexcept
     {
         return alive_ && *alive_;
     }
@@ -228,9 +262,9 @@ private:
 using scoped_connections = DScopedConnections;
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §3  TIER 0 - DELEGATE
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 3.  TIER 0 - DELEGATE
+//==============================================================================
 //   Single callable slot.  Default storage: raw function pointer.
 //
 //   Cost:       sizeof(Callable)  -  typically 8 bytes for fn_ptr.
@@ -256,18 +290,18 @@ template<typename Ret, typename... Args, typename Callable>
 class delegate<Ret(Args...), Callable>
 {
 public:
-    // ── type aliases ─────────────────────────────────────────────────────
+    // ---- type aliases -------------------------------------------------------
     using signature_type = Ret(Args...);
     using callable_type  = Callable;
     using return_type    = Ret;
 
     static constexpr std::size_t capacity = 1;
 
-    // ── construction ─────────────────────────────────────────────────────
+    // ---- construction -------------------------------------------------------
     delegate() = default;
     /*implicit*/ delegate(Callable fn) : fn_(std::move(fn)) {}
 
-    // ── connect / disconnect ─────────────────────────────────────────────
+    // ---- connect / disconnect -----------------------------------------------
 
     // connect
     //   Replaces the current callable.  Any previous callable is discarded.
@@ -281,23 +315,25 @@ public:
     //   Same as disconnect() - provided for interface uniformity.
     void disconnect_all() { disconnect(); }
 
-    // ── query ────────────────────────────────────────────────────────────
+    // ---- query --------------------------------------------------------------
 
     // connected
     //   True if a callable is attached.
-    D_NODISCARD bool connected() const noexcept
+    D_NODISCARD
+    bool connected() const noexcept
     {
         return static_cast<bool>(fn_);
     }
 
     // count
     //   Returns 0 or 1.
-    D_NODISCARD std::size_t count() const noexcept
+    D_NODISCARD
+    std::size_t count() const noexcept
     {
         return connected() ? 1 : 0;
     }
 
-    // ── notify ───────────────────────────────────────────────────────────
+    // ---- notify -------------------------------------------------------------
 
     // notify
     //   Invokes the callable if connected.
@@ -334,7 +370,7 @@ public:
     //   Alias for notify().
     Ret operator()(Args... args) const { return notify(args...); }
 
-    // ── access ───────────────────────────────────────────────────────────
+    // ---- access -------------------------------------------------------------
 
     // get
     //   Direct access to the stored callable.
@@ -346,9 +382,9 @@ private:
 };
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §4  TIER 1 - EVENT
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 4.  TIER 1 - EVENT
+//==============================================================================
 //   Fixed-capacity inline array of callables.  No heap.  No connection handles.
 //
 //   Cost:       Capacity × sizeof(Callable) + sizeof(size_t).
@@ -383,21 +419,24 @@ using slot_id = DSlotId;
 D_CONSTEXPR_INLINE_VAR DSlotId no_slot = static_cast<DSlotId>(-1);
 
 // partial specialisation
-template<typename Ret, typename... Args, std::size_t Capacity, typename Callable>
+template<typename    Ret,
+         typename... Args,
+         std::size_t Capacity,
+         typename    Callable>
 class event<Ret(Args...), Capacity, Callable>
 {
 public:
-    // ── type aliases ─────────────────────────────────────────────────────
+    // ---- type aliases -------------------------------------------------------
     using signature_type = Ret(Args...);
     using callable_type  = Callable;
     using return_type    = Ret;
 
     static constexpr std::size_t capacity = Capacity;
 
-    // ── construction ─────────────────────────────────────────────────────
+    // ---- construction -------------------------------------------------------
     event() { slots_.fill(Callable{}); }
 
-    // ── connect / disconnect ─────────────────────────────────────────────
+    // ---- connect / disconnect -----------------------------------------------
 
     // connect
     //   Stores the callable in the first available (null) slot.
@@ -431,11 +470,12 @@ public:
         for (auto& s : slots_) s = Callable{};
     }
 
-    // ── query ────────────────────────────────────────────────────────────
+    // ---- query --------------------------------------------------------------
 
     // count
     //   Number of non-null slots.
-    D_NODISCARD std::size_t count() const noexcept
+    D_NODISCARD
+    std::size_t count() const noexcept
     {
         std::size_t n = 0;
         for (auto& s : slots_)
@@ -453,14 +493,15 @@ public:
 
     // slot_connected
     //   True if the given slot is live.
-    D_NODISCARD bool slot_connected(
+    D_NODISCARD
+    bool slot_connected(
         DSlotId id
     ) const noexcept
     {
         return id < Capacity && static_cast<bool>(slots_[id]);
     }
 
-    // ── notify ───────────────────────────────────────────────────────────
+    // ---- notify -------------------------------------------------------------
 
     // notify
     //   Invokes all non-null slots.  Order: 0 -> Capacity-1.
@@ -475,7 +516,7 @@ public:
     // operator()
     void operator()(Args... args) const { notify(args...); }
 
-    // ── access ───────────────────────────────────────────────────────────
+    // ---- access -------------------------------------------------------------
 
     // at
     //   Direct access to the callable at a given slot.
@@ -506,9 +547,9 @@ private:
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §5  TIER 2 - OBSERVER
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 5.  TIER 2 - OBSERVER
+//==============================================================================
 //   Dynamic, connection-tracked, unlimited capacity.
 //
 //   Cost:       ~24 bytes base (std::vector) + per-slot:
@@ -538,14 +579,14 @@ template<typename Ret, typename... Args, typename Callable>
 class observer<Ret(Args...), Callable>
 {
 public:
-    // ── type aliases ─────────────────────────────────────────────────────
+    // ---- type aliases -------------------------------------------------------
     using signature_type = Ret(Args...);
     using callable_type  = Callable;
     using return_type    = Ret;
 
     static constexpr std::size_t capacity = 0;  // unbounded
 
-    // ── connect / disconnect ─────────────────────────────────────────────
+    // ---- connect / disconnect -----------------------------------------------
 
     // connect
     //   Appends a callable.  Returns a connection handle for lifetime
@@ -571,11 +612,12 @@ public:
         slots_.clear();
     }
 
-    // ── query ────────────────────────────────────────────────────────────
+    // ---- query --------------------------------------------------------------
 
     // count
     //   Number of live (connected) slots.
-    D_NODISCARD std::size_t count() const noexcept
+    D_NODISCARD
+    std::size_t count() const noexcept
     {
         std::size_t n = 0;
         for (auto& s : slots_)
@@ -588,12 +630,13 @@ public:
 
     // size_including_dead
     //   Total vector size, including dead-but-not-yet-compacted slots.
-    D_NODISCARD std::size_t size_including_dead() const noexcept
+    D_NODISCARD
+    std::size_t size_including_dead() const noexcept
     {
         return slots_.size();
     }
 
-    // ── notify ───────────────────────────────────────────────────────────
+    // ---- notify -------------------------------------------------------------
 
     // notify
     //   Invokes all live slots.  Dead slots are skipped.
@@ -608,7 +651,7 @@ public:
     // operator()
     void operator()(Args... args) const { notify(args...); }
 
-    // ── maintenance ──────────────────────────────────────────────────────
+    // ---- maintenance --------------------------------------------------------
 
     // compact
     //   Erases dead slots, freeing their memory.  Does not invalidate
@@ -639,9 +682,10 @@ private:
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §6  OBSERVER TRAITS  (SFINAE detection)
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 6.  OBSERVER TRAITS
+//==============================================================================
+//   SFINAE detection.
 //   Mirrors the menu_traits pattern in menu.hpp: detail namespace holds
 // fine-grained detectors, top-level traits compose them.
 //
@@ -658,7 +702,7 @@ private:
 namespace observer_traits
 {
 NS_INTERNAL
-    // ── method detectors ─────────────────────────────────────────────────
+    // ---- method detectors ---------------------------------------------------
 
     // has_connect
     //   type trait: T has a .connect(...) method
@@ -669,7 +713,8 @@ NS_INTERNAL
 
     template<typename Type>
     struct has_connect<Type, void_t<
-        decltype(std::declval<Type>().connect(std::declval<typename Type::callable_type>()))
+        decltype(std::declval<Type>().connect(
+            std::declval<typename Type::callable_type>()))
     >> : std::true_type {};
 
     // has_notify
@@ -721,7 +766,7 @@ NS_INTERNAL
 
     /***********************************************************************/
 
-    // ── type alias detectors ─────────────────────────────────────────────
+    // ---- type alias detectors -----------------------------------------------
 
     // has_signature_type
     template<typename,
@@ -758,7 +803,7 @@ NS_INTERNAL
 
     /***********************************************************************/
 
-    // ── capacity detector ────────────────────────────────────────────────
+    // ---- capacity detector --------------------------------------------------
 
     // has_static_capacity
     //   True if T::capacity is a valid static constexpr member.
@@ -774,7 +819,7 @@ NS_INTERNAL
 
     /***********************************************************************/
 
-    // ── disconnect style detectors ───────────────────────────────────────
+    // ---- disconnect style detectors -----------------------------------------
 
     // has_disconnect_void
     //   T has .disconnect() with no arguments (delegate-style).
@@ -852,57 +897,81 @@ NS_INTERNAL
 
 
 
-// ── convenience aliases ──────────────────────────────────────────────────
+// ---- convenience aliases ----------------------------------------------------
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_connect_v                = internal::has_connect<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_connect_v = internal::has_connect<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_notify_v                 = internal::has_notify<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_notify_v = internal::has_notify<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_disconnect_all_v         = internal::has_disconnect_all<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_disconnect_all_v =
+    internal::has_disconnect_all<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_count_v                  = internal::has_count<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_count_v = internal::has_count<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_compact_v                = internal::has_compact<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_compact_v = internal::has_compact<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_signature_type_v         = internal::has_signature_type<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_signature_type_v =
+    internal::has_signature_type<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_callable_type_v          = internal::has_callable_type<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_callable_type_v =
+    internal::has_callable_type<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_return_type_v            = internal::has_return_type<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_return_type_v =
+    internal::has_return_type<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_static_capacity_v        = internal::has_static_capacity<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_static_capacity_v =
+    internal::has_static_capacity<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_disconnect_void_v        = internal::has_disconnect_void<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_disconnect_void_v =
+    internal::has_disconnect_void<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool has_disconnect_by_id_v       = internal::has_disconnect_by_id<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool has_disconnect_by_id_v =
+    internal::has_disconnect_by_id<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool connect_returns_connection_v = internal::connect_returns_connection<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool connect_returns_connection_v =
+    internal::connect_returns_connection<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool connect_returns_slot_id_v    = internal::connect_returns_slot_id<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool connect_returns_slot_id_v =
+    internal::connect_returns_slot_id<Type>::value;
 #endif
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type> D_CONSTEXPR_INLINE_VAR bool connect_returns_void_v       = internal::connect_returns_void<Type>::value;
+template<typename Type>
+D_CONSTEXPR_INLINE_VAR bool connect_returns_void_v =
+    internal::connect_returns_void<Type>::value;
 #endif
 
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  COMPOSITE IDENTITY TRAITS
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 7.  COMPOSITE IDENTITY TRAITS
+//==============================================================================
 
 // is_observable
 //   type trait: minimum requirement - has connect, has notify, has count.
@@ -937,7 +1006,8 @@ D_CONSTEXPR_INLINE_VAR bool is_delegate_v = is_delegate<Type>::value;
 
 
 // is_event
-//   type trait: fixed-capacity observable.  capacity > 0, connect returns slot_id.
+//   type trait: fixed-capacity observable.  capacity > 0, connect returns
+// slot_id.
 template<typename Type>
 struct is_event : conjunction<
     is_observable<Type>,
@@ -975,13 +1045,15 @@ struct has_connection_tracking : internal::connect_returns_connection<Type> {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
-D_CONSTEXPR_INLINE_VAR bool has_connection_tracking_v = has_connection_tracking<Type>::value;
+D_CONSTEXPR_INLINE_VAR bool has_connection_tracking_v =
+    has_connection_tracking<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 
 
 // is_bounded
-//   type trait: has a non-zero static capacity (delegate or event, not observer).
+//   type trait: has a non-zero static capacity (delegate or event, not
+// observer).
 template<typename Type,
               typename = void>
 struct is_bounded : std::false_type
@@ -1014,7 +1086,8 @@ struct observable_arity<Type, typename std::enable_if<
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
-D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v = observable_arity<Type>::value;
+D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v =
+    observable_arity<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 
@@ -1023,9 +1096,9 @@ D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v = observable_arity<Type>::
 
 
 
-// ═══════════════════════════════════════════════════════════════════════════════
-//  §7  CONVENIENCE ALIASES
-// ═══════════════════════════════════════════════════════════════════════════════
+//==============================================================================
+// 8.  CONVENIENCE ALIASES
+//==============================================================================
 
 // observer_ptr<Sig>
 //   Just a renamed delegate - one fn_ptr, 8 bytes, zero overhead.
@@ -1040,4 +1113,4 @@ NS_END  // djinterp
 
 
 
-#endif  // DJINTERP_PARADIGM_OBSERVER_OBSERVER_HPP
+#endif  // DJINTERP_PARADIGM_OBSERVER_HPP

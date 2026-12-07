@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
-//   The named-channel multicast signal hub (section VI): connect (and the
+//   The named-channel multicast signal hub (section 6): connect (and the
 // C++17 string_view overload), connect_typed, disconnect / disconnect_all,
 // emit and emit_typed, slot_count / slot_count_for, has_channel, and clear.
 // Only the string_view overload test body is dialect-gated.

@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             pattern_tests_capture.cpp
 *
+*   Status codes (section 1) and the capture map (section 2): the DPatternCapture
+* binding and DPatternCaptureMap's capacity, lookup, mutation (set / erase /
+* merge), iteration, and storage access.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_capture.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : pattern_tests_capture.cpp
-//   Status codes (section I) and the capture map (section II): the DPatternCapture
-// binding and DPatternCaptureMap's capacity, lookup, mutation (set / erase /
-// merge), iteration, and storage access.
 
 // std
 #include <cstddef>

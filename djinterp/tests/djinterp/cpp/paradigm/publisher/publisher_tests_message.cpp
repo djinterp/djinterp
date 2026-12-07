@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           publisher_tests_message.cpp
 *
-*   Tests of publisher.hpp's message envelope (section IV): pubsub_message's
+*   Tests of publisher.hpp's message envelope (section 4): pubsub_message's
 * constructors and type aliases.
 *
 *
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_message.cpp
-//   The message envelope (section IV): pubsub_message pairs a topic with its
+//   The message envelope (section 4): pubsub_message pairs a topic with its
 // payload so a queued or asynchronous broker can store a message between
 // publication and delivery. Covers the three constructors and the exported
 // type aliases. The copy and move constructors are selected deliberately (const

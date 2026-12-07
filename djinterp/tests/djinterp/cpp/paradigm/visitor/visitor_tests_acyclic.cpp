@@ -1,39 +1,39 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             visitor_tests_acyclic.cpp
 *
+*   Section III: the acyclic visitor.  Same double dispatch, opposite contract.
+*
+*   The classic form couples the two hierarchies: a visitor must name every
+* element type it can be handed, so adding an element forces every visitor to
+* change.  The acyclic form breaks that cycle by type-erasing the visitor root
+* down to `acyclic_visitor` - which names NO element type at all - and having
+* the element recover the interface it needs by dynamic_cast at the point of
+* dispatch.  The element set is therefore OPEN: a visitor handles what it cares
+* about, and an element it does not handle is not an error.
+*
+*   That last clause is the whole distinction, and it is what
+* tests_d_acyclic_visitable_ignores_unhandled exists to pin.  It runs the SAME
+* scenario as the classic section's tests_d_visitable_unhandled_element_throws -
+* a visitor that covers only part of the element set, handed an element outside
+* it - and requires the OPPOSITE outcome: silently skipped, default returned.
+* The two tests are the contracts, stated from both sides.  A header that swapped
+* them, or that made both throw, or both absorb, would still pass every "does
+* dispatch work" test in either section, which is exactly why neither section's
+* dispatch tests are sufficient on their own.
+*
+*   acyclic_visitable<> is also where bug C lived: the class carried a second
+* template parameter, `_ReturnType _DefaultReturn = _ReturnType()`, which is a
+* NON-TYPE parameter of type _ReturnType.  void is not a permitted type for one,
+* so the default spelling - and the one the header's own usage example gives -
+* was ill-formed.  Every fixture in this section uses acyclic_visitable<>, so the
+* section as a whole would not compile against the shipped header.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_acyclic.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_acyclic.cpp
-//   Section III: the acyclic visitor.  Same double dispatch, opposite contract.
-//
-//   The classic form couples the two hierarchies: a visitor must name every
-// element type it can be handed, so adding an element forces every visitor to
-// change.  The acyclic form breaks that cycle by type-erasing the visitor root
-// down to `acyclic_visitor` - which names NO element type at all - and having
-// the element recover the interface it needs by dynamic_cast at the point of
-// dispatch.  The element set is therefore OPEN: a visitor handles what it cares
-// about, and an element it does not handle is not an error.
-//
-//   That last clause is the whole distinction, and it is what
-// tests_d_acyclic_visitable_ignores_unhandled exists to pin.  It runs the SAME
-// scenario as the classic section's tests_d_visitable_unhandled_element_throws -
-// a visitor that covers only part of the element set, handed an element outside
-// it - and requires the OPPOSITE outcome: silently skipped, default returned.
-// The two tests are the contracts, stated from both sides.  A header that swapped
-// them, or that made both throw, or both absorb, would still pass every "does
-// dispatch work" test in either section, which is exactly why neither section's
-// dispatch tests are sufficient on their own.
-//
-//   acyclic_visitable<> is also where bug C lived: the class carried a second
-// template parameter, `_ReturnType _DefaultReturn = _ReturnType()`, which is a
-// NON-TYPE parameter of type _ReturnType.  void is not a permitted type for one,
-// so the default spelling - and the one the header's own usage example gives -
-// was ill-formed.  Every fixture in this section uses acyclic_visitable<>, so the
-// section as a whole would not compile against the shipped header.
 
 // std
 #include <string>

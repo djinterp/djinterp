@@ -1,45 +1,45 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             visitor_tests_classic.cpp
 *
+*   Section II: the classic (Gamma-style) visitor.  Double dispatch over a CLOSED
+* element set: the visitor is required to handle every element, and
+* concrete_visitor enforces that by making each visit() pure virtual.
+*
+*   The hard part of this strategy is a structural one, and it is worth stating
+* plainly because it is what both of this section's bugs came from.  The element's
+* accept() receives the visitor TYPE-ERASED, as visitor_base<R>& - and
+* visitor_base<R> declares no visit() at all.  So accept() has to recover the
+* concrete per-type interface, visitor_of_impl<R, ThisType>, from a reference to
+* a base that knows nothing about it.  Those two are SIBLING bases within the
+* concrete visitor, not base and derived, so the recovery is a CROSS-CAST - and
+* it only works if two things hold at once:
+*
+*     1.  visitor_of_impl<R, X> is genuinely a base of the visitor for EVERY
+*         element type X in the set (not just the last one), and
+*     2.  the cast can actually express a cross-cast.
+*
+*   The shipped header had neither.  Its overload-set chain declared its own
+* visit() overloads and never inherited visitor_of_impl at all, so there was no
+* subobject to find (and the chain did not compile regardless, since it named a
+* visit() on an empty terminal that had none).  And D_VISITABLE used static_cast,
+* which cannot express a cross-cast between unrelated types and is simply
+* ill-formed.  tests_concrete_visitor_inherits_every_per_type_interface pins (1)
+* - deliberately including a MID-PACK element, since a chain that happened to
+* inherit only the last one would still pass a one-element test.
+*
+*   The other thing this section pins is the CONTRACT, in
+* tests_d_visitable_unhandled_element_throws.  A visitor that cannot accept an
+* element is a program error here, not a runtime condition - the closed set says
+* so - and it must be reported.  The acyclic section runs the identical scenario
+* and requires the OPPOSITE outcome, and a header that got the two backwards would
+* still pass every "does dispatch work" test in both.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_classic.cpp
-//   Section II: the classic (Gamma-style) visitor.  Double dispatch over a CLOSED
-// element set: the visitor is required to handle every element, and
-// concrete_visitor enforces that by making each visit() pure virtual.
-//
-//   The hard part of this strategy is a structural one, and it is worth stating
-// plainly because it is what both of this section's bugs came from.  The element's
-// accept() receives the visitor TYPE-ERASED, as visitor_base<R>& - and
-// visitor_base<R> declares no visit() at all.  So accept() has to recover the
-// concrete per-type interface, visitor_of_impl<R, ThisType>, from a reference to
-// a base that knows nothing about it.  Those two are SIBLING bases within the
-// concrete visitor, not base and derived, so the recovery is a CROSS-CAST - and
-// it only works if two things hold at once:
-//
-//     1.  visitor_of_impl<R, X> is genuinely a base of the visitor for EVERY
-//         element type X in the set (not just the last one), and
-//     2.  the cast can actually express a cross-cast.
-//
-//   The shipped header had neither.  Its overload-set chain declared its own
-// visit() overloads and never inherited visitor_of_impl at all, so there was no
-// subobject to find (and the chain did not compile regardless, since it named a
-// visit() on an empty terminal that had none).  And D_VISITABLE used static_cast,
-// which cannot express a cross-cast between unrelated types and is simply
-// ill-formed.  tests_concrete_visitor_inherits_every_per_type_interface pins (1)
-// - deliberately including a MID-PACK element, since a chain that happened to
-// inherit only the last one would still pass a one-element test.
-//
-//   The other thing this section pins is the CONTRACT, in
-// tests_d_visitable_unhandled_element_throws.  A visitor that cannot accept an
-// element is a program error here, not a runtime condition - the closed set says
-// so - and it must be reported.  The acyclic section runs the identical scenario
-// and requires the OPPOSITE outcome, and a header that got the two backwards would
-// still pass every "does dispatch work" test in both.
 
 // std
 #include <string>

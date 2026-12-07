@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
-//   The closed-set variant_event_bus (section V, C++17+).  variant_event_bus
+//   The closed-set variant_event_bus (section 5, C++17+).  variant_event_bus
 // only exists when std::variant is available, so each predicate's body is
 // guarded by D_MEDIATOR_HAS_VARIANT and reduces to a vacuous pass on older
 // dialects; the declarations remain unconditional so the spec always links.

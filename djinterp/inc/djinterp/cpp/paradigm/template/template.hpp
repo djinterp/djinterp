@@ -1,86 +1,98 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                          template.hpp
 *
-*   The template-source-sink algebra: a programming-agnostic formalization,
-* rendered in C++.  A *system* is a carrier type tau, a sink type sigma, and a
-* transformation F : tau x tau -> sigma whose first argument is a *template* t
-* and whose second is a *source* alpha; F(t, alpha) = beta is the *sink*.  The
-* defining identity is the curry / evaluate factorization
+* The template-source-sink algebra, rendered in C++.
+*   A programming-agnostic formalization. A *system* is a carrier type tau, a
+* sink type sigma, and a transformation F : tau x tau -> sigma whose first
+* argument is a *template* t and whose second is a *source* alpha;
+* F(t, alpha) = beta is the *sink*. The defining identity is the curry /
+* evaluate factorization
 *
 *       F  =  ev . (F_hat x id) ,        F(t, alpha) = ev(F_hat(t), alpha) ,
 *
 * where F_hat(t) = F_t : tau -> sigma is the *source-transformer* that a
-* template names, and ev is the universal evaluation map.  `instantiate` is
-* F_hat at a point, `evaluate` is ev, and `DTemplateSystem` packages F so the
-* identity holds by construction.
-*
+* template names, and ev is the universal evaluation map. `instantiate` is F_hat
+* at a point, `evaluate` is ev, and `DTemplateSystem` packages F so the identity
+* holds by construction.
 *   The pipeline section composes a transformation from stages
-* F = f_n . ... . f_1 in which only the first stage is binary (it alone
-* consumes the template-source product); every later stage is unary.
-* `reader_stages` is the ambient-template variant, threading t to every stage.
-*
+* F = f_n . ... . f_1 in which only the first stage is binary (it alone consumes
+* the template-source product); every later stage is unary. `reader_stages` is
+* the ambient-template variant, threading t to every stage.
 *   The parser section is the special case sigma = (rho x tau) + E:
 * `DParseOutcome` is that sink (a result rho paired with the remaining source
 * tau, summed with an error E), and `kleisli_then` / `kleisli_bind` sequence
 * parsers by threading the remaining source forward and short-circuiting on
 * failure - the note's `Q <> P` and `P >>= k`.
-*
 *   Stands on the core / meta headers only (djinterp.hpp, trait_detect.hpp,
-* type_traits.hpp; concepts.hpp under C++20).  Requires C++14+ (higher-order
+* type_traits.hpp; concepts.hpp under C++20). Requires C++14+ (higher-order
 * return-type deduction); self-suppresses on C++11, mirroring transducer.hpp.
-*
 *   Trait-triple convention: each `is_X` carries an `is_X_v` (C++14+) and a
-* parallel concept (C++20).  Implementation classes are `internal::*_helper`
-* and model a role; the public factories return them.
+* parallel concept (C++20). Implementation classes are `internal::*_helper` and
+* model a role; the public factories return them.
+*
+* HOW TO USE
+* ----------
+*   Include it, package a transformation as a DTemplateSystem, then instantiate
+* a template for its source-transformer and evaluate that on a source; the
+* pipeline section builds a transformation from stages, and the parser section
+* sequences parsers with kleisli_then and kleisli_bind.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    TRANSFORMATION TRAITS
-      ---------------------
-      i.    transformation_sink (sigma deduction) + _t
-      ii.   is_transformation (F : tau x tau -> sigma) + _v
-      iii.  source_transformer_sink + _t; is_source_transformer + _v
+1.  TRANSFORMATION TRAITS
+    ---------------------
+    1.  transformation_sink (sigma deduction) + _t
+    2.  is_transformation (F : tau x tau -> sigma) + _v
+    3.  source_transformer_sink + _t; is_source_transformer + _v
 
-II.   THE ALGEBRA
-      -----------
-      i.    evaluate                 - ev : (tau -> sigma) x tau -> sigma
-      ii.   DTransformerHelper       - F_t = F(t, .) (internal)
-      iii.  instantiate              - F_hat at a point
-      iv.   DTemplateSystem          - packages (tau, sigma, F)
-      v.    make_template_system
+2.  THE ALGEBRA
+    -----------
+    1.  evaluate                 - ev : (tau -> sigma) x tau -> sigma
+    2.  DTransformerHelper       - F_t = F(t, .) (internal)
+    3.  instantiate              - F_hat at a point
+    4.  DTemplateSystem          - packages (tau, sigma, F)
+    5.  make_template_system
 
-III.  STAGE PIPELINES
-      ---------------
-      i.    unary_chain_helper       - g_n . ... . g_1 (internal)
-      ii.   DStageChainHelper       - f_n . ... . f_1, f_1 binary (internal)
-      iii.  stages                   - template consumed at stage 1
-      iv.   reader_chain_helper      - ambient template (internal)
-      v.    reader_stages            - the Reader / environment variant
+3.  STAGE PIPELINES
+    ---------------
+    1.  unary_chain_helper       - g_n . ... . g_1 (internal)
+    2.  DStageChainHelper       - f_n . ... . f_1, f_1 binary (internal)
+    3.  stages                   - template consumed at stage 1
+    4.  reader_chain_helper      - ambient template (internal)
+    5.  reader_stages            - the Reader / environment variant
 
-IV.   PARSERS  (sigma = (rho x tau) + E)
-      ----------------------------------
-      i.    DParseSuccessTag / DParseFailureTag (internal)
-      ii.   DParseOutcome            - the parser sink
-      iii.  parse_success / parse_failure
-      iv.   is_parse_outcome + _v
-      v.    DParserSystem            - alias pinning sigma
-      vi.   DKleisliThenHelper / DKleisliBindHelper (internal)
-      vii.  kleisli_then / kleisli_bind
+4.  PARSERS (sigma = (rho x tau) + E)
+    ---------------------------------
+    1.  DParseSuccessTag / DParseFailureTag (internal)
+    2.  DParseOutcome            - the parser sink
+    3.  parse_success / parse_failure
+    4.  is_parse_outcome + _v
+    5.  DParserSystem            - alias pinning sigma
+    6.  DKleisliThenHelper / DKleisliBindHelper (internal)
+    7.  kleisli_then / kleisli_bind
 
-V.    CONCEPTS  (C++20)
-      -----------------
+5.  CONCEPTS (C++20)
+    ----------------
 */
 
-#ifndef DJINTERP_PARADIGM_TEMPLATE_TEMPLATE_HPP
-#define DJINTERP_PARADIGM_TEMPLATE_TEMPLATE_HPP 1
+#ifndef DJINTERP_PARADIGM_TEMPLATE_HPP
+#define DJINTERP_PARADIGM_TEMPLATE_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -89,18 +101,18 @@ V.    CONCEPTS  (C++20)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::is_same, std::integral_constant
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"      // NS_*, D_CONSTEXPR, D_NODISCARD, clean_t
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // clean_t
-#include "../../meta/trait_detect.hpp"   // D_TYPE_TRAIT_VALUE_BOOL, _IS_SPECIALIZATION_OF
-#include "../../meta/type_traits.hpp"    // nonesuch, invoke_result_t
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL,
+                                        // _IS_SPECIALIZATION_OF
+#include "../../meta/type_traits.hpp"   // nonesuch, invoke_result_t
 
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    #include "../../meta/concepts.hpp"
+    #include "../../meta/concepts.hpp"  // the framework's concepts
 #endif
 
 
@@ -113,9 +125,9 @@ V.    CONCEPTS  (C++20)
 NS_DJINTERP
 
 
-// ===========================================================================
-// I.   TRANSFORMATION TRAITS
-// ===========================================================================
+//==============================================================================
+// 1.  TRANSFORMATION TRAITS
+//==============================================================================
 //   A *source* and a *template* are both inhabitants of the carrier type tau;
 // they are roles, not distinct types, so there is nothing type-level to detect
 // for them (this is the homogeneity the formalization rests on).  What is
@@ -149,13 +161,15 @@ NS_INTERNAL
     // constraint.  F is a mathematical map; const-callability is the contract.
     template<typename Fn,
              typename Tau>
-    auto transformation_sink_probe(
+    auto
+    transformation_sink_probe(
         int
     ) -> invoke_result_t<const Fn&, const Tau&, const Tau&>;
 
     template<typename,
              typename>
-    auto transformation_sink_probe(
+    auto
+    transformation_sink_probe(
         ...
     ) -> nonesuch;
 
@@ -167,13 +181,15 @@ NS_INTERNAL
     // (`DTransformerHelper`) is itself const-callable.
     template<typename Fn,
              typename Tau>
-    auto source_transformer_probe(
+    auto
+    source_transformer_probe(
         int
     ) -> invoke_result_t<const Fn&, const Tau&>;
 
     template<typename,
              typename>
-    auto source_transformer_probe(
+    auto
+    source_transformer_probe(
         ...
     ) -> nonesuch;
 
@@ -270,9 +286,9 @@ struct is_source_transformer
 #endif
 
 
-// ===========================================================================
-// II.  THE ALGEBRA
-// ===========================================================================
+//==============================================================================
+// 2.  THE ALGEBRA
+//==============================================================================
 
 // evaluate
 //   function: the universal evaluation map ev : (tau -> sigma) x tau -> sigma.
@@ -281,10 +297,14 @@ struct is_source_transformer
 // equal `fn(t, alpha)` - the factorization F = ev . (F_hat x id).
 template<typename Transformer,
          typename Source>
-D_NODISCARD D_CONSTEXPR auto evaluate(
+D_NODISCARD
+D_CONSTEXPR
+auto
+evaluate(
     Transformer&& _g,
     Source&&      _alpha
-) D_NOEXCEPT_IF(noexcept(static_cast<Transformer&&>(_g)( static_cast<Source&&>(_alpha))))
+) D_NOEXCEPT_IF(noexcept(static_cast<Transformer&&>(_g)(
+                     static_cast<Source&&>(_alpha))))
 {
     return static_cast<Transformer&&>(_g)(static_cast<Source&&>(_alpha));
 }
@@ -294,8 +314,8 @@ NS_INTERNAL
 
     // DTransformerHelper
     //   class: the curried transformer F_t = F(t, .) : tau -> sigma - the image
-    // of a template t under F_hat.  Holds the transformation F (decayed) and the
-    // bound template; calling it with a source applies F.  Returned by
+    // of a template t under F_hat. Holds the transformation F (decayed) and the
+    // bound template; calling it with a source applies F. Returned by
     // `instantiate` and by `DTemplateSystem::instantiate`.
     template<typename Fn,
              typename Tau>
@@ -355,9 +375,9 @@ instantiate(
 // Holds the transformation F : tau x tau -> sigma.  `apply` (and operator()) is
 // the uncurried F; `instantiate` is F_hat (it returns the transformer F_t); and
 // the identity
-//       apply(t, alpha) == evaluate(instantiate(t), alpha)
-// is the factorization F = ev . (F_hat x id), true here by construction.  The
-// sink type defaults to the deduced sigma but may be pinned (see DParserSystem).
+//       apply(t, alpha) == evaluate(instantiate(t), alpha) is the factorization
+// F = ev . (F_hat x id), true here by construction. The sink type defaults to
+// the deduced sigma but may be pinned (see DParserSystem).
 template<typename Fn,
          typename Tau,
          typename Sigma = transformation_sink_t<Fn, Tau>>
@@ -370,7 +390,8 @@ public:
     using transformer_type    = internal::DTransformerHelper<Fn, Tau>;
 
     // wrap a transformation
-    D_CONSTEXPR explicit DTemplateSystem(
+    D_CONSTEXPR
+    explicit DTemplateSystem(
         const Fn& _fn
     )
         : m_fn(_fn)
@@ -433,9 +454,9 @@ make_template_system(
 }
 
 
-// ===========================================================================
-// III. STAGE PIPELINES
-// ===========================================================================
+//==============================================================================
+// 3.  STAGE PIPELINES
+//==============================================================================
 //   A transformation may be assembled from stages F = f_n . ... . f_1.  Only
 // f_1 is binary - it alone consumes the (template, source) product; every
 // later stage is unary.  The result is itself a transformation, pluggable as
@@ -475,7 +496,8 @@ NS_INTERNAL
     class unary_chain_helper<G, Gs...>
     {
     public:
-        D_CONSTEXPR explicit unary_chain_helper(
+        D_CONSTEXPR
+        explicit unary_chain_helper(
             const G&     _g,
             const Gs&... _gs
         )
@@ -506,7 +528,8 @@ NS_INTERNAL
     class DStageChainHelper
     {
     public:
-        D_CONSTEXPR explicit DStageChainHelper(
+        D_CONSTEXPR
+        explicit DStageChainHelper(
             const First&   _first,
             const Rest&... _rest
         )
@@ -566,7 +589,8 @@ NS_INTERNAL
     class reader_chain_helper<F>
     {
     public:
-        D_CONSTEXPR explicit reader_chain_helper(
+        D_CONSTEXPR
+        explicit reader_chain_helper(
             const F& _f
         )
             : m_f(_f)
@@ -629,7 +653,10 @@ NS_END  // internal
 // the source.  Like `stages`, the result is a transformation usable as F.
 template<typename    First,
          typename... Rest>
-D_NODISCARD D_CONSTEXPR internal::reader_chain_helper<clean_t<First>, clean_t<Rest>...> reader_stages(
+D_NODISCARD
+D_CONSTEXPR
+internal::reader_chain_helper<clean_t<First>, clean_t<Rest>...>
+reader_stages(
     First&&   _first,
     Rest&&... _rest
 )
@@ -640,9 +667,9 @@ D_NODISCARD D_CONSTEXPR internal::reader_chain_helper<clean_t<First>, clean_t<Re
 }
 
 
-// ===========================================================================
-// IV.  PARSERS   (sigma = (rho x tau) + E)
-// ===========================================================================
+//==============================================================================
+// 4.  PARSERS (sigma = (rho x tau) + E)
+//==============================================================================
 //   A parser is just a transformation whose sink has the shape (rho x tau) + E:
 // a result rho paired with the remaining source tau on success, or an error E.
 // Nothing in the schema changes - only the choice of sigma.  An instantiated
@@ -668,8 +695,9 @@ NS_END  // internal
 // Error.  Build it with `parse_success` / `parse_failure`.
 //   Didactic storage: the three components share the object and the inactive
 // ones are value-initialized, so Result, Source and Error must be
-// default-constructible.  A production parser would instead pin sigma to a true
-// sum such as `DResult<pair<rho, tau>, E>` (union storage, no such requirement).
+// default-constructible. A production parser would instead pin sigma to a true
+// sum such as `DResult<pair<rho, tau>, E>` (union storage, no such
+// requirement).
 template<typename Result,
          typename Source,
          typename Error>
@@ -703,35 +731,48 @@ public:
           m_ok(false)
     {}
 
-    D_NODISCARD D_CONSTEXPR bool is_ok() const
+    D_NODISCARD
+    D_CONSTEXPR
+    bool is_ok() const
     {
         return m_ok;
     }
 
-    D_NODISCARD D_CONSTEXPR bool is_err() const
+    D_NODISCARD
+    D_CONSTEXPR
+    bool is_err() const
     {
         return !m_ok;
     }
 
-    D_NODISCARD D_CONSTEXPR explicit operator bool() const
+    D_NODISCARD
+    D_CONSTEXPR
+    explicit
+    operator bool() const
     {
         return m_ok;
     }
 
     // value - the produced result rho (defined only when is_ok())
-    D_NODISCARD D_CONSTEXPR const Result& value() const
+    D_NODISCARD
+    D_CONSTEXPR
+    const Result& value() const
     {
         return m_value;
     }
 
     // remaining - the leftover source tau threaded to the next stage
-    D_NODISCARD D_CONSTEXPR const Source& remaining() const
+    D_NODISCARD
+    D_CONSTEXPR
+    const Source& remaining() const
     {
         return m_remaining;
     }
 
     // error - the failure E (defined only when is_err())
-    D_NODISCARD D_CONSTEXPR const Error& error() const
+    D_NODISCARD
+    D_CONSTEXPR
+    const Error& error() const
     {
         return m_error;
     }
@@ -802,10 +843,11 @@ using DParserSystem =
 NS_INTERNAL
 
     // DKleisliThenHelper
-    //   class: sequences two instantiated parsers P_t, Q_t : tau -> DParseOutcome
-    // sharing a source type and error type.  Runs P; on success it threads P's
-    // leftover source into Q and keeps Q's result; on failure it short-circuits,
-    // re-tagging P's error as Q's outcome type.  This is the note's `Q <> P`.
+    //   class: sequences two instantiated parsers P_t, Q_t : tau ->
+    // DParseOutcome sharing a source type and error type. Runs P; on success it
+    // threads P's leftover source into Q and keeps Q's result; on failure it
+    // short-circuits, re-tagging P's error as Q's outcome type. This is the
+    // note's `Q <> P`.
     template<typename P,
              typename Q>
     class DKleisliThenHelper
@@ -929,9 +971,9 @@ kleisli_bind(
 NS_END  // djinterp
 
 
-// ===========================================================================
-// V.   CONCEPTS   (C++20)
-// ===========================================================================
+//==============================================================================
+// 5.  CONCEPTS (C++20)
+//==============================================================================
 //   Concept parallels of the section-I / section-IV traits, following the
 // trait-triple convention: where an `is_X` trait exists, a concept named `X`,
 // `X_for`, or `X_c` lives alongside it.
@@ -967,4 +1009,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_TEMPLATE_TEMPLATE_HPP
+#endif  // DJINTERP_PARADIGM_TEMPLATE_HPP

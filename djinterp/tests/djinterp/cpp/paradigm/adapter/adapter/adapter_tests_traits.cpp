@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                              adapter_tests_traits.cpp
 *
+*   The adaptation-trait layer (section 3): the internal structural probes
+* (has_value_type / has_size_method / has_begin_end / has_push_back /
+* has_insert / has_subscript_operator), value-type compatibility and the
+* invocable-mapping probe, the public traits (are_value_type_compatible,
+* is_structurally_adaptable, is_invocable_adapter and their _v forms), and the
+* adaptation_class aggregate.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_traits.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_traits.cpp
-//   The adaptation-trait layer (section III): the internal structural probes
-// (has_value_type / has_size_method / has_begin_end / has_push_back /
-// has_insert / has_subscript_operator), value-type compatibility and the
-// invocable-mapping probe, the public traits (are_value_type_compatible,
-// is_structurally_adaptable, is_invocable_adapter and their _v forms), and the
-// adaptation_class aggregate.
 
 // std
 #include <set>

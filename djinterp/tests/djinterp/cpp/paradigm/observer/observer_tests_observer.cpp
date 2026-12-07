@@ -1,20 +1,20 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           observer_tests_observer.cpp
 *
+*   Tier 2, observer (section 5): dynamic, connection-tracked, unbounded.
+* Covers construction, connect + notify, operator+=, disconnect via a handle,
+* disconnect_all, size_including_dead accounting, notify skipping dead slots,
+* compact freeing dead slots while sparing live handles, reserve, RAII via
+* scoped_connection, the memory-safety of a handle that outlives its observer
+* (Finding B - the safe aspect only), a raw fn-ptr callable override, and
+* multi-argument forwarding.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_observer.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_observer.cpp
-//   Tier 2, observer (section 5): dynamic, connection-tracked, unbounded.
-// Covers construction, connect + notify, operator+=, disconnect via a handle,
-// disconnect_all, size_including_dead accounting, notify skipping dead slots,
-// compact freeing dead slots while sparing live handles, reserve, RAII via
-// scoped_connection, the memory-safety of a handle that outlives its observer
-// (Finding B - the safe aspect only), a raw fn-ptr callable override, and
-// multi-argument forwarding.
 
 // std
 #include <cstddef>

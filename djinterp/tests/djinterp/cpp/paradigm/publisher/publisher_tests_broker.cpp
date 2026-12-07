@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            publisher_tests_broker.cpp
 *
-*   Tests of publisher.hpp's broker CRTP base (section VI): subscribe, publish
+*   Tests of publisher.hpp's broker CRTP base (section 6): subscribe, publish
 * and unsubscribe, and the bookkeeping it inherits from the registry,
 * exercised through the concrete bus.
 *
@@ -12,7 +12,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_broker.cpp
-//   The broker CRTP base (section VI): the subscribe / publish / unsubscribe
+//   The broker CRTP base (section 6): the subscribe / publish / unsubscribe
 // surface and the bookkeeping it inherits from the registry. The base has a
 // protected constructor, so it is exercised through the concrete bus - which
 // overrides nothing and therefore tests the base's default behaviour exactly.

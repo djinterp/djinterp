@@ -7,15 +7,29 @@
 * iterator, so a loop, or from C++11 a range-for, reads a path label by label.
 * It is C++98 throughout, as the C layer beneath it is C99.
 *
+* HOW TO USE
+* ----------
+*   Include it, make a DPathSpan over the text and a dj_path_grammar (both must
+* outlive it), and iterate its labels from begin() to end(); str() and join()
+* give the text back.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/path/path_span.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_PARADIGM_PATH_PATH_SPAN_HPP
-#define DJINTERP_PARADIGM_PATH_PATH_SPAN_HPP 1
+#ifndef DJINTERP_PARADIGM_PATH_SPAN_HPP
+#define DJINTERP_PARADIGM_PATH_SPAN_HPP 1
 
 // std
 #include <cstddef>   // std::size_t, std::ptrdiff_t
@@ -271,4 +285,4 @@ typedef DPathSpan path_span;
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_PARADIGM_PATH_PATH_SPAN_HPP
+#endif  // DJINTERP_PARADIGM_PATH_SPAN_HPP

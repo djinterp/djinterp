@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                memento_tests_core.cpp
 *
+*   The memento core (section 5): memento_metadata, the memento snapshot
+* wrapper, and the CRTP memento_originator. The originator tests cover state
+* capture/restore and pre-restore sequence monotonicity; they intentionally do
+* not pin the sequence value after a restore, since a whole-object snapshot
+* policy round-trips the counter through the snapshotted state (see the suite
+* header's note and the accompanying report).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_core.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_core.cpp
-//   The memento core (section V): memento_metadata, the memento snapshot
-// wrapper, and the CRTP memento_originator. The originator tests cover state
-// capture/restore and pre-restore sequence monotonicity; they intentionally do
-// not pin the sequence value after a restore, since a whole-object snapshot
-// policy round-trips the counter through the snapshotted state (see the suite
-// header's note and the accompanying report).
 
 // std
 #include <cstddef>

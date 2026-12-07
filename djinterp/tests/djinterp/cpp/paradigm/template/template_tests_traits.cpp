@@ -1,28 +1,28 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             template_tests_traits.cpp
 *
+*   Section I: the transformation traits.  A source and a template are both
+* inhabitants of tau - they are roles, not types - so there is nothing to detect
+* for them.  What IS detectable is the shape of a transformation F : tau x tau
+* -> sigma and of the source-transformer F_t : tau -> sigma it curries to.  Each
+* is_X is defined as "the corresponding sink is detectable", so the sink traits
+* and the predicates are tested together.
+*
+*   The load-bearing case is const-callability.  The algebra stores F BY VALUE
+* and invokes it from CONST member functions (DTransformerHelper::operator(),
+* DTemplateSystem::apply).  A detector that probes _Fn as an rvalue therefore
+* admits a functor whose operator() is non-const, and the failure surfaces as a
+* hard error deep inside the algebra instead of at the trait - or, worse, at a
+* C++20 concept that was supposed to be the gate.  The detector must probe
+* through `const _Fn&`, and the two rejects_non_const_callable tests below are
+* what pin that.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_traits.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_traits.cpp
-//   Section I: the transformation traits.  A source and a template are both
-// inhabitants of tau - they are roles, not types - so there is nothing to detect
-// for them.  What IS detectable is the shape of a transformation F : tau x tau
-// -> sigma and of the source-transformer F_t : tau -> sigma it curries to.  Each
-// is_X is defined as "the corresponding sink is detectable", so the sink traits
-// and the predicates are tested together.
-//
-//   The load-bearing case is const-callability.  The algebra stores F BY VALUE
-// and invokes it from CONST member functions (DTransformerHelper::operator(),
-// DTemplateSystem::apply).  A detector that probes _Fn as an rvalue therefore
-// admits a functor whose operator() is non-const, and the failure surfaces as a
-// hard error deep inside the algebra instead of at the trait - or, worse, at a
-// C++20 concept that was supposed to be the gate.  The detector must probe
-// through `const _Fn&`, and the two rejects_non_const_callable tests below are
-// what pin that.
 
 // std
 #include <cstddef>

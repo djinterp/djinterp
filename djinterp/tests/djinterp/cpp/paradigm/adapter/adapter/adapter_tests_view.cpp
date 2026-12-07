@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                adapter_tests_view.cpp
 *
+*   The non-owning view adapters (section 9): adapted_ref (mutable reference
+* view), adapted_const_ref (read-only view), and adapted_view (a projecting
+* view whose iterator applies a projection on dereference) — including the
+* full iterator-operator surface (*, pre/post ++, ==, !=).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_view.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_view.cpp
-//   The non-owning view adapters (section IX): adapted_ref (mutable reference
-// view), adapted_const_ref (read-only view), and adapted_view (a projecting
-// view whose iterator applies a projection on dereference) — including the
-// full iterator-operator surface (*, pre/post ++, ==, !=).
 
 // std
 #include <type_traits>

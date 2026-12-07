@@ -1,29 +1,29 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                              visitor_tests_config.cpp
 *
+*   Section I: the feature gates and the default return type.
+*
+*   The gates are the module's contract with the dialect: each one claims a
+* language feature is available, and the sections below them are compiled or not
+* on that basis.  A gate that lies does not fail loudly - it silently compiles
+* out a whole dispatch strategy, or admits one the compiler cannot support.  So
+* each gate is checked against the dialect DIRECTLY, from the compiler, rather than
+* against the D_ENV_* macros it is defined in terms of, which would only prove the
+* header agrees with itself.
+*
+*   D_VISITOR_DEFAULT_RETURN_TYPE is checked the same way: not merely that the
+* macro is void, but that every default-parameterized root in the header actually
+* PICKS IT UP.  void is the return type most visitors use and the one most likely
+* to break a return-type-generic implementation - acyclic_visitable's ill-formed
+* non-type parameter (bug C) was precisely a void-only failure, and it lived in a
+* default argument, where nobody would look.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_config.cpp
-//   Section I: the feature gates and the default return type.
-//
-//   The gates are the module's contract with the dialect: each one claims a
-// language feature is available, and the sections below them are compiled or not
-// on that basis.  A gate that lies does not fail loudly - it silently compiles
-// out a whole dispatch strategy, or admits one the compiler cannot support.  So
-// each gate is checked against the dialect DIRECTLY, from the compiler, rather than
-// against the D_ENV_* macros it is defined in terms of, which would only prove the
-// header agrees with itself.
-//
-//   D_VISITOR_DEFAULT_RETURN_TYPE is checked the same way: not merely that the
-// macro is void, but that every default-parameterized root in the header actually
-// PICKS IT UP.  void is the return type most visitors use and the one most likely
-// to break a return-type-generic implementation - acyclic_visitable's ill-formed
-// non-type parameter (bug C) was precisely a void-only failure, and it lived in a
-// default argument, where nobody would look.
 
 // std
 #include <string>

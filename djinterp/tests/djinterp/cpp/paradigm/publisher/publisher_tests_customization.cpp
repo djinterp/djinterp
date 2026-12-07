@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                     publisher_tests_customization.cpp
 *
-*   Tests of publisher.hpp's customization points (section VI) and the
-* concrete bus (section VII).
+*   Tests of publisher.hpp's customization points (section 6) and the
+* concrete bus (section 7).
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_customization.cpp
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_customization.cpp
-//   The customization points (section VI) and the concrete bus (section VII).
+//   The customization points (section 6) and the concrete bus (section 7).
 //
 //   The three hooks are public, non-virtual members that a derived broker HIDES;
 // the base reaches them through its CRTP cast, so a derived definition wins

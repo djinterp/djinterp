@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : pattern_tests_combinators.cpp
-//   The combinators (section VI): pattern_and, pattern_or, pattern_not and their
+//   The combinators (section 6): pattern_and, pattern_or, pattern_not and their
 // factory functions. Each is exercised for its match rule, its extraction
 // semantics (and-merge with right-wins collision, or-selection, not-empty), and
 // its render / rewrite delegation, plus recursive nesting and factory decay.

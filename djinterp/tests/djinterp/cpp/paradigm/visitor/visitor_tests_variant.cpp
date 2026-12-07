@@ -1,34 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             visitor_tests_variant.cpp
 *
+*   Section V: the variant visitor.  The closed set again, but declared as a type
+* rather than as a class hierarchy - and with the exhaustiveness check moved into
+* the compiler.
+*
+*   There is no accept(), no visitor root, and no element root.  A std::variant IS
+* the closed element set, std::visit IS the dispatch, and `DOverloaded` is the piece
+* that makes a pile of lambdas behave as one visitor by inheriting all of them and
+* pulling every operator() into a single overload set.  The result is the only one
+* of the four strategies where forgetting an alternative is caught by the compiler
+* with no boilerplate at all - no pure virtuals to satisfy, nothing to derive
+* from.
+*
+*   This is also the section the shipped header could not reach.  Bug A -
+* `static constexpr dispatch_fn table[]` inside a D_CONSTEXPR_INLINE function, which
+* is ill-formed before C++23 - meant the header did not compile AT ALL at C++17 or
+* C++20, with nothing instantiated.  The two dialects the variant visitor exists for
+* were the two it broke.
+*
+*   The whole section stands behind D_VISITOR_HAS_VARIANT.  On an earlier dialect
+* the predicates stand down and report success, so the module spec is identical
+* across dialects and the runner needs no conditional wiring.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_variant.cpp
-//   Section V: the variant visitor.  The closed set again, but declared as a type
-// rather than as a class hierarchy - and with the exhaustiveness check moved into
-// the compiler.
-//
-//   There is no accept(), no visitor root, and no element root.  A std::variant IS
-// the closed element set, std::visit IS the dispatch, and `DOverloaded` is the piece
-// that makes a pile of lambdas behave as one visitor by inheriting all of them and
-// pulling every operator() into a single overload set.  The result is the only one
-// of the four strategies where forgetting an alternative is caught by the compiler
-// with no boilerplate at all - no pure virtuals to satisfy, nothing to derive
-// from.
-//
-//   This is also the section the shipped header could not reach.  Bug A -
-// `static constexpr dispatch_fn table[]` inside a D_CONSTEXPR_INLINE function, which
-// is ill-formed before C++23 - meant the header did not compile AT ALL at C++17 or
-// C++20, with nothing instantiated.  The two dialects the variant visitor exists for
-// were the two it broke.
-//
-//   The whole section stands behind D_VISITOR_HAS_VARIANT.  On an earlier dialect
-// the predicates stand down and report success, so the module spec is identical
-// across dialects and the runner needs no conditional wiring.
 
 // std
 #include <cstddef>

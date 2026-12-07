@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                         observer_tests_connection.cpp
 *
+*   Connection handles (section 2): the plain connection (a shared alive flag),
+* the RAII scoped_connection (move-only, disconnects on destruction, with
+* release), and scoped_connections (bulk RAII). Connections are minted directly
+* from an observer so the alive flag is real.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_connection.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_connection.cpp
-//   Connection handles (section 2): the plain connection (a shared alive flag),
-// the RAII scoped_connection (move-only, disconnects on destruction, with
-// release), and scoped_connections (bulk RAII). Connections are minted directly
-// from an observer so the alive flag is real.
 
 // std
 #include <cstddef>

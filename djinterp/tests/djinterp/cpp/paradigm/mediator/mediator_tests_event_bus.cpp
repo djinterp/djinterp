@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_event_bus.cpp
-//   The type-indexed publish/subscribe event bus (section IV): subscription
+//   The type-indexed publish/subscribe event bus (section 4): subscription
 // tokens, subscribe, both publish overloads (const-lvalue and rvalue), the
 // pre-wrapped notify() path, handler_count / handler_count_for, unsubscribe,
 // and clear.  Handlers are lambdas that accumulate into test-local counters.

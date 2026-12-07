@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                         sequence_tests_comparison.cpp
 *
+*   Comparison: the friend operator== (same size AND element-wise equal) and
+* operator!=, which is defined as its negation. Both size mismatch and element
+* mismatch are checked separately, since the implementation short-circuits on
+* size before ever touching an element.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_comparison.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_comparison.cpp
-//   Comparison: the friend operator== (same size AND element-wise equal) and
-// operator!=, which is defined as its negation. Both size mismatch and element
-// mismatch are checked separately, since the implementation short-circuits on
-// size before ever touching an element.
 
 // std
 #include <cstddef>

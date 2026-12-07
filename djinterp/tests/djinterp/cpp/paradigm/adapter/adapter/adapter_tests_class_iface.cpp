@@ -1,21 +1,21 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                         adapter_tests_class_iface.cpp
 *
+*   The inheritance-based adapters and the forwarding policies: class_adapter
+* (section 5, public-Target / private-Adaptee MI with a protected
+* adaptee_ref()), interface_adapter (section 6, CRTP with a held adaptee),
+* and the method-forwarding policies forward_as_is / forward_with_transform
+* (section 7).
+*
+*   interface_adapter's const adaptee() is reached through by_pointer; its
+* default by_value store provides no const access (see BUG 2).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_class_iface.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_class_iface.cpp
-//   The inheritance-based adapters and the forwarding policies: class_adapter
-// (section V, public-Target / private-Adaptee MI with a protected
-// adaptee_ref()), interface_adapter (section VI, CRTP with a held adaptee),
-// and the method-forwarding policies forward_as_is / forward_with_transform
-// (section VII).
-//
-//   interface_adapter's const adaptee() is reached through by_pointer; its
-// default by_value store provides no const access (see BUG 2).
 
 // std
 #include <stack>

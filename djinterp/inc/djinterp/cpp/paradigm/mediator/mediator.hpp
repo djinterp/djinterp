@@ -1,27 +1,24 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                          mediator.hpp
 *
-* Mediator Pattern Module:
-*   Provides a comprehensive, abstract, version-portable foundation for the
-* mediator pattern. Centralises colleague-to-colleague communication so that
+* The mediator pattern: colleagues that talk through one coordinator.
+*   A comprehensive, abstract, version-portable foundation for the mediator
+* pattern. It centralises colleague-to-colleague communication so that
 * participants interact through a single coordinating object rather than
 * holding direct references to one another.
-*
-*   DESIGN:
-*   The module is organised in five layers:
-*     1. TRAITS — SFINAE-based detection of mediator protocol conformance
+*   Design. The module is organised in five layers:
+*     1. traits - SFINAE-based detection of mediator protocol conformance
 *        (notify, subscribe, set_mediator) on arbitrary types.
-*     2. CLASSIC — abstract virtual mediator/colleague base classes for
+*     2. classic - abstract virtual mediator/colleague base classes for
 *        runtime polymorphic dispatch.
-*     3. EVENT — type-indexed event bus where handlers register for
+*     3. event - type-indexed event bus where handlers register for
 *        specific event types; dispatch uses re_std::any for type erasure,
 *        making it available from C++11 without RTTI.
-*     4. SIGNAL — lightweight signal/slot callback registry providing
+*     4. signal - lightweight signal/slot callback registry providing
 *        named channels with multi-cast notification.
-*     5. STATIC — CRTP-based compile-time mediator with zero virtual
+*     5. static - CRTP-based compile-time mediator with zero virtual
 *        overhead; the colleague set is fixed at compile time.
-*
-*   PORTABILITY:
+*   Portability:
 *   - C++11  : classic mediator/colleague, event_bus (via re_std::any),
 *              signal_hub, colleague_base, SFINAE traits
 *   - C++14  : generic lambda handlers, make_* factories
@@ -30,84 +27,97 @@
 *   - C++20  : concept-constrained mediator_for, colleague_of,
 *              mediator_handler_for
 *
-
+* HOW TO USE
+* ----------
+*   Include it and pick the layer that fits: derive from the classic mediator
+* and colleague bases for virtual dispatch; register handlers on an event_bus
+* by event type, or on a signal_hub by channel name; or fix the colleague set
+* at compile time with the static mediator.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONFIGURATION & FEATURE GATES
-      -----------------------------
-      i.    D_MEDIATOR_HAS_IF_CONSTEXPR
-      ii.   D_MEDIATOR_HAS_CONCEPTS
-      iii.  D_MEDIATOR_HAS_STRING_VIEW
-      iv.   D_MEDIATOR_HAS_VARIANT
-      v.    D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
+1.  CONFIGURATION & FEATURE GATES
+    -----------------------------
+    1.  D_MEDIATOR_HAS_IF_CONSTEXPR
+    2.  D_MEDIATOR_HAS_CONCEPTS
+    3.  D_MEDIATOR_HAS_STRING_VIEW
+    4.  D_MEDIATOR_HAS_VARIANT
+    5.  D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 
-II.   MEDIATOR TRAITS
-      ---------------
-      i.    has_notify_method
-      ii.   has_subscribe_method
-      iii.  has_set_mediator_method
-      iv.   has_on_event_method
-      v.    is_mediator_like
-      vi.   is_colleague_like
-      vii.  mediator_capability (aggregate)
+2.  MEDIATOR TRAITS
+    ---------------
+    1.  has_notify_method
+    2.  has_subscribe_method
+    3.  has_set_mediator_method
+    4.  has_on_event_method
+    5.  is_mediator_like
+    6.  is_colleague_like
+    7.  mediator_capability (aggregate)
 
-III.  CLASSIC MEDIATOR (C++11+)
-      -------------------------
-      i.    colleague_id
-      ii.   mediator_base
-      iii.  colleague_base
-      iv.   concrete_mediator
+3.  CLASSIC MEDIATOR (C++11+)
+    -------------------------
+    1.  colleague_id
+    2.  mediator_base
+    3.  colleague_base
+    4.  concrete_mediator
 
-IV.   EVENT BUS (C++11+, via re_std::any)
-      -----------------------------------
-      i.    event_handler_base (internal)
-      ii.   typed_event_handler (internal)
-      iii.  event_bus
+4.  EVENT BUS (C++11+, via re_std::any)
+    -----------------------------------
+    1.  event_handler_base (internal)
+    2.  typed_event_handler (internal)
+    3.  event_bus
 
-V.    VARIANT EVENT BUS (C++17+)
-      --------------------------
-      i.    variant_event_bus
+5.  VARIANT EVENT BUS (C++17+)
+    --------------------------
+    1.  variant_event_bus
 
-VI.   SIGNAL HUB (C++11+)
-      -------------------
-      i.    signal_id
-      ii.   connection (internal)
-      iii.  signal_hub
+6.  SIGNAL HUB (C++11+)
+    -------------------
+    1.  signal_id
+    2.  connection (internal)
+    3.  signal_hub
 
-VII.  STATIC MEDIATOR — CRTP (C++11+)
-      -------------------------------
-      i.    static_colleague
-      ii.   static_mediator
+7.  STATIC MEDIATOR - CRTP (C++11+)
+    -------------------------------
+    1.  static_colleague
+    2.  static_mediator
 
-VIII. DISPATCH POLICIES
-      -----------------
-      i.    broadcast_policy
-      ii.   targeted_policy
-      iii.  filtered_policy
+8.  DISPATCH POLICIES
+    -----------------
+    1.  broadcast_policy
+    2.  targeted_policy
+    3.  filtered_policy
 
-IX.   CONVENIENCE FACTORIES (C++14+)
-      ------------------------------
-      i.    make_event_bus
-      ii.   make_signal_hub
+9.  CONVENIENCE FACTORIES (C++14+)
+    ------------------------------
+    1.  make_event_bus
+    2.  make_signal_hub
 
-X.    CONCEPT-CONSTRAINED INTERFACES (C++20+)
-      ---------------------------------------
-      i.    mediator_for (concept)
-      ii.   colleague_of (concept)
-      iii.  mediator_handler_for (concept)
+10. CONCEPT-CONSTRAINED INTERFACES (C++20+)
+    ---------------------------------------
+    1.  mediator_for (concept)
+    2.  colleague_of (concept)
+    3.  mediator_handler_for (concept)
 */
 
-#ifndef DJINTERP_PARADIGM_MEDIATOR_MEDIATOR_HPP
-#define DJINTERP_PARADIGM_MEDIATOR_MEDIATOR_HPP 1
+#ifndef DJINTERP_PARADIGM_MEDIATOR_HPP
+#define DJINTERP_PARADIGM_MEDIATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -116,35 +126,35 @@ X.    CONCEPT-CONSTRAINED INTERFACES (C++20+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t, std::nullptr_t
+#include <functional>   // std::function
+#include <type_traits>  // std::enable_if, std::true_type
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/type_traits.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../../meta/type_traits.hpp"  // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the event bus payload
+#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the event bus
+                                               // payload
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <algorithm>
-    #include <memory>
-    #include <string>
-    #include <utility>
+    #include <algorithm>  // std::remove_if
+    #include <memory>     // std::unique_ptr
+    #include <string>     // std::string
+    #include <utility>    // std::move, std::forward
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <optional>
-    #include <string_view>
-    #include <variant>
+    #include <string_view>  // std::string_view
+    #include <variant>      // std::variant, std::visit, std::get_if
 #endif
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          I.    CONFIGURATION & FEATURE GATES                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  CONFIGURATION & FEATURE GATES
+//==============================================================================
 
 // D_MEDIATOR_HAS_IF_CONSTEXPR
 //   macro: 1 if if-constexpr is available (C++17+).
@@ -191,9 +201,9 @@ NS_DJINTERP
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///            II.   MEDIATOR TRAITS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  MEDIATOR TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -312,9 +322,9 @@ struct mediator_capability
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          III.  CLASSIC MEDIATOR (C++11+)                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  CLASSIC MEDIATOR (C++11+)
+//==============================================================================
 
 // The classic mediator uses virtual dispatch. Colleagues hold a pointer
 // to mediator_base and call send(); the mediator's receive() routes
@@ -493,9 +503,9 @@ private:
 using concrete_mediator = DConcreteMediator;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///           IV.   EVENT BUS (C++11+, via re_std::any)                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  EVENT BUS (C++11+, via re_std::any)
+//==============================================================================
 
 // The event bus is a type-indexed publish/subscribe mediator. Handlers
 // register for a specific event type Event; when publish<Event>(e)
@@ -732,9 +742,9 @@ private:
 using event_bus = DEventBus;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          V.    VARIANT EVENT BUS (C++17+)                               ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  VARIANT EVENT BUS (C++17+)
+//==============================================================================
 
 #if D_MEDIATOR_HAS_VARIANT
 
@@ -875,9 +885,9 @@ using variant_event_bus = DVariantEventBus<Events...>;
 #endif  // D_MEDIATOR_HAS_VARIANT
 
 
-///////////////////////////////////////////////////////////////////////////////
-///           VI.   SIGNAL HUB (C++11+)                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 6.  SIGNAL HUB (C++11+)
+//==============================================================================
 
 // The signal hub is a named-channel multicast mediator. Participants
 // connect callables to named signals; emitting a signal invokes all
@@ -1123,9 +1133,9 @@ private:
 using signal_hub = DSignalHub;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///        VII.  STATIC MEDIATOR — CRTP (C++11+)                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 7.  STATIC MEDIATOR - CRTP (C++11+)
+//==============================================================================
 
 // The static mediator uses CRTP and variadic templates to build a
 // mediator whose colleague set is fixed at compile time. Zero virtual
@@ -1230,7 +1240,9 @@ public:
     // get_colleague
     //   function: retrieves a colleague pointer by index.
     template<std::size_t Index>
-    auto get_colleague() const -> typename std::tuple_element<Index, std::tuple<Colleagues*...>>::type
+    auto get_colleague() const
+        -> typename std::tuple_element<Index,
+                                       std::tuple<Colleagues*...>>::type
     {
         return std::get<Index>(m_colleagues);
     }
@@ -1297,9 +1309,9 @@ template<typename Derived,
 using static_mediator = DStaticMediator<Derived, Colleagues...>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          VIII. DISPATCH POLICIES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 8.  DISPATCH POLICIES
+//==============================================================================
 
 // Dispatch policies control how a mediator routes events. They are
 // stateless structs with a single static dispatch() method that
@@ -1390,16 +1402,17 @@ struct DFilteredPolicy
 using filtered_policy = DFilteredPolicy;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///         IX.   CONVENIENCE FACTORIES (C++14+)                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 9.  CONVENIENCE FACTORIES (C++14+)
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // make_event_bus
 //   function: creates an event_bus.
 inline
-DEventBus make_event_bus()
+DEventBus
+make_event_bus()
 {
     return DEventBus{};
 }
@@ -1407,7 +1420,8 @@ DEventBus make_event_bus()
 // make_signal_hub
 //   function: creates a signal_hub.
 inline
-DSignalHub make_signal_hub()
+DSignalHub
+make_signal_hub()
 {
     return DSignalHub{};
 }
@@ -1418,7 +1432,8 @@ DSignalHub make_signal_hub()
 template<typename Event,
          typename... Fns>
 inline
-std::vector<DSubscriptionId> subscribe_many(
+std::vector<DSubscriptionId>
+subscribe_many(
     DEventBus& _bus,
     Fns&&...   _fns
 )
@@ -1440,7 +1455,8 @@ std::vector<DSubscriptionId> subscribe_many(
 // unsubscribe_all
 //   function: unsubscribes a batch of tokens from an event bus.
 inline
-void unsubscribe_all(
+void
+unsubscribe_all(
     DEventBus&                          _bus,
     const std::vector<DSubscriptionId>& _tokens
 )
@@ -1456,9 +1472,9 @@ void unsubscribe_all(
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///        X.    CONCEPT-CONSTRAINED INTERFACES (C++20+)                   ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 10.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
+//==============================================================================
 
 #if D_MEDIATOR_HAS_CONCEPTS
 
@@ -1496,7 +1512,8 @@ concept mediator_handler_for = std::invocable<Fn, const Event&>;
 template<typename Event,
          mediator_handler_for<Event> Fn>
 inline
-DSubscriptionId constrained_subscribe(
+DSubscriptionId
+constrained_subscribe(
     DEventBus& _bus,
     Fn         _fn
 )
@@ -1529,4 +1546,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_MEDIATOR_MEDIATOR_HPP
+#endif  // DJINTERP_PARADIGM_MEDIATOR_HPP

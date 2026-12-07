@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                        pattern_tests_match_result.cpp
 *
+*   The match result (section 3): DPatternMatchResult carries the matched
+* flag, a status code, and the capture map. Covers its three constructors
+* (default, success, failure) and the explicit bool conversion.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_match_result.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : pattern_tests_match_result.cpp
-//   The match result (section III): DPatternMatchResult carries the matched
-// flag, a status code, and the capture map. Covers its three constructors
-// (default, success, failure) and the explicit bool conversion.
 
 // std
 #include <string>

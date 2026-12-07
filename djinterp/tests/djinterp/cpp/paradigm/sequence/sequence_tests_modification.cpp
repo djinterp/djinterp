@@ -1,26 +1,26 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                       sequence_tests_modification.cpp
 *
+*   Modification: push_back in both overloads, append, clear, reserve and
+* resize.
+*
+*   Two cases carry the weight here. The push_back(_Type&&) overload is proved
+* to MOVE rather than copy by inspecting the source object (the shared probe
+* fixture records having been moved from), not the stored element - the
+* underlying vector is free to shuffle stored elements around during
+* reallocation, so only the source is a reliable witness. And append() is
+* exercised against ITSELF: inserting from a range that aliases the container's
+* own storage is undefined, and in practice the reallocating insert
+* move-constructs the existing elements into the new buffer before copying the
+* source range, so a move-enabled element type reads back empty in the appended
+* half unless the operation guards for self-append (see the suite header).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_modification.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_modification.cpp
-//   Modification: push_back in both overloads, append, clear, reserve and
-// resize.
-//
-//   Two cases carry the weight here. The push_back(_Type&&) overload is proved
-// to MOVE rather than copy by inspecting the source object (the shared probe
-// fixture records having been moved from), not the stored element - the
-// underlying vector is free to shuffle stored elements around during
-// reallocation, so only the source is a reliable witness. And append() is
-// exercised against ITSELF: inserting from a range that aliases the container's
-// own storage is undefined, and in practice the reallocating insert
-// move-constructs the existing elements into the new buffer before copying the
-// source range, so a move-enabled element type reads back empty in the appended
-// half unless the operation guards for self-append (see the suite header).
 
 // std
 #include <cstddef>

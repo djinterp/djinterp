@@ -1,51 +1,59 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                             match.hpp
 *
-*   Ordered first-match dispatch over patterns.  Where pattern.hpp gives a
-* single four-faced view of one input and filter.hpp gives predicate-based
-* selection over a collection, match.hpp is the layer between them: an
-* ordered list of (pattern -> handler) clauses evaluated first-match-wins,
-* producing an output.  It is the value-level analogue of a `switch` whose
-* labels are patterns and whose arms receive the captures the matching
-* pattern bound.
-*
-*   FIRST-MATCH-WINS IS ORDERED CHOICE.  Clauses are tried in registration
-* order and the first whose pattern matches (and whose guard, if any, holds)
-* commits - the same total-order-makes-a-nondeterministic-combine-
-* deterministic device as the parser's PEG ordered choice (or_) and as
-* sequential override at execution time.  Registration order therefore *is*
-* the clause precedence.
-*
-*   TWO PATHS (mirroring DParserExpr/parser and filter's typed/erased
-* forms):
+* Ordered first-match dispatch over patterns.
+*   Where pattern.hpp gives a single four-faced view of one input and filter.hpp
+* gives predicate-based selection over a collection, match.hpp is the layer
+* between them: an ordered list of (pattern -> handler) clauses evaluated
+* first-match-wins, producing an output. It is the value-level analogue of a
+* `switch` whose labels are patterns and whose arms receive the captures the
+* matching pattern bound.
+*   First-match-wins is ordered choice. Clauses are tried in registration order
+* and the first whose pattern matches (and whose guard, if any, holds) commits -
+* the same total-order-makes-a-nondeterministic-combine-deterministic device as
+* the parser's PEG ordered choice (or_) and as sequential override at execution
+* time. Registration order therefore *is* the clause precedence.
+*   Two paths, mirroring DParserExpr/parser and filter's typed and erased forms:
 *     - match_clause<Pattern, Handler>  - a static, zero-erasure clause;
 *           composes and inspects without indirection.
 *     - matcher<Input, Output>          - a runtime, std::function-erased
-*           accumulation of clauses: the dispatch table.  Uniform Output
+*           accumulation of clauses: the dispatch table. Uniform Output
 *           across arms, like a match expression.
-*
-*   HANDLERS.  A handler is invoked with the input and (optionally) the
-* capture map the pattern produced - whichever of
+*   Handlers. A handler is invoked with the input and (optionally) the capture
+* map the pattern produced - whichever of
 *     handler(const input&, const captures&)
 *     handler(const input&)
-* is well-formed, preferring the capture-aware form.  Capture-oblivious
-* clauses skip extraction entirely.  A handler's result must be convertible
-* to the matcher's Output.
-*
-*   OUTCOMES.  apply() yields maybe<Output> (nothing == no clause matched);
+* is well-formed, preferring the capture-aware form. Capture-oblivious clauses
+* skip extraction entirely. A handler's result must be convertible to the
+* matcher's Output.
+*   Outcomes. apply() yields maybe<Output> (nothing == no clause matched);
 * apply_result() yields result<Output, match_status> (err == no match) for
-* callers that want a typed reason.  A void-returning (side-effecting)
-* matcher uses a unit Output type, per result.hpp's convention.
-*
-*   NOT HERE.  Mapping a matcher across a collection is a filter/range
-* concern; only the thin apply_range() bridge lives here.  Option-set-driven
+* callers that want a typed reason. A void-returning (side-effecting) matcher
+* uses a unit Output type, per result.hpp's convention.
+*   Not here. Mapping a matcher across a collection is a filter/range concern;
+* only the thin apply_range() bridge lives here. Option-set-driven
 * configuration is layered on separately.
+*
+* HOW TO USE
+* ----------
+*   Include it, build a matcher<Input, Output>, add its clauses in precedence
+* order, then apply() an input for a maybe<Output>, or apply_result() for a
+* result that says why nothing matched; match_clause gives the same without
+* erasure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -71,8 +79,8 @@ TABLE OF CONTENTS
     --------------
 */
 
-#ifndef DJINTERP_PARADIGM_MATCH_MATCH_HPP
-#define DJINTERP_PARADIGM_MATCH_MATCH_HPP 1
+#ifndef DJINTERP_PARADIGM_MATCH_HPP
+#define DJINTERP_PARADIGM_MATCH_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -81,17 +89,17 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <type_traits>  // std::enable_if, std::decay
+#include <utility>      // std::move, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
-#include "../../functional/maybe.hpp"
-#include "../../functional/result.hpp"
-#include "../pattern/pattern.hpp"
+#include "../../functional/maybe.hpp"   // maybe, nothing
+#include "../../functional/result.hpp"  // result, ok, err
+#include "../pattern/pattern.hpp"       // the patterns a clause tests
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
 
@@ -804,7 +812,8 @@ using matcher = DMatcher<Input, Output>;
 template<typename Input,
          typename Output>
 D_NODISCARD
-DMatcher<Input, Output> make_matcher()
+DMatcher<Input, Output>
+make_matcher()
 {
     return DMatcher<Input, Output>();
 }
@@ -823,7 +832,8 @@ DMatcher<Input, Output> make_matcher()
 template<typename Matcher,
          typename Iterator>
 D_NODISCARD
-std::vector<typename Matcher::output_type> apply_range(
+std::vector<typename Matcher::output_type>
+apply_range(
     const Matcher& _matcher,
     Iterator       _first,
     Iterator       _last
@@ -944,4 +954,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_MATCH_MATCH_HPP
+#endif  // DJINTERP_PARADIGM_MATCH_HPP

@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                          sequence_tests_iteration.cpp
 *
+*   Iteration: begin / end in both forms, plus cbegin / cend. The iterators are
+* the underlying vector's, so the point of these tests is that the sequence
+* exposes them correctly - that the const overloads really are const, that
+* range-based for works (it needs begin/end found on the type), that writing
+* through a mutable iterator reaches the stored elements, and that the standard
+* algorithms accept them.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_iteration.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_iteration.cpp
-//   Iteration: begin / end in both forms, plus cbegin / cend. The iterators are
-// the underlying vector's, so the point of these tests is that the sequence
-// exposes them correctly - that the const overloads really are const, that
-// range-based for works (it needs begin/end found on the type), that writing
-// through a mutable iterator reaches the stored elements, and that the standard
-// algorithms accept them.
 
 // std
 #include <algorithm>

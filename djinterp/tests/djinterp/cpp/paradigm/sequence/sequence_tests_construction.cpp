@@ -1,27 +1,27 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                       sequence_tests_construction.cpp
 *
+*   Construction. The interesting part of this section is not any individual
+* overload but the RESOLUTION BETWEEN them: sequence offers a variadic ctor, an
+* iterator-pair ctor, a pointer+count ctor and a count+fill ctor, several of
+* which are two-parameter templates and therefore compete for the same calls.
+*
+*   The two-argument cases below are the ones that matter. With the iterator-
+* pair overload constrained to genuine iterators (see the suite header's build
+* note), a two-argument call of matching element type is variadic construction:
+*     sequence<int>(1, 2)             -> {1, 2}      (two elements)
+*     sequence<int>(size_type(3), 5)  -> {5, 5, 5}   (count + fill)
+* Count+fill for an arithmetic element type therefore needs its count spelled
+* as size_type; that is the unavoidable cost of offering a variadic ctor at all,
+* and it is what the module's own documented usage - sequence<int>(1,2,3,4,5) -
+* asks for.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_construction.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_construction.cpp
-//   Construction. The interesting part of this section is not any individual
-// overload but the RESOLUTION BETWEEN them: sequence offers a variadic ctor, an
-// iterator-pair ctor, a pointer+count ctor and a count+fill ctor, several of
-// which are two-parameter templates and therefore compete for the same calls.
-//
-//   The two-argument cases below are the ones that matter. With the iterator-
-// pair overload constrained to genuine iterators (see the suite header's build
-// note), a two-argument call of matching element type is variadic construction:
-//     sequence<int>(1, 2)             -> {1, 2}      (two elements)
-//     sequence<int>(size_type(3), 5)  -> {5, 5, 5}   (count + fill)
-// Count+fill for an arithmetic element type therefore needs its count spelled
-// as size_type; that is the unavoidable cost of offering a variadic ctor at all,
-// and it is what the module's own documented usage - sequence<int>(1,2,3,4,5) -
-// asks for.
 
 // std
 #include <cstddef>

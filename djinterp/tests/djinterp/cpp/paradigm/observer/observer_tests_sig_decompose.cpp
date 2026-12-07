@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                      observer_tests_sig_decompose.cpp
 *
+*   Signature decomposition (section 1): sig_decompose<R(Args...)> exposes the
+* return type, the corresponding function-pointer type, and the arity. Verified
+* across void and non-void returns and zero-, one-, and multi-argument shapes.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_sig_decompose.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_sig_decompose.cpp
-//   Signature decomposition (section 1): sig_decompose<R(Args...)> exposes the
-// return type, the corresponding function-pointer type, and the arity. Verified
-// across void and non-void returns and zero-, one-, and multi-argument shapes.
 
 // std
 #include <cstddef>

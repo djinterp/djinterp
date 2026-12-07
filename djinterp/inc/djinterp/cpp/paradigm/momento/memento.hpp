@@ -1,24 +1,21 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                           memento.hpp
 *
-* Memento Pattern Module:
-*   Provides a comprehensive, container-agnostic, version-portable foundation
-* for the memento pattern. Supports multiple snapshot strategies, undo/redo
-* history management, and compile-time capability detection - all without
-* coupling to any specific data structure.
-*
-*   DESIGN:
-*   The module is organized in three layers:
-*     1. TRAITS - SFINAE-based detection of memento-related capabilities
+* The memento pattern: snapshots, and undo and redo over them.
+*   A comprehensive, container-agnostic, version-portable foundation for the
+* memento pattern. It supports multiple snapshot strategies, undo/redo history
+* management, and compile-time capability detection - all without coupling to
+* any specific data structure.
+*   Design. The module is organized in three layers:
+*     1. traits - SFINAE-based detection of memento-related capabilities
 *        (save/restore, clone, serialize, diff) on arbitrary types.
-*     2. CORE - abstract and CRTP base classes that define the memento
+*     2. core - abstract and CRTP base classes that define the memento
 *        protocol: originator (state owner), memento (snapshot), and
 *        caretaker (history manager).
-*     3. POLICIES - pluggable snapshot strategies (deep copy, serialized,
+*     3. policies - pluggable snapshot strategies (deep copy, serialized,
 *        delta/diff, external) and history policies (unlimited, bounded,
 *        coalescing) that compose with the core via template parameters.
-*
-*   PORTABILITY:
+*   Portability:
 *   - C++11  : core memento protocol, snapshot strategies, history stack,
 *              SFINAE capability traits, caretaker, type-erased memento
 *              (via re_std::any - RTTI-free, constexpr-capable)
@@ -28,79 +25,83 @@
 *   - C++20  : concept-constrained originator/memento/caretaker,
 *              std::span for external buffer snapshots
 *
+* HOW TO USE
+* ----------
+*   Include it, give the type whose state is kept an originator face (save and
+* restore), choose a snapshot strategy and a history policy, and let a
+* caretaker hold the history: it saves, undoes and redoes.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONFIGURATION & FEATURE GATES
-      -----------------------------
-      i.    D_MEMENTO_HAS_OPTIONAL
-      ii.   D_MEMENTO_HAS_CONCEPTS
-      iii.  D_MEMENTO_HAS_SPAN
-      iv.   D_MEMENTO_DEFAULT_HISTORY_CAPACITY
+1.  CONFIGURATION & FEATURE GATES
+    -----------------------------
+    1.  D_MEMENTO_HAS_OPTIONAL
+    2.  D_MEMENTO_HAS_CONCEPTS
+    3.  D_MEMENTO_HAS_SPAN
+    4.  D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 
-II.   CAPABILITY TRAITS
-      -----------------
-      i.    has_save_state_method
-      ii.   has_restore_state_method
-      iii.  has_clone_method
-      iv.   has_serialize_method
-      v.    has_deserialize_method
-      vi.   has_diff_method
-      vii.  has_apply_diff_method
-      viii. has_equality_operator
-      ix.   is_memento_capable
-      x.    is_serializable_memento_capable
-      xi.   is_diff_memento_capable
-      xii.  memento_capability (aggregate)
+2.  CAPABILITY TRAITS
+    -----------------
+    1.  Individual method detection
+    2.  Public trait accessors
 
-III.  SNAPSHOT STRATEGIES (POLICIES)
-      ------------------------------
-      i.    deep_copy_snapshot
-      ii.   clone_snapshot
-      iii.  serialized_snapshot
-      iv.   delta_snapshot (internal: delta_record)
-      v.    external_snapshot
+3.  SNAPSHOT STRATEGIES (POLICIES)
+    ------------------------------
+    1.  deep_copy_snapshot
+    2.  clone_snapshot
+    3.  serialized_snapshot
+    4.  delta_snapshot
+    5.  external_snapshot
 
-IV.   HISTORY POLICIES
-      ----------------
-      i.    unlimited_history
-      ii.   bounded_history
-      iii.  coalescing_history
+4.  HISTORY POLICIES
+    ----------------
+    1.  unlimited_history
+    2.  bounded_history
+    3.  coalescing_history
 
-V.    MEMENTO CORE
-      ------------
-      i.    memento (snapshot wrapper)
-      ii.   memento_metadata
-      iii.  memento_originator (CRTP)
-      iv.   memento_caretaker
+5.  MEMENTO CORE
+    ------------
+    1.  memento_metadata
+    2.  memento
+    3.  memento_originator (CRTP)
+    4.  memento_caretaker
 
-VI.   UNDO / REDO STACK
-      -----------------
-      i.    undo_redo_stack
+6.  UNDO / REDO STACK
+    -----------------
+    1.  undo_redo_stack
 
-VII.  TYPE-ERASED MEMENTO (C++11+, via re_std::any)
-      --------------------------------------------
-      i.    any_memento
-      ii.   any_memento_caretaker
+7.  TYPE-ERASED MEMENTO (C++11+, via re_std::any)
+    ---------------------------------------------
+    1.  any_memento
+    2.  any_memento_caretaker
 
-VIII. CONVENIENCE FACTORIES (C++14+)
-      ------------------------------
-      i.    make_memento
-      ii.   make_caretaker
+8.  CONVENIENCE FACTORIES (C++14+)
+    ------------------------------
+    1.  make_memento
+    2.  make_caretaker
 
-IX.   CONCEPT-CONSTRAINED INTERFACES (C++20+)
-      ---------------------------------------
-      i.    memento_source (concept)
-      ii.   memento_target (concept)
-      iii.  snapshot_strategy (concept)
-      iv.   history_policy (concept)
+9.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
+    ---------------------------------------
+    1.  memento_source (concept)
+    2.  memento_target (concept)
+    3.  snapshot_strategy (concept)
+    4.  history_policy (concept)
 */
 
 #ifndef DJINTERP_PARADIGM_MOMENTO_MEMENTO_HPP
@@ -113,42 +114,40 @@ IX.   CONCEPT-CONSTRAINED INTERFACES (C++20+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::enable_if, std::decay
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
-#include "../../meta/type_traits.hpp"
+#include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // include
-                                           // "../../../../re_std/any/any.hpp"
+#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the
+                                               // type-erased memento
 
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <chrono>
-    #include <functional>
-    #include <memory>
-    #include <utility>
+    #include <functional>  // std::reference_wrapper, std::cref
+    #include <utility>     // std::move, std::forward
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <optional>
-    #include <string_view>
+    #include <optional>     // std::optional, std::nullopt
+    #include <string_view>  // std::string_view
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
-    #include <concepts>
-    #include <span>
+    #include <concepts>  // std::convertible_to
+    #include <span>      // std::span
 #endif
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          I.    CONFIGURATION & FEATURE GATES                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  CONFIGURATION & FEATURE GATES
+//==============================================================================
 
 // D_MEMENTO_HAS_OPTIONAL
 //   macro: 1 if std::optional is available (C++17+).
@@ -184,15 +183,14 @@ IX.   CONCEPT-CONSTRAINED INTERFACES (C++20+)
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   CAPABILITY TRAITS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  CAPABILITY TRAITS
+//==============================================================================
 
 NS_INTERNAL
 
-    // =====================================================================
-    // Individual method detection
-    // =====================================================================
+    // 2.1    Individual method detection
+    //--------------------------------------------------------------------------
 
     // has_save_state_method
     //   trait: detects Type::save_state() returning a snapshot object.
@@ -308,9 +306,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// =========================================================================
-// Public trait accessors
-// =========================================================================
+// 2.2    Public trait accessors
+//------------------------------------------------------------------------------
 
 // is_memento_capable
 //   trait: true if Type has both save_state() and restore_state().
@@ -418,9 +415,9 @@ template<typename Type>
 using memento_capability = DMementoCapability<Type>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///          III.  SNAPSHOT STRATEGIES (POLICIES)                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  SNAPSHOT STRATEGIES (POLICIES)
+//==============================================================================
 
 // Each snapshot strategy is a stateless policy class with two static
 // methods:
@@ -429,9 +426,8 @@ using memento_capability = DMementoCapability<Type>;
 //
 // The caretaker and undo_redo_stack are parameterized on these policies.
 
-// =========================================================================
-// deep_copy_snapshot
-// =========================================================================
+// 3.1    deep_copy_snapshot
+//------------------------------------------------------------------------------
 
 // DDeepCopySnapshot
 //   policy: captures state by copy construction and restores by copy
@@ -469,9 +465,8 @@ struct DDeepCopySnapshot
 using deep_copy_snapshot = DDeepCopySnapshot;
 
 
-// =========================================================================
-// clone_snapshot
-// =========================================================================
+// 3.2    clone_snapshot
+//------------------------------------------------------------------------------
 
 // DCloneSnapshot
 //   policy: captures state via State::clone() and restores by copy
@@ -508,9 +503,8 @@ struct DCloneSnapshot
 using clone_snapshot = DCloneSnapshot;
 
 
-// =========================================================================
-// serialized_snapshot
-// =========================================================================
+// 3.3    serialized_snapshot
+//------------------------------------------------------------------------------
 
 // DSerializedSnapshot
 //   policy: captures state via State::serialize() and restores via
@@ -549,9 +543,8 @@ struct DSerializedSnapshot
 using serialized_snapshot = DSerializedSnapshot;
 
 
-// =========================================================================
-// delta_snapshot
-// =========================================================================
+// 3.4    delta_snapshot
+//------------------------------------------------------------------------------
 
 NS_INTERNAL
 
@@ -661,9 +654,8 @@ struct DDeltaSnapshot
 using delta_snapshot = DDeltaSnapshot;
 
 
-// =========================================================================
-// external_snapshot
-// =========================================================================
+// 3.5    external_snapshot
+//------------------------------------------------------------------------------
 
 // DExternalSnapshot
 //   policy: delegates capture and restore to user-supplied callables.
@@ -715,10 +707,12 @@ using external_snapshot = DExternalSnapshot<CaptureCallable, RestoreCallable>;
     template<typename CaptureFn,
              typename RestoreFn>
     D_CONSTEXPR_INLINE
-    auto make_external_snapshot(
+    auto
+    make_external_snapshot(
         CaptureFn&& _capture,
         RestoreFn&& _restore
-    ) -> DExternalSnapshot<typename std::decay<CaptureFn>::type, typename std::decay<RestoreFn>::type>
+    ) -> DExternalSnapshot<typename std::decay<CaptureFn>::type,
+                           typename std::decay<RestoreFn>::type>
     {
         return { std::forward<CaptureFn>(_capture),
                  std::forward<RestoreFn>(_restore) };
@@ -727,9 +721,9 @@ using external_snapshot = DExternalSnapshot<CaptureCallable, RestoreCallable>;
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///              IV.   HISTORY POLICIES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  HISTORY POLICIES
+//==============================================================================
 
 // History policies control how the caretaker manages its stack of
 // mementos. Each policy provides:
@@ -838,13 +832,12 @@ struct DCoalescingHistory
 using coalescing_history = DCoalescingHistory;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///               V.    MEMENTO CORE                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  MEMENTO CORE
+//==============================================================================
 
-// =========================================================================
-// memento_metadata
-// =========================================================================
+// 5.1    memento_metadata
+//------------------------------------------------------------------------------
 
 // DMementoMetadata
 //   struct: optional metadata attached to each snapshot. Stores a
@@ -888,9 +881,8 @@ struct DMementoMetadata
 using memento_metadata = DMementoMetadata;
 
 
-// =========================================================================
-// memento
-// =========================================================================
+// 5.2    memento
+//------------------------------------------------------------------------------
 
 // DMemento
 //   struct: a single snapshot entry pairing captured state with metadata.
@@ -921,9 +913,8 @@ template<typename Snapshot>
 using memento = DMemento<Snapshot>;
 
 
-// =========================================================================
-// memento_originator (CRTP)
-// =========================================================================
+// 5.3    memento_originator (CRTP)
+//------------------------------------------------------------------------------
 
 // DMementoOriginator
 //   class: CRTP base that injects save/restore protocol into a state-
@@ -1029,9 +1020,8 @@ template<typename Derived,
 using memento_originator = DMementoOriginator<Derived, SnapshotPolicy>;
 
 
-// =========================================================================
-// memento_caretaker
-// =========================================================================
+// 5.4    memento_caretaker
+//------------------------------------------------------------------------------
 
 // DMementoCaretaker
 //   class: manages a history of mementos for a single originator.
@@ -1182,9 +1172,9 @@ template<typename Snapshot,
 using memento_caretaker = DMementoCaretaker<Snapshot, HistoryPolicy>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///            VI.   UNDO / REDO STACK                                      ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 6.  UNDO / REDO STACK
+//==============================================================================
 
 // DUndoRedoStack
 //   class: manages a dual-stack undo/redo history for an originator.
@@ -1401,9 +1391,9 @@ template<typename State,
 using undo_redo_stack = DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///         VII.  TYPE-ERASED MEMENTO (C++11+, via re_std::any)             ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 7.  TYPE-ERASED MEMENTO (C++11+, via re_std::any)
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1729,9 +1719,9 @@ using any_memento_caretaker = DAnyMementoCaretaker<HistoryPolicy>;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///        VIII. CONVENIENCE FACTORIES (C++14+)                             ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 8.  CONVENIENCE FACTORIES (C++14+)
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -1795,9 +1785,9 @@ make_undo_redo()
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///       IX.   CONCEPT-CONSTRAINED INTERFACES (C++20+)                    ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 9.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
+//==============================================================================
 
 #if D_MEMENTO_HAS_CONCEPTS
 

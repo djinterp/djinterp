@@ -1,20 +1,20 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            adapter_tests_concepts.cpp
 *
+*   The C++20 concept surface (section 11): adaptable_to (value + structural
+* adaptability), adapter_for (the adaptee()/size() surface), function_adaptable
+* (invocability), and the constrained_adapt factory.
+*
+*   The whole TU is gated on D_ADAPTER_HAS_CONCEPTS so it degrades to no-op
+* predicates below C++20.  constrained_adapt returns a by_reference adapter,
+* so its runtime path is additionally gated on D_ADAPTER_BYREF_FIXED (BUG 1).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_concepts.cpp
-//   The C++20 concept surface (section XI): adaptable_to (value + structural
-// adaptability), adapter_for (the adaptee()/size() surface), function_adaptable
-// (invocability), and the constrained_adapt factory.
-//
-//   The whole TU is gated on D_ADAPTER_HAS_CONCEPTS so it degrades to no-op
-// predicates below C++20.  constrained_adapt returns a by_reference adapter,
-// so its runtime path is additionally gated on D_ADAPTER_BYREF_FIXED (BUG 1).
 
 // std
 #include <string>

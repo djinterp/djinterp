@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            adapter_tests_function.cpp
 *
+*   The function-adapter layer (section 8): function_adapter (both the
+* transforming primary template and the void-transform passthrough
+* specialization), result_adapter, argument_adapter (per-position transforms,
+* C++14+), and compose_adapter — each in its const and non-const operator()
+* forms.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_function.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_function.cpp
-//   The function-adapter layer (section VIII): function_adapter (both the
-// transforming primary template and the void-transform passthrough
-// specialization), result_adapter, argument_adapter (per-position transforms,
-// C++14+), and compose_adapter — each in its const and non-const operator()
-// forms.
 
 // std
 #include <cstddef>

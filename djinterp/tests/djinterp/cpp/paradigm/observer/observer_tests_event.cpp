@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                              observer_tests_event.cpp
 *
+*   Tier 1, event (section 4): a fixed-capacity inline array of callables keyed
+* by slot id. Covers construction, connect (ascending ids, no_slot when full),
+* disconnect and first-null reuse, disconnect_all, the occupancy predicates,
+* notify ordering, direct at() access, compact defragmentation, operator(), a
+* std::function override, and multi-argument forwarding.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_event.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_event.cpp
-//   Tier 1, event (section 4): a fixed-capacity inline array of callables keyed
-// by slot id. Covers construction, connect (ascending ids, no_slot when full),
-// disconnect and first-null reuse, disconnect_all, the occupancy predicates,
-// notify ordering, direct at() access, compact defragmentation, operator(), a
-// std::function override, and multi-argument forwarding.
 
 // std
 #include <cstddef>

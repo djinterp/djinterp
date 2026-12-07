@@ -1,37 +1,37 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                              visitor_tests_static.cpp
 *
+*   Section IV: the static visitor.  CRTP, and no vtable anywhere.
+*
+*   The two runtime strategies pay for their flexibility with an indirect call and
+* (in both cases, once the classic form's cross-cast is spelled correctly) an RTTI
+* lookup per dispatch.  The static visitor pays neither: the derived visitor's
+* type is a template parameter, so `static_cast<_Derived*>(this)->visit(_element)`
+* resolves at compile time and the whole hierarchy can be devirtualized away.
+* tests_static_visitor_has_no_vtable pins that directly - if a static visitor were
+* ever polymorphic, the strategy would have lost the only thing it is chosen for.
+*
+*   The consequence is that "the visitor does not handle this element" is no longer
+* a runtime outcome at all.  There is no default to return and no exception to
+* throw: the call simply does not compile.  That makes visit_result the load-
+* bearing piece of the section - it is the SFINAE-friendly detector that decides
+* whether apply() even exists for a given visitor/element pair, and
+* tests_visit_result_is_sfinae_friendly checks it reports absence as a missing
+* ::type rather than a hard error.  A detector that hard-errored would take the
+* whole overload set down with it.
+*
+*   The other thing worth pinning is apply()'s three overloads.  They differ only
+* in constness - of the element, and of the visitor - and the fixtures return
+* four DIFFERENT strings precisely so a mis-selection is visible.  A visitor whose
+* overloads all returned the same thing would pass a dispatch test while apply()
+* picked the wrong one every single time.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_static.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : visitor_tests_static.cpp
-//   Section IV: the static visitor.  CRTP, and no vtable anywhere.
-//
-//   The two runtime strategies pay for their flexibility with an indirect call and
-// (in both cases, once the classic form's cross-cast is spelled correctly) an RTTI
-// lookup per dispatch.  The static visitor pays neither: the derived visitor's
-// type is a template parameter, so `static_cast<_Derived*>(this)->visit(_element)`
-// resolves at compile time and the whole hierarchy can be devirtualized away.
-// tests_static_visitor_has_no_vtable pins that directly - if a static visitor were
-// ever polymorphic, the strategy would have lost the only thing it is chosen for.
-//
-//   The consequence is that "the visitor does not handle this element" is no longer
-// a runtime outcome at all.  There is no default to return and no exception to
-// throw: the call simply does not compile.  That makes visit_result the load-
-// bearing piece of the section - it is the SFINAE-friendly detector that decides
-// whether apply() even exists for a given visitor/element pair, and
-// tests_visit_result_is_sfinae_friendly checks it reports absence as a missing
-// ::type rather than a hard error.  A detector that hard-errored would take the
-// whole overload set down with it.
-//
-//   The other thing worth pinning is apply()'s three overloads.  They differ only
-// in constness - of the element, and of the visitor - and the fixtures return
-// four DIFFERENT strings precisely so a mis-selection is visible.  A visitor whose
-// overloads all returned the same thing would pass a dispatch test while apply()
-// picked the wrong one every single time.
 
 // std
 #include <string>

@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                pattern_tests_base.cpp
 *
+*   The CRTP base (section 4): the four public faces - match / operator()
+* (predicate), extract, render, rewrite - exercised through the shared
+* conforming DTagPattern fixture. The base forwards each face to the derived
+* do_* implementation after a deferred conformance check.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_base.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : pattern_tests_base.cpp
-//   The CRTP base (section IV): the four public faces - match / operator()
-// (predicate), extract, render, rewrite - exercised through the shared
-// conforming DTagPattern fixture. The base forwards each face to the derived
-// do_* implementation after a deferred conformance check.
 
 // std
 #include <string>

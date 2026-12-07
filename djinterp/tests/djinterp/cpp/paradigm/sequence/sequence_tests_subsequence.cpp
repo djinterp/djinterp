@@ -1,22 +1,22 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                        sequence_tests_subsequence.cpp
 *
+*   Subsequence extraction: sub, head and tail. All three return a NEW sequence
+* (head and tail are defined in terms of sub, which copies out of the source's
+* contiguous storage), so the source is never disturbed - that independence is
+* pinned explicitly below.
+*
+*   The boundary cases are the ones worth stating: a zero-length request is
+* legal anywhere in range, including at the very end (sub(size(), 0) forms a
+* one-past-the-end pointer, which is valid to compute and compare), and both
+* head(size()) and tail(size()) return the whole sequence.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_subsequence.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_subsequence.cpp
-//   Subsequence extraction: sub, head and tail. All three return a NEW sequence
-// (head and tail are defined in terms of sub, which copies out of the source's
-// contiguous storage), so the source is never disturbed - that independence is
-// pinned explicitly below.
-//
-//   The boundary cases are the ones worth stating: a zero-length request is
-// legal anywhere in range, including at the very end (sub(size(), 0) forms a
-// one-past-the-end pointer, which is valid to compute and compare), and both
-// head(size()) and tail(size()) return the whole sequence.
 
 // std
 #include <cstddef>

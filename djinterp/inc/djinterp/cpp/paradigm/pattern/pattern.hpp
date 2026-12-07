@@ -1,25 +1,24 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                           pattern.hpp
 *
-*   Type-agnostic pattern primitive.  A pattern is a four-faced view
-* of a structural specification:
+* A type-agnostic pattern primitive with four faces.
+*   A pattern is a four-faced view of a structural specification:
 *
 *     1. predicate face  - operator()(input)             -> bool
 *     2. extractor face  - extract(input)                -> DMatchResult
 *     3. renderer  face  - render(captures)              -> input
 *     4. rewrite   face  - rewrite(input, key, value)    -> input
 *
-*   The four faces are derived from the same compiled spec.  Because
-* the predicate face has the shape of a callable returning bool, a
-* conforming pattern composes directly with the predicate combinators
-* in functional/predicate.hpp (predicate_and, predicate_or,
-* predicate_not) and with any callable-consuming primitive in
-* functional/compose.hpp or functional/fn_builder.hpp.
-*
-*   This header defines the CRTP base from which all concrete patterns
-* derive, along with the capture map, the match result, and the three
-* generic combinators (pattern_and, pattern_or, pattern_not).
-*   A conforming derived pattern must provide:
+*   The four faces are derived from the same compiled spec. Because the
+* predicate face has the shape of a callable returning bool, a conforming
+* pattern composes directly with the predicate combinators in
+* functional/predicate.hpp (predicate_and, predicate_or, predicate_not) and with
+* any callable-consuming primitive in functional/compose.hpp or
+* functional/fn_builder.hpp.
+*   This header defines the CRTP base from which all concrete patterns derive,
+* along with the capture map, the match result, and the three generic
+* combinators (pattern_and, pattern_or, pattern_not). A conforming derived
+* pattern must provide:
 *     - `input_type`      typedef
 *     - `key_type`        typedef
 *     - `value_type`      typedef
@@ -29,14 +28,29 @@
 *     - `input_type    do_rewrite(const input_type&,
 *                                 const key_type&,
 *                                 const value_type&) const;`
-*   The base enforces its contract through SFINAE traits and
-* deferred static_asserts - no virtual dispatch, no tag types.
+* The base enforces its contract through SFINAE traits and deferred
+* static_asserts - no virtual dispatch, no tag types.
+*
+* HOW TO USE
+* ----------
+*   Include it, derive a pattern from the CRTP base and give it the four do_
+* hooks; then call it as a predicate, extract its captures, render captures
+* back to an input, or rewrite one capture; pattern_and, pattern_or and
+* pattern_not combine patterns.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
 *
 *
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -61,8 +75,8 @@ TABLE OF CONTENTS
     --------------
 */
 
-#ifndef DJINTERP_PARADIGM_PATTERN_PATTERN_HPP
-#define DJINTERP_PARADIGM_PATTERN_PATTERN_HPP 1
+#ifndef DJINTERP_PARADIGM_PATTERN_HPP
+#define DJINTERP_PARADIGM_PATTERN_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -71,12 +85,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same, std::decay
+#include <utility>      // std::move, std::forward
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
@@ -187,7 +201,8 @@ public:
     // find
     //   method: returns a pointer to the value bound to _key, or
     // nullptr if the key is absent.
-    D_NODISCARD const Value* find(
+    D_NODISCARD
+    const Value* find(
         const Key& _key
     ) const
     {
@@ -204,7 +219,8 @@ public:
 
     // find (mutable)
     //   method: mutable overload of find().
-    D_NODISCARD Value* find(
+    D_NODISCARD
+    Value* find(
         const Key& _key
     )
     {
@@ -221,7 +237,8 @@ public:
 
     // has
     //   method: returns true if _key is bound.
-    D_NODISCARD bool has(
+    D_NODISCARD
+    bool has(
         const Key& _key
     ) const
     {
@@ -331,7 +348,8 @@ public:
     //  storage access
     // -----------------------------------------------------------------
 
-    D_NODISCARD const storage_type& entries() const
+    D_NODISCARD
+    const storage_type& entries() const
     {
         return m_entries;
     }
@@ -518,12 +536,14 @@ protected:
 private:
     // self
     //   method: CRTP cast helper.
-    D_NODISCARD derived_type& self()
+    D_NODISCARD
+    derived_type& self()
     {
         return *static_cast<derived_type*>(this);
     }
 
-    D_NODISCARD const derived_type& self() const
+    D_NODISCARD
+    const derived_type& self() const
     {
         return *static_cast<const derived_type*>(this);
     }
@@ -755,14 +775,16 @@ public:
     {}
 
     // CRTP-required interface
-    D_NODISCARD bool do_match(
+    D_NODISCARD
+    bool do_match(
         const input_type& _in
     ) const
     {
         return ( m_a.do_match(_in) && m_b.do_match(_in) );
     }
 
-    D_NODISCARD match_result_type do_extract(
+    D_NODISCARD
+    match_result_type do_extract(
         const input_type& _in
     ) const
     {
@@ -786,14 +808,16 @@ public:
         return match_result_type(std::move(a.captures));
     }
 
-    D_NODISCARD input_type do_render(
+    D_NODISCARD
+    input_type do_render(
         const capture_map_type& _c
     ) const
     {
         return m_b.do_render(_c);
     }
 
-    D_NODISCARD input_type do_rewrite(
+    D_NODISCARD
+    input_type do_rewrite(
         const input_type& _in,
         const key_type&   _k,
         const value_type& _v
@@ -881,14 +905,16 @@ public:
           m_b(std::forward<BFwd>(_b))
     {}
 
-    D_NODISCARD bool do_match(
+    D_NODISCARD
+    bool do_match(
         const input_type& _in
     ) const
     {
         return ( m_a.do_match(_in) || m_b.do_match(_in) );
     }
 
-    D_NODISCARD match_result_type do_extract(
+    D_NODISCARD
+    match_result_type do_extract(
         const input_type& _in
     ) const
     {
@@ -902,14 +928,16 @@ public:
         return m_b.do_extract(_in);
     }
 
-    D_NODISCARD input_type do_render(
+    D_NODISCARD
+    input_type do_render(
         const capture_map_type& _c
     ) const
     {
         return m_a.do_render(_c);
     }
 
-    D_NODISCARD input_type do_rewrite(
+    D_NODISCARD
+    input_type do_rewrite(
         const input_type& _in,
         const key_type&   _k,
         const value_type& _v
@@ -924,12 +952,14 @@ public:
         return m_b.do_rewrite(_in, _k, _v);
     }
 
-    D_NODISCARD const PatternA& first() const
+    D_NODISCARD
+    const PatternA& first() const
     {
         return m_a;
     }
 
-    D_NODISCARD const PatternB& second() const
+    D_NODISCARD
+    const PatternB& second() const
     {
         return m_b;
     }
@@ -990,14 +1020,16 @@ public:
         : m_p(std::forward<PFwd>(_p))
     {}
 
-    D_NODISCARD bool do_match(
+    D_NODISCARD
+    bool do_match(
         const input_type& _in
     ) const
     {
         return ( !m_p.do_match(_in) );
     }
 
-    D_NODISCARD match_result_type do_extract(
+    D_NODISCARD
+    match_result_type do_extract(
         const input_type& _in
     ) const
     {
@@ -1027,7 +1059,8 @@ public:
         return _in;
     }
 
-    D_NODISCARD const Pattern& inner() const
+    D_NODISCARD
+    const Pattern& inner() const
     {
         return m_p;
     }
@@ -1040,7 +1073,9 @@ private:
 // pattern_not
 //   function: constructs a DPatternNotCombinator.
 template<typename Pattern>
-D_NODISCARD DPatternNotCombinator<typename std::decay<Pattern>::type> pattern_not(
+D_NODISCARD
+DPatternNotCombinator<typename std::decay<Pattern>::type>
+pattern_not(
     Pattern&& _p
 )
 {
@@ -1072,4 +1107,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_PATTERN_PATTERN_HPP
+#endif  // DJINTERP_PARADIGM_PATTERN_HPP

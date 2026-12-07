@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                      publisher_tests_status_token.cpp
 *
-*   Tests of publisher.hpp's status codes (section I) and subscription token
-* (section II).
+*   Tests of publisher.hpp's status codes (section 1) and subscription token
+* (section 2).
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_status_token.cpp
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_status_token.cpp
-//   Status codes (section I) and the subscription token (section II): the
+//   Status codes (section 1) and the subscription token (section 2): the
 // standard publish status constants and the opaque, copyable registration id
 // whose zero value is reserved to mean "no subscription".
 

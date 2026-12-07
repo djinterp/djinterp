@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            memento_tests_concepts.cpp
 *
+*   The concept-constrained interfaces (section 9, C++20+): memento_source,
+* memento_target, snapshot_strategy, history_policy, and constrained_checkpoint.
+* Every predicate body is guarded on D_MEMENTO_HAS_CONCEPTS and passes vacuously
+* on older dialects, so the declarations still link at C++11.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_concepts.cpp
-//   The concept-constrained interfaces (section IX, C++20+): memento_source,
-// memento_target, snapshot_strategy, history_policy, and constrained_checkpoint.
-// Every predicate body is guarded on D_MEMENTO_HAS_CONCEPTS and passes vacuously
-// on older dialects, so the declarations still link at C++11.
 
 // std
 #include <vector>

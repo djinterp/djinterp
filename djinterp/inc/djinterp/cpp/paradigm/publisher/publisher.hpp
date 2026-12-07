@@ -1,40 +1,35 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                         publisher.hpp
 *
-* Publish-subscribe paradigm foundation:
-*   A publish-subscribe system decouples the senders of messages
-* (publishers) from their receivers (subscribers) by routing every
-* message through an intermediary - the broker - keyed by a topic.
-* Publishers emit a message on a topic without knowing whether, or
-* by whom, it is consumed; subscribers register interest in a topic
-* without knowing who, if anyone, produces for it.  This is the key
-* difference from the observer paradigm, where a subject holds its
-* observers directly: here neither side references the other.
-*
-*   This module provides the common, type-agnostic substrate shared
-* by every concrete publish-subscribe variant - synchronous buses,
-* queued/asynchronous dispatchers, priority delivery, filtered or
-* wildcard routing, retained-value channels, and so on.  The shared
-* machinery is factored into three reusable pieces:
+* The publish-subscribe paradigm's foundation.
+*   A publish-subscribe system decouples the senders of messages (publishers)
+* from their receivers (subscribers) by routing every message through an
+* intermediary - the broker - keyed by a topic. Publishers emit a message on a
+* topic without knowing whether, or by whom, it is consumed; subscribers
+* register interest in a topic without knowing who, if anyone, produces for it.
+* This is the key difference from the observer paradigm, where a subject holds
+* its observers directly: here neither side references the other.
+*   This module provides the common, type-agnostic substrate shared by every
+* concrete publish-subscribe variant - synchronous buses, queued/asynchronous
+* dispatchers, priority delivery, filtered or wildcard routing, retained-value
+* channels, and so on. The shared machinery is factored into three reusable
+* pieces:
 *  1. subscription        RAII handle for a single registration.
 *  2. subscriber_registry topic -> subscribers storage + dispatch.
 *  3. broker              CRTP base wiring subscribe/publish around
 *                         the registry, with the delivery step left
 *                         as a customization point for derived types.
-*
 *   A derived module customizes only how each message is delivered by
-* overriding the public do_publish / do_deliver hooks; everything else
-* - token generation, registration, revocation, bookkeeping, and the
-* topic-lookup loop - is inherited.  The included bus<> is the
-* batteries-included synchronous default and needs no overrides at all.
-*
-*   The topic type need only be copy-constructible and equality-
-* comparable (operator==).  The payload type need only be copyable.
-* The handler type need only be invocable as void(topic, payload);
-* it defaults to std::function but may be overridden with a raw
-* function pointer or any custom functor for tighter control.
-*
-* Contents:
+* overriding the public do_publish / do_deliver hooks; everything else - token
+* generation, registration, revocation, bookkeeping, and the topic-lookup loop
+* - is inherited. The included bus<> is the batteries-included synchronous
+* default and needs no overrides at all.
+*   The topic type need only be copy-constructible and equality-comparable
+* (operator==). The payload type need only be copyable. The handler type need
+* only be invocable as void(topic, payload); it defaults to std::function but
+* may be overridden with a raw function pointer or any custom functor for
+* tighter control.
+*   Contents:
 *   - pubsub_status            delivery outcome codes
 *   - subscription_token       opaque per-broker registration id
 *   - subscription             RAII handle (lazy revoke)
@@ -48,7 +43,10 @@
 *   - broker_type, publisher_handler_for C++20 concepts
 *   - make_bus                 factory
 *
-* Usage:
+* HOW TO USE
+* ----------
+*   Include it, and subscribe and publish through a bus:
+*
 *   // a string-keyed bus carrying integer payloads
 *   bus<std::string, int> b;
 *
@@ -65,11 +63,19 @@
 *   // revoke explicitly, or let the handle's destructor do it
 *   s.unsubscribe();
 *
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -97,8 +103,8 @@ TABLE OF CONTENTS
     ---------
 */
 
-#ifndef DJINTERP_PARADIGM_PUBLISHER_PUBLISHER_HPP
-#define DJINTERP_PARADIGM_PUBLISHER_PUBLISHER_HPP 1
+#ifndef DJINTERP_PARADIGM_PUBLISHER_HPP
+#define DJINTERP_PARADIGM_PUBLISHER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -107,18 +113,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::remove_if
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <memory>       // std::shared_ptr, std::make_shared
+#include <type_traits>  // std::true_type, std::false_type
+#include <utility>      // std::move, std::declval
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, uint64_t
 
 
 NS_DJINTERP
@@ -1517,7 +1523,8 @@ template<typename Topic,
          typename Payload,
          typename Handler = std::function<void(const Topic&, const Payload&)>>
 D_NODISCARD
-DBus<Topic, Payload, Handler> make_bus()
+DBus<Topic, Payload, Handler>
+make_bus()
 {
     return DBus<Topic, Payload, Handler>();
 }
@@ -1527,7 +1534,8 @@ DBus<Topic, Payload, Handler> make_bus()
 template<typename Topic,
          typename Payload>
 D_NODISCARD
-DPubsubMessage<Topic, Payload> make_message(
+DPubsubMessage<Topic, Payload>
+make_message(
     const Topic&   _topic,
     const Payload& _payload
 )
@@ -1541,4 +1549,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_PUBLISHER_PUBLISHER_HPP
+#endif  // DJINTERP_PARADIGM_PUBLISHER_HPP

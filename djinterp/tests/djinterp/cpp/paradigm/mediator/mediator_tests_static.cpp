@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             mediator_tests_static.cpp
 *
+*   The CRTP static mediator (section 7): a compile-time colleague set with
+* no virtual dispatch.  The fixture is a two-colleague UI: a button and a
+* label, both static_colleagues of a ui_mediator whose route() simply
+* broadcasts to everyone but the sender.  The static mediator's broadcast_impl
+* calls a single-argument on_event(const _Event&) on every colleague, so both
+* colleague types provide on_event(const ping&).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_static.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : mediator_tests_static.cpp
-//   The CRTP static mediator (section VII): a compile-time colleague set with
-// no virtual dispatch.  The fixture is a two-colleague UI: a button and a
-// label, both static_colleagues of a ui_mediator whose route() simply
-// broadcasts to everyone but the sender.  The static mediator's broadcast_impl
-// calls a single-argument on_event(const _Event&) on every colleague, so both
-// colleague types provide on_event(const ping&).
 
 // std
 #include <cstddef>

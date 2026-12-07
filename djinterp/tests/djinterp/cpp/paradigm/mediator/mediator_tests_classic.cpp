@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_classic.cpp
-//   The classic, virtual-dispatch layer (section III): colleague_id, the
+//   The classic, virtual-dispatch layer (section 3): colleague_id, the
 // abstract mediator_base / colleague_base, and the dynamic concrete_mediator.
 // A single concrete colleague fixture records what it receives and exposes the
 // protected send()/mediator() accessors so the routing can be observed.

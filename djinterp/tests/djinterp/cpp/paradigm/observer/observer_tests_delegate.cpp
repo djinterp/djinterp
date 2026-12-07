@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           observer_tests_delegate.cpp
 *
+*   Tier 0, delegate (section 3): a single callable slot defaulting to a raw
+* function pointer. Covers construction, connect/replace, disconnect, the void
+* and non-void notify paths (including the R{} fallback when unconnected),
+* operator(), get, capacity, a std::function override for captures, multi-arg
+* forwarding, and the observer_ptr alias (section 7).
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_delegate.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_delegate.cpp
-//   Tier 0, delegate (section 3): a single callable slot defaulting to a raw
-// function pointer. Covers construction, connect/replace, disconnect, the void
-// and non-void notify paths (including the R{} fallback when unconnected),
-// operator(), get, capacity, a std::function override for captures, multi-arg
-// forwarding, and the observer_ptr alias (section 7).
 
 // std
 #include <cstddef>

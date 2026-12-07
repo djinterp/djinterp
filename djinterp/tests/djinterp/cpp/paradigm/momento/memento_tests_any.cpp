@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                 memento_tests_any.cpp
 *
+*   The type-erased memento (section 7): any_memento (built on re_std::any)
+* and any_memento_caretaker. Covers construction + holds<T>, the scalar (SBO)
+* and class (heap) get<T> paths, the mutable get, type identity, reset, and
+* metadata carriage; then the caretaker's push/pop/peek, its ability to hold
+* heterogeneous snapshot types, for_each, clear, and the optional try_pop.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_any.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_any.cpp
-//   The type-erased memento (section VII): any_memento (built on re_std::any)
-// and any_memento_caretaker. Covers construction + holds<T>, the scalar (SBO)
-// and class (heap) get<T> paths, the mutable get, type identity, reset, and
-// metadata carriage; then the caretaker's push/pop/peek, its ability to hold
-// heterogeneous snapshot types, for_each, clear, and the optional try_pop.
 
 // std
 #include <cstddef>

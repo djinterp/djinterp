@@ -1,20 +1,20 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                         sequence_tests_conversion.cpp
 *
+*   Conversion: vec, a const view onto the underlying vector, and release,
+* which hands that vector out by move.
+*
+*   release is where the two differ in kind: vec merely observes, while release
+* transfers ownership. That the source is left empty afterwards is asserted
+* here because the module documents it - it follows from vector's move
+* construction stealing the buffer.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_conversion.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_conversion.cpp
-//   Conversion: vec, a const view onto the underlying vector, and release,
-// which hands that vector out by move.
-//
-//   release is where the two differ in kind: vec merely observes, while release
-// transfers ownership. That the source is left empty afterwards is asserted
-// here because the module documents it - it follows from vector's move
-// construction stealing the buffer.
 
 // std
 #include <cstddef>

@@ -1,22 +1,22 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             adapter_tests_factory.cpp
 *
+*   The convenience factories (section 10, C++14+): make_object_adapter,
+* make_owning_adapter, the two make_function_adapter overloads,
+* make_result_adapter, make_compose, make_adapted_ref, and make_adapted_view.
+* Each factory is checked for both correct type deduction and working
+* behavior.
+*
+*   make_object_adapter hard-wires by_reference and is therefore gated on
+* D_ADAPTER_BYREF_FIXED (see BUG 1); make_owning_adapter (by_value) covers the
+* object-adapter factory path in the meantime.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_factory.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_factory.cpp
-//   The convenience factories (section X, C++14+): make_object_adapter,
-// make_owning_adapter, the two make_function_adapter overloads,
-// make_result_adapter, make_compose, make_adapted_ref, and make_adapted_view.
-// Each factory is checked for both correct type deduction and working
-// behavior.
-//
-//   make_object_adapter hard-wires by_reference and is therefore gated on
-// D_ADAPTER_BYREF_FIXED (see BUG 1); make_owning_adapter (by_value) covers the
-// object-adapter factory path in the meantime.
 
 // std
 #include <cstddef>

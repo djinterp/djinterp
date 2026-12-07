@@ -1,36 +1,36 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            template_tests_kleisli.cpp
 *
+*   Section IV.vi-vii: kleisli sequencing.  Two ways to run one parser after
+* another, both of which do the same two jobs - THREAD the remaining source
+* forward, and SHORT-CIRCUIT on failure:
+*
+*     kleisli_then(P, Q)   - the note's `Q <> P`.  Run P; on success feed P's
+*                             leftover to Q and keep Q's result (P's result is
+*                             discarded).  P and Q share tau and E; rho may
+*                             differ.
+*
+*     kleisli_bind(P, k)   - the note's `P >>= k`.  Run P; on success apply the
+*                             continuation k to P's RESULT to choose the next
+*                             parser, then run that on P's leftover.
+*
+*   The difference is what the second parser is allowed to depend on: under
+* `then` it is fixed, under `bind` it is chosen from the first result.  The tests
+* below make that observable rather than assuming it - the bind fixture folds P's
+* digit into the value it produces, so the answer can only be right if the
+* continuation genuinely saw it.
+*
+*   Both combinators must not merely REPORT failure but must actually skip the
+* downstream work.  tests_kleisli_bind_short_circuits_on_first_failure pins that
+* directly: the continuation's parser would produce a DIFFERENT error message, so
+* seeing P's message proves k's parser never ran.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_kleisli.cpp
-//   Section IV.vi-vii: kleisli sequencing.  Two ways to run one parser after
-// another, both of which do the same two jobs - THREAD the remaining source
-// forward, and SHORT-CIRCUIT on failure:
-//
-//     kleisli_then(P, Q)   - the note's `Q <> P`.  Run P; on success feed P's
-//                             leftover to Q and keep Q's result (P's result is
-//                             discarded).  P and Q share tau and E; rho may
-//                             differ.
-//
-//     kleisli_bind(P, k)   - the note's `P >>= k`.  Run P; on success apply the
-//                             continuation k to P's RESULT to choose the next
-//                             parser, then run that on P's leftover.
-//
-//   The difference is what the second parser is allowed to depend on: under
-// `then` it is fixed, under `bind` it is chosen from the first result.  The tests
-// below make that observable rather than assuming it - the bind fixture folds P's
-// digit into the value it produces, so the answer can only be right if the
-// continuation genuinely saw it.
-//
-//   Both combinators must not merely REPORT failure but must actually skip the
-// downstream work.  tests_kleisli_bind_short_circuits_on_first_failure pins that
-// directly: the continuation's parser would produce a DIFFERENT error message, so
-// seeing P's message proves k's parser never ran.
 
 // std
 #include <cstddef>

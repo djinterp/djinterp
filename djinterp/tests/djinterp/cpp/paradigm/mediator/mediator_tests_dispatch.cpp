@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           mediator_tests_dispatch.cpp
 *
+*   The stateless dispatch policies (section 8).  Each is a struct with a
+* single static dispatch() over a handler range and an event.  The three
+* differ in their gating: broadcast_policy delivers to all; targeted_policy
+* applies a predicate to each HANDLER; filtered_policy applies a predicate to
+* the EVENT and then delivers to all or none.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_dispatch.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : mediator_tests_dispatch.cpp
-//   The stateless dispatch policies (section VIII).  Each is a struct with a
-// single static dispatch() over a handler range and an event.  The three
-// differ in their gating: broadcast_policy delivers to all; targeted_policy
-// applies a predicate to each HANDLER; filtered_policy applies a predicate to
-// the EVENT and then delivers to all or none.
 
 // std
 #include <functional>

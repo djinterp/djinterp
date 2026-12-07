@@ -1,31 +1,31 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           template_tests_concepts.cpp
 *
+*   Section V: the C++20 concept parallels, following the module's trait-triple
+* convention - where an is_X trait exists, a concept lives alongside it.
+*
+*   A concept is only worth having if it is SOUND: if it admits a type, that type
+* must actually work where the concept gates it.  That is the whole burden of
+* this section, and it is why
+* tests_concept_transformation_for_rejects_non_const_callable is here rather than
+* being treated as a duplicate of the trait test.  The algebra stores F by value
+* and invokes it from const member functions, so a functor whose operator() is
+* non-const cannot be held.  With the shipped detector - which probed _Fn as an
+* rvalue - `transformation_for` ADMITTED such a functor, and the contradiction
+* surfaced as a hard error deep inside DTransformerHelper / DTemplateSystem.  A
+* constraint that accepts what the constrained code then rejects is precisely the
+* failure mode concepts exist to prevent.
+*
+*   The whole section is gated on D_ENV_CPP_FEATURE_LANG_CONCEPTS.  On a dialect
+* without concepts the predicates stand down and report success, so the module
+* spec is identical across dialects and the runner needs no conditional wiring.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_concepts.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_concepts.cpp
-//   Section V: the C++20 concept parallels, following the module's trait-triple
-// convention - where an is_X trait exists, a concept lives alongside it.
-//
-//   A concept is only worth having if it is SOUND: if it admits a type, that type
-// must actually work where the concept gates it.  That is the whole burden of
-// this section, and it is why
-// tests_concept_transformation_for_rejects_non_const_callable is here rather than
-// being treated as a duplicate of the trait test.  The algebra stores F by value
-// and invokes it from const member functions, so a functor whose operator() is
-// non-const cannot be held.  With the shipped detector - which probed _Fn as an
-// rvalue - `transformation_for` ADMITTED such a functor, and the contradiction
-// surfaced as a hard error deep inside DTransformerHelper / DTemplateSystem.  A
-// constraint that accepts what the constrained code then rejects is precisely the
-// failure mode concepts exist to prevent.
-//
-//   The whole section is gated on D_ENV_CPP_FEATURE_LANG_CONCEPTS.  On a dialect
-// without concepts the predicates stand down and report success, so the module
-// spec is identical across dialects and the runner needs no conditional wiring.
 
 // std
 #include <cstddef>
@@ -107,7 +107,7 @@ bool tests_concept_transformation_for()
     return transformation_for<concat, carrier> &&
            !transformation_for<DUnaryOnly, carrier>;
 #else
-    // no concepts on this dialect; the parallel traits are covered in section I.
+    // no concepts on this dialect; the parallel traits are covered in section 1.
     return true;
 #endif
 }

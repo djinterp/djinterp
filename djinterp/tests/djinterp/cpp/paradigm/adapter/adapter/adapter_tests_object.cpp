@@ -1,21 +1,21 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                              adapter_tests_object.cpp
 *
+*   The object_adapter (section 4): the composition adapter, exercised across
+* every ownership policy and its delegated size()/get()/adaptee()/forward()
+* surface — both const and non-const where the policy permits.
+*
+*   Coverage note: by_pointer carries the full method surface (it supports
+* const access); the owning policies (by_value/by_shared_ptr/by_unique_ptr)
+* cover non-const delegation only, and by_reference construction is gated on
+* D_ADAPTER_BYREF_FIXED.  See the BUG NOTES in adapter_tests.hpp.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_object.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.07.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : adapter_tests_object.cpp
-//   The object_adapter (section IV): the composition adapter, exercised across
-// every ownership policy and its delegated size()/get()/adaptee()/forward()
-// surface — both const and non-const where the policy permits.
-//
-//   Coverage note: by_pointer carries the full method surface (it supports
-// const access); the owning policies (by_value/by_shared_ptr/by_unique_ptr)
-// cover non-const delegation only, and by_reference construction is gated on
-// D_ADAPTER_BYREF_FIXED.  See the BUG NOTES in adapter_tests.hpp.
 
 // std
 #include <memory>

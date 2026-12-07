@@ -8,7 +8,7 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : pattern_tests_traits.cpp
-//   The pattern traits (section V) and the C++20 concept (section VII): the
+//   The pattern traits (section 5) and the C++20 concept (section 7): the
 // seven SFINAE detectors, the composite is_pattern / is_pattern_v, and the
 // pattern_type concept. Each detector is exercised against the conforming
 // DTagPattern and against local fixtures that each drop exactly one requirement.

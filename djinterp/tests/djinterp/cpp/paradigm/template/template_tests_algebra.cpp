@@ -1,29 +1,29 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            template_tests_algebra.cpp
 *
+*   Section II: the algebra.  Everything here orbits one identity,
+*
+*       F  =  ev . (F_hat x id) ,        F(t, alpha) = ev(F_hat(t), alpha) ,
+*
+* which is the whole reason the module exists.  `instantiate` is F_hat at a
+* point, `evaluate` is ev, and `DTemplateSystem` packages F so that the identity
+* holds by construction.  tests_factorization_identity and
+* tests_template_system_identity are the two tests that actually assert it; the
+* rest establish that each piece behaves well enough for the identity to mean
+* something.
+*
+*   The section also pins the properties that are easy to lose silently: that
+* evaluate is exactly as noexcept as the call it forwards (D_NOEXCEPT_IF), that
+* the factories decay what they store (clean_t), that the system's ctor is
+* explicit, that sigma is deduced rather than assumed to be tau, and that the
+* entire algebra folds in a constant expression.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_algebra.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : template_tests_algebra.cpp
-//   Section II: the algebra.  Everything here orbits one identity,
-//
-//       F  =  ev . (F_hat x id) ,        F(t, alpha) = ev(F_hat(t), alpha) ,
-//
-// which is the whole reason the module exists.  `instantiate` is F_hat at a
-// point, `evaluate` is ev, and `DTemplateSystem` packages F so that the identity
-// holds by construction.  tests_factorization_identity and
-// tests_template_system_identity are the two tests that actually assert it; the
-// rest establish that each piece behaves well enough for the identity to mean
-// something.
-//
-//   The section also pins the properties that are easy to lose silently: that
-// evaluate is exactly as noexcept as the call it forwards (D_NOEXCEPT_IF), that
-// the factories decay what they store (clean_t), that the system's ctor is
-// explicit, that sigma is deduced rather than assumed to be tau, and that the
-// entire algebra folds in a constant expression.
 
 // std
 #include <cstddef>

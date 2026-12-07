@@ -8,10 +8,10 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_factory_concepts.cpp
-//   Two dialect-gated layers.  The convenience factories (section IX, C++14+):
+//   Two dialect-gated layers.  The convenience factories (section 9, C++14+):
 // make_event_bus, make_signal_hub, subscribe_many, unsubscribe_all — bodies
 // guarded by D_ENV_LANG_IS_CPP14_OR_HIGHER.  The concept-constrained interfaces
-// (section X, C++20+): mediator_for, colleague_of, mediator_handler_for,
+// (section 10, C++20+): mediator_for, colleague_of, mediator_handler_for,
 // constrained_subscribe, constrained_connect — bodies guarded by
 // D_MEDIATOR_HAS_CONCEPTS.  Each guarded body reduces to a vacuous pass on a
 // dialect that lacks the feature, so every predicate is declared and defined at

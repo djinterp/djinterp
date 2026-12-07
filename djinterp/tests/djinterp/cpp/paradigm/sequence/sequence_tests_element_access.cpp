@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                     sequence_tests_element_access.cpp
 *
+*   Element access: operator[], front, back and data, each in its const and
+* mutable form. The const overloads are reached through a const reference, so
+* the pair is genuinely distinguished rather than both calls landing on the
+* mutable one; the mutable overloads are exercised by writing through them.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_element_access.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : sequence_tests_element_access.cpp
-//   Element access: operator[], front, back and data, each in its const and
-// mutable form. The const overloads are reached through a const reference, so
-// the pair is genuinely distinguished rather than both calls landing on the
-// mutable one; the mutable overloads are exercised by writing through them.
 
 // std
 #include <cstddef>

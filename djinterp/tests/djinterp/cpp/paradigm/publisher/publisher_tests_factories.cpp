@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                         publisher_tests_factories.cpp
 *
-*   Tests of publisher.hpp's factories (section X): make_bus and make_message.
+*   Tests of publisher.hpp's factories (section 10): make_bus and make_message.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
@@ -10,7 +10,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
-//   The factories (section X): make_bus builds a default synchronous bus for a
+//   The factories (section 10): make_bus builds a default synchronous bus for a
 // given topic/payload pair (optionally with an explicit handler type), and
 // make_message builds a topic/payload envelope with the argument types deduced.
 

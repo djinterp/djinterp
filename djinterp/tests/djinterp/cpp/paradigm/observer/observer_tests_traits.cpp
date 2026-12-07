@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             observer_tests_traits.cpp
 *
+*   Capability traits (section 6): the fine-grained SFINAE detectors, the
+* public _v aliases, and the composite identity traits (is_observable,
+* is_delegate, is_event, is_observer, is_bounded, has_connection_tracking,
+* observable_arity). Each is exercised against one instance of every tier and a
+* non-observable control type, cross-checking the discriminations the traits
+* are meant to draw.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_traits.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : observer_tests_traits.cpp
-//   Capability traits (section 6): the fine-grained SFINAE detectors, the
-// public _v aliases, and the composite identity traits (is_observable,
-// is_delegate, is_event, is_observer, is_bounded, has_connection_tracking,
-// observable_arity). Each is exercised against one instance of every tier and a
-// non-observable control type, cross-checking the discriminations the traits
-// are meant to draw.
 
 // std
 #include <cstddef>

@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                     visitor_tests_runner.cpp
+/*******************************************************************************
+* djinterp [cpp][paradigm]                              visitor_tests_runner.cpp
 *
 *   Entry point for the visitor pattern unit-test module.  Defines DTEST_SPEC_MODE
 * so the suite header compiles its visitor_spec() provider, builds the default
@@ -12,18 +12,25 @@
 * absent.  So this runner needs no conditional wiring, and the test count is the
 * same at every language level the module supports.
 *
-* path:  /build/cmake/config/testing/djinterp/cpp/paradigm/visitor/visitor/visitor_tests_runner.cpp
-* author(s): Sam 'teer' Neal-Blim                          created: 2026.07.11
-******************************************************************************/
+*
+* path:      /build/cmake/config/testing/djinterp/cpp/paradigm/visitor/visitor/visitor_tests_runner.cpp
+* link(s):   TBA
+* author(s): Sam 'teer' Neal-Blim                            created: 2026.07.11
+*                                                            revised: 2026.12.06
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header's provider face
+// std
+#include <string>  // std::string
+// djinterp
+#include "visitor_tests.hpp"  // djinterp::testing::visitor_spec
 
-#define DTEST_SPEC_MODE
 
-#include <string>
-
-#include "visitor_tests.hpp"
-
-
-int main()
+/*
+main
+  The runner: the suite's spec, its report written as a PDF.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
@@ -32,9 +39,9 @@ int main()
     opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
     opts.set<dt::test_option::output_file>(std::string("visitor_tests.pdf"));
 
-    return dt::run_module(
-        tt::visitor_spec(),
-        "djinterp::patterns::visitor",
-        "Visitor pattern unit tests: classic, acyclic, static and variant dispatch",
-        opts);
+    return dt::run_module(tt::visitor_spec(),
+                          "djinterp::patterns::visitor",
+                          "Visitor pattern unit tests: classic, acyclic, "
+                          "static and variant dispatch",
+                          opts);
 }

@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                           memento_tests_factories.cpp
 *
+*   The convenience factories (section 8, C++14+): make_memento,
+* restore_memento, make_caretaker, and make_undo_redo. Every predicate body is
+* guarded on the C++14 gate and passes vacuously on older dialects, so the
+* declarations still link at C++11.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_factories.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_factories.cpp
-//   The convenience factories (section VIII, C++14+): make_memento,
-// restore_memento, make_caretaker, and make_undo_redo. Every predicate body is
-// guarded on the C++14 gate and passes vacuously on older dialects, so the
-// declarations still link at C++11.
 
 // std
 #include <cstddef>

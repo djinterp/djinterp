@@ -8,8 +8,8 @@
 *                                                            revised: 2026.11.09
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
-//   Feature gates (section I) and the SFINAE protocol-detection traits
-// (section II): the internal has_*_method probes, the is_mediator_like /
+//   Feature gates (section 1) and the SFINAE protocol-detection traits
+// (section 2): the internal has_*_method probes, the is_mediator_like /
 // is_colleague_like classifiers (and their _v forms), and the
 // mediator_capability aggregate.
 //

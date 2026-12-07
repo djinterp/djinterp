@@ -1,5 +1,15 @@
-// t_path_span.cpp - path_span, the C++ face of the generic path, at every
-// level from C++98: the same grammars the C test reads by.
+/*******************************************************************************
+* djinterp [cpp][paradigm]                                       t_path_span.cpp
+*
+* path_span, the C++ face of the generic path, at every level from C++98: the
+* same grammars the C test reads by.
+*
+*
+* path:      /tests/djinterp/cpp/paradigm/path/t_path_span.cpp
+* link(s):   TBA
+* author(s): TBA                                             created: 2026.10.21
+*                                                            revised: 2026.12.06
+*******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/paradigm/path/path_span.hpp"
 #include <cstdio>
 #include <cstring>

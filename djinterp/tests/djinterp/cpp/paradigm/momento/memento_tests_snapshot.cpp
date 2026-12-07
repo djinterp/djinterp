@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            memento_tests_snapshot.cpp
 *
+*   The snapshot strategy policies (section 3): deep_copy_snapshot,
+* clone_snapshot, serialized_snapshot, delta_snapshot (baseline + delta, and
+* the internal delta_record), external_snapshot, and the C++14
+* make_external_snapshot factory. Each policy is driven through a full
+* capture -> mutate -> restore round-trip.
+*
 *
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_snapshot.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-// djinterp [test] : memento_tests_snapshot.cpp
-//   The snapshot strategy policies (section III): deep_copy_snapshot,
-// clone_snapshot, serialized_snapshot, delta_snapshot (baseline + delta, and
-// the internal delta_record), external_snapshot, and the C++14
-// make_external_snapshot factory. Each policy is driven through a full
-// capture -> mutate -> restore round-trip.
 
 // std
 #include <type_traits>

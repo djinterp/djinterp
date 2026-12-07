@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                            publisher_tests_traits.cpp
 *
-*   Tests of publisher.hpp's conformance traits (section VIII) and its C++20
-* concepts (section IX).
+*   Tests of publisher.hpp's conformance traits (section 8) and its C++20
+* concepts (section 9).
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
@@ -11,7 +11,7 @@
 *                                                            revised: 2026.11.04
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
-//   The conformance traits (section VIII) and the C++20 concepts (section IX).
+//   The conformance traits (section 8) and the C++20 concepts (section 9).
 // These live at djinterp:: top level rather than in a traits sub-namespace,
 // matching the flat convention the paradigm headers use.
 //

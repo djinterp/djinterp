@@ -1,56 +1,51 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                                              path.hpp
 *
-* Generic path manipulation utilities:
-*   This header provides container-agnostic, string-based path operations.
-* It knows nothing about arenas, trees, or filesystems — only about the
-* structure of hierarchical path strings: components separated by '/' or
-* '\', with optional roots and extensions.
-*
-*   All functions are pure: they operate on string data and return new
-* strings or view-like descriptors.  No OS calls, no allocations beyond
-* the returned strings.
-*
-* THE SPEC (Addressability).  A path string is a RENDERING of an ADDRESS - the
+* Generic path manipulation: string paths as addresses.
+*   This header provides container-agnostic, string-based path operations. It
+* knows nothing about arenas, trees, or filesystems - only about the structure
+* of hierarchical path strings: components separated by '/' or '\', with
+* optional roots and extensions.
+*   All functions are pure: they operate on string data and return new strings
+* or view-like descriptors. No OS calls, no allocations beyond the returned
+* strings.
+*   The spec (Addressability). A path string is a rendering of an address - the
 * word of labels along a path - into a character alphabet, with a separator as
-* the framing.  Everything here is that one idea:
+* the framing. Everything here is that one idea:
 *
 *     path_split           parse   : text  -> word of labels
 *     path_from_components render  : word of labels -> text
-*     path_meet            the MEET of two addresses in the prefix order
+*     path_meet            the meet of two addresses in the prefix order
 *     path_relative_to     the (k, v) pair: k ascents, then a descent
-*     path_starts_with     the PREFIX ORDER, which is the ancestor relation
-*     path_level           lambda: the number of labels, NOT a height
+*     path_starts_with     the prefix order, which is the ancestor relation
+*     path_level           lambda: the number of labels, not a height
 *
-*   THE ROOT CONTRIBUTES NO LABEL.  path_split("/a/b") is ["a","b"], not
-* ["", "a", "b"] and not ["/", "a", "b"]: the leading separator says WHERE the
-* address is anchored, it is not a step taken.  path_from_components is the
+*   The root contributes no label. path_split("/a/b") is ["a","b"], not
+* ["", "a", "b"] and not ["/", "a", "b"]: the leading separator says where the
+* address is anchored, it is not a step taken. path_from_components is the
 * faithful inverse, and it takes that anchoring as an explicit argument, because
 * a word of labels alone cannot say whether it is absolute.
-*
-*   FAITHFULNESS.  A rendering round-trips if and only if the label rendering is
-* injective and NO LABEL CONTAINS THE SEPARATOR (nor is "." or "..", which the
-* parse reads as navigation).  path_label_is_renderable decides this.  Nothing
+*   Faithfulness. A rendering round-trips if and only if the label rendering is
+* injective and no label contains the separator (nor is "." or "..", which the
+* parse reads as navigation). path_label_is_renderable decides this. Nothing
 * here escapes on your behalf; the right escape belongs to the format.
-*
-* WHAT CHANGED, AND WHY IT MATTERS:
-*   - path_common_prefix("/a/x", "/b/y") returned "".  But the MEET always
+*   What changed, and why it matters:
+*   - path_common_prefix("/a/x", "/b/y") returned "". But the meet always
 *     exists: Lambda* under the prefix order is a meet-semilattice, and two
-*     absolute paths that share no component meet AT THE ROOT.  The answer is
+*     absolute paths that share no component meet at the root. The answer is
 *     "/", and "" now means only "no meet exists".
 *   - path_join_components(path_split_strings("/a/b")) was "a/b" - absoluteness
-*     was dropped, so render o parse was not the identity.  path_from_components
+*     was dropped, so render o parse was not the identity. path_from_components
 *     takes the anchor and restores the round trip.
-*   - path_normalize("/../a") was "/../a".  An address cannot ascend above its
-*     root (k <= |addr(base)|), so a leading ".." on an ABSOLUTE path is not an
-*     address at all.  It is now dropped: "/a".
+*   - path_normalize("/../a") was "/../a". An address cannot ascend above its
+*     root (k <= |addr(base)|), so a leading ".." on an absolute path is not an
+*     address at all. It is now dropped: "/a".
 *   - path_relative_to and path_starts_with compared an absolute path against a
-*     relative one as though they were addresses in one space.  They are not,
+*     relative one as though they were addresses in one space. They are not,
 *     and both now say so.
-*   - path_depth counts labels, which is the LEVEL, not the height.  Renamed;
+*   - path_depth counts labels, which is the level, not the height. Renamed;
 *     the old spelling is retained.
-*
-* Contents:
+*   Contents:
 *   - path_separator         platform default separator
 *   - path_component         lightweight view into a path string
 *   - path_split             decompose a path into components
@@ -69,15 +64,30 @@
 *   - path_level             count labels (was path_depth)
 *   - path_label_is_renderable   can a label survive render o parse?
 *
+* HOW TO USE
+* ----------
+*   Include it and call the functions on std::string paths: path_split and
+* path_from_components between text and labels, path_normalize, path_parent,
+* path_filename and the rest for the usual edits, path_meet and
+* path_relative_to between two paths.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++11 it is empty.
+*
 *
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_PARADIGM_PATH_PATH_HPP
-#define DJINTERP_PARADIGM_PATH_PATH_HPP 1
+#ifndef DJINTERP_PARADIGM_PATH_HPP
+#define DJINTERP_PARADIGM_PATH_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
@@ -86,11 +96,11 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
@@ -118,7 +128,8 @@ NS_DJINTERP
 //   returns true if _c is a path separator on any platform.
 // Both '/' and '\\' are always recognized for portability.
 D_STATIC_INLINE
-bool path_is_separator(
+bool
+path_is_separator(
     char _c
 )
 {
@@ -194,7 +205,8 @@ using path_component = DPathComponent;
 // Leading separators are consumed but not emitted.
 // Empty components (from double separators) are skipped.
 inline
-std::vector<DPathComponent> path_split(
+std::vector<DPathComponent>
+path_split(
     const char* _path,
     std::size_t _len
 )
@@ -232,7 +244,8 @@ std::vector<DPathComponent> path_split(
 
 // path_split (std::string overload)
 inline
-std::vector<DPathComponent> path_split(
+std::vector<DPathComponent>
+path_split(
     const std::string& _path
 )
 {
@@ -242,7 +255,8 @@ std::vector<DPathComponent> path_split(
 // path_split_strings
 //   convenience: returns component strings directly.
 inline
-std::vector<std::string> path_split_strings(
+std::vector<std::string>
+path_split_strings(
     const std::string& _path
 )
 {
@@ -268,7 +282,8 @@ std::vector<std::string> path_split_strings(
 //   combines two path strings with a single separator between
 // them.  Does not normalize.
 inline
-std::string path_join(
+std::string
+path_join(
     const std::string& _left,
     const std::string& _right,
     char               _sep = path_separator
@@ -302,7 +317,8 @@ std::string path_join(
 
 // path_join (variadic — three or more)
 inline
-std::string path_join(
+std::string
+path_join(
     const std::string& _a,
     const std::string& _b,
     const std::string& _c,
@@ -314,7 +330,8 @@ std::string path_join(
 
 // path_join (vector of components)
 inline
-std::string path_join_components(
+std::string
+path_join_components(
     const std::vector<std::string>& _components,
     char                            _sep = path_separator
 )
@@ -354,7 +371,8 @@ std::string path_join_components(
 // the
 // empty word - and to "" when relative.
 inline
-std::string path_from_components(
+std::string
+path_from_components(
     const std::vector<std::string>& _components,
     bool                            _absolute,
     char                            _sep = path_separator
@@ -399,7 +417,8 @@ std::string path_from_components(
 // escape
 // it - exactly as a text format escapes its own delimiters.
 inline
-bool path_label_is_renderable(
+bool
+path_label_is_renderable(
     const std::string& _label,
     char               _sep = path_separator
 )
@@ -432,7 +451,8 @@ bool path_label_is_renderable(
 //   returns true if every label of _components is renderable - the condition
 // under which path_from_components and path_split are mutually inverse.
 inline
-bool path_labels_are_renderable(
+bool
+path_labels_are_renderable(
     const std::vector<std::string>& _components,
     char                            _sep = path_separator
 )
@@ -458,7 +478,8 @@ bool path_labels_are_renderable(
 // and ".." (parent dir) components, and normalizes all separators
 // to _sep.  Does not touch the filesystem.
 inline
-std::string path_normalize(
+std::string
+path_normalize(
     const std::string& _path,
     char               _sep = path_separator
 )
@@ -538,7 +559,8 @@ std::string path_normalize(
 //   removes the last component from _path.
 // Returns "." for a path with no parent.
 inline
-std::string path_parent(
+std::string
+path_parent(
     const std::string& _path
 )
 {
@@ -594,7 +616,8 @@ std::string path_parent(
 //   extracts the last component of _path (the filename or
 // leaf directory name).
 inline
-std::string path_filename(
+std::string
+path_filename(
     const std::string& _path
 )
 {
@@ -635,7 +658,8 @@ std::string path_filename(
 //   extracts the extension from the filename, including the
 // leading dot.  Returns empty string if no extension.
 inline
-std::string path_extension(
+std::string
+path_extension(
     const std::string& _path
 )
 {
@@ -661,7 +685,8 @@ std::string path_extension(
 // path_stem
 //   returns the filename without its extension.
 inline
-std::string path_stem(
+std::string
+path_stem(
     const std::string& _path
 )
 {
@@ -686,7 +711,8 @@ std::string path_stem(
 //   returns _path with the extension replaced by _new_ext.
 // _new_ext should include the leading dot.
 inline
-std::string path_replace_extension(
+std::string
+path_replace_extension(
     const std::string& _path,
     const std::string& _new_ext
 )
@@ -714,7 +740,8 @@ std::string path_replace_extension(
 //   C:\path       (Windows drive letter)
 //   \\server      (UNC)
 inline
-bool path_is_absolute(
+bool
+path_is_absolute(
     const std::string& _path
 )
 {
@@ -753,7 +780,8 @@ bool path_is_absolute(
 // path_is_relative
 //   returns true if _path is not absolute.
 inline
-bool path_is_relative(
+bool
+path_is_relative(
     const std::string& _path
 )
 {
@@ -776,7 +804,8 @@ bool path_is_relative(
 // meet, the relative address, and the prefix order all rest on - ask this, not
 // path_is_absolute.
 inline
-bool path_has_root_separator(
+bool
+path_has_root_separator(
     const std::string& _path
 )
 {
@@ -793,7 +822,8 @@ bool path_has_root_separator(
 // no prefix relation.  Every operation below that compares two paths asks this
 // first.
 inline
-bool path_have_common_anchor(
+bool
+path_have_common_anchor(
     const std::string& _a,
     const std::string& _b
 )
@@ -812,7 +842,8 @@ bool path_have_common_anchor(
 // The
 // two are different numbers and this function only ever computed the first.
 inline
-std::size_t path_level(
+std::size_t
+path_level(
     const std::string& _path
 )
 {
@@ -823,7 +854,8 @@ std::size_t path_level(
 //   the retained spelling of path_level.  It counts labels, which is the LEVEL;
 // prefer path_level.
 inline
-std::size_t path_depth(
+std::size_t
+path_depth(
     const std::string& _path
 )
 {
@@ -852,7 +884,8 @@ std::size_t path_depth(
 //   Two paths anchored DIFFERENTLY have no meet at all; the result is "", and
 // path_have_common_anchor says so in advance.
 inline
-std::string path_meet(
+std::string
+path_meet(
     const std::string& _a,
     const std::string& _b,
     char               _sep = path_separator
@@ -895,7 +928,8 @@ std::string path_meet(
 // for two absolute paths with nothing in common: the answer is now "/", the
 // root, and no longer "".
 inline
-std::string path_common_prefix(
+std::string
+path_common_prefix(
     const std::string& _a,
     const std::string& _b,
     char               _sep = path_separator
@@ -922,7 +956,8 @@ std::string path_common_prefix(
 // target are not addresses in one space and no (k, v) relates them.  The old
 // version happily produced "../../c/d" for that pair, which named nothing.
 inline
-std::string path_relative_to(
+std::string
+path_relative_to(
     const std::string& _base,
     const std::string& _target,
     char               _sep = path_separator
@@ -986,7 +1021,8 @@ std::string path_relative_to(
 // "a" is not an ancestor of "/a/b", because "a" names nothing in the tree
 // "/a/b" is addressed in.
 inline
-bool path_starts_with(
+bool
+path_starts_with(
     const std::string& _path,
     const std::string& _prefix
 )
@@ -1020,7 +1056,8 @@ bool path_starts_with(
 //   returns true if _path ends with _suffix, compared
 // component-wise.
 inline
-bool path_ends_with(
+bool
+path_ends_with(
     const std::string& _path,
     const std::string& _suffix
 )
@@ -1054,7 +1091,8 @@ bool path_ends_with(
 // path_to_posix
 //   replaces all backslashes with forward slashes.
 inline
-std::string path_to_posix(
+std::string
+path_to_posix(
     const std::string& _path
 )
 {
@@ -1074,7 +1112,8 @@ std::string path_to_posix(
 // path_to_windows
 //   replaces all forward slashes with backslashes.
 inline
-std::string path_to_windows(
+std::string
+path_to_windows(
     const std::string& _path
 )
 {
@@ -1097,4 +1136,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_PARADIGM_PATH_PATH_HPP
+#endif  // DJINTERP_PARADIGM_PATH_HPP
