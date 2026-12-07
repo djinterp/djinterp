@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen]                                           session.cpp
+* djinterp [cpp][parsegen.vparse]                                    session.cpp
 *
 * Definitions for session.hpp.
 *   Both frontends land on the same peg::program, which is the point: the

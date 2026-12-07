@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                json_tree.c
+* djinterp [c][parse.json]                                           json_tree.c
 *
 * The JSON tree: definitions for json_tree.h.
 *   APPENDING. Each new value is linked after its container's last child.

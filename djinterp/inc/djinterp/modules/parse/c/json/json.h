@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                     json.h
+* djinterp [c][parse.json]                                                json.h
 *
 * A reader of JSON, as RFC 8259 defines it: a text read as the events it is
 * made of, one at a time, each with its span.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen]                                          notation.cpp
+* djinterp [cpp][parsegen.vparse]                                   notation.cpp
 *
 * Definitions for `notation.hpp`.
 *

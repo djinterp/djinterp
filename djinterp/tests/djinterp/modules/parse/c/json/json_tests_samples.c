@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                       json_tests_samples.c
+* djinterp [c][parse.json]                                  json_tests_samples.c
 *
 * The JSON reader's suite, block "samples": two descriptions the djinterp
 * program wrote (`djinterp help --format=json`, and the same from its `set`

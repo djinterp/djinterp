@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                         syntax_tests_lex.c
+* djinterp [c][parse.syntax]                                  syntax_tests_lex.c
 *
 * Parse's syntax suite, block "lex": two readings of the scanner the items
 * stand on, each as Clang's raw lexer reads the text: C23's `::`, and a

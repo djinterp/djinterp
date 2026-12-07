@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                        json_tests_errors.c
+* djinterp [c][parse.json]                                   json_tests_errors.c
 *
 * The JSON reader's suite, block "errors": every error the reader reports,
 * at its line and column, with the words its row gives.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                       json_tests_strings.c
+* djinterp [c][parse.json]                                  json_tests_strings.c
 *
 * The JSON reader's suite, block "strings": every escape, decoded in the
 * scratch or left to the caller; UTF-8 as it stands; and surrogates, paired

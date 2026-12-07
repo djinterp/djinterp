@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen]                                           session.hpp
+* djinterp [cpp][parsegen.vparse]                                    session.hpp
 *
 * A grammar session: text in, a runnable parser out.
 *   This is the facade the vparse workbench (djinterp/tools/vparse) drives,

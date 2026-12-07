@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                             syntax_tests.h
+* djinterp [c][parse.syntax]                                      syntax_tests.h
 *
 * The syntax items' suite in DTest's C face (modules/test/c/test_suite.h):
 * what dawk's checker, dcheck, reads beside each token (lane H): `pp_of`, the

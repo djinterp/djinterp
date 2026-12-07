@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                           json_tests_rfc.c
+* djinterp [c][parse.json]                                      json_tests_rfc.c
 *
 * The JSON reader's suite, block "rfc": RFC 8259's grammar, case by case:
 * texts it accepts, read to END with nothing reported, and texts it refuses,

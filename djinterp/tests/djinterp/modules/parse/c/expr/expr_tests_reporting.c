@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                     expr_tests_reporting.c
+* djinterp [c][parse.expr]                                expr_tests_reporting.c
 *
 * Expression core v2's C suite, block "reporting": the diagnostics parse
 * reports. parse.core's code table; a template written from its facts, and

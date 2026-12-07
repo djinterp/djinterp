@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                        json_tests_events.c
+* djinterp [c][parse.json]                                   json_tests_events.c
 *
 * The JSON reader's suite, block "events": the events a text is read as,
 * their depths and their spans, and what comes after the end.

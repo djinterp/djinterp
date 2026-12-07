@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                json_tree.h
+* djinterp [c][parse.json]                                           json_tree.h
 *
 * A JSON text as a tree, built from the reader's events (json.h).
 *   THE TREE IS A CONSUMER of the events and nothing more: d_parse_json_tree_

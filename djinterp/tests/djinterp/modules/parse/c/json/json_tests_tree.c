@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                          json_tests_tree.c
+* djinterp [c][parse.json]                                     json_tests_tree.c
 *
 * The JSON reader's suite, block "tree": the tree built over the events,
 * its shape, its lookups and spans, a name given twice, and its storage.
