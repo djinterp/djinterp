@@ -24,7 +24,9 @@
 * and a sentence the two read to other meanings, or in another order, or
 * with another status, is printed (ORACLE) and fails; the last line counts
 * those that read alike, and of them those with the same penalties and
-* ranks, the same parts, and, where neither reads, the same message.
+* ranks, the same parts, and, where neither reads, those that stop at the
+* same token and those that say the same of it - the parser says why itself
+* (DS8 A), so its words may differ.
 *   usage:   corpus [--stack] [--terms] [--uses FILE] [--oracle] < corpus.txt
 *
 *
@@ -87,11 +89,12 @@ meanings(struct dj_desc* _s, const struct dj_desc_report* _r,
    parts; and, where nothing reads, the message and where it stopped */
 struct look
 {
-    int  status;
-    char meanings[4096];
-    char ranks[512];
-    char parts[2048];
-    char message[600];
+    int      status;
+    unsigned stop;
+    char     meanings[4096];
+    char     ranks[512];
+    char     parts[2048];
+    char     message[600];
 };
 
 static void
@@ -131,15 +134,17 @@ look_at(struct dj_desc* _s, unsigned _reader, const char* _text,
                                r.readings[0].parts[k].end,
                                r.readings[0].parts[k].parent);
     if (r.count == 0u)
-        snprintf(_out->message, sizeof _out->message, "%s @%u", r.message,
-                 r.stop);
+    {
+        snprintf(_out->message, sizeof _out->message, "%s", r.message);
+        _out->stop = (unsigned)r.stop;
+    }
 }
 
 /* --oracle: a sentence read by step 5's parser and by the chart reader;
    returns 1 when they read it to the same meanings, in order */
 struct tally
 {
-    unsigned same, ranks, parts, unread, messages;
+    unsigned same, ranks, parts, unread, stops, messages;
 };
 
 static int
@@ -156,6 +161,8 @@ oracle(struct dj_desc* _s, const char* _text, struct tally* _t)
     _t->ranks    += (alike && !strcmp(parser.ranks, chart.ranks)) ? 1u : 0u;
     _t->parts    += (alike && !strcmp(parser.parts, chart.parts)) ? 1u : 0u;
     _t->unread   += (chart.status != D_DESC_OK) ? 1u : 0u;
+    _t->stops    += ( (chart.status != D_DESC_OK) &&
+                      (parser.stop == chart.stop) ) ? 1u : 0u;
     _t->messages += ( (chart.status != D_DESC_OK) &&
                       !strcmp(parser.message, chart.message) ) ? 1u : 0u;
     if (!alike)
@@ -333,9 +340,10 @@ main(int argc, char** argv)
         printf("oracle: %u of %u sentences read alike by step 5's parser "
                "and the chart reader (status, meanings in order); of them %u "
                "with the same penalties and ranks, %u the same parts; of "
-               "the %u the chart reader does not read, %u the same "
-               "message\n", alike.same, total, alike.ranks, alike.parts,
-               alike.unread, alike.messages);
+               "the %u the chart reader does not read, %u stop at the same "
+               "token, and %u say the same of it\n", alike.same, total,
+               alike.ranks, alike.parts, alike.unread, alike.stops,
+               alike.messages);
     if (uses) fclose(uses);
     d_min_stack_desc_free(stack);
     d_desc_free(s);

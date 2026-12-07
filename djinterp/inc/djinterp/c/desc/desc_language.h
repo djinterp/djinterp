@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -180,7 +180,10 @@ struct dj_desc_orthography
 #define D_DESC_MESSAGE_TEXT            28u   // "a text"
 #define D_DESC_MESSAGE_WORD            29u   // a word expected, quoted:
                                              // "'%s'", French's "« %s »"
-#define D_DESC_MESSAGES              30u
+#define D_DESC_MESSAGE_READ_AS         30u   // a reading said back as it
+                                             // would be written (L22 A):
+                                             // "(I read that as: %s)"
+#define D_DESC_MESSAGES              31u
 
 
 //==============================================================================

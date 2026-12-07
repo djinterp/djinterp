@@ -41,7 +41,7 @@
 * whether it parts readings that mean different things at the best cost,
 * by which rules, and whether it offers the ones the rules set aside; and
 * the reader it reads with (reader, set_reader): step 5's parser, or the
-* chart reader it replaced.
+* chart reader it replaced, kept only as the parser's oracle.
 *
 * CONFIGURATION
 * -------------
@@ -241,13 +241,16 @@ public:
                                   : D_NULLPTR;
     }
 
-    // message, suggestion, ignored, stop
+    // message, suggestion, ignored, read_as, stop
     //   functions: why it did not read, or why it was refused; a nearby
-    // sentence that would ("" for none); the words left out to read it; and
-    // where reading stopped, a byte of the sentence.
+    // sentence that would ("" for none); the words left out to read it; the
+    // reading taken said back as it would be written, where it saw past a
+    // slip ("(I read that as: I am ready.)"; "" for none; L22 A); and where
+    // reading stopped, a byte of the sentence.
     std::string message() const    { return m_report.message; }
     std::string suggestion() const { return m_report.suggestion; }
     std::string ignored() const    { return m_report.ignored; }
+    std::string read_as() const    { return m_report.read_as; }
 
     std::size_t
     stop() const D_NOEXCEPT
@@ -846,9 +849,10 @@ public:
     // reader, set_reader
     //   functions: the reader that read the session's last sentence
     // (D_DESC_READER_GLR, step 5's parser, or D_DESC_READER_CHART, the chart
-    // reader it replaced; desc_session.h, 3.3); and sets the one it reads
-    // with from the next reading on. 0, or DStatus::bad_argument, the
-    // session unchanged.
+    // reader it replaced, kept as its oracle; desc_session.h, 3.3); and sets
+    // the one it reads with from the next reading on. 0, or
+    // DStatus::bad_argument, the session unchanged: the chart reader reads no
+    // grammar whose category can begin with itself.
     unsigned
     reader() const D_NOEXCEPT
     {

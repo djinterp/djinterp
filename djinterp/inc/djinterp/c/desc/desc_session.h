@@ -50,8 +50,8 @@
 * knobs D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES and D_CFG_DESC_TIE_OFFER give
 * them; desc's djin holds the same three for a run to set (desc_options.h).
 * And the reader a session reads with (d_desc_set_reader, section 3.3):
-* step 5's parser, or the chart reader it replaced, kept as its oracle; the
-* knob D_CFG_DESC_GLR gives the first.
+* step 5's parser, which reads every grammar desc loads, or the chart reader
+* it replaced, kept only as the oracle the parser is checked against.
 *
 * CONFIGURATION
 * -------------
@@ -202,6 +202,11 @@ struct dj_desc_report
     char                      suggestion[D_DESC_REPORT_TEXT];
     char                      ignored[128];  // words left out to read it,
                                              // the first reading's
+    char                      read_as[D_DESC_REPORT_TEXT];  // how the
+                                // reading taken would be written, when that
+                                // reads cheaper than what was said (L22 A):
+                                // "(I read that as: I am ready.)"; "" if not
+                                // (d_desc_read_as)
 };
 
 
@@ -313,33 +318,53 @@ int d_desc_known(const struct dj_desc*     _session,
 //   function: reads one sentence, from a copy of its text the session keeps
 // until its next reading. Returns the report's status: OK with one
 // or more readings (several when they mean different things; a receiver
-// may still choose), NO_READING with where reading stopped, what was
-// expected there and a suggestion when a nearby word reads, BUDGET or
-// TOO_LONG.
+// may still choose), and the first's read_as; NO_READING with where reading
+// stopped, what was expected there and a suggestion when a nearby word
+// reads; BUDGET or TOO_LONG.
 int d_desc_read(struct dj_desc*            _session,
                 const char*                _text,
                 size_t                     _size,
                 struct dj_desc_report*     _report);
 
+// d_desc_read_as
+//   function: L22 A: how a reading of the session's last report would be
+// written, said back when it saw past a slip. The reading's meaning is
+// written in the session's style, echoing how the sentence was written, and
+// that text read apart (its terms are not the report's); when it reads to
+// the same meaning as its first, at a lower penalty, the line is the pack's
+// D_DESC_MESSAGE_READ_AS with it - "(I read that as: I am ready.)" for "I is
+// ready" - and its length is returned. A reading whose cost is only a
+// construction's own ("what is on top?") reads no cheaper, and nothing is
+// said: 0, with _out "". d_desc_read fills the report's read_as for the
+// first reading, d_desc_offer for the one it offers, before the receiver
+// acts on it; d_desc_converse puts the line before the reply.
+size_t d_desc_read_as(struct dj_desc*                 _session,
+                      const struct dj_desc_report*    _report,
+                      size_t                          _reading,
+                      char*                           _out,
+                      size_t                          _capacity);
+
 // D_DESC_READER_CHART, D_DESC_READER_GLR
 //   constants: the readers a session reads with. GLR is step 5's parser:
 // parsegen's generalized LR parser on the LALR(1) tables of the session's
 // grammar, reading S and Q in one parse, a filler word left out at a cost of
-// 1 (DS6 A). CHART is the chart reader it replaced, kept as its oracle: it
-// reads S, then Q, and leaves out filler words only when nothing reads the
-// sentence with them, at no cost.
+// 1 (DS6 A), every grammar desc loads; where nothing reads, it says why
+// itself (DS8 A). CHART is the chart reader it replaced, kept only as the
+// oracle the parser is checked against: it reads S, then Q, leaves out
+// filler words only when nothing reads the sentence with them, at no cost,
+// and reads no grammar whose category can begin with itself.
 #define D_DESC_READER_CHART   0u
 #define D_DESC_READER_GLR     1u
 
 // d_desc_set_reader, d_desc_reader
 //   functions: sets the reader a session reads with from its next reading on
-// (the knob D_CFG_DESC_GLR gives a session's first), returning 0, or
-// D_DESC_BAD_ARGUMENT, the session unchanged, for a reader there is not or
-// one the build left out; and the reader that read the session's last
-// sentence, or the one set before any. A grammar the parser cannot take
-// (parsegen's heap off, a category that reads no words) is read by the
-// chart. When nothing reads a sentence, where the report says reading
-// stopped, and what was expected there, are the chart reader's.
+// (a session's first is GLR), returning 0, or D_DESC_BAD_ARGUMENT, the
+// session unchanged, for a reader there is not or the chart reader for a
+// grammar whose category can begin with itself; and the reader that read
+// the session's last sentence, or the one set before any. A session told to
+// read with the chart reader whose grammar later comes to begin a category
+// with itself reads nothing: D_DESC_BAD_ARGUMENT. A build whose parsegen
+// grammars cannot allocate reads nothing either: D_DESC_NO_MEMORY.
 int      d_desc_set_reader(struct dj_desc* _session, unsigned _reader);
 unsigned d_desc_reader(const struct dj_desc* _session);
 

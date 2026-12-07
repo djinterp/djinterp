@@ -5,10 +5,12 @@
 * construction is a line - CAT name [tone] [read|say] [rank=N] : pattern =>
 * meaning - whose pattern is words, marks and slots, and whose meaning is the
 * term the words mean, with $1, $2 for what the slots read and $1... for a
-* list's items. A grammar whose categories could begin with themselves (left
-* recursion) is refused, naming them, so every grammar that loads reads every
-* sentence in finite time. A line "expect A B on W... # why" declares a
-* conflict the grammar expects (DS3 A), for step 4's frontend to check.
+* list's items. A category may begin with itself (left recursion), which
+* step 5's parser reads (DS8 A); a category that may read itself and no word
+* more, and a run, a list or a join of a category that may read no words, are
+* refused, naming the category, so every sentence reads a finite number of
+* ways. A line "expect A B on W... # why" declares a conflict the grammar
+* expects (DS3 A), for step 4's frontend to check.
 *
 *
 * path:      /src/djinterp/c/desc/desc_grammar.c
@@ -1118,118 +1120,262 @@ d_internal_desc_construction(
 
 
 //==============================================================================
-// 4.  LEFT RECURSION
+// 4.  CATEGORIES THAT READ NO WORDS, AND LEFT RECURSION
 //==============================================================================
 
-// the categories a construction may begin with, before a word is read
-static void
-d_internal_desc_firsts(
-    const struct dj_desc_grammar*   _g,
-    size_t                          _lo,
-    size_t                          _hi,
-    uint64_t*                       _firsts,
-    int*                            _nullable
+// a category's bit among a grammar's, the slot's category for one that takes
+// a category, 0 for another element
+static uint64_t
+d_internal_desc_category_bit(
+    const struct dj_desc_elem* _e
+)
+{
+    if ( ( (_e->type == D_DESC_ELEM_SLOT) ||
+           (_e->type == D_DESC_ELEM_LIST) ||
+           (_e->type == D_DESC_ELEM_MANY) ) &&
+         (_e->take & D_DESC_TAKE_CATEGORY) )
+    {
+        return (uint64_t)1 << (_e->take & 0xFFu);
+    }
+
+    return 0u;
+}
+
+// whether an element may read no words, given the categories that may: an
+// optional or a run may always, a slot or a list of a category that may
+static int
+d_internal_desc_reads_none(
+    const struct dj_desc_elem*   _e,
+    uint64_t                     _empty
+)
+{
+    if ( (_e->type == D_DESC_ELEM_OPT) || (_e->type == D_DESC_ELEM_MANY) )
+    {
+        return 1;
+    }
+
+    return ( (_e->type == D_DESC_ELEM_SLOT) ||
+             (_e->type == D_DESC_ELEM_LIST) ) &&
+           ( (d_internal_desc_category_bit(_e) & _empty) != 0u );
+}
+
+// whether an element may read one reading of its category and nothing more:
+// a slot, a run of one item, a list where a list of one is a list
+static int
+d_internal_desc_one_of(
+    const struct dj_desc_elem* _e
+)
+{
+    return (d_internal_desc_category_bit(_e) != 0u) &&
+           ( (_e->type != D_DESC_ELEM_LIST) ||
+             ((_e->mode & D_DESC_MODE_ONE) != 0u) );
+}
+
+/*
+d_internal_desc_walk
+  A construction's elements walked as reading takes them, given the
+categories that may read no words: the categories it may begin with, before
+a word is read (*_firsts); those it may read and no word besides (*_alone:
+one slot, or one item of a run or a list, every other element empty); and
+whether it may read no words at all. An optional's and a choice's words are
+one element.
+*/
+static int
+d_internal_desc_walk(
+    const struct dj_desc_grammar*         _g,
+    const struct dj_desc_construction*    _x,
+    uint64_t                              _empty,
+    uint64_t*                             _firsts,
+    uint64_t*                             _alone
 )
 {
     const struct dj_desc_elem*   e;
     size_t                       i;
+    size_t                       words = 0;   // elements that must read some
+    int                          leading = 1;
 
-    *_nullable = 1;
-
-    for (i = _lo; i < _hi; ++i)
+    for (i = _x->lo; i < _x->hi; i = d_desc_piece_end(_g, i))
     {
         e = &_g->elems[i];
 
-        if ( (e->type == D_DESC_ELEM_OPT) || (e->type == D_DESC_ELEM_ALT) )
+        if (leading)
         {
-            if (e->type == D_DESC_ELEM_ALT)
-            {
-                *_nullable = 0;
-
-                return;
-            }
-
-            i = (size_t)e->hi - 1u;
-
-            continue;
+            *_firsts |= d_internal_desc_category_bit(e);
+            leading   = d_internal_desc_reads_none(e, _empty);
         }
 
-        if ( ( (e->type == D_DESC_ELEM_SLOT) ||
-               (e->type == D_DESC_ELEM_LIST) ||
-               (e->type == D_DESC_ELEM_MANY) ) &&
-             (e->take & D_DESC_TAKE_CATEGORY) )
-        {
-            *_firsts |= (uint64_t)1 << (e->take & 0xFFu);
-        }
+        words += d_internal_desc_reads_none(e, _empty) ? 0u : 1u;
+    }
 
-        if (e->type != D_DESC_ELEM_MANY)
-        {
-            *_nullable = 0;
+    // a category element is alone when every other element may read none
+    for (i = _x->lo; i < _x->hi; i = d_desc_piece_end(_g, i))
+    {
+        e = &_g->elems[i];
 
-            return;
+        if ( d_internal_desc_one_of(e) &&
+             (words == (d_internal_desc_reads_none(e, _empty) ? 0u : 1u)) )
+        {
+            *_alone |= d_internal_desc_category_bit(e);
         }
     }
 
-    return;
+    return leading;
 }
 
+/*
+d_internal_desc_empties
+  Which of the grammar's categories may read no words: those with a
+construction of only optionals, runs and such categories, found to a fixed
+point. Refuses, naming it, a run, a list or a join of a category that may
+read no words, whose items would be nothing: -1, else 0, with the
+categories' bits in *_empty.
+*/
 static int
-d_internal_desc_left(
-    struct dj_internal_desc_compile* _c
+d_internal_desc_empties(
+    struct dj_internal_desc_compile*   _c,
+    uint64_t*                          _empty
 )
 {
     const struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint64_t                        reach[D_DESC_CATEGORIES_MOST];
-    uint64_t                        before;
+    const char*                     name;
+    uint64_t                        firsts;
+    uint64_t                        ones;
     size_t                          i;
     size_t                          k;
-    int                             nullable;
     int                             changed = 1;
 
-    for (i = 0; i < D_DESC_CATEGORIES_MOST; ++i)
-    {
-        reach[i] = 0;
-    }
-
-    for (i = 0; i < g->count; ++i)
-    {
-        d_internal_desc_firsts(g, g->constructions[i].lo,
-                               g->constructions[i].hi,
-                               &reach[g->constructions[i].category],
-                               &nullable);
-    }
+    *_empty = 0u;
 
     while (changed)
     {
         changed = 0;
 
+        for (i = 0; i < g->count; ++i)
+        {
+            firsts = 0u;
+            ones   = 0u;
+
+            if ( (g->constructions[i].use != D_DESC_USE_SAY) &&
+                 !(*_empty & ((uint64_t)1 << g->constructions[i].category)) &&
+                 d_internal_desc_walk(g, &g->constructions[i], *_empty,
+                                      &firsts, &ones) )
+            {
+                *_empty |= (uint64_t)1 << g->constructions[i].category;
+                changed  = 1;
+            }
+        }
+    }
+
+    // a run's, a list's or a join's items must read words
+    for (i = 0; i < g->count; ++i)
+    {
+        for (k = g->constructions[i].lo; k < g->constructions[i].hi; ++k)
+        {
+            if ( ( (g->elems[k].type == D_DESC_ELEM_MANY) ||
+                   (g->elems[k].type == D_DESC_ELEM_LIST) ) &&
+                 (d_internal_desc_category_bit(&g->elems[k]) & *_empty) )
+            {
+                name = d_desc_symbol_text(
+                           _c->session,
+                           g->categories[g->elems[k].take & 0xFFu]);
+                d_internal_desc_refuse(_c, "a run, list or join of a "
+                                       "category that can read no words",
+                                       name, strlen(name));
+
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_internal_desc_left
+  What the grammar's categories may begin with: one that may begin with
+itself (left recursion) is read by step 5's parser, and not by the chart
+reader, kept as its oracle (grammar.left). Refuses, naming it, a category
+that may read itself and nothing more, since every sentence it reads would
+read endlessly many ways; and what d_internal_desc_empties refuses.
+*/
+static int
+d_internal_desc_left(
+    struct dj_internal_desc_compile* _c
+)
+{
+    struct dj_desc_grammar*   g = &_c->session->grammar;
+    uint64_t                  reach[D_DESC_CATEGORIES_MOST];
+    uint64_t                  alone[D_DESC_CATEGORIES_MOST];
+    uint64_t                  empty;
+    uint64_t                  before;
+    const char*               name;
+    size_t                    i;
+    size_t                    k;
+    int                       changed;
+
+    if (d_internal_desc_empties(_c, &empty) != 0)
+    {
+        return -1;
+    }
+
+    for (i = 0; i < D_DESC_CATEGORIES_MOST; ++i)
+    {
+        reach[i] = 0u;
+        alone[i] = 0u;
+    }
+
+    for (i = 0; i < g->count; ++i)
+    {
+        if (g->constructions[i].use != D_DESC_USE_SAY)
+        {
+            (void)d_internal_desc_walk(g, &g->constructions[i], empty,
+                                       &reach[g->constructions[i].category],
+                                       &alone[g->constructions[i].category]);
+        }
+    }
+
+    for (changed = 1; changed; )
+    {
+        changed = 0;
+
         for (i = 0; i < g->category_count; ++i)
         {
-            before = reach[i];
-
             for (k = 0; k < g->category_count; ++k)
             {
                 if (reach[i] & ((uint64_t)1 << k))
                 {
+                    before    = reach[i];
                     reach[i] |= reach[k];
+                    changed  |= (reach[i] != before);
+                }
+
+                if (alone[i] & ((uint64_t)1 << k))
+                {
+                    before    = alone[i];
+                    alone[i] |= alone[k];
+                    changed  |= (alone[i] != before);
                 }
             }
-
-            changed |= (reach[i] != before);
         }
     }
 
+    g->left = 0u;
+
     for (i = 0; i < g->category_count; ++i)
     {
-        if (reach[i] & ((uint64_t)1 << i))
-        {
-            const char* name = d_desc_symbol_text(_c->session,
-                                                  g->categories[i]);
+        name = d_desc_symbol_text(_c->session, g->categories[i]);
 
-            d_internal_desc_refuse(_c, "left recursion: the category can "
-                                   "begin with itself", name, strlen(name));
+        if (alone[i] & ((uint64_t)1 << i))
+        {
+            d_internal_desc_refuse(_c, "a category that can read itself and "
+                                   "no word more", name, strlen(name));
 
             return -1;
+        }
+
+        if ( (g->left == 0u) && (reach[i] & ((uint64_t)1 << i)) )
+        {
+            g->left = g->categories[i];
         }
     }
 

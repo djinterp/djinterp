@@ -4,7 +4,7 @@
 *   desc's reader: every reading of a sentence. Each category is read from
 * each token at most once (the chart remembers what it read there), so a
 * category's readings at a token are shared by every construction that asks for
-* them; and since a grammar that loads cannot begin a category with itself,
+* them; and since it reads no grammar whose category can begin with itself,
 * every reading is found in finite time. Each element of a pattern turns the
 * ways read so far into the ways read after it: a word keeps those whose next
 * token is that word, a slot multiplies them by what can fill it.
@@ -13,11 +13,13 @@
 * not kept ("the stack are") 2, and a construction its own cost. Where reading
 * fails, the furthest token reached and what was expected there are kept, for
 * the message.
-*   This is the chart reader, which step 5's parser (desc_glr.c) replaced and
-* keeps as its oracle (D_DESC_READER_CHART), and which still says why when
-* nothing reads a sentence. Section 8 gives the parser the reader's own
-* matching at a token and its reading of a construction, a list, a join and a
-* run from what their pieces read, so the two read alike.
+*   This is the chart reader, which step 5's parser (desc_glr.c) replaced. It
+* reads only when a session is told to (D_DESC_READER_CHART), as the oracle
+* the parser is checked against (DS8 A), and never a grammar whose category
+* can begin with itself, which the parser reads. Section 8 gives the parser
+* the reader's own matching at a token, what it says it expected there, and
+* its reading of a construction, a list, a join and a run from what their
+* pieces read, so the two read alike.
 *
 *
 * path:      /src/djinterp/c/desc/desc_read.c
@@ -321,10 +323,10 @@ d_internal_desc_expect(
         D_DESC_CATEGORY_DET, D_DESC_CATEGORY_PREP, D_DESC_CATEGORY_CONJ
     };
     struct dj_desc_chart*           c = _r->chart;
-    const struct dj_desc_lexicon*   lexicon;
     const struct dj_desc_entry*     entry;
     const char*                     text;
     size_t                          i;
+    size_t                          l;
     uint8_t                         word;
 
     if (c->quiet)
@@ -347,21 +349,24 @@ d_internal_desc_expect(
     {
         text = d_desc_symbol_text(_r->session, _what);
 
-        for (i = 0; i < sizeof(classes) / sizeof(classes[0]); ++i)
+        // the word itself, by its lemma through the layers, never by a
+        // sense: French's "a" is avoir's, though "un" is the sense a. (A
+        // search by sense reads every entry; the parser's failure report
+        // can expect a hundred words.)
+        for (i = 0; _word && (i < sizeof(classes) / sizeof(classes[0])); ++i)
         {
-            lexicon = NULL;
-
-            entry = d_desc_find_word(_r->session, text, classes[i],
-                                     &lexicon);
-
-            // the word itself, not a sense: French's "a" is avoir's, though
-            // "un" is the sense a
-            if ( (entry != NULL) && (strcmp(entry->lemma, text) == 0) )
+            for (l = 0; l < _r->session->layer_count; ++l)
             {
-                _what = d_internal_desc_class(_r, classes[i]);
-                _word = 0;
+                entry = d_desc_lexicon_find(_r->session->layers[l], text,
+                                            classes[i]);
 
-                break;
+                if ( (entry != NULL) && (strcmp(entry->lemma, text) == 0) )
+                {
+                    _what = d_internal_desc_class(_r, classes[i]);
+                    _word = 0;
+
+                    break;
+                }
             }
         }
     }
@@ -2836,6 +2841,106 @@ d_desc_read_lemma(
     return n;
 }
 
+// the agreements a language's forms say, of any category: each form's
+// person, number and gender, once each, up to _capacity; how many
+static size_t
+d_internal_desc_agreements(
+    const struct dj_desc_language*   _language,
+    dj_desc_features*                _out,
+    size_t                           _capacity
+)
+{
+    const struct dj_desc_form_spec*   spec;
+    const dj_desc_features            mask =
+        D_DESC_DIM(_language, PERSON) | D_DESC_DIM(_language, NUMBER) |
+        D_DESC_DIM(_language, GENDER);
+    dj_desc_features                  said;
+    size_t                            n = 0;
+    size_t                            k;
+
+    for (spec = _language->forms; (spec != NULL) && (spec->category != 0u);
+         ++spec)
+    {
+        said = spec->features & mask;
+
+        for (k = 0; (k < n) && (_out[k] != said); ++k)
+        {
+        }
+
+        if ( (said != 0u) && (k == n) && (n < _capacity) )
+        {
+            _out[n++] = said;
+        }
+    }
+
+    return n;
+}
+
+/*
+d_internal_desc_every_form
+  What a {=lemma@N} element was expected to be where step 5's parser
+stopped, whose failure report does not say what the element agrees with:
+every form agreement could ask for - the form chosen for each person,
+number and gender the language's forms say: "am", "is" and "are" for
+{=be.pres@1}, "has" and "have" for {=have@1} - each a word (DS9 C, until
+parsegen shows the parse's stacks). A lemma no lexicon has, or a function
+word's, is what d_internal_desc_lemma_wanted says.
+*/
+static void
+d_internal_desc_every_form(
+    struct dj_internal_desc_reader*   _r,
+    const struct dj_desc_elem*        _e,
+    size_t                            _at
+)
+{
+    const struct dj_desc_language*  language = _r->session->language;
+    const struct dj_desc_lexicon*   lexicon = NULL;
+    const struct dj_desc_entry*     entry;
+    struct dj_internal_desc_state   none;
+    dj_desc_features                agreement[16];
+    dj_desc_features                want;
+    char                            text[64];
+    size_t                          n;
+    size_t                          k;
+    size_t                          size;
+    int                             word;
+
+    entry = d_desc_find_word(_r->session,
+                             d_desc_symbol_text(_r->session, _e->symbol),
+                             0u, &lexicon);
+    n     = d_internal_desc_agreements(language, agreement, 16u);
+
+    if ( (entry == NULL) || (n == 0u) ||
+         (d_internal_desc_class(_r, entry->category) != 0u) )
+    {
+        memset(&none, 0, sizeof(none));
+        want = d_internal_desc_lemma_wanted(_r, &none, _e, &word);
+        d_internal_desc_expect(_r, _at, (uint32_t)want, word);
+
+        return;
+    }
+
+    want = d_internal_desc_verb_want(language, entry->category, _e);
+
+    for (k = 0; k < n; ++k)
+    {
+        size = d_desc_entry_form(
+                   language, entry,
+                   d_desc_form_choose(language, entry,
+                                      d_desc_features_merge(language, want,
+                                                            agreement[k])),
+                   text, sizeof(text));
+
+        if ( (size != 0u) && (size < sizeof(text)) )
+        {
+            d_internal_desc_expect(_r, _at,
+                                   d_desc_symbol(_r->session, text, size), 1);
+        }
+    }
+
+    return;
+}
+
 void
 d_desc_read_expect(
     struct dj_desc*              _session,
@@ -2870,8 +2975,17 @@ d_desc_read_expect(
                                    0);
             break;
 
+        // a word that agrees: every form agreement could ask for (DS9)
         case D_DESC_ELEM_LEMMA:
-            wanted = d_internal_desc_lemma_wanted(&r, &none, _e, &word);
+            if (_e->agree != 0u)
+            {
+                d_internal_desc_every_form(&r, _e, _at);
+
+                break;
+            }
+
+            wanted = (uint32_t)d_internal_desc_lemma_wanted(&r, &none, _e,
+                                                            &word);
             d_internal_desc_expect(&r, _at, wanted, word);
             break;
 
@@ -2988,6 +3102,7 @@ d_internal_desc_replay(
     const struct dj_desc_grammar*    g = &_r->session->grammar;
     const struct dj_desc_elem*       e;
     const struct dj_desc_piece*      p;
+    const struct dj_desc_result*     read;
     size_t                           lo;
     size_t                           hi;
     size_t                           k = 0;
@@ -3012,15 +3127,20 @@ d_internal_desc_replay(
                 d_internal_desc_replay_word(_r, e, p, _s);
                 break;
 
+            // a category's reading of no words is read here, where it is
             case D_DESC_ELEM_SLOT:
             case D_DESC_ELEM_LIST:
-                if ( (p->result == NULL) ||
-                     !d_internal_desc_takes(_r, e, p->result) )
+                read = (p->kind == D_DESC_PIECE_EMPTY)
+                           ? d_desc_read_empty(_r->session, _r->chart, p,
+                                               _s->pos)
+                           : p->result;
+
+                if ( (read == NULL) || !d_internal_desc_takes(_r, e, read) )
                 {
                     return -1;
                 }
 
-                d_internal_desc_fill_in(_r, _s, e, p->result);
+                d_internal_desc_fill_in(_r, _s, e, read);
                 break;
 
             case D_DESC_ELEM_MANY:
@@ -3110,6 +3230,28 @@ d_desc_read_construction(
     }
 
     return d_internal_desc_made(&r, _x, &s, _at, term, features, plural, 0u);
+}
+
+struct dj_desc_result*
+d_desc_read_empty(
+    struct dj_desc*                _session,
+    struct dj_desc_chart*          _chart,
+    const struct dj_desc_piece*    _piece,
+    size_t                         _at
+)
+{
+    unsigned cost;
+
+    if ( (_piece == NULL) || (_piece->kind != D_DESC_PIECE_EMPTY) ||
+         (_piece->handle >= _session->grammar.count) )
+    {
+        return NULL;
+    }
+
+    return d_desc_read_construction(
+               _session, _chart,
+               &_session->grammar.constructions[_piece->handle], _at,
+               _piece->kids, _piece->kid_count, &cost);
 }
 
 // a list's first item, as d_internal_desc_list begins one: a list of it

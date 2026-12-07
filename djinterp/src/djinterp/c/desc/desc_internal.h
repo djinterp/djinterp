@@ -348,6 +348,11 @@ struct dj_desc_grammar
     size_t                         expect_word_count;
     size_t                         expect_word_capacity;
     size_t                         texts;   // the texts given d_desc_grammar
+    uint32_t                       left;    // a category that can begin
+                                            // with itself, its symbol; 0
+                                            // for none. Step 5's parser
+                                            // reads it; the chart reader,
+                                            // the oracle, refuses it
 };
 
 // a terminal's name, as step 4's frontend and an expect line give it: a word
@@ -503,10 +508,13 @@ struct dj_desc_result* d_desc_chart_read(struct dj_desc*             _session,
 // an optional (said: 0 left out, 1 said) or a choice (said: its alternative),
 // with the pieces it read; a run of a {many X} (result: its items so far,
 // NULL for none); a list's tail (said: 0 "w X", 1 ", w X", 2 ", X" and
-// kids[0] the rest; result: its X). `at` is its first token, past any filler
-// the parser left out before it: D_DESC_PIECE_NOWHERE for a piece that read
-// none. Pieces are made once and shared: the parser's forest packs what
-// reads alike.
+// kids[0] the rest; result: its X); a construction that read no words
+// (handle: its number, kids: its pieces, and no result, since an empty
+// reading has no token to stand at: it is read where it is used,
+// d_desc_read_empty). `at` is its first token, past any filler the parser
+// left out before it: D_DESC_PIECE_NOWHERE for a piece that read none.
+// Pieces are made once and shared: the parser's forest packs what reads
+// alike.
 #define D_DESC_PIECE_WORD     1u
 #define D_DESC_PIECE_RESULT   2u
 #define D_DESC_PIECE_LEMMA    3u
@@ -515,6 +523,7 @@ struct dj_desc_result* d_desc_chart_read(struct dj_desc*             _session,
 #define D_DESC_PIECE_ALT      6u
 #define D_DESC_PIECE_RUN      7u
 #define D_DESC_PIECE_TAIL     8u
+#define D_DESC_PIECE_EMPTY    9u
 #define D_DESC_PIECE_NOWHERE  0xFFFFu
 struct dj_desc_piece
 {
@@ -524,6 +533,7 @@ struct dj_desc_piece
     dj_desc_features                     have;
     uint16_t                             kid_count;
     uint16_t                             at;
+    uint16_t                             handle;
     uint8_t                              kind;
     uint8_t                              said;
     uint8_t                              form;
@@ -547,11 +557,22 @@ size_t d_desc_read_lemma(struct dj_desc*              _session,
 
 // what the reader says it expected of a terminal's element at a token,
 // recorded in the chart as a failed match records it (the message of a
-// sentence step 5's parser cannot read)
+// sentence step 5's parser cannot read). A word that agrees with what was
+// read before it is every form agreement could ask for, since the parse's
+// failure report does not say what that was (DS9: until parsegen shows the
+// parse's stacks)
 void d_desc_read_expect(struct dj_desc*              _session,
                         struct dj_desc_chart*        _chart,
                         const struct dj_desc_elem*   _e,
                         size_t                       _at);
+
+// a construction that read no words (an empty piece), read where it is used,
+// at _at: its result, with no cost of its own, which the parser counted
+// when it read the piece. NULL when the reader would not read it so.
+struct dj_desc_result* d_desc_read_empty(struct dj_desc*              _session,
+                                         struct dj_desc_chart*        _chart,
+                                         const struct dj_desc_piece*  _piece,
+                                         size_t                       _at);
 
 // step 5's reductions, as the chart's reader reads: a construction read from
 // its first token, _at, with its pieces' readings, one a top-level piece,
@@ -594,24 +615,37 @@ struct dj_desc_result* d_desc_read_run(struct dj_desc*              _session,
 unsigned d_desc_plural(const struct dj_desc*          _session,
                        const struct dj_desc_term*     _term);
 
+// dj_desc_stop
+//   struct: where step 5's parser stopped when nothing read, as the chart
+// reader keeps it for the message: the furthest token the parse was alive
+// at, and what could have come there (d_desc_read_expect's, in the order of
+// the grammar's terminals), for the session to write as it writes the chart
+// reader's (DS8 A).
+struct dj_desc_stop
+{
+    size_t     far;
+    uint32_t   expected[D_DESC_EXPECTED];
+    uint8_t    expected_word[D_DESC_EXPECTED];
+    size_t     expected_count;
+};
+
 // step 5's parser (desc_glr.c): the readings of tokens as the category
 // _first, else as _second - S and Q in one parse - best first, by cost and
 // then construction, each made from its best derivation and leaving out the
 // fewest fillers among those, its penalty without them (DS6 A). Returns
-// D_DESC_OK with them in *_found; D_DESC_NO_READING; D_DESC_BUDGET; or
-// D_DESC_GLR_NONE when the parser cannot read the session's grammar
-// (parsegen's heap off, a category that reads no words, a build without
-// it), which the chart reader then reads. The parser's tables are made at
-// the first reading and again when the grammar grows; d_desc_glr_free frees
-// them.
-#define D_DESC_GLR_NONE (-1)
+// D_DESC_OK with them in *_found; D_DESC_NO_READING, with where it stopped
+// in *_stop; D_DESC_BUDGET; or, when the session's grammar could not be
+// made into tables (parsegen's grammars unable to allocate), D_DESC_NO_MEMORY
+// or D_DESC_BAD_TEXT. The parser's tables are made at the first reading and
+// again when the grammar grows; d_desc_glr_free frees them.
 struct dj_desc_glr;
 int  d_desc_glr_read(struct dj_desc*                 _session,
                      const struct dj_desc_token*     _tokens,
                      size_t                          _count,
                      uint32_t                        _first,
                      uint32_t                        _second,
-                     struct dj_desc_result**         _found);
+                     struct dj_desc_result**         _found,
+                     struct dj_desc_stop*            _stop);
 void d_desc_glr_free(struct dj_desc_glr* _glr);
 
 

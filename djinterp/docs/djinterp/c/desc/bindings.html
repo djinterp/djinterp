@@ -860,8 +860,14 @@ identifiers, and they show in reports and in
 </tr>
 <tr class="odd">
 <td>G7</td>
-<td>A grammar MUST NOT be left-recursive. The compiler refuses it,
-naming the categories.</td>
+<td>A category MAY begin with itself (left recursion): step 5's parser
+reads it (DS8 A), though the chart reader, kept as the parser's oracle,
+does not. A category MUST NOT read itself and no word more, nor a
+<code>{many}</code>, <code>{list}</code> or <code>{join}</code> take a
+category that can read no words: either would read a sentence
+endlessly many ways, or read nothing as items. The compiler refuses
+both, naming the category. A category that can read no words, such as
+one whose words are all optional, is read where it is used.</td>
 </tr>
 <tr class="even">
 <td>G8</td>
@@ -1069,6 +1075,13 @@ are read from the module as it stands.</li>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                    <span class="kw">struct</span> dj_desc_reply<span class="op">*</span> reply<span class="op">);</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* returns D_DESC_OK (accepted; acted on if !dry), D_DESC_NOT_MINE,</span></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">   or D_DESC_REFUSED (reply-&gt;why, reply-&gt;about) */</span></span></code></pre></div>
+<p>A reading that saw past a slip (&ldquo;I is ready&rdquo;, an
+agreement not kept) is said back as it would be written, when that
+reads cheaper: <code>d_desc_offer</code> fills the report's
+<code>read_as</code>, &ldquo;(I read that as: I am ready.)&rdquo;,
+before your receiver acts on the reading, and
+<code>d_desc_converse</code> puts it before your reply (L22 A;
+<code>d_desc_read_as</code>). A receiver does nothing for it.</p>
 <table>
 <thead>
 <tr class="header">

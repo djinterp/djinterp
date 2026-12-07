@@ -199,9 +199,9 @@ the merge makes them one. Every decision on it is ruled.</p>
 <td><code>inc/djinterp/c/desc/</code>,
 <code>src/djinterp/c/desc/</code></td>
 <td>the engine, in C99: tokens, terms, lexicons, grammars, reading
-(step 5's parser, parsegen's GLR on the grammar's LALR(1) tables, with
-the chart reader it replaced as its oracle), writing, the English
-pack</td>
+(step 5's parser, parsegen's GLR on the grammar's LALR(1) tables, which
+reads every grammar and says why when nothing reads; the chart reader it
+replaced is kept only as its oracle), writing, the English pack</td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/cpp/desc/</code></td>
@@ -261,6 +261,7 @@ $P/build.sh /tmp/desc                           # the talk REPL and both suites
 ./desc_talk &lt; $P/english.txt                    # the stack, talked to
 $P/corpus.sh /tmp/desc --stack --oracle         # every corpus sentence,
                                                 # and step 5's gate
+                                                # (desc_time.c: L19's)
 scripts/ci/check_desc.sh &quot;$D&quot;                   # every gate</code></pre>
 <h2 id="documents">Documents</h2>
 <ul>

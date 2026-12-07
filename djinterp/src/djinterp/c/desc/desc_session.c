@@ -2,15 +2,17 @@
 * djinterp [c][desc]                                              desc_session.c
 *
 *   desc's session: its pack, its layers, its grammar, and what it does with
-* a sentence. d_desc_read reads one sentence - with step 5's parser
+* a sentence. d_desc_read reads one sentence with step 5's parser
 * (desc_glr.c), which leaves out filler words ("please") as it reads, each
-* at a cost, or with the chart reader (desc_read.c), which reads again
-* without them when nothing reads it - and then, when nothing does, with a
-* word it did not know replaced by the nearest one it does, to suggest.
-* Readings of one cost are ranked by the session's ties (desc_ties.c).
-* d_desc_offer offers the readings to a receiver, best first, as dry runs,
-* and tells it the one it accepts; d_desc_converse does both for every
-* sentence of a text and writes the replies.
+* at a cost, and says why when nothing reads (DS8 A) - or, told to, with
+* the chart reader (desc_read.c), kept as the parser's oracle, which reads
+* again without them when nothing reads it - and then, when nothing does,
+* with a word it did not know replaced by the nearest one it does, to
+* suggest. Readings of one cost are ranked by the session's ties
+* (desc_ties.c); a reading that saw past a slip is said back as it would be
+* written (L22 A). d_desc_offer offers the readings to a receiver, best
+* first, as dry runs, and tells it the one it accepts; d_desc_converse does
+* both for every sentence of a text and writes the replies.
 *
 *
 * path:      /src/djinterp/c/desc/desc_session.c
@@ -249,9 +251,7 @@ d_desc_new(
     session->core = d_desc_lexicon_new(_language, "core");
     // the knobs' ties; a chain the build names wrongly is near alone
     (void)d_desc_ties_default(&session->ties);
-    session->reader    = (uint8_t)( (D_CFG_DESC_GLR == 1)
-                                        ? D_DESC_READER_GLR
-                                        : D_DESC_READER_CHART );
+    session->reader    = (uint8_t)D_DESC_READER_GLR;
     session->read_with = session->reader;
 
     if ( (session->names == NULL) || (session->own == NULL) ||
@@ -877,15 +877,76 @@ d_internal_desc_reading_of(
 }
 
 /*
+d_internal_desc_chart_tokens
+  The chart reader's readings of tokens, for a session told to read with it,
+as the parser's oracle: as one category, then the other, a question's first;
+when nothing reads them, what is said of where reading stopped (_say 1) is
+of the category that read further, the first on a tie. It reads no grammar
+whose category can begin with itself: D_DESC_BAD_ARGUMENT.
+*/
+static int
+d_internal_desc_chart_tokens(
+    struct dj_desc*               _session,
+    const struct dj_desc_token*   _tokens,
+    size_t                        _count,
+    const uint32_t*               _order,
+    struct dj_desc_report*        _report,
+    int                           _say,
+    struct dj_desc_result**       _found
+)
+{
+    struct dj_desc_chart  chart;
+    struct dj_desc_chart  farthest;
+    int                   round;
+
+    _session->read_with = (uint8_t)D_DESC_READER_CHART;
+
+    if (_session->grammar.left != 0u)
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    memset(&farthest, 0, sizeof(farthest));
+
+    for (round = 0; (round < 2) && (*_found == NULL); ++round)
+    {
+        if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
+        {
+            return D_DESC_BUDGET;
+        }
+
+        *_found = d_desc_chart_read(_session, &chart, _order[round]);
+
+        if (chart.spent)
+        {
+            return D_DESC_BUDGET;
+        }
+
+        if ( (round == 0) || (chart.far > farthest.far) )
+        {
+            farthest = chart;
+        }
+    }
+
+    if (*_found != NULL)
+    {
+        return D_DESC_OK;
+    }
+
+    return _say ? d_internal_desc_unread(_session, &farthest, _tokens, _count,
+                                         _report)
+                : D_DESC_NO_READING;
+}
+
+/*
 d_internal_desc_read_tokens
   Reads tokens as one category, then the other: a question's first. Step 5's
-parser reads both in one parse; the chart reader reads one, then the other,
-when the session reads with it (D_DESC_READER_CHART) or the parser cannot
-take the session's grammar. When nothing reads them, what is said of where
-reading stopped (_say 1) is said of the chart reader's category that read
-further, the first on a tie, whichever reader read. Each reading kept has its
-parts and how it saw the sentence written; the report's evidence is the
-first's until the readings are ranked.
+parser reads both in one parse, every grammar desc loads; when nothing reads
+them, what is said of where reading stopped (_say 1) is from the parse's own
+failure report, its furthest token and what could have come there (DS8 A).
+The chart reader reads only for a session told to read with it, as the
+parser's oracle. Each reading kept has its parts and how it saw the sentence
+written; the report's evidence is the first's until the readings are ranked.
 */
 static int
 d_internal_desc_read_tokens(
@@ -898,77 +959,60 @@ d_internal_desc_read_tokens(
 {
     const struct dj_desc_result*  from[D_CFG_DESC_READINGS];
     struct dj_desc_chart          chart;
-    struct dj_desc_chart          farthest;
+    struct dj_desc_stop           stop;
     struct dj_desc_result*        found = NULL;
-    struct dj_desc_result*        read;
     uint32_t                      order[2];
     size_t                        k;
-    int                           round;
-    int                           status = D_DESC_GLR_NONE;
+    int                           status;
 #if (D_INTERNAL_ARENA_MARKS == 1)
     struct dj_arena_mark          mark = d_arena_mark_get(_session->scratch);
 #endif
 
-    memset(&farthest, 0, sizeof(farthest));
     order[0] = (_report->seen.mark == '?') ? _session->grammar.question
                                            : _session->grammar.sentence;
     order[1] = (_report->seen.mark == '?') ? _session->grammar.sentence
                                            : _session->grammar.question;
 
-    if (_session->reader == D_DESC_READER_GLR)
+    if (_session->reader == D_DESC_READER_CHART)
     {
-        status = d_desc_glr_read(_session, _tokens, _count, order[0],
-                                 order[1], &found);
+        status = d_internal_desc_chart_tokens(_session, _tokens, _count, order,
+                                              _report, _say, &found);
     }
-
-    _session->read_with = (uint8_t)( (status == D_DESC_GLR_NONE)
-                                         ? D_DESC_READER_CHART
-                                         : D_DESC_READER_GLR );
-
-    if ( (status == D_DESC_BUDGET) ||
-         ( (status == D_DESC_NO_READING) && !_say ) )
+    else
     {
-        return status;
-    }
+        _session->read_with = (uint8_t)D_DESC_READER_GLR;
+        status              = d_desc_glr_read(_session, _tokens, _count,
+                                              order[0], order[1], &found,
+                                              &stop);
 
+        if ( (status == D_DESC_NO_READING) && _say )
+        {
 #if (D_INTERNAL_ARENA_MARKS == 1)
-    // what the parser made of tokens it could not read goes back to the
-    // scratch, for the chart reader to say why
-    if (status == D_DESC_NO_READING)
-    {
-        (void)d_arena_rewind(_session->scratch, mark);
-    }
+            // what the parser made of tokens it could not read goes back to
+            // the scratch, before the message is written
+            (void)d_arena_rewind(_session->scratch, mark);
 #endif
 
-    // the chart reader's readings, or, where the parser read none, what the
-    // chart reader says of where reading stopped
-    for (round = 0; (round < 2) && (found == NULL) && (status != D_DESC_OK);
-         ++round)
-    {
-        if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
-        {
-            return D_DESC_BUDGET;
+            if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
+            {
+                return D_DESC_BUDGET;
+            }
+
+            chart.far            = stop.far;
+            chart.expected_count = stop.expected_count;
+            memcpy(chart.expected, stop.expected,
+                   sizeof(stop.expected[0]) * stop.expected_count);
+            memcpy(chart.expected_word, stop.expected_word,
+                   sizeof(stop.expected_word[0]) * stop.expected_count);
+
+            return d_internal_desc_unread(_session, &chart, _tokens, _count,
+                                          _report);
         }
-
-        read = d_desc_chart_read(_session, &chart, order[round]);
-
-        if (chart.spent)
-        {
-            return D_DESC_BUDGET;
-        }
-
-        if ( (round == 0) || (chart.far > farthest.far) )
-        {
-            farthest = chart;
-        }
-
-        found = (status == D_DESC_GLR_NONE) ? read : NULL;
     }
 
-    if (found == NULL)
+    if (status != D_DESC_OK)
     {
-        return d_internal_desc_unread(_session, &farthest, _tokens, _count,
-                                      _report);
+        return status;
     }
 
     d_internal_desc_keep(_report, found, from);
@@ -1699,13 +1743,88 @@ d_desc_read(
 
     status = d_internal_desc_read(_session, copy, _size, _report, 1);
 
-    // how the sentence was written, for a reply that echoes the conversation
+    // how the sentence was written, for a reply that echoes the
+    // conversation; and the first reading said back, if it saw past a slip
     if (status == D_DESC_OK)
     {
         d_desc_evidence_fold(&_session->heard, &_report->seen);
+        (void)d_desc_read_as(_session, _report, 0u, _report->read_as,
+                             sizeof(_report->read_as));
     }
 
     return status;
+}
+
+size_t
+d_desc_read_as(
+    struct dj_desc*                 _session,
+    const struct dj_desc_report*    _report,
+    size_t                          _reading,
+    char*                           _out,
+    size_t                          _capacity
+)
+{
+    const struct dj_desc_reading*   r;
+    struct dj_desc_report           again;
+    struct dj_desc_style            style;
+    char                            said[D_DESC_REPORT_TEXT];
+    const char*                     saved_text;
+    size_t                          saved_size;
+    size_t                          n;
+    int                             cheaper;
+
+    if ( (_out == NULL) || (_capacity == 0u) )
+    {
+        return 0;
+    }
+
+    _out[0] = '\0';
+
+    // nothing to say back of a reading at no cost, nor inside a trial
+    if ( (_session == NULL) || (_report == NULL) ||
+         (_reading >= _report->count) ||
+         (_report->readings[_reading].penalty == 0u) ||
+         (_session->scratch == &_session->trial) )
+    {
+        return 0;
+    }
+
+    r = &_report->readings[_reading];
+    d_desc_style_default(_session, &style);
+    d_desc_style_echo(&style, r->seen);
+    n = d_desc_say(_session, r->meaning, &style, said, sizeof(said));
+
+    if ( (n == 0u) || (n >= sizeof(said)) )
+    {
+        return 0;
+    }
+
+    // what it would be written as, read apart: its terms go to the trial
+    // scratch, so the report's last until the session's next reading
+    saved_text        = _session->text;
+    saved_size        = _session->size;
+    d_arena_trim(&_session->trial);
+    _session->scratch = &_session->trial;
+    cheaper           = (d_internal_desc_read(_session, said, n, &again, 0) ==
+                         D_DESC_OK) &&
+                        (again.count != 0u) &&
+                        d_desc_term_equal(again.readings[0].meaning,
+                                          r->meaning) &&
+                        (again.readings[0].penalty < r->penalty);
+    d_arena_trim(&_session->trial);
+    _session->scratch = &_session->reading;
+    _session->text    = saved_text;
+    _session->size    = saved_size;
+
+    if (!cheaper)
+    {
+        return 0;
+    }
+
+    d_desc_message_fill(_session, D_DESC_MESSAGE_READ_AS, said, n, _out,
+                        _capacity);
+
+    return strlen(_out);
 }
 
 const struct dj_desc_evidence*
@@ -1722,9 +1841,12 @@ d_desc_set_reader(
     unsigned          _reader
 )
 {
+    // the chart reader reads no grammar whose category begins with itself
     if ( (_session == NULL) ||
          ( (_reader != D_DESC_READER_CHART) &&
-           ( (_reader != D_DESC_READER_GLR) || (D_CFG_DESC_GLR != 1) ) ) )
+           (_reader != D_DESC_READER_GLR) ) ||
+         ( (_reader == D_DESC_READER_CHART) &&
+           (_session->grammar.left != 0u) ) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
@@ -1866,6 +1988,10 @@ d_desc_offer(
 
     if (accepted == 1u)
     {
+        // the reading taken said back, before it is acted on (L22 A)
+        (void)d_desc_read_as(_session, _report, best, _report->read_as,
+                             sizeof(_report->read_as));
+
         _report->status = _receiver->accept(_receiver->context, _session,
                                             _report->readings[best].meaning, 0,
                                             _reply);
@@ -2153,6 +2279,14 @@ d_desc_converse(
             if (style.echo)
             {
                 d_desc_style_echo(&style, &_session->heard);
+            }
+
+            // what was understood, where it saw past a slip (L22 A)
+            if ( (report.read_as[0] != '\0') &&
+                 d_internal_desc_put_line(_put, _context, report.read_as, "",
+                                          "") )
+            {
+                return failed;
             }
 
             for (i = 0; i < reply.count; ++i)

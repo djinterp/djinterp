@@ -25,9 +25,9 @@
 #       number_to_string_en (the writer desc's English numbers are checked
 #       against), beside DTest's C face; and step 5's parser (desc_glr.c)
 #       and desc's frontend to parsegen (desc_lr.c), with the units of parse
-#       and parsegen they use, which the session reads with
-#       (D_CFG_DESC_GLR). tests/djinterp/c/desc/probe/units.sh lists the
-#       same units for the builds outside CMake.
+#       and parsegen they use, which the session reads with (DS8 A).
+#       tests/djinterp/c/desc/probe/units.sh lists the same units for the
+#       builds outside CMake.
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
 #       every conflict declared by an expect line (DS3 A); the session's
 #       units and the frontend's.

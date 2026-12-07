@@ -33,3 +33,4 @@ modal        = a modal
 number       = a number
 text         = a text
 word         = '%s'
+read-as      = (I read that as: %s)

@@ -603,6 +603,8 @@ static const char* const d_internal_desc_en_messages[D_DESC_MESSAGES] =
     "a text",
     // word
     "'%s'",
+    // read-as
+    "(I read that as: %s)",
 };
 
 

@@ -9,13 +9,19 @@
 * At each reduction the reader's own code reads the construction, list, join
 * or run from what its pieces read - its agreement, the features its slots
 * want, its meaning and its cost - and a reduction the reader would not read
-* is rejected. What reads alike is made once, so the forest packs it.
+* is rejected. What reads alike is made once, so the forest packs it. A
+* construction that reads no words is a piece with no place, read where it
+* is used, since an empty reading has no token to stand at; a category may
+* begin with itself.
 *   A reading's cost is its penalty and the fillers it left out; of a meaning
 * read more than one way, the cheapest, then the one that leaves out fewest,
 * is made again, so that what it saw (its parts, its evidence) is its own. The
 * penalty it reports leaves the fillers out, and their words are kept for the
-* report. A grammar the parser cannot take - parsegen's heap off, or a
-* category that can read no words - is read by the chart reader.
+* report. Where nothing reads, the parse's failure report - the furthest
+* token it was alive at, and the terminals that could have come there - is
+* kept as the chart reader keeps what it expected, for the message (DS8 A).
+* The parser reads every grammar desc loads; the chart reader reads only as
+* its oracle.
 *
 *
 * path:      /src/djinterp/c/desc/desc_glr.c
@@ -24,9 +30,6 @@
 *                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
-
-#if (D_CFG_DESC_GLR == 1)
-
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
 #include "../../../../inc/djinterp/modules/parsegen/c/glr.h"  // the parser
 #include "../../../../inc/djinterp/modules/parsegen/c/lr.h"   // their parts
@@ -89,7 +92,7 @@ struct dj_desc_glr
     size_t                                    elems;     // was made of
     size_t                                    categories;
     int                                       status;    // D_DESC_OK, or why
-                                                         // the chart reads
+                                                         // no tables were made
 };
 
 // a piece as the parser holds it: the reader's piece, and its address as the
@@ -123,13 +126,14 @@ struct dj_internal_desc_glr_parse
 
 // what makes a piece what it is: a reading of a rule over its tokens (lhs,
 // at, its result's end, features and term), or its parts (kind, said, at,
-// result, kids)
+// result, kids, and an empty construction's handle)
 struct dj_internal_desc_glr_key
 {
     uint32_t                             lhs;
     uint8_t                              kind;
     uint8_t                              said;
     uint16_t                             at;
+    uint16_t                             handle;
     const struct dj_desc_result*         result;
     const struct dj_desc_piece* const*   kids;
     uint16_t                             kid_count;
@@ -330,7 +334,7 @@ d_internal_desc_glr_list_shape(
 d_internal_desc_glr_shape
   What a production does: the parser's own start; a construction's; or what
 its piece's rule does by the piece and its right side. -1 for a production
-that is none of them, which leaves the grammar to the chart reader.
+that is none of them, which no grammar desc's frontend lowers makes.
 */
 static int
 d_internal_desc_glr_shape(
@@ -409,10 +413,9 @@ d_internal_desc_glr_shape(
 
 /*
 d_internal_desc_glr_check
-  Whether the parser can read the grammar its tables were made of: no
-category reads no words (an empty reading has no token to stand at, and
-the chart reader reads it), and every production does something the hook
-knows. Finds S's and Q's starts. D_DESC_OK or D_DESC_BAD_TEXT.
+  Whether every production of the tables does something the hook knows, as
+every production desc's frontend makes does. Finds S's and Q's starts.
+D_DESC_OK or D_DESC_BAD_TEXT.
 */
 static int
 d_internal_desc_glr_check(
@@ -429,14 +432,6 @@ d_internal_desc_glr_check(
 
     for (p = 0; p < t->production_count; ++p)
     {
-        if ( (p >= t->start_count) &&
-             (t->production_handle[p] < g->count) &&
-             (t->symbol_flags[t->production_lhs[p]] &
-              D_PARSEGEN_SYMBOL_NULLABLE) )
-        {
-            return D_DESC_BAD_TEXT;
-        }
-
         if (d_internal_desc_glr_shape(_session, _glr, p) != 0)
         {
             return D_DESC_BAD_TEXT;
@@ -469,9 +464,8 @@ d_internal_desc_glr_check(
 /*
 d_internal_desc_glr_make
   The session's parser: its grammar's LALR(1) tables, and what each
-production does. One the parser cannot use says why in its status, and is
-kept, so the chart reads until the grammar changes. NULL when there is no
-memory for it.
+production does. One whose tables could not be made says why in its status,
+and is kept until the grammar changes. NULL when there is no memory for it.
 */
 static struct dj_desc_glr*
 d_internal_desc_glr_make(
@@ -644,6 +638,7 @@ d_internal_desc_glr_hash(
 
     hash = d_internal_desc_glr_mix(_key->kind, _key->said);
     hash = d_internal_desc_glr_mix(hash, _key->at);
+    hash = d_internal_desc_glr_mix(hash, _key->handle);
     hash = d_internal_desc_glr_mix(hash,
                                    d_internal_desc_glr_address(_key->result));
 
@@ -681,7 +676,7 @@ d_internal_desc_glr_is(
     }
 
     if ( (p->said != _key->said) || (r != _key->result) ||
-         (p->kid_count != _key->kid_count) )
+         (p->kid_count != _key->kid_count) || (p->handle != _key->handle) )
     {
         return 0;
     }
@@ -733,6 +728,7 @@ d_internal_desc_glr_new(
     made->piece.kind      = _key->kind;
     made->piece.said      = _key->said;
     made->piece.at        = _key->at;
+    made->piece.handle    = _key->handle;
     made->piece.result    = _key->result;
     made->piece.kids      = kids;
     made->piece.kid_count = _key->kid_count;
@@ -936,6 +932,40 @@ d_internal_desc_glr_items(
     return d_internal_desc_glr_reading(_parse, kind, lhs, at, r);
 }
 
+// a construction that read no words: its piece, once it reads at all
+static struct dj_internal_desc_glr_piece*
+d_internal_desc_glr_empty(
+    struct dj_internal_desc_glr_parse*   _parse,
+    uint32_t                             _production,
+    const struct dj_desc_piece* const*   _kids,
+    size_t                               _count,
+    unsigned*                            _cost
+)
+{
+    const struct dj_parsegen_tables*   t = _parse->glr->tables;
+    struct dj_internal_desc_glr_key    key;
+    const uint32_t                     handle =
+        t->production_handle[_production];
+
+    if ( (handle > 0xFFFFu) ||
+         (d_desc_read_construction(
+              _parse->session, _parse->chart,
+              &_parse->session->grammar.constructions[handle], 0u, _kids,
+              _count, _cost) == NULL) )
+    {
+        _parse->spent = _parse->spent || _parse->chart->spent;
+
+        return NULL;
+    }
+
+    key        = d_internal_desc_glr_parts(D_DESC_PIECE_EMPTY, 0u,
+                                           D_DESC_PIECE_NOWHERE, NULL, _kids,
+                                           _count);
+    key.handle = (uint16_t)handle;
+
+    return d_internal_desc_glr_keep(_parse, &key);
+}
+
 // a construction's reading: the reader's, from its pieces
 static struct dj_internal_desc_glr_piece*
 d_internal_desc_glr_construction(
@@ -955,11 +985,14 @@ d_internal_desc_glr_construction(
              t->production_handle[_production]];
     at = d_internal_desc_glr_first(_kids, _count);
 
-    // a construction that read no words has no token to stand at; a grammar
-    // with one is the chart reader's (d_internal_desc_glr_check)
+    // a construction that read no words has no token to stand at: a piece
+    // with no place, read where it is used (d_desc_read_empty); here it is
+    // read at the sentence's first token only to see that it reads, and for
+    // its cost, which is no matter of where
     if (at == D_DESC_PIECE_NOWHERE)
     {
-        return NULL;
+        return d_internal_desc_glr_empty(_parse, _production, _kids, _count,
+                                         _cost);
     }
 
     r = d_desc_read_construction(_parse->session, _parse->chart, x, at,
@@ -2025,8 +2058,9 @@ d_internal_desc_glr_result(
     const struct dj_internal_desc_glr_reading*    _reading
 )
 {
-    const struct dj_desc_piece*   piece;
-    struct dj_desc_result*        copy;
+    const struct dj_desc_piece*    piece;
+    const struct dj_desc_result*   read;
+    struct dj_desc_result*         copy;
 
     _parse->intern = 0;
     piece          = d_internal_desc_glr_again(_parse, _kbest, _reading->node,
@@ -2035,12 +2069,18 @@ d_internal_desc_glr_result(
     copy           = (struct dj_desc_result*)d_desc_arena_get(
                          _parse->session->scratch, sizeof(*copy));
 
-    if ( (copy == NULL) || (piece == NULL) || (piece->result == NULL) )
+    // a sentence that read no words at all is read where it begins
+    read = (piece == NULL) ? NULL
+           : (piece->kind == D_DESC_PIECE_EMPTY)
+               ? d_desc_read_empty(_parse->session, _parse->chart, piece, 0u)
+               : piece->result;
+
+    if ( (copy == NULL) || (read == NULL) )
     {
         return NULL;
     }
 
-    *copy         = *piece->result;
+    *copy         = *read;
     copy->next    = NULL;
     copy->ignored = (uint8_t)( (_reading->skips.count < 255u)
                                    ? _reading->skips.count : 255u );
@@ -2184,6 +2224,57 @@ d_internal_desc_glr_open(
              (_parse->words == NULL) ) ? -1 : 0;
 }
 
+/*
+d_internal_desc_glr_stopped
+  Where a parse that read nothing stopped, as the chart reader keeps it for
+the message (DS8 A): the furthest token the parse was alive at, and each
+terminal that could have come there, in the terminals' order, as the reader
+says it expected that terminal's element (d_desc_read_expect). The end of
+the sentence is no element, and is left out, as the chart reader leaves it.
+*/
+static void
+d_internal_desc_glr_stopped(
+    struct dj_internal_desc_glr_parse*   _parse,
+    const struct dj_parsegen_forest*     _forest,
+    struct dj_desc_stop*                 _stop
+)
+{
+    struct dj_desc_chart*        chart = _parse->chart;
+    const struct dj_desc_elem*   e;
+    uint32_t                     k;
+
+    chart->quiet          = 0;
+    chart->far            = _forest->furthest;
+    chart->expected_count = 0;
+
+    for (k = d_parsegen_termset_next(&_forest->expected, 1u);
+         k != D_PARSEGEN_TERMSET_NONE;
+         k = d_parsegen_termset_next(&_forest->expected, k + 1u))
+    {
+        e = d_desc_lr_terminal_elem(_parse->glr->lr, k);
+
+        if (e != NULL)
+        {
+            d_desc_read_expect(_parse->session, chart, e, chart->far);
+        }
+    }
+
+    chart->quiet = 1;
+
+    if (_stop != NULL)
+    {
+        memset(_stop, 0, sizeof(*_stop));
+        _stop->far            = chart->far;
+        _stop->expected_count = chart->expected_count;
+        memcpy(_stop->expected, chart->expected,
+               sizeof(_stop->expected[0]) * chart->expected_count);
+        memcpy(_stop->expected_word, chart->expected_word,
+               sizeof(_stop->expected_word[0]) * chart->expected_count);
+    }
+
+    return;
+}
+
 int
 d_desc_glr_read(
     struct dj_desc*                 _session,
@@ -2191,7 +2282,8 @@ d_desc_glr_read(
     size_t                          _count,
     uint32_t                        _first,
     uint32_t                        _second,
-    struct dj_desc_result**         _found
+    struct dj_desc_result**         _found,
+    struct dj_desc_stop*            _stop
 )
 {
     const struct dj_desc_glr*             glr;
@@ -2207,7 +2299,7 @@ d_desc_glr_read(
 
     if ( (glr == NULL) || (glr->status != D_DESC_OK) )
     {
-        return D_DESC_GLR_NONE;
+        return (glr == NULL) ? D_DESC_NO_MEMORY : glr->status;
     }
 
     edges.count    = 0;
@@ -2242,7 +2334,9 @@ d_desc_glr_read(
 
     if (forest.status != D_PARSEGEN_PARSE_OK)
     {
-        return D_DESC_NO_READING;
+        d_internal_desc_glr_stopped(&parse, &forest, _stop);
+
+        return parse.spent || chart.spent ? D_DESC_BUDGET : D_DESC_NO_READING;
     }
 
     return d_internal_desc_glr_readings(
@@ -2253,38 +2347,3 @@ d_desc_glr_read(
                                                        : glr->start[0],
                _found);
 }
-
-#else
-
-// a build without step 5's parser (D_CFG_DESC_GLR 0): the chart reads
-int
-d_desc_glr_read(
-    struct dj_desc*                 _session,
-    const struct dj_desc_token*     _tokens,
-    size_t                          _count,
-    uint32_t                        _first,
-    uint32_t                        _second,
-    struct dj_desc_result**         _found
-)
-{
-    (void)_session;
-    (void)_tokens;
-    (void)_count;
-    (void)_first;
-    (void)_second;
-    *_found = NULL;
-
-    return D_DESC_GLR_NONE;
-}
-
-void
-d_desc_glr_free(
-    struct dj_desc_glr* _glr
-)
-{
-    (void)_glr;
-
-    return;
-}
-
-#endif  // D_CFG_DESC_GLR
