@@ -1,22 +1,37 @@
 /*******************************************************************************
 * djinterp [cpp][render]                                                mesh.hpp
 *
-*   A runtime, attribute-carrying render mesh: a flat vertex-position buffer,
-* optional per-vertex normals, and a triangle-list index buffer. This is the
-* drawable counterpart to the geometry subframework's fixed-size, analytic
-* triangle_mesh; it adds the things a renderer needs (smooth normals, the
-* unique wireframe edge set, transform application) and grows at runtime.
-*
+* A runtime, attribute-carrying render mesh.
+*   A flat vertex-position buffer, optional per-vertex normals, and a
+* triangle-list index buffer. This is the drawable counterpart to the geometry
+* subframework's fixed-size, analytic triangle_mesh; it adds the things a
+* renderer needs (smooth normals, the unique wireframe edge set, transform
+* application) and grows at runtime.
 *   make_mesh() adapts any analytic mesh that exposes m_vertices / m_faces
 * (e.g. math::triangle_mesh, including the Platonic solids) into a render mesh.
 * It is a template over that structure, so this header does not depend on the
 * geometry subframework - only on linalg for positions and transforms.
 *
+* HOW TO USE
+* ----------
+*   Include render.hpp, or this header alone. make_mesh(solid) gives a mesh
+* with smooth normals; or fill a mesh's m_positions and m_indices and call
+* compute_normals. transform applies a 4x4 affine matrix, and edges gives the
+* wireframe.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
+*
 *
 * path:      /inc/djinterp/modules/render/cpp/mesh.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_MESH_HPP
@@ -31,16 +46,17 @@
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <array>
-#include <vector>
-#include <set>
-#include <utility>
+#include <cstddef>  // std::size_t
+#include <array>    // std::array
+#include <vector>   // std::vector
+#include <set>      // std::set
+#include <utility>  // std::pair, std::make_pair
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../math/cpp/linear_algebra/vector.hpp"
-#include "../../math/cpp/linear_algebra/matrix.hpp"
-#include "../../math/cpp/linear_algebra/transform.hpp" // transform_point, transform_direction
+#include "../../../cpp/djinterp.hpp"                    // framework root
+#include "../../math/cpp/linear_algebra/vector.hpp"     // vector, cross
+#include "../../math/cpp/linear_algebra/matrix.hpp"     // matrix
+#include "../../math/cpp/linear_algebra/transform.hpp"  // transform_point,
+                                                        // transform_direction
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -58,17 +74,11 @@ struct mesh
 {
     // ---- type aliases -------------------------------------------------------
 
-    using value_type = T;
-    using vec3_type  = math::linalg::vector<T, 3>;
+    using value_type  = T;
+    using vec3_type   = math::linalg::vector<T, 3>;
     using matrix_type = math::linalg::matrix<T, 4, 4>;
-    using index_type = re_std::uint32_t;
-    using edge_type  = std::array<index_type, 2>;
-
-    // ---- data ---------------------------------------------------------------
-
-    std::vector<vec3_type>  m_positions;
-    std::vector<vec3_type>  m_normals;
-    std::vector<index_type> m_indices;
+    using index_type  = re_std::uint32_t;
+    using edge_type   = std::array<index_type, 2>;
 
     // ---- construction -------------------------------------------------------
 
@@ -89,26 +99,35 @@ struct mesh
 
     // ---- queries ------------------------------------------------------------
 
-    // vertex_count
-    //   the number of vertices.
-    D_NODISCARD std::size_t
-    vertex_count() const noexcept
+    /**
+     * @brief The number of vertices.
+     *
+     * @return m_positions' size.
+     */
+    D_NODISCARD
+    std::size_t vertex_count() const noexcept
     {
         return m_positions.size();
     }
 
-    // triangle_count
-    //   the number of triangles (index count / 3).
-    D_NODISCARD std::size_t
-    triangle_count() const noexcept
+    /**
+     * @brief The number of triangles.
+     *
+     * @return the index count over 3.
+     */
+    D_NODISCARD
+    std::size_t triangle_count() const noexcept
     {
         return m_indices.size() / 3;
     }
 
-    // has_normals
-    //   true when a normal is stored per vertex.
-    D_NODISCARD bool
-    has_normals() const noexcept
+    /**
+     * @brief Whether a normal is stored for each vertex.
+     *
+     * @return `true` when m_normals is not empty and as long as m_positions.
+     */
+    D_NODISCARD
+    bool has_normals() const noexcept
     {
         return ( !m_normals.empty() &&
                  (m_normals.size() == m_positions.size()) );
@@ -116,13 +135,18 @@ struct mesh
 
     // ---- mutation -----------------------------------------------------------
 
-    // compute_normals
-    //   (re)computes smooth per-vertex normals by accumulating area-weighted
-    // face normals into each vertex and normalising.
-    void
-    compute_normals() noexcept
+    /**
+     * @brief Recomputes smooth per-vertex normals.
+     *
+     * @post m_normals is as long as m_positions.
+     *
+     * Each face's area-weighted normal is added into its three vertices, and
+     * the sums are normalised.
+     */
+    void compute_normals() noexcept
     {
-        m_normals.assign(m_positions.size(), vec3_type());
+        m_normals.assign(m_positions.size(),
+                         vec3_type());
 
         const std::size_t tris = triangle_count();
 
@@ -149,34 +173,42 @@ struct mesh
         return;
     }
 
-    // transform
-    //   applies the affine transform _m to every position, and to every normal
-    // via the linear part. The linear part is correct for rigid and
-    // uniform-scale transforms; a non-uniform scale would require the
-    // inverse-transpose, which is intentionally not done here.
-    void
-    transform(
+    /**
+     * @brief Applies an affine transform to every position, and its linear
+     *        part to every normal.
+     *
+     * @param[in] _m  the transform.
+     *
+     * The linear part is right for rigid and uniform-scale transforms; a
+     * non-uniform scale would need the inverse-transpose, which is
+     * intentionally not done here.
+     */
+    void transform(
         const matrix_type& _m
     ) noexcept
     {
         for (std::size_t i = 0; i < m_positions.size(); ++i)
         {
-            m_positions[i] = transform_point(_m, m_positions[i]);
+            m_positions[i] = transform_point(_m,
+                                             m_positions[i]);
         }
 
         for (std::size_t i = 0; i < m_normals.size(); ++i)
         {
-            m_normals[i] = normalize(transform_direction(_m, m_normals[i]));
+            m_normals[i] = normalize(transform_direction(_m,
+                                                         m_normals[i]));
         }
 
         return;
     }
 
-    // edges
-    //   the unique undirected edge set of the mesh, each edge reported once as
-    // an ordered index pair. Suitable for wireframe rendering.
-    D_NODISCARD std::vector<edge_type>
-    edges() const
+    /**
+     * @brief The mesh's unique undirected edges, for wireframe rendering.
+     *
+     * @return each edge once, as an index pair, the lesser index first.
+     */
+    D_NODISCARD
+    std::vector<edge_type> edges() const
     {
         std::set<std::pair<index_type, index_type>> seen;
         std::vector<edge_type>                      result;
@@ -185,11 +217,9 @@ struct mesh
 
         for (std::size_t f = 0; f < tris; ++f)
         {
-            index_type tri[3];
-
-            tri[0] = m_indices[3 * f + 0];
-            tri[1] = m_indices[3 * f + 1];
-            tri[2] = m_indices[3 * f + 2];
+            const index_type tri[3] = { m_indices[3 * f + 0],
+                                        m_indices[3 * f + 1],
+                                        m_indices[3 * f + 2] };
 
             for (std::size_t e = 0; e < 3; ++e)
             {
@@ -204,7 +234,9 @@ struct mesh
                     b = tmp;
                 }
 
-                if (seen.insert(std::make_pair(a, b)).second)
+                // the first time the edge is seen
+                if (seen.insert(std::make_pair(a,
+                                               b)).second)
                 {
                     result.push_back(edge_type{{ a, b }});
                 }
@@ -213,16 +245,31 @@ struct mesh
 
         return result;
     }
+
+    // ---- data ---------------------------------------------------------------
+
+    std::vector<vec3_type>  m_positions;
+    std::vector<vec3_type>  m_normals;
+    std::vector<index_type> m_indices;
 };
 
 // make_mesh
-//   builds a render mesh from any analytic mesh exposing m_vertices (a
-// container of point_type, i.e. std::array<value_type, 3>) and m_faces (a
-// container of triples of vertex indices), then computes smooth normals.
-// Works on math::triangle_mesh and the Platonic-solid factories without this
-// header depending on the geometry subframework.
+/**
+ * @brief Builds a render mesh from an analytic mesh, with smooth normals.
+ *
+ * @param[in] _tri  the analytic mesh: m_vertices, a container of point_type
+ *                  (std::array<value_type, 3>), and m_faces, a container of
+ *                  triples of vertex indices.
+ * @return the render mesh, its normals computed.
+ *
+ * A template over that structure, it works on math::triangle_mesh and the
+ * Platonic-solid factories without this header depending on the geometry
+ * subframework.
+ */
 template<typename TriMesh>
-D_NODISCARD mesh<typename TriMesh::value_type> make_mesh(
+D_NODISCARD
+mesh<typename TriMesh::value_type>
+make_mesh(
     const TriMesh& _tri
 )
 {

@@ -1,25 +1,39 @@
 /*******************************************************************************
 * djinterp [cpp][render]                                              camera.hpp
 *
-*   A viewport and an orbit (turntable) camera: the common interactive 3D
-* camera for inspecting a scene. The camera orbits a target at a distance with
-* yaw / pitch, builds the view and projection matrices, and supports the three
-* standard gestures (orbit, zoom, pan). project() maps a world point to screen
-* pixels; pick_ray() builds the world-space ray under a screen pixel for
-* hit-testing. The pick ray is assembled from the camera basis directly, so no
-* matrix inverse is required. frame() aims the camera at a box and backs off
-* until all of it is in view.
-*
+* A viewport and an orbit (turntable) camera.
+*   The orbit camera is the common interactive 3D camera for inspecting a
+* scene. It orbits a target at a distance with yaw / pitch, builds the view and
+* projection matrices, and supports the three standard gestures (orbit, zoom,
+* pan). project() maps a world point to screen pixels; pick_ray() builds the
+* world-space ray under a screen pixel for hit-testing. The pick ray is
+* assembled from the camera basis directly, so no matrix inverse is required.
+* frame() aims the camera at a box and backs off until all of it is in view.
 *   Positions and directions are linalg::vector<T, 3>; the matrices are
 * linalg::matrix<T, 4, 4> from render3d::projections. pick_ray returns a
 * math::ray, so the geometry subframework's intersection predicates apply
 * directly to what the camera produces.
 *
+* HOW TO USE
+* ----------
+*   Include render.hpp, or this header alone. Make a camera, give it the
+* render target's shape with set_viewport, and drive it with orbit, zoom and
+* pan; frame(box) fits a box in view. project maps a world point to pixels,
+* pick_ray a pixel to a world ray, and view_projection gives the matrix.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*
 *
 * path:      /inc/djinterp/modules/render/cpp/camera.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -42,15 +56,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cmath>
+#include <cmath>  // std::cos, std::sin, std::tan, std::atan, std::sqrt
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../math/cpp/linear_algebra/vector.hpp"
-#include "../../math/cpp/linear_algebra/matrix.hpp"
-#include "../../math/cpp/linear_algebra/transform.hpp" // to_array (vector -> point_type)
-#include "../../math/cpp/geometry/geometry_common.hpp" // math::aabb (frame)
-#include "../../math/cpp/geometry/ray.hpp"        // math::ray
-#include "./projections.hpp"                       // look_at, perspective
+#include "../../../cpp/djinterp.hpp"                    // framework root
+#include "../../math/cpp/linear_algebra/vector.hpp"     // vector, normalize
+#include "../../math/cpp/linear_algebra/matrix.hpp"     // matrix
+#include "../../math/cpp/linear_algebra/transform.hpp"  // to_array
+#include "../../math/cpp/geometry/geometry_common.hpp"  // math::aabb (frame)
+#include "../../math/cpp/geometry/ray.hpp"              // math::ray
+#include "./projections.hpp"                            // look_at, perspective
 
 
 NS_DJINTERP
@@ -71,19 +85,16 @@ struct viewport
 
     using value_type = T;
 
-    // ---- data ---------------------------------------------------------------
-
-    T m_width;
-    T m_height;
-
     // ---- construction -------------------------------------------------------
 
-    constexpr viewport() noexcept
+    constexpr
+    viewport() noexcept
         : m_width(static_cast<T>(1)),
           m_height(static_cast<T>(1))
     {}
 
-    constexpr viewport(
+    constexpr
+    viewport(
         T _width,
         T _height
     ) noexcept
@@ -93,13 +104,22 @@ struct viewport
 
     // ---- queries ------------------------------------------------------------
 
-    // aspect
-    //   the width-to-height ratio.
-    D_NODISCARD constexpr T
-    aspect() const noexcept
+    /**
+     * @brief The width-to-height ratio.
+     *
+     * @return m_width / m_height.
+     */
+    D_NODISCARD
+    constexpr
+    T aspect() const noexcept
     {
         return m_width / m_height;
     }
+
+    // ---- data ---------------------------------------------------------------
+
+    T m_width;
+    T m_height;
 };
 
 
@@ -116,22 +136,11 @@ struct camera
 {
     // ---- type aliases -------------------------------------------------------
 
-    using value_type = T;
-    using vec3_type  = math::linalg::vector<T, 3>;
-    using vec4_type  = math::linalg::vector<T, 4>;
+    using value_type  = T;
+    using vec3_type   = math::linalg::vector<T, 3>;
+    using vec4_type   = math::linalg::vector<T, 4>;
     using matrix_type = math::linalg::matrix<T, 4, 4>;
-    using ray_type   = math::ray<T>;
-
-    // ---- data ---------------------------------------------------------------
-
-    vec3_type m_target;
-    T         m_distance;
-    T         m_yaw;
-    T         m_pitch;
-    T         m_fov_y;
-    T         m_aspect;
-    T         m_z_near;
-    T         m_z_far;
+    using ray_type    = math::ray<T>;
 
     // ---- construction -------------------------------------------------------
 
@@ -148,20 +157,28 @@ struct camera
 
     // ---- basis --------------------------------------------------------------
 
-    // world_up
-    //   the world up direction (+y).
-    D_NODISCARD constexpr vec3_type
-    world_up() const noexcept
+    /**
+     * @brief The world up direction.
+     *
+     * @return +y.
+     */
+    D_NODISCARD
+    constexpr
+    vec3_type world_up() const noexcept
     {
         return vec3_type(static_cast<T>(0),
                          static_cast<T>(1),
                          static_cast<T>(0));
     }
 
-    // eye
-    //   the camera position in world space.
-    D_NODISCARD vec3_type
-    eye() const noexcept
+    /**
+     * @brief The camera's position in world space.
+     *
+     * @return the point m_distance from m_target in the direction m_yaw and
+     *         m_pitch give.
+     */
+    D_NODISCARD
+    vec3_type eye() const noexcept
     {
         const T cp = std::cos(m_pitch);
         const T sp = std::sin(m_pitch);
@@ -175,62 +192,89 @@ struct camera
         return m_target + offset;
     }
 
-    // forward
-    //   the unit direction from the eye toward the target.
-    D_NODISCARD vec3_type
-    forward() const noexcept
+    /**
+     * @brief The unit direction from the eye toward the target.
+     *
+     * @return the forward direction.
+     */
+    D_NODISCARD
+    vec3_type forward() const noexcept
     {
         return normalize(m_target - eye());
     }
 
-    // right
-    //   the unit rightward direction.
-    D_NODISCARD vec3_type
-    right() const noexcept
+    /**
+     * @brief The unit rightward direction.
+     *
+     * @return forward crossed with world up, normalised.
+     */
+    D_NODISCARD
+    vec3_type right() const noexcept
     {
-        return normalize(cross(forward(), world_up()));
+        return normalize(cross(forward(),
+                               world_up()));
     }
 
-    // up
-    //   the unit upward direction orthogonal to forward and right.
-    D_NODISCARD vec3_type
-    up() const noexcept
+    /**
+     * @brief The unit upward direction, orthogonal to forward and right.
+     *
+     * @return right crossed with forward.
+     */
+    D_NODISCARD
+    vec3_type up() const noexcept
     {
-        return cross(right(), forward());
+        return cross(right(),
+                     forward());
     }
 
     // ---- transforms ---------------------------------------------------------
 
-    // view
-    //   the view matrix (world -> view).
-    D_NODISCARD matrix_type
-    view() const noexcept
+    /**
+     * @brief The view matrix.
+     *
+     * @return the matrix that maps world space to view space.
+     */
+    D_NODISCARD
+    matrix_type view() const noexcept
     {
-        return look_at(eye(), m_target, world_up());
+        return look_at(eye(),
+                       m_target,
+                       world_up());
     }
 
-    // projection
-    //   the perspective projection matrix (view -> clip).
-    D_NODISCARD matrix_type
-    projection() const noexcept
+    /**
+     * @brief The perspective projection matrix.
+     *
+     * @return the matrix that maps view space to clip space.
+     */
+    D_NODISCARD
+    matrix_type projection() const noexcept
     {
-        return perspective(m_fov_y, m_aspect, m_z_near, m_z_far);
+        return perspective(m_fov_y,
+                           m_aspect,
+                           m_z_near,
+                           m_z_far);
     }
 
-    // view_projection
-    //   the combined world -> clip matrix.
-    D_NODISCARD matrix_type
-    view_projection() const noexcept
+    /**
+     * @brief The combined view and projection matrix.
+     *
+     * @return the matrix that maps world space to clip space.
+     */
+    D_NODISCARD
+    matrix_type view_projection() const noexcept
     {
         return projection() * view();
     }
 
     // ---- interaction --------------------------------------------------------
 
-    // set_viewport
-    //   updates the aspect ratio from a viewport.
-    void
-    set_viewport(
+    /**
+     * @brief Takes the aspect ratio from a viewport.
+     *
+     * @param[in] _vp  the render target.
+     */
+    void set_viewport(
         const viewport<T>& _vp
     ) noexcept
     {
@@ -239,12 +283,16 @@ struct camera
         return;
     }
 
-    // orbit
-    //   rotates the camera about the target by the given yaw and pitch deltas
-    // (radians). Pitch is clamped just short of the poles to keep the up vector
-    // well-defined.
-    void
-    orbit(
+    /**
+     * @brief Rotates the camera about the target.
+     *
+     * @param[in] _d_yaw    the change in yaw, in radians.
+     * @param[in] _d_pitch  the change in pitch, in radians.
+     *
+     * Pitch is clamped just short of the poles to keep the up vector
+     * well-defined.
+     */
+    void orbit(
         T _d_yaw,
         T _d_pitch
     ) noexcept
@@ -255,11 +303,13 @@ struct camera
         m_yaw   += _d_yaw;
         m_pitch += _d_pitch;
 
+        // short of the upper pole
         if (m_pitch > limit)
         {
             m_pitch = limit;
         }
 
+        // short of the lower pole
         if (m_pitch < -limit)
         {
             m_pitch = -limit;
@@ -268,16 +318,20 @@ struct camera
         return;
     }
 
-    // zoom
-    //   scales the orbit distance by _factor (e.g. 0.9 to move closer), clamped
-    // to a small positive minimum.
-    void
-    zoom(
+    /**
+     * @brief Scales the orbit distance.
+     *
+     * @param[in] _factor  the scale, e.g. 0.9 to move closer.
+     *
+     * The distance is clamped to a small positive minimum, 1e-3.
+     */
+    void zoom(
         T _factor
     ) noexcept
     {
         m_distance *= _factor;
 
+        // never at or through the target
         if (m_distance < static_cast<T>(1e-3))
         {
             m_distance = static_cast<T>(1e-3);
@@ -286,11 +340,16 @@ struct camera
         return;
     }
 
-    // pan
-    //   slides the target within the camera plane. The deltas are scaled by
-    // distance so the gesture feels consistent at any zoom level.
-    void
-    pan(
+    /**
+     * @brief Slides the target within the camera plane.
+     *
+     * @param[in] _dx  the rightward slide.
+     * @param[in] _dy  the upward slide.
+     *
+     * The deltas are scaled by distance so the gesture feels consistent at any
+     * zoom level.
+     */
+    void pan(
         T _dx,
         T _dy
     ) noexcept
@@ -307,18 +366,22 @@ struct camera
 
     // ---- framing ------------------------------------------------------------
 
-    // frame
-    //   aims the camera at the centre of _box and sets the distance so the
-    // whole box is in view, keeping the current yaw and pitch. The fit uses
-    // the box's bounding sphere against the narrower of the vertical and
-    // horizontal fields of view, so call set_viewport first. _margin scales
-    // the distance (1 just fits; the default leaves a tenth spare). The clip
-    // planes move with the box so small and large scenes are not clipped. An
-    // empty box leaves the camera unchanged.
-    void
-    frame(
+    /**
+     * @brief Aims the camera at a box's centre and backs off until all of it
+     *        is in view, keeping the current yaw and pitch.
+     *
+     * @param[in] _box     the box; an empty one leaves the camera unchanged.
+     * @param[in] _margin  scales the distance: 1 just fits; the default leaves
+     *                     a tenth spare.
+     * @pre set_viewport has given the aspect ratio.
+     *
+     * The fit uses the box's bounding sphere against the narrower of the
+     * vertical and horizontal fields of view. The clip planes move with the
+     * box so small and large scenes are not clipped.
+     */
+    void frame(
         const math::aabb<3, T>& _box,
-        T                        _margin = static_cast<T>(1.1)
+        T                       _margin = static_cast<T>(1.1)
     ) noexcept
     {
         // nothing to aim at
@@ -328,7 +391,9 @@ struct camera
         }
 
         const auto c = _box.center();
-        m_target = vec3_type(c[0], c[1], c[2]);
+        m_target = vec3_type(c[0],
+                             c[1],
+                             c[2]);
 
         T r2 = static_cast<T>(0);
 
@@ -358,12 +423,17 @@ struct camera
 
     // ---- screen mapping -----------------------------------------------------
 
-    // project
-    //   maps a world point to screen space: x and y in pixels (origin
-    // top-left), z the NDC depth in [-1, 1].
-    D_NODISCARD vec3_type
-    project(
-        const vec3_type&    _world,
+    /**
+     * @brief Maps a world point to screen space.
+     *
+     * @param[in] _world  the point.
+     * @param[in] _vp     the render target.
+     * @return x and y in pixels, the origin top-left, and z the NDC depth in
+     *         [-1, 1].
+     */
+    D_NODISCARD
+    vec3_type project(
+        const vec3_type&   _world,
         const viewport<T>& _vp
     ) const noexcept
     {
@@ -375,6 +445,7 @@ struct camera
 
         T w = clip[3];
 
+        // a point on the eye's plane: no division by zero
         if (w == static_cast<T>(0))
         {
             w = static_cast<T>(1);
@@ -390,21 +461,32 @@ struct camera
                        (ndc_y * static_cast<T>(0.5) + static_cast<T>(0.5))) *
                       _vp.m_height;
 
-        return vec3_type(sx, sy, ndc_z);
+        return vec3_type(sx,
+                         sy,
+                         ndc_z);
     }
 
-    // pick_ray
-    //   the world-space ray through the screen pixel (_sx, _sy), originating at
-    // the eye. Built from the camera basis, so no matrix inverse is used.
-    D_NODISCARD ray_type
-    pick_ray(
-        T                   _sx,
-        T                   _sy,
+    /**
+     * @brief The world-space ray through a screen pixel, from the eye.
+     *
+     * @param[in] _sx  the pixel's x.
+     * @param[in] _sy  its y, the origin top-left.
+     * @param[in] _vp  the render target.
+     * @return the ray, its direction unit length.
+     *
+     * Built from the camera basis, so no matrix inverse is used.
+     */
+    D_NODISCARD
+    ray_type pick_ray(
+        T                  _sx,
+        T                  _sy,
         const viewport<T>& _vp
     ) const noexcept
     {
-        const T ndc_x = static_cast<T>(2) * _sx / _vp.m_width  - static_cast<T>(1);
-        const T ndc_y = static_cast<T>(1) - static_cast<T>(2) * _sy / _vp.m_height;
+        const T ndc_x = static_cast<T>(2) * _sx / _vp.m_width -
+                        static_cast<T>(1);
+        const T ndc_y = static_cast<T>(1) -
+                        static_cast<T>(2) * _sy / _vp.m_height;
 
         const T tan_half = std::tan(m_fov_y / static_cast<T>(2));
 
@@ -417,8 +499,20 @@ struct camera
                               f;
 
         // bridge linalg vectors to the ray's std::array point_type
-        return ray_type(to_array(eye()), to_array(normalize(dir)));
+        return ray_type(to_array(eye()),
+                        to_array(normalize(dir)));
     }
+
+    // ---- data ---------------------------------------------------------------
+
+    vec3_type m_target;
+    T         m_distance;
+    T         m_yaw;
+    T         m_pitch;
+    T         m_fov_y;
+    T         m_aspect;
+    T         m_z_near;
+    T         m_z_far;
 };
 
 }  // namespace render3d

@@ -11,11 +11,26 @@
 * is what a painter's-algorithm renderer sorts by: face_depth and the projected
 * centre give per-face and per-box keys.
 *
+* HOW TO USE
+* ----------
+*   Include render.hpp, or this header alone. project_box(camera, viewport,
+* centre, half) or project_box(camera, viewport, aabb) gives a projected_box;
+* draw its faces through box_faces, its wireframe through box_edges, and sort
+* faces back to front by face_depth.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++17 it is empty.
+*
 *
 * path:      /inc/djinterp/modules/render/cpp/box.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -49,10 +64,10 @@ TABLE OF CONTENTS
 #include <array>    // std::array
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../../cpp/djinterp.hpp"               // framework root
-#include "../../math/cpp/geometry/geometry_common.hpp" // math::aabb
-#include "../../math/cpp/linear_algebra/vector.hpp" // linalg::vector
-#include "./camera.hpp"                          // camera, viewport
+#include "../../../cpp/djinterp.hpp"                    // framework root
+#include "../../math/cpp/geometry/geometry_common.hpp"  // math::aabb
+#include "../../math/cpp/linear_algebra/vector.hpp"     // linalg::vector
+#include "./camera.hpp"                                 // camera, viewport
 
 
 NS_DJINTERP
@@ -97,10 +112,21 @@ D_CONSTEXPR_INLINE_VAR std::array<std::array<int, 4>, 6> box_faces =
 //------------------------------------------------------------------------------
 // 1.2.1
 // box_corner
-//   function: corner _i (0 to 7) of the box centred at _center with the
-// half-extents _half.
+/**
+ * @brief A corner of the box centred at `_center` with the half-extents
+ *        `_half`.
+ *
+ * @param[in] _center  the box's centre.
+ * @param[in] _half    its half-extents.
+ * @param[in] _i       the corner, 0 to 7: bit 0 chooses +x, bit 1 +y, bit 2
+ *                     +z.
+ * @return the corner's position.
+ */
 template<typename T>
-D_NODISCARD D_CONSTEXPR math::linalg::vector<T, 3> box_corner(
+D_NODISCARD
+D_CONSTEXPR
+math::linalg::vector<T, 3>
+box_corner(
     const math::linalg::vector<T, 3>& _center,
     const math::linalg::vector<T, 3>& _half,
     int                               _i
@@ -138,10 +164,21 @@ struct projected_box
 //------------------------------------------------------------------------------
 // 2.2.1
 // project_box
-//   function: the box centred at _center with half-extents _half, projected
-// through _camera onto _viewport.
+/**
+ * @brief Projects the box centred at `_center` with half-extents `_half`
+ *        through `_camera` onto `_viewport`.
+ *
+ * @param[in] _camera    the camera.
+ * @param[in] _viewport  the render target.
+ * @param[in] _center    the box's centre.
+ * @param[in] _half      its half-extents.
+ * @return the eight corners and the centre, each as (x, y) in pixels and z
+ *         its depth.
+ */
 template<typename T>
-D_NODISCARD projected_box<T> project_box(
+D_NODISCARD
+projected_box<T>
+project_box(
     const camera<T>&                  _camera,
     const viewport<T>&                _viewport,
     const math::linalg::vector<T, 3>& _center,
@@ -153,19 +190,33 @@ D_NODISCARD projected_box<T> project_box(
     for (int i = 0; i < 8; ++i)
     {
         out.m_corners[static_cast<std::size_t>(i)] =
-            _camera.project(box_corner(_center, _half, i), _viewport);
+            _camera.project(box_corner(_center,
+                                       _half,
+                                       i),
+                            _viewport);
     }
 
-    out.m_center = _camera.project(_center, _viewport);
+    out.m_center = _camera.project(_center,
+                                   _viewport);
 
     return out;
 }
 
 // 2.2.2
 // project_box
-//   function: the same for a math::aabb.
+/**
+ * @brief Projects a math::aabb through `_camera` onto `_viewport`.
+ *
+ * @param[in] _camera    the camera.
+ * @param[in] _viewport  the render target.
+ * @param[in] _box       the box.
+ * @return the eight corners and the centre, each as (x, y) in pixels and z
+ *         its depth.
+ */
 template<typename T>
-D_NODISCARD projected_box<T> project_box(
+D_NODISCARD
+projected_box<T>
+project_box(
     const camera<T>&        _camera,
     const viewport<T>&      _viewport,
     const math::aabb<3, T>& _box
@@ -175,7 +226,9 @@ D_NODISCARD projected_box<T> project_box(
 
     return project_box(_camera,
                        _viewport,
-                       math::linalg::vector<T, 3>(c[0], c[1], c[2]),
+                       math::linalg::vector<T, 3>(c[0],
+                                                  c[1],
+                                                  c[2]),
                        math::linalg::vector<T, 3>(
                            _box.extent(0) / static_cast<T>(2),
                            _box.extent(1) / static_cast<T>(2),
@@ -187,10 +240,19 @@ D_NODISCARD projected_box<T> project_box(
 //------------------------------------------------------------------------------
 // 2.3.1
 // face_depth
-//   function: the mean depth of face _face's corners, the sort key for
-// drawing translucent faces back to front.
+/**
+ * @brief The mean depth of a face's corners, the sort key for drawing
+ *        translucent faces back to front.
+ *
+ * @param[in] _box   the projected box.
+ * @param[in] _face  the face, 0 to 5, as box_faces orders them.
+ * @return the mean of its four corners' depths.
+ */
 template<typename T>
-D_NODISCARD D_CONSTEXPR_CPP14 T face_depth(
+D_NODISCARD
+D_CONSTEXPR_CPP14
+T
+face_depth(
     const projected_box<T>& _box,
     std::size_t             _face
 ) noexcept

@@ -964,12 +964,6 @@ inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp	H	1
 inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp	H	1
 inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp	H	1
 inc/djinterp/modules/parsegen/cpp/vparse/session.hpp	H	1
-inc/djinterp/modules/render/cpp/box.hpp	H	1
-inc/djinterp/modules/render/cpp/camera.hpp	H	1
-inc/djinterp/modules/render/cpp/mesh.hpp	H	1
-inc/djinterp/modules/render/cpp/projections.hpp	H	1
-inc/djinterp/modules/render/cpp/render.hpp	H	1
-inc/djinterp/modules/render/cpp/render3d.hpp	H	1
 inc/djinterp/cpp/option/option.hpp	H	1
 inc/djinterp/cpp/option/option_builder.hpp	H	1
 inc/djinterp/cpp/option/option_compose.hpp	H	1

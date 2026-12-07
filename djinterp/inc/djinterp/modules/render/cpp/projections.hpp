@@ -10,21 +10,32 @@
 * (scaling, rotation, translation, the homogeneous embedding), while the
 * camera-specific projective transforms live here, next to their only
 * consumer.
+*   The convention is row-major storage with column vectors: a point is
+* transformed as M * p, and the translation lives in the fourth column, as in
+* linalg::matrix and linalg::transform_point. orthographic is D_CONSTEXPR, pure
+* arithmetic; look_at and perspective need a square root or a tangent, and so
+* are ordinary runtime functions.
 *
-* CONVENTION:
-*   row-major storage, column-vector convention - a point is transformed as
-* M * p, and the translation lives in the fourth column. Consistent with
-* linalg::matrix and linalg::transform_point.
+* HOW TO USE
+* ----------
+*   Include render.hpp, or this header alone, and build the matrices from a
+* camera's state: perspective(fov_y, aspect, z_near, z_far) * look_at(eye,
+* target, up) maps a world point to clip space. camera.hpp does this for an
+* orbit camera.
 *
-* CONSTEXPR:
-*   orthographic is D_CONSTEXPR (pure arithmetic). look_at and perspective
-* need a square root / tangent and so are ordinary runtime functions.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it; below C++14 it is empty.
 *
 *
 * path:      /inc/djinterp/modules/render/cpp/projections.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -32,8 +43,11 @@ TABLE OF CONTENTS
 =================
 1.  VIEW TRANSFORM
     --------------
+    1.  look_at
 2.  PROJECTIONS
     -----------
+    1.  perspective
+    2.  orthographic
 */
 
 #ifndef DJINTERP_RENDER_PROJECTIONS_HPP
@@ -48,12 +62,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <cmath>
+#include <cstddef>  // std::size_t
+#include <cmath>    // std::tan
 // djinterp
-#include "../../../cpp/djinterp.hpp"
-#include "../../math/cpp/linear_algebra/vector.hpp"
-#include "../../math/cpp/linear_algebra/matrix.hpp"
+#include "../../../cpp/djinterp.hpp"                 // framework root
+#include "../../math/cpp/linear_algebra/vector.hpp"  // vector, cross, dot
+#include "../../math/cpp/linear_algebra/matrix.hpp"  // matrix
 
 
 NS_DJINTERP
@@ -64,37 +78,53 @@ namespace render3d
 // 1.  VIEW TRANSFORM
 //==============================================================================
 
-// look_at
-//   a right-handed view matrix placing the camera at _eye looking toward
-// _target, with _up giving the approximate up direction. The returned matrix
-// maps world space into the camera's view space.
+
+// 1.1    look_at
+//------------------------------------------------------------------------------
+/**
+ * @brief A right-handed view matrix: the camera at `_eye`, looking toward
+ *        `_target`.
+ *
+ * @param[in] _eye     the camera's position.
+ * @param[in] _target  the point it looks toward.
+ * @param[in] _up      the approximate up direction.
+ * @return the matrix that maps world space into the camera's view space.
+ */
 template<typename T>
-D_NODISCARD math::linalg::matrix<T, 4, 4> look_at(
+D_NODISCARD
+math::linalg::matrix<T, 4, 4>
+look_at(
     const math::linalg::vector<T, 3>& _eye,
     const math::linalg::vector<T, 3>& _target,
     const math::linalg::vector<T, 3>& _up
 ) noexcept
 {
-    const math::linalg::vector<T, 3> f = normalize(_target - _eye);  // forward
-    const math::linalg::vector<T, 3> s = normalize(cross(f, _up));    // right
-    const math::linalg::vector<T, 3> u = cross(s, f);                 // true up
+    // the camera's basis: forward, right and true up
+    const math::linalg::vector<T, 3> f = normalize(_target - _eye);
+    const math::linalg::vector<T, 3> s = normalize(cross(f,
+                                                         _up));
+    const math::linalg::vector<T, 3> u = cross(s,
+                                               f);
 
     math::linalg::matrix<T, 4, 4> r = math::linalg::matrix<T, 4, 4>::identity();
 
     r(0, 0) = s[0];
     r(0, 1) = s[1];
     r(0, 2) = s[2];
-    r(0, 3) = -dot(s, _eye);
+    r(0, 3) = -dot(s,
+                   _eye);
 
     r(1, 0) = u[0];
     r(1, 1) = u[1];
     r(1, 2) = u[2];
-    r(1, 3) = -dot(u, _eye);
+    r(1, 3) = -dot(u,
+                   _eye);
 
     r(2, 0) = -f[0];
     r(2, 1) = -f[1];
     r(2, 2) = -f[2];
-    r(2, 3) = dot(f, _eye);
+    r(2, 3) = dot(f,
+                  _eye);
 
     return r;
 }
@@ -104,12 +134,22 @@ D_NODISCARD math::linalg::matrix<T, 4, 4> look_at(
 // 2.  PROJECTIONS
 //==============================================================================
 
-// perspective
-//   a right-handed perspective projection. _fovy is the vertical field of view
-// in radians, _aspect is width / height, and _z_near / _z_far are the
-// (positive) clip-plane distances. Maps depth to NDC [-1, 1].
+
+// 2.1    perspective
+//------------------------------------------------------------------------------
+/**
+ * @brief A right-handed perspective projection, mapping depth to NDC [-1, 1].
+ *
+ * @param[in] _fovy    the vertical field of view, in radians.
+ * @param[in] _aspect  width / height.
+ * @param[in] _z_near  the near clip plane's distance; positive.
+ * @param[in] _z_far   the far clip plane's distance; positive.
+ * @return the matrix that maps view space to clip space.
+ */
 template<typename T>
-D_NODISCARD math::linalg::matrix<T, 4, 4> perspective(
+D_NODISCARD
+math::linalg::matrix<T, 4, 4>
+perspective(
     T _fovy,
     T _aspect,
     T _z_near,
@@ -129,11 +169,27 @@ D_NODISCARD math::linalg::matrix<T, 4, 4> perspective(
     return r;
 }
 
-// orthographic
-//   a right-handed orthographic projection of the box
-// [_left, _right] x [_bottom, _top] x [_z_near, _z_far] onto NDC [-1, 1].
+
+// 2.2    orthographic
+//------------------------------------------------------------------------------
+/**
+ * @brief A right-handed orthographic projection of the box
+ *        [_left, _right] x [_bottom, _top] x [_z_near, _z_far] onto
+ *        NDC [-1, 1].
+ *
+ * @param[in] _left    the box's least x.
+ * @param[in] _right   its greatest x.
+ * @param[in] _bottom  its least y.
+ * @param[in] _top     its greatest y.
+ * @param[in] _z_near  the near clip plane's distance.
+ * @param[in] _z_far   the far clip plane's distance.
+ * @return the matrix that maps view space to clip space.
+ */
 template<typename T>
-D_NODISCARD D_CONSTEXPR_CPP14 math::linalg::matrix<T, 4, 4> orthographic(
+D_NODISCARD
+D_CONSTEXPR_CPP14
+math::linalg::matrix<T, 4, 4>
+orthographic(
     T _left,
     T _right,
     T _bottom,
