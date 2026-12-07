@@ -7,11 +7,29 @@
 * type utilities it once held (void_t, clean, repeat_type, resolve_self, ...)
 * are in core/meta/type_utility.hpp.
 *
+* HOW TO USE
+* ----------
+*   Every djinterp C++ header includes it first, as // framework root; a unit
+* gets it through the module header it uses. NS_DJINTERP opens the framework's
+* namespace and NS_END closes it; D_CONSTEXPR, D_NOEXCEPT, D_NULLPTR and the
+* rest of the kit spell each qualifier for the language level in use.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DEFINE_QUALIFIERS and its per-qualifier toggles (cfg_qualifiers.h)
+* leave the qualifiers to a user who defines them; D_CFG_ENV_ISO_STRICT
+* (cfg_env.h) limits the env findings the kit reads to what the language
+* level's standard guarantees.
+*
 *
 * path:      /inc/djinterp/cpp/djinterp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -104,7 +122,7 @@ TABLE OF CONTENTS
 
 // 1.  C++ KEYWORDS & NAMESPACE MACROS and 2.  QUALIFIER SUPPORT live in
 // djinterp_cpp.h, which C headers can include too: no C header includes C++.
-#include "../c/djinterp_cpp.h"
+#include "../c/djinterp_cpp.h"  // the keywords, namespaces and qualifiers
 
 
 //==============================================================================
