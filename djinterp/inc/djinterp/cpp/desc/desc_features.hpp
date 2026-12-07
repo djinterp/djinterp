@@ -3,12 +3,12 @@
 *
 *   desc's features in C++: features<L>, a word's grammatical features in
 * language L, as narrow as L's word is (two octets for English) and checked at
-* compile time against what L has. desc_layout.hpp, generated from the data,
-* says which dimensions and values each language has; features<lang::english>
-* can be set to a number, a person, a tense or a verb form, and setting it to a
-* gender is a compile error, since English's words have none. What a value
-* means is the layout's: features<L> is only its bits, a value type, copied
-* freely.
+* compile time against what L has. desc_layout.hpp, which gen_desc.py makes
+* from the data, says which dimensions and values each language has;
+* features<lang::english> can be set to a number, a person, a tense or a verb
+* form, and setting it to a gender is a compile error, since English's words
+* have none. What a value means is the layout's: features<L> is only its
+* bits, a value type, copied freely.
 *
 *   From C++20 the same checks are concepts: language<L> (a type desc has a
 * layout for) and has_dimension_v<L, D>, which constrain features<L> and its
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_features.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_DESC_FEATURES_HPP
