@@ -200,10 +200,8 @@ d_tests_desc_face_reader(
     report = session.read("please push 5");
     D_TEST_CHECK(_suite, report.ok() && (report.penalty(0) == 0u));
     check_text(_suite, "please push 5: ignored", report.ignored(), "'please'");
-#if (D_CFG_DESC_GLR == 1)
     D_TEST_CHECK(_suite, (session.reader() == D_DESC_READER_GLR) &&
                          (report.left_out(0) == 1u));
-#endif
     D_TEST_CHECK(_suite, session.set_reader(D_DESC_READER_CHART) == 0);
 
     report = session.read("please push 5");

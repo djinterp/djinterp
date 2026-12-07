@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -479,7 +479,7 @@ d_tests_desc_grammar(
 )
 {
     static const char* const  bad  = "\nX x.y : {nown} => (x)\n";
-    static const char* const  loop = "LOOP x : {LOOP} b => $1\n";
+    static const char* const  loop = "LOOP x : {LOOP} => $1\n";
     static const char* const  note = "S x.noted : zork \"zap\"  # a note\n"
                                      "    => (statement (say \"a # b\")) # a "
                                      "note\n";
@@ -504,9 +504,11 @@ d_tests_desc_grammar(
     D_TEST_CHECK(_suite, d_desc_grammar(session, bad, strlen(bad), why,
                                         sizeof(why)) == 2);
     D_TEST_CHECK(_suite, strstr(why, "not a slot") != NULL);
+    // left recursion loads (DS8 A); a category that reads itself alone
+    // would read every sentence endlessly many ways
     D_TEST_CHECK(_suite, d_desc_grammar(session, loop, strlen(loop), why,
                                         sizeof(why)) != 0);
-    D_TEST_CHECK(_suite, strstr(why, "left recursion") != NULL);
+    D_TEST_CHECK(_suite, strstr(why, "read itself") != NULL);
 
     (void)d_test_suite_test(_suite, "a comment after a construction's line "
                             "is not part of it (L50 B)");

@@ -2,13 +2,19 @@
 * djinterp [c][desc]                                    desc_session_tests_glr.c
 *
 *   Step 5's parser tested (desc_glr.c, the parser plan's step 5): a session
-* reads with it, and with the chart reader it replaced when told to; the two
-* read a small grammar's sentences alike - their meanings in order, their
-* penalties, and what is said where nothing reads; a filler word is left out
-* at a cost of 1, which the penalty leaves out and the report names, while a
-* construction that reads the filler is the better reading (DS6 A); a filler
-* is never read as a new word, by either reader (DS7 A); and a grammar with a
-* category that reads no words is read by the chart.
+* reads with it, and with the chart reader it replaced, kept as its oracle,
+* when told to; the two read a small grammar's sentences alike - their
+* meanings in order, their penalties, and where nothing reads, where reading
+* stopped; a filler word is left out at a cost of 1, which the penalty
+* leaves out and the report names, while a construction that reads the
+* filler is the better reading (DS6 A); a filler is never read as a new word,
+* by either reader (DS7 A). Finishing step 5 (DS8 A): the parser reads a
+* category that reads no words, where it is used, as the chart reader does;
+* a category may begin with itself, which the parser reads and the chart
+* reader refuses, and a grammar whose category reads itself alone, or runs
+* of nothing, is refused; where nothing reads, the parser says why, a word
+* that agrees by every form (DS9 C); and a reading that saw past a slip is
+* said back as it would be written (L22 A).
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
@@ -43,17 +49,22 @@ static const char* const d_tests_desc_glr_grammar[] =
 };
 
 // what a reading came to: its status, its readings' meanings and penalties
-// in order, the words left out, and what is said where nothing reads
+// in order, the first's parts, the words left out, and what is said where
+// nothing reads, and of where it stopped
 struct dj_tests_desc_glr_look
 {
-    int        status;
-    unsigned   count;
-    unsigned   penalty;   // the first reading's
-    char       first[256];
-    char       meanings[1024];
-    char       costs[128];
-    char       ignored[128];
-    char       message[D_DESC_REPORT_TEXT];
+    int                  status;
+    unsigned             count;
+    unsigned             penalty;   // the first reading's
+    unsigned             stop;
+    unsigned             part_count;
+    struct dj_desc_part  parts[16];
+    char                 first[256];
+    char                 meanings[1024];
+    char                 costs[128];
+    char                 ignored[128];
+    char                 message[D_DESC_REPORT_TEXT];
+    char                 read_as[D_DESC_REPORT_TEXT];
 };
 
 static void
@@ -100,6 +111,17 @@ d_tests_desc_glr_look(
                    report.ignored);
     (void)snprintf(_out->message, sizeof(_out->message), "%s",
                    report.message);
+    (void)snprintf(_out->read_as, sizeof(_out->read_as), "%s",
+                   report.read_as);
+    _out->stop = (unsigned)report.stop;
+
+    if ( (report.count != 0u) && (report.readings[0].parts != NULL) )
+    {
+        _out->part_count = (report.readings[0].part_count < 16u)
+                               ? report.readings[0].part_count : 16u;
+        memcpy(_out->parts, report.readings[0].parts,
+               sizeof(_out->parts[0]) * _out->part_count);
+    }
 
     return;
 }
@@ -128,9 +150,7 @@ d_tests_desc_glr_reader(
         return;
     }
 
-    D_TEST_CHECK(_suite, d_desc_reader(session) ==
-                         ( (D_CFG_DESC_GLR == 1) ? D_DESC_READER_GLR
-                                                 : D_DESC_READER_CHART ));
+    D_TEST_CHECK(_suite, d_desc_reader(session) == D_DESC_READER_GLR);
     d_tests_desc_glr_look(session, d_desc_reader(session), "push 5", &look);
     D_TEST_CHECK_TEXT(_suite, "push 5", d_test_text_cstr(look.meanings),
                       d_test_text_cstr("(command (clause push (obj 5)))"));
@@ -140,8 +160,7 @@ d_tests_desc_glr_reader(
     D_TEST_CHECK(_suite, (look.status == D_DESC_OK) &&
                          (d_desc_reader(session) == D_DESC_READER_CHART));
 
-    (void)d_test_suite_test(_suite, "a reader there is not, or one the "
-                            "build left out, is refused");
+    (void)d_test_suite_test(_suite, "a reader there is not is refused");
 
     D_TEST_CHECK(_suite, d_desc_set_reader(session, 7u) ==
                          D_DESC_BAD_ARGUMENT);
@@ -149,8 +168,7 @@ d_tests_desc_glr_reader(
                          D_DESC_BAD_ARGUMENT);
     D_TEST_CHECK(_suite, d_desc_reader(session) == D_DESC_READER_CHART);
     D_TEST_CHECK(_suite, d_desc_set_reader(session, D_DESC_READER_GLR) ==
-                         ( (D_CFG_DESC_GLR == 1) ? D_DESC_OK
-                                                 : D_DESC_BAD_ARGUMENT ));
+                         D_DESC_OK);
     d_desc_free(session);
 
     return;
@@ -177,8 +195,9 @@ d_tests_desc_glr_alike(
     size_t                          i;
 
     (void)d_test_suite_test(_suite, "the parser and the chart reader read "
-                            "alike: the first meaning, its penalty, and "
-                            "where nothing reads, what is said");
+                            "alike: the first meaning and its penalty; where "
+                            "nothing reads, the parser reads as far, and "
+                            "says why");
 
     for (i = 0; (session != NULL) && (d_tests_desc_glr_sentences[i] != NULL);
          ++i)
@@ -193,9 +212,13 @@ d_tests_desc_glr_alike(
         D_TEST_CHECK_TEXT(_suite, d_tests_desc_glr_sentences[i],
                           d_test_text_cstr(parser.first),
                           d_test_text_cstr(chart.first));
+        // "add 1, 2": the chart reader says reading stopped at "add", the
+        // parser at the end, where a conjunction or a comma was wanted
         D_TEST_CHECK(_suite, (parser.status == chart.status) &&
                              (parser.penalty == chart.penalty) &&
-                             (strcmp(parser.message, chart.message) == 0));
+                             ( (parser.status == D_DESC_OK) ||
+                               ( (parser.stop >= chart.stop) &&
+                                 (parser.message[0] != '\0') ) ));
     }
 
     d_desc_free(session);
@@ -319,30 +342,285 @@ d_tests_desc_glr_new(
     return;
 }
 
+// sentences of a grammar whose category WHEN may read no words, its empty
+// reading at a sentence's end, at its start, and as the whole sentence
+static const char* const d_tests_desc_glr_empties[] =
+{
+    "please", "go", "go now", "go then", "stop", "then stop", "now stop",
+    "please stop", NULL
+};
+
 static void
-d_tests_desc_glr_chart(
+d_tests_desc_glr_empty(
     struct dj_test_suite*            _suite,
     const struct dj_desc_language*   _language
 )
 {
-    static const char* const idle =
-        "S g.idle : [please] => (command (clause idle))\n";
+    static const char* const empty =
+        "S g.idle    : [please]     => (command (clause idle))\n"
+        "S g.go      : go {WHEN}    => (command (clause go $1))\n"
+        "S g.stop    : {WHEN} stop  => (command (clause stop $1))\n"
+        "WHEN w.now  : now          => (now)\n"
+        "WHEN w.none : [then]       => (whenever)\n";
     struct dj_desc*                 session = d_desc_new(_language);
-    struct dj_tests_desc_glr_look   look;
+    struct dj_tests_desc_glr_look   parser;
+    struct dj_tests_desc_glr_look   chart;
+    size_t                          i;
 
-    (void)d_test_suite_test(_suite, "a grammar with a category that reads "
-                            "no words is read by the chart reader");
+    (void)d_test_suite_test(_suite, "a category that reads no words is read "
+                            "by the parser where it is used, as the chart "
+                            "reader reads it (DS8 A)");
 
     D_TEST_CHECK(_suite, (session != NULL) &&
-                         (d_desc_grammar(session, idle, strlen(idle), NULL,
+                         (d_desc_grammar(session, empty, strlen(empty), NULL,
                                          0u) == 0));
-    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "please", &look);
-    D_TEST_CHECK_TEXT(_suite, "please", d_test_text_cstr(look.meanings),
-                      d_test_text_cstr("(command (clause idle))"));
-    D_TEST_CHECK(_suite, d_desc_reader(session) == D_DESC_READER_CHART);
-    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "push 5", &look);
+
+    for (i = 0; (session != NULL) && (d_tests_desc_glr_empties[i] != NULL);
+         ++i)
+    {
+        d_tests_desc_glr_look(session, D_DESC_READER_GLR,
+                              d_tests_desc_glr_empties[i], &parser);
+        D_TEST_CHECK(_suite, (parser.status == D_DESC_OK) &&
+                             (d_desc_reader(session) == D_DESC_READER_GLR));
+        d_tests_desc_glr_look(session, D_DESC_READER_CHART,
+                              d_tests_desc_glr_empties[i], &chart);
+        D_TEST_CHECK_TEXT(_suite, d_tests_desc_glr_empties[i],
+                          d_test_text_cstr(parser.first),
+                          d_test_text_cstr(chart.first));
+
+        // the parts, each where it was read; the chart reader counts a
+        // sentence it read without its fillers in the tokens it kept
+        D_TEST_CHECK(_suite, (parser.penalty == chart.penalty) &&
+                             ( (chart.ignored[0] != '\0') ||
+                               ( (parser.part_count == chart.part_count) &&
+                                 (memcmp(parser.parts, chart.parts,
+                                         sizeof(parser.parts[0]) *
+                                         parser.part_count) == 0) ) ));
+    }
+
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "go", &parser);
+    D_TEST_CHECK_TEXT(_suite, "go", d_test_text_cstr(parser.meanings),
+                      d_test_text_cstr("(command (clause go (whenever)))"));
+    d_desc_free(session);
+
+    return;
+}
+
+static void
+d_tests_desc_glr_left(
+    struct dj_test_suite*            _suite,
+    const struct dj_desc_language*   _language
+)
+{
+    static const char* const then =
+        "S g.then : {S} then pop {number} => "
+        "(then $1 (command (clause pop (obj $2))))\n";
+    static const char* const self  = "S g.self : {S} => $1\n";
+    static const char* const runs  =
+        "WHEN w.none : [then] => (whenever)\n"
+        "S g.runs : go {many WHEN} => (command (clause go $1...))\n";
+    struct dj_desc*                 session = d_desc_new(_language);
+    struct dj_desc*                 oracle  = d_desc_new(_language);
+    struct dj_tests_desc_glr_look   look;
+    struct dj_desc_report           report;
+    char                            why[256];
+
+    (void)d_test_suite_test(_suite, "a category may begin with itself: the "
+                            "parser reads it, and the chart reader, the "
+                            "oracle, refuses it (DS8 A)");
+
+    D_TEST_CHECK(_suite, (session != NULL) && (oracle != NULL) &&
+                         (d_desc_grammar(session, then, strlen(then), NULL,
+                                         0u) == 0));
+
+    if ( (session == NULL) || (oracle == NULL) )
+    {
+        d_desc_free(session);
+        d_desc_free(oracle);
+
+        return;
+    }
+
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR,
+                          "push 5 then pop 3 then pop 2", &look);
+    D_TEST_CHECK_TEXT(_suite, "push 5 then pop 3 then pop 2",
+                      d_test_text_cstr(look.meanings),
+                      d_test_text_cstr("(then (then (command (clause push "
+                                       "(obj 5))) (command (clause pop (obj "
+                                       "3)))) (command (clause pop (obj "
+                                       "2))))"));
+    D_TEST_CHECK(_suite, (d_desc_set_reader(session, D_DESC_READER_CHART) ==
+                          D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_reader(session) == D_DESC_READER_GLR));
+
+    // told to read with the chart reader before the grammar came to begin a
+    // category with itself: it reads nothing, and says so
+    D_TEST_CHECK(_suite, (d_desc_set_reader(oracle, D_DESC_READER_CHART) ==
+                          D_DESC_OK) &&
+                         (d_desc_grammar(oracle, then, strlen(then), NULL,
+                                         0u) == 0));
+    D_TEST_CHECK(_suite, (d_desc_read(oracle, "push 5", 6u, &report) ==
+                          D_DESC_BAD_ARGUMENT) &&
+                         (d_desc_reader(oracle) == D_DESC_READER_CHART));
+
+    (void)d_test_suite_test(_suite, "a category that reads itself alone, and "
+                            "a run of a category that reads no words, are "
+                            "refused, by name");
+
+    D_TEST_CHECK(_suite, (d_desc_grammar(session, self, strlen(self), why,
+                                         sizeof(why)) != 0) &&
+                         (strstr(why, "read itself") != NULL) &&
+                         (strstr(why, "S") != NULL));
+    D_TEST_CHECK(_suite, (d_desc_grammar(session, runs, strlen(runs), why,
+                                         sizeof(why)) != 0) &&
+                         (strstr(why, "run, list or join") != NULL) &&
+                         (strstr(why, "WHEN") != NULL));
+    d_desc_free(session);
+    d_desc_free(oracle);
+
+    return;
+}
+
+static void
+d_tests_desc_glr_why(
+    struct dj_test_suite*            _suite,
+    const struct dj_desc_language*   _language
+)
+{
+    static const char* const ready =
+        "S g.ready : {pronoun} {=be.pres@1} ready => "
+        "(statement (clause be (subj $1) (comp (adj ready))))\n";
+    struct dj_desc*                 session = d_desc_new(_language);
+    struct dj_tests_desc_glr_look   parser;
+    struct dj_tests_desc_glr_look   chart;
+
+    (void)d_test_suite_test(_suite, "where nothing reads, the parser says "
+                            "why itself: where it stopped, and what could "
+                            "have come there (DS8 A)");
+
+    D_TEST_CHECK(_suite, (session != NULL) &&
+                         (d_desc_grammar(session, ready, strlen(ready), NULL,
+                                         0u) == 0));
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "push", &parser);
+    D_TEST_CHECK_TEXT(_suite, "push", d_test_text_cstr(parser.message),
+                      d_test_text_cstr("The sentence ended too soon: I "
+                                       "expected a number."));
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "pop the", &parser);
+    D_TEST_CHECK(_suite, (parser.status == D_DESC_NO_READING) &&
+                         (parser.stop == 4u) &&
+                         (strstr(parser.message, "'the'") != NULL));
+
+    (void)d_test_suite_test(_suite, "a word that agrees is named by every "
+                            "form agreement could ask for, as the parser "
+                            "cannot see what it agrees with (DS9 C)");
+
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "I ready", &parser);
+    d_tests_desc_glr_look(session, D_DESC_READER_CHART, "I ready", &chart);
+    D_TEST_CHECK(_suite, (parser.status == D_DESC_NO_READING) &&
+                         (parser.stop == chart.stop) &&
+                         (strstr(parser.message, "'am'") != NULL) &&
+                         (strstr(parser.message, "'is'") != NULL) &&
+                         (strstr(parser.message, "'are'") != NULL));
+
+    // the chart reader, the oracle, has "I" in hand, and names "am" alone
+    D_TEST_CHECK(_suite, (strstr(chart.message, "'am'") != NULL) &&
+                         (strstr(chart.message, "'are'") == NULL));
+    d_desc_free(session);
+
+    return;
+}
+
+// a receiver that takes every reading and says nothing back
+static int
+d_tests_desc_glr_take(
+    void*                         _context,
+    struct dj_desc*               _session,
+    const struct dj_desc_term*    _meaning,
+    int                           _dry,
+    struct dj_desc_reply*         _reply
+)
+{
+    (void)_context;
+    (void)_session;
+    (void)_meaning;
+    (void)_dry;
+    _reply->count = 0;
+
+    return D_DESC_OK;
+}
+
+// each line a conversation puts, one after another
+static int
+d_tests_desc_glr_put(
+    void*         _context,
+    const char*   _text,
+    size_t        _size
+)
+{
+    char*   lines = (char*)_context;
+    size_t  at    = strlen(lines);
+
+    (void)snprintf(lines + at, 512u - at, "%.*s|", (int)_size, _text);
+
+    return 0;
+}
+
+static void
+d_tests_desc_glr_read_as(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*                 session = d_desc_new(&d_desc_en);
+    struct dj_desc_receiver         taker;
+    struct dj_tests_desc_glr_look   look;
+    char                            lines[512];
+
+    (void)d_test_suite_test(_suite, "a reading that saw past a slip is said "
+                            "back as it would be written, and one whose cost "
+                            "is a construction's own is not (L22 A)");
+
+    if (session == NULL)
+    {
+        D_TEST_CHECK(_suite, session != NULL);
+
+        return;
+    }
+
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "I is ready", &look);
+    D_TEST_CHECK_TEXT(_suite, "I is ready", d_test_text_cstr(look.read_as),
+                      d_test_text_cstr("(I read that as: I am ready.)"));
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "the stack are empty",
+                          &look);
+    D_TEST_CHECK_TEXT(_suite, "the stack are empty",
+                      d_test_text_cstr(look.read_as),
+                      d_test_text_cstr("(I read that as: The stack is "
+                                       "empty.)"));
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "what is on top?",
+                          &look);
+    D_TEST_CHECK(_suite, (look.status == D_DESC_OK) && (look.penalty != 0u) &&
+                         (look.read_as[0] == '\0'));
+    d_tests_desc_glr_look(session, D_DESC_READER_GLR, "I am ready", &look);
     D_TEST_CHECK(_suite, (look.status == D_DESC_OK) &&
-                         (d_desc_reader(session) == D_DESC_READER_CHART));
+                         (look.read_as[0] == '\0'));
+
+    (void)d_test_suite_test(_suite, "a conversation puts the line before the "
+                            "reply");
+
+    taker.name    = "taker";
+    taker.context = NULL;
+    taker.accept  = d_tests_desc_glr_take;
+    lines[0]      = '\0';
+    D_TEST_CHECK(_suite, d_desc_converse(session, "I is ready. I am ready.",
+                                         23u, &taker, NULL,
+                                         d_tests_desc_glr_put, lines) == 0);
+    D_TEST_CHECK_TEXT(_suite, "lines", d_test_text_cstr(lines),
+                      d_test_text_cstr("(I read that as: I am ready.)|"));
     d_desc_free(session);
 
     return;
@@ -360,7 +638,10 @@ d_tests_desc_glr(
     d_tests_desc_glr_alike(_suite, &small);
     d_tests_desc_glr_fillers(_suite, &small);
     d_tests_desc_glr_new(_suite, &small);
-    d_tests_desc_glr_chart(_suite, &small);
+    d_tests_desc_glr_empty(_suite, &small);
+    d_tests_desc_glr_left(_suite, &small);
+    d_tests_desc_glr_why(_suite, &small);
+    d_tests_desc_glr_read_as(_suite);
 
     return;
 }

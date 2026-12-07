@@ -169,7 +169,7 @@
 <h1 class="title">desc: bringing in djinterp parse and parsegen, and the
 parser to build</h1>
 </header>
-<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A); owner rulings marked RULED
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A) and finished (2026-12-06, DS8 A); step 2 done, its pruning superseded by step 5; owner rulings marked RULED
 date: 2026-11-30; revised 2026-12-06
 rulings:
   - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
@@ -191,8 +191,12 @@ and the grammars' expect lines (DS3 A) declare every conflict, which
 <code>desc_conflicts</code> holds them to. Step 5 is built there too
 (2026-12-06): a session reads with parsegen's GLR parser on its
 grammar's LALR(1) tables (<code>desc_glr.c</code>), the reader below
-kept as its oracle; the corpus reads alike by both. Where it says
-"decide", the decision is the owner's.</p>
+kept as its oracle; the corpus reads alike by both. Steps 2 and 5 are
+finished (2026-12-06, DS8 A): the parser reads every grammar desc loads
+and says why when nothing reads; the reader below reads only as its
+oracle; a category may begin with itself; L19's gate on reading time and
+L22's line are built. Where it says "decide", the decision is the
+owner's.</p>
 <h2 id="1-where-things-stand">1. Where things stand</h2>
 <ul>
 <li><strong>desc uses none of djinterp parse.</strong> It has its own
@@ -200,8 +204,9 @@ tokenizer (<code>desc_text.c</code>) and grammar compiler
 (<code>desc_grammar.c</code>). Its reader (<code>desc_read.c</code>) is
 a memoized top-down search over constructions, with costs and
 agreement. (Since step 5, 2026-12-06, desc reads with parsegen; this
-reader is the parser's oracle, and lends it its matching at a token and
-its reading of a construction.)</li>
+reader is the parser's oracle, and lends it its matching at a token,
+what it expected there, and its reading of a construction. Since DS8 A
+it reads only as the oracle.)</li>
 <li><strong>parse's C99 half</strong> has:
 <ul>
 <li>the substrate: machine, program (12-byte instructions, hashed and
@@ -334,7 +339,9 @@ deterministic almost everywhere it runs close to plain LR.</p>
 Each <code>{list X and}</code>, <code>{many X}</code> and
 <code>{join X ;}</code> becomes a left-recursive helper rule. Meaning,
 agreement and cost become attributes of the production. desc's compiler
-can then stop refusing left recursion.</li>
+can then stop refusing left recursion. (Done 2026-12-06, DS8 A: a
+category may begin with itself; one that reads itself and no word more,
+or a run or list of a category that reads no words, is refused.)</li>
 <li><strong>Terminals are classes of tokens, not words.</strong>
 Examples are <code>verb.past</code>, <code>noun.new.pl</code> and
 <code>{=be}</code>, plus the literal words. A token is shifted once for
@@ -365,7 +372,12 @@ correctly</strong>, such as Scott and Johnstone's RNGLR. The desugaring
 makes many empty productions, and plain Tomita mishandles some of them.
 Decide which variant.</li>
 <li><strong>"I expected ..." is exact.</strong> It is the union of the
-action rows of the stack tops still alive at the furthest position.</li>
+action rows of the stack tops still alive at the furthest position.
+(Built 2026-12-06, DS8 A: parsegen's failure report, put into desc's
+message writer. The report gives the grammar's terminals, not what the
+sentence said before them, so a word that agrees is named by every form
+agreement could ask for (DS9 C) until parsegen shows the stacks (DS9
+A, asked before its 12-11 freeze).)</li>
 </ul>
 <p>Conflicts become the main diagnostic:</p>
 <ul>
@@ -524,7 +536,14 @@ readers held to the specs (the prototype's log)</td>
 <td>desc frontend to the neutral grammar, plus analysis; use the FIRST
 sets to prune today's reader</td>
 <td>corpus 328/328 unchanged; reading faster (measure: 19 ms mean, 141
-ms worst today, at -O2)</td>
+ms worst today, at -O2). <strong>Done 2026-12-06</strong> (DS8 A): the
+frontend and its analysis are steps 3 and 4 (<code>desc_lr.h</code>);
+the pruning is not built, as step 5's parser replaced the reader it
+would have pruned, which now reads only as the oracle. The corpus is
+377 of 377; a sentence takes 0.04 ms on average and 0.6 at worst, each
+at its fastest of 50 readings (-O2). L19's gate holds it there:
+<code>desc_time.c</code>, in <code>check_desc.sh</code>, fails a run
+more than 20% over the machine's last record.</td>
 </tr>
 <tr class="odd">
 <td>3</td>
@@ -569,10 +588,17 @@ The gate, <code>corpus --oracle</code> in <code>check_desc.sh</code>:
 (status, meanings in order, penalties and ranks); 376 with the same
 parts, as &ldquo;please push 5&rdquo; counts its parts in the sentence's
 own positions; the 9 not read say the same. A sentence takes 1.1 ms,
-the chart reader 22.7 (-O2, suggestions in). The chart reader stays as
-the oracle (<code>d_desc_set_reader</code>, <code>D_CFG_DESC_GLR</code>)
-and still says why when nothing reads; a grammar the parser cannot take
-(a category that reads no words) is read by it.</td>
+the chart reader 22.7 (-O2, suggestions in). <strong>Finished
+2026-12-06</strong> (DS8 A): the parser says why when nothing reads,
+from parsegen's failure report (the 9 not read stop where the chart
+reader stops; the parser's words differ in 7, naming what else the
+grammar allows); it reads a category that reads no words where it is
+used; a category may begin with itself; the chart reader reads only
+when told to (<code>d_desc_set_reader</code>), as the oracle, never a
+grammar whose category begins with itself; the knob that built desc
+without the parser is gone. A reading that saw past a slip is said
+back as it would be written, when that reads cheaper (L22 A,
+<code>d_desc_read_as</code>).</td>
 </tr>
 <tr class="even">
 <td>6</td>

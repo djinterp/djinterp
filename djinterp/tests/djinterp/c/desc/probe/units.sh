@@ -9,11 +9,11 @@
 # generalized parser, its forest and k-best, and the pool, sink and sets they
 # stand on. With "stack", the stack machine's as well: min_stack, its desc
 # binding and its node. "lr" is taken and says nothing more: the frontend is
-# in every list since the parser is (D_CFG_DESC_GLR). With "own", only the
-# units desc's tree holds: its own, its parser and frontend, and the stack
-# binding's. Every build of desc outside CMake takes its list from here; the
-# CMake lists under build/cmake/config/testing/djinterp/{c,cpp}/desc name
-# the same units.
+# in every list, as the parser is, which reads every session (DS8 A). With
+# "own", only the units desc's tree holds: its own, its parser and frontend,
+# and the stack binding's. Every build of desc outside CMake takes its list
+# from here; the CMake lists under build/cmake/config/testing/djinterp/{c,cpp}
+# /desc name the same units.
 R=${1:?usage: units.sh ROOT [stack] [lr] | ROOT own}
 shift
 STACK=0

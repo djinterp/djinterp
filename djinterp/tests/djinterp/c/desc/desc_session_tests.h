@@ -52,8 +52,11 @@ void d_tests_desc_lr(
 /*
 d_tests_desc_glr
   section: step 5's parser (desc_glr.c): a session reads with it, or with
-the chart reader it replaced; the two read alike; a filler word left out at
-a cost (DS6 A); and a grammar the parser cannot take, read by the chart.
+the chart reader it replaced, kept as its oracle; the two read alike; a
+filler word left out at a cost (DS6 A), never read as a new word (DS7 A);
+a category that reads no words, and one that begins with itself, read by
+the parser; where nothing reads, the parser's own message (DS8 A, DS9 C);
+and a slip said back as it would be written (L22 A).
 */
 void d_tests_desc_glr(
     struct dj_test_suite* _suite
