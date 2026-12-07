@@ -2,11 +2,11 @@
 * djinterp [cpp][test]                           test_handler_tests_counters.cpp
 *
 *   Section IV (counters) - the pull-based bookkeeping side of the handler.
-* record() routes a status through increment_for into the matching per-session
+* record() routes a status through m_increment_for into the matching per-session
 * counter and always bumps the running total, without firing any event; the
 * per-status accessors and result() surface those counters, reset_counters()
 * zeroes them, and result() hands back an independent by-value snapshot.  Every
-* status arm of increment_for is exercised here.
+* status arm of m_increment_for is exercised here.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_handler_tests_counters.cpp
@@ -24,7 +24,7 @@ NS_TESTING
 
 // tests_counters_record_each_status
 //   record routes each of the five statuses to its own counter and bumps the
-// total each time (covers every increment_for arm).
+// total each time (covers every m_increment_for arm).
 bool tests_counters_record_each_status()
 {
     bool ok = true;

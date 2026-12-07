@@ -17,7 +17,7 @@
 *                                          events() + the convenience macros
 *   - test_handler_tests_walk.cpp     -> IV.  run() and the private walk: leaf
 *                                          vs interior, status->event mapping,
-*                                          to_test_status, counter tallying
+*                                          m_to_test_status, counter tallying
 *   - test_handler_tests_session.cpp  -> IV.  start/end_session, printer wiring
 *                                          (set/clear/printer +
 *                                          install/uninstall hooks), and the
@@ -111,7 +111,7 @@ bool test_handler_check(
 // =========================================================================
 
 // make_leaf
-//   fixture: a leaf node (type_id 0, so node_is_leaf is true) carrying the
+//   fixture: a leaf node (type_id 0, so m_node_is_leaf is true) carrying the
 // requested status.
 inline
 dt::DBasicTest make_leaf(
@@ -137,7 +137,7 @@ dt::DBasicTest make_leaf(
 
 // make_leaf_raw
 //   fixture: a leaf node carrying a raw status_type value directly (for probing
-// the to_test_status default branch with an out-of-range code).
+// the m_to_test_status default branch with an out-of-range code).
 inline
 dt::DBasicTest make_leaf_raw(
     dt::DBasicTest::status_type _raw
@@ -160,7 +160,7 @@ dt::DBasicTest make_leaf_id(
 }
 
 // make_interior
-//   fixture: an interior node (type_id 2, so node_is_leaf is false).
+//   fixture: an interior node (type_id 2, so m_node_is_leaf is false).
 inline
 dt::DBasicTest make_interior()
 {

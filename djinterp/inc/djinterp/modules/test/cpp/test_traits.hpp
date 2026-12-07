@@ -1,77 +1,70 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_traits.hpp
 *
-*   The trait-TESTING toolkit: the shorthands and idioms a unit test needs in
-* order to interrogate a SFINAE / detection trait, as opposed to the machinery
-* used to write one.  trait_detect.hpp emits traits; type_traits.hpp section
-* 0.2 supplies the detection idiom they are built from; this header is the
-* third corner - the vocabulary for asking whether the trait a suite is
-* testing actually behaves like a trait.
+* The toolkit for testing traits.
+*   These are the shorthands and idioms a unit test needs to question a SFINAE
+* or detection trait, as against the machinery that writes one.
+* trait_detect.hpp makes traits, and type_traits.hpp section 0.2 gives the
+* detection idiom they are built from; this header is the third corner: the
+* words to ask whether the trait a suite tests behaves like a trait.
 *
-* WHY IT HAS TO BE ITS OWN THING
-* ------------------------------
-*   A trait test cannot be written the way an ordinary test is written.  The
-* negative case - "this expression is NOT valid for Type" - cannot be spelled
-* by writing the expression, because an ill-formed expression is a hard error,
-* not a `false`.  Every honest negative therefore has to be routed through a
-* SFINAE context first.  That routing is mechanical, it is easy to get subtly
-* wrong, and it is currently re-derived by hand in every suite that touches a
-* trait.  This header names it once.
+*   Why it is its own thing. A trait test cannot be written as an ordinary test
+* is. The negative case (this expression is not valid for Type) cannot be
+* spelled by writing the expression, as an ill-formed expression is a hard
+* error, not a `false`. Every honest negative has to go through a SFINAE
+* context first. That routing is mechanical, easy to get subtly wrong, and
+* was worked out by hand in every suite that touched a trait; this header
+* names it once.
 *
-* WHAT A TRAIT TEST ACTUALLY ASKS
-* -------------------------------
-*     1. is the probed expression well-formed for Type?             (I, II)
-*     2. and what does it yield - which type exactly, in which value
-*        category, throwing or not, constant or not?                 (I, II)
-*     3. does that answer hold across a set of types?                (III)
-*     4. is the trait itself a well-formed bool trait - `::value`,
-*        `value_type`, `::type`, and a `_v` companion that agrees?   (IV)
-*     5. does it answer identically for `Type`, `const Type&`,
-*        `Type&&`, ...?                                             (V)
-*     6. does it survive the types nobody thought to try it on?      (VI)
-*     7. (C++20) does its concept face agree with it, and does the
-*        refinement ladder genuinely subsume?                        (VIII)
+*   What a trait test asks. Is the probed expression well-formed for Type
+* (sections 1 and 2)? What does it yield: which type exactly, in which value
+* category, throwing or not, constant or not (sections 1 and 2)? Does that
+* answer hold across a set of types (section 3)? Is the trait itself a
+* well-formed bool trait, with `::value`, `value_type`, `::type` and a `_v`
+* companion that agrees (section 4)? Does it answer alike for `Type`,
+* `const Type&`, `Type&&` and the rest (section 5)? Does it survive the types
+* nobody thought to try (section 6)? And from C++20, does its concept face
+* agree with it, and does the refinement ladder truly subsume (section 8)?
 *
-* USES, DOES NOT RE-SPELL
-* -----------------------
-*   The detection idiom already exists - is_detected, is_detected_exact,
-* is_detected_convertible, detected_t, detected_or_t and nonesuch, all in
-* type_traits.hpp section 0.2, all reachable unqualified from djinterp::test.
-* Nothing here renames them; a suite asking "is this expression valid?" says
-* is_detected, and a suite asking "does it yield exactly X?" says
-* is_detected_exact.  What is added is only what those cannot express: the
-* value-category / noexcept / constant-expression readings of a probe, the
-* NON-short-circuiting quantifiers a test wants (conjunction stops at the
-* first false and would therefore hide a later cell that does not compile),
-* trait-shape conformance, the cv-ref agreement matrix, and the fixture zoo.
+*   It uses, and does not spell again. The detection idiom exists already:
+* is_detected, is_detected_exact, is_detected_convertible, detected_t,
+* detected_or_t and nonesuch, all in type_traits.hpp section 0.2, all reached
+* unqualified from djinterp::test. Nothing here renames them: a suite asking
+* whether an expression is valid says is_detected, and one asking whether it
+* yields exactly X says is_detected_exact. What is added is only what those
+* cannot say: the value category, noexcept and constant-expression readings of
+* a probe; the quantifiers a test wants, which do not short-circuit
+* (conjunction stops at the first false, and so would hide a later cell that
+* does not compile); the shape of a trait; the matrix of cv and reference
+* forms; and the fixture zoo.
 *
-*   Hard failure vs reported failure:
-*   Almost everything here reduces to a `constexpr bool`, and that is a
-* deliberate choice: a suite hands the bool to its own check macro, and a
-* broken trait then shows up as a red line in the console and the PDF.
-* D_TEST_STATIC (VII) is the opposite choice - it fails the build.  Reach for
-* it only where a regression should stop the line, because a dead build
-* produces no report at all.
+*   A failure reported, or the build failed. Nearly everything here comes down
+* to a `constexpr bool`, on purpose: a suite hands the bool to its own check
+* macro, and a broken trait shows as a red line in the console and the PDF.
+* D_TEST_STATIC (section 7) is the other choice: it fails the build. Reach
+* for it only where a regression should stop the line, as a dead build makes
+* no report at all.
 *
-* PORTABILITY
-* -----------
-*   C++17.  That floor is set by the detection idiom this header reads, not by
-* anything written here: type_traits.hpp section 0.2 spells its template-
+*   C++17 or later; below it this header is empty. The floor is the detection
+* idiom's, not this header's: type_traits.hpp section 0.2 spells its template
 * template parameters `template<typename...> typename Op`, which is C++17
-* (P0522), notwithstanding the C++11 claim in its own comment block.  Beyond
-* the floor: `_v` companions need variable templates (C++14+), is_valid's
-* inline spelling needs generic lambdas (C++14+), and section VIII needs
-* concepts (C++20).
-*   A Trait parameter is spelled `template<typename...> typename`, like the
-* probes', so a trait with a defaulted second parameter (`is_bool_trait`'s
+* (P0522), whatever its own comment says of C++11. Past the floor, the `_v`
+* companions need variable templates (C++14), is_valid's spelling in line
+* needs generic lambdas (C++14), and section 8 needs concepts (C++20). A Trait
+* parameter is spelled `template<typename...> typename`, as the probes' are,
+* so a trait with a defaulted second parameter (is_bool_trait's
 * `typename = void`) binds on Clang before 19 too, which does not apply
-* P0522's relaxed matching to a unary template-template parameter.
+* P0522's relaxed matching to a unary template template parameter.
 *
 * HOW TO USE
 * ----------
-*   Ask whether a trait behaves like a trait: the counting and quantifier
-* helpers (count_true, holds_for_all, holds_for_none) run it over a pack of the
-* fixture types (DEmpty, DFinalType, DAbstract, DIncomplete, ...).
+*     static_assert(holds_for_none<is_test_kind_set,
+*                                  D_TEST_HOSTILE_TYPES>::value,
+*                   "is_test_kind_set rejects the zoo");
+*
+*   Ask whether a trait behaves like a trait: the counting and quantifying
+* helpers (count_holds, holds_for_all, holds_for_none) run it over a pack of
+* the fixture types (DEmpty, DFinalType, DAbstract, DIncomplete, ...).
 *
 * OPTIONS
 * -------
@@ -86,7 +79,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -94,49 +87,79 @@ TABLE OF CONTENTS
 =================
 1.  PROBE DECLARATORS
     -----------------
+    1.  D_TEST_TYPE_PROBE
+    2.  D_TEST_TYPE_PROBE_2
+    3.  D_TEST_EXPR_PROBE
+    4.  D_TEST_EXPR_PROBE_2
+    5.  D_TEST_NOEXCEPT_PROBE
+    6.  D_TEST_CONSTEXPR_PROBE
 2.  READING A PROBE
     ---------------
-3.  TYPE-SET QUANTIFIERS
-    --------------------
-4.  TRAIT SHAPE
-    -----------
-5.  CV-REF AGREEMENT
-    ----------------
-6.  FIXTURES  (the type zoo)
-    ------------------------
-7.  BUILD-TIME PINS
-    ---------------
-8.  CONCEPT LAYER  (C++20)
+    1.  is_nothrow_probe
+    2.  yields_lvalue, yields_xvalue and yields_prvalue
+    3.  is_valid
+    4.  The _v companions
+3.  QUANTIFIERS OVER TYPES
     ----------------------
+    1.  count_true
+    2.  count_holds
+    3.  holds_for_all, holds_for_any and holds_for_none
+    4.  The _v companions
+4.  THE SHAPE OF A TRAIT
+    --------------------
+    1.  is_bool_trait
+    2.  trait_is_well_formed
+    3.  D_TEST_TRAIT_V_AGREES
+    4.  The _v companions
+5.  CV AND REFERENCE AGREEMENT
+    --------------------------
+    1.  The cells
+    2.  DCvrefReport
+    3.  trait_across_cvref
+    4.  trait_ignores_cvref
+6.  FIXTURES
+    --------
+    1.  Class types
+    2.  Other types
+    3.  The hostile lists
+7.  PINS IN THE BUILD
+    -----------------
+    1.  D_TEST_STATIC
+8.  THE CONCEPT LAYER
+    -----------------
+    1.  D_TEST_TRAIT_CONCEPT_AGREE
+    2.  D_TEST_DECLARE_SUBSUMES
 */
 
 #ifndef DJINTERP_TEST_TRAITS_HPP
 #define DJINTERP_TEST_TRAITS_HPP 1
 
-// djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's
-                               // floor
-
+// the floor: below C++17 this file is empty
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // std
 #include <cstddef>      // std::size_t, std::nullptr_t
 #include <type_traits>  // std::integral_constant, std::void_t
 #include <utility>      // std::declval
 // djinterp
-#include "../../../cpp/djinterp.hpp"    // framework root
-#include "../../../cpp/meta/trait_detect.hpp" // D_VOID_T + the D_TYPE_TRAIT_* family
-#include "../../../cpp/meta/type_traits.hpp" // the detection idiom this header reads
-#include "./test_common.hpp"            // unused here
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_*
+#include "../../../cpp/meta/type_traits.hpp"   // the detection idiom
+#include "./test_common.hpp"                   // unused here
 
 
+// D_KEYWORD_FIXTURES
+//   keyword: resolves to `fixtures`, the name of the namespace the fixture
+// types live in. Guarded, so a build may name it otherwise.
 #ifndef D_KEYWORD_FIXTURES
-    #define D_KEYWORD_FIXTURES  fixtures
+    #define D_KEYWORD_FIXTURES fixtures
 #endif  // D_KEYWORD_FIXTURES
 
+// NS_FIXTURES
+//   namespace: opens the fixtures namespace (D_KEYWORD_FIXTURES).
 #ifndef NS_FIXTURES
-    #define NS_FIXTURES         D_NAMESPACE(D_KEYWORD_FIXTURES)
+    #define NS_FIXTURES D_NAMESPACE(D_KEYWORD_FIXTURES)
 #endif  // NS_FIXTURES
 
 
@@ -147,27 +170,23 @@ NS_TEST
 //==============================================================================
 // 1.  PROBE DECLARATORS
 //==============================================================================
-//
-//   A PROBE is an alias template whose instantiation is well-formed exactly
+//   a probe is an alias template whose instantiation is well-formed exactly
 // when the thing under test is.  It is the unit of a trait test: the probe
-// carries the question, and the queries in section II read the answer off it
+// carries the question, and the queries in section 2 read the answer off it
 // without ever making the compiler commit to the expression.
 //
-//   Four flavours, because there are four separate facts a probe can carry
-// and no single spelling carries more than one of them:
-//
-//     D_TEST_TYPE_PROBE      is this TYPE expression well-formed?
-//     D_TEST_EXPR_PROBE      is this EXPRESSION well-formed - and, since the
-//                            probe is its decltype, what type and value
-//                            category does it yield?
-//     D_TEST_NOEXCEPT_PROBE  ...and is it non-throwing?
-//     D_TEST_CONSTEXPR_PROBE ...and is it a CONSTANT expression?
+//   Four flavors, as there are four separate facts a probe can carry and no
+// one spelling carries more than one of them. D_TEST_TYPE_PROBE asks whether
+// a type expression is well-formed. D_TEST_EXPR_PROBE asks whether an
+// expression is, and, as the probe is its decltype, what type and value
+// category it yields. D_TEST_NOEXCEPT_PROBE asks too whether it does not
+// throw, and D_TEST_CONSTEXPR_PROBE whether it is a constant expression.
 //
 //   Every declarator names its type parameter `Type` (and `Other`, for the
 // binary forms), so the expression body is written against those names.  They
 // are alias TEMPLATES, so they must be declared at namespace or class scope -
 // never inside a test function.  For the one-off, in-function case there is
-// is_valid (section II), which needs no declaration at all.
+// is_valid (section 2), which needs no declaration at all.
 //
 //   These macros sit at file scope in the preprocessor's eyes and are
 // namespace-agnostic; the probe they emit lands in whatever namespace the
@@ -181,6 +200,9 @@ NS_TEST
 // (the fixture DPrivateMembers). In a partial specialization's argument
 // every compiler checks it. The probe is still the expression's decltype.
 
+
+// 1.1    D_TEST_TYPE_PROBE
+//------------------------------------------------------------------------------
 // D_TEST_TYPE_PROBE
 //   macro: names a one-parameter TYPE probe over `Type`.  Instantiation is
 // well-formed iff the type expression is.  This is the probe for nested
@@ -193,22 +215,26 @@ NS_TEST
 //   is_detected<p_value_type, my_type>::value
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TYPE_PROBE(PROBE_NAME, ...)                                    \
-    template<typename Type>                                                  \
+    template<typename Type>                                                   \
     using PROBE_NAME = __VA_ARGS__;
 
+// 1.2    D_TEST_TYPE_PROBE_2
+//------------------------------------------------------------------------------
 // D_TEST_TYPE_PROBE_2
 //   macro: the binary form of D_TEST_TYPE_PROBE, over `Type` and `Other`.
 #define D_TEST_TYPE_PROBE_2(PROBE_NAME, ...)                                  \
-    template<typename Type,                                                  \
-             typename Other>                                                 \
+    template<typename Type,                                                   \
+             typename Other>                                                  \
     using PROBE_NAME = __VA_ARGS__;
 
+// 1.3    D_TEST_EXPR_PROBE
+//------------------------------------------------------------------------------
 // D_TEST_EXPR_PROBE
 //   macro: names a one-parameter EXPRESSION probe over `Type`.  The probe is
 // the `decltype` of the expression, so a successful detection hands back not
 // just "well-formed" but the exact result type - which is what lets
 // is_detected_exact, is_detected_convertible and the yields_* family in
-// section II say something sharper than yes/no.
+// section 2 say something sharper than yes/no.
 //
 //   Write the expression with std::declval so no object is required and the
 // value category under test is stated explicitly: `declval<Type&>()` for a
@@ -233,6 +259,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     template<typename Type>                                                   \
     using PROBE_NAME = typename d_internal_probe_##PROBE_NAME<Type>::type;
 
+// 1.4    D_TEST_EXPR_PROBE_2
+//------------------------------------------------------------------------------
 // D_TEST_EXPR_PROBE_2
 //   macro: the binary form of D_TEST_EXPR_PROBE, over `Type` and `Other` -
 // the shape every cross-type question wants (comparability, assignability,
@@ -262,6 +290,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     using PROBE_NAME =                                                        \
         typename d_internal_probe_##PROBE_NAME<Type, Other>::type;
 
+// 1.5    D_TEST_NOEXCEPT_PROBE
+//------------------------------------------------------------------------------
 // D_TEST_NOEXCEPT_PROBE
 //   macro: names a probe that is well-formed iff the expression is, and whose
 // `::value` reports whether that expression is non-throwing.  Two facts, one
@@ -270,7 +300,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // already known to be valid.  Wrapping the noexcept operator in the alias
 // makes ill-formedness a substitution failure instead.
 //
-//   Read it with is_nothrow_probe (section II), which folds the two facts
+//   Read it with is_nothrow_probe (section 2), which folds the two facts
 // into the single bool a test wants: valid AND non-throwing.  To tell an
 // ill-formed expression apart from a merely throwing one, pair it with a
 // D_TEST_EXPR_PROBE over the same expression.
@@ -294,6 +324,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     template<typename Type>                                                   \
     using PROBE_NAME = typename d_internal_probe_##PROBE_NAME<Type>::type;
 
+// 1.6    D_TEST_CONSTEXPR_PROBE
+//------------------------------------------------------------------------------
 // D_TEST_CONSTEXPR_PROBE
 //   macro: names a probe that is well-formed iff the expression is a CONSTANT
 // expression.  The expression is evaluated, discarded, and replaced by a
@@ -334,18 +366,17 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 2.  READING A PROBE
 //==============================================================================
-//
-//   The plain readings are already spelled, in type_traits.hpp section 0.2,
-// and are used from here unchanged:
-//
-//    is_detected<P, T...>                is the probe well-formed?
-//    is_detected_exact<X, P, T...>       ...and is its result exactly X?
-//    is_detected_convertible<X, P, T...> ...and is its result convertible to X?
-//    detected_t<P, T...>                 the result type, or `nonesuch`
-//    detected_or_t<D, P, T...>           the result type, or D
-//
-//   What follows is only what those cannot say.
+//   the plain readings are spelled already, in type_traits.hpp section 0.2,
+// and are used from here as they are: is_detected<P, T...> (is the probe
+// well-formed?), is_detected_exact<X, P, T...> (and is its result exactly
+// X?), is_detected_convertible<X, P, T...> (and does its result convert to
+// X?), detected_t<P, T...> (the result type, or `nonesuch`) and
+// detected_or_t<D, P, T...> (the result type, or D). What follows is only
+// what those cannot say.
 
+
+// 2.1    is_nothrow_probe
+//------------------------------------------------------------------------------
 // is_nothrow_probe
 //   trait: reads a D_TEST_NOEXCEPT_PROBE.  True iff the probed expression is
 // BOTH well-formed for `Types...` AND non-throwing.  An ill-formed
@@ -357,6 +388,8 @@ struct is_nothrow_probe
     : detected_or_t<std::false_type, Probe, Types...>
 {};
 
+// 2.2    yields_lvalue, yields_xvalue and yields_prvalue
+//------------------------------------------------------------------------------
 // yields_lvalue
 //   trait: true iff the EXPRESSION probe is well-formed and its result is an
 // lvalue - that is, `decltype(EXPR)` is `X&`.  The question every accessor
@@ -391,35 +424,44 @@ struct yields_prvalue
           (!std::is_reference<detected_t<Probe, Types...>>::value) )>
 {};
 
-
+// 2.3    is_valid
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // valid_call
-    //   trait: the SFINAE dispatch behind is_valid.  The `int` overload
-    // survives substitution only when `Probe` is callable on `Args...`; the
-    // ellipsis overload is the fallback and is always a worse match for the
-    // literal 0 the caller passes.
-    //
-    //   The result is fed through `void(...)` rather than a bare comma so a
-    // probed type that overloads `operator,` (see fixtures::DEvil) cannot
-    // hijack the dispatch.
+    /**
+     * @brief is_valid's SFINAE dispatch, for a `Probe` callable on `Args...`:
+     *        this overload survives substitution only then.
+     *
+     * @param[in] _tag  the literal 0 the caller passes, for which the ellipsis
+     *                  overload is always a worse match.
+     * @return `true`.
+     *
+     * The call's result goes through `void(...)`, not a bare comma, so a
+     * probed type that overloads `operator,` (fixtures::DEvil) cannot take
+     * over the dispatch.
+     */
     template<typename    Probe,
              typename... Args>
     D_CONSTEXPR
-    auto valid_call(
+    auto
+    valid_call(
         int _tag
     ) -> decltype(void(std::declval<Probe>()(std::declval<Args>()...)), true)
     {
         return ( (void)_tag, true );
     }
 
-    // valid_call
-    //   trait: the fallback overload - reached only when the call above fails
-    // to substitute.
+    /**
+     * @brief is_valid's fallback, reached only when the call above fails to
+     *        substitute.
+     *
+     * @return `false`.
+     */
     template<typename    Probe,
              typename... Args>
     D_CONSTEXPR
-    bool valid_call(
+    bool
+    valid_call(
         ...
     )
     {
@@ -428,33 +470,35 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
-// is_valid
-//   function: true iff `_probe(std::declval<Args>()...)` is a well-formed
-// call.  This is the INLINE spelling of a probe - hand it a generic lambda
-// whose trailing return type names the expression under test and it answers
-// on the spot, with no alias template declared and no name added to the
-// suite's namespace.  Use it for the one-off question; use a declarator from
-// section I for a probe several tests share.
-//
-//   The lambda is never invoked - only its declaration is ever considered -
-// so an empty body is correct.  Spell the trailing return type
-// `decltype(void( EXPR ))`: `void(...)` makes the return type unconditionally
-// void (so the empty body is unambiguously well-formed) and denies an
-// overloaded `operator,` any say in the matter.
-//
-//   Requires generic lambdas (C++14+) to be useful; the function itself
-// imposes nothing.
-//
-// Usage:
-//   const bool ok = is_valid<my_type&>(
-//       [](auto&& _x) -> decltype(void(_x.size())) {});
-//
-//   const bool no = is_valid<my_type&, int>(
-//       [](auto&& _x, auto&& _i) -> decltype(void(_x.at(_i))) {});
+/**
+ * @brief Says whether `_probe(std::declval<Args>()...)` is a well-formed call:
+ *        a probe spelled in line.
+ *
+ * @param[in] _probe  a generic lambda whose trailing return type names the
+ *                    expression under test; never called.
+ * @return `true` when the call is well-formed.
+ *
+ * It answers on the spot, with no alias template declared and no name added
+ * to the suite's namespace: for the one-off question, where a declarator from
+ * section 1 serves a probe several tests share. Only the lambda's declaration
+ * is considered, so an empty body is right. Spell its trailing return type
+ * `decltype(void( EXPR ))`: `void(...)` makes the return type void whatever
+ * EXPR is (so the empty body is plainly well-formed) and gives an overloaded
+ * `operator,` no say. It needs generic lambdas (C++14) to be useful; the
+ * function itself asks for nothing.
+ *
+ *     const bool ok = is_valid<my_type&>(
+ *         [](auto&& _x) -> decltype(void(_x.size())) {});
+ *
+ *     const bool no = is_valid<my_type&, int>(
+ *         [](auto&& _x, auto&& _i) -> decltype(void(_x.at(_i))) {});
+ */
 template<typename... Args,
          typename    Probe>
-D_NODISCARD D_CONSTEXPR bool is_valid(
+D_NODISCARD
+D_CONSTEXPR
+bool
+is_valid(
     Probe&& _probe
 )
 {
@@ -462,7 +506,8 @@ D_NODISCARD D_CONSTEXPR bool is_valid(
              internal::valid_call<Probe&&, Args...>(0) );
 }
 
-
+// 2.4    The _v companions
+//------------------------------------------------------------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // is_nothrow_probe_v
@@ -497,10 +542,9 @@ D_NODISCARD D_CONSTEXPR bool is_valid(
 
 
 //==============================================================================
-// 3.  TYPE-SET QUANTIFIERS
+// 3.  QUANTIFIERS OVER TYPES
 //==============================================================================
-//
-//   "The trait is true for these and false for those" is the shape of nearly
+//   "the trait is true for these and false for those" is the shape of nearly
 // every trait test, and conjunction / disjunction are the wrong tools for it.
 // They SHORT-CIRCUIT: conjunction stops at the first false, disjunction at
 // the first true, and the instantiations past that point never happen.  In
@@ -511,6 +555,9 @@ D_NODISCARD D_CONSTEXPR bool is_valid(
 // derive from it.  A trait that hard-errors on the fourth of five types
 // therefore breaks the build here instead of hiding behind the third.
 
+
+// 3.1    count_true
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // count_true
@@ -521,7 +568,7 @@ NS_INTERNAL
     template<bool... Values>
     struct count_true;
 
-    // count_true (empty case)
+    // count_true specialization (the empty pack)
     //   trait: base case - the empty pack holds nothing.
     template<>
     struct count_true<>
@@ -529,7 +576,7 @@ NS_INTERNAL
         static D_CONSTEXPR std::size_t value = 0;
     };
 
-    // count_true (recursive case)
+    // count_true specialization (a head and a tail)
     //   trait: adds the head to the count of the tail.
     template<bool    Value,
              bool... Rest>
@@ -543,7 +590,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
+// 3.2    count_holds
+//------------------------------------------------------------------------------
 // count_holds
 //   trait: how many of `Types...` satisfy `Trait`.  Every `Trait<Type>`
 // in the pack is instantiated - there is no short-circuit - so this doubles
@@ -560,6 +608,8 @@ struct count_holds
           internal::count_true<Trait<Types>::value...>::value>
 {};
 
+// 3.3    holds_for_all, holds_for_any and holds_for_none
+//------------------------------------------------------------------------------
 // holds_for_all
 //   trait: true iff `Trait` is satisfied by every one of `Types...`.  The
 // positive battery.
@@ -581,7 +631,7 @@ struct holds_for_any
 // holds_for_none
 //   trait: true iff `Trait` is satisfied by none of `Types...`.  The
 // negative battery - and, paired with the D_TEST_HOSTILE_* lists in section
-// VI, the statement "this trait rejects everything it should reject and
+// 6, the statement "this trait rejects everything it should reject and
 // survives everything it cannot classify".
 template<template<typename...> typename Trait,
          typename...                 Types>
@@ -589,7 +639,8 @@ struct holds_for_none
     : bool_constant<( count_holds<Trait, Types...>::value == 0 )>
 {};
 
-
+// 3.4    The _v companions
+//------------------------------------------------------------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // count_holds_v
@@ -624,10 +675,9 @@ struct holds_for_none
 
 
 //==============================================================================
-// 4.  TRAIT SHAPE
+// 4.  THE SHAPE OF A TRAIT
 //==============================================================================
-//
-//   A trait is not just a `::value`.  The standard's UnaryTypeTrait contract -
+//   a trait is not just a `::value`.  The standard's UnaryTypeTrait contract -
 // which every trait emitted by trait_detect.hpp inherits by construction, and
 // which every hand-written one is supposed to honour - says the trait is
 // publicly and unambiguously derived from an `integral_constant`, and
@@ -641,15 +691,17 @@ struct holds_for_none
 // suite thinks to write and then break at the first use site that leans on
 // the contract.  is_bool_trait is that missing test.
 
+
+// 4.1    is_bool_trait
+//------------------------------------------------------------------------------
 // is_bool_trait
 //   trait: true iff `Trait` - an INSTANTIATED trait, e.g. `is_foo<int>`, not
-// the template - has the shape the standard requires of a bool trait:
-//     - a nested `value_type` that is exactly bool,
-//     - a `::value` usable as a constant expression,
-//     - a nested `type` that is `bool_constant<value>`,
-//     - public, unambiguous derivation from `bool_constant<value>`,
-//     - a conversion to bool and a call operator, both inherited from that
-//       base and both probed here in case an override has shadowed them.
+// the template - has the shape the standard requires of a bool trait: a
+// nested `value_type` that is exactly bool; a `::value` usable as a constant
+// expression; a nested `type` that is `bool_constant<value>`; public,
+// unambiguous derivation from `bool_constant<value>`; and a conversion to
+// bool and a call operator, both inherited from that base and both probed
+// here in case an override has shadowed them.
 //
 //   Every clause is probed, so an instantiation missing any of them reads as
 // false instead of diagnosing.  `is_bool_trait<nonesuch>` is false, as is
@@ -659,11 +711,12 @@ template<typename Trait,
 struct is_bool_trait : std::false_type
 {};
 
-// is_bool_trait (well-formed case)
+// is_bool_trait specialization (every member present)
 //   trait: the specialization reached once every member the contract names is
 // present; it then checks that they say the right things.
 template<typename Trait>
-struct is_bool_trait<Trait,
+struct is_bool_trait<
+    Trait,
     D_VOID_T<typename Trait::value_type,
              typename Trait::type,
              std::integral_constant<bool, Trait::value>,
@@ -676,11 +729,13 @@ struct is_bool_trait<Trait,
           std::is_base_of<bool_constant<Trait::value>, Trait>::value )>
 {};
 
+// 4.2    trait_is_well_formed
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // DWellFormedBinder
     //   trait: binds `Trait` so that "is `Trait<Type>` a well-formed bool
-    // trait?" becomes the one-parameter trait the quantifiers in section III
+    // trait?" becomes the one-parameter trait the quantifiers in section 3
     // take.  Declared after is_bool_trait, which it names.
     template<template<typename...> typename Trait>
     struct DWellFormedBinder
@@ -692,7 +747,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // trait_is_well_formed
 //   trait: true iff `Trait<Type>` is a well-formed bool trait for every one
@@ -706,7 +760,8 @@ struct trait_is_well_formed
                     Types...>
 {};
 
-
+// 4.3    D_TEST_TRAIT_V_AGREES
+//------------------------------------------------------------------------------
 // D_TEST_TRAIT_V_AGREES
 //   macro: constant expression, true iff the `_v` companion of TRAIT agrees
 // with `TRAIT<...>::value` for the same arguments.  The two are emitted from
@@ -730,11 +785,12 @@ struct trait_is_well_formed
     D_ENV_PP_VARIADIC_QUIET_END
 #else
     D_ENV_PP_VARIADIC_QUIET_BEGIN
-    #define D_TEST_TRAIT_V_AGREES(TRAIT, ...)   (true)
+    #define D_TEST_TRAIT_V_AGREES(TRAIT, ...) (true)
     D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
+// 4.4    The _v companions
+//------------------------------------------------------------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // is_bool_trait_v
@@ -753,10 +809,9 @@ struct trait_is_well_formed
 
 
 //==============================================================================
-// 5.  CV-REF AGREEMENT
+// 5.  CV AND REFERENCE AGREEMENT
 //==============================================================================
-//
-//   Almost every trait in the framework is written to be cv-ref agnostic -
+//   almost every trait in the framework is written to be cv-ref agnostic -
 // D_TYPE_TRAIT_HAS_TYPE strips through `clean_t`, and traits that dispatch on
 // a class template do the same by hand (is_test_kind_set is
 // `internal::..._instantiation<clean_t<Type>>`).  A trait that FORGETS the
@@ -768,15 +823,16 @@ struct trait_is_well_formed
 // cells, so a failing suite says "const volatile Type" instead of "cvref:
 // FAIL".
 
-NS_INTERNAL
 
-    // cv-ref cells
-    //   the eight forms a cv-ref-agnostic trait must answer identically for.
-    // Named once, here, so the report builder and the agreement trait cannot
-    // drift apart.  Each is total: add_const / add_lvalue_reference and their
-    // siblings are no-ops on the types (void, functions, references) that
-    // cannot take the qualifier, so the cells are well-formed for every
-    // `Type` a trait might be handed.
+// 5.1    The cells
+//------------------------------------------------------------------------------
+//   the eight forms a cv-ref-agnostic trait must answer identically for.
+// Named once, here, so the report builder and the agreement trait cannot
+// drift apart.  Each is total: add_const / add_lvalue_reference and their
+// siblings are no-ops on the types (void, functions, references) that cannot
+// take the qualifier, so the cells are well-formed for every `Type` a trait
+// might be handed.
+NS_INTERNAL
 
     // DCellConst
     //   type: `const Type`.
@@ -818,7 +874,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
+// 5.2    DCvrefReport
+//------------------------------------------------------------------------------
 // DCvrefReport
 //   struct: the eight-cell outcome of asking one trait about one type under
 // every cv-ref qualification.  An aggregate of bools, so it is a literal type
@@ -826,21 +883,16 @@ NS_END  // internal
 // are what a suite actually reports.
 struct DCvrefReport
 {
-    bool bare;               // Type
-    bool with_const;         // const Type
-    bool with_volatile;      // volatile Type
-    bool with_cv;            // const volatile Type
-    bool lvalue_ref;         // Type&
-    bool const_lvalue_ref;   // const Type&
-    bool rvalue_ref;         // Type&&
-    bool const_rvalue_ref;   // const Type&&
-
-
-    // first_disagreement
-    //   the name of the first cell whose answer differs from the bare type's,
-    // or nullptr when every cell agrees.  This is what turns a failed cv-ref
-    // check from "something is wrong" into "`const volatile Type` is wrong",
-    // which is the difference between a report line and a debugging session.
+    /**
+     * @brief Names the first cell whose answer differs from the bare type's.
+     *
+     * @return the cell's name ("const volatile Type"), or nullptr when every
+     *         cell agrees.
+     *
+     * This is what turns a failed cv-ref check from "something is wrong" into
+     * "`const volatile Type` is wrong": the difference between a report line
+     * and a debugging session.
+     */
     D_CONSTEXPR
     const char* first_disagreement() const D_NOEXCEPT
     {
@@ -854,19 +906,26 @@ struct DCvrefReport
              :                              nullptr;
     }
 
-    // agrees
-    //   true iff every cell answers the same as the bare type.  The question
-    // a cv-ref test is really asking; note that it is satisfied by a trait
-    // that is uniformly FALSE just as well as by one that is uniformly true -
-    // pair it with `bare` (or with all() / none()) to pin the polarity.
+    /**
+     * @brief Says whether every cell answers as the bare type does.
+     *
+     * @return `true` when they all agree.
+     *
+     * It is the question a cv-ref test asks; a trait uniformly `false`
+     * satisfies it as well as one uniformly `true`, so pair it with `bare`
+     * (or with all() or none()) to pin the polarity.
+     */
     D_CONSTEXPR
     bool agrees() const D_NOEXCEPT
     {
         return (first_disagreement() == nullptr);
     }
 
-    // all
-    //   true iff the trait holds for all eight forms.
+    /**
+     * @brief Says whether the trait holds for all eight forms.
+     *
+     * @return `true` when it does.
+     */
     D_CONSTEXPR
     bool all() const D_NOEXCEPT
     {
@@ -880,8 +939,11 @@ struct DCvrefReport
                  const_rvalue_ref );
     }
 
-    // none
-    //   true iff the trait holds for none of the eight forms.
+    /**
+     * @brief Says whether the trait holds for none of the eight forms.
+     *
+     * @return `true` when it holds for none.
+     */
     D_CONSTEXPR
     bool none() const D_NOEXCEPT
     {
@@ -894,21 +956,40 @@ struct DCvrefReport
                  (!rvalue_ref)       &&
                  (!const_rvalue_ref) );
     }
+
+    bool bare;              // `Type`
+    bool with_const;        // `const Type`
+    bool with_volatile;     // `volatile Type`
+    bool with_cv;           // `const volatile Type`
+    bool lvalue_ref;        // `Type&`
+    bool const_lvalue_ref;  // `const Type&`
+    bool rvalue_ref;        // `Type&&`
+    bool const_rvalue_ref;  // `const Type&&`
 };
 
-// trait_across_cvref
-//   function: instantiates `Trait` over all eight cv-ref forms of `Type`
-// and hands back the filled report.  Constexpr, so a suite can hold the
-// result in a `constexpr DCvrefReport` and still print the failing cell's
-// name at runtime.
-//
-// Usage:
-//   D_CONSTEXPR DCvrefReport r =
-//       trait_across_cvref<is_test_kind_set, kind_set_type>();
-//   ok &= D_TK_CHECK(r.all(), "is_test_kind_set: cv-ref agnostic");
+// 5.3    trait_across_cvref
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Asks `Trait` about all eight cv and reference forms of `Type`.
+ *
+ * @return the report, filled.
+ *
+ * Constexpr, so a suite can hold the result in a `constexpr DCvrefReport` and
+ * still print the failing cell's name at run time.
+ *
+ *     D_CONSTEXPR DCvrefReport r =
+ *         trait_across_cvref<is_test_kind_set, kind_set_type>();
+ *
+ *     ok &= D_TK_CHECK(r.all(),
+ *                      "is_test_kind_set: cv-ref agnostic");
+ */
 template<template<typename...> typename Trait,
-         typename                    Type>
-D_NODISCARD D_CONSTEXPR DCvrefReport trait_across_cvref()
+         typename                       Type>
+D_NODISCARD
+D_CONSTEXPR
+DCvrefReport
+trait_across_cvref()
 {
     return DCvrefReport{
         Trait<Type>::value,
@@ -922,6 +1003,8 @@ D_NODISCARD D_CONSTEXPR DCvrefReport trait_across_cvref()
     };
 }
 
+// 5.4    trait_ignores_cvref
+//------------------------------------------------------------------------------
 // trait_ignores_cvref
 //   trait: true iff `Trait` answers identically for all eight cv-ref forms
 // of `Type` - the report's agrees(), lifted to a trait so it can be pinned
@@ -931,7 +1014,6 @@ template<template<typename...> typename Trait,
 struct trait_ignores_cvref
     : bool_constant<trait_across_cvref<Trait, Type>().agrees()>
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -946,14 +1028,13 @@ struct trait_ignores_cvref
 
 
 //==============================================================================
-// 6.  FIXTURES  (the type zoo)
+// 6.  FIXTURES
 //==============================================================================
-//
-//   A trait test is only as good as the types it is tried on, and the types a
-// trait's author thinks of are, by construction, the types the trait already
-// handles.  The fixtures below are the ones nobody thinks of - each is here
-// because it is a known way for a detection trait to be WRONG rather than
-// merely false:
+//   the type zoo. A trait test is only as good as the types it is tried on, and
+// the types a trait's author thinks of are, by construction, the types the
+// trait already handles. The fixtures below are the ones nobody thinks of -
+// each is here because it is a known way for a detection trait to be WRONG
+// rather than merely false:
 //
 //     DPrivateMembers     access failure must be a substitution failure
 //     DAmbiguousMembers   ambiguous lookup must be a substitution failure
@@ -975,11 +1056,10 @@ struct trait_ignores_cvref
 // only ever names them in unevaluated operands, which does not odr-use them,
 // so there is nothing to link.
 
-NS_FIXTURES
 
-// ---------------------------------------------------------------------------
-//  class-type fixtures
-// ---------------------------------------------------------------------------
+// 6.1    Class types
+//------------------------------------------------------------------------------
+NS_FIXTURES
 
 // DEmpty
 //   struct: no members at all.  Every member probe must report false for it,
@@ -998,9 +1078,15 @@ struct DIncomplete;
 // that tries to materialize a value of it (rather than a reference) breaks.
 struct DAbstract
 {
+    /**
+     * @brief Destroys it; virtual, as a polymorphic base's destructor is.
+     */
     virtual
     ~DAbstract() = default;
 
+    /**
+     * @brief The pure virtual that keeps it abstract; never defined.
+     */
     virtual
     void run() = 0;
 };
@@ -1018,11 +1104,19 @@ struct DFinalType final
 // compile.  Access checking is part of substitution, so the failure lands in
 // the immediate context - this fixture is what proves a probe relies on that
 // rather than on luck.
+//
+//   Its members keep their names, without m_, as the names a probe asks for
+// are the point.
 class DPrivateMembers
 {
 private:
     using value_type = int;
 
+    /**
+     * @brief The private size() a probe must not see; never defined.
+     *
+     * @return nothing, as it is never called.
+     */
     int size() const;
 };
 
@@ -1057,6 +1151,11 @@ struct DAmbiguousMembers : DValueTypeA,
 // an expression.
 struct DGreedy
 {
+    /**
+     * @brief Converts to any type; declared, never defined.
+     *
+     * @return nothing, as it is never called.
+     */
     template<typename Type>
     operator Type() const;
 };
@@ -1068,8 +1167,21 @@ struct DGreedy
 // with a bare comma, silently changes meaning here and nowhere else.
 struct DEvil
 {
+    /**
+     * @brief The unary `&` a careless probe takes the address with; declared,
+     *        never defined.
+     *
+     * @return nothing, as it is never called.
+     */
     void* operator&() const;
 
+    /**
+     * @brief The comma a careless probe separates with; declared, never
+     *        defined.
+     *
+     * @param[in] _rhs  the right operand.
+     * @return nothing, as it is never called.
+     */
     template<typename Type>
     DEvil operator,(
         Type&& _rhs
@@ -1079,46 +1191,112 @@ struct DEvil
 // DThrowing
 //   struct: default-constructs, copies, assigns and destroys, and none of it
 // is noexcept.  The negative fixture for every noexcept probe.
+//
+//   Its members are declared and never defined.
 struct DThrowing
 {
+    /**
+     * @brief Default-constructs, not noexcept.
+     */
     DThrowing();
+
+    /**
+     * @brief Copies, not noexcept.
+     *
+     * @param[in] _other  the source.
+     */
     DThrowing(
         const DThrowing& _other
     );
+
+    /**
+     * @brief Moves, not noexcept.
+     *
+     * @param[in,out] _other  the source.
+     */
     DThrowing(
         DThrowing&& _other
     );
 
+    /**
+     * @brief Copy-assigns, not noexcept.
+     *
+     * @param[in] _other  the source.
+     * @return this.
+     */
     DThrowing& operator=(
         const DThrowing& _other
     );
+
+    /**
+     * @brief Move-assigns, not noexcept.
+     *
+     * @param[in,out] _other  the source.
+     * @return this.
+     */
     DThrowing& operator=(
         DThrowing&& _other
     );
 
+    /**
+     * @brief Destroys, not noexcept.
+     */
     ~DThrowing();
 };
 
 // DNothrowing
 //   struct: the noexcept mirror of `DThrowing` - same surface, every operation
 // non-throwing.  The positive fixture for every noexcept probe.
+//
+//   Its members are declared and never defined.
 struct DNothrowing
 {
+    /**
+     * @brief Default-constructs, noexcept.
+     */
     DNothrowing() D_NOEXCEPT;
+
+    /**
+     * @brief Copies, noexcept.
+     *
+     * @param[in] _other  the source.
+     */
     DNothrowing(
         const DNothrowing& _other
     ) D_NOEXCEPT;
+
+    /**
+     * @brief Moves, noexcept.
+     *
+     * @param[in,out] _other  the source.
+     */
     DNothrowing(
         DNothrowing&& _other
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Copy-assigns, noexcept.
+     *
+     * @param[in] _other  the source.
+     * @return this.
+     */
     DNothrowing& operator=(
         const DNothrowing& _other
     ) D_NOEXCEPT;
+
+    /**
+     * @brief Move-assigns, noexcept.
+     *
+     * @param[in,out] _other  the source.
+     * @return this.
+     */
     DNothrowing& operator=(
         DNothrowing&& _other
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Destroys, noexcept.
+     */
     ~DNothrowing() D_NOEXCEPT;
 };
 
@@ -1127,13 +1305,19 @@ struct DNothrowing
 // fixture for D_TEST_CONSTEXPR_PROBE.
 struct DLiteral
 {
-    D_CONSTEXPR DLiteral(
+    /**
+     * @brief Makes one, in a constant expression.
+     *
+     * @param[in] _value  its value.
+     */
+    D_CONSTEXPR
+    DLiteral(
         int _value
     ) D_NOEXCEPT
         : value(_value)
     {}
 
-    int value;
+    int value;  // its value
 };
 
 // DNonliteral
@@ -1142,8 +1326,14 @@ struct DLiteral
 // The negative fixture for D_TEST_CONSTEXPR_PROBE.
 struct DNonliteral
 {
+    /**
+     * @brief Makes one, never in a constant expression; never defined.
+     */
     DNonliteral();
 
+    /**
+     * @brief Destroys one, not constexpr; never defined.
+     */
     ~DNonliteral();
 };
 
@@ -1163,13 +1353,15 @@ enum class DScopedEnum
     zero = 0
 };
 
+NS_END  // fixtures
 
-// ---------------------------------------------------------------------------
-//  non-class fixtures
-// ---------------------------------------------------------------------------
-//   Named as aliases so they can be spelled in a pack without a suite having
-// to remember which of `int[]`, `int(&)(int)` and `int DLiteral::*` needs
-// parentheses.
+// 6.2    Other types
+//------------------------------------------------------------------------------
+//   the types that are not classes, named as aliases so a pack can spell them
+// without a suite having to remember which of `int[]`, `int(&)(int)` and
+// `int DLiteral::*` needs parentheses. Each keeps the `*_type` name the
+// standard's protocols use.
+NS_FIXTURES
 
 // void_type
 //   type: `void` - has no members, no size, and no value.
@@ -1224,11 +1416,12 @@ using nullptr_type = std::nullptr_t;
 
 NS_END  // fixtures
 
-
+// 6.3    The hostile lists
+//------------------------------------------------------------------------------
 // D_TEST_HOSTILE_CLASS_TYPES
 //   macro: the comma-separated list of every CLASS-type fixture, ready to
 // drop straight into a pack position.  Spelled as a macro rather than a type
-// list because that is what the quantifiers in section III take, and because
+// list because that is what the quantifiers in section 3 take, and because
 // a pack cannot be handed around any other way at this floor.
 //
 // Usage:
@@ -1317,9 +1510,12 @@ NS_END  // fixtures
 
 
 //==============================================================================
-// 7.  BUILD-TIME PINS
+// 7.  PINS IN THE BUILD
 //==============================================================================
 
+
+// 7.1    D_TEST_STATIC
+//------------------------------------------------------------------------------
 // D_TEST_STATIC
 //   macro: pins a compile-time fact, failing the BUILD rather than the report.
 // The stringized condition becomes the diagnostic, so the failure names
@@ -1342,19 +1538,21 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 
 //==============================================================================
-// 8.  CONCEPT LAYER  (C++20)
+// 8.  THE CONCEPT LAYER
 //==============================================================================
+//   from C++20. The framework layers a concept face over almost every trait and
+// states, in header after header, that "the two agree by construction". They
+// agree by construction only for as long as the concept keeps forwarding to the
+// trait; the day someone tightens one and not the other, the trait-constrained
+// overload and the concept-constrained overload begin to disagree about the
+// same type, and nothing in the build says so. The two checks below are the
+// ones that say so.
+
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-//   The framework layers a concept face over almost every trait and states,
-// in header after header, that "the two agree by construction".  They agree
-// by construction only for as long as the concept keeps forwarding to the
-// trait; the day someone tightens one and not the other, the trait-constrained
-// overload and the concept-constrained overload begin to disagree about the
-// same type, and nothing in the build says so.  The two checks below are the
-// ones that say so.
-
+// 8.1    D_TEST_TRAIT_CONCEPT_AGREE
+//------------------------------------------------------------------------------
 // D_TEST_TRAIT_CONCEPT_AGREE
 //   macro: constant expression, true iff TRAIT<...>::value and CONCEPT<...>
 // give the same answer for the same arguments.  Both are pasted through
@@ -1367,6 +1565,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     ( (TRAIT<__VA_ARGS__>::value) == (CONCEPT<__VA_ARGS__>) )
 D_ENV_PP_VARIADIC_QUIET_END
 
+// 8.2    D_TEST_DECLARE_SUBSUMES
+//------------------------------------------------------------------------------
 // D_TEST_DECLARE_SUBSUMES
 //   macro: emits `TRAIT_NAME<Type>` - a trait true iff `Type` satisfies BOTH
 // concepts and CONCEPT_MORE genuinely SUBSUMES CONCEPT_LESS, i.e. the more
@@ -1404,9 +1604,10 @@ D_ENV_PP_VARIADIC_QUIET_END
                                                                               \
         /* TRAIT_NAME##_rank                                              */  \
         /*   function: the less-constrained overload (rank 1).            */  \
-        template<typename Type>                                              \
-            requires CONCEPT_LESS<Type>                                      \
-        D_CONSTEXPR int                                                       \
+        template<typename Type>                                               \
+            requires CONCEPT_LESS<Type>                                       \
+        D_CONSTEXPR                                                           \
+        int                                                                   \
         TRAIT_NAME##_rank()                                                   \
         {                                                                     \
             return 1;                                                         \
@@ -1415,9 +1616,10 @@ D_ENV_PP_VARIADIC_QUIET_END
         /* TRAIT_NAME##_rank                                              */  \
         /*   function: the more-constrained overload (rank 2).  Chosen    */  \
         /* over the above only if CONCEPT_MORE subsumes CONCEPT_LESS.     */  \
-        template<typename Type>                                              \
-            requires CONCEPT_MORE<Type>                                      \
-        D_CONSTEXPR int                                                       \
+        template<typename Type>                                               \
+            requires CONCEPT_MORE<Type>                                       \
+        D_CONSTEXPR                                                           \
+        int                                                                   \
         TRAIT_NAME##_rank()                                                   \
         {                                                                     \
             return 2;                                                         \
@@ -1427,24 +1629,24 @@ D_ENV_PP_VARIADIC_QUIET_END
         /*   trait: the ranked call, in a detection context - an          */  \
         /* ambiguous overload set is a substitution failure here, not a   */  \
         /* diagnostic.                                                    */  \
-        template<typename Type>                                              \
+        template<typename Type>                                               \
         using TRAIT_NAME##_probe =                                            \
-            std::integral_constant<int, TRAIT_NAME##_rank<Type>()>;          \
+            std::integral_constant<int, TRAIT_NAME##_rank<Type>()>;           \
                                                                               \
     NS_END  /* internal */                                                    \
                                                                               \
     /* TRAIT_NAME                                                         */  \
-    /*   trait: true iff Type satisfies both concepts and the more       */  \
+    /*   trait: true iff Type satisfies both concepts and the more       */   \
     /* constrained one wins the overload.                                 */  \
-    template<typename Type>                                                  \
+    template<typename Type>                                                   \
     struct TRAIT_NAME                                                         \
         : ::djinterp::bool_constant<                                          \
-            ( CONCEPT_LESS<Type> &&                                          \
-              CONCEPT_MORE<Type> &&                                          \
+            ( CONCEPT_LESS<Type> &&                                           \
+              CONCEPT_MORE<Type> &&                                           \
               (::djinterp::detected_or_t<                                     \
                    std::integral_constant<int, 0>,                            \
                    internal::TRAIT_NAME##_probe,                              \
-                   Type>::value == 2) )>                                     \
+                   Type>::value == 2) )>                                      \
     {};
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

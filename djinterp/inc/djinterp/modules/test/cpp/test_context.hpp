@@ -1,50 +1,45 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_context.hpp
 *
-*   The focus type for the DTest document layer: a "fat" nullable context
-* whose four parts (run / module / unit / check) name the four depths of a
-* test report.  This is the _Ctx that binding_env<DTestContext> and
-* section<DTestContext> are instantiated against; every projection in the
-* baseline env reads the deepest part it needs and falls back to the empty
-* fragment if that part is null - matching binding_env's lenient missing-key
-* rule and DTextTemplate's lenient missing-source rule.
+* The focus type for DTest's document layer.
+*   DTestContext is the _Ctx that binding_env<DTestContext> and
+* section<DTestContext> are made against. Its four parts (run, module, unit and
+* check) name the four depths of a test report; each may be null. A projection
+* in the baseline env reads the deepest part it needs and gives the empty
+* fragment when that part is null, as binding_env does for a missing key and
+* DTextTemplate for a missing source.
 *
-* SCOPE BY FOCUS (NO SCOPE MECHANISM)
-* -----------------------------------
-*   Keys live in one flat namespace.  "Scope" - a run-level title vs a
-* module-level module_name - is simply which part of the focus the projection
-* reads.  Iteration (per_module / per_unit_in_module / per_check_in_unit,
-* defined in test_document.hpp) is a skeleton concern: the env never changes,
-* only the focus does.  A projection evaluated against the wrong focus reads
-* a null part and yields empty, so a check-level skeleton handed a module-
-* level focus draws blank check fields rather than crashing.
+*   Scope by focus, with no scope mechanism. Keys live in one flat namespace;
+* whether a key is run-level (a title) or module-level (a module_name) is only
+* which part of the focus its projection reads. Iteration (per_module,
+* per_unit_in_module and per_check_in_unit, in test_document.hpp) belongs to
+* the skeleton: the env never changes, only the focus does. A projection given
+* a focus without its part reads null and gives the empty fragment, so a
+* check-level skeleton handed a module-level focus draws blank check fields
+* instead of failing.
 *
-* INDICES (1-BASED FOR DISPLAY)
-* -----------------------------
-*   The three indices ride alongside the pointers so that "Module 3 of 5",
-* "Check 1", etc. read straight off the ctx.  test_document's standard
-* sections populate them when refocusing; outside iteration they are zero.
-* They are 1-based at the point of display (a 1-based "module N" reads more
-* naturally than a 0-based one); refocus closures install (i + 1) when
-* refocusing for iteration i.
+*   Indices, 1-based for display. The three indices ride beside the pointers
+* so that "Module 3 of 5" or "Check 1" read straight off the focus.
+* test_document's standard sections set them when they refocus, installing
+* (i + 1) for iteration i; outside iteration they are 0.
 *
-* DTEST-AGNOSTIC ABOVE THIS LINE
-* ------------------------------
-*   binding_env<DTestContext> and section<DTestContext> are still generic at
-* the core layer - they see _Ctx as opaque.  The DTest-specific shape lives
-* here; nothing in binding_env / section / template / document mentions a
-* DTestReport.
+*   DTest-agnostic above this line. binding_env and section stay generic at
+* the core layer, where _Ctx is opaque; DTest's shape lives here, and nothing
+* in binding_env, section, template or document names a DTestReport.
 *
-* PORTABILITY
-* -----------
-*   C++17 (the DTestReport this builds against is C++11, but the document
-* stack from binding_env on up is C++17).  Self-suppresses below C++17,
-* parallel to binding_env.
+*   C++17 or later, as the document stack from binding_env up is (the
+* DTestReport this points into is C++11); below it this header is empty, as
+* binding_env is.
 *
 * HOW TO USE
 * ----------
-*   Nothing to call: the document layer instantiates binding_env and section
-* against DTestContext; a projection reads the part it needs.
+*     DTestContext focus = at_module(&report,
+*                                    &report.modules[0],
+*                                    1);
+*
+*   The document layer makes binding_env and section against DTestContext,
+* and a projection reads the part it needs; a caller builds a focus only to
+* address one node without iterating.
 *
 * OPTIONS
 * -------
@@ -58,16 +53,21 @@
 * path:      /inc/djinterp/modules/test/cpp/test_context.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  TEST CONTEXT               (the focus struct)
-    ---------------------------------------------
-2.  FOCUS BUILDERS             (at_run / at_module / at_unit / at_check)
-    --------------------------------------------------------------------
+1.  THE CONTEXT
+    -----------
+    1.  DTestContext
+2.  FOCUS BUILDERS
+    --------------
+    1.  at_run
+    2.  at_module
+    3.  at_unit
+    4.  at_check
 */
 
 #ifndef DJINTERP_TEST_CONTEXT_HPP
@@ -76,11 +76,11 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./output/test_report.hpp"  // DTestReport, DReportModule, DReportUnit,
-                                     //   DReportCheck (the focus pointees)
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./output/test_report.hpp"   // the report the focus points into
 
 
+// C++17 and later: the document stack this serves is C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
@@ -89,28 +89,29 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  TEST CONTEXT
+// 1.  THE CONTEXT
 //==============================================================================
 
+
+// 1.1    DTestContext
+//------------------------------------------------------------------------------
 // DTestContext
-//   struct: the focus the DTest document layer reads from.  Four nullable
-// pointers (run / module_ / unit / check) name the four depths of a test
-// report; three indices (module_index / unit_index / check_index) carry
-// iteration position when the focus is being walked by a section.  Each part
-// is optional - a projection that needs a deeper part than the focus
-// currently carries reads null and yields the empty fragment, matching the
-// rest of the document stack's lenient missing-source rule.
+//   struct: the focus DTest's document layer reads from. Four pointers, each
+// may be null, name the four depths of a test report; three indices carry the
+// position while a section walks the focus. A projection that needs a deeper
+// part than the focus carries reads null and gives the empty fragment.
 //
-//   The trailing underscore on `module_` is a guard against the C++20 module
-// keyword, which is context-sensitive but interacts poorly with some
-// tooling; the field name everywhere else in the test layer follows suit.
+//   `module_` takes a trailing underscore to stay clear of C++20's module,
+// which is context-sensitive but trips some tools; the test layer spells the
+// field so everywhere.
 struct DTestContext
 {
-    const DTestReport*   run          = nullptr;
-    const DReportModule* module_      = nullptr;
-    const DReportUnit*   unit         = nullptr;
-    const DReportCheck*  check        = nullptr;
+    const DTestReport*   run          = nullptr;  // the whole run
+    const DReportModule* module_      = nullptr;  // one module of it
+    const DReportUnit*   unit         = nullptr;  // one unit of the module
+    const DReportCheck*  check        = nullptr;  // one check of the unit
 
+    // 1-based; 0 outside iteration
     std::size_t          module_index = 0;
     std::size_t          unit_index   = 0;
     std::size_t          check_index  = 0;
@@ -120,97 +121,147 @@ struct DTestContext
 //==============================================================================
 // 2.  FOCUS BUILDERS
 //==============================================================================
-//   Convenience constructors that name common focus shapes.  The standard
-// sections in test_document re-focus by hand (so they can install indices),
-// but a caller who wants to address one specific node without iterating uses
-// one of these.
+//   builders for the common focus shapes. The standard sections in
+// test_document refocus by hand, so they can install the indices; a caller
+// who wants one node without iterating uses one of these.
 
-// at_run
-//   function: a focus carrying only a DTestReport.  The "outermost" focus,
-// from which per_module iteration refocuses to each module.
-D_NODISCARD inline DTestContext at_run(
+
+// 2.1    at_run
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Makes a focus carrying only a run: the outermost focus, from which
+ *        per_module refocuses to each module.
+ *
+ * @param[in] _run  the run; may be null.
+ * @return the focus.
+ */
+D_NODISCARD
+inline
+DTestContext
+at_run(
     const DTestReport* _run
 )
 {
-    DTestContext _c;
-    _c.run = _run;
+    DTestContext focus{};
 
-    return _c;
+    focus.run = _run;
+
+    return focus;
 }
 
+// 2.2    at_module
+//------------------------------------------------------------------------------
 
-// at_module
-//   function: a focus carrying run + one module + the module's 1-based
-// index.  The per_module section in test_document yields a refocused ctx
-// of this shape per iteration.
-D_NODISCARD inline DTestContext at_module(
+/**
+ * @brief Makes a focus carrying a run and one module of it, with the module's
+ *        index; per_module in test_document refocuses to this shape on each
+ *        iteration.
+ *
+ * @param[in] _run     the run; may be null.
+ * @param[in] _module  the module; may be null.
+ * @param[in] _index   the module's 1-based index, or 0 when not known.
+ * @return the focus.
+ */
+D_NODISCARD
+inline
+DTestContext
+at_module(
     const DTestReport*   _run,
     const DReportModule* _module,
     std::size_t          _index = 0
 )
 {
-    DTestContext _c;
-    _c.run          = _run;
-    _c.module_      = _module;
-    _c.module_index = _index;
+    DTestContext focus{};
 
-    return _c;
+    focus.run          = _run;
+    focus.module_      = _module;
+    focus.module_index = _index;
+
+    return focus;
 }
 
+// 2.3    at_unit
+//------------------------------------------------------------------------------
 
-// at_unit
-//   function: a focus carrying run + module + one unit + the unit's
-// 1-based index (plus the parent module's index, when known).
-D_NODISCARD inline DTestContext at_unit(
+/**
+ * @brief Makes a focus carrying a run, a module and one unit of it, with the
+ *        unit's index and its module's.
+ *
+ * @param[in] _run           the run; may be null.
+ * @param[in] _module        the module; may be null.
+ * @param[in] _unit          the unit; may be null.
+ * @param[in] _module_index  the module's 1-based index, or 0 when not known.
+ * @param[in] _unit_index    the unit's 1-based index, or 0 when not known.
+ * @return the focus.
+ */
+D_NODISCARD
+inline
+DTestContext
+at_unit(
     const DTestReport*   _run,
     const DReportModule* _module,
     const DReportUnit*   _unit,
     std::size_t          _module_index = 0,
-    std::size_t          _unit_index = 0
+    std::size_t          _unit_index   = 0
 )
 {
-    DTestContext _c;
-    _c.run          = _run;
-    _c.module_      = _module;
-    _c.unit         = _unit;
-    _c.module_index = _module_index;
-    _c.unit_index   = _unit_index;
+    DTestContext focus{};
 
-    return _c;
+    focus.run          = _run;
+    focus.module_      = _module;
+    focus.unit         = _unit;
+    focus.module_index = _module_index;
+    focus.unit_index   = _unit_index;
+
+    return focus;
 }
 
+// 2.4    at_check
+//------------------------------------------------------------------------------
 
-// at_check
-//   function: a focus carrying every part populated, for addressing one
-// specific assertion.
-D_NODISCARD inline DTestContext at_check(
+/**
+ * @brief Makes a focus carrying every part, to address one check.
+ *
+ * @param[in] _run           the run; may be null.
+ * @param[in] _module        the module; may be null.
+ * @param[in] _unit          the unit; may be null.
+ * @param[in] _check         the check; may be null.
+ * @param[in] _module_index  the module's 1-based index, or 0 when not known.
+ * @param[in] _unit_index    the unit's 1-based index, or 0 when not known.
+ * @param[in] _check_index   the check's 1-based index, or 0 when not known.
+ * @return the focus.
+ */
+D_NODISCARD
+inline
+DTestContext
+at_check(
     const DTestReport*   _run,
     const DReportModule* _module,
     const DReportUnit*   _unit,
     const DReportCheck*  _check,
     std::size_t          _module_index = 0,
-    std::size_t          _unit_index = 0,
-    std::size_t          _check_index = 0
+    std::size_t          _unit_index   = 0,
+    std::size_t          _check_index  = 0
 )
 {
-    DTestContext _c;
-    _c.run          = _run;
-    _c.module_      = _module;
-    _c.unit         = _unit;
-    _c.check        = _check;
-    _c.module_index = _module_index;
-    _c.unit_index   = _unit_index;
-    _c.check_index  = _check_index;
+    DTestContext focus{};
 
-    return _c;
+    focus.run          = _run;
+    focus.module_      = _module;
+    focus.unit         = _unit;
+    focus.check        = _check;
+    focus.module_index = _module_index;
+    focus.unit_index   = _unit_index;
+    focus.check_index  = _check_index;
+
+    return focus;
 }
 
 
 NS_END  // test
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_TEST_CONTEXT_HPP

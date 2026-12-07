@@ -1,91 +1,108 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                             test_pack.hpp
 *
-*   The bridge between the DTest configuration vocabulary and the portable
-* compression / archive facades.  test_options.hpp lets a configuration ask
-* that the report file be compressed or placed in an archive (the `pack`,
-* `compressor`, `archive_format` knobs and the embedded compress_options /
-* archive_options); this header turns that runtime request into the right
-* facade call and hands back the packed bytes.
+* Packing a report: DTest's options, turned into a compression or archive call.
+*   test_options.hpp lets a configuration ask that the report file be
+* compressed or put in an archive (the pack, compressor and archive_format
+* knobs, and the compress_options and archive_options in the set); this
+* header turns that run-time request into the right facade call and gives
+* back the packed bytes.
 *
-* THE DISPATCH
-* ------------
-*   The facades (compress.hpp / archive.hpp) select a codec / format with a
-* tag type at compile time (codecs::gzip, formats::zip); the configuration
-* selects with a runtime enum (DTestCompressor, DTestArchiveFormat), because a
-* DTestOptionSet is a runtime value.  The one thing this header does, then, is
-* the runtime -> compile-time hop: a switch over the enum that instantiates the
-* matching try_compress<Tag> / try_archive<Tag>.  Everything else (the actual
-* backend work) lives behind the facades' non-template leaves, compiled once in
-* compress.cpp / archive.cpp.
+*   The dispatch. The facades (compress.hpp, archive.hpp) choose a codec or a
+* format with a tag type at compile time (codecs::gzip, formats::zip); the
+* configuration chooses with a run-time enum (DTestCompressor,
+* DTestArchiveFormat), as a DTestOptionSet is a run-time value. So this
+* header's one job is the hop from run time to compile time: a switch over
+* the enum that instantiates the matching try_compress<Tag> or
+* try_archive<Tag>. The real work is behind the facades' non-template leaves,
+* compiled once in compress.cpp and archive.cpp.
 *
-* READING THE OPTION SET
-* ----------------------
-*   Configuration values are read through the test_options.hpp free accessors
-* (pack(_o), compressor(_o), document(_o), output_path(_o), ...), the read
-* surface the whole framework shares.  (DTestOptionSet has one shape at every
-* level; the accessors once also hid a C++20 option_set<> face.)
+*   Reading the options. Values are read through test_options.hpp's free
+* accessors (pack(_o), compressor(_o), document(_o), output_path(_o) and the
+* rest), the surface the whole framework reads with. A DTestOptionSet has one
+* shape at every level; the accessors once also hid a C++20 option_set<>.
 *
-* WHAT IT PRODUCES
-* ----------------
-*   pack_report renders the assembled report bytes into `out` per the option
-* set and returns a djinterp::status.  It does not touch the filesystem - the
-* caller (DTestRunner) writes `out` to output_path - so the transform stays
-* pure and testable.  An unavailable codec / format yields status_unavailable
-* exactly as the facades describe, and the caller can fall back to writing the
-* report unpacked.
+*   What it makes. pack_report packs the report's bytes into `_out` as the
+* options say and returns a djinterp::status. It touches no file (the caller,
+* DTestRunner, writes `_out` to output_path), so the transform stays pure and
+* testable. A codec or format that is not available gives status_unavailable,
+* as the facades describe, and the caller can write the report unpacked
+* instead.
 *
-* DEPENDENCY
-* ----------
-*   Pulling in test_options.hpp and the facades in one translation unit requires
-* that the facades already source their option structs from compress_options.hpp
-* / archive_options.hpp (i.e. that compress.hpp / archive.hpp include those
-* headers and no longer define their own compress_options / archive_options
-* stub).  Otherwise djinterp::compress_options is defined twice.  This is the
-* integration those headers were written to expect.
+*   The facades' options. Including test_options.hpp and the facades in one
+* translation unit needs the facades to take their option structs from
+* compress_options.hpp and archive_options.hpp (compress.hpp and archive.hpp
+* include those headers and define no compress_options or archive_options of
+* their own); otherwise djinterp::compress_options is defined twice. It is the
+* integration those headers were written for.
 *
-*   Portable to the framework floor (C++11); it adds only a switch over the
-* runtime enums on top of the facades, which are themselves C++98 - C++23.
+*   The facades by their paths. The facades are included by their paths in the
+* tree. A test build that defines DTEST_PACK_USE_FACADE_DOUBLE gets the
+* recording doubles in test/pack_facade/ instead: each production facade
+* includes its double in place of itself when the switch is on, so the double
+* is in force wherever the facade is reached, and no unit holds both. The
+* double gives the same surface, recorded: byte_blob, status (status_ok,
+* status_unavailable, status_invalid_argument), compress_options,
+* archive_options, entry, entry_list, the codecs:: and formats:: tags, and
+* try_compress<>, try_archive<>, codec_is_available<> and
+* format_is_writable<>.
+*
+*   C++11 or later, the framework's floor; below it this header is empty. It
+* adds only a switch over the run-time enums to the facades, which are C++98
+* to C++23.
 *
 * HOW TO USE
 * ----------
-*   Nothing to call directly: the runner packs a finished report through it when
-* the options ask for compression or an archive.
+*     byte_blob    packed{};
+*     const status result = pack_report(options,
+*                                       report,
+*                                       packed);
+*
+*   Nothing to call directly: the runner packs a finished report through it
+* when the options ask for compression or an archive.
 *
 * OPTIONS
 * -------
 *   The pack, compressor and archive_format slots of a DTestOptionSet, and its
-* embedded compress_options and archive_options.
+* compress_options and archive_options.
 *
 * CONFIGURATION
 * -------------
 *   DTEST_PACK_USE_FACADE_DOUBLE, set by the test_pack suite, swaps in
-* pack_facade/'s instrumented doubles. No D_CFG_* knob reaches this header.
+* pack_facade/'s recording doubles. No D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  INTERNAL DISPATCH        (enum -> facade tag; entry-name helpers)
-    -----------------------------------------------------------------
-2.  AVAILABILITY             (pack_enabled, codec/format runtime queries)
-    ---------------------------------------------------------------------
-3.  PACK REPORT              (the one public entry)
-    -----------------------------------------------
+1.  THE DISPATCH
+    ------------
+    1.  pack_compress_helper
+    2.  pack_archive_helper
+    3.  pack_doc_ext_helper
+    4.  pack_entry_name_helper
+2.  AVAILABILITY
+    ------------
+    1.  pack_enabled
+    2.  report_codec_available
+    3.  report_format_available
+3.  PACKING A REPORT
+    ----------------
+    1.  pack_report
 */
 
 #ifndef DJINTERP_TEST_PACK_HPP
 #define DJINTERP_TEST_PACK_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -93,21 +110,10 @@ TABLE OF CONTENTS
 #include <cstddef>  // unused here
 #include <string>   // std::string
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-// ---- swappable compress/archive facade (test seam) -------------------------
-//   The facades are included by their in-tree paths. A test build that
-// defines DTEST_PACK_USE_FACADE_DOUBLE gets the instrumented doubles in
-// test/pack_facade/ instead: each production facade includes its double in
-// place of itself when the switch is on, so the double is in force wherever
-// the facade is reached, and no unit holds both. The double supplies the same
-// surface, recorded: byte_blob, status{status_ok,status_unavailable,
-// status_invalid_argument}, compress_options, archive_options, entry,
-// entry_list, codecs::/formats:: tags, and try_compress<>/try_archive<>/
-// codec_is_available<>/format_is_writable<>.
-#include "../../../cpp/util/archive/archive.hpp" // entry_list, formats::
-#include "../../../cpp/util/compress/compress.hpp" // byte_blob, codecs::
-#include "./test_options.hpp"                // DTestOptionSet + the packaging
-                                             // enums + accessors
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::
+#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, codecs::
+#include "./test_options.hpp"                       // DTestOptionSet
 
 
 NS_DJINTERP
@@ -115,23 +121,32 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  INTERNAL DISPATCH
+// 1.  THE DISPATCH
 //==============================================================================
+//   the hop from the options' run-time enums to the facades' compile-time
+// tags, and the name the report takes in an archive. The tags are qualified
+// (codecs::, formats::), not brought in by a using-directive: a suite that
+// also includes functional's views sees djinterp's zip adapter, and there an
+// unqualified zip names that template instead of the archive format.
 
+
+// 1.1    pack_compress_helper
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // pack_compress_helper
-    //   helper: the runtime -> compile-time hop for compression.  Maps a
-    // DTestCompressor value onto the matching codec tag and forwards to the
-    // facade's non-throwing try_compress, passing the codec knob-set through.
-    // An unhandled enumerator returns status_invalid_argument (it cannot occur
-    // for a well-formed DTestOptionSet).
-    //   Here and below the tags are qualified (codecs::, formats::) rather
-    // than brought in by a using-directive: a suite that also includes
-    // functional's views sees djinterp's zip adapter, and there an unqualified
-    // zip names that template instead of the archive format.
+    /**
+     * @brief Compresses `_in` into `_out` with the codec `_codec` chooses.
+     *
+     * @param[in]  _codec  the codec.
+     * @param[in]  _in     the bytes.
+     * @param[in]  _opt    the codec's knobs.
+     * @param[out] _out    the compressed bytes.
+     * @return what try_compress gives; status_invalid_argument for an
+     *         enumerator no well-formed DTestOptionSet holds.
+     */
     D_INLINE
-    status pack_compress_helper(
+    status
+    pack_compress_helper(
         DTestCompressor         _codec,
         const byte_blob&        _in,
         const compress_options& _opt,
@@ -141,34 +156,62 @@ NS_INTERNAL
         switch (_codec)
         {
             case DTestCompressor::store:
-                return try_compress<codecs::store>(_in, _out, _opt);
+                return try_compress<codecs::store>(_in,
+                                                   _out,
+                                                   _opt);
             case DTestCompressor::deflate:
-                return try_compress<codecs::deflate>(_in, _out, _opt);
+                return try_compress<codecs::deflate>(_in,
+                                                     _out,
+                                                     _opt);
             case DTestCompressor::zlib:
-                return try_compress<codecs::zlib>(_in, _out, _opt);
+                return try_compress<codecs::zlib>(_in,
+                                                  _out,
+                                                  _opt);
             case DTestCompressor::gzip:
-                return try_compress<codecs::gzip>(_in, _out, _opt);
+                return try_compress<codecs::gzip>(_in,
+                                                  _out,
+                                                  _opt);
             case DTestCompressor::bzip2:
-                return try_compress<codecs::bzip2>(_in, _out, _opt);
+                return try_compress<codecs::bzip2>(_in,
+                                                   _out,
+                                                   _opt);
             case DTestCompressor::xz:
-                return try_compress<codecs::xz>(_in, _out, _opt);
+                return try_compress<codecs::xz>(_in,
+                                                _out,
+                                                _opt);
             case DTestCompressor::zstd:
-                return try_compress<codecs::zstd>(_in, _out, _opt);
+                return try_compress<codecs::zstd>(_in,
+                                                  _out,
+                                                  _opt);
             case DTestCompressor::lz4:
-                return try_compress<codecs::lz4>(_in, _out, _opt);
+                return try_compress<codecs::lz4>(_in,
+                                                 _out,
+                                                 _opt);
             case DTestCompressor::brotli:
-                return try_compress<codecs::brotli>(_in, _out, _opt);
+                return try_compress<codecs::brotli>(_in,
+                                                    _out,
+                                                    _opt);
         }
 
         return status_invalid_argument;
     }
 
-    // pack_archive_helper
-    //   helper: the runtime -> compile-time hop for archiving.  Maps a
-    // DTestArchiveFormat value onto the matching format tag and forwards to
-    // try_archive, passing the container knob-set through.
+// 1.2    pack_archive_helper
+//------------------------------------------------------------------------------
+
+    /**
+     * @brief Archives `_items` into `_out` in the format `_format` chooses.
+     *
+     * @param[in]  _format  the format.
+     * @param[in]  _items   the entries.
+     * @param[in]  _opt     the format's knobs.
+     * @param[out] _out     the archive's bytes.
+     * @return what try_archive gives; status_invalid_argument for an
+     *         enumerator no well-formed DTestOptionSet holds.
+     */
     D_INLINE
-    status pack_archive_helper(
+    status
+    pack_archive_helper(
         DTestArchiveFormat     _format,
         const entry_list&      _items,
         const archive_options& _opt,
@@ -178,81 +221,116 @@ NS_INTERNAL
         switch (_format)
         {
             case DTestArchiveFormat::zip:
-                return try_archive<formats::zip>(_items, _out, _opt);
+                return try_archive<formats::zip>(_items,
+                                                 _out,
+                                                 _opt);
             case DTestArchiveFormat::tar:
-                return try_archive<formats::tar>(_items, _out, _opt);
+                return try_archive<formats::tar>(_items,
+                                                 _out,
+                                                 _opt);
             case DTestArchiveFormat::tar_gz:
-                return try_archive<formats::tar_gz>(_items, _out, _opt);
+                return try_archive<formats::tar_gz>(_items,
+                                                    _out,
+                                                    _opt);
             case DTestArchiveFormat::gz:
-                return try_archive<formats::gz>(_items, _out, _opt);
+                return try_archive<formats::gz>(_items,
+                                                _out,
+                                                _opt);
             case DTestArchiveFormat::sevenzip:
-                return try_archive<formats::sevenzip>(_items, _out, _opt);
+                return try_archive<formats::sevenzip>(_items,
+                                                      _out,
+                                                      _opt);
             case DTestArchiveFormat::rar:
-                return try_archive<formats::rar>(_items, _out, _opt);
+                return try_archive<formats::rar>(_items,
+                                                 _out,
+                                                 _opt);
         }
 
         return status_invalid_argument;
     }
 
-    // pack_doc_ext_helper
-    //   helper: the file extension matching a document format, for naming the
-    // entry placed inside an archive.  The spelling comes from the canonical
-    // format_extension (document_format.hpp) rather than a local switch, so a
-    // format added there is named correctly here without an edit; the leading
-    // dot is stripped because an entry name applies it itself.
+// 1.3    pack_doc_ext_helper
+//------------------------------------------------------------------------------
+
+    /**
+     * @brief Gives the file extension of a document format, without its dot,
+     *        to name the entry in an archive.
+     *
+     * @param[in] _doc  the document format.
+     * @return the extension ("txt", "html"); empty when the format has none.
+     *
+     * The spelling is document_format.hpp's format_extension, not a switch of
+     * its own, so a format added there is named here with no edit; the dot
+     * goes, as an entry's name adds its own.
+     */
     D_INLINE
-    std::string pack_doc_ext_helper(
+    std::string
+    pack_doc_ext_helper(
         test_doc_type _doc
     )
     {
-        const std::string _ext = ::djinterp::format_extension(_doc);
+        const std::string ext = ::djinterp::format_extension(_doc);
 
-        // format_extension yields ".txt"; an entry name wants "txt"
-        if ( (!_ext.empty()) &&
-             (_ext[0] == '.') )
+        // format_extension gives ".txt"; an entry's name wants "txt"
+        if ( (!ext.empty()) &&
+             (ext[0] == '.') )
         {
-            return _ext.substr(1);
+            return ext.substr(1);
         }
 
-        return _ext;
+        return ext;
     }
 
-    // pack_entry_name_helper
-    //   helper: the name the report takes as the sole entry of an archive,
-    // derived from output_path.  The directory prefix is dropped and one
-    // container extension is stripped (with the leftover ".tar" of a ".tar.gz"
-    // removed too), then the document extension is applied - so "out/r.zip"
-    // with an html document becomes "r.html".
+// 1.4    pack_entry_name_helper
+//------------------------------------------------------------------------------
+
+    /**
+     * @brief Gives the name the report takes as the one entry of an archive,
+     *        from the output path.
+     *
+     * @param[in] _path  the output path.
+     * @param[in] _doc   the document format.
+     * @return the entry's name: "out/r.zip" with an html document is
+     *         "r.html"; "report" stands in for an empty name.
+     *
+     * The directory goes, then one container extension (and the ".tar" a
+     * ".tar.gz" leaves), and the document's extension is added.
+     */
     D_INLINE
-    std::string pack_entry_name_helper(
+    std::string
+    pack_entry_name_helper(
         const std::string& _path,
         test_doc_type      _doc
     )
     {
-        std::string            name = _path;
+        std::string            name  = _path;
         std::string::size_type slash = name.find_last_of("/\\");
 
-        // basename: drop any directory prefix
+        // the base name: the directory goes
         if (slash != std::string::npos)
         {
             name = name.substr(slash + 1);
         }
 
+        // an empty name takes a stand-in
         if (name.empty())
         {
             name = "report";
         }
 
-        // strip a trailing container extension, and the residual ".tar" that a
-        // ".tar.<comp>" name leaves behind
         std::string::size_type dot = name.find_last_of('.');
+
+        // a container extension goes, and the ".tar" a ".tar.<codec>" leaves
         if ( (dot != std::string::npos) &&
              (dot != 0) )
         {
             name.erase(dot);
 
+            // the ".tar" left behind
             if ( (name.size() >= 4) &&
-                 (name.compare(name.size() - 4, 4, ".tar") == 0) )
+                 (name.compare(name.size() - 4,
+                               4,
+                               ".tar") == 0) )
             {
                 name.erase(name.size() - 4);
             }
@@ -268,22 +346,41 @@ NS_END  // internal
 // 2.  AVAILABILITY
 //==============================================================================
 
-// pack_enabled
-//   function: true iff the option set asks for any packaging (pack is not
-// `none`).  The caller uses this to decide whether to buffer-and-pack the
-// report file or stream it raw.
-D_NODISCARD D_INLINE bool pack_enabled(
+
+// 2.1    pack_enabled
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether the options ask for any packing, so the caller knows
+ *        to buffer the report and pack it, or to stream it raw.
+ *
+ * @param[in] _opts  the options.
+ * @return `true` when pack is not none.
+ */
+D_NODISCARD
+D_INLINE
+bool
+pack_enabled(
     const DTestOptionSet& _opts
 )
 {
     return (pack(_opts) != DTestOutputPack::none);
 }
 
-// report_codec_available
-//   function: runtime availability of the codec a DTestCompressor selects -
-// whether the backend was built into this binary.  Lets the caller warn (and
-// fall back) before attempting to compress.
-D_NODISCARD D_INLINE bool report_codec_available(
+// 2.2    report_codec_available
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether the codec `_codec` chooses was built into this binary,
+ *        so the caller can warn and fall back before compressing.
+ *
+ * @param[in] _codec  the codec.
+ * @return `true` when it is available.
+ */
+D_NODISCARD
+D_INLINE
+bool
+report_codec_available(
     DTestCompressor _codec
 )
 {
@@ -312,10 +409,20 @@ D_NODISCARD D_INLINE bool report_codec_available(
     return false;
 }
 
-// report_format_available
-//   function: runtime WRITE availability of the container a
-// DTestArchiveFormat selects.
-D_NODISCARD D_INLINE bool report_format_available(
+// 2.3    report_format_available
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether the archive format `_format` chooses can be written by
+ *        this binary.
+ *
+ * @param[in] _format  the format.
+ * @return `true` when it can.
+ */
+D_NODISCARD
+D_INLINE
+bool
+report_format_available(
     DTestArchiveFormat _format
 )
 {
@@ -340,32 +447,39 @@ D_NODISCARD D_INLINE bool report_format_available(
 
 
 //==============================================================================
-// 3.  PACK REPORT
+// 3.  PACKING A REPORT
 //==============================================================================
 
-// pack_report
-//   function: render the assembled report bytes `_report` into `_out` per the
-// option set's packaging configuration, returning a djinterp::status.
-//     - pack == none      : `_report` is copied into `_out` (status_ok); the
-//                           caller normally streams the report raw instead.
-//     - pack == compress  : try_compress with the selected codec and
-//                           compress_opts(_opts).
-//     - pack == archive   : try_archive of a single entry - the report, named
-//                           from output_path and the document format - with the
-//                           selected container and archive_opts(_opts).
-//   On a non-ok status `_out` is left empty and the caller may write `_report`
-// unpacked so it is never lost.  This function performs NO file I/O.
-//
-// Parameter(s):
-//   _opts:   the resolved option set (pack mode, selectors, knob-sets, path).
-//   _report: the complete report bytes to package.
-//   _out:    receives the packaged bytes on success.
-// Return:
-//   status_ok on success; otherwise a facade status (e.g. status_unavailable).
-D_NODISCARD D_INLINE status pack_report(
+
+// 3.1    pack_report
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Packs the report's bytes `_report` into `_out` as the options say.
+ *
+ * @note With pack none, `_report` is copied into `_out` (the caller usually
+ *       streams the report raw instead). With compress, it is try_compress
+ *       with the chosen codec and compress_opts(_opts). With archive, it is
+ *       try_archive of one entry, the report, named from output_path and the
+ *       document format, with the chosen format and archive_opts(_opts).
+ *
+ * @param[in]  _opts    the resolved options: the pack mode, the choices, their
+ *                      knobs and the path.
+ * @param[in]  _report  the report's bytes, whole.
+ * @param[out] _out     the packed bytes.
+ * @post On any status but status_ok, `_out` is empty, and the caller may write
+ *       `_report` unpacked so it is never lost.
+ * @return status_ok; otherwise the facade's status (status_unavailable, say).
+ *
+ * It does no file I/O.
+ */
+D_NODISCARD
+D_INLINE
+status
+pack_report(
     const DTestOptionSet& _opts,
-    const byte_blob&       _report,
-    byte_blob&             _out
+    const byte_blob&      _report,
+    byte_blob&            _out
 )
 {
     _out.clear();
@@ -381,23 +495,29 @@ D_NODISCARD D_INLINE status pack_report(
 
         case DTestOutputPack::compress:
         {
-            return internal::pack_compress_helper(
-                compressor(_opts), _report, compress_opts(_opts), _out);
+            return internal::pack_compress_helper(compressor(_opts),
+                                                  _report,
+                                                  compress_opts(_opts),
+                                                  _out);
         }
 
         case DTestOutputPack::archive:
         {
-            entry      item;
-            entry_list items;
+            entry item{};
 
-            item.name = internal::pack_entry_name_helper(
-                output_path(_opts), document(_opts));
+            item.name = internal::pack_entry_name_helper(output_path(_opts),
+                                                         document(_opts));
             item.data         = _report;
             item.is_directory = false;
+
+            entry_list items{};
+
             items.push_back(item);
 
-            return internal::pack_archive_helper(
-                archive_format(_opts), items, archive_opts(_opts), _out);
+            return internal::pack_archive_helper(archive_format(_opts),
+                                                 items,
+                                                 archive_opts(_opts),
+                                                 _out);
         }
     }
 
@@ -408,7 +528,6 @@ D_NODISCARD D_INLINE status pack_report(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_PACK_HPP

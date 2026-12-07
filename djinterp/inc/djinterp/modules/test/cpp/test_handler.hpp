@@ -1,100 +1,76 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_handler.hpp
 *
-*   DTest framework session root.  Composes a typed `DEventDispatcher` (from
-* the C++ event subsystem) with per-session result counters and a tree
-* walker, exposing a single facade through which every test lifecycle
-* observation flows.  Built-in lifecycle events and user-defined custom
-* events use the same registration and dispatch mechanism, so output
-* sinks, instrumentation, and ad-hoc assertions all bind to the dispatcher
-* the same way.
+* DTestHandler, the root of a DTest session.
+*   It joins a typed DEventDispatcher (from the C++ event subsystem) with the
+* session's counts and a tree walker, as one facade every observation of a
+* test's life goes through. Built-in lifecycle events and events a user
+* declares are bound and dispatched the same way, so output sinks,
+* instrumentation and ad hoc assertions all bind to the dispatcher alike.
 *
-* DESIGN
-* ------
-*   DTestHandler owns an `DEventDispatcher` and a small set of session
-* counters (passed / failed / skipped / errors / pending / total).  It
-* does not own a tree or options set; trees are passed by reference
-* into `run(...)`, options are looked up externally.  The handler may
-* hold a non-owning pointer to a `DTestPrinter` - when set via
-* `set_printer(...)`, the handler installs a bundle of listeners on
-* its own `DEventDispatcher` that drive the printer; when cleared, the
-* bundle is unbound.  The printer itself is a listener through and
-* through; this header just provides a one-line wiring API.
+*   What it owns. A DTestHandler owns a DEventDispatcher and the session's
+* counts (passed, failed, skipped, errors, pending and total). It owns no tree
+* and no options: a tree is passed by reference to run(), and options are
+* looked up outside. It may hold a pointer to a DTestPrinter it does not own:
+* set_printer() installs, on its own dispatcher, listeners that drive the
+* printer, and clearing it unbinds them. The printer is a listener through
+* and through; this header gives the one-line wiring.
 *
-* NODES ARE PRE-EVALUATED
-* -----------------------
-*   As of the DTestObject refactor, a node carries no deferred-callable
-* handle: its result / status are authoritative, written by whatever
-* evaluated the test (a builder, an inline check, a subtree factory)
-* before the walk.  The handler therefore reads each node's status and
-* fires the matching lifecycle events; it does not reach into a side
-* table to produce that status.  The earlier set_callable_table(...)
-* wiring is gone - deferred work is composed on the authoring side and
-* its verdict written onto the node.
+*   Nodes come evaluated. A node carries its result: its status stands, written
+* by whatever evaluated the test (a builder, a check in line, a factory of
+* subtrees) before the walk. The handler reads each node's status and fires
+* the matching events; it reaches into no side table to make that status.
+* The old set_callable_table() wiring is gone: deferred work is composed
+* where tests are written, and its verdict written on the node.
 *
-* BUILT-IN LIFECYCLE EVENTS
-* -------------------------
-*   The built-in event tags are declared in test_event.hpp under the
-* `djinterp::test::` sub-namespace.  This file includes that
-* header and references the tags by their qualified names.
+*   The events. The built-in tags are declared in test_event.hpp, in
+* djinterp::test; this header includes it and names the tags in full. A user
+* declares an event of their own anywhere with event.hpp's `D_EVENT(type,
+* "name", ...)` or `D_EVENT_EMPTY(type, "name")`. There is no registration
+* step, as the type is the registration: the handler binds and fires the
+* user's events with the same on<E>() and fire<E>() as the built-ins.
 *
-* CUSTOM EVENTS
-* -------------
-*   Users declare custom events anywhere with `D_EVENT(type, "name", ...)`
-* or `D_EVENT_EMPTY(type, "name")` from event.hpp.  No registration step is
-* required: the type is the registration.  The handler binds and fires
-* custom events through exactly the same `on<E>()` and `fire<E>()`
-* methods used for built-ins.
+*   Handlers give a verdict. A handler is a callable taking the event's payload
+* and returning `void` (always a pass) or a `verdict`; it changes no
+* event_context, and the dispatcher's bind() checks it at compile time.
+* fire<E>() gives the dispatcher's DDispatchResult (a count and a final
+* verdict); the facade's methods that count give only its `invoked`.
 *
-* HANDLERS RETURN A VERDICT
-* -------------------------
-*   In the refactored event subsystem a handler is a callable taking the
-* event's payload and returning `void` (always-pass) or a `verdict`; it
-* no longer mutates an event_context.  The dispatcher's bind() verifies
-* that contract at compile time.  fire<E>() returns the enriched
-* `DDispatchResult` (count + final verdict); the count-returning facade
-* methods below surface only its `invoked` field.
-*
-*   Usage example - printing a custom-event warning:
-*     D_EVENT_EMPTY(on_unreachable_path, "app.unreachable_path");
-*
-*     DTestHandler handler;
-*     handler.on<on_unreachable_path>(
-*         []() D_NOEXCEPT
-*         {
-*             std::fputs("\xE2\x80\xBC this should not happen\n", stderr);
-*         });
-*
-*     // anywhere a test should never reach:
-*     handler.fire<on_unreachable_path>();
-*
-* PRINTER WIRING
-* --------------
-*     DTestPrinter printer( ... );
-*     DTestHandler handler;
-*     handler.set_printer(&printer);   // installs lifecycle bundle
-*     handler.run(my_tree);            // walk + dispatch
-*     handler.clear_printer();         // unbinds (also done in dtor)
-*
-* CONVENIENCE MACROS
-* ------------------
-*     D_TEST_ON(_handler, Event, _lambda)        binds a listener
-*     D_TEST_FIRE(_handler, Event, ...)          immediate dispatch
-*     D_TEST_QUEUE(_handler, Event, ...)         deferred dispatch
-*
-* PORTABILITY
-* -----------
-*   C++11 minimum.  All standard-version gating goes through the env.h
-* and env_cpp_features.h interface (D_ENV_LANG_IS_CPP11_OR_HIGHER,
-* D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES, etc.).  Concept-based
-* handler constraints are activated when D_ENV_CPP_FEATURE_LANG_CONCEPTS
-* is non-zero; on older toolchains the same calls compile through the
-* event subsystem's static_assert path.
+*   C++11 or later; below it this header is empty. Every gate on the language
+* goes through env.h and env_cpp_features.h (D_ENV_LANG_IS_CPP11_OR_HIGHER,
+* D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES and the rest). Handlers are
+* constrained by concepts when D_ENV_CPP_FEATURE_LANG_CONCEPTS is set; on an
+* older toolchain the same calls compile through the event subsystem's
+* static_assert.
 *
 * HOW TO USE
 * ----------
-*   Hand a DTestHandler a tree and run it; bind observers with on<Event>()
-* before the run and read the DSessionResult after.
+*     DTestPrinter printer(...);
+*     DTestHandler handler;
+*
+*     handler.set_printer(&printer);
+*     handler.run(my_tree);
+*     handler.clear_printer();
+*
+*   set_printer() installs the lifecycle listeners, run() walks and
+* dispatches, and clear_printer() unbinds them (the destructor does too).
+* Bind observers with on<Event>() before the run and read the DSessionResult
+* after. An event of your own:
+*
+*     D_EVENT_EMPTY(on_unreachable_path,
+*                   "app.unreachable_path");
+*
+*     handler.on<on_unreachable_path>([]() D_NOEXCEPT
+*     {
+*         std::fputs("this should not happen\n",
+*                    stderr);
+*     });
+*
+*     handler.fire<on_unreachable_path>();
+*
+*   D_TEST_ON(handler, Event, lambda) binds a listener, D_TEST_FIRE(handler,
+* Event, ...) dispatches at once, and D_TEST_QUEUE(handler, Event, ...)
+* queues for later.
 *
 * OPTIONS
 * -------
@@ -108,44 +84,37 @@
 * path:      /inc/djinterp/modules/test/cpp/test_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    PORTABILITY CHECKS
-      ------------------
-
-II.   FORWARD DECLARATIONS
-      --------------------
-
-III.  SESSION RESULTS
-      ---------------
-
-IV.   TEST HANDLER
-      ------------
-
-V.    CONVENIENCE MACROS
-      ------------------
+1.  DECLARED HERE, DEFINED ELSEWHERE
+    --------------------------------
+    1.  DTestPrinter
+2.  A SESSION'S RESULT
+    ------------------
+    1.  DSessionVerdict
+    2.  DSessionResult
+3.  THE HANDLER
+    -----------
+    1.  DTestHandler
+4.  SHORTHAND MACROS
+    ----------------
+    1.  D_TEST_ON
+    2.  D_TEST_FIRE
+    3.  D_TEST_QUEUE
 */
 
 #ifndef DJINTERP_TEST_HANDLER_HPP
 #define DJINTERP_TEST_HANDLER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// =========================================================================
-// I.   INCLUDES AND PORTABILITY CHECKS
-// =========================================================================
-//#ifndef __cplusplus
-//    #error "test_handler.hpp can only be used in C++ compilation mode"
-//#endif
-
 
 // std
 #include <cstddef>  // std::size_t
@@ -153,102 +122,74 @@ V.    CONVENIENCE MACROS
 #include <utility>  // std::forward
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"         // framework root
-#include "../../../cpp/event/event_handler.hpp" // DHandlerId
-#include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, process_all
-#include "./test_common.hpp"                 // DTestTypeId, DTestStatus
-#include "./test_event.hpp"                  // DBasicTest
-#include "./test_object.hpp"                 // DBasicTest, status_type
-
-
-// feature gates
-//   validated after the framework includes above.  these would
-// previously fire as cascading #errors if the user included
-// test_handler.hpp before djinterp.hpp; they are intentionally
-// placed after the include chain so the contract is "include this
-// header and it wires itself up."
-//#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
-//    #error "test_handler.hpp requires C++11 or higher"
-//#endif
-//
-//#if !D_ENV_CPP_FEATURE_LANG_VARIADIC_TEMPLATES
-//    #error "test_handler.hpp requires variadic templates"
-//#endif
-//
-//#if !D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
-//    #error "test_handler.hpp requires rvalue references"
-//#endif
-//
-//#if !D_ENV_CPP_FEATURE_LANG_LAMBDAS
-//    #error "test_handler.hpp requires lambda expressions"
-//#endif
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/event/event_handler.hpp"     // DHandlerId
+#include "../../../cpp/event/event_dispatcher.hpp"  // DEventDispatcher
+#include "./test_common.hpp"                        // DTestStatus
+#include "./test_event.hpp"                         // the lifecycle tags
+#include "./test_object.hpp"                        // DBasicTest
 
 
 NS_DJINTERP
 NS_TEST
 
 
-// =========================================================================
-// II.  FORWARD DECLARATIONS
-// =========================================================================
+//==============================================================================
+// 1.  DECLARED HERE, DEFINED ELSEWHERE
+//==============================================================================
 
+
+// 1.1    DTestPrinter
+//------------------------------------------------------------------------------
 // DTestPrinter
-//   forward declaration: full definition lives in test_printer.hpp.
-// We hold only a non-owning pointer to a DTestPrinter; forward
-// declaring it here avoids pulling the printer's transitive
-// include set into every translation unit that uses DTestHandler.
+//   class: the printer, declared here and defined in test_printer.hpp. The
+// handler holds only a pointer to one, which it does not own, so declaring it
+// keeps the printer's includes out of every unit that uses DTestHandler.
 class DTestPrinter;
 
 
-// =========================================================================
-// III. SESSION RESULTS
-// =========================================================================
+//==============================================================================
+// 2.  A SESSION'S RESULT
+//==============================================================================
 
+
+// 2.1    DSessionVerdict
+//------------------------------------------------------------------------------
 // DSessionVerdict
-//   enum: three-way outcome classification used by
-// DSessionResult::verdict().  Distinguishes "tests
-// remain unimplemented" (pending) from "tests actually
-// failed" (failed) so that report writers can emit a
-// truthful status line for unfinished suites.
+//   enum: how a session came out, as DSessionResult::verdict() says. It tells
+// tests not yet written (pending) from tests that failed (failed), so a
+// report can give an unfinished suite a truthful status line.
 enum class DSessionVerdict
 {
-    // No leaves were observed.  Suites with zero leaves
-    // are treated as empty rather than passing.
+    // no leaf was seen: a suite with no leaves is empty, not passing
     empty,
 
-    // Every observed leaf resolved to passed; no
-    // failures, errors, or pending.
+    // every leaf seen passed; nothing failed, is in error, or is pending
     passed,
 
-    // No failures or errors, but at least one leaf is
-    // pending (assertion not yet implemented).  Distinct
-    // from `failed` because nothing actually broke; the
-    // suite is incomplete, not wrong.
+    // nothing failed or is in error, but a leaf is pending (an assertion not
+    // yet written); not `failed`, as nothing broke: the suite is incomplete,
+    // not wrong
     pending,
 
-    // At least one leaf failed or errored.  Errors are
-    // bucketed here rather than in a separate state
-    // because for verdict purposes both mean "the suite
-    // does not pass."
+    // a leaf failed or is in error; errors count here, not in a state of their
+    // own, as either means the suite does not pass
     failed
 };
 
-
+// 2.2    DSessionResult
+//------------------------------------------------------------------------------
 // DSessionResult
-//   struct: snapshot of the per-session counter aggregates
-// maintained by DTestHandler.  Returned from
-// DTestHandler::result() and passed to consumers that prefer
-// pull-based reporting over event subscription.
+//   struct: the session's counts as DTestHandler keeps them. result() gives
+// it, for a consumer that would rather pull a report than subscribe to
+// events.
 struct DSessionResult
 {
-    std::size_t passed;
-    std::size_t failed;
-    std::size_t skipped;
-    std::size_t errors;
-    std::size_t pending;
-    std::size_t total;
-
-    D_CONSTEXPR DSessionResult() D_NOEXCEPT
+    /**
+     * @brief Makes a result with every count at zero.
+     */
+    D_CONSTEXPR
+    DSessionResult() D_NOEXCEPT
         : passed(0),
           failed(0),
           skipped(0),
@@ -257,27 +198,29 @@ struct DSessionResult
           total(0)
     {}
 
-    // all_passed
-    //   returns true if total > 0 and every observed node
-    // resolved to DTestStatus::passed.
-    //
-    //   NOTE: the predicate intentionally does NOT treat
-    // pending as a pass.  An unfinished suite reports
-    // false here so that callers using the boolean form
-    // (e.g. for an exit code) cannot accidentally ship
-    // green CI on a half-ported suite.  Callers that
-    // want three-way reasoning (pass / pending / fail)
-    // should use verdict() instead.
+    /**
+     * @brief Says whether the session passed: some node was seen, and every
+     *        node seen passed.
+     *
+     * @return `true` when total is above zero and equals passed.
+     *
+     * Pending is not a pass. An unfinished suite answers `false` here, so a
+     * caller using the boolean (for an exit code, say) cannot ship green CI on
+     * a suite half ported. A caller who wants three answers (passed, pending,
+     * failed) uses verdict().
+     */
     D_CONSTEXPR
     bool all_passed() const D_NOEXCEPT
     {
-        return ( (total > 0)    &&
+        return ( (total > 0) &&
                  (passed == total) );
     }
 
-    // any_failed
-    //   returns true if at least one node resolved to
-    // DTestStatus::failed or DTestStatus::error.
+    /**
+     * @brief Says whether any node failed.
+     *
+     * @return `true` when a node failed or is in error.
+     */
     D_CONSTEXPR
     bool any_failed() const D_NOEXCEPT
     {
@@ -285,73 +228,95 @@ struct DSessionResult
                  (errors > 0) );
     }
 
-    // verdict
-    //   returns the three-way classification.  See
-    // DSessionVerdict for the semantics of each state.
-    //
-    //   Decision order: failed/errors dominate (a real
-    // failure outranks any number of pending), pending
-    // is reported when nothing actually failed but work
-    // remains, passed is reserved for the case where
-    // every leaf resolved to passed AND at least one
-    // leaf was observed.
+    /**
+     * @brief Gives the session's verdict, as DSessionVerdict describes.
+     *
+     * @return empty when no node was seen; failed when any failed or is in
+     *         error; pending when nothing failed but work is left; passed
+     *         otherwise.
+     *
+     * A real failure outranks any number of pending nodes; passed is kept for
+     * a session where every leaf passed and at least one was seen.
+     */
     D_CONSTEXPR
     DSessionVerdict verdict() const D_NOEXCEPT
     {
         return ( (total == 0)
             ?  DSessionVerdict::empty
-            :  ( ( (failed > 0) || (errors > 0) )
+            :  ( ( (failed > 0) ||
+                   (errors > 0) )
                  ?  DSessionVerdict::failed
                  :  ( (pending > 0)
                       ?  DSessionVerdict::pending
                       :  DSessionVerdict::passed ) ) );
     }
+
+    std::size_t passed;   // nodes passed
+    std::size_t failed;   // nodes failed
+    std::size_t skipped;  // nodes skipped
+    std::size_t errors;   // nodes in error
+    std::size_t pending;  // nodes pending
+    std::size_t total;    // every node seen
 };
 
 
-// =========================================================================
-// IV.  TEST HANDLER
-// =========================================================================
+//==============================================================================
+// 3.  THE HANDLER
+//==============================================================================
 
+
+// 3.1    DTestHandler
+//------------------------------------------------------------------------------
 // DTestHandler
-//   class: session root for the DTest framework.  Owns one
-// DEventDispatcher and the per-session counters; provides a thin
-// typed facade for binding listeners, firing built-in or custom
-// events, walking a tree of DTestObject-protocol elements, and
-// - when a printer is attached via set_printer - installing a
-// listener bundle that drives the printer from event dispatches.
+//   class: the root of a DTest session. It owns one DEventDispatcher and the
+// session's counts, and is a thin typed facade to bind listeners, fire
+// built-in events or a user's, walk a tree of elements keeping the
+// DTestObject protocol, and, with a printer attached by set_printer, install
+// the listeners that drive the printer from the dispatches.
 class DTestHandler
 {
 public:
+    // 3.1.1
+    // Construction
+
+    /**
+     * @brief Makes a handler with no listeners, no printer, and every count at
+     *        zero.
+     */
     DTestHandler()
-        : m_events(),
+        : m_printer(nullptr),
+          m_printer_listener_ids(),
+          m_events(),
           m_result(),
-          m_sink(),
-          m_printer(nullptr),
-          m_printer_listener_ids()
+          m_sink()
     {}
 
-    // destructor unbinds any printer bundle still attached.  The
-    // DEventDispatcher's own destruction would tear listeners down
-    // anyway, but explicit unbinding keeps the bookkeeping
-    // observable in the destruction order.
-    //
-    //   Virtual because DTestHandler is designed for subclassing
-    // (DDefaultTestHandler in test_defaults.hpp extends the
-    // listener bundle), so polymorphic deletion through a base
-    // pointer must invoke the derived destructor.
+    /**
+     * @brief Unbinds any printer listeners still attached.
+     *
+     * The dispatcher's own destruction would tear them down anyway, but
+     * unbinding them here keeps the bookkeeping plain in the destruction
+     * order. It is virtual, as DTestHandler is made to be derived from
+     * (test_defaults.hpp's DDefaultTestHandler adds listeners), so deleting
+     * through a base pointer must reach the derived destructor.
+     */
     virtual
     ~DTestHandler()
     {
         clear_printer();
     }
 
-    // ---- listener registration ----
+    // 3.1.2
+    // Listeners
 
-    // on
-    //   binds a callable as a listener for Event on this
-    // handler's DEventDispatcher.  Returns the DHandlerId for
-    // later enable / disable / unbind.
+    /**
+     * @brief Binds `_fn` as a listener for Event on the handler's dispatcher.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _fn  the listener; forwarded.
+     * @return the listener's id, to enable, disable or unbind it later.
+     */
     template<typename Event,
              typename Callable>
     DHandlerId on(
@@ -362,9 +327,12 @@ public:
             std::forward<Callable>(_fn));
     }
 
-    // off
-    //   removes the listener identified by _id.  Returns
-    // true if the listener was found and removed.
+    /**
+     * @brief Removes the listener `_id`.
+     *
+     * @param[in] _id  the listener's id.
+     * @return `true` when it was found and removed.
+     */
     bool off(
         DHandlerId _id
     )
@@ -372,8 +340,12 @@ public:
         return m_events.unbind(_id);
     }
 
-    // enable
-    //   re-enables a previously disabled listener.
+    /**
+     * @brief Enables the listener `_id` again.
+     *
+     * @param[in] _id  the listener's id.
+     * @return what the dispatcher's enable gives: `true` when it was found.
+     */
     bool enable(
         DHandlerId _id
     )
@@ -381,9 +353,13 @@ public:
         return m_events.enable(_id);
     }
 
-    // disable
-    //   suspends a listener without removing it.  Disabled
-    // listeners are skipped during dispatch but remain bound.
+    /**
+     * @brief Suspends the listener `_id` without removing it: dispatch skips
+     *        it, but it stays bound.
+     *
+     * @param[in] _id  the listener's id.
+     * @return what the dispatcher's disable gives: `true` when it was found.
+     */
     bool disable(
         DHandlerId _id
     )
@@ -391,13 +367,16 @@ public:
         return m_events.disable(_id);
     }
 
-    // ---- dispatch ----
+    // 3.1.3
+    // Dispatch
 
-    // fire
-    //   dispatches Event immediately to every enabled
-    // listener.  Returns the number of listeners invoked
-    // (the `invoked` field of the dispatcher's enriched
-    // DDispatchResult).
+    /**
+     * @brief Dispatches Event at once to every enabled listener.
+     *
+     * @param[in] _args  the payload; forwarded.
+     * @return how many listeners were called: the `invoked` of the
+     *         dispatcher's DDispatchResult.
+     */
     template<typename Event,
              typename... Args>
     std::size_t fire(
@@ -408,9 +387,13 @@ public:
             std::forward<Args>(_args)...).invoked;
     }
 
-    // queue
-    //   enqueues Event for later processing.  Arguments are
-    // captured by value at enqueue time.
+    /**
+     * @brief Queues Event to dispatch later.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _args  the payload, copied when queued.
+     */
     template<typename Event,
              typename... Args>
     void queue(
@@ -423,9 +406,12 @@ public:
         return;
     }
 
-    // process
-    //   dispatches up to _max_events queued events.  Returns
-    // the count actually dispatched.
+    /**
+     * @brief Dispatches up to `_max_events` queued events.
+     *
+     * @param[in] _max_events  the most to dispatch.
+     * @return how many were dispatched.
+     */
     std::size_t process(
         std::size_t _max_events
     )
@@ -433,51 +419,55 @@ public:
         return m_events.process(_max_events);
     }
 
-    // process_all
-    //   dispatches every queued event.  Returns the count
-    // dispatched.
+    /**
+     * @brief Dispatches every queued event.
+     *
+     * @return how many were dispatched.
+     */
     std::size_t process_all()
     {
         return m_events.process_all();
     }
 
-    // ---- listener-presence query ----
-
-    // has_listeners_for
-    //   returns true if at least one listener is bound for
-    // Event.  Cheap O(1) probe; intended for short-circuiting
-    // expensive payload construction at fire sites.
+    /**
+     * @brief Says whether any listener is bound for Event: a cheap probe, to
+     *        skip building a costly payload at a fire site.
+     *
+     * @return `true` when one is.
+     */
     template<typename Event>
     bool has_listeners_for() const
     {
         return m_events.has_handlers_for<Event>();
     }
 
-    // ---- printer wiring ----
-    //
-    //   The printer is a listener through and through.  set_printer
-    // does the wiring on the user's behalf: it stores a non-owning
-    // pointer to the printer and binds a bundle of listeners on
-    // this handler's DEventDispatcher whose bodies forward to the
-    // printer's lifecycle methods.  clear_printer() unbinds the
-    // bundle.  The handler does NOT take ownership of the printer.
-    //
-    //   Subclasses (e.g. DDefaultTestHandler in test_defaults.hpp)
-    // may extend the bundle with additional listeners - typically
-    // for value-tagged events with threshold filtering - by
-    // overriding install_printer_listeners() / uninstall_printer_listeners().
+    // 3.1.4
+    // The printer
+    //   the printer is a listener through and through. set_printer wires it for
+    // the user: it stores a pointer to the printer, which it does not own, and
+    // binds listeners on the handler's dispatcher that forward to the
+    // printer's lifecycle methods; clear_printer() unbinds them. A derived
+    // handler (test_defaults.hpp's DDefaultTestHandler) may add listeners,
+    // for events tagged with a value and filtered by threshold, say, by
+    // overriding install_printer_listeners().
 
-    // set_printer
-    //   attaches a printer.  If a printer was previously attached,
-    // its listener bundle is removed before the new bundle is
-    // installed.  Pass nullptr to detach without re-attaching;
-    // equivalent to clear_printer().
+    /**
+     * @brief Attaches `_printer`, replacing any printer attached before.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _printer  the printer, not owned; nullptr detaches, as
+     *                      clear_printer() does.
+     * @post The old printer's listeners are unbound before the new ones are
+     *       installed.
+     */
     void set_printer(
         DTestPrinter* _printer
     )
     {
         clear_printer();
 
+        // nullptr only detaches
         if (_printer == nullptr)
         {
             return;
@@ -489,11 +479,13 @@ public:
         return;
     }
 
-    // clear_printer
-    //   unbinds the printer bundle and forgets the printer
-    // pointer.  Idempotent.
+    /**
+     * @brief Unbinds the printer's listeners and forgets the printer; a second
+     *        call does nothing.
+     */
     void clear_printer() D_NOEXCEPT
     {
+        // nothing attached
         if (m_printer == nullptr)
         {
             return;
@@ -505,21 +497,26 @@ public:
         return;
     }
 
-    // printer
-    //   returns the currently attached printer, or nullptr if
-    // none is attached.
+    /**
+     * @brief Gives the attached printer.
+     *
+     * @return the printer, or nullptr when none is attached.
+     */
     D_CONSTEXPR_CPP14
     DTestPrinter* printer() const D_NOEXCEPT
     {
         return m_printer;
     }
 
-    // ---- session lifecycle ----
+    // 3.1.5
+    // The session's life
 
-    // start_session
-    //   resets counters and fires DOnSessionStart.
-    // Idempotent across nested calls; the counter reset is
-    // the meaningful state change.
+    /**
+     * @brief Resets the counts and fires DOnSessionStart.
+     *
+     * Calling it inside a session is harmless; resetting the counts is what
+     * matters.
+     */
     void start_session()
     {
         m_result = DSessionResult();
@@ -528,10 +525,11 @@ public:
         return;
     }
 
-    // end_session
-    //   fires DOnSessionEnd with the current pass /
-    // fail counters.  Counters are NOT cleared; call
-    // reset_counters() explicitly if a clean slate is wanted.
+    /**
+     * @brief Fires DOnSessionEnd with the counts passed and failed.
+     *
+     * @post The counts stay; reset_counters() clears them.
+     */
     void end_session()
     {
         m_events.fire<DOnSessionEnd>(
@@ -541,19 +539,19 @@ public:
         return;
     }
 
-    // ---- tree walk ----
+    // 3.1.6
+    // The walk
 
-    // run
-    //   walks an iterable of DTestObject-protocol elements,
-    // firing the appropriate lifecycle events for each node
-    // and updating the session counters.  Brackets the walk
-    // with start_session / end_session.
-    //
-    // Iterable must expose begin() / end() yielding values
-    // that satisfy the DTestObject protocol (status() and
-    // type_id() accessors).  Each node's status is taken as
-    // authoritative; the walk fires events and tallies, it
-    // does not evaluate.
+    /**
+     * @brief Walks `_nodes`, firing each node's lifecycle events and counting
+     *        it, between start_session and end_session.
+     *
+     * @param[in] _nodes  a range whose begin() and end() give elements keeping
+     *                    the DTestObject protocol (status() and type_id()).
+     *
+     * Each node's status stands: the walk fires events and counts, it does not
+     * evaluate.
+     */
     template<typename Iterable>
     void run(
         Iterable& _nodes
@@ -561,9 +559,10 @@ public:
     {
         start_session();
 
+        // every node, in the range's order
         for (auto& node : _nodes)
         {
-            visit_node(node);
+            m_visit_node(node);
         }
 
         end_session();
@@ -571,25 +570,29 @@ public:
         return;
     }
 
-    // ---- counters ----
+    // 3.1.7
+    // The counts
 
-    // record
-    //   updates the counters for an externally-observed
-    // status change without firing any event.  Useful for
-    // adapters bridging non-event evaluation paths into the
-    // handler's bookkeeping.
+    /**
+     * @brief Counts a status seen elsewhere, firing no event: for an adapter
+     *        bringing evaluation that does not go through events into the
+     *        handler's books.
+     *
+     * @param[in] _status  the status.
+     */
     void record(
         DTestStatus _status
     ) D_NOEXCEPT
     {
-        increment_for(_status);
+        m_increment_for(_status);
 
         return;
     }
 
-    // reset_counters
-    //   zeroes every per-session counter.  Does not affect
-    // bound listeners or queued events.
+    /**
+     * @brief Sets every count to zero; listeners and queued events are left
+     *        alone.
+     */
     void reset_counters() D_NOEXCEPT
     {
         m_result = DSessionResult();
@@ -597,151 +600,195 @@ public:
         return;
     }
 
-    // result
-    //   returns the current DSessionResult snapshot by value.
+    /**
+     * @brief Gives the counts as they stand.
+     *
+     * @return a copy of them.
+     */
     D_CONSTEXPR_CPP14
     DSessionResult result() const D_NOEXCEPT
     {
         return m_result;
     }
 
-    // passed
-    //   returns the running passed count.
+    /**
+     * @brief Gives the count passed so far.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t passed() const D_NOEXCEPT
     {
         return m_result.passed;
     }
 
-    // failed
-    //   returns the running failed count.
+    /**
+     * @brief Gives the count failed so far.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t failed() const D_NOEXCEPT
     {
         return m_result.failed;
     }
 
-    // skipped
-    //   returns the running skipped count.
+    /**
+     * @brief Gives the count skipped so far.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t skipped() const D_NOEXCEPT
     {
         return m_result.skipped;
     }
 
-    // errors
-    //   returns the running error count.
+    /**
+     * @brief Gives the count in error so far.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t errors() const D_NOEXCEPT
     {
         return m_result.errors;
     }
 
-    // pending
-    //   returns the running pending count.
+    /**
+     * @brief Gives the count pending so far.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t pending() const D_NOEXCEPT
     {
         return m_result.pending;
     }
 
-    // total
-    //   returns the total nodes observed across all status
-    // categories.
+    /**
+     * @brief Gives the count of every node seen, whatever its status.
+     *
+     * @return the count.
+     */
     D_CONSTEXPR_CPP14
     std::size_t total() const D_NOEXCEPT
     {
         return m_result.total;
     }
 
-    // ---- component access ----
+    // 3.1.8
+    // The dispatcher
 
-    // events
-    //   returns a reference to the underlying DEventDispatcher
-    // for advanced use (direct table access, batch listener
-    // operations, custom queue introspection).
+    /**
+     * @brief Gives the dispatcher, for use beyond the facade (its tables,
+     *        binding in batches, looking into its queue).
+     *
+     * @return the dispatcher.
+     */
     DEventDispatcher& events() D_NOEXCEPT
     {
         return m_events;
     }
 
+    /**
+     * @brief Gives the dispatcher, read-only.
+     *
+     * @return the dispatcher.
+     */
     const DEventDispatcher& events() const D_NOEXCEPT
     {
         return m_events;
     }
 
-    // ---- assertion sink ----
+    // 3.1.9
+    // The assertion sink
 
-    // sink
-    //   returns the per-session assertion sink (mutable).  This is
-    // the same vector that record_assertion appends to via
-    // push_assertion; callers can enumerate or clear it as needed.
+    /**
+     * @brief Gives the session's assertion sink: the vector push_assertion
+     *        appends to, which a caller may walk or clear.
+     *
+     * @return the sink.
+     */
     std::vector<DBasicTest>& sink() D_NOEXCEPT
     {
         return m_sink;
     }
 
-    // sink
-    //   const overload - read-only enumeration of recorded assertions.
+    /**
+     * @brief Gives the session's assertion sink, read-only.
+     *
+     * @return the sink.
+     */
     const std::vector<DBasicTest>& sink() const D_NOEXCEPT
     {
         return m_sink;
     }
 
-    // push_assertion
-    //   appends a DBasicTest node to the internal sink.  Called by
-    // record_assertion / record_status / run_unit_test in
-    // test_defaults.hpp; safe to call directly from custom recorders
-    // that want to drop a leaf into the report without touching the
-    // counter side of the handler.
+    /**
+     * @brief Appends `_node` to the sink, leaving the counts alone.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _node  the node; copied.
+     *
+     * test_defaults.hpp's record_assertion, record_status and run_unit_test
+     * call it; a recorder of a user's own may too, to drop a leaf into the
+     * report without touching the counts.
+     */
     void push_assertion(
         const DBasicTest& _node
     )
     {
         m_sink.push_back(_node);
+
         return;
     }
 
-    // clear_sink
-    //   wipes every recorded assertion.  Counters in m_result are
-    // unaffected; call reset_counters() to zero those.
+    /**
+     * @brief Empties the sink; the counts stay, and reset_counters() zeroes
+     *        them.
+     */
     void clear_sink() D_NOEXCEPT
     {
         m_sink.clear();
+
         return;
     }
 
 protected:
-    // install_printer_listeners
-    //   binds the listener bundle that drives the printer from
-    // lifecycle events.  Called from set_printer() after
-    // m_printer has been stored.
-    //
-    //   The base class definition is a no-op: this header keeps
-    // DTestPrinter forward-declared (not included) to stay light,
-    // so it cannot synthesize listener bodies that call into the
-    // printer's methods directly.  Subclasses that include
-    // test_printer.hpp - e.g. DDefaultTestHandler in
-    // test_defaults.hpp - override this method to install the
-    // lifecycle bundle and any additional value-tagged listeners.
-    //   Each bound DHandlerId MUST be appended to
-    // m_printer_listener_ids so that uninstall_printer_listeners()
-    // can unbind it on teardown or printer replacement.
+    // 3.1.10
+    // Installing the printer's listeners
+
+    /**
+     * @brief Binds the listeners that drive the printer from lifecycle
+     *        events; set_printer() calls it once m_printer is stored.
+     *
+     * @post Each id bound is appended to m_printer_listener_ids, so
+     *       uninstall_printer_listeners() can unbind it.
+     *
+     * The base does nothing: this header only declares DTestPrinter, to stay
+     * light, so it cannot write listeners that call the printer's methods. A
+     * derived handler that includes test_printer.hpp (test_defaults.hpp's
+     * DDefaultTestHandler) overrides it to install the lifecycle listeners
+     * and any listeners tagged with a value.
+     */
     virtual
     void install_printer_listeners()
     {
         return;
     }
 
-    // uninstall_printer_listeners
-    //   unbinds every DHandlerId in m_printer_listener_ids
-    // and clears the vector.  Subclasses that override
-    // install_printer_listeners() do NOT need to override
-    // this method - the base implementation handles all
-    // handler_ids regardless of which subclass added them,
-    // because every binding goes through the same vector.
+    /**
+     * @brief Unbinds every listener in m_printer_listener_ids and empties it.
+     *
+     * A derived handler that overrides install_printer_listeners() need not
+     * override this: every binding goes through the one vector, whichever
+     * class added it.
+     */
     void uninstall_printer_listeners() D_NOEXCEPT
     {
+        // every listener the printer's install bound
         for (DHandlerId id : m_printer_listener_ids)
         {
             m_events.unbind(id);
@@ -752,77 +799,95 @@ protected:
         return;
     }
 
+    // protected, not private, so a derived handler adding listeners can read
+    // the pointer as it builds them, with no virtual call on the hot path
+    DTestPrinter*           m_printer;               // not owned; may be null
+    std::vector<DHandlerId> m_printer_listener_ids;  // the printer's listeners
+
 private:
-    // visit_node
-    //   dispatches the appropriate lifecycle events for a
-    // single node and updates the counters.  Interior nodes
-    // produce module_start / module_end pairs; leaf nodes
-    // produce test_start / status-event / test_end triples.
-    //
-    //   The node's status is authoritative: it was written by
-    // whatever evaluated the test before the walk.  The handler
-    // reads it, fires the matching status-specific event, and
-    // tallies it; it performs no evaluation of its own.  Walks
-    // therefore observe a const node.
-    void visit_node(
+    // 3.1.11
+    // Visiting a node
+
+    /**
+     * @brief Fires a node's lifecycle events and counts it.
+     *
+     * @param[in] _node  the node; its status stands.
+     *
+     * An interior node gives module start and module end; a leaf gives test
+     * start, its status's event, and test end. The status was written by
+     * whatever evaluated the test before the walk: the handler reads it, fires
+     * the matching event and counts it, evaluating nothing, so a walk sees a
+     * const node.
+     */
+    void m_visit_node(
         const DBasicTest& _node
     )
     {
         const DBasicTest* obj_ptr = &_node;
-        bool              is_leaf = node_is_leaf(_node);
+        const bool        is_leaf = m_node_is_leaf(_node);
 
-        // dispatch interior-vs-leaf entry event
+        // the entry event: a leaf's or an interior node's
         if (is_leaf)
         {
-            fire_if_listened<DOnTestStart>(obj_ptr);
+            m_fire_if_listened<DOnTestStart>(obj_ptr);
         }
         else
         {
-            fire_if_listened<DOnModuleStart>(obj_ptr);
+            m_fire_if_listened<DOnModuleStart>(obj_ptr);
         }
 
-        // dispatch the status-specific event for leaf nodes
+        // a leaf's status event, its count, then the end event
         if (is_leaf)
         {
-            dispatch_status_event(obj_ptr,
-                                  to_test_status(_node.status()));
-            increment_for(to_test_status(_node.status()));
+            m_dispatch_status_event(obj_ptr,
+                                    m_to_test_status(_node.status()));
+            m_increment_for(m_to_test_status(_node.status()));
 
-            fire_if_listened<DOnTestEnd>(obj_ptr);
+            m_fire_if_listened<DOnTestEnd>(obj_ptr);
         }
         else
         {
-            fire_if_listened<DOnModuleEnd>(obj_ptr);
+            m_fire_if_listened<DOnModuleEnd>(obj_ptr);
         }
 
         return;
     }
 
-    // to_test_status
-    //   helper: maps the DBasicTest's numeric status_type
-    // (uint8_t by default) onto the framework-wide DTestStatus
-    // enum used by the counters and status events.
+    /**
+     * @brief Gives the DTestStatus of a DBasicTest's numeric status code.
+     *
+     * @param[in] _raw  the status code (re_std::uint8_t by default).
+     * @return the status; pending for a code out of range.
+     */
     static
-    DTestStatus to_test_status(
+    DTestStatus m_to_test_status(
         typename DBasicTest::status_type _raw
     ) D_NOEXCEPT
     {
         switch (_raw)
         {
-            case DBasicTest::status_passed:  return DTestStatus::passed;
-            case DBasicTest::status_failed:  return DTestStatus::failed;
-            case DBasicTest::status_skipped: return DTestStatus::skipped;
-            case DBasicTest::status_pending: return DTestStatus::pending;
-            case DBasicTest::status_error:   return DTestStatus::error;
-            default:                         return DTestStatus::pending;
+            case DBasicTest::status_passed:
+                return DTestStatus::passed;
+            case DBasicTest::status_failed:
+                return DTestStatus::failed;
+            case DBasicTest::status_skipped:
+                return DTestStatus::skipped;
+            case DBasicTest::status_pending:
+                return DTestStatus::pending;
+            case DBasicTest::status_error:
+                return DTestStatus::error;
+            default:
+                return DTestStatus::pending;
         }
     }
 
-    // dispatch_status_event
-    //   maps a DTestStatus value to the corresponding
-    // status-specific event and fires it (gated by
-    // listener presence to keep the no-listener path free).
-    void dispatch_status_event(
+    /**
+     * @brief Fires the event of `_status`, when a listener is bound for it.
+     *
+     * @param[in] _obj     the node.
+     * @param[in] _status  its status; pending fires nothing.
+     */
+    void m_dispatch_status_event(
         const DBasicTest* _obj,
         DTestStatus       _status
     )
@@ -830,42 +895,44 @@ private:
         switch (_status)
         {
             case DTestStatus::passed:
-                fire_if_listened<DOnTestPassed>(_obj);
+                m_fire_if_listened<DOnTestPassed>(_obj);
                 break;
 
             case DTestStatus::failed:
-                fire_if_listened<DOnTestFailed>(_obj);
+                m_fire_if_listened<DOnTestFailed>(_obj);
                 break;
 
             case DTestStatus::skipped:
-                fire_if_listened<DOnTestSkipped>(_obj);
+                m_fire_if_listened<DOnTestSkipped>(_obj);
                 break;
 
             case DTestStatus::error:
-                fire_if_listened<DOnTestError>(
+                m_fire_if_listened<DOnTestError>(
                     _obj,
                     static_cast<const char*>(nullptr));
                 break;
 
             case DTestStatus::pending:
-                // no status event; pending is a non-terminal
-                // observation
+                // no event: pending is not where a test ends
                 break;
         }
 
         return;
     }
 
-    // fire_if_listened
-    //   short-circuits the no-listener path: skips payload
-    // construction and the dispatch call entirely when no
-    // listeners are bound for Event.
+    /**
+     * @brief Fires Event, skipping the payload and the call when no listener
+     *        is bound for it.
+     *
+     * @param[in] _args  the payload; forwarded.
+     */
     template<typename Event,
              typename... Args>
-    void fire_if_listened(
+    void m_fire_if_listened(
         Args&&... _args
     )
     {
+        // only when someone listens
         if (m_events.has_handlers_for<Event>())
         {
             m_events.fire<Event>(
@@ -875,10 +942,12 @@ private:
         return;
     }
 
-    // increment_for
-    //   updates the appropriate counter for an observed
-    // status, plus the running total.
-    void increment_for(
+    /**
+     * @brief Counts a status seen, and the total.
+     *
+     * @param[in] _status  the status.
+     */
+    void m_increment_for(
         DTestStatus _status
     ) D_NOEXCEPT
     {
@@ -910,68 +979,60 @@ private:
         return;
     }
 
-    // node_is_leaf
-    //   classification: returns true iff _node is a leaf (an
-    // assertion or a test-function wrapper) per the kind
-    // taxonomy declared in test_defaults.hpp.  Interior kinds
-    // (test, test_block, module) return false.
-    //
-    //   The leaf kinds are the two lowest-rank kinds:
-    //     D_TEST_KIND_ASSERT  = 0  (rank 0, leaf)
-    //     D_TEST_KIND_TEST_FN = 1  (rank 1, leaf)
-    //   Higher rank values are interior nodes (test, block,
-    // module).  This rank-based predicate avoids a registry
-    // lookup at every visit and keeps the walk dependency-free
-    // - test_handler.hpp does not need to include
-    // test_defaults.hpp for the kind enumeration.
-    //
-    //   Custom DTestHandler subclasses or alternative walkers
-    // that use a richer kind taxonomy may override this method
-    // (it is virtual) to plug in a kind-set-aware predicate
-    // (e.g. resolving through is_leaf(kinds, id) from
-    // test_kind.hpp).
+    /**
+     * @brief Says whether `_node` is a leaf (an assertion, or a wrapped test
+     *        function) in test_defaults.hpp's kinds; the interior kinds
+     *        (test, test_block, module) are not.
+     *
+     * @param[in] _node  the node.
+     * @return `true` when its type id is at most 1.
+     *
+     * The leaf kinds are the two of lowest rank: D_TEST_KIND_ASSERT (0) and
+     * D_TEST_KIND_TEST_FN (1); higher ids are interior (test, block, module).
+     * Asking by rank saves a lookup at every visit, and keeps the walk free of
+     * test_defaults.hpp's kinds. A derived handler, or another walker with
+     * richer kinds, may override it (it is virtual) to ask a kind set, with
+     * test_kind.hpp's is_leaf(kinds, id).
+     */
     virtual
-    bool node_is_leaf(
+    bool m_node_is_leaf(
         const DBasicTest& _node
     ) const D_NOEXCEPT
     {
         return ( _node.type_id() <= DTestTypeId{1} );
     }
 
-    DEventDispatcher        m_events;
-    DSessionResult          m_result;
-    std::vector<DBasicTest> m_sink;
-
-protected:
-    // m_printer is protected (not private) so subclasses that
-    // extend the listener bundle can read the pointer when
-    // building their listener bodies without going through a
-    // virtual accessor on the hot path.
-    DTestPrinter*           m_printer;
-    std::vector<DHandlerId> m_printer_listener_ids;
+    DEventDispatcher        m_events;  // every listener and queued event
+    DSessionResult          m_result;  // the session's counts
+    std::vector<DBasicTest> m_sink;    // the assertions recorded
 };
 
 
-// =========================================================================
-// V.   CONVENIENCE MACROS
-// =========================================================================
+//==============================================================================
+// 4.  SHORTHAND MACROS
+//==============================================================================
 
+
+// 4.1    D_TEST_ON
+//------------------------------------------------------------------------------
 // D_TEST_ON
-//   macro: shorthand for binding a listener.  Mirrors
-// `_handler.on<Event>(_lambda)` while keeping call sites tight.
+//   macro: binds a listener: `_handler.on<Event>(_lambda)`, shorter at the
+// call site.
 #define D_TEST_ON(_handler, Event, _lambda)                                  \
     (_handler).template on<Event>(_lambda)
 
+// 4.2    D_TEST_FIRE
+//------------------------------------------------------------------------------
 // D_TEST_FIRE
-//   macro: shorthand for immediate dispatch.  Mirrors
-// `_handler.fire<Event>(...)`.
+//   macro: dispatches at once: `_handler.fire<Event>(...)`.
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_FIRE(_handler, Event, ...)                                    \
     (_handler).template fire<Event>(__VA_ARGS__)
 
+// 4.3    D_TEST_QUEUE
+//------------------------------------------------------------------------------
 // D_TEST_QUEUE
-//   macro: shorthand for deferred dispatch.  Mirrors
-// `_handler.queue<Event>(...)`.
+//   macro: queues for later: `_handler.queue<Event>(...)`.
 #define D_TEST_QUEUE(_handler, Event, ...)                                   \
     (_handler).template queue<Event>(__VA_ARGS__)
 D_ENV_PP_VARIADIC_QUIET_END
@@ -980,7 +1041,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_HANDLER_HPP

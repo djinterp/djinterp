@@ -1,37 +1,24 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_common.hpp
 *
-*   DTest framework common definitions header.  Provides the foundational
-* types, enumerations, and event infrastructure shared by all DTest modules:
-*   - test type identification (DTestTypeId)
-*   - the default node metadata container (DBasicMetadata / DTestMetadata)
-*   - test status classification (passed, failed, skipped, pending, error)
-*   - test event identifier type and event data structure
-*   - event handler function pointer type for runtime event dispatch
-*   - portable constexpr support macros for compile-time evaluation
+* The vocabulary every DTest C++ header shares.
+*   This header gives the types the rest of DTest's C++ face is written in: a
+* test's type id and callable id, the default node metadata container, a
+* test's status, the event a handler hears, and the constexpr macros a test
+* body is written with.
 *
-* TEST TYPE IDENTIFICATION
-* ------------------------
-*   Every DTestObject carries a DTestTypeId - a signed 32-bit integer
-* that identifies the kind of test it represents.  In isolation (no
-* test_type registry), the id acts as a numeric rank: a child's id
-* must be <= its parent's.  When a DTestTree holds a test_type
-* registry, matching ids resolve to their DTestKind definition, which
-* supplies rank, leaf/interior classification, and default options.
+*   Test type identification. Every DTestObject carries a DTestTypeId, a signed
+* 32-bit integer naming the kind of test it is. Alone (with no DTestKind set),
+* the id is a rank: a child's id must be at most its parent's. When a tree
+* holds a DTestKind set, an id it lists resolves to that DTestKind, which
+* gives the rank, whether the node is a leaf, and the default options.
 *
-* CONSTEXPR EVALUATION
-* --------------------
-*   Test objects support dual-mode evaluation: constexpr (compile-time)
-* and runtime.  The D_TEST_CONSTEXPR macro resolves to D_CONSTEXPR when
-* the language standard permits relaxed constexpr (C++14+), enabling
-* test logic to be verified at compile time.  Event dispatch is
-* runtime-only.
+*   Constexpr evaluation. A test object is evaluated at compile time or at run
+* time. D_TEST_CONSTEXPR is D_CONSTEXPR where the language allows relaxed
+* constexpr (C++14 and later), so a test's logic can be checked at compile
+* time; event dispatch is run time only.
 *
-* PORTABILITY
-* -----------
-*   This header uses env.h for C++ version detection and djinterp.hpp
-* for namespace macros and constexpr support.  Minimum requirement is
-* C++11.
+*   C++11 or later; below it this header is empty.
 *
 * HOW TO USE
 * ----------
@@ -51,28 +38,39 @@
 * path:      /inc/djinterp/modules/test/cpp/test_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  TEST TYPE IDENTIFICATION
-    ------------------------
-2.  STATUS CLASSIFICATION
-    ---------------------
-3.  EVENT SYSTEM
-    ------------
-4.  CONSTEXPR SUPPORT MACROS
-    ------------------------
+1.  IDENTIFIERS
+    -----------
+    1.  DTestTypeId
+    2.  DTestCallableId
+2.  NODE METADATA
+    -------------
+    1.  DBasicMetadata
+    2.  DTestMetadata
+3.  STATUS
+    ------
+    1.  DTestStatus
+4.  EVENTS
+    ------
+    1.  DTestEventId
+    2.  DTestEvent
+5.  CONSTEXPR SUPPORT
+    -----------------
+    1.  D_TEST_CONSTEXPR
+    2.  D_TEST_STATIC_CONSTEXPR
 */
 
 #ifndef DJINTERP_TEST_COMMON_HPP
 #define DJINTERP_TEST_COMMON_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -81,20 +79,11 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "../../../cpp/meta/kv_pair.hpp" // DKvPair (the metadata row type)
+#include "../../../cpp/djinterp.hpp"      // framework root
+#include "../../../cpp/meta/kv_pair.hpp"  // DKvPair, the metadata row
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // uint32_t
-
-
-#ifndef D_KEYWORD_TESTING
-    #define D_KEYWORD_TESTING   testing
-#endif  // D_KEYWORD_TESTING
-
-#ifndef NS_TESTING
-    #define NS_TESTING          D_NAMESPACE(D_KEYWORD_TESTING)
-#endif  // NS_TESTING
+                                                       //   re_std::uint32_t
 
 
 NS_DJINTERP
@@ -102,104 +91,96 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  TEST TYPE IDENTIFICATION
+// 1.  IDENTIFIERS
 //==============================================================================
 
+
+// 1.1    DTestTypeId
+//------------------------------------------------------------------------------
 // DTestTypeId
-//   type: signed 32-bit identifier for the KIND of test a
-// DTestObject represents.
+//   type: the signed 32-bit id of the kind of test a DTestObject is.
 //
-//   In isolation (no DTestKind set) the id doubles as a
-// numeric rank: a child's id must be <= its parent's.  When a
-// DTestKind set is attached to the tree, a matching id resolves
-// to its DTestKind definition, which supplies rank,
-// leaf/interior classification, and default options.  See
-// test_kind.hpp for the resolved-query free functions.
+//   Alone (with no DTestKind set) the id is a rank: a child's id must be at
+// most its parent's. When a DTestKind set is attached to the tree, an id it
+// lists resolves to that DTestKind, which gives the rank, whether the node is
+// a leaf, and the default options; test_kind.hpp has the free functions that
+// ask it.
 //
-//   This is the node's structural type identity; it is NOT a
-// per-instance unique id (a node carries neither a unique id
-// nor a depth - both are facts of position the owning tree
-// confers during the walk; see test_object.hpp).
+//   It names the node's kind, not the node: a node carries neither a unique id
+// nor a depth, as both come from its position, which the owning tree gives it
+// during the walk (see test_object.hpp).
 typedef re_std::int32_t DTestTypeId;
 
-
+// 1.2    DTestCallableId
+//------------------------------------------------------------------------------
 // DTestCallableId
-//   type: opaque non-owning handle into a DTestCallableTable.
+//   type: a handle into a DTestCallableTable, owning nothing.
 //
-//   Used by DTestObject to reference a deferred-evaluation
-// callable (a closure or function) without storing the
-// callable inline.  This keeps DTestObject trivially
-// copyable and constexpr-friendly while still allowing
-// individual leaves to carry runtime work that the handler
-// invokes during the tree walk.
+//   A DTestObject names a deferred callable (a closure or a function) by it
+// instead of holding the callable, which keeps DTestObject trivially copyable
+// and constexpr-friendly while a leaf still carries run-time work for the
+// handler to call during the walk.
 //
-//   The value 0 is reserved as the "no callable" sentinel.
-// Any node carrying id 0 is treated as fully-evaluated
-// (the value already in the node's m_result / m_status is
-// authoritative); any node carrying a non-zero id is
-// treated as deferred (the handler invokes the callable
-// from the bound table immediately before firing
-// per-test events).
-//
-//   The choice of re_std::uint32_t allows up to ~4 billion
-// distinct callables per table without wrap.  Test suites
-// of any realistic size fit easily within this range.
+//   0 means no callable (k_no_callable): a node with it is already evaluated,
+// and the value in its m_result and m_status stands. A node with any other id
+// is deferred: the handler calls the callable from the bound table just
+// before it fires the test's events. A 32-bit id holds about 4 billion
+// callables a table, which no real suite comes near.
 typedef re_std::uint32_t DTestCallableId;
 
-
 // k_no_callable
-//   constant: the reserved zero-id meaning "no deferred
-// callable is bound to this node".  Equivalent to writing
-// 0 directly, but more self-documenting at call sites.
+//   constant: the id that means no deferred callable is bound to the node; 0,
+// spelled so a call site says what it means.
 D_STATIC D_CONSTEXPR DTestCallableId k_no_callable =
     static_cast<DTestCallableId>(0);
 
 
-// iii. default node metadata
-//////////////////////////////////////////
+//==============================================================================
+// 2.  NODE METADATA
+//==============================================================================
 
+
+// 2.1    DBasicMetadata
+//------------------------------------------------------------------------------
 // DBasicMetadata
-//   forward declaration: the default per-node key/value metadata container,
-// completed in test_object.hpp.  It is declared HERE - the shared floor both
-// test_object.hpp and test_event.hpp include - so that both siblings can name
-// the default instantiation without either including the other.
+//   class: the default key and value metadata a node carries, declared here
+// and completed in test_object.hpp. It is declared in this header, which both
+// test_object.hpp and test_event.hpp include, so both can name the default
+// instantiation without either including the other. Key is the key type and
+// Value the mapped value (std::string each, by default); Container holds the
+// DKvPair<Key, Value> rows (a std::vector of them, by default).
 //
-//   The default template arguments live on THIS declaration and nowhere else:
-// a class template's default arguments may appear on only one declaration, and
-// the definition in test_object.hpp deliberately omits them.  Placing them on
-// the floor header is what lets test_event.hpp spell `DTestMetadata` (below)
-// for its `DBasicTest` alias while sitting beneath test_object.hpp in the
-// include chain.
-//
-// Template parameters:
-//   Key        - the metadata key type.        Default: std::string.
-//   Value      - the metadata mapped value.     Default: std::string.
-//   Container - the backing storage, holding DKvPair<Key, Value> rows.
-//                Default: std::vector<DKvPair<Key, Value>>.
-template<typename Key        = std::string,
-         typename Value      = std::string,
+//   The default arguments live on this declaration alone: a class template's
+// default arguments may appear on only one declaration, and the definition in
+// test_object.hpp leaves them out. Having them here is what lets
+// test_event.hpp spell DTestMetadata for its DBasicTest alias while it sits
+// below test_object.hpp in the include chain.
+template<typename Key       = std::string,
+         typename Value     = std::string,
          typename Container = std::vector< ::djinterp::DKvPair<Key, Value> > >
 class DBasicMetadata;
 
+// 2.2    DTestMetadata
+//------------------------------------------------------------------------------
 // DTestMetadata
-//   type: the default metadata container - DBasicMetadata's all-defaulted
-// instantiation (std::string keys / std::string values over a std::vector of
-// rows).  A non-template alias, so every use site spells `DTestMetadata`
-// unchanged; it is the default MetadataContainer for DTestObject (and thus
-// for DBasicTest).
+//   type: the default metadata container, DBasicMetadata with every argument
+// defaulted (std::string keys and values in a std::vector of rows). It is not
+// a template, so every use spells DTestMetadata alone; it is the default
+// MetadataContainer of DTestObject, and so of DBasicTest.
 using DTestMetadata = DBasicMetadata<>;
 
 
 //==============================================================================
-// 2.  STATUS CLASSIFICATION
+// 3.  STATUS
 //==============================================================================
 
+
+// 3.1    DTestStatus
+//------------------------------------------------------------------------------
 // DTestStatus
-//   enum: classification of a test object's evaluation state.
-// A test object transitions from `pending` to `passed` or
-// `failed` upon evaluation.  `skipped` indicates intentional
-// non-evaluation.  `error` indicates that evaluation itself
-// could not complete.
+//   enum: where a test object's evaluation stands. A test object goes from
+// `pending` to `passed` or `failed` when it is evaluated; `skipped` means it
+// was left out on purpose, and `error` that its evaluation could not finish.
 enum class DTestStatus
 {
     passed  = 0,
@@ -209,72 +190,77 @@ enum class DTestStatus
     error   = 4
 };
 
+
 //==============================================================================
-// 3.  EVENT SYSTEM
+// 4.  EVENTS
 //==============================================================================
 
-// 3.1    event identifier
+
+// 4.1    DTestEventId
 //------------------------------------------------------------------------------
-//////////////////////////////////////////
-
 // DTestEventId
-//   type: lightweight numeric identifier for test lifecycle
-// events.
+//   type: the numeric id of a test lifecycle event.
 typedef std::size_t DTestEventId;
 
-
-// 3.2    event data
+// 4.2    DTestEvent
 //------------------------------------------------------------------------------
-//////////////////////////////////////////
-
 // DTestEvent
-//   struct: encapsulates the data associated with a single
-// test event.  Carries the event identifier, the status at
-// the time of the event, and an optional human-readable
-// message.
+//   struct: one test event: its id, the status when it fired, and a message
+// for a reader, which may be absent.
 struct DTestEvent
 {
-    DTestEventId event;
-    DTestStatus   status;
-    const char*   message;
-
-    D_CONSTEXPR DTestEvent(
+    /**
+     * @brief Makes an event.
+     *
+     * @param[in] _event    the event's id.
+     * @param[in] _status   the status when it fired.
+     * @param[in] _message  a message for a reader, or nullptr for none; it
+     *                      must outlive the event.
+     */
+    D_CONSTEXPR
+    DTestEvent(
         DTestEventId _event,
-        DTestStatus   _status,
-        const char*   _message = nullptr
+        DTestStatus  _status,
+        const char*  _message = nullptr
     ) D_NOEXCEPT
         : event(_event),
           status(_status),
           message(_message)
     {}
+
+    DTestEventId event;    // the event's id
+    DTestStatus  status;   // the status when it fired
+    const char*  message;  // for a reader; nullptr for none
 };
 
+
 //==============================================================================
-// 4.  CONSTEXPR SUPPORT MACROS
+// 5.  CONSTEXPR SUPPORT
 //==============================================================================
 
+
+// 5.1    D_TEST_CONSTEXPR
+//------------------------------------------------------------------------------
 // D_TEST_CONSTEXPR
-//   macro: resolves to D_CONSTEXPR on C++14 or later, where
-// relaxed constexpr permits local variables, loops, and
-// assignments within constexpr functions.  On C++11, resolves
-// to nothing because single-return constexpr is too restrictive
-// for most test evaluation bodies.
+//   macro: D_CONSTEXPR from C++14, where relaxed constexpr allows local
+// variables, loops and assignments in a constexpr function; nothing in C++11,
+// whose single-return constexpr is too narrow for most test bodies.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-    #define D_TEST_CONSTEXPR            D_CONSTEXPR
+    #define D_TEST_CONSTEXPR D_CONSTEXPR
 #else
     #define D_TEST_CONSTEXPR
-#endif
+#endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
+// 5.2    D_TEST_STATIC_CONSTEXPR
+//------------------------------------------------------------------------------
 // D_TEST_STATIC_CONSTEXPR
-//   macro: compound qualifier composing D_STATIC and
-// D_TEST_CONSTEXPR.
-#define D_TEST_STATIC_CONSTEXPR         D_STATIC D_TEST_CONSTEXPR
+//   macro: D_STATIC with D_TEST_CONSTEXPR.
+#define D_TEST_STATIC_CONSTEXPR D_STATIC D_TEST_CONSTEXPR
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_COMMON_HPP

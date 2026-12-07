@@ -1,75 +1,55 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                             test_kind.hpp
 *
-*   The DTestKind module: the kind record, the kind-set wrapper, and
-* the resolved-query free functions that tie them together.  Storage
-* and lookup of kinds, plus the per-kind structural data (rank,
-* leaf/interior, defaults), live here in one place.
+* Test kinds: the kind record, the kind set, and the queries that join them.
+*   A kind says what a class of DTestObject is: the id it answers to, its rank
+* in the tree, whether it is a leaf, a name, and its default options. Storing
+* kinds, finding them, and asking them those questions live here together.
 *
-* TEST KIND RECORD
-* ----------------
-*   A DTestKind is the structural definition of one test
-* classification: the id it answers to, the rank it occupies in the
-* tree hierarchy, whether it is a leaf or an interior node, an
-* optional human-readable name, and a non-owning pointer to default
-* options.  It is a plain aggregate - the canonical value type a user
-* stores in a kind set.
+*   The kind record. A DTestKind is one test classification: its id, its rank
+* in the tree, whether it is a leaf or an interior node, a name for a reader,
+* and a pointer to default options it does not own. It is a plain aggregate,
+* the value a kind set holds.
 *
-* TEST KIND SET
-* -------------
-*   A DTestKindSet is a minimalist wrapper around any user-supplied
-* set-classified container (as recognised by set_traits.hpp).  The
-* container holds whatever represents kinds - DTestKind records,
-* integral ids, string tags, enum values - and all set work (lookup,
-* insertion, erasure, iteration) is delegated to it.  DTestKindSet
-* stores no kind data of its own.  The previous test_type<Container>
-* registry is retired; this wrapper plus the record above replace it.
+*   The kind set. A DTestKindSet wraps any container set_traits.hpp classifies
+* as a set. The container holds whatever stands for a kind (DTestKind records,
+* integer ids, string tags, enum values), and every set operation (lookup,
+* insertion, erasure, iteration) is the container's; the wrapper keeps no kind
+* data of its own.
 *
-* RESOLVED QUERIES
-* ----------------
-*   The rank / leaf-interior / default-option resolution the old
-* registry performed as member functions is provided as free
-* functions over a kind set:
-*     - find_kind(kinds, id)         -> const DTestKind*
-*     - rank_of(kinds, id)           -> re_std::uint16_t
-*     - is_leaf(kinds, id)           -> bool
-*     - is_interior(kinds, id)       -> bool
-*     - name_of(kinds, id)           -> const char*
-*     - default_options(kinds, id)   -> const DTestOptionSet*
-*     - can_be_child_of(kinds, c, p) -> bool
-*   Each composes with a DTestKindSet or any range of DTestKind
-* records, and each preserves the old registry fallback for an
-* unregistered id: the raw id acts as the rank, the node is treated
-* as a leaf, and it has no default options.
+*   The queries. find_kind, rank_of, is_leaf, is_interior, name_of,
+* default_options and can_be_child_of resolve an id against a kind set, or
+* against any range of DTestKind records. An id the set does not list falls
+* back: the raw id is its rank, the node is a leaf, and it has no default
+* options.
 *
-* TREE INTEGRATION
-* ----------------
-*   A kind set is metadata held alongside the tree (by whatever owns
-* the walk), never a node in it.  When present, a DTestObject's
-* DTestTypeId is resolved through it: a matched kind's rank governs
-* insertion ordering and its is_leaf flag governs whether the node
-* may have children, with default options cascading from the kind.
+*   In the tree. A kind set is held beside the tree by whatever owns the walk,
+* never as a node in it. When there is one, a DTestObject's DTestTypeId
+* resolves through it: the kind's rank orders insertion, its is_leaf says
+* whether the node may have children, and its default options cascade down.
 *
-* NO BUILT-IN KINDS
-* -----------------
-*   This module defines no built-in kind constants.  The vocabulary
-* of test classifications is entirely user-defined.  See
-* test_defaults.hpp for the framework's default kind set.
+*   No built-in kinds. This header defines no kinds; the vocabulary of test
+* classifications is the user's. test_defaults.hpp has the framework's default
+* set.
 *
-* CONSTRAINTS
-* -----------
-*   DTestKindSet's SetContainer must be structurally classified as
-* a set-like container by set_traits.hpp.  Under C++20 this is
-* enforced through a concept; under earlier standards through
-* static_assert.
-*
-* PORTABILITY
-* -----------
-*   C++11 minimum.  C++20 concepts are used when available; pre-C++20
-* falls back to static_assert.
+*   A DTestKindSet's container must be a set to set_traits.hpp: a concept
+* enforces it from C++20, and a static_assert below it. C++17 or later, as
+* closed_interval.hpp, which this header reaches, is; below it this header is
+* empty.
 *
 * HOW TO USE
 * ----------
+*     DTestKindSet<std::vector<DTestKind>> kinds;
+*
+*     kinds.insert(make_test_kind(10,
+*                                 "assertion",
+*                                 0,
+*                                 true));
+*
+*     const bool fits = can_be_child_of(kinds,
+*                                       10,
+*                                       20);
+*
 *   Describe a kind with make_test_kind, keep a set of them in a DTestKindSet,
 * and ask structural questions with rank_of, is_leaf and can_be_child_of.
 * test_defaults.hpp's default_test_kinds() is the framework's own set.
@@ -86,31 +66,41 @@
 * path:      /inc/djinterp/modules/test/cpp/test_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  TEST KIND RECORD
+1.  THE KIND RECORD
+    ---------------
+    1.  DTestKind
+    2.  make_test_kind
+2.  THE KIND SET
+    ------------
+    1.  has_set_contains
+    2.  DTestKindSet
+3.  RESOLVED QUERIES
     ----------------
-2.  FACTORY FUNCTION
-    ----------------
-3.  TEST KIND SET
-    -------------
-4.  RESOLVED QUERIES (FREE FUNCTIONS)
-    ---------------------------------
-5.  STRUCTURAL DETECTION
+    1.  find_kind
+    2.  rank_of
+    3.  is_leaf
+    4.  is_interior
+    5.  name_of
+    6.  default_options
+    7.  can_be_child_of
+4.  STRUCTURAL DETECTION
     --------------------
+    1.  is_test_kind_set
 */
 
 #ifndef DJINTERP_TEST_KIND_HPP
 #define DJINTERP_TEST_KIND_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but math/interval/closed_interval.hpp,
-// which it reaches, needs C++17. The owner's ruling: compile at every level
-// first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but
+// math/interval/closed_interval.hpp, which it reaches, needs C++17. Every
+// level compiles first; a port down waits until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -119,12 +109,12 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type
 #include <utility>      // std::declval, std::move
 // djinterp
-#include "../../../cpp/djinterp.hpp"    // framework root
-#include "../../../cpp/meta/type_utility.hpp" // void_t, clean_t
-#include "../../../cpp/meta/type_traits.hpp" // void_t
-#include "../../../cpp/container/set/set.hpp" // is_set_like
-#include "./test_common.hpp"            // DTestTypeId
-#include "./test_options.hpp"           // DTestOptionSet
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/type_utility.hpp"  // void_t, clean_t
+#include "../../../cpp/meta/type_traits.hpp"   // void_t
+#include "../../../cpp/container/set/set.hpp"  // is_set_like
+#include "./test_common.hpp"                   // DTestTypeId
+#include "./test_options.hpp"                  // DTestOptionSet
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 
@@ -132,195 +122,209 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
+
 //==============================================================================
-// 1.  TEST KIND RECORD
+// 1.  THE KIND RECORD
 //==============================================================================
 
+
+// 1.1    DTestKind
+//------------------------------------------------------------------------------
 // DTestKind
-//   struct: the structural definition of one test classification.
-// Aggregate-initializable.  Describes one class of DTestObject: the
-// id it answers to, its rank in the tree hierarchy, whether it is a
-// leaf or interior node, an optional name, and a non-owning pointer
-// to default options.
+//   struct: one test classification, an aggregate: the id a DTestObject of
+// this kind carries, its rank in the tree, whether it is a leaf or an
+// interior node, a name for a reader, and default options it does not own.
+// It is the value a DTestKindSet holds, and has no behavior of its own.
 //
-//   This is the canonical value type stored in a kind set
-// (DTestKindSet); it carries no behavior of its own.  No built-in
-// kind constants are provided - the vocabulary of test
-// classifications is entirely user-defined.
-//
-// Usage:
-//   DTestKind k = {
-//       10,                // id
-//       "my_test_kind",    // name
-//       2,                 // rank
-//       true,              // is_leaf
-//       nullptr            // default_options
-//   };
+//     DTestKind assertion = { 10, "assertion", 2, true, nullptr };
 struct DTestKind
 {
-    DTestTypeId           id;
-    const char*            name;
-    re_std::uint16_t          rank;
-    bool                   is_leaf;
-    const DTestOptionSet* default_options;
+    DTestTypeId           id;               // the id it answers to
+    const char*           name;             // for a reader; may be null
+    re_std::uint16_t      rank;             // its rank in the tree
+    bool                  is_leaf;          // `true`: it has no children
+    const DTestOptionSet* default_options;  // not owned; may be null
 };
 
+// 1.2    make_test_kind
+//------------------------------------------------------------------------------
 
-//==============================================================================
-// 2.  FACTORY FUNCTION
-//==============================================================================
-
-// make_test_kind
-//   function: convenience constructor for a DTestKind record.  A
-// single-return aggregate initialization, so it stays a constant
-// expression on C++11 as well.
+/**
+ * @brief Makes a DTestKind.
+ *
+ * @param[in] _id               the id it answers to.
+ * @param[in] _name             a name for a reader; may be null.
+ * @param[in] _rank             its rank in the tree.
+ * @param[in] _is_leaf          `true` when it has no children.
+ * @param[in] _default_options  its default options, not owned; may be null.
+ * @return the kind.
+ *
+ * One aggregate initialization, so it stays a constant expression in C++11.
+ */
 D_CONSTEXPR_INLINE
-DTestKind make_test_kind(
-    DTestTypeId            _id,
-    const char*            _name,
-    re_std::uint16_t       _rank,
-    bool                   _is_leaf,
+DTestKind
+make_test_kind(
+    DTestTypeId           _id,
+    const char*           _name,
+    re_std::uint16_t      _rank,
+    bool                  _is_leaf,
     const DTestOptionSet* _default_options = nullptr
 ) D_NOEXCEPT
 {
-    return DTestKind{ _id, _name, _rank, _is_leaf, _default_options };
+    return DTestKind{ _id,
+                      _name,
+                      _rank,
+                      _is_leaf,
+                      _default_options };
 }
 
 
 //==============================================================================
-// 3.  TEST KIND SET
+// 2.  THE KIND SET
 //==============================================================================
 
-// DTestKindSet
-//   class: minimalist set wrapper.  Templated on any container
-// satisfying the set protocol as recognised by set_traits.hpp.
-// Stores no kind data of its own - all storage, lookup,
-// insertion, erasure, and iteration are forwarded to the
-// underlying container.
-//
-//   Template parameters:
-//   SetContainer - any set-classified container (std::set,
-//                   djinterp::container::set, unordered variants,
-//                   flat sets, etc.).  Must expose key_type,
-//                   value_type, size_type, iterator, begin/end,
-//                   and a structural set operation surface.
-//
-// Usage:
-//   using kind_id_set = djinterp::container::set<re_std::int32_t>;
-//   DTestKindSet<kind_id_set> kinds;
-//
-//   kinds.insert(D_TEST_KIND_ASSERT);
-//   if (kinds.contains(some_id)) { ... }
 
+// 2.1    has_set_contains
+//------------------------------------------------------------------------------
 NS_INTERNAL
+
     // has_set_contains
-    //   trait: ::type is std::true_type when Container exposes a
-    // contains(key_type) member (native-contains dispatch), else
-    // std::false_type (the find()-fallback dispatch is selected).
+    //   trait: true when Container has a contains(key_type) member, so
+    // DTestKindSet::contains calls it; false, and contains falls back to
+    // find().
     template<typename Container,
              typename = void>
     struct has_set_contains : std::false_type
     {};
 
+    // has_set_contains specialization (Container has contains)
+    //   trait: true when `Container::contains(key_type)` is well-formed.
     template<typename Container>
-    struct has_set_contains<Container, void_t<
-        decltype(std::declval<const Container&>().contains(
-            std::declval<const typename Container::key_type&>()))
-    >> : std::true_type
+    struct has_set_contains<
+        Container,
+        void_t<decltype(std::declval<const Container&>().contains(
+                   std::declval<const typename Container::key_type&>()))>>
+        : std::true_type
     {};
+
 NS_END  // internal
 
+// 2.2    DTestKindSet
+//------------------------------------------------------------------------------
+// DTestKindSet
+//   class: a set of kinds over any container set_traits.hpp classifies as a
+// set (std::set, djinterp::container::set, the unordered and flat sets). It
+// keeps no kind data of its own: storage, lookup, insertion, erasure and
+// iteration are the container's.
+//
+//     DTestKindSet<djinterp::container::set<re_std::int32_t>> kinds;
+//
+//     kinds.insert(D_TEST_KIND_ASSERT);
 template<typename SetContainer>
 class DTestKindSet
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(
-        ::djinterp::SetLike<SetContainer>,
-        "`SetContainer` must satisfy the set-like container "
-        "protocol (set_traits.hpp / set_concepts.hpp).");
+    static_assert(::djinterp::SetLike<SetContainer>,
+                  "`SetContainer` must satisfy the set-like container "
+                  "protocol (set_traits.hpp / set_concepts.hpp).");
 #else
-    static_assert(
-        ::djinterp::is_set_like<SetContainer>::value,
-        "`SetContainer` must satisfy the set-like container "
-        "protocol (set_traits.hpp).");
-#endif
+    static_assert(::djinterp::is_set_like<SetContainer>::value,
+                  "`SetContainer` must satisfy the set-like container "
+                  "protocol (set_traits.hpp).");
+#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 public:
-    // -----------------------------------------------------------------
-    //  type aliases (forwarded from the underlying container)
-    // -----------------------------------------------------------------
+    // the container's own types
+    using container_type = SetContainer;
+    using key_type       = typename SetContainer::key_type;
+    using value_type     = typename SetContainer::value_type;
+    using size_type      = typename SetContainer::size_type;
+    using iterator       = typename SetContainer::iterator;
+    using const_iterator = typename SetContainer::const_iterator;
 
-    using container_type   = SetContainer;
-    using key_type         = typename SetContainer::key_type;
-    using value_type       = typename SetContainer::value_type;
-    using size_type        = typename SetContainer::size_type;
-    using iterator         = typename SetContainer::iterator;
-    using const_iterator   = typename SetContainer::const_iterator;
+    // 2.2.1
+    // Construction
 
-
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
-    // DTestKindSet
-    //   constructor: default.  Wraps a default-constructed
-    // underlying set container.
+    /**
+     * @brief Makes an empty set, over a default-constructed container.
+     */
     DTestKindSet() D_NOEXCEPT
         : m_set()
     {}
 
-    // DTestKindSet
-    //   constructor: from container (copy).
-    explicit DTestKindSet(
+    /**
+     * @brief Makes a set over a copy of `_set`.
+     *
+     * @param[in] _set  the container to copy.
+     */
+    explicit
+    DTestKindSet(
         const container_type& _set
     )
         : m_set(_set)
     {}
 
-    // DTestKindSet
-    //   constructor: from container (move).
-    explicit DTestKindSet(
+    /**
+     * @brief Makes a set over `_set`, moved in.
+     *
+     * @param[in,out] _set  the container to move from.
+     */
+    explicit
+    DTestKindSet(
         container_type&& _set
     ) D_NOEXCEPT
         : m_set(static_cast<container_type&&>(_set))
     {}
 
+    // 2.2.2
+    // The container
 
-    // -----------------------------------------------------------------
-    //  underlying access
-    // -----------------------------------------------------------------
-
-    // underlying
-    //   returns a mutable reference to the wrapped container.
+    /**
+     * @brief Gives the container.
+     *
+     * @return the container.
+     */
     container_type& underlying() D_NOEXCEPT
     {
         return m_set;
     }
 
-    // underlying (const)
+    /**
+     * @brief Gives the container, read-only.
+     *
+     * @return the container.
+     */
     const container_type& underlying() const D_NOEXCEPT
     {
         return m_set;
     }
 
+    // 2.2.3
+    // The set's surface
 
-    // -----------------------------------------------------------------
-    //  forwarded set surface
-    // -----------------------------------------------------------------
-
-    // size
+    /**
+     * @brief Gives how many kinds the set holds.
+     *
+     * @return the count.
+     */
     size_type size() const D_NOEXCEPT
     {
         return m_set.size();
     }
 
-    // empty
+    /**
+     * @brief Says whether the set holds no kinds.
+     *
+     * @return `true` when it is empty.
+     */
     bool empty() const D_NOEXCEPT
     {
         return m_set.empty();
     }
 
-    // clear
+    /**
+     * @brief Removes every kind.
+     */
     void clear()
     {
         m_set.clear();
@@ -328,8 +332,12 @@ public:
         return;
     }
 
-    // insert
-    //   forwards a copy of _value into the container.
+    /**
+     * @brief Inserts a copy of `_value`.
+     *
+     * @param[in] _value  the kind.
+     * @return what the container's insert returns.
+     */
     auto insert(
         const value_type& _value
     ) -> decltype(std::declval<container_type&>().insert(_value))
@@ -337,17 +345,25 @@ public:
         return m_set.insert(_value);
     }
 
-    // insert
-    //   forwards an rvalue of _value into the container.
+    /**
+     * @brief Inserts `_value`, moved in.
+     *
+     * @param[in,out] _value  the kind to move from.
+     * @return what the container's insert returns.
+     */
     auto insert(
         value_type&& _value
-    ) -> decltype(std::declval<container_type&>().insert( std::move(_value)))
+    ) -> decltype(std::declval<container_type&>().insert(std::move(_value)))
     {
         return m_set.insert(static_cast<value_type&&>(_value));
     }
 
-    // erase
-    //   forwards a key-based erase to the container.
+    /**
+     * @brief Erases the kind with key `_key`.
+     *
+     * @param[in] _key  the key.
+     * @return what the container's erase returns.
+     */
     auto erase(
         const key_type& _key
     ) -> decltype(std::declval<container_type&>().erase(_key))
@@ -355,8 +371,12 @@ public:
         return m_set.erase(_key);
     }
 
-    // find
-    //   forwards a key-based find to the container.
+    /**
+     * @brief Finds the kind with key `_key`.
+     *
+     * @param[in] _key  the key.
+     * @return an iterator to it, or end() when it is absent.
+     */
     iterator find(
         const key_type& _key
     )
@@ -364,7 +384,12 @@ public:
         return m_set.find(_key);
     }
 
-    // find (const)
+    /**
+     * @brief Finds the kind with key `_key`, read-only.
+     *
+     * @param[in] _key  the key.
+     * @return an iterator to it, or end() when it is absent.
+     */
     const_iterator find(
         const key_type& _key
     ) const
@@ -372,39 +397,97 @@ public:
         return m_set.find(_key);
     }
 
-    // contains
-    //   returns true if _key is present in the container.
-    // Uses the container's contains() when available; falls
-    // back to find() != end() otherwise.
+    /**
+     * @brief Says whether the set holds the kind with key `_key`.
+     *
+     * @param[in] _key  the key.
+     * @return `true` when it does.
+     *
+     * Calls the container's contains when it has one, and find otherwise.
+     */
     bool contains(
         const key_type& _key
     ) const
     {
-        return contains_dispatch(
-            _key,
-            typename internal::has_set_contains<container_type>::type{});
+        return m_contains(_key,
+                          typename internal::has_set_contains<
+                              container_type>::type{});
     }
 
+    // 2.2.4
+    // Iteration
 
-    // -----------------------------------------------------------------
-    //  iteration
-    // -----------------------------------------------------------------
+    /**
+     * @brief Gives an iterator to the first kind.
+     *
+     * @return the iterator.
+     */
+    iterator begin() D_NOEXCEPT
+    {
+        return m_set.begin();
+    }
 
-    iterator        begin()         D_NOEXCEPT { return m_set.begin();  }
-    const_iterator  begin()  const  D_NOEXCEPT { return m_set.begin();  }
-    iterator        end()           D_NOEXCEPT { return m_set.end();    }
-    const_iterator  end()    const  D_NOEXCEPT { return m_set.end();    }
-    const_iterator  cbegin() const  D_NOEXCEPT { return m_set.begin();  }
-    const_iterator  cend()   const  D_NOEXCEPT { return m_set.end();    }
+    /**
+     * @brief Gives an iterator to the first kind, read-only.
+     *
+     * @return the iterator.
+     */
+    const_iterator begin() const D_NOEXCEPT
+    {
+        return m_set.begin();
+    }
 
+    /**
+     * @brief Gives the iterator past the last kind.
+     *
+     * @return the iterator.
+     */
+    iterator end() D_NOEXCEPT
+    {
+        return m_set.end();
+    }
+
+    /**
+     * @brief Gives the iterator past the last kind, read-only.
+     *
+     * @return the iterator.
+     */
+    const_iterator end() const D_NOEXCEPT
+    {
+        return m_set.end();
+    }
+
+    /**
+     * @brief Gives a read-only iterator to the first kind.
+     *
+     * @return the iterator.
+     */
+    const_iterator cbegin() const D_NOEXCEPT
+    {
+        return m_set.begin();
+    }
+
+    /**
+     * @brief Gives the read-only iterator past the last kind.
+     *
+     * @return the iterator.
+     */
+    const_iterator cend() const D_NOEXCEPT
+    {
+        return m_set.end();
+    }
 
 private:
-    // -----------------------------------------------------------------
-    //  internal: contains() dispatch
-    // -----------------------------------------------------------------
+    // 2.2.5
+    // contains, by the container's means
 
-    // contains_dispatch (native contains)
-    bool contains_dispatch(
+    /**
+     * @brief contains, for a container with its own.
+     *
+     * @param[in] _key  the key.
+     * @return `true` when the container holds it.
+     */
+    bool m_contains(
         const key_type& _key,
         std::true_type
     ) const
@@ -412,8 +495,13 @@ private:
         return m_set.contains(_key);
     }
 
-    // contains_dispatch (find fallback)
-    bool contains_dispatch(
+    /**
+     * @brief contains, by find, for a container without its own.
+     *
+     * @param[in] _key  the key.
+     * @return `true` when the container holds it.
+     */
+    bool m_contains(
         const key_type& _key,
         std::false_type
     ) const
@@ -421,25 +509,32 @@ private:
         return (m_set.find(_key) != m_set.end());
     }
 
-    container_type m_set;
+    container_type m_set;  // the kinds
 };
 
 
 //==============================================================================
-// 4.  RESOLVED QUERIES (FREE FUNCTIONS)
+// 3.  RESOLVED QUERIES
 //==============================================================================
-//
-//   These resolve a DTestTypeId against a kind set.  Kinds is any
-// range of DTestKind records exposing const_iterator and begin() /
-// end() (a DTestKindSet, a std::vector<DTestKind>, etc.); lookup is
-// a linear scan by id - the discipline the retired registry used,
-// first match winning.
+//   each resolves a DTestTypeId against Kinds: any range of DTestKind records
+// with a const_iterator, begin() and end() (a DTestKindSet, a
+// std::vector<DTestKind>). Lookup is a linear scan by id, and the first match
+// wins, as the retired registry's was.
 
-// find_kind
-//   returns a pointer to the DTestKind whose id is _id within
-// _kinds, or nullptr if none is registered.
+
+// 3.1    find_kind
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Finds the kind whose id is `_id`.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return the first kind with it, or nullptr when there is none.
+ */
 template<typename Kinds>
-const DTestKind* find_kind(
+const DTestKind*
+find_kind(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
@@ -447,6 +542,7 @@ const DTestKind* find_kind(
     typename Kinds::const_iterator it  = _kinds.begin();
     typename Kinds::const_iterator end = _kinds.end();
 
+    // the first kind with the id wins
     for (; it != end; ++it)
     {
         if (it->id == _id)
@@ -458,18 +554,28 @@ const DTestKind* find_kind(
     return nullptr;
 }
 
-// rank_of
-//   returns the rank for _id.  If registered, the matched kind's
-// rank; otherwise the raw id cast to uint16_t (the fallback when no
-// kind set resolves the id).
+// 3.2    rank_of
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Gives the rank of the kind with id `_id`.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return the kind's rank; for an id the kinds lack, the id itself, as a
+ *         re_std::uint16_t.
+ */
 template<typename Kinds>
-re_std::uint16_t rank_of(
+re_std::uint16_t
+rank_of(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    const DTestKind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds,
+                                   _id);
 
+    // a listed kind gives its rank
     if (k)
     {
         return k->rank;
@@ -478,17 +584,27 @@ re_std::uint16_t rank_of(
     return static_cast<re_std::uint16_t>(_id);
 }
 
-// is_leaf
-//   returns true if _id maps to a leaf kind.  Unregistered ids
-// default to leaf.
+// 3.3    is_leaf
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether the kind with id `_id` is a leaf.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return `true` when it is a leaf, or the kinds lack the id.
+ */
 template<typename Kinds>
-bool is_leaf(
+bool
+is_leaf(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    const DTestKind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds,
+                                   _id);
 
+    // a listed kind says
     if (k)
     {
         return k->is_leaf;
@@ -497,27 +613,49 @@ bool is_leaf(
     return true;
 }
 
-// is_interior
-//   complement of is_leaf.
+// 3.4    is_interior
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether the kind with id `_id` is an interior node: the
+ *        complement of is_leaf.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return `true` when it is listed and not a leaf.
+ */
 template<typename Kinds>
-bool is_interior(
+bool
+is_interior(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    return !is_leaf(_kinds, _id);
+    return !is_leaf(_kinds,
+                    _id);
 }
 
-// name_of
-//   returns the name for _id, or nullptr if unregistered.
+// 3.5    name_of
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Gives the name of the kind with id `_id`.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return its name, or nullptr when the kinds lack the id.
+ */
 template<typename Kinds>
-const char* name_of(
+const char*
+name_of(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    const DTestKind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds,
+                                   _id);
 
+    // a listed kind gives its name
     if (k)
     {
         return k->name;
@@ -526,17 +664,28 @@ const char* name_of(
     return nullptr;
 }
 
-// default_options
-//   returns the default options pointer for _id, or nullptr if
-// unregistered or the kind has no defaults.
+// 3.6    default_options
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Gives the default options of the kind with id `_id`.
+ *
+ * @param[in] _kinds  the kinds.
+ * @param[in] _id     the id.
+ * @return its options, or nullptr when the kinds lack the id or the kind has
+ *         none.
+ */
 template<typename Kinds>
-const DTestOptionSet* default_options(
+const DTestOptionSet*
+default_options(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    const DTestKind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds,
+                                   _id);
 
+    // a listed kind gives its options
     if (k)
     {
         return k->default_options;
@@ -545,35 +694,54 @@ const DTestOptionSet* default_options(
     return nullptr;
 }
 
-// can_be_child_of
-//   returns true if an object of kind _child_id may be inserted as a
-// child of an object of kind _parent_id.  The rule is rank
-// monotonicity: child rank <= parent rank, both resolved through the
-// kind set (unmatched ids fall back to the raw id as rank).
+// 3.7    can_be_child_of
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Says whether a node of kind `_child_id` may be a child of one of
+ *        kind `_parent_id`.
+ *
+ * @param[in] _kinds      the kinds.
+ * @param[in] _child_id   the child's id.
+ * @param[in] _parent_id  the parent's id.
+ * @return `true` when the child's rank is at most the parent's.
+ *
+ * Both ranks resolve through the kinds, so an unlisted id is its own rank.
+ */
 template<typename Kinds>
-bool can_be_child_of(
+bool
+can_be_child_of(
     const Kinds& _kinds,
     DTestTypeId  _child_id,
     DTestTypeId  _parent_id
 )
 {
-    return (rank_of(_kinds, _child_id) <= rank_of(_kinds, _parent_id));
+    const re_std::uint16_t child_rank  = rank_of(_kinds,
+                                                 _child_id);
+    const re_std::uint16_t parent_rank = rank_of(_kinds,
+                                                 _parent_id);
+
+    return (child_rank <= parent_rank);
 }
 
 
 //==============================================================================
-// 5.  STRUCTURAL DETECTION
+// 4.  STRUCTURAL DETECTION
 //==============================================================================
 
+
+// 4.1    is_test_kind_set
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // is_test_kind_set_instantiation
-    //   trait: detects whether a type is an instantiation of
-    // the DTestKindSet class template.
+    //   trait: true when Type is an instantiation of DTestKindSet.
     template<typename Type>
     struct is_test_kind_set_instantiation : std::false_type
     {};
 
+    // is_test_kind_set_instantiation specialization (a DTestKindSet)
+    //   trait: true for DTestKindSet<SetContainer>.
     template<typename SetContainer>
     struct is_test_kind_set_instantiation<DTestKindSet<SetContainer>>
         : std::true_type
@@ -582,23 +750,25 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_test_kind_set
-//   trait: true if Type is an instantiation of DTestKindSet.
+//   trait: true when Type, cv and reference qualifiers aside, is an
+// instantiation of DTestKindSet.
 template<typename Type>
 struct is_test_kind_set
     : internal::is_test_kind_set_instantiation<clean_t<Type>>
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
+    // is_test_kind_set_v
+    //   value: is_test_kind_set's value, as a variable template.
     template<typename Type>
     constexpr bool is_test_kind_set_v =
         is_test_kind_set<Type>::value;
-#endif
+#endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_KIND_HPP

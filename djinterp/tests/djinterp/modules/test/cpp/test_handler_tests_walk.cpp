@@ -6,7 +6,7 @@
 * tallies - it evaluates nothing.  Leaf nodes (type_id <= 1) produce a
 * test_start / status-event / test_end triple and increment a counter; interior
 * nodes (type_id >= 2) produce a module_start / module_end pair and are not
-* tallied; pending (and any out-of-range status code, via to_test_status'
+* tallied; pending (and any out-of-range status code, via m_to_test_status'
 * default) fires no status event; and run() brackets the whole walk with
 * DOnSessionStart / DOnSessionEnd (the latter carrying the pass/fail counts),
 * resetting the counters up front.  The DLifecycleRecorder witnesses which
@@ -28,7 +28,7 @@ NS_TESTING
 
 // tests_walk_leaf_status_counters
 //   one leaf per status tallies each counter and the running total (covers
-// to_test_status and increment_for across all five statuses).
+// m_to_test_status and m_increment_for across all five statuses).
 bool tests_walk_leaf_status_counters()
 {
     bool ok = true;
@@ -190,7 +190,7 @@ bool tests_walk_leaf_vs_interior_boundary()
 }
 
 // tests_walk_to_test_status_default
-//   an out-of-range status code falls through to_test_status' default and is
+//   an out-of-range status code falls through m_to_test_status' default and is
 // treated as pending (no status event, pending counter bumped).
 bool tests_walk_to_test_status_default()
 {

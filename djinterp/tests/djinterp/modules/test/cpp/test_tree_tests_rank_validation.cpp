@@ -58,7 +58,7 @@ tests_tree_rank_disabled_accepts_any_child
   Verifies that with validation off, append_child accepts a child regardless
   of rank (the rank dispatch returns true unconditionally).
   Tests the following:
-  - rank_admits_dispatch(..., std::false_type) path
+  - m_rank_admits_dispatch(..., std::false_type) path
   - a far higher-ranked child is admitted
 */
 bool tests_tree_rank_disabled_accepts_any_child()

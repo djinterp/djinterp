@@ -25,7 +25,7 @@
 *
 * VERDICT DECISION LOGIC
 * ----------------------
-*   current_verdict() is private; it is reached through the non-idle
+*   m_current_verdict() is private; it is reached through the non-idle
 * early-return of run(handler), which returns the verdict computed from the
 * session's current counters without walking.  The verdict tests drive each
 * branch by setting counters directly and then calling run() on a
@@ -216,7 +216,7 @@ bool tests_session_run_handler_and_tree_not_idle_no_move();
 
 
 // ---------------------------------------------------------------------------
-//  V.  verdict decision logic (current_verdict via non-idle early return)
+//  V.  verdict decision logic (m_current_verdict via non-idle early return)
 //      (test_session_tests_verdict.cpp)
 // ---------------------------------------------------------------------------
 

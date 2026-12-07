@@ -1,66 +1,63 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                             test_tree.hpp
 *
-*   The default, general-use test container.  DTestTree is one concrete
-* implementation of the test_container contract (test_container.hpp);
-* using it is not compulsory - any user container meeting the minimum
-* contract is acceptable - but it is the framework reference and is
-* tuned to suit the common case.
+* DTestTree, the framework's default test container.
+*   DTestTree is one implementation of the test container contract
+* (test_container.hpp). Using it is not compulsory, as any container meeting
+* the least rung of the contract will do, but it is the framework's reference
+* and is tuned for the common case.
 *
-* SHAPE
-* -----
-*   DTestTree pairs a set of test kinds with a forest of root
-*   test_objects:
-*       DTestTree = { kinds ; <forest of root test_objects> }
-*   The forest is a single backing tree (default nary_tree<Element>)
-* whose root node is the implied conjunctive root of the formal model:
-* the sequential test roots (the queue) are its immediate children, and
-* the whole run succeeds iff every root succeeds.  The conjunctive root
-* is created on first use and is an ordinary node in the walk; the owning
-* handler derives its status from its children during evaluation.
+*   Its shape. DTestTree pairs a set of test kinds with a forest of root test
+* objects: { kinds ; the forest }. The forest is one backing tree
+* (nary_tree<Element> by default) whose root node is the formal model's
+* implied conjunctive root: the test roots in sequence (the queue) are its
+* children, and the run succeeds when every root does. The conjunctive root
+* is made on first use and is an ordinary node in the walk; the owning
+* handler derives its status from its children as it evaluates.
 *
-* KINDS AND RANK
-* --------------
-*   The kinds are stored as any range of DTestKind records (default
-* std::vector<DTestKind>; a DTestKindSet<C> works equally, since the
-* resolved-query free functions in test_kind.hpp accept either).  They
-* are metadata held alongside the tree, never nodes in it.  Insertion is
-* routed through those queries: append_child rejects a child under a
-* registered leaf parent, and otherwise enforces rank monotonicity via
-* can_be_child_of(kinds, child, parent).  Top-level roots (add_root) are
-* unconstrained - the conjunctive root admits any sequence.  The
-* ValidateRank flag compiles the checks out entirely when false.
+*   Kinds and rank. The kinds are any range of DTestKind records
+* (std::vector<DTestKind> by default; a DTestKindSet<C> works as well, as
+* test_kind.hpp's queries take either). They are metadata held beside the
+* tree, never nodes in it. Insertion goes through those queries: append_child
+* refuses a child under a parent whose kind is a leaf, and otherwise keeps
+* rank monotonic with can_be_child_of(kinds, child, parent). Top-level roots
+* (add_root) are free, as the conjunctive root takes any sequence. ValidateRank
+* set false compiles the checks out.
 *
-* RUN SURFACE
-* -----------
-*   A sequential counting surface (count_passed / count_failed /
-* count_skipped / count_pending, all_passed, any_failed) aggregates node
-* status across the forest.  DTestObject carries no rank or identity of
-* its own - the kind set supplies rank/leaf classification, and the
-* handler supplies address and depth during the walk.
+*   The run surface. Counts by status (count_passed, count_failed,
+* count_skipped, count_pending, all_passed, any_failed) sum node status over
+* the forest. A DTestObject has no rank or identity of its own: the kind set
+* gives rank and whether a node is a leaf, and the handler gives address and
+* depth during the walk.
 *
-* DESIGN
-* ------
-*   DTestTree delegates all storage to its backing forest, adding the
-* kind metadata, the rank-checked build surface, and the run surface on
-* top.  It is templated so callers may vary the element type, the forest
-* storage, and the kind container, with sensible defaults.
+*   DTestTree hands all storage to its backing forest and adds the kinds, the
+* rank-checked build surface and the run surface on top. It is a template so
+* a caller may vary the element, the forest and the kind container, each with
+* a default; test_defaults.hpp has the aliases for the common combinations,
+* once DBasicTest and the framework's default kinds are there.
 *
-*   This module supersedes the old DTestTree overlay and folds in the
-* detection that previously lived in the retired test_tree_traits.hpp /
-* test_tree_concepts.hpp: only is_test_tree (recogniser for this class
-* template) remains, restated here as a trait and a C++20 concept.
+*   It replaces the old DTestTree overlay, and folds in the detection the
+* retired test_tree_traits.hpp and test_tree_concepts.hpp did: only
+* is_test_tree, which recognizes this template, is left, as a trait and a
+* C++20 concept.
 *
-* PORTABILITY
-* -----------
-*   C++11 minimum.  `_v` companions on C++14+.  Concepts on C++20.
+*   C++17 or later, as nary_tree.hpp, which this header reaches, is; below it
+* this header is empty. The `_v` companions are from C++14 and the concept
+* from C++20.
 *
 * HOW TO USE
 * ----------
-*   Seed a tree with a kind set, then append nodes; append_child refuses a node
-* whose rank does not fit under its parent:
-*
 *     DTestTree<DBasicTest> tree(default_test_kinds());
+*
+*     auto* root = tree.add_root(make_test(0,
+*                                          true));
+*
+*     tree.append_child(root,
+*                       make_test(1,
+*                                 true));
+*
+*   Seed a tree with a kind set, then append nodes; append_child refuses a
+* node whose rank does not fit under its parent.
 *
 * OPTIONS
 * -------
@@ -74,37 +71,30 @@
 * path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  TEST TREE
+1.  THE TEST TREE
+    -------------
+    1.  DTestTree
+2.  DETECTION
     ---------
-2.  TEST-TREE DETECTION
-    -------------------
-3.  CONVENIENCE ALIASES
-    -------------------
+    1.  is_test_tree
+    2.  test_tree_type
 */
 
 #ifndef DJINTERP_TEST_TREE_HPP
 #define DJINTERP_TEST_TREE_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but
-// core/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17
-// (lowered from C++20 by round 3's lane 2). The owner's ruling: compile at
-// every level first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but
+// cpp/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17. Every
+// level compiles first; a port down waits until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
-// djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
-                               // floor
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // std
 #include <cstddef>      // std::size_t
@@ -112,13 +102,13 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"    // framework root
-#include "../../../cpp/meta/type_utility.hpp" // clean_t
-#include "../../../cpp/meta/type_traits.hpp" // unused here
-#include "../../../cpp/container/tree/nary/nary_tree.hpp" // nary_tree, append_child
-#include "./test_common.hpp"            // DTestStatus, skipped, error
-#include "./test_kind.hpp"              // DTestKind, find_kind, is_leaf
-#include "./test_container.hpp"         // unused here
+#include "../../../cpp/djinterp.hpp"                       // framework root
+#include "../../../cpp/meta/type_utility.hpp"              // clean_t
+#include "../../../cpp/meta/type_traits.hpp"               // unused here
+#include "../../../cpp/container/tree/nary/nary_tree.hpp"  // nary_tree
+#include "./test_common.hpp"                               // DTestStatus
+#include "./test_kind.hpp"                                 // find_kind
+#include "./test_container.hpp"                            // unused here
 
 
 NS_DJINTERP
@@ -126,100 +116,102 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  TEST TREE
+// 1.  THE TEST TREE
 //==============================================================================
 
+
+// 1.1    DTestTree
+//------------------------------------------------------------------------------
 // DTestTree
-//   class: the default, general-use test_container.  Pairs a set of
-// test kinds with a forest of root test_objects held in a backing tree
-// whose root node is the implied conjunctive root.  Delegates storage
-// to the backing, adding kind metadata, a rank-checked build surface,
-// and a run / counting surface.
+//   class: the default test container: a set of test kinds and a forest of
+// root test objects, held in a backing tree whose root node is the implied
+// conjunctive root. Storage is the backing's; the tree adds the kinds, a
+// rank-checked build surface, and a surface for running and counting.
 //
-// Template parameters:
-//   Element:       the test object element type (must satisfy the test
-//                   object protocol, is_test_evaluable).
-//   Underlying:    the forest backing.  Must expose root(), size(),
-//                   append_child(node_type*, value_type), and begin()/
-//                   end().  Default: nary_tree<Element>.
-//   KindContainer: storage for the test kinds - any range of DTestKind
-//                   records (a DTestKindSet<C> also qualifies).
-//                   Default: std::vector<DTestKind>.
-//   ValidateRank:  compile-time flag.  When true (default), append_child
-//                   enforces the leaf / rank rules; when false they are
-//                   compiled out.
+//   Element is the test object (it must keep the test object protocol,
+// is_test_evaluable). Underlying is the forest's backing, with root(),
+// size(), append_child(node_type*, value_type), begin() and end()
+// (nary_tree<Element> by default). KindContainer holds the kinds: any range
+// of DTestKind records, a DTestKindSet<C> among them (std::vector<DTestKind>
+// by default). ValidateRank, `true` by default, has append_child keep the
+// leaf and rank rules; `false` compiles them out.
 //
-// Usage:
-//   DTestTree<DBasicTest> t;                 // default-backed
-//   auto* r = t.add_root(make_test(0, true));
-//   t.append_child(r, make_test(1, true));   // rank-checked
-//   bool ok = t.all_passed();
+//     DTestTree<DBasicTest> tree;
+//
+//     auto* root = tree.add_root(make_test(0,
+//                                          true));
+//
+//     tree.append_child(root,
+//                       make_test(1,
+//                                 true));
+//
+//     const bool ok = tree.all_passed();
 template<typename Element,
-         typename Underlying     = ::djinterp::nary_tree<Element>,
+         typename Underlying    = ::djinterp::nary_tree<Element>,
          typename KindContainer = ::std::vector<DTestKind>,
-         bool     ValidateRank   = true>
+         bool     ValidateRank  = true>
 class DTestTree
 {
-    static_assert(
-        is_test_evaluable<Element>::value,
-        "`Element` must satisfy the test object protocol "
-        "(is_test_evaluable).");
+    static_assert(is_test_evaluable<Element>::value,
+                  "`Element` must satisfy the test object protocol "
+                  "(is_test_evaluable).");
 
-    static_assert(
-        has_root_method<Underlying>::value,
-        "`Underlying` must expose root() (forest backing).");
+    static_assert(has_root_method<Underlying>::value,
+                  "`Underlying` must expose root() (forest backing).");
 
-    static_assert(
-        has_size_accessor<Underlying>::value,
-        "`Underlying` must expose size() (forest backing).");
+    static_assert(has_size_accessor<Underlying>::value,
+                  "`Underlying` must expose size() (forest backing).");
 
-    static_assert(
-        has_append_child_method<Underlying>::value,
-        "`Underlying` must expose append_child(node_type*, "
-        "value_type) (forest backing).");
+    static_assert(has_append_child_method<Underlying>::value,
+                  "`Underlying` must expose append_child(node_type*, "
+                  "value_type) (forest backing).");
 
-    static_assert(
-        has_begin_end<Underlying>::value,
-        "`Underlying` must expose begin()/end() for the run / "
-        "counting surface.");
+    static_assert(has_begin_end<Underlying>::value,
+                  "`Underlying` must expose begin()/end() for the run / "
+                  "counting surface.");
 
 public:
-    // -----------------------------------------------------------------
-    //  type aliases
-    // -----------------------------------------------------------------
     using value_type                = Element;
     using underlying_container_type = Underlying;
     using kind_container_type       = KindContainer;
     using node_type                 = typename Underlying::node_type;
     using size_type                 = std::size_t;
 
-    // compile-time rank-validation flag
+    // whether append_child checks rank, fixed at compile time
     static constexpr bool validate_rank = ValidateRank;
 
+    // 1.1.1
+    // Construction
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
-    // DTestTree
-    //   constructor: default.  Empty kind set, empty forest (the
-    // conjunctive root is created on first add_root).
+    /**
+     * @brief Makes an empty tree with no kinds; the conjunctive root is made
+     *        on the first add_root.
+     */
     DTestTree()
         : m_kinds(),
           m_forest()
     {}
 
-    // DTestTree
-    //   constructor: from a kind container (move).
-    explicit DTestTree(
+    /**
+     * @brief Makes an empty tree with the kinds `_kinds`.
+     *
+     * @param[in] _kinds  the kinds; moved in.
+     */
+    explicit
+    DTestTree(
         kind_container_type _kinds
     )
         : m_kinds(static_cast<kind_container_type&&>(_kinds)),
           m_forest()
     {}
 
-    // DTestTree
-    //   constructor: from a kind container and a pre-built forest (move).
+    /**
+     * @brief Makes a tree with the kinds `_kinds` over a forest already
+     *        built.
+     *
+     * @param[in] _kinds   the kinds; moved in.
+     * @param[in] _forest  the forest; moved in.
+     */
     DTestTree(
         kind_container_type       _kinds,
         underlying_container_type _forest
@@ -228,193 +220,232 @@ public:
           m_forest(static_cast<underlying_container_type&&>(_forest))
     {}
 
+    // 1.1.2
+    // The kinds and the forest
 
-    // -----------------------------------------------------------------
-    //  kind access
-    // -----------------------------------------------------------------
-
-    // kinds
-    //   returns a mutable reference to the kind container.
-    kind_container_type&
-    kinds() D_NOEXCEPT
+    /**
+     * @brief Gives the kinds.
+     *
+     * @return the kind container.
+     */
+    kind_container_type& kinds() D_NOEXCEPT
     {
         return m_kinds;
     }
 
-    // kinds (const)
-    const kind_container_type&
-    kinds() const D_NOEXCEPT
+    /**
+     * @brief Gives the kinds, read-only.
+     *
+     * @return the kind container.
+     */
+    const kind_container_type& kinds() const D_NOEXCEPT
     {
         return m_kinds;
     }
 
-
-    // -----------------------------------------------------------------
-    //  underlying access
-    // -----------------------------------------------------------------
-
-    // underlying
-    //   returns a mutable reference to the backing forest.
-    underlying_container_type&
-    underlying() D_NOEXCEPT
+    /**
+     * @brief Gives the backing forest.
+     *
+     * @return the forest.
+     */
+    underlying_container_type& underlying() D_NOEXCEPT
     {
         return m_forest;
     }
 
-    // underlying (const)
-    const underlying_container_type&
-    underlying() const D_NOEXCEPT
+    /**
+     * @brief Gives the backing forest, read-only.
+     *
+     * @return the forest.
+     */
+    const underlying_container_type& underlying() const D_NOEXCEPT
     {
         return m_forest;
     }
 
+    // 1.1.3
+    // Size, the walk and the root
+    //   the trailing return types deduce from Underlying, which is in scope
+    // here, where members declared lower in the class are not yet seen.
 
-    // -----------------------------------------------------------------
-    //  forwarded capacity
-    // -----------------------------------------------------------------
-
-    // size
-    size_type
-    size() const D_NOEXCEPT
+    /**
+     * @brief Gives how many nodes the forest holds.
+     *
+     * @return the count, the conjunctive root among them.
+     */
+    size_type size() const D_NOEXCEPT
     {
         return m_forest.size();
     }
 
-    // empty
-    bool
-    empty() const D_NOEXCEPT
+    /**
+     * @brief Says whether the forest holds no nodes.
+     *
+     * @return `true` when it is empty.
+     */
+    bool empty() const D_NOEXCEPT
     {
         return (m_forest.size() == 0);
     }
 
-
-    // -----------------------------------------------------------------
-    //  forwarded iteration (sequential walk of the forest)
-    // -----------------------------------------------------------------
-    //   Trailing return types deduce from `Underlying`, which is in
-    // scope here, since members declared lower in the class are not yet
-    // visible in the trailing-return context.
-
-    auto
-    begin() -> decltype(std::declval<Underlying&>().begin())
+    /**
+     * @brief Gives an iterator to the forest's first node, in walk order.
+     *
+     * @return the iterator.
+     */
+    auto begin() -> decltype(std::declval<Underlying&>().begin())
     {
         return m_forest.begin();
     }
 
-    auto
-    end() -> decltype(std::declval<Underlying&>().end())
+    /**
+     * @brief Gives the iterator past the forest's last node.
+     *
+     * @return the iterator.
+     */
+    auto end() -> decltype(std::declval<Underlying&>().end())
     {
         return m_forest.end();
     }
 
-    auto
-    begin() const -> decltype(std::declval<const Underlying&>().begin())
+    /**
+     * @brief Gives a read-only iterator to the forest's first node.
+     *
+     * @return the iterator.
+     */
+    auto begin() const -> decltype(std::declval<const Underlying&>().begin())
     {
         return m_forest.begin();
     }
 
-    auto
-    end() const -> decltype(std::declval<const Underlying&>().end())
+    /**
+     * @brief Gives the read-only iterator past the forest's last node.
+     *
+     * @return the iterator.
+     */
+    auto end() const -> decltype(std::declval<const Underlying&>().end())
     {
         return m_forest.end();
     }
 
-
-    // -----------------------------------------------------------------
-    //  forwarded root (the implied conjunctive root)
-    // -----------------------------------------------------------------
-
-    auto
-    root() -> decltype(std::declval<Underlying&>().root())
+    /**
+     * @brief Gives the implied conjunctive root.
+     *
+     * @return the root, or what the backing gives for none before the first
+     *         add_root.
+     */
+    auto root() -> decltype(std::declval<Underlying&>().root())
     {
         return m_forest.root();
     }
 
-    auto
-    root() const -> decltype(std::declval<const Underlying&>().root())
+    /**
+     * @brief Gives the implied conjunctive root, read-only.
+     *
+     * @return the root, or what the backing gives for none before the first
+     *         add_root.
+     */
+    auto root() const -> decltype(std::declval<const Underlying&>().root())
     {
         return m_forest.root();
     }
 
-
-    // -----------------------------------------------------------------
-    //  forwarded clear
-    // -----------------------------------------------------------------
-
-    void
-    clear()
+    /**
+     * @brief Empties the forest; the kinds stay.
+     */
+    void clear()
     {
         m_forest.clear();
 
         return;
     }
 
+    // 1.1.4
+    // Building, rank-checked
 
-    // -----------------------------------------------------------------
-    //  rank-checked build surface
-    // -----------------------------------------------------------------
-
-    // add_root
-    //   appends _child as a new top-level test root - a child of the
-    // implied conjunctive root.  Top-level roots are unconstrained (the
-    // conjunctive root admits any sequence), so this is NOT rank-checked.
-    // Creates the conjunctive root on first use.  Returns the new node.
-    node_type*
-    add_root(
+    /**
+     * @brief Adds `_child` as a new top-level test root: a child of the
+     *        implied conjunctive root.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _child  the root; copied in.
+     * @return the new node.
+     * @post The conjunctive root exists.
+     *
+     * Not rank-checked: the conjunctive root takes any sequence of roots. The
+     * first call makes the conjunctive root.
+     */
+    node_type* add_root(
         value_type _child
     )
     {
-        node_type* conjunctive = ensure_conjunctive_root();
+        node_type* conjunctive = m_ensure_conjunctive_root();
 
-        return m_forest.append_child(conjunctive, _child);
+        return m_forest.append_child(conjunctive,
+                                     _child);
     }
 
-    // append_child
-    //   appends _child under _parent within a tree, enforcing the
-    // structural rules through the kind set: a registered leaf parent
-    // admits no children, and otherwise the child's resolved rank must
-    // not exceed the parent's (can_be_child_of).  Returns nullptr if
-    // _parent is null or the insertion is rejected.  When ValidateRank
-    // is false the checks are compiled out.
-    node_type*
-    append_child(
+    /**
+     * @brief Adds `_child` under `_parent`, keeping the kinds' rules.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _parent  the parent; may be null.
+     * @param[in] _child   the child; copied in.
+     * @return the new node, or nullptr when `_parent` is null or the rules
+     *         refuse the child.
+     *
+     * A parent whose kind is a leaf takes no children; otherwise the child's
+     * rank must be at most the parent's (can_be_child_of). With ValidateRank
+     * `false` the checks are compiled out.
+     */
+    node_type* append_child(
         node_type* _parent,
         value_type _child
     )
     {
+        // no parent to add under
         if (_parent == nullptr)
         {
             return nullptr;
         }
 
-        if (!rank_admits(_parent->data(), _child))
+        // the kinds refuse it
+        if (!m_rank_admits(_parent->data(),
+                           _child))
         {
             return nullptr;
         }
 
-        return m_forest.append_child(_parent, _child);
+        return m_forest.append_child(_parent,
+                                     _child);
     }
 
+    // 1.1.5
+    // Running and counting
 
-    // -----------------------------------------------------------------
-    //  run / counting surface
-    // -----------------------------------------------------------------
-
-    // count_by_status
-    //   walks the forest and counts elements whose status() matches
-    // _status (compared numerically, so any status representation works).
+    /**
+     * @brief Counts the forest's nodes whose status is `_status`.
+     *
+     * @param[in] _status  the status, of any type that converts to int.
+     * @return the count.
+     *
+     * Statuses compare as numbers, so any representation of them works.
+     */
     template<typename StatusType>
-    size_type
-    count_by_status(
+    size_type count_by_status(
         StatusType _status
     ) const
     {
         size_type count = 0;
 
+        // every node in the forest, in walk order
         for (auto it = m_forest.begin();
              it != m_forest.end();
              ++it)
         {
+            // a node whose status matches, compared as numbers
             if (static_cast<int>(it->status()) ==
                 static_cast<int>(_status))
             {
@@ -425,65 +456,84 @@ public:
         return count;
     }
 
-    // count_passed
-    size_type
-    count_passed() const
+    /**
+     * @brief Counts the nodes that passed.
+     *
+     * @return the count.
+     */
+    size_type count_passed() const
     {
         return count_by_status(DTestStatus::passed);
     }
 
-    // count_failed
-    size_type
-    count_failed() const
+    /**
+     * @brief Counts the nodes that failed.
+     *
+     * @return the count.
+     */
+    size_type count_failed() const
     {
         return count_by_status(DTestStatus::failed);
     }
 
-    // count_skipped
-    size_type
-    count_skipped() const
+    /**
+     * @brief Counts the nodes skipped.
+     *
+     * @return the count.
+     */
+    size_type count_skipped() const
     {
         return count_by_status(DTestStatus::skipped);
     }
 
-    // count_pending
-    size_type
-    count_pending() const
+    /**
+     * @brief Counts the nodes still pending.
+     *
+     * @return the count.
+     */
+    size_type count_pending() const
     {
         return count_by_status(DTestStatus::pending);
     }
 
-    // all_passed
-    //   true iff no node is failed, pending, or error.
-    bool
-    all_passed() const
+    /**
+     * @brief Says whether every node passed or was skipped.
+     *
+     * @return `true` when no node failed, is pending, or is in error.
+     */
+    bool all_passed() const
     {
         return ( (count_by_status(DTestStatus::failed)  == 0) &&
                  (count_by_status(DTestStatus::pending) == 0) &&
                  (count_by_status(DTestStatus::error)   == 0) );
     }
 
-    // any_failed
-    //   true iff at least one node is failed or error.
-    bool
-    any_failed() const
+    /**
+     * @brief Says whether any node failed.
+     *
+     * @return `true` when at least one node failed or is in error.
+     */
+    bool any_failed() const
     {
         return ( (count_by_status(DTestStatus::failed) > 0) ||
                  (count_by_status(DTestStatus::error)  > 0) );
     }
 
-
 private:
-    // -----------------------------------------------------------------
-    //  internal: conjunctive root
-    // -----------------------------------------------------------------
+    // 1.1.6
+    // The conjunctive root
 
-    // ensure_conjunctive_root
-    //   creates the implied conjunctive root (a default-constructed
-    // element) if the forest is empty, then returns it.
-    node_type*
-    ensure_conjunctive_root()
+    /**
+     * @brief Gives the implied conjunctive root, making it (a default element)
+     *        when the forest is empty.
+     *
+     * @warning Allocates on the first call.
+     *
+     * @return the root.
+     */
+    node_type* m_ensure_conjunctive_root()
     {
+        // the first root makes the conjunctive root
         if (m_forest.root() == nullptr)
         {
             m_forest.emplace_root(value_type());
@@ -492,53 +542,63 @@ private:
         return m_forest.root();
     }
 
+    // 1.1.7
+    // Rank and leaf admission
 
-    // -----------------------------------------------------------------
-    //  internal: rank / leaf admission (dispatch on ValidateRank)
-    // -----------------------------------------------------------------
-
-    // rank_admits
-    //   true iff _child may be attached under _parent.
-    bool
-    rank_admits(
+    /**
+     * @brief Says whether `_child` may go under `_parent`.
+     *
+     * @param[in] _parent  the parent's element.
+     * @param[in] _child   the child's element.
+     * @return `true` when it may; always, with ValidateRank `false`.
+     */
+    bool m_rank_admits(
         const value_type& _parent,
         const value_type& _child
     ) const
     {
-        return rank_admits_dispatch(
+        return m_rank_admits_dispatch(
             _parent,
             _child,
             std::integral_constant<bool, ValidateRank>{});
     }
 
-    // rank_admits_dispatch (validation enabled)
-    bool
-    rank_admits_dispatch(
+    /**
+     * @brief m_rank_admits, with the checks on.
+     *
+     * @param[in] _parent  the parent's element.
+     * @param[in] _child   the child's element.
+     * @return `false` when the parent's kind is a leaf; otherwise whether the
+     *         child's rank is at most the parent's.
+     */
+    bool m_rank_admits_dispatch(
         const value_type& _parent,
         const value_type& _child,
         std::true_type
     ) const
     {
-        const DTestKind* parent_kind =
-            find_kind(m_kinds, _parent.type_id());
+        const DTestKind* parent_kind = find_kind(m_kinds,
+                                                 _parent.type_id());
 
-        // a registered leaf parent admits no children
+        // a parent whose kind is a leaf takes no children
         if ( (parent_kind != nullptr) &&
              (parent_kind->is_leaf) )
         {
             return false;
         }
 
-        // otherwise enforce rank monotonicity
-        return can_be_child_of(
-            m_kinds,
-            _child.type_id(),
-            _parent.type_id());
+        // otherwise rank must not rise
+        return can_be_child_of(m_kinds,
+                               _child.type_id(),
+                               _parent.type_id());
     }
 
-    // rank_admits_dispatch (validation disabled)
-    bool
-    rank_admits_dispatch(
+    /**
+     * @brief m_rank_admits, with the checks compiled out.
+     *
+     * @return `true`.
+     */
+    bool m_rank_admits_dispatch(
         const value_type&,
         const value_type&,
         std::false_type
@@ -547,29 +607,32 @@ private:
         return true;
     }
 
-
-    kind_container_type       m_kinds;
-    underlying_container_type m_forest;
+    kind_container_type       m_kinds;   // the kinds, beside the tree
+    underlying_container_type m_forest;  // the forest, under one root
 };
 
 
 //==============================================================================
-// 2.  TEST-TREE DETECTION
+// 2.  DETECTION
 //==============================================================================
 
+
+// 2.1    is_test_tree
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // is_test_tree_instantiation
-    //   trait: detects whether a type is an instantiation of the
-    // DTestTree class template.
+    //   trait: true when Type is an instantiation of DTestTree.
     template<typename Type>
     struct is_test_tree_instantiation : std::false_type
     {};
 
-    template<typename    Element,
-             typename    Underlying,
-             typename    KindContainer,
-             bool        ValidateRank>
+    // is_test_tree_instantiation specialization (a DTestTree)
+    //   trait: true for any DTestTree.
+    template<typename Element,
+             typename Underlying,
+             typename KindContainer,
+             bool     ValidateRank>
     struct is_test_tree_instantiation<
         DTestTree<Element, Underlying, KindContainer, ValidateRank>>
         : std::true_type
@@ -578,41 +641,31 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_test_tree
-//   trait: true iff Type is an instantiation of DTestTree.
+//   trait: true when Type, cv and reference qualifiers aside, is an
+// instantiation of DTestTree.
 template<typename Type>
 struct is_test_tree
     : internal::is_test_tree_instantiation<clean_t<Type>>
 {};
 
+// is_test_tree_v
+//   value: is_test_tree's value, as a variable template, from C++14.
 D_TYPE_TRAIT_VALUE_BOOL(is_test_tree)
 
-
+// 2.2    test_tree_type
+//------------------------------------------------------------------------------
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-// test_tree_type
-//   concept: the type is an instantiation of DTestTree; mirrors
-// is_test_tree.
-template<typename Type>
-concept test_tree_type =
-    is_test_tree<clean_t<Type>>::value;
-
+    // test_tree_type
+    //   concept: an instantiation of DTestTree, as is_test_tree.
+    template<typename Type>
+    concept test_tree_type =
+        is_test_tree<clean_t<Type>>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-
-//==============================================================================
-// 3.  CONVENIENCE ALIASES
-//==============================================================================
-
-// Convenience aliases for concrete element / backing / kind-container
-// combinations are defined in test_defaults.hpp, once DBasicTest and the
-// framework's default kind set are available.
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_TREE_HPP

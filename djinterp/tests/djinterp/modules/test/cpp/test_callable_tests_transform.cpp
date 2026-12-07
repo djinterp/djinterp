@@ -8,7 +8,7 @@
 * the row's current thunk (a mapper that calls its argument twice doubles a
 * counter); that transform is guarded by has(), so an unbound / sentinel id, or
 * an empty row, leaves the mapper uncalled - the pointed contrast with
-* compose_with, which binds onto an empty row; and that a mapper returning an
+* m_compose_with, which binds onto an empty row; and that a mapper returning an
 * empty thunk disables the row (has() goes false, invoke reads false) while the
 * row itself remains counted.
 *
@@ -129,7 +129,7 @@ bool tests_transform_unbound_is_noop()
 
 // tests_transform_empty_row_is_noop
 //   an empty row fails has(), so transform is a no-op there - it does NOT bind
-// the mapper's output (the deliberate contrast with compose_with, which does
+// the mapper's output (the deliberate contrast with m_compose_with, which does
 // bind onto an empty row).
 bool tests_transform_empty_row_is_noop()
 {

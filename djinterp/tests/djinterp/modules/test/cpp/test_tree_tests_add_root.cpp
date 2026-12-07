@@ -69,7 +69,7 @@ bool tests_tree_add_root_returns_child_node()
 tests_tree_add_root_multiple_roots
   Verifies many roots all attach beneath the single conjunctive root.
   Tests the following:
-  - ensure_conjunctive_root is created once, reused thereafter
+  - m_ensure_conjunctive_root is created once, reused thereafter
   - size() == roots + 1
   - the run surface sees every root child plus the pending conjunctive root
 */

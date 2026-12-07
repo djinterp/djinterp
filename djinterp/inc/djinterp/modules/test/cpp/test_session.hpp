@@ -1,79 +1,55 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_session.hpp
 *
-*   Test session: the top-level runtime context for executing tests.
-* A session owns a test tree, maintains quasi-global options,
-* records statistical counters (pass/fail/skip/pending/error),
-* and provides pause/resume lifecycle control.
+* The test session: the top-level run-time context for running tests.
+*   A session owns a test tree, keeps options for the whole run, counts the
+* tests by status (passed, failed, skipped, pending and in error), and can be
+* paused and resumed.
 *
-* CURRENT SCOPE
-* -------------
-*   The session ties together the framework's execution
-* primitives: it owns a tree, drives a handler, manages timer
-* and counter state, and exposes the verdict at the end.  The
-* run(DTestHandler&) overload below is the main entry point.
-*   The following capabilities are still stubbed for future
-* implementation:
-*   - save/load (serialization to/from binary or text)
-*   - parallel execution dispatch
-*   - reporter/formatter attachment beyond the handler's
-*     own listener bundle
+*   What it does now. The session ties the framework's running parts
+* together: it owns a tree, drives a handler, keeps a timer and counters, and
+* gives the verdict at the end; run(DTestHandler&) is its main entry. Still
+* stubs: saving and loading (to binary or text), dispatching in parallel, and
+* attaching reporters beyond the handler's own listeners.
 *
-* SUITE COMPOSITION (REMOVED)
-* ---------------------------
-*   The previous compose / compose_and_run free functions grafted
-* several independent module subtrees under one fresh root via the
-* tree-level combine_subtrees() factory.  The refactored
-* test_tree.hpp no longer ships that factory (its overlay/graft
-* surface was dropped), so the compose helpers have been removed
-* rather than left dangling.  To assemble a multi-module suite,
-* populate session.tree() directly (a builder, or per-module
-* subtree factories appended through the tree's add_root /
-* append_child surface).  A standalone graft helper can be
-* reintroduced - most naturally as a free function alongside the
-* DTestTree convenience aliases in test_defaults.hpp - once its
-* shape is settled.
+*   Composing suites, removed. compose and compose_and_run grafted several
+* module subtrees under one new root with the tree's combine_subtrees(). The
+* reworked test_tree.hpp no longer has that factory (its overlay and graft
+* surface went), so the helpers went too rather than dangle. To build a suite
+* of several modules, fill session.tree() directly, with a builder or with
+* factories per module added through the tree's add_root and append_child. A
+* graft helper can come back, most naturally as a free function beside the
+* DTestTree aliases in test_defaults.hpp, once its shape is settled.
 *
-* SESSION STATE
-* -------------
-*   A session transitions through a linear state machine:
-*     idle --> running --> paused --> running --> ... --> finished
-*   The state is tracked as a simple enum.  Transitions are
-*   validated; invalid transitions are no-ops.
+*   The session's state. A session moves through a line of states: idle, then
+* running, then paused and running in turn, then finished. The state is a
+* plain enum; a move from the wrong state does nothing.
 *
-* COUNTERS
-* --------
-*   The session keeps a DTestTally keyed by the status event tags,
-* used only as types (DOnTestPassed, DOnTestFailed,
-* DOnTestSkipped, DOnTestError, and the session's own
-* pending_key). When run(DTestHandler&) returns, every counter
-* reflects the most recent run's tally, synced from the handler's
-* DSessionResult. A caller who wants events to count into the
-* tally binds test_counter_event.hpp's handlers.
+*   The counters. The session keeps a DTestTally keyed by the status event tags,
+* used only as types (DOnTestPassed, DOnTestFailed, DOnTestSkipped,
+* DOnTestError, and the session's own DPendingKey). When run(DTestHandler&)
+* returns, every counter holds the latest run's count, synced from the
+* handler's DSessionResult. A caller who wants events counted in the tally
+* binds test_counter_event.hpp's handlers.
 *
-* TIMER
-* -----
-*   The session owns a DTestTimer measuring wall-clock
-* execution time.  The timer starts on run(), pauses on
-* pause(), resumes on resume(), and stops on finish().
+*   The timer. The session owns a DTestTimer of wall-clock time: it starts on
+* run(), stops on pause(), starts again on resume(), and stops on finish().
 *
-* PORTABILITY
-* -----------
-*   C++11 minimum.  Uses djinterp.hpp for namespace macros
-* and constexpr support.
+*   C++17 or later, as nary_tree.hpp, which this header reaches, is; below it
+* this header is empty.
 *
 * HOW TO USE
 * ----------
-*   A session owns a tree and runs it through a handler; its tally and timer
-* hold the run's counts and wall-clock time:
+*     const DSessionVerdict verdict = session.run(handler);
+*     const auto            passed  = session.passed().value();
 *
-*     session.run(handler);
-*     session.passed().value();
+*   A session owns a tree and runs it through a handler; its tally and timer
+* hold the run's counts and wall-clock time.
 *
 * OPTIONS
 * -------
-*   The session carries a DTestOptionSet for quasi-global configuration; test
-* elements may read their defaults (max failures, verbosity, handler) from it.
+*   The session carries a DTestOptionSet for the whole run; test elements may
+* read their defaults (most failures, verbosity, handler) from it.
 *
 * CONFIGURATION
 * -------------
@@ -89,21 +65,21 @@
 /*
 TABLE OF CONTENTS
 =================
-I.    Session state
-      -------------
-
-II.   Test session
-      ------------
+1.  THE SESSION'S STATE
+    -------------------
+    1.  DSessionState
+2.  THE SESSION
+    -----------
+    1.  DTestSession
 */
 
 #ifndef DJINTERP_TEST_SESSION_HPP
 #define DJINTERP_TEST_SESSION_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but
-// core/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17
-// (lowered from C++20 by round 3's lane 2). The owner's ruling: compile at
-// every level first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but
+// cpp/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17. Every
+// level compiles first; a port down waits until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -112,12 +88,12 @@ II.   Test session
 #include <cstddef>  // std::size_t
 #include <utility>  // unused here
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./test_common.hpp"   // skipped
-#include "./test_tree.hpp"     // DTestTree
-#include "./test_counter.hpp"  // counter_type, test_counter, test_tally
-#include "./test_handler.hpp"  // DSessionResult, DSessionVerdict, DTestHandler
-#include "./test_timer.hpp"    // DTestTimer
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./test_common.hpp"          // DTestStatus
+#include "./test_tree.hpp"            // DTestTree
+#include "./test_counter.hpp"         // DTestCounter, DTestTally
+#include "./test_handler.hpp"         // DSessionResult, DTestHandler
+#include "./test_timer.hpp"           // DTestTimer
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -126,12 +102,15 @@ NS_DJINTERP
 NS_TEST
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SESSION STATE                                       ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE SESSION'S STATE
+//==============================================================================
 
+
+// 1.1    DSessionState
+//------------------------------------------------------------------------------
 // DSessionState
-//   enum: lifecycle state of a test session.
+//   enum: where a test session is in its life.
 enum class DSessionState
 {
     idle     = 0,
@@ -141,28 +120,25 @@ enum class DSessionState
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  TEST SESSION                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  THE SESSION
+//==============================================================================
 
+
+// 2.1    DTestSession
+//------------------------------------------------------------------------------
 // DTestSession
-//   class: top-level runtime context for test execution.
-// Owns the test tree, statistical counters, execution timer,
-// and session-wide options.
+//   class: the top-level run-time context for running tests: it owns the test
+// tree, the status counters, the timer and the options for the whole run.
+// Element is the test object, and Underlying the n-ary tree that holds them.
 //
-// Template parameters:
-//   Element:    the test object element type.
-//   Underlying: the n-ary tree container type.
+//     DTestSession<DBasicTest, my_tree<DBasicTest>> session;
+//     DDefaultTestHandler                           handler;
 //
-// Usage:
-//   DTestSession<DBasicTest, my_tree<DBasicTest>> session;
-//   DDefaultTestHandler                          handler;
-//
-//   // populate session.tree() directly (e.g. via a builder or a
-//   // per-module subtree factory), then run it against a handler:
-//   DSessionVerdict v = session.run(handler);
-//
-//   auto passed = session.passed().value();
+//     // fill session.tree() (with a builder, or a factory per module), then
+//     // run it through the handler
+//     const DSessionVerdict verdict = session.run(handler);
+//     const auto            passed  = session.passed().value();
 template<typename Element,
          typename Underlying>
 class DTestSession
@@ -176,82 +152,120 @@ public:
     using timer_type      = DTestTimer<>;
     using size_type       = std::size_t;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
+private:
+    // the integer the counters store, for the casts from DSessionResult's
+    // std::size_t counts; after counter_type, which it is made from
+    using counter_value_type = typename counter_type::value_type;
 
-    // pending_key
-    //   struct: the tally key the session's pending count is kept under. The
-    // other four keys are the lifecycle event tags, used only as types.
-    struct pending_key
+public:
+    // DPendingKey
+    //   struct: the key the tally keeps the pending count under; the other
+    // four keys are the lifecycle event tags, used only as types.
+    struct DPendingKey
     {
-        static const char* name() noexcept
+        /**
+         * @brief Gives the key's name, for reports.
+         *
+         * @return "pending".
+         */
+        static
+        const char* name() noexcept
         {
             return "pending";
         }
     };
 
-    // default
-    //   tracks the five status counters, each at zero and held at or
-    // above it, so the const accessors always find them. They count tests,
-    // one at a time, whatever the knobs say.
+    // 2.1.1
+    // Construction
+
+    /**
+     * @brief Makes an idle session with an empty tree; its five status
+     *        counters are tracked, each at zero and held at or above it.
+     *
+     * @warning Allocates.
+     *
+     * The counters are tracked here so the const accessors always find them.
+     * They count tests, one at a time, whatever the knobs say.
+     */
     DTestSession()
         : m_tree(),
           m_state(DSessionState::idle),
-          m_tally(session_options()),
+          m_tally(m_session_options()),
           m_timer()
     {
         (void)m_tally.template track<DOnTestPassed>();
         (void)m_tally.template track<DOnTestFailed>();
         (void)m_tally.template track<DOnTestSkipped>();
-        (void)m_tally.template track<pending_key>();
+        (void)m_tally.template track<DPendingKey>();
         (void)m_tally.template track<DOnTestError>();
     }
 
-    // -----------------------------------------------------------------
-    //  state
-    // -----------------------------------------------------------------
+    // 2.1.2
+    // State
 
-    // state
-    //   returns the current session state.
+    /**
+     * @brief Gives the session's state.
+     *
+     * @return the state.
+     */
     DSessionState state() const noexcept
     {
         return m_state;
     }
 
-    // is_idle
+    /**
+     * @brief Says whether the session is idle.
+     *
+     * @return `true` when it is.
+     */
     bool is_idle() const noexcept
     {
         return (m_state == DSessionState::idle);
     }
 
-    // is_running
+    /**
+     * @brief Says whether the session is running.
+     *
+     * @return `true` when it is.
+     */
     bool is_running() const noexcept
     {
         return (m_state == DSessionState::running);
     }
 
-    // is_paused
+    /**
+     * @brief Says whether the session is paused.
+     *
+     * @return `true` when it is.
+     */
     bool is_paused() const noexcept
     {
         return (m_state == DSessionState::paused);
     }
 
-    // is_finished
+    /**
+     * @brief Says whether the session is finished.
+     *
+     * @return `true` when it is.
+     */
     bool is_finished() const noexcept
     {
         return (m_state == DSessionState::finished);
     }
 
-    // -----------------------------------------------------------------
-    //  lifecycle
-    // -----------------------------------------------------------------
+    // 2.1.3
+    // Its life
 
-    // run
-    //   transitions from idle to running and starts the
-    // timer.  No-op if not idle.
+    /**
+     * @brief Moves an idle session to running, and starts the timer.
+     *
+     * @post A session that was not idle is unchanged.
+     *
+     * The state-only run, for a caller who walks the tree itself.
+     */
     void run()
     {
+        // only an idle session starts
         if (m_state != DSessionState::idle)
         {
             return;
@@ -263,78 +277,71 @@ public:
         return;
     }
 
-    // run (with handler)
-    //   Drives this session's owned tree against _handler.
-    // Performs the full execution lifecycle: transitions the
-    // session through idle -> running -> finished, brackets the
-    // walk with timer start/stop, hands the underlying tree to
-    // the handler (which fires its own session_start /
-    // session_end events and walks the tree firing per-node
-    // events), and finally syncs the session's per-status
-    // counters from the handler's DSessionResult.
-    //
-    //   This is the standard "run a session and get a verdict"
-    // entry point; the zero-argument run() above is the
-    // state-only variant retained for cases where the caller
-    // wants to manage walking themselves.
-    //
-    //   No-op if the session is not idle (returns the existing
-    // verdict computed from current counters).
-    //
-    // Parameters:
-    //   _handler: the DTestHandler driving the walk.  Listener
-    //             bundle (printer, logger, etc.) must already be
-    //             attached if any output is desired.  Passed by
-    //             reference; the handler is not owned.
-    //
-    // Returns:
-    //   The DSessionVerdict for this run, equivalent to
-    //   _handler.result().verdict() once the walk completes.
+    /**
+     * @brief Runs the session's tree through `_handler`: idle to running to
+     *        finished, timed, with the counters synced from the handler's
+     *        result.
+     *
+     * @param[in,out] _handler  the handler that walks the tree; not owned. Its
+     *                          listeners (a printer, a logger) must already
+     *                          be attached for any output.
+     * @post A session that was not idle is unchanged.
+     * @return the run's verdict, as `_handler.result().verdict()` once the
+     *         walk is done; for a session that was not idle, the verdict of
+     *         its counters as they stand.
+     *
+     * The handler fires its own session start and end events and the events of
+     * each node as it walks. This is the entry to run a session and get its
+     * verdict.
+     */
     DSessionVerdict run(
         DTestHandler& _handler
     )
     {
+        // only an idle session runs
         if (m_state != DSessionState::idle)
         {
-            return current_verdict();
+            return m_current_verdict();
         }
 
         m_state = DSessionState::running;
         m_timer.start();
 
-        // hand the underlying tree to the handler.  DTestHandler::run
-        // brackets its own walk with start_session / end_session and
-        // resets its DSessionResult up front, so we always end this
-        // call with a fresh, reliable result snapshot.
+        // DTestHandler::run brackets its own walk with start_session and
+        // end_session and resets its DSessionResult first, so this call always
+        // ends with a fresh result
         _handler.run(m_tree.underlying());
 
-        // sync session-owned counters from the handler's totals so
-        // that the session's passed/failed/skipped/pending/errors
-        // accessors report the most recent run's tallies.
-        sync_counters_from(_handler.result());
+        // the counters report the latest run's counts
+        m_sync_counters_from(_handler.result());
 
         m_state = DSessionState::finished;
         m_timer.stop();
 
-        return current_verdict();
+        return m_current_verdict();
     }
 
-    // run (with handler and tree)
-    //   Replaces this session's owned tree with _tree (by move),
-    // then drives the run as run(_handler) does above.
-    //   Convenient when a caller has built a subtree separately
-    // and wants the session to run it without first manually
-    // moving it into m_tree.
-    //
-    //   No-op if the session is not idle.
+    /**
+     * @brief Replaces the session's tree with `_tree`, then runs it as
+     *        run(_handler) does.
+     *
+     * @param[in,out] _handler  the handler that walks the tree; not owned.
+     * @param[in,out] _tree     the tree; moved from.
+     * @post A session that was not idle is unchanged, and `_tree` too.
+     * @return the run's verdict.
+     *
+     * For a caller who built a tree on its own and wants the session to run
+     * it without moving it into the session by hand.
+     */
     DSessionVerdict run(
         DTestHandler& _handler,
         tree_type&&   _tree
     )
     {
+        // only an idle session runs
         if (m_state != DSessionState::idle)
         {
-            return current_verdict();
+            return m_current_verdict();
         }
 
         m_tree = static_cast<tree_type&&>(_tree);
@@ -342,11 +349,14 @@ public:
         return run(_handler);
     }
 
-    // pause
-    //   transitions from running to paused and stops the
-    // timer.  No-op if not running.
+    /**
+     * @brief Moves a running session to paused, and stops the timer.
+     *
+     * @post A session that was not running is unchanged.
+     */
     void pause()
     {
+        // only a running session pauses
         if (m_state != DSessionState::running)
         {
             return;
@@ -358,11 +368,14 @@ public:
         return;
     }
 
-    // resume
-    //   transitions from paused to running and resumes
-    // the timer.  No-op if not paused.
+    /**
+     * @brief Moves a paused session to running, and starts the timer again.
+     *
+     * @post A session that was not paused is unchanged.
+     */
     void resume()
     {
+        // only a paused session resumes
         if (m_state != DSessionState::paused)
         {
             return;
@@ -374,12 +387,15 @@ public:
         return;
     }
 
-    // finish
-    //   transitions to finished and stops the timer.
-    // Valid from running or paused.  No-op if idle or
-    // already finished.
+    /**
+     * @brief Moves a running or paused session to finished, and stops the
+     *        timer.
+     *
+     * @post An idle or finished session is unchanged.
+     */
     void finish()
     {
+        // only a running or paused session finishes
         if ( (m_state != DSessionState::running) &&
              (m_state != DSessionState::paused) )
         {
@@ -392,9 +408,10 @@ public:
         return;
     }
 
-    // reset
-    //   returns the session to idle, clears the tree,
-    // resets all counters and the timer.
+    /**
+     * @brief Returns the session to idle: the tree is emptied, and every
+     *        counter and the timer reset.
+     */
     void reset()
     {
         m_state = DSessionState::idle;
@@ -405,97 +422,158 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  tree access
-    // -----------------------------------------------------------------
+    // 2.1.4
+    // The tree
 
-    // tree
-    //   returns a mutable reference to the test tree.
+    /**
+     * @brief Gives the session's tree.
+     *
+     * @return the tree.
+     */
     tree_type& tree() noexcept
     {
         return m_tree;
     }
 
-    // tree (const)
+    /**
+     * @brief Gives the session's tree, read-only.
+     *
+     * @return the tree.
+     */
     const tree_type& tree() const noexcept
     {
         return m_tree;
     }
 
-    // -----------------------------------------------------------------
-    //  counters
-    // -----------------------------------------------------------------
+    // 2.1.5
+    // Counters
 
-    // passed
+    /**
+     * @brief Gives the count of tests passed.
+     *
+     * @return the counter.
+     */
     counter_type& passed() noexcept
     {
-        return status<DOnTestPassed>();
+        return m_status<DOnTestPassed>();
     }
 
+    /**
+     * @brief Gives the count of tests passed, read-only.
+     *
+     * @return the counter.
+     */
     const counter_type& passed() const noexcept
     {
-        return status<DOnTestPassed>();
+        return m_status<DOnTestPassed>();
     }
 
-    // failed
+    /**
+     * @brief Gives the count of tests failed.
+     *
+     * @return the counter.
+     */
     counter_type& failed() noexcept
     {
-        return status<DOnTestFailed>();
+        return m_status<DOnTestFailed>();
     }
 
+    /**
+     * @brief Gives the count of tests failed, read-only.
+     *
+     * @return the counter.
+     */
     const counter_type& failed() const noexcept
     {
-        return status<DOnTestFailed>();
+        return m_status<DOnTestFailed>();
     }
 
-    // skipped
+    /**
+     * @brief Gives the count of tests skipped.
+     *
+     * @return the counter.
+     */
     counter_type& skipped() noexcept
     {
-        return status<DOnTestSkipped>();
+        return m_status<DOnTestSkipped>();
     }
 
+    /**
+     * @brief Gives the count of tests skipped, read-only.
+     *
+     * @return the counter.
+     */
     const counter_type& skipped() const noexcept
     {
-        return status<DOnTestSkipped>();
+        return m_status<DOnTestSkipped>();
     }
 
-    // pending
+    /**
+     * @brief Gives the count of tests pending.
+     *
+     * @return the counter.
+     */
     counter_type& pending() noexcept
     {
-        return status<pending_key>();
+        return m_status<DPendingKey>();
     }
 
+    /**
+     * @brief Gives the count of tests pending, read-only.
+     *
+     * @return the counter.
+     */
     const counter_type& pending() const noexcept
     {
-        return status<pending_key>();
+        return m_status<DPendingKey>();
     }
 
-    // errors
+    /**
+     * @brief Gives the count of tests in error.
+     *
+     * @return the counter.
+     */
     counter_type& errors() noexcept
     {
-        return status<DOnTestError>();
+        return m_status<DOnTestError>();
     }
 
+    /**
+     * @brief Gives the count of tests in error, read-only.
+     *
+     * @return the counter.
+     */
     const counter_type& errors() const noexcept
     {
-        return status<DOnTestError>();
+        return m_status<DOnTestError>();
     }
 
-    // tally
-    //   returns the session's tally: the five status counters, and any
-    // other event a caller tracks in it.
+    /**
+     * @brief Gives the session's tally: the five status counters, and any
+     *        other event a caller tracks in it.
+     *
+     * @return the tally.
+     */
     tally_type& tally() noexcept
     {
         return m_tally;
     }
 
+    /**
+     * @brief Gives the session's tally, read-only.
+     *
+     * @return the tally.
+     */
     const tally_type& tally() const noexcept
     {
         return m_tally;
     }
 
-    // total
-    //   returns the sum of all status counters.
+    /**
+     * @brief Gives the sum of the five status counts.
+     *
+     * @return the sum.
+     */
     re_std::int64_t total() const noexcept
     {
         return passed().value()  +
@@ -505,59 +583,75 @@ public:
                errors().value();
     }
 
-    // -----------------------------------------------------------------
-    //  timer
-    // -----------------------------------------------------------------
+    // 2.1.6
+    // The timer
 
-    // timer
+    /**
+     * @brief Gives the session's timer.
+     *
+     * @return the timer.
+     */
     timer_type& timer() noexcept
     {
         return m_timer;
     }
 
+    /**
+     * @brief Gives the session's timer, read-only.
+     *
+     * @return the timer.
+     */
     const timer_type& timer() const noexcept
     {
         return m_timer;
     }
 
-    // elapsed
-    //   returns the total elapsed duration.
+    /**
+     * @brief Gives the time the session has run.
+     *
+     * @return the elapsed time.
+     */
     typename timer_type::duration_type elapsed() const
     {
         return m_timer.elapsed();
     }
 
-    // -----------------------------------------------------------------
-    //  save / load (stubs)
-    // -----------------------------------------------------------------
+    // 2.1.7
+    // Saving and loading, stubbed
 
-    // save
-    //   placeholder for future session serialization.
-    // Currently a no-op.
+    /**
+     * @brief Saves the session; a stub for serializing it, for now doing
+     *        nothing.
+     */
     void save() const
     {
         return;
     }
 
-    // load
-    //   placeholder for future session deserialization.
-    // Currently a no-op.
+    /**
+     * @brief Loads the session; a stub for reading it back, for now doing
+     *        nothing.
+     */
     void load()
     {
         return;
     }
 
 private:
-    // -----------------------------------------------------------------
-    //  internal: counter sync and verdict
-    // -----------------------------------------------------------------
+    // 2.1.8
+    // The counters' setup, sync and verdict
 
-    // session_options
-    //   the options the status counters start from: a step of one and a
-    // floor at zero, since they count tests and a count cannot go below it.
-    static typename tally_type::options_type session_options() noexcept
+    /**
+     * @brief Gives the options the status counters start from: a step of one
+     *        and a floor at zero, as they count tests and a count cannot go
+     *        below it.
+     *
+     * @return the options.
+     */
+    static
+    typename tally_type::options_type m_session_options() noexcept
     {
-        typename tally_type::options_type options;
+        typename tally_type::options_type options{};
 
         options.step      = 1;
         options.has_floor = true;
@@ -565,27 +659,37 @@ private:
         return options;
     }
 
-    // status
-    //   the status counter kept under `Key`; the constructor tracked all
-    // five, so it is always there.
+    /**
+     * @brief Gives the status counter kept under `Key`; the constructor
+     *        tracked all five, so it is always there.
+     *
+     * @return the counter.
+     */
     template<typename Key>
-    counter_type& status() noexcept
+    counter_type& m_status() noexcept
     {
         return *m_tally.template find<Key>();
     }
 
+    /**
+     * @brief Gives the status counter kept under `Key`, read-only.
+     *
+     * @return the counter.
+     */
     template<typename Key>
-    const counter_type& status() const noexcept
+    const counter_type& m_status() const noexcept
     {
         return *m_tally.template find<Key>();
     }
 
-    // sync_counters_from
-    //   Copies the per-status totals from a DSessionResult
-    // (produced by DTestHandler) into this session's status
-    // counters: each is reset to its start and then incremented
-    // to the result's tally.
-    void sync_counters_from(
+    /**
+     * @brief Copies the counts by status from a DSessionResult into the
+     *        session's counters: each is reset to its start, then raised to
+     *        the result's count.
+     *
+     * @param[in] _r  the handler's result.
+     */
+    void m_sync_counters_from(
         const DSessionResult& _r
     )
     {
@@ -625,15 +729,15 @@ private:
         return;
     }
 
-    // current_verdict
-    //   Computes a DSessionVerdict from this session's owned
-    // counters using the same decision order as
-    // DSessionResult::verdict():
-    //     - empty when nothing observed
-    //     - failed when any failure or error
-    //     - pending when no failures but unfinished work
-    //     - passed otherwise
-    DSessionVerdict current_verdict() const D_NOEXCEPT
+    /**
+     * @brief Gives a verdict from the session's own counters, deciding in
+     *        DSessionResult::verdict()'s order.
+     *
+     * @return empty when nothing was counted; failed when anything failed or
+     *         is in error; pending when nothing failed but work is
+     *         unfinished; passed otherwise.
+     */
+    DSessionVerdict m_current_verdict() const D_NOEXCEPT
     {
         const auto p  = passed().value();
         const auto f  = failed().value();
@@ -643,16 +747,20 @@ private:
 
         const auto t = p + f + s + pn + e;
 
+        // nothing counted
         if (t == 0)
         {
             return DSessionVerdict::empty;
         }
 
-        if ((f > 0) || (e > 0))
+        // anything failed or in error
+        if ( (f > 0) ||
+             (e > 0) )
         {
             return DSessionVerdict::failed;
         }
 
+        // work unfinished
         if (pn > 0)
         {
             return DSessionVerdict::pending;
@@ -661,23 +769,16 @@ private:
         return DSessionVerdict::passed;
     }
 
-    // counter_value_type
-    //   the underlying integer the session's counters store.
-    // Aliased here so the increment calls above can cast cleanly
-    // from the std::size_t fields of DSessionResult.
-    using counter_value_type = typename counter_type::value_type;
-
-    tree_type     m_tree;
-    DSessionState m_state;
-    tally_type    m_tally;
-    timer_type    m_timer;
+    tree_type     m_tree;   // the tests
+    DSessionState m_state;  // where the session is in its life
+    tally_type    m_tally;  // the status counters, and any a caller adds
+    timer_type    m_timer;  // wall-clock time run
 };
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_SESSION_HPP

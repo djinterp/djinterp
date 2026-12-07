@@ -1,114 +1,77 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_object.hpp
 *
-*   Unified test object for the DTest framework.  A single flat struct
-* holding the per-instance state of one test element: type identity,
-* result, status, and a user-supplied metadata container.
+* The test object: one test element, as a single flat struct.
+*   A DTestObject holds one element's own state: its type id, its status, the
+* id of its deferred work, and a metadata container the user chooses.
 *
-* TYPE IDENTITY
-* -------------
-*   Every DTestObject carries a DTestTypeId - a signed 32-bit integer
-* that identifies the kind of test it represents.  Resolution of that
-* id to a kind classification is handled outside DTestObject, via the
-* DTestKind set wrapper held elsewhere (typically by the tree).
+*   Type identity. Every DTestObject carries a DTestTypeId, a signed 32-bit
+* integer naming the kind of test it is. What kind that id means is resolved
+* outside the object, through a DTestKind set held elsewhere (by the tree,
+* usually).
 *
-* IDENTITY AND DEPTH (NOT STORED)
-* -------------------------------
-*   A DTestObject carries neither a unique id nor a depth.  Both are
-* facts of a node's position within the owning tree, not properties of
-* the node itself: structural identity is the node's address (its path
-* from the root) and depth is that address's length.  The owning test
-* handler computes and tracks them during the tree walk; DTestObject is
-* ignorant of either.  This mirrors the formal definition, in which a
-* node is anonymous and its address - conferred by the owning queue -
-* is the identity that masking and reporting key on.
+*   Identity and depth, not stored. A DTestObject carries neither a unique id
+* nor a depth. Both are facts of the node's place in the owning tree, not of
+* the node: its identity is its address (its path from the root), and its
+* depth is that address's length. The owning handler works them out and
+* keeps them during the walk; the object knows neither. It follows the formal
+* definition, in which a node is anonymous and its address, given by the
+* owning queue, is the identity masking and reporting key on.
 *
-* DEFERRED-CALLABLE HANDLE
-* ------------------------
-*   A DTestObject carries a DTestCallableId - a 1-based index into an
-* out-of-line DTestCallableTable (test_callable.hpp) holding the node's
-* deferred boolean work as a `() -> bool` thunk.  The node stays flat,
-* trivially copyable, and constexpr-friendly precisely because the closure
-* does not live inline: the node references a table row by id only.  The
-* reserved id k_no_callable (0) means "no deferred work" - such a node is
-* already fully described by its m_status.  The table's owner
-* (the builder in test_builder.hpp, or a handler) binds the thunk via the
-* table, stores the issued id on the node with set_callable_id(), and
-* later runs it with table.invoke(callable_id()) before writing the
-* verdict onto the node via evaluate().
+*   The deferred callable. A DTestObject carries a DTestCallableId, an index
+* from 1 into a DTestCallableTable (test_callable.hpp) that holds the node's
+* deferred work as a `() -> bool` thunk. The node stays flat, trivially
+* copyable and constexpr-friendly because the closure is not held in it: it
+* names a table row by id alone. k_no_callable (0) means no deferred work;
+* such a node is described by its m_status already. The table's owner (the
+* builder in test_builder.hpp, or a handler) binds the thunk in the table,
+* stores the id on the node with set_callable_id(), and later runs it with
+* table.invoke(callable_id()) before writing the verdict on the node with
+* evaluate().
 *
-* METADATA CONTAINER
-* ------------------
-*   In the previous revision the DTestObject held two non-owning
-* pointers - a const char* name and a const dtest_option_set* options
-* pointer - inline.  Both have been removed.  In their place is a
-* user-supplied MetadataContainer member that adheres to the
-* metadata_traits / metadata_concepts protocol:
-*     - metadata_container_type   nested alias
-*     - metadata_type             nested alias
-*     - metadata()                accessor returning the container
+*   The metadata container. An earlier revision held a name and an options
+* pointer in the object; both are gone. In their place is a MetadataContainer
+* the user gives, which keeps the metadata_traits and metadata_concepts
+* protocol: a nested metadata_container_type, a nested metadata_type, and a
+* metadata() that gives the container. The user picks whatever shape fits the
+* suite (a string for names, a small struct of name and options, a flat_map
+* keyed by tag, a set of integer tags); the object stores it and gives it
+* through the protocol, assuming nothing of what it holds. The default is
+* DTestMetadata (DBasicMetadata<>), a store of std::string keys and values; it
+* is itself general over its key, value and container, and a caller who wants
+* another shape gives their own.
 *
-*   The user chooses whatever shape of metadata best fits their
-* suite: a flat string for names, a small struct holding name +
-* options, a flat_map keyed by string tag, a set of integer tags,
-* etc.  DTestObject stores it directly and exposes it through the
-* canonical metadata protocol.
+*   The verdict is derived, not stored. A `bool m_result` sat beside m_status
+* until the two proved never to be independent. Every constructor and
+* evaluate() wrote them together, so the only way to hold a result that
+* disagreed with the status was to call set_status afterwards and strand the
+* old verdict on the node, and that stranded value was all the member added.
+* The two forks had already split over it: skip() here cleared the verdict as
+* it set the status, while C, which had no skip, used set_status(SKIPPED),
+* which kept it. One operation, two answers, and nothing comparing them.
+* result() and operator bool() now both read `m_status == status_passed`,
+* which is what each already gave in every state where the two agreed. The
+* accessors stay: is_test_evaluable probes result() and the conversion to
+* bool, test_container.hpp defers to that trait, and test_tree.hpp asserts it
+* of every element. The member went, not the protocol.
 *
-*   No assumptions about metadata content are baked in.  The
-* default container is `DTestMetadata` - DBasicMetadata<> - a
-* std::string-keyed key/value store; it is itself agnostic over
-* key, mapped value, and backing container, and callers that need
-* a different shape substitute their own metadata container.
+*   The protocol. DTestObject keeps the test object protocol is_test_evaluable
+* detects: a conversion to bool (the result), status(), result() (derived
+* from the status), type_id(), callable_id() and metadata(). Naming,
+* messages and options, where a suite needs them, live on the metadata
+* container, not on the object.
 *
-* THE VERDICT IS DERIVED, NOT STORED
-* ----------------------------------
-*   A `bool m_result` sat beside m_status until the two proved never to be
-* independent.  Every constructor and evaluate() wrote them in lockstep, so the
-* only way to hold a result disagreeing with the status was to call set_status
-* afterwards and strand the old verdict on the node - and that stranded value
-* was the whole of what the member added.
-*
-*   The two forks had already diverged over it.  skip() here cleared the
-* verdict as it set the status; C had no skip, so the same operation was
-* set_status(SKIPPED), which preserved it.  One operation, two answers, nothing
-* comparing them.  result() and operator bool() now both read
-* `m_status == status_passed`, which is what every one of them already returned
-* in every state the two agreed on.
-*
-*   The accessors stay on the surface: is_test_evaluable probes result() and
-* the boolean conversion structurally, test_container.hpp defers to that trait
-* and test_tree.hpp static-asserts it on every element.  What was removed is
-* the member, not the protocol.
-*
-* TEST OBJECT PROTOCOL
-* --------------------
-*   DTestObject satisfies the test object protocol detected by
-* test_object_traits.hpp:
-*     - operator bool()    boolean conversion (result)
-*     - status()           status accessor
-*     - result()           verdict accessor, derived from status
-*     - type_id()          DTestTypeId accessor
-*     - callable_id()      deferred-callable id accessor
-*     - metadata()         metadata container accessor
-*
-*   Naming, messaging, and option access - if needed - live on the
-* metadata container the user supplied, not on DTestObject itself.
-*
-* CONSTEXPR
-* ---------
-*   Accessors and simple mutators are constexpr where the metadata
-* container permits.  Evaluation is D_TEST_CONSTEXPR (constexpr on
-* C++14+).
-*
-* PORTABILITY
-* -----------
-*   C++11 minimum.
+*   Accessors and simple mutators are constexpr where the metadata container
+* allows; evaluation is D_TEST_CONSTEXPR (constexpr from C++14). C++11 or
+* later; below it this header is empty.
 *
 * HOW TO USE
 * ----------
-*     DBasicTest leaf = make_test(kind_id, true);
+*     DBasicTest leaf = make_test(kind_id,
+*                                 true);
 *
-*     leaf.metadata().set("name", "parses empty input");
+*     leaf.metadata().set("name",
+*                         "parses empty input");
 *
 * OPTIONS
 * -------
@@ -122,31 +85,37 @@
 * path:      /inc/djinterp/modules/test/cpp/test_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    test object
-      -----------
-
-II.   test object protocol
-      --------------------
-
-III.  convenience aliases
-      -------------------
-
-IV.   factory functions
-      -----------------
+1.  THE METADATA STORE
+    ------------------
+    1.  DBasicMetadata
+2.  THE TEST OBJECT
+    ---------------
+    1.  DTestObject
+3.  THE TEST OBJECT PROTOCOL
+    ------------------------
+    1.  is_test_evaluable
+4.  ALIASES
+    -------
+    1.  DBasicTest
+    2.  DTaggedTest
+5.  FACTORIES
+    ---------
+    1.  make_test
+    2.  make_interior
 */
 
 #ifndef DJINTERP_TEST_OBJECT_HPP
 #define DJINTERP_TEST_OBJECT_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -157,129 +126,148 @@ IV.   factory functions
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"     // framework root
-#include "../../../cpp/meta/kv_pair.hpp" // DKvPair
-#include "../../../cpp/meta/trait_detect.hpp" // D_TYPE_TRAIT_TRUE
-#include "./test_common.hpp"             // DBasicMetadata, DTestMetadata
+#include "../../../cpp/djinterp.hpp"           // framework root
+#include "../../../cpp/meta/kv_pair.hpp"       // DKvPair
+#include "../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_TRUE
+#include "./test_common.hpp"                   // DBasicMetadata, DTestMetadata
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
-                                                       // int32_t
+                                                       //   re_std::int32_t
 
 
 NS_DJINTERP
 NS_TEST
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   TEST OBJECT                                         ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE METADATA STORE
+//==============================================================================
 
+
+// 1.1    DBasicMetadata
+//------------------------------------------------------------------------------
 // DBasicMetadata
-//   class: minimal runtime key/value metadata store for a test node - a flat,
-// back-insertable sequence of DKvPair rows, queried and updated by key.  Just
-// enough to carry name / message strings on a DTestObject until the fuller
-// key-value metadata design lands.
+//   class: a small run-time store of key and value metadata for a test node:
+// a flat sequence of DKvPair rows, appended to, and read and updated by key.
+// It is enough to carry a DTestObject's name and message until the fuller
+// metadata design lands.
 //
-//   AGNOSTIC OVER KEY / VALUE / CONTAINER:
-//   The key type, the mapped value type, and the backing container are all
-// template parameters.  Their defaults (std::string / std::string /
-// std::vector<row>) are declared in test_common.hpp, whose all-defaulted
-// alias `DTestMetadata` is the default MetadataContainer for DTestObject
-// (and therefore for DBasicTest) - which is why every use site keeps spelling
-// `DTestMetadata` with no angle brackets.
+//   General over its key, value and container. All three are template
+// parameters. Their defaults (std::string, std::string, and a std::vector of
+// rows) are declared in test_common.hpp, whose DTestMetadata, the store with
+// every argument defaulted, is DTestObject's default MetadataContainer (and
+// so DBasicTest's); every use spells DTestMetadata, with no angle brackets.
 //
-//   PROTOCOL:
-//   Satisfies DTestObject's container requirement by exposing `value_type` -
-// the ROW type, DKvPair<Key, Value> - from which DTestObject derives
-// metadata_type.  The parameter names follow the std::map vocabulary:
-// key_type (Key), mapped_type (Value), value_type (the row), and
-// container_type (Container).
+//   The protocol. It meets DTestObject's need by giving `value_type`, the row,
+// DKvPair<Key, Value>, from which DTestObject takes metadata_type. Its names
+// follow std::map's: key_type (Key), mapped_type (Value), value_type (the
+// row) and container_type (Container).
 //
-//   CONTAINER CONTRACT:
-//   Container must be a back-insertable, range-iterable sequence of
-// value_type (e.g. std::vector / std::deque / std::list of the row).  Lookup
-// is a linear scan, so ordered/associative containers are neither required
-// nor exploited.
+//   The container. Container must be a sequence of value_type that can be
+// appended to and walked (a std::vector, std::deque or std::list of the row).
+// Lookup is a linear scan, so an ordered or associative container is neither
+// needed nor used.
 //
-//   NOTE: the scan compares KEYS directly (via Key's own operator==); it
-// deliberately never invokes DKvPair's relational operators (which are
-// presently ill-formed when instantiated), constructing rows through the
-// value constructor only.  get() returns a value-initialized mapped_type on a
-// miss, so Value must be default-constructible.
+//   The scan compares keys with Key's own operator==; it never calls DKvPair's
+// relational operators (which do not compile when instantiated, for now), and
+// makes rows only through the value constructor. get() gives a
+// value-initialized mapped_type for a missing key, so Value must be default
+// constructible.
 //
-//   The default template arguments are declared once, on the forward
-// declaration in test_common.hpp; this definition intentionally omits them.
+//   The default arguments are declared once, on the declaration in
+// test_common.hpp; this definition leaves them out.
 template<typename Key,
          typename Value,
          typename Container>
 class DBasicMetadata
 {
 public:
-    // key_type / mapped_type
-    //   type: the metadata key type and the mapped value type.
+    // the key, and the value it maps to
     using key_type    = Key;
     using mapped_type = Value;
-
-    // value_type
-    //   type: one metadata row, a Key key / Value value pair.  This is the
-    // element type DTestObject reads as its metadata_type.
-    using value_type = ::djinterp::DKvPair<Key, Value>;
-
-    // container_type
-    //   type: the backing sequence that holds the value_type rows.
+    // one row, a key and its value: what DTestObject reads as metadata_type
+    using value_type     = ::djinterp::DKvPair<Key, Value>;
+    // the sequence that holds the rows
     using container_type = Container;
 
+    // 1.1.1
+    // Construction
+
+    /**
+     * @brief Makes an empty store.
+     */
     DBasicMetadata() = default;
 
-    // set
-    //   inserts or overwrites the value stored under _key.
+    // 1.1.2
+    // Reading and writing
+
+    /**
+     * @brief Stores `_value` under `_key`, replacing any value there.
+     *
+     * @warning Allocates when the key is new.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     */
     void set(
         const key_type&    _key,
         const mapped_type& _value
     )
     {
-        for (value_type& _entry : m_entries)
+        // an existing row takes the new value
+        for (value_type& entry : m_entries)
         {
-            if (_entry.key == _key)
+            if (entry.key == _key)
             {
-                _entry.value = _value;
+                entry.value = _value;
 
                 return;
             }
         }
 
-        m_entries.push_back(value_type(_key, _value));
+        m_entries.push_back(value_type(_key,
+                                       _value));
 
         return;
     }
 
-    // get
-    //   returns the value stored under _key, or a value-initialized
-    // mapped_type if the key is absent.
+    /**
+     * @brief Gives the value stored under `_key`.
+     *
+     * @param[in] _key  the key.
+     * @return the value, or a value-initialized mapped_type when the key is
+     *         absent.
+     */
     mapped_type get(
         const key_type& _key
     ) const
     {
-        for (const value_type& _entry : m_entries)
+        // the first row with the key
+        for (const value_type& entry : m_entries)
         {
-            if (_entry.key == _key)
+            if (entry.key == _key)
             {
-                return _entry.value;
+                return entry.value;
             }
         }
 
         return mapped_type();
     }
 
-    // contains
-    //   true iff an entry is stored under _key.
+    /**
+     * @brief Says whether a value is stored under `_key`.
+     *
+     * @param[in] _key  the key.
+     * @return `true` when one is.
+     */
     bool contains(
         const key_type& _key
     ) const
     {
-        for (const value_type& _entry : m_entries)
+        // any row with the key
+        for (const value_type& entry : m_entries)
         {
-            if (_entry.key == _key)
+            if (entry.key == _key)
             {
                 return true;
             }
@@ -288,59 +276,55 @@ public:
         return false;
     }
 
-    // size
-    //   number of stored entries.
+    /**
+     * @brief Gives how many rows the store holds.
+     *
+     * @return the count.
+     */
     std::size_t size() const D_NOEXCEPT
     {
         return m_entries.size();
     }
 
 private:
-    container_type m_entries;
+    container_type m_entries;  // the rows
 };
 
 
+//==============================================================================
+// 2.  THE TEST OBJECT
+//==============================================================================
+
+
+// 2.1    DTestObject
+//------------------------------------------------------------------------------
 // DTestObject
-//   struct: unified test element.  Holds type identity, result,
-// status, and a user-supplied metadata container.
+//   struct: one test element: its type id, its status, the id of its deferred
+// work, and a metadata container the user picks with MetadataContainer.
+// StatusType is the arithmetic type of its status codes (re_std::uint8_t by
+// default); MetadataContainer is any type keeping the metadata_traits and
+// metadata_concepts protocol (DTestMetadata by default), stored in the object
+// and given by metadata(); Options is a tail of option policies, kept for
+// mixing a policy into one instantiation.
 //
-//   Naming, message, options, tags - any classification not
-// covered by the explicit members - live on the metadata
-// container the user picks via MetadataContainer.
+//   A name, a message, options or tags, anything the members below do not
+// cover, live on the metadata container. What the node is in the tree (its
+// rank, whether it is a leaf) is not stored: a DTestKind set held by the tree
+// resolves it, and alone, the type id is the rank. Where the node is (its
+// address, its depth) is not stored either: a node is anonymous, and the
+// owning handler gives and keeps its address, whose length is its depth, as
+// it walks the tree.
 //
-//   Structural classification (rank, leaf/interior) is NOT
-// stored here.  It is resolved through a DTestKind set held by
-// the tree; in isolation, the DTestTypeId acts as the rank.
+//   Its deferred work is named by a DTestCallableId into a DTestCallableTable;
+// k_no_callable means none. The node keeps only the id, never the closure, so
+// it stays flat and trivially copyable.
 //
-//   Structural POSITION (address, depth) is NOT stored here
-// either.  A node is anonymous: it carries no unique id and no
-// depth.  Identity is the node's address and depth is that
-// address's length, both conferred and tracked by the owning
-// test handler as it walks the tree.  DTestObject is ignorant
-// of either.
+//     DTestObject<> test(42);
 //
-//   DEFERRED WORK: a DTestObject carries a DTestCallableId
-// referencing its deferred thunk in an out-of-line
-// DTestCallableTable; k_no_callable means none.  The node
-// stores only the id, never the closure, so it stays flat and
-// trivially copyable.
-//
-// Template parameters:
-//   StatusType         - arithmetic type for status codes.
-//                        Default: re_std::uint8_t.
-//   MetadataContainer - any type adhering to metadata_traits /
-//                        metadata_concepts.  Stored in-line and
-//                        exposed through metadata().
-//                        Default: DTestMetadata.
-//   Options...        - tail option-policy pack (reserved for
-//                        per-instantiation policy mix-in).
-//
-// Usage:
-//   DTestObject<> t(42);
-//   t.evaluate(1 + 1 == 2);
-//   t.metadata().set("name", "my test");
-//   if (t.passed()) { ... }
-template<typename    StatusType         = re_std::uint8_t,
+//     test.evaluate(1 + 1 == 2);
+//     test.metadata().set("name",
+//                         "my test");
+template<typename    StatusType        = re_std::uint8_t,
          typename    MetadataContainer = DTestMetadata,
          typename... Options>
 struct DTestObject
@@ -348,30 +332,27 @@ struct DTestObject
     static_assert(std::is_arithmetic<StatusType>::value,
                   "`StatusType` must be an arithmetic type.");
 
-    //  type aliases
-    using status_type             = StatusType;
-
-    // metadata protocol exposure
-    //   These aliases satisfy metadata_traits and the
-    // metadata_concepts protocol: any consumer querying for
-    // metadata_container_type_t / metadata_type_t against a
-    // DTestObject instantiation will find them here.
+    using status_type = StatusType;
+    // the metadata protocol: a consumer asking for metadata_container_type_t
+    // or metadata_type_t of a DTestObject finds them here
     using metadata_container_type = MetadataContainer;
     using metadata_type           = typename MetadataContainer::value_type;
 
-    // status constants
+    // the status codes
     static D_CONSTEXPR status_type status_passed  = static_cast<status_type>(0);
     static D_CONSTEXPR status_type status_failed  = static_cast<status_type>(1);
     static D_CONSTEXPR status_type status_skipped = static_cast<status_type>(2);
     static D_CONSTEXPR status_type status_pending = static_cast<status_type>(3);
     static D_CONSTEXPR status_type status_error   = static_cast<status_type>(4);
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
+    // 2.1.1
+    // Construction
 
-    // default: pending, type id 0, default-constructed metadata
-    D_CONSTEXPR DTestObject() D_NOEXCEPT_IF(
+    /**
+     * @brief Makes a pending object of type id 0, with empty metadata.
+     */
+    D_CONSTEXPR
+    DTestObject() D_NOEXCEPT_IF(
         std::is_nothrow_default_constructible<metadata_container_type>::value)
         : m_status(status_pending),
           m_type_id(0),
@@ -379,8 +360,14 @@ struct DTestObject
           m_metadata()
     {}
 
-    // from type id
-    D_CONSTEXPR explicit DTestObject(
+    /**
+     * @brief Makes a pending object of type id `_type_id`, with empty
+     *        metadata.
+     *
+     * @param[in] _type_id  its type id.
+     */
+    D_CONSTEXPR explicit
+    DTestObject(
         DTestTypeId _type_id
     ) D_NOEXCEPT_IF(
         std::is_nothrow_default_constructible<
@@ -391,10 +378,17 @@ struct DTestObject
           m_metadata()
     {}
 
-    // from type id and result
-    D_CONSTEXPR DTestObject(
+    /**
+     * @brief Makes an evaluated object of type id `_type_id`, with empty
+     *        metadata.
+     *
+     * @param[in] _type_id  its type id.
+     * @param[in] _result   `true` for passed, `false` for failed.
+     */
+    D_CONSTEXPR
+    DTestObject(
         DTestTypeId _type_id,
-        bool         _result
+        bool        _result
     ) D_NOEXCEPT_IF(
         std::is_nothrow_default_constructible<metadata_container_type>::value)
         : m_status(_result ? status_passed : status_failed),
@@ -403,9 +397,17 @@ struct DTestObject
           m_metadata()
     {}
 
-    // from type id, result, and metadata (copy)
-    D_CONSTEXPR DTestObject(
-        DTestTypeId                   _type_id,
+    /**
+     * @brief Makes an evaluated object of type id `_type_id`, with a copy of
+     *        `_metadata`.
+     *
+     * @param[in] _type_id   its type id.
+     * @param[in] _result    `true` for passed, `false` for failed.
+     * @param[in] _metadata  its metadata, copied.
+     */
+    D_CONSTEXPR
+    DTestObject(
+        DTestTypeId                    _type_id,
         bool                           _result,
         const metadata_container_type& _metadata
     )
@@ -415,9 +417,17 @@ struct DTestObject
           m_metadata(_metadata)
     {}
 
-    // from type id, result, and metadata (move)
-    D_CONSTEXPR DTestObject(
-        DTestTypeId              _type_id,
+    /**
+     * @brief Makes an evaluated object of type id `_type_id`, with
+     *        `_metadata` moved in.
+     *
+     * @param[in]     _type_id   its type id.
+     * @param[in]     _result    `true` for passed, `false` for failed.
+     * @param[in,out] _metadata  its metadata, moved from.
+     */
+    D_CONSTEXPR
+    DTestObject(
+        DTestTypeId               _type_id,
         bool                      _result,
         metadata_container_type&& _metadata
     ) D_NOEXCEPT_IF(
@@ -429,53 +439,78 @@ struct DTestObject
           m_metadata(static_cast<metadata_container_type&&>(_metadata))
     {}
 
+    // 2.1.2
+    // The protocol
 
-    // -----------------------------------------------------------------
-    //  test object protocol
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Gives the verdict: whether the object passed.
+     *
+     * @return `true` when its status is passed.
+     */
     D_CONSTEXPR
     operator bool() const D_NOEXCEPT
     {
         return (m_status == status_passed);
     }
 
-    D_CONSTEXPR status_type
-    status() const D_NOEXCEPT
+    /**
+     * @brief Gives the status.
+     *
+     * @return the status code.
+     */
+    D_CONSTEXPR
+    status_type status() const D_NOEXCEPT
     {
         return m_status;
     }
 
-    //   DERIVED, NOT STORED.  Kept on the surface because is_test_evaluable
-    // probes for it and DTestTree static-asserts that protocol on every
-    // element; what went away is the member behind it, not the accessor.
-    D_CONSTEXPR bool
-    result() const D_NOEXCEPT
+    /**
+     * @brief Gives the verdict, derived from the status.
+     *
+     * @return `true` when its status is passed.
+     *
+     * Derived, not stored. It stays because is_test_evaluable probes for it
+     * and DTestTree asserts that protocol of every element; what went away is
+     * the member behind it, not the accessor.
+     */
+    D_CONSTEXPR
+    bool result() const D_NOEXCEPT
     {
         return (m_status == status_passed);
     }
 
-    D_CONSTEXPR bool
-    passed() const D_NOEXCEPT
+    /**
+     * @brief Says whether the object passed.
+     *
+     * @return `true` when its status is passed.
+     */
+    D_CONSTEXPR
+    bool passed() const D_NOEXCEPT
     {
         return (m_status == status_passed);
     }
 
-    D_CONSTEXPR bool
-    failed() const D_NOEXCEPT
+    /**
+     * @brief Says whether the object failed.
+     *
+     * @return `true` when its status is failed.
+     */
+    D_CONSTEXPR
+    bool failed() const D_NOEXCEPT
     {
         return (m_status == status_failed);
     }
 
+    // 2.1.3
+    // Evaluation
 
-    // -----------------------------------------------------------------
-    //  evaluation
-    // -----------------------------------------------------------------
-
-    // evaluate
-    //   sets the result and derives status from it.
-    D_TEST_CONSTEXPR void
-    evaluate(
+    /**
+     * @brief Sets the status from a result.
+     *
+     * @param[in] _result  `true` for passed, `false` for failed.
+     */
+    D_TEST_CONSTEXPR
+    void evaluate(
         bool _result
     ) D_NOEXCEPT
     {
@@ -484,19 +519,24 @@ struct DTestObject
         return;
     }
 
-    // skip
-    //   marks this test as intentionally skipped.
-    D_TEST_CONSTEXPR void
-    skip() D_NOEXCEPT
+    /**
+     * @brief Marks the object skipped, on purpose.
+     */
+    D_TEST_CONSTEXPR
+    void skip() D_NOEXCEPT
     {
         m_status = status_skipped;
 
         return;
     }
 
-    // set_status
-    D_TEST_CONSTEXPR void
-    set_status(
+    /**
+     * @brief Sets the status.
+     *
+     * @param[in] _status  the status code.
+     */
+    D_TEST_CONSTEXPR
+    void set_status(
         status_type _status
     ) D_NOEXCEPT
     {
@@ -505,25 +545,28 @@ struct DTestObject
         return;
     }
 
+    // 2.1.4
+    // Type identity
 
-    // -----------------------------------------------------------------
-    //  type identity
-    // -----------------------------------------------------------------
-
-    // type_id
-    //   returns the DTestTypeId for this object.  In isolation
-    // this doubles as a numeric rank for tree ordering; when a
-    // DTestKind set is attached to the tree the id resolves
-    // through it.
-    D_CONSTEXPR DTestTypeId
-    type_id() const D_NOEXCEPT
+    /**
+     * @brief Gives the type id.
+     *
+     * @return the type id: alone, the rank in tree order; with a DTestKind set
+     *         attached to the tree, resolved through it.
+     */
+    D_CONSTEXPR
+    DTestTypeId type_id() const D_NOEXCEPT
     {
         return m_type_id;
     }
 
-    // set_type_id
-    D_TEST_CONSTEXPR void
-    set_type_id(
+    /**
+     * @brief Sets the type id.
+     *
+     * @param[in] _type_id  the type id.
+     */
+    D_TEST_CONSTEXPR
+    void set_type_id(
         DTestTypeId _type_id
     ) D_NOEXCEPT
     {
@@ -532,36 +575,40 @@ struct DTestObject
         return;
     }
 
+    // 2.1.5
+    // The deferred callable
 
-    // -----------------------------------------------------------------
-    //  deferred-callable handle
-    // -----------------------------------------------------------------
-
-    // callable_id
-    //   returns the id of this node's deferred thunk in the
-    // out-of-line DTestCallableTable, or k_no_callable when the
-    // node carries no deferred work.
-    D_CONSTEXPR DTestCallableId
-    callable_id() const D_NOEXCEPT
+    /**
+     * @brief Gives the id of the node's deferred thunk in its
+     *        DTestCallableTable.
+     *
+     * @return the id, or k_no_callable when the node has no deferred work.
+     */
+    D_CONSTEXPR
+    DTestCallableId callable_id() const D_NOEXCEPT
     {
         return m_callable_id;
     }
 
-    // has_callable
-    //   true iff this node references a deferred thunk (its id is
-    // not the k_no_callable sentinel).
-    D_CONSTEXPR bool
-    has_callable() const D_NOEXCEPT
+    /**
+     * @brief Says whether the node names a deferred thunk.
+     *
+     * @return `true` when its id is not k_no_callable.
+     */
+    D_CONSTEXPR
+    bool has_callable() const D_NOEXCEPT
     {
         return (m_callable_id != k_no_callable);
     }
 
-    // set_callable_id
-    //   binds this node to a table row by id.  The id is the value
-    // issued by DTestCallableTable::add(); pass k_no_callable to
-    // detach the node from any deferred work.
-    D_TEST_CONSTEXPR void
-    set_callable_id(
+    /**
+     * @brief Binds the node to a table row by id.
+     *
+     * @param[in] _id  the id DTestCallableTable::add() gave, or k_no_callable
+     *                 to free the node of deferred work.
+     */
+    D_TEST_CONSTEXPR
+    void set_callable_id(
         DTestCallableId _id
     ) D_NOEXCEPT
     {
@@ -570,32 +617,37 @@ struct DTestObject
         return;
     }
 
+    // 2.1.6
+    // Metadata
 
-    // -----------------------------------------------------------------
-    //  metadata access (metadata_traits / metadata_concepts protocol)
-    // -----------------------------------------------------------------
-
-    // metadata
-    //   returns a mutable reference to the metadata container.
-    // The container's shape is entirely user-controlled; this
-    // type makes no assumptions about its contents.
-    D_TEST_CONSTEXPR metadata_container_type&
-    metadata() D_NOEXCEPT
+    /**
+     * @brief Gives the metadata container, whose shape is the user's.
+     *
+     * @return the container.
+     */
+    D_TEST_CONSTEXPR
+    metadata_container_type& metadata() D_NOEXCEPT
     {
         return m_metadata;
     }
 
-    // metadata (const)
-    D_CONSTEXPR const metadata_container_type&
-    metadata() const D_NOEXCEPT
+    /**
+     * @brief Gives the metadata container, read-only.
+     *
+     * @return the container.
+     */
+    D_CONSTEXPR
+    const metadata_container_type& metadata() const D_NOEXCEPT
     {
         return m_metadata;
     }
 
-    // set_metadata
-    //   assigns a new metadata container by copy.
-    void
-    set_metadata(
+    /**
+     * @brief Replaces the metadata with a copy of `_metadata`.
+     *
+     * @param[in] _metadata  the metadata.
+     */
+    void set_metadata(
         const metadata_container_type& _metadata
     )
     {
@@ -604,10 +656,12 @@ struct DTestObject
         return;
     }
 
-    // set_metadata
-    //   assigns a new metadata container by move.
-    void
-    set_metadata(
+    /**
+     * @brief Replaces the metadata with `_metadata`, moved in.
+     *
+     * @param[in,out] _metadata  the metadata, moved from.
+     */
+    void set_metadata(
         metadata_container_type&& _metadata
     ) D_NOEXCEPT_IF(
         std::is_nothrow_move_assignable<
@@ -618,109 +672,142 @@ struct DTestObject
         return;
     }
 
+    // 2.1.7
+    // Storage
 
-    // -----------------------------------------------------------------
-    //  storage
-    // -----------------------------------------------------------------
-
-    status_type             m_status;
-    DTestTypeId            m_type_id;
-    DTestCallableId        m_callable_id;
-    metadata_container_type m_metadata;
+    status_type             m_status;       // the status code
+    DTestTypeId             m_type_id;      // the kind of test
+    DTestCallableId         m_callable_id;  // its deferred work, or none
+    metadata_container_type m_metadata;     // the user's metadata
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  TEST OBJECT PROTOCOL                                 ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  THE TEST OBJECT PROTOCOL
+//==============================================================================
 
+
+// 3.1    is_test_evaluable
+//------------------------------------------------------------------------------
 // is_test_evaluable
-//   trait: true iff `Type` satisfies the test object protocol - the
-// surface a runner needs to evaluate a node and read its outcome:
-// boolean conversion (result), status(), result(), type_id(),
-// callable_id(), and metadata().  Probed on a const lvalue, so a
-// const-qualified element agrees with its bare form.  This is the
-// element-level protocol reused by test_container.hpp and the
-// DTestTree build surface (originally in test_object_traits.hpp,
-// folded in here).
+//   trait: true when Type keeps the test object protocol, what a runner needs
+// to evaluate a node and read how it went: a conversion to bool (the
+// result), status(), result(), type_id(), callable_id() and metadata(). It is
+// probed on a const lvalue, so a const element answers as its bare type does.
+// test_container.hpp and DTestTree's build surface use it as the element's
+// protocol (it was test_object_traits.hpp's, folded in here).
 //
-//   The boolean probe uses static_cast<bool> rather than a bare
-// conversion so it holds whether or not operator bool is later
-// marked explicit.
+//   The conversion is probed with static_cast<bool>, so the probe holds
+// whether or not operator bool is later made explicit.
 D_TYPE_TRAIT_TRUE(is_test_evaluable,
-    decltype(static_cast<bool>(std::declval<const Type&>())),
-    decltype(std::declval<const Type&>().status()),
-    decltype(std::declval<const Type&>().result()),
-    decltype(std::declval<const Type&>().type_id()),
-    decltype(std::declval<const Type&>().callable_id()),
-    decltype(std::declval<const Type&>().metadata()))
+                  decltype(static_cast<bool>(std::declval<const Type&>())),
+                  decltype(std::declval<const Type&>().status()),
+                  decltype(std::declval<const Type&>().result()),
+                  decltype(std::declval<const Type&>().type_id()),
+                  decltype(std::declval<const Type&>().callable_id()),
+                  decltype(std::declval<const Type&>().metadata()))
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. CONVENIENCE ALIASES                                  ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  ALIASES
+//==============================================================================
 
+
+// 4.1    DBasicTest
+//------------------------------------------------------------------------------
 // DBasicTest
-//   type: default test object - uint8 status and the default
-// DTestMetadata key/value container carrying name / message strings.
-// Equivalent to DTestObject<>, so it stays the same type as any
-// DTestObject<uint8> signature elsewhere in the framework.
+//   type: the default test object: a re_std::uint8_t status, and the default
+// DTestMetadata store for name and message strings. It is DTestObject<>, so
+// it is the same type as any DTestObject<re_std::uint8_t> elsewhere in the
+// framework.
 using DBasicTest = DTestObject<>;
 
+// 4.2    DTaggedTest
+//------------------------------------------------------------------------------
 // DTaggedTest
-//   type: test object using a plain integer-tag list as its metadata
-// container instead of the default key/value store - for suites that
-// classify nodes by numeric tag rather than by string key.
+//   type: a test object whose metadata is a plain list of integer tags in
+// place of the default store, for a suite that classifies nodes by number
+// instead of by key.
 using DTaggedTest = DTestObject<re_std::uint8_t,
                                 std::vector<re_std::int32_t>>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  FACTORY FUNCTIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  FACTORIES
+//==============================================================================
 
-// make_test
-//   function: creates a DBasicTest from a type id and result.
+
+// 5.1    make_test
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Makes an evaluated DBasicTest.
+ *
+ * @param[in] _type_id  its type id.
+ * @param[in] _result   `true` for passed, `false` for failed.
+ * @return the test.
+ */
 D_INLINE
-DBasicTest make_test(
+DBasicTest
+make_test(
     DTestTypeId _type_id,
     bool        _result
 ) D_NOEXCEPT
 {
-    return DBasicTest(_type_id, _result);
+    return DBasicTest(_type_id,
+                      _result);
 }
 
-// make_interior
-//   function: creates a pending object of the given type.
-// The caller is responsible for ensuring _type_id corresponds
-// to an interior kind in their DTestKind set.
+// 5.2    make_interior
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Makes a pending DBasicTest of type id `_type_id`.
+ *
+ * @param[in] _type_id  its type id.
+ * @pre `_type_id` is an interior kind in the caller's DTestKind set.
+ * @return the test.
+ */
 D_INLINE
-DBasicTest make_interior(
+DBasicTest
+make_interior(
     DTestTypeId _type_id
 ) D_NOEXCEPT
 {
     DBasicTest t(_type_id);
+
     t.set_status(DBasicTest::status_pending);
 
     return t;
 }
 
-// make_interior (named)
-//   function: creates a pending object of the given type and stores
-// _name under the "name" metadata key.  Not D_NOEXCEPT: setting a
-// metadata entry may allocate.
+/**
+ * @brief Makes a pending DBasicTest of type id `_type_id`, named `_name`
+ *        under its "name" key.
+ *
+ * @warning Allocates: setting a metadata entry may.
+ *
+ * @param[in] _type_id  its type id.
+ * @param[in] _name     its name; nullptr for none.
+ * @pre `_type_id` is an interior kind in the caller's DTestKind set.
+ * @return the test.
+ */
 D_INLINE
-DBasicTest make_interior(
+DBasicTest
+make_interior(
     DTestTypeId _type_id,
     const char* _name
 )
 {
     DBasicTest t(_type_id);
+
     t.set_status(DBasicTest::status_pending);
 
+    // a name, when there is one
     if (_name != nullptr)
     {
-        t.metadata().set("name", _name);
+        t.metadata().set("name",
+                         _name);
     }
 
     return t;
@@ -730,7 +817,6 @@ DBasicTest make_interior(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_OBJECT_HPP

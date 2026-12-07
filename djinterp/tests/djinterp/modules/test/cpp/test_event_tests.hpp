@@ -32,14 +32,14 @@
 * the payload assertions below are what would catch a tag drifting away from its
 * caller.
 *
-* NAMESPACE NOTE (a real discrepancy, pinned deliberately)
-* --------------------------------------------------------
-*   test_event.hpp's banner says the built-in tags live "in the
+* NAMESPACE NOTE (pinned deliberately)
+* ------------------------------------
+*   test_event.hpp's banner once said the built-in tags live "in the
 * `djinterp::test::events` sub-namespace".  They do not - the file opens
-* NS_DJINTERP / NS_TEST and nothing else, so they are in `djinterp::test`.
-* There is no `events` namespace anywhere in the header.  These tests pin the
-* code (djinterp::test); if the banner is the intended truth, the header must
-* gain the namespace and these tests move with it.
+* NS_DJINTERP / NS_TEST and nothing else, so they are in `djinterp::test`,
+* as the banner now says.  These tests pin the code (djinterp::test); if an
+* `events` namespace is ever wanted, the header gains it and these tests move
+* with it.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_event_tests.hpp
