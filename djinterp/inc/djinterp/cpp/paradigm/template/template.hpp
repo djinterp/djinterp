@@ -146,19 +146,25 @@ NS_DJINTERP
 NS_INTERNAL
 
     // transformation_sink_probe
-    //   trait: tagless detector for `F(const Tau&, const Tau&)`.  The leading
-    // overload's return type is the deduced sink; on substitution failure the
-    // variadic overload yields `nonesuch`.  Declared, never defined - used
-    // only in unevaluated context.
-    //
-    //   Fn is probed as `const Fn&`, NOT as an rvalue.  This is what the
-    // algebra actually does: `DTransformerHelper` and `DTemplateSystem` store F
-    // by value and invoke it from const member functions, so a transformation
-    // must be const-callable.  Probing the rvalue instead would admit a functor
-    // whose operator() is non-const - `is_transformation` (and the
-    // `transformation_for` concept built on it) would report true, and the
-    // failure would then surface deep inside the algebra rather than at the
-    // constraint.  F is a mathematical map; const-callability is the contract.
+    /**
+     * @brief Tagless detector for `F(const Tau&, const Tau&)`.
+     *
+     * @return the sink type, `F(const Tau&, const Tau&)`; declared only, for
+     *         unevaluated contexts.
+     *
+     * The leading overload's return type is the deduced sink; on substitution
+     * failure the variadic overload yields `nonesuch`. Declared, never
+     * defined - used only in unevaluated context.
+     *
+     * Fn is probed as `const Fn&`, NOT as an rvalue. This is what the algebra
+     * actually does: `DTransformerHelper` and `DTemplateSystem` store F by
+     * value and invoke it from const member functions, so a transformation must
+     * be const-callable. Probing the rvalue instead would admit a functor whose
+     * operator() is non-const - `is_transformation` (and the
+     * `transformation_for` concept built on it) would report true, and the
+     * failure would then surface deep inside the algebra rather than at the
+     * constraint. F is a mathematical map; const-callability is the contract.
+     */
     template<typename Fn,
              typename Tau>
     auto
@@ -166,6 +172,13 @@ NS_INTERNAL
         int
     ) -> invoke_result_t<const Fn&, const Tau&, const Tau&>;
 
+    // transformation_sink_probe (fallback)
+    /**
+     * @brief transformation_sink_probe's fallback, chosen on substitution
+     *        failure.
+     *
+     * @return `nonesuch`; declared only, for unevaluated contexts.
+     */
     template<typename,
              typename>
     auto
@@ -174,11 +187,18 @@ NS_INTERNAL
     ) -> nonesuch;
 
     // source_transformer_probe
-    //   trait: tagless detector for `g(const Tau&)` - the shape of a
-    // source-transformer F_t.  Same overload structure, and the same const-
-    // callability contract: the kleisli helpers store parsers by value and
-    // invoke them from const member functions, and the canonical F_t
-    // (`DTransformerHelper`) is itself const-callable.
+    /**
+     * @brief Tagless detector for `g(const Tau&)` - the shape of a
+     *        source-transformer F_t.
+     *
+     * @return the sink type, `g(const Tau&)`; declared only, for unevaluated
+     *         contexts.
+     *
+     * Same overload structure, and the same const-callability contract: the
+     * kleisli helpers store parsers by value and invoke them from const member
+     * functions, and the canonical F_t (`DTransformerHelper`) is itself
+     * const-callable.
+     */
     template<typename Fn,
              typename Tau>
     auto
@@ -186,6 +206,13 @@ NS_INTERNAL
         int
     ) -> invoke_result_t<const Fn&, const Tau&>;
 
+    // source_transformer_probe (fallback)
+    /**
+     * @brief source_transformer_probe's fallback, chosen on substitution
+     *        failure.
+     *
+     * @return `nonesuch`; declared only, for unevaluated contexts.
+     */
     template<typename,
              typename>
     auto
@@ -291,10 +318,17 @@ struct is_source_transformer
 //==============================================================================
 
 // evaluate
-//   function: the universal evaluation map ev : (tau -> sigma) x tau -> sigma.
-// Applies a source-transformer _g (an F_t) to a source _alpha and returns the
-// sink.  The whole module exists to make `evaluate(instantiate(fn, t), alpha)`
-// equal `fn(t, alpha)` - the factorization F = ev . (F_hat x id).
+/**
+ * @brief The universal evaluation map ev : (tau -> sigma) x tau -> sigma.
+ *
+ * @param[in] _g      the source-transformer, F_t.
+ * @param[in] _alpha  the source.
+ * @return the sink, `_g(_alpha)`.
+ *
+ * Applies a source-transformer _g (an F_t) to a source _alpha and returns the
+ * sink. The whole module exists to make `evaluate(instantiate(fn, t), alpha)`
+ * equal `fn(t, alpha)` - the factorization F = ev . (F_hat x id).
+ */
 template<typename Transformer,
          typename Source>
 D_NODISCARD
@@ -325,7 +359,13 @@ NS_INTERNAL
         using carrier_type = Tau;
         using sink_type    = transformation_sink_t<Fn, Tau>;
 
-        // bind a template to a transformation
+        // DTransformerHelper
+        /**
+         * @brief Binds a template to a transformation.
+         *
+         * @param[in] _fn              the transformation, F.
+         * @param[in] _bound_template  the template, t.
+         */
         D_CONSTEXPR DTransformerHelper(
             const Fn&  _fn,
             const Tau& _bound_template
@@ -334,12 +374,19 @@ NS_INTERNAL
               m_template(_bound_template)
         {}
 
-        // apply F_t to a source: F(t, alpha)
+        // operator() (t, alpha)
+        /**
+         * @brief Applies F_t to a source: F(t, alpha).
+         *
+         * @param[in] _source  the source, alpha.
+         * @return the sink.
+         */
         D_NODISCARD D_CONSTEXPR sink_type operator()(
             const Tau& _source
         ) const
         {
-            return m_fn(m_template, _source);
+            return m_fn(m_template,
+                        _source);
         }
 
     private:
@@ -351,10 +398,18 @@ NS_END  // internal
 
 
 // instantiate
-//   function: F_hat at a point.  Decodes a template _t under a bare
-// transformation _fn into its source-transformer F_t : tau -> sigma, so that
-// `evaluate(instantiate(fn, t), alpha) == fn(t, alpha)`.  The carrier tau is
-// deduced from the template argument.
+/**
+ * @brief F_hat at a point.
+ *
+ * @param[in] _fn  the transformation, F.
+ * @param[in] _t   the template, t.
+ * @return the source-transformer F_t.
+ *
+ * Decodes a template _t under a bare transformation _fn into its
+ * source-transformer F_t : tau -> sigma, so that `evaluate(instantiate(fn, t),
+ * alpha) == fn(t, alpha)`. The carrier tau is deduced from the template
+ * argument.
+ */
 template<typename Fn,
          typename Tau>
 D_NODISCARD D_CONSTEXPR
@@ -389,7 +444,12 @@ public:
     using transformation_type = Fn;
     using transformer_type    = internal::DTransformerHelper<Fn, Tau>;
 
-    // wrap a transformation
+    // DTemplateSystem
+    /**
+     * @brief Wraps a transformation.
+     *
+     * @param[in] _fn  the transformation, F.
+     */
     D_CONSTEXPR
     explicit DTemplateSystem(
         const Fn& _fn
@@ -397,36 +457,64 @@ public:
         : m_fn(_fn)
     {}
 
-    // apply - the uncurried F(t, alpha) = beta
+    // apply
+    /**
+     * @brief The uncurried F(t, alpha) = beta.
+     *
+     * @param[in] _bound_template  the template, t.
+     * @param[in] _source          the source, alpha.
+     * @return the sink, beta.
+     */
     D_NODISCARD D_CONSTEXPR sink_type
     apply(
         const Tau& _bound_template,
         const Tau& _source
     ) const
     {
-        return m_fn(_bound_template, _source);
+        return m_fn(_bound_template,
+                    _source);
     }
 
-    // operator() - alias for apply
+    // operator()
+    /**
+     * @brief The uncurried F(t, alpha) = beta; apply()'s alias.
+     *
+     * @param[in] _bound_template  the template, t.
+     * @param[in] _source          the source, alpha.
+     * @return the sink, beta.
+     */
     D_NODISCARD D_CONSTEXPR sink_type
     operator()(
         const Tau& _bound_template,
         const Tau& _source
     ) const
     {
-        return m_fn(_bound_template, _source);
+        return m_fn(_bound_template,
+                    _source);
     }
 
-    // instantiate - F_hat: decode a template into its transformer F_t
+    // instantiate
+    /**
+     * @brief F_hat: decodes a template into its transformer F_t.
+     *
+     * @param[in] _bound_template  the template, t.
+     * @return the source-transformer F_t.
+     */
     D_NODISCARD D_CONSTEXPR transformer_type
     instantiate(
         const Tau& _bound_template
     ) const
     {
-        return transformer_type(m_fn, _bound_template);
+        return transformer_type(m_fn,
+                                _bound_template);
     }
 
-    // transformation - the underlying F
+    // transformation
+    /**
+     * @brief The underlying transformation, F.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD D_CONSTEXPR const Fn&
     transformation() const
     {
@@ -439,9 +527,14 @@ private:
 
 
 // make_template_system
-//   function: build a DTemplateSystem over carrier Tau (explicit, since it is
-// not deducible from a generic binary F) from a transformation _fn; the sink
-// type sigma is deduced from `F(tau, tau)`.
+/**
+ * @brief Build a DTemplateSystem over carrier Tau (explicit, since it is not
+ *        deducible from a generic binary F) from a transformation _fn; the sink
+ *        type sigma is deduced from `F(tau, tau)`.
+ *
+ * @param[in] _fn  the transformation, F.
+ * @return the system.
+ */
 template<typename Tau,
          typename Fn>
 D_NODISCARD D_CONSTEXPR
@@ -476,9 +569,20 @@ NS_INTERNAL
     class unary_chain_helper<>
     {
     public:
+        // unary_chain_helper (empty chain)
+        /**
+         * @brief Constructs the empty chain, the identity.
+         */
         D_CONSTEXPR unary_chain_helper()
         {}
 
+        // operator()
+        /**
+         * @brief Applies the empty chain: the identity.
+         *
+         * @param[in] _x  the value.
+         * @return `_x`.
+         */
         template<typename X>
         D_NODISCARD D_CONSTEXPR X operator()(
             X _x
@@ -496,6 +600,13 @@ NS_INTERNAL
     class unary_chain_helper<G, Gs...>
     {
     public:
+        // unary_chain_helper
+        /**
+         * @brief Constructs a chain of unary stages.
+         *
+         * @param[in] _g   the first stage.
+         * @param[in] _gs  the stages after it, applied in order.
+         */
         D_CONSTEXPR
         explicit unary_chain_helper(
             const G&     _g,
@@ -505,6 +616,13 @@ NS_INTERNAL
               m_rest(_gs...)
         {}
 
+        // operator()
+        /**
+         * @brief Applies the stages in order.
+         *
+         * @param[in] _x  the value.
+         * @return the last stage's result.
+         */
         template<typename X>
         D_NODISCARD D_CONSTEXPR auto operator()(
             X _x
@@ -528,6 +646,14 @@ NS_INTERNAL
     class DStageChainHelper
     {
     public:
+        // DStageChainHelper
+        /**
+         * @brief Constructs the chain of a binary first stage and unary stages
+         *        after it.
+         *
+         * @param[in] _first  the first stage, binary: (template, source).
+         * @param[in] _rest   the stages after it, applied in order.
+         */
         D_CONSTEXPR
         explicit DStageChainHelper(
             const First&   _first,
@@ -537,13 +663,23 @@ NS_INTERNAL
               m_tail(_rest...)
         {}
 
+        // operator()
+        /**
+         * @brief Applies the first stage to the template and the source, then
+         *        the others in order.
+         *
+         * @param[in] _bound_template  the template, t.
+         * @param[in] _source          the source, alpha.
+         * @return the last stage's result.
+         */
         template<typename Tau>
         D_NODISCARD D_CONSTEXPR auto operator()(
             const Tau& _bound_template,
             const Tau& _source
         ) const
         {
-            return m_tail(m_first(_bound_template, _source));
+            return m_tail(m_first(_bound_template,
+                                  _source));
         }
 
     private:
@@ -555,10 +691,18 @@ NS_END  // internal
 
 
 // stages
-//   function: assemble a transformation F = f_n . ... . f_1 from a binary first
-// stage f_1 : tau x tau -> tau_1 and zero or more unary stages f_2 .. f_n.  The
-// template is consumed at stage 1 and is invisible thereafter; see
-// `reader_stages` for the ambient-template variant.
+/**
+ * @brief Assemble a transformation F = f_n . ... . f_1 from a binary first
+ *        stage f_1 : tau x tau -> tau_1 and zero or more unary stages f_2 ..
+ *        f_n.
+ *
+ * @param[in] _first  the first stage, binary: (template, source).
+ * @param[in] _rest   the stages after it, applied in order.
+ * @return the assembled transformation.
+ *
+ * The template is consumed at stage 1 and is invisible thereafter; see
+ * `reader_stages` for the ambient-template variant.
+ */
 template<typename    First,
          typename... Rest>
 D_NODISCARD D_CONSTEXPR
@@ -589,6 +733,12 @@ NS_INTERNAL
     class reader_chain_helper<F>
     {
     public:
+        // reader_chain_helper
+        /**
+         * @brief Constructs the chain of one binary stage.
+         *
+         * @param[in] _f  the stage.
+         */
         D_CONSTEXPR
         explicit reader_chain_helper(
             const F& _f
@@ -596,6 +746,14 @@ NS_INTERNAL
             : m_f(_f)
         {}
 
+        // operator()
+        /**
+         * @brief Applies the stage to the template and a value.
+         *
+         * @param[in] _bound_template  the template, t.
+         * @param[in] _x               the value.
+         * @return the stage's result.
+         */
         template<typename Tau,
                  typename X>
         D_NODISCARD D_CONSTEXPR auto operator()(
@@ -603,7 +761,8 @@ NS_INTERNAL
             const X&   _x
         ) const
         {
-            return m_f(_bound_template, _x);
+            return m_f(_bound_template,
+                       _x);
         }
 
     private:
@@ -619,15 +778,34 @@ NS_INTERNAL
     class reader_chain_helper<F, Next, Rest...>
     {
     public:
+        // reader_chain_helper
+        /**
+         * @brief Constructs the chain of binary stages, each given the
+         *        template.
+         *
+         * @param[in] _f     the stage.
+         * @param[in] _next  the stage after it.
+         * @param[in] _rest  the stages after it, applied in order.
+         */
         D_CONSTEXPR reader_chain_helper(
             const F&     _f,
             const Next&  _next,
             const Rest&... _rest
         )
             : m_f(_f),
-              m_rest(_next, _rest...)
+              m_rest(_next,
+                     _rest...)
         {}
 
+        // operator()
+        /**
+         * @brief Applies the stages in order, each to the template and the
+         *        result before it.
+         *
+         * @param[in] _bound_template  the template, t.
+         * @param[in] _x               the value.
+         * @return the last stage's result.
+         */
         template<typename Tau,
                  typename X>
         D_NODISCARD D_CONSTEXPR auto operator()(
@@ -635,7 +813,9 @@ NS_INTERNAL
             const X&   _x
         ) const
         {
-            return m_rest(_bound_template, m_f(_bound_template, _x));
+            return m_rest(_bound_template,
+                          m_f(_bound_template,
+                              _x));
         }
 
     private:
@@ -647,10 +827,18 @@ NS_END  // internal
 
 
 // reader_stages
-//   function: assemble a transformation in the Reader / environment convention,
-// F_t = (f_n)_t . ... . (f_1)_t, where the template is ambient to every stage.
-// Each stage is binary (template, x) -> y; the first stage's second argument is
-// the source.  Like `stages`, the result is a transformation usable as F.
+/**
+ * @brief Assemble a transformation in the Reader / environment convention, F_t
+ *        = (f_n)_t . ... .
+ *
+ * @param[in] _first  the first stage, binary: (template, source).
+ * @param[in] _rest   the stages after it, applied in order.
+ * @return the assembled transformation.
+ *
+ * (f_1)_t, where the template is ambient to every stage. Each stage is binary
+ * (template, x) -> y; the first stage's second argument is the source. Like
+ * `stages`, the result is a transformation usable as F.
+ */
 template<typename    First,
          typename... Rest>
 D_NODISCARD
@@ -708,7 +896,13 @@ public:
     using source_type = Source;
     using error_type  = Error;
 
-    // success construction: ((value, remaining), ok)
+    // DParseOutcome (success)
+    /**
+     * @brief Constructs a success: ((value, remaining), ok).
+     *
+     * @param[in] _value      the result, rho.
+     * @param[in] _remaining  the leftover source, tau.
+     */
     D_CONSTEXPR DParseOutcome(
         internal::DParseSuccessTag,
         const Result& _value,
@@ -720,7 +914,12 @@ public:
           m_ok(true)
     {}
 
-    // failure construction: (error, !ok)
+    // DParseOutcome (failure)
+    /**
+     * @brief Constructs a failure: (error, !ok).
+     *
+     * @param[in] _error  the failure, E.
+     */
     D_CONSTEXPR DParseOutcome(
         internal::DParseFailureTag,
         const Error& _error
@@ -731,6 +930,12 @@ public:
           m_ok(false)
     {}
 
+    // is_ok
+    /**
+     * @brief Whether the parse succeeded.
+     *
+     * @return `true` if it did.
+     */
     D_NODISCARD
     D_CONSTEXPR
     bool is_ok() const
@@ -738,6 +943,12 @@ public:
         return m_ok;
     }
 
+    // is_err
+    /**
+     * @brief Whether the parse failed.
+     *
+     * @return `true` if it did.
+     */
     D_NODISCARD
     D_CONSTEXPR
     bool is_err() const
@@ -745,6 +956,12 @@ public:
         return !m_ok;
     }
 
+    // operator bool
+    /**
+     * @brief Whether the parse succeeded; is_ok().
+     *
+     * @return `true` if it did.
+     */
     D_NODISCARD
     D_CONSTEXPR
     explicit
@@ -753,7 +970,14 @@ public:
         return m_ok;
     }
 
-    // value - the produced result rho (defined only when is_ok())
+    // value
+    /**
+     * @brief The produced result, rho.
+     *
+     * @return a const reference to it.
+     *
+     * Defined only when is_ok().
+     */
     D_NODISCARD
     D_CONSTEXPR
     const Result& value() const
@@ -761,7 +985,12 @@ public:
         return m_value;
     }
 
-    // remaining - the leftover source tau threaded to the next stage
+    // remaining
+    /**
+     * @brief The leftover source tau, threaded to the next stage.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     D_CONSTEXPR
     const Source& remaining() const
@@ -769,7 +998,14 @@ public:
         return m_remaining;
     }
 
-    // error - the failure E (defined only when is_err())
+    // error
+    /**
+     * @brief The failure, E.
+     *
+     * @return a const reference to it.
+     *
+     * Defined only when is_err().
+     */
     D_NODISCARD
     D_CONSTEXPR
     const Error& error() const
@@ -786,9 +1022,17 @@ private:
 
 
 // parse_success
-//   function: build a successful DParseOutcome carrying a result _value and the
-// remaining source _rem.  The error type Error is explicit - on success no E
-// is otherwise present to deduce it from.
+/**
+ * @brief Build a successful DParseOutcome carrying a result _value and the
+ *        remaining source _rem.
+ *
+ * @param[in] _value  the result, rho.
+ * @param[in] _rem    the leftover source, tau.
+ * @return the successful outcome.
+ *
+ * The error type Error is explicit - on success no E is otherwise present to
+ * deduce it from.
+ */
 template<typename Error,
          typename Result,
          typename Source>
@@ -806,8 +1050,15 @@ parse_success(
 }
 
 // parse_failure
-//   function: build a failed DParseOutcome carrying an _error.  The result and
-// source types are explicit - on failure no rho / tau value is present.
+/**
+ * @brief Build a failed DParseOutcome carrying an _error.
+ *
+ * @param[in] _error  the failure, E.
+ * @return the failed outcome.
+ *
+ * The result and source types are explicit - on failure no rho / tau value is
+ * present.
+ */
 template<typename Result,
          typename Source,
          typename Error>
@@ -853,6 +1104,13 @@ NS_INTERNAL
     class DKleisliThenHelper
     {
     public:
+        // DKleisliThenHelper
+        /**
+         * @brief Constructs the sequence of two parsers.
+         *
+         * @param[in] _p  the first parser.
+         * @param[in] _q  the second parser.
+         */
         D_CONSTEXPR DKleisliThenHelper(
             const P& _p,
             const Q& _q
@@ -861,6 +1119,13 @@ NS_INTERNAL
               m_q(_q)
         {}
 
+        // operator()
+        /**
+         * @brief Runs the first parser, then the second on its leftover source.
+         *
+         * @param[in] _source  the source, alpha.
+         * @return the second parser's outcome, or the first's failure.
+         */
         template<typename Source>
         D_NODISCARD D_CONSTEXPR_CPP14 auto operator()(
             const Source& _source
@@ -896,6 +1161,14 @@ NS_INTERNAL
     class DKleisliBindHelper
     {
     public:
+        // DKleisliBindHelper
+        /**
+         * @brief Constructs the bind of a parser and a continuation.
+         *
+         * @param[in] _p  the first parser.
+         * @param[in] _k  the continuation: maps `_p`'s result to the next
+         *                parser.
+         */
         D_CONSTEXPR DKleisliBindHelper(
             const P& _p,
             const K& _k
@@ -904,6 +1177,14 @@ NS_INTERNAL
               m_k(_k)
         {}
 
+        // operator()
+        /**
+         * @brief Runs the parser, then the parser its result maps to, on its
+         *        leftover source.
+         *
+         * @param[in] _source  the source, alpha.
+         * @return the second parser's outcome, or the first's failure.
+         */
         template<typename Source>
         D_NODISCARD D_CONSTEXPR_CPP14 auto operator()(
             const Source& _source
@@ -933,9 +1214,16 @@ NS_END  // internal
 
 
 // kleisli_then
-//   function: sequence two parsers, threading the remaining source and keeping
-// the second parser's result (the note's `Q <> P`).  Both must share the source
-// and error types; the result type may differ.
+/**
+ * @brief Sequence two parsers, threading the remaining source and keeping the
+ *        second parser's result (the note's `Q <> P`).
+ *
+ * @param[in] _p  the first parser.
+ * @param[in] _q  the second parser.
+ * @return the sequenced parser.
+ *
+ * Both must share the source and error types; the result type may differ.
+ */
 template<typename P,
          typename Q>
 D_NODISCARD D_CONSTEXPR
@@ -951,8 +1239,14 @@ kleisli_then(
 }
 
 // kleisli_bind
-//   function: monadic bind `P >>= k`, where _k maps the result of _p to the
-// next parser; the leftover source is threaded and failure short-circuits.
+/**
+ * @brief Monadic bind `P >>= k`, where _k maps the result of _p to the next
+ *        parser; the leftover source is threaded and failure short-circuits.
+ *
+ * @param[in] _p  the first parser.
+ * @param[in] _k  the continuation: maps `_p`'s result to the next parser.
+ * @return the bound parser.
+ */
 template<typename P,
          typename K>
 D_NODISCARD D_CONSTEXPR

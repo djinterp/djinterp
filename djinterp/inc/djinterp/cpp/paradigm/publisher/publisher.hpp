@@ -163,14 +163,20 @@ struct DSubscriptionToken
 
     id_type id;
 
-    // subscription_token (default)
-    //   constructs a null token (id == 0).
+    // DSubscriptionToken (default)
+    /**
+     * @brief Constructs a null token (id == 0).
+     */
     DSubscriptionToken() D_NOEXCEPT
         : id(0)
     {}
 
-    // subscription_token (id)
-    //   constructs a token wrapping an explicit id.
+    // DSubscriptionToken (id)
+    /**
+     * @brief Constructs a token wrapping an explicit id.
+     *
+     * @param[in] _id  the id; 0 means no registration.
+     */
     explicit DSubscriptionToken(
         id_type _id
     ) D_NOEXCEPT
@@ -178,7 +184,11 @@ struct DSubscriptionToken
     {}
 
     // valid
-    //   returns true if this token refers to a real registration.
+    /**
+     * @brief Whether this token refers to a real registration.
+     *
+     * @return `true` if this token refers to a real registration.
+     */
     D_NODISCARD
     bool valid() const D_NOEXCEPT
     {
@@ -186,7 +196,13 @@ struct DSubscriptionToken
     }
 
     // operator==
-    //   returns true if both tokens carry the same id.
+    /**
+     * @brief Whether both tokens carry the same id.
+     *
+     * @param[in] _a  one token.
+     * @param[in] _b  the other.
+     * @return `true` if both tokens carry the same id.
+     */
     friend
     bool operator==(
         const DSubscriptionToken& _a,
@@ -197,7 +213,13 @@ struct DSubscriptionToken
     }
 
     // operator!=
-    //   returns true if the tokens differ.
+    /**
+     * @brief Whether the tokens differ.
+     *
+     * @param[in] _a  one token.
+     * @param[in] _b  the other.
+     * @return `true` if the tokens differ.
+     */
     friend
     bool operator!=(
         const DSubscriptionToken& _a,
@@ -238,16 +260,24 @@ class DSubscription
 public:
     using token_type = DSubscriptionToken;
 
-    // subscription (default)
-    //   constructs an inactive handle bound to no registration.
+    // DSubscription (default)
+    /**
+     * @brief Constructs an inactive handle bound to no registration.
+     */
     DSubscription() D_NOEXCEPT
         : m_alive(),
           m_token()
     {}
 
-    // subscription (flag + token)
-    //   constructs a handle from a shared flag and its token.  Used by
-    // broker::subscribe; not normally called directly.
+    // DSubscription (flag + token)
+    /**
+     * @brief Constructs a handle from a shared flag and its token.
+     *
+     * @param[in] _alive  the registration's shared live flag.
+     * @param[in] _token  the registration's token.
+     *
+     * Used by broker::subscribe; not normally called directly.
+     */
     DSubscription(
         std::shared_ptr<bool> _alive,
         token_type            _token
@@ -257,15 +287,24 @@ public:
     {}
 
     // active
-    //   returns true if the registration is still live.
+    /**
+     * @brief Whether the registration is still live.
+     *
+     * @return `true` if the registration is still live.
+     */
     D_NODISCARD
     bool active() const D_NOEXCEPT
     {
-        return (m_alive && *m_alive);
+        return ( (m_alive) &&
+                 (*m_alive) );
     }
 
     // token
-    //   returns the token identifying this registration.
+    /**
+     * @brief The token identifying this registration.
+     *
+     * @return the token identifying this registration.
+     */
     D_NODISCARD
     const token_type& token() const D_NOEXCEPT
     {
@@ -273,9 +312,13 @@ public:
     }
 
     // unsubscribe
-    //   deactivates the registration.  The broker will skip it on the
-    // next publish and may reclaim its storage on compact().  Safe to
-    // call more than once and safe after the broker is destroyed.
+    /**
+     * @brief Deactivates the registration.
+     *
+     * The broker will skip it on the next publish and may reclaim its storage
+     * on compact(). Safe to call more than once and safe after the broker is
+     * destroyed.
+     */
     void unsubscribe() D_NOEXCEPT
     {
         // flip the shared flag if we still hold one.
@@ -288,9 +331,13 @@ public:
     }
 
     // release
-    //   detaches this handle from the registration without deactivating
-    // it.  The registration stays live, but this handle can no longer
-    // observe or revoke it.
+    /**
+     * @brief Detaches this handle from the registration without deactivating
+     *        it.
+     *
+     * The registration stays live, but this handle can no longer observe or
+     * revoke it.
+     */
     void release() D_NOEXCEPT
     {
         m_alive.reset();
@@ -313,31 +360,44 @@ using subscription = DSubscription;
 class DScopedSubscription
 {
 public:
-    // scoped_subscription (default)
-    //   constructs an empty guard.
+    // DScopedSubscription (default)
+    /**
+     * @brief Constructs an empty guard.
+     */
     DScopedSubscription() D_NOEXCEPT
         : m_sub()
     {}
 
-    // scoped_subscription (adopt)
-    //   adopts a subscription, taking responsibility for revoking it.
-    // Implicit by design, so a subscription can be assigned directly to
-    // a scoped guard.
+    // DScopedSubscription (adopt)
+    /**
+     * @brief Adopts a subscription, taking responsibility for revoking it.
+     *
+     * @param[in] _sub  the subscription.
+     *
+     * Implicit by design, so a subscription can be assigned directly to a
+     * scoped guard.
+     */
     DScopedSubscription(
         DSubscription _sub
     ) D_NOEXCEPT
         : m_sub(std::move(_sub))
     {}
 
-    // ~scoped_subscription
-    //   revokes the held subscription.
+    // ~DScopedSubscription
+    /**
+     * @brief Revokes the held subscription.
+     */
     ~DScopedSubscription()
     {
         m_sub.unsubscribe();
     }
 
-    // scoped_subscription (move)
-    //   transfers the revoke obligation from another guard.
+    // DScopedSubscription (move)
+    /**
+     * @brief Transfers the revoke obligation from another guard.
+     *
+     * @param[in] _other  the guard to move from; left guarding nothing.
+     */
     DScopedSubscription(
         DScopedSubscription&& _other
     ) D_NOEXCEPT
@@ -348,7 +408,12 @@ public:
     }
 
     // operator= (move)
-    //   revokes any current subscription, then adopts _other's.
+    /**
+     * @brief Revokes any current subscription, then adopts _other's.
+     *
+     * @param[in] _other  the guard to move from; left guarding nothing.
+     * @return `*this`.
+     */
     DScopedSubscription&
     operator=(
         DScopedSubscription&& _other
@@ -374,7 +439,11 @@ public:
     ) = delete;
 
     // active
-    //   returns true if the held subscription is still live.
+    /**
+     * @brief Whether the held subscription is still live.
+     *
+     * @return `true` if the held subscription is still live.
+     */
     D_NODISCARD
     bool active() const D_NOEXCEPT
     {
@@ -382,7 +451,9 @@ public:
     }
 
     // unsubscribe
-    //   revokes the held subscription early.
+    /**
+     * @brief Revokes the held subscription early.
+     */
     void unsubscribe() D_NOEXCEPT
     {
         m_sub.unsubscribe();
@@ -391,9 +462,15 @@ public:
     }
 
     // release
-    //   surrenders the revoke obligation and returns the underlying
-    // subscription.  The registration stays live; this guard will no
-    // longer revoke it on destruction.
+    /**
+     * @brief Surrenders the revoke obligation and returns the underlying
+     *        subscription.
+     *
+     * @return the subscription, still live.
+     *
+     * The registration stays live; this guard will no longer revoke it on
+     * destruction.
+     */
     D_NODISCARD
     DSubscription release() D_NOEXCEPT
     {
@@ -419,21 +496,29 @@ class DScopedSubscriptions
 public:
     using size_type = std::size_t;
 
-    // scoped_subscriptions (default)
-    //   constructs an empty collection.
+    // DScopedSubscriptions (default)
+    /**
+     * @brief Constructs an empty collection.
+     */
     DScopedSubscriptions()
         : m_subs()
     {}
 
-    // ~scoped_subscriptions
-    //   revokes every held subscription.
+    // ~DScopedSubscriptions
+    /**
+     * @brief Revokes every held subscription.
+     */
     ~DScopedSubscriptions()
     {
         unsubscribe_all();
     }
 
     // add
-    //   adds a subscription to the collection.
+    /**
+     * @brief Adds a subscription to the collection.
+     *
+     * @param[in] _sub  the subscription.
+     */
     void add(
         DSubscription _sub
     )
@@ -444,7 +529,12 @@ public:
     }
 
     // operator+=
-    //   shorthand for add().
+    /**
+     * @brief Shorthand for add().
+     *
+     * @param[in] _sub  the subscription.
+     * @return `*this`.
+     */
     DScopedSubscriptions& operator+=(
         DSubscription _sub
     )
@@ -455,7 +545,9 @@ public:
     }
 
     // unsubscribe_all
-    //   revokes every held subscription and empties the collection.
+    /**
+     * @brief Revokes every held subscription and empties the collection.
+     */
     void unsubscribe_all() D_NOEXCEPT
     {
         // revoke each registration in turn.
@@ -470,7 +562,11 @@ public:
     }
 
     // size
-    //   returns the number of held subscriptions.
+    /**
+     * @brief The number of held subscriptions.
+     *
+     * @return the number of held subscriptions.
+     */
     D_NODISCARD
     size_type size() const D_NOEXCEPT
     {
@@ -478,7 +574,11 @@ public:
     }
 
     // empty
-    //   returns true if the collection holds no subscriptions.
+    /**
+     * @brief Whether the collection holds no subscriptions.
+     *
+     * @return `true` if the collection holds no subscriptions.
+     */
     D_NODISCARD
     bool empty() const D_NOEXCEPT
     {
@@ -511,15 +611,22 @@ struct DPubsubMessage
     Topic    topic;
     Payload payload;
 
-    // pubsub_message (default)
-    //   constructs a value-initialized message.
+    // DPubsubMessage (default)
+    /**
+     * @brief Constructs a value-initialized message.
+     */
     DPubsubMessage()
         : topic  (),
           payload()
     {}
 
-    // pubsub_message (copy fields)
-    //   constructs a message from a topic and payload.
+    // DPubsubMessage (copy fields)
+    /**
+     * @brief Constructs a message from a topic and payload.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _payload  the payload.
+     */
     DPubsubMessage(
         const Topic&   _topic,
         const Payload& _payload
@@ -528,8 +635,13 @@ struct DPubsubMessage
           payload(_payload)
     {}
 
-    // pubsub_message (move fields)
-    //   constructs a message by moving a topic and payload.
+    // DPubsubMessage (move fields)
+    /**
+     * @brief Constructs a message by moving a topic and payload.
+     *
+     * @param[in] _topic    the topic, moved from.
+     * @param[in] _payload  the payload, moved from.
+     */
     DPubsubMessage(
         Topic&&   _topic,
         Payload&& _payload
@@ -580,6 +692,14 @@ private:
         handler_type          handler;
         std::shared_ptr<bool> alive;
 
+        // entry
+        /**
+         * @brief Constructs a registration: its token, handler and live flag.
+         *
+         * @param[in] _token    the registration's token.
+         * @param[in] _handler  the handler.
+         * @param[in] _alive    the registration's shared live flag.
+         */
         entry(
             const token_type&     _token,
             handler_type          _handler,
@@ -598,6 +718,12 @@ private:
         topic_type         topic;
         std::vector<entry> entries;
 
+        // bucket
+        /**
+         * @brief Constructs the empty bucket of a topic.
+         *
+         * @param[in] _topic  the topic.
+         */
         explicit bucket(
             const topic_type& _topic
         )
@@ -607,8 +733,10 @@ private:
     };
 
 public:
-    // subscriber_registry (default)
-    //   constructs an empty registry.
+    // DSubscriberRegistry (default)
+    /**
+     * @brief Constructs an empty registry.
+     */
     DSubscriberRegistry()
         : m_buckets()
     {}
@@ -618,9 +746,17 @@ public:
     // --------------------------------------------------------
 
     // add
-    //   registers a handler under _topic, identified by _token and
-    // governed by the shared flag _alive.  A new topic bucket is created
-    // on first use.
+    /**
+     * @brief Registers a handler under _topic, identified by _token and
+     *        governed by the shared flag _alive.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _token    the registration's token.
+     * @param[in] _handler  the handler.
+     * @param[in] _alive    the registration's shared live flag.
+     *
+     * A new topic bucket is created on first use.
+     */
     void add(
         const topic_type&     _topic,
         const token_type&     _token,
@@ -645,9 +781,13 @@ public:
     }
 
     // remove
-    //   eagerly removes the registration identified by _token, marking
-    // its flag inactive first so any outstanding handle observes the
-    // change.  Returns true if a matching registration was found.
+    /**
+     * @brief Eagerly removes the registration identified by _token, marking its
+     *        flag inactive first so any outstanding handle observes the change.
+     *
+     * @param[in] _token  the registration's token.
+     * @return `true` if a matching registration was found.
+     */
     bool remove(
         const token_type& _token
     )
@@ -684,8 +824,13 @@ public:
     }
 
     // remove_topic
-    //   eagerly removes every registration for _topic, deactivating each
-    // flag.  Returns the number of registrations removed.
+    /**
+     * @brief Eagerly removes every registration for _topic, deactivating each
+     *        flag.
+     *
+     * @param[in] _topic  the topic.
+     * @return the number of registrations removed.
+     */
     size_type remove_topic(
         const topic_type& _topic
     )
@@ -719,8 +864,10 @@ public:
     }
 
     // clear
-    //   removes every registration in the registry, deactivating all
-    // flags so outstanding handles observe the change.
+    /**
+     * @brief Removes every registration in the registry, deactivating all flags
+     *        so outstanding handles observe the change.
+     */
     void clear()
     {
         // deactivate every flag, across every topic.
@@ -741,9 +888,12 @@ public:
     }
 
     // compact
-    //   reclaims storage for deactivated (lazily revoked) registrations
-    // and drops any topic left with no live subscribers.  Returns the
-    // number of dead registrations reclaimed.
+    /**
+     * @brief Reclaims storage for deactivated (lazily revoked) registrations
+     *        and drops any topic left with no live subscribers.
+     *
+     * @return the number of dead registrations reclaimed.
+     */
     size_type compact()
     {
         size_type reclaimed = 0;
@@ -783,10 +933,17 @@ public:
     // --------------------------------------------------------
 
     // dispatch
-    //   invokes _fn(handler) for each live subscriber of _topic, in
-    // registration order, skipping deactivated entries.  Returns the
-    // number of handlers visited.  The registry performs no delivery
-    // itself - the supplied function decides what "deliver" means.
+    /**
+     * @brief Invokes _fn(handler) for each live subscriber of _topic, in
+     *        registration order, skipping deactivated entries.
+     *
+     * @param[in] _topic  the topic.
+     * @param[in] _fn     called with each live handler, in registration order.
+     * @return the number of handlers visited.
+     *
+     * The registry performs no delivery itself - the supplied function decides
+     * what "deliver" means.
+     */
     template<typename Fn>
     size_type dispatch(
         const topic_type& _topic,
@@ -806,7 +963,8 @@ public:
         // visit each live handler in order.
         for (entry& e : b->entries)
         {
-            if (e.alive && *e.alive)
+            if ( (e.alive) &&
+                 (*e.alive) )
             {
                 _fn(e.handler);
                 ++delivered;
@@ -821,7 +979,11 @@ public:
     // --------------------------------------------------------
 
     // subscriber_count
-    //   returns the number of live subscribers across all topics.
+    /**
+     * @brief The number of live subscribers across all topics.
+     *
+     * @return the number of live subscribers across all topics.
+     */
     D_NODISCARD
     size_type subscriber_count() const D_NOEXCEPT
     {
@@ -832,7 +994,8 @@ public:
         {
             for (const entry& e : b.entries)
             {
-                if (e.alive && *e.alive)
+                if ( (e.alive) &&
+                     (*e.alive) )
                 {
                     ++n;
                 }
@@ -843,7 +1006,12 @@ public:
     }
 
     // subscriber_count (topic)
-    //   returns the number of live subscribers for _topic.
+    /**
+     * @brief The number of live subscribers for _topic.
+     *
+     * @param[in] _topic  the topic.
+     * @return the number of live subscribers for _topic.
+     */
     D_NODISCARD
     size_type subscriber_count(
         const topic_type& _topic
@@ -862,7 +1030,8 @@ public:
         // tally live entries in the topic's bucket.
         for (const entry& e : b->entries)
         {
-            if (e.alive && *e.alive)
+            if ( (e.alive) &&
+                 (*e.alive) )
             {
                 ++n;
             }
@@ -872,7 +1041,12 @@ public:
     }
 
     // has_subscribers
-    //   returns true if _topic has at least one live subscriber.
+    /**
+     * @brief Whether _topic has at least one live subscriber.
+     *
+     * @param[in] _topic  the topic.
+     * @return `true` if _topic has at least one live subscriber.
+     */
     D_NODISCARD
     bool has_subscribers(
         const topic_type& _topic
@@ -882,8 +1056,13 @@ public:
     }
 
     // topic_count
-    //   returns the number of distinct topics that currently have at
-    // least one live subscriber.
+    /**
+     * @brief The number of distinct topics that currently have at least one
+     *        live subscriber.
+     *
+     * @return the number of distinct topics that currently have at least one
+     *         live subscriber.
+     */
     D_NODISCARD
     size_type topic_count() const D_NOEXCEPT
     {
@@ -894,7 +1073,8 @@ public:
         {
             for (const entry& e : b.entries)
             {
-                if (e.alive && *e.alive)
+                if ( (e.alive) &&
+                     (*e.alive) )
                 {
                     ++n;
 
@@ -907,7 +1087,11 @@ public:
     }
 
     // empty
-    //   returns true if the registry holds no live subscribers.
+    /**
+     * @brief Whether the registry holds no live subscribers.
+     *
+     * @return `true` if the registry holds no live subscribers.
+     */
     D_NODISCARD
     bool empty() const D_NOEXCEPT
     {
@@ -915,7 +1099,11 @@ public:
     }
 
     // reserve_topics
-    //   pre-allocates storage for _count distinct topics.
+    /**
+     * @brief Pre-allocates storage for _count distinct topics.
+     *
+     * @param[in] _count  how many topics to make room for.
+     */
     void reserve_topics(
         size_type _count
     )
@@ -927,7 +1115,12 @@ public:
 
 private:
     // find_bucket
-    //   returns the bucket for _topic, or nullptr if none exists.
+    /**
+     * @brief The bucket for _topic, or nullptr if none exists.
+     *
+     * @param[in] _topic  the topic.
+     * @return the bucket for _topic, or nullptr if none exists.
+     */
     D_NODISCARD
     bucket* find_bucket(
         const topic_type& _topic
@@ -946,7 +1139,12 @@ private:
     }
 
     // find_bucket (const)
-    //   const overload of find_bucket.
+    /**
+     * @brief The bucket for _topic.
+     *
+     * @param[in] _topic  the topic.
+     * @return a pointer to it, or `nullptr` if none exists.
+     */
     D_NODISCARD
     const bucket* find_bucket(
         const topic_type& _topic
@@ -1037,10 +1235,18 @@ public:
     // --------------------------------------------------------
 
     // subscribe
-    //   registers _handler against _topic and returns a subscription
-    // handle.  The registration stays live until the handle (or any
-    // copy of it) revokes it, or until unsubscribe / unsubscribe_topic /
-    // unsubscribe_all is called on the broker.
+    /**
+     * @brief Registers _handler against _topic and returns a subscription
+     *        handle.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _handler  the handler.
+     * @return the subscription handle.
+     *
+     * The registration stays live until the handle (or any copy of it) revokes
+     * it, or until unsubscribe / unsubscribe_topic / unsubscribe_all is called
+     * on the broker.
+     */
     D_NODISCARD
     DSubscription
     subscribe(
@@ -1052,14 +1258,23 @@ public:
         token_type            tok(m_next_id++);
         std::shared_ptr<bool> alive = std::make_shared<bool>(true);
 
-        m_registry.add(_topic, tok, std::move(_handler), alive);
+        m_registry.add(_topic,
+                       tok,
+                       std::move(_handler),
+                       alive);
 
-        return DSubscription(std::move(alive), tok);
+        return DSubscription(std::move(alive),
+                             tok);
     }
 
     // unsubscribe
-    //   eagerly revokes the registration identified by _token, removing
-    // it from the registry.  Returns true if it was found.
+    /**
+     * @brief Eagerly revokes the registration identified by _token, removing it
+     *        from the registry.
+     *
+     * @param[in] _token  the registration's token.
+     * @return `true` if the registration was found.
+     */
     bool
     unsubscribe(
         const token_type& _token
@@ -1069,8 +1284,12 @@ public:
     }
 
     // unsubscribe_topic
-    //   eagerly revokes every registration for _topic.  Returns the
-    // number removed.
+    /**
+     * @brief Eagerly revokes every registration for _topic.
+     *
+     * @param[in] _topic  the topic.
+     * @return the number of registrations removed.
+     */
     size_type
     unsubscribe_topic(
         const topic_type& _topic
@@ -1080,7 +1299,9 @@ public:
     }
 
     // unsubscribe_all
-    //   eagerly revokes every registration across all topics.
+    /**
+     * @brief Eagerly revokes every registration across all topics.
+     */
     void
     unsubscribe_all()
     {
@@ -1094,36 +1315,57 @@ public:
     // --------------------------------------------------------
 
     // publish
-    //   routes _payload to every live subscriber of _topic and returns
-    // the delivery status, delegating to the derived do_publish.
+    /**
+     * @brief Routes _payload to every live subscriber of _topic and returns the
+     *        delivery status, delegating to the derived do_publish.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _payload  the payload.
+     * @return the delivery status.
+     */
     status_type
     publish(
         const topic_type&   _topic,
         const payload_type& _payload
     )
     {
-        return self().do_publish(_topic, _payload);
+        return self().do_publish(_topic,
+                                 _payload);
     }
 
     // publish (message)
-    //   routes a self-describing message to its topic's subscribers.
+    /**
+     * @brief Routes a self-describing message to its topic's subscribers.
+     *
+     * @param[in] _message  the message, its topic and payload.
+     * @return the delivery status.
+     */
     status_type
     publish(
         const message_type& _message
     )
     {
-        return self().do_publish(_message.topic, _message.payload);
+        return self().do_publish(_message.topic,
+                                 _message.payload);
     }
 
     // operator()
-    //   alias for publish(topic, payload).
+    /**
+     * @brief Routes _payload to every live subscriber of _topic; publish()'s
+     *        alias.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _payload  the payload.
+     * @return the delivery status.
+     */
     status_type
     operator()(
         const topic_type&   _topic,
         const payload_type& _payload
     )
     {
-        return self().do_publish(_topic, _payload);
+        return self().do_publish(_topic,
+                                 _payload);
     }
 
     // --------------------------------------------------------
@@ -1131,9 +1373,13 @@ public:
     // --------------------------------------------------------
 
     // should_publish
-    //   hook: cheap veto consulted at the top of the default do_publish.
-    // Returns true to allow delivery.  Override to gate publication on
-    // topic, payload, or broker state.
+    /**
+     * @brief Cheap veto consulted at the top of the default do_publish.
+     *
+     * @return `true` to allow delivery.
+     *
+     * Override to gate publication on topic, payload, or broker state.
+     */
     D_NODISCARD
     bool
     should_publish(
@@ -1145,9 +1391,16 @@ public:
     }
 
     // do_deliver
-    //   hook: delivers one message to one handler.  The default invokes
-    // the handler synchronously.  Override to queue, isolate exceptions,
-    // transform, or otherwise reshape per-handler delivery.
+    /**
+     * @brief Delivers one message to one handler.
+     *
+     * @param[in,out] _handler  the handler.
+     * @param[in]     _topic    the topic.
+     * @param[in]     _payload  the payload.
+     *
+     * The default invokes the handler synchronously. Override to queue, isolate
+     * exceptions, transform, or otherwise reshape per-handler delivery.
+     */
     void
     do_deliver(
         handler_type&       _handler,
@@ -1155,16 +1408,25 @@ public:
         const payload_type& _payload
     )
     {
-        _handler(_topic, _payload);
+        _handler(_topic,
+                 _payload);
 
         return;
     }
 
     // do_publish
-    //   hook: routes one message to the subscribers of _topic.  The
-    // default consults should_publish, then dispatches every live
-    // subscriber through do_deliver, reporting whether anyone received
-    // the message.  Override to change routing wholesale.
+    /**
+     * @brief Routes one message to the subscribers of _topic.
+     *
+     * @param[in] _topic    the topic.
+     * @param[in] _payload  the payload.
+     * @return `DPubSubStatusRejected` when should_publish() vetoes it;
+     *         otherwise whether anyone received the message.
+     *
+     * The default consults should_publish, then dispatches every live
+     * subscriber through do_deliver, reporting whether anyone received the
+     * message. Override to change routing wholesale.
+     */
     status_type
     do_publish(
         const topic_type&   _topic,
@@ -1172,7 +1434,8 @@ public:
     )
     {
         // honour the veto hook before touching the registry.
-        if (!self().should_publish(_topic, _payload))
+        if (!self().should_publish(_topic,
+                                   _payload))
         {
             return DPubSubStatusRejected;
         }
@@ -1182,7 +1445,9 @@ public:
             _topic,
             [&](handler_type& _h)
             {
-                self().do_deliver(_h, _topic, _payload);
+                self().do_deliver(_h,
+                                  _topic,
+                                  _payload);
             });
 
         return (delivered > 0)
@@ -1195,7 +1460,11 @@ public:
     // --------------------------------------------------------
 
     // subscriber_count
-    //   returns the number of live subscribers across all topics.
+    /**
+     * @brief The number of live subscribers across all topics.
+     *
+     * @return the number of live subscribers across all topics.
+     */
     D_NODISCARD
     size_type
     subscriber_count() const D_NOEXCEPT
@@ -1204,7 +1473,12 @@ public:
     }
 
     // subscriber_count (topic)
-    //   returns the number of live subscribers for _topic.
+    /**
+     * @brief The number of live subscribers for _topic.
+     *
+     * @param[in] _topic  the topic.
+     * @return the number of live subscribers for _topic.
+     */
     D_NODISCARD
     size_type
     subscriber_count(
@@ -1215,7 +1489,12 @@ public:
     }
 
     // has_subscribers
-    //   returns true if _topic has at least one live subscriber.
+    /**
+     * @brief Whether _topic has at least one live subscriber.
+     *
+     * @param[in] _topic  the topic.
+     * @return `true` if _topic has at least one live subscriber.
+     */
     D_NODISCARD
     bool
     has_subscribers(
@@ -1226,7 +1505,11 @@ public:
     }
 
     // topic_count
-    //   returns the number of distinct topics with live subscribers.
+    /**
+     * @brief The number of distinct topics with live subscribers.
+     *
+     * @return the number of distinct topics with live subscribers.
+     */
     D_NODISCARD
     size_type
     topic_count() const D_NOEXCEPT
@@ -1235,7 +1518,11 @@ public:
     }
 
     // empty
-    //   returns true if the broker has no live subscribers.
+    /**
+     * @brief Whether the broker has no live subscribers.
+     *
+     * @return `true` if the broker has no live subscribers.
+     */
     D_NODISCARD
     bool
     empty() const D_NOEXCEPT
@@ -1244,8 +1531,11 @@ public:
     }
 
     // compact
-    //   reclaims storage for lazily revoked registrations.  Returns the
-    // number of dead registrations reclaimed.
+    /**
+     * @brief Reclaims storage for lazily revoked registrations.
+     *
+     * @return the number of dead registrations reclaimed.
+     */
     size_type
     compact()
     {
@@ -1253,7 +1543,11 @@ public:
     }
 
     // reserve_topics
-    //   pre-allocates storage for _count distinct topics.
+    /**
+     * @brief Pre-allocates storage for _count distinct topics.
+     *
+     * @param[in] _count  how many topics to make room for.
+     */
     void
     reserve_topics(
         size_type _count
@@ -1265,9 +1559,13 @@ public:
     }
 
 protected:
-    // broker (default)
-    //   constructs an empty broker.  Protected so that broker cannot be
-    // instantiated directly; only derived types may construct it.
+    // DBroker (default)
+    /**
+     * @brief Constructs an empty broker.
+     *
+     * Protected so that broker cannot be instantiated directly; only derived
+     * types may construct it.
+     */
     DBroker()
         : m_registry(),
           m_next_id (1)
@@ -1279,7 +1577,12 @@ protected:
     ~DBroker() = default;
 
     // registry
-    //   accessor for derived overrides that need direct registry access.
+    /**
+     * @brief The broker's registry, for derived overrides that need it
+     *        directly.
+     *
+     * @return a reference to it.
+     */
     D_NODISCARD
     registry_type&
     registry() D_NOEXCEPT
@@ -1288,7 +1591,11 @@ protected:
     }
 
     // registry (const)
-    //   const overload of registry().
+    /**
+     * @brief The broker's registry.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const registry_type&
     registry() const D_NOEXCEPT
@@ -1298,7 +1605,11 @@ protected:
 
 private:
     // self
-    //   CRTP cast helper: this object viewed as the derived type.
+    /**
+     * @brief This object viewed as the derived type: the CRTP cast.
+     *
+     * @return a reference to it.
+     */
     D_NODISCARD
     derived_type&
     self() D_NOEXCEPT
@@ -1307,7 +1618,11 @@ private:
     }
 
     // self (const)
-    //   const overload of self().
+    /**
+     * @brief This object viewed as the derived type.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const derived_type&
     self() const D_NOEXCEPT
@@ -1362,8 +1677,10 @@ public:
     using status_type       = typename base_type::status_type;
     using size_type         = typename base_type::size_type;
 
-    // bus (default)
-    //   constructs an empty synchronous bus.
+    // DBus (default)
+    /**
+     * @brief Constructs an empty synchronous bus.
+     */
     DBus()
         : base_type()
     {}
@@ -1506,7 +1823,8 @@ concept publisher_handler_for = requires(Handler       _h,
                                          const Topic&   _t,
                                          const Payload& _p)
 {
-    _h(_t, _p);
+    _h(_t,
+       _p);
 };
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -1517,8 +1835,12 @@ concept publisher_handler_for = requires(Handler       _h,
 //==============================================================================
 
 // make_bus
-//   factory: creates a default synchronous bus for the given topic and
-// payload types.
+/**
+ * @brief Creates a default synchronous bus for the given topic and payload
+ *        types.
+ *
+ * @return the bus.
+ */
 template<typename Topic,
          typename Payload,
          typename Handler = std::function<void(const Topic&, const Payload&)>>
@@ -1530,7 +1852,13 @@ make_bus()
 }
 
 // make_message
-//   factory: creates a message envelope from a topic and payload.
+/**
+ * @brief Creates a message envelope from a topic and payload.
+ *
+ * @param[in] _topic    the topic.
+ * @param[in] _payload  the payload.
+ * @return the message.
+ */
 template<typename Topic,
          typename Payload>
 D_NODISCARD

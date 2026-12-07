@@ -209,6 +209,11 @@ public:
     //   type: the return type of all visit() methods in this visitor.
     typedef ReturnType return_type;
 
+    // ~DVisitorBase
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~DVisitorBase()
     {}
 };
@@ -234,10 +239,25 @@ public:
     //   type: the return type produced by accept().
     typedef ReturnType return_type;
 
+    // ~DVisitableBase
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~DVisitableBase()
     {}
 
-    virtual ReturnType accept(DVisitorBase<ReturnType>&) = 0;
+    // accept
+    /**
+     * @brief Calls the visitor's visit() overload for this element.
+     *
+     * @param[in,out] _visitor  the visitor.
+     * @return what the visit returns.
+     */
+    virtual
+    ReturnType accept(
+        DVisitorBase<ReturnType>& _visitor
+    ) = 0;
 };
 
 // old name, until 0.9.0-rc.1
@@ -304,12 +324,24 @@ template<typename ReturnType,
 class visitor_of_impl
 {
 public:
+    // ~visitor_of_impl
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~visitor_of_impl()
     {}
 
+    // visit
+    /**
+     * @brief Visits one element of the type this interface is for.
+     *
+     * @param[in,out] _element  the element.
+     * @return the visit's result.
+     */
     virtual
     ReturnType visit(
-        ElementType&
+        ElementType& _element
     ) = 0;
 };
 
@@ -324,6 +356,11 @@ NS_INTERNAL
              typename... Types>
     struct visitor_of_base
     {
+        // ~visitor_of_base
+        /**
+         * @brief Destroys the object; virtual, so a derived one is destroyed
+         *        through this base.
+         */
         virtual ~visitor_of_base()
         {}
     };
@@ -403,6 +440,11 @@ public:
 class acyclic_visitor
 {
 public:
+    // ~acyclic_visitor
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~acyclic_visitor()
     {}
 };
@@ -424,10 +466,25 @@ public:
     //   type: the return type produced by visit().
     typedef ReturnType return_type;
 
+    // ~DVisitorOf
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~DVisitorOf()
     {}
 
-    virtual ReturnType visit(ElementType&) = 0;
+    // visit
+    /**
+     * @brief Visits one element of the type this interface is for.
+     *
+     * @param[in,out] _element  the element.
+     * @return the visit's result.
+     */
+    virtual
+    ReturnType visit(
+        ElementType& _element
+    ) = 0;
 };
 
 // old name, until 0.9.0-rc.1
@@ -459,10 +516,27 @@ public:
     //   type: the return type produced by accept().
     typedef ReturnType return_type;
 
+    // ~DAcyclicVisitable
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~DAcyclicVisitable()
     {}
 
-    virtual ReturnType accept(acyclic_visitor&) = 0;
+    // accept
+    /**
+     * @brief Calls the visitor's visit() for this element's type, if it has
+     *        one.
+     *
+     * @param[in,out] _visitor  the visitor.
+     * @return what the visit returns; `ReturnType()` when the visitor handles
+     *         no element of this type.
+     */
+    virtual
+    ReturnType accept(
+        acyclic_visitor& _visitor
+    ) = 0;
 };
 
 // old name, until 0.9.0-rc.1
@@ -559,6 +633,13 @@ template<typename Derived>
 class DStaticVisitor
 {
 public:
+    // apply
+    /**
+     * @brief Calls the derived visitor's visit() for the element.
+     *
+     * @param[in,out] _element  the element.
+     * @return what that visit() returns.
+     */
     template<typename Element>
     auto apply(
         Element& _element
@@ -567,6 +648,13 @@ public:
         return static_cast<Derived*>(this)->visit(_element);
     }
 
+    // apply
+    /**
+     * @brief Calls the derived visitor's visit() for the element.
+     *
+     * @param[in] _element  the element.
+     * @return what that visit() returns.
+     */
     template<typename Element>
     auto apply(
         const Element& _element
@@ -575,6 +663,13 @@ public:
         return static_cast<Derived*>(this)->visit(_element);
     }
 
+    // apply
+    /**
+     * @brief Calls the derived visitor's visit() for the element.
+     *
+     * @param[in] _element  the element.
+     * @return what that visit() returns.
+     */
     template<typename Element>
     auto apply(
         const Element& _element
@@ -600,6 +695,13 @@ template<typename Derived>
 class DStaticVisitable
 {
 public:
+    // accept
+    /**
+     * @brief Calls the visitor's apply() on this element, as its derived type.
+     *
+     * @param[in,out] _visitor  the visitor.
+     * @return what apply() returns.
+     */
     template<typename Visitor>
     auto accept(
         Visitor& _visitor
@@ -608,6 +710,13 @@ public:
         return _visitor.apply(static_cast<Derived&>(*this));
     }
 
+    // accept
+    /**
+     * @brief Calls the visitor's apply() on this element, as its derived type.
+     *
+     * @param[in,out] _visitor  the visitor.
+     * @return what apply() returns.
+     */
     template<typename Visitor>
     auto accept(
         Visitor& _visitor
@@ -673,9 +782,15 @@ using overloaded = DOverloaded<Fns...>;
 // -----------------------------------------------------------------------------
 
 // make_visitor
-//   function: factory for overloaded lambda visitors. Equivalent to
-// constructing overloaded{...} but available as a function call for
-// contexts where CTAD is unavailable or undesirable.
+/**
+ * @brief Factory for overloaded lambda visitors.
+ *
+ * @param[in] _fns  the callables, one for each alternative they handle.
+ * @return a `DOverloaded` holding the callables.
+ *
+ * Equivalent to constructing overloaded{...} but available as a function call
+ * for contexts where CTAD is unavailable or undesirable.
+ */
 template<typename... Fns>
 D_CONSTEXPR_INLINE
 DOverloaded<typename std::decay<Fns>::type...>
@@ -692,8 +807,16 @@ make_visitor(
 // -----------------------------------------------------------------------------
 
 // variant_visit
-//   function: applies a visitor (overload set) to a variant. Thin
-// wrapper around std::visit for naming consistency.
+/**
+ * @brief Applies a visitor (overload set) to a variant.
+ *
+ * @param[in] _visitor  the visitor.
+ * @param[in] _variant  the variant.
+ * @return the visitor's result for the alternative the variant holds, as
+ *         `std::visit` returns it.
+ *
+ * Thin wrapper around std::visit for naming consistency.
+ */
 template<typename Visitor,
          typename Variant>
 D_CONSTEXPR_INLINE
@@ -708,8 +831,16 @@ variant_visit(
 }
 
 // variant_visit (multi-variant)
-//   function: applies a visitor to multiple variants simultaneously.
-// Enables multi-dispatch over variant types.
+/**
+ * @brief Applies a visitor to multiple variants simultaneously.
+ *
+ * @param[in] _visitor   the visitor.
+ * @param[in] _variants  the variants.
+ * @return the visitor's result for the alternatives the variants hold, as
+ *         `std::visit` returns it.
+ *
+ * Enables multi-dispatch over variant types.
+ */
 template<typename    Visitor,
          typename... Variants>
 D_CONSTEXPR_INLINE
@@ -725,9 +856,16 @@ variant_visit(
 
 NS_INTERNAL
 
-    // variant_visit_with_index_helper
-    //   function: internal helper that wraps each variant alternative
-    // dispatch to include the runtime index as a compile-time constant.
+    // variant_visit_with_index_impl
+    /**
+     * @brief Internal helper that wraps each variant alternative dispatch to
+     *        include the runtime index as a compile-time constant.
+     *
+     * @param[in] _visitor  the visitor.
+     * @param[in] _variant  the variant.
+     * @return the visitor's result for the alternative the variant holds, as
+     *         the alternatives' results' common type.
+     */
     template<typename Visitor,
              typename Variant,
              std::size_t... Is>
@@ -774,17 +912,23 @@ NS_INTERNAL
 NS_END  // internal
 
 // variant_visit_with_index
-//   function: like variant_visit, but the visitor receives the
-// alternative index as a compile-time std::integral_constant as its
-// first argument. Useful when the visitor needs to know which
-// alternative is active.
-//
-// Usage:
-//   variant_visit_with_index(
-//       [](auto _index, auto& _val) {
-//           std::cout << "index=" << _index() << "\n";
-//       },
-//       my_variant);
+/**
+ * @brief Like variant_visit, but the visitor receives the alternative index as
+ *        a compile-time std::integral_constant as its first argument.
+ *
+ * @param[in] _visitor  the visitor.
+ * @param[in] _variant  the variant.
+ * @return the visitor's result for the alternative the variant holds.
+ *
+ * Useful when the visitor needs to know which alternative is active.
+ *
+ * Usage:
+ *   variant_visit_with_index(
+ *       [](auto _index, auto& _val) {
+ *           std::cout << "index=" << _index() << "\n";
+ *       },
+ *       my_variant);
+ */
 template<typename Visitor,
          typename Variant>
 D_CONSTEXPR_INLINE
@@ -840,9 +984,17 @@ concept acyclic_visitor_for =
       (std::derived_from<Visitor, DVisitorOf<Elements>>  && ...) );
 
 // constrained_accept
-//   function: accept() that statically verifies the visitor handles
-// the element type. Provides a clear compile error when a visitor
-// is missing a required visit() overload.
+/**
+ * @brief accept() that statically verifies the visitor handles the element
+ *        type.
+ *
+ * @param[in,out] _element  the element.
+ * @param[in,out] _visitor  the visitor.
+ * @return what the visitor's visit() returns for it.
+ *
+ * Provides a clear compile error when a visitor is missing a required visit()
+ * overload.
+ */
 template<typename Element,
          typename Visitor>
     requires visitor_for<Visitor, Element>

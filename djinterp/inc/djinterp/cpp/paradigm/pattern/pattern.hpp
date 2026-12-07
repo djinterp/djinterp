@@ -140,11 +140,22 @@ struct DPatternCapture
     Key     key;
     Value   value;
 
+    // DPatternCapture (default)
+    /**
+     * @brief Constructs a capture of a value-initialized key and value.
+     */
     DPatternCapture()
         : key  (),
           value()
     {}
 
+    // DPatternCapture (copy)
+    /**
+     * @brief Constructs a capture binding a key to a value, copied.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     */
     DPatternCapture(
         const Key&   _key,
         const Value& _value
@@ -153,6 +164,13 @@ struct DPatternCapture
           value(_value)
     {}
 
+    // DPatternCapture (move)
+    /**
+     * @brief Constructs a capture binding a key to a value, moved.
+     *
+     * @param[in] _key    the key, moved from.
+     * @param[in] _value  the value, moved from.
+     */
     DPatternCapture(
         Key&&   _key,
         Value&& _value
@@ -180,6 +198,10 @@ public:
     using key_type       = Key;
     using value_type     = Value;
 
+    // DPatternCaptureMap
+    /**
+     * @brief Constructs an empty map.
+     */
     DPatternCaptureMap()
         : m_entries()
     {}
@@ -188,19 +210,54 @@ public:
     //  capacity
     // -----------------------------------------------------------------
 
-    D_NODISCARD bool         empty() const { return m_entries.empty(); }
+    // empty
+    /**
+     * @brief Whether the map binds no key.
+     *
+     * @return `true` if it binds none.
+     */
+    D_NODISCARD
+    bool empty() const
+    {
+        return m_entries.empty();
+    }
 
-    D_NODISCARD size_type    size()  const { return m_entries.size();  }
+    // size
+    /**
+     * @brief The number of bindings.
+     *
+     * @return their number.
+     */
+    D_NODISCARD
+    size_type size() const
+    {
+        return m_entries.size();
+    }
 
-    void         clear()       { m_entries.clear(); return; }
+    // clear
+    /**
+     * @brief Removes every binding.
+     */
+    void clear()
+    {
+        m_entries.clear();
+
+        return;
+    }
 
     // -----------------------------------------------------------------
     //  lookup
     // -----------------------------------------------------------------
 
     // find
-    //   method: returns a pointer to the value bound to _key, or
-    // nullptr if the key is absent.
+    /**
+     * @brief A pointer to the value bound to _key, or nullptr if the key is
+     *        absent.
+     *
+     * @param[in] _key  the key.
+     * @return a pointer to the value bound to _key, or nullptr if the key is
+     *         absent.
+     */
     D_NODISCARD
     const Value* find(
         const Key& _key
@@ -218,7 +275,13 @@ public:
     }
 
     // find (mutable)
-    //   method: mutable overload of find().
+    /**
+     * @brief Mutable overload of find().
+     *
+     * @param[in] _key  the key.
+     * @return a pointer to the value bound to `_key`, or `nullptr` if the key
+     *         is absent.
+     */
     D_NODISCARD
     Value* find(
         const Key& _key
@@ -236,7 +299,12 @@ public:
     }
 
     // has
-    //   method: returns true if _key is bound.
+    /**
+     * @brief Whether _key is bound.
+     *
+     * @param[in] _key  the key.
+     * @return `true` if _key is bound.
+     */
     D_NODISCARD
     bool has(
         const Key& _key
@@ -250,8 +318,13 @@ public:
     // -----------------------------------------------------------------
 
     // set
-    //   method: binds _key to _value, replacing any existing
-    // binding.  Returns a reference to *this for chaining.
+    /**
+     * @brief Binds _key to _value, replacing any existing binding.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     * @return `*this`, for chaining.
+     */
     DPatternCaptureMap& set(
         const Key&   _key,
         const Value& _value
@@ -265,13 +338,22 @@ public:
         }
         else
         {
-            m_entries.emplace_back(_key, _value);
+            m_entries.emplace_back(_key,
+                                   _value);
         }
 
         return *this;
     }
 
-    // set (move overload)
+    // set (move)
+    /**
+     * @brief Binds _key to _value, replacing any existing binding; moves them
+     *        in.
+     *
+     * @param[in] _key    the key, moved from.
+     * @param[in] _value  the value, moved from.
+     * @return `*this`, for chaining.
+     */
     DPatternCaptureMap& set(
         Key&&   _key,
         Value&& _value
@@ -293,8 +375,13 @@ public:
     }
 
     // erase
-    //   method: removes the binding for _key, returning true if
-    // a binding was removed.
+    /**
+     * @brief Removes the binding for _key, returning true if a binding was
+     *        removed.
+     *
+     * @param[in] _key  the key.
+     * @return `true` if a binding was removed.
+     */
     bool erase(
         const Key& _key
     )
@@ -315,9 +402,16 @@ public:
     }
 
     // merge
-    //   method: copies bindings from _other into this map.  Keys
-    // already present in this map are overwritten when
-    // _overwrite is true; otherwise they are preserved.
+    /**
+     * @brief Copies bindings from _other into this map.
+     *
+     * @param[in] _other      the map to copy bindings from.
+     * @param[in] _overwrite  whether a key already bound here takes `_other`'s
+     *                        value.
+     *
+     * Keys already present in this map are overwritten when _overwrite is true;
+     * otherwise they are preserved.
+     */
     void merge(
         const DPatternCaptureMap& _other,
         bool                      _overwrite = true
@@ -328,7 +422,8 @@ public:
             if ( (_overwrite) ||
                  (!has(e.key)) )
             {
-                set(e.key, e.value);
+                set(e.key,
+                    e.value);
             }
         }
 
@@ -339,15 +434,60 @@ public:
     //  iteration
     // -----------------------------------------------------------------
 
-    iterator       begin()       { return m_entries.begin(); }
-    iterator       end()         { return m_entries.end();   }
-    const_iterator begin() const { return m_entries.begin(); }
-    const_iterator end()   const { return m_entries.end();   }
+    // begin
+    /**
+     * @brief An iterator at the first binding.
+     *
+     * @return the iterator.
+     */
+    iterator begin()
+    {
+        return m_entries.begin();
+    }
+
+    // end
+    /**
+     * @brief An iterator past the last binding.
+     *
+     * @return the iterator.
+     */
+    iterator end()
+    {
+        return m_entries.end();
+    }
+
+    // begin (const)
+    /**
+     * @brief An iterator at the first binding.
+     *
+     * @return the iterator.
+     */
+    const_iterator begin() const
+    {
+        return m_entries.begin();
+    }
+
+    // end (const)
+    /**
+     * @brief An iterator past the last binding.
+     *
+     * @return the iterator.
+     */
+    const_iterator end() const
+    {
+        return m_entries.end();
+    }
 
     // -----------------------------------------------------------------
     //  storage access
     // -----------------------------------------------------------------
 
+    // entries
+    /**
+     * @brief The bindings, in insertion order.
+     *
+     * @return a const reference to them.
+     */
     D_NODISCARD
     const storage_type& entries() const
     {
@@ -377,13 +517,22 @@ struct DPatternMatchResult
     DPatternStatus      status;
     capture_map_type    captures;
 
+    // DPatternMatchResult (default)
+    /**
+     * @brief Constructs an unmatched result.
+     */
     DPatternMatchResult()
         : matched (false),
           status  (DPatternStatusNoMatch),
           captures()
     {}
 
-    // success constructor
+    // DPatternMatchResult (success)
+    /**
+     * @brief Constructs a match carrying its captures.
+     *
+     * @param[in] _captures  the captures the input bound.
+     */
     explicit DPatternMatchResult(
         capture_map_type _captures
     )
@@ -392,7 +541,12 @@ struct DPatternMatchResult
           captures(std::move(_captures))
     {}
 
-    // failure constructor
+    // DPatternMatchResult (failure)
+    /**
+     * @brief Constructs a failed match.
+     *
+     * @param[in] _status  why the match failed.
+     */
     explicit DPatternMatchResult(
         DPatternStatus _status
     )
@@ -401,7 +555,17 @@ struct DPatternMatchResult
           captures()
     {}
 
-    D_NODISCARD explicit operator bool() const { return matched; }
+    // operator bool
+    /**
+     * @brief Whether the input matched.
+     *
+     * @return `matched`.
+     */
+    D_NODISCARD
+    explicit operator bool() const
+    {
+        return matched;
+    }
 };
 
 
@@ -436,9 +600,15 @@ public:
     // -----------------------------------------------------------------
 
     // operator()
-    //   method: predicate face.  Returns true iff the input
-    // conforms to the pattern.  Allows a conforming pattern to
-    // act as a predicate in any predicate-consuming combinator.
+    /**
+     * @brief Predicate face: whether the input conforms to the pattern.
+     *
+     * @param[in] _in  the input.
+     * @return `true` iff it does.
+     *
+     * Allows a conforming pattern to act as a predicate in any
+     * predicate-consuming combinator.
+     */
     template<typename D = derived_type>
     D_NODISCARD bool
     operator()(
@@ -455,8 +625,13 @@ public:
     // -----------------------------------------------------------------
 
     // match
-    //   method: explicit alias for operator() - preferred when
-    // operator() would be ambiguous with another face.
+    /**
+     * @brief Whether the input conforms to the pattern; operator()'s explicit
+     *        alias.
+     *
+     * @param[in] _in  the input.
+     * @return `true` iff it does.
+     */
     template<typename D = derived_type>
     D_NODISCARD bool
     match(
@@ -473,9 +648,14 @@ public:
     // -----------------------------------------------------------------
 
     // extract
-    //   method: returns a match result populated with the
-    // captures bound by the input.  An unmatched input yields
-    // a result with matched == false.
+    /**
+     * @brief A match result populated with the captures bound by the input.
+     *
+     * @param[in] _in  the input.
+     * @return a match result populated with the captures bound by the input.
+     *
+     * An unmatched input yields a result with matched == false.
+     */
     template<typename D = derived_type>
     D_NODISCARD DPatternMatchResult<typename D::key_type,
                                      typename D::value_type>
@@ -493,8 +673,13 @@ public:
     // -----------------------------------------------------------------
 
     // render
-    //   method: produces an input value from a capture map,
-    // substituting bound values at each capture point.
+    /**
+     * @brief Produces an input value from a capture map, substituting bound
+     *        values at each capture point.
+     *
+     * @param[in] _captures  the captures.
+     * @return the input value.
+     */
     template<typename D = derived_type>
     D_NODISCARD typename D::input_type
     render(
@@ -512,10 +697,19 @@ public:
     // -----------------------------------------------------------------
 
     // rewrite
-    //   method: parses _in, replaces the capture for _key with
-    // _value, and re-renders.  Captures other than _key are
-    // preserved.  If _in does not match the pattern, the input
-    // is returned unchanged.
+    /**
+     * @brief Parses _in, replaces the capture for _key with _value, and
+     *        re-renders.
+     *
+     * @param[in] _in     the input.
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     * @return the re-rendered input, or `_in` unchanged where it does not
+     *         match.
+     *
+     * Captures other than _key are preserved. If _in does not match the
+     * pattern, the input is returned unchanged.
+     */
     template<typename D = derived_type>
     D_NODISCARD typename D::input_type
     rewrite(
@@ -526,7 +720,9 @@ public:
     {
         check_conformance();
 
-        return self().do_rewrite(_in, _key, _value);
+        return self().do_rewrite(_in,
+                                 _key,
+                                 _value);
     }
 
 protected:
@@ -535,13 +731,23 @@ protected:
 
 private:
     // self
-    //   method: CRTP cast helper.
+    /**
+     * @brief The derived pattern: the CRTP cast.
+     *
+     * @return a reference to it.
+     */
     D_NODISCARD
     derived_type& self()
     {
         return *static_cast<derived_type*>(this);
     }
 
+    // self (const)
+    /**
+     * @brief The derived pattern: the CRTP cast.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const derived_type& self() const
     {
@@ -549,9 +755,12 @@ private:
     }
 
     // check_conformance
-    //   method: deferred static_assert checks that fire only on
-    // first use of the public faces.  Mirrors the approach used
-    // by parse/scanner<>.
+    /**
+     * @brief Deferred static_assert checks that fire only on first use of the
+     *        public faces.
+     *
+     * Mirrors the approach used by parse/scanner<>.
+     */
     static
     void check_conformance()
     {
@@ -764,6 +973,13 @@ public:
                      typename PatternB::value_type>::value,
         "pattern_and requires matching value_type on both sides.");
 
+    // DPatternAndCombinator
+    /**
+     * @brief Constructs the conjunction of two patterns.
+     *
+     * @param[in] _a  the first pattern.
+     * @param[in] _b  the second pattern.
+     */
     template<typename AFwd,
              typename BFwd>
     DPatternAndCombinator(
@@ -774,15 +990,31 @@ public:
           m_b(std::forward<BFwd>(_b))
     {}
 
-    // CRTP-required interface
+    // do_match
+    /**
+     * @brief Whether the input matches both patterns.
+     *
+     * @param[in] _in  the input.
+     * @return `true` if it does.
+     */
     D_NODISCARD
     bool do_match(
         const input_type& _in
     ) const
     {
-        return ( m_a.do_match(_in) && m_b.do_match(_in) );
+        return ( (m_a.do_match(_in)) &&
+                 (m_b.do_match(_in)) );
     }
 
+    // do_extract
+    /**
+     * @brief Extracts both patterns' captures, the second's winning a key both
+     *        bind.
+     *
+     * @param[in] _in  the input.
+     * @return the match with the merged captures; unmatched where either side
+     *         fails.
+     */
     D_NODISCARD
     match_result_type do_extract(
         const input_type& _in
@@ -803,11 +1035,19 @@ public:
         }
 
         // merge: right-hand keys overwrite left on collision
-        a.captures.merge(b.captures, true);
+        a.captures.merge(b.captures,
+                         true);
 
         return match_result_type(std::move(a.captures));
     }
 
+    // do_render
+    /**
+     * @brief Renders the captures through the second pattern.
+     *
+     * @param[in] _c  the captures.
+     * @return the input value.
+     */
     D_NODISCARD
     input_type do_render(
         const capture_map_type& _c
@@ -816,6 +1056,15 @@ public:
         return m_b.do_render(_c);
     }
 
+    // do_rewrite
+    /**
+     * @brief Rewrites one capture through the second pattern.
+     *
+     * @param[in] _in  the input.
+     * @param[in] _k   the key of the capture to replace.
+     * @param[in] _v   its new value.
+     * @return the re-rendered input.
+     */
     D_NODISCARD
     input_type do_rewrite(
         const input_type& _in,
@@ -823,12 +1072,34 @@ public:
         const value_type& _v
     ) const
     {
-        return m_b.do_rewrite(_in, _k, _v);
+        return m_b.do_rewrite(_in,
+                              _k,
+                              _v);
     }
 
-    // introspection
-    D_NODISCARD const PatternA& first()  const { return m_a; }
-    D_NODISCARD const PatternB& second() const { return m_b; }
+    // first
+    /**
+     * @brief The first pattern.
+     *
+     * @return a const reference to it.
+     */
+    D_NODISCARD
+    const PatternA& first() const
+    {
+        return m_a;
+    }
+
+    // second
+    /**
+     * @brief The second pattern.
+     *
+     * @return a const reference to it.
+     */
+    D_NODISCARD
+    const PatternB& second() const
+    {
+        return m_b;
+    }
 
 private:
     PatternA m_a;
@@ -837,8 +1108,13 @@ private:
 
 
 // pattern_and
-//   function: constructs a DPatternAndCombinator from two
-// patterns of matching type.
+/**
+ * @brief Constructs a DPatternAndCombinator from two patterns of matching type.
+ *
+ * @param[in] _a  the first pattern.
+ * @param[in] _b  the second pattern.
+ * @return the combinator.
+ */
 template<typename PatternA,
          typename PatternB>
 D_NODISCARD
@@ -895,6 +1171,13 @@ public:
                      typename PatternB::value_type>::value,
         "pattern_or requires matching value_type on both sides.");
 
+    // DPatternOrCombinator
+    /**
+     * @brief Constructs the disjunction of two patterns.
+     *
+     * @param[in] _a  the first pattern.
+     * @param[in] _b  the second pattern.
+     */
     template<typename AFwd,
              typename BFwd>
     DPatternOrCombinator(
@@ -905,14 +1188,30 @@ public:
           m_b(std::forward<BFwd>(_b))
     {}
 
+    // do_match
+    /**
+     * @brief Whether the input matches either pattern.
+     *
+     * @param[in] _in  the input.
+     * @return `true` if it does.
+     */
     D_NODISCARD
     bool do_match(
         const input_type& _in
     ) const
     {
-        return ( m_a.do_match(_in) || m_b.do_match(_in) );
+        return ( (m_a.do_match(_in)) ||
+                 (m_b.do_match(_in)) );
     }
 
+    // do_extract
+    /**
+     * @brief Extracts the first pattern's captures, or the second's where the
+     *        first fails.
+     *
+     * @param[in] _in  the input.
+     * @return the match; unmatched where both fail.
+     */
     D_NODISCARD
     match_result_type do_extract(
         const input_type& _in
@@ -928,6 +1227,13 @@ public:
         return m_b.do_extract(_in);
     }
 
+    // do_render
+    /**
+     * @brief Renders the captures through the first pattern.
+     *
+     * @param[in] _c  the captures.
+     * @return the input value.
+     */
     D_NODISCARD
     input_type do_render(
         const capture_map_type& _c
@@ -936,6 +1242,16 @@ public:
         return m_a.do_render(_c);
     }
 
+    // do_rewrite
+    /**
+     * @brief Rewrites one capture through the first pattern where it matches,
+     *        and the second otherwise.
+     *
+     * @param[in] _in  the input.
+     * @param[in] _k   the key of the capture to replace.
+     * @param[in] _v   its new value.
+     * @return the re-rendered input.
+     */
     D_NODISCARD
     input_type do_rewrite(
         const input_type& _in,
@@ -946,18 +1262,34 @@ public:
         // delegate to whichever side actually matches
         if (m_a.do_match(_in))
         {
-            return m_a.do_rewrite(_in, _k, _v);
+            return m_a.do_rewrite(_in,
+                                  _k,
+                                  _v);
         }
 
-        return m_b.do_rewrite(_in, _k, _v);
+        return m_b.do_rewrite(_in,
+                              _k,
+                              _v);
     }
 
+    // first
+    /**
+     * @brief The first pattern.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const PatternA& first() const
     {
         return m_a;
     }
 
+    // second
+    /**
+     * @brief The second pattern.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const PatternB& second() const
     {
@@ -971,7 +1303,13 @@ private:
 
 
 // pattern_or
-//   function: constructs a DPatternOrCombinator.
+/**
+ * @brief Constructs a DPatternOrCombinator.
+ *
+ * @param[in] _a  the first pattern.
+ * @param[in] _b  the second pattern.
+ * @return the combinator.
+ */
 template<typename PatternA,
          typename PatternB>
 D_NODISCARD
@@ -1013,6 +1351,12 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
+    // DPatternNotCombinator
+    /**
+     * @brief Constructs the negation of a pattern.
+     *
+     * @param[in] _p  the pattern.
+     */
     template<typename PFwd>
     explicit DPatternNotCombinator(
         PFwd&& _p
@@ -1020,6 +1364,13 @@ public:
         : m_p(std::forward<PFwd>(_p))
     {}
 
+    // do_match
+    /**
+     * @brief Whether the input fails the pattern.
+     *
+     * @param[in] _in  the input.
+     * @return `true` if it does.
+     */
     D_NODISCARD
     bool do_match(
         const input_type& _in
@@ -1028,6 +1379,13 @@ public:
         return ( !m_p.do_match(_in) );
     }
 
+    // do_extract
+    /**
+     * @brief Matches, with no capture, where the pattern fails.
+     *
+     * @param[in] _in  the input.
+     * @return the match; unmatched where the pattern matches.
+     */
     D_NODISCARD
     match_result_type do_extract(
         const input_type& _in
@@ -1041,6 +1399,12 @@ public:
         return match_result_type(capture_map_type());
     }
 
+    // do_render
+    /**
+     * @brief Renders nothing: a negation has no capture point.
+     *
+     * @return a value-initialized input.
+     */
     D_NODISCARD input_type
     do_render(
         const capture_map_type& /*_c*/
@@ -1049,6 +1413,13 @@ public:
         return input_type();
     }
 
+    // do_rewrite
+    /**
+     * @brief Leaves the input as it is: a negation has no capture to replace.
+     *
+     * @param[in] _in  the input.
+     * @return `_in`.
+     */
     D_NODISCARD input_type
     do_rewrite(
         const input_type& _in,
@@ -1059,6 +1430,12 @@ public:
         return _in;
     }
 
+    // inner
+    /**
+     * @brief The negated pattern.
+     *
+     * @return a const reference to it.
+     */
     D_NODISCARD
     const Pattern& inner() const
     {
@@ -1071,7 +1448,12 @@ private:
 
 
 // pattern_not
-//   function: constructs a DPatternNotCombinator.
+/**
+ * @brief Constructs a DPatternNotCombinator.
+ *
+ * @param[in] _p  the pattern.
+ * @return the combinator.
+ */
 template<typename Pattern>
 D_NODISCARD
 DPatternNotCombinator<typename std::decay<Pattern>::type>

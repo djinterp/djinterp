@@ -111,7 +111,7 @@ template<typename>
 struct sig_decompose;
 
 template<typename Ret,
-          typename... Args>
+         typename... Args>
 struct sig_decompose<Ret(Args...)>
 {
     using return_type  = Ret;
@@ -136,68 +136,133 @@ struct sig_decompose<Ret(Args...)>
 // mechanisms (null the pointer, index-based clear).
 
 // DConnection
-//   Handle to a single observer-slot attachment.
+//   class: handle to a single observer-slot attachment.
 class DConnection
 {
 public:
     DConnection() = default;
 
-    explicit DConnection(std::shared_ptr<bool> alive)
-        : alive_(std::move(alive))
+    // DConnection (flag)
+    /**
+     * @brief Constructs a handle over a slot's shared live flag.
+     *
+     * @param[in] _alive  the slot's flag, shared with the observer.
+     */
+    explicit DConnection(
+        std::shared_ptr<bool> _alive
+    )
+        : m_alive(std::move(_alive))
     {}
 
     // disconnect
-    //   Marks the slot as dead.  The observer will skip it on next notify
-    // and may reclaim the storage on compact().
+    /**
+     * @brief Marks the slot as dead.
+     *
+     * @post The observer skips the slot on its next notify and may reclaim
+     *       its storage on compact().
+     */
     void disconnect()
     {
-        if (alive_) *alive_ = false;
+        if (m_alive)
+        {
+            *m_alive = false;
+        }
+
+        return;
     }
 
     // connected
-    //   True if the slot is still live.
+    /**
+     * @brief Whether the slot is still live.
+     *
+     * @return `true` if the slot is still live.
+     */
     D_NODISCARD
     bool connected() const noexcept
     {
-        return alive_ && *alive_;
+        return ( (m_alive) &&
+                 (*m_alive) );
     }
 
     // reset
-    //   Release the handle without disconnecting.  The slot remains live
-    // but this handle can no longer control it.
-    void reset() noexcept { alive_.reset(); }
+    /**
+     * @brief Releases the handle without disconnecting.
+     *
+     * @post The slot stays live, but this handle can no longer control it.
+     */
+    void reset() noexcept
+    {
+        m_alive.reset();
+
+        return;
+    }
 
 private:
-    std::shared_ptr<bool> alive_;
+    std::shared_ptr<bool> m_alive;
 };
 
 // old name, until 0.9.0-rc.1
 using connection = DConnection;
 
 // DScopedConnection
-//   RAII wrapper.  Disconnects on destruction.  Move-only.
+//   class: RAII wrapper that disconnects on destruction; move-only.
 class DScopedConnection
 {
 public:
     DScopedConnection() = default;
 
-    /*implicit*/ DScopedConnection(DConnection c)
-        : conn_(std::move(c))
+    // DScopedConnection (adopt)
+    /**
+     * @brief Adopts a connection, to disconnect it on destruction.
+     *
+     * @param[in] _connection  the connection to guard.
+     *
+     * Implicit by design, so a connection can be assigned to a guard.
+     */
+    DScopedConnection(
+        DConnection _connection
+    )
+        : m_conn(std::move(_connection))
     {}
 
-    ~DScopedConnection() { conn_.disconnect(); }
-
-    // move
-    DScopedConnection(DScopedConnection&& o) noexcept
-        : conn_(std::move(o.conn_))
-    {}
-
-    DScopedConnection& operator=(DScopedConnection&& o) noexcept
+    // ~DScopedConnection
+    /**
+     * @brief Disconnects the guarded connection.
+     */
+    ~DScopedConnection()
     {
-        if (this != &o) {
-            conn_.disconnect();
-            conn_ = std::move(o.conn_);
+        m_conn.disconnect();
+    }
+
+    // DScopedConnection (move)
+    /**
+     * @brief Takes the guarded connection from another guard.
+     *
+     * @param[in] _other  the guard to move from; left guarding nothing.
+     */
+    DScopedConnection(
+        DScopedConnection&& _other
+    ) noexcept
+        : m_conn(std::move(_other.m_conn))
+    {}
+
+    // operator= (move)
+    /**
+     * @brief Disconnects the guarded connection, then takes `_other`'s.
+     *
+     * @param[in] _other  the guard to move from; left guarding nothing.
+     * @return `*this`.
+     */
+    DScopedConnection& operator=(
+        DScopedConnection&& _other
+    ) noexcept
+    {
+        if (this != &_other)
+        {
+            m_conn.disconnect();
+            m_conn = std::move(_other.m_conn);
         }
+
         return *this;
     }
 
@@ -209,53 +274,128 @@ public:
         const DScopedConnection&
     ) = delete;
 
-    void disconnect() { conn_.disconnect(); }
-    D_NODISCARD bool connected() const noexcept { return conn_.connected(); }
+    // disconnect
+    /**
+     * @brief Disconnects the guarded connection now.
+     */
+    void disconnect()
+    {
+        m_conn.disconnect();
+
+        return;
+    }
+
+    // connected
+    /**
+     * @brief Whether the guarded connection is still live.
+     *
+     * @return `true` if the guarded connection is still live.
+     */
+    D_NODISCARD
+    bool connected() const noexcept
+    {
+        return m_conn.connected();
+    }
 
     // release
-    //   Surrender ownership - the slot remains live, but this guard
-    // will no longer disconnect it on destruction.
+    /**
+     * @brief Surrenders the guarded connection.
+     *
+     * @return the connection, still live.
+     * @post This guard no longer disconnects it on destruction.
+     */
     DConnection release() noexcept
     {
-        DConnection c = std::move(conn_);
-        conn_ = DConnection{};
-        return c;
+        DConnection result = std::move(m_conn);
+
+        m_conn = DConnection{};
+
+        return result;
     }
 
 private:
-    DConnection conn_;
+    DConnection m_conn;
 };
 
 // old name, until 0.9.0-rc.1
 using scoped_connection = DScopedConnection;
 
 // DScopedConnections
-//   Holds multiple connections; disconnects all on destruction.
+//   class: holds several connections and disconnects them all on
+// destruction.
 class DScopedConnections
 {
 public:
-    ~DScopedConnections() { disconnect_all(); }
+    // ~DScopedConnections
+    /**
+     * @brief Disconnects every held connection.
+     */
+    ~DScopedConnections()
+    {
+        disconnect_all();
+    }
 
-    void add(DConnection c) { conns_.push_back(std::move(c)); }
-
-    DScopedConnections& operator+=(
-        DConnection c
+    // add
+    /**
+     * @brief Adds a connection to the collection.
+     *
+     * @param[in] _connection  the connection to hold.
+     */
+    void add(
+        DConnection _connection
     )
     {
-        conns_.push_back(std::move(c));
+        m_conns.push_back(std::move(_connection));
+
+        return;
+    }
+
+    // operator+=
+    /**
+     * @brief Adds a connection to the collection; shorthand for add().
+     *
+     * @param[in] _connection  the connection to hold.
+     * @return `*this`.
+     */
+    DScopedConnections& operator+=(
+        DConnection _connection
+    )
+    {
+        m_conns.push_back(std::move(_connection));
+
         return *this;
     }
 
+    // disconnect_all
+    /**
+     * @brief Disconnects every held connection and empties the collection.
+     */
     void disconnect_all()
     {
-        for (auto& c : conns_) c.disconnect();
-        conns_.clear();
+        for (auto& connection : m_conns)
+        {
+            connection.disconnect();
+        }
+
+        m_conns.clear();
+
+        return;
     }
 
-    D_NODISCARD std::size_t size() const noexcept { return conns_.size(); }
+    // size
+    /**
+     * @brief The number of held connections.
+     *
+     * @return the number of held connections.
+     */
+    D_NODISCARD
+    std::size_t size() const noexcept
+    {
+        return m_conns.size();
+    }
 
 private:
-    std::vector<DConnection> conns_;
+    std::vector<DConnection> m_conns;
 };
 
 // old name, until 0.9.0-rc.1
@@ -282,7 +422,7 @@ using scoped_connections = DScopedConnections;
 
 // primary template (unspecialised)
 template<typename Signature,
-          typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
+         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
 class delegate;
 
 // partial specialisation that decomposes R(Args...)
@@ -299,34 +439,82 @@ public:
 
     // ---- construction -------------------------------------------------------
     delegate() = default;
-    /*implicit*/ delegate(Callable fn) : fn_(std::move(fn)) {}
+
+    // delegate (callable)
+    /**
+     * @brief Constructs a delegate holding a callable.
+     *
+     * @param[in] _fn  the callable.
+     *
+     * Implicit by design, so a callable can be assigned to a delegate.
+     */
+    delegate(
+        Callable _fn
+    )
+        : m_fn(std::move(_fn))
+    {}
 
     // ---- connect / disconnect -----------------------------------------------
 
     // connect
-    //   Replaces the current callable.  Any previous callable is discarded.
-    void connect(Callable fn) { fn_ = std::move(fn); }
+    /**
+     * @brief Replaces the current callable.
+     *
+     * @param[in] _fn  the callable.
+     * @post Any previous callable is discarded.
+     */
+    void connect(
+        Callable _fn
+    )
+    {
+        m_fn = std::move(_fn);
+
+        return;
+    }
 
     // disconnect
-    //   Clears the callable.
-    void disconnect() { fn_ = Callable{}; }
+    /**
+     * @brief Clears the callable.
+     */
+    void disconnect()
+    {
+        m_fn = Callable{};
+
+        return;
+    }
 
     // disconnect_all
-    //   Same as disconnect() - provided for interface uniformity.
-    void disconnect_all() { disconnect(); }
+    /**
+     * @brief Clears the callable; the same as disconnect(), for an interface
+     *        uniform across the tiers.
+     */
+    void disconnect_all()
+    {
+        disconnect();
+
+        return;
+    }
 
     // ---- query --------------------------------------------------------------
 
     // connected
-    //   True if a callable is attached.
+    /**
+     * @brief Whether a callable is attached.
+     *
+     * @return `true` if a callable is attached.
+     */
     D_NODISCARD
     bool connected() const noexcept
     {
-        return static_cast<bool>(fn_);
+        return static_cast<bool>(m_fn);
     }
 
     // count
-    //   Returns 0 or 1.
+    /**
+     * @brief The number of attached callables.
+     *
+     * @return 0 or 1.
+     */
     D_NODISCARD
     std::size_t count() const noexcept
     {
@@ -336,49 +524,106 @@ public:
     // ---- notify -------------------------------------------------------------
 
     // notify
-    //   Invokes the callable if connected.
-    //   For non-void return types: returns R{} if not connected.
+    /**
+     * @brief Invokes the callable if one is attached.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     * @return the callable's result; `Ret{}` when none is attached and `Ret`
+     *         is not void.
+     */
     Ret notify(
-        Args... args
+        Args... _args
     ) const
     {
-        return notify_dispatch(std::is_void<Ret>(), args...);
+        return notify_dispatch(std::is_void<Ret>(),
+                               _args...);
     }
 
-    // notify_dispatch
-    //   The two halves of notify(), chosen by whether Ret is void (C++11
-    //   has neither decltype(auto) nor if constexpr). Only the half that
-    //   matches Ret is ever instantiated.
+    // notify_dispatch (void)
+    /**
+     * @brief notify()'s half for a void `Ret`: invokes the callable if one
+     *        is attached.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     *
+     * The two halves are chosen by whether Ret is void, since C++11 has
+     * neither decltype(auto) nor if constexpr; only the half that matches Ret
+     * is ever instantiated.
+     */
     void notify_dispatch(
         std::true_type,
-        Args... args
+        Args... _args
     ) const
     {
-        if (fn_) fn_(args...);
+        if (m_fn)
+        {
+            m_fn(_args...);
+        }
+
+        return;
     }
 
+    // notify_dispatch (value)
+    /**
+     * @brief notify()'s half for a non-void `Ret`: invokes the callable if
+     *        one is attached.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     * @return the callable's result, or `Ret{}` when none is attached.
+     */
     Ret notify_dispatch(
         std::false_type,
-        Args... args
+        Args... _args
     ) const
     {
-        if (fn_) return fn_(args...);
+        if (m_fn)
+        {
+            return m_fn(_args...);
+        }
+
         return Ret{};
     }
 
     // operator()
-    //   Alias for notify().
-    Ret operator()(Args... args) const { return notify(args...); }
+    /**
+     * @brief Invokes the callable if one is attached; notify()'s alias.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     * @return what notify() returns.
+     */
+    Ret operator()(
+        Args... _args
+    ) const
+    {
+        return notify(_args...);
+    }
 
     // ---- access -------------------------------------------------------------
 
     // get
-    //   Direct access to the stored callable.
-    Callable&       get()       noexcept { return fn_; }
-    const Callable& get() const noexcept { return fn_; }
+    /**
+     * @brief The stored callable.
+     *
+     * @return a reference to it.
+     */
+    Callable& get() noexcept
+    {
+        return m_fn;
+    }
+
+    // get (const)
+    /**
+     * @brief The stored callable.
+     *
+     * @return a const reference to it.
+     */
+    const Callable& get() const noexcept
+    {
+        return m_fn;
+    }
 
 private:
-    Callable fn_{};
+    Callable m_fn{};
 };
 
 
@@ -387,8 +632,8 @@ private:
 //==============================================================================
 //   Fixed-capacity inline array of callables.  No heap.  No connection handles.
 //
-//   Cost:       Capacity × sizeof(Callable) + sizeof(size_t).
-//               e.g. event<void(int), 4> ≈ 40 bytes with fn_ptr.
+//   Cost:       Capacity x sizeof(Callable) + sizeof(size_t).
+//               e.g. event<void(int), 4> ~ 40 bytes with fn_ptr.
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
 //   Lifetime:   connect() returns a slot_id (std::size_t).  disconnect(id)
@@ -402,8 +647,8 @@ private:
 
 // primary template (unspecialised)
 template<typename Signature,
-          std::size_t Capacity,
-          typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
+         std::size_t Capacity,
+         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
 class event;
 
 // DSlotId
@@ -434,114 +679,236 @@ public:
     static constexpr std::size_t capacity = Capacity;
 
     // ---- construction -------------------------------------------------------
-    event() { slots_.fill(Callable{}); }
+
+    // event
+    /**
+     * @brief Constructs an event with every slot null.
+     */
+    event()
+    {
+        m_slots.fill(Callable{});
+    }
 
     // ---- connect / disconnect -----------------------------------------------
 
     // connect
-    //   Stores the callable in the first available (null) slot.
-    //   Returns the slot_id, or no_slot if full.
+    /**
+     * @brief Stores a callable in the first null slot.
+     *
+     * @param[in] _fn  the callable.
+     * @return the slot's id, or `no_slot` when every slot is taken.
+     */
     DSlotId connect(
-        Callable fn
+        Callable _fn
     )
     {
-        for (std::size_t i = 0; i < Capacity; ++i) {
-            if (!static_cast<bool>(slots_[i])) {
-                slots_[i] = std::move(fn);
+        for (std::size_t i = 0; i < Capacity; ++i)
+        {
+            if (!static_cast<bool>(m_slots[i]))
+            {
+                m_slots[i] = std::move(_fn);
+
                 return i;
             }
         }
+
         return no_slot;
     }
 
     // disconnect
-    //   Nulls the callable at the given slot.
+    /**
+     * @brief Nulls the callable in a slot.
+     *
+     * @param[in] _id  the slot's id; one past the capacity does nothing.
+     */
     void disconnect(
-        DSlotId id
+        DSlotId _id
     )
     {
-        if (id < Capacity) slots_[id] = Callable{};
+        if (_id < Capacity)
+        {
+            m_slots[_id] = Callable{};
+        }
+
+        return;
     }
 
     // disconnect_all
-    //   Nulls every slot.
+    /**
+     * @brief Nulls every slot.
+     */
     void disconnect_all()
     {
-        for (auto& s : slots_) s = Callable{};
+        for (auto& slot : m_slots)
+        {
+            slot = Callable{};
+        }
+
+        return;
     }
 
     // ---- query --------------------------------------------------------------
 
     // count
-    //   Number of non-null slots.
+    /**
+     * @brief The number of slots holding a callable.
+     *
+     * @return their number.
+     */
     D_NODISCARD
     std::size_t count() const noexcept
     {
-        std::size_t n = 0;
-        for (auto& s : slots_)
-            if (static_cast<bool>(s)) ++n;
-        return n;
+        std::size_t result = 0;
+
+        for (auto& slot : m_slots)
+        {
+            if (static_cast<bool>(slot))
+            {
+                ++result;
+            }
+        }
+
+        return result;
     }
 
     // full
-    //   True if every slot is occupied.
-    D_NODISCARD bool full() const noexcept { return count() == Capacity; }
+    /**
+     * @brief Whether every slot is taken.
+     *
+     * @return `true` if every slot is taken.
+     */
+    D_NODISCARD
+    bool full() const noexcept
+    {
+        return ( count() == Capacity );
+    }
 
     // empty
-    //   True if no slot is occupied.
-    D_NODISCARD bool empty() const noexcept { return count() == 0; }
+    /**
+     * @brief Whether no slot is taken.
+     *
+     * @return `true` if no slot is taken.
+     */
+    D_NODISCARD
+    bool empty() const noexcept
+    {
+        return ( count() == 0 );
+    }
 
     // slot_connected
-    //   True if the given slot is live.
+    /**
+     * @brief Whether a slot holds a callable.
+     *
+     * @param[in] _id  the slot's id.
+     * @return `true` if the slot is within the capacity and holds one.
+     */
     D_NODISCARD
     bool slot_connected(
-        DSlotId id
+        DSlotId _id
     ) const noexcept
     {
-        return id < Capacity && static_cast<bool>(slots_[id]);
+        return ( (_id < Capacity) &&
+                 (static_cast<bool>(m_slots[_id])) );
     }
 
     // ---- notify -------------------------------------------------------------
 
     // notify
-    //   Invokes all non-null slots.  Order: 0 -> Capacity-1.
+    /**
+     * @brief Invokes every slot holding a callable, from slot 0 up.
+     *
+     * @param[in] _args  the arguments, passed to each callable.
+     */
     void notify(
-        Args... args
+        Args... _args
     ) const
     {
-        for (auto& s : slots_)
-            if (static_cast<bool>(s)) s(args...);
+        for (auto& slot : m_slots)
+        {
+            if (static_cast<bool>(slot))
+            {
+                slot(_args...);
+            }
+        }
+
+        return;
     }
 
     // operator()
-    void operator()(Args... args) const { notify(args...); }
+    /**
+     * @brief Invokes every slot holding a callable; notify()'s alias.
+     *
+     * @param[in] _args  the arguments, passed to each callable.
+     */
+    void operator()(
+        Args... _args
+    ) const
+    {
+        notify(_args...);
+
+        return;
+    }
 
     // ---- access -------------------------------------------------------------
 
     // at
-    //   Direct access to the callable at a given slot.
-    Callable&       at(DSlotId id)       { return slots_[id]; }
-    const Callable& at(DSlotId id) const { return slots_[id]; }
+    /**
+     * @brief The callable in a slot.
+     *
+     * @param[in] _id  the slot's id; must be below the capacity.
+     * @return a reference to it.
+     */
+    Callable& at(
+        DSlotId _id
+    )
+    {
+        return m_slots[_id];
+    }
+
+    // at (const)
+    /**
+     * @brief The callable in a slot.
+     *
+     * @param[in] _id  the slot's id; must be below the capacity.
+     * @return a const reference to it.
+     */
+    const Callable& at(
+        DSlotId _id
+    ) const
+    {
+        return m_slots[_id];
+    }
 
     // compact
-    //   Defragments: moves all live slots to the front.  Invalidates
-    // previously returned slot_ids - call only when you discard all ids.
+    /**
+     * @brief Moves every slot holding a callable to the front.
+     *
+     * @post Every slot id returned before is invalid; call it only once
+     *       every id is discarded.
+     */
     void compact()
     {
         std::size_t write = 0;
-        for (std::size_t read = 0; read < Capacity; ++read) {
-            if (static_cast<bool>(slots_[read])) {
-                if (write != read) {
-                    slots_[write] = std::move(slots_[read]);
-                    slots_[read] = Callable{};
+
+        for (std::size_t read = 0; read < Capacity; ++read)
+        {
+            if (static_cast<bool>(m_slots[read]))
+            {
+                if (write != read)
+                {
+                    m_slots[write] = std::move(m_slots[read]);
+                    m_slots[read]  = Callable{};
                 }
+
                 ++write;
             }
         }
+
+        return;
     }
 
 private:
-    std::array<Callable, Capacity> slots_;
+    std::array<Callable, Capacity> m_slots;
 };
 
 
@@ -571,7 +938,7 @@ private:
 
 // primary template
 template<typename Signature,
-          typename Callable = std::function<Signature>>
+         typename Callable = std::function<Signature>>
 class observer;
 
 // partial specialisation
@@ -589,85 +956,179 @@ public:
     // ---- connect / disconnect -----------------------------------------------
 
     // connect
-    //   Appends a callable.  Returns a connection handle for lifetime
-    // management.
+    /**
+     * @brief Appends a callable.
+     *
+     * @param[in] _fn  the callable.
+     * @return a connection handle, for its lifetime; allocates its flag.
+     */
     DConnection connect(
-        Callable fn
+        Callable _fn
     )
     {
         auto alive = std::make_shared<bool>(true);
-        slots_.push_back({ std::move(fn), alive });
+
+        m_slots.push_back({ std::move(_fn),
+                            alive });
+
         return DConnection(std::move(alive));
     }
 
     // operator+=
-    //   Shorthand for connect().
-    DConnection operator+=(Callable fn) { return connect(std::move(fn)); }
+    /**
+     * @brief Appends a callable; shorthand for connect().
+     *
+     * @param[in] _fn  the callable.
+     * @return what connect() returns.
+     */
+    DConnection operator+=(
+        Callable _fn
+    )
+    {
+        return connect(std::move(_fn));
+    }
 
     // disconnect_all
-    //   Marks every slot as dead and clears the vector.
+    /**
+     * @brief Marks every slot as dead and empties the list.
+     *
+     * @post Every connection handle reports itself disconnected.
+     */
     void disconnect_all()
     {
-        for (auto& s : slots_) *s.alive = false;
-        slots_.clear();
+        for (auto& slot : m_slots)
+        {
+            *slot.alive = false;
+        }
+
+        m_slots.clear();
+
+        return;
     }
 
     // ---- query --------------------------------------------------------------
 
     // count
-    //   Number of live (connected) slots.
+    /**
+     * @brief The number of live (connected) slots.
+     *
+     * @return their number.
+     */
     D_NODISCARD
     std::size_t count() const noexcept
     {
-        std::size_t n = 0;
-        for (auto& s : slots_)
-            if (*s.alive) ++n;
-        return n;
+        std::size_t result = 0;
+
+        for (auto& slot : m_slots)
+        {
+            if (*slot.alive)
+            {
+                ++result;
+            }
+        }
+
+        return result;
     }
 
     // empty
-    D_NODISCARD bool empty() const noexcept { return count() == 0; }
+    /**
+     * @brief Whether no slot is live.
+     *
+     * @return `true` if no slot is live.
+     */
+    D_NODISCARD
+    bool empty() const noexcept
+    {
+        return ( count() == 0 );
+    }
 
     // size_including_dead
-    //   Total vector size, including dead-but-not-yet-compacted slots.
+    /**
+     * @brief The list's size, counting dead slots not yet compacted.
+     *
+     * @return the number of slots.
+     */
     D_NODISCARD
     std::size_t size_including_dead() const noexcept
     {
-        return slots_.size();
+        return m_slots.size();
     }
 
     // ---- notify -------------------------------------------------------------
 
     // notify
-    //   Invokes all live slots.  Dead slots are skipped.
+    /**
+     * @brief Invokes every live slot; dead slots are skipped.
+     *
+     * @param[in] _args  the arguments, passed to each callable.
+     */
     void notify(
-        Args... args
+        Args... _args
     ) const
     {
-        for (auto& s : slots_)
-            if (*s.alive) s.fn(args...);
+        for (auto& slot : m_slots)
+        {
+            if (*slot.alive)
+            {
+                slot.fn(_args...);
+            }
+        }
+
+        return;
     }
 
     // operator()
-    void operator()(Args... args) const { notify(args...); }
+    /**
+     * @brief Invokes every live slot; notify()'s alias.
+     *
+     * @param[in] _args  the arguments, passed to each callable.
+     */
+    void operator()(
+        Args... _args
+    ) const
+    {
+        notify(_args...);
+
+        return;
+    }
 
     // ---- maintenance --------------------------------------------------------
 
     // compact
-    //   Erases dead slots, freeing their memory.  Does not invalidate
-    // live connection handles.  Call periodically if churn is high.
+    /**
+     * @brief Erases dead slots, freeing their memory.
+     *
+     * @post Live connection handles stay valid.
+     *
+     * Call it now and then when connections come and go often.
+     */
     void compact()
     {
-        slots_.erase(
-            std::remove_if(slots_.begin(), slots_.end(),
-                [](const slot_entry& s) { return !*s.alive; }),
-            slots_.end()
-        );
+        m_slots.erase(std::remove_if(m_slots.begin(),
+                                     m_slots.end(),
+                                     [](const slot_entry& _slot)
+                                     {
+                                         return !*_slot.alive;
+                                     }),
+                      m_slots.end());
+
+        return;
     }
 
     // reserve
-    //   Pre-allocate vector capacity.
-    void reserve(std::size_t n) { slots_.reserve(n); }
+    /**
+     * @brief Reserves room in the list for a number of slots.
+     *
+     * @param[in] _count  how many slots to make room for.
+     */
+    void reserve(
+        std::size_t _count
+    )
+    {
+        m_slots.reserve(_count);
+
+        return;
+    }
 
 private:
     struct slot_entry
@@ -676,7 +1137,7 @@ private:
         std::shared_ptr<bool>  alive;
     };
 
-    mutable std::vector<slot_entry> slots_;
+    mutable std::vector<slot_entry> m_slots;
 };
 
 
@@ -707,7 +1168,7 @@ NS_INTERNAL
     // has_connect
     //   type trait: T has a .connect(...) method
     template<typename,
-              typename = void>
+             typename = void>
     struct has_connect : std::false_type
     {};
 
@@ -715,54 +1176,59 @@ NS_INTERNAL
     struct has_connect<Type, void_t<
         decltype(std::declval<Type>().connect(
             std::declval<typename Type::callable_type>()))
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_notify
     //   type trait: T has a .notify(...) method
     //   (we check for the presence of operator() as proxy, since notify's
     //    argument types vary)
     template<typename,
-              typename = void>
+             typename = void>
     struct has_notify : std::false_type
     {};
 
     template<typename Type>
     struct has_notify<Type, void_t<
         decltype(&Type::notify)
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_disconnect_all
     template<typename,
-              typename = void>
+             typename = void>
     struct has_disconnect_all : std::false_type
     {};
 
     template<typename Type>
     struct has_disconnect_all<Type, void_t<
         decltype(std::declval<Type>().disconnect_all())
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_count
     template<typename,
-              typename = void>
+             typename = void>
     struct has_count : std::false_type
     {};
 
     template<typename Type>
     struct has_count<Type, void_t<
         decltype(std::declval<Type>().count())
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_compact
     template<typename,
-              typename = void>
+             typename = void>
     struct has_compact : std::false_type
     {};
 
     template<typename Type>
     struct has_compact<Type, void_t<
         decltype(std::declval<Type>().compact())
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     /***********************************************************************/
 
@@ -770,36 +1236,39 @@ NS_INTERNAL
 
     // has_signature_type
     template<typename,
-              typename = void>
+             typename = void>
     struct has_signature_type : std::false_type
     {};
 
     template<typename Type>
     struct has_signature_type<Type, void_t<
         typename Type::signature_type
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_callable_type
     template<typename,
-              typename = void>
+             typename = void>
     struct has_callable_type : std::false_type
     {};
 
     template<typename Type>
     struct has_callable_type<Type, void_t<
         typename Type::callable_type
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_return_type
     template<typename,
-              typename = void>
+             typename = void>
     struct has_return_type : std::false_type
     {};
 
     template<typename Type>
     struct has_return_type<Type, void_t<
         typename Type::return_type
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     /***********************************************************************/
 
@@ -808,14 +1277,15 @@ NS_INTERNAL
     // has_static_capacity
     //   True if T::capacity is a valid static constexpr member.
     template<typename,
-              typename = void>
+             typename = void>
     struct has_static_capacity : std::false_type
     {};
 
     template<typename Type>
     struct has_static_capacity<Type, void_t<
         decltype(Type::capacity)
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     /***********************************************************************/
 
@@ -824,31 +1294,33 @@ NS_INTERNAL
     // has_disconnect_void
     //   T has .disconnect() with no arguments (delegate-style).
     template<typename,
-              typename = void>
+             typename = void>
     struct has_disconnect_void : std::false_type
     {};
 
     template<typename Type>
     struct has_disconnect_void<Type, void_t<
         decltype(std::declval<Type>().disconnect())
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // has_disconnect_by_id
     //   T has .disconnect(slot_id) (event-style).
     template<typename,
-              typename = void>
+             typename = void>
     struct has_disconnect_by_id : std::false_type
     {};
 
     template<typename Type>
     struct has_disconnect_by_id<Type, void_t<
         decltype(std::declval<Type>().disconnect(std::declval<DSlotId>()))
-    >> : std::true_type {};
+    >> : std::true_type
+    {};
 
     // connect_returns_connection
     //   T.connect(callable) returns a connection (observer-style).
     template<typename,
-              typename = void>
+             typename = void>
     struct connect_returns_connection : std::false_type
     {};
 
@@ -859,12 +1331,13 @@ NS_INTERNAL
                 std::declval<typename Type::callable_type>())),
             DConnection
         >::value
-    >::type> : std::true_type {};
+    >::type> : std::true_type
+    {};
 
     // connect_returns_slot_id
     //   T.connect(callable) returns a slot_id (event-style).
     template<typename,
-              typename = void>
+             typename = void>
     struct connect_returns_slot_id : std::false_type
     {};
 
@@ -875,12 +1348,13 @@ NS_INTERNAL
                 std::declval<typename Type::callable_type>())),
             DSlotId
         >::value
-    >::type> : std::true_type {};
+    >::type> : std::true_type
+    {};
 
     // connect_returns_void
     //   T.connect(callable) returns void (delegate-style).
     template<typename,
-              typename = void>
+             typename = void>
     struct connect_returns_void : std::false_type
     {};
 
@@ -890,7 +1364,8 @@ NS_INTERNAL
             decltype(std::declval<Type>().connect(
                 std::declval<typename Type::callable_type>()))
         >::value
-    >::type> : std::true_type {};
+    >::type> : std::true_type
+    {};
 
 }   // NS_INTERNAL
 
@@ -980,7 +1455,8 @@ struct is_observable : conjunction<
     internal::has_connect<Type>,
     internal::has_notify<Type>,
     internal::has_count<Type>
-> {};
+>
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -996,7 +1472,8 @@ struct is_delegate : conjunction<
     is_observable<Type>,
     internal::has_disconnect_void<Type>,
     internal::connect_returns_void<Type>
-> {};
+>
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -1013,7 +1490,8 @@ struct is_event : conjunction<
     is_observable<Type>,
     internal::has_static_capacity<Type>,
     internal::connect_returns_slot_id<Type>
-> {};
+>
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -1029,7 +1507,8 @@ struct is_observer : conjunction<
     is_observable<Type>,
     internal::connect_returns_connection<Type>,
     internal::has_compact<Type>
-> {};
+>
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -1041,7 +1520,8 @@ D_CONSTEXPR_INLINE_VAR bool is_observer_v = is_observer<Type>::value;
 // has_connection_tracking
 //   type trait: connect returns a connection handle (observer only).
 template<typename Type>
-struct has_connection_tracking : internal::connect_returns_connection<Type> {};
+struct has_connection_tracking : internal::connect_returns_connection<Type>
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -1055,14 +1535,15 @@ D_CONSTEXPR_INLINE_VAR bool has_connection_tracking_v =
 //   type trait: has a non-zero static capacity (delegate or event, not
 // observer).
 template<typename Type,
-              typename = void>
+         typename = void>
 struct is_bounded : std::false_type
-    {};
+{};
 
 template<typename Type>
 struct is_bounded<Type, typename std::enable_if<
     internal::has_static_capacity<Type>::value && (Type::capacity > 0)
->::type> : std::true_type {};
+>::type> : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 template<typename Type>
@@ -1073,13 +1554,18 @@ D_CONSTEXPR_INLINE_VAR bool is_bounded_v = is_bounded<Type>::value;
 
 // observable_arity
 //   Extracts the arity (argument count) from an observable's signature_type.
-template<typename Type, typename = void>
-struct observable_arity { static constexpr std::size_t value = 0; };
+template<typename Type,
+         typename = void>
+struct observable_arity
+{
+    static constexpr std::size_t value = 0;
+};
 
 template<typename Type>
 struct observable_arity<Type, typename std::enable_if<
     internal::has_signature_type<Type>::value
->::type> {
+>::type>
+{
     static constexpr std::size_t value =
         sig_decompose<typename Type::signature_type>::arity;
 };

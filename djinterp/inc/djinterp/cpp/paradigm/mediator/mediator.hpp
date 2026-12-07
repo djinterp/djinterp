@@ -343,13 +343,23 @@ using colleague_id = DColleagueId;
 class mediator_base
 {
 public:
+    // ~mediator_base
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~mediator_base()
     {}
 
     // receive
-    //   function: called by a colleague to route an event through
-    // the mediator. _sender identifies the originator; _event is
-    // the type-erased payload.
+    /**
+     * @brief Called by a colleague to route an event through the mediator.
+     *
+     * @param[in] _sender  the originator's id.
+     * @param[in] _event   the type-erased payload.
+     *
+     * _sender identifies the originator; _event is the type-erased payload.
+     */
     virtual
     void receive(
         DColleagueId       _sender,
@@ -363,16 +373,30 @@ public:
 class DColleagueBase
 {
 public:
+    // DColleagueBase
+    /**
+     * @brief Constructs a colleague bound to no mediator.
+     */
     DColleagueBase()
         : m_mediator(nullptr),
           m_id(0)
     {}
 
+    // ~DColleagueBase
+    /**
+     * @brief Destroys the object; virtual, so a derived one is destroyed
+     *        through this base.
+     */
     virtual ~DColleagueBase()
     {}
 
     // set_mediator
-    //   function: binds this colleague to a mediator.
+    /**
+     * @brief Binds this colleague to a mediator.
+     *
+     * @param[in] _mediator  the mediator; it must outlive the colleague.
+     * @param[in] _id        the colleague's id.
+     */
     void set_mediator(
         mediator_base* _mediator,
         DColleagueId   _id
@@ -385,15 +409,25 @@ public:
     }
 
     // id
-    //   function: returns this colleague's identifier.
+    /**
+     * @brief This colleague's identifier.
+     *
+     * @return this colleague's identifier.
+     */
     DColleagueId id() const noexcept
     {
         return m_id;
     }
 
     // on_event
-    //   function: called by the mediator to deliver an event.
-    // Override in concrete colleagues.
+    /**
+     * @brief Called by the mediator to deliver an event.
+     *
+     * @param[in] _sender  the originator's id.
+     * @param[in] _event   the event.
+     *
+     * Override in concrete colleagues.
+     */
     virtual
     void on_event(
         DColleagueId       _sender,
@@ -402,20 +436,32 @@ public:
 
 protected:
     // send
-    //   function: sends an event through the mediator. Only
-    // callable by derived colleagues.
+    /**
+     * @brief Sends an event through the mediator.
+     *
+     * @param[in] _event  the event.
+     *
+     * Only callable by derived colleagues.
+     */
     void send(
         const re_std::any& _event
     )
     {
         if (m_mediator)
         {
-            m_mediator->receive(m_id, _event);
+            m_mediator->receive(m_id,
+                                _event);
         }
 
         return;
     }
 
+    // mediator
+    /**
+     * @brief The mediator this colleague is bound to.
+     *
+     * @return it, or `nullptr` when unbound.
+     */
     mediator_base* mediator() const noexcept
     {
         return m_mediator;
@@ -437,21 +483,31 @@ class DConcreteMediator : public mediator_base
 {
 public:
     // add_colleague
-    //   function: registers a colleague, assigns it an id, and
-    // binds it to this mediator.
+    /**
+     * @brief Registers a colleague, assigns it an id, and binds it to this
+     *        mediator.
+     *
+     * @param[in] _colleague  the colleague; it must outlive its registration.
+     * @return the colleague's new id.
+     */
     DColleagueId add_colleague(
         DColleagueBase* _colleague
     )
     {
         DColleagueId cid = m_next_id++;
-        _colleague->set_mediator(this, cid);
+        _colleague->set_mediator(this,
+                                 cid);
         m_colleagues.push_back(_colleague);
 
         return cid;
     }
 
     // remove_colleague
-    //   function: unregisters a colleague by id.
+    /**
+     * @brief Unregisters a colleague by id.
+     *
+     * @param[in] _id  the colleague's id.
+     */
     void remove_colleague(
         DColleagueId _id
     )
@@ -469,8 +525,12 @@ public:
     }
 
     // receive
-    //   function: broadcasts an event to all colleagues except the
-    // sender.
+    /**
+     * @brief Broadcasts an event to all colleagues except the sender.
+     *
+     * @param[in] _sender  the originator's id.
+     * @param[in] _event   the type-erased payload.
+     */
     void receive(
         DColleagueId       _sender,
         const re_std::any& _event
@@ -480,7 +540,8 @@ public:
         {
             if (colleague->id() != _sender)
             {
-                colleague->on_event(_sender, _event);
+                colleague->on_event(_sender,
+                                    _event);
             }
         }
 
@@ -488,7 +549,11 @@ public:
     }
 
     // colleague_count
-    //   function: returns the number of registered colleagues.
+    /**
+     * @brief The number of registered colleagues.
+     *
+     * @return the number of registered colleagues.
+     */
     std::size_t colleague_count() const noexcept
     {
         return m_colleagues.size();
@@ -510,7 +575,7 @@ using concrete_mediator = DConcreteMediator;
 // The event bus is a type-indexed publish/subscribe mediator. Handlers
 // register for a specific event type Event; when publish<Event>(e)
 // is called, all handlers for that type are invoked. Uses re_std::any
-// for type erasure and re_std::any_type_id for the type index —
+// for type erasure and re_std::any_type_id for the type index -
 // available from C++11 with no RTTI.
 
 NS_INTERNAL
@@ -519,13 +584,31 @@ NS_INTERNAL
     //   class: type-erased handler interface.
     struct event_handler_base
     {
+        // ~event_handler_base
+        /**
+         * @brief Destroys the object; virtual, so a derived one is destroyed
+         *        through this base.
+         */
         virtual ~event_handler_base()
         {}
 
+        // invoke
+        /**
+         * @brief Calls the handler with the event.
+         *
+         * @param[in] _event  the type-erased event, of the handler's event
+         *                    type.
+         */
         virtual
         void invoke(
             const re_std::any& _event
         ) = 0;
+        // event_type
+        /**
+         * @brief The type id of the handler's event type.
+         *
+         * @return the type id.
+         */
         virtual
         re_std::any_type_id event_type() const noexcept = 0;
     };
@@ -537,12 +620,24 @@ NS_INTERNAL
     class typed_event_handler : public event_handler_base
     {
     public:
+        // typed_event_handler
+        /**
+         * @brief Constructs a handler wrapping a callable.
+         *
+         * @param[in] _fn  the callable, called with an Event.
+         */
         explicit typed_event_handler(
-                Fn _fn
-            )
-                : m_fn(std::move(_fn))
-            {}
+            Fn _fn
+        )
+            : m_fn(std::move(_fn))
+        {}
 
+        // invoke
+        /**
+         * @brief Calls the callable with the event, as Event.
+         *
+         * @param[in] _event  the type-erased event; it must hold an Event.
+         */
         void invoke(
             const re_std::any& _event
         ) override
@@ -553,6 +648,12 @@ NS_INTERNAL
             return;
         }
 
+        // event_type
+        /**
+         * @brief The type id of Event.
+         *
+         * @return the type id.
+         */
         re_std::any_type_id event_type() const noexcept override
         {
             return re_std::any_type_id_of<Event>::value;
@@ -587,8 +688,12 @@ class DEventBus
 {
 public:
     // subscribe
-    //   function: registers a handler for events of type Event.
-    // Returns a token that can be used to unsubscribe.
+    /**
+     * @brief Registers a handler for events of type Event.
+     *
+     * @param[in] _fn  the handler.
+     * @return a token that can be used to unsubscribe.
+     */
     template<typename Event,
              typename Fn>
     DSubscriptionId subscribe(
@@ -607,7 +712,11 @@ public:
     }
 
     // unsubscribe
-    //   function: removes a handler by its token.
+    /**
+     * @brief Removes a handler by its token.
+     *
+     * @param[in] _token  the subscription token.
+     */
     void unsubscribe(
         DSubscriptionId _token
     )
@@ -625,8 +734,11 @@ public:
     }
 
     // publish
-    //   function: dispatches an event to all handlers registered
-    // for type Event.
+    /**
+     * @brief Dispatches an event to all handlers registered for type Event.
+     *
+     * @param[in] _event  the event.
+     */
     template<typename Event>
     void publish(
         const Event& _event
@@ -648,7 +760,11 @@ public:
     }
 
     // publish (move)
-    //   function: dispatches a moved event.
+    /**
+     * @brief Dispatches a moved event.
+     *
+     * @param[in] _event  the event, forwarded.
+     */
     template<typename Event>
     void publish(
         Event&& _event
@@ -671,9 +787,14 @@ public:
     }
 
     // notify
-    //   function: type-erased publish accepting a pre-wrapped
-    // re_std::any. Dispatches to all handlers whose event_type()
-    // matches the any's stored type id.
+    /**
+     * @brief Type-erased publish accepting a pre-wrapped re_std::any.
+     *
+     * @param[in] _event  the event, wrapped.
+     *
+     * Dispatches to all handlers whose event_type() matches the any's stored
+     * type id.
+     */
     void notify(
         const re_std::any& _event
     )
@@ -692,14 +813,22 @@ public:
     }
 
     // handler_count
-    //   function: total number of active subscriptions.
+    /**
+     * @brief Total number of active subscriptions.
+     *
+     * @return their number.
+     */
     std::size_t handler_count() const noexcept
     {
         return m_handlers.size();
     }
 
     // handler_count_for
-    //   function: number of handlers registered for event type Event.
+    /**
+     * @brief Number of handlers registered for event type Event.
+     *
+     * @return their number.
+     */
     template<typename Event>
     std::size_t handler_count_for() const noexcept
     {
@@ -719,7 +848,9 @@ public:
     }
 
     // clear
-    //   function: removes all handlers.
+    /**
+     * @brief Removes every handler.
+     */
     void clear()
     {
         m_handlers.clear();
@@ -767,7 +898,12 @@ public:
     using event_variant = std::variant<Events...>;
 
     // subscribe
-    //   function: registers a handler for a single event type Event.
+    /**
+     * @brief Registers a handler for a single event type Event.
+     *
+     * @param[in] _fn  the handler.
+     * @return a token that can be used to unsubscribe.
+     */
     template<typename Event,
              typename Fn>
     DSubscriptionId subscribe(
@@ -794,8 +930,15 @@ public:
     }
 
     // subscribe_all
-    //   function: registers a visitor-style handler that is invoked
-    // for every event type. Fn must be callable with each Events&.
+    /**
+     * @brief Registers a visitor-style handler that is invoked for every event
+     *        type.
+     *
+     * @param[in] _fn  the handler.
+     * @return a token that can be used to unsubscribe.
+     *
+     * Fn must be callable with each Events&.
+     */
     template<typename Fn>
     DSubscriptionId subscribe_all(
         Fn _fn
@@ -807,14 +950,19 @@ public:
             { tok,
               [fn = std::move(_fn)](const event_variant& _v)
               {
-                  std::visit(fn, _v);
+                  std::visit(fn,
+                             _v);
               } });
 
         return tok;
     }
 
     // unsubscribe
-    //   function: removes a handler by its token.
+    /**
+     * @brief Removes a handler by its token.
+     *
+     * @param[in] _token  the subscription token.
+     */
     void unsubscribe(
         DSubscriptionId _token
     )
@@ -832,8 +980,11 @@ public:
     }
 
     // publish
-    //   function: wraps the event in a variant and dispatches to all
-    // handlers.
+    /**
+     * @brief Wraps the event in a variant and dispatches to all handlers.
+     *
+     * @param[in] _event  the event.
+     */
     template<typename Event>
     void publish(
         const Event& _event
@@ -854,12 +1005,20 @@ public:
     }
 
     // handler_count
+    /**
+     * @brief The number of active subscriptions.
+     *
+     * @return their number.
+     */
     std::size_t handler_count() const noexcept
     {
         return m_handlers.size();
     }
 
     // clear
+    /**
+     * @brief Removes every handler.
+     */
     void clear()
     {
         m_handlers.clear();
@@ -917,8 +1076,13 @@ public:
     using handler_fn = std::function<void(const re_std::any&)>;
 
     // connect
-    //   function: registers a handler on the named channel. Returns
-    // a token for disconnection.
+    /**
+     * @brief Registers a handler on the named channel.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _fn       the handler.
+     * @return a token for disconnection.
+     */
     DSubscriptionId connect(
         const DSignalId& _channel,
         handler_fn       _fn
@@ -930,28 +1094,43 @@ public:
         return tok;
     }
 
-    // connect (const char* overload)
-    //   Disambiguates a string-literal channel: without this, a literal
-    // converts equally well to const signal_id& and to std::string_view under
-    // C++17, so connect("chan", fn) is ambiguous. A const char* parameter binds
-    // the literal by array-to-pointer (a standard conversion), which is a
-    // better match than either user-defined conversion.
+    // connect (C string)
+    /**
+     * @brief Registers a handler on the named channel, named by a string
+     *        literal.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _fn       the handler.
+     * @return a token for disconnection.
+     *
+     * A const char* parameter binds the literal by array-to-pointer (a standard
+     * conversion), which is a better match than either user-defined conversion.
+     */
     DSubscriptionId connect(
         const char* _channel,
         handler_fn  _fn
     )
     {
-        return connect(DSignalId(_channel), std::move(_fn));
+        return connect(DSignalId(_channel),
+                       std::move(_fn));
     }
 
 #if D_MEDIATOR_HAS_STRING_VIEW
-    // connect (string_view overload)
+    // connect (string_view)
+    /**
+     * @brief Registers a handler on the named channel.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _fn       the handler.
+     * @return a token for disconnection.
+     */
     DSubscriptionId connect(
         std::string_view _channel,
         handler_fn       _fn
     )
     {
-        return connect(DSignalId(_channel), std::move(_fn));
+        return connect(DSignalId(_channel),
+                       std::move(_fn));
     }
 #endif
 
@@ -966,6 +1145,12 @@ public:
     {
         Fn fn;
 
+        // operator()
+        /**
+         * @brief Calls the handler where the payload is of its event type.
+         *
+         * @param[in] _e  the payload.
+         */
         void operator()(
             const re_std::any& _e
         ) const
@@ -981,8 +1166,14 @@ public:
     };
 
     // connect_typed
-    //   function: convenience — registers a handler that automatically
-    // extracts the event type from the re_std::any wrapper.
+    /**
+     * @brief Registers a handler that automatically extracts the event type
+     *        from the re_std::any wrapper.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _fn       the handler.
+     * @return a token for disconnection.
+     */
     template<typename Event,
              typename Fn>
     DSubscriptionId connect_typed(
@@ -996,7 +1187,11 @@ public:
     }
 
     // disconnect
-    //   function: removes a handler by its token.
+    /**
+     * @brief Removes a handler by its token.
+     *
+     * @param[in] _token  the subscription token.
+     */
     void disconnect(
         DSubscriptionId _token
     )
@@ -1014,7 +1209,11 @@ public:
     }
 
     // disconnect_all
-    //   function: removes all handlers on a named channel.
+    /**
+     * @brief Removes all handlers on a named channel.
+     *
+     * @param[in] _channel  the channel's name.
+     */
     void disconnect_all(
         const DSignalId& _channel
     )
@@ -1032,8 +1231,13 @@ public:
     }
 
     // emit
-    //   function: invokes all handlers connected to the named channel,
-    // passing the type-erased event payload.
+    /**
+     * @brief Invokes all handlers connected to the named channel, passing the
+     *        type-erased event payload.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _event    the type-erased payload.
+     */
     void emit(
         const DSignalId&   _channel,
         const re_std::any& _event
@@ -1051,28 +1255,42 @@ public:
     }
 
     // emit_typed
-    //   function: convenience — wraps a typed event in re_std::any
-    // and emits on the channel.
+    /**
+     * @brief Wraps a typed event in re_std::any and emits on the channel.
+     *
+     * @param[in] _channel  the channel's name.
+     * @param[in] _event    the event.
+     */
     template<typename Event>
     void emit_typed(
         const DSignalId& _channel,
         const Event&     _event
     )
     {
-        emit(_channel, re_std::any(_event));
+        emit(_channel,
+             re_std::any(_event));
 
         return;
     }
 
     // slot_count
-    //   function: total number of connected slots.
+    /**
+     * @brief Total number of connected slots.
+     *
+     * @return their number.
+     */
     std::size_t slot_count() const noexcept
     {
         return m_slots.size();
     }
 
     // slot_count_for
-    //   function: number of slots on a specific channel.
+    /**
+     * @brief Number of slots on a specific channel.
+     *
+     * @param[in] _channel  the channel's name.
+     * @return their number.
+     */
     std::size_t slot_count_for(
         const DSignalId& _channel
     ) const noexcept
@@ -1091,8 +1309,12 @@ public:
     }
 
     // has_channel
-    //   function: true if at least one handler is connected to the
-    // named channel.
+    /**
+     * @brief Whether at least one handler is connected to the named channel.
+     *
+     * @param[in] _channel  the channel's name.
+     * @return `true` if one is.
+     */
     bool has_channel(
         const DSignalId& _channel
     ) const noexcept
@@ -1109,7 +1331,9 @@ public:
     }
 
     // clear
-    //   function: removes all slots on all channels.
+    /**
+     * @brief Removes every handler.
+     */
     void clear()
     {
         m_slots.clear();
@@ -1149,10 +1373,20 @@ template<typename Derived,
 class DStaticColleague
 {
 public:
+    // DStaticColleague
+    /**
+     * @brief Constructs a colleague bound to no mediator.
+     */
     DStaticColleague()
         : m_mediator(nullptr)
     {}
 
+    // set_mediator
+    /**
+     * @brief Binds this colleague to a mediator.
+     *
+     * @param[in] _med  the mediator; it must outlive the colleague.
+     */
     void set_mediator(
         Mediator* _med
     ) noexcept
@@ -1162,6 +1396,12 @@ public:
         return;
     }
 
+    // mediator
+    /**
+     * @brief The mediator this colleague is bound to.
+     *
+     * @return it, or `nullptr` when unbound.
+     */
     Mediator* mediator() const noexcept
     {
         return m_mediator;
@@ -1169,7 +1409,11 @@ public:
 
 protected:
     // send
-    //   function: sends an event through the static mediator.
+    /**
+     * @brief Sends an event through the static mediator.
+     *
+     * @param[in] _event  the event.
+     */
     template<typename Event>
     void send(
         const Event& _event
@@ -1216,13 +1460,22 @@ template<typename Derived,
 class DStaticMediator
 {
 public:
+    // DStaticMediator
+    /**
+     * @brief Constructs a mediator with no colleague registered.
+     */
     DStaticMediator()
         : m_colleagues{}
     {}
 
     // register_colleague
-    //   function: registers a colleague pointer at a specific
-    // tuple index. Binds the colleague to this mediator.
+    /**
+     * @brief Registers a colleague pointer at a specific tuple index.
+     *
+     * @param[in] _c  the colleague; it must outlive its registration.
+     *
+     * Binds the colleague to this mediator.
+     */
     template<std::size_t Index,
              typename    Colleague>
     void register_colleague(
@@ -1238,7 +1491,11 @@ public:
     }
 
     // get_colleague
-    //   function: retrieves a colleague pointer by index.
+    /**
+     * @brief Retrieves a colleague pointer by index.
+     *
+     * @return the pointer, or `nullptr` where none is registered.
+     */
     template<std::size_t Index>
     auto get_colleague() const
         -> typename std::tuple_element<Index,
@@ -1249,8 +1506,14 @@ public:
 
 protected:
     // broadcast_except
-    //   function: sends an event to all colleagues except the sender.
-    // Uses compile-time iteration over the tuple.
+    /**
+     * @brief Sends an event to all colleagues except the sender.
+     *
+     * @param[in,out] _sender  the originator's id.
+     * @param[in]     _event   the event.
+     *
+     * Uses compile-time iteration over the tuple.
+     */
     template<typename Sender,
              typename Event>
     void broadcast_except(
@@ -1266,7 +1529,10 @@ protected:
     }
 
 private:
-    // broadcast_impl — recursive (terminal case)
+    // broadcast_impl (terminal case)
+    /**
+     * @brief Ends the broadcast past the last colleague.
+     */
     template<std::size_t I,
              typename    Event>
     typename std::enable_if<(I >= sizeof...(Colleagues))>::type
@@ -1278,7 +1544,14 @@ private:
         return;
     }
 
-    // broadcast_impl — recursive (active case)
+    // broadcast_impl (active case)
+    /**
+     * @brief Delivers the event to colleague I unless it is the sender, then
+     *        goes on to the next.
+     *
+     * @param[in] _sender_addr  the sender's address, to skip it.
+     * @param[in] _event        the event.
+     */
     template<std::size_t I,
              typename    Event>
     typename std::enable_if<(I < sizeof...(Colleagues))>::type
@@ -1321,6 +1594,13 @@ using static_mediator = DStaticMediator<Derived, Colleagues...>;
 //   policy: delivers the event to every handler unconditionally.
 struct DBroadcastPolicy
 {
+    // dispatch
+    /**
+     * @brief Delivers the event to every handler.
+     *
+     * @param[in,out] _handlers  the handlers.
+     * @param[in]     _event     the event.
+     */
     template<typename HandlerRange,
              typename Event>
     static
@@ -1346,6 +1626,14 @@ using broadcast_policy = DBroadcastPolicy;
 // predicate. The predicate is passed alongside the event.
 struct DTargetedPolicy
 {
+    // dispatch
+    /**
+     * @brief Delivers the event to each handler the predicate chooses.
+     *
+     * @param[in,out] _handlers  the handlers.
+     * @param[in]     _event     the event.
+     * @param[in,out] _pred      chooses the handlers that receive the event.
+     */
     template<typename HandlerRange,
              typename Event,
              typename Predicate>
@@ -1376,6 +1664,15 @@ using targeted_policy = DTargetedPolicy;
 // to the event itself returns true.
 struct DFilteredPolicy
 {
+    // dispatch
+    /**
+     * @brief Delivers the event to every handler, where the filter lets it
+     *        through.
+     *
+     * @param[in,out] _handlers  the handlers.
+     * @param[in]     _event     the event.
+     * @param[in,out] _filter    decides whether the event is delivered at all.
+     */
     template<typename HandlerRange,
              typename Event,
              typename Filter>
@@ -1409,7 +1706,11 @@ using filtered_policy = DFilteredPolicy;
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // make_event_bus
-//   function: creates an event_bus.
+/**
+ * @brief Creates an event_bus.
+ *
+ * @return the empty bus.
+ */
 inline
 DEventBus
 make_event_bus()
@@ -1418,7 +1719,11 @@ make_event_bus()
 }
 
 // make_signal_hub
-//   function: creates a signal_hub.
+/**
+ * @brief Creates a signal_hub.
+ *
+ * @return the empty hub.
+ */
 inline
 DSignalHub
 make_signal_hub()
@@ -1427,8 +1732,14 @@ make_signal_hub()
 }
 
 // subscribe_many
-//   function: subscribes multiple handlers at once, returning all
-// tokens in a vector.
+/**
+ * @brief Subscribes multiple handlers at once, returning all tokens in a
+ *        vector.
+ *
+ * @param[in,out] _bus  the event bus.
+ * @param[in]     _fns  the handlers.
+ * @return the tokens, in the order of the handlers.
+ */
 template<typename Event,
          typename... Fns>
 inline
@@ -1453,7 +1764,12 @@ subscribe_many(
 }
 
 // unsubscribe_all
-//   function: unsubscribes a batch of tokens from an event bus.
+/**
+ * @brief Unsubscribes a batch of tokens from an event bus.
+ *
+ * @param[in,out] _bus     the event bus.
+ * @param[in]     _tokens  the tokens.
+ */
 inline
 void
 unsubscribe_all(
@@ -1508,7 +1824,13 @@ template<typename Fn,
 concept mediator_handler_for = std::invocable<Fn, const Event&>;
 
 // constrained_subscribe
-//   function: concept-constrained subscription to an event bus.
+/**
+ * @brief Concept-constrained subscription to an event bus.
+ *
+ * @param[in,out] _bus  the event bus.
+ * @param[in]     _fn   the handler.
+ * @return a token that can be used to unsubscribe.
+ */
 template<typename Event,
          mediator_handler_for<Event> Fn>
 inline
@@ -1522,7 +1844,14 @@ constrained_subscribe(
 }
 
 // constrained_connect
-//   function: concept-constrained connection to a signal hub.
+/**
+ * @brief Concept-constrained connection to a signal hub.
+ *
+ * @param[in,out] _hub      the signal hub.
+ * @param[in]     _channel  the channel's name.
+ * @param[in]     _fn       the handler.
+ * @return a token for disconnection.
+ */
 template<typename Fn>
     requires std::invocable<Fn, const re_std::any&>
 inline DSubscriptionId
@@ -1532,7 +1861,8 @@ constrained_connect(
     Fn               _fn
 )
 {
-    return _hub.connect(_channel, std::move(_fn));
+    return _hub.connect(_channel,
+                        std::move(_fn));
 }
 
 #endif  // D_MEDIATOR_HAS_CONCEPTS

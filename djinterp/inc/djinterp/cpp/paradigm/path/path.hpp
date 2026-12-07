@@ -125,15 +125,22 @@ NS_DJINTERP
 #endif
 
 // path_is_separator
-//   returns true if _c is a path separator on any platform.
-// Both '/' and '\\' are always recognized for portability.
+/**
+ * @brief Whether _c is a path separator on any platform.
+ *
+ * @param[in] _c  the character.
+ * @return `true` if _c is a path separator on any platform.
+ *
+ * Both '/' and '\\' are always recognized for portability.
+ */
 D_STATIC_INLINE
 bool
 path_is_separator(
     char _c
 )
 {
-    return (_c == '/' || _c == '\\');
+    return ( (_c == '/') ||
+             (_c == '\\') );
 }
 
 
@@ -150,14 +157,23 @@ struct DPathComponent
     std::size_t offset;
     std::size_t length;
 
-    // path_component (default)
+    // DPathComponent (default)
+    /**
+     * @brief Constructs an empty component.
+     */
     DPathComponent
     ()
         : offset(0),
           length(0)
     {}
 
-    // path_component (parameterized)
+    // DPathComponent (offset + length)
+    /**
+     * @brief Constructs a component from its place in its source.
+     *
+     * @param[in] _offset  the component's first byte in its source.
+     * @param[in] _length  the component's length, in bytes.
+     */
     DPathComponent
     (
         std::size_t _offset,
@@ -168,27 +184,44 @@ struct DPathComponent
     {}
 
     // empty
-    //   returns true if the component has zero length.
+    /**
+     * @brief Whether the component has zero length.
+     *
+     * @return `true` if the component has zero length.
+     */
     bool empty() const
     {
         return (length == 0);
     }
 
     // extract
-    //   copies the component text from the source string.
+    /**
+     * @brief Copies the component text from the source string.
+     *
+     * @param[in] _source  the text the component was split from.
+     * @return the component's text.
+     */
     std::string extract(
         const std::string& _source
     ) const
     {
-        return _source.substr(offset, length);
+        return _source.substr(offset,
+                              length);
     }
 
-    // extract (const char* overload)
+    // extract (C string)
+    /**
+     * @brief Copies the component text from the source string.
+     *
+     * @param[in] _source  the text the component was split from.
+     * @return the component's text.
+     */
     std::string extract(
         const char* _source
     ) const
     {
-        return std::string(_source + offset, length);
+        return std::string(_source + offset,
+                           length);
     }
 };
 
@@ -201,9 +234,16 @@ using path_component = DPathComponent;
 // ================================================================
 
 // path_split
-//   decomposes _path into its individual components.
-// Leading separators are consumed but not emitted.
-// Empty components (from double separators) are skipped.
+/**
+ * @brief Decomposes _path into its individual components.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _len   the path's length, in bytes.
+ * @return the components, in order, as places in `_path`.
+ *
+ * Leading separators are consumed but not emitted. Empty components (from
+ * double separators) are skipped.
+ */
 inline
 std::vector<DPathComponent>
 path_split(
@@ -218,7 +258,8 @@ path_split(
     while (i < _len)
     {
         // skip separators.
-        while (i < _len && path_is_separator(_path[i]))
+        while ( (i < _len) &&
+                (path_is_separator(_path[i])) )
         {
             ++i;
         }
@@ -231,29 +272,44 @@ path_split(
         // find end of component.
         std::size_t start = i;
 
-        while (i < _len && !path_is_separator(_path[i]))
+        while ( (i < _len) &&
+                (!path_is_separator(_path[i])) )
         {
             ++i;
         }
 
-        result.push_back(DPathComponent(start, i - start));
+        result.push_back(DPathComponent(start,
+                                        i - start));
     }
 
     return result;
 }
 
-// path_split (std::string overload)
+// path_split (std::string)
+/**
+ * @brief Decomposes _path into its individual components, as the pointer and
+ *        length overload does.
+ *
+ * @param[in] _path  the path.
+ * @return the components, in order, as places in `_path`.
+ */
 inline
 std::vector<DPathComponent>
 path_split(
     const std::string& _path
 )
 {
-    return path_split(_path.c_str(), _path.size());
+    return path_split(_path.c_str(),
+                      _path.size());
 }
 
 // path_split_strings
-//   convenience: returns component strings directly.
+/**
+ * @brief Splits a path into its components' text.
+ *
+ * @param[in] _path  the path.
+ * @return the components, in order.
+ */
 inline
 std::vector<std::string>
 path_split_strings(
@@ -279,8 +335,16 @@ path_split_strings(
 // ================================================================
 
 // path_join
-//   combines two path strings with a single separator between
-// them.  Does not normalize.
+/**
+ * @brief Combines two path strings with a single separator between them.
+ *
+ * @param[in] _left   the first path.
+ * @param[in] _right  the path to append.
+ * @param[in] _sep    the separator to write.
+ * @return the joined path.
+ *
+ * Does not normalize.
+ */
 inline
 std::string
 path_join(
@@ -302,12 +366,14 @@ path_join(
     bool left_has_sep  = path_is_separator(_left.back());
     bool right_has_sep = path_is_separator(_right.front());
 
-    if (left_has_sep && right_has_sep)
+    if ( (left_has_sep) &&
+         (right_has_sep) )
     {
         return _left + _right.substr(1);
     }
 
-    if (left_has_sep || right_has_sep)
+    if ( (left_has_sep) ||
+         (right_has_sep) )
     {
         return _left + _right;
     }
@@ -315,7 +381,16 @@ path_join(
     return _left + _sep + _right;
 }
 
-// path_join (variadic — three or more)
+// path_join (three paths)
+/**
+ * @brief Combines three path strings, a single separator between each two.
+ *
+ * @param[in] _a    the first path.
+ * @param[in] _b    the second.
+ * @param[in] _c    the third.
+ * @param[in] _sep  the separator to write.
+ * @return the joined path.
+ */
 inline
 std::string
 path_join(
@@ -325,10 +400,21 @@ path_join(
     char               _sep = path_separator
 )
 {
-    return path_join(path_join(_a, _b, _sep), _c, _sep);
+    return path_join(path_join(_a,
+                               _b,
+                               _sep),
+                     _c,
+                     _sep);
 }
 
-// path_join (vector of components)
+// path_join_components (vector of components)
+/**
+ * @brief Joins labels with a separator between each two.
+ *
+ * @param[in] _components  the labels, in order.
+ * @param[in] _sep         the separator to write.
+ * @return the joined path; no separator opens it.
+ */
 inline
 std::string
 path_join_components(
@@ -353,23 +439,29 @@ path_join_components(
 
 
 // path_from_components
-//   renders a word of labels back into a path string.  This is the FAITHFUL
-// INVERSE of path_split_strings, and the reason it needs _absolute is that a
-// word of labels cannot say where it is anchored: path_split drops the leading
-// separator (correctly - the root contributes no label), so something must
-// carry that one bit back.
-//
-//   path_from_components(path_split_strings(p), path_has_root_separator(p)) ==
-// p
-//
-// for any p that is already normalized and whose labels are renderable.
-// path_join_components is the same rendering with _absolute = false, and is
-// kept
-// for callers building relative fragments.
-//
-//   An EMPTY word renders to "/" when absolute - the root, whose address is
-// the
-// empty word - and to "" when relative.
+/**
+ * @brief Renders a word of labels back into a path string.
+ *
+ * @param[in] _components  the labels, in order.
+ * @param[in] _absolute    whether the path opens at its root separator.
+ * @param[in] _sep         the separator to write.
+ * @return the path.
+ *
+ * This is the FAITHFUL INVERSE of path_split_strings, and the reason it needs
+ * _absolute is that a word of labels cannot say where it is anchored:
+ * path_split drops the leading separator (correctly - the root contributes no
+ * label), so something must carry that one bit back.
+ *
+ *   path_from_components(path_split_strings(p), path_has_root_separator(p)) ==
+ * p
+ *
+ * for any p that is already normalized and whose labels are renderable.
+ * path_join_components is the same rendering with _absolute = false, and is
+ * kept for callers building relative fragments.
+ *
+ * An EMPTY word renders to "/" when absolute - the root, whose address is the
+ * empty word - and to "" when relative.
+ */
 inline
 std::string
 path_from_components(
@@ -405,17 +497,20 @@ path_from_components(
 // ================================================================
 
 // path_label_is_renderable
-//   returns true if _label survives the round trip through _sep: it is
-// non-empty, contains no separator, and is neither "." nor "..".
-//
-//   A label containing the separator is torn in two by the parse; an empty
-// label
-// is dropped; "." and ".." are read as navigation rather than as names.  In
-// each
-// case the rendering is LOSSY and path_split(path_from_components(...)) is not
-// the identity.  Where a label may contain the separator, the format must
-// escape
-// it - exactly as a text format escapes its own delimiters.
+/**
+ * @brief Whether _label survives the round trip through _sep: it is non-empty,
+ *        contains no separator, and is neither "." nor "..".
+ *
+ * @param[in] _label  the label.
+ * @param[in] _sep    the separator to write.
+ * @return `true` if so.
+ *
+ * A label containing the separator is torn in two by the parse; an empty label
+ * is dropped; "." and ".." are read as navigation rather than as names. In each
+ * case the rendering is LOSSY and path_split(path_from_components(...)) is not
+ * the identity. Where a label may contain the separator, the format must escape
+ * it - exactly as a text format escapes its own delimiters.
+ */
 inline
 bool
 path_label_is_renderable(
@@ -448,8 +543,14 @@ path_label_is_renderable(
 }
 
 // path_labels_are_renderable
-//   returns true if every label of _components is renderable - the condition
-// under which path_from_components and path_split are mutually inverse.
+/**
+ * @brief Whether every label of _components is renderable - the condition under
+ *        which path_from_components and path_split are mutually inverse.
+ *
+ * @param[in] _components  the labels, in order.
+ * @param[in] _sep         the separator to write.
+ * @return `true` if so.
+ */
 inline
 bool
 path_labels_are_renderable(
@@ -459,7 +560,8 @@ path_labels_are_renderable(
 {
     for (std::size_t i = 0; i < _components.size(); ++i)
     {
-        if (!path_label_is_renderable(_components[i], _sep))
+        if (!path_label_is_renderable(_components[i],
+                                      _sep))
         {
             return false;
         }
@@ -474,9 +576,16 @@ path_labels_are_renderable(
 // ================================================================
 
 // path_normalize
-//   collapses consecutive separators, resolves "." (current dir)
-// and ".." (parent dir) components, and normalizes all separators
-// to _sep.  Does not touch the filesystem.
+/**
+ * @brief Collapses consecutive separators, resolves "." (current dir) and ".."
+ *        (parent dir) components, and normalizes all separators to _sep.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _sep   the separator to write.
+ * @return the normalized path.
+ *
+ * Does not touch the filesystem.
+ */
 inline
 std::string
 path_normalize(
@@ -505,7 +614,8 @@ path_normalize(
 
         if (comp == "..")
         {
-            if (!stack.empty() && stack.back() != "..")
+            if ( (!stack.empty()) &&
+                 (stack.back() != "..") )
             {
                 stack.pop_back();
             }
@@ -527,7 +637,8 @@ path_normalize(
     std::string result;
 
     // preserve leading separator for absolute paths.
-    if (!_path.empty() && path_is_separator(_path[0]))
+    if ( (!_path.empty()) &&
+         (path_is_separator(_path[0])) )
     {
         result += _sep;
     }
@@ -556,8 +667,12 @@ path_normalize(
 // ================================================================
 
 // path_parent
-//   removes the last component from _path.
-// Returns "." for a path with no parent.
+/**
+ * @brief Removes the last component from _path.
+ *
+ * @param[in] _path  the path.
+ * @return `_path` less its last component, or "." for a path with no parent.
+ */
 inline
 std::string
 path_parent(
@@ -572,20 +687,23 @@ path_parent(
     // find the last separator, ignoring trailing separators.
     std::size_t end = _path.size();
 
-    while (end > 0 && path_is_separator(_path[end - 1]))
+    while ( (end > 0) &&
+            (path_is_separator(_path[end - 1])) )
     {
         --end;
     }
 
     if (end == 0)
     {
-        // all separators — root.
-        return _path.substr(0, 1);
+        // all separators - root.
+        return _path.substr(0,
+                            1);
     }
 
     std::size_t pos = end;
 
-    while (pos > 0 && !path_is_separator(_path[pos - 1]))
+    while ( (pos > 0) &&
+            (!path_is_separator(_path[pos - 1])) )
     {
         --pos;
     }
@@ -598,13 +716,14 @@ path_parent(
     // skip trailing separator of parent, but keep root "/".
     std::size_t parent_end = pos;
 
-    while (parent_end > 1 &&
-           path_is_separator(_path[parent_end - 1]))
+    while ( (parent_end > 1) &&
+            (path_is_separator(_path[parent_end - 1])) )
     {
         --parent_end;
     }
 
-    return _path.substr(0, parent_end);
+    return _path.substr(0,
+                        parent_end);
 }
 
 
@@ -613,8 +732,13 @@ path_parent(
 // ================================================================
 
 // path_filename
-//   extracts the last component of _path (the filename or
-// leaf directory name).
+/**
+ * @brief Extracts the last component of _path (the filename or leaf directory
+ *        name).
+ *
+ * @param[in] _path  the path.
+ * @return the last component; empty for an empty path.
+ */
 inline
 std::string
 path_filename(
@@ -629,7 +753,8 @@ path_filename(
     std::size_t end = _path.size();
 
     // skip trailing separators.
-    while (end > 0 && path_is_separator(_path[end - 1]))
+    while ( (end > 0) &&
+            (path_is_separator(_path[end - 1])) )
     {
         --end;
     }
@@ -641,12 +766,14 @@ path_filename(
 
     std::size_t start = end;
 
-    while (start > 0 && !path_is_separator(_path[start - 1]))
+    while ( (start > 0) &&
+            (!path_is_separator(_path[start - 1])) )
     {
         --start;
     }
 
-    return _path.substr(start, end - start);
+    return _path.substr(start,
+                        end - start);
 }
 
 
@@ -655,8 +782,12 @@ path_filename(
 // ================================================================
 
 // path_extension
-//   extracts the extension from the filename, including the
-// leading dot.  Returns empty string if no extension.
+/**
+ * @brief Extracts the extension from the filename, including the leading dot.
+ *
+ * @param[in] _path  the path.
+ * @return the extension with its dot, or an empty string.
+ */
 inline
 std::string
 path_extension(
@@ -674,7 +805,8 @@ path_extension(
     // (hidden file, e.g. ".gitignore" has no extension).
     std::size_t dot = fname.rfind('.');
 
-    if (dot == std::string::npos || dot == 0)
+    if ( (dot == std::string::npos) ||
+         (dot == 0) )
     {
         return std::string();
     }
@@ -683,7 +815,12 @@ path_extension(
 }
 
 // path_stem
-//   returns the filename without its extension.
+/**
+ * @brief The filename without its extension.
+ *
+ * @param[in] _path  the path.
+ * @return the filename without its extension.
+ */
 inline
 std::string
 path_stem(
@@ -699,17 +836,26 @@ path_stem(
 
     std::size_t dot = fname.rfind('.');
 
-    if (dot == std::string::npos || dot == 0)
+    if ( (dot == std::string::npos) ||
+         (dot == 0) )
     {
         return fname;
     }
 
-    return fname.substr(0, dot);
+    return fname.substr(0,
+                        dot);
 }
 
 // path_replace_extension
-//   returns _path with the extension replaced by _new_ext.
-// _new_ext should include the leading dot.
+/**
+ * @brief Returns _path with the extension replaced by _new_ext.
+ *
+ * @param[in] _path     the path.
+ * @param[in] _new_ext  the new extension, with its leading dot.
+ * @return _path with the extension replaced by _new_ext.
+ *
+ * _new_ext should include the leading dot.
+ */
 inline
 std::string
 path_replace_extension(
@@ -725,7 +871,8 @@ path_replace_extension(
         return stem + _new_ext;
     }
 
-    return path_join(parent, stem + _new_ext);
+    return path_join(parent,
+                     stem + _new_ext);
 }
 
 
@@ -734,11 +881,18 @@ path_replace_extension(
 // ================================================================
 
 // path_is_absolute
-//   returns true if _path is an absolute path.
-// Recognizes:
-//   /path         (POSIX)
-//   C:\path       (Windows drive letter)
-//   \\server      (UNC)
+/**
+ * @brief Whether _path is an absolute path.
+ *
+ * @param[in] _path  the path.
+ * @return `true` if _path is an absolute path.
+ *
+ * Recognizes:
+ *
+ *   /path         (POSIX)
+ *   C:\path       (Windows drive letter)
+ *   \\server      (UNC)
+ */
 inline
 bool
 path_is_absolute(
@@ -757,19 +911,21 @@ path_is_absolute(
     }
 
     // Windows drive letter: C:\ or C:/
-    if (_path.size() >= 3 &&
-        ((_path[0] >= 'A' && _path[0] <= 'Z') ||
-         (_path[0] >= 'a' && _path[0] <= 'z')) &&
-        _path[1] == ':' &&
-        path_is_separator(_path[2]))
+    if ( (_path.size() >= 3)                         &&
+         ( ( (_path[0] >= 'A') &&
+             (_path[0] <= 'Z') ) ||
+           ( (_path[0] >= 'a') &&
+             (_path[0] <= 'z') ) )                   &&
+         (_path[1] == ':')                           &&
+         (path_is_separator(_path[2])) )
     {
         return true;
     }
 
     // UNC path: \\server or //server
-    if (_path.size() >= 2 &&
-        path_is_separator(_path[0]) &&
-        path_is_separator(_path[1]))
+    if ( (_path.size() >= 2)           &&
+         (path_is_separator(_path[0])) &&
+         (path_is_separator(_path[1])) )
     {
         return true;
     }
@@ -778,7 +934,12 @@ path_is_absolute(
 }
 
 // path_is_relative
-//   returns true if _path is not absolute.
+/**
+ * @brief Whether _path is not absolute.
+ *
+ * @param[in] _path  the path.
+ * @return `true` if _path is not absolute.
+ */
 inline
 bool
 path_is_relative(
@@ -794,15 +955,20 @@ path_is_relative(
 // ================================================================
 
 // path_has_root_separator
-//   returns true if _path opens with a separator - the only ROOT the component
-// algebra of this header models.
-//
-//   A Windows drive letter or a UNC share is also "absolute" to
-// path_is_absolute, but it carries a ROOT NAME, which path_split has no notion
-// of: it drops "C:" into an ordinary component like any other.  So wherever the
-// question is "are these two paths ANCHORED ALIKE" - which is the question the
-// meet, the relative address, and the prefix order all rest on - ask this, not
-// path_is_absolute.
+/**
+ * @brief Whether _path opens with a separator - the only ROOT the component
+ *        algebra of this header models.
+ *
+ * @param[in] _path  the path.
+ * @return `true` if so.
+ *
+ * A Windows drive letter or a UNC share is also "absolute" to path_is_absolute,
+ * but it carries a ROOT NAME, which path_split has no notion of: it drops "C:"
+ * into an ordinary component like any other. So wherever the question is "are
+ * these two paths ANCHORED ALIKE" - which is the question the meet, the
+ * relative address, and the prefix order all rest on - ask this, not
+ * path_is_absolute.
+ */
 inline
 bool
 path_has_root_separator(
@@ -814,13 +980,19 @@ path_has_root_separator(
 }
 
 // path_have_common_anchor
-//   returns true if _a and _b are anchored alike, and so are addresses in ONE
-// space.  An absolute path and a relative one are not: there is no tree in
-// which
-// both name a component, so they have no meet, no relative address, and stand
-// in
-// no prefix relation.  Every operation below that compares two paths asks this
-// first.
+/**
+ * @brief Whether _a and _b are anchored alike, and so are addresses in ONE
+ *        space.
+ *
+ * @param[in] _a  one path.
+ * @param[in] _b  another.
+ * @return `true` if so.
+ *
+ * An absolute path and a relative one are not: there is no tree in which both
+ * name a component, so they have no meet, no relative address, and stand in no
+ * prefix relation. Every operation below that compares two paths asks this
+ * first.
+ */
 inline
 bool
 path_have_common_anchor(
@@ -832,15 +1004,20 @@ path_have_common_anchor(
 }
 
 // path_level
-//   returns the LEVEL (lambda) of _path: the number of labels in it, which is
-// the length of its address and the number of descents it makes from its
-// anchor.
-//
-//   It is NOT the spec's depth, which is a node's HEIGHT - measured downward,
-// to
-// its deepest leaf.  Level counts labels; height counts levels BELOW a node.
-// The
-// two are different numbers and this function only ever computed the first.
+/**
+ * @brief The LEVEL (lambda) of _path: the number of labels in it, which is the
+ *        length of its address and the number of descents it makes from its
+ *        anchor.
+ *
+ * @param[in] _path  the path.
+ * @return the LEVEL (lambda) of _path: the number of labels in it, which is the
+ *         length of its address and the number of descents it makes from its
+ *         anchor.
+ *
+ * It is NOT the spec's depth, which is a node's HEIGHT - measured downward, to
+ * its deepest leaf. Level counts labels; height counts levels BELOW a node. The
+ * two are different numbers and this function only ever computed the first.
+ */
 inline
 std::size_t
 path_level(
@@ -851,8 +1028,14 @@ path_level(
 }
 
 // path_depth
-//   the retained spelling of path_level.  It counts labels, which is the LEVEL;
-// prefer path_level.
+/**
+ * @brief The retained spelling of path_level.
+ *
+ * @param[in] _path  the path.
+ * @return the number of labels in `_path`.
+ *
+ * It counts labels, which is the LEVEL; prefer path_level.
+ */
 inline
 std::size_t
 path_depth(
@@ -868,21 +1051,28 @@ path_depth(
 // ================================================================
 
 // path_meet
-//   returns the MEET of _a and _b in the prefix order: their longest common
-// prefix, rendered.
-//
-//   THE MEET ALWAYS EXISTS when the two are anchored alike.  Lambda* under the
-// prefix order is a MEET-SEMILATTICE, and the worst case is the empty word.  So
-// two ABSOLUTE paths sharing no component meet AT THE ROOT, and the answer is
-// "/" - the rendering of the empty address at an absolute anchor - not "".
-// The old path_common_prefix returned "" there, conflating "they meet at the
-// root" with "they do not meet", which for two absolute paths are never the
-// same
-// thing.  It is the meet that makes the lowest common ancestor total, and that
-// totality is exactly what was being thrown away.
-//
-//   Two paths anchored DIFFERENTLY have no meet at all; the result is "", and
-// path_have_common_anchor says so in advance.
+/**
+ * @brief The MEET of _a and _b in the prefix order: their longest common
+ *        prefix, rendered.
+ *
+ * @param[in] _a    one path.
+ * @param[in] _b    another.
+ * @param[in] _sep  the separator to write.
+ * @return the MEET of _a and _b in the prefix order: their longest common
+ *         prefix, rendered.
+ *
+ * THE MEET ALWAYS EXISTS when the two are anchored alike. Lambda* under the
+ * prefix order is a MEET-SEMILATTICE, and the worst case is the empty word. So
+ * two ABSOLUTE paths sharing no component meet AT THE ROOT, and the answer is
+ * "/" - the rendering of the empty address at an absolute anchor - not "". The
+ * old path_common_prefix returned "" there, conflating "they meet at the root"
+ * with "they do not meet", which for two absolute paths are never the same
+ * thing. It is the meet that makes the lowest common ancestor total, and that
+ * totality is exactly what was being thrown away.
+ *
+ * Two paths anchored DIFFERENTLY have no meet at all; the result is "", and
+ * path_have_common_anchor says so in advance.
+ */
 inline
 std::string
 path_meet(
@@ -892,7 +1082,8 @@ path_meet(
 )
 {
     // paths anchored differently are not addresses in one space
-    if (!path_have_common_anchor(_a, _b))
+    if (!path_have_common_anchor(_a,
+                                 _b))
     {
         return std::string();
     }
@@ -924,9 +1115,17 @@ path_meet(
 }
 
 // path_common_prefix
-//   the retained spelling of path_meet.  Note that its behaviour has CHANGED
-// for two absolute paths with nothing in common: the answer is now "/", the
-// root, and no longer "".
+/**
+ * @brief The retained spelling of path_meet.
+ *
+ * @param[in] _a    one path.
+ * @param[in] _b    another.
+ * @param[in] _sep  the separator to write.
+ * @return what path_meet() returns.
+ *
+ * Note that its behaviour has CHANGED for two absolute paths with nothing in
+ * common: the answer is now "/", the root, and no longer "".
+ */
 inline
 std::string
 path_common_prefix(
@@ -935,7 +1134,9 @@ path_common_prefix(
     char               _sep = path_separator
 )
 {
-    return path_meet(_a, _b, _sep);
+    return path_meet(_a,
+                     _b,
+                     _sep);
 }
 
 
@@ -944,17 +1145,23 @@ path_common_prefix(
 // ================================================================
 
 // path_relative_to
-//   computes the relative path from _base to _target - the (k, v) pair of the
-// spec, rendered: k copies of ".." for the ascents to the meet, then the labels
-// descending from the meet to the target.
-//
-//   Both paths should be normalized first for best results.
-//
-//   Returns "." for the same path - the (0, <>) address - and the EMPTY
-// string
-// when the two are NOT ANCHORED ALIKE, since an absolute base and a relative
-// target are not addresses in one space and no (k, v) relates them.  The old
-// version happily produced "../../c/d" for that pair, which named nothing.
+/**
+ * @brief Computes the relative path from _base to _target - the (k, v) pair of
+ *        the spec, rendered: k copies of ".." for the ascents to the meet, then
+ *        the labels descending from the meet to the target.
+ *
+ * @param[in] _base    the path to start from.
+ * @param[in] _target  the path to reach.
+ * @param[in] _sep     the separator to write.
+ * @return the relative path; empty where the two are anchored differently.
+ *
+ * Both paths should be normalized first for best results.
+ *
+ * Returns "." for the same path - the (0, <>) address - and the EMPTY string
+ * when the two are NOT ANCHORED ALIKE, since an absolute base and a relative
+ * target are not addresses in one space and no (k, v) relates them. The old
+ * version happily produced "../../c/d" for that pair, which named nothing.
+ */
 inline
 std::string
 path_relative_to(
@@ -964,7 +1171,8 @@ path_relative_to(
 )
 {
     // (k, v) relates two addresses in ONE space, or it relates nothing
-    if (!path_have_common_anchor(_base, _target))
+    if (!path_have_common_anchor(_base,
+                                 _target))
     {
         return std::string();
     }
@@ -977,7 +1185,8 @@ path_relative_to(
     std::size_t limit  = (cb.size() < ct.size())
                        ? cb.size() : ct.size();
 
-    while (common < limit && cb[common] == ct[common])
+    while ( (common < limit) &&
+            (cb[common] == ct[common]) )
     {
         ++common;
     }
@@ -1001,7 +1210,8 @@ path_relative_to(
         return ".";
     }
 
-    return path_join_components(parts, _sep);
+    return path_join_components(parts,
+                                _sep);
 }
 
 
@@ -1010,16 +1220,21 @@ path_relative_to(
 // ================================================================
 
 // path_starts_with
-//   returns true if _path starts with _prefix, compared component-wise (not
-// character-wise).
-//
-//   This is the PREFIX ORDER, and so - by the spec - it is the ANCESTOR
-// relation: _prefix names an ancestor of what _path names exactly when it is a
-// prefix of it.  The order relates addresses in ONE space, so two paths
-// anchored
-// differently stand in no prefix relation at all, however their labels line up:
-// "a" is not an ancestor of "/a/b", because "a" names nothing in the tree
-// "/a/b" is addressed in.
+/**
+ * @brief Whether _path starts with _prefix, compared component-wise (not
+ *        character-wise).
+ *
+ * @param[in] _path    the path.
+ * @param[in] _prefix  the path that may begin `_path`.
+ * @return `true` if so.
+ *
+ * This is the PREFIX ORDER, and so - by the spec - it is the ANCESTOR relation:
+ * _prefix names an ancestor of what _path names exactly when it is a prefix of
+ * it. The order relates addresses in ONE space, so two paths anchored
+ * differently stand in no prefix relation at all, however their labels line up:
+ * "a" is not an ancestor of "/a/b", because "a" names nothing in the tree
+ * "/a/b" is addressed in.
+ */
 inline
 bool
 path_starts_with(
@@ -1028,7 +1243,8 @@ path_starts_with(
 )
 {
     // the prefix order relates addresses anchored alike
-    if (!path_have_common_anchor(_path, _prefix))
+    if (!path_have_common_anchor(_path,
+                                 _prefix))
     {
         return false;
     }
@@ -1053,8 +1269,13 @@ path_starts_with(
 }
 
 // path_ends_with
-//   returns true if _path ends with _suffix, compared
-// component-wise.
+/**
+ * @brief Whether _path ends with _suffix, compared component-wise.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _suffix  the path that may end `_path`.
+ * @return `true` if _path ends with _suffix, compared component-wise.
+ */
 inline
 bool
 path_ends_with(
@@ -1089,7 +1310,12 @@ path_ends_with(
 // ================================================================
 
 // path_to_posix
-//   replaces all backslashes with forward slashes.
+/**
+ * @brief Replaces all backslashes with forward slashes.
+ *
+ * @param[in] _path  the path.
+ * @return the path with forward slashes.
+ */
 inline
 std::string
 path_to_posix(
@@ -1110,7 +1336,12 @@ path_to_posix(
 }
 
 // path_to_windows
-//   replaces all forward slashes with backslashes.
+/**
+ * @brief Replaces all forward slashes with backslashes.
+ *
+ * @param[in] _path  the path.
+ * @return the path with backslashes.
+ */
 inline
 std::string
 path_to_windows(

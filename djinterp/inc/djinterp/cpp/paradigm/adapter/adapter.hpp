@@ -189,8 +189,8 @@ NS_DJINTERP
 
 // Ownership policies control how the adapter holds a reference to the
 // adaptee. Each policy provides:
-//   using stored_type    — the internal storage type
-//   using reference_type — what access() returns (lvalue ref)
+//   using stored_type    - the internal storage type
+//   using reference_type - what access() returns (lvalue ref)
 //   static reference_type access(stored_type&)
 //   static const reference_type access(const stored_type&)  [const]
 
@@ -205,6 +205,13 @@ struct DByReference
         using stored_type    = Adaptee&;
         using reference_type = Adaptee&;
 
+        // access
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in] _s  the storage.
+         * @return the reference stored.
+         */
         static D_CONSTEXPR_INLINE
         reference_type access(
             stored_type _s
@@ -229,6 +236,13 @@ struct DByPointer
         using stored_type    = Adaptee*;
         using reference_type = Adaptee&;
 
+        // access
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in] _s  the storage.
+         * @return the pointee.
+         */
         static D_CONSTEXPR_INLINE
         reference_type access(
             stored_type _s
@@ -253,6 +267,13 @@ struct DByValue
         using stored_type    = Adaptee;
         using reference_type = Adaptee&;
 
+        // access
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in,out] _s  the storage.
+         * @return the value stored.
+         */
         static D_CONSTEXPR_INLINE
         reference_type access(
             stored_type& _s
@@ -261,6 +282,13 @@ struct DByValue
             return _s;
         }
 
+        // access (const)
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in] _s  the storage.
+         * @return the value stored.
+         */
         static D_CONSTEXPR_INLINE
         const Adaptee& access(
             const stored_type& _s
@@ -285,6 +313,13 @@ struct DBySharedPtr
         using stored_type    = std::shared_ptr<Adaptee>;
         using reference_type = Adaptee&;
 
+        // access
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in,out] _s  the storage.
+         * @return the pointee.
+         */
         static
         reference_type access(
             stored_type& _s
@@ -293,6 +328,13 @@ struct DBySharedPtr
             return *_s;
         }
 
+        // access (const)
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in] _s  the storage.
+         * @return the pointee.
+         */
         static D_CONSTEXPR_INLINE
         const Adaptee& access(
             const stored_type& _s
@@ -317,6 +359,13 @@ struct DByUniquePtr
         using stored_type    = std::unique_ptr<Adaptee>;
         using reference_type = Adaptee&;
 
+        // access
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in,out] _s  the storage.
+         * @return the pointee.
+         */
         static
         reference_type access(
             stored_type& _s
@@ -325,6 +374,13 @@ struct DByUniquePtr
             return *_s;
         }
 
+        // access (const)
+        /**
+         * @brief The adaptee the storage holds.
+         *
+         * @param[in] _s  the storage.
+         * @return the pointee.
+         */
         static D_CONSTEXPR_INLINE
         const Adaptee& access(
             const stored_type& _s
@@ -475,7 +531,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // are_value_type_compatible
-//   trait: public interface — true if From's value_type is convertible
+//   trait: public interface - true if From's value_type is convertible
 // to To's value_type.
 template<typename From,
          typename To>
@@ -533,7 +589,7 @@ struct is_invocable_adapter
 #endif
 
 // DAdaptationClass
-//   struct: aggregate classification of an adaptee→target relationship.
+//   struct: aggregate classification of an adaptee->target relationship.
 template<typename Adaptee,
          typename Target>
 struct DAdaptationClass
@@ -622,28 +678,49 @@ public:
     using adaptation_policy = AdaptationPolicy;
     using ownership_policy  = OwnershipPolicy;
 
-    // constructor
+    // DObjectAdapter
+    /**
+     * @brief Constructs an adapter over an adaptee, stored as the ownership
+     *        policy says.
+     *
+     * @param[in] _adaptee  the adaptee, in its stored form.
+     */
     explicit DObjectAdapter(
-            stored_type _adaptee
-        )
-            : m_adaptee(std::forward<stored_type>(_adaptee))
-        {}
+        stored_type _adaptee
+    )
+        : m_adaptee(std::forward<stored_type>(_adaptee))
+    {}
 
     // adaptee
-    //   function: direct access to the underlying adaptee.
+    /**
+     * @brief Direct access to the underlying adaptee.
+     *
+     * @return a reference to it.
+     */
     D_CONSTEXPR_CPP14 Adaptee&
     adaptee() noexcept
     {
         return storage_policy::access(m_adaptee);
     }
 
+    // adaptee (const)
+    /**
+     * @brief Direct access to the underlying adaptee.
+     *
+     * @return a const reference to it.
+     */
     D_CONSTEXPR_INLINE const Adaptee&
     adaptee() const noexcept
     {
         return storage_policy::access(m_adaptee);
     }
 
-    // size — delegated through policy
+    // size
+    /**
+     * @brief The adaptee's size, through the adaptation policy.
+     *
+     * @return what the policy's size() returns.
+     */
     template<typename P = AdaptationPolicy>
     auto size() const
         -> decltype(P::size(std::declval<const Adaptee&>()))
@@ -651,7 +728,13 @@ public:
         return AdaptationPolicy::size(adaptee());
     }
 
-    // get — delegated through policy
+    // get
+    /**
+     * @brief An element of the adaptee, through the adaptation policy.
+     *
+     * @param[in] _i  the index.
+     * @return what the policy's get() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename Index>
     auto get(
@@ -659,9 +742,17 @@ public:
     )
         -> decltype(P::get(std::declval<Adaptee&>(), _i))
     {
-        return AdaptationPolicy::get(adaptee(), _i);
+        return AdaptationPolicy::get(adaptee(),
+                                     _i);
     }
 
+    // get (const)
+    /**
+     * @brief An element of the adaptee, through the adaptation policy.
+     *
+     * @param[in] _i  the index.
+     * @return what the policy's get() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename Index>
     auto get(
@@ -669,10 +760,17 @@ public:
     ) const
         -> decltype(P::get(std::declval<const Adaptee&>(), _i))
     {
-        return AdaptationPolicy::get(adaptee(), _i);
+        return AdaptationPolicy::get(adaptee(),
+                                     _i);
     }
 
-    // forward — generic method forwarding through policy
+    // forward
+    /**
+     * @brief Forwards a call to the adaptee, through the adaptation policy.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return what the policy's forward() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename... Args>
     auto forward(
@@ -728,12 +826,22 @@ class DClassAdapter : public  Target,
 {
 protected:
     // adaptee_ref
-    //   function: gives derived classes access to the private base.
+    /**
+     * @brief Gives derived classes access to the private base.
+     *
+     * @return a reference to the adaptee base.
+     */
     Adaptee& adaptee_ref() noexcept
     {
         return static_cast<Adaptee&>(*this);
     }
 
+    // adaptee_ref (const)
+    /**
+     * @brief Gives derived classes access to the private base.
+     *
+     * @return a const reference to the adaptee base.
+     */
     const Adaptee& adaptee_ref() const noexcept
     {
         return static_cast<const Adaptee&>(*this);
@@ -745,19 +853,31 @@ public:
 
     DClassAdapter() = default;
 
+    // DClassAdapter (copy)
+    /**
+     * @brief Constructs the adapter from a copy of an adaptee.
+     *
+     * @param[in] _a  the adaptee.
+     */
     explicit DClassAdapter(
-            const Adaptee& _a
-        )
-            : Target(),
-              Adaptee(_a)
-        {}
+        const Adaptee& _a
+    )
+        : Target(),
+          Adaptee(_a)
+    {}
 
+    // DClassAdapter (move)
+    /**
+     * @brief Constructs the adapter by moving an adaptee in.
+     *
+     * @param[in] _a  the adaptee, moved from.
+     */
     explicit DClassAdapter(
-            Adaptee&& _a
-        )
-            : Target(),
-              Adaptee(std::move(_a))
-        {}
+        Adaptee&& _a
+    )
+        : Target(),
+          Adaptee(std::move(_a))
+    {}
 };
 
 // old name, until 0.9.0-rc.1
@@ -774,7 +894,7 @@ using class_adapter = DClassAdapter<Target, Adaptee, Derived>;
 // DInterfaceAdapter
 //   class: CRTP base for zero-overhead interface adaptation. Derived
 // implements the target interface by delegating to an internally held
-// adaptee. Unlike object_adapter, there is no policy indirection — the
+// adaptee. Unlike object_adapter, there is no policy indirection - the
 // mapping is hard-coded in Derived, yielding fully inlinable dispatch.
 //
 // Usage:
@@ -805,19 +925,38 @@ public:
 
     DInterfaceAdapter() = default;
 
+    // DInterfaceAdapter
+    /**
+     * @brief Constructs an adapter over an adaptee, stored as the ownership
+     *        policy says.
+     *
+     * @param[in] _adaptee  the adaptee, in its stored form.
+     */
     explicit DInterfaceAdapter(
-            stored_type _adaptee
-        )
-            : m_adaptee(std::forward<stored_type>(_adaptee))
-        {}
+        stored_type _adaptee
+    )
+        : m_adaptee(std::forward<stored_type>(_adaptee))
+    {}
 
 protected:
+    // adaptee
+    /**
+     * @brief The underlying adaptee.
+     *
+     * @return a reference to it.
+     */
     D_CONSTEXPR_CPP14 Adaptee&
     adaptee() noexcept
     {
         return storage_policy::access(m_adaptee);
     }
 
+    // adaptee (const)
+    /**
+     * @brief The underlying adaptee.
+     *
+     * @return a const reference to it.
+     */
     D_CONSTEXPR_INLINE const Adaptee&
     adaptee() const noexcept
     {
@@ -844,9 +983,18 @@ using interface_adapter = DInterfaceAdapter<Derived, Adaptee, OwnershipPolicy>;
 
 // DForwardAsIs
 //   policy: forwards calls to identically-named methods on the
-// adaptee. The simplest mapping — target.foo(args) → adaptee.foo(args).
+// adaptee. The simplest mapping - target.foo(args) -> adaptee.foo(args).
 struct DForwardAsIs
 {
+    // invoke
+    /**
+     * @brief Calls the adaptee's member with the arguments as they are.
+     *
+     * @param[in,out] _a     the adaptee.
+     * @param[in]     _m     the adaptee's member function to call.
+     * @param[in]     _args  the arguments, forwarded.
+     * @return the member's result.
+     */
     template<typename Adaptee,
              typename Method,
              typename... Args>
@@ -870,6 +1018,16 @@ using forward_as_is = DForwardAsIs;
 template<typename Transform>
 struct DForwardWithTransform
 {
+    // invoke
+    /**
+     * @brief Calls the adaptee's member with each argument transformed.
+     *
+     * @param[in,out] _a      the adaptee.
+     * @param[in]     _m      the adaptee's member function to call.
+     * @param[in,out] _xform  applied to each argument.
+     * @param[in]     _args   the arguments, forwarded.
+     * @return the member's result.
+     */
     template<typename Adaptee,
              typename Method,
              typename... Args>
@@ -910,14 +1068,28 @@ public:
     using function_type  = Fn;
     using transform_type = Transform;
 
+    // DFunctionAdapter
+    /**
+     * @brief Constructs the adapter of a callable and an argument transform.
+     *
+     * @param[in] _fn     the callable.
+     * @param[in] _xform  applied to each argument.
+     */
     DFunctionAdapter(
-            Fn         _fn,
-            Transform _xform
-        )
-            : m_fn(std::move(_fn)),
-              m_xform(std::move(_xform))
-        {}
+        Fn        _fn,
+        Transform _xform
+    )
+        : m_fn(std::move(_fn)),
+          m_xform(std::move(_xform))
+    {}
 
+    // operator()
+    /**
+     * @brief Calls the callable with each argument transformed.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -928,6 +1100,13 @@ public:
         return m_fn(m_xform(std::forward<Args>(_args))...);
     }
 
+    // operator() (const)
+    /**
+     * @brief Calls the callable with each argument transformed.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -957,12 +1136,25 @@ class DFunctionAdapter<Fn, void>
 public:
     using function_type = Fn;
 
+    // DFunctionAdapter (no transform)
+    /**
+     * @brief Constructs the adapter of a callable.
+     *
+     * @param[in] _fn  the callable.
+     */
     explicit DFunctionAdapter(
-            Fn _fn
-        )
-            : m_fn(std::move(_fn))
-        {}
+        Fn _fn
+    )
+        : m_fn(std::move(_fn))
+    {}
 
+    // operator()
+    /**
+     * @brief Calls the callable with the arguments.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -971,6 +1163,13 @@ public:
         return m_fn(std::forward<Args>(_args)...);
     }
 
+    // operator() (const)
+    /**
+     * @brief Calls the callable with the arguments.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -998,14 +1197,28 @@ public:
     using function_type  = Fn;
     using transform_type = ResultTransform;
 
+    // DResultAdapter
+    /**
+     * @brief Constructs the adapter of a callable and a result transform.
+     *
+     * @param[in] _fn     the callable.
+     * @param[in] _xform  applied to the callable's result.
+     */
     DResultAdapter(
-            Fn               _fn,
-            ResultTransform _xform
-        )
-            : m_fn(std::move(_fn)),
-              m_xform(std::move(_xform))
-        {}
+        Fn              _fn,
+        ResultTransform _xform
+    )
+        : m_fn(std::move(_fn)),
+          m_xform(std::move(_xform))
+    {}
 
+    // operator()
+    /**
+     * @brief Calls the callable, then transforms its result.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the transformed result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -1015,6 +1228,13 @@ public:
         return m_xform(m_fn(std::forward<Args>(_args)...));
     }
 
+    // operator() (const)
+    /**
+     * @brief Calls the callable, then transforms its result.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the transformed result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -1046,16 +1266,32 @@ template<typename Fn,
 class DArgumentAdapter
 {
 public:
+    // DArgumentAdapter
+    /**
+     * @brief Constructs the adapter of a callable and one transform for each
+     *        argument.
+     *
+     * @param[in] _fn      the callable.
+     * @param[in] _xforms  the transforms, one for each argument.
+     */
     DArgumentAdapter(
-            Fn                 _fn,
-            ArgTransformTuple _xforms
-        )
-            : m_fn(std::move(_fn)),
-              m_xforms(std::move(_xforms))
-        {}
+        Fn                _fn,
+        ArgTransformTuple _xforms
+    )
+        : m_fn(std::move(_fn)),
+          m_xforms(std::move(_xforms))
+    {}
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
+    // operator()
+    /**
+     * @brief Calls the callable with each argument transformed by its own
+     *        transform.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -1066,6 +1302,13 @@ public:
     }
 
 private:
+    // invoke_impl
+    /**
+     * @brief operator()'s expansion over the argument indices.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the callable's result.
+     */
     template<std::size_t... Is,
              typename...    Args>
     auto invoke_impl(
@@ -1097,14 +1340,28 @@ template<typename Outer,
 class DComposeAdapter
 {
 public:
+    // DComposeAdapter
+    /**
+     * @brief Constructs the composition of two callables.
+     *
+     * @param[in] _outer  the callable applied second.
+     * @param[in] _inner  the callable applied first.
+     */
     DComposeAdapter(
-            Outer _outer,
-            Inner _inner
-        )
-            : m_outer(std::move(_outer)),
-              m_inner(std::move(_inner))
-        {}
+        Outer _outer,
+        Inner _inner
+    )
+        : m_outer(std::move(_outer)),
+          m_inner(std::move(_inner))
+    {}
 
+    // operator()
+    /**
+     * @brief Calls the inner callable, then the outer on its result.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the outer callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -1114,6 +1371,13 @@ public:
         return m_outer(m_inner(std::forward<Args>(_args)...));
     }
 
+    // operator() (const)
+    /**
+     * @brief Calls the inner callable, then the outer on its result.
+     *
+     * @param[in] _args  the arguments, forwarded.
+     * @return the outer callable's result.
+     */
     template<typename... Args>
     auto operator()(
         Args&&... _args
@@ -1141,7 +1405,7 @@ using compose_adapter = DComposeAdapter<Outer, Inner>;
 // DAdaptedRef
 //   class: non-owning mutable reference adapter. Holds a reference to
 // an adaptee and exposes the target interface by delegating through
-// an AdaptationPolicy — identical to object_adapter<by_reference>
+// an AdaptationPolicy - identical to object_adapter<by_reference>
 // but with a lighter, view-semantic API.
 template<typename Adaptee,
          typename AdaptationPolicy>
@@ -1151,22 +1415,46 @@ public:
     using adaptee_type      = Adaptee;
     using adaptation_policy = AdaptationPolicy;
 
+    // DAdaptedRef
+    /**
+     * @brief Constructs a view over an adaptee, by reference.
+     *
+     * @param[in,out] _adaptee  the adaptee; it must outlive the view.
+     */
     explicit DAdaptedRef(
-            Adaptee& _adaptee
-        ) noexcept
-            : m_ref(_adaptee)
-        {}
+        Adaptee& _adaptee
+    ) noexcept
+        : m_ref(_adaptee)
+    {}
 
+    // adaptee
+    /**
+     * @brief The adaptee.
+     *
+     * @return a reference to it.
+     */
     Adaptee& adaptee() noexcept
     {
         return m_ref;
     }
 
+    // adaptee (const)
+    /**
+     * @brief The adaptee.
+     *
+     * @return a const reference to it.
+     */
     const Adaptee& adaptee() const noexcept
     {
         return m_ref;
     }
 
+    // size
+    /**
+     * @brief The adaptee's size, through the adaptation policy.
+     *
+     * @return what the policy's size() returns.
+     */
     template<typename P = AdaptationPolicy>
     auto size() const
         -> decltype(P::size(std::declval<const Adaptee&>()))
@@ -1174,6 +1462,13 @@ public:
         return AdaptationPolicy::size(m_ref);
     }
 
+    // get
+    /**
+     * @brief An element of the adaptee, through the adaptation policy.
+     *
+     * @param[in] _i  the index.
+     * @return what the policy's get() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename Index>
     auto get(
@@ -1181,9 +1476,17 @@ public:
     )
         -> decltype(P::get(std::declval<Adaptee&>(), _i))
     {
-        return AdaptationPolicy::get(m_ref, _i);
+        return AdaptationPolicy::get(m_ref,
+                                     _i);
     }
 
+    // get (const)
+    /**
+     * @brief An element of the adaptee, through the adaptation policy.
+     *
+     * @param[in] _i  the index.
+     * @return what the policy's get() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename Index>
     auto get(
@@ -1191,7 +1494,8 @@ public:
     ) const
         -> decltype(P::get(std::declval<const Adaptee&>(), _i))
     {
-        return AdaptationPolicy::get(m_ref, _i);
+        return AdaptationPolicy::get(m_ref,
+                                     _i);
     }
 
 private:
@@ -1214,17 +1518,35 @@ public:
     using adaptee_type      = Adaptee;
     using adaptation_policy = AdaptationPolicy;
 
+    // DAdaptedConstRef
+    /**
+     * @brief Constructs a read-only view over an adaptee, by reference.
+     *
+     * @param[in] _adaptee  the adaptee; it must outlive the view.
+     */
     explicit DAdaptedConstRef(
-            const Adaptee& _adaptee
-        ) noexcept
-            : m_ref(_adaptee)
-        {}
+        const Adaptee& _adaptee
+    ) noexcept
+        : m_ref(_adaptee)
+    {}
 
+    // adaptee
+    /**
+     * @brief The adaptee.
+     *
+     * @return a const reference to it.
+     */
     const Adaptee& adaptee() const noexcept
     {
         return m_ref;
     }
 
+    // size
+    /**
+     * @brief The adaptee's size, through the adaptation policy.
+     *
+     * @return what the policy's size() returns.
+     */
     template<typename P = AdaptationPolicy>
     auto size() const
         -> decltype(P::size(std::declval<const Adaptee&>()))
@@ -1232,6 +1554,13 @@ public:
         return AdaptationPolicy::size(m_ref);
     }
 
+    // get
+    /**
+     * @brief An element of the adaptee, through the adaptation policy.
+     *
+     * @param[in] _i  the index.
+     * @return what the policy's get() returns.
+     */
     template<typename P = AdaptationPolicy,
              typename Index>
     auto get(
@@ -1239,7 +1568,8 @@ public:
     ) const
         -> decltype(P::get(std::declval<const Adaptee&>(), _i))
     {
-        return AdaptationPolicy::get(m_ref, _i);
+        return AdaptationPolicy::get(m_ref,
+                                     _i);
     }
 
 private:
@@ -1268,13 +1598,20 @@ public:
     using adaptee_type   = Adaptee;
     using projection_type = Projection;
 
+    // DAdaptedView
+    /**
+     * @brief Constructs a view over an adaptee that projects each element.
+     *
+     * @param[in,out] _adaptee  the adaptee; it must outlive the view.
+     * @param[in]     _proj     the projection.
+     */
     DAdaptedView(
-            Adaptee&   _adaptee,
-            Projection _proj
-        )
-            : m_ref(_adaptee),
-              m_proj(std::move(_proj))
-        {}
+        Adaptee&   _adaptee,
+        Projection _proj
+    )
+        : m_ref(_adaptee),
+          m_proj(std::move(_proj))
+    {}
 
     // projected_iterator
     //   class: iterator that applies the projection on dereference.
@@ -1285,14 +1622,28 @@ public:
             std::declval<Adaptee&>()));
 
     public:
+        // iterator
+        /**
+         * @brief Constructs an iterator over the adaptee that projects what it
+         *        points at.
+         *
+         * @param[in] _it    the underlying iterator.
+         * @param[in] _proj  the projection; it must outlive the iterator.
+         */
         explicit iterator(
-                inner_iterator _it,
-                Projection*   _proj
-            )
-                : m_it(_it),
-                  m_proj(_proj)
-            {}
+            inner_iterator _it,
+            Projection*    _proj
+        )
+            : m_it(_it),
+              m_proj(_proj)
+        {}
 
+        // operator*
+        /**
+         * @brief The projected element.
+         *
+         * @return the projection's result.
+         */
         auto operator*()
             -> decltype(std::declval<Projection>()(
                    *std::declval<inner_iterator>()))
@@ -1300,6 +1651,12 @@ public:
             return (*m_proj)(*m_it);
         }
 
+        // operator++ (prefix)
+        /**
+         * @brief Steps to the next element.
+         *
+         * @return `*this`.
+         */
         iterator& operator++()
         {
             ++m_it;
@@ -1307,6 +1664,12 @@ public:
             return *this;
         }
 
+        // operator++ (postfix)
+        /**
+         * @brief Steps to the next element.
+         *
+         * @return the iterator as it was before the step.
+         */
         iterator operator++(
             int
         )
@@ -1317,6 +1680,14 @@ public:
             return tmp;
         }
 
+        // operator==
+        /**
+         * @brief Whether two iterators are at the same element.
+         *
+         * @param[in] _lhs  one iterator.
+         * @param[in] _rhs  the other.
+         * @return `true` if they are.
+         */
         friend
         bool operator==(
             const iterator& _lhs,
@@ -1326,6 +1697,14 @@ public:
             return (_lhs.m_it == _rhs.m_it);
         }
 
+        // operator!=
+        /**
+         * @brief Whether two iterators are at different elements.
+         *
+         * @param[in] _lhs  one iterator.
+         * @param[in] _rhs  the other.
+         * @return `true` if they are.
+         */
         friend
         bool operator!=(
             const iterator& _lhs,
@@ -1340,16 +1719,36 @@ public:
         Projection*   m_proj;
     };
 
+    // begin
+    /**
+     * @brief An iterator at the first element.
+     *
+     * @return the iterator.
+     */
     iterator begin()
     {
-        return iterator(std::begin(m_ref), &m_proj);
+        return iterator(std::begin(m_ref),
+                        &m_proj);
     }
 
+    // end
+    /**
+     * @brief An iterator past the last element.
+     *
+     * @return the iterator.
+     */
     iterator end()
     {
-        return iterator(std::end(m_ref), &m_proj);
+        return iterator(std::end(m_ref),
+                        &m_proj);
     }
 
+    // size
+    /**
+     * @brief The adaptee's size.
+     *
+     * @return what the adaptee's size() returns.
+     */
     auto size() const -> decltype(std::declval<const Adaptee&>().size())
     {
         return m_ref.size();
@@ -1373,7 +1772,12 @@ using adapted_view = DAdaptedView<Adaptee, Projection>;
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // make_object_adapter
-//   function: deduces template arguments for object_adapter.
+/**
+ * @brief Deduces template arguments for object_adapter.
+ *
+ * @param[in,out] _adaptee  the adaptee.
+ * @return the adapter, by reference.
+ */
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
@@ -1388,7 +1792,12 @@ make_object_adapter(
 }
 
 // make_owning_adapter
-//   function: creates a by-value owning object_adapter.
+/**
+ * @brief Creates a by-value owning object_adapter.
+ *
+ * @param[in] _adaptee  the adaptee, moved in.
+ * @return the adapter.
+ */
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
@@ -1403,7 +1812,13 @@ make_owning_adapter(
 }
 
 // make_function_adapter
-//   function: deduces template arguments for function_adapter.
+/**
+ * @brief Deduces template arguments for function_adapter.
+ *
+ * @param[in] _fn     the callable.
+ * @param[in] _xform  applied to each argument.
+ * @return the adapter.
+ */
 template<typename Fn,
          typename Transform>
 inline
@@ -1420,6 +1835,12 @@ make_function_adapter(
 }
 
 // make_function_adapter (no transform)
+/**
+ * @brief Deduces template arguments for function_adapter, with no transform.
+ *
+ * @param[in] _fn  the callable.
+ * @return the adapter.
+ */
 template<typename Fn>
 inline
 auto
@@ -1432,7 +1853,13 @@ make_function_adapter(
 }
 
 // make_result_adapter
-//   function: deduces template arguments for result_adapter.
+/**
+ * @brief Deduces template arguments for result_adapter.
+ *
+ * @param[in] _fn     the callable.
+ * @param[in] _xform  applied to the callable's result.
+ * @return the adapter.
+ */
 template<typename Fn,
          typename ResultTransform>
 inline
@@ -1449,7 +1876,13 @@ make_result_adapter(
 }
 
 // make_compose
-//   function: creates a compose_adapter from two callables.
+/**
+ * @brief Creates a compose_adapter from two callables.
+ *
+ * @param[in] _outer  the callable applied second.
+ * @param[in] _inner  the callable applied first.
+ * @return the composition.
+ */
 template<typename Outer,
          typename Inner>
 inline
@@ -1466,7 +1899,12 @@ make_compose(
 }
 
 // make_adapted_ref
-//   function: deduces template arguments for adapted_ref.
+/**
+ * @brief Deduces template arguments for adapted_ref.
+ *
+ * @param[in,out] _adaptee  the adaptee.
+ * @return the view.
+ */
 template<typename AdaptationPolicy,
          typename Adaptee>
 inline
@@ -1479,7 +1917,13 @@ make_adapted_ref(
 }
 
 // make_adapted_view
-//   function: deduces template arguments for adapted_view.
+/**
+ * @brief Deduces template arguments for adapted_view.
+ *
+ * @param[in,out] _adaptee  the adaptee.
+ * @param[in]     _proj     the projection.
+ * @return the view.
+ */
 template<typename Adaptee,
          typename Projection>
 inline
@@ -1530,7 +1974,12 @@ template<typename Fn,
 concept function_adaptable = std::invocable<Fn, Args...>;
 
 // constrained_adapt
-//   function: concept-constrained factory for object adapters.
+/**
+ * @brief Concept-constrained factory for object adapters.
+ *
+ * @param[in,out] _adaptee  the adaptee.
+ * @return the adapter, by reference.
+ */
 template<typename AdaptationPolicy,
          typename Adaptee,
          typename Target>

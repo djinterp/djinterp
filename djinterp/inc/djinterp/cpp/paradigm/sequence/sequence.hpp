@@ -124,16 +124,22 @@ public:
     //  construction
     // --------------------------------------------------------
 
-    // sequence (default)
-    //   constructs an empty sequence.
+    // DSequence (default)
+    /**
+     * @brief Constructs an empty sequence.
+     */
     DSequence()
     {}
 
-    // sequence (variadic)
-    //   constructs a sequence from a list of elements.
-    // All arguments must be the element type Type.  SFINAE
-    // prevents this overload from matching pointer+count or
-    // iterator pair calls.
+    // DSequence (variadic)
+    /**
+     * @brief Constructs a sequence from a list of elements.
+     *
+     * @param[in] _args  the elements, each of the element type.
+     *
+     * All arguments must be the element type Type. SFINAE prevents this
+     * overload from matching pointer+count or iterator pair calls.
+     */
     template<typename... Args,
              typename = typename std::enable_if<
                  ( (sizeof...(Args) > 0) &&
@@ -144,20 +150,30 @@ public:
         : m_data{_args...}
     {}
 
-    // sequence (initializer_list)
-    //   constructs a sequence from a brace-enclosed list.
+    // DSequence (initializer_list)
+    /**
+     * @brief Constructs a sequence from a brace-enclosed list.
+     *
+     * @param[in] _init  the elements.
+     */
     DSequence(
         std::initializer_list<Type> _init
     )
         : m_data(_init)
     {}
 
-    // sequence (iterator pair)
-    //   constructs a sequence from a range [_begin, _end). Viable only for
-    // an iterator whose elements convert to Type: unconstrained, it was
-    // the better match for any two arguments of one type, so two
-    // std::strings reached std::vector's range constructor and did not
-    // compile, and two ints would have been read as a range.
+    // DSequence (iterator pair)
+    /**
+     * @brief Constructs a sequence from a range [_begin, _end).
+     *
+     * @param[in] _begin  the range's first element.
+     * @param[in] _end    one past the range's last element.
+     *
+     * Viable only for an iterator whose elements convert to Type:
+     * unconstrained, it was the better match for any two arguments of one type,
+     * so two std::strings reached std::vector's range constructor and did not
+     * compile, and two ints would have been read as a range.
+     */
     template<typename Iterator,
              typename = typename std::enable_if<
                  internal::is_sequence_source_iterator<Iterator,
@@ -166,41 +182,62 @@ public:
         Iterator _begin,
         Iterator _end
     )
-        : m_data(_begin, _end)
+        : m_data(_begin,
+                 _end)
     {}
 
-    // sequence (pointer + count)
-    //   constructs a sequence from a contiguous array.
+    // DSequence (pointer + count)
+    /**
+     * @brief Constructs a sequence from a contiguous array.
+     *
+     * @param[in] _data   the array's first element.
+     * @param[in] _count  how many elements.
+     */
     DSequence(
         const Type* _data,
         size_type    _count
     )
-        : m_data(_data, _data + _count)
+        : m_data(_data,
+                 _data + _count)
     {}
 
-    // sequence (vector move)
-    //   constructs a sequence by taking ownership of a vector.
+    // DSequence (vector move)
+    /**
+     * @brief Constructs a sequence by taking ownership of a vector.
+     *
+     * @param[in] _vec  the vector, moved from.
+     */
     explicit DSequence(
         std::vector<Type>&& _vec
     )
         : m_data(static_cast<std::vector<Type>&&>(_vec))
     {}
 
-    // sequence (vector copy)
-    //   constructs a sequence by copying a vector.
+    // DSequence (vector copy)
+    /**
+     * @brief Constructs a sequence by copying a vector.
+     *
+     * @param[in] _vec  the vector, copied.
+     */
     explicit DSequence(
         const std::vector<Type>& _vec
     )
         : m_data(_vec)
     {}
 
-    // sequence (count + value fill)
-    //   constructs a sequence with _count copies of _value.
+    // DSequence (count + value fill)
+    /**
+     * @brief Constructs a sequence with _count copies of _value.
+     *
+     * @param[in] _count  how many copies.
+     * @param[in] _value  the element to copy.
+     */
     DSequence(
         size_type _count,
         const Type& _value
     )
-        : m_data(_count, _value)
+        : m_data(_count,
+                 _value)
     {}
 
     // --------------------------------------------------------
@@ -208,7 +245,12 @@ public:
     // --------------------------------------------------------
 
     // operator[]
-    //   returns a reference to the element at _index.
+    /**
+     * @brief A reference to the element at _index.
+     *
+     * @param[in] _index  the element's index; must be below size().
+     * @return a reference to the element at _index.
+     */
     reference operator[](
         size_type _index
     )
@@ -217,7 +259,12 @@ public:
     }
 
     // operator[] (const)
-    //   returns a const reference to the element at _index.
+    /**
+     * @brief A const reference to the element at _index.
+     *
+     * @param[in] _index  the element's index; must be below size().
+     * @return a const reference to the element at _index.
+     */
     const_reference operator[](
         size_type _index
     ) const
@@ -226,42 +273,66 @@ public:
     }
 
     // front
-    //   returns a reference to the first element.
+    /**
+     * @brief A reference to the first element.
+     *
+     * @return a reference to the first element.
+     */
     reference front()
     {
         return m_data.front();
     }
 
     // front (const)
-    //   returns a const reference to the first element.
+    /**
+     * @brief A const reference to the first element.
+     *
+     * @return a const reference to the first element.
+     */
     const_reference front() const
     {
         return m_data.front();
     }
 
     // back
-    //   returns a reference to the last element.
+    /**
+     * @brief A reference to the last element.
+     *
+     * @return a reference to the last element.
+     */
     reference back()
     {
         return m_data.back();
     }
 
     // back (const)
-    //   returns a const reference to the last element.
+    /**
+     * @brief A const reference to the last element.
+     *
+     * @return a const reference to the last element.
+     */
     const_reference back() const
     {
         return m_data.back();
     }
 
     // data
-    //   returns a pointer to the underlying contiguous storage.
+    /**
+     * @brief A pointer to the underlying contiguous storage.
+     *
+     * @return a pointer to the underlying contiguous storage.
+     */
     const_pointer data() const
     {
         return m_data.data();
     }
 
     // data (mutable)
-    //   returns a mutable pointer to the underlying storage.
+    /**
+     * @brief A mutable pointer to the underlying storage.
+     *
+     * @return a mutable pointer to the underlying storage.
+     */
     pointer data()
     {
         return m_data.data();
@@ -272,14 +343,22 @@ public:
     // --------------------------------------------------------
 
     // size
-    //   returns the number of elements.
+    /**
+     * @brief The number of elements.
+     *
+     * @return the number of elements.
+     */
     size_type size() const
     {
         return m_data.size();
     }
 
     // empty
-    //   returns true if the sequence contains no elements.
+    /**
+     * @brief Whether the sequence contains no elements.
+     *
+     * @return `true` if the sequence contains no elements.
+     */
     bool empty() const
     {
         return m_data.empty();
@@ -290,42 +369,66 @@ public:
     // --------------------------------------------------------
 
     // begin
-    //   returns an iterator to the first element.
+    /**
+     * @brief An iterator to the first element.
+     *
+     * @return an iterator to the first element.
+     */
     iterator begin()
     {
         return m_data.begin();
     }
 
     // begin (const)
-    //   returns a const iterator to the first element.
+    /**
+     * @brief A const iterator to the first element.
+     *
+     * @return a const iterator to the first element.
+     */
     const_iterator begin() const
     {
         return m_data.begin();
     }
 
     // end
-    //   returns an iterator past the last element.
+    /**
+     * @brief An iterator past the last element.
+     *
+     * @return an iterator past the last element.
+     */
     iterator end()
     {
         return m_data.end();
     }
 
     // end (const)
-    //   returns a const iterator past the last element.
+    /**
+     * @brief A const iterator past the last element.
+     *
+     * @return a const iterator past the last element.
+     */
     const_iterator end() const
     {
         return m_data.end();
     }
 
     // cbegin
-    //   returns a const iterator to the first element.
+    /**
+     * @brief A const iterator to the first element.
+     *
+     * @return a const iterator to the first element.
+     */
     const_iterator cbegin() const
     {
         return m_data.cbegin();
     }
 
     // cend
-    //   returns a const iterator past the last element.
+    /**
+     * @brief A const iterator past the last element.
+     *
+     * @return a const iterator past the last element.
+     */
     const_iterator cend() const
     {
         return m_data.cend();
@@ -336,7 +439,11 @@ public:
     // --------------------------------------------------------
 
     // push_back
-    //   appends an element to the end.
+    /**
+     * @brief Appends an element to the end.
+     *
+     * @param[in] _value  the element.
+     */
     void push_back(
         const Type& _value
     )
@@ -347,7 +454,11 @@ public:
     }
 
     // push_back (move)
-    //   appends an element by move to the end.
+    /**
+     * @brief Appends an element by move to the end.
+     *
+     * @param[in] _value  the element.
+     */
     void push_back(
         Type&& _value
     )
@@ -359,7 +470,11 @@ public:
     }
 
     // append
-    //   appends another sequence to the end.
+    /**
+     * @brief Appends another sequence to the end.
+     *
+     * @param[in] _other  the sequence to append; may be this one.
+     */
     void append(
         const DSequence& _other
     )
@@ -372,7 +487,9 @@ public:
         {
             const std::vector<Type> copy(m_data);
 
-            m_data.insert(m_data.end(), copy.begin(), copy.end());
+            m_data.insert(m_data.end(),
+                          copy.begin(),
+                          copy.end());
 
             return;
         }
@@ -386,7 +503,9 @@ public:
     }
 
     // clear
-    //   removes all elements.
+    /**
+     * @brief Removes all elements.
+     */
     void clear()
     {
         m_data.clear();
@@ -395,7 +514,11 @@ public:
     }
 
     // reserve
-    //   pre-allocates storage for _count elements.
+    /**
+     * @brief Pre-allocates storage for _count elements.
+     *
+     * @param[in] _count  how many elements to make room for.
+     */
     void reserve(
         size_type _count
     )
@@ -406,7 +529,11 @@ public:
     }
 
     // resize
-    //   resizes the sequence to _count elements.
+    /**
+     * @brief Resizes the sequence to _count elements.
+     *
+     * @param[in] _count  the new number of elements.
+     */
     void resize(
         size_type _count
     )
@@ -421,7 +548,14 @@ public:
     // --------------------------------------------------------
 
     // sub
-    //   returns a new sequence from [_offset, _offset+_count).
+    /**
+     * @brief A new sequence from [_offset, _offset+_count).
+     *
+     * @param[in] _offset  the first element's index.
+     * @param[in] _count   how many elements; the range must lie within the
+     *                     sequence.
+     * @return a new sequence from [_offset, _offset+_count).
+     */
     DSequence sub(
         size_type _offset,
         size_type _count
@@ -433,21 +567,33 @@ public:
     }
 
     // head
-    //   returns the first _count elements.
+    /**
+     * @brief The first _count elements.
+     *
+     * @param[in] _count  how many; at most size().
+     * @return the first _count elements.
+     */
     DSequence head(
         size_type _count
     ) const
     {
-        return sub(0, _count);
+        return sub(0,
+                   _count);
     }
 
     // tail
-    //   returns the last _count elements.
+    /**
+     * @brief The last _count elements.
+     *
+     * @param[in] _count  how many; at most size().
+     * @return the last _count elements.
+     */
     DSequence tail(
         size_type _count
     ) const
     {
-        return sub(m_data.size() - _count, _count);
+        return sub(m_data.size() - _count,
+                   _count);
     }
 
     // --------------------------------------------------------
@@ -455,8 +601,15 @@ public:
     // --------------------------------------------------------
 
     // operator==
-    //   returns true if both sequences have the same size and
-    // all elements compare equal.
+    /**
+     * @brief Whether both sequences have the same size and all elements compare
+     *        equal.
+     *
+     * @param[in] _a  one sequence.
+     * @param[in] _b  the other.
+     * @return `true` if both sequences have the same size and all elements
+     *         compare equal.
+     */
     friend
     bool operator==(
         const DSequence& _a,
@@ -481,7 +634,13 @@ public:
     }
 
     // operator!=
-    //   returns true if the sequences differ.
+    /**
+     * @brief Whether the sequences differ.
+     *
+     * @param[in] _a  one sequence.
+     * @param[in] _b  the other.
+     * @return `true` if the sequences differ.
+     */
     friend
     bool operator!=(
         const DSequence& _a,
@@ -496,15 +655,22 @@ public:
     // --------------------------------------------------------
 
     // vec
-    //   returns a const reference to the underlying vector.
+    /**
+     * @brief A const reference to the underlying vector.
+     *
+     * @return a const reference to the underlying vector.
+     */
     const std::vector<Type>& vec() const
     {
         return m_data;
     }
 
     // release
-    //   moves the underlying vector out, leaving the sequence
-    // empty.
+    /**
+     * @brief Moves the underlying vector out, leaving the sequence empty.
+     *
+     * @return the vector that held the elements.
+     */
     std::vector<Type> release()
     {
         return static_cast<std::vector<Type>&&>(m_data);
@@ -524,7 +690,12 @@ using sequence = DSequence<Type>;
 // ================================================================
 
 // make_sequence (variadic)
-//   factory: creates a sequence from a list of elements.
+/**
+ * @brief Creates a sequence from a list of elements.
+ *
+ * @param[in] _args  the elements, each of the element type.
+ * @return the new sequence.
+ */
 template<typename    Type,
          typename... Args>
 DSequence<Type>
@@ -536,7 +707,13 @@ make_sequence(
 }
 
 // make_sequence (pointer + count)
-//   factory: creates a sequence from a contiguous array.
+/**
+ * @brief Creates a sequence from a contiguous array.
+ *
+ * @param[in] _data   the array's first element.
+ * @param[in] _count  how many elements.
+ * @return the new sequence.
+ */
 template<typename Type>
 DSequence<Type>
 make_sequence(
@@ -548,7 +725,12 @@ make_sequence(
 }
 
 // make_sequence (C array)
-//   factory: creates a sequence from a C array.
+/**
+ * @brief Creates a sequence from a C array.
+ *
+ * @param[in] _arr  the array.
+ * @return the new sequence.
+ */
 template<typename    Type,
          std::size_t N>
 DSequence<Type>

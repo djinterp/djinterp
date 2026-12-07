@@ -439,6 +439,13 @@ struct DDeepCopySnapshot
     template<typename State>
     using snapshot_type_for = State;
 
+    // capture
+    /**
+     * @brief Captures a state by copying it.
+     *
+     * @param[in] _state  the state.
+     * @return the copy.
+     */
     template<typename State>
     static
     State capture(
@@ -448,6 +455,13 @@ struct DDeepCopySnapshot
         return _state;
     }
 
+    // restore
+    /**
+     * @brief Restores a state by assigning the snapshot to it.
+     *
+     * @param[in,out] _state     the state to overwrite.
+     * @param[in]     _snapshot  the snapshot to restore.
+     */
     template<typename State>
     static
     void restore(
@@ -477,6 +491,13 @@ struct DCloneSnapshot
     template<typename State>
     using snapshot_type_for = decltype(std::declval<const State>().clone());
 
+    // capture
+    /**
+     * @brief Captures a state through its clone().
+     *
+     * @param[in] _state  the state.
+     * @return the clone.
+     */
     template<typename State>
     static
     auto capture(
@@ -486,6 +507,13 @@ struct DCloneSnapshot
         return _state.clone();
     }
 
+    // restore
+    /**
+     * @brief Restores a state by assigning the clone to it.
+     *
+     * @param[in,out] _state     the state to overwrite.
+     * @param[in]     _snapshot  the snapshot to restore.
+     */
     template<typename State>
     static
     void restore(
@@ -517,6 +545,13 @@ struct DSerializedSnapshot
     using snapshot_type_for =
         decltype(std::declval<const State>().serialize());
 
+    // capture
+    /**
+     * @brief Captures a state through its serialize().
+     *
+     * @param[in] _state  the state.
+     * @return the serialized state.
+     */
     template<typename State>
     static
     auto capture(
@@ -526,6 +561,13 @@ struct DSerializedSnapshot
         return _state.serialize();
     }
 
+    // restore
+    /**
+     * @brief Restores a state through its deserialize().
+     *
+     * @param[in,out] _state     the state to overwrite.
+     * @param[in]     _snapshot  the snapshot to restore.
+     */
     template<typename State>
     static
     void restore(
@@ -555,19 +597,31 @@ NS_INTERNAL
     struct delta_record
     {
         DiffType diff;
-        bool      is_baseline;
+        bool     is_baseline;
 
+        // delta_record (default)
+        /**
+         * @brief Constructs an empty, non-baseline record.
+         */
         delta_record()
             : diff(),
               is_baseline(false)
         {}
 
+        // delta_record (diff)
+        /**
+         * @brief Constructs a record of a diff.
+         *
+         * @param[in] _d         the diff.
+         * @param[in] _baseline  whether the diff is against a
+         *                       default-constructed state.
+         */
         explicit delta_record(
             DiffType _d,
-            bool      _baseline = false
+            bool     _baseline = false
         )
             : diff(std::move(_d)),
-                is_baseline(_baseline)
+              is_baseline(_baseline)
         {}
     };
 
@@ -592,7 +646,12 @@ struct DDeltaSnapshot
     using snapshot_type_for = internal::delta_record<diff_type<State>>;
 
     // capture_baseline
-    //   function: captures a full-state diff acting as a baseline.
+    /**
+     * @brief Captures a full-state diff acting as a baseline.
+     *
+     * @param[in] _state  the state.
+     * @return the baseline record.
+     */
     template<typename State>
     static
     snapshot_type_for<State> capture_baseline(
@@ -606,7 +665,13 @@ struct DDeltaSnapshot
     }
 
     // capture_delta
-    //   function: captures the diff between _previous and _current.
+    /**
+     * @brief Captures the diff between _previous and _current.
+     *
+     * @param[in] _previous  the state before.
+     * @param[in] _current   the state after.
+     * @return the delta record.
+     */
     template<typename State>
     static
     snapshot_type_for<State> capture_delta(
@@ -620,7 +685,12 @@ struct DDeltaSnapshot
     }
 
     // restore_from_baseline
-    //   function: restores state from a baseline delta.
+    /**
+     * @brief Restores state from a baseline delta.
+     *
+     * @param[in,out] _state   the state to overwrite.
+     * @param[in]     _record  the delta.
+     */
     template<typename State>
     static
     void restore_from_baseline(
@@ -636,7 +706,12 @@ struct DDeltaSnapshot
     }
 
     // apply_delta
-    //   function: applies a non-baseline delta to the current state.
+    /**
+     * @brief Applies a non-baseline delta to the current state.
+     *
+     * @param[in,out] _state   the state to update.
+     * @param[in]     _record  the delta.
+     */
     template<typename State>
     static
     void apply_delta(
@@ -674,6 +749,13 @@ struct DExternalSnapshot
         decltype(std::declval<CaptureCallable>()(
             std::declval<const State&>()));
 
+    // capture
+    /**
+     * @brief Captures a state through the capture function.
+     *
+     * @param[in] _state  the state.
+     * @return the snapshot.
+     */
     template<typename State>
     auto capture(
         const State& _state
@@ -682,6 +764,13 @@ struct DExternalSnapshot
         return capture_fn(_state);
     }
 
+    // restore
+    /**
+     * @brief Restores a state through the restore function.
+     *
+     * @param[in,out] _state     the state to overwrite.
+     * @param[in]     _snapshot  the snapshot to restore.
+     */
     template<typename State,
              typename Snapshot>
     void restore(
@@ -689,7 +778,8 @@ struct DExternalSnapshot
         const Snapshot& _snapshot
     ) const
     {
-        restore_fn(_state, _snapshot);
+        restore_fn(_state,
+                   _snapshot);
 
         return;
     }
@@ -703,7 +793,13 @@ using external_snapshot = DExternalSnapshot<CaptureCallable, RestoreCallable>;
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
     // make_external_snapshot
-    //   function: factory for external_snapshot policies.
+    /**
+     * @brief Factory for external_snapshot policies.
+     *
+     * @param[in] _capture  makes a snapshot from a state.
+     * @param[in] _restore  writes a snapshot back into a state.
+     * @return the policy.
+     */
     template<typename CaptureFn,
              typename RestoreFn>
     D_CONSTEXPR_INLINE
@@ -734,6 +830,12 @@ using external_snapshot = DExternalSnapshot<CaptureCallable, RestoreCallable>;
 //   policy: retains all snapshots with no eviction.
 struct DUnlimitedHistory
 {
+    // should_push
+    /**
+     * @brief Whether a snapshot goes into the history: always.
+     *
+     * @return `true`.
+     */
     template<typename Container,
              typename Snapshot>
     static bool
@@ -745,6 +847,10 @@ struct DUnlimitedHistory
         return true;
     }
 
+    // after_push
+    /**
+     * @brief Trims the history after a push: never.
+     */
     template<typename Container>
     static void
     after_push(
@@ -766,6 +872,12 @@ struct DBoundedHistory
 {
     static constexpr std::size_t max_size = MaxSize;
 
+    // should_push
+    /**
+     * @brief Whether a snapshot goes into the history: always.
+     *
+     * @return `true`.
+     */
     template<typename Container,
              typename Snapshot>
     static bool
@@ -777,6 +889,12 @@ struct DBoundedHistory
         return true;
     }
 
+    // after_push
+    /**
+     * @brief Trims the history to MaxSize, dropping the oldest.
+     *
+     * @param[in,out] _history  the history to trim.
+     */
     template<typename Container>
     static void
     after_push(
@@ -802,6 +920,15 @@ using bounded_history = DBoundedHistory<MaxSize>;
 // operator== on the snapshot type).
 struct DCoalescingHistory
 {
+    // should_push
+    /**
+     * @brief Whether a snapshot goes into the history: only when it differs
+     *        from the most recent one.
+     *
+     * @param[in] _history   the history.
+     * @param[in] _snapshot  the snapshot to push.
+     * @return `true` for an empty history or a different snapshot.
+     */
     template<typename Container,
              typename Snapshot>
     static
@@ -818,6 +945,10 @@ struct DCoalescingHistory
         return !(_history.back().state == _snapshot);
     }
 
+    // after_push
+    /**
+     * @brief Trims the history after a push: never.
+     */
     template<typename Container>
     static void
     after_push(
@@ -850,6 +981,10 @@ struct DMementoMetadata
     std::string_view tag;
 #endif
 
+    // DMementoMetadata (default)
+    /**
+     * @brief Constructs metadata of sequence number 0 and no tag.
+     */
     DMementoMetadata()
         : sequence(0)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -857,23 +992,36 @@ struct DMementoMetadata
 #endif
     {}
 
+    // DMementoMetadata (sequence)
+    /**
+     * @brief Constructs metadata of a sequence number.
+     *
+     * @param[in] _seq  the memento's sequence number.
+     */
     explicit DMementoMetadata(
-            std::size_t _seq
-        )
-            : sequence(_seq)
+        std::size_t _seq
+    )
+        : sequence(_seq)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-            , tag()
+        , tag()
 #endif
-        {}
+    {}
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+    // DMementoMetadata (sequence + tag)
+    /**
+     * @brief Constructs metadata of a sequence number and a tag.
+     *
+     * @param[in] _seq  the memento's sequence number.
+     * @param[in] _tag  a descriptive tag.
+     */
     DMementoMetadata(
-            std::size_t      _seq,
-            std::string_view _tag
-        )
-            : sequence(_seq),
-              tag(_tag)
-        {}
+        std::size_t      _seq,
+        std::string_view _tag
+    )
+        : sequence(_seq),
+          tag(_tag)
+    {}
 #endif
 };
 
@@ -894,11 +1042,22 @@ struct DMemento
     Snapshot         state;
     DMementoMetadata meta;
 
+    // DMemento (default)
+    /**
+     * @brief Constructs a memento of a value-initialized snapshot.
+     */
     DMemento()
         : state(),
           meta()
     {}
 
+    // DMemento (snapshot)
+    /**
+     * @brief Constructs a memento of a snapshot.
+     *
+     * @param[in] _s  the snapshot, moved in.
+     * @param[in] _m  its metadata.
+     */
     explicit DMemento(
         Snapshot         _s,
         DMementoMetadata _m = DMementoMetadata()
@@ -949,7 +1108,11 @@ public:
     using memento_type    = DMemento<snapshot_type>;
 
     // create_memento
-    //   function: captures the current state as a memento.
+    /**
+     * @brief Captures the current state as a memento.
+     *
+     * @return the memento.
+     */
     memento_type
     create_memento() const
     {
@@ -964,7 +1127,12 @@ public:
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // create_memento (tagged)
-    //   function: captures the current state with a descriptive tag.
+    /**
+     * @brief Captures the current state with a descriptive tag.
+     *
+     * @param[in] _tag  a descriptive tag.
+     * @return the memento.
+     */
     memento_type
     create_memento(
         std::string_view _tag
@@ -974,14 +1142,19 @@ public:
         snapshot_type snap    = SnapshotPolicy::capture(self);
 
         memento_type m(std::move(snap),
-                       DMementoMetadata(m_sequence++, _tag));
+                       DMementoMetadata(m_sequence++,
+                                        _tag));
 
         return m;
     }
 #endif
 
     // restore_memento
-    //   function: restores state from a previously captured memento.
+    /**
+     * @brief Restores state from a previously captured memento.
+     *
+     * @param[in] _memento  the memento.
+     */
     void
     restore_memento(
         const memento_type& _memento
@@ -1002,8 +1175,11 @@ public:
     }
 
     // current_sequence
-    //   function: returns the sequence number that will be assigned to
-    // the next memento.
+    /**
+     * @brief The sequence number that will be assigned to the next memento.
+     *
+     * @return the sequence number that will be assigned to the next memento.
+     */
     std::size_t
     current_sequence() const noexcept
     {
@@ -1038,14 +1214,20 @@ public:
     using size_type      = std::size_t;
 
     // push
-    //   function: stores a memento into the history. The history policy
-    // may suppress or evict entries.
+    /**
+     * @brief Stores a memento into the history.
+     *
+     * @param[in] _m  the memento, moved in.
+     *
+     * The history policy may suppress or evict entries.
+     */
     void
     push(
         memento_type _m
     )
     {
-        if (HistoryPolicy::should_push(m_history, _m.state))
+        if (HistoryPolicy::should_push(m_history,
+                                       _m.state))
         {
             m_history.push_back(std::move(_m));
             HistoryPolicy::after_push(m_history);
@@ -1055,8 +1237,13 @@ public:
     }
 
     // pop
-    //   function: removes and returns the most recent memento.
-    // Undefined behaviour if history is empty; call empty() first.
+    /**
+     * @brief Removes and returns the most recent memento.
+     *
+     * @return the memento.
+     *
+     * Undefined behaviour if history is empty; call empty() first.
+     */
     memento_type
     pop()
     {
@@ -1069,8 +1256,12 @@ public:
 #if D_MEMENTO_HAS_OPTIONAL
 
     // try_pop
-    //   function: removes and returns the most recent memento, or
-    // std::nullopt if the history is empty.
+    /**
+     * @brief Removes and returns the most recent memento, or std::nullopt if
+     *        the history is empty.
+     *
+     * @return the memento, or `std::nullopt` if the history is empty.
+     */
     std::optional<memento_type>
     try_pop()
     {
@@ -1085,8 +1276,11 @@ public:
 #endif  // D_MEMENTO_HAS_OPTIONAL
 
     // peek
-    //   function: returns a const reference to the most recent memento
-    // without removing it.
+    /**
+     * @brief The most recent memento; the history must not be empty.
+     *
+     * @return a const reference to it.
+     */
     const memento_type&
     peek() const
     {
@@ -1094,7 +1288,13 @@ public:
     }
 
     // at
-    //   function: indexed access into the history (0 = oldest).
+    /**
+     * @brief Indexed access into the history (0 = oldest).
+     *
+     * @param[in] _index  the memento's index, 0 the oldest; must be below
+     *                    size().
+     * @return a const reference to it.
+     */
     const memento_type&
     at(
         size_type _index
@@ -1104,7 +1304,11 @@ public:
     }
 
     // size
-    //   function: number of mementos currently held.
+    /**
+     * @brief The number of mementos held.
+     *
+     * @return their number.
+     */
     D_CONSTEXPR size_type
     size() const noexcept
     {
@@ -1112,7 +1316,11 @@ public:
     }
 
     // empty
-    //   function: true if no mementos are stored.
+    /**
+     * @brief Whether no memento is held.
+     *
+     * @return `true` if none is.
+     */
     D_CONSTEXPR bool
     empty() const noexcept
     {
@@ -1120,7 +1328,9 @@ public:
     }
 
     // clear
-    //   function: discards all stored mementos.
+    /**
+     * @brief Removes every memento.
+     */
     void
     clear()
     {
@@ -1130,8 +1340,12 @@ public:
     }
 
     // for_each
-    //   function: iterates over all mementos oldest-to-newest, invoking
-    // _fn(const memento_type&) for each.
+    /**
+     * @brief Iterates over all mementos oldest-to-newest, invoking _fn(const
+     *        memento_type&) for each.
+     *
+     * @param[in] _fn  called with each memento.
+     */
     template<typename Fn>
     void
     for_each(
@@ -1147,7 +1361,11 @@ public:
     }
 
     // for_each_reverse
-    //   function: iterates newest-to-oldest.
+    /**
+     * @brief Iterates newest-to-oldest.
+     *
+     * @param[in] _fn  called with each memento.
+     */
     template<typename Fn>
     void
     for_each_reverse(
@@ -1199,8 +1417,13 @@ public:
     using memento_type  = DMemento<snapshot_type>;
 
     // checkpoint
-    //   function: captures the current state as an undo point. Clears
-    // the redo stack (forward history is invalidated by mutation).
+    /**
+     * @brief Captures the current state as an undo point.
+     *
+     * @param[in] _state  the state to capture.
+     *
+     * Clears the redo stack (forward history is invalidated by mutation).
+     */
     void
     checkpoint(
         const State& _state
@@ -1218,7 +1441,12 @@ public:
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // checkpoint (tagged)
-    //   function: captures with a descriptive tag.
+    /**
+     * @brief Captures with a descriptive tag.
+     *
+     * @param[in] _state  the state to capture.
+     * @param[in] _tag    a descriptive tag.
+     */
     void
     checkpoint(
         const State&    _state,
@@ -1227,7 +1455,8 @@ public:
     {
         memento_type m(
             SnapshotPolicy::capture(_state),
-            DMementoMetadata(m_sequence++, _tag));
+            DMementoMetadata(m_sequence++,
+                             _tag));
 
         m_undo.push(std::move(m));
         m_redo.clear();
@@ -1237,9 +1466,14 @@ public:
 #endif
 
     // undo
-    //   function: restores the most recent undo snapshot into _state,
-    // pushing the current state onto the redo stack. Returns true if
-    // an undo was performed, false if the undo stack was empty.
+    /**
+     * @brief Restores the most recent undo snapshot into _state, pushing the
+     *        current state onto the redo stack.
+     *
+     * @param[in,out] _state  the state, overwritten.
+     * @return `true` if an undo was performed, `false` if the undo stack was
+     *         empty.
+     */
     bool
     undo(
         State& _state
@@ -1265,9 +1499,14 @@ public:
     }
 
     // redo
-    //   function: restores the most recent redo snapshot into _state,
-    // pushing the current state onto the undo stack. Returns true if
-    // a redo was performed, false if the redo stack was empty.
+    /**
+     * @brief Restores the most recent redo snapshot into _state, pushing the
+     *        current state onto the undo stack.
+     *
+     * @param[in,out] _state  the state, overwritten.
+     * @return `true` if a redo was performed, `false` if the redo stack was
+     *         empty.
+     */
     bool
     redo(
         State& _state
@@ -1293,7 +1532,11 @@ public:
     }
 
     // can_undo
-    //   function: true if undo is available.
+    /**
+     * @brief Whether an undo is available.
+     *
+     * @return `true` if one is.
+     */
     bool
     can_undo() const noexcept
     {
@@ -1301,7 +1544,11 @@ public:
     }
 
     // can_redo
-    //   function: true if redo is available.
+    /**
+     * @brief Whether a redo is available.
+     *
+     * @return `true` if one is.
+     */
     bool
     can_redo() const noexcept
     {
@@ -1309,7 +1556,11 @@ public:
     }
 
     // undo_depth
-    //   function: number of undo steps available.
+    /**
+     * @brief The number of undo steps available.
+     *
+     * @return their number.
+     */
     std::size_t
     undo_depth() const noexcept
     {
@@ -1317,7 +1568,11 @@ public:
     }
 
     // redo_depth
-    //   function: number of redo steps available.
+    /**
+     * @brief The number of redo steps available.
+     *
+     * @return their number.
+     */
     std::size_t
     redo_depth() const noexcept
     {
@@ -1325,7 +1580,9 @@ public:
     }
 
     // clear
-    //   function: discards all undo and redo history.
+    /**
+     * @brief Removes every memento.
+     */
     void
     clear()
     {
@@ -1337,7 +1594,9 @@ public:
     }
 
     // clear_redo
-    //   function: discards forward history only.
+    /**
+     * @brief Discards forward history only.
+     */
     void
     clear_redo()
     {
@@ -1349,8 +1608,13 @@ public:
 #if D_MEMENTO_HAS_OPTIONAL
 
     // peek_undo
-    //   function: returns the snapshot at the top of the undo stack,
-    // or std::nullopt if empty.
+    /**
+     * @brief The snapshot at the top of the undo stack, or std::nullopt if
+     *        empty.
+     *
+     * @return the snapshot at the top of the undo stack, or std::nullopt if
+     *         empty.
+     */
     std::optional<std::reference_wrapper<const memento_type>>
     peek_undo() const
     {
@@ -1363,8 +1627,13 @@ public:
     }
 
     // peek_redo
-    //   function: returns the snapshot at the top of the redo stack,
-    // or std::nullopt if empty.
+    /**
+     * @brief The snapshot at the top of the redo stack, or std::nullopt if
+     *        empty.
+     *
+     * @return the snapshot at the top of the redo stack, or std::nullopt if
+     *         empty.
+     */
     std::optional<std::reference_wrapper<const memento_type>>
     peek_redo() const
     {
@@ -1421,17 +1690,28 @@ private:
 public:
     DAnyMemento() = default;
 
+    // DAnyMemento (snapshot)
+    /**
+     * @brief Constructs a memento holding a snapshot of any type.
+     *
+     * @param[in] _snap  the snapshot, moved in.
+     * @param[in] _meta  its metadata.
+     */
     template<typename Snapshot>
     explicit DAnyMemento(
-            Snapshot         _snap,
-            DMementoMetadata _meta = DMementoMetadata()
-        )
-            : m_state(std::move(_snap)),
-              m_meta(_meta)
-        {}
+        Snapshot         _snap,
+        DMementoMetadata _meta = DMementoMetadata()
+    )
+        : m_state(std::move(_snap)),
+          m_meta(_meta)
+    {}
 
     // has_value
-    //   function: true if a snapshot is stored.
+    /**
+     * @brief Whether a snapshot is stored.
+     *
+     * @return `true` if one is.
+     */
     D_CONSTEXPR_CPP14
     bool has_value() const noexcept
     {
@@ -1439,11 +1719,16 @@ public:
     }
 
     // holds
-    //   function: true if the stored snapshot was originally of type
-    // Snapshot. RTTI-free; uses any's function-pointer type identity.
-    //
-    // Note: no .template disambiguator - any_memento is not a class
-    // template, so m_state's type is not dependent.
+    /**
+     * @brief Whether the stored snapshot is of type Snapshot.
+     *
+     * @return `true` if it is.
+     *
+     * RTTI-free; uses any's function-pointer type identity.
+     *
+     * Note: no .template disambiguator - any_memento is not a class template,
+     * so m_state's type is not dependent.
+     */
     template<typename Snapshot>
     D_CONSTEXPR
     bool holds() const noexcept
@@ -1455,6 +1740,12 @@ public:
     // get (const, SBO types - bool)
     // -----------------------------------------------------------------
 
+    // get (bool)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  std::is_same<Snapshot, bool>::value,
@@ -1470,6 +1761,12 @@ public:
     // get (const, SBO types - signed integral, not bool)
     // -----------------------------------------------------------------
 
+    // get (signed integral)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  ( std::is_integral<Snapshot>::value &&
@@ -1487,6 +1784,12 @@ public:
     // get (const, SBO types - unsigned integral, not bool)
     // -----------------------------------------------------------------
 
+    // get (unsigned integral)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  ( std::is_integral<Snapshot>::value  &&
@@ -1504,6 +1807,12 @@ public:
     // get (const, SBO types - floating point)
     // -----------------------------------------------------------------
 
+    // get (floating point)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  std::is_floating_point<Snapshot>::value,
@@ -1519,6 +1828,12 @@ public:
     // get (const, SBO types - enum)
     // -----------------------------------------------------------------
 
+    // get (enum)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  std::is_enum<Snapshot>::value,
@@ -1534,6 +1849,12 @@ public:
     // get (const, SBO types - pointer)
     // -----------------------------------------------------------------
 
+    // get (pointer)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return its value.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  std::is_pointer<Snapshot>::value,
@@ -1549,6 +1870,12 @@ public:
     // get (const, heap types)
     // -----------------------------------------------------------------
 
+    // get (const, heap types)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return a const reference to it.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  ( !std::is_integral<Snapshot>::value       &&
@@ -1567,6 +1894,12 @@ public:
     // get (mutable, heap types only)
     // -----------------------------------------------------------------
 
+    // get (mutable, heap types)
+    /**
+     * @brief The stored snapshot, as Snapshot; it must hold one (holds()).
+     *
+     * @return a reference to it.
+     */
     template<typename Snapshot,
              typename std::enable_if<
                  ( !std::is_integral<Snapshot>::value       &&
@@ -1582,15 +1915,24 @@ public:
     }
 
     // metadata
-    //   function: returns the associated metadata.
+    /**
+     * @brief The associated metadata.
+     *
+     * @return the associated metadata.
+     */
     const DMementoMetadata& metadata() const noexcept
     {
         return m_meta;
     }
 
     // type
-    //   function: returns the any_type_id of the stored snapshot
-    // (a function pointer unique per type).
+    /**
+     * @brief The any_type_id of the stored snapshot (a function pointer unique
+     *        per type).
+     *
+     * @return the any_type_id of the stored snapshot (a function pointer unique
+     *         per type).
+     */
     D_CONSTEXPR_CPP14
     any_id_type type() const noexcept
     {
@@ -1598,7 +1940,9 @@ public:
     }
 
     // reset
-    //   function: clears the stored snapshot.
+    /**
+     * @brief Clears the stored snapshot.
+     */
     void reset()
     {
         m_state.reset();
@@ -1625,6 +1969,13 @@ public:
     using memento_type = DAnyMemento;
     using size_type    = std::size_t;
 
+    // push
+    /**
+     * @brief Stores a memento into the history; the history policy may evict
+     *        entries.
+     *
+     * @param[in] _m  the memento, moved in.
+     */
     void
     push(
         DAnyMemento _m
@@ -1637,8 +1988,13 @@ public:
     }
 
     // pop
-    //   function: removes and returns the most recent memento.
-    // Undefined behaviour if empty.
+    /**
+     * @brief Removes and returns the most recent memento.
+     *
+     * @return the memento.
+     *
+     * Undefined behaviour if empty.
+     */
     DAnyMemento
     pop()
     {
@@ -1651,8 +2007,12 @@ public:
 #if D_MEMENTO_HAS_OPTIONAL
 
     // try_pop
-    //   function: removes and returns the most recent memento, or
-    // std::nullopt if the history is empty.
+    /**
+     * @brief Removes and returns the most recent memento, or std::nullopt if
+     *        the history is empty.
+     *
+     * @return the memento, or `std::nullopt` if the history is empty.
+     */
     std::optional<DAnyMemento>
     try_pop()
     {
@@ -1666,24 +2026,46 @@ public:
 
 #endif  // D_MEMENTO_HAS_OPTIONAL
 
+    // peek
+    /**
+     * @brief The most recent memento; the history must not be empty.
+     *
+     * @return a const reference to it.
+     */
     const DAnyMemento&
     peek() const
     {
         return m_history.back();
     }
 
+    // size
+    /**
+     * @brief The number of mementos held.
+     *
+     * @return their number.
+     */
     size_type
     size() const noexcept
     {
         return m_history.size();
     }
 
+    // empty
+    /**
+     * @brief Whether no memento is held.
+     *
+     * @return `true` if none is.
+     */
     bool
     empty() const noexcept
     {
         return m_history.empty();
     }
 
+    // clear
+    /**
+     * @brief Removes every memento.
+     */
     void
     clear()
     {
@@ -1693,7 +2075,11 @@ public:
     }
 
     // for_each
-    //   function: iterates oldest-to-newest.
+    /**
+     * @brief Iterates oldest-to-newest.
+     *
+     * @param[in] _fn  called with each memento.
+     */
     template<typename Fn>
     void
     for_each(
@@ -1726,8 +2112,13 @@ using any_memento_caretaker = DAnyMementoCaretaker<HistoryPolicy>;
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // make_memento
-//   function: captures the current state of an object using the given
-// snapshot policy and wraps it in a memento.
+/**
+ * @brief Captures the current state of an object using the given snapshot
+ *        policy and wraps it in a memento.
+ *
+ * @param[in] _state  the state.
+ * @return the memento.
+ */
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State>
 inline auto
@@ -1743,7 +2134,12 @@ make_memento(
 }
 
 // restore_memento
-//   function: restores state from a memento using the given policy.
+/**
+ * @brief Restores state from a memento using the given policy.
+ *
+ * @param[in,out] _state  the state, overwritten.
+ * @param[in]     _m      the memento.
+ */
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State,
          typename Snapshot>
@@ -1760,8 +2156,12 @@ restore_memento(
 }
 
 // make_caretaker
-//   function: factory returning a caretaker with the specified
-// snapshot and history policy types.
+/**
+ * @brief Factory returning a caretaker with the specified snapshot and history
+ *        policy types.
+ *
+ * @return the empty caretaker.
+ */
 template<typename Snapshot,
          typename HistoryPolicy = DUnlimitedHistory>
 inline DMementoCaretaker<Snapshot, HistoryPolicy>
@@ -1771,8 +2171,12 @@ make_caretaker()
 }
 
 // make_undo_redo
-//   function: factory returning an undo_redo_stack for a given state
-// type and policies.
+/**
+ * @brief Factory returning an undo_redo_stack for a given state type and
+ *        policies.
+ *
+ * @return the empty stack.
+ */
 template<typename State,
          typename SnapshotPolicy = DDeepCopySnapshot,
          typename HistoryPolicy   = DUnlimitedHistory>
@@ -1841,7 +2245,12 @@ concept history_policy = requires(
 };
 
 // constrained_checkpoint
-//   function: concept-constrained checkpoint creation.
+/**
+ * @brief Concept-constrained checkpoint creation.
+ *
+ * @param[in] _state  the state.
+ * @return the memento.
+ */
 template<typename       Policy = DDeepCopySnapshot,
          memento_source State>
 requires snapshot_strategy<Policy, State>

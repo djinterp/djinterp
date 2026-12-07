@@ -228,7 +228,15 @@ NS_INTERNAL
     };
 
     // invoke_handler (capture-aware, rank 0)
-    //   helper: preferred overload - calls handler(input, captures).
+    /**
+     * @brief Preferred overload - calls handler(input, captures).
+     *
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @param[in] _in       the input.
+     * @param[in] _caps     the pattern's captures.
+     * @return the handler's result.
+     */
     template<typename Handler,
              typename In,
              typename Caps>
@@ -241,11 +249,21 @@ NS_INTERNAL
     )
     -> decltype(_handler(_in, _caps))
     {
-        return _handler(_in, _caps);
+        return _handler(_in,
+                        _caps);
     }
 
     // invoke_handler (capture-oblivious, rank 1)
-    //   helper: fallback overload - calls handler(input).
+    /**
+     * @brief Fallback overload - calls handler(input).
+     *
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @param[in] _in       the input.
+     * @return the handler's result.
+     *
+     * The captures go unused.
+     */
     template<typename Handler,
              typename In,
              typename Caps>
@@ -390,6 +408,14 @@ public:
         "match_clause: Handler must be callable as "
         "(const input_type&, const captures&) or (const input_type&).");
 
+    // DMatchClause
+    /**
+     * @brief Constructs a clause from its pattern and arm.
+     *
+     * @param[in] _pattern  the pattern.
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     */
     DMatchClause(
         Pattern _pattern,
         Handler _handler
@@ -399,7 +425,12 @@ public:
     {}
 
     // matches
-    //   method: true iff the input conforms to the clause's pattern.
+    /**
+     * @brief Whether the input conforms to the clause's pattern.
+     *
+     * @param[in] _in  the input.
+     * @return `true` iff it does.
+     */
     D_NODISCARD
     bool matches(
         const input_type& _in
@@ -409,9 +440,15 @@ public:
     }
 
     // run
-    //   method: invokes the handler on the input, threading the pattern's
-    // captures when the handler accepts them.  Does not itself test the
-    // pattern - see try_apply for the guarded form.
+    /**
+     * @brief Invokes the handler on the input, threading the pattern's captures
+     *        when the handler accepts them.
+     *
+     * @param[in] _in  the input.
+     * @return the handler's result.
+     *
+     * Does not itself test the pattern - see try_apply for the guarded form.
+     */
     D_NODISCARD
     result_type run(
         const input_type& _in
@@ -419,12 +456,22 @@ public:
     {
         capture_map_type caps = m_pattern.extract(_in).captures;
 
-        return internal::invoke_handler(m_handler, _in, caps, 0);
+        return internal::invoke_handler(m_handler,
+                                        _in,
+                                        caps,
+                                        0);
     }
 
     // try_apply
-    //   method: matches ? just(run(in)) : nothing.  The clause as a
-    // partial function.
+    /**
+     * @brief Runs the clause where its pattern matches: the clause as a partial
+     *        function.
+     *
+     * @param[in] _in  the input.
+     * @return `just(run(_in))` when the pattern matches; `nothing` otherwise.
+     *
+     * The clause as a partial function.
+     */
     D_NODISCARD
     DMaybe<result_type> try_apply(
         const input_type& _in
@@ -438,9 +485,29 @@ public:
         return nothing<result_type>();
     }
 
-    // introspection
-    D_NODISCARD const Pattern& pattern() const { return m_pattern; }
-    D_NODISCARD const Handler& handler() const { return m_handler; }
+    // pattern
+    /**
+     * @brief The clause's pattern.
+     *
+     * @return a const reference to it.
+     */
+    D_NODISCARD
+    const Pattern& pattern() const
+    {
+        return m_pattern;
+    }
+
+    // handler
+    /**
+     * @brief The clause's arm.
+     *
+     * @return a const reference to it.
+     */
+    D_NODISCARD
+    const Handler& handler() const
+    {
+        return m_handler;
+    }
 
 private:
     Pattern m_pattern;
@@ -458,8 +525,16 @@ using match_clause = DMatchClause<Pattern, Handler>;
 // =================================================================
 
 // when
-//   function: constructs a match_clause from a pattern and a handler.
-// The spelling reads as the head of a matcher arm - when(p, h).
+/**
+ * @brief Constructs a match_clause from a pattern and a handler.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _handler  the arm: called with the input, and with the captures
+ *                      where it takes them.
+ * @return the clause.
+ *
+ * The spelling reads as the head of a matcher arm - when(p, h).
+ */
 template<typename Pattern,
          typename Handler>
 D_NODISCARD
@@ -498,6 +573,10 @@ public:
     using output_type = Output;
     using status_type = match_status;
 
+    // DMatcher
+    /**
+     * @brief Constructs a matcher with no clause and no fallback.
+     */
     DMatcher()
         : m_clauses  (),
           m_otherwise()
@@ -508,9 +587,17 @@ public:
     // -----------------------------------------------------------------
 
     // when
-    //   method: appends a clause - when the input matches _pattern, the
-    // arm _handler produces the output.  Registration order is clause
-    // precedence.  Returns *this for chaining.
+    /**
+     * @brief Appends a clause - when the input matches _pattern, the arm
+     *        _handler produces the output.
+     *
+     * @param[in] _pattern  the pattern.
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @return `*this`, for chaining.
+     *
+     * Registration order is clause precedence.
+     */
     template<typename Pattern,
              typename Handler>
     DMatcher& when(
@@ -551,9 +638,17 @@ public:
     }
 
     // when (guarded)
-    //   method: appends a clause gated by an additional guard predicate;
-    // the clause applies only when _pattern matches AND _guard(input) is
-    // true.  Returns *this for chaining.
+    /**
+     * @brief Appends a clause gated by an additional guard predicate; the
+     *        clause applies only when _pattern matches AND _guard(input) is
+     *        true.
+     *
+     * @param[in] _pattern  the pattern.
+     * @param[in] _guard    the predicate on the input that must also hold.
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @return `*this`, for chaining.
+     */
     template<typename Pattern,
              typename Guard,
              typename Handler>
@@ -587,7 +682,8 @@ public:
 
         erased_clause clause;
 
-        clause.test = make_guarded_test(_pattern, _guard);
+        clause.test = make_guarded_test(_pattern,
+                                        _guard);
         clause.run  = make_run(
             std::integral_constant<bool,
                 internal::handler_takes_input_captures<
@@ -601,8 +697,15 @@ public:
     }
 
     // otherwise
-    //   method: sets the fallback arm, run when no clause matched.  The
-    // handler is a callable (const input_type&) -> Output.  Returns *this.
+    /**
+     * @brief Sets the fallback arm, run when no clause matched.
+     *
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @return `*this`.
+     *
+     * The handler is a callable (const input_type&) -> Output.
+     */
     template<typename Handler,
              typename std::enable_if<
                  is_input_handler<Handler, input_type>::value,
@@ -622,8 +725,12 @@ public:
     }
 
     // otherwise_value
-    //   method: sets a constant fallback value, returned when no clause
-    // matched.  Returns *this.
+    /**
+     * @brief Sets a constant fallback value, returned when no clause matched.
+     *
+     * @param[in] _value  the output to return.
+     * @return `*this`.
+     */
     DMatcher& otherwise_value(
         const output_type& _value
     )
@@ -641,9 +748,14 @@ public:
     // -----------------------------------------------------------------
 
     // apply
-    //   method: evaluates first-match-wins.  Returns just(output) for the
-    // first matching clause; if none match, just(otherwise(input)) when a
-    // fallback is set, else nothing.
+    /**
+     * @brief Evaluates first-match-wins.
+     *
+     * @param[in] _in  the input.
+     * @return `just` the first matching clause's output; where none matches,
+     *         `just` the fallback's output when one is set, and `nothing`
+     *         otherwise.
+     */
     D_NODISCARD
     DMaybe<output_type> apply(
         const input_type& _in
@@ -666,8 +778,14 @@ public:
     }
 
     // apply_result
-    //   method: as apply(), but reports the unmatched case as a typed
-    // error - err(DMatchStatusNoMatch) - rather than nothing.
+    /**
+     * @brief As apply(), but reports the unmatched case as a typed error -
+     *        err(DMatchStatusNoMatch) - rather than nothing.
+     *
+     * @param[in] _in  the input.
+     * @return the first matching clause's output, or the fallback's;
+     *         `err(DMatchStatusNoMatch)` where neither applies.
+     */
     D_NODISCARD
     DResult<output_type, status_type> apply_result(
         const input_type& _in
@@ -693,12 +811,36 @@ public:
     //  introspection
     // -----------------------------------------------------------------
 
+    // size
+    /**
+     * @brief The number of clauses.
+     *
+     * @return their number.
+     */
     D_NODISCARD
-    std::size_t   size()          const { return m_clauses.size();  }
+    std::size_t size() const
+    {
+        return m_clauses.size();
+    }
 
+    // empty
+    /**
+     * @brief Whether the matcher has no clause.
+     *
+     * @return `true` if it has none.
+     */
     D_NODISCARD
-    bool          empty()         const { return m_clauses.empty(); }
+    bool empty() const
+    {
+        return m_clauses.empty();
+    }
 
+    // has_otherwise
+    /**
+     * @brief Whether a fallback arm is set.
+     *
+     * @return `true` if one is.
+     */
     D_NODISCARD
     bool has_otherwise() const
     {
@@ -716,7 +858,12 @@ private:
     };
 
     // make_test
-    //   helper: erases a pattern to its applicability test.
+    /**
+     * @brief Erases a pattern to its applicability test.
+     *
+     * @param[in] _pattern  the pattern.
+     * @return a callable answering whether an input matches.
+     */
     template<typename Pattern>
     static std::function<bool(const input_type&)>
     make_test
@@ -731,7 +878,14 @@ private:
     }
 
     // make_guarded_test
-    //   helper: erases a pattern and guard to a conjoined test.
+    /**
+     * @brief Erases a pattern and guard to a conjoined test.
+     *
+     * @param[in] _pattern  the pattern.
+     * @param[in] _guard    the predicate on the input that must also hold.
+     * @return a callable answering whether an input matches and the guard
+     *         holds.
+     */
     template<typename Pattern,
              typename Guard>
     static std::function<bool(const input_type&)>
@@ -743,14 +897,21 @@ private:
     {
         return [_pattern, _guard](const input_type& _in) -> bool
         {
-            return ( _pattern.match(_in) &&
-                     static_cast<bool>(_guard(_in)) );
+            return ( (_pattern.match(_in)) &&
+                     (static_cast<bool>(_guard(_in))) );
         };
     }
 
     // make_run (capture-aware)
-    //   helper: the arm extracts the pattern's captures and threads them
-    // to the handler.
+    /**
+     * @brief The arm extracts the pattern's captures and threads them to the
+     *        handler.
+     *
+     * @param[in] _pattern  the pattern.
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @return a callable running the arm on an input, with its captures.
+     */
     template<typename Pattern,
              typename Handler>
     static std::function<output_type(const input_type&)>
@@ -766,12 +927,19 @@ private:
             typename Pattern::capture_map_type caps =
                 _pattern.extract(_in).captures;
 
-            return _handler(_in, caps);
+            return _handler(_in,
+                            caps);
         };
     }
 
     // make_run (capture-oblivious)
-    //   helper: the arm ignores captures, so extraction is skipped.
+    /**
+     * @brief The arm ignores captures, so extraction is skipped.
+     *
+     * @param[in] _handler  the arm: called with the input, and with the
+     *                      captures where it takes them.
+     * @return a callable running the arm on an input.
+     */
     template<typename Pattern,
              typename Handler>
     static std::function<output_type(const input_type&)>
@@ -807,8 +975,12 @@ using matcher = DMatcher<Input, Output>;
 // =================================================================
 
 // make_matcher
-//   function: constructs an empty matcher<Input, Output>, letting the
-// caller open a fluent chain without spelling the class template twice.
+/**
+ * @brief Constructs an empty matcher<Input, Output>, letting the caller open a
+ *        fluent chain without spelling the class template twice.
+ *
+ * @return the empty matcher.
+ */
 template<typename Input,
          typename Output>
 D_NODISCARD
@@ -824,11 +996,19 @@ make_matcher()
 // =================================================================
 
 // apply_range
-//   function: applies a matcher across [_first, _last), collecting the
-// output of each element that matched (unmatched elements are skipped,
-// unless the matcher carries an otherwise arm, in which case every
-// element yields).  This is the thin bridge to collection matching;
-// richer set-theoretic collection dispatch belongs to the filter module.
+/**
+ * @brief Applies a matcher across [_first, _last), collecting the output of
+ *        each element that matched (unmatched elements are skipped, unless the
+ *        matcher carries an otherwise arm, in which case every element yields).
+ *
+ * @param[in] _matcher  the matcher.
+ * @param[in] _first    the range's first element.
+ * @param[in] _last     one past the range's last element.
+ * @return the outputs, in the range's order.
+ *
+ * This is the thin bridge to collection matching; richer set-theoretic
+ * collection dispatch belongs to the filter module.
+ */
 template<typename Matcher,
          typename Iterator>
 D_NODISCARD
