@@ -103,7 +103,9 @@ say "check_style warnings" "$(cd "$N" && python3 scripts/ci/check_style.py $F 2>
 say "check_stdint_includes" "$(cd "$N" && python3 scripts/ci/check_stdint_includes.py $F 2>&1 | tail -1)"
 A=$(cd "$P" && find . -type f | sed 's|^\./||' | sort | tr '\n' ' ')
 say "file kinds" "$(cd "$N" && python3 scripts/ci/check_file_kinds.py $A 2>&1 | tail -1)"
-(cd "$P/.." && rm -f "$W/desc_tree.zip" && zip -qr "$W/desc_tree.zip" "$(basename "$P")")
+# the tree's files at the paths they have in djinterp's, as the check reads a
+# lane's zip against its copies at HEAD (D in a git tree)
+(cd "$P" && rm -f "$W/desc_tree.zip" && zip -qr "$W/desc_tree.zip" .)
 say "lane names" "$(cd "$D" && python3 scripts/ci/check_lane_names.py --zip "$W/desc_tree.zip" 2>&1 | tail -1)"
 
 mkdir -p cmb && cd cmb
