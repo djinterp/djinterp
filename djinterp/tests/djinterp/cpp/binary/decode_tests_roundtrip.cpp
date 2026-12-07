@@ -7,9 +7,11 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+#include "decode_tests.hpp"  // corresponding header
 // djinterp
-#include "decode_tests.hpp"
-#include "../../../../inc/djinterp/cpp/binary/encode.hpp"   // the write side, to prove decode inverts encode
+#include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // the write side, to
+                                                           // prove decode
+                                                           // inverts encode
 
 
 NS_DJINTERP

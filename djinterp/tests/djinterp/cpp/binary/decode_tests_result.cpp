@@ -1,14 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][binary]                                 decode_tests_result.cpp
 *
+* The decode.hpp suite's tests of DDecodeResult, decode_success and
+* decode_failure, and of the member-decode probe (sections 3 and 4).
+*
 *
 * path:      /tests/djinterp/cpp/binary/decode_tests_result.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// djinterp
-#include "decode_tests.hpp"
+#include "decode_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

@@ -1,25 +1,31 @@
-/******************************************************************************
-* djinterp [test]                           decode_tests_runner.cpp
+/*******************************************************************************
+* djinterp [cpp][binary]                                 decode_tests_runner.cpp
 *
-*   Entry point for the decode.hpp suite.  Defining DTEST_SPEC_MODE
-* selects the header's spec-provider face (declarations + decode_spec(),
-* no fixtures); this TU contributes main() and the section TUs the bodies.
-* main() only configures options and hands decode_spec() to run_module -
-* all templating lives in test_defaults.hpp.
+* The runner for decode.hpp's suite.
+*   Defining DTEST_SPEC_MODE selects the suite header's spec-provider face (its
+* declarations and decode_spec(), no fixtures); this unit contributes main() and
+* the section units the bodies. main() only configures the options and hands
+* decode_spec() to run_module - all templating lives in test_defaults.hpp.
+*
 *
 * path:      /build/cmake/config/testing/djinterp/cpp/binary/decode_tests_runner.cpp
-* author(s): Samuel 'teer' Neal-Blim
-******************************************************************************/
-
-#define DTEST_SPEC_MODE                    // suite exposes its spec provider, not fixtures
-
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.05
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header's provider face
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "decode_tests.hpp"
+#include "decode_tests.hpp"  // djinterp::testing::decode_spec
 
 
-int main()
+/*
+main
+  The runner: the suite's spec, its report also written as a PDF.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
@@ -28,9 +34,9 @@ int main()
     opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
     opts.set<dt::test_option::output_file>(std::string("decode_tests.pdf"));
 
-    return dt::run_module(
-        tt::decode_spec(),
-        "decode.hpp unit tests",
-        "the fixed big-endian leaf decoder: reader, result, leaves, round trip",
-        opts);
+    return dt::run_module(tt::decode_spec(),
+                          "decode.hpp unit tests",
+                          "the fixed big-endian leaf decoder: "
+                          "reader, result, leaves, round trip",
+                          opts);
 }

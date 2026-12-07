@@ -12,10 +12,10 @@
 * the runner spec.
 *
 *   The section .cpp files that DEFINE these predicates mirror decode_options.hpp:
-*     decode_options_tests_readers.cpp      - I.   get_uint<E> / get_varint / get_length
-*     decode_options_tests_leaves.cpp       - II.  dec_tau<E> leaf families, both orders
+*     decode_options_tests_readers.cpp      - 1.   get_uint<E> / get_varint / get_length
+*     decode_options_tests_leaves.cpp       - 2.   dec_tau<E> leaf families, both orders
 *     decode_options_tests_roundtrip.cpp    - the encode_leaf<E> <-> decode_leaf<E> identity
-*     decode_options_tests_convenience.cpp  - III. decode_leaf<E>(byte_string)
+*     decode_options_tests_convenience.cpp  - 3.   decode_leaf<E>(byte_string)
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
@@ -28,15 +28,18 @@
 #define DJINTERP_BINARY_DECODE_OPTIONS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+// DTest, in the runner's spec-provider face; otherwise the module under
+// test, which pulls in decode.hpp and encode_options.hpp
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's C++ face
 #endif  // DTEST_SPEC_MODE
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/binary/decode_options.hpp"   // module under test (pulls decode.hpp + encode_options.hpp)
+#include "../../../../inc/djinterp/cpp/binary/decode_options.hpp"  // under test
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -139,12 +142,12 @@ enum class DDoEnumI32 : re_std::int32_t
 // Declarations  (grouped by the section of decode_options.hpp they exercise)
 // ===========================================================================
 
-// I.   parameterised byte readers (direct internal coverage)
+// 1.   parameterised byte readers (direct internal coverage)
 bool tests_decode_options_get_uint();
 bool tests_decode_options_get_varint();
 bool tests_decode_options_get_length();
 
-// II.  dec_tau<E> leaf families, both byte orders
+// 2.   dec_tau<E> leaf families, both byte orders
 bool tests_decode_options_leaf_bool();
 bool tests_decode_options_leaf_integrals();
 bool tests_decode_options_leaf_enums();
@@ -158,7 +161,7 @@ bool tests_decode_options_roundtrip_scalars();
 bool tests_decode_options_roundtrip_both_orders();
 bool tests_decode_options_roundtrip_length();
 
-// III. convenience: decode_leaf<E>(byte_string)
+// 3.   convenience: decode_leaf<E>(byte_string)
 bool tests_decode_options_convenience();
 
 // ===========================================================================

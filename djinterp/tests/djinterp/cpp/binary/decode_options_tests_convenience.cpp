@@ -7,8 +7,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
-// djinterp
-#include "decode_options_tests.hpp"
+#include "decode_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

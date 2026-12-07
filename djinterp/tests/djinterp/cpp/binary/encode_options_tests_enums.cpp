@@ -1,14 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][binary]                          encode_options_tests_enums.cpp
 *
+* The encode_options.hpp suite's tests of the serial parameter enums and the
+* default_* constants (section 1).
+*
 *
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_enums.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.30
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// djinterp
-#include "encode_options_tests.hpp"
+#include "encode_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

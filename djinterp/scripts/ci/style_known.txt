@@ -1,8 +1,4 @@
 # djinterp style punch list: file<TAB>code<TAB>count, written by scripts/ci/check_style.py --write-known
-build/cmake/config/testing/djinterp/cpp/binary/decode_options_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/cpp/binary/decode_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/cpp/binary/encode_options_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/cpp/binary/encode_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/cpp/container/ordered_container/ordered_container_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/cpp/container/read_only_container/read_only_container_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/cpp/container/read_write_container/read_write_container_tests_runner.cpp	B	1
@@ -495,14 +491,6 @@ inc/djinterp/config/env/ui/cfg_env_qt.h	H	1
 inc/djinterp/config/env/util/archive/cfg_env_archive.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress_link.h	H	1
-inc/djinterp/cpp/binary/decode.hpp	H	1
-inc/djinterp/cpp/binary/decode.hpp	R	1
-inc/djinterp/cpp/binary/decode_options.hpp	H	1
-inc/djinterp/cpp/binary/decode_options.hpp	R	1
-inc/djinterp/cpp/binary/encode.hpp	H	1
-inc/djinterp/cpp/binary/encode.hpp	R	1
-inc/djinterp/cpp/binary/encode_options.hpp	H	1
-inc/djinterp/cpp/binary/encode_options.hpp	R	1
 inc/djinterp/cpp/container/array/array.hpp	H	1
 inc/djinterp/cpp/container/array/array_concepts.hpp	H	1
 inc/djinterp/cpp/container/array/array_iterator.hpp	H	1
@@ -2129,10 +2117,6 @@ tests/djinterp/c/functional/test_functional_laws.c	B	1
 tests/djinterp/c/functional/test_interp.c	B	1
 tests/djinterp/c/functional/test_sequence.c	B	1
 tests/djinterp/c/functional/test_tier34.c	B	1
-tests/djinterp/cpp/binary/decode_tests_reader.cpp	B	1
-tests/djinterp/cpp/binary/decode_tests_result.cpp	B	1
-tests/djinterp/cpp/binary/encode_options_tests_enums.cpp	B	1
-tests/djinterp/cpp/binary/encode_tests_detection.cpp	B	1
 tests/djinterp/cpp/container/graph/djinterp-graph-tests.cpp	B	1
 tests/djinterp/cpp/container/list/djinterp-list-tests.cpp	B	1
 tests/djinterp/cpp/container/map/djinterp-map-tests.cpp	B	1

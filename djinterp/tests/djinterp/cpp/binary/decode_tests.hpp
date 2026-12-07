@@ -12,11 +12,11 @@
 *
 *   The section .cpp files that DEFINE these predicates mirror decode.hpp's own
 * section structure, with a round-trip section that pairs decode against encode:
-*     decode_tests_reader.cpp        - II.       DByteReader + get_uint_be
-*     decode_tests_result.cpp        - III, IV.  DDecodeResult + member probe
-*     decode_tests_leaves.cpp        - V, VI.    leaf readers + dec_tau families
+*     decode_tests_reader.cpp        - 2.        DByteReader + get_uint_be
+*     decode_tests_result.cpp        - 3, 4.     DDecodeResult + member probe
+*     decode_tests_leaves.cpp        - 5, 6.     leaf readers + dec_tau families
 *     decode_tests_roundtrip.cpp     - the encode <-> decode identity (adds encode.hpp)
-*     decode_tests_decodability.cpp  - VII.      is_leaf_decodable (+ _v)
+*     decode_tests_decodability.cpp  - 7.        is_leaf_decodable (+ _v)
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_tests.hpp
@@ -29,15 +29,17 @@
 #define DJINTERP_BINARY_DECODE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+// DTest, in the runner's spec-provider face; the module under test, otherwise
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's C++ face
 #endif  // DTEST_SPEC_MODE
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/binary/decode.hpp"   // the module under test (bare include; -I inc/djinterp/cpp/binary)
+#include "../../../../inc/djinterp/cpp/binary/decode.hpp"  // under test
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -164,19 +166,19 @@ enum class DDecEnumU16 : re_std::uint16_t
 // Declarations  (grouped by the section of decode.hpp they exercise)
 // ===========================================================================
 
-// II.  DByteReader (construction, observation, consumption) + get_uint_be
+// 2.   DByteReader (construction, observation, consumption) + get_uint_be
 bool tests_decode_reader_construction();
 bool tests_decode_reader_take();
 bool tests_decode_reader_sticky_bad();
 bool tests_decode_get_uint_be();
 
-// III. DDecodeResult + decode_success / decode_failure
-// IV.  member-decode detection (has_member_decode)
+// 3.   DDecodeResult + decode_success / decode_failure
+// 4.   member-decode detection (has_member_decode)
 bool tests_decode_result_type();
 bool tests_decode_success_failure();
 bool tests_decode_has_member_decode();
 
-// V.   fixed-width readers  /  VI. dec_tau leaf families
+// 5.   fixed-width readers  /  6. dec_tau leaf families
 bool tests_decode_bool();
 bool tests_decode_unsigned_integrals();
 bool tests_decode_signed_integrals();
@@ -192,7 +194,7 @@ bool tests_decode_roundtrip_floating();
 bool tests_decode_roundtrip_bool_enum();
 bool tests_decode_roundtrip_member();
 
-// VII. leaf-decodability trait (is_leaf_decodable + _v)
+// 7.   leaf-decodability trait (is_leaf_decodable + _v)
 bool tests_decode_is_leaf_decodable();
 bool tests_decode_is_leaf_decodable_v();
 

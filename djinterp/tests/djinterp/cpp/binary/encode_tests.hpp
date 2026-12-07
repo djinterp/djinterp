@@ -11,11 +11,11 @@
 *
 *   The section .cpp files that DEFINE these predicates mirror encode.hpp's own
 * section structure:
-*     encode_tests_medium.cpp        - I.        the medium (byte / byte_string)
-*     encode_tests_detection.cpp     - II, III.  sink probe + member probe
-*     encode_tests_leaves.cpp        - IV, V.    fixed-width writers + enc_tau
-*     encode_tests_convenience.cpp   - VI.       encode(value) -> B*
-*     encode_tests_encodability.cpp  - VII.      is_leaf_encodable (+ _v)
+*     encode_tests_medium.cpp        - 1.        the medium (byte / byte_string)
+*     encode_tests_detection.cpp     - 2, 3.     sink probe + member probe
+*     encode_tests_leaves.cpp        - 4, 5.     fixed-width writers + enc_tau
+*     encode_tests_convenience.cpp   - 6.        encode(value) -> B*
+*     encode_tests_encodability.cpp  - 7.        is_leaf_encodable (+ _v)
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
@@ -28,15 +28,17 @@
 #define DJINTERP_BINARY_ENCODE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+// DTest, in the runner's spec-provider face; the module under test, otherwise
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's C++ face
 #endif  // DTEST_SPEC_MODE
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/binary/encode.hpp"   // the module under test (bare include; -I inc/djinterp/cpp/binary)
+#include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // under test
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -154,15 +156,15 @@ enum DEncEnumUnscoped : re_std::uint8_t
 // Declarations  (grouped by the section of encode.hpp they exercise)
 // ===========================================================================
 
-// I.   the medium (byte / byte_string / encode_length_type)
+// 1.   the medium (byte / byte_string / encode_length_type)
 bool tests_encode_medium_types();
 
-// II.  byte-sink detection (has_push_back_byte + _v)
-// III. member-encoder detection (has_member_encode_into)
+// 2.   byte-sink detection (has_push_back_byte + _v)
+// 3.   member-encoder detection (has_member_encode_into)
 bool tests_encode_has_push_back_byte();
 bool tests_encode_has_member_encode_into();
 
-// IV.  fixed-width writers  /  V. enc_tau leaf families
+// 4.   fixed-width writers  /  5. enc_tau leaf families
 bool tests_encode_bool();
 bool tests_encode_unsigned_integrals();
 bool tests_encode_signed_integrals();
@@ -172,10 +174,10 @@ bool tests_encode_floating();
 bool tests_encode_member_surface();
 bool tests_encode_writer_accumulation();
 
-// VI.  convenience: encode(value) -> byte_string
+// 6.   convenience: encode(value) -> byte_string
 bool tests_encode_convenience();
 
-// VII. leaf-encodability trait (is_leaf_encodable + _v)
+// 7.   leaf-encodability trait (is_leaf_encodable + _v)
 bool tests_encode_is_leaf_encodable();
 bool tests_encode_is_leaf_encodable_v();
 

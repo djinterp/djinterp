@@ -1,25 +1,31 @@
-/******************************************************************************
-* djinterp [test]                           encode_tests_runner.cpp
+/*******************************************************************************
+* djinterp [cpp][binary]                                 encode_tests_runner.cpp
 *
-*   Entry point for the encode.hpp suite.  Defining DTEST_SPEC_MODE
-* selects the header's spec-provider face (declarations + encode_spec(),
-* no fixtures); this TU contributes main() and the section TUs the bodies.
-* main() only configures options and hands encode_spec() to run_module -
-* all templating lives in test_defaults.hpp.
+* The runner for encode.hpp's suite.
+*   Defining DTEST_SPEC_MODE selects the suite header's spec-provider face (its
+* declarations and encode_spec(), no fixtures); this unit contributes main() and
+* the section units the bodies. main() only configures the options and hands
+* encode_spec() to run_module - all templating lives in test_defaults.hpp.
+*
 *
 * path:      /build/cmake/config/testing/djinterp/cpp/binary/encode_tests_runner.cpp
-* author(s): Samuel 'teer' Neal-Blim
-******************************************************************************/
-
-#define DTEST_SPEC_MODE                    // suite exposes its spec provider, not fixtures
-
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.05
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header's provider face
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "encode_tests.hpp"
+#include "encode_tests.hpp"  // djinterp::testing::encode_spec
 
 
-int main()
+/*
+main
+  The runner: the suite's spec, its report also written as a PDF.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
@@ -28,9 +34,9 @@ int main()
     opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
     opts.set<dt::test_option::output_file>(std::string("encode_tests.pdf"));
 
-    return dt::run_module(
-        tt::encode_spec(),
-        "encode.hpp unit tests",
-        "the fixed big-endian leaf encoder: medium, traits, leaves",
-        opts);
+    return dt::run_module(tt::encode_spec(),
+                          "encode.hpp unit tests",
+                          "the fixed big-endian leaf encoder: "
+                          "medium, traits, leaves",
+                          opts);
 }

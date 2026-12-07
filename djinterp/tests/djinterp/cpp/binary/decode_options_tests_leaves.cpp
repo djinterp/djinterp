@@ -7,9 +7,11 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+#include "decode_options_tests.hpp"  // corresponding header
 // djinterp
-#include "decode_options_tests.hpp"
-#include "../../../../inc/djinterp/cpp/binary/decode.hpp"   // to assert the big-endian path reproduces decode.hpp's dec_tau
+#include "../../../../inc/djinterp/cpp/binary/decode.hpp"  // dec_tau, which the
+                                                           // big-endian path
+                                                           // reproduces
 
 
 NS_DJINTERP

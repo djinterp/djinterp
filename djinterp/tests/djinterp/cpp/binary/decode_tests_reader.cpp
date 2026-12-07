@@ -1,14 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][binary]                                 decode_tests_reader.cpp
 *
+* The decode.hpp suite's tests of DByteReader and of get_uint_be, the reader
+* and the big-endian field reader (the header's sections 2 and 5).
+*
 *
 * path:      /tests/djinterp/cpp/binary/decode_tests_reader.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// djinterp
-#include "decode_tests.hpp"
+#include "decode_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP

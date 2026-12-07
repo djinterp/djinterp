@@ -13,10 +13,10 @@
 * the runner spec.
 *
 *   The section .cpp files that DEFINE these predicates mirror encode_options.hpp:
-*     encode_options_tests_enums.cpp        - I.   serial parameter enums + defaults
-*     encode_options_tests_writers.cpp      - II.  put_uint<E> / put_varint / put_length
-*     encode_options_tests_leaves.cpp       - III. enc_tau<E> leaf families, both orders
-*     encode_options_tests_convenience.cpp  - IV.  encode_leaf<E> total map
+*     encode_options_tests_enums.cpp        - 1.   serial parameter enums + defaults
+*     encode_options_tests_writers.cpp      - 2.   put_uint<E> / put_varint / put_length
+*     encode_options_tests_leaves.cpp       - 3.   enc_tau<E> leaf families, both orders
+*     encode_options_tests_convenience.cpp  - 4.   encode_leaf<E> total map
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
@@ -29,15 +29,18 @@
 #define DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+// DTest, in the runner's spec-provider face; otherwise the module under
+// test, which pulls in encode.hpp
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DTest's C++ face
 #endif  // DTEST_SPEC_MODE
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/binary/encode_options.hpp"   // the module under test (also pulls encode.hpp)
+#include "../../../../inc/djinterp/cpp/binary/encode_options.hpp"  // under test
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -124,16 +127,16 @@ enum class DEoEnumI32 : re_std::int32_t
 // Declarations  (grouped by the section of encode_options.hpp they exercise)
 // ===========================================================================
 
-// I.   serial parameter enums + default_* constants
+// 1.   serial parameter enums + default_* constants
 bool tests_encode_options_enums();
 bool tests_encode_options_defaults();
 
-// II.  parameterised byte writers (direct internal coverage)
+// 2.   parameterised byte writers (direct internal coverage)
 bool tests_encode_options_put_uint();
 bool tests_encode_options_put_varint();
 bool tests_encode_options_put_length();
 
-// III. enc_tau<E> leaf families, both byte orders
+// 3.   enc_tau<E> leaf families, both byte orders
 bool tests_encode_options_leaf_bool();
 bool tests_encode_options_leaf_integrals();
 bool tests_encode_options_leaf_enums();
@@ -141,7 +144,7 @@ bool tests_encode_options_leaf_floating();
 bool tests_encode_options_leaf_member();
 bool tests_encode_options_big_matches_encode();
 
-// IV.  convenience: encode_leaf<E> total map
+// 4.   convenience: encode_leaf<E> total map
 bool tests_encode_options_convenience();
 
 // ===========================================================================

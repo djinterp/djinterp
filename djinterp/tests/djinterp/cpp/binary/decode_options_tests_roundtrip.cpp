@@ -7,9 +7,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+#include "decode_options_tests.hpp"  // corresponding header
 // djinterp
-#include "decode_options_tests.hpp"
-#include "../../../../inc/djinterp/cpp/binary/encode_options.hpp"   // the parameterised write side
+#include "../../../../inc/djinterp/cpp/binary/encode_options.hpp"  // write side
 
 
 NS_DJINTERP

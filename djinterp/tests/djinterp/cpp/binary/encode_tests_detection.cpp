@@ -1,14 +1,16 @@
 /*******************************************************************************
 * djinterp [cpp][binary]                              encode_tests_detection.cpp
 *
+* The encode.hpp suite's tests of the byte-sink probe and the member-encoder
+* probe (sections 2 and 3).
+*
 *
 * path:      /tests/djinterp/cpp/binary/encode_tests_detection.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// djinterp
-#include "encode_tests.hpp"
+#include "encode_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
