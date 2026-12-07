@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DSTDLIB_H 1
 
 // std
-#include <stddef.h>      // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "./djinterp.h"  // framework root
 
@@ -86,12 +86,14 @@ D_EXTERN_C_BEGIN
  *         set and does not; ENOENT when it is not set; EINVAL for a name
  *         refused, or a NULL `_buffer` with a `_size` that is not 0.
  */
-int d_getenv_copy(
+int
+d_getenv_copy(
     const char* _name,
     char*       _buffer,
     size_t      _size,
     size_t*     _length
 );
+
 /**
  * @brief Copies a variable's value into storage the caller frees (_dupenv_s
  *        equivalent).
@@ -103,7 +105,8 @@ int d_getenv_copy(
  *         refused or a NULL `_value`.
  * @post   on 0 the caller owns `*_value` and releases it with free().
  */
-int d_getenv_dup(
+int
+d_getenv_dup(
     const char* _name,
     char**      _value
 );
@@ -120,17 +123,20 @@ int d_getenv_dup(
  * @param[in] _value  its value, which is copied.
  * @return 0, or EINVAL for a name refused or a NULL `_value`, or ENOMEM.
  */
-int d_setenv(
+int
+d_setenv(
     const char* _name,
     const char* _value
 );
+
 /**
  * @brief Removes a variable (unsetenv equivalent).
  *
  * @param[in] _name  the variable's name.
  * @return 0, whether it was set or not; EINVAL for a name refused; ENOMEM.
  */
-int d_unsetenv(
+int
+d_unsetenv(
     const char* _name
 );
 

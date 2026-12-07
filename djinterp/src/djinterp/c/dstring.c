@@ -13,13 +13,13 @@
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dstring.h"  // corresponding header
 // std
-#include <errno.h>                              // EINVAL, ERANGE
-#include <stdarg.h>                             // va_list, va_start, va_copy
-#include <stdbool.h>                            // bool
-#include <stddef.h>                             // size_t, NULL
-#include <stdio.h>                              // vsnprintf
-#include <stdlib.h>                             // malloc, realloc, free
-#include <string.h>                             // strlen, strstr, memmove, ...
+#include <errno.h>    // EINVAL, ERANGE
+#include <stdarg.h>   // va_list, va_start, va_copy
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t, NULL
+#include <stdio.h>    // vsnprintf
+#include <stdlib.h>   // malloc, realloc, free
+#include <string.h>   // strlen, strstr, memmove, ...
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"        // framework root
 #include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul: growth
@@ -43,8 +43,8 @@ SIZE_MAX / 2 is tried as it is rather than doubled past SIZE_MAX, where the
 loop once wrapped to 0 and never ended. The old buffer is freed only after the
 new one is filled.
 */
-D_STATIC
-bool d_string_internal_grow(
+D_STATIC bool
+d_string_internal_grow(
     struct dj_string* _string,
     size_t            _required
 )
@@ -71,7 +71,9 @@ bool d_string_internal_grow(
     while (new_capacity < _required)
     {
         // a capacity that cannot double takes the request exactly
-        if (d_ckd_mul(&new_capacity, new_capacity, 2))
+        if (d_ckd_mul(&new_capacity,
+                      new_capacity,
+                      2))
         {
             new_capacity = _required;
         }
@@ -126,8 +128,8 @@ bool d_string_internal_grow(
  * with memmove(), since they may overlap the gap; those in the tail are
  * copied from where the shift put them, which the gap does not reach.
  */
-D_STATIC
-bool d_string_internal_splice(
+D_STATIC bool
+d_string_internal_splice(
     struct dj_string* _string,
     size_t            _pos,
     size_t            _count,
@@ -203,7 +205,8 @@ bool d_string_internal_splice(
 d_string_new
   Delegates to d_string_new_with_capacity() with a default capacity of 16.
 */
-struct dj_string* d_string_new(void)
+struct dj_string*
+d_string_new(void)
 {
     return d_string_new_with_capacity(16);
 }
@@ -214,7 +217,8 @@ d_string_new_with_capacity
 leaks nothing; the terminator is written at index 0 so the empty string is
 valid at once.
 */
-struct dj_string* d_string_new_with_capacity(
+struct dj_string*
+d_string_new_with_capacity(
     size_t _capacity
 )
 {
@@ -254,7 +258,8 @@ d_string_new_from_cstr
   Measures `_cstr` once and copies the terminator along with the text, so the
 buffer is filled exactly to its capacity.
 */
-struct dj_string* d_string_new_from_cstr(
+struct dj_string*
+d_string_new_from_cstr(
     const char* _cstr
 )
 {
@@ -287,7 +292,8 @@ d_string_new_from_cstr_n
   d_strnlen() bounds the scan at `_length`, so `_cstr` need not be terminated
 within that range; the terminator is written explicitly after the copy.
 */
-struct dj_string* d_string_new_from_cstr_n(
+struct dj_string*
+d_string_new_from_cstr_n(
     const char* _cstr,
     size_t      _length
 )
@@ -323,7 +329,8 @@ d_string_new_from_buffer
   Copies exactly `_length` bytes, embedded NULs included, and terminates the
 copy itself because the source need not be terminated.
 */
-struct dj_string* d_string_new_from_buffer(
+struct dj_string*
+d_string_new_from_buffer(
     const char* _buffer,
     size_t      _length
 )
@@ -357,7 +364,8 @@ d_string_new_copy
 NULs survive and the copy's capacity fits its content rather than the source's
 capacity.
 */
-struct dj_string* d_string_new_copy(
+struct dj_string*
+d_string_new_copy(
     const struct dj_string* _other
 )
 {
@@ -371,7 +379,8 @@ struct dj_string* d_string_new_copy(
 d_string_new_fill
   Fills with d_memset() and writes the terminator separately.
 */
-struct dj_string* d_string_new_fill(
+struct dj_string*
+d_string_new_fill(
     size_t _length,
     char   _fill_char
 )
@@ -399,7 +408,8 @@ d_string_new_formatted
 of the arguments writes it into a buffer of exactly that size. Every early
 return ends both lists.
 */
-struct dj_string* d_string_new_formatted(
+struct dj_string*
+d_string_new_formatted(
     const char* _format,
     ...
 )
@@ -457,7 +467,8 @@ struct dj_string* d_string_new_formatted(
 d_string_reserve
   Delegates to d_string_internal_grow(), which never shrinks.
 */
-bool d_string_reserve(
+bool
+d_string_reserve(
     struct dj_string* _string,
     size_t            _capacity
 )
@@ -473,7 +484,8 @@ d_string_shrink_to_fit
   Copies into a fresh buffer rather than calling realloc(), so an allocation
 failure leaves the original buffer in place.
 */
-bool d_string_shrink_to_fit(
+bool
+d_string_shrink_to_fit(
     struct dj_string* _string
 )
 {
@@ -513,7 +525,8 @@ bool d_string_shrink_to_fit(
 d_string_capacity
   Reads the field directly.
 */
-size_t d_string_capacity(
+size_t
+d_string_capacity(
     const struct dj_string* _string
 )
 {
@@ -528,7 +541,8 @@ d_string_resize
 leaves the string unchanged; the terminator is rewritten at the new size in
 every case, which is what truncates when shrinking.
 */
-bool d_string_resize(
+bool
+d_string_resize(
     struct dj_string* _string,
     size_t            _new_size
 )
@@ -560,7 +574,8 @@ bool d_string_resize(
 d_string_length
   Reads the size field directly.
 */
-size_t d_string_length(
+size_t
+d_string_length(
     const struct dj_string* _string
 )
 {
@@ -573,7 +588,8 @@ size_t d_string_length(
 d_string_size
   Delegates to d_string_length().
 */
-size_t d_string_size(
+size_t
+d_string_size(
     const struct dj_string* _string
 )
 {
@@ -584,7 +600,8 @@ size_t d_string_size(
 d_string_cstr
   Returns the internal buffer; no copy is made.
 */
-const char* d_string_cstr(
+const char*
+d_string_cstr(
     const struct dj_string* _string
 )
 {
@@ -597,7 +614,8 @@ const char* d_string_cstr(
 d_string_data
   Returns the internal buffer; no copy is made.
 */
-char* d_string_data(
+char*
+d_string_data(
     struct dj_string* _string
 )
 {
@@ -610,7 +628,8 @@ char* d_string_data(
 d_string_is_empty
   Treats NULL as empty, so callers can test an optional string in one call.
 */
-bool d_string_is_empty(
+bool
+d_string_is_empty(
     const struct dj_string* _string
 )
 {
@@ -623,7 +642,8 @@ d_string_char_at
   d_index_convert_safe() both validates the index and resolves a negative one,
 so `pos` is only read after the conversion has succeeded.
 */
-char d_string_char_at(
+char
+d_string_char_at(
     const struct dj_string* _string,
     dj_index                _index
 )
@@ -643,7 +663,8 @@ d_string_set_char
   d_index_convert_safe() accepts only indices below the size, so the
 terminator can never be overwritten.
 */
-bool d_string_set_char(
+bool
+d_string_set_char(
     struct dj_string* _string,
     dj_index          _index,
     char              _c
@@ -669,7 +690,8 @@ d_string_front
   d_string_is_empty() covers both NULL and empty, so index 0 is only read when
 it holds a character.
 */
-char d_string_front(
+char
+d_string_front(
     const struct dj_string* _string
 )
 {
@@ -683,7 +705,8 @@ d_string_back
   d_string_is_empty() covers both NULL and empty, so `size - 1` cannot
 underflow.
 */
-char d_string_back(
+char
+d_string_back(
     const struct dj_string* _string
 )
 {
@@ -698,7 +721,8 @@ d_string_copy_s
   Grows the destination before touching its text, so a failed copy leaves it
 unchanged; the terminator is copied along with the text.
 */
-int d_string_copy_s(
+int
+d_string_copy_s(
     struct dj_string*       _destination,
     const struct dj_string* _source
 )
@@ -726,7 +750,8 @@ int d_string_copy_s(
 d_string_copy_cstr_s
   Measures the source once, grows, then copies text and terminator together.
 */
-int d_string_copy_cstr_s(
+int
+d_string_copy_cstr_s(
     struct dj_string* _destination,
     const char*       _source
 )
@@ -759,7 +784,8 @@ d_string_ncopy_s
   Clamps `_count` to the source's size before growing, and terminates
 explicitly because the copied range may stop short of the source's terminator.
 */
-int d_string_ncopy_s(
+int
+d_string_ncopy_s(
     struct dj_string*       _destination,
     const struct dj_string* _source,
     size_t                  _count
@@ -793,7 +819,8 @@ d_string_ncopy_cstr_s
   d_strnlen() clamps the length without scanning past `_count` bytes; the
 terminator is written explicitly.
 */
-int d_string_ncopy_cstr_s(
+int
+d_string_ncopy_cstr_s(
     struct dj_string* _destination,
     const char*       _source,
     size_t            _count
@@ -829,7 +856,8 @@ d_string_to_buffer_s
 destination that is too small is cleared to an empty string, so a caller that
 ignores ERANGE still holds a terminated buffer.
 */
-int d_string_to_buffer_s(
+int
+d_string_to_buffer_s(
     char* restrict          _destination,
     size_t                  _destination_size,
     const struct dj_string* _source
@@ -867,7 +895,8 @@ d_string_cat_s
 d_memcpy(). That copy is why the parameters are restrict: appending a string
 to itself would overlap by the terminator.
 */
-int d_string_cat_s(
+int
+d_string_cat_s(
     struct dj_string* restrict       _destination,
     const struct dj_string* restrict _source
 )
@@ -898,7 +927,8 @@ int d_string_cat_s(
 d_string_cat_cstr_s
   Measures the source once, grows, then copies text and terminator together.
 */
-int d_string_cat_cstr_s(
+int
+d_string_cat_cstr_s(
     struct dj_string* restrict _destination,
     const char* restrict       _source
 )
@@ -931,7 +961,8 @@ d_string_ncat_s
   Clamps `_count` to the source's size, grows, copies, and terminates
 explicitly because the copied range may end before the source's terminator.
 */
-int d_string_ncat_s(
+int
+d_string_ncat_s(
     struct dj_string* restrict       _destination,
     const struct dj_string* restrict _source,
     size_t                           _count
@@ -968,7 +999,8 @@ d_string_ncat_cstr_s
   d_strnlen() clamps the length without scanning past `_count` bytes; the
 terminator is written explicitly after the copy.
 */
-int d_string_ncat_cstr_s(
+int
+d_string_ncat_cstr_s(
     struct dj_string* restrict _destination,
     const char* restrict       _source,
     size_t                     _count
@@ -1004,7 +1036,8 @@ int d_string_ncat_cstr_s(
 d_string_dup
   Delegates to d_string_new_copy().
 */
-struct dj_string* d_string_dup(
+struct dj_string*
+d_string_dup(
     const struct dj_string* _string
 )
 {
@@ -1015,7 +1048,8 @@ struct dj_string* d_string_dup(
 d_string_ndup
   Clamps `_n` to the size and delegates to d_string_new_from_buffer().
 */
-struct dj_string* d_string_ndup(
+struct dj_string*
+d_string_ndup(
     const struct dj_string* _string,
     size_t                  _n
 )
@@ -1033,7 +1067,8 @@ d_string_substr
   Resolves `_start` with d_index_convert_safe(), clamps the length to the
 characters that remain, and delegates to d_string_new_from_buffer().
 */
-struct dj_string* d_string_substr(
+struct dj_string*
+d_string_substr(
     const struct dj_string* _string,
     dj_index                _start,
     size_t                  _length
@@ -1068,7 +1103,8 @@ d_string_compare
   Settles the NULL cases first, then defers to d_strcmp_n(), which compares
 lengths as well as content, so embedded NULs take part.
 */
-int d_string_compare(
+int
+d_string_compare(
     const struct dj_string* _s1,
     const struct dj_string* _s2
 )
@@ -1100,7 +1136,8 @@ d_string_compare_cstr
   Settles the NULL cases first, measures the C string, and defers to
 d_strcmp_n().
 */
-int d_string_compare_cstr(
+int
+d_string_compare_cstr(
     const struct dj_string* _s1,
     const char*             _s2
 )
@@ -1132,7 +1169,8 @@ d_string_ncmp
   Clamps each side to `_n`, compares the common prefix with memcmp(), and
 breaks a tie on length, so embedded NULs take part.
 */
-int d_string_ncmp(
+int
+d_string_ncmp(
     const struct dj_string* _s1,
     const struct dj_string* _s2,
     size_t                  _n
@@ -1194,7 +1232,8 @@ d_string_ncmp_cstr
   Settles the NULL cases, then defers to strncmp(), which stops at the first
 NUL.
 */
-int d_string_ncmp_cstr(
+int
+d_string_ncmp_cstr(
     const struct dj_string* _s1,
     const char*             _s2,
     size_t                  _n
@@ -1230,7 +1269,8 @@ int d_string_ncmp_cstr(
 d_string_casecmp
   Settles the NULL cases, then defers to d_strcasecmp().
 */
-int d_string_casecmp(
+int
+d_string_casecmp(
     const struct dj_string* _s1,
     const struct dj_string* _s2
 )
@@ -1259,7 +1299,8 @@ int d_string_casecmp(
 d_string_casecmp_cstr
   Settles the NULL cases, then defers to d_strcasecmp().
 */
-int d_string_casecmp_cstr(
+int
+d_string_casecmp_cstr(
     const struct dj_string* _s1,
     const char*             _s2
 )
@@ -1288,7 +1329,8 @@ int d_string_casecmp_cstr(
 d_string_ncasecmp
   Settles the NULL cases, then defers to d_strncasecmp().
 */
-int d_string_ncasecmp(
+int
+d_string_ncasecmp(
     const struct dj_string* _s1,
     const struct dj_string* _s2,
     size_t                  _n
@@ -1324,7 +1366,8 @@ int d_string_ncasecmp(
 d_string_ncasecmp_cstr
   Settles the NULL cases, then defers to d_strncasecmp().
 */
-int d_string_ncasecmp_cstr(
+int
+d_string_ncasecmp_cstr(
     const struct dj_string* _s1,
     const char*             _s2,
     size_t                  _n
@@ -1360,7 +1403,8 @@ int d_string_ncasecmp_cstr(
 d_string_equals
   Delegates to d_string_compare().
 */
-bool d_string_equals(
+bool
+d_string_equals(
     const struct dj_string* _s1,
     const struct dj_string* _s2
 )
@@ -1373,7 +1417,8 @@ bool d_string_equals(
 d_string_equals_cstr
   Delegates to d_string_compare_cstr().
 */
-bool d_string_equals_cstr(
+bool
+d_string_equals_cstr(
     const struct dj_string* _s1,
     const char*             _s2
 )
@@ -1386,7 +1431,8 @@ bool d_string_equals_cstr(
 d_string_equals_ignore_case
   Delegates to d_string_casecmp().
 */
-bool d_string_equals_ignore_case(
+bool
+d_string_equals_ignore_case(
     const struct dj_string* _s1,
     const struct dj_string* _s2
 )
@@ -1399,7 +1445,8 @@ bool d_string_equals_ignore_case(
 d_string_equals_cstr_ignore_case
   Delegates to d_string_casecmp_cstr().
 */
-bool d_string_equals_cstr_ignore_case(
+bool
+d_string_equals_cstr_ignore_case(
     const struct dj_string* _s1,
     const char*             _s2
 )
@@ -1414,7 +1461,8 @@ d_string_find_char
   Searches with strchr() and converts the hit to an index. Searching for '\0'
 therefore finds the terminator rather than failing.
 */
-dj_index d_string_find_char(
+dj_index
+d_string_find_char(
     const struct dj_string* _string,
     char                    _c
 )
@@ -1439,7 +1487,8 @@ d_string_find_char_from
 strchr(); the index is measured from the start of the string, not from
 `_start`.
 */
-dj_index d_string_find_char_from(
+dj_index
+d_string_find_char_from(
     const struct dj_string* _string,
     char                    _c,
     dj_index                _start
@@ -1468,7 +1517,8 @@ dj_index d_string_find_char_from(
 d_string_rfind_char
   Searches with strrchr() and converts the hit to an index.
 */
-dj_index d_string_rfind_char(
+dj_index
+d_string_rfind_char(
     const struct dj_string* _string,
     char                    _c
 )
@@ -1491,7 +1541,8 @@ dj_index d_string_rfind_char(
 d_string_chr
   Wraps strchr().
 */
-char* d_string_chr(
+char*
+d_string_chr(
     const struct dj_string* _string,
     int                     _c
 )
@@ -1507,7 +1558,8 @@ char* d_string_chr(
 d_string_rchr
   Wraps strrchr().
 */
-char* d_string_rchr(
+char*
+d_string_rchr(
     const struct dj_string* _string,
     int                     _c
 )
@@ -1523,7 +1575,8 @@ char* d_string_rchr(
 d_string_chrnul
   Wraps d_strchrnul().
 */
-char* d_string_chrnul(
+char*
+d_string_chrnul(
     const struct dj_string* _string,
     int                     _c
 )
@@ -1541,7 +1594,8 @@ d_string_find
   An empty needle matches at index 0 without searching; otherwise strstr()
 does the work, so matching stops at the first NUL of either string.
 */
-dj_index d_string_find(
+dj_index
+d_string_find(
     const struct dj_string* _haystack,
     const struct dj_string* _needle
 )
@@ -1573,7 +1627,8 @@ d_string_find_cstr
   An empty needle matches at index 0 without searching; otherwise strstr()
 does the work.
 */
-dj_index d_string_find_cstr(
+dj_index
+d_string_find_cstr(
     const struct dj_string* _haystack,
     const char*             _needle
 )
@@ -1605,7 +1660,8 @@ d_string_find_from
   Resolves `_start` with d_index_convert_safe() and searches from there with
 strstr(); the index is measured from the start of the string.
 */
-dj_index d_string_find_from(
+dj_index
+d_string_find_from(
     const struct dj_string* _haystack,
     const struct dj_string* _needle,
     dj_index                _start
@@ -1642,7 +1698,8 @@ d_string_find_cstr_from
   Resolves `_start` with d_index_convert_safe() and searches from there with
 strstr(); the index is measured from the start of the string.
 */
-dj_index d_string_find_cstr_from(
+dj_index
+d_string_find_cstr_from(
     const struct dj_string* _haystack,
     const char*             _needle,
     dj_index                _start
@@ -1680,7 +1737,8 @@ d_string_rfind
 overlapping occurrences are found. An empty needle short-circuits to the
 length.
 */
-dj_index d_string_rfind(
+dj_index
+d_string_rfind(
     const struct dj_string* _haystack,
     const struct dj_string* _needle
 )
@@ -1721,7 +1779,8 @@ d_string_rfind_cstr
 overlapping occurrences are found. An empty needle short-circuits to the
 length.
 */
-dj_index d_string_rfind_cstr(
+dj_index
+d_string_rfind_cstr(
     const struct dj_string* _haystack,
     const char*             _needle
 )
@@ -1755,7 +1814,8 @@ dj_index d_string_rfind_cstr(
 d_string_str
   Wraps strstr().
 */
-char* d_string_str(
+char*
+d_string_str(
     const struct dj_string* _haystack,
     const char*             _needle
 )
@@ -1772,7 +1832,8 @@ char* d_string_str(
 d_string_casefind
   Wraps d_strcasestr() and converts the hit to an index.
 */
-dj_index d_string_casefind(
+dj_index
+d_string_casefind(
     const struct dj_string* _haystack,
     const struct dj_string* _needle
 )
@@ -1798,7 +1859,8 @@ dj_index d_string_casefind(
 d_string_casefind_cstr
   Wraps d_strcasestr() and converts the hit to an index.
 */
-dj_index d_string_casefind_cstr(
+dj_index
+d_string_casefind_cstr(
     const struct dj_string* _haystack,
     const char*             _needle
 )
@@ -1824,7 +1886,8 @@ dj_index d_string_casefind_cstr(
 d_string_casestr
   Wraps d_strcasestr().
 */
-char* d_string_casestr(
+char*
+d_string_casestr(
     const struct dj_string* _haystack,
     const char*             _needle
 )
@@ -1841,7 +1904,8 @@ char* d_string_casestr(
 d_string_contains
   Delegates to d_string_find().
 */
-bool d_string_contains(
+bool
+d_string_contains(
     const struct dj_string* _string,
     const struct dj_string* _substr
 )
@@ -1854,7 +1918,8 @@ bool d_string_contains(
 d_string_contains_cstr
   Delegates to d_string_find_cstr().
 */
-bool d_string_contains_cstr(
+bool
+d_string_contains_cstr(
     const struct dj_string* _string,
     const char*             _substr
 )
@@ -1867,7 +1932,8 @@ bool d_string_contains_cstr(
 d_string_contains_char
   Delegates to d_string_find_char().
 */
-bool d_string_contains_char(
+bool
+d_string_contains_char(
     const struct dj_string* _string,
     char                    _c
 )
@@ -1881,7 +1947,8 @@ d_string_starts_with
   Checks the prefix fits before comparing, then compares with memcmp() over
 the prefix's full size, so embedded NULs take part.
 */
-bool d_string_starts_with(
+bool
+d_string_starts_with(
     const struct dj_string* _string,
     const struct dj_string* _prefix
 )
@@ -1900,7 +1967,8 @@ d_string_starts_with_cstr
   Measures the prefix, rejects one longer than the string, and compares with
 memcmp().
 */
-bool d_string_starts_with_cstr(
+bool
+d_string_starts_with_cstr(
     const struct dj_string* _string,
     const char*             _prefix
 )
@@ -1928,7 +1996,8 @@ d_string_ends_with
   Rejects a suffix longer than the string first, which keeps the offset from
 underflowing, then compares the tail with memcmp().
 */
-bool d_string_ends_with(
+bool
+d_string_ends_with(
     const struct dj_string* _string,
     const struct dj_string* _suffix
 )
@@ -1956,7 +2025,8 @@ d_string_ends_with_cstr
   Measures the suffix and rejects one longer than the string, which keeps the
 offset from underflowing, then compares the tail with memcmp().
 */
-bool d_string_ends_with_cstr(
+bool
+d_string_ends_with_cstr(
     const struct dj_string* _string,
     const char*             _suffix
 )
@@ -1985,7 +2055,8 @@ bool d_string_ends_with_cstr(
 d_string_spn
   Wraps strspn().
 */
-size_t d_string_spn(
+size_t
+d_string_spn(
     const struct dj_string* _string,
     const char*             _accept
 )
@@ -2001,7 +2072,8 @@ size_t d_string_spn(
 d_string_cspn
   Wraps strcspn().
 */
-size_t d_string_cspn(
+size_t
+d_string_cspn(
     const struct dj_string* _string,
     const char*             _reject
 )
@@ -2020,7 +2092,8 @@ size_t d_string_cspn(
 d_string_pbrk
   Wraps strpbrk().
 */
-char* d_string_pbrk(
+char*
+d_string_pbrk(
     const struct dj_string* _string,
     const char*             _accept
 )
@@ -2040,7 +2113,8 @@ char* d_string_pbrk(
 d_string_assign
   Delegates to d_string_copy_s() and folds its error code into a bool.
 */
-bool d_string_assign(
+bool
+d_string_assign(
     struct dj_string*       _string,
     const struct dj_string* _other
 )
@@ -2065,7 +2139,8 @@ bool d_string_assign(
 d_string_assign_cstr
   Delegates to d_string_copy_cstr_s() and folds its error code into a bool.
 */
-bool d_string_assign_cstr(
+bool
+d_string_assign_cstr(
     struct dj_string* _string,
     const char*       _cstr
 )
@@ -2086,7 +2161,8 @@ d_string_assign_buffer
 string unchanged; the terminator is written explicitly because `_buffer` need
 not have one.
 */
-bool d_string_assign_buffer(
+bool
+d_string_assign_buffer(
     struct dj_string* _string,
     const char*       _buffer,
     size_t            _length
@@ -2117,7 +2193,8 @@ bool d_string_assign_buffer(
 d_string_assign_char
   Grows first, fills with d_memset(), and writes the terminator separately.
 */
-bool d_string_assign_char(
+bool
+d_string_assign_char(
     struct dj_string* _string,
     size_t            _count,
     char              _c
@@ -2148,7 +2225,8 @@ bool d_string_assign_char(
 d_string_append
   Delegates to d_string_cat_s() and folds its error code into a bool.
 */
-bool d_string_append(
+bool
+d_string_append(
     struct dj_string*       _string,
     const struct dj_string* _other
 )
@@ -2189,7 +2267,8 @@ bool d_string_append(
 d_string_append_cstr
   Delegates to d_string_cat_cstr_s() and folds its error code into a bool.
 */
-bool d_string_append_cstr(
+bool
+d_string_append_cstr(
     struct dj_string* _string,
     const char*       _cstr
 )
@@ -2209,7 +2288,8 @@ d_string_append_buffer
   Grows first, copies exactly `_length` bytes, and terminates explicitly
 because `_buffer` need not have a terminator.
 */
-bool d_string_append_buffer(
+bool
+d_string_append_buffer(
     struct dj_string* _string,
     const char*       _buffer,
     size_t            _length
@@ -2242,7 +2322,8 @@ bool d_string_append_buffer(
 d_string_append_char
   Grows for the character and the terminator, then writes both.
 */
-bool d_string_append_char(
+bool
+d_string_append_char(
     struct dj_string* _string,
     char              _c
 )
@@ -2273,7 +2354,8 @@ d_string_append_formatted
 of the arguments writes it straight after the existing text, terminator
 included. Every early return ends both lists.
 */
-bool d_string_append_formatted(
+bool
+d_string_append_formatted(
     struct dj_string* _string,
     const char*       _format,
     ...
@@ -2333,7 +2415,8 @@ d_string_prepend
   A splice of nothing at index 0: d_string_internal_splice() takes the string
 itself, as append and insert do (decision 121).
 */
-bool d_string_prepend(
+bool
+d_string_prepend(
     struct dj_string*       _string,
     const struct dj_string* _other
 )
@@ -2356,7 +2439,8 @@ d_string_prepend_cstr
   Grows, shifts the existing text and terminator right with memmove(), then
 copies the C string into the gap.
 */
-bool d_string_prepend_cstr(
+bool
+d_string_prepend_cstr(
     struct dj_string* _string,
     const char*       _cstr
 )
@@ -2392,7 +2476,8 @@ d_string_prepend_char
   Grows, shifts the existing text and terminator right by one, then writes the
 character at index 0.
 */
-bool d_string_prepend_char(
+bool
+d_string_prepend_char(
     struct dj_string* _string,
     char              _c
 )
@@ -2427,7 +2512,8 @@ d_index_convert_safe() would reject it. Otherwise the tail from the insertion
 point, terminator included, is shifted with memmove() and the new text copied
 into the gap.
 */
-bool d_string_insert(
+bool
+d_string_insert(
     struct dj_string*       _string,
     dj_index                _index,
     const struct dj_string* _other
@@ -2501,7 +2587,8 @@ d_index_convert_safe() would reject it. Otherwise the tail from the insertion
 point, terminator included, is shifted with memmove() and the C string copied
 into the gap.
 */
-bool d_string_insert_cstr(
+bool
+d_string_insert_cstr(
     struct dj_string* _string,
     dj_index          _index,
     const char*       _cstr
@@ -2557,7 +2644,8 @@ d_index_convert_safe() would reject it. Otherwise the tail from the insertion
 point, terminator included, is shifted right by one before the character is
 written.
 */
-bool d_string_insert_char(
+bool
+d_string_insert_char(
     struct dj_string* _string,
     dj_index          _index,
     char              _c
@@ -2608,7 +2696,8 @@ d_string_erase
   Clamps the count to the characters that remain, then closes the gap with a
 memmove() that carries the terminator along.
 */
-bool d_string_erase(
+bool
+d_string_erase(
     struct dj_string* _string,
     dj_index          _index,
     size_t            _count
@@ -2651,7 +2740,8 @@ bool d_string_erase(
 d_string_erase_char
   Delegates to d_string_erase() with a count of 1.
 */
-bool d_string_erase_char(
+bool
+d_string_erase_char(
     struct dj_string* _string,
     dj_index          _index
 )
@@ -2666,7 +2756,8 @@ d_string_clear
   Keeps the buffer and writes the terminator at index 0; a string whose buffer
 was freed by d_string_free_contents() only has its size reset.
 */
-void d_string_clear(
+void
+d_string_clear(
     struct dj_string* _string
 )
 {
@@ -2691,7 +2782,8 @@ d_string_replace
   Clamps the count and leaves the rest to d_string_internal_splice(), which
 takes the string itself as its own replacement (decision 121).
 */
-bool d_string_replace(
+bool
+d_string_replace(
     struct dj_string*       _string,
     dj_index                _index,
     size_t                  _count,
@@ -2733,7 +2825,8 @@ d_string_replace_cstr
   Clamps the count and leaves the rest to d_string_internal_splice(), which
 takes a replacement inside the string's own text (decision 121).
 */
-bool d_string_replace_cstr(
+bool
+d_string_replace_cstr(
     struct dj_string* _string,
     dj_index          _index,
     size_t            _count,
@@ -2775,7 +2868,8 @@ d_string_replace_all
   Rejects an empty `_old` here, then delegates to d_string_replace_all_cstr()
 with the two texts.
 */
-bool d_string_replace_all(
+bool
+d_string_replace_all(
     struct dj_string*       _string,
     const struct dj_string* _old,
     const struct dj_string* _new
@@ -2802,7 +2896,8 @@ The temporary's buffer is then adopted and only its struct freed, so the
 result is never copied a second time. Matches are found left to right and do
 not overlap.
 */
-bool d_string_replace_all_cstr(
+bool
+d_string_replace_all_cstr(
     struct dj_string* _string,
     const char*       _old,
     const char*       _new
@@ -2911,7 +3006,8 @@ bool d_string_replace_all_cstr(
 d_string_replace_char
   Walks the text once, rewriting matches in place; the size never changes.
 */
-bool d_string_replace_char(
+bool
+d_string_replace_char(
     struct dj_string* _string,
     char              _old_char,
     char              _new_char
@@ -2938,7 +3034,8 @@ bool d_string_replace_char(
 d_string_to_lower
   Delegates to d_strlwr() on the buffer in place.
 */
-bool d_string_to_lower(
+bool
+d_string_to_lower(
     struct dj_string* _string
 )
 {
@@ -2957,7 +3054,8 @@ bool d_string_to_lower(
 d_string_to_upper
   Delegates to d_strupr() on the buffer in place.
 */
-bool d_string_to_upper(
+bool
+d_string_to_upper(
     struct dj_string* _string
 )
 {
@@ -2977,7 +3075,8 @@ d_string_lower
   Copies with d_string_new_copy() and converts the copy with
 d_string_to_lower().
 */
-struct dj_string* d_string_lower(
+struct dj_string*
+d_string_lower(
     const struct dj_string* _string
 )
 {
@@ -3003,7 +3102,8 @@ d_string_upper
   Copies with d_string_new_copy() and converts the copy with
 d_string_to_upper().
 */
-struct dj_string* d_string_upper(
+struct dj_string*
+d_string_upper(
     const struct dj_string* _string
 )
 {
@@ -3029,7 +3129,8 @@ struct dj_string* d_string_upper(
 d_string_reverse
   Delegates to d_strrev() on the buffer in place.
 */
-bool d_string_reverse(
+bool
+d_string_reverse(
     struct dj_string* _string
 )
 {
@@ -3049,7 +3150,8 @@ d_string_reversed
   Copies with d_string_new_copy() and reverses the copy with
 d_string_reverse().
 */
-struct dj_string* d_string_reversed(
+struct dj_string*
+d_string_reversed(
     const struct dj_string* _string
 )
 {
@@ -3078,7 +3180,8 @@ d_string_trim
 character is examined twice. The surviving run is moved to the front with one
 memmove(), and only when leading whitespace was found.
 */
-bool d_string_trim(
+bool
+d_string_trim(
     struct dj_string* _string
 )
 {
@@ -3142,7 +3245,8 @@ d_string_trim_left
   Scans forward past the whitespace, then moves the rest of the text,
 terminator included, to the front with one memmove().
 */
-bool d_string_trim_left(
+bool
+d_string_trim_left(
     struct dj_string* _string
 )
 {
@@ -3190,7 +3294,8 @@ d_string_trim_right
   Scans backward past the whitespace and writes the terminator there; nothing
 is moved.
 */
-bool d_string_trim_right(
+bool
+d_string_trim_right(
     struct dj_string* _string
 )
 {
@@ -3224,7 +3329,8 @@ d_string_trim_chars
   Same shape as d_string_trim(), testing membership with strchr() on `_chars`
 in place of the white-space class.
 */
-bool d_string_trim_chars(
+bool
+d_string_trim_chars(
     struct dj_string* _string,
     const char*       _chars
 )
@@ -3287,7 +3393,8 @@ bool d_string_trim_chars(
 d_string_trimmed
   Copies with d_string_new_copy() and trims the copy with d_string_trim().
 */
-struct dj_string* d_string_trimmed(
+struct dj_string*
+d_string_trimmed(
     const struct dj_string* _string
 )
 {
@@ -3313,7 +3420,8 @@ d_string_trimmed_left
   Copies with d_string_new_copy() and trims the copy with
 d_string_trim_left().
 */
-struct dj_string* d_string_trimmed_left(
+struct dj_string*
+d_string_trimmed_left(
     const struct dj_string* _string
 )
 {
@@ -3339,7 +3447,8 @@ d_string_trimmed_right
   Copies with d_string_new_copy() and trims the copy with
 d_string_trim_right().
 */
-struct dj_string* d_string_trimmed_right(
+struct dj_string*
+d_string_trimmed_right(
     const struct dj_string* _string
 )
 {
@@ -3366,7 +3475,8 @@ d_string_tokenize
   Passes the buffer (or NULL, to continue) straight to d_strtok_r(), which
 writes NULs into it; the size field is not updated.
 */
-char* d_string_tokenize(
+char*
+d_string_tokenize(
     struct dj_string* _string,
     const char*       _delim,
     char**            _saveptr
@@ -3412,9 +3522,7 @@ d_internal_string_split_abandon(
     char*              _copy
 )
 {
-    size_t i;
-
-    for (i = 0; i < _count; i++)
+    for (size_t i = 0; i < _count; i++)
     {
         d_string_free(_result[i]);
     }
@@ -3437,10 +3545,10 @@ d_internal_string_split_empty(
     struct dj_string*** _tokens
 )
 {
-    struct dj_string** result;
+    struct dj_string** result =
+        (struct dj_string**)malloc(sizeof(struct dj_string*));
 
-    result = (struct dj_string**)malloc(sizeof(struct dj_string*));
-
+    // no room for the array
     if (result == NULL)
     {
         return 0;
@@ -3476,18 +3584,24 @@ d_internal_string_split_grow(
     size_t*             _capacity
 )
 {
-    struct dj_string** grown;
-    size_t             capacity;
-    size_t             bytes;
+    size_t capacity = 0;
+    size_t bytes    = 0;
 
-    if ( (d_ckd_mul(&capacity, *_capacity, (size_t)2)) ||
-         (d_ckd_mul(&bytes, capacity, sizeof(struct dj_string*))) )
+    // the doubled capacity, or its size in bytes, does not fit in a size_t
+    if ( (d_ckd_mul(&capacity,
+                    *_capacity,
+                    (size_t)2)) ||
+         (d_ckd_mul(&bytes,
+                    capacity,
+                    sizeof(struct dj_string*))) )
     {
         return false;
     }
 
-    grown = (struct dj_string**)realloc(*_result, bytes);
+    struct dj_string** grown = (struct dj_string**)realloc(*_result,
+                                                           bytes);
 
+    // no room for the doubled array
     if (grown == NULL)
     {
         return false;
@@ -3515,14 +3629,6 @@ d_string_split(
     struct dj_string***     _tokens
 )
 {
-    struct dj_string** result;
-    size_t             capacity;
-    size_t             bytes;
-    size_t             count;
-    char*              copy;
-    char*              saveptr;
-    char*              token;
-
     if ( (_string == NULL) ||
          (_delim == NULL)  ||
          (_tokens == NULL) )
@@ -3539,7 +3645,7 @@ d_string_split(
     }
 
     // make copy for tokenization
-    copy = d_strdup(_string->text);
+    char* copy = d_strdup(_string->text);
 
     if (copy == NULL)
     {
@@ -3547,16 +3653,19 @@ d_string_split(
     }
 
     // initial allocation
-    capacity = 8;
+    size_t capacity = 8;
+    size_t bytes    = 0;
 
-    if (d_ckd_mul(&bytes, capacity, sizeof(struct dj_string*)))
+    if (d_ckd_mul(&bytes,
+                  capacity,
+                  sizeof(struct dj_string*)))
     {
         free(copy);
 
         return 0;
     }
 
-    result = (struct dj_string**)malloc(bytes);
+    struct dj_string** result = (struct dj_string**)malloc(bytes);
 
     if (result == NULL)
     {
@@ -3565,17 +3674,22 @@ d_string_split(
         return 0;
     }
 
-    count   = 0;
-    saveptr = NULL;
-    token   = d_strtok_r(copy, _delim, &saveptr);
+    size_t count   = 0;
+    char*  saveptr = NULL;
+    char*  token   = d_strtok_r(copy,
+                                _delim,
+                                &saveptr);
 
     while (token != NULL)
     {
         // grow array if needed
         if ( (count >= capacity) &&
-             (!d_internal_string_split_grow(&result, &capacity)) )
+             (!d_internal_string_split_grow(&result,
+                                            &capacity)) )
         {
-            d_internal_string_split_abandon(result, count, copy);
+            d_internal_string_split_abandon(result,
+                                            count,
+                                            copy);
 
             return 0;
         }
@@ -3585,13 +3699,17 @@ d_string_split(
 
         if (result[count] == NULL)
         {
-            d_internal_string_split_abandon(result, count, copy);
+            d_internal_string_split_abandon(result,
+                                            count,
+                                            copy);
 
             return 0;
         }
 
         count++;
-        token = d_strtok_r(NULL, _delim, &saveptr);
+        token = d_strtok_r(NULL,
+                           _delim,
+                           &saveptr);
     }
 
     free(copy);
@@ -3612,7 +3730,8 @@ d_string_split(
 d_string_split_free
   Frees each token, then the array.
 */
-void d_string_split_free(
+void
+d_string_split_free(
     struct dj_string** _tokens,
     size_t             _count
 )
@@ -3638,7 +3757,8 @@ d_string_join
   Two passes: the first sums the lengths so the result is allocated once at
 its final size, which is why the appends in the second pass cannot fail.
 */
-struct dj_string* d_string_join(
+struct dj_string*
+d_string_join(
     const struct dj_string* const* _strings,
     size_t                         _count,
     const char*                    _delimiter
@@ -3705,7 +3825,8 @@ d_string_join_cstr
   Two passes: the first sums the lengths so the result is allocated once at
 its final size, which is why the appends in the second pass cannot fail.
 */
-struct dj_string* d_string_join_cstr(
+struct dj_string*
+d_string_join_cstr(
     const char* const* _strings,
     size_t             _count,
     const char*        _delimiter
@@ -3772,7 +3893,8 @@ d_string_concat
 pass sums the sizes and rejects NULLs before anything is allocated, so the
 appends in the second pass cannot fail.
 */
-struct dj_string* d_string_concat(
+struct dj_string*
+d_string_concat(
     size_t _count,
     ...
 )
@@ -3837,7 +3959,8 @@ d_string_is_valid
   d_str_is_valid() checks the buffer and rejects NULs before `size`; the
 terminator is checked separately at `size` itself.
 */
-bool d_string_is_valid(
+bool
+d_string_is_valid(
     const struct dj_string* _string
 )
 {
@@ -3852,7 +3975,8 @@ bool d_string_is_valid(
 d_string_is_ascii
   Delegates to d_str_is_ascii() over the stored size.
 */
-bool d_string_is_ascii(
+bool
+d_string_is_ascii(
     const struct dj_string* _string
 )
 {
@@ -3866,7 +3990,8 @@ bool d_string_is_ascii(
 d_string_is_numeric
   Delegates to d_str_is_numeric() over the stored size.
 */
-bool d_string_is_numeric(
+bool
+d_string_is_numeric(
     const struct dj_string* _string
 )
 {
@@ -3880,7 +4005,8 @@ bool d_string_is_numeric(
 d_string_is_alpha
   Delegates to d_str_is_alpha() over the stored size.
 */
-bool d_string_is_alpha(
+bool
+d_string_is_alpha(
     const struct dj_string* _string
 )
 {
@@ -3894,7 +4020,8 @@ bool d_string_is_alpha(
 d_string_is_alnum
   Delegates to d_str_is_alnum() over the stored size.
 */
-bool d_string_is_alnum(
+bool
+d_string_is_alnum(
     const struct dj_string* _string
 )
 {
@@ -3908,7 +4035,8 @@ bool d_string_is_alnum(
 d_string_is_whitespace
   Delegates to d_str_is_whitespace() over the stored size.
 */
-bool d_string_is_whitespace(
+bool
+d_string_is_whitespace(
     const struct dj_string* _string
 )
 {
@@ -3924,7 +4052,8 @@ d_string_count_char
   Walks the stored size rather than stopping at a NUL, so embedded NULs can be
 counted.
 */
-size_t d_string_count_char(
+size_t
+d_string_count_char(
     const struct dj_string* _string,
     char                    _c
 )
@@ -3953,7 +4082,8 @@ d_string_count_substr
   Restarts strstr() just past each match, so occurrences are counted without
 overlap.
 */
-size_t d_string_count_substr(
+size_t
+d_string_count_substr(
     const struct dj_string* _string,
     const char*             _substr
 )
@@ -3991,7 +4121,8 @@ d_string_hash
 characters as unsigned char so the result is the same whatever the signedness
 of char.
 */
-size_t d_string_hash(
+size_t
+d_string_hash(
     const struct dj_string* _string
 )
 {
@@ -4017,7 +4148,8 @@ d_string_error
   Formats into a 256-byte stack buffer with d_strerror_r(), falling back to a
 fixed "Unknown error" when that fails.
 */
-struct dj_string* d_string_error(
+struct dj_string*
+d_string_error(
     int _errnum
 )
 {
@@ -4038,7 +4170,8 @@ d_string_error_r
   Formats into a 256-byte stack buffer with d_strerror_r(), then assigns it;
 an error from d_strerror_r() is passed through unchanged.
 */
-int d_string_error_r(
+int
+d_string_error_r(
     int               _errnum,
     struct dj_string* _string
 )
@@ -4072,7 +4205,8 @@ int d_string_error_r(
 d_string_printf
   Collects the arguments and delegates to d_string_vprintf().
 */
-struct dj_string* d_string_printf(
+struct dj_string*
+d_string_printf(
     const char* _format,
     ...
 )
@@ -4094,7 +4228,8 @@ d_string_vprintf
   Formats twice: a dry run over `_args` measures the output, then a va_copy()
 made beforehand writes it into a buffer of exactly that size.
 */
-struct dj_string* d_string_vprintf(
+struct dj_string*
+d_string_vprintf(
     const char* _format,
     va_list     _args
 )
@@ -4147,7 +4282,8 @@ d_string_sprintf
 of the arguments writes it over the existing text from index 0. The buffer is
 only grown, never shrunk.
 */
-int d_string_sprintf(
+int
+d_string_sprintf(
     struct dj_string* _string,
     const char*       _format,
     ...
@@ -4204,7 +4340,8 @@ int d_string_sprintf(
 d_string_free
   Frees the text before the struct that points to it.
 */
-void d_string_free(
+void
+d_string_free(
     struct dj_string* _string
 )
 {
@@ -4228,7 +4365,8 @@ d_string_free_contents
   Frees the text and resets the fields, leaving an empty string with no buffer
 that the growing functions can reuse.
 */
-void d_string_free_contents(
+void
+d_string_free_contents(
     struct dj_string* _string
 )
 {

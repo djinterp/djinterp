@@ -8,11 +8,27 @@
 * D_CONSTEXPR_INLINE includes it instead of djinterp.hpp: no C header
 * includes C++.
 *
+* HOW TO USE
+* ----------
+*   A C++ unit gets it through djinterp.hpp. A C header whose C++ branch
+* needs NS_DJINTERP or the C++ qualifiers includes it directly; under a C
+* compiler it defines nothing.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TESTING_STRIP_CONSTEXPR (config/cfg_testing.h): a test build that
+* sets it strips D_CONSTEXPR and the family built on it. The qualifiers' gates
+* come from config/cfg_qualifiers.h.
+*
 *
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

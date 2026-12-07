@@ -9,11 +9,26 @@
 * locale: the case-insensitive comparisons and searches, the case
 * conversions and the class tests leave a byte above 0x7F as it is.
 *
+* HOW TO USE
+* ----------
+*   Include it and call the d_ form on a C string: d_strcpy_s(buffer,
+* sizeof(buffer), text) to copy within bounds, d_strdup(text) for a copy the
+* caller frees, d_strcasecmp(a, b) to compare without case, d_strerror_r(code,
+* buffer, sizeof(buffer)) for an error's text on every platform.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: it reads no knob.
+*
 *
 * path:      /inc/djinterp/c/string_fn.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -60,8 +75,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_STRING_FN_H 1
 
 // std
-#include <stdbool.h>     // bool
-#include <stddef.h>      // size_t
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
 // djinterp
 #include "./djinterp.h"  // framework root
 
@@ -109,11 +124,13 @@ D_EXTERN_C_BEGIN
  * @retval ERANGE  `_dest_size` is `0`, or the result does not fit; in the
  *                 latter case `_destination` is emptied rather than truncated.
  */
-int d_strcpy_s(
+int
+d_strcpy_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source
 );
+
 /**
  * @brief Copies at most `_count` characters of a string into a bounded buffer
  *        (C11 strncpy_s equivalent).
@@ -132,12 +149,14 @@ int d_strcpy_s(
  * @retval ERANGE  `_dest_size` is `0`, or the result does not fit; in the
  *                 latter case `_destination` is emptied rather than truncated.
  */
-int d_strncpy_s(
+int
+d_strncpy_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source,
     size_t                 _count
 );
+
 /**
  * @brief Appends a string within a bounded buffer (C11 strcat_s equivalent).
  *
@@ -153,11 +172,13 @@ int d_strncpy_s(
  *                 within `_dest_size`, or the result does not fit; in the
  *                 latter two cases `_destination` is emptied.
  */
-int d_strcat_s(
+int
+d_strcat_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source
 );
+
 /**
  * @brief Appends at most `_count` characters of a string within a bounded
  *        buffer (C11 strncat_s equivalent).
@@ -176,7 +197,8 @@ int d_strcat_s(
  *                 within `_dest_size`, or the result does not fit; in the
  *                 latter two cases `_destination` is emptied.
  */
-int d_strncat_s(
+int
+d_strncat_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source,
@@ -192,9 +214,11 @@ int d_strncat_s(
  * @post   on success the caller owns the result and releases it with free().
  * @return the copy, or `NULL` if `_str` is `NULL` or allocation failed.
  */
-char* d_strdup(
+char*
+d_strdup(
     const char* _str
 );
+
 /**
  * @brief Duplicates at most `_n` characters of a string (POSIX strndup
  *        equivalent).
@@ -206,7 +230,8 @@ char* d_strdup(
  * @return the terminated copy, or `NULL` if `_str` is `NULL` or allocation
  *         failed.
  */
-char* d_strndup(
+char*
+d_strndup(
     const char* _str,
     size_t      _n
 );
@@ -228,10 +253,12 @@ char* d_strndup(
  *         before, equal to, or after `_s2`; a `NULL` string orders before any
  *         other, and two `NULL`s compare equal.
  */
-int d_strcasecmp(
+int
+d_strcasecmp(
     const char* _s1,
     const char* _s2
 );
+
 /**
  * @brief Compares at most `_n` characters of two strings, ignoring case (POSIX
  *        strncasecmp equivalent).
@@ -243,7 +270,8 @@ int d_strcasecmp(
  *         before, equal to, or after `_s2`; a `NULL` string orders before any
  *         other, and two `NULL`s compare equal; always `0` when `_n` is `0`.
  */
-int d_strncasecmp(
+int
+d_strncasecmp(
     const char* _s1,
     const char* _s2,
     size_t      _n
@@ -264,12 +292,14 @@ int d_strncasecmp(
  *         other, and two `NULL`s compare equal. A string that is a prefix of
  *         the other orders first.
  */
-int d_strcmp_n(
+int
+d_strcmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
     size_t      _s2_len
 );
+
 /**
  * @brief Compares at most `_n` characters of two strings of known length.
  *
@@ -282,13 +312,15 @@ int d_strcmp_n(
  *         before, equal to, or after `_s2`; a `NULL` string orders before any
  *         other, and two `NULL`s compare equal; always `0` when `_n` is `0`.
  */
-int d_strncmp_n(
+int
+d_strncmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
     size_t      _s2_len,
     size_t      _n
 );
+
 /**
  * @brief Compares two strings of known length, ignoring case.
  *
@@ -300,12 +332,14 @@ int d_strncmp_n(
  *         before, equal to, or after `_s2`; a `NULL` string orders before any
  *         other, and two `NULL`s compare equal.
  */
-int d_strcasecmp_n(
+int
+d_strcasecmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
     size_t      _s2_len
 );
+
 /**
  * @brief Compares at most `_n` characters of two strings of known length,
  *        ignoring case.
@@ -319,7 +353,8 @@ int d_strcasecmp_n(
  *         before, equal to, or after `_s2`; a `NULL` string orders before any
  *         other, and two `NULL`s compare equal; always `0` when `_n` is `0`.
  */
-int d_strncasecmp_n(
+int
+d_strncasecmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -339,12 +374,14 @@ int d_strncasecmp_n(
  * @return `true` if both are `NULL`, or both are non-`NULL` with equal lengths
  *         and contents; `false` otherwise.
  */
-bool d_strequals(
+bool
+d_strequals(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
     size_t      _s2_len
 );
+
 /**
  * @brief Tests two strings of known length for equality, ignoring case.
  *
@@ -355,7 +392,8 @@ bool d_strequals(
  * @return `true` if both are `NULL`, or both are non-`NULL` with equal lengths
  *         and case-insensitively equal contents; `false` otherwise.
  */
-bool d_strequals_nocase(
+bool
+d_strequals_nocase(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -378,10 +416,12 @@ bool d_strequals_nocase(
  * @return a pointer to the first occurrence, `_haystack` itself for an empty
  *         needle, or `NULL` if there is none or either argument is `NULL`.
  */
-char* d_strcasestr(
+char*
+d_strcasestr(
     const char* _haystack,
     const char* _needle
 );
+
 /**
  * @brief Finds a character, or the terminator if it is absent (GNU strchrnul
  *        equivalent).
@@ -391,7 +431,8 @@ char* d_strcasestr(
  * @return a pointer to the first occurrence or to the terminator; `NULL` only
  *         if `_str` is `NULL`.
  */
-char* d_strchrnul(
+char*
+d_strchrnul(
     const char* _str,
     int         _c
 );
@@ -408,12 +449,14 @@ char* d_strchrnul(
  * @return `true` if `_str` begins with `_prefix`; `false` otherwise or if
  *         either pointer is `NULL`.
  */
-bool d_strstartswith(
+bool
+d_strstartswith(
     const char* _str,
     size_t      _str_len,
     const char* _prefix,
     size_t      _prefix_len
 );
+
 /**
  * @brief Tests whether a string of known length ends with a suffix.
  *
@@ -424,12 +467,14 @@ bool d_strstartswith(
  * @return `true` if `_str` ends with `_suffix`; `false` otherwise or if either
  *         pointer is `NULL`.
  */
-bool d_strendswith(
+bool
+d_strendswith(
     const char* _str,
     size_t      _str_len,
     const char* _suffix,
     size_t      _suffix_len
 );
+
 /**
  * @brief Tests whether a string of known length contains a C string.
  *
@@ -439,11 +484,13 @@ bool d_strendswith(
  * @return `true` if `_substr` occurs in `_str`, including when it is empty;
  *         `false` otherwise or if either pointer is `NULL`.
  */
-bool d_strcontains(
+bool
+d_strcontains(
     const char* _str,
     size_t      _str_len,
     const char* _substr
 );
+
 /**
  * @brief Tests whether a string of known length contains a character.
  *
@@ -453,7 +500,8 @@ bool d_strcontains(
  * @return `true` if `_c` occurs in `_str`; `false` otherwise or if `_str` is
  *         `NULL`.
  */
-bool d_strcontains_char(
+bool
+d_strcontains_char(
     const char* _str,
     size_t      _str_len,
     char        _c
@@ -470,11 +518,13 @@ bool d_strcontains_char(
  * @return the index of the first occurrence, or D_STRING_NPOS if there is none
  *         or `_str` is `NULL`.
  */
-dj_index d_strchr_index(
+dj_index
+d_strchr_index(
     const char* _str,
     size_t      _len,
     char        _c
 );
+
 /**
  * @brief Finds the first occurrence of a character at or after an index.
  *
@@ -485,12 +535,14 @@ dj_index d_strchr_index(
  * @return the index of the first occurrence, or D_STRING_NPOS if there is none,
  *         `_start` is not below `_len`, or `_str` is `NULL`.
  */
-dj_index d_strchr_index_from(
+dj_index
+d_strchr_index_from(
     const char* _str,
     size_t      _len,
     char        _c,
     size_t      _start
 );
+
 /**
  * @brief Finds the last occurrence of a character in a buffer.
  *
@@ -500,11 +552,13 @@ dj_index d_strchr_index_from(
  * @return the index of the last occurrence, or D_STRING_NPOS if there is none,
  *         `_len` is `0`, or `_str` is `NULL`.
  */
-dj_index d_strrchr_index(
+dj_index
+d_strrchr_index(
     const char* _str,
     size_t      _len,
     char        _c
 );
+
 /**
  * @brief Finds the first occurrence of a substring in a buffer; embedded null
  *        characters take part.
@@ -516,12 +570,14 @@ dj_index d_strrchr_index(
  * @return the index of the first occurrence, `0` for an empty substring, or
  *         D_STRING_NPOS if there is none or either pointer is `NULL`.
  */
-dj_index d_strstr_index(
+dj_index
+d_strstr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
     size_t      _substr_len
 );
+
 /**
  * @brief Finds the first occurrence of a substring at or after an index.
  *
@@ -534,13 +590,15 @@ dj_index d_strstr_index(
  *         substring when `_start` is at most `_str_len`; otherwise
  *         D_STRING_NPOS, as also when either pointer is `NULL`.
  */
-dj_index d_strstr_index_from(
+dj_index
+d_strstr_index_from(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
     size_t      _substr_len,
     size_t      _start
 );
+
 /**
  * @brief Finds the last occurrence of a substring in a buffer.
  *
@@ -551,12 +609,14 @@ dj_index d_strstr_index_from(
  * @return the index of the last occurrence, `_str_len` for an empty substring,
  *         or D_STRING_NPOS if there is none or either pointer is `NULL`.
  */
-dj_index d_strrstr_index(
+dj_index
+d_strrstr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
     size_t      _substr_len
 );
+
 /**
  * @brief Finds the first occurrence of a substring in a buffer, ignoring case.
  *
@@ -570,7 +630,8 @@ dj_index d_strrstr_index(
  * @return the index of the first occurrence, `0` for an empty substring, or
  *         D_STRING_NPOS if there is none or either pointer is `NULL`.
  */
-dj_index d_strcasestr_index(
+dj_index
+d_strcasestr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
@@ -598,7 +659,8 @@ dj_index d_strcasestr_index(
  * @return the next token, or `NULL` when there are no more tokens or `_delim`
  *         or `_saveptr` is `NULL`.
  */
-char* d_strtok_r(
+char*
+d_strtok_r(
     char* D_RESTRICT       _str,
     const char* D_RESTRICT _delim,
     char** D_RESTRICT      _saveptr
@@ -614,7 +676,8 @@ char* d_strtok_r(
  * @param[in] _maxlen  the most characters to examine.
  * @return the length, at most `_maxlen`; `0` if `_str` is `NULL`.
  */
-size_t d_strnlen(
+size_t
+d_strnlen(
     const char* _str,
     size_t      _maxlen
 );
@@ -633,16 +696,19 @@ size_t d_strnlen(
  * @param[in,out] _str  the string to convert.
  * @return `_str`, or `NULL` if it is `NULL`.
  */
-char* d_strlwr(
+char*
+d_strlwr(
     char* _str
 );
+
 /**
  * @brief Converts a string to uppercase in place (Windows _strupr equivalent).
  *
  * @param[in,out] _str  the string to convert.
  * @return `_str`, or `NULL` if it is `NULL`.
  */
-char* d_strupr(
+char*
+d_strupr(
     char* _str
 );
 
@@ -654,7 +720,8 @@ char* d_strupr(
  * @param[in,out] _str  the string to reverse.
  * @return `_str`, or `NULL` if it is `NULL`.
  */
-char* d_strrev(
+char*
+d_strrev(
     char* _str
 );
 
@@ -670,7 +737,8 @@ char* d_strrev(
  * @param[in]     _new  the character to substitute.
  * @return the number of replacements, or `0` if `_str` is `NULL`.
  */
-size_t d_strreplace_char(
+size_t
+d_strreplace_char(
     char*  _str,
     size_t _len,
     char   _old,
@@ -696,10 +764,12 @@ size_t d_strreplace_char(
  * @return `true` if `_text` is non-`NULL` and none of its first `_length` bytes
  *         is '\0'; `false` otherwise.
  */
-bool d_str_is_valid(
+bool
+d_str_is_valid(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Tests whether every character is 7-bit ASCII.
  *
@@ -708,10 +778,12 @@ bool d_str_is_valid(
  * @return `true` if every character is below 0x80, including for an empty
  *         buffer; `false` otherwise or if `_text` is `NULL`.
  */
-bool d_str_is_ascii(
+bool
+d_str_is_ascii(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Tests whether every character is a decimal digit.
  *
@@ -720,10 +792,12 @@ bool d_str_is_ascii(
  * @return `true` if the buffer is non-empty and every character is a decimal
  *         digit; `false` otherwise or if `_text` is `NULL`.
  */
-bool d_str_is_numeric(
+bool
+d_str_is_numeric(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Tests whether every character is alphabetic.
  *
@@ -735,37 +809,42 @@ bool d_str_is_numeric(
  * @return `true` if the buffer is non-empty and every character is alphabetic;
  *         `false` otherwise or if `_text` is `NULL`.
  */
-bool d_str_is_alpha(
+bool
+d_str_is_alpha(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Tests whether every character is alphanumeric.
  *
- * @note ASCII only: letters and decimal digits; a byte above 0x7F is never one, whatever
- *       the locale (decision 12 of the register).
+ * @note ASCII only: letters and decimal digits; a byte above 0x7F is never
+ *       one, whatever the locale (decision 12 of the register).
  *
  * @param[in] _text    the buffer to check; may be `NULL`.
  * @param[in] _length  the number of characters to check.
  * @return `true` if the buffer is non-empty and every character is
  *         alphanumeric; `false` otherwise or if `_text` is `NULL`.
  */
-bool d_str_is_alnum(
+bool
+d_str_is_alnum(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Tests whether every character is whitespace.
  *
- * @note ASCII only: white space (' ' and \\t to \\r); a byte above 0x7F is never one, whatever
- *       the locale (decision 12 of the register).
+ * @note ASCII only: white space (' ' and \\t to \\r); a byte above 0x7F is
+ *       never one, whatever the locale (decision 12 of the register).
  *
  * @param[in] _text    the buffer to check; may be `NULL`.
  * @param[in] _length  the number of characters to check.
  * @return `true` if the buffer is non-empty and every character is whitespace;
  *         `false` otherwise or if `_text` is `NULL`.
  */
-bool d_str_is_whitespace(
+bool
+d_str_is_whitespace(
     const char* _text,
     size_t      _length
 );
@@ -780,11 +859,13 @@ bool d_str_is_whitespace(
  * @param[in] _c    the character to count.
  * @return the number of occurrences, or `0` if `_str` is `NULL`.
  */
-size_t d_strcount_char(
+size_t
+d_strcount_char(
     const char* _str,
     size_t      _len,
     char        _c
 );
+
 /**
  * @brief Counts the non-overlapping occurrences of a C string in a buffer.
  *
@@ -794,7 +875,8 @@ size_t d_strcount_char(
  * @return the number of occurrences, or `0` if either pointer is `NULL` or
  *         `_substr` is empty.
  */
-size_t d_strcount_substr(
+size_t
+d_strcount_substr(
     const char* _str,
     size_t      _len,
     const char* _substr
@@ -809,7 +891,8 @@ size_t d_strcount_substr(
  * @param[in] _len  the length of `_str`.
  * @return the hash, or `0` if `_str` is `NULL`.
  */
-size_t d_strhash(
+size_t
+d_strhash(
     const char* _str,
     size_t      _len
 );
@@ -839,7 +922,8 @@ size_t d_strhash(
  * @retval EINVAL  `_buf` is `NULL` or `_buflen` is `0`.
  * @retval ERANGE  the description does not fit; `_buf` is left untouched.
  */
-int d_strerror_r(
+int
+d_strerror_r(
     int    _errnum,
     char*  _buf,
     size_t _buflen

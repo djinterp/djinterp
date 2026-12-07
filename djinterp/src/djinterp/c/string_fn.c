@@ -14,11 +14,11 @@
 *******************************************************************************/
 #include "../../../inc/djinterp/c/string_fn.h"  // corresponding header
 // std
-#include <errno.h>                                // EINVAL, ERANGE
-#include <stdbool.h>                              // bool
-#include <stddef.h>                               // size_t, NULL
-#include <stdlib.h>                               // malloc
-#include <string.h>                               // strlen, strspn, memcmp, ...
+#include <errno.h>    // EINVAL, ERANGE
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t, NULL
+#include <stdlib.h>   // malloc
+#include <string.h>   // strlen, strspn, memcmp, ...
 // djinterp
 #include "../../../inc/djinterp/c/djinterp.h"        // framework root
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy
@@ -31,12 +31,15 @@
 // machine, or one setlocale call, to the next. Bytes outside ASCII are never
 // letters, digits or white space here, and keep their case.
 
-/*
-d_internal_ascii_tolower
-  'A' to 'Z' to 'a' to 'z'; every other value as it is.
-*/
+/**
+ * @brief Lower-cases an ASCII letter.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return 'a' to 'z' for 'A' to 'Z'; every other value as it is.
+ */
 static
-int d_internal_ascii_tolower(
+int
+d_internal_ascii_tolower(
     int _c
 )
 {
@@ -44,12 +47,15 @@ int d_internal_ascii_tolower(
              (_c <= 'Z') ) ? (_c - 'A' + 'a') : _c;
 }
 
-/*
-d_internal_ascii_toupper
-  'a' to 'z' to 'A' to 'Z'; every other value as it is.
-*/
+/**
+ * @brief Upper-cases an ASCII letter.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return 'A' to 'Z' for 'a' to 'z'; every other value as it is.
+ */
 static
-int d_internal_ascii_toupper(
+int
+d_internal_ascii_toupper(
     int _c
 )
 {
@@ -57,25 +63,34 @@ int d_internal_ascii_toupper(
              (_c <= 'z') ) ? (_c - 'a' + 'A') : _c;
 }
 
-/*
-d_internal_ascii_isalpha
-  An ASCII letter.
-*/
+/**
+ * @brief Says whether a character is an ASCII letter.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return nonzero for 'a' to 'z' and 'A' to 'Z'; 0 otherwise.
+ */
 static
-int d_internal_ascii_isalpha(
+int
+d_internal_ascii_isalpha(
     int _c
 )
 {
-    return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= 'A') && (_c <= 'Z') ) );
+    return ( ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= 'A') &&
+               (_c <= 'Z') ) );
 }
 
-/*
-d_internal_ascii_isdigit
-  An ASCII decimal digit, as isdigit is in every locale.
-*/
+/**
+ * @brief Says whether a character is an ASCII decimal digit, as isdigit
+ *        does in every locale.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return nonzero for '0' to '9'; 0 otherwise.
+ */
 static
-int d_internal_ascii_isdigit(
+int
+d_internal_ascii_isdigit(
     int _c
 )
 {
@@ -83,12 +98,15 @@ int d_internal_ascii_isdigit(
              (_c <= '9') );
 }
 
-/*
-d_internal_ascii_isalnum
-  An ASCII letter or decimal digit.
-*/
+/**
+ * @brief Says whether a character is an ASCII letter or decimal digit.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return nonzero for a letter or a digit; 0 otherwise.
+ */
 static
-int d_internal_ascii_isalnum(
+int
+d_internal_ascii_isalnum(
     int _c
 )
 {
@@ -96,19 +114,23 @@ int d_internal_ascii_isalnum(
              (d_internal_ascii_isdigit(_c)) );
 }
 
-/*
-d_internal_ascii_isspace
-  The six white-space characters of the C locale: space, and \t through \r.
-*/
+/**
+ * @brief Says whether a character is white space in the C locale.
+ *
+ * @param[in] _c  the character, as an int.
+ * @return nonzero for the six white-space characters, space and '\t'
+ *         through '\r'; 0 otherwise.
+ */
 static
-int d_internal_ascii_isspace(
+int
+d_internal_ascii_isspace(
     int _c
 )
 {
     return ( (_c == ' ') ||
-             ( (_c >= '\t') && (_c <= '\r') ) );
+             ( (_c >= '\t') &&
+               (_c <= '\r') ) );
 }
-
 
 // safe copy and concatenation
 /*
@@ -118,7 +140,8 @@ source still empties a usable destination. Measures the source once and copies
 text and terminator together; on overflow the destination is emptied rather
 than truncated.
 */
-int d_strcpy_s(
+int
+d_strcpy_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source
@@ -163,7 +186,8 @@ d_strncpy_s
 within that range, and terminates the copy explicitly. On overflow the
 destination is emptied rather than truncated.
 */
-int d_strncpy_s(
+int
+d_strncpy_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source,
@@ -211,7 +235,8 @@ d_strcat_s
 unterminated destination reads as full and fails with ERANGE instead of
 overrunning. On failure the destination is emptied.
 */
-int d_strcat_s(
+int
+d_strcat_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source
@@ -257,7 +282,8 @@ d_strncat_s
   As d_strcat_s, with the appended length bounded by d_strnlen at _count and
 the terminator written explicitly.
 */
-int d_strncat_s(
+int
+d_strncat_s(
     char* D_RESTRICT       _destination,
     size_t                 _dest_size,
     const char* D_RESTRICT _source,
@@ -307,7 +333,8 @@ d_strdup
   Measures once and copies the terminator along with the text into a malloc'd
 buffer.
 */
-char* d_strdup(
+char*
+d_strdup(
     const char* _str
 )
 {
@@ -334,7 +361,8 @@ d_strndup
   Bounds the length with d_strnlen, so the source need not be terminated
 within _n, and terminates the copy explicitly.
 */
-char* d_strndup(
+char*
+d_strndup(
     const char* _str,
     size_t      _n
 )
@@ -366,7 +394,8 @@ d_strcasecmp
 unsigned char, until either string ends; the final difference also orders
 strings of unequal length.
 */
-int d_strcasecmp(
+int
+d_strcasecmp(
     const char* _s1,
     const char* _s2
 )
@@ -411,7 +440,8 @@ d_strncasecmp
   As d_strcasecmp, stopping after _n characters; a zero count compares equal
 before any NULL check.
 */
-int d_strncasecmp(
+int
+d_strncasecmp(
     const char* _s1,
     const char* _s2,
     size_t      _n
@@ -471,7 +501,8 @@ d_strtok_r
 is overwritten with '\0'. *_saveptr is left just past it, or NULL once the
 input is exhausted.
 */
-char* d_strtok_r(
+char*
+d_strtok_r(
     char* D_RESTRICT       _str,
     const char* D_RESTRICT _delim,
     char** D_RESTRICT      _saveptr
@@ -528,7 +559,8 @@ char* d_strtok_r(
 d_strnlen
   Scans at most _maxlen bytes, so an unterminated buffer is safe to measure.
 */
-size_t d_strnlen(
+size_t
+d_strnlen(
     const char* _str,
     size_t      _maxlen
 )
@@ -555,7 +587,8 @@ d_strcasestr
   Tries d_strncasecmp at each position of _haystack in turn: O(n * m), with no
 skip table.
 */
-char* d_strcasestr(
+char*
+d_strcasestr(
     const char* _haystack,
     const char* _needle
 )
@@ -594,7 +627,8 @@ d_strlwr
   Rewrites each character through tolower, read as unsigned char so negative
 char values stay defined.
 */
-char* d_strlwr(
+char*
+d_strlwr(
     char* _str
 )
 {
@@ -619,7 +653,8 @@ d_strupr
   Rewrites each character through toupper, read as unsigned char so negative
 char values stay defined.
 */
-char* d_strupr(
+char*
+d_strupr(
     char* _str
 )
 {
@@ -645,7 +680,8 @@ d_strrev
   Swaps from both ends toward the middle; a string of length 0 or 1 returns at
 once.
 */
-char* d_strrev(
+char*
+d_strrev(
     char* _str
 )
 {
@@ -681,7 +717,8 @@ char* d_strrev(
 d_strchrnul
   Scans until the character or the terminator, whichever comes first.
 */
-char* d_strchrnul(
+char*
+d_strchrnul(
     const char* _str,
     int         _c
 )
@@ -731,41 +768,127 @@ char* d_strchrnul(
     #define D_INTERNAL_STRING_FN_STRERROR 0
 #endif
 
-/*
-d_internal_strerror_platform
-  The platform's description of _errnum, written to _local (_size bytes) or
-returned from the C library's own storage; NULL where the platform has none,
-or none for this number.
-*/
+#if (D_INTERNAL_STRING_FN_STRERROR == 1)
+
+/**
+ * @brief Asks the platform for an error number's description.
+ *
+ * @param[in]  _errnum  the error number.
+ * @param[out] _local   a buffer the description may be written to.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the description, in `_local` or in the C library's own storage;
+ *         `NULL` where the platform has none, or none for this number.
+ *
+ * Annex K's or MSVC's strerror_s, which writes `_local` and returns 0 when
+ * it has.
+ */
 static
-const char* d_internal_strerror_platform(
+const char*
+d_internal_strerror_platform(
     int    _errnum,
     char*  _local,
     size_t _size
 )
 {
-#if (D_INTERNAL_STRING_FN_STRERROR == 1)
-    return (strerror_s(_local, _size, _errnum) == 0) ? _local : NULL;
+    return (strerror_s(_local,
+                       _size,
+                       _errnum) == 0) ? _local : NULL;
+}
+
 #elif (D_INTERNAL_STRING_FN_STRERROR == 2)
-    return (strerror_r(_errnum, _local, _size) == 0) ? _local : NULL;
+
+/**
+ * @brief Asks the platform for an error number's description.
+ *
+ * @param[in]  _errnum  the error number.
+ * @param[out] _local   a buffer the description may be written to.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the description, in `_local` or in the C library's own storage;
+ *         `NULL` where the platform has none, or none for this number.
+ *
+ * POSIX's strerror_r, which writes `_local` and returns 0 when it has.
+ */
+static
+const char*
+d_internal_strerror_platform(
+    int    _errnum,
+    char*  _local,
+    size_t _size
+)
+{
+    return (strerror_r(_errnum,
+                       _local,
+                       _size) == 0) ? _local : NULL;
+}
+
 #elif (D_INTERNAL_STRING_FN_STRERROR == 3)
-    return strerror_r(_errnum, _local, _size);
+
+/**
+ * @brief Asks the platform for an error number's description.
+ *
+ * @param[in]  _errnum  the error number.
+ * @param[out] _local   a buffer the description may be written to.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the description, in `_local` or in the C library's own storage;
+ *         `NULL` where the platform has none, or none for this number.
+ *
+ * GNU's strerror_r, which returns its description: in `_local`, or in its
+ * own storage.
+ */
+static
+const char*
+d_internal_strerror_platform(
+    int    _errnum,
+    char*  _local,
+    size_t _size
+)
+{
+    return strerror_r(_errnum,
+                      _local,
+                      _size);
+}
+
 #else
+
+/**
+ * @brief Asks the platform for an error number's description.
+ *
+ * @param[in]  _errnum  the error number.
+ * @param[out] _local   a buffer the description may be written to.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the description, in `_local` or in the C library's own storage;
+ *         `NULL` where the platform has none, or none for this number.
+ *
+ * No platform function is known here, so every number falls back to the
+ * table.
+ */
+static
+const char*
+d_internal_strerror_platform(
+    int    _errnum,
+    char*  _local,
+    size_t _size
+)
+{
     (void)_errnum;
     (void)_local;
     (void)_size;
 
     return NULL;
-#endif
 }
 
-/*
-d_internal_strerror_table
-  The fallback, where the platform describes nothing: 0, EINVAL and ERANGE,
-and "Unknown error" for every other number.
-*/
+#endif  // D_INTERNAL_STRING_FN_STRERROR
+
+/**
+ * @brief The fallback descriptions, where the platform describes nothing.
+ *
+ * @param[in] _errnum  the error number.
+ * @return "success" for 0, "Invalid argument" for EINVAL, "Result too
+ *         large" for ERANGE; "Unknown error" for every other number.
+ */
 static
-const char* d_internal_strerror_table(
+const char*
+d_internal_strerror_table(
     int _errnum
 )
 {
@@ -785,7 +908,8 @@ buffer, so the caller's buffer is written only with a whole description and
 is untouched when that does not fit. The local buffer holds any message a C
 library writes; a number the platform does not know falls back to the table.
 */
-int d_strerror_r(
+int
+d_strerror_r(
     int    _errnum,
     char*  _buf,
     size_t _buflen
@@ -797,7 +921,7 @@ int d_strerror_r(
         return EINVAL;
     }
 
-    char        local[256];
+    char        local[256] = {0};
     const char* msg = d_internal_strerror_platform(_errnum,
                                                    local,
                                                    sizeof(local));
@@ -832,7 +956,8 @@ d_strcmp_n
   Settles the NULL cases, compares the common prefix with memcmp, and breaks a
 tie on length, so embedded NULs take part.
 */
-int d_strcmp_n(
+int
+d_strcmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -888,7 +1013,8 @@ d_strncmp_n
   Clamps both lengths to _n, then compares as d_strcmp_n does; a zero count
 compares equal before any NULL check.
 */
-int d_strncmp_n(
+int
+d_strncmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -951,7 +1077,8 @@ d_strcasecmp_n
   As d_strcmp_n, comparing lowercased characters one at a time instead of with
 memcmp.
 */
-int d_strcasecmp_n(
+int
+d_strcasecmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -1008,7 +1135,8 @@ d_strncasecmp_n
   As d_strncmp_n, comparing lowercased characters one at a time instead of
 with memcmp.
 */
-int d_strncasecmp_n(
+int
+d_strncasecmp_n(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -1073,7 +1201,8 @@ d_strequals
   Rejects unequal lengths before comparing contents, then compares with
 memcmp.
 */
-bool d_strequals(
+bool
+d_strequals(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -1109,7 +1238,8 @@ d_strequals_nocase
   Rejects unequal lengths first, then compares lowercased characters one at a
 time.
 */
-bool d_strequals_nocase(
+bool
+d_strequals_nocase(
     const char* _s1,
     size_t      _s1_len,
     const char* _s2,
@@ -1157,7 +1287,8 @@ d_str_is_valid
   Scans the first _length bytes for a '\0'; the byte at _length itself is not
 examined.
 */
-bool d_str_is_valid(
+bool
+d_str_is_valid(
     const char* _text,
     size_t      _length
 )
@@ -1182,7 +1313,8 @@ bool d_str_is_valid(
 d_str_is_ascii
   Tests each byte, read as unsigned char, against 127; an empty buffer passes.
 */
-bool d_str_is_ascii(
+bool
+d_str_is_ascii(
     const char* _text,
     size_t      _length
 )
@@ -1207,7 +1339,8 @@ bool d_str_is_ascii(
 d_str_is_numeric
   Applies isdigit to each byte, read as unsigned char; an empty buffer fails.
 */
-bool d_str_is_numeric(
+bool
+d_str_is_numeric(
     const char* _text,
     size_t      _length
 )
@@ -1234,7 +1367,8 @@ d_str_is_alpha
   Applies isalpha, which follows the current C locale, to each byte, read as
 unsigned char; an empty buffer fails.
 */
-bool d_str_is_alpha(
+bool
+d_str_is_alpha(
     const char* _text,
     size_t      _length
 )
@@ -1261,7 +1395,8 @@ d_str_is_alnum
   Applies isalnum, which follows the current C locale, to each byte, read as
 unsigned char; an empty buffer fails.
 */
-bool d_str_is_alnum(
+bool
+d_str_is_alnum(
     const char* _text,
     size_t      _length
 )
@@ -1288,7 +1423,8 @@ d_str_is_whitespace
   Applies isspace, which follows the current C locale, to each byte, read as
 unsigned char; an empty buffer fails.
 */
-bool d_str_is_whitespace(
+bool
+d_str_is_whitespace(
     const char* _text,
     size_t      _length
 )
@@ -1320,7 +1456,8 @@ d_strcount_char
   Walks all _len bytes, so embedded NULs are counted rather than ending the
 scan.
 */
-size_t d_strcount_char(
+size_t
+d_strcount_char(
     const char* _str,
     size_t      _len,
     char        _c
@@ -1349,7 +1486,8 @@ d_strcount_substr
   Slides a memcmp window across the buffer, jumping past each match so the
 occurrences counted never overlap.
 */
-size_t d_strcount_substr(
+size_t
+d_strcount_substr(
     const char* _str,
     size_t      _len,
     const char* _substr
@@ -1401,7 +1539,8 @@ d_strhash
   djb2 (hash * 33 + c from a seed of 5381), reading bytes as unsigned char so
 the result does not depend on the signedness of char.
 */
-size_t d_strhash(
+size_t
+d_strhash(
     const char* _str,
     size_t      _len
 )
@@ -1430,7 +1569,8 @@ size_t d_strhash(
 d_strstartswith
   Rejects a prefix longer than the string, then compares with memcmp.
 */
-bool d_strstartswith(
+bool
+d_strstartswith(
     const char* _str,
     size_t      _str_len,
     const char* _prefix,
@@ -1458,7 +1598,8 @@ d_strendswith
   Rejects a suffix longer than the string, which keeps the offset from
 underflowing, then compares the tail with memcmp.
 */
-bool d_strendswith(
+bool
+d_strendswith(
     const char* _str,
     size_t      _str_len,
     const char* _suffix,
@@ -1486,7 +1627,8 @@ d_strcontains
   Slides a memcmp window across the buffer; an empty substring is found at
 once.
 */
-bool d_strcontains(
+bool
+d_strcontains(
     const char* _str,
     size_t      _str_len,
     const char* _substr
@@ -1532,7 +1674,8 @@ bool d_strcontains(
 d_strcontains_char
   Walks all _str_len bytes.
 */
-bool d_strcontains_char(
+bool
+d_strcontains_char(
     const char* _str,
     size_t      _str_len,
     char        _c
@@ -1563,7 +1706,8 @@ bool d_strcontains_char(
 d_strchr_index
   Walks the buffer forward and returns the first matching index.
 */
-dj_index d_strchr_index(
+dj_index
+d_strchr_index(
     const char* _str,
     size_t      _len,
     char        _c
@@ -1589,7 +1733,8 @@ dj_index d_strchr_index(
 d_strchr_index_from
   Walks the buffer forward from _start.
 */
-dj_index d_strchr_index_from(
+dj_index
+d_strchr_index_from(
     const char* _str,
     size_t      _len,
     char        _c,
@@ -1618,7 +1763,8 @@ d_strrchr_index
   Walks backward from the end, decrementing before each test so the size_t
 index never wraps.
 */
-dj_index d_strrchr_index(
+dj_index
+d_strrchr_index(
     const char* _str,
     size_t      _len,
     char        _c
@@ -1651,7 +1797,8 @@ d_strstr_index
   Slides a memcmp window forward; an empty substring matches at 0 without
 searching.
 */
-dj_index d_strstr_index(
+dj_index
+d_strstr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
@@ -1695,7 +1842,8 @@ d_strstr_index_from
   Slides a memcmp window forward from _start; an empty substring matches at
 _start itself when that lies within the string.
 */
-dj_index d_strstr_index_from(
+dj_index
+d_strstr_index_from(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
@@ -1740,7 +1888,8 @@ d_strrstr_index
   Slides a memcmp window backward from the last possible position; an empty
 substring matches at the end.
 */
-dj_index d_strrstr_index(
+dj_index
+d_strrstr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
@@ -1788,7 +1937,8 @@ it compares exactly _substr_len characters at each position, embedded NULs
 included (decision 30 of the register; it went through d_strncasecmp, which
 stops at a '\0').
 */
-dj_index d_strcasestr_index(
+dj_index
+d_strcasestr_index(
     const char* _str,
     size_t      _str_len,
     const char* _substr,
@@ -1837,7 +1987,8 @@ dj_index d_strcasestr_index(
 d_strreplace_char
   Walks all _len bytes, rewriting matches in place and counting them.
 */
-size_t d_strreplace_char(
+size_t
+d_strreplace_char(
     char*  _str,
     size_t _len,
     char   _old,

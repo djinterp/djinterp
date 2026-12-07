@@ -7,11 +7,30 @@
 * shared function-pointer typedefs, the global keyword vocabulary, and
 * negative-indexing types and macros.
 *
+* HOW TO USE
+* ----------
+*   Every djinterp header includes it first, as // framework root; a unit
+* gets it through the module header it uses. Its macros and types need no
+* setup: D_STATIC_ASSERT(cond, "message"), D_INLINE on a header's function,
+* dj_index with d_index_convert_safe for a negative index, D_ARRAY_STATIC_SIZE
+* for an array's length.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TESTING (config/cfg_testing.h): a test build drops the force-inline
+* hint from D_INLINE and its kin, so that functions stay real for a debugger
+* and for coverage. The qualifiers' D_INTERNAL_CFG_* gates come from
+* config/cfg_qualifiers.h, and a definition the user supplies first wins.
+*
 *
 * path:      /inc/djinterp/c/djinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.11.12
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -81,8 +100,9 @@ TABLE OF CONTENTS
     1.  Index type
          1.  dj_index
     2.  Conversion and validation
-         1.  d_index_convert_fast / d_index_convert_safe
-         2.  d_index_is_valid
+         1.  d_index_convert_fast
+         2.  d_index_convert_safe
+         3.  d_index_is_valid
 5.  INDEXING MACROS AND UTILITIES
     -----------------------------
     1.  Array size macros
@@ -103,8 +123,8 @@ TABLE OF CONTENTS
 #define DJINTERP 1
 
 // std
-#include <limits.h>                    // LONG_MAX, LLONG_MAX, SSIZE_MAX
-#include <stddef.h>                    // size_t
+#include <limits.h>  // LONG_MAX, LLONG_MAX, SSIZE_MAX
+#include <stddef.h>  // size_t
 // djinterp
 #include "../env/env.h"                // language/compiler/OS detection
 #include "../env/c/env_attributes.h"   // D_NODISCARD
@@ -309,6 +329,8 @@ TABLE OF CONTENTS
 // for the C libraries' own guards (_SSIZE_T_DEFINED, __ssize_t_defined, ...),
 // which are reserved identifiers and so cannot be defined here.
 #ifndef D_SSIZE_T_DEFINED
+    // D_SSIZE_T_DEFINED
+    //   constant: 1 once ssize_t is available, by either route above.
     #define D_SSIZE_T_DEFINED 1
 
     #if D_ENV_COMPILER_MSVC_FAMILY
@@ -324,6 +346,8 @@ TABLE OF CONTENTS
         #include <sys/types.h>  // ssize_t
     #endif
 
+    // SSIZE_MAX
+    //   constant: the largest ssize_t, where <limits.h> left it out.
     #ifndef SSIZE_MAX
         #if defined(D_ENV_OS_USING_WINDOWS64)
             #define SSIZE_MAX LLONG_MAX
@@ -334,16 +358,19 @@ TABLE OF CONTENTS
 #endif  // D_SSIZE_T_DEFINED
 
 // 2.1.4
-// D_LONG_LONG_DIAG_PUSH / D_LONG_LONG_DIAG_POP
-//   macro: bracket framework code that spells `long long` - the type, a
-// cast to it, an LL literal - so it builds without a diagnostic where `long
-// long` is an extension rather than standard: C++ before C++11 in the default
-// mode, under -pedantic. GCC and Clang do not report -Wlong-long between them
-// (Clang's -Wc++11-long-long is in that group); everywhere else, including
-// every C build (the floor is C99, which has the type) and every C++11 one,
-// the pair is empty. A user's own `long long` is the user's choice and is not
-// covered: a default-mode C++98 build that writes one needs -Wno-long-long
-// (decision 4.6).
+// D_LONG_LONG_DIAG_POP
+//   macro: closes the bracket D_LONG_LONG_DIAG_PUSH opens; empty wherever
+// that is.
+// D_LONG_LONG_DIAG_PUSH
+//   macro: with D_LONG_LONG_DIAG_POP, brackets framework code that spells `long
+// long` - the type, a cast to it, an LL literal - so it builds without a
+// diagnostic where `long long` is an extension rather than standard: C++ before
+// C++11 in the default mode, under -pedantic. GCC and Clang do not report
+// -Wlong-long between them (Clang's -Wc++11-long-long is in that group);
+// everywhere else, including every C build (the floor is C99, which has the
+// type) and every C++11 one, the pair is empty. A user's own `long long` is the
+// user's choice and is not covered: a default-mode C++98 build that writes one
+// needs -Wno-long-long (decision 4.6).
 //   Whether the type exists at all is D_ENV_HAS_LONG_LONG's question, not the
 // pair's: the code it brackets is also gated on that, since ISO strict C++98
 // (-DD_CFG_ENV_ISO_STRICT=1) has no `long long`. A diagnostic is checked where
@@ -815,7 +842,7 @@ typedef ssize_t dj_index;
 D_EXTERN_C_BEGIN
 
 // 4.2.1
-// d_index_convert_fast / d_index_convert_safe
+// d_index_convert_fast
 /**
  * @brief Converts a signed index to a zero-based offset without validating it.
  *
@@ -825,10 +852,14 @@ D_EXTERN_C_BEGIN
  * @return the zero-based offset that `_index` addresses; not meaningful when
  *         the precondition does not hold.
  */
-size_t d_index_convert_fast(
+size_t
+d_index_convert_fast(
     dj_index _index,
     size_t   _count
 );
+
+// 4.2.2
+// d_index_convert_safe
 /**
  * @brief Converts a signed index to a zero-based offset after validating it.
  *
@@ -839,13 +870,14 @@ size_t d_index_convert_fast(
  * @return `true` on success; `false` if `_destination` is `NULL` or `_index`
  *         is not valid for `_count`.
  */
-bool d_index_convert_safe(
+bool
+d_index_convert_safe(
     dj_index _index,
     size_t   _count,
     size_t*  _destination
 );
 
-// 4.2.2
+// 4.2.3
 // d_index_is_valid
 /**
  * @brief Determines whether `_index` addresses one of `_count` elements.
@@ -859,7 +891,8 @@ bool d_index_convert_safe(
  * @param[in] _count  the number of elements available.
  * @return `true` if `_index` addresses an element; `false` otherwise.
  */
-bool d_index_is_valid(
+bool
+d_index_is_valid(
     dj_index _index,
     size_t   _count
 );

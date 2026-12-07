@@ -13,18 +13,18 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
-#include <ctype.h>                          // isdigit, isspace
-#include <limits.h>                         // INT_MAX
-#include <stdarg.h>                         // va_list, va_start, va_copy
-#include <stddef.h>                         // ptrdiff_t, size_t, wchar_t
-#include <stdio.h>                          // vsscanf, vfscanf, fgets, ...
-#include <stdlib.h>                         // malloc, free
-#include <string.h>                         // memcpy, memset, strchr
-#include <wchar.h>                          // mbrtowc, mbstate_t
+#include <ctype.h>   // isdigit, isspace
+#include <limits.h>  // INT_MAX
+#include <stdarg.h>  // va_list, va_start, va_copy
+#include <stddef.h>  // ptrdiff_t, size_t, wchar_t
+#include <stdio.h>   // vsscanf, vfscanf, fgets, ...
+#include <stdlib.h>  // malloc, free
+#include <string.h>  // memcpy, memset, strchr
+#include <wchar.h>   // mbrtowc, mbstate_t
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
 
@@ -78,14 +78,14 @@ struct dj_dio_scan_source
 //   struct: one parsed conversion specification.
 struct dj_dio_scan_spec
 {
-    int                    suppress;  // '*' was given
-    size_t                 width;     // the field width, 0 where none was given
+    int                     suppress;  // '*' was given
+    size_t                  width;     // the field width, 0 if none was given
     enum dj_dio_scan_length length;    // the length modifier
-    const char*            mod;       // the modifier's text in the format
-    size_t                 mod_n;     // its length: 0, 1 or 2
-    char                   conv;      // the conversion character
-    const char*            set;       // for '[', the scanset after the '['
-    size_t                 set_n;     // its length, through the closing ']'
+    const char*             mod;       // the modifier's text in the format
+    size_t                  mod_n;     // its length: 0, 1 or 2
+    char                    conv;      // the conversion character
+    const char*             set;       // for '[', the scanset after the '['
+    size_t                  set_n;     // its length, through the closing ']'
 };
 
 // dj_dio_scan_fmt
@@ -97,15 +97,22 @@ struct dj_dio_scan_fmt
     char* heap;
 };
 
-/*
-d_dio_scan_call
-  The one place the C library is called. The format is one directive and a
-trailing %n; the variadic arguments are the directive's target, if it has
-one, then the %n counter. Passing the target through a variadic call takes it
-to the library's own va_arg with its own type.
-*/
+/**
+ * @brief Calls the C library's vfscanf or vsscanf on one directive.
+ *
+ * @param[in] _src     the source: its stream, or its string from the first
+ *                     unread character.
+ * @param[in] _format  one directive followed by a %n.
+ * @param[in] ...      the directive's target, if it has one, then the %n's
+ *                     int*.
+ * @return the library's return value: the items it assigned, or EOF.
+ *
+ * The one place the C library is called. Passing the target through a variadic
+ * call takes it to the library's own va_arg with its own type.
+ */
 static
-int d_dio_scan_call(
+int
+d_dio_scan_call(
     const struct dj_dio_scan_source* _src,
     const char*                      _format,
     ...
@@ -129,18 +136,28 @@ int d_dio_scan_call(
     return result;
 }
 
-/*
-d_dio_scan_result
-  Turns a library call's return value and %n count into a step, and moves the
-source past what a matched directive consumed. %n runs only once everything
-before it in the directive has matched, so a count still at -1 means it did
-not; the library's EOF then says whether input ran out or failed to match.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Turns a library call's result into a step, moving the source past what
+ *        a matched directive consumed.
+ *
+ * @param[in,out] _src       the source; its position and its count advance when
+ *                           the directive matched.
+ * @param[in]     _returned  the library call's return value.
+ * @param[in]     _count     what the directive's %n stored, or -1 where it did
+ *                           not run.
+ * @return D_DIO_SCAN_OK when the directive matched; D_DIO_SCAN_INPUT when the
+ *         input ran out; D_DIO_SCAN_MATCH otherwise.
+ *
+ * %n runs only once everything before it in the directive has matched, so a
+ * count still at -1 means it did not; the library's EOF then says whether input
+ * ran out or failed to match.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_result(
     struct dj_dio_scan_source* _src,
-    int                       _returned,
-    int                       _count
+    int                        _returned,
+    int                        _count
 )
 {
     // %n ran: the directive matched
@@ -160,13 +177,19 @@ d_dio_scan_result(
                               : D_DIO_SCAN_MATCH;
 }
 
-/*
-d_dio_scan_peek
-  The source's next character, left unread, or EOF at its end. A stream takes
-the character back with ungetc, which C guarantees for one character.
-*/
+/**
+ * @brief Returns the source's next character without consuming it.
+ *
+ * @param[in] _src  the source.
+ * @return the next character as an unsigned char's value, or EOF at the end of
+ *         input.
+ *
+ * A stream takes the character back with ungetc, which C guarantees for one
+ * character.
+ */
 static
-int d_dio_scan_peek(
+int
+d_dio_scan_peek(
     const struct dj_dio_scan_source* _src
 )
 {
@@ -189,12 +212,16 @@ int d_dio_scan_peek(
     return c;
 }
 
-/*
-d_dio_scan_parse_length
-  Reads the length modifier at _at into _spec, and returns what follows it.
-*/
+/**
+ * @brief Reads a conversion specification's length modifier.
+ *
+ * @param[in]  _at    where the modifier would start.
+ * @param[out] _spec  receives the modifier, its text and its length.
+ * @return what follows the modifier, or `_at` itself where there is none.
+ */
 static
-const char* d_dio_scan_parse_length(
+const char*
+d_dio_scan_parse_length(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -238,21 +265,28 @@ const char* d_dio_scan_parse_length(
     return p + _spec->mod_n;
 }
 
-/*
-d_dio_scan_takes_length
-  Whether conversion _conv accepts length modifier _length (C11 7.21.6.2p11):
-the integer modifiers go with d, i, o, u, x, X and n; l also with the
-floating conversions and with c, s and [; L only with the floating ones; p
-and % take none.
-*/
-static int
+/**
+ * @brief Says whether a conversion accepts a length modifier.
+ *
+ * @param[in] _conv    the conversion character.
+ * @param[in] _length  the length modifier.
+ * @return nonzero when C11 defines the pair; 0 otherwise.
+ *
+ * C11 7.21.6.2p11: the integer modifiers go with d, i, o, u, x, X and n; l also
+ * with the floating conversions and with c, s and [; L only with the floating
+ * ones; p and % take none.
+ */
+static
+int
 d_dio_scan_takes_length(
-    char                   _conv,
+    char                    _conv,
     enum dj_dio_scan_length _length
 )
 {
-    const int integer  = (strchr("diouxXn", _conv) != NULL);
-    const int floating = (strchr("aAeEfFgG", _conv) != NULL);
+    const int integer  = (strchr("diouxXn",
+                                 _conv) != NULL);
+    const int floating = (strchr("aAeEfFgG",
+                                 _conv) != NULL);
 
     switch (_length)
     {
@@ -261,7 +295,8 @@ d_dio_scan_takes_length(
         case D_DIO_SCAN_LEN_L:
             return ( (integer)  ||
                      (floating) ||
-                     (strchr("cs[", _conv) != NULL) );
+                     (strchr("cs[",
+                             _conv) != NULL) );
         case D_DIO_SCAN_LEN_BIG_L:
             return floating;
         default:
@@ -269,15 +304,20 @@ d_dio_scan_takes_length(
     }
 }
 
-/*
-d_dio_scan_parse_conversion
-  Reads the conversion character at _at, and a scanset after '['; checks it
-against what came before it; returns what follows the specification, or NULL
-for one the standard leaves undefined. A ']' right after the '[' or '[^' is a
-member of the set, not its end.
-*/
+/**
+ * @brief Reads a conversion character, and its scanset after `'['`.
+ *
+ * @param[in]     _at    where the conversion character should be.
+ * @param[in,out] _spec  holds what came before it; receives the conversion and
+ *                       any scanset.
+ * @return what follows the specification, or `NULL` for one the standard leaves
+ *         undefined.
+ *
+ * A ']' right after the '[' or '[^' is a member of the set, not its end.
+ */
 static
-const char* d_dio_scan_parse_conversion(
+const char*
+d_dio_scan_parse_conversion(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -286,19 +326,26 @@ const char* d_dio_scan_parse_conversion(
 
     // no conversion character, or one the standard does not define
     if ( (*p == '\0') ||
-         (strchr("diouxXaAeEfFgGcsp[n%", *p) == NULL) )
+         (strchr("diouxXaAeEfFgGcsp[n%",
+                 *p) == NULL) )
     {
         return NULL;
     }
 
     _spec->conv = *p++;
 
+    // '*' or a width, which neither %% nor %n takes
+    const int decorated = ( (_spec->suppress) ||
+                            (_spec->width) );
+
     // %% is exactly two characters; %n takes neither '*' nor a width
     if ( ( (_spec->conv == '%') &&
-           ( (_spec->suppress) || (_spec->width) || (_spec->mod_n) ) ) ||
+           ( (decorated) ||
+             (_spec->mod_n) ) )                  ||
          ( (_spec->conv == 'n') &&
-           ( (_spec->suppress) || (_spec->width) ) )                   ||
-         (!d_dio_scan_takes_length(_spec->conv, _spec->length)) )
+           (decorated) )                         ||
+         (!d_dio_scan_takes_length(_spec->conv,
+                                   _spec->length)) )
     {
         return NULL;
     }
@@ -318,7 +365,8 @@ const char* d_dio_scan_parse_conversion(
             end++;
         }
 
-        end = strchr(end, ']');
+        end = strchr(end,
+                     ']');
 
         // an unclosed scanset
         if (!end)
@@ -334,15 +382,18 @@ const char* d_dio_scan_parse_conversion(
     return p;
 }
 
-/*
-d_dio_scan_parse
-  Parses the specification whose '%' is at _at into _spec. Returns what
-follows it, or NULL where the standard leaves the specification undefined or
-the engine does not take it: a width of 0, or past INT_MAX, which no library
-reads, besides the cases d_dio_scan_parse_conversion refuses.
-*/
+/**
+ * @brief Parses the conversion specification whose `'%'` is at `_at`.
+ *
+ * @param[in]  _at    the specification's `'%'`.
+ * @param[out] _spec  receives the specification.
+ * @return what follows the specification, or `NULL` where the standard leaves
+ *         it undefined or the engine does not take it: a width of 0 or past
+ *         INT_MAX, or a case d_dio_scan_parse_conversion refuses.
+ */
 static
-const char* d_dio_scan_parse(
+const char*
+d_dio_scan_parse(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -387,13 +438,18 @@ const char* d_dio_scan_parse(
                                        _spec);
 }
 
-/*
-d_dio_scan_fmt_buffer
-  A buffer of _n bytes for a one-directive format: _out's own where it fits,
-else the heap's, which d_dio_scan_fmt_free releases. NULL if that fails.
-*/
+/**
+ * @brief Gives a buffer for a one-directive format.
+ *
+ * @param[out] _out  the format's storage; its heap pointer is set, `NULL` where
+ *                   the local buffer serves.
+ * @param[in]  _n    the bytes the format needs, its terminator included.
+ * @return `_out`'s local buffer where `_n` bytes fit, else a heap buffer that
+ *         d_dio_scan_fmt_free releases; `NULL` when the heap refused it.
+ */
 static
-char* d_dio_scan_fmt_buffer(
+char*
+d_dio_scan_fmt_buffer(
     struct dj_dio_scan_fmt* _out,
     size_t                  _n
 )
@@ -410,12 +466,14 @@ char* d_dio_scan_fmt_buffer(
     return _out->heap;
 }
 
-/*
-d_dio_scan_fmt_free
-  Releases the heap buffer d_dio_scan_fmt_buffer took, if it took one.
-*/
+/**
+ * @brief Releases the heap buffer d_dio_scan_fmt_buffer took, if it took one.
+ *
+ * @param[in,out] _out  the format's storage; its heap pointer is left `NULL`.
+ */
 static
-void d_dio_scan_fmt_free(
+void
+d_dio_scan_fmt_free(
     struct dj_dio_scan_fmt* _out
 )
 {
@@ -425,24 +483,33 @@ void d_dio_scan_fmt_free(
     return;
 }
 
-/*
-d_dio_scan_format
-  Writes the one-directive format for _spec: "%", '*' when _suppress, _width
-when it is not 0, the length modifier, the conversion and its scanset, then
-"%n". The width is written in decimal by hand: it is at most INT_MAX, and the
-engine stays clear of the printf family it sits beside. Returns the format,
-or NULL if a long scanset needed the heap and the heap said no.
-*/
+/**
+ * @brief Writes the one-directive format for a specification.
+ *
+ * @param[out] _out       the format's storage, which the caller releases with
+ *                        d_dio_scan_fmt_free.
+ * @param[in]  _spec      the specification.
+ * @param[in]  _suppress  nonzero to write `'*'`.
+ * @param[in]  _width     the width to write, 0 for none.
+ * @return the format, or `NULL` when a long scanset needed the heap and the
+ *         heap refused it.
+ *
+ * The format is '%', then '*' when `_suppress`, the width when it is not 0, the
+ * length modifier, the conversion and its scanset, then "%n". The width is
+ * written in decimal by hand: it is at most INT_MAX, and the engine stays clear
+ * of the printf family it sits beside.
+ */
 static
-const char* d_dio_scan_format(
+const char*
+d_dio_scan_format(
     struct dj_dio_scan_fmt*        _out,
     const struct dj_dio_scan_spec* _spec,
     int                            _suppress,
     size_t                         _width
 )
 {
-    char   digits[24];
-    size_t n_digits = 0;
+    char   digits[24] = {0};
+    size_t n_digits   = 0;
 
     // the width's digits, last first
     for (size_t w = _width; w != 0; w /= 10)
@@ -474,25 +541,36 @@ const char* d_dio_scan_format(
         *p++ = digits[--n_digits];
     }
 
-    memcpy(p, _spec->mod, _spec->mod_n);
+    memcpy(p,
+           _spec->mod,
+           _spec->mod_n);
     p += _spec->mod_n;
     *p++ = _spec->conv;
-    memcpy(p, _spec->set ? _spec->set : "", _spec->set_n);
+    memcpy(p,
+           _spec->set ? _spec->set : "",
+           _spec->set_n);
     p += _spec->set_n;
-    memcpy(p, "%n", 3);
+    memcpy(p,
+           "%n",
+           3);
 
     return f;
 }
 
-/*
-d_dio_scan_run
-  Runs a directive that stores nothing but its %n: white space, a literal,
-%%, or a suppressed conversion.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a directive that stores nothing but its %n.
+ *
+ * @param[in,out] _src     the source, moved past what the directive consumed.
+ * @param[in]     _format  the directive, followed by a %n.
+ * @return the step the directive came to.
+ *
+ * Such a directive is white space, a literal, %%, or a suppressed conversion.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_run(
     struct dj_dio_scan_source* _src,
-    const char*               _format
+    const char*                _format
 )
 {
     int count = -1;
@@ -514,7 +592,8 @@ d_dio_scan_run(
 // the function.
 #define D_INTERNAL_DIO_SCAN_TARGET(type)                                       \
     {                                                                          \
-        type* target = va_arg(*_args, type*);                                  \
+        type* target = va_arg(*_args,                                          \
+                              type*);                                          \
                                                                                \
         if (!target)                                                           \
         {                                                                      \
@@ -522,25 +601,38 @@ d_dio_scan_run(
         }                                                                      \
                                                                                \
         int       count    = -1;                                               \
-        const int returned = d_dio_scan_call(_src, _format, target, &count);   \
+        const int returned = d_dio_scan_call(_src,                             \
+                                             _format,                          \
+                                             target,                           \
+                                             &count);                          \
                                                                                \
-        return d_dio_scan_result(_src, returned, count);                       \
+        return d_dio_scan_result(_src,                                         \
+                                 returned,                                     \
+                                 count);                                       \
     }
 
-/*
-d_dio_scan_value
-  Runs a numeric or %p conversion into the next argument, taken with the type
-its conversion and length modifier name (C11 7.21.6.2p11-12). C has no name
-for the signed type of size_t or the unsigned type of ptrdiff_t; ptrdiff_t
-and size_t stand in for them, as each is the other's counterpart on every
-ABI the framework targets.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a numeric or %p conversion into the next argument.
+ *
+ * @param[in,out] _src     the source, moved past the field.
+ * @param[in]     _spec    the conversion's specification.
+ * @param[in]     _format  its one-directive format.
+ * @param[in,out] _args    the arguments; the next is taken as the target.
+ * @return the step the conversion came to; D_DIO_SCAN_VIOLATION for a null
+ *         target.
+ *
+ * The target is taken with the type its conversion and length modifier name
+ * (C11 7.21.6.2p11-12). C has no name for the signed type of size_t or the
+ * unsigned type of ptrdiff_t; ptrdiff_t and size_t stand in for them, as each
+ * is the other's counterpart on every ABI the framework targets.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_value(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    const char*                   _format,
-    va_list*                      _args
+    const char*                    _format,
+    va_list*                       _args
 )
 {
     // signed integers
@@ -561,7 +653,8 @@ d_dio_scan_value(
     }
 
     // unsigned integers
-    if (strchr("ouxX", _spec->conv) != NULL)
+    if (strchr("ouxX",
+               _spec->conv) != NULL)
     {
         switch (_spec->length)
         {
@@ -600,7 +693,8 @@ d_dio_scan_value(
 // D_INTERNAL_DIO_SCAN_TARGET, and it ends with the function too.
 #define D_INTERNAL_DIO_SCAN_COUNT(type)                                        \
     {                                                                          \
-        type* target = va_arg(*_args, type*);                                  \
+        type* target = va_arg(*_args,                                          \
+                              type*);                                          \
                                                                                \
         if (!target)                                                           \
         {                                                                      \
@@ -612,16 +706,23 @@ d_dio_scan_value(
         return D_DIO_SCAN_OK;                                                  \
     }
 
-/*
-d_dio_scan_count
-  %n: stores the characters this call has consumed, through the next
-argument. It reads no input and assigns no item.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a %n: stores the characters this call has consumed.
+ *
+ * @param[in]     _src   the source, whose count is stored.
+ * @param[in]     _spec  the %n's specification, whose length modifier names the
+ *                       target's type.
+ * @param[in,out] _args  the arguments; the next is taken as the target.
+ * @return D_DIO_SCAN_OK; D_DIO_SCAN_VIOLATION for a null target.
+ *
+ * It reads no input and assigns no item.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_count(
     const struct dj_dio_scan_source* _src,
     const struct dj_dio_scan_spec*   _spec,
-    va_list*                        _args
+    va_list*                         _args
 )
 {
     switch (_spec->length)
@@ -639,24 +740,25 @@ d_dio_scan_count(
 
 #undef D_INTERNAL_DIO_SCAN_COUNT
 
-/*
-d_dio_scan_wide_count
-  The wide characters the _n bytes at _text convert to, as the library's own
-conversion counted them; (size_t)-1 if they do not convert, which cannot
-happen to a field the library has just converted.
-*/
+/**
+ * @brief Counts the wide characters some bytes convert to.
+ *
+ * @param[in] _text  the bytes.
+ * @param[in] _n     how many there are.
+ * @return the count, or (size_t)-1 when the bytes do not convert.
+ *
+ * The count is the library's own conversion's, by mbrtowc. (size_t)-1 cannot
+ * come of a field the library has just converted.
+ */
 static
-size_t d_dio_scan_wide_count(
+size_t
+d_dio_scan_wide_count(
     const char* _text,
     size_t      _n
 )
 {
-    mbstate_t state;
+    mbstate_t state = {0};
     size_t    chars = 0;
-
-    memset(&state,
-           0,
-           sizeof(state));
 
     for (size_t i = 0; i < _n; chars++)
     {
@@ -678,15 +780,19 @@ size_t d_dio_scan_wide_count(
     return chars;
 }
 
-/*
-d_dio_scan_skip_space
-  Consumes white space up to the next other character or the end of input. A
-white-space directive cannot fail (C11 7.21.6.2p5): where the library reports
-the end of input instead of running the %n, nothing was there to consume, and
-whatever comes next meets the end itself.
-*/
+/**
+ * @brief Consumes white space up to the next other character or the end of
+ *        input.
+ *
+ * @param[in,out] _src  the source, moved past the white space.
+ *
+ * A white-space directive cannot fail (C11 7.21.6.2p5): where the library
+ * reports the end of input instead of running the %n, nothing was there to
+ * consume, and whatever comes next meets the end itself.
+ */
 static
-void d_dio_scan_skip_space(
+void
+d_dio_scan_skip_space(
     struct dj_dio_scan_source* _src
 )
 {
@@ -696,22 +802,31 @@ void d_dio_scan_skip_space(
     return;
 }
 
-/*
-d_dio_scan_in_set
-  Whether the next character belongs to _spec's scanset, asked of the library
-with a suppressed one-character %[ so its ranges and locale decide. On a
-string nothing is consumed; on a stream a matching character is, which only
-ever happens on the way to a matching failure. Returns 1, 0, or EOF at the
-end of input.
-*/
+/**
+ * @brief Says whether the next character belongs to a scanset.
+ *
+ * @param[in,out] _src   the source; on a stream, a matching character is
+ *                       consumed.
+ * @param[in]     _spec  the %[ specification.
+ * @return 1 when it belongs; 0 when it does not, or when the heap refused a
+ *         long scanset; EOF at the end of input.
+ *
+ * The library is asked, with a suppressed one-character %[, so its ranges and
+ * locale decide. On a string nothing is consumed; on a stream a matching
+ * character is, which only ever happens on the way to a matching failure.
+ */
 static
-int d_dio_scan_in_set(
+int
+d_dio_scan_in_set(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec
 )
 {
-    struct dj_dio_scan_fmt fmt;
-    const char*           format = d_dio_scan_format(&fmt, _spec, 1, 1);
+    struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+    const char*            format = d_dio_scan_format(&fmt,
+                                                      _spec,
+                                                      1,
+                                                      1);
 
     // only a scanset longer than the local buffer, with the heap refusing
     if (!format)
@@ -741,21 +856,31 @@ int d_dio_scan_in_set(
     return (returned == EOF) ? EOF : 0;
 }
 
-/*
-d_dio_scan_target_text
-  Runs a %c, %s or %[ directive into _target, a char* or a wchar_t* as the
-length modifier says, with width _width (0: none).
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a %c, %s or %[ directive into a buffer.
+ *
+ * @param[in,out] _src     the source, moved past the field.
+ * @param[in]     _spec    the specification; its length modifier says whether
+ *                         the buffer holds char or wchar_t.
+ * @param[out]    _target  the buffer.
+ * @param[in]     _width   the width to read with, 0 for none.
+ * @return the step the directive came to; D_DIO_SCAN_VIOLATION when the heap
+ *         refused a long scanset.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_target_text(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    void*                         _target,
-    size_t                        _width
+    void*                          _target,
+    size_t                         _width
 )
 {
-    struct dj_dio_scan_fmt fmt;
-    const char*           format = d_dio_scan_format(&fmt, _spec, 0, _width);
+    struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+    const char*            format = d_dio_scan_format(&fmt,
+                                                      _spec,
+                                                      0,
+                                                      _width);
 
     // the heap refused a long scanset
     if (!format)
@@ -781,19 +906,28 @@ d_dio_scan_target_text(
                              count);
 }
 
-/*
-d_dio_scan_too_small
-  The answer for a %c, %s or %[ whose buffer cannot hold its field: a matching
-failure, or an input failure if the input has already run out, as it would
-have for a buffer of any size. A string's buffer is left holding the empty
-string where it has room for one, so it is never left unterminated.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Answers for a %c, %s or %[ whose buffer cannot hold its field.
+ *
+ * @param[in]  _src     the source.
+ * @param[in]  _spec    the specification.
+ * @param[out] _target  the buffer, left holding the empty string where it has
+ *                      room for one and the conversion is a string's.
+ * @param[in]  _size    the buffer's size in elements.
+ * @return D_DIO_SCAN_INPUT when the input has run out; D_DIO_SCAN_MATCH
+ *         otherwise.
+ *
+ * The answer is the one a buffer of any size would have met. A string's buffer
+ * is left holding the empty string where it has room for one, so it is never
+ * left unterminated.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_too_small(
     const struct dj_dio_scan_source* _src,
     const struct dj_dio_scan_spec*   _spec,
-    void*                           _target,
-    size_t                          _size
+    void*                            _target,
+    size_t                           _size
 )
 {
     // a string conversion: terminate what is there
@@ -814,24 +948,35 @@ d_dio_scan_too_small(
                                           : D_DIO_SCAN_MATCH;
 }
 
-/*
-d_dio_scan_text_measured
-  A wide %lc, %ls or %l[ on a string, which can be read twice: the field is
-measured first with the conversion suppressed, its bytes counted back into
-wide characters, and only a field that fits is converted, with the width the
-caller gave. Exact, whatever the library counts its widths in.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a wide %lc, %ls or %l[ on a string, measuring the field before it
+ *        is converted.
+ *
+ * @param[in,out] _src     the source, a string, moved past the field.
+ * @param[in]     _spec    the specification.
+ * @param[out]    _target  the wchar_t buffer.
+ * @param[in]     _size    the buffer's size in elements.
+ * @return the step the conversion came to.
+ *
+ * A string can be read twice: the field is measured first with the conversion
+ * suppressed, its bytes counted back into wide characters, and only a field
+ * that fits is converted, with the width the caller gave. Exact, whatever the
+ * library counts its widths in.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_text_measured(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    void*                         _target,
-    size_t                        _size
+    void*                          _target,
+    size_t                         _size
 )
 {
-    struct dj_dio_scan_fmt fmt;
-    const char*           format = d_dio_scan_format(&fmt, _spec, 1,
-                                                     _spec->width);
+    struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+    const char*            format = d_dio_scan_format(&fmt,
+                                                      _spec,
+                                                      1,
+                                                      _spec->width);
 
     // the heap refused a long scanset
     if (!format)
@@ -864,7 +1009,10 @@ d_dio_scan_text_measured(
     if ( (chars == (size_t)-1) ||
          (_size < needed) )
     {
-        return d_dio_scan_too_small(_src, _spec, _target, _size);
+        return d_dio_scan_too_small(_src,
+                                    _spec,
+                                    _target,
+                                    _size);
     }
 
     return d_dio_scan_target_text(_src,
@@ -873,17 +1021,26 @@ d_dio_scan_text_measured(
                                   _spec->width);
 }
 
-/*
-d_dio_scan_char_bounded
-  %c and %lc, which need as many elements as their width (1 where none is
-given); a buffer that has them cannot overrun.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a %c or %lc into a buffer that must hold its whole width.
+ *
+ * @param[in,out] _src     the source, moved past the field.
+ * @param[in]     _spec    the specification.
+ * @param[out]    _target  the buffer.
+ * @param[in]     _size    the buffer's size in elements.
+ * @return the step the conversion came to: an input failure wherever the field
+ *         itself fails; a matching failure for a buffer smaller than the width.
+ *
+ * %c and %lc need as many elements as their width (1 where none is given); a
+ * buffer that has them cannot overrun.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_char_bounded(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    void*                         _target,
-    size_t                        _size
+    void*                          _target,
+    size_t                         _size
 )
 {
     const size_t width  = (_spec->width) ? _spec->width : 1;
@@ -892,11 +1049,17 @@ d_dio_scan_char_bounded(
     // too small for the field
     if (_size < width)
     {
-        return d_dio_scan_too_small(_src, _spec, _target, _size);
+        return d_dio_scan_too_small(_src,
+                                    _spec,
+                                    _target,
+                                    _size);
     }
 
     const enum dj_dio_scan_step step =
-        d_dio_scan_target_text(_src, _spec, _target, _spec->width);
+        d_dio_scan_target_text(_src,
+                               _spec,
+                               _target,
+                               _spec->width);
 
     // %c matches any character, so it fails only at the end of input,
     // on a read error or, for %lc, on an encoding error: input failures
@@ -916,22 +1079,32 @@ d_dio_scan_char_bounded(
          : step;
 }
 
-/*
-d_dio_scan_text_bounded
-  %c, %s and %[ wherever the field cannot be read twice: narrow ones always,
-wide ones on a stream. %c goes to d_dio_scan_char_bounded. A string
-conversion is read with the width capped at the buffer's size less one, so it
-cannot overrun; if the cap, not the caller's width, ended the field and the
-field goes on, the field was too long, and that is a matching failure, not a
-truncation. Exact for narrow conversions; for a wide one on a stream, exact
-where the library counts widths in characters, as glibc does.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a %c, %s or %[ whose field cannot be read twice, its width capped
+ *        at the buffer's size.
+ *
+ * @param[in,out] _src     the source, moved past the field.
+ * @param[in]     _spec    the specification.
+ * @param[out]    _target  the buffer.
+ * @param[in]     _size    the buffer's size in elements.
+ * @return the step the conversion came to; a matching failure for a field
+ *         longer than the buffer.
+ *
+ * Narrow conversions always come here; wide ones on a stream. %c goes to
+ * d_dio_scan_char_bounded. A string conversion is read with the width capped at
+ * the buffer's size less one, so it cannot overrun; if the cap, not the
+ * caller's width, ended the field and the field goes on, the field was too
+ * long, and that is a matching failure, not a truncation. Exact for narrow
+ * conversions; for a wide one on a stream, exact where the library counts
+ * widths in characters, as glibc does.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_text_bounded(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    void*                         _target,
-    size_t                        _size
+    void*                          _target,
+    size_t                         _size
 )
 {
     if (_spec->conv == 'c')
@@ -952,16 +1125,19 @@ d_dio_scan_text_bounded(
     // no room for a character and the terminator
     if (_size < 2)
     {
-        return d_dio_scan_too_small(_src, _spec, _target, _size);
+        return d_dio_scan_too_small(_src,
+                                    _spec,
+                                    _target,
+                                    _size);
     }
 
     // capped one below INT_MAX: a buffer of 2 GiB or more would otherwise
     // give the library a width of INT_MAX, which is valid C, but which
     // AddressSanitizer's scanf interceptor turns into a size of INT_MAX + 1
-    // and refuses as negative, aborting the run (found by lane B's suite)
-    const size_t cap    = (_size - 1 < (size_t)INT_MAX - 1) ? _size - 1
-                                                             : (size_t)INT_MAX
-                                                               - 1;
+    // and refuses as negative, aborting the run
+    const size_t cap    = (_size - 1 < (size_t)INT_MAX - 1)
+                        ? _size - 1
+                        : (size_t)INT_MAX - 1;
     const int    capped = ( (_spec->width == 0) ||
                             (_spec->width > cap) );
     const enum dj_dio_scan_step step =
@@ -979,33 +1155,51 @@ d_dio_scan_text_bounded(
 
     // the cap ended it: does the field go on?
     const int next = (_spec->conv == 's') ? d_dio_scan_peek(_src)
-                                          : d_dio_scan_in_set(_src, _spec);
+                                          : d_dio_scan_in_set(_src,
+                                                              _spec);
     const int more = (_spec->conv == 's')
-                   ? ( (next != EOF) && (!isspace(next)) )
+                   ? ( (next != EOF) &&
+                       (!isspace(next)) )
                    : (next == 1);
 
-    return more ? d_dio_scan_too_small(_src, _spec, _target, _size)
+    return more ? d_dio_scan_too_small(_src,
+                                       _spec,
+                                       _target,
+                                       _size)
                 : D_DIO_SCAN_OK;
 }
 
-/*
-d_dio_scan_text
-  %c, %s or %[: each takes its buffer, then the buffer's size in elements, as
-a size_t (Annex K's rsize_t). A suppressed one takes neither.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a %c, %s or %[ conversion, taking its buffer and the buffer's
+ *        size from the arguments.
+ *
+ * @param[in,out] _src   the source, moved past the field.
+ * @param[in]     _spec  the specification.
+ * @param[in,out] _args  the arguments; the buffer and its size are taken from
+ *                       them unless the conversion is suppressed.
+ * @return the step the conversion came to; D_DIO_SCAN_VIOLATION for a null
+ *         buffer, or when the heap refused a long scanset.
+ *
+ * Each takes its buffer, then the buffer's size in elements, as a size_t (Annex
+ * K's rsize_t); a suppressed one takes neither. A wide one on a string goes to
+ * d_dio_scan_text_measured, the rest to d_dio_scan_text_bounded.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_text(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    va_list*                      _args
+    va_list*                       _args
 )
 {
     // suppressed: no buffer, no size, nothing to hold to a size
     if (_spec->suppress)
     {
-        struct dj_dio_scan_fmt fmt;
-        const char*           format = d_dio_scan_format(&fmt, _spec, 1,
-                                                         _spec->width);
+        struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+        const char*            format = d_dio_scan_format(&fmt,
+                                                          _spec,
+                                                          1,
+                                                          _spec->width);
 
         // the heap refused a long scanset
         if (!format)
@@ -1022,9 +1216,12 @@ d_dio_scan_text(
     }
 
     void* target = (_spec->length == D_DIO_SCAN_LEN_L)
-                 ? (void*)va_arg(*_args, wchar_t*)
-                 : (void*)va_arg(*_args, char*);
-    const size_t size = va_arg(*_args, size_t);
+                 ? (void*)va_arg(*_args,
+                                 wchar_t*)
+                 : (void*)va_arg(*_args,
+                                 char*);
+    const size_t size = va_arg(*_args,
+                               size_t);
 
     // a null buffer: a runtime-constraint violation (K.3.5.3.2p2)
     if (!target)
@@ -1034,23 +1231,36 @@ d_dio_scan_text(
 
     return ( (_spec->length == D_DIO_SCAN_LEN_L) &&
              (!_src->stream) )
-         ? d_dio_scan_text_measured(_src, _spec, target, size)
-         : d_dio_scan_text_bounded(_src, _spec, target, size);
+         ? d_dio_scan_text_measured(_src,
+                                    _spec,
+                                    target,
+                                    size)
+         : d_dio_scan_text_bounded(_src,
+                                   _spec,
+                                   target,
+                                   size);
 }
 
-/*
-d_dio_scan_literal
-  Runs a run of ordinary characters, which must match the input exactly.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a run of ordinary characters, which must match the input exactly.
+ *
+ * @param[in,out] _src   the source, moved past what matched.
+ * @param[in]     _text  the characters.
+ * @param[in]     _n     how many there are.
+ * @return the step the run came to; D_DIO_SCAN_VIOLATION when the heap refused
+ *         a long literal.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_literal(
     struct dj_dio_scan_source* _src,
-    const char*               _text,
-    size_t                    _n
+    const char*                _text,
+    size_t                     _n
 )
 {
-    struct dj_dio_scan_fmt fmt;
-    char*                 format = d_dio_scan_fmt_buffer(&fmt, _n + 3);
+    struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+    char*                  format = d_dio_scan_fmt_buffer(&fmt,
+                                                          _n + 3);
 
     // the heap refused a long literal
     if (!format)
@@ -1058,8 +1268,12 @@ d_dio_scan_literal(
         return D_DIO_SCAN_VIOLATION;
     }
 
-    memcpy(format, _text, _n);
-    memcpy(format + _n, "%n", 3);
+    memcpy(format,
+           _text,
+           _n);
+    memcpy(format + _n,
+           "%n",
+           3);
 
     const enum dj_dio_scan_step step = d_dio_scan_run(_src,
                                                      format);
@@ -1069,19 +1283,68 @@ d_dio_scan_literal(
     return step;
 }
 
-/*
-d_dio_scan_conversion
-  Runs one conversion specification; counts it as assigned where it stores an
-item, and as converted where it consumed input, which is what decides between
-EOF and a count when input later runs out.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs a numeric or %p conversion, suppressed or not.
+ *
+ * @param[in,out] _src   the source, moved past the field.
+ * @param[in]     _spec  the specification.
+ * @param[in,out] _args  the arguments; the next is taken as the target unless
+ *                       the conversion is suppressed.
+ * @return the step the conversion came to.
+ *
+ * A suppressed one stores nothing but its %n; the rest go to d_dio_scan_value.
+ */
+static
+enum dj_dio_scan_step
+d_dio_scan_number(
+    struct dj_dio_scan_source*     _src,
+    const struct dj_dio_scan_spec* _spec,
+    va_list*                       _args
+)
+{
+    struct dj_dio_scan_fmt fmt    = { {0}, NULL };
+    const char*            format = d_dio_scan_format(&fmt,
+                                                      _spec,
+                                                      _spec->suppress,
+                                                      _spec->width);
+
+    // a numeric format has no scanset, so the local buffer always holds it
+    const enum dj_dio_scan_step step = (_spec->suppress)
+                                     ? d_dio_scan_run(_src,
+                                                      format)
+                                     : d_dio_scan_value(_src,
+                                                        _spec,
+                                                        format,
+                                                        _args);
+
+    d_dio_scan_fmt_free(&fmt);
+
+    return step;
+}
+
+/**
+ * @brief Runs one conversion specification, and counts it.
+ *
+ * @param[in,out] _src        the source, moved past the field.
+ * @param[in]     _spec       the specification.
+ * @param[in,out] _args       the arguments.
+ * @param[in,out] _assigned   the items assigned so far, one more for an
+ *                            assignment.
+ * @param[in,out] _converted  set to 1 when the conversion matched; left alone
+ *                            otherwise.
+ * @return the step the conversion came to.
+ *
+ * Whether a conversion has matched is what decides between EOF and a count when
+ * input later runs out.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_conversion(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
-    va_list*                      _args,
-    int*                          _assigned,
-    int*                          _converted
+    va_list*                       _args,
+    int*                           _assigned,
+    int*                           _converted
 )
 {
     if (_spec->conv == '%')
@@ -1097,24 +1360,15 @@ d_dio_scan_conversion(
                                 _args);
     }
 
-    enum dj_dio_scan_step step;
-
-    if (strchr("cs[", _spec->conv) != NULL)
-    {
-        step = d_dio_scan_text(_src, _spec, _args);
-    }
-    else
-    {
-        struct dj_dio_scan_fmt fmt;
-        const char*           format = d_dio_scan_format(&fmt, _spec,
-                                                         _spec->suppress,
-                                                         _spec->width);
-
-        step = (_spec->suppress) ? d_dio_scan_run(_src, format)
-                                 : d_dio_scan_value(_src, _spec, format,
-                                                    _args);
-        d_dio_scan_fmt_free(&fmt);
-    }
+    // a text conversion takes a buffer and its size; the rest, one target
+    const int                   text = (strchr("cs[",
+                                               _spec->conv) != NULL);
+    const enum dj_dio_scan_step step = (text) ? d_dio_scan_text(_src,
+                                                                _spec,
+                                                                _args)
+                                              : d_dio_scan_number(_src,
+                                                                  _spec,
+                                                                  _args);
 
     // a conversion that matched
     if (step == D_DIO_SCAN_OK)
@@ -1126,18 +1380,29 @@ d_dio_scan_conversion(
     return step;
 }
 
-/*
-d_dio_scan_directive
-  Runs the directive at *_f, white space, a run of ordinary characters, or a
-conversion specification, and moves *_f past it.
-*/
-static enum dj_dio_scan_step
+/**
+ * @brief Runs the next directive of the format, and moves past it.
+ *
+ * @param[in,out] _src        the source.
+ * @param[in,out] _f          the format's place, moved past the directive.
+ * @param[in,out] _args       the arguments.
+ * @param[in,out] _assigned   the items assigned so far.
+ * @param[in,out] _converted  set to 1 when a conversion matched; left alone
+ *                            otherwise.
+ * @return the step the directive came to; D_DIO_SCAN_VIOLATION for a
+ *         specification the standard leaves undefined.
+ *
+ * A directive is white space, a run of ordinary characters, or a conversion
+ * specification.
+ */
+static
+enum dj_dio_scan_step
 d_dio_scan_directive(
     struct dj_dio_scan_source* _src,
-    const char**              _f,
-    va_list*                  _args,
-    int*                      _assigned,
-    int*                      _converted
+    const char**               _f,
+    va_list*                   _args,
+    int*                       _assigned,
+    int*                       _converted
 )
 {
     const char* f = *_f;
@@ -1174,9 +1439,9 @@ d_dio_scan_directive(
         return step;
     }
 
-    struct dj_dio_scan_spec spec;
-    const char*            next = d_dio_scan_parse(f,
-                                                   &spec);
+    struct dj_dio_scan_spec spec = {0};
+    const char*             next = d_dio_scan_parse(f,
+                                                    &spec);
 
     // a specification the standard leaves undefined: refused as a constraint
     if (!next)
@@ -1193,17 +1458,22 @@ d_dio_scan_directive(
                                  _converted);
 }
 
-/*
-d_dio_scan_engine
-  Runs the format a directive at a time. The result is EOF on a
-runtime-constraint violation, and on an input failure before any conversion
-consumed input (C11 7.21.6.2p16, K.3.5.3.2p4); otherwise it is the number of
-items assigned. A suppressed conversion counts as a conversion, as the
-standard has it: "5" against "%*d%d" returns 0 here, where glibc's own sscanf
-returns EOF.
-*/
+/**
+ * @brief Runs a format over a source, a directive at a time.
+ *
+ * @param[in,out] _src     the source.
+ * @param[in]     _format  the format.
+ * @param[in]     _argptr  the arguments, copied before they are read.
+ * @return the items assigned; EOF on a runtime-constraint violation, or on an
+ *         input failure before any conversion consumed input.
+ *
+ * A suppressed conversion counts as a conversion, as the standard has it (C11
+ * 7.21.6.2p16, K.3.5.3.2p4): "5" against "%*d%d" returns 0 here, where glibc's
+ * own sscanf returns EOF.
+ */
 static
-int d_dio_scan_engine(
+int
+d_dio_scan_engine(
     struct dj_dio_scan_source* _src,
     const char*                _format,
     va_list                    _argptr
@@ -1219,9 +1489,17 @@ int d_dio_scan_engine(
     va_copy(args,
             _argptr);
 
-    for (const char* f = _format; (*f != '\0') && (!done); )
+    const char* f = _format;
+
+    // a directive at a time, until the format ends or a directive stops it
+    while ( (*f != '\0') &&
+            (!done) )
     {
-        switch (d_dio_scan_directive(_src, &f, &args, &assigned, &converted))
+        switch (d_dio_scan_directive(_src,
+                                     &f,
+                                     &args,
+                                     &assigned,
+                                     &converted))
         {
             case D_DIO_SCAN_VIOLATION:
                 result = EOF;
@@ -1245,13 +1523,13 @@ int d_dio_scan_engine(
     return (done) ? result : assigned;
 }
 
-
 // formatted input
 /*
 d_sscanf
   Collects the variadic arguments and defers to d_vsscanf.
 */
-int d_sscanf(
+int
+d_sscanf(
     const char* _buffer,
     const char* _format,
     ...
@@ -1273,7 +1551,8 @@ int d_sscanf(
 d_sscanf_s
   Collects the variadic arguments and defers to d_vsscanf_s.
 */
-int d_sscanf_s(
+int
+d_sscanf_s(
     const char* _buffer,
     const char* _format,
     ...
@@ -1295,7 +1574,8 @@ int d_sscanf_s(
 d_vsscanf
   Delegates to vsscanf.
 */
-int d_vsscanf(
+int
+d_vsscanf(
     const char* _buffer,
     const char* _format,
     va_list     _argptr
@@ -1311,7 +1591,8 @@ d_vsscanf_s
   The engine over a string. A null string or format is a runtime-constraint
 violation (K.3.5.3.14p2): EOF, before anything is read.
 */
-int d_vsscanf_s(
+int
+d_vsscanf_s(
     const char* _buffer,
     const char* _format,
     va_list     _argptr
@@ -1335,7 +1616,8 @@ int d_vsscanf_s(
 d_fscanf
   Collects the variadic arguments and calls vfscanf.
 */
-int d_fscanf(
+int
+d_fscanf(
     FILE*       _stream,
     const char* _format,
     ...
@@ -1360,7 +1642,8 @@ d_fscanf_s
   The engine over a stream; a null stream or format is refused as at
 d_vsscanf_s.
 */
-int d_fscanf_s(
+int
+d_fscanf_s(
     FILE*       _stream,
     const char* _format,
     ...
@@ -1393,7 +1676,8 @@ int d_fscanf_s(
 d_sprintf_s
   Collects the variadic arguments and defers to d_vsprintf_s.
 */
-int d_sprintf_s(
+int
+d_sprintf_s(
     char*       _buffer,
     size_t      _size,
     const char* _format,
@@ -1420,7 +1704,8 @@ d_vsprintf_s
   vsprintf_s where D_ENV_C_HAS_SCANF_S is set; otherwise vsnprintf, which
 truncates where vsprintf_s would report the overflow.
 */
-int d_vsprintf_s(
+int
+d_vsprintf_s(
     char*       _buffer,
     size_t      _size,
     const char* _format,
@@ -1447,7 +1732,8 @@ int d_vsprintf_s(
 d_snprintf
   Collects the variadic arguments and defers to d_vsnprintf.
 */
-int d_snprintf(
+int
+d_snprintf(
     char*       _buffer,
     size_t      _size,
     const char* _format,
@@ -1473,7 +1759,8 @@ d_vsnprintf
 one returns -1 and leaves the buffer unterminated when the output does not
 fit.
 */
-int d_vsnprintf(
+int
+d_vsnprintf(
     char*       _buffer,
     size_t      _size,
     const char* _format,
@@ -1503,7 +1790,8 @@ int d_vsnprintf(
 d_gets_s
   gets_s, where D_ENV_C_HAS_SCANF_S is set.
 */
-char* d_gets_s(
+char*
+d_gets_s(
     char*  _buffer,
     size_t _size
 )
@@ -1529,7 +1817,8 @@ d_gets_s
 gets_s, a line longer than the buffer is not an error: its first part is
 returned and the rest stays in stdin. _size is narrowed to int for fgets.
 */
-char* d_gets_s(
+char*
+d_gets_s(
     char*  _buffer,
     size_t _size
 )
@@ -1567,7 +1856,8 @@ char* d_gets_s(
 d_fputs
   Delegates to fputs.
 */
-int d_fputs(
+int
+d_fputs(
     const char* _str,
     FILE*       _stream
 )
@@ -1580,7 +1870,8 @@ int d_fputs(
 d_fgets
   Delegates to fgets.
 */
-char* d_fgets(
+char*
+d_fgets(
     char* _str,
     int   _num,
     FILE* _stream
@@ -1596,7 +1887,8 @@ char* d_fgets(
 d_perror
   Delegates to perror.
 */
-void d_perror(
+void
+d_perror(
     const char* _s
 )
 {
@@ -1609,7 +1901,8 @@ void d_perror(
 d_feof
   Delegates to feof.
 */
-int d_feof(
+int
+d_feof(
     FILE* _stream
 )
 {
@@ -1620,7 +1913,8 @@ int d_feof(
 d_ferror
   Delegates to ferror.
 */
-int d_ferror(
+int
+d_ferror(
     FILE* _stream
 )
 {
@@ -1631,7 +1925,8 @@ int d_ferror(
 d_clearerr
   Delegates to clearerr.
 */
-void d_clearerr(
+void
+d_clearerr(
     FILE* _stream
 )
 {

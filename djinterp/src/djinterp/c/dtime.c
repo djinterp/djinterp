@@ -16,13 +16,13 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
 *                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../inc/djinterp/c/dtime.h"      // corresponding header
+#include "../../../inc/djinterp/c/dtime.h"  // corresponding header
 // std
-#include <assert.h>                               // assert
-#include <errno.h>                                // errno, EINVAL
-#include <stddef.h>                               // size_t, NULL
-#include <string.h>                               // strlen
-#include <time.h>                                 // localtime_r, strftime, ...
+#include <assert.h>  // assert
+#include <errno.h>   // errno, EINVAL
+#include <stddef.h>  // size_t, NULL
+#include <string.h>  // strlen
+#include <time.h>    // localtime_r, strftime, ...
 // djinterp
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 #include "../../../inc/djinterp/c/string_fn.h"       // d_strncasecmp
@@ -50,13 +50,19 @@
 #elif ( (D_ENV_LANG_IS_C11_OR_HIGHER) &&                                       \
         (!defined(__STDC_NO_THREADS__)) )
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 1
-    #include <threads.h>  // thrd_sleep
 #elif defined(D_TIME_PLATFORM_POSIX)
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 2
-    #include <unistd.h>   // sleep
 #else
     #define D_INTERNAL_TIME_SLEEP_FALLBACK 3
 #endif
+
+// the fallback's own call: thrd_sleep, or sleep
+#if (D_INTERNAL_TIME_SLEEP_FALLBACK == 1)
+    #include <threads.h>  // thrd_sleep
+#elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 2)
+    #include <unistd.h>   // sleep
+#endif
+
 
 // D_INTERNAL_TIME_ENOSYS
 //   constant: ENOSYS, POSIX's "not supported", where <errno.h> has it, and
@@ -67,7 +73,6 @@
     #define D_INTERNAL_TIME_ENOSYS EINVAL
 #endif
 
-
 // thread-safe time conversion
 #if defined(D_TIME_PLATFORM_WINDOWS)
 
@@ -76,7 +81,8 @@ d_localtime
   Windows: localtime_s, whose parameters are the reverse of localtime_r's and
 which reports failure as a nonzero errno_t rather than a NULL result.
 */
-struct tm* d_localtime(
+struct tm*
+d_localtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -104,7 +110,8 @@ struct tm* d_localtime(
 d_localtime
   POSIX: delegates to localtime_r.
 */
-struct tm* d_localtime(
+struct tm*
+d_localtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -129,7 +136,8 @@ d_localtime
 another thread's localtime or gmtime can overwrite that buffer between the
 call and the copy.
 */
-struct tm* d_localtime(
+struct tm*
+d_localtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -164,7 +172,8 @@ d_gmtime
   Windows: gmtime_s, whose parameters are the reverse of gmtime_r's and which
 reports failure as a nonzero errno_t rather than a NULL result.
 */
-struct tm* d_gmtime(
+struct tm*
+d_gmtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -192,7 +201,8 @@ struct tm* d_gmtime(
 d_gmtime
   POSIX: delegates to gmtime_r.
 */
-struct tm* d_gmtime(
+struct tm*
+d_gmtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -217,7 +227,8 @@ d_gmtime
 another thread's gmtime or localtime can overwrite that buffer between the
 call and the copy.
 */
-struct tm* d_gmtime(
+struct tm*
+d_gmtime(
     const time_t* _timer,
     struct tm*    _result
 )
@@ -251,7 +262,8 @@ struct tm* d_gmtime(
 d_ctime
   Windows: ctime_s, given the fixed 26 bytes the ctime format needs.
 */
-char* d_ctime(
+char*
+d_ctime(
     const time_t* _timer,
     char*         _buf
 )
@@ -280,7 +292,8 @@ char* d_ctime(
 d_ctime
   POSIX: delegates to ctime_r.
 */
-char* d_ctime(
+char*
+d_ctime(
     const time_t* _timer,
     char*         _buf
 )
@@ -304,7 +317,8 @@ d_ctime
   Fallback: copies 26 bytes out of ctime's shared static buffer. Not
 thread-safe, and the fixed length holds only for four-digit years.
 */
-char* d_ctime(
+char*
+d_ctime(
     const time_t* _timer,
     char*         _buf
 )
@@ -339,7 +353,8 @@ char* d_ctime(
 d_asctime
   Windows: asctime_s, given the fixed 26 bytes the asctime format needs.
 */
-char* d_asctime(
+char*
+d_asctime(
     const struct tm* _tm,
     char*            _buf
 )
@@ -368,7 +383,8 @@ char* d_asctime(
 d_asctime
   POSIX: delegates to asctime_r.
 */
-char* d_asctime(
+char*
+d_asctime(
     const struct tm* _tm,
     char*            _buf
 )
@@ -392,7 +408,8 @@ d_asctime
   Fallback: copies 26 bytes out of asctime's shared static buffer. Not
 thread-safe, and the fixed length holds only for four-digit years.
 */
-char* d_asctime(
+char*
+d_asctime(
     const struct tm* _tm,
     char*            _buf
 )
@@ -428,7 +445,8 @@ char* d_asctime(
 d_clock_gettime
   POSIX: delegates to clock_gettime.
 */
-int d_clock_gettime(
+int
+d_clock_gettime(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -448,15 +466,164 @@ int d_clock_gettime(
 
 #elif defined(D_TIME_PLATFORM_WINDOWS)
 
+/**
+ * @brief The performance counter's frequency, in counts a second.
+ *
+ * @return the frequency, which Windows fixes at boot.
+ *
+ * Read once and kept, since it cannot change while the system runs (decision
+ * 26 of the register: it was read again on every call); d_clock_gettime and
+ * d_clock_getres share it.
+ */
+static
+LONGLONG
+d_internal_time_qpc_frequency(void)
+{
+    static LARGE_INTEGER frequency   = { 0 };
+    static int           initialized = 0;
+
+    // the first call reads it; every later one has it
+    if (!initialized)
+    {
+        QueryPerformanceFrequency(&frequency);
+        initialized = 1;
+    }
+
+    return frequency.QuadPart;
+}
+
+/**
+ * @brief Reads CLOCK_MONOTONIC: the performance counter, scaled to seconds
+ *        and nanoseconds.
+ *
+ * @param[out] _tp  receives the time.
+ * @return 0.
+ */
+static
+int
+d_internal_time_monotonic(
+    struct timespec* _tp
+)
+{
+    const LONGLONG frequency = d_internal_time_qpc_frequency();
+    LARGE_INTEGER  counter   = {0};
+
+    QueryPerformanceCounter(&counter);
+
+    _tp->tv_sec  = (time_t)(counter.QuadPart / frequency);
+    _tp->tv_nsec = (long)(((counter.QuadPart % frequency) *
+                           D_TIME_NSEC_PER_SEC) / frequency);
+
+    return 0;
+}
+
+/**
+ * @brief Reads CLOCK_REALTIME: the system's FILETIME, moved to the Unix
+ *        epoch.
+ *
+ * @param[out] _tp  receives the time.
+ * @return 0.
+ *
+ * The precise variant from Windows 8 on. A FILETIME counts 100 ns ticks
+ * since 1601; 11644473600 seconds lie between 1601 and 1970.
+ */
+static
+int
+d_internal_time_realtime(
+    struct timespec* _tp
+)
+{
+    FILETIME ft = {0};
+
+    #if (_WIN32_WINNT >= 0x0602)
+        GetSystemTimePreciseAsFileTime(&ft);
+    #else
+        GetSystemTimeAsFileTime(&ft);
+    #endif
+
+    ULARGE_INTEGER uli = {0};
+
+    uli.LowPart  = ft.dwLowDateTime;
+    uli.HighPart = ft.dwHighDateTime;
+
+    // convert from 100-nanosecond intervals since 1601 to Unix epoch
+    uli.QuadPart -= 116444736000000000ULL;
+
+    _tp->tv_sec  = (time_t)(uli.QuadPart / 10000000ULL);
+    _tp->tv_nsec = (long)((uli.QuadPart % 10000000ULL) * 100);
+
+    return 0;
+}
+
+/**
+ * @brief Reads CLOCK_PROCESS_CPUTIME_ID or CLOCK_THREAD_CPUTIME_ID: the
+ *        kernel and user time the process or the thread has used.
+ *
+ * @param[in]  _clock_id  CLOCK_PROCESS_CPUTIME_ID or CLOCK_THREAD_CPUTIME_ID.
+ * @param[out] _tp        receives the time.
+ * @return 0 on success; -1 with errno set to EINVAL when Windows refuses the
+ *         times.
+ *
+ * Kernel and user time are added as whole 64-bit counts: adding the halves
+ * apart dropped the carry out of the low one (decision 26).
+ */
+static
+int
+d_internal_time_cpu(
+    clockid_t        _clock_id,
+    struct timespec* _tp
+)
+{
+    FILETIME creation_time = {0};
+    FILETIME exit_time     = {0};
+    FILETIME kernel_time   = {0};
+    FILETIME user_time     = {0};
+
+    // get process or thread times
+    const BOOL success = (_clock_id == CLOCK_PROCESS_CPUTIME_ID)
+        ? GetProcessTimes(GetCurrentProcess(),
+                          &creation_time,
+                          &exit_time,
+                          &kernel_time,
+                          &user_time)
+        : GetThreadTimes(GetCurrentThread(),
+                         &creation_time,
+                         &exit_time,
+                         &kernel_time,
+                         &user_time);
+
+    if (!success)
+    {
+        errno = EINVAL;
+
+        return -1;
+    }
+
+    ULARGE_INTEGER user   = {0};
+    ULARGE_INTEGER kernel = {0};
+    ULARGE_INTEGER uli    = {0};
+
+    user.LowPart    = user_time.dwLowDateTime;
+    user.HighPart   = user_time.dwHighDateTime;
+    kernel.LowPart  = kernel_time.dwLowDateTime;
+    kernel.HighPart = kernel_time.dwHighDateTime;
+    uli.QuadPart    = user.QuadPart + kernel.QuadPart;
+
+    _tp->tv_sec  = (time_t)(uli.QuadPart / 10000000ULL);
+    _tp->tv_nsec = (long)((uli.QuadPart % 10000000ULL) * 100);
+
+    return 0;
+}
+
 /*
 d_clock_gettime
-  Windows: CLOCK_MONOTONIC scales QueryPerformanceCounter by its frequency;
-CLOCK_REALTIME converts the system FILETIME (100 ns ticks since 1601) to the
-Unix epoch, using the precise variant from Windows 8 on; the CPU-time clocks
-add kernel and user time from GetProcessTimes or GetThreadTimes. Any other
-clock fails with EINVAL.
+  Windows: each clock reads its own source, in a helper of its own:
+CLOCK_MONOTONIC the performance counter, CLOCK_REALTIME the system FILETIME,
+the CPU-time clocks GetProcessTimes or GetThreadTimes. Any other clock fails
+with EINVAL.
 */
-int d_clock_gettime(
+int
+d_clock_gettime(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -469,100 +636,24 @@ int d_clock_gettime(
         return -1;
     }
 
-    // Windows implementation using QueryPerformanceCounter
-    // the counter's frequency is fixed at boot, so it is read once and kept
-    // (decision 26 of the register: it was reset on every call)
-    static LARGE_INTEGER frequency;
-    static int           frequency_initialized;
-
+    // the performance counter, for monotonic time
     if (_clock_id == CLOCK_MONOTONIC)
     {
-        // use QueryPerformanceCounter for monotonic time
-        if (!frequency_initialized)
-        {
-            QueryPerformanceFrequency(&frequency);
-            frequency_initialized = 1;
-        }
-
-        LARGE_INTEGER counter = {0};
-
-        QueryPerformanceCounter(&counter);
-
-        _tp->tv_sec  = (time_t)(counter.QuadPart / frequency.QuadPart);
-        _tp->tv_nsec = (long)(((counter.QuadPart % frequency.QuadPart) *
-                               D_TIME_NSEC_PER_SEC) / frequency.QuadPart);
-
-        return 0;
+        return d_internal_time_monotonic(_tp);
     }
-    else if (_clock_id == CLOCK_REALTIME)
+
+    // the system FILETIME, for wall-clock time
+    if (_clock_id == CLOCK_REALTIME)
     {
-        // use GetSystemTimePreciseAsFileTime for wall-clock time
-        FILETIME ft = {0};
-
-        #if (_WIN32_WINNT >= 0x0602)
-            GetSystemTimePreciseAsFileTime(&ft);
-        #else
-            GetSystemTimeAsFileTime(&ft);
-        #endif
-
-        ULARGE_INTEGER uli = {0};
-
-        uli.LowPart  = ft.dwLowDateTime;
-        uli.HighPart = ft.dwHighDateTime;
-
-        // convert from 100-nanosecond intervals since 1601 to Unix epoch
-        // 11644473600 seconds between 1601 and 1970
-        uli.QuadPart -= 116444736000000000ULL;
-
-        _tp->tv_sec  = (time_t)(uli.QuadPart / 10000000ULL);
-        _tp->tv_nsec = (long)((uli.QuadPart % 10000000ULL) * 100);
-
-        return 0;
+        return d_internal_time_realtime(_tp);
     }
-    else if ( (_clock_id == CLOCK_PROCESS_CPUTIME_ID) ||
-              (_clock_id == CLOCK_THREAD_CPUTIME_ID) )
+
+    // the process's or the thread's kernel and user time
+    if ( (_clock_id == CLOCK_PROCESS_CPUTIME_ID) ||
+         (_clock_id == CLOCK_THREAD_CPUTIME_ID) )
     {
-        FILETIME creation_time = {0};
-        FILETIME exit_time     = {0};
-        FILETIME kernel_time   = {0};
-        FILETIME user_time     = {0};
-
-        // get process or thread times
-        const BOOL success = (_clock_id == CLOCK_PROCESS_CPUTIME_ID)
-            ? GetProcessTimes(GetCurrentProcess(),
-                              &creation_time,
-                              &exit_time,
-                              &kernel_time,
-                              &user_time)
-            : GetThreadTimes(GetCurrentThread(),
-                             &creation_time,
-                             &exit_time,
-                             &kernel_time,
-                             &user_time);
-
-        if (!success)
-        {
-            errno = EINVAL;
-
-            return -1;
-        }
-
-        // combine kernel and user time, as whole 64-bit counts: adding the
-        // halves apart dropped the carry out of the low one (decision 26)
-        ULARGE_INTEGER user   = {0};
-        ULARGE_INTEGER kernel = {0};
-        ULARGE_INTEGER uli    = {0};
-
-        user.LowPart    = user_time.dwLowDateTime;
-        user.HighPart   = user_time.dwHighDateTime;
-        kernel.LowPart  = kernel_time.dwLowDateTime;
-        kernel.HighPart = kernel_time.dwHighDateTime;
-        uli.QuadPart    = user.QuadPart + kernel.QuadPart;
-
-        _tp->tv_sec  = (time_t)(uli.QuadPart / 10000000ULL);
-        _tp->tv_nsec = (long)((uli.QuadPart % 10000000ULL) * 100);
-
-        return 0;
+        return d_internal_time_cpu(_clock_id,
+                                   _tp);
     }
 
     errno = EINVAL;
@@ -577,7 +668,8 @@ d_clock_gettime
   Fallback: only CLOCK_REALTIME, from time(), at one-second resolution; every
 other clock fails with EINVAL.
 */
-int d_clock_gettime(
+int
+d_clock_gettime(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -613,7 +705,8 @@ int d_clock_gettime(
 d_clock_getres
   POSIX: delegates to clock_getres.
 */
-int d_clock_getres(
+int
+d_clock_getres(
     clockid_t        _clock_id,
     struct timespec* _res
 )
@@ -639,7 +732,8 @@ d_clock_getres
 performance counter's period for CLOCK_MONOTONIC (at least 1 ns), and the 100
 ns FILETIME tick for the realtime and CPU-time clocks.
 */
-int d_clock_getres(
+int
+d_clock_getres(
     clockid_t        _clock_id,
     struct timespec* _res
 )
@@ -652,22 +746,12 @@ int d_clock_getres(
         return -1;
     }
 
-    // Windows implementation
-    // the counter's frequency is fixed at boot, so it is read once and kept
-    // (decision 26 of the register: it was reset on every call)
-    static LARGE_INTEGER frequency;
-    static int           frequency_initialized;
-
+    // the performance counter's period, for monotonic time
     if (_clock_id == CLOCK_MONOTONIC)
     {
-        if (!frequency_initialized)
-        {
-            QueryPerformanceFrequency(&frequency);
-            frequency_initialized = 1;
-        }
-
         _res->tv_sec  = 0;
-        _res->tv_nsec = (long)(D_TIME_NSEC_PER_SEC / frequency.QuadPart);
+        _res->tv_nsec = (long)(D_TIME_NSEC_PER_SEC /
+                               d_internal_time_qpc_frequency());
 
         // ensure minimum resolution of 1 nanosecond
         if (_res->tv_nsec == 0)
@@ -688,7 +772,7 @@ int d_clock_getres(
     else if ( (_clock_id == CLOCK_PROCESS_CPUTIME_ID) ||
               (_clock_id == CLOCK_THREAD_CPUTIME_ID) )
     {
-        // Process/thread times have 100ns resolution
+        // process and thread times have 100ns resolution
         _res->tv_sec  = 0;
         _res->tv_nsec = 100;
 
@@ -707,7 +791,8 @@ d_clock_getres
   Fallback: time()'s one-second resolution, for CLOCK_REALTIME only, the one
 clock the fallback d_clock_gettime supports.
 */
-int d_clock_getres(
+int
+d_clock_getres(
     clockid_t        _clock_id,
     struct timespec* _res
 )
@@ -742,7 +827,8 @@ int d_clock_getres(
 d_timespec_get
   Delegates to C11 timespec_get.
 */
-int d_timespec_get(
+int
+d_timespec_get(
     struct timespec* _ts,
     int              _base
 )
@@ -764,7 +850,8 @@ int d_timespec_get(
 d_timespec_get
   Fallback: TIME_UTC only, read through d_clock_gettime(CLOCK_REALTIME).
 */
-int d_timespec_get(
+int
+d_timespec_get(
     struct timespec* _ts,
     int              _base
 )
@@ -798,7 +885,8 @@ int d_timespec_get(
 d_nanosleep
   POSIX: checks the nanoseconds itself, then delegates to nanosleep.
 */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -837,19 +925,12 @@ cannot be cut short, so _rem, which receives only what a cut-short sleep
 left, is never written (the owner's ruling of 2026-11-07). Without a counter
 it sleeps once.
 */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 )
 {
-    LARGE_INTEGER frequency;
-    LARGE_INTEGER start;
-    LARGE_INTEGER now;
-    int64_t       requested_ns;
-    int64_t       elapsed_ns;
-    int64_t       ticks;
-    DWORD         milliseconds;
-
     // parameter validation
     if (!_req)
     {
@@ -871,8 +952,8 @@ int d_nanosleep(
     (void)_rem;
 
     // convert to milliseconds (Sleep only has ms resolution)
-    milliseconds = (DWORD)((_req->tv_sec * D_TIME_MSEC_PER_SEC) +
-                           (_req->tv_nsec / D_TIME_NSEC_PER_MSEC));
+    DWORD milliseconds = (DWORD)((_req->tv_sec * D_TIME_MSEC_PER_SEC) +
+                                 (_req->tv_nsec / D_TIME_NSEC_PER_MSEC));
 
     // handle sub-millisecond requests
     if ( (milliseconds == 0) &&
@@ -882,9 +963,13 @@ int d_nanosleep(
         milliseconds = 1;
     }
 
-    requested_ns = ((int64_t)_req->tv_sec * D_TIME_NSEC_PER_SEC) +
-                   (int64_t)_req->tv_nsec;
+    const int64_t requested_ns =
+        ((int64_t)_req->tv_sec * D_TIME_NSEC_PER_SEC) +
+        (int64_t)_req->tv_nsec;
+    LARGE_INTEGER frequency = {0};
+    LARGE_INTEGER start     = {0};
 
+    // without a counter, one sleep is all there is
     if ( (!QueryPerformanceFrequency(&frequency)) ||
          (frequency.QuadPart <= 0)                ||
          (!QueryPerformanceCounter(&start)) )
@@ -899,14 +984,18 @@ int d_nanosleep(
     // sleep what the request is still owed, if Sleep returned early
     for (;;)
     {
+        LARGE_INTEGER now = {0};
+
         (void)QueryPerformanceCounter(&now);
 
         // whole seconds and the rest apart, so a long sleep cannot overflow
-        ticks      = now.QuadPart - start.QuadPart;
-        elapsed_ns = ( (ticks / frequency.QuadPart) * D_TIME_NSEC_PER_SEC ) +
-                     ( ( (ticks % frequency.QuadPart) * D_TIME_NSEC_PER_SEC ) /
-                       frequency.QuadPart );
+        const int64_t ticks      = now.QuadPart - start.QuadPart;
+        const int64_t elapsed_ns =
+            ( (ticks / frequency.QuadPart) * D_TIME_NSEC_PER_SEC ) +
+            ( ( (ticks % frequency.QuadPart) * D_TIME_NSEC_PER_SEC ) /
+              frequency.QuadPart );
 
+        // the whole interval has passed
         if (elapsed_ns >= requested_ns)
         {
             break;
@@ -928,7 +1017,8 @@ d_nanosleep
 timespec. It returns 0, -1 when a signal cut the sleep short (the remainder is
 in _rem), or another negative value on an error.
 */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -973,7 +1063,8 @@ fractional second rounded up to a whole one. sleep() returns the whole
 seconds a signal left unslept: that is EINTR, with the seconds in _rem, which
 a sleep that completes leaves untouched, as nanosleep does.
 */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -996,7 +1087,6 @@ int d_nanosleep(
     }
 
     unsigned int seconds = (unsigned int)_req->tv_sec;
-    unsigned int left;
 
     // round a fractional second up
     if (_req->tv_nsec > 0)
@@ -1004,12 +1094,13 @@ int d_nanosleep(
         seconds += 1;
     }
 
+    // nothing to sleep
     if (seconds == 0)
     {
         return 0;
     }
 
-    left = sleep(seconds);
+    const unsigned int left = sleep(seconds);
 
     // a signal cut the sleep short
     if (left != 0)
@@ -1035,7 +1126,8 @@ d_nanosleep
   Fallback with no way to sleep: the arguments are checked as everywhere,
 then it fails with ENOSYS (EINVAL where <errno.h> has no ENOSYS).
 */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1068,7 +1160,8 @@ int d_nanosleep(
 d_usleep
   Splits the microseconds into a timespec and delegates to d_nanosleep.
 */
-int d_usleep(
+int
+d_usleep(
     unsigned int _usec
 )
 {
@@ -1087,7 +1180,8 @@ int d_usleep(
 d_sleep_ms
   Splits the milliseconds into a timespec and delegates to d_nanosleep.
 */
-int d_sleep_ms(
+int
+d_sleep_ms(
     unsigned long _milliseconds
 )
 {
@@ -1109,7 +1203,8 @@ int d_sleep_ms(
 d_timegm
   Delegates to timegm.
 */
-time_t d_timegm(
+time_t
+d_timegm(
     struct tm* _tm
 )
 {
@@ -1129,7 +1224,8 @@ time_t d_timegm(
 d_timegm
   Windows: delegates to _mkgmtime.
 */
-time_t d_timegm(
+time_t
+d_timegm(
     struct tm* _tm
 )
 {
@@ -1155,7 +1251,8 @@ timegm does, it writes the normalized time back into _tm, tm_wday and
 tm_yday included (decision 25 of the register; it used to leave _tm as
 given).
 */
-time_t d_timegm(
+time_t
+d_timegm(
     struct tm* _tm
 )
 {
@@ -1196,8 +1293,10 @@ time_t d_timegm(
     for (int i = 1970; i < year; i++)
     {
         result += 365;
+
         // add leap day
-        if ( ((i % 4 == 0) && (i % 100 != 0)) ||
+        if ( ( (i % 4 == 0) &&
+               (i % 100 != 0) ) ||
              (i % 400 == 0) )
         {
             result += 1;
@@ -1208,7 +1307,10 @@ time_t d_timegm(
     for (int i = year; i < 1970; i++)
     {
         result -= 365;
-        if ( ((i % 4 == 0) && (i % 100 != 0)) ||
+
+        // take away the leap day
+        if ( ( (i % 4 == 0) &&
+               (i % 100 != 0) ) ||
              (i % 400 == 0) )
         {
             result -= 1;
@@ -1219,9 +1321,12 @@ time_t d_timegm(
     for (int i = 0; i < month; i++)
     {
         result += days_in_month[i];
+
         // add leap day for February
-        if ( (i == 1) &&
-             (((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0)) )
+        if ( (i == 1)                   &&
+             ( ( (year % 4 == 0) &&
+                 (year % 100 != 0) ) ||
+               (year % 400 == 0) ) )
         {
             result += 1;
         }
@@ -1237,8 +1342,9 @@ time_t d_timegm(
     result += _tm->tm_sec;
 
     // normalize _tm as timegm does: the broken-down form of the result
-    struct tm normalized;
+    struct tm normalized = {0};
 
+    // the result's own broken-down form, where the platform gives it
     if (d_gmtime(&result,
                  &normalized) != NULL)
     {
@@ -1254,7 +1360,8 @@ time_t d_timegm(
 d_tzset
   Delegates to _tzset on Windows and to tzset elsewhere.
 */
-void d_tzset(void)
+void
+d_tzset(void)
 {
 #if defined(D_TIME_PLATFORM_WINDOWS)
     _tzset();
@@ -1323,7 +1430,8 @@ static const int YEAR_DAYS[2][13] =
  * @return true for a space, tab, newline, vertical tab, form feed or return.
  */
 static
-bool d_time_internal_is_space(
+bool
+d_time_internal_is_space(
     char _c
 )
 {
@@ -1341,7 +1449,8 @@ bool d_time_internal_is_space(
  * @param[in,out] _parse  the parse.
  */
 static
-void d_time_internal_skip_space(
+void
+d_time_internal_skip_space(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -1361,7 +1470,8 @@ void d_time_internal_skip_space(
  * @return 1 for a leap year, 0 otherwise, to index YEAR_DAYS.
  */
 static
-int d_time_internal_leap(
+int
+d_time_internal_leap(
     int _year
 )
 {
@@ -1383,7 +1493,8 @@ int d_time_internal_leap(
  * length is the year's last term.
  */
 static
-int d_time_internal_weekday(
+int
+d_time_internal_weekday(
     int _year,
     int _month,
     int _mday
@@ -1417,7 +1528,8 @@ int d_time_internal_weekday(
  * leaving "3".
  */
 static
-bool d_time_internal_number(
+bool
+d_time_internal_number(
     struct dj_time_internal_parse* _parse,
     int                            _low,
     int                            _high,
@@ -1458,7 +1570,8 @@ bool d_time_internal_number(
  * @return true when that many digits were there.
  */
 static
-bool d_time_internal_digits(
+bool
+d_time_internal_digits(
     struct dj_time_internal_parse* _parse,
     int                            _digits,
     int*                           _value
@@ -1500,7 +1613,8 @@ bool d_time_internal_digits(
  * next name is tried, as the C libraries try them in the C locale.
  */
 static
-bool d_time_internal_name(
+bool
+d_time_internal_name(
     struct dj_time_internal_parse* _parse,
     const char* const*             _names,
     int                            _count,
@@ -1541,7 +1655,8 @@ bool d_time_internal_name(
  * @return true when either was read.
  */
 static
-bool d_time_internal_meridiem(
+bool
+d_time_internal_meridiem(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -1573,7 +1688,8 @@ bool d_time_internal_meridiem(
  *         not stored, struct tm having no standard field for it.
  */
 static
-bool d_time_internal_offset(
+bool
+d_time_internal_offset(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -1638,7 +1754,8 @@ bool d_time_internal_offset(
  *         no date conversion.
  */
 static
-bool d_time_internal_date(
+bool
+d_time_internal_date(
     struct dj_time_internal_parse* _parse,
     char                           _conversion
 )
@@ -1754,7 +1871,8 @@ bool d_time_internal_date(
  *         no time conversion.
  */
 static
-bool d_time_internal_time(
+bool
+d_time_internal_time(
     struct dj_time_internal_parse* _parse,
     char                           _conversion
 )
@@ -1811,7 +1929,8 @@ bool d_time_internal_time(
 }
 
 static
-bool d_time_internal_walk(
+bool
+d_time_internal_walk(
     struct dj_time_internal_parse* _parse,
     const char*                    _format
 );
@@ -1824,7 +1943,8 @@ bool d_time_internal_walk(
  * @return true when it read; false for a mismatch or an unknown conversion.
  */
 static
-bool d_time_internal_convert(
+bool
+d_time_internal_convert(
     struct dj_time_internal_parse* _parse,
     char                           _conversion
 )
@@ -1880,7 +2000,8 @@ bool d_time_internal_convert(
  *         plain conversion.
  */
 static
-bool d_time_internal_modifies(
+bool
+d_time_internal_modifies(
     char _modifier,
     char _conversion
 )
@@ -1904,7 +2025,8 @@ bool d_time_internal_modifies(
  * none; any other character outside a conversion matches only itself.
  */
 static
-bool d_time_internal_walk(
+bool
+d_time_internal_walk(
     struct dj_time_internal_parse* _parse,
     const char*                    _format
 )
@@ -1967,7 +2089,8 @@ bool d_time_internal_walk(
  * before it are week 0.
  */
 static
-bool d_time_internal_from_week(
+bool
+d_time_internal_from_week(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -2004,7 +2127,8 @@ bool d_time_internal_from_week(
  *         input gave that the day of the year contradicts.
  */
 static
-bool d_time_internal_from_yday(
+bool
+d_time_internal_from_yday(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -2058,7 +2182,8 @@ bool d_time_internal_from_yday(
  * the year and of the week follow, where the input gave neither.
  */
 static
-bool d_time_internal_settle(
+bool
+d_time_internal_settle(
     struct dj_time_internal_parse* _parse
 )
 {
@@ -2131,7 +2256,8 @@ into _tm or, where its meaning waits on others, into the parse; a last
 step settles the year, the hour, the date, and the days of the year and of
 the week.
 */
-char* d_strptime(
+char*
+d_strptime(
     const char* _s,
     const char* _format,
     struct tm*  _tm
@@ -2173,7 +2299,8 @@ runtime has, behind D_ENV_CRT_MSVC, which only simulated-environment builds
 define, is gone (decision 27 of the register). The size_t count is narrowed
 to int.
 */
-int d_strftime_s(
+int
+d_strftime_s(
     char*            _s,
     size_t           _maxsize,
     const char*      _format,
@@ -2210,7 +2337,8 @@ d_timespec_add
 nanoseconds reach a full second. A single carry repairs only normalized
 operands.
 */
-void d_timespec_add(
+void
+d_timespec_add(
     const struct timespec* _a,
     const struct timespec* _b,
     struct timespec*       _result
@@ -2242,7 +2370,8 @@ d_timespec_sub
   Subtracts seconds and nanoseconds separately, then borrows one second if the
 nanoseconds went negative. A single borrow repairs only normalized operands.
 */
-void d_timespec_sub(
+void
+d_timespec_sub(
     const struct timespec* _a,
     const struct timespec* _b,
     struct timespec*       _result
@@ -2275,7 +2404,8 @@ d_timespec_cmp
 either side, so swapping the arguments negates the result (decision 28 of
 the register: either one alone used to yield -1).
 */
-int d_timespec_cmp(
+int
+d_timespec_cmp(
     const struct timespec* _a,
     const struct timespec* _b
 )
@@ -2321,7 +2451,8 @@ d_timespec_to_ms
   Widens the seconds to int64_t before scaling, so a 32-bit time_t cannot
 overflow the multiply; the nanoseconds are truncated toward zero.
 */
-int64_t d_timespec_to_ms(
+int64_t
+d_timespec_to_ms(
     const struct timespec* _ts
 )
 {
@@ -2339,7 +2470,8 @@ d_timespec_to_us
   Widens the seconds to int64_t before scaling, so a 32-bit time_t cannot
 overflow the multiply; the nanoseconds are truncated toward zero.
 */
-int64_t d_timespec_to_us(
+int64_t
+d_timespec_to_us(
     const struct timespec* _ts
 )
 {
@@ -2359,7 +2491,8 @@ overflow the multiply. The precondition, a seconds count whose nanosecond
 total fits int64_t, is asserted in debug builds (decision 14 of the
 register); with NDEBUG, breaking it is undefined, as the contract says.
 */
-int64_t d_timespec_to_ns(
+int64_t
+d_timespec_to_ns(
     const struct timespec* _ts
 )
 {
@@ -2381,7 +2514,8 @@ d_ms_to_timespec
   Splits with / and %, which truncate toward zero, so a negative input yields
 a negative tv_nsec rather than a normalized timespec.
 */
-void d_ms_to_timespec(
+void
+d_ms_to_timespec(
     int64_t          _milliseconds,
     struct timespec* _ts
 )
@@ -2403,7 +2537,8 @@ d_us_to_timespec
   Splits with / and %, which truncate toward zero, so a negative input yields
 a negative tv_nsec rather than a normalized timespec.
 */
-void d_us_to_timespec(
+void
+d_us_to_timespec(
     int64_t          _microseconds,
     struct timespec* _ts
 )
@@ -2425,7 +2560,8 @@ d_ns_to_timespec
   Splits with / and %, which truncate toward zero, so a negative input yields
 a negative tv_nsec rather than a normalized timespec.
 */
-void d_ns_to_timespec(
+void
+d_ns_to_timespec(
     int64_t          _nanoseconds,
     struct timespec* _ts
 )
@@ -2447,7 +2583,8 @@ d_monotonic_time_ms
   Reads CLOCK_MONOTONIC, falling back to CLOCK_REALTIME - which is not
 monotonic - when the monotonic clock cannot be read.
 */
-int64_t d_monotonic_time_ms(void)
+int64_t
+d_monotonic_time_ms(void)
 {
     struct timespec ts = {0};
 
@@ -2472,7 +2609,8 @@ d_monotonic_time_us
   Reads CLOCK_MONOTONIC, falling back to CLOCK_REALTIME - which is not
 monotonic - when the monotonic clock cannot be read.
 */
-int64_t d_monotonic_time_us(void)
+int64_t
+d_monotonic_time_us(void)
 {
     struct timespec ts = {0};
 
@@ -2496,7 +2634,8 @@ d_monotonic_time_ns
   Reads CLOCK_MONOTONIC, falling back to CLOCK_REALTIME - which is not
 monotonic - when the monotonic clock cannot be read.
 */
-int64_t d_monotonic_time_ns(void)
+int64_t
+d_monotonic_time_ns(void)
 {
     struct timespec ts = {0};
 
@@ -2522,13 +2661,12 @@ d_timespec_normalize
 tv_nsec may be a 32-bit long. Negative nanoseconds borrow with a ceiling
 division, and a final range check catches its edge cases.
 */
-void d_timespec_normalize(
+void
+d_timespec_normalize(
     struct timespec* _ts
 )
 {
-    long long nsec_ll;
-    long long sec_adj;
-
+    // nothing to normalize
     if (!_ts)
     {
         return;
@@ -2537,26 +2675,28 @@ void d_timespec_normalize(
     // use `long long` for all arithmetic to handle large values and overflow
     // this is necessary because tv_nsec on some platforms is a 32-bit long,
     // but the tests may assign values like 5000000000LL that exceed 32 bits
-    nsec_ll = (long long)_ts->tv_nsec;
+    const long long nsec_ll = (long long)_ts->tv_nsec;
 
     // handle positive overflow (nsec >= 1 billion)
     if (nsec_ll >= D_TIME_NSEC_PER_SEC)
     {
         // calculate how many extra seconds we have
-        sec_adj = nsec_ll / D_TIME_NSEC_PER_SEC;
+        const long long sec_adj = nsec_ll / D_TIME_NSEC_PER_SEC;
+
         _ts->tv_sec += (time_t)sec_adj;
         _ts->tv_nsec = (long)(nsec_ll - sec_adj * D_TIME_NSEC_PER_SEC);
     }
-    // handle negative nanoseconds
     else if (nsec_ll < 0)
     {
-        // for negative values, we need to borrow from seconds
+        // handle negative nanoseconds: for negative values, we need to borrow
+        // from seconds
         // example: -300000000 ns -> borrow 1 sec, get 700000000 ns
         // example: -2500000000 ns -> borrow 3 sec, get 500000000 ns
 
         // calculate how many seconds to borrow (ceiling division for negatives)
         // we want sec_adj to be positive, representing seconds to subtract
-        sec_adj = (-nsec_ll + D_TIME_NSEC_PER_SEC - 1) / D_TIME_NSEC_PER_SEC;
+        const long long sec_adj = (-nsec_ll + D_TIME_NSEC_PER_SEC - 1) /
+                                  D_TIME_NSEC_PER_SEC;
 
         _ts->tv_sec -= (time_t)sec_adj;
         _ts->tv_nsec = (long)(nsec_ll + sec_adj * D_TIME_NSEC_PER_SEC);
@@ -2582,7 +2722,8 @@ void d_timespec_normalize(
 d_timespec_is_valid
   Checks tv_nsec only; any tv_sec, negative included, is accepted.
 */
-int d_timespec_is_valid(
+int
+d_timespec_is_valid(
     const struct timespec* _ts
 )
 {

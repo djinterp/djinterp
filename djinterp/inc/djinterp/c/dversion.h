@@ -11,16 +11,29 @@
 *   D_VERSION_NUMBER puts the three numbers in one integer that #if can
 * compare, and D_VERSION_AT_LEAST compares it with a version of the caller's:
 *         #if D_VERSION_AT_LEAST(0, 9, 0)
-*   targets:  any unit that needs to know which djinterp it is built
-*             against, which includes this header itself (the framework root
-*             does not: a file includes what it uses)
-*   requires: nothing (it defines only macros)
+*   It serves any unit that needs to know which djinterp it is built
+* against; the framework root does not include it, since a file includes what
+* it uses.
+*
+* HOW TO USE
+* ----------
+*   Include it where the version matters, and compare with
+* D_VERSION_AT_LEAST, or read D_VERSION_STRING for a report. It needs
+* nothing: it defines only macros.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: the release process sets the version here, and no knob changes it.
 *
 *
 * path:      /inc/djinterp/c/dversion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

@@ -35,8 +35,8 @@ The expression below first moves the value one step toward zero, negates that
 representable value, and restores the final unit in the unsigned domain, where
 the width assertion above guarantees that it fits.
 */
-D_STATIC
-size_t d_internal_index_magnitude(
+D_STATIC size_t
+d_internal_index_magnitude(
     dj_index _index
 )
 {
@@ -46,11 +46,12 @@ size_t d_internal_index_magnitude(
 /*
 d_index_is_valid
   Signed and unsigned comparisons are performed only after the sign is known,
-so that a negative dj_index is never converted to a large size_t before the range
-test. The two branches differ only in `<` against `<=`, which is where the
+so that a negative dj_index is never converted to a large size_t before the
+range test. The two branches differ only in `<` against `<=`, which is where the
 asymmetric limits documented on the declaration come from.
 */
-bool d_index_is_valid(
+bool
+d_index_is_valid(
     dj_index _index,
     size_t   _count
 )
@@ -72,7 +73,8 @@ both use well-defined unsigned modular arithmetic, so the sum wraps to _count
 minus the magnitude of _index with no signed intermediate that could overflow,
 even for the most negative dj_index.
 */
-size_t d_index_convert_fast(
+size_t
+d_index_convert_fast(
     dj_index _index,
     size_t   _count
 )
@@ -93,7 +95,8 @@ d_index_convert_safe
 checked and unchecked conversions cannot drift apart. The destination is written
 only after every check has passed, which is what leaves it untouched on failure.
 */
-bool d_index_convert_safe(
+bool
+d_index_convert_safe(
     dj_index _index,
     size_t   _count,
     size_t*  _destination

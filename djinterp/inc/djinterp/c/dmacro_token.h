@@ -10,11 +10,26 @@
 * every macro here. The variadic expansion helpers D_OBSTRUCT and D_UNPACK stay
 * in dmacro.h.
 *
+* HOW TO USE
+* ----------
+*   A unit has it through the framework root, or includes it alone where it
+* needs only these macros: D_CONCAT(a, b) pastes after expanding,
+* D_TOSTR(x) stringifies after expanding, D_SEPARATOR_COMMA is a comma as a
+* macro argument.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: it reads no knob.
+*
 *
 * path:      /inc/djinterp/c/dmacro_token.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

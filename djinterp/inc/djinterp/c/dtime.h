@@ -9,11 +9,30 @@
 *   Native implementations are used whenever available, with fallback
 * implementations for platforms that lack them.
 *
+* HOW TO USE
+* ----------
+*   Include it and call the d_ form: d_localtime(&now, &parts) in place of
+* localtime, d_clock_gettime(CLOCK_MONOTONIC, &ts) on every platform,
+* d_sleep_ms(10) to wait, d_monotonic_time_ms() for an interval's ends. The
+* D_TIME_*_PER_* constants convert between units.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of D_CFG_: the platform (D_TIME_PLATFORM_WINDOWS,
+* D_TIME_PLATFORM_POSIX) and the features it finds (D_TIME_HAS_CLOCK_GETTIME,
+* D_TIME_HAS_NANOSLEEP, D_TIME_HAS_TIMESPEC_GET, D_TIME_HAS_STRPTIME,
+* D_TIME_HAS_TIMEGM) are detected here, and a build may define any of them
+* first to override what is found.
+*
 *
 * path:      /inc/djinterp/c/dtime.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.11.07
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -22,7 +41,8 @@ TABLE OF CONTENTS
 1.  PLATFORM DETECTION
     ------------------
     1.  Platform selection
-         1.  D_TIME_PLATFORM_WINDOWS / D_TIME_PLATFORM_POSIX
+         1.  D_TIME_PLATFORM_WINDOWS
+         2.  D_TIME_PLATFORM_POSIX
     2.  Feature detection
          1.  D_TIME_HAS_CLOCK_GETTIME
          2.  D_TIME_HAS_NANOSLEEP
@@ -34,8 +54,11 @@ TABLE OF CONTENTS
     1.  Portable types
          1.  clockid_t
     2.  Clock identifiers
-         1.  POSIX clock identifiers
-         2.  TIME_UTC
+         1.  CLOCK_REALTIME
+         2.  CLOCK_MONOTONIC
+         3.  CLOCK_PROCESS_CPUTIME_ID
+         4.  CLOCK_THREAD_CPUTIME_ID
+         5.  TIME_UTC
     3.  Unit conversions
          1.  D_TIME_NSEC_PER_SEC
          2.  D_TIME_USEC_PER_SEC
@@ -72,11 +95,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_DTIME_H 1
 
 // std
-#include <stddef.h>          // size_t
-#include <time.h>            // time_t, struct tm, struct timespec, clockid_t
+#include <stddef.h>  // size_t
+#include <time.h>    // time_t, struct tm, struct timespec, clockid_t
 // djinterp
-#include "./djinterp.h"      // framework root
-#include "../env/env.h"      // D_ENV_PLATFORM_*, D_ENV_POSIX_*, D_ENV_LANG_*
+#include "./djinterp.h"  // framework root
+#include "../env/env.h"  // D_ENV_PLATFORM_*, D_ENV_POSIX_*, D_ENV_LANG_*
 // re_std
 #include "../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -89,16 +112,20 @@ TABLE OF CONTENTS
 // 1.1    Platform selection
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_TIME_PLATFORM_WINDOWS / D_TIME_PLATFORM_POSIX
-//   constant: the implementation family dtime.c compiles, defined to 1 from the
-// env layer's platform flags: Windows, or POSIX (Linux, macOS, Unix, Android).
-// With neither defined, the portable fallbacks are used.
+// D_TIME_PLATFORM_WINDOWS
+//   constant: 1 where dtime.c compiles its Windows family, from the env
+// layer's Windows flag. With neither family defined, the portable fallbacks
+// are used.
 #if defined(D_ENV_PLATFORM_WINDOWS)
     #ifndef D_TIME_PLATFORM_WINDOWS
         #define D_TIME_PLATFORM_WINDOWS 1
     #endif  // D_TIME_PLATFORM_WINDOWS
 #endif
 
+// 1.1.2
+// D_TIME_PLATFORM_POSIX
+//   constant: 1 where dtime.c compiles its POSIX family, from the env layer's
+// platform flags: Linux, macOS, Unix, Android.
 #if ( defined(D_ENV_PLATFORM_LINUX) ||                                        \
       defined(D_ENV_PLATFORM_MACOS) ||                                        \
       defined(D_ENV_PLATFORM_UNIX)  ||                                        \
@@ -121,7 +148,7 @@ TABLE OF CONTENTS
     #else
         #define D_TIME_HAS_CLOCK_GETTIME 0
     #endif
-#endif
+#endif  // D_TIME_HAS_CLOCK_GETTIME
 
 // 1.2.2
 // D_TIME_HAS_NANOSLEEP
@@ -134,13 +161,13 @@ TABLE OF CONTENTS
     #else
         #define D_TIME_HAS_NANOSLEEP 0
     #endif
-#endif
+#endif  // D_TIME_HAS_NANOSLEEP
 
 // 1.2.3
 // D_TIME_HAS_TIMESPEC_GET
 //   feature: 1 where the C library has C11's timespec_get, which it says by
 // defining TIME_UTC in <time.h> (C11 7.27.1): glibc and musl in C11 mode,
-// Microsoft's UCRT in any. Read here, before 2.2.2 supplies TIME_UTC where it
+// Microsoft's UCRT in any. Read here, before 2.2.5 supplies TIME_UTC where it
 // is missing. It replaces a C11-or-MSVC-2015 test (decision 27 of the
 // register): MinGW over msvcrt passes the first and has no timespec_get, and
 // the second read D_ENV_MSC_VER, which nothing defines, so MSVC never had it.
@@ -150,7 +177,7 @@ TABLE OF CONTENTS
     #else
         #define D_TIME_HAS_TIMESPEC_GET 0
     #endif
-#endif
+#endif  // D_TIME_HAS_TIMESPEC_GET
 
 // 1.2.4
 // D_TIME_HAS_STRPTIME
@@ -180,7 +207,7 @@ TABLE OF CONTENTS
     #else
         #define D_TIME_HAS_STRPTIME 0
     #endif
-#endif
+#endif  // D_TIME_HAS_STRPTIME
 
 // 1.2.5
 // D_TIME_HAS_TIMEGM
@@ -205,7 +232,7 @@ TABLE OF CONTENTS
     #else
         #define D_TIME_HAS_TIMEGM 0
     #endif
-#endif
+#endif  // D_TIME_HAS_TIMEGM
 
 
 //==============================================================================
@@ -221,39 +248,50 @@ TABLE OF CONTENTS
 #if defined(D_TIME_PLATFORM_WINDOWS)
     #ifndef clockid_t
         typedef int clockid_t;
-    #endif
+    #endif  // clockid_t
 #endif
 
 // 2.2    Clock identifiers
 //------------------------------------------------------------------------------
 // 2.2.1
-// POSIX clock identifiers
-//   constant: CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_PROCESS_CPUTIME_ID, and
-// CLOCK_THREAD_CPUTIME_ID, defined only where the platform has none, for
-// d_clock_gettime() and d_clock_getres().
+// CLOCK_REALTIME
+//   constant: the wall clock's identifier for d_clock_gettime() and
+// d_clock_getres(), defined only where the platform has none; so are the
+// three below.
 #ifndef CLOCK_REALTIME
     #define CLOCK_REALTIME           0
-#endif
-
-#ifndef CLOCK_MONOTONIC
-    #define CLOCK_MONOTONIC          1
-#endif
-
-#ifndef CLOCK_PROCESS_CPUTIME_ID
-    #define CLOCK_PROCESS_CPUTIME_ID 2
-#endif
-
-#ifndef CLOCK_THREAD_CPUTIME_ID
-    #define CLOCK_THREAD_CPUTIME_ID  3
-#endif
+#endif  // CLOCK_REALTIME
 
 // 2.2.2
+// CLOCK_MONOTONIC
+//   constant: the monotonic clock's identifier, which no change to the wall
+// clock moves.
+#ifndef CLOCK_MONOTONIC
+    #define CLOCK_MONOTONIC          1
+#endif  // CLOCK_MONOTONIC
+
+// 2.2.3
+// CLOCK_PROCESS_CPUTIME_ID
+//   constant: the identifier of the processor time the process has used.
+#ifndef CLOCK_PROCESS_CPUTIME_ID
+    #define CLOCK_PROCESS_CPUTIME_ID 2
+#endif  // CLOCK_PROCESS_CPUTIME_ID
+
+// 2.2.4
+// CLOCK_THREAD_CPUTIME_ID
+//   constant: the identifier of the processor time the calling thread has
+// used.
+#ifndef CLOCK_THREAD_CPUTIME_ID
+    #define CLOCK_THREAD_CPUTIME_ID  3
+#endif  // CLOCK_THREAD_CPUTIME_ID
+
+// 2.2.5
 // TIME_UTC
 //   constant: C11's calendar-time base for d_timespec_get(), defined only where
 // <time.h> lacks it.
 #ifndef TIME_UTC
     #define TIME_UTC 1
-#endif
+#endif  // TIME_UTC
 
 // 2.3    Unit conversions
 //------------------------------------------------------------------------------
@@ -312,10 +350,12 @@ D_EXTERN_C_BEGIN
  * @return `_result` on success, or `NULL` if either argument is `NULL` or the
  *         conversion fails.
  */
-struct tm* d_localtime(
+struct tm*
+d_localtime(
     const time_t* _timer,
     struct tm*    _result
 );
+
 /**
  * @brief Converts a time to broken-down UTC, thread-safely (POSIX gmtime_r /
  *        C11 gmtime_s equivalent).
@@ -327,10 +367,12 @@ struct tm* d_localtime(
  * @return `_result` on success, or `NULL` if either argument is `NULL` or the
  *         conversion fails.
  */
-struct tm* d_gmtime(
+struct tm*
+d_gmtime(
     const time_t* _timer,
     struct tm*    _result
 );
+
 /**
  * @brief Formats a time in the ctime layout, thread-safely (POSIX ctime_r / C11
  *        ctime_s equivalent).
@@ -342,10 +384,12 @@ struct tm* d_gmtime(
  * @return `_buf` on success, or `NULL` if either argument is `NULL` or the
  *         conversion fails.
  */
-char* d_ctime(
+char*
+d_ctime(
     const time_t* _timer,
     char*         _buf
 );
+
 /**
  * @brief Formats a time in the ctime layout, thread-safely (POSIX asctime_r /
  *        C11 asctime_s equivalent).
@@ -357,7 +401,8 @@ char* d_ctime(
  * @return `_buf` on success, or `NULL` if either argument is `NULL` or the
  *         conversion fails.
  */
-char* d_asctime(
+char*
+d_asctime(
     const struct tm* _tm,
     char*            _buf
 );
@@ -382,10 +427,12 @@ char* d_asctime(
  * @return `0` on success, or `-1` with errno set: EINVAL for a `NULL` `_tp` or
  *         an unsupported clock.
  */
-int d_clock_gettime(
+int
+d_clock_gettime(
     clockid_t        _clock_id,
     struct timespec* _tp
 );
+
 /**
  * @brief Reads a clock's resolution (POSIX clock_getres equivalent).
  *
@@ -394,10 +441,12 @@ int d_clock_gettime(
  * @return `0` on success, or `-1` with errno set: EINVAL for a `NULL` `_res` or
  *         an unsupported clock.
  */
-int d_clock_getres(
+int
+d_clock_getres(
     clockid_t        _clock_id,
     struct timespec* _res
 );
+
 /**
  * @brief Reads the current calendar time (C11 timespec_get equivalent).
  *
@@ -405,7 +454,8 @@ int d_clock_getres(
  * @param[in]  _base  the time base; TIME_UTC is the only one required.
  * @return `_base` on success, or `0` on failure, including a `NULL` `_ts`.
  */
-int d_timespec_get(
+int
+d_timespec_get(
     struct timespec* _ts,
     int              _base
 );
@@ -436,26 +486,31 @@ int d_timespec_get(
  *         of-range `_req`; EINTR when interrupted (nanosleep, thrd_sleep,
  *         sleep); ENOSYS where the platform cannot sleep.
  */
-int d_nanosleep(
+int
+d_nanosleep(
     const struct timespec* _req,
     struct timespec*       _rem
 );
+
 /**
  * @brief Sleeps for a number of microseconds (POSIX usleep equivalent).
  *
  * @param[in] _usec  the interval in microseconds.
  * @return d_nanosleep()'s result.
  */
-int d_usleep(
+int
+d_usleep(
     unsigned int _usec
 );
+
 /**
  * @brief Sleeps for a number of milliseconds.
  *
  * @param[in] _milliseconds  the interval in milliseconds.
  * @return d_nanosleep()'s result.
  */
-int d_sleep_ms(
+int
+d_sleep_ms(
     unsigned long _milliseconds
 );
 
@@ -475,14 +530,17 @@ int d_sleep_ms(
  *                     does: the portable fallback normalizes them too.
  * @return the time, or `(time_t)-1` on failure, including a `NULL` `_tm`.
  */
-time_t d_timegm(
+time_t
+d_timegm(
     struct tm* _tm
 );
+
 /**
  * @brief Initializes time-zone information from the environment (POSIX tzset /
  *        Windows _tzset equivalent).
  */
-void d_tzset(void);
+void
+d_tzset(void);
 
 
 //==============================================================================
@@ -534,11 +592,13 @@ void d_tzset(void);
  * @return a pointer to the first character of `_s` not parsed, or `NULL` on a
  *         mismatch or a `NULL` argument.
  */
-char* d_strptime(
+char*
+d_strptime(
     const char* _s,
     const char* _format,
     struct tm*  _tm
 );
+
 /**
  * @brief Formats a time with strftime, rejecting invalid arguments.
  *
@@ -551,7 +611,8 @@ char* d_strptime(
  *         terminator) or the result does not fit (then its contents are
  *         unspecified).
  */
-int d_strftime_s(
+int
+d_strftime_s(
     char*            _s,
     size_t           _maxsize,
     const char*      _format,
@@ -576,11 +637,13 @@ int d_strftime_s(
  *         tv_nsec values in [0, 999999999].
  * @post   nothing is written if any argument is `NULL`.
  */
-void d_timespec_add(
+void
+d_timespec_add(
     const struct timespec* _a,
     const struct timespec* _b,
     struct timespec*       _result
 );
+
 /**
  * @brief Subtracts two timespec values (`_a` - `_b`).
  *
@@ -591,11 +654,13 @@ void d_timespec_add(
  *         tv_nsec values in [0, 999999999].
  * @post   nothing is written if any argument is `NULL`.
  */
-void d_timespec_sub(
+void
+d_timespec_sub(
     const struct timespec* _a,
     const struct timespec* _b,
     struct timespec*       _result
 );
+
 /**
  * @brief Compares two timespec values.
  *
@@ -606,7 +671,8 @@ void d_timespec_sub(
  *         value: `0` if both are `NULL`, `-1` if `_a` alone is, `1` if `_b`
  *         alone is.
  */
-int d_timespec_cmp(
+int
+d_timespec_cmp(
     const struct timespec* _a,
     const struct timespec* _b
 );
@@ -620,9 +686,11 @@ int d_timespec_cmp(
  * @return the total in milliseconds, truncated toward zero; `0` for a `NULL`
  *         `_ts`.
  */
-int64_t d_timespec_to_ms(
+int64_t
+d_timespec_to_ms(
     const struct timespec* _ts
 );
+
 /**
  * @brief Converts a timespec to microseconds.
  *
@@ -630,9 +698,11 @@ int64_t d_timespec_to_ms(
  * @return the total in microseconds, truncated toward zero; `0` for a `NULL`
  *         `_ts`.
  */
-int64_t d_timespec_to_us(
+int64_t
+d_timespec_to_us(
     const struct timespec* _ts
 );
+
 /**
  * @brief Converts a timespec to nanoseconds.
  *
@@ -642,9 +712,11 @@ int64_t d_timespec_to_us(
  *         it; with NDEBUG nothing checks.
  * @return the total in nanoseconds; `0` for a `NULL` `_ts`.
  */
-int64_t d_timespec_to_ns(
+int64_t
+d_timespec_to_ns(
     const struct timespec* _ts
 );
+
 /**
  * @brief Converts milliseconds to a timespec.
  *
@@ -655,10 +727,12 @@ int64_t d_timespec_to_ns(
  * @param[out] _ts            receives the timespec; nothing is written if it is
  *                            `NULL`.
  */
-void d_ms_to_timespec(
+void
+d_ms_to_timespec(
     int64_t          _milliseconds,
     struct timespec* _ts
 );
+
 /**
  * @brief Converts microseconds to a timespec.
  *
@@ -669,10 +743,12 @@ void d_ms_to_timespec(
  * @param[out] _ts            receives the timespec; nothing is written if it is
  *                            `NULL`.
  */
-void d_us_to_timespec(
+void
+d_us_to_timespec(
     int64_t          _microseconds,
     struct timespec* _ts
 );
+
 /**
  * @brief Converts nanoseconds to a timespec.
  *
@@ -683,7 +759,8 @@ void d_us_to_timespec(
  * @param[out] _ts           receives the timespec; nothing is written if it is
  *                           `NULL`.
  */
-void d_ns_to_timespec(
+void
+d_ns_to_timespec(
     int64_t          _nanoseconds,
     struct timespec* _ts
 );
@@ -697,9 +774,11 @@ void d_ns_to_timespec(
  * @param[in,out] _ts  the value to normalize; may be `NULL`, which does
  *                     nothing.
  */
-void d_timespec_normalize(
+void
+d_timespec_normalize(
     struct timespec* _ts
 );
+
 /**
  * @brief Tests whether a timespec's tv_nsec lies in [0, 999999999].
  *
@@ -708,7 +787,8 @@ void d_timespec_normalize(
  * @param[in] _ts  the value to check.
  * @return `1` if valid, `0` otherwise or for a `NULL` `_ts`.
  */
-int d_timespec_is_valid(
+int
+d_timespec_is_valid(
     const struct timespec* _ts
 );
 
@@ -728,7 +808,9 @@ int d_timespec_is_valid(
  *
  * @return the time in milliseconds, or `0` if no clock can be read.
  */
-int64_t d_monotonic_time_ms(void);
+int64_t
+d_monotonic_time_ms(void);
+
 /**
  * @brief Reads monotonic time in microseconds.
  *
@@ -737,7 +819,9 @@ int64_t d_monotonic_time_ms(void);
  *
  * @return the time in microseconds, or `0` if no clock can be read.
  */
-int64_t d_monotonic_time_us(void);
+int64_t
+d_monotonic_time_us(void);
+
 /**
  * @brief Reads monotonic time in nanoseconds.
  *
@@ -746,7 +830,8 @@ int64_t d_monotonic_time_us(void);
  *
  * @return the time in nanoseconds, or `0` if no clock can be read.
  */
-int64_t d_monotonic_time_ns(void);
+int64_t
+d_monotonic_time_ns(void);
 
 
 D_EXTERN_C_END
