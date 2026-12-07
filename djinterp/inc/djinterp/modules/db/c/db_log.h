@@ -9,8 +9,11 @@
 * reads settings, with d_db_log_add; then d_log_code_find finds "db:-3" and
 * "db.vendor:3", and a debug build checks their keys. A record of a vendor's
 * failure takes its code from the vendor's kind (d_sqlite_kind and the
-* others), and carries the vendor's product, code, SQLSTATE and message as
-* facts - the message only as d_db_log_vendor_message allows.
+* others), and carries the vendor's product, code, SQLSTATE, status code
+* and message as facts - the status code as d_db_log_status_code spells it
+* for the product, the message only as d_db_log_vendor_message allows. The
+* OTLP writer writes the product and the status code under OpenTelemetry's
+* names, db.system.name and db.response.status_code.
 *
 * HOW TO USE
 * ----------
@@ -21,11 +24,14 @@
 *         d_log_code_find("db.vendor", 9u, (int32_t)kind);
 *     const char* message =
 *         d_db_log_vendor_message(d_sqlite_error_message(db));
+*     char status[D_DB_LOG_STATUS_CODE_SIZE];
+*     (void)d_db_log_status_code("sqlite", result, NULL, status,
+*                                sizeof(status));
 *
 * OPTIONS
 * -------
-*   None yet: the setting db.log.vendor_message, for a run, comes with db's
-* settings.
+*   db.log.vendor_message, for a run, comes with db's own djin, from the
+* table D_DB_SETTINGS (section 3); until then the knob decides alone.
 *
 * CONFIGURATION
 * -------------
@@ -36,7 +42,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -49,6 +55,11 @@ TABLE OF CONTENTS
 2.  RECORDS
     -------
     1.  A vendor's message
+    2.  A vendor's status code
+3.  SETTINGS
+    --------
+    1.  D_DB_SETTINGS
+    2.  D_DB_SETTINGS_SCOPES
 */
 
 #ifndef DJINTERP_C_DB_LOG_H
@@ -72,7 +83,9 @@ D_EXTERN_C_BEGIN
 // 1.1    The two tables
 //------------------------------------------------------------------------------
 // d_log_module_db and d_log_module_db_vendor, and a code apiece:
-// d_log_code_db_not_found, d_log_code_db_vendor_constraint, ...
+// d_log_code_db_not_found, d_log_code_db_vendor_constraint, ...; the
+// kinds' table with OpenTelemetry's names for its facts
+// (D_DB_VENDOR_LOG_NAMES).
 D_LOG_CODES_DECLARE(db, D_DB_LOG_CODES)
 D_LOG_CODES_DECLARE(db_vendor, D_DB_VENDOR_LOG_CODES)
 
@@ -107,6 +120,74 @@ int d_db_log_add(void);
 const char* d_db_log_vendor_message(
     const char* _message
 );
+
+// 2.2    A vendor's status code
+//------------------------------------------------------------------------------
+// D_DB_LOG_STATUS_CODE_SIZE
+//   constant: room for any status code d_db_log_status_code spells, and its
+// NUL: a SQLSTATE, '/', a 32-bit code's digits and sign.
+#define D_DB_LOG_STATUS_CODE_SIZE 24u
+
+/**
+ * @brief The status code of a vendor's failure as OpenTelemetry's
+ *        conventions name it for the product, the fact status_code: the
+ *        SQLSTATE for "postgresql"; the vendor's own code, in decimal, for
+ *        "mysql", "mariadb", "sqlite" and "mongodb"; for any other product,
+ *        the most specific it has, "SQLSTATE/code" where it has both.
+ *
+ * @param[in]  _system    the product as OpenTelemetry names it, the fact
+ *                        system; may be NULL, any other product.
+ * @param[in]  _code      the vendor's own code: its error number, result
+ *                        code or error code.
+ * @param[in]  _sqlstate  the failure's SQLSTATE, five characters; NULL, or
+ *                        any other length, where it has none.
+ * @param[out] _text      room for the code and its NUL; may be NULL when
+ *                        _size is 0.
+ * @param[in]  _size      the room; D_DB_LOG_STATUS_CODE_SIZE is enough.
+ * @return the code's length, with the code and a NUL written; 0, with an
+ *         empty text where there is room for it, for PostgreSQL without its
+ *         SQLSTATE, or room too small.
+ */
+size_t d_db_log_status_code(
+    const char* _system,
+    int32_t     _code,
+    const char* _sqlstate,
+    char*       _text,
+    size_t      _size
+);
+
+
+//==============================================================================
+// 3.  SETTINGS
+//==============================================================================
+//   db's settings for a run, as text the preprocessor holds, for db's own
+// djin "db" (option_env's decision 96): option_env.h's
+// D_OPTION_ENV_DJIN_DECLARE and D_OPTION_ENV_DJIN_DEFINE make the djin from
+// the two tables, the first in this header and the second in db_log.c, and
+// db registers it with d_option_env_registry_add. Until they come, no unit
+// expands the tables but db's suite, which declares them in a frame of its
+// own and checks they read as the knob says.
+
+// 3.1
+// D_DB_SETTINGS
+//   table: the settings, rows X(m, id, row): `row` one of option_env.h's
+// rows (its 1.2 and 1.3), named as the setting is within its scope, and `id`
+// that name as an identifier. vendor_message is read in the scope log, so
+// its full name is db.log.vendor_message; its default is the knob, and the
+// knob decides first (d_db_log_vendor_message).
+#define D_DB_SETTINGS(X, m)                                                    \
+    X(m, vendor_message,                                                       \
+      D_OPTION_ENV_BOOL_KNOB("vendor_message",                                 \
+                             D_CFG_DB_LOG_VENDOR_MESSAGE,                      \
+                             "a vendor's message in db's records, where the " \
+                             "build lets it in"))
+
+// 3.2
+// D_DB_SETTINGS_SCOPES
+//   table: the djin's scopes, rows X(m, scope), each an identifier: log,
+// where the log's settings of db's are read.
+#define D_DB_SETTINGS_SCOPES(X, m)                                             \
+    X(m, log)
 
 
 D_EXTERN_C_END

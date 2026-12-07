@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 
 /*
@@ -54,6 +54,7 @@ TABLE OF CONTENTS
     5.  Log codes
          1.  D_DB_LOG_CODES
          2.  D_DB_VENDOR_LOG_CODES
+         3.  D_DB_VENDOR_LOG_NAMES
 2.  FLAGS
     -----
     1.  Definition flags
@@ -261,9 +262,12 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 // number, a name, a class, a grade, a template and the facts it names
 // (log.h 2.4). The tables are text the preprocessor holds until db_log.h
 // declares them and db_log.c defines them; this header needs no log. A
-// record of a vendor's failure carries the vendor's product, code, SQLSTATE
-// and message as facts, the message only where D_CFG_DB_LOG_VENDOR_MESSAGE
-// allows it (cfg_db_log.h).
+// record of a vendor's failure carries the vendor's product, code, SQLSTATE,
+// status code and message as facts, the message only where
+// D_CFG_DB_LOG_VENDOR_MESSAGE allows it (cfg_db_log.h). The status code is
+// the one OpenTelemetry's conventions name for the product
+// (d_db_log_status_code): its SQLSTATE for PostgreSQL, its own code for the
+// others.
 
 // D_DB_LOG_CODES
 //   table: db's own results, "db", numbered as dj_db_status numbers them.
@@ -290,34 +294,55 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 #define D_DB_VENDOR_LOG_CODES(X, m)                                            \
     X(m, 1, connection, IO_FAILED, FAILED,                                     \
       "{?system}{system}: {/}the connection failed"                            \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 2, auth, ACCESS_UNAUTHENTICATED, FAILED,                              \
       "{?system}{system}: {/}the client was not accepted"                      \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 3, constraint, CONSTRAINT_VIOLATED, FAILED,                           \
       "{?system}{system}: {/}a constraint refused the change"                  \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 4, syntax, SYNTAX_UNEXPECTED, REJECTED,                               \
       "{?system}{system}: {/}the statement does not parse"                     \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 5, not_found, LOOKUP_NOT_FOUND, REJECTED,                             \
       "{?system}{system}: {/}the statement names what is not there"            \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 6, busy, SYNC_BUSY, SOFT,                                             \
       "{?system}{system}: {/}busy; the statement may be retried"               \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 7, data, VALUE_RANGE, REJECTED,                                       \
       "{?system}{system}: {/}a value does not fit or convert"                  \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 8, unsupported, OPERATION_UNSUPPORTED, REJECTED,                      \
       "{?system}{system}: {/}the database cannot do this"                      \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 9, internal, GENERIC_CALLEE, FAILED,                                  \
       "{?system}{system}: {/}the database failed in itself"                    \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))           \
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))                          \
     X(m, 10, denied, ACCESS_DENIED, FAILED,                                    \
       "{?system}{system}: {/}the client may not do this"                       \
-      "{?message}: {message}{/}", (system, code, sqlstate, message))
+      "{?message}: {message}{/}",                                              \
+      (system, code, sqlstate, status_code, message))
+
+// D_DB_VENDOR_LOG_NAMES
+//   table: OpenTelemetry's names for the kinds' facts (the log's decision
+// 92), rows X(m, key, "name"): what the OTLP writer writes in a key's place.
+// system is the product as OpenTelemetry names it ("postgresql", "mysql",
+// "mariadb", "sqlite", "mongodb"), and status_code the code its conventions
+// name for it. code, sqlstate and message have no name of their own, and
+// are written under the module, db.vendor.code and so on.
+#define D_DB_VENDOR_LOG_NAMES(X, m)                                            \
+    X(m, system,      "db.system.name")                                        \
+    X(m, status_code, "db.response.status_code")
 
 //==============================================================================
 // 2.  FLAGS

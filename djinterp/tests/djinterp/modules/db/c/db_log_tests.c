@@ -4,13 +4,15 @@
 *   The suite of db's codes for the log (db_log.h), in DTest's C face: both
 * tables' rows against their enumerations and against the classes and grades
 * ruled for them (the log's decisions 57, 75, 78 and 81), their templates,
-* their registration, and the vendor's message as the knob allows it.
+* their registration, and the vendor's message as the knob allows it; the
+* kinds' OpenTelemetry names and the status code each product's conventions
+* name; and db's settings table, declared in a frame as db's djin will be.
 *
 *
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.03
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -18,6 +20,7 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // under test
+#include "../../../../../inc/djinterp/c/option/option_env.h"   // a frame
 
 
 //==============================================================================
@@ -236,6 +239,192 @@ void d_tests_db_log_add(void)
 }
 
 
+/*
+d_tests_db_log_names
+  OpenTelemetry's names for the kinds' facts.
+  Tests the following:
+  - system is db.system.name and status_code db.response.status_code
+  - code, sqlstate and message have no name; db's own table names none
+*/
+static
+void d_tests_db_log_names(void)
+{
+    const char* name = NULL;
+
+    (void)d_test_suite_test(g_suite, "the kinds' names");
+
+    name = d_log_fact_otel_name(&d_log_module_db_vendor, "system", 6u);
+    D_TESTS_DB_LOG_CHECK( (name != NULL) &&
+                          (strcmp(name, "db.system.name") == 0) );
+    name = d_log_fact_otel_name(&d_log_module_db_vendor, "status_code", 11u);
+    D_TESTS_DB_LOG_CHECK( (name != NULL) &&
+                          (strcmp(name, "db.response.status_code") == 0) );
+    D_TESTS_DB_LOG_CHECK(
+        d_log_fact_otel_name(&d_log_module_db_vendor, "code", 4u) == NULL);
+    D_TESTS_DB_LOG_CHECK(
+        d_log_fact_otel_name(&d_log_module_db_vendor, "sqlstate", 8u) ==
+        NULL);
+    D_TESTS_DB_LOG_CHECK(
+        d_log_fact_otel_name(&d_log_module_db_vendor, "message", 7u) == NULL);
+    D_TESTS_DB_LOG_CHECK(
+        d_log_fact_otel_name(&d_log_module_db, "system", 6u) == NULL);
+
+    return;
+}
+
+/*
+d_tests_db_log_status_is
+  1 when the product's status code is the text given, its length returned.
+*/
+static int
+d_tests_db_log_status_is(
+    const char* _system,
+    int32_t     _code,
+    const char* _sqlstate,
+    const char* _want
+)
+{
+    char         text[D_DB_LOG_STATUS_CODE_SIZE];
+    const size_t length = d_db_log_status_code(_system, _code, _sqlstate,
+                                               text, sizeof(text));
+
+    return ( (length == strlen(_want)) &&
+             (strcmp(text, _want) == 0) ) ? 1 : 0;
+}
+
+/*
+d_tests_db_log_status_code
+  The status code each product's conventions name.
+  Tests the following:
+  - postgresql's is its SQLSTATE, and it has none without one
+  - mysql's, mariadb's, sqlite's and mongodb's is the vendor's own code,
+    with a SQLSTATE or without
+  - another product's, or none named, is SQLSTATE/code with both, either
+    alone, and the SQLSTATE alone beside a code of 0
+  - a SQLSTATE not five characters long counts as none; a negative code
+    and INT32_MIN are spelled whole
+  - too little room gives 0 and an empty text
+*/
+static
+void d_tests_db_log_status_code(void)
+{
+    char text[8];
+
+    (void)d_test_suite_test(g_suite, "the status code");
+
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("postgresql", 7, "23505", "23505"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql", 7, NULL, ""));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("postgresql", 7, "2350", ""));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("mysql", 1062, "23000", "1062"));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("mariadb", 1045, NULL, "1045"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite", 19, NULL, "19"));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("mongodb", 11000, NULL, "11000"));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("other_sql", 1071, "42000", "42000/1071"));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("other_sql", 0, "42000", "42000"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL, 5, NULL, "5"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL, 5, "4200", "5"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite", -7, NULL, "-7"));
+    D_TESTS_DB_LOG_CHECK(
+        d_tests_db_log_status_is("mysql", INT32_MIN, NULL, "-2147483648"));
+
+    text[0] = 'x';
+    D_TESTS_DB_LOG_CHECK( (d_db_log_status_code("other_sql", 1071, "42000",
+                                                text, sizeof(text)) == 0u) &&
+                          (text[0] == '\0') );
+    D_TESTS_DB_LOG_CHECK(d_db_log_status_code("sqlite", 19, NULL, NULL, 0u) ==
+                         0u);
+
+    return;
+}
+
+// D_TESTS_DB_SETTING_ROW, D_TESTS_DB_SETTING_COUNT, D_TESTS_DB_SCOPE_NAME
+//   macro: a settings row as a frame declares it; one more of them; a
+// scope's name.
+#define D_TESTS_DB_SETTING_ROW(m, id, row)    row,
+#define D_TESTS_DB_SETTING_COUNT(m, id, row)  + 1
+#define D_TESTS_DB_SCOPE_NAME(m, scope)       #scope,
+
+// D_TESTS_DB_SETTINGS
+//   constant: the settings table's rows.
+enum
+{
+    D_TESTS_DB_SETTINGS = 0 D_DB_SETTINGS(D_TESTS_DB_SETTING_COUNT, db)
+};
+
+// dj_tests_db_settings_room
+//   struct: a frame's room for the table, sized by it: a binding a source.
+D_OPTION_ENV_DECLARE(dj_tests_db_settings_room,
+                     D_TESTS_DB_SETTINGS * 5u,
+                     D_TESTS_DB_SETTINGS,
+                     64u);
+
+/*
+d_tests_db_log_settings
+  The settings table, declared in a frame as db's djin will declare it.
+  Tests the following:
+  - each row is well formed: the frame declares the table, and its scopes
+  - vendor_message reads the knob, D_CFG_DB_LOG_VENDOR_MESSAGE, by default,
+    and names it as its default's knob
+  - log.vendor_message, bound from a file, holds in the scope log, and the
+    global value stays the default
+*/
+static
+void d_tests_db_log_settings(void)
+{
+    static const struct dj_option_env_var rows[] =
+    {
+        D_DB_SETTINGS(D_TESTS_DB_SETTING_ROW, db)
+    };
+    static const char* const scopes[] =
+    {
+        D_DB_SETTINGS_SCOPES(D_TESTS_DB_SCOPE_NAME, db)
+    };
+    static struct dj_tests_db_settings_room room;
+    struct dj_option_env    frame;
+    struct dj_option_result result;
+    uint32_t                var   = 0u;
+    uint32_t                scope = 0u;
+
+    (void)d_test_suite_test(g_suite, "db's settings table");
+
+    result = D_OPTION_ENV_VIEW(&frame, room);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    result = d_option_env_declare_all(&frame, rows, D_TESTS_DB_SETTINGS);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    var    = result.is_ok ? result.payload.value : 0u;
+    result = d_option_env_set_scopes(&frame, scopes,
+                                     sizeof(scopes) / sizeof(scopes[0]));
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    scope  = result.is_ok ? result.payload.value : 0u;
+
+    D_TESTS_DB_LOG_CHECK( (strcmp(rows[0].name, "vendor_message") == 0) &&
+                          (rows[0].kind == D_OPTION_ENV_KIND_BOOL) &&
+                          (rows[0].knob != NULL) &&
+                          (strcmp(rows[0].knob,
+                                  "D_CFG_DB_LOG_VENDOR_MESSAGE") == 0) );
+    D_TESTS_DB_LOG_CHECK(d_option_env_bool(&frame, scope, var) ==
+                         (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
+
+    result = d_option_env_put_from(&frame, "log.vendor_message=false",
+                                   D_OPTION_ENV_SOURCE_FILE);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(!d_option_env_bool(&frame, scope, var));
+    D_TESTS_DB_LOG_CHECK(d_option_env_source(&frame, scope, var) ==
+                         (int32_t)D_OPTION_ENV_SOURCE_FILE);
+    D_TESTS_DB_LOG_CHECK(d_option_env_bool(&frame, D_OPTION_ENV_GLOBAL, var) ==
+                         (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
+
+    return;
+}
+
+
 //==============================================================================
 // RUN
 //==============================================================================
@@ -256,6 +445,9 @@ void d_tests_db_log(
     d_tests_db_log_own();
     d_tests_db_log_vendor();
     d_tests_db_log_add();
+    d_tests_db_log_names();
+    d_tests_db_log_status_code();
+    d_tests_db_log_settings();
 
     g_suite = NULL;
 
