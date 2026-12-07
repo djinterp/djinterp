@@ -3,7 +3,7 @@
 *
 *   The object_adapter (section 4): the composition adapter, exercised across
 * every ownership policy and its delegated size()/get()/adaptee()/forward()
-* surface — both const and non-const where the policy permits.
+* surface - both const and non-const where the policy permits.
 *
 *   Coverage note: by_pointer carries the full method surface (it supports
 * const access); the owning policies (by_value/by_shared_ptr/by_unique_ptr)
@@ -18,10 +18,10 @@
 *******************************************************************************/
 
 // std
-#include <memory>
-#include <type_traits>
+#include <memory>       // std::shared_ptr, std::unique_ptr, std::make_shared
+#include <type_traits>  // std::is_same
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -45,10 +45,11 @@ bool tests_object_adapter_typedefs()
                   "adaptation_policy");
     static_assert(std::is_same<oa::ownership_policy, DByPointer>::value,
                   "ownership_policy");
-    static_assert(std::is_same<
-                      DObjectAdapter<legacy_seq, legacy_policy>::ownership_policy,
-                      DByReference>::value,
-                  "default ownership is by_reference");
+    static_assert(
+        std::is_same<
+            DObjectAdapter<legacy_seq, legacy_policy>::ownership_policy,
+            DByReference>::value,
+        "default ownership is by_reference");
 
     return true;
 }
@@ -56,7 +57,7 @@ bool tests_object_adapter_typedefs()
 /*
 tests_object_adapter_by_reference
   Verifies object_adapter under the by_reference ownership policy.
-  Tests the following (only when D_ADAPTER_BYREF_FIXED — see BUG 1):
+  Tests the following (only when D_ADAPTER_BYREF_FIXED - see BUG 1):
   - construction over a live adaptee reference
   - size()/get() delegation and write-through get()
   - adaptee() aliases the original object
@@ -127,7 +128,7 @@ tests_object_adapter_by_value
   - non-const get() reads and write-through mutate the OWNED copy
   - the original adaptee is untouched (a copy was stored)
   - non-const adaptee() reaches the owned object
-  (size() is intentionally unexercised for owning policies — see BUG 2.)
+  (size() is intentionally unexercised for owning policies - see BUG 2.)
 */
 bool tests_object_adapter_by_value()
 {

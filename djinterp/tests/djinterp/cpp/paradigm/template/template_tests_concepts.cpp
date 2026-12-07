@@ -4,17 +4,17 @@
 *   Section V: the C++20 concept parallels, following the module's trait-triple
 * convention - where an is_X trait exists, a concept lives alongside it.
 *
-*   A concept is only worth having if it is SOUND: if it admits a type, that type
-* must actually work where the concept gates it.  That is the whole burden of
-* this section, and it is why
-* tests_concept_transformation_for_rejects_non_const_callable is here rather than
-* being treated as a duplicate of the trait test.  The algebra stores F by value
-* and invokes it from const member functions, so a functor whose operator() is
-* non-const cannot be held.  With the shipped detector - which probed _Fn as an
-* rvalue - `transformation_for` ADMITTED such a functor, and the contradiction
-* surfaced as a hard error deep inside DTransformerHelper / DTemplateSystem.  A
-* constraint that accepts what the constrained code then rejects is precisely the
-* failure mode concepts exist to prevent.
+*   A concept is only worth having if it is SOUND: if it admits a type, that
+* type must actually work where the concept gates it.  That is the whole burden
+* of this section, and it is why
+* tests_concept_transformation_for_rejects_non_const_callable is here rather
+* than being treated as a duplicate of the trait test.  The algebra stores F by
+* value and invokes it from const member functions, so a functor whose
+* operator() is non-const cannot be held.  With the shipped detector - which
+* probed _Fn as an rvalue - `transformation_for` ADMITTED such a functor, and
+* the contradiction surfaced as a hard error deep inside DTransformerHelper /
+* DTemplateSystem.  A constraint that accepts what the constrained code then
+* rejects is precisely the failure mode concepts exist to prevent.
 *
 *   The whole section is gated on D_ENV_CPP_FEATURE_LANG_CONCEPTS.  On a dialect
 * without concepts the predicates stand down and report success, so the module
@@ -28,11 +28,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::true_type, std::false_type
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -44,10 +42,11 @@ NS_TESTING
 namespace
 {
     // build_system
-    //   fixture: a template CONSTRAINED by the concept under test.  Its only job
-    // is to be SFINAE-friendly at the call site, so the suite can ask "would this
-    // call compile?" without the answer being a hard error.  If the concept is
-    // sound, this is callable for exactly the types the algebra can hold.
+    //   fixture: a template CONSTRAINED by the concept under test.  Its only
+    // job is to be SFINAE-friendly at the call site, so the suite can ask
+    // "would this call compile?" without the answer being a hard error.  If the
+    // concept is sound, this is callable for exactly the types the algebra can
+    // hold.
     template<typename _Fn>
         requires transformation_for<_Fn, carrier>
     auto
@@ -107,7 +106,8 @@ bool tests_concept_transformation_for()
     return transformation_for<concat, carrier> &&
            !transformation_for<DUnaryOnly, carrier>;
 #else
-    // no concepts on this dialect; the parallel traits are covered in section 1.
+    // no concepts on this dialect; the parallel traits are covered in section
+    // 1.
     return true;
 #endif
 }
@@ -116,10 +116,10 @@ bool tests_concept_transformation_for()
 tests_concept_transformation_for_rejects_non_const_callable
   Verifies the concept is SOUND: it must not admit a functor the algebra cannot
   hold.  DTransformerHelper and DTemplateSystem store F by value and invoke it
-  from const member functions, so a non-const-callable functor is unusable - and a
-  concept that admitted it would push the failure from the constraint (where it
-  belongs, as a clean "constraints not satisfied") into the guts of the algebra.
-  Tests the following:
+  from const member functions, so a non-const-callable functor is unusable - and
+  a concept that admitted it would push the failure from the constraint (where
+  it belongs, as a clean "constraints not satisfied") into the guts of the
+  algebra. Tests the following:
   - DMutableBinary does NOT satisfy transformation_for
   - a template constrained on the concept is therefore NOT callable with it
   - the same constrained template IS callable with a const-callable F, so the
@@ -183,10 +183,10 @@ bool tests_concept_source_transformer_for()
 
 /*
 tests_concept_source_transformer_for_rejects_non_const_callable
-  Verifies the source-transformer concept is sound for the same reason: the kleisli
-  helpers store their parsers by value and invoke them from const member functions,
-  and the canonical F_t (DTransformerHelper) is itself const-callable.
-  Tests the following:
+  Verifies the source-transformer concept is sound for the same reason: the
+  kleisli helpers store their parsers by value and invoke them from const member
+  functions, and the canonical F_t (DTransformerHelper) is itself
+  const-callable. Tests the following:
   - DMutableUnary does NOT satisfy source_transformer_for
   - the const-callable counterpart does
 */
@@ -276,11 +276,12 @@ bool tests_concepts_agree_with_their_traits()
 
 /*
 tests_concept_constrains_a_template
-  Verifies the concept does the job it exists for: gating a template so that only
-  the types the algebra can actually hold reach it, and so that the ones it cannot
-  are turned away AT THE CONSTRAINT rather than deep inside.
+  Verifies the concept does the job it exists for: gating a template so that
+  only the types the algebra can actually hold reach it, and so that the ones it
+  cannot are turned away AT THE CONSTRAINT rather than deep inside.
   Tests the following:
-  - a constrained template accepts a transformation and produces a working system
+  - a constrained template accepts a transformation and produces a working
+    system
   - it rejects a unary callable, an uncallable, and a non-const-callable functor
   - the rejections are detectable (SFINAE-friendly), i.e. they are constraint
     failures rather than hard errors

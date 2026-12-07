@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                      template_tests_parse_outcome.cpp
 *
-*   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers -
-* only the choice of sigma, which is pinned to the sum
+*   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers
+* - only the choice of sigma, which is pinned to the sum
 *
 *       sigma  =  (rho x tau) + E
 *
@@ -27,11 +27,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::is_same, std::is_convertible
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -143,8 +141,8 @@ bool tests_parse_outcome_operator_bool()
 
 /*
 tests_parse_outcome_operator_bool_is_explicit
-  Verifies the conversion is explicit, so an outcome does not silently decay into
-  a bool where a value was meant.
+  Verifies the conversion is explicit, so an outcome does not silently decay
+  into a bool where a value was meant.
   Tests the following:
   - DParseOutcome is NOT implicitly convertible to bool
   - but it is explicitly convertible (contextual conversion still works)
@@ -171,12 +169,14 @@ tests_parse_outcome_value_and_remaining
 */
 bool tests_parse_outcome_value_and_remaining()
 {
-    static_assert(std::is_same<decltype(std::declval<const DIntOutcome&>().value()),
-                               const int&>::value,
-                  "value() yields a const reference to rho");
-    static_assert(std::is_same<decltype(std::declval<const DIntOutcome&>().remaining()),
-                               const carrier&>::value,
-                  "remaining() yields a const reference to tau");
+    static_assert(
+        std::is_same<decltype(std::declval<const DIntOutcome&>().value()),
+                     const int&>::value,
+        "value() yields a const reference to rho");
+    static_assert(
+        std::is_same<decltype(std::declval<const DIntOutcome&>().remaining()),
+                     const carrier&>::value,
+        "remaining() yields a const reference to tau");
 
     auto outcome = DDigitP()(carrier("7abc"));
 
@@ -184,7 +184,7 @@ bool tests_parse_outcome_value_and_remaining()
 
     ok = ok && (outcome.is_ok());
     ok = ok && (outcome.value() == 7);
-    ok = ok && (outcome.remaining() == "abc");    // exactly what was not consumed
+    ok = ok && (outcome.remaining() == "abc"); // exactly what was not consumed
 
     return ok;
 }
@@ -198,9 +198,10 @@ tests_parse_outcome_error
 */
 bool tests_parse_outcome_error()
 {
-    static_assert(std::is_same<decltype(std::declval<const DIntOutcome&>().error()),
-                               const err_type&>::value,
-                  "error() yields a const reference to E");
+    static_assert(
+        std::is_same<decltype(std::declval<const DIntOutcome&>().error()),
+                     const err_type&>::value,
+        "error() yields a const reference to E");
 
     auto outcome = DDigitP()(carrier("abc"));
 
@@ -214,11 +215,11 @@ bool tests_parse_outcome_error()
 
 /*
 tests_parse_outcome_failure_value_initializes_inactive
-  Verifies the didactic storage discipline the module documents: because all three
-  components share the object, the INACTIVE ones are value-initialized rather than
-  left indeterminate.  Reading value() or remaining() on a failed outcome is
-  therefore well-defined (it is meaningless, but it is not undefined), and reading
-  error() on a success is likewise.
+  Verifies the didactic storage discipline the module documents: because all
+  three components share the object, the INACTIVE ones are value-initialized
+  rather than left indeterminate.  Reading value() or remaining() on a failed
+  outcome is therefore well-defined (it is meaningless, but it is not
+  undefined), and reading error() on a success is likewise.
   Tests the following:
   - a failed outcome's value() is a value-initialized rho and remaining() a
     value-initialized tau
@@ -274,8 +275,8 @@ bool tests_parse_outcome_typedefs()
 /*
 tests_parse_success_error_type_is_explicit
   Verifies E must be named on success.  On a successful parse no E value is
-  present, so there is nothing to deduce it from - the module makes it an explicit
-  template argument rather than guessing.
+  present, so there is nothing to deduce it from - the module makes it an
+  explicit template argument rather than guessing.
   Tests the following:
   - naming E selects the sink's error type
   - the same result and remaining under a different E produce a different sink
@@ -288,8 +289,9 @@ bool tests_parse_success_error_type_is_explicit()
     static_assert(std::is_same<decltype(with_string_error)::error_type,
                                err_type>::value,
                   "E is whatever was named");
-    static_assert(std::is_same<decltype(with_int_error)::error_type, int>::value,
-                  "and naming a different E gives a different sink");
+    static_assert(
+        std::is_same<decltype(with_int_error)::error_type, int>::value,
+        "and naming a different E gives a different sink");
     static_assert(!std::is_same<decltype(with_string_error),
                                 decltype(with_int_error)>::value,
                   "so the two sinks are distinct types");
@@ -299,9 +301,9 @@ bool tests_parse_success_error_type_is_explicit()
 
 /*
 tests_parse_failure_result_and_source_are_explicit
-  Verifies rho and tau must be named on failure, for the mirror-image reason: on a
-  failed parse neither a result nor a leftover source exists to deduce them from.
-  Tests the following:
+  Verifies rho and tau must be named on failure, for the mirror-image reason: on
+  a failed parse neither a result nor a leftover source exists to deduce them
+  from. Tests the following:
   - naming rho and tau selects the sink
   - only E is deduced, from the error argument
 */
@@ -348,7 +350,8 @@ bool tests_is_parse_outcome()
 tests_is_parse_outcome_v_agrees_with_trait
   Verifies the variable-template shorthand tracks the trait.
   Tests the following:
-  - is_parse_outcome_v equals is_parse_outcome<...>::value, positive and negative
+  - is_parse_outcome_v equals is_parse_outcome<...>::value, positive and
+    negative
 */
 bool tests_is_parse_outcome_v_agrees_with_trait()
 {
@@ -386,8 +389,9 @@ bool tests_parser_system_pins_the_sink()
                   "sigma is the parser sink (rho x tau) + E");
     static_assert(std::is_same<sys_t::carrier_type, carrier>::value,
                   "the carrier is unchanged");
-    static_assert(std::is_same<sys_t::transformation_type, DDigitGrammar>::value,
-                  "and so is F");
+    static_assert(
+        std::is_same<sys_t::transformation_type, DDigitGrammar>::value,
+        "and so is F");
 
     return true;
 }
@@ -440,9 +444,9 @@ bool tests_parser_system_apply_and_instantiate()
 
 /*
 tests_parse_outcome_is_constexpr
-  Verifies the sink and its factories fold in a constant expression - every member
-  carries D_CONSTEXPR.  The components here are int, since std::string is not a
-  literal type before C++20.
+  Verifies the sink and its factories fold in a constant expression - every
+  member carries D_CONSTEXPR.  The components here are int, since std::string is
+  not a literal type before C++20.
   Tests the following:
   - parse_success folds, and its accessors are readable at compile time
   - parse_failure folds, and reports its error at compile time

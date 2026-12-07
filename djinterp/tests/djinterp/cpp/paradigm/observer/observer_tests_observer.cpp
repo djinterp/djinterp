@@ -17,9 +17,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
 // djinterp
-#include "observer_tests.hpp"
+#include "observer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -215,7 +214,7 @@ bool tests_observer_compact_keeps_live()
 
     ok = ok && (o.count() == 1);
     ok = ok && (o.size_including_dead() == 1);   // dead slot reclaimed
-    ok = ok && (kept.connected());               // live handle survives compaction
+    ok = ok && (kept.connected()); // live handle survives compaction
 
     o.notify(6);
     ok = ok && (live == 6);
@@ -278,7 +277,8 @@ tests_observer_connection_outlives_safe
   handle remains queryable and disconnectable without dangling. This test pins
   only the safe, defined behaviour - not the post-destruction connected() value.
   Tests the following:
-  - querying and disconnecting a handle after its observer is gone does not crash
+  - querying and disconnecting a handle after its observer is gone does not
+    crash
   - disconnect remains idempotent
 */
 bool tests_observer_connection_outlives_safe()
@@ -290,7 +290,8 @@ bool tests_observer_connection_outlives_safe()
         c = o.connect([](int) {});
     }   // observer destroyed; c's shared alive-flag keeps it non-dangling
 
-    // both operations must be safe no-throw no-ops (value intentionally unpinned)
+    // both operations must be safe no-throw no-ops (value intentionally
+    // unpinned)
     volatile bool q = c.connected();
     (void)q;
     c.disconnect();

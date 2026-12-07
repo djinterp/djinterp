@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -106,17 +106,20 @@ bool tests_decode_signed_integrals()
     {
         const DByteString _b = { 0x80 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value == static_cast<re_std::int8_t>(-128));
+        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+                   static_cast<re_std::int8_t>(-128));
     }
     {
         const DByteString _b = { 0x7F };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value == static_cast<re_std::int8_t>(127));
+        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+                   static_cast<re_std::int8_t>(127));
     }
     {
         const DByteString _b = { 0xFF };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value == static_cast<re_std::int8_t>(-1));
+        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+                   static_cast<re_std::int8_t>(-1));
     }
     {
         const DByteString _b = { 0xFF, 0xFE };
@@ -291,8 +294,10 @@ bool tests_decode_failure_paths()
     {
         const DByteString _b = { 0x01 };
         DByteReader _r(_b);
-        D_DE_CHECK(!decode<re_std::uint32_t>(_r).ok);   // underflow, reader now bad
-        D_DE_CHECK(!decode<re_std::uint8_t>(_r).ok);    // would fit, but sticky bad
+        D_DE_CHECK(
+            !decode<re_std::uint32_t>(_r).ok); // underflow, reader now bad
+        D_DE_CHECK(
+            !decode<re_std::uint8_t>(_r).ok); // would fit, but sticky bad
     }
 
     return true;
@@ -309,10 +314,12 @@ tests_decode_byte_string_convenience
 bool tests_decode_byte_string_convenience()
 {
     // whole-buffer decode
-    D_DE_CHECK(decode<re_std::uint16_t>(DByteString{ 0x12, 0x34 }).value == 0x1234u);
+    D_DE_CHECK(decode<re_std::uint16_t>(DByteString{ 0x12, 0x34 }).value ==
+               0x1234u);
 
     // leading leaf only - a trailing byte is left unread
-    DDecodeResult<re_std::uint8_t> _lead = decode<re_std::uint8_t>(DByteString{ 0xAB, 0xCD });
+    DDecodeResult<re_std::uint8_t> _lead =
+        decode<re_std::uint8_t>(DByteString{ 0xAB, 0xCD });
     D_DE_CHECK(_lead.ok);
     D_DE_CHECK(_lead.value == 0xABu);
 

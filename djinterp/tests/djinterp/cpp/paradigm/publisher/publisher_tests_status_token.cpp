@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_status_token.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_status_token.cpp
 //   Status codes (section 1) and the subscription token (section 2): the
@@ -21,11 +21,10 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdint>
-#include <string>
-#include <type_traits>
+#include <cstdint>      // std::uint64_t
+#include <type_traits>  // std::is_same
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -154,8 +153,9 @@ tests_token_id_type
 */
 bool tests_token_id_type()
 {
-    static_assert(std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value,
-                  "id_type is uint64_t");
+    static_assert(
+        std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value,
+        "id_type is uint64_t");
     static_assert(std::is_same<decltype(DSubscriptionToken().id),
                                DSubscriptionToken::id_type>::value,
                   "the id member uses id_type");

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : pattern_tests_combinators.cpp
 //   The combinators (section 6): pattern_and, pattern_or, pattern_not and their
@@ -15,10 +15,10 @@
 // All are built from the shared DTagPattern fixture.
 
 // std
-#include <string>
-#include <type_traits>
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "pattern_tests.hpp"
+#include "pattern_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -41,9 +41,15 @@ bool tests_and_match()
 {
     bool ok = true;
 
-    ok = ok && ( pattern_and(DTagPattern("a", 1, true),  DTagPattern("b", 2, true)).match(0));
-    ok = ok && (!pattern_and(DTagPattern("a", 1, true),  DTagPattern("b", 2, false)).match(0));
-    ok = ok && (!pattern_and(DTagPattern("a", 1, false), DTagPattern("b", 2, true)).match(0));
+    ok =
+        ok && (pattern_and(DTagPattern("a", 1, true), DTagPattern("b", 2, true))
+                   .match(0));
+    ok = ok &&
+         (!pattern_and(DTagPattern("a", 1, true), DTagPattern("b", 2, false))
+               .match(0));
+    ok = ok &&
+         (!pattern_and(DTagPattern("a", 1, false), DTagPattern("b", 2, true))
+               .match(0));
 
     return ok;
 }
@@ -99,8 +105,10 @@ tests_and_short_circuit
 */
 bool tests_and_short_circuit()
 {
-    auto left  = pattern_and(DTagPattern("a", 1, false), DTagPattern("b", 2, true));
-    auto right = pattern_and(DTagPattern("a", 1, true),  DTagPattern("b", 2, false));
+    auto left =
+        pattern_and(DTagPattern("a", 1, false), DTagPattern("b", 2, true));
+    auto right =
+        pattern_and(DTagPattern("a", 1, true), DTagPattern("b", 2, false));
 
     auto rl = left.extract(0);
     auto rr = right.extract(0);
@@ -143,7 +151,7 @@ bool tests_and_rewrite()
     bool ok = true;
 
     ok = ok && (p.rewrite(0, "b", 55) == 55);   // right handles "b"
-    ok = ok && (p.rewrite(3, "a", 55) == 3);    // right ignores "a" -> passthrough
+    ok = ok && (p.rewrite(3, "a", 55) == 3); // right ignores "a" -> passthrough
 
     return ok;
 }
@@ -156,7 +164,8 @@ tests_and_introspection
 */
 bool tests_and_introspection()
 {
-    auto p = pattern_and(DTagPattern("left", 1, true), DTagPattern("right", 2, true));
+    auto p = pattern_and(DTagPattern("left", 1, true),
+                         DTagPattern("right", 2, true));
 
     return (p.first().m_key == "left" && p.second().m_key == "right");
 }
@@ -171,10 +180,17 @@ bool tests_or_match()
 {
     bool ok = true;
 
-    ok = ok && ( pattern_or(DTagPattern("a", 1, true),  DTagPattern("b", 2, false)).match(0));
-    ok = ok && ( pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, true)).match(0));
-    ok = ok && ( pattern_or(DTagPattern("a", 1, true),  DTagPattern("b", 2, true)).match(0));
-    ok = ok && (!pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, false)).match(0));
+    ok =
+        ok && (pattern_or(DTagPattern("a", 1, true), DTagPattern("b", 2, false))
+                   .match(0));
+    ok =
+        ok && (pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, true))
+                   .match(0));
+    ok = ok && (pattern_or(DTagPattern("a", 1, true), DTagPattern("b", 2, true))
+                    .match(0));
+    ok = ok &&
+         (!pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, false))
+               .match(0));
 
     return ok;
 }
@@ -246,13 +262,17 @@ tests_or_rewrite
 */
 bool tests_or_rewrite()
 {
-    auto right_only = pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, true));
-    auto left_match = pattern_or(DTagPattern("a", 1, true),  DTagPattern("b", 2, true));
+    auto right_only =
+        pattern_or(DTagPattern("a", 1, false), DTagPattern("b", 2, true));
+    auto left_match =
+        pattern_or(DTagPattern("a", 1, true), DTagPattern("b", 2, true));
 
     bool ok = true;
 
-    ok = ok && (right_only.rewrite(0, "b", 33) == 33);   // right side matches -> uses "b"
-    ok = ok && (left_match.rewrite(0, "a", 44) == 44);   // left side matches -> uses "a"
+    ok = ok && (right_only.rewrite(0, "b", 33) ==
+                33); // right side matches -> uses "b"
+    ok = ok && (left_match.rewrite(0, "a", 44) ==
+                44); // left side matches -> uses "a"
 
     return ok;
 }
@@ -348,8 +368,9 @@ tests_combinator_nesting
 bool tests_combinator_nesting()
 {
     auto nested = pattern_and(
-        pattern_or(DTagPattern("a", 1, false), DTagPattern("a", 1, true)),   // matches (right)
-        pattern_not(DTagPattern("z", 0, false)));                            // matches (inner fails)
+        pattern_or(DTagPattern("a", 1, false),
+                   DTagPattern("a", 1, true)),    // matches (right)
+        pattern_not(DTagPattern("z", 0, false))); // matches (inner fails)
 
     bool ok = true;
 
@@ -359,7 +380,7 @@ bool tests_combinator_nesting()
     // a nested non-match: not(matching) inside an and -> whole fails
     auto nested_fail = pattern_and(
         DTagPattern("a", 1, true),
-        pattern_not(DTagPattern("z", 0, true)));                             // inner matches -> not fails
+        pattern_not(DTagPattern("z", 0, true))); // inner matches -> not fails
     ok = ok && (!nested_fail.match(0));
 
     return ok;
@@ -381,8 +402,9 @@ bool tests_combinator_factory_decay()
 
     bool ok = true;
 
-    ok = ok && (std::is_same<decltype(p),
-                             DPatternAndCombinator<DTagPattern, DTagPattern> >::value);
+    ok = ok &&
+         (std::is_same<decltype(p),
+                       DPatternAndCombinator<DTagPattern, DTagPattern>>::value);
     ok = ok && (p.match(0));
     ok = ok && (p.extract(0).captures.size() == 2);
 

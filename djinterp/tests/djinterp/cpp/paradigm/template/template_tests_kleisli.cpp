@@ -15,15 +15,15 @@
 *                             parser, then run that on P's leftover.
 *
 *   The difference is what the second parser is allowed to depend on: under
-* `then` it is fixed, under `bind` it is chosen from the first result.  The tests
-* below make that observable rather than assuming it - the bind fixture folds P's
-* digit into the value it produces, so the answer can only be right if the
-* continuation genuinely saw it.
+* `then` it is fixed, under `bind` it is chosen from the first result.  The
+* tests below make that observable rather than assuming it - the bind fixture
+* folds P's digit into the value it produces, so the answer can only be right if
+* the continuation genuinely saw it.
 *
 *   Both combinators must not merely REPORT failure but must actually skip the
 * downstream work.  tests_kleisli_bind_short_circuits_on_first_failure pins that
-* directly: the continuation's parser would produce a DIFFERENT error message, so
-* seeing P's message proves k's parser never ran.
+* directly: the continuation's parser would produce a DIFFERENT error message,
+* so seeing P's message proves k's parser never ran.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
@@ -33,11 +33,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -63,7 +61,7 @@ bool tests_kleisli_then_threads_the_remaining_source()
 
     ok = ok && (outcome.is_ok());
     ok = ok && (outcome.value() == 'a');       // Q saw "abc", not "7abc"
-    ok = ok && (outcome.remaining() == "bc");  // both consumptions are reflected
+    ok = ok && (outcome.remaining() == "bc"); // both consumptions are reflected
 
     return ok;
 }
@@ -92,8 +90,8 @@ bool tests_kleisli_then_keeps_the_second_result()
 
 /*
 tests_kleisli_then_result_type_is_the_second
-  Verifies the outcome's TYPE is Q's, not P's - the two parsers here differ in rho
-  (int vs char) precisely so this is observable.
+  Verifies the outcome's TYPE is Q's, not P's - the two parsers here differ in
+  rho (int vs char) precisely so this is observable.
   Tests the following:
   - the sequenced parser's outcome is Q's DParseOutcome type
   - it shares tau and E with P, as the combinator requires
@@ -190,7 +188,7 @@ bool tests_kleisli_then_nests()
     ok = ok && (outcome.remaining() == "!");
 
     // a failure in the middle stops the chain
-    auto broken = three(carrier("79b!"));      // the second stage wants a letter
+    auto broken = three(carrier("79b!")); // the second stage wants a letter
 
     ok = ok && (broken.is_err());
     ok = ok && (broken.error() == "expected alpha");
@@ -200,10 +198,10 @@ bool tests_kleisli_then_nests()
 
 /*
 tests_kleisli_bind_passes_the_result_to_the_continuation
-  Verifies `P >>= k` applies k to P's RESULT - the property that distinguishes bind
-  from then.  The continuation here folds P's digit into the value its parser
-  produces, so the final answer is only correct if k genuinely received it.
-  Tests the following:
+  Verifies `P >>= k` applies k to P's RESULT - the property that distinguishes
+  bind from then.  The continuation here folds P's digit into the value its
+  parser produces, so the final answer is only correct if k genuinely received
+  it. Tests the following:
   - "42xyz" yields 42, which requires k to have seen the 4 that P produced
   - a different first digit changes the answer accordingly, so k is reading the
     result rather than having closed over a constant
@@ -212,7 +210,8 @@ bool tests_kleisli_bind_passes_the_result_to_the_continuation()
 {
     auto bound = kleisli_bind(DDigitP(), DFoldContinuation());
 
-    // P produces 4; k builds a parser carrying 4; that parser reads '2' -> 4*10+2
+    // P produces 4; k builds a parser carrying 4; that parser reads '2' ->
+    // 4*10+2
     auto outcome = bound(carrier("42xyz"));
 
     bool ok = true;
@@ -256,11 +255,11 @@ bool tests_kleisli_bind_threads_the_remaining_source()
 tests_kleisli_bind_short_circuits_on_first_failure
   Verifies P failing means the continuation NEVER RUNS - not merely that the
   outcome reports a failure.  The continuation's parser has its own distinct
-  diagnostic, so seeing P's diagnostic instead proves k's parser was never invoked.
-  Tests the following:
+  diagnostic, so seeing P's diagnostic instead proves k's parser was never
+  invoked. Tests the following:
   - the outcome is a failure carrying P's diagnostic
-  - it does NOT carry the continuation's parser's diagnostic, which is what would
-    surface had k run on an empty or unconsumed source
+  - it does NOT carry the continuation's parser's diagnostic, which is what
+    would surface had k run on an empty or unconsumed source
 */
 bool tests_kleisli_bind_short_circuits_on_first_failure()
 {
@@ -273,7 +272,8 @@ bool tests_kleisli_bind_short_circuits_on_first_failure()
 
     ok = ok && (outcome.is_err());
     ok = ok && (outcome.error() == "expected digit");          // P's diagnostic
-    ok = ok && (outcome.error() != "expected second digit");   // k's parser never ran
+    ok = ok &&
+         (outcome.error() != "expected second digit"); // k's parser never ran
 
     return ok;
 }
@@ -296,7 +296,8 @@ bool tests_kleisli_bind_propagates_continuation_failure()
     bool ok = true;
 
     ok = ok && (outcome.is_err());
-    ok = ok && (outcome.error() == "expected second digit");   // k's parser failed
+    ok =
+        ok && (outcome.error() == "expected second digit"); // k's parser failed
     ok = ok && (outcome.error() != "expected digit");          // P did not
 
     return ok;
@@ -304,9 +305,9 @@ bool tests_kleisli_bind_propagates_continuation_failure()
 
 /*
 tests_kleisli_helpers_are_source_transformers
-  Verifies a sequenced parser is an F_t in the module's own terms - which is what
-  lets it be nested, evaluated, or handed to a DTemplateSystem like any other
-  source-transformer.
+  Verifies a sequenced parser is an F_t in the module's own terms - which is
+  what lets it be nested, evaluated, or handed to a DTemplateSystem like any
+  other source-transformer.
   Tests the following:
   - both combinators' results satisfy is_source_transformer over the carrier
   - their sinks are detectable and are parse_outcomes
@@ -363,9 +364,10 @@ bool tests_kleisli_decays_its_arguments()
     static_assert(std::is_same<decltype(then_from_lvalues),
                                decltype(then_from_rvalues)>::value,
                   "lvalue and rvalue parsers decay to the same helper");
-    static_assert(std::is_same<decltype(then_from_rvalues),
-                               internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value,
-                  "and that type is kleisli_then_helper<clean_t<P>, clean_t<Q>>");
+    static_assert(
+        std::is_same<decltype(then_from_rvalues),
+                     internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value,
+        "and that type is kleisli_then_helper<clean_t<P>, clean_t<Q>>");
 
     auto bind_from_lvalues = kleisli_bind(p, k);
     auto bind_from_rvalues = kleisli_bind(DDigitP(), DFoldContinuation());
@@ -373,10 +375,11 @@ bool tests_kleisli_decays_its_arguments()
     static_assert(std::is_same<decltype(bind_from_lvalues),
                                decltype(bind_from_rvalues)>::value,
                   "the same holds for bind");
-    static_assert(std::is_same<decltype(bind_from_rvalues),
-                               internal::DKleisliBindHelper<DDigitP,
-                                                             DFoldContinuation>>::value,
-                  "kleisli_bind_helper<clean_t<P>, clean_t<K>>");
+    static_assert(
+        std::is_same<
+            decltype(bind_from_rvalues),
+            internal::DKleisliBindHelper<DDigitP, DFoldContinuation>>::value,
+        "kleisli_bind_helper<clean_t<P>, clean_t<K>>");
 
     // the temporaries are gone; the chains hold their own copies
     bool ok = true;

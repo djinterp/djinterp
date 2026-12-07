@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             visitor_tests_classic.cpp
 *
-*   Section II: the classic (Gamma-style) visitor.  Double dispatch over a CLOSED
-* element set: the visitor is required to handle every element, and
+*   Section II: the classic (Gamma-style) visitor.  Double dispatch over a
+* CLOSED element set: the visitor is required to handle every element, and
 * concrete_visitor enforces that by making each visit() pure virtual.
 *
 *   The hard part of this strategy is a structural one, and it is worth stating
-* plainly because it is what both of this section's bugs came from.  The element's
-* accept() receives the visitor TYPE-ERASED, as visitor_base<R>& - and
+* plainly because it is what both of this section's bugs came from.  The
+* element's accept() receives the visitor TYPE-ERASED, as visitor_base<R>& - and
 * visitor_base<R> declares no visit() at all.  So accept() has to recover the
 * concrete per-type interface, visitor_of_impl<R, ThisType>, from a reference to
 * a base that knows nothing about it.  Those two are SIBLING bases within the
@@ -21,9 +21,10 @@
 *   The shipped header had neither.  Its overload-set chain declared its own
 * visit() overloads and never inherited visitor_of_impl at all, so there was no
 * subobject to find (and the chain did not compile regardless, since it named a
-* visit() on an empty terminal that had none).  And D_VISITABLE used static_cast,
-* which cannot express a cross-cast between unrelated types and is simply
-* ill-formed.  tests_concrete_visitor_inherits_every_per_type_interface pins (1)
+* visit() on an empty terminal that had none).  And D_VISITABLE used
+* static_cast, which cannot express a cross-cast between unrelated types and is
+* simply ill-formed.  tests_concrete_visitor_inherits_every_per_type_interface
+* pins (1)
 * - deliberately including a MID-PACK element, since a chain that happened to
 * inherit only the last one would still pass a one-element test.
 *
@@ -31,8 +32,8 @@
 * tests_d_visitable_unhandled_element_throws.  A visitor that cannot accept an
 * element is a program error here, not a runtime condition - the closed set says
 * so - and it must be reported.  The acyclic section runs the identical scenario
-* and requires the OPPOSITE outcome, and a header that got the two backwards would
-* still pass every "does dispatch work" test in both.
+* and requires the OPPOSITE outcome, and a header that got the two backwards
+* would still pass every "does dispatch work" test in both.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
@@ -42,11 +43,11 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <type_traits>
-#include <typeinfo>
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_abstract, std::is_base_of
+#include <typeinfo>     // std::bad_cast
 // djinterp
-#include "visitor_tests.hpp"
+#include "visitor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -77,8 +78,8 @@ tests_visitor_base_is_polymorphic
   Verifies the visitor root has a vtable.  This is not decoration: D_VISITABLE
   recovers the per-type interface from a visitor_base<R>& by cross-cast, and a
   cross-cast requires the source to be polymorphic.  A visitor_base without a
-  virtual destructor would make the entire classic strategy impossible AND leak on
-  every delete-through-base.
+  virtual destructor would make the entire classic strategy impossible AND leak
+  on every delete-through-base.
   Tests the following:
   - visitor_base<R> is polymorphic
   - it has a virtual destructor, so deleting through it is well-defined
@@ -119,8 +120,8 @@ bool tests_visitable_base_return_type_typedef()
 
 /*
 tests_visitable_base_is_abstract
-  Verifies accept() is pure virtual, so an element cannot forget to implement it.
-  Tests the following:
+  Verifies accept() is pure virtual, so an element cannot forget to implement
+  it. Tests the following:
   - visitable_base<R> is abstract
   - a concrete element that expands D_VISITABLE is NOT abstract, so the macro
     really does satisfy the pure virtual rather than merely adding an overload
@@ -130,11 +131,13 @@ bool tests_visitable_base_is_abstract()
 {
     static_assert(std::is_abstract<DVisitableBase<std::string> >::value,
                   "accept() is pure virtual");
-    static_assert(std::is_abstract<classic_shape>::value,
-                  "and an element root that does not implement it stays abstract");
+    static_assert(
+        std::is_abstract<classic_shape>::value,
+        "and an element root that does not implement it stays abstract");
 
-    static_assert(!std::is_abstract<classic_circle>::value,
-                  "D_VISITABLE satisfies the pure virtual, it does not sit beside it");
+    static_assert(
+        !std::is_abstract<classic_circle>::value,
+        "D_VISITABLE satisfies the pure virtual, it does not sit beside it");
     static_assert(std::is_base_of<DVisitableBase<std::string>,
                                   classic_circle>::value,
                   "and the element really is a visitable_base");
@@ -144,10 +147,10 @@ bool tests_visitable_base_is_abstract()
 
 /*
 tests_visitor_of_impl_is_abstract
-  Verifies the per-type interface's visit() is pure virtual.  This is what forces
-  a concrete_visitor to implement every element's overload - the closed-set
-  guarantee is nothing more than this pure virtual, repeated once per element.
-  Tests the following:
+  Verifies the per-type interface's visit() is pure virtual.  This is what
+  forces a concrete_visitor to implement every element's overload - the
+  closed-set guarantee is nothing more than this pure virtual, repeated once per
+  element. Tests the following:
   - visitor_of_impl<R, E> is abstract
   - it is polymorphic, which the cross-cast's target must be
 */
@@ -168,9 +171,9 @@ bool tests_visitor_of_impl_is_abstract()
 /*
 tests_concrete_visitor_single_element
   Verifies concrete_visitor instantiates and dispatches for a ONE-element set.
-  The shipped overload-set chain failed here: its recursive case imported visit()
-  from the terminal, and the terminal - the empty pack - declares none, so a
-  single element was already a hard error.
+  The shipped overload-set chain failed here: its recursive case imported
+  visit() from the terminal, and the terminal - the empty pack - declares none,
+  so a single element was already a hard error.
   Tests the following:
   - concrete_visitor<R, A> instantiates
   - a visitor deriving from it dispatches to visit(A&)
@@ -259,15 +262,15 @@ tests_concrete_visitor_inherits_every_per_type_interface
   visitor_of_impl<R, X> is a base of the visitor for EVERY element type X in the
   set - not merely for the last one.
 
-  This is the test the shipped header could not have passed even had it compiled.
-  Its chain declared visit() overloads directly and inherited visitor_of_impl for
-  no element at all, so the cast had nothing to land on.  A chain that inherited
-  the interface only at the recursion's tail would still satisfy a one-element
-  test, which is why classic_rect - deliberately the MIDDLE of the pack - is
-  checked here.
+  This is the test the shipped header could not have passed even had it
+  compiled. Its chain declared visit() overloads directly and inherited
+  visitor_of_impl for no element at all, so the cast had nothing to land on.  A
+  chain that inherited the interface only at the recursion's tail would still
+  satisfy a one-element test, which is why classic_rect - deliberately the
+  MIDDLE of the pack - is checked here.
   Tests the following:
-  - visitor_of_impl<R, X> is a base of the visitor for the first, middle and last
-    element of the set
+  - visitor_of_impl<R, X> is a base of the visitor for the first, middle and
+    last element of the set
   - each of those base subobjects is unambiguously reachable
 */
 bool tests_concrete_visitor_inherits_every_per_type_interface()
@@ -304,9 +307,9 @@ bool tests_concrete_visitor_inherits_every_per_type_interface()
 
 /*
 tests_concrete_visitor_is_abstract_until_all_visits_implemented
-  Verifies the closed set is enforced AT COMPILE TIME.  This is the classic form's
-  central promise: you cannot construct a visitor that forgets an element, because
-  every visit() in the composed base is pure virtual.
+  Verifies the closed set is enforced AT COMPILE TIME.  This is the classic
+  form's central promise: you cannot construct a visitor that forgets an
+  element, because every visit() in the composed base is pure virtual.
   Tests the following:
   - concrete_visitor<R, A, B, C> is abstract
   - a derived visitor implementing every overload is NOT abstract
@@ -336,10 +339,10 @@ bool tests_concrete_visitor_is_abstract_until_all_visits_implemented()
 /*
 tests_concrete_visitor_overload_set_is_unambiguous
   Verifies every visit() overload is visible in ONE scope.  The composed chain
-  brings each element's interface in as a separate base subobject, so without the
-  using-declarations that merge them, the name `visit` would be found in two
-  distinct bases and every call would be ambiguous BEFORE overload resolution ever
-  ran - an error that would not depend on the argument type at all.
+  brings each element's interface in as a separate base subobject, so without
+  the using-declarations that merge them, the name `visit` would be found in two
+  distinct bases and every call would be ambiguous BEFORE overload resolution
+  ever ran - an error that would not depend on the argument type at all.
   Tests the following:
   - calling visit() with each of the three element types resolves
   - the results are distinct, so resolution picked the right overload each time
@@ -403,7 +406,8 @@ tests_d_visitable_dispatches_to_the_matching_overload
   Verifies accept() reaches the visit() overload for the element's own type.
   Tests the following:
   - each element's accept() produces that element's result
-  - the three results are distinct, so accept() is not collapsing onto one overload
+  - the three results are distinct, so accept() is not collapsing onto one
+    overload
 */
 bool tests_d_visitable_dispatches_to_the_matching_overload()
 {
@@ -428,13 +432,14 @@ bool tests_d_visitable_dispatches_to_the_matching_overload()
 /*
 tests_d_visitable_double_dispatch_through_element_base
   Verifies the dispatch is on the element's DYNAMIC type - which is the whole
-  point of "double" dispatch, and the thing a single virtual call cannot do.  The
-  elements are held as classic_shape*, so their static type carries no information
-  about which overload should run; only the vtable does.
+  point of "double" dispatch, and the thing a single virtual call cannot do.
+  The elements are held as classic_shape*, so their static type carries no
+  information about which overload should run; only the vtable does.
   Tests the following:
-  - a heterogeneous sequence held by base pointer dispatches correctly per element
-  - the static type of the pointer is the element ROOT, not the concrete type, so
-    the correct answer can only come from the dynamic type
+  - a heterogeneous sequence held by base pointer dispatches correctly per
+    element
+  - the static type of the pointer is the element ROOT, not the concrete type,
+    so the correct answer can only come from the dynamic type
 */
 bool tests_d_visitable_double_dispatch_through_element_base()
 {
@@ -449,8 +454,9 @@ bool tests_d_visitable_double_dispatch_through_element_base()
     shapes[1] = &r;
     shapes[2] = &t;
 
-    // decltype on a subscript yields a reference, so strip it: the point is that
-    // the POINTEE is the element root, carrying no concrete type information.
+    // decltype on a subscript yields a reference, so strip it: the point is
+    // that the POINTEE is the element root, carrying no concrete type
+    // information.
     typedef clean_t<decltype(shapes[0])> held_t;
 
     static_assert(std::is_same<held_t, classic_shape*>::value,
@@ -470,13 +476,14 @@ bool tests_d_visitable_double_dispatch_through_element_base()
 /*
 tests_d_visitable_dispatch_through_visitor_base
   Verifies dispatch works with the VISITOR type-erased too - both halves of the
-  double dispatch erased at once.  This is the configuration D_VISITABLE actually
-  faces: accept()'s parameter is visitor_base<R>&, a type that declares no visit()
-  at all, and the concrete interface has to be recovered by cross-cast.
-  Tests the following:
+  double dispatch erased at once.  This is the configuration D_VISITABLE
+  actually faces: accept()'s parameter is visitor_base<R>&, a type that declares
+  no visit() at all, and the concrete interface has to be recovered by
+  cross-cast. Tests the following:
   - accept() works when the visitor is passed as visitor_base<R>&
   - the result is identical to passing the concrete visitor directly
-  - it works for every element in the set, including through element base pointers
+  - it works for every element in the set, including through element base
+    pointers
 */
 bool tests_d_visitable_dispatch_through_visitor_base()
 {
@@ -511,8 +518,8 @@ tests_d_visitable_returns_the_visitors_value
   producing a default.
   Tests the following:
   - accept() returns exactly what the visitor's visit() produced
-  - the value is a real one, not a value-initialized R (which is what a swallowed
-    dispatch would most plausibly produce)
+  - the value is a real one, not a value-initialized R (which is what a
+    swallowed dispatch would most plausibly produce)
 */
 bool tests_d_visitable_returns_the_visitors_value()
 {
@@ -537,12 +544,12 @@ tests_d_visitable_void_return
   Verifies the void case works.  void is the return type most visitors use, and
   the one most likely to break a return-type-generic implementation: the macro's
   body is `return <cast>.visit(*this);`, which for void is a return of a void
-  prvalue - legal, but only if nothing along the way assumed R was an object type.
-  Tests the following:
+  prvalue - legal, but only if nothing along the way assumed R was an object
+  type. Tests the following:
   - accept() on a void-returning element compiles and runs
   - the visitor's side effect happens exactly once per accept()
-  - the element's side effect happens too, so the visitor received *this and not a
-    copy
+  - the element's side effect happens too, so the visitor received *this and not
+    a copy
 */
 bool tests_d_visitable_void_return()
 {
@@ -571,12 +578,13 @@ bool tests_d_visitable_void_return()
 
 /*
 tests_d_visitable_unhandled_element_throws
-  Verifies the CLOSED-SET CONTRACT.  A visitor is required to handle every element;
-  circle_only_visitor is a perfectly well-formed visitor over the smaller set
-  {classic_circle}, and handing it a classic_rect violates that requirement.  The
-  classic form must report this rather than absorb it - the pure virtual visit()s
-  exist precisely to make forgetting an element impossible, and silently returning
-  a default would defeat the guarantee the strategy is chosen FOR.
+  Verifies the CLOSED-SET CONTRACT.  A visitor is required to handle every
+  element; circle_only_visitor is a perfectly well-formed visitor over the
+  smaller set {classic_circle}, and handing it a classic_rect violates that
+  requirement.  The classic form must report this rather than absorb it - the
+  pure virtual visit()s exist precisely to make forgetting an element
+  impossible, and silently returning a default would defeat the guarantee the
+  strategy is chosen FOR.
 
   This is the same scenario as tests_d_acyclic_visitable_ignores_unhandled, with
   the opposite required outcome.  The two contracts are what distinguish the
@@ -584,8 +592,8 @@ tests_d_visitable_unhandled_element_throws
   both sections.
   Tests the following:
   - accept() on an element the visitor cannot handle throws std::bad_cast
-  - the SAME visitor still dispatches correctly for the element it does handle, so
-    the throw is about this element and not a broken visitor
+  - the SAME visitor still dispatches correctly for the element it does handle,
+    so the throw is about this element and not a broken visitor
   - and it throws through the type-erased visitor base as well
 */
 bool tests_d_visitable_unhandled_element_throws()
@@ -614,7 +622,8 @@ bool tests_d_visitable_unhandled_element_throws()
 
     ok = ok && threw;
 
-    // and likewise with the visitor erased - the path D_VISITABLE actually takes
+    // and likewise with the visitor erased - the path D_VISITABLE actually
+    // takes
     DVisitorBase<std::string>& erased = v;
 
     bool threw_erased = false;
@@ -640,8 +649,8 @@ bool tests_d_visitable_unhandled_element_throws()
 
 /*
 tests_classic_visitor_accumulates_across_a_traversal
-  Verifies a stateful visitor accumulates over a heterogeneous sequence - which is
-  most of why one reaches for the pattern at all.  A visitor that dispatched
+  Verifies a stateful visitor accumulates over a heterogeneous sequence - which
+  is most of why one reaches for the pattern at all.  A visitor that dispatched
   correctly but was copied at each accept() would pass every test above and fail
   this one.
   Tests the following:

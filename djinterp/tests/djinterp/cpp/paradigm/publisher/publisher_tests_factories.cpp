@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
 //   The factories (section 10): make_bus builds a default synchronous bus for a
@@ -20,12 +20,11 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <functional>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

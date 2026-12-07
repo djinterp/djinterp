@@ -3,7 +3,7 @@
 *
 *   Feature gates (section 1) and the five ownership storage policies
 * (section 2): by_reference, by_pointer, by_value, by_shared_ptr,
-* by_unique_ptr — their storage typedefs and access() behavior in isolation.
+* by_unique_ptr - their storage typedefs and access() behavior in isolation.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_ownership.cpp
@@ -13,10 +13,10 @@
 *******************************************************************************/
 
 // std
-#include <memory>
-#include <type_traits>
+#include <memory>       // std::shared_ptr, std::unique_ptr, std::make_shared
+#include <type_traits>  // std::is_same
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

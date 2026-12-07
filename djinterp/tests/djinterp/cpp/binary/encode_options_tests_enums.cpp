@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -61,9 +61,12 @@ bool tests_encode_options_defaults()
     D_EO_CHECK(default_fidelity == DSerialFidelity::native);
 
     // constant-expression usability
-    static_assert(default_endian == DSerialEndian::big, "default endian is big");
-    static_assert(default_length == DSerialLength::u64, "default length is u64");
-    static_assert(default_fidelity == DSerialFidelity::native, "default fidelity is native");
+    static_assert(default_endian == DSerialEndian::big,
+                  "default endian is big");
+    static_assert(default_length == DSerialLength::u64,
+                  "default length is u64");
+    static_assert(default_fidelity == DSerialFidelity::native,
+                  "default fidelity is native");
 
     return true;
 }

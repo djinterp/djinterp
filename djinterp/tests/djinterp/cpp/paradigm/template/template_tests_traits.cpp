@@ -25,11 +25,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // std::size_t, size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -120,12 +120,14 @@ tests_transformation_sink_t_alias
 */
 bool tests_transformation_sink_t_alias()
 {
-    static_assert(std::is_same<transformation_sink_t<concat, carrier>,
-                               transformation_sink<concat, carrier>::type>::value,
-                  "the alias tracks the trait");
-    static_assert(std::is_same<transformation_sink_t<not_callable, carrier>,
-                               transformation_sink<not_callable, carrier>::type>::value,
-                  "including in the nonesuch case");
+    static_assert(
+        std::is_same<transformation_sink_t<concat, carrier>,
+                     transformation_sink<concat, carrier>::type>::value,
+        "the alias tracks the trait");
+    static_assert(
+        std::is_same<transformation_sink_t<not_callable, carrier>,
+                     transformation_sink<not_callable, carrier>::type>::value,
+        "including in the nonesuch case");
 
     return true;
 }
@@ -178,10 +180,10 @@ bool tests_is_transformation_rejects_not_callable()
 
 /*
 tests_is_transformation_rejects_mutable_ref_parameters
-  Verifies parameter qualification is enforced.  The algebra hands F its template
-  and source as const tau&, so a binary callable demanding non-const references
-  is not a transformation over the carrier however plausible its arity.
-  Tests the following:
+  Verifies parameter qualification is enforced.  The algebra hands F its
+  template and source as const tau&, so a binary callable demanding non-const
+  references is not a transformation over the carrier however plausible its
+  arity. Tests the following:
   - DNeedsMutableRef is rejected
 */
 bool tests_is_transformation_rejects_mutable_ref_parameters()
@@ -194,17 +196,17 @@ bool tests_is_transformation_rejects_mutable_ref_parameters()
 
 /*
 tests_is_transformation_rejects_non_const_callable
-  Verifies const-callability is enforced - the soundness case.  DTransformerHelper
-  and DTemplateSystem both store F by value and invoke it from CONST member
-  functions, so a functor whose operator() is non-const cannot be held by the
-  algebra at all.  A detector that probes _Fn as an rvalue reports such a functor
-  as a transformation, and the contradiction then surfaces as a hard error deep
-  inside the algebra rather than at the trait that was meant to catch it.
-  Tests the following:
+  Verifies const-callability is enforced - the soundness case.
+  DTransformerHelper and DTemplateSystem both store F by value and invoke it
+  from CONST member functions, so a functor whose operator() is non-const cannot
+  be held by the algebra at all.  A detector that probes _Fn as an rvalue
+  reports such a functor as a transformation, and the contradiction then
+  surfaces as a hard error deep inside the algebra rather than at the trait that
+  was meant to catch it. Tests the following:
   - DMutableBinary, correctly shaped but non-const-callable, is NOT a
     transformation
-  - the const-callable counterpart still is, so the rule is const-callability and
-    not something coarser
+  - the const-callable counterpart still is, so the rule is const-callability
+    and not something coarser
 */
 bool tests_is_transformation_rejects_non_const_callable()
 {
@@ -293,9 +295,10 @@ tests_source_transformer_sink_t_alias
 */
 bool tests_source_transformer_sink_t_alias()
 {
-    static_assert(std::is_same<source_transformer_sink_t<DUnaryOnly, carrier>,
-                               source_transformer_sink<DUnaryOnly, carrier>::type>::value,
-                  "the alias tracks the trait");
+    static_assert(
+        std::is_same<source_transformer_sink_t<DUnaryOnly, carrier>,
+                     source_transformer_sink<DUnaryOnly, carrier>::type>::value,
+        "the alias tracks the trait");
 
     return true;
 }
@@ -405,9 +408,10 @@ bool tests_traits_accept_lambdas_and_function_pointers()
 
     static_assert(is_transformation<DTransformationPtr, carrier>::value,
                   "a function pointer is a transformation");
-    static_assert(std::is_same<transformation_sink_t<DTransformationPtr, carrier>,
-                               std::string>::value,
-                  "and its sink deduces");
+    static_assert(
+        std::is_same<transformation_sink_t<DTransformationPtr, carrier>,
+                     std::string>::value,
+        "and its sink deduces");
 
     // and they really are usable, not merely accepted by the trait
     const carrier t = "T";

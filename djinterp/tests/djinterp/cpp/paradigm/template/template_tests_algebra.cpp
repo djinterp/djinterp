@@ -26,12 +26,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <type_traits>  // std::is_same, std::is_convertible
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -105,8 +104,8 @@ bool tests_evaluate_propagates_noexcept()
 
 /*
 tests_instantiate_binds_the_template
-  Verifies F_hat at a point: instantiate binds a template to a transformation and
-  yields the source-transformer F_t : tau -> sigma.
+  Verifies F_hat at a point: instantiate binds a template to a transformation
+  and yields the source-transformer F_t : tau -> sigma.
   Tests the following:
   - the returned F_t applies F with the bound template
   - a second F_t over a different template is independent of the first
@@ -149,9 +148,10 @@ bool tests_instantiate_decays_its_arguments()
     static_assert(std::is_same<decltype(from_lvalues),
                                decltype(from_rvalues)>::value,
                   "lvalue and rvalue arguments decay to the same transformer");
-    static_assert(std::is_same<decltype(from_lvalues),
-                               internal::DTransformerHelper<concat, carrier>>::value,
-                  "and that type is transformer_helper<clean_t<F>, clean_t<tau>>");
+    static_assert(
+        std::is_same<decltype(from_lvalues),
+                     internal::DTransformerHelper<concat, carrier>>::value,
+        "and that type is transformer_helper<clean_t<F>, clean_t<tau>>");
 
     // the temporaries are long gone; the transformer still holds its own copies
     bool ok = true;
@@ -280,9 +280,10 @@ bool tests_template_system_instantiate()
 
     auto greet_t = sys.instantiate(carrier("greet"));
 
-    static_assert(std::is_same<decltype(greet_t),
-                               DTemplateSystem<concat, carrier>::transformer_type>::value,
-                  "instantiate returns the advertised transformer_type");
+    static_assert(
+        std::is_same<decltype(greet_t),
+                     DTemplateSystem<concat, carrier>::transformer_type>::value,
+        "instantiate returns the advertised transformer_type");
 
     return (greet_t(carrier("world")) == "greet:world");
 }
@@ -293,8 +294,8 @@ tests_template_system_identity
 
       sys.apply(t, alpha)  ==  evaluate(sys.instantiate(t), alpha)
 
-  This is the same identity as tests_factorization_identity, but asserted against
-  the class that claims to make it true BY CONSTRUCTION.
+  This is the same identity as tests_factorization_identity, but asserted
+  against the class that claims to make it true BY CONSTRUCTION.
   Tests the following:
   - the two agree across several (template, source) pairs
   - and for a system whose sink is not the carrier
@@ -362,9 +363,10 @@ bool tests_template_system_typedefs()
                   "sink_type is the deduced sigma");
     static_assert(std::is_same<sys_t::transformation_type, concat>::value,
                   "transformation_type is F");
-    static_assert(std::is_same<sys_t::transformer_type,
-                               internal::DTransformerHelper<concat, carrier>>::value,
-                  "transformer_type is the F_t instantiate returns");
+    static_assert(
+        std::is_same<sys_t::transformer_type,
+                     internal::DTransformerHelper<concat, carrier>>::value,
+        "transformer_type is the F_t instantiate returns");
 
     return true;
 }
@@ -410,9 +412,9 @@ bool tests_template_system_sink_differs_from_carrier()
 
 /*
 tests_template_system_is_itself_a_transformation
-  Verifies the algebra is closed: a packaged system exposes operator()(t, alpha),
-  so it satisfies the module's own transformation trait and could serve as the F
-  of another system.
+  Verifies the algebra is closed: a packaged system exposes operator()(t,
+  alpha), so it satisfies the module's own transformation trait and could serve
+  as the F of another system.
   Tests the following:
   - DTemplateSystem<concat, tau> is a transformation over tau
   - its sink deduces to the same sigma

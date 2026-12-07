@@ -3,7 +3,7 @@
 *
 *   The non-owning view adapters (section 9): adapted_ref (mutable reference
 * view), adapted_const_ref (read-only view), and adapted_view (a projecting
-* view whose iterator applies a projection on dereference) — including the
+* view whose iterator applies a projection on dereference) - including the
 * full iterator-operator surface (*, pre/post ++, ==, !=).
 *
 *
@@ -14,10 +14,10 @@
 *******************************************************************************/
 
 // std
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

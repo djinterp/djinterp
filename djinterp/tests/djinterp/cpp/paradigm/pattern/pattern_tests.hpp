@@ -34,20 +34,18 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_
 #define DJINTERP_TEST_PATTERN_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
+#include <string>   // std::string
+#include <utility>  // std::move
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/pattern/pattern.hpp"                        // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module
-
+#include "../../../../../inc/djinterp/cpp/paradigm/pattern/pattern.hpp"  // the header under test (bare form)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -69,7 +67,8 @@ NS_TESTING
 //     - do_match     : returns the configured flag
 //     - do_extract   : {key -> value} on a match, NoMatch otherwise
 //     - do_render    : the value bound to the configured key, or a sentinel
-//     - do_rewrite   : replaces the input with the new value iff the key matches
+//     - do_rewrite   : replaces the input with the new value iff the key
+//       matches
 // Two tag_patterns with different keys compose to exercise the combinators'
 // capture merge / selection and render / rewrite delegation rules.
 struct DTagPattern
@@ -229,102 +228,180 @@ inline
         "match result, the CRTP four-face base, the SFINAE conformance traits, "
         "and the and/or/not combinators.";
 
-    m.blocks = std::vector<dt::block_spec>
-    {
-        dt::block_spec
-        {
+    m.blocks = std::vector<dt::block_spec>{
+        dt::block_spec{
             "status codes & capture map",
             "status constants, pattern_capture, and pattern_capture_map.",
-            std::vector<dt::test_spec>
-            {
-                { "status codes",     "the standard status constants.",     &tests_status_codes         },
-                { "capture ctors",    "default and value/move construction.", &tests_capture_construction },
-                { "map capacity",     "empty / size / clear.",              &tests_map_capacity         },
-                { "map find",         "const find returns a value pointer.", &tests_map_find             },
-                { "map find mutable", "mutable find allows in-place edit.",  &tests_map_find_mutable     },
-                { "map has",          "key presence query.",                &tests_map_has              },
-                { "map set replace",  "set inserts then replaces + chains.", &tests_map_set_replace      },
-                { "map set move",     "the rvalue set overload.",           &tests_map_set_move         },
-                { "map erase",        "erase removes and reports.",         &tests_map_erase            },
-                { "map merge",        "merge with / without overwrite.",    &tests_map_merge            },
-                { "map iteration",    "begin/end visit every entry.",       &tests_map_iteration        },
-                { "map entries",      "storage access exposes the vector.", &tests_map_entries          }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "status codes",
+                  "the standard status constants.",
+                  &tests_status_codes },
+                { "capture ctors",
+                  "default and value/move construction.",
+                  &tests_capture_construction },
+                { "map capacity",
+                  "empty / size / clear.",
+                  &tests_map_capacity },
+                { "map find",
+                  "const find returns a value pointer.",
+                  &tests_map_find },
+                { "map find mutable",
+                  "mutable find allows in-place edit.",
+                  &tests_map_find_mutable },
+                { "map has", "key presence query.", &tests_map_has },
+                { "map set replace",
+                  "set inserts then replaces + chains.",
+                  &tests_map_set_replace },
+                { "map set move",
+                  "the rvalue set overload.",
+                  &tests_map_set_move },
+                { "map erase", "erase removes and reports.", &tests_map_erase },
+                { "map merge",
+                  "merge with / without overwrite.",
+                  &tests_map_merge },
+                { "map iteration",
+                  "begin/end visit every entry.",
+                  &tests_map_iteration },
+                { "map entries",
+                  "storage access exposes the vector.",
+                  &tests_map_entries } } },
+        dt::block_spec{
             "match result",
             "pattern_match_result construction and inspection.",
-            std::vector<dt::test_spec>
-            {
-                { "default",       "default is an unmatched NoMatch.",   &tests_match_result_default       },
-                { "success",       "capture-map ctor is a matched Ok.",  &tests_match_result_success       },
-                { "failure",       "status ctor is unmatched with code.", &tests_match_result_failure      },
-                { "operator bool", "bool conversion reflects matched.",  &tests_match_result_operator_bool },
-                { "captures",      "the capture map travels with it.",   &tests_match_result_captures      }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{ { "default",
+                                          "default is an unmatched NoMatch.",
+                                          &tests_match_result_default },
+                                        { "success",
+                                          "capture-map ctor is a matched Ok.",
+                                          &tests_match_result_success },
+                                        { "failure",
+                                          "status ctor is unmatched with code.",
+                                          &tests_match_result_failure },
+                                        { "operator bool",
+                                          "bool conversion reflects matched.",
+                                          &tests_match_result_operator_bool },
+                                        { "captures",
+                                          "the capture map travels with it.",
+                                          &tests_match_result_captures } } },
+        dt::block_spec{
             "CRTP base faces",
             "the four public faces via a conforming pattern.",
-            std::vector<dt::test_spec>
-            {
-                { "match",             "match forwards to do_match.",         &tests_base_match              },
-                { "operator()",        "predicate face aliases match.",       &tests_base_operator_call      },
-                { "extract (matched)", "extract yields captures on a match.",  &tests_base_extract_matched   },
-                { "extract (unmatched)","extract yields no match otherwise.",  &tests_base_extract_unmatched },
-                { "render",            "render forwards to do_render.",       &tests_base_render             },
-                { "rewrite (match)",   "rewrite replaces the keyed value.",   &tests_base_rewrite_matching  },
-                { "rewrite (no match)","rewrite passes through other keys.",  &tests_base_rewrite_nonmatching }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "match", "match forwards to do_match.", &tests_base_match },
+                { "operator()",
+                  "predicate face aliases match.",
+                  &tests_base_operator_call },
+                { "extract (matched)",
+                  "extract yields captures on a match.",
+                  &tests_base_extract_matched },
+                { "extract (unmatched)",
+                  "extract yields no match otherwise.",
+                  &tests_base_extract_unmatched },
+                { "render",
+                  "render forwards to do_render.",
+                  &tests_base_render },
+                { "rewrite (match)",
+                  "rewrite replaces the keyed value.",
+                  &tests_base_rewrite_matching },
+                { "rewrite (no match)",
+                  "rewrite passes through other keys.",
+                  &tests_base_rewrite_nonmatching } } },
+        dt::block_spec{
             "capability traits & concept",
             "the seven SFINAE detectors, is_pattern, and the C++20 concept.",
-            std::vector<dt::test_spec>
-            {
-                { "has_input_type",   "detects the input_type typedef.",     &tests_trait_has_input_type          },
-                { "has_key_type",     "detects the key_type typedef.",       &tests_trait_has_key_type            },
-                { "has_value_type",   "detects the value_type typedef.",     &tests_trait_has_value_type          },
-                { "has_do_match",     "detects a bool do_match.",            &tests_trait_has_do_match            },
-                { "has_do_extract",   "detects do_extract.",                 &tests_trait_has_do_extract          },
-                { "has_do_render",    "detects do_render.",                  &tests_trait_has_do_render           },
-                { "has_do_rewrite",   "detects do_rewrite.",                 &tests_trait_has_do_rewrite          },
-                { "is_pattern (yes)", "true for a conforming type.",         &tests_trait_is_pattern_conforming   },
-                { "is_pattern (no)",  "false when a requirement is missing.", &tests_trait_is_pattern_nonconforming },
-                { "is_pattern_v",     "the _v alias mirrors ::value.",       &tests_trait_is_pattern_v            },
-                { "pattern_type",     "the C++20 concept (C++20+).",         &tests_trait_pattern_type_concept    }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "has_input_type",
+                  "detects the input_type typedef.",
+                  &tests_trait_has_input_type },
+                { "has_key_type",
+                  "detects the key_type typedef.",
+                  &tests_trait_has_key_type },
+                { "has_value_type",
+                  "detects the value_type typedef.",
+                  &tests_trait_has_value_type },
+                { "has_do_match",
+                  "detects a bool do_match.",
+                  &tests_trait_has_do_match },
+                { "has_do_extract",
+                  "detects do_extract.",
+                  &tests_trait_has_do_extract },
+                { "has_do_render",
+                  "detects do_render.",
+                  &tests_trait_has_do_render },
+                { "has_do_rewrite",
+                  "detects do_rewrite.",
+                  &tests_trait_has_do_rewrite },
+                { "is_pattern (yes)",
+                  "true for a conforming type.",
+                  &tests_trait_is_pattern_conforming },
+                { "is_pattern (no)",
+                  "false when a requirement is missing.",
+                  &tests_trait_is_pattern_nonconforming },
+                { "is_pattern_v",
+                  "the _v alias mirrors ::value.",
+                  &tests_trait_is_pattern_v },
+                { "pattern_type",
+                  "the C++20 concept (C++20+).",
+                  &tests_trait_pattern_type_concept } } },
+        dt::block_spec{
             "combinators",
             "pattern_and / pattern_or / pattern_not and nesting.",
-            std::vector<dt::test_spec>
-            {
-                { "and match",          "matches iff both sides match.",       &tests_and_match             },
-                { "and extract merge",  "merges both capture maps.",           &tests_and_extract_merge     },
-                { "and collision",      "right-hand keys win on collision.",   &tests_and_extract_collision },
-                { "and short-circuit",  "a failing side yields no match.",     &tests_and_short_circuit     },
-                { "and render",         "render delegates to the right.",      &tests_and_render            },
-                { "and rewrite",        "rewrite delegates to the right.",     &tests_and_rewrite           },
-                { "and introspection",  "first() / second() expose children.", &tests_and_introspection     },
-                { "or match",           "matches iff either side matches.",    &tests_or_match              },
-                { "or extract (left)",  "left result wins when it matches.",   &tests_or_extract_left       },
-                { "or extract (right)", "right result on left failure.",       &tests_or_extract_right      },
-                { "or render",          "render delegates to the left.",       &tests_or_render             },
-                { "or rewrite",         "rewrite delegates to the matcher.",   &tests_or_rewrite            },
-                { "not match",          "negates the wrapped predicate.",      &tests_not_match             },
-                { "not extract",        "empty captures on success.",          &tests_not_extract           },
-                { "not render",         "renders a default input.",            &tests_not_render            },
-                { "not rewrite",        "returns the input unchanged.",        &tests_not_rewrite           },
-                { "not introspection",  "inner() exposes the wrapped pattern.", &tests_not_introspection    },
-                { "nesting",            "combinators compose recursively.",    &tests_combinator_nesting    },
-                { "factory decay",      "factories decay forwarded patterns.", &tests_combinator_factory_decay }
-            }
-        }
+            std::vector<dt::test_spec>{
+                { "and match",
+                  "matches iff both sides match.",
+                  &tests_and_match },
+                { "and extract merge",
+                  "merges both capture maps.",
+                  &tests_and_extract_merge },
+                { "and collision",
+                  "right-hand keys win on collision.",
+                  &tests_and_extract_collision },
+                { "and short-circuit",
+                  "a failing side yields no match.",
+                  &tests_and_short_circuit },
+                { "and render",
+                  "render delegates to the right.",
+                  &tests_and_render },
+                { "and rewrite",
+                  "rewrite delegates to the right.",
+                  &tests_and_rewrite },
+                { "and introspection",
+                  "first() / second() expose children.",
+                  &tests_and_introspection },
+                { "or match",
+                  "matches iff either side matches.",
+                  &tests_or_match },
+                { "or extract (left)",
+                  "left result wins when it matches.",
+                  &tests_or_extract_left },
+                { "or extract (right)",
+                  "right result on left failure.",
+                  &tests_or_extract_right },
+                { "or render",
+                  "render delegates to the left.",
+                  &tests_or_render },
+                { "or rewrite",
+                  "rewrite delegates to the matcher.",
+                  &tests_or_rewrite },
+                { "not match",
+                  "negates the wrapped predicate.",
+                  &tests_not_match },
+                { "not extract",
+                  "empty captures on success.",
+                  &tests_not_extract },
+                { "not render", "renders a default input.", &tests_not_render },
+                { "not rewrite",
+                  "returns the input unchanged.",
+                  &tests_not_rewrite },
+                { "not introspection",
+                  "inner() exposes the wrapped pattern.",
+                  &tests_not_introspection },
+                { "nesting",
+                  "combinators compose recursively.",
+                  &tests_combinator_nesting },
+                { "factory decay",
+                  "factories decay forwarded patterns.",
+                  &tests_combinator_factory_decay } } }
     };
 
     return m;

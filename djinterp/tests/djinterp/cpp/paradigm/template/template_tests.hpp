@@ -34,20 +34,19 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TEMPLATE_TESTS_
 #define DJINTERP_TEST_TEMPLATE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/template/template.hpp"                       // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module
-
+#include "../../../../../inc/djinterp/cpp/paradigm/template/template.hpp"  // the header under test (bare form)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -577,139 +576,280 @@ inline
         "the parser sink (rho x tau) + E with its kleisli sequencing, and the "
         "C++20 concept parallels.";
 
-    m.blocks = std::vector<dt::block_spec>
-    {
-        dt::block_spec
-        {
+    m.blocks = std::vector<dt::block_spec>{
+        dt::block_spec{
             "I. transformation traits",
             "sink deduction and the shape predicates built on it.",
-            std::vector<dt::test_spec>
-            {
-                { "sink deduces sigma",        "sigma is read off F(tau, tau).",           &tests_transformation_sink_deduces_sigma            },
-                { "sink != carrier",           "sigma need not be tau.",                   &tests_transformation_sink_sigma_differs_from_carrier },
-                { "sink is nonesuch",          "an uncallable F has no sink.",             &tests_transformation_sink_is_nonesuch_when_not_callable },
-                { "sink_t alias",              "the alias tracks the trait.",              &tests_transformation_sink_t_alias                  },
-                { "accepts a binary F",        "F : tau x tau -> sigma.",                  &tests_is_transformation_accepts_binary             },
-                { "rejects a unary F",         "arity must be two.",                       &tests_is_transformation_rejects_unary              },
-                { "rejects the uncallable",    "no operator(), no transformation.",        &tests_is_transformation_rejects_not_callable       },
-                { "rejects mutable refs",      "F is handed const tau&.",                  &tests_is_transformation_rejects_mutable_ref_parameters },
-                { "rejects non-const-callable","the algebra invokes F from const.",        &tests_is_transformation_rejects_non_const_callable },
-                { "_v agrees",                 "the variable template tracks the trait.",  &tests_is_transformation_v_agrees_with_trait        },
-                { "F_t sink deduces sigma",    "sigma is read off g(tau).",                &tests_source_transformer_sink_deduces_sigma        },
-                { "F_t sink is nonesuch",      "an uncallable g has no sink.",             &tests_source_transformer_sink_is_nonesuch_when_not_callable },
-                { "F_t sink_t alias",          "the alias tracks the trait.",              &tests_source_transformer_sink_t_alias              },
-                { "accepts a unary g",         "g : tau -> sigma.",                        &tests_is_source_transformer_accepts_unary          },
-                { "rejects a binary g",        "a transformation is not an F_t.",          &tests_is_source_transformer_rejects_binary         },
-                { "rejects non-const-callable","F_t is stored and const-invoked.",         &tests_is_source_transformer_rejects_non_const_callable },
-                { "F_t _v agrees",             "the variable template tracks the trait.",  &tests_is_source_transformer_v_agrees_with_trait    },
-                { "lambdas + fn pointers",     "the ordinary callables all qualify.",      &tests_traits_accept_lambdas_and_function_pointers  }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "sink deduces sigma",
+                  "sigma is read off F(tau, tau).",
+                  &tests_transformation_sink_deduces_sigma },
+                { "sink != carrier",
+                  "sigma need not be tau.",
+                  &tests_transformation_sink_sigma_differs_from_carrier },
+                { "sink is nonesuch",
+                  "an uncallable F has no sink.",
+                  &tests_transformation_sink_is_nonesuch_when_not_callable },
+                { "sink_t alias",
+                  "the alias tracks the trait.",
+                  &tests_transformation_sink_t_alias },
+                { "accepts a binary F",
+                  "F : tau x tau -> sigma.",
+                  &tests_is_transformation_accepts_binary },
+                { "rejects a unary F",
+                  "arity must be two.",
+                  &tests_is_transformation_rejects_unary },
+                { "rejects the uncallable",
+                  "no operator(), no transformation.",
+                  &tests_is_transformation_rejects_not_callable },
+                { "rejects mutable refs",
+                  "F is handed const tau&.",
+                  &tests_is_transformation_rejects_mutable_ref_parameters },
+                { "rejects non-const-callable",
+                  "the algebra invokes F from const.",
+                  &tests_is_transformation_rejects_non_const_callable },
+                { "_v agrees",
+                  "the variable template tracks the trait.",
+                  &tests_is_transformation_v_agrees_with_trait },
+                { "F_t sink deduces sigma",
+                  "sigma is read off g(tau).",
+                  &tests_source_transformer_sink_deduces_sigma },
+                { "F_t sink is nonesuch",
+                  "an uncallable g has no sink.",
+                  &tests_source_transformer_sink_is_nonesuch_when_not_callable },
+                { "F_t sink_t alias",
+                  "the alias tracks the trait.",
+                  &tests_source_transformer_sink_t_alias },
+                { "accepts a unary g",
+                  "g : tau -> sigma.",
+                  &tests_is_source_transformer_accepts_unary },
+                { "rejects a binary g",
+                  "a transformation is not an F_t.",
+                  &tests_is_source_transformer_rejects_binary },
+                { "rejects non-const-callable",
+                  "F_t is stored and const-invoked.",
+                  &tests_is_source_transformer_rejects_non_const_callable },
+                { "F_t _v agrees",
+                  "the variable template tracks the trait.",
+                  &tests_is_source_transformer_v_agrees_with_trait },
+                { "lambdas + fn pointers",
+                  "the ordinary callables all qualify.",
+                  &tests_traits_accept_lambdas_and_function_pointers } } },
+        dt::block_spec{
             "II. the algebra",
-            "evaluate, instantiate, template_system - and the identity binding them.",
-            std::vector<dt::test_spec>
-            {
-                { "evaluate",              "ev applies an F_t to a source.",          &tests_evaluate_applies_transformer          },
-                { "evaluate (rvalue)",     "ev perfect-forwards its transformer.",    &tests_evaluate_accepts_rvalue_transformer   },
-                { "evaluate (noexcept)",   "ev is as noexcept as the call it makes.", &tests_evaluate_propagates_noexcept          },
-                { "instantiate",           "F_hat at a point yields F_t.",            &tests_instantiate_binds_the_template        },
-                { "instantiate (decay)",   "F and t are stored decayed.",             &tests_instantiate_decays_its_arguments      },
-                { "transformer typedefs",  "carrier_type and sink_type.",             &tests_transformer_typedefs                  },
-                { "FACTORIZATION",         "ev(F_hat(t), a) == F(t, a).",             &tests_factorization_identity                },
-                { "system apply",          "the uncurried F.",                        &tests_template_system_apply                 },
-                { "system operator()",     "an alias for apply.",                     &tests_template_system_operator_call         },
-                { "system instantiate",    "F_hat, packaged.",                        &tests_template_system_instantiate           },
-                { "system IDENTITY",       "apply(t,a) == ev(instantiate(t), a).",    &tests_template_system_identity              },
-                { "system transformation", "the underlying F is reachable.",          &tests_template_system_transformation_accessor },
-                { "system typedefs",       "carrier, sink, transformation, F_t.",     &tests_template_system_typedefs              },
-                { "system ctor explicit",  "an F does not become a system.",          &tests_template_system_ctor_is_explicit      },
-                { "system sink != carrier","sigma may differ from tau.",              &tests_template_system_sink_differs_from_carrier },
-                { "system is closed",      "a system is itself a transformation.",    &tests_template_system_is_itself_a_transformation },
-                { "make_template_system",  "tau explicit, sigma deduced.",            &tests_make_template_system                  },
-                { "constexpr",             "the whole algebra folds at compile time.", &tests_algebra_is_constexpr                 }
-            }
-        },
-        dt::block_spec
-        {
-            "III. stage pipelines",
-            "stages (template consumed at stage 1) and reader_stages (template ambient).",
-            std::vector<dt::test_spec>
-            {
-                { "stages (binary only)",   "an empty unary tail is the identity.",   &tests_stages_binary_stage_only        },
-                { "stages (one unary)",     "f_2 . f_1.",                             &tests_stages_one_unary_stage          },
-                { "stages (many)",          "the sink type may change per stage.",    &tests_stages_many_unary_stages        },
-                { "stages order",           "f_1 runs first, f_n last.",              &tests_stages_composition_order        },
-                { "stages is an F",         "the chain is a transformation.",         &tests_stages_is_a_transformation      },
-                { "stages plugs in",        "usable as the F of a system.",           &tests_stages_plugs_into_template_system },
-                { "stages (decay)",         "stages are stored decayed.",             &tests_stages_decays_its_arguments     },
-                { "reader (one stage)",     "f(t, alpha).",                           &tests_reader_stages_single_stage      },
-                { "reader (two stages)",    "f_2(t, f_1(t, alpha)).",                 &tests_reader_stages_two_stages        },
-                { "reader THREADS t",       "every stage sees the template.",         &tests_reader_stages_threads_the_template },
-                { "reader is an F",         "the chain is a transformation.",         &tests_reader_stages_is_a_transformation },
-                { "constexpr",              "both chains fold at compile time.",      &tests_pipelines_are_constexpr         }
-            }
-        },
-        dt::block_spec
-        {
+            "evaluate, instantiate, template_system - and the identity binding "
+            "them.",
+            std::vector<dt::test_spec>{
+                { "evaluate",
+                  "ev applies an F_t to a source.",
+                  &tests_evaluate_applies_transformer },
+                { "evaluate (rvalue)",
+                  "ev perfect-forwards its transformer.",
+                  &tests_evaluate_accepts_rvalue_transformer },
+                { "evaluate (noexcept)",
+                  "ev is as noexcept as the call it makes.",
+                  &tests_evaluate_propagates_noexcept },
+                { "instantiate",
+                  "F_hat at a point yields F_t.",
+                  &tests_instantiate_binds_the_template },
+                { "instantiate (decay)",
+                  "F and t are stored decayed.",
+                  &tests_instantiate_decays_its_arguments },
+                { "transformer typedefs",
+                  "carrier_type and sink_type.",
+                  &tests_transformer_typedefs },
+                { "FACTORIZATION",
+                  "ev(F_hat(t), a) == F(t, a).",
+                  &tests_factorization_identity },
+                { "system apply",
+                  "the uncurried F.",
+                  &tests_template_system_apply },
+                { "system operator()",
+                  "an alias for apply.",
+                  &tests_template_system_operator_call },
+                { "system instantiate",
+                  "F_hat, packaged.",
+                  &tests_template_system_instantiate },
+                { "system IDENTITY",
+                  "apply(t,a) == ev(instantiate(t), a).",
+                  &tests_template_system_identity },
+                { "system transformation",
+                  "the underlying F is reachable.",
+                  &tests_template_system_transformation_accessor },
+                { "system typedefs",
+                  "carrier, sink, transformation, F_t.",
+                  &tests_template_system_typedefs },
+                { "system ctor explicit",
+                  "an F does not become a system.",
+                  &tests_template_system_ctor_is_explicit },
+                { "system sink != carrier",
+                  "sigma may differ from tau.",
+                  &tests_template_system_sink_differs_from_carrier },
+                { "system is closed",
+                  "a system is itself a transformation.",
+                  &tests_template_system_is_itself_a_transformation },
+                { "make_template_system",
+                  "tau explicit, sigma deduced.",
+                  &tests_make_template_system },
+                { "constexpr",
+                  "the whole algebra folds at compile time.",
+                  &tests_algebra_is_constexpr } } },
+        dt::block_spec{ "III. stage pipelines",
+                        "stages (template consumed at stage 1) and "
+                        "reader_stages (template ambient).",
+                        std::vector<dt::test_spec>{
+                            { "stages (binary only)",
+                              "an empty unary tail is the identity.",
+                              &tests_stages_binary_stage_only },
+                            { "stages (one unary)",
+                              "f_2 . f_1.",
+                              &tests_stages_one_unary_stage },
+                            { "stages (many)",
+                              "the sink type may change per stage.",
+                              &tests_stages_many_unary_stages },
+                            { "stages order",
+                              "f_1 runs first, f_n last.",
+                              &tests_stages_composition_order },
+                            { "stages is an F",
+                              "the chain is a transformation.",
+                              &tests_stages_is_a_transformation },
+                            { "stages plugs in",
+                              "usable as the F of a system.",
+                              &tests_stages_plugs_into_template_system },
+                            { "stages (decay)",
+                              "stages are stored decayed.",
+                              &tests_stages_decays_its_arguments },
+                            { "reader (one stage)",
+                              "f(t, alpha).",
+                              &tests_reader_stages_single_stage },
+                            { "reader (two stages)",
+                              "f_2(t, f_1(t, alpha)).",
+                              &tests_reader_stages_two_stages },
+                            { "reader THREADS t",
+                              "every stage sees the template.",
+                              &tests_reader_stages_threads_the_template },
+                            { "reader is an F",
+                              "the chain is a transformation.",
+                              &tests_reader_stages_is_a_transformation },
+                            { "constexpr",
+                              "both chains fold at compile time.",
+                              &tests_pipelines_are_constexpr } } },
+        dt::block_spec{
             "IV. the parser sink",
-            "parse_outcome = (rho x tau) + E, its factories, its trait, and parser_system.",
-            std::vector<dt::test_spec>
-            {
-                { "parse_success",          "a result paired with the leftover.",     &tests_parse_success_construction      },
-                { "parse_failure",          "an error, no result.",                   &tests_parse_failure_construction      },
-                { "is_ok / is_err",         "the two arms are exclusive.",            &tests_parse_outcome_is_ok_and_is_err  },
-                { "operator bool",          "truthiness follows the ok arm.",         &tests_parse_outcome_operator_bool     },
-                { "operator bool explicit", "an outcome is not a bool.",              &tests_parse_outcome_operator_bool_is_explicit },
-                { "value / remaining",      "the success payload.",                   &tests_parse_outcome_value_and_remaining },
-                { "error",                  "the failure payload.",                   &tests_parse_outcome_error             },
-                { "inactive value-init",    "the unused arm is value-initialized.",   &tests_parse_outcome_failure_value_initializes_inactive },
-                { "typedefs",               "result_type, source_type, error_type.",  &tests_parse_outcome_typedefs          },
-                { "success E explicit",     "no E is present to deduce from.",        &tests_parse_success_error_type_is_explicit },
-                { "failure rho/tau explicit","no rho or tau is present to deduce.",   &tests_parse_failure_result_and_source_are_explicit },
-                { "is_parse_outcome",       "the sink is recognized.",                &tests_is_parse_outcome                },
-                { "is_parse_outcome_v",     "the variable template tracks it.",       &tests_is_parse_outcome_v_agrees_with_trait },
-                { "parser_system pins",     "sigma is pinned to the parser shape.",   &tests_parser_system_pins_the_sink     },
-                { "parser_system works",    "apply and instantiate, as a system.",    &tests_parser_system_apply_and_instantiate },
-                { "constexpr",              "the sink folds at compile time.",        &tests_parse_outcome_is_constexpr      }
-            }
-        },
-        dt::block_spec
-        {
+            "parse_outcome = (rho x tau) + E, its factories, its trait, and "
+            "parser_system.",
+            std::vector<dt::test_spec>{
+                { "parse_success",
+                  "a result paired with the leftover.",
+                  &tests_parse_success_construction },
+                { "parse_failure",
+                  "an error, no result.",
+                  &tests_parse_failure_construction },
+                { "is_ok / is_err",
+                  "the two arms are exclusive.",
+                  &tests_parse_outcome_is_ok_and_is_err },
+                { "operator bool",
+                  "truthiness follows the ok arm.",
+                  &tests_parse_outcome_operator_bool },
+                { "operator bool explicit",
+                  "an outcome is not a bool.",
+                  &tests_parse_outcome_operator_bool_is_explicit },
+                { "value / remaining",
+                  "the success payload.",
+                  &tests_parse_outcome_value_and_remaining },
+                { "error", "the failure payload.", &tests_parse_outcome_error },
+                { "inactive value-init",
+                  "the unused arm is value-initialized.",
+                  &tests_parse_outcome_failure_value_initializes_inactive },
+                { "typedefs",
+                  "result_type, source_type, error_type.",
+                  &tests_parse_outcome_typedefs },
+                { "success E explicit",
+                  "no E is present to deduce from.",
+                  &tests_parse_success_error_type_is_explicit },
+                { "failure rho/tau explicit",
+                  "no rho or tau is present to deduce.",
+                  &tests_parse_failure_result_and_source_are_explicit },
+                { "is_parse_outcome",
+                  "the sink is recognized.",
+                  &tests_is_parse_outcome },
+                { "is_parse_outcome_v",
+                  "the variable template tracks it.",
+                  &tests_is_parse_outcome_v_agrees_with_trait },
+                { "parser_system pins",
+                  "sigma is pinned to the parser shape.",
+                  &tests_parser_system_pins_the_sink },
+                { "parser_system works",
+                  "apply and instantiate, as a system.",
+                  &tests_parser_system_apply_and_instantiate },
+                { "constexpr",
+                  "the sink folds at compile time.",
+                  &tests_parse_outcome_is_constexpr } } },
+        dt::block_spec{
             "IV. kleisli sequencing",
             "Q <> P (kleisli_then) and P >>= k (kleisli_bind).",
-            std::vector<dt::test_spec>
-            {
-                { "then threads leftover",  "P's remaining source feeds Q.",          &tests_kleisli_then_threads_the_remaining_source },
-                { "then keeps Q's result",  "the first result is discarded.",         &tests_kleisli_then_keeps_the_second_result },
-                { "then result type",       "the outcome is Q's.",                    &tests_kleisli_then_result_type_is_the_second },
-                { "then short-circuits",    "P failing skips Q.",                     &tests_kleisli_then_short_circuits_on_first_failure },
-                { "then propagates Q fail", "Q failing surfaces.",                    &tests_kleisli_then_propagates_second_failure },
-                { "then nests",             "a chain is itself a parser.",            &tests_kleisli_then_nests              },
-                { "bind sees the result",   "k is applied to P's result.",            &tests_kleisli_bind_passes_the_result_to_the_continuation },
-                { "bind threads leftover",  "k's parser runs on P's remaining.",      &tests_kleisli_bind_threads_the_remaining_source },
-                { "bind short-circuits",    "P failing means k never runs.",          &tests_kleisli_bind_short_circuits_on_first_failure },
-                { "bind propagates k fail", "the continuation's failure surfaces.",   &tests_kleisli_bind_propagates_continuation_failure },
-                { "helpers are F_t",        "a sequenced parser is a source-transformer.", &tests_kleisli_helpers_are_source_transformers },
-                { "decay",                  "P, Q and k are stored decayed.",         &tests_kleisli_decays_its_arguments    }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "then threads leftover",
+                  "P's remaining source feeds Q.",
+                  &tests_kleisli_then_threads_the_remaining_source },
+                { "then keeps Q's result",
+                  "the first result is discarded.",
+                  &tests_kleisli_then_keeps_the_second_result },
+                { "then result type",
+                  "the outcome is Q's.",
+                  &tests_kleisli_then_result_type_is_the_second },
+                { "then short-circuits",
+                  "P failing skips Q.",
+                  &tests_kleisli_then_short_circuits_on_first_failure },
+                { "then propagates Q fail",
+                  "Q failing surfaces.",
+                  &tests_kleisli_then_propagates_second_failure },
+                { "then nests",
+                  "a chain is itself a parser.",
+                  &tests_kleisli_then_nests },
+                { "bind sees the result",
+                  "k is applied to P's result.",
+                  &tests_kleisli_bind_passes_the_result_to_the_continuation },
+                { "bind threads leftover",
+                  "k's parser runs on P's remaining.",
+                  &tests_kleisli_bind_threads_the_remaining_source },
+                { "bind short-circuits",
+                  "P failing means k never runs.",
+                  &tests_kleisli_bind_short_circuits_on_first_failure },
+                { "bind propagates k fail",
+                  "the continuation's failure surfaces.",
+                  &tests_kleisli_bind_propagates_continuation_failure },
+                { "helpers are F_t",
+                  "a sequenced parser is a source-transformer.",
+                  &tests_kleisli_helpers_are_source_transformers },
+                { "decay",
+                  "P, Q and k are stored decayed.",
+                  &tests_kleisli_decays_its_arguments } } },
+        dt::block_spec{
             "V. concepts (C++20)",
             "the concept parallels of the section-I and section-IV traits.",
-            std::vector<dt::test_spec>
-            {
-                { "transformation_for",        "the concept admits a transformation.",   &tests_concept_transformation_for      },
-                { "transformation_for is sound","and rejects a non-const-callable F.",   &tests_concept_transformation_for_rejects_non_const_callable },
-                { "source_transformer_for",    "the concept admits an F_t.",             &tests_concept_source_transformer_for  },
-                { "source_transformer sound",  "and rejects a non-const-callable F_t.",  &tests_concept_source_transformer_for_rejects_non_const_callable },
-                { "parse_outcome_c",           "the concept admits the parser sink.",    &tests_concept_parse_outcome_c         },
-                { "concepts == traits",        "each concept mirrors its trait.",        &tests_concepts_agree_with_their_traits },
-                { "constrains a template",     "a constrained call is gated correctly.", &tests_concept_constrains_a_template    }
-            }
-        }
+            std::vector<dt::test_spec>{
+                { "transformation_for",
+                  "the concept admits a transformation.",
+                  &tests_concept_transformation_for },
+                { "transformation_for is sound",
+                  "and rejects a non-const-callable F.",
+                  &tests_concept_transformation_for_rejects_non_const_callable },
+                { "source_transformer_for",
+                  "the concept admits an F_t.",
+                  &tests_concept_source_transformer_for },
+                { "source_transformer sound",
+                  "and rejects a non-const-callable F_t.",
+                  &tests_concept_source_transformer_for_rejects_non_const_callable },
+                { "parse_outcome_c",
+                  "the concept admits the parser sink.",
+                  &tests_concept_parse_outcome_c },
+                { "concepts == traits",
+                  "each concept mirrors its trait.",
+                  &tests_concepts_agree_with_their_traits },
+                { "constrains a template",
+                  "a constrained call is gated correctly.",
+                  &tests_concept_constrains_a_template } } }
     };
 
     return m;

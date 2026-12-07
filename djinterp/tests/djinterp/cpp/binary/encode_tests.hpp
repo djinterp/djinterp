@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_TESTS_
@@ -191,111 +191,132 @@ inline
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
     return dt::module_spec{
-    "encode",
-    "Unit tests for encode.hpp - the fixed big-endian leaf encoder enc_tau: its "
-    "public byte vocabulary and the two sink/member traits it dispatches on, the "
-    "five mutually-exclusive encode_into leaf families (member, bool, integral, "
-    "enum, floating) with their two's-complement and IEEE-754 byte patterns, the "
-    "encode() convenience that materialises a fresh byte_string, and the "
-    "is_leaf_encodable surface.",
-    {
-        // - I. medium (public vocabulary) --------------------------------------
-        dt::block_spec{
-            "medium",
-            "The serialization medium: the byte / byte_string / encode_length_type "
-            "vocabulary the encoder reads and writes through.",
-            {
-                { "tests_encode_medium_types",
-                  "byte is an 8-bit unsigned, byte_string is a contiguous byte sequence, and "
-                  "encode_length_type is the documented 64-bit width",
-                  &tk::tests_encode_medium_types },
-            }
-        },
+        "encode",
+        "Unit tests for encode.hpp - the fixed big-endian leaf encoder "
+        "enc_tau: its "
+        "public byte vocabulary and the two sink/member traits it dispatches "
+        "on, the "
+        "five mutually-exclusive encode_into leaf families (member, bool, "
+        "integral, "
+        "enum, floating) with their two's-complement and IEEE-754 byte "
+        "patterns, the "
+        "encode() convenience that materialises a fresh byte_string, and the "
+        "is_leaf_encodable surface.",
+        {
+            // - I. medium (public vocabulary)
+            //   --------------------------------------
+            dt::block_spec{ "medium",
+                            "The serialization medium: the byte / byte_string "
+                            "/ encode_length_type "
+                            "vocabulary the encoder reads and writes through.",
+                            {
+                                { "tests_encode_medium_types",
+                                  "byte is an 8-bit unsigned, byte_string is a "
+                                  "contiguous byte sequence, and "
+                                  "encode_length_type is the documented 64-bit "
+                                  "width",
+                                  &tk::tests_encode_medium_types },
+                            } },
 
-        // - II. trait detection ------------------------------------------------
-        dt::block_spec{
-            "detection",
-            "The two structural traits enc_tau dispatches on: a push_back-able byte "
-            "sink, and a type carrying its own member encode_into.",
-            {
-                { "tests_encode_has_push_back_byte",
-                  "has_push_back_byte is true for a byte sink exposing push_back(byte) and false "
-                  "for a type without it",
-                  &tk::tests_encode_has_push_back_byte },
-                { "tests_encode_has_member_encode_into",
-                  "has_member_encode_into detects a type that serialises itself through a member "
-                  "encode_into, and rejects one that does not",
-                  &tk::tests_encode_has_member_encode_into },
-            }
-        },
+            // - II. trait detection
+            //   ------------------------------------------------
+            dt::block_spec{ "detection",
+                            "The two structural traits enc_tau dispatches on: "
+                            "a push_back-able byte "
+                            "sink, and a type carrying its own member "
+                            "encode_into.",
+                            {
+                                { "tests_encode_has_push_back_byte",
+                                  "has_push_back_byte is true for a byte sink "
+                                  "exposing push_back(byte) and false "
+                                  "for a type without it",
+                                  &tk::tests_encode_has_push_back_byte },
+                                { "tests_encode_has_member_encode_into",
+                                  "has_member_encode_into detects a type that "
+                                  "serialises itself through a member "
+                                  "encode_into, and rejects one that does not",
+                                  &tk::tests_encode_has_member_encode_into },
+                            } },
 
-        // - III. the leaf families ---------------------------------------------
-        dt::block_spec{
-            "leaves",
-            "The five mutually-exclusive encode_into leaf families and the byte "
-            "patterns each writes: member, bool, integral (signed / unsigned / "
-            "char), enum, and IEEE-754 floating, plus multi-value accumulation.",
-            {
-                { "tests_encode_bool",
-                  "a bool encodes to a single 0x01 / 0x00 byte",
-                  &tk::tests_encode_bool },
-                { "tests_encode_unsigned_integrals",
-                  "unsigned integrals encode big-endian at their fixed width across 8/16/32/64 "
-                  "bits, including boundary values",
-                  &tk::tests_encode_unsigned_integrals },
-                { "tests_encode_signed_integrals",
-                  "signed integrals encode as fixed-width big-endian two's-complement, including "
-                  "the negative extremes",
-                  &tk::tests_encode_signed_integrals },
-                { "tests_encode_char_types",
-                  "the character types encode as their underlying one-byte integer value",
-                  &tk::tests_encode_char_types },
-                { "tests_encode_enums",
-                  "an enum encodes as its fixed underlying integer, big-endian",
-                  &tk::tests_encode_enums },
-                { "tests_encode_floating",
-                  "float and double encode as their 4- and 8-byte big-endian IEEE-754 bit patterns",
-                  &tk::tests_encode_floating },
-                { "tests_encode_member_surface",
-                  "a type with a member encode_into is serialised through that member, which owns "
-                  "its byte layout",
-                  &tk::tests_encode_member_surface },
-                { "tests_encode_writer_accumulation",
-                  "successive encode_into calls append to the same sink, concatenating their byte "
-                  "fields in order",
-                  &tk::tests_encode_writer_accumulation },
-            }
-        },
+            // - III. the leaf families
+            //   ---------------------------------------------
+            dt::block_spec{ "leaves",
+                            "The five mutually-exclusive encode_into leaf "
+                            "families and the byte "
+                            "patterns each writes: member, bool, integral "
+                            "(signed / unsigned / "
+                            "char), enum, and IEEE-754 floating, plus "
+                            "multi-value accumulation.",
+                            {
+                                { "tests_encode_bool",
+                                  "a bool encodes to a single 0x01 / 0x00 byte",
+                                  &tk::tests_encode_bool },
+                                { "tests_encode_unsigned_integrals",
+                                  "unsigned integrals encode big-endian at "
+                                  "their fixed width across 8/16/32/64 "
+                                  "bits, including boundary values",
+                                  &tk::tests_encode_unsigned_integrals },
+                                { "tests_encode_signed_integrals",
+                                  "signed integrals encode as fixed-width "
+                                  "big-endian two's-complement, including "
+                                  "the negative extremes",
+                                  &tk::tests_encode_signed_integrals },
+                                { "tests_encode_char_types",
+                                  "the character types encode as their "
+                                  "underlying one-byte integer value",
+                                  &tk::tests_encode_char_types },
+                                { "tests_encode_enums",
+                                  "an enum encodes as its fixed underlying "
+                                  "integer, big-endian",
+                                  &tk::tests_encode_enums },
+                                { "tests_encode_floating",
+                                  "float and double encode as their 4- and "
+                                  "8-byte big-endian IEEE-754 bit patterns",
+                                  &tk::tests_encode_floating },
+                                { "tests_encode_member_surface",
+                                  "a type with a member encode_into is "
+                                  "serialised through that member, which owns "
+                                  "its byte layout",
+                                  &tk::tests_encode_member_surface },
+                                { "tests_encode_writer_accumulation",
+                                  "successive encode_into calls append to the "
+                                  "same sink, concatenating their byte "
+                                  "fields in order",
+                                  &tk::tests_encode_writer_accumulation },
+                            } },
 
-        // - IV. the convenience wrapper ----------------------------------------
-        dt::block_spec{
-            "convenience",
-            "encode(value): the wrapper that runs enc_tau into a fresh "
-            "byte_string and returns it.",
-            {
-                { "tests_encode_convenience",
-                  "encode(value) returns exactly the bytes encode_into would append, in a freshly "
-                  "allocated buffer each call",
-                  &tk::tests_encode_convenience },
-            }
-        },
+            // - IV. the convenience wrapper
+            //   ----------------------------------------
+            dt::block_spec{ "convenience",
+                            "encode(value): the wrapper that runs enc_tau into "
+                            "a fresh "
+                            "byte_string and returns it.",
+                            {
+                                { "tests_encode_convenience",
+                                  "encode(value) returns exactly the bytes "
+                                  "encode_into would append, in a freshly "
+                                  "allocated buffer each call",
+                                  &tk::tests_encode_convenience },
+                            } },
 
-        // - V. leaf-encodability trait -----------------------------------------
-        dt::block_spec{
-            "encodability",
-            "is_leaf_encodable: the trait (and its _v companion) recognising the "
-            "types enc_tau can encode.",
-            {
-                { "tests_encode_is_leaf_encodable",
-                  "is_leaf_encodable is true for every leaf family and false for an unencodable "
-                  "type",
-                  &tk::tests_encode_is_leaf_encodable },
-                { "tests_encode_is_leaf_encodable_v",
-                  "the is_leaf_encodable_v variable template mirrors the trait's value",
-                  &tk::tests_encode_is_leaf_encodable_v },
-            }
-        },
-    }
+            // - V. leaf-encodability trait
+            //   -----------------------------------------
+            dt::block_spec{ "encodability",
+                            "is_leaf_encodable: the trait (and its _v "
+                            "companion) recognising the "
+                            "types enc_tau can encode.",
+                            {
+                                { "tests_encode_is_leaf_encodable",
+                                  "is_leaf_encodable is true for every leaf "
+                                  "family and false for an unencodable "
+                                  "type",
+                                  &tk::tests_encode_is_leaf_encodable },
+                                { "tests_encode_is_leaf_encodable_v",
+                                  "the is_leaf_encodable_v variable template "
+                                  "mirrors the trait's value",
+                                  &tk::tests_encode_is_leaf_encodable_v },
+                            } },
+        }
     };
 }
 #endif  // DTEST_SPEC_MODE

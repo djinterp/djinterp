@@ -16,10 +16,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <functional>
 // djinterp
-#include "observer_tests.hpp"
+#include "observer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -72,8 +70,9 @@ tests_trait_has_disconnect_all
 */
 bool tests_trait_has_disconnect_all()
 {
-    return ( ot::has_disconnect_all_v<del_t> && ot::has_disconnect_all_v<evt_t> &&
-             ot::has_disconnect_all_v<obs_t> && !ot::has_disconnect_all_v<non_t> );
+    return (
+        ot::has_disconnect_all_v<del_t> && ot::has_disconnect_all_v<evt_t> &&
+        ot::has_disconnect_all_v<obs_t> && !ot::has_disconnect_all_v<non_t>);
 }
 
 /*
@@ -137,8 +136,9 @@ tests_trait_has_static_capacity
 */
 bool tests_trait_has_static_capacity()
 {
-    return ( ot::has_static_capacity_v<del_t> && ot::has_static_capacity_v<evt_t> &&
-             ot::has_static_capacity_v<obs_t> && !ot::has_static_capacity_v<non_t> );
+    return (
+        ot::has_static_capacity_v<del_t> && ot::has_static_capacity_v<evt_t> &&
+        ot::has_static_capacity_v<obs_t> && !ot::has_static_capacity_v<non_t>);
 }
 
 /*
@@ -259,7 +259,8 @@ bool tests_trait_is_observer()
     bool ok = true;
 
     ok = ok && ( ot::is_observer_v<obs_t>);
-    ok = ok && (!ot::is_observer_v<evt_t>);   // has compact, but connect != connection
+    ok = ok &&
+         (!ot::is_observer_v<evt_t>); // has compact, but connect != connection
     ok = ok && (!ot::is_observer_v<del_t>);
     ok = ok && (!ot::is_observer_v<non_t>);
 

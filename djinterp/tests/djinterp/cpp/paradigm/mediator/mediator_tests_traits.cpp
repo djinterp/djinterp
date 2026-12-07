@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
 //   Feature gates (section 1) and the SFINAE protocol-detection traits
@@ -16,14 +16,13 @@
 //   Notable, verified facts about the trait definitions: they probe SINGLE-
 // argument protocol methods, whereas the classic colleague_base/mediator_base
 // use two-argument signatures, and event_bus::subscribe is templated on the
-// event type — so those framework types deliberately do NOT satisfy the
+// event type - so those framework types deliberately do NOT satisfy the
 // narrow protocol probes.  The tests pin those truths down.
 
 // std
-#include <functional>
-#include <type_traits>
+#include <functional>  // std::function
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -136,8 +135,10 @@ tests_has_subscribe_method
 */
 bool tests_has_subscribe_method()
 {
-    static_assert( di::has_subscribe_method<mp_subscribe>::value, "subscribe present");
-    static_assert(!di::has_subscribe_method<mp_none>::value,      "subscribe absent");
+    static_assert(di::has_subscribe_method<mp_subscribe>::value,
+                  "subscribe present");
+    static_assert(!di::has_subscribe_method<mp_none>::value,
+                  "subscribe absent");
 
     bool ok = true;
 
@@ -158,8 +159,9 @@ tests_has_set_mediator_method
 */
 bool tests_has_set_mediator_method()
 {
-    static_assert( di::has_set_mediator_method<mp_set_mediator>::value, "present");
-    static_assert(!di::has_set_mediator_method<mp_none>::value,         "absent");
+    static_assert(di::has_set_mediator_method<mp_set_mediator>::value,
+                  "present");
+    static_assert(!di::has_set_mediator_method<mp_none>::value, "absent");
 
     bool ok = true;
 
@@ -227,7 +229,7 @@ tests_is_colleague_like
 bool tests_is_colleague_like()
 {
     static_assert( is_colleague_like<mp_set_mediator>::value, "colleague-like");
-    static_assert(!is_colleague_like<mp_none>::value,         "not colleague-like");
+    static_assert(!is_colleague_like<mp_none>::value, "not colleague-like");
 
     bool ok = true;
 

@@ -5,18 +5,19 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : pattern_tests_traits.cpp
 //   The pattern traits (section 5) and the C++20 concept (section 7): the
 // seven SFINAE detectors, the composite is_pattern / is_pattern_v, and the
 // pattern_type concept. Each detector is exercised against the conforming
-// DTagPattern and against local fixtures that each drop exactly one requirement.
+// DTagPattern and against local fixtures that each drop exactly one
+// requirement.
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "pattern_tests.hpp"
+#include "pattern_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -42,9 +43,15 @@ namespace
             return DPatternMatchResult<std::string, int>(DPatternStatusNoMatch);
         }
 
-        int do_render(const DPatternCaptureMap<std::string, int>&) const { return 0; }
+        int do_render(const DPatternCaptureMap<std::string, int>&) const
+        {
+            return 0;
+        }
 
-        int do_rewrite(const int& _in, const std::string&, const int&) const { return _in; }
+        int do_rewrite(const int& _in, const std::string&, const int&) const
+        {
+            return _in;
+        }
     };
 
     // each of the following drops exactly one requirement.

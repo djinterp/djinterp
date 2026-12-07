@@ -23,11 +23,10 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
+#include <string>   // std::string
+#include <utility>  // std::move
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -85,12 +84,14 @@ bool tests_push_back_move()
 
     // and the same for a class type with observable move semantics
     DStringSequence strings;
-    std::string     long_source = "a-long-string-defeating-small-string-optimisation";
+    std::string long_source =
+        "a-long-string-defeating-small-string-optimisation";
 
     strings.push_back(std::move(long_source));
 
     ok = ok && (strings.size() == 1);
-    ok = ok && (strings[0] == "a-long-string-defeating-small-string-optimisation");
+    ok = ok &&
+         (strings[0] == "a-long-string-defeating-small-string-optimisation");
     ok = ok && (long_source.empty());      // moved out of, not copied
 
     return ok;
@@ -184,9 +185,13 @@ bool tests_append_self()
     strings.append(strings);
 
     ok = ok && (strings.size() == 6);
-    ok = ok && (matches(strings, { std::string("alpha"), std::string("beta"),
-                                   std::string("gamma"), std::string("alpha"),
-                                   std::string("beta"),  std::string("gamma") }));
+    ok = ok && (matches(strings,
+                        { std::string("alpha"),
+                          std::string("beta"),
+                          std::string("gamma"),
+                          std::string("alpha"),
+                          std::string("beta"),
+                          std::string("gamma") }));
 
     // no element was left empty by a move that should never have happened
     for (const std::string& e : strings)
@@ -266,7 +271,8 @@ bool tests_resize_grow()
     bool ok = true;
 
     ok = ok && (s.size() == 5);
-    ok = ok && (matches(s, { 1, 2, 3, 0, 0 }));   // new elements value-initialized
+    ok =
+        ok && (matches(s, { 1, 2, 3, 0, 0 })); // new elements value-initialized
 
     return ok;
 }

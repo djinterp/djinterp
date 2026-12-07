@@ -13,10 +13,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "observer_tests.hpp"
+#include "observer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -31,13 +30,15 @@ tests_sig_decompose_return_type
 */
 bool tests_sig_decompose_return_type()
 {
-    static_assert(std::is_same<sig_decompose<void(int)>::return_type, void>::value,
-                  "void return");
-    static_assert(std::is_same<sig_decompose<int(double)>::return_type, int>::value,
-                  "int return");
+    static_assert(
+        std::is_same<sig_decompose<void(int)>::return_type, void>::value,
+        "void return");
+    static_assert(
+        std::is_same<sig_decompose<int(double)>::return_type, int>::value,
+        "int return");
 
-    return ( std::is_same<sig_decompose<void(int)>::return_type, void>::value &&
-             std::is_same<sig_decompose<int(double)>::return_type, int>::value );
+    return (std::is_same<sig_decompose<void(int)>::return_type, void>::value &&
+            std::is_same<sig_decompose<int(double)>::return_type, int>::value);
 }
 
 /*

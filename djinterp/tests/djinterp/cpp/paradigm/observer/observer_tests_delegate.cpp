@@ -15,11 +15,10 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
+#include <functional>   // std::function
+#include <type_traits>  // std::is_same
 // djinterp
-#include "observer_tests.hpp"
+#include "observer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -247,15 +246,16 @@ tests_observer_ptr_alias
 */
 bool tests_observer_ptr_alias()
 {
-    static_assert(std::is_same<observer_ptr<void(int)>, delegate<void(int)> >::value,
-                  "observer_ptr is delegate");
+    static_assert(
+        std::is_same<observer_ptr<void(int)>, delegate<void(int)>>::value,
+        "observer_ptr is delegate");
 
     observer_ptr<void(int)> d(&bump);
     g_sum = 0;
     d.notify(5);
 
-    return ( std::is_same<observer_ptr<void(int)>, delegate<void(int)> >::value &&
-             g_sum == 5 );
+    return (std::is_same<observer_ptr<void(int)>, delegate<void(int)>>::value &&
+            g_sum == 5);
 }
 
 

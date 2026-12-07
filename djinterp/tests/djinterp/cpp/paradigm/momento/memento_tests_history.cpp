@@ -14,10 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -87,7 +86,8 @@ tests_bounded_history_max_size
 bool tests_bounded_history_max_size()
 {
     static_assert(DBoundedHistory<8>::max_size == 8, "explicit cap");
-    static_assert(DBoundedHistory<>::max_size == D_MEMENTO_DEFAULT_HISTORY_CAPACITY,
+    static_assert(DBoundedHistory<>::max_size ==
+                      D_MEMENTO_DEFAULT_HISTORY_CAPACITY,
                   "default cap");
 
     return ( DBoundedHistory<8>::max_size == 8 &&

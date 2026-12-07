@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -37,7 +37,8 @@ bool tests_encode_has_push_back_byte()
     D_EN_CHECK(!has_push_back_byte<int>::value);
 
     // the _v companion tracks the trait
-    D_EN_CHECK(has_push_back_byte_v<DByteString> == has_push_back_byte<DByteString>::value);
+    D_EN_CHECK(has_push_back_byte_v<DByteString> ==
+               has_push_back_byte<DByteString>::value);
     D_EN_CHECK(has_push_back_byte_v<DRecordingSink> == true);
     D_EN_CHECK(has_push_back_byte_v<DNotASink> == false);
 
@@ -64,8 +65,10 @@ bool tests_encode_has_member_encode_into()
     D_EN_CHECK((!has_member_encode_into<DEncPlain, DByteString>::value));
     D_EN_CHECK((!has_member_encode_into<int, DByteString>::value));
 
-    // the probe strips to a const object; a const-qualified argument still matches
-    D_EN_CHECK((has_member_encode_into<const DEncCustomLeaf, DByteString>::value));
+    // the probe strips to a const object; a const-qualified argument still
+    // matches
+    D_EN_CHECK(
+        (has_member_encode_into<const DEncCustomLeaf, DByteString>::value));
 
     return true;
 }

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_readers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 
@@ -44,14 +44,16 @@ bool tests_decode_options_get_uint()
         const DByteString _b = { 0x34, 0x12 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(djinterp::internal::get_uint<DSerialEndian::little>(_r, 2, _v));
+        D_DO_CHECK(
+            djinterp::internal::get_uint<DSerialEndian::little>(_r, 2, _v));
         D_DO_CHECK(_v == 0x1234u);
     }
     {
         const DByteString _b = { 0xEF, 0xBE, 0xAD, 0xDE };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(djinterp::internal::get_uint<DSerialEndian::little>(_r, 4, _v));
+        D_DO_CHECK(
+            djinterp::internal::get_uint<DSerialEndian::little>(_r, 4, _v));
         D_DO_CHECK(_v == 0xDEADBEEFu);
     }
     // width 1 identical, width 8 both orders
@@ -59,7 +61,8 @@ bool tests_decode_options_get_uint()
         const DByteString _b = { 0x2A };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(djinterp::internal::get_uint<DSerialEndian::little>(_r, 1, _v));
+        D_DO_CHECK(
+            djinterp::internal::get_uint<DSerialEndian::little>(_r, 1, _v));
         D_DO_CHECK(_v == 0x2Au);
     }
     {
@@ -67,7 +70,8 @@ bool tests_decode_options_get_uint()
             { 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(djinterp::internal::get_uint<DSerialEndian::little>(_r, 8, _v));
+        D_DO_CHECK(
+            djinterp::internal::get_uint<DSerialEndian::little>(_r, 8, _v));
         D_DO_CHECK(_v == 0x0102030405060708ull);
     }
     // width > 8: refused, reader good and unconsumed
@@ -76,7 +80,8 @@ bool tests_decode_options_get_uint()
             { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(!djinterp::internal::get_uint<DSerialEndian::big>(_r, 9, _v));
+        D_DO_CHECK(
+            !djinterp::internal::get_uint<DSerialEndian::big>(_r, 9, _v));
         D_DO_CHECK(_r.good());
         D_DO_CHECK(_r.remaining() == 9);
     }
@@ -85,7 +90,8 @@ bool tests_decode_options_get_uint()
         const DByteString _b = { 0x01, 0x02 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK(!djinterp::internal::get_uint<DSerialEndian::little>(_r, 4, _v));
+        D_DO_CHECK(
+            !djinterp::internal::get_uint<DSerialEndian::little>(_r, 4, _v));
         D_DO_CHECK(!_r.good());
     }
 
@@ -158,14 +164,18 @@ bool tests_decode_options_get_length()
         const DByteString _b = { 0x00, 0x05 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((djinterp::internal::get_length<DSerialLength::u16, DSerialEndian::big>(_r, _v)));
+        D_DO_CHECK(
+            (djinterp::internal::get_length<DSerialLength::u16,
+                                            DSerialEndian::big>(_r, _v)));
         D_DO_CHECK(_v == 5u);
     }
     {
         const DByteString _b = { 0x00, 0x00, 0x00, 0x05 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((djinterp::internal::get_length<DSerialLength::u32, DSerialEndian::big>(_r, _v)));
+        D_DO_CHECK(
+            (djinterp::internal::get_length<DSerialLength::u32,
+                                            DSerialEndian::big>(_r, _v)));
         D_DO_CHECK(_v == 5u);
     }
     {
@@ -173,7 +183,9 @@ bool tests_decode_options_get_length()
             { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((djinterp::internal::get_length<DSerialLength::u64, DSerialEndian::big>(_r, _v)));
+        D_DO_CHECK(
+            (djinterp::internal::get_length<DSerialLength::u64,
+                                            DSerialEndian::big>(_r, _v)));
         D_DO_CHECK(_v == 5u);
     }
     // fixed width honours byte order
@@ -181,7 +193,9 @@ bool tests_decode_options_get_length()
         const DByteString _b = { 0x05, 0x00 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((djinterp::internal::get_length<DSerialLength::u16, DSerialEndian::little>(_r, _v)));
+        D_DO_CHECK(
+            (djinterp::internal::get_length<DSerialLength::u16,
+                                            DSerialEndian::little>(_r, _v)));
         D_DO_CHECK(_v == 5u);
     }
     // varint self-delimits, order-independent
@@ -189,7 +203,9 @@ bool tests_decode_options_get_length()
         const DByteString _b = { 0xAC, 0x02 };
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((djinterp::internal::get_length<DSerialLength::varint, DSerialEndian::big>(_r, _v)));
+        D_DO_CHECK(
+            (djinterp::internal::get_length<DSerialLength::varint,
+                                            DSerialEndian::big>(_r, _v)));
         D_DO_CHECK(_v == 300u);
     }
     // truncated fixed width fails
@@ -197,7 +213,9 @@ bool tests_decode_options_get_length()
         const DByteString _b = { 0x00 };  // u16 needs two bytes
         DByteReader _r(_b);
         re_std::uint64_t _v = 0;
-        D_DO_CHECK((!djinterp::internal::get_length<DSerialLength::u16, DSerialEndian::big>(_r, _v)));
+        D_DO_CHECK(
+            (!djinterp::internal::get_length<DSerialLength::u16,
+                                             DSerialEndian::big>(_r, _v)));
     }
 
     return true;

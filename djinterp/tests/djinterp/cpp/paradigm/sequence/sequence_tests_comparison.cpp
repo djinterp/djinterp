@@ -14,10 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

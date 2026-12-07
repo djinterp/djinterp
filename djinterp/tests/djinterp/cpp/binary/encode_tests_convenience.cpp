@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -41,7 +41,8 @@ bool tests_encode_convenience()
     {
         DByteString _manual;
         encode_into(_manual, static_cast<re_std::int32_t>(-2147483647 - 1));
-        D_EN_CHECK(encode(static_cast<re_std::int32_t>(-2147483647 - 1)) == _manual);
+        D_EN_CHECK(encode(static_cast<re_std::int32_t>(-2147483647 - 1)) ==
+                   _manual);
     }
     {
         DByteString _manual;

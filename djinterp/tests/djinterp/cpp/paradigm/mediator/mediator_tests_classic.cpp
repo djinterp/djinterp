@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_classic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : mediator_tests_classic.cpp
 //   The classic, virtual-dispatch layer (section 3): colleague_id, the
@@ -14,11 +14,11 @@
 // protected send()/mediator() accessors so the routing can be observed.
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

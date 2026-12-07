@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_writers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -68,24 +68,29 @@ bool tests_encode_options_put_uint()
 {
     // big-endian widths
     D_EO_CHECK((pu<DSerialEndian::big>(0x2A, 1) == DByteString{ 0x2A }));
-    D_EO_CHECK((pu<DSerialEndian::big>(0x1234, 2) == DByteString{ 0x12, 0x34 }));
+    D_EO_CHECK(
+        (pu<DSerialEndian::big>(0x1234, 2) == DByteString{ 0x12, 0x34 }));
     D_EO_CHECK((pu<DSerialEndian::big>(0xDEADBEEF, 4)
                 == DByteString{ 0xDE, 0xAD, 0xBE, 0xEF }));
-    D_EO_CHECK((pu<DSerialEndian::big>(0x0102030405060708ull, 8)
-                == DByteString{ 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 }));
+    D_EO_CHECK((pu<DSerialEndian::big>(0x0102030405060708ull, 8) ==
+                DByteString{ 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 }));
 
     // little-endian widths
     D_EO_CHECK((pu<DSerialEndian::little>(0x2A, 1) == DByteString{ 0x2A }));
-    D_EO_CHECK((pu<DSerialEndian::little>(0x1234, 2) == DByteString{ 0x34, 0x12 }));
+    D_EO_CHECK(
+        (pu<DSerialEndian::little>(0x1234, 2) == DByteString{ 0x34, 0x12 }));
     D_EO_CHECK((pu<DSerialEndian::little>(0xDEADBEEF, 4)
                 == DByteString{ 0xEF, 0xBE, 0xAD, 0xDE }));
-    D_EO_CHECK((pu<DSerialEndian::little>(0x0102030405060708ull, 8)
-                == DByteString{ 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01 }));
+    D_EO_CHECK((pu<DSerialEndian::little>(0x0102030405060708ull, 8) ==
+                DByteString{ 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01 }));
 
     // overflow wrap to the low `width` bytes
-    D_EO_CHECK((pu<DSerialEndian::big>(0x10000, 2) == DByteString{ 0x00, 0x00 }));
-    D_EO_CHECK((pu<DSerialEndian::big>(0x12345, 2) == DByteString{ 0x23, 0x45 }));
-    D_EO_CHECK((pu<DSerialEndian::little>(0x12345, 2) == DByteString{ 0x45, 0x23 }));
+    D_EO_CHECK(
+        (pu<DSerialEndian::big>(0x10000, 2) == DByteString{ 0x00, 0x00 }));
+    D_EO_CHECK(
+        (pu<DSerialEndian::big>(0x12345, 2) == DByteString{ 0x23, 0x45 }));
+    D_EO_CHECK(
+        (pu<DSerialEndian::little>(0x12345, 2) == DByteString{ 0x45, 0x23 }));
 
     return true;
 }
@@ -129,8 +134,8 @@ bool tests_encode_options_put_length()
                 == DByteString{ 0x00, 0x05 }));
     D_EO_CHECK((pl<DSerialLength::u32, DSerialEndian::big>(5)
                 == DByteString{ 0x00, 0x00, 0x00, 0x05 }));
-    D_EO_CHECK((pl<DSerialLength::u64, DSerialEndian::big>(5)
-                == DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05 }));
+    D_EO_CHECK((pl<DSerialLength::u64, DSerialEndian::big>(5) ==
+                DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05 }));
 
     // fixed width honours byte order
     D_EO_CHECK((pl<DSerialLength::u16, DSerialEndian::little>(5)

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_message.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_message.cpp
 //   The message envelope (section 4): pubsub_message pairs a topic with its
@@ -24,11 +24,11 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::move
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -94,7 +94,7 @@ bool tests_message_move_ctor()
     std::string topic   = "a-long-topic-name-defeating-sso-optimisation";
     int         payload = 9;
 
-    message m(std::move(topic), std::move(payload));   // rvalues -> move overload
+    message m(std::move(topic), std::move(payload)); // rvalues -> move overload
 
     bool ok = true;
 

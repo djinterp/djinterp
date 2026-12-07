@@ -22,10 +22,10 @@
 *     - C++20 : the memento_source / memento_target / snapshot_strategy /
 *               history_policy concepts and constrained_checkpoint
 *
-*   NOTE ON re_std::any: the type-erased memento routes through re_std::any, which
-* is external to this module. In the harness it is a thin, std-backed stand-in
-* implementing the documented surface (has_value / holds<T> / get<T> / type /
-* reset); the suite depends only on that surface.
+*   NOTE ON re_std::any: the type-erased memento routes through re_std::any,
+* which is external to this module. In the harness it is a thin, std-backed
+* stand-in implementing the documented surface (has_value / holds<T> / get<T> /
+* type / reset); the suite depends only on that surface.
 *
 *   NOTE ON A FINDING: memento_originator::current_sequence() is documented as
 * the monotonic id of the next memento, but with a whole-object snapshot policy
@@ -46,12 +46,10 @@
 #define DJINTERP_TEST_MEMENTO_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/momento/memento.hpp"                       // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"   // module_spec, run_module
-
+#include "../../../../../inc/djinterp/cpp/paradigm/momento/memento.hpp"  // the header under test (bare form)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -125,7 +123,10 @@ struct diffable_state
     diffable_state() : value(0) {}
     explicit diffable_state(int _v) : value(_v) {}
 
-    int  diff(const diffable_state& _other) const { return value - _other.value; }
+    int diff(const diffable_state& _other) const
+    {
+        return value - _other.value;
+    }
     void apply_diff(int _delta)                   { value += _delta; }
 };
 
@@ -164,8 +165,14 @@ struct full_state
     int  save_state() const    { return value; }
     void restore_state(int _s) { value = _s; }
     full_state clone() const   { return *this; }
-    std::vector<char> serialize() const { return std::vector<char>(1, static_cast<char>(value)); }
-    void deserialize(const std::vector<char>& _b) { value = _b.empty() ? 0 : static_cast<int>(_b[0]); }
+    std::vector<char> serialize() const
+    {
+        return std::vector<char>(1, static_cast<char>(value));
+    }
+    void deserialize(const std::vector<char>& _b)
+    {
+        value = _b.empty() ? 0 : static_cast<int>(_b[0]);
+    }
     int  diff(const full_state& _o) const { return value - _o.value; }
     void apply_diff(int _d)               { value += _d; }
     bool operator==(const full_state& _o) const { return value == _o.value; }
@@ -299,161 +306,278 @@ inline
         "caretaker), the undo-redo stack, the type-erased memento, the "
         "convenience factories, and the C++20 concept surface.";
 
-    m.blocks = std::vector<dt::block_spec>
-    {
-        dt::block_spec
-        {
+    m.blocks = std::vector<dt::block_spec>{
+        dt::block_spec{
             "configuration & capability traits",
             "feature gates and the SFINAE capability-detection traits.",
-            std::vector<dt::test_spec>
-            {
-                { "feature gates",            "D_MEMENTO_HAS_* track the language level.", &tests_feature_gates                  },
-                { "has_save_state_method",    "detects save_state().",                     &tests_has_save_state_method          },
-                { "has_restore_state_method", "detects restore_state(save_state()).",      &tests_has_restore_state_method       },
-                { "has_clone_method",         "detects clone().",                          &tests_has_clone_method               },
-                { "has_serialize_method",     "detects serialize().",                      &tests_has_serialize_method           },
-                { "has_deserialize_method",   "detects deserialize(serialize()).",         &tests_has_deserialize_method         },
-                { "has_diff_method",          "detects diff(other).",                      &tests_has_diff_method                },
-                { "has_apply_diff_method",    "detects apply_diff(diff()).",               &tests_has_apply_diff_method          },
-                { "has_equality_operator",    "detects operator==.",                       &tests_has_equality_operator          },
-                { "is_memento_capable",       "save + restore classification.",            &tests_is_memento_capable             },
-                { "is_copyable_memento",      "copy-constructible classification.",        &tests_is_copyable_memento_capable    },
-                { "is_clonable_memento",      "clone classification.",                     &tests_is_clonable_memento_capable    },
-                { "is_serializable_memento",  "serialize + deserialize classification.",   &tests_is_serializable_memento_capable },
-                { "is_diff_memento",          "diff + apply_diff classification.",         &tests_is_diff_memento_capable        },
-                { "memento_capability",       "aggregate capability struct.",              &tests_memento_capability_aggregate   },
-                { "_v forms",                 "variable-template aliases mirror ::value.", &tests_trait_v_forms                  }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "feature gates",
+                  "D_MEMENTO_HAS_* track the language level.",
+                  &tests_feature_gates },
+                { "has_save_state_method",
+                  "detects save_state().",
+                  &tests_has_save_state_method },
+                { "has_restore_state_method",
+                  "detects restore_state(save_state()).",
+                  &tests_has_restore_state_method },
+                { "has_clone_method",
+                  "detects clone().",
+                  &tests_has_clone_method },
+                { "has_serialize_method",
+                  "detects serialize().",
+                  &tests_has_serialize_method },
+                { "has_deserialize_method",
+                  "detects deserialize(serialize()).",
+                  &tests_has_deserialize_method },
+                { "has_diff_method",
+                  "detects diff(other).",
+                  &tests_has_diff_method },
+                { "has_apply_diff_method",
+                  "detects apply_diff(diff()).",
+                  &tests_has_apply_diff_method },
+                { "has_equality_operator",
+                  "detects operator==.",
+                  &tests_has_equality_operator },
+                { "is_memento_capable",
+                  "save + restore classification.",
+                  &tests_is_memento_capable },
+                { "is_copyable_memento",
+                  "copy-constructible classification.",
+                  &tests_is_copyable_memento_capable },
+                { "is_clonable_memento",
+                  "clone classification.",
+                  &tests_is_clonable_memento_capable },
+                { "is_serializable_memento",
+                  "serialize + deserialize classification.",
+                  &tests_is_serializable_memento_capable },
+                { "is_diff_memento",
+                  "diff + apply_diff classification.",
+                  &tests_is_diff_memento_capable },
+                { "memento_capability",
+                  "aggregate capability struct.",
+                  &tests_memento_capability_aggregate },
+                { "_v forms",
+                  "variable-template aliases mirror ::value.",
+                  &tests_trait_v_forms } } },
+        dt::block_spec{
             "snapshot strategies",
             "deep-copy / clone / serialized / delta / external policies.",
-            std::vector<dt::test_spec>
-            {
-                { "deep_copy_snapshot",     "capture by copy, restore by assign.", &tests_deep_copy_snapshot      },
-                { "clone_snapshot",         "capture via clone().",                &tests_clone_snapshot          },
-                { "serialized_snapshot",    "capture/restore via (de)serialize.",  &tests_serialized_snapshot     },
-                { "delta_snapshot baseline","baseline diff round-trips.",          &tests_delta_snapshot_baseline },
-                { "delta_snapshot delta",   "incremental delta round-trips.",      &tests_delta_snapshot_delta    },
-                { "delta_record",           "delta record holds diff + flag.",     &tests_delta_record            },
-                { "external_snapshot",      "delegates to user callables.",        &tests_external_snapshot       },
-                { "make_external_snapshot", "factory builds a policy (C++14+).",   &tests_make_external_snapshot  }
-            }
-        },
-        dt::block_spec
-        {
-            "history policies",
-            "unlimited / bounded / coalescing eviction.",
-            std::vector<dt::test_spec>
-            {
-                { "unlimited_history",     "retains everything.",                &tests_unlimited_history            },
-                { "bounded evicts",        "drops oldest past the cap.",         &tests_bounded_history_evicts       },
-                { "bounded max_size",      "exposes the compile-time cap.",      &tests_bounded_history_max_size     },
-                { "coalescing suppresses", "skips a duplicate of the newest.",   &tests_coalescing_history_suppresses },
-                { "coalescing distinct",   "keeps distinct consecutive states.", &tests_coalescing_history_distinct  }
-            }
-        },
-        dt::block_spec
-        {
-            "memento core",
-            "metadata, memento, and the CRTP originator.",
-            std::vector<dt::test_spec>
-            {
-                { "metadata default",       "default sequence is zero.",          &tests_memento_metadata_default    },
-                { "metadata sequence",      "explicit sequence is stored.",       &tests_memento_metadata_sequence   },
-                { "metadata tag",           "string_view tag (C++17+).",          &tests_memento_metadata_tag        },
-                { "memento construction",   "state + metadata are held.",         &tests_memento_construction        },
-                { "memento default",        "default snapshot + metadata.",       &tests_memento_default             },
-                { "originator create/restore","captures then restores state.",    &tests_originator_create_restore   },
-                { "originator sequence",    "sequence increments per capture.",   &tests_originator_sequence_monotonic },
-                { "originator tagged",      "tagged capture (C++17+).",           &tests_originator_tagged           }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{ { "deep_copy_snapshot",
+                                          "capture by copy, restore by assign.",
+                                          &tests_deep_copy_snapshot },
+                                        { "clone_snapshot",
+                                          "capture via clone().",
+                                          &tests_clone_snapshot },
+                                        { "serialized_snapshot",
+                                          "capture/restore via (de)serialize.",
+                                          &tests_serialized_snapshot },
+                                        { "delta_snapshot baseline",
+                                          "baseline diff round-trips.",
+                                          &tests_delta_snapshot_baseline },
+                                        { "delta_snapshot delta",
+                                          "incremental delta round-trips.",
+                                          &tests_delta_snapshot_delta },
+                                        { "delta_record",
+                                          "delta record holds diff + flag.",
+                                          &tests_delta_record },
+                                        { "external_snapshot",
+                                          "delegates to user callables.",
+                                          &tests_external_snapshot },
+                                        { "make_external_snapshot",
+                                          "factory builds a policy (C++14+).",
+                                          &tests_make_external_snapshot } } },
+        dt::block_spec{ "history policies",
+                        "unlimited / bounded / coalescing eviction.",
+                        std::vector<dt::test_spec>{
+                            { "unlimited_history",
+                              "retains everything.",
+                              &tests_unlimited_history },
+                            { "bounded evicts",
+                              "drops oldest past the cap.",
+                              &tests_bounded_history_evicts },
+                            { "bounded max_size",
+                              "exposes the compile-time cap.",
+                              &tests_bounded_history_max_size },
+                            { "coalescing suppresses",
+                              "skips a duplicate of the newest.",
+                              &tests_coalescing_history_suppresses },
+                            { "coalescing distinct",
+                              "keeps distinct consecutive states.",
+                              &tests_coalescing_history_distinct } } },
+        dt::block_spec{ "memento core",
+                        "metadata, memento, and the CRTP originator.",
+                        std::vector<dt::test_spec>{
+                            { "metadata default",
+                              "default sequence is zero.",
+                              &tests_memento_metadata_default },
+                            { "metadata sequence",
+                              "explicit sequence is stored.",
+                              &tests_memento_metadata_sequence },
+                            { "metadata tag",
+                              "string_view tag (C++17+).",
+                              &tests_memento_metadata_tag },
+                            { "memento construction",
+                              "state + metadata are held.",
+                              &tests_memento_construction },
+                            { "memento default",
+                              "default snapshot + metadata.",
+                              &tests_memento_default },
+                            { "originator create/restore",
+                              "captures then restores state.",
+                              &tests_originator_create_restore },
+                            { "originator sequence",
+                              "sequence increments per capture.",
+                              &tests_originator_sequence_monotonic },
+                            { "originator tagged",
+                              "tagged capture (C++17+).",
+                              &tests_originator_tagged } } },
+        dt::block_spec{
             "memento caretaker",
             "history stack with a pluggable eviction policy.",
-            std::vector<dt::test_spec>
-            {
-                { "push + size",       "push grows the history.",           &tests_caretaker_push_size        },
-                { "pop",               "pop returns and removes newest.",   &tests_caretaker_pop             },
-                { "peek",              "peek returns newest, no removal.",  &tests_caretaker_peek            },
-                { "at",                "indexed access, 0 = oldest.",       &tests_caretaker_at              },
-                { "empty + clear",     "clear empties the history.",        &tests_caretaker_empty_clear     },
-                { "for_each",          "iterates oldest to newest.",        &tests_caretaker_for_each        },
-                { "for_each_reverse",  "iterates newest to oldest.",        &tests_caretaker_for_each_reverse },
-                { "try_pop",           "optional pop (C++17+).",            &tests_caretaker_try_pop         },
-                { "coalescing policy", "duplicate suppression via policy.", &tests_caretaker_coalescing      },
-                { "bounded policy",    "eviction via policy.",              &tests_caretaker_bounded         }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "push + size",
+                  "push grows the history.",
+                  &tests_caretaker_push_size },
+                { "pop",
+                  "pop returns and removes newest.",
+                  &tests_caretaker_pop },
+                { "peek",
+                  "peek returns newest, no removal.",
+                  &tests_caretaker_peek },
+                { "at", "indexed access, 0 = oldest.", &tests_caretaker_at },
+                { "empty + clear",
+                  "clear empties the history.",
+                  &tests_caretaker_empty_clear },
+                { "for_each",
+                  "iterates oldest to newest.",
+                  &tests_caretaker_for_each },
+                { "for_each_reverse",
+                  "iterates newest to oldest.",
+                  &tests_caretaker_for_each_reverse },
+                { "try_pop",
+                  "optional pop (C++17+).",
+                  &tests_caretaker_try_pop },
+                { "coalescing policy",
+                  "duplicate suppression via policy.",
+                  &tests_caretaker_coalescing },
+                { "bounded policy",
+                  "eviction via policy.",
+                  &tests_caretaker_bounded } } },
+        dt::block_spec{
             "undo / redo stack",
             "dual-stack undo/redo over a snapshot policy.",
-            std::vector<dt::test_spec>
-            {
-                { "checkpoint + undo",     "undo restores the prior checkpoint.", &tests_undo_redo_checkpoint_undo       },
-                { "undo/redo round-trip",  "redo re-applies an undone state.",    &tests_undo_redo_roundtrip            },
-                { "undo when empty",       "undo returns false on empty.",        &tests_undo_redo_undo_empty           },
-                { "redo when empty",       "redo returns false on empty.",        &tests_undo_redo_redo_empty           },
-                { "checkpoint clears redo","a new checkpoint drops the future.",  &tests_undo_redo_checkpoint_clears_redo },
-                { "can_undo / can_redo",   "availability flags.",                 &tests_undo_redo_can_flags            },
-                { "depths",                "undo/redo depth counts.",             &tests_undo_redo_depths              },
-                { "clear",                 "clears both stacks.",                 &tests_undo_redo_clear               },
-                { "clear_redo",            "clears only the future.",             &tests_undo_redo_clear_redo          },
-                { "tagged checkpoint",     "tagged capture (C++17+).",            &tests_undo_redo_tagged             },
-                { "peek undo/redo",        "optional peeks (C++17+).",            &tests_undo_redo_peek               }
-            }
-        },
-        dt::block_spec
-        {
-            "type-erased memento",
-            "any_memento and any_memento_caretaker (C++11+).",
-            std::vector<dt::test_spec>
-            {
-                { "construct + holds",   "stores a snapshot; holds<T> checks it.", &tests_any_memento_construct_holds },
-                { "get (SBO types)",     "value get for scalar snapshots.",        &tests_any_memento_get_sbo        },
-                { "get (heap types)",    "const-ref get for class snapshots.",     &tests_any_memento_get_heap       },
-                { "get (mutable)",       "mutable ref get for class snapshots.",   &tests_any_memento_get_mutable    },
-                { "type",                "type id reflects the stored snapshot.",  &tests_any_memento_type           },
-                { "reset",               "reset clears the stored snapshot.",      &tests_any_memento_reset          },
-                { "metadata",            "metadata travels with the memento.",     &tests_any_memento_metadata       },
-                { "caretaker push/pop",  "push then pop newest.",                  &tests_any_caretaker_push_pop     },
-                { "caretaker peek",      "peek returns newest.",                   &tests_any_caretaker_peek         },
-                { "caretaker mixed",     "heterogeneous snapshot types.",          &tests_any_caretaker_heterogeneous },
-                { "caretaker for_each",  "iterates the history.",                  &tests_any_caretaker_for_each     },
-                { "caretaker empty/clear","clear empties the history.",            &tests_any_caretaker_empty_clear  },
-                { "caretaker try_pop",   "optional pop (C++17+).",                 &tests_any_caretaker_try_pop      }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "checkpoint + undo",
+                  "undo restores the prior checkpoint.",
+                  &tests_undo_redo_checkpoint_undo },
+                { "undo/redo round-trip",
+                  "redo re-applies an undone state.",
+                  &tests_undo_redo_roundtrip },
+                { "undo when empty",
+                  "undo returns false on empty.",
+                  &tests_undo_redo_undo_empty },
+                { "redo when empty",
+                  "redo returns false on empty.",
+                  &tests_undo_redo_redo_empty },
+                { "checkpoint clears redo",
+                  "a new checkpoint drops the future.",
+                  &tests_undo_redo_checkpoint_clears_redo },
+                { "can_undo / can_redo",
+                  "availability flags.",
+                  &tests_undo_redo_can_flags },
+                { "depths",
+                  "undo/redo depth counts.",
+                  &tests_undo_redo_depths },
+                { "clear", "clears both stacks.", &tests_undo_redo_clear },
+                { "clear_redo",
+                  "clears only the future.",
+                  &tests_undo_redo_clear_redo },
+                { "tagged checkpoint",
+                  "tagged capture (C++17+).",
+                  &tests_undo_redo_tagged },
+                { "peek undo/redo",
+                  "optional peeks (C++17+).",
+                  &tests_undo_redo_peek } } },
+        dt::block_spec{ "type-erased memento",
+                        "any_memento and any_memento_caretaker (C++11+).",
+                        std::vector<dt::test_spec>{
+                            { "construct + holds",
+                              "stores a snapshot; holds<T> checks it.",
+                              &tests_any_memento_construct_holds },
+                            { "get (SBO types)",
+                              "value get for scalar snapshots.",
+                              &tests_any_memento_get_sbo },
+                            { "get (heap types)",
+                              "const-ref get for class snapshots.",
+                              &tests_any_memento_get_heap },
+                            { "get (mutable)",
+                              "mutable ref get for class snapshots.",
+                              &tests_any_memento_get_mutable },
+                            { "type",
+                              "type id reflects the stored snapshot.",
+                              &tests_any_memento_type },
+                            { "reset",
+                              "reset clears the stored snapshot.",
+                              &tests_any_memento_reset },
+                            { "metadata",
+                              "metadata travels with the memento.",
+                              &tests_any_memento_metadata },
+                            { "caretaker push/pop",
+                              "push then pop newest.",
+                              &tests_any_caretaker_push_pop },
+                            { "caretaker peek",
+                              "peek returns newest.",
+                              &tests_any_caretaker_peek },
+                            { "caretaker mixed",
+                              "heterogeneous snapshot types.",
+                              &tests_any_caretaker_heterogeneous },
+                            { "caretaker for_each",
+                              "iterates the history.",
+                              &tests_any_caretaker_for_each },
+                            { "caretaker empty/clear",
+                              "clear empties the history.",
+                              &tests_any_caretaker_empty_clear },
+                            { "caretaker try_pop",
+                              "optional pop (C++17+).",
+                              &tests_any_caretaker_try_pop } } },
+        dt::block_spec{
             "convenience factories (C++14+)",
             "make_memento / restore_memento / make_caretaker / make_undo_redo.",
-            std::vector<dt::test_spec>
-            {
-                { "make_memento",         "captures state into a memento.",      &tests_make_memento           },
-                { "make_memento (policy)","honours an explicit snapshot policy.", &tests_make_memento_with_policy },
-                { "restore_memento",      "restores state from a memento.",      &tests_restore_memento        },
-                { "make_caretaker",       "builds a typed caretaker.",           &tests_make_caretaker         },
-                { "make_undo_redo",       "builds an undo/redo stack.",          &tests_make_undo_redo         }
-            }
-        },
-        dt::block_spec
-        {
-            "concept-constrained interfaces (C++20+)",
-            "memento_source / memento_target / snapshot_strategy / history_policy.",
-            std::vector<dt::test_spec>
-            {
-                { "memento_source",         "protocol or copyable classification.", &tests_memento_source_concept    },
-                { "memento_target",         "assignable or restorable.",            &tests_memento_target_concept    },
-                { "snapshot_strategy",      "capture/restore-shaped policy.",       &tests_snapshot_strategy_concept },
-                { "history_policy",         "should_push/after_push policy.",       &tests_history_policy_concept    },
-                { "constrained_checkpoint", "concept-guarded checkpoint.",          &tests_constrained_checkpoint    }
-            }
-        }
+            std::vector<dt::test_spec>{ { "make_memento",
+                                          "captures state into a memento.",
+                                          &tests_make_memento },
+                                        { "make_memento (policy)",
+                                          "honours an explicit snapshot "
+                                          "policy.",
+                                          &tests_make_memento_with_policy },
+                                        { "restore_memento",
+                                          "restores state from a memento.",
+                                          &tests_restore_memento },
+                                        { "make_caretaker",
+                                          "builds a typed caretaker.",
+                                          &tests_make_caretaker },
+                                        { "make_undo_redo",
+                                          "builds an undo/redo stack.",
+                                          &tests_make_undo_redo } } },
+        dt::block_spec{ "concept-constrained interfaces (C++20+)",
+                        "memento_source / memento_target / snapshot_strategy / "
+                        "history_policy.",
+                        std::vector<dt::test_spec>{
+                            { "memento_source",
+                              "protocol or copyable classification.",
+                              &tests_memento_source_concept },
+                            { "memento_target",
+                              "assignable or restorable.",
+                              &tests_memento_target_concept },
+                            { "snapshot_strategy",
+                              "capture/restore-shaped policy.",
+                              &tests_snapshot_strategy_concept },
+                            { "history_policy",
+                              "should_push/after_push policy.",
+                              &tests_history_policy_concept },
+                            { "constrained_checkpoint",
+                              "concept-guarded checkpoint.",
+                              &tests_constrained_checkpoint } } }
     };
 
     return m;

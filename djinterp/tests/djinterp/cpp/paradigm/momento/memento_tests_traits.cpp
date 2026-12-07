@@ -14,9 +14,8 @@
 *******************************************************************************/
 
 // std
-#include <type_traits>
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -37,9 +36,11 @@ bool tests_feature_gates()
 {
     bool ok = true;
 
-    ok = ok && (D_MEMENTO_HAS_OPTIONAL == (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEMENTO_HAS_CONCEPTS == (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
-    ok = ok && (D_MEMENTO_HAS_SPAN     == (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
+    ok = ok &&
+         (D_MEMENTO_HAS_OPTIONAL == (D_ENV_LANG_IS_CPP17_OR_HIGHER ? 1 : 0));
+    ok = ok &&
+         (D_MEMENTO_HAS_CONCEPTS == (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
+    ok = ok && (D_MEMENTO_HAS_SPAN == (D_ENV_LANG_IS_CPP20_OR_HIGHER ? 1 : 0));
     ok = ok && (D_MEMENTO_DEFAULT_HISTORY_CAPACITY == 64);
 
     return ok;

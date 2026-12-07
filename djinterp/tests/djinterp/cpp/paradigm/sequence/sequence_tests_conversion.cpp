@@ -17,12 +17,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -119,8 +118,9 @@ tests_release_empties_source
 */
 bool tests_release_empties_source()
 {
-    DStringSequence s(std::string("a-long-string-defeating-small-string-optimisation"),
-                      std::string("another-long-string-defeating-the-same"));
+    DStringSequence s(
+        std::string("a-long-string-defeating-small-string-optimisation"),
+        std::string("another-long-string-defeating-the-same"));
 
     std::vector<std::string> out = s.release();
 
@@ -128,7 +128,7 @@ bool tests_release_empties_source()
 
     ok = ok && (out.size() == 2);
     ok = ok && (out[0] == "a-long-string-defeating-small-string-optimisation");
-    ok = ok && (!out[1].empty());          // the elements themselves were not gutted
+    ok = ok && (!out[1].empty()); // the elements themselves were not gutted
 
     ok = ok && (s.empty());                // the source was emptied
     ok = ok && (s.size() == 0);

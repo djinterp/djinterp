@@ -19,11 +19,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -82,7 +82,7 @@ namespace
 /*
 tests_make_object_adapter
   Verifies make_object_adapter (deduces a by_reference object_adapter).
-  Tests the following (only when D_ADAPTER_BYREF_FIXED — see BUG 1):
+  Tests the following (only when D_ADAPTER_BYREF_FIXED - see BUG 1):
   - the deduced ownership policy is by_reference
   - size()/get() delegate correctly
 */

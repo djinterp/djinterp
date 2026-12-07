@@ -15,10 +15,10 @@
 *******************************************************************************/
 
 // std
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

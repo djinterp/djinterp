@@ -1,27 +1,27 @@
 /*******************************************************************************
 * djinterp [cpp][paradigm]                             visitor_tests_variant.cpp
 *
-*   Section V: the variant visitor.  The closed set again, but declared as a type
-* rather than as a class hierarchy - and with the exhaustiveness check moved into
-* the compiler.
+*   Section V: the variant visitor.  The closed set again, but declared as a
+* type rather than as a class hierarchy - and with the exhaustiveness check
+* moved into the compiler.
 *
-*   There is no accept(), no visitor root, and no element root.  A std::variant IS
-* the closed element set, std::visit IS the dispatch, and `DOverloaded` is the piece
-* that makes a pile of lambdas behave as one visitor by inheriting all of them and
-* pulling every operator() into a single overload set.  The result is the only one
-* of the four strategies where forgetting an alternative is caught by the compiler
-* with no boilerplate at all - no pure virtuals to satisfy, nothing to derive
-* from.
+*   There is no accept(), no visitor root, and no element root.  A std::variant
+* IS the closed element set, std::visit IS the dispatch, and `DOverloaded` is
+* the piece that makes a pile of lambdas behave as one visitor by inheriting all
+* of them and pulling every operator() into a single overload set.  The result
+* is the only one of the four strategies where forgetting an alternative is
+* caught by the compiler with no boilerplate at all - no pure virtuals to
+* satisfy, nothing to derive from.
 *
 *   This is also the section the shipped header could not reach.  Bug A -
-* `static constexpr dispatch_fn table[]` inside a D_CONSTEXPR_INLINE function, which
-* is ill-formed before C++23 - meant the header did not compile AT ALL at C++17 or
-* C++20, with nothing instantiated.  The two dialects the variant visitor exists for
-* were the two it broke.
+* `static constexpr dispatch_fn table[]` inside a D_CONSTEXPR_INLINE function,
+* which is ill-formed before C++23 - meant the header did not compile AT ALL at
+* C++17 or C++20, with nothing instantiated.  The two dialects the variant
+* visitor exists for were the two it broke.
 *
-*   The whole section stands behind D_VISITOR_HAS_VARIANT.  On an earlier dialect
-* the predicates stand down and report success, so the module spec is identical
-* across dialects and the runner needs no conditional wiring.
+*   The whole section stands behind D_VISITOR_HAS_VARIANT.  On an earlier
+* dialect the predicates stand down and report success, so the module spec is
+* identical across dialects and the runner needs no conditional wiring.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
@@ -31,17 +31,17 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::decay, std::integral_constant
 // djinterp
-#include "visitor_tests.hpp"
+#include "visitor_tests.hpp"  // the suite's declarations
 
 #if D_VISITOR_HAS_VARIANT
     // std
-    #include <array>
-    #include <utility>
-    #include <variant>
+    #include <array>    // std::array
+    #include <utility>  // std::declval
+    #include <variant>  // std::variant, std::visit, std::variant_alternative
 #endif
 
 
@@ -51,14 +51,15 @@ NS_TESTING
 
 /*
 tests_overloaded_combines_callables
-  Verifies overloaded merges N callables into ONE overload set.  It inherits every
-  callable and pulls each operator() in with a pack-expanded using-declaration;
-  without that using-declaration the name would be found in N distinct bases and
-  every call would be ambiguous before overload resolution ever ran.
-  Tests the following:
+  Verifies overloaded merges N callables into ONE overload set.  It inherits
+  every callable and pulls each operator() in with a pack-expanded
+  using-declaration; without that using-declaration the name would be found in N
+  distinct bases and every call would be ambiguous before overload resolution
+  ever ran. Tests the following:
   - each alternative's callable is reachable through the single object
   - the three results are distinct, so nothing is collapsing onto one operator()
-  - the overload set really is a set: calling it with each argument type resolves
+  - the overload set really is a set: calling it with each argument type
+    resolves
 */
 bool tests_overloaded_combines_callables()
 {
@@ -86,13 +87,14 @@ bool tests_overloaded_combines_callables()
 
 /*
 tests_overloaded_deduction_guide
-  Verifies CTAD deduces overloaded from its initializers - which is what makes the
-  brace-initialized spelling above possible at all.  Without the guide, aggregate
-  deduction of a variadic base-class pack does not happen and every use would have
-  to name the closure types, which are unnameable.
+  Verifies CTAD deduces overloaded from its initializers - which is what makes
+  the brace-initialized spelling above possible at all.  Without the guide,
+  aggregate deduction of a variadic base-class pack does not happen and every
+  use would have to name the closure types, which are unnameable.
   Tests the following:
   - overloaded{...} deduces to overloaded<Fs...> over the closure types
-  - the deduced type is the same one make_visitor produces from the same callables
+  - the deduced type is the same one make_visitor produces from the same
+    callables
   - the gate advertising deduction guides is on, in the dialect where they exist
 */
 bool tests_overloaded_deduction_guide()
@@ -129,10 +131,11 @@ bool tests_overloaded_deduction_guide()
 
 /*
 tests_overloaded_generic_fallback
-  Verifies a generic callable catches the alternatives the specific ones miss.  This
-  is how the variant form expresses a partial visitor: the closed set still has to
-  be covered exhaustively, so the catch-all is what covers the remainder - and
-  overload resolution must prefer the exact match over it, or the specific handlers
+  Verifies a generic callable catches the alternatives the specific ones miss.
+  This is how the variant form expresses a partial visitor: the closed set still
+  has to be covered exhaustively, so the catch-all is what covers the remainder
+  - and overload resolution must prefer the exact match over it, or the specific
+    handlers
   would never fire.
   Tests the following:
   - the specific handler wins for its own alternative
@@ -168,8 +171,8 @@ bool tests_overloaded_generic_fallback()
 
 /*
 tests_make_visitor_builds_an_overload_set
-  Verifies make_visitor is the CTAD-free spelling of overloaded, for contexts where
-  class template argument deduction is unavailable or unwanted.
+  Verifies make_visitor is the CTAD-free spelling of overloaded, for contexts
+  where class template argument deduction is unavailable or unwanted.
   Tests the following:
   - make_visitor produces a working overload set
   - it dispatches through variant_visit exactly as the CTAD spelling does
@@ -202,8 +205,8 @@ bool tests_make_visitor_builds_an_overload_set()
 
 /*
 tests_make_visitor_decays_its_arguments
-  Verifies the callables are stored DECAYED, so the overload set owns them and does
-  not dangle on a temporary.
+  Verifies the callables are stored DECAYED, so the overload set owns them and
+  does not dangle on a temporary.
   Tests the following:
   - passing lvalues and rvalues produces the same overload-set type
   - that type is overloaded<decay_t<Fns>...>, i.e. references are stripped
@@ -241,12 +244,12 @@ bool tests_make_visitor_decays_its_arguments()
 /*
 tests_variant_visit_dispatches_on_the_active_alternative
   Verifies dispatch follows the alternative the variant HOLDS, not the one it
-  declares first.  The three alternatives have distinct types, so the active one is
-  always identifiable from the result alone.
+  declares first.  The three alternatives have distinct types, so the active one
+  is always identifiable from the result alone.
   Tests the following:
   - each of the three alternatives reaches its own handler
-  - re-assigning the variant changes which handler fires, so the dispatch is on the
-    runtime state and not on the static type
+  - re-assigning the variant changes which handler fires, so the dispatch is on
+    the runtime state and not on the static type
 */
 bool tests_variant_visit_dispatches_on_the_active_alternative()
 {
@@ -327,16 +330,17 @@ bool tests_variant_visit_returns_the_visitors_value()
 
 /*
 tests_variant_visit_multi_variant
-  Verifies multi-dispatch: one visitor applied to several variants at once, resolved
-  over the CROSS PRODUCT of their alternatives.  This is the thing none of the other
-  three strategies can express - classic and acyclic double dispatch is dispatch on
-  ONE dynamic type, and adding a second would need a second accept().
-  Tests the following:
-  - each of the four (int|double) x (int|double) combinations reaches its own handler
-  - the four are distinct, so the cross product is genuinely being resolved and not
-    just the first argument
-  - the single-variant overload is still selected for a single variant, i.e. the two
-    overloads of variant_visit do not collide
+  Verifies multi-dispatch: one visitor applied to several variants at once,
+  resolved over the CROSS PRODUCT of their alternatives.  This is the thing none
+  of the other three strategies can express - classic and acyclic double
+  dispatch is dispatch on ONE dynamic type, and adding a second would need a
+  second accept(). Tests the following:
+  - each of the four (int|double) x (int|double) combinations reaches its own
+    handler
+  - the four are distinct, so the cross product is genuinely being resolved and
+    not just the first argument
+  - the single-variant overload is still selected for a single variant, i.e. the
+    two overloads of variant_visit do not collide
 */
 bool tests_variant_visit_multi_variant()
 {
@@ -368,8 +372,8 @@ bool tests_variant_visit_multi_variant()
 
     ok = ok && (variant_visit(pair_vis, a, b) == 2);
 
-    // and the single-variant overload still resolves for a single argument - the
-    // two variant_visit overloads are partially ordered, not ambiguous
+    // and the single-variant overload still resolves for a single argument -
+    // the two variant_visit overloads are partially ordered, not ambiguous
     auto single = DOverloaded{
         [](int)    { return 10; },
         [](double) { return 20; }
@@ -388,11 +392,11 @@ bool tests_variant_visit_multi_variant()
 /*
 tests_variant_visit_is_constexpr
   Verifies variant_visit folds in a constant expression.  It carries
-  D_CONSTEXPR_INLINE, so a variant known at compile time must dispatch at compile
-  time - and this is what bug A destroyed for the whole header: a variable of
-  static storage duration is not permitted in a constexpr function before C++23, so
-  the mere PRESENCE of that declaration made every dialect below C++23 reject the
-  file outright.
+  D_CONSTEXPR_INLINE, so a variant known at compile time must dispatch at
+  compile time - and this is what bug A destroyed for the whole header: a
+  variable of static storage duration is not permitted in a constexpr function
+  before C++23, so the mere PRESENCE of that declaration made every dialect
+  below C++23 reject the file outright.
   Tests the following:
   - variant_visit's result is usable in a static_assert
   - it dispatches on the correct alternative at compile time
@@ -426,8 +430,8 @@ bool tests_variant_visit_is_constexpr()
 
 /*
 tests_variant_visit_with_index_supplies_the_index
-  Verifies the visitor receives the ACTIVE alternative's index alongside its value.
-  Tests the following:
+  Verifies the visitor receives the ACTIVE alternative's index alongside its
+  value. Tests the following:
   - each alternative reports its own index
   - the value is passed too, and is the right one - an index-only dispatch that
     dropped the payload would still satisfy an index check
@@ -487,8 +491,8 @@ tests_variant_visit_with_index_is_a_compile_time_constant
   type, or drive a static_assert - none of which a runtime value can do.
   Tests the following:
   - the index's type is std::integral_constant<std::size_t, I> for the active I
-  - the value is usable in a CONSTANT EXPRESSION inside the visitor, which a runtime
-    index could not be
+  - the value is usable in a CONSTANT EXPRESSION inside the visitor, which a
+    runtime index could not be
   - the constant matches the variant's own runtime index()
 */
 bool tests_variant_visit_with_index_is_a_compile_time_constant()
@@ -496,8 +500,9 @@ bool tests_variant_visit_with_index_is_a_compile_time_constant()
 #if D_VISITOR_HAS_VARIANT
     cell v = 1.5;   // alternative 1
 
-    // the index is an integral_constant - so it can be used where only a constant
-    // expression is allowed.  A runtime std::size_t would not compile here at all.
+    // the index is an integral_constant - so it can be used where only a
+    // constant expression is allowed.  A runtime std::size_t would not compile
+    // here at all.
     const bool is_constant = variant_visit_with_index(
         [](auto _index, auto&) -> bool
         {
@@ -539,14 +544,15 @@ bool tests_variant_visit_with_index_is_a_compile_time_constant()
 
 /*
 tests_variant_visit_with_index_covers_every_alternative
-  Verifies the dispatch table is built over the WHOLE alternative set, not just the
-  ones that happen to be exercised.  The helper synthesizes one entry per
-  alternative from an index_sequence; an off-by-one there would only show up on the
-  first or last alternative.
+  Verifies the dispatch table is built over the WHOLE alternative set, not just
+  the ones that happen to be exercised.  The helper synthesizes one entry per
+  alternative from an index_sequence; an off-by-one there would only show up on
+  the first or last alternative.
   Tests the following:
-  - every alternative of a three-way variant reports its own index, first and last
-    included
-  - and the same for a two-way variant, so the construction is not tied to one arity
+  - every alternative of a three-way variant reports its own index, first and
+    last included
+  - and the same for a two-way variant, so the construction is not tied to one
+    arity
   - index and value agree throughout: each index maps to the type actually held
 */
 bool tests_variant_visit_with_index_covers_every_alternative()
@@ -583,7 +589,7 @@ bool tests_variant_visit_with_index_covers_every_alternative()
 
         return std::is_same<
             held_t,
-            std::variant_alternative_t<decltype(_index)::value, number> >::value;
+            std::variant_alternative_t<decltype(_index)::value, number>>::value;
     };
 
     number n = 3;

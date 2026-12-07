@@ -15,11 +15,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <string>  // std::string
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -215,7 +213,8 @@ bool tests_any_caretaker_heterogeneous()
         }
         else if (idx == 1)
         {
-            ok = ok && (_m.holds<std::string>() && _m.get<std::string>() == "two");
+            ok = ok &&
+                 (_m.holds<std::string>() && _m.get<std::string>() == "two");
         }
         else if (idx == 2)
         {

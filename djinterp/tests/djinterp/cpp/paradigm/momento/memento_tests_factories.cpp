@@ -14,9 +14,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

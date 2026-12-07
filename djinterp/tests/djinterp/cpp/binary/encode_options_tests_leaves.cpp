@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 // djinterp
@@ -22,15 +22,18 @@ tests_encode_options_leaf_bool
   the bool leaf is one byte, 0 or 1, regardless of byte order
   Tests the following:
   - encode_leaf<big>(true/false) is 0x01 / 0x00
-  - encode_leaf<little> gives the same single byte (order cannot reorder one byte)
+  - encode_leaf<little> gives the same single byte (order cannot reorder one
+    byte)
   - the leaf writes through a minimal push_back sink as well
 */
 bool tests_encode_options_leaf_bool()
 {
     D_EO_CHECK((encode_leaf<DSerialEndian::big>(true) == DByteString{ 0x01 }));
     D_EO_CHECK((encode_leaf<DSerialEndian::big>(false) == DByteString{ 0x00 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(true) == DByteString{ 0x01 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(false) == DByteString{ 0x00 }));
+    D_EO_CHECK(
+        (encode_leaf<DSerialEndian::little>(true) == DByteString{ 0x01 }));
+    D_EO_CHECK(
+        (encode_leaf<DSerialEndian::little>(false) == DByteString{ 0x00 }));
 
     DEoSink _s;
     encode_leaf_into<DSerialEndian::little>(_s, true);
@@ -51,36 +54,42 @@ tests_encode_options_leaf_integrals
 bool tests_encode_options_leaf_integrals()
 {
     // unsigned, order reverses
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint16_t>(0x1234))
-                == DByteString{ 0x12, 0x34 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::uint16_t>(0x1234))
-                == DByteString{ 0x34, 0x12 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-                == DByteString{ 0xDE, 0xAD, 0xBE, 0xEF }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-                == DByteString{ 0xEF, 0xBE, 0xAD, 0xDE }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint16_t>(
+                    0x1234)) == DByteString{ 0x12, 0x34 }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(
+                    static_cast<re_std::uint16_t>(0x1234)) ==
+                DByteString{ 0x34, 0x12 }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint32_t>(
+                    0xDEADBEEF)) == DByteString{ 0xDE, 0xAD, 0xBE, 0xEF }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(
+                    static_cast<re_std::uint32_t>(0xDEADBEEF)) ==
+                DByteString{ 0xEF, 0xBE, 0xAD, 0xDE }));
 
     // signed, order reverses
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::int16_t>(-2))
-                == DByteString{ 0xFF, 0xFE }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::int16_t>(-2))
-                == DByteString{ 0xFE, 0xFF }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::int32_t>(-2147483647 - 1))
-                == DByteString{ 0x80, 0x00, 0x00, 0x00 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::int32_t>(-2147483647 - 1))
-                == DByteString{ 0x00, 0x00, 0x00, 0x80 }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::int16_t>(
+                    -2)) == DByteString{ 0xFF, 0xFE }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::int16_t>(
+                    -2)) == DByteString{ 0xFE, 0xFF }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(
+                    static_cast<re_std::int32_t>(-2147483647 - 1)) ==
+                DByteString{ 0x80, 0x00, 0x00, 0x00 }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(
+                    static_cast<re_std::int32_t>(-2147483647 - 1)) ==
+                DByteString{ 0x00, 0x00, 0x00, 0x80 }));
 
     // one byte is order-invariant
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint8_t>(0xFF))
-                == DByteString{ 0xFF }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::uint8_t>(0xFF))
-                == DByteString{ 0xFF }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::uint8_t>(
+                    0xFF)) == DByteString{ 0xFF }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::uint8_t>(
+                    0xFF)) == DByteString{ 0xFF }));
 
     // an all-ones 64-bit value is eight 0xFF bytes under either order
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(static_cast<re_std::int64_t>(-1))
-                == DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(static_cast<re_std::int64_t>(-1))
-                == DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
+    D_EO_CHECK(
+        (encode_leaf<DSerialEndian::big>(static_cast<re_std::int64_t>(-1)) ==
+         DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
+    D_EO_CHECK(
+        (encode_leaf<DSerialEndian::little>(static_cast<re_std::int64_t>(-1)) ==
+         DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
 
     return true;
 }
@@ -126,10 +135,10 @@ bool tests_encode_options_leaf_floating()
     D_EO_CHECK((encode_leaf<DSerialEndian::little>(-2.0f)
                 == DByteString{ 0x00, 0x00, 0x00, 0xC0 }));
 
-    D_EO_CHECK((encode_leaf<DSerialEndian::big>(1.0)
-                == DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
-    D_EO_CHECK((encode_leaf<DSerialEndian::little>(1.0)
-                == DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::big>(1.0) ==
+                DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
+    D_EO_CHECK((encode_leaf<DSerialEndian::little>(1.0) ==
+                DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F }));
 
     return true;
 }
@@ -168,10 +177,12 @@ tests_encode_options_big_matches_encode
 bool tests_encode_options_big_matches_encode()
 {
     D_EO_CHECK(encode_leaf<DSerialEndian::big>(true) == encode(true));
-    D_EO_CHECK(encode_leaf<DSerialEndian::big>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-               == encode(static_cast<re_std::uint32_t>(0xDEADBEEF)));
-    D_EO_CHECK(encode_leaf<DSerialEndian::big>(static_cast<re_std::int32_t>(-2147483647 - 1))
-               == encode(static_cast<re_std::int32_t>(-2147483647 - 1)));
+    D_EO_CHECK(encode_leaf<DSerialEndian::big>(
+                   static_cast<re_std::uint32_t>(0xDEADBEEF)) ==
+               encode(static_cast<re_std::uint32_t>(0xDEADBEEF)));
+    D_EO_CHECK(encode_leaf<DSerialEndian::big>(
+                   static_cast<re_std::int32_t>(-2147483647 - 1)) ==
+               encode(static_cast<re_std::int32_t>(-2147483647 - 1)));
     D_EO_CHECK(encode_leaf<DSerialEndian::big>(DEoEnumI32::value)
                == encode(DEoEnumI32::value));
     D_EO_CHECK(encode_leaf<DSerialEndian::big>(1.0f) == encode(1.0f));

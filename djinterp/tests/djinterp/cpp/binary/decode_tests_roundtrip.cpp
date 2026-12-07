@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 // djinterp
@@ -127,7 +127,8 @@ bool tests_decode_roundtrip_member()
 
     for (std::size_t _i = 0; _i < (sizeof(_values) / sizeof(_values[0])); ++_i)
     {
-        DDecodeResult<DRtLeaf> _r = decode<DRtLeaf>(encode(DRtLeaf(_values[_i])));
+        DDecodeResult<DRtLeaf> _r =
+            decode<DRtLeaf>(encode(DRtLeaf(_values[_i])));
         D_DE_CHECK(_r.ok);
         D_DE_CHECK(_r.value.payload == _values[_i]);
     }

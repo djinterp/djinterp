@@ -14,9 +14,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
 // djinterp
-#include "observer_tests.hpp"
+#include "observer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

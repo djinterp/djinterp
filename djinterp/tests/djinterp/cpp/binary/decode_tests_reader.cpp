@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_reader.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -135,8 +135,8 @@ bool tests_decode_reader_sticky_bad()
 
 /*
 tests_decode_get_uint_be
-  the internal big-endian reader reassembles widths 1..8 and guards over-wide reads
-  Tests the following:
+  the internal big-endian reader reassembles widths 1..8 and guards over-wide
+  reads Tests the following:
   - widths 1 / 2 / 4 / 8 reassemble a big-endian field most-significant first
   - a width-0 read yields 0 and consumes nothing
   - a width greater than 8 returns false and leaves the reader good (no consume)

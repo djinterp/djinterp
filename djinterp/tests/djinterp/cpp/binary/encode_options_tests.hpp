@@ -3,26 +3,28 @@
 *
 *   Declarations, fixtures, and the per-suite assertion macro for the
 * encode_options.hpp unit tests.  encode_options.hpp owns the serial parameter
-* enums (DSerialEndian / DSerialLength / DSerialFidelity) and their defaults, the
-* parameterised byte writers (put_uint<E> / put_varint / put_length<L,E>), the
-* parameterised leaf encoder enc_tau<E> (encode_leaf_into), and its convenience
-* total map (encode_leaf<E>).  The trait and sink machinery is reused verbatim
-* from encode.hpp and is exercised by the encode suite; here the focus is the two
-* open degrees of freedom (byte order and length encoding).  Every tests_*
-* predicate is authored flat in djinterp::testing and referenced by address from
-* the runner spec.
+* enums (DSerialEndian / DSerialLength / DSerialFidelity) and their defaults,
+* the parameterised byte writers (put_uint<E> / put_varint / put_length<L,E>),
+* the parameterised leaf encoder enc_tau<E> (encode_leaf_into), and its
+* convenience total map (encode_leaf<E>).  The trait and sink machinery is
+* reused verbatim from encode.hpp and is exercised by the encode suite; here the
+* focus is the two open degrees of freedom (byte order and length encoding).
+* Every tests_* predicate is authored flat in djinterp::testing and referenced
+* by address from the runner spec.
 *
-*   The section .cpp files that DEFINE these predicates mirror encode_options.hpp:
-*     encode_options_tests_enums.cpp        - 1.   serial parameter enums + defaults
-*     encode_options_tests_writers.cpp      - 2.   put_uint<E> / put_varint / put_length
-*     encode_options_tests_leaves.cpp       - 3.   enc_tau<E> leaf families, both orders
-*     encode_options_tests_convenience.cpp  - 4.   encode_leaf<E> total map
+*   The section .cpp files that DEFINE these predicates mirror
+* encode_options.hpp:
+*     encode_options_tests_enums.cpp        - 1.   serial parameter enums +
+*     defaults encode_options_tests_writers.cpp      - 2.   put_uint<E> /
+*     put_varint / put_length encode_options_tests_leaves.cpp       - 3.
+*     enc_tau<E> leaf families, both orders encode_options_tests_convenience.cpp
+*     - 4.   encode_leaf<E> total map
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_
@@ -73,7 +75,8 @@ NS_TESTING
 
 // DEoSink
 //   type: a minimal byte sink (push_back(byte) only), proving the parameterised
-// writers and enc_tau<E> write through any push_back sink, not only byte_string.
+// writers and enc_tau<E> write through any push_back sink, not only
+// byte_string.
 struct DEoSink
 {
     DByteString data;
@@ -157,98 +160,121 @@ inline
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
     return dt::module_spec{
-    "encode_options",
-    "Unit tests for encode_options.hpp - the parameterised encoder enc_tau<E>: "
-    "the serial parameter enums and their defaults, the internal byte writers "
-    "(put_uint<E>, the LEB128 put_varint, and put_length<L,E>) exercised directly "
-    "since the leaf path does not reach them, the five leaf families under both "
-    "byte orders, the proof that the big-endian instance reproduces encode.hpp, "
-    "and the encode_leaf<E> convenience.",
-    {
-        // - I. the serial parameter enums --------------------------------------
-        dt::block_spec{
-            "enums",
-            "The serial parameter enums (serial_endian / serial_length / "
-            "serial_fidelity) and the documented default_* constants.",
-            {
-                { "tests_encode_options_enums",
-                  "the three serial parameter enums expose their documented enumerators as "
-                  "distinct values",
-                  &tk::tests_encode_options_enums },
-                { "tests_encode_options_defaults",
-                  "default_endian / default_length / default_fidelity carry the documented "
-                  "big-endian / u64 / native defaults",
-                  &tk::tests_encode_options_defaults },
-            }
-        },
+        "encode_options",
+        "Unit tests for encode_options.hpp - the parameterised encoder "
+        "enc_tau<E>: "
+        "the serial parameter enums and their defaults, the internal byte "
+        "writers "
+        "(put_uint<E>, the LEB128 put_varint, and put_length<L,E>) exercised "
+        "directly "
+        "since the leaf path does not reach them, the five leaf families under "
+        "both "
+        "byte orders, the proof that the big-endian instance reproduces "
+        "encode.hpp, "
+        "and the encode_leaf<E> convenience.",
+        {
+            // - I. the serial parameter enums
+            //   --------------------------------------
+            dt::block_spec{
+                "enums",
+                "The serial parameter enums (serial_endian / serial_length / "
+                "serial_fidelity) and the documented default_* constants.",
+                {
+                    { "tests_encode_options_enums",
+                      "the three serial parameter enums expose their "
+                      "documented enumerators as "
+                      "distinct values",
+                      &tk::tests_encode_options_enums },
+                    { "tests_encode_options_defaults",
+                      "default_endian / default_length / default_fidelity "
+                      "carry the documented "
+                      "big-endian / u64 / native defaults",
+                      &tk::tests_encode_options_defaults },
+                } },
 
-        // - II. the parameterised byte writers ---------------------------------
-        dt::block_spec{
-            "writers",
-            "The internal parameterised writers, reached by direct call because the "
-            "leaf path does not use them: put_uint<E>, the LEB128 put_varint, and "
-            "put_length<L,E>, including width overflow.",
-            {
-                { "tests_encode_options_put_uint",
-                  "put_uint<E> writes a fixed-width value most- or least-significant byte first, "
-                  "and truncates to the requested width on overflow",
-                  &tk::tests_encode_options_put_uint },
-                { "tests_encode_options_put_varint",
-                  "put_varint emits unsigned LEB128 - seven bits per byte, low group first, "
-                  "continuation bit set until the last",
-                  &tk::tests_encode_options_put_varint },
-                { "tests_encode_options_put_length",
-                  "put_length<L,E> writes a count per the length policy: a fixed 2/4/8-byte field "
-                  "in byte order E, or a self-delimiting varint",
-                  &tk::tests_encode_options_put_length },
-            }
-        },
+            // - II. the parameterised byte writers
+            //   ---------------------------------
+            dt::block_spec{
+                "writers",
+                "The internal parameterised writers, reached by direct call "
+                "because the "
+                "leaf path does not use them: put_uint<E>, the LEB128 "
+                "put_varint, and "
+                "put_length<L,E>, including width overflow.",
+                {
+                    { "tests_encode_options_put_uint",
+                      "put_uint<E> writes a fixed-width value most- or "
+                      "least-significant byte first, "
+                      "and truncates to the requested width on overflow",
+                      &tk::tests_encode_options_put_uint },
+                    { "tests_encode_options_put_varint",
+                      "put_varint emits unsigned LEB128 - seven bits per byte, "
+                      "low group first, "
+                      "continuation bit set until the last",
+                      &tk::tests_encode_options_put_varint },
+                    { "tests_encode_options_put_length",
+                      "put_length<L,E> writes a count per the length policy: a "
+                      "fixed 2/4/8-byte field "
+                      "in byte order E, or a self-delimiting varint",
+                      &tk::tests_encode_options_put_length },
+                } },
 
-        // - III. the leaf families under both orders ---------------------------
-        dt::block_spec{
-            "leaves",
-            "The five enc_tau<E> leaf families under both byte orders: bool, "
-            "integral, enum, and floating reverse between big and little; a member "
-            "leaf owns its layout; and the big-endian instance equals encode.hpp.",
-            {
-                { "tests_encode_options_leaf_bool",
-                  "the bool leaf is a single order-independent 0x01 / 0x00 byte",
-                  &tk::tests_encode_options_leaf_bool },
-                { "tests_encode_options_leaf_integrals",
-                  "integrals write at their natural width, the byte field reversing between big "
-                  "and little endian",
-                  &tk::tests_encode_options_leaf_integrals },
-                { "tests_encode_options_leaf_enums",
-                  "an enum writes as its underlying integer, reversing between the two byte orders",
-                  &tk::tests_encode_options_leaf_enums },
-                { "tests_encode_options_leaf_floating",
-                  "float and double write their IEEE-754 bit patterns, reversing between the two "
-                  "byte orders",
-                  &tk::tests_encode_options_leaf_floating },
-                { "tests_encode_options_leaf_member",
-                  "a custom member leaf writes its own byte layout identically under either order "
-                  "(the option does not reach it)",
-                  &tk::tests_encode_options_leaf_member },
-                { "tests_encode_options_big_matches_encode",
-                  "encode_leaf<big> reproduces encode.hpp's fixed enc_tau byte for byte across the "
-                  "leaf families",
-                  &tk::tests_encode_options_big_matches_encode },
-            }
-        },
+            // - III. the leaf families under both orders
+            //   ---------------------------
+            dt::block_spec{
+                "leaves",
+                "The five enc_tau<E> leaf families under both byte orders: "
+                "bool, "
+                "integral, enum, and floating reverse between big and little; "
+                "a member "
+                "leaf owns its layout; and the big-endian instance equals "
+                "encode.hpp.",
+                {
+                    { "tests_encode_options_leaf_bool",
+                      "the bool leaf is a single order-independent 0x01 / 0x00 "
+                      "byte",
+                      &tk::tests_encode_options_leaf_bool },
+                    { "tests_encode_options_leaf_integrals",
+                      "integrals write at their natural width, the byte field "
+                      "reversing between big "
+                      "and little endian",
+                      &tk::tests_encode_options_leaf_integrals },
+                    { "tests_encode_options_leaf_enums",
+                      "an enum writes as its underlying integer, reversing "
+                      "between the two byte orders",
+                      &tk::tests_encode_options_leaf_enums },
+                    { "tests_encode_options_leaf_floating",
+                      "float and double write their IEEE-754 bit patterns, "
+                      "reversing between the two "
+                      "byte orders",
+                      &tk::tests_encode_options_leaf_floating },
+                    { "tests_encode_options_leaf_member",
+                      "a custom member leaf writes its own byte layout "
+                      "identically under either order "
+                      "(the option does not reach it)",
+                      &tk::tests_encode_options_leaf_member },
+                    { "tests_encode_options_big_matches_encode",
+                      "encode_leaf<big> reproduces encode.hpp's fixed enc_tau "
+                      "byte for byte across the "
+                      "leaf families",
+                      &tk::tests_encode_options_big_matches_encode },
+                } },
 
-        // - IV. the convenience wrapper ----------------------------------------
-        dt::block_spec{
-            "convenience",
-            "encode_leaf<E>(value): the wrapper that runs enc_tau<E> into a fresh "
-            "byte_string carrying the chosen byte order.",
-            {
-                { "tests_encode_options_convenience",
-                  "encode_leaf<E> returns exactly what encode_leaf_into<E> would append, fresh "
-                  "each call, and the two orders differ in the produced bytes",
-                  &tk::tests_encode_options_convenience },
-            }
-        },
-    }
+            // - IV. the convenience wrapper
+            //   ----------------------------------------
+            dt::block_spec{ "convenience",
+                            "encode_leaf<E>(value): the wrapper that runs "
+                            "enc_tau<E> into a fresh "
+                            "byte_string carrying the chosen byte order.",
+                            {
+                                { "tests_encode_options_convenience",
+                                  "encode_leaf<E> returns exactly what "
+                                  "encode_leaf_into<E> would append, fresh "
+                                  "each call, and the two orders differ in the "
+                                  "produced bytes",
+                                  &tk::tests_encode_options_convenience },
+                            } },
+        }
     };
 }
 #endif  // DTEST_SPEC_MODE

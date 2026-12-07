@@ -15,10 +15,10 @@
 *******************************************************************************/
 
 // std
-#include <functional>
-#include <vector>
+#include <functional>  // std::function
+#include <vector>      // std::vector
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

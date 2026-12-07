@@ -4,7 +4,7 @@
 *   The function-adapter layer (section 8): function_adapter (both the
 * transforming primary template and the void-transform passthrough
 * specialization), result_adapter, argument_adapter (per-position transforms,
-* C++14+), and compose_adapter — each in its const and non-const operator()
+* C++14+), and compose_adapter - each in its const and non-const operator()
 * forms.
 *
 *
@@ -15,11 +15,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple, std::make_tuple
+#include <type_traits>  // std::is_same
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -231,8 +231,9 @@ bool tests_result_adapter()
 
     static_assert(std::is_same<decltype(ra)::function_type, cstr_len>::value,
                   "function_type");
-    static_assert(std::is_same<decltype(ra)::transform_type, size_to_int>::value,
-                  "transform_type");
+    static_assert(
+        std::is_same<decltype(ra)::transform_type, size_to_int>::value,
+        "transform_type");
 
     bool ok = true;
 

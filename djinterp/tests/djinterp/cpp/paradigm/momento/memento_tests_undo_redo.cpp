@@ -14,10 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
+#include <string>  // std::string_view
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -259,7 +258,8 @@ bool tests_undo_redo_tagged()
 tests_undo_redo_peek
   Verifies the optional peek_undo / peek_redo accessors.
   Tests the following:
-  - peek_undo is nullopt on an empty stack, and yields the top after a checkpoint
+  - peek_undo is nullopt on an empty stack, and yields the top after a
+    checkpoint
   - peek_redo yields the top after an undo (C++17+)
 */
 bool tests_undo_redo_peek()

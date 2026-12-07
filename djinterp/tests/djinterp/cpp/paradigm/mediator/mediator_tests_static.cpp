@@ -16,10 +16,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

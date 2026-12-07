@@ -8,12 +8,13 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_registry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_registry.cpp
 //   The subscriber registry (section 5): the shared topic -> subscribers store
-// that every broker owns. Tested directly - without a broker wrapped around it -
-// by driving add() with hand-made tokens and liveness flags, so the lazy-revoke
+// that every broker owns. Tested directly - without a broker wrapped around it
+// - by driving add() with hand-made tokens and liveness flags, so the
+//   lazy-revoke
 // paths (flag flipped behind the registry's back) can be exercised precisely.
 //
 //   Two structural rules get particular attention: a topic bucket is dropped as
@@ -27,13 +28,13 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <string>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <memory>      // std::shared_ptr, std::make_shared
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -133,7 +134,8 @@ bool tests_registry_dispatch()
     bool ok = true;
 
     ok = ok && (visited == 2);
-    ok = ok && (first.size() == 1 && first[0].topic == "a" && first[0].payload == 5);
+    ok = ok &&
+         (first.size() == 1 && first[0].topic == "a" && first[0].payload == 5);
     ok = ok && (second.size() == 1 && second[0].payload == 5);
 
     return ok;
@@ -152,7 +154,8 @@ bool tests_registry_dispatch_unknown_topic()
 
     r.add("a", DSubscriptionToken(1), recorder(&log), flag());
 
-    std::size_t visited = r.dispatch("nonexistent", deliver_to{ "nonexistent", 1 });
+    std::size_t visited =
+        r.dispatch("nonexistent", deliver_to{ "nonexistent", 1 });
 
     bool ok = true;
 
@@ -180,7 +183,7 @@ bool tests_registry_dispatch_skips_dead()
     r.add("a", DSubscriptionToken(1), recorder(&dead_log), dead);
     r.add("a", DSubscriptionToken(2), recorder(&live_log), flag());
 
-    *dead = false;                          // lazy revoke, behind the registry's back
+    *dead = false; // lazy revoke, behind the registry's back
 
     std::size_t visited = r.dispatch("a", deliver_to{ "a", 3 });
 
@@ -415,7 +418,8 @@ bool tests_registry_compact_drops_dead_bucket()
 
     bool ok = true;
 
-    ok = ok && (r.subscriber_count("dead") == 0);   // counts see only live entries
+    ok =
+        ok && (r.subscriber_count("dead") == 0); // counts see only live entries
     ok = ok && (r.topic_count() == 1);              // "dead" no longer counts
 
     std::size_t reclaimed = r.compact();
@@ -529,7 +533,7 @@ bool tests_registry_empty()
     ok = ok && (!r.empty());
 
     *alive = false;
-    ok = ok && (r.empty());                 // no LIVE entries, though storage remains
+    ok = ok && (r.empty()); // no LIVE entries, though storage remains
 
     return ok;
 }

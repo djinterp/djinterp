@@ -37,21 +37,20 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SEQUENCE_TESTS_
 #define DJINTERP_TEST_SEQUENCE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <string>
-#include <vector>
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"                       // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module
-
+#include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"  // the header under test (bare form)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -289,7 +288,8 @@ bool tests_make_sequence_c_array();
 
 // sequence_spec
 //   function: assembles the module_spec - one block per semantic section of
-// sequence.hpp, one test per tests_* predicate.  Compiled only in the runner TU.
+// sequence.hpp, one test per tests_* predicate.  Compiled only in the runner
+// TU.
 inline
 ::djinterp::test::module_spec sequence_spec()
 {
@@ -300,165 +300,244 @@ inline
     m.name       = "sequence";
     m.descriptor =
         "Ordered linear element sequence: construction, element access, "
-        "capacity, iteration, modification, subsequence extraction, comparison, "
+        "capacity, iteration, modification, subsequence extraction, "
+        "comparison, "
         "vector conversion, and the make_sequence factories.";
 
-    m.blocks = std::vector<dt::block_spec>
-    {
-        dt::block_spec
-        {
+    m.blocks = std::vector<dt::block_spec>{
+        dt::block_spec{
             "construction",
             "every constructor overload, and the resolution between them.",
-            std::vector<dt::test_spec>
-            {
-                { "default",              "an empty sequence.",                     &tests_ctor_default                  },
-                { "variadic (one)",       "a single element.",                      &tests_ctor_variadic_single          },
-                { "variadic (two)",       "two elements - not count+fill.",         &tests_ctor_variadic_two             },
-                { "variadic (many)",      "the documented multi-element form.",     &tests_ctor_variadic_many            },
-                { "variadic (class)",     "a class element type.",                  &tests_ctor_variadic_class_type      },
-                { "variadic (two class)", "two class elements.",                    &tests_ctor_variadic_two_class_type  },
-                { "variadic is explicit", "no implicit element conversion.",        &tests_ctor_variadic_is_explicit     },
-                { "variadic SFINAE",      "mixed argument types are rejected.",     &tests_ctor_variadic_sfinae_mixed_types },
-                { "initializer_list",     "brace-enclosed construction.",           &tests_ctor_initializer_list         },
-                { "initializer_list ()",  "an empty brace list.",                   &tests_ctor_initializer_list_empty   },
-                { "iterators (pointer)",  "a raw pointer range.",                   &tests_ctor_iterator_pair_pointer    },
-                { "iterators (vector)",   "a vector's iterators.",                  &tests_ctor_iterator_pair_vector     },
-                { "iterators (list)",     "a non-contiguous forward range.",        &tests_ctor_iterator_pair_non_contiguous },
-                { "iterators (empty)",    "an empty range.",                        &tests_ctor_iterator_pair_empty_range },
-                { "pointer + count",      "a contiguous array.",                    &tests_ctor_pointer_count            },
-                { "pointer + count (0)",  "a zero-length array.",                   &tests_ctor_pointer_count_zero       },
-                { "vector (copy)",        "copying a vector.",                      &tests_ctor_vector_copy              },
-                { "vector (move)",        "taking ownership of a vector.",          &tests_ctor_vector_move              },
-                { "count + fill",         "n copies of a value.",                   &tests_ctor_count_value_fill         },
-                { "count + fill (0)",     "zero copies.",                           &tests_ctor_count_value_zero         },
-                { "copy",                 "value-semantic copy.",                   &tests_ctor_copy                     },
-                { "move",                 "value-semantic move.",                   &tests_ctor_move                     }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "default", "an empty sequence.", &tests_ctor_default },
+                { "variadic (one)",
+                  "a single element.",
+                  &tests_ctor_variadic_single },
+                { "variadic (two)",
+                  "two elements - not count+fill.",
+                  &tests_ctor_variadic_two },
+                { "variadic (many)",
+                  "the documented multi-element form.",
+                  &tests_ctor_variadic_many },
+                { "variadic (class)",
+                  "a class element type.",
+                  &tests_ctor_variadic_class_type },
+                { "variadic (two class)",
+                  "two class elements.",
+                  &tests_ctor_variadic_two_class_type },
+                { "variadic is explicit",
+                  "no implicit element conversion.",
+                  &tests_ctor_variadic_is_explicit },
+                { "variadic SFINAE",
+                  "mixed argument types are rejected.",
+                  &tests_ctor_variadic_sfinae_mixed_types },
+                { "initializer_list",
+                  "brace-enclosed construction.",
+                  &tests_ctor_initializer_list },
+                { "initializer_list ()",
+                  "an empty brace list.",
+                  &tests_ctor_initializer_list_empty },
+                { "iterators (pointer)",
+                  "a raw pointer range.",
+                  &tests_ctor_iterator_pair_pointer },
+                { "iterators (vector)",
+                  "a vector's iterators.",
+                  &tests_ctor_iterator_pair_vector },
+                { "iterators (list)",
+                  "a non-contiguous forward range.",
+                  &tests_ctor_iterator_pair_non_contiguous },
+                { "iterators (empty)",
+                  "an empty range.",
+                  &tests_ctor_iterator_pair_empty_range },
+                { "pointer + count",
+                  "a contiguous array.",
+                  &tests_ctor_pointer_count },
+                { "pointer + count (0)",
+                  "a zero-length array.",
+                  &tests_ctor_pointer_count_zero },
+                { "vector (copy)",
+                  "copying a vector.",
+                  &tests_ctor_vector_copy },
+                { "vector (move)",
+                  "taking ownership of a vector.",
+                  &tests_ctor_vector_move },
+                { "count + fill",
+                  "n copies of a value.",
+                  &tests_ctor_count_value_fill },
+                { "count + fill (0)",
+                  "zero copies.",
+                  &tests_ctor_count_value_zero },
+                { "copy", "value-semantic copy.", &tests_ctor_copy },
+                { "move", "value-semantic move.", &tests_ctor_move } } },
+        dt::block_spec{
             "element access",
             "operator[], front, back, and data.",
-            std::vector<dt::test_spec>
-            {
-                { "operator[]",           "indexed read.",                    &tests_index_operator         },
-                { "operator[] (const)",   "indexed read through const.",      &tests_index_operator_const   },
-                { "operator[] mutates",   "indexed write.",                   &tests_index_operator_mutates },
-                { "front",                "the first element.",               &tests_front                  },
-                { "front (const)",        "the first element through const.", &tests_front_const            },
-                { "front mutates",        "writing through front.",           &tests_front_mutates          },
-                { "back",                 "the last element.",                &tests_back                   },
-                { "back (const)",         "the last element through const.",  &tests_back_const             },
-                { "back mutates",         "writing through back.",            &tests_back_mutates           },
-                { "data (const)",         "a const pointer to storage.",      &tests_data_const             },
-                { "data (mutable)",       "a mutable pointer to storage.",    &tests_data_mutable           },
-                { "data contiguous",      "storage really is contiguous.",    &tests_data_contiguous        }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "operator[]", "indexed read.", &tests_index_operator },
+                { "operator[] (const)",
+                  "indexed read through const.",
+                  &tests_index_operator_const },
+                { "operator[] mutates",
+                  "indexed write.",
+                  &tests_index_operator_mutates },
+                { "front", "the first element.", &tests_front },
+                { "front (const)",
+                  "the first element through const.",
+                  &tests_front_const },
+                { "front mutates",
+                  "writing through front.",
+                  &tests_front_mutates },
+                { "back", "the last element.", &tests_back },
+                { "back (const)",
+                  "the last element through const.",
+                  &tests_back_const },
+                { "back mutates",
+                  "writing through back.",
+                  &tests_back_mutates },
+                { "data (const)",
+                  "a const pointer to storage.",
+                  &tests_data_const },
+                { "data (mutable)",
+                  "a mutable pointer to storage.",
+                  &tests_data_mutable },
+                { "data contiguous",
+                  "storage really is contiguous.",
+                  &tests_data_contiguous } } },
+        dt::block_spec{
             "capacity",
             "size and empty.",
-            std::vector<dt::test_spec>
-            {
-                { "size",            "the element count.",                 &tests_size                         },
-                { "empty",           "emptiness tracks the count.",        &tests_empty                        },
-                { "tracks changes",  "both follow every modification.",    &tests_capacity_tracks_modification }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "size", "the element count.", &tests_size },
+                { "empty", "emptiness tracks the count.", &tests_empty },
+                { "tracks changes",
+                  "both follow every modification.",
+                  &tests_capacity_tracks_modification } } },
+        dt::block_spec{
             "iteration",
             "begin / end / cbegin / cend and their uses.",
-            std::vector<dt::test_spec>
-            {
-                { "begin + end",       "forward traversal.",                  &tests_begin_end             },
-                { "begin + end const", "traversal through const.",            &tests_begin_end_const       },
-                { "cbegin + cend",     "explicit const iterators.",           &tests_cbegin_cend           },
-                { "range-for",         "range-based for works.",              &tests_range_for             },
-                { "iterator mutates",  "writing through an iterator.",        &tests_iterator_mutates      },
-                { "std algorithms",    "usable with the standard algorithms.", &tests_iterator_std_algorithms },
-                { "empty range",       "begin == end when empty.",            &tests_iteration_empty       }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "begin + end", "forward traversal.", &tests_begin_end },
+                { "begin + end const",
+                  "traversal through const.",
+                  &tests_begin_end_const },
+                { "cbegin + cend",
+                  "explicit const iterators.",
+                  &tests_cbegin_cend },
+                { "range-for", "range-based for works.", &tests_range_for },
+                { "iterator mutates",
+                  "writing through an iterator.",
+                  &tests_iterator_mutates },
+                { "std algorithms",
+                  "usable with the standard algorithms.",
+                  &tests_iterator_std_algorithms },
+                { "empty range",
+                  "begin == end when empty.",
+                  &tests_iteration_empty } } },
+        dt::block_spec{
             "modification",
             "push_back, append, clear, reserve, resize.",
-            std::vector<dt::test_spec>
-            {
-                { "push_back (copy)",  "appending a copy.",                  &tests_push_back_copy      },
-                { "push_back (move)",  "appending by move.",                 &tests_push_back_move      },
-                { "append",            "appending another sequence.",        &tests_append              },
-                { "append (empty src)","appending an empty sequence.",       &tests_append_empty_source },
-                { "append to empty",   "appending onto an empty sequence.",  &tests_append_to_empty     },
-                { "append (self)",     "appending a sequence to itself.",    &tests_append_self         },
-                { "clear",             "removing every element.",            &tests_clear               },
-                { "reserve",           "pre-allocation leaves size alone.",  &tests_reserve             },
-                { "resize (grow)",     "new elements are value-initialized.", &tests_resize_grow        },
-                { "resize (shrink)",   "trailing elements are dropped.",     &tests_resize_shrink       },
-                { "resize (zero)",     "resizing to nothing.",               &tests_resize_zero         }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "push_back (copy)",
+                  "appending a copy.",
+                  &tests_push_back_copy },
+                { "push_back (move)",
+                  "appending by move.",
+                  &tests_push_back_move },
+                { "append", "appending another sequence.", &tests_append },
+                { "append (empty src)",
+                  "appending an empty sequence.",
+                  &tests_append_empty_source },
+                { "append to empty",
+                  "appending onto an empty sequence.",
+                  &tests_append_to_empty },
+                { "append (self)",
+                  "appending a sequence to itself.",
+                  &tests_append_self },
+                { "clear", "removing every element.", &tests_clear },
+                { "reserve",
+                  "pre-allocation leaves size alone.",
+                  &tests_reserve },
+                { "resize (grow)",
+                  "new elements are value-initialized.",
+                  &tests_resize_grow },
+                { "resize (shrink)",
+                  "trailing elements are dropped.",
+                  &tests_resize_shrink },
+                { "resize (zero)",
+                  "resizing to nothing.",
+                  &tests_resize_zero } } },
+        dt::block_spec{
             "subsequence",
             "sub, head, and tail.",
-            std::vector<dt::test_spec>
-            {
-                { "sub",             "an interior range.",              &tests_sub                  },
-                { "sub (zero)",      "a zero-length range.",            &tests_sub_zero_count       },
-                { "sub (full)",      "the whole sequence.",             &tests_sub_full             },
-                { "sub (at end)",    "a zero-length range at the end.", &tests_sub_at_end           },
-                { "head",            "the leading elements.",           &tests_head                 },
-                { "head (zero)",     "no leading elements.",            &tests_head_zero            },
-                { "head (full)",     "every element.",                  &tests_head_full            },
-                { "tail",            "the trailing elements.",          &tests_tail                 },
-                { "tail (zero)",     "no trailing elements.",           &tests_tail_zero            },
-                { "tail (full)",     "every element.",                  &tests_tail_full            },
-                { "result is a copy","the source is left untouched.",   &tests_subsequence_is_a_copy }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "sub", "an interior range.", &tests_sub },
+                { "sub (zero)", "a zero-length range.", &tests_sub_zero_count },
+                { "sub (full)", "the whole sequence.", &tests_sub_full },
+                { "sub (at end)",
+                  "a zero-length range at the end.",
+                  &tests_sub_at_end },
+                { "head", "the leading elements.", &tests_head },
+                { "head (zero)", "no leading elements.", &tests_head_zero },
+                { "head (full)", "every element.", &tests_head_full },
+                { "tail", "the trailing elements.", &tests_tail },
+                { "tail (zero)", "no trailing elements.", &tests_tail_zero },
+                { "tail (full)", "every element.", &tests_tail_full },
+                { "result is a copy",
+                  "the source is left untouched.",
+                  &tests_subsequence_is_a_copy } } },
+        dt::block_spec{
             "comparison",
             "operator== and operator!=.",
-            std::vector<dt::test_spec>
-            {
-                { "equality",           "same size, same elements.",        &tests_equality                    },
-                { "equality (self)",    "a sequence equals itself.",        &tests_equality_self               },
-                { "differing size",     "size mismatch compares unequal.",  &tests_equality_different_size      },
-                { "differing elements", "element mismatch compares unequal.", &tests_equality_different_elements },
-                { "empty",              "two empty sequences are equal.",   &tests_equality_empty              },
-                { "inequality",         "!= is the negation of ==.",        &tests_inequality                  }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "equality", "same size, same elements.", &tests_equality },
+                { "equality (self)",
+                  "a sequence equals itself.",
+                  &tests_equality_self },
+                { "differing size",
+                  "size mismatch compares unequal.",
+                  &tests_equality_different_size },
+                { "differing elements",
+                  "element mismatch compares unequal.",
+                  &tests_equality_different_elements },
+                { "empty",
+                  "two empty sequences are equal.",
+                  &tests_equality_empty },
+                { "inequality",
+                  "!= is the negation of ==.",
+                  &tests_inequality } } },
+        dt::block_spec{
             "conversion",
             "vec and release.",
-            std::vector<dt::test_spec>
-            {
-                { "vec",             "a const view of the storage.",     &tests_vec                    },
-                { "vec reflects",     "the view follows modifications.", &tests_vec_reflects_contents  },
-                { "release",         "the storage is handed out.",       &tests_release                },
-                { "release empties", "the source is left empty.",        &tests_release_empties_source }
-            }
-        },
-        dt::block_spec
-        {
-            "factories",
-            "make_sequence in its three forms.",
-            std::vector<dt::test_spec>
-            {
-                { "variadic",         "from a list of elements.",     &tests_make_sequence_variadic            },
-                { "variadic (two)",   "two elements - not count+fill.", &tests_make_sequence_variadic_two      },
-                { "variadic (one)",   "a single element.",            &tests_make_sequence_variadic_single     },
-                { "variadic (class)", "a class element type.",        &tests_make_sequence_variadic_class_type },
-                { "pointer + count",  "from a contiguous array.",     &tests_make_sequence_pointer_count       },
-                { "C array",          "from a C array, size deduced.", &tests_make_sequence_c_array            }
-            }
-        }
+            std::vector<dt::test_spec>{
+                { "vec", "a const view of the storage.", &tests_vec },
+                { "vec reflects",
+                  "the view follows modifications.",
+                  &tests_vec_reflects_contents },
+                { "release", "the storage is handed out.", &tests_release },
+                { "release empties",
+                  "the source is left empty.",
+                  &tests_release_empties_source } } },
+        dt::block_spec{ "factories",
+                        "make_sequence in its three forms.",
+                        std::vector<dt::test_spec>{
+                            { "variadic",
+                              "from a list of elements.",
+                              &tests_make_sequence_variadic },
+                            { "variadic (two)",
+                              "two elements - not count+fill.",
+                              &tests_make_sequence_variadic_two },
+                            { "variadic (one)",
+                              "a single element.",
+                              &tests_make_sequence_variadic_single },
+                            { "variadic (class)",
+                              "a class element type.",
+                              &tests_make_sequence_variadic_class_type },
+                            { "pointer + count",
+                              "from a contiguous array.",
+                              &tests_make_sequence_pointer_count },
+                            { "C array",
+                              "from a C array, size deduced.",
+                              &tests_make_sequence_c_array } } }
     };
 
     return m;

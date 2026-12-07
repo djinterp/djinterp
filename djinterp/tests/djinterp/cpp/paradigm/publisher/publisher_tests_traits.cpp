@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
 //   The conformance traits (section 8) and the C++20 concepts (section 9).
@@ -28,9 +28,9 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -75,7 +75,8 @@ tests_trait_has_unsubscribe
 */
 bool tests_trait_has_unsubscribe()
 {
-    static_assert( pubsub_has_unsubscribe<string_bus>::value, "bus unsubscribes");
+    static_assert(pubsub_has_unsubscribe<string_bus>::value,
+                  "bus unsubscribes");
     static_assert(!pubsub_has_unsubscribe<int>::value,        "int does not");
 
     return ( pubsub_has_unsubscribe<string_bus>::value &&
@@ -141,7 +142,8 @@ bool tests_trait_is_subscription()
 {
     static_assert( is_subscription<DSubscription>::value,         "handle");
     static_assert( is_subscription<DScopedSubscription>::value,  "RAII guard");
-    static_assert(!is_subscription<DScopedSubscriptions>::value, "the group is not");
+    static_assert(!is_subscription<DScopedSubscriptions>::value,
+                  "the group is not");
     static_assert(!is_subscription<int>::value,                  "int is not");
 
     bool ok = true;
@@ -150,7 +152,8 @@ bool tests_trait_is_subscription()
     ok = ok && ( is_subscription<DScopedSubscription>::value);
     ok = ok && (!is_subscription<DScopedSubscriptions>::value);
     ok = ok && (!is_subscription<int>::value);
-    ok = ok && (!is_subscription<string_bus>::value);   // a broker is not a handle
+    ok =
+        ok && (!is_subscription<string_bus>::value); // a broker is not a handle
 
     return ok;
 }

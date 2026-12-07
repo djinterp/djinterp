@@ -13,10 +13,10 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <utility>
+#include <string>   // std::string
+#include <utility>  // std::move
 // djinterp
-#include "pattern_tests.hpp"
+#include "pattern_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

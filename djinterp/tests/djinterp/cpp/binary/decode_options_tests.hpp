@@ -11,17 +11,19 @@
 * predicate is authored flat in djinterp::testing and referenced by address from
 * the runner spec.
 *
-*   The section .cpp files that DEFINE these predicates mirror decode_options.hpp:
-*     decode_options_tests_readers.cpp      - 1.   get_uint<E> / get_varint / get_length
-*     decode_options_tests_leaves.cpp       - 2.   dec_tau<E> leaf families, both orders
-*     decode_options_tests_roundtrip.cpp    - the encode_leaf<E> <-> decode_leaf<E> identity
+*   The section .cpp files that DEFINE these predicates mirror
+* decode_options.hpp:
+*     decode_options_tests_readers.cpp      - 1.   get_uint<E> / get_varint /
+*     get_length decode_options_tests_leaves.cpp       - 2.   dec_tau<E> leaf
+*     families, both orders decode_options_tests_roundtrip.cpp    - the
+*     encode_leaf<E> <-> decode_leaf<E> identity
 *     decode_options_tests_convenience.cpp  - 3.   decode_leaf<E>(byte_string)
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_TESTS_
@@ -73,7 +75,8 @@ NS_TESTING
 // DDoLeaf
 //   type: a custom leaf carrying BOTH a member encode_into and a static decode,
 // each moving a 4-byte big-endian payload by hand.  A member surface owns its
-// own byte layout, so it is written and read identically under either byte order
+// own byte layout, so it is written and read identically under either byte
+// order
 // - the fixture proves the option does not reach it, and drives the round trip.
 struct DDoLeaf
 {
@@ -174,106 +177,132 @@ inline
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
     return dt::module_spec{
-    "decode_options",
-    "Unit tests for decode_options.hpp - the parameterised decoder dec_tau<E>: "
-    "the internal parameterised readers (get_uint<E>, the LEB128 get_varint with "
-    "its overlong / truncated rejection, and get_length<L,E>) exercised directly, "
-    "the five leaf families under both byte orders with their failure paths, the "
-    "proof that the big-endian instance reproduces decode.hpp, the encode_leaf<E> "
-    "/ decode_leaf<E> and put_length / get_length round trips, and the "
-    "decode_leaf<E> convenience.",
-    {
-        // - I. the parameterised byte readers ----------------------------------
-        dt::block_spec{
-            "readers",
-            "The internal parameterised readers, reached by direct call: "
-            "get_uint<E> with its width guard, the LEB128 get_varint with overlong "
-            "and truncated rejection, and get_length<L,E>.",
-            {
-                { "tests_decode_options_get_uint",
-                  "get_uint<E> reassembles a fixed-width value in the chosen byte order, refuses "
-                  "a width beyond eight without consuming, and fails cleanly on underflow",
-                  &tk::tests_decode_options_get_uint },
-                { "tests_decode_options_get_varint",
-                  "get_varint reads unsigned LEB128 - single and multi-group values and the full "
-                  "64-bit maximum - and rejects a truncated or overlong encoding",
-                  &tk::tests_decode_options_get_varint },
-                { "tests_decode_options_get_length",
-                  "get_length<L,E> reads a count per the length policy: a fixed 2/4/8-byte field "
-                  "in byte order E, or a self-delimiting varint",
-                  &tk::tests_decode_options_get_length },
-            }
-        },
+        "decode_options",
+        "Unit tests for decode_options.hpp - the parameterised decoder "
+        "dec_tau<E>: "
+        "the internal parameterised readers (get_uint<E>, the LEB128 "
+        "get_varint with "
+        "its overlong / truncated rejection, and get_length<L,E>) exercised "
+        "directly, "
+        "the five leaf families under both byte orders with their failure "
+        "paths, the "
+        "proof that the big-endian instance reproduces decode.hpp, the "
+        "encode_leaf<E> "
+        "/ decode_leaf<E> and put_length / get_length round trips, and the "
+        "decode_leaf<E> convenience.",
+        {
+            // - I. the parameterised byte readers
+            //   ----------------------------------
+            dt::block_spec{
+                "readers",
+                "The internal parameterised readers, reached by direct call: "
+                "get_uint<E> with its width guard, the LEB128 get_varint with "
+                "overlong "
+                "and truncated rejection, and get_length<L,E>.",
+                {
+                    { "tests_decode_options_get_uint",
+                      "get_uint<E> reassembles a fixed-width value in the "
+                      "chosen byte order, refuses "
+                      "a width beyond eight without consuming, and fails "
+                      "cleanly on underflow",
+                      &tk::tests_decode_options_get_uint },
+                    { "tests_decode_options_get_varint",
+                      "get_varint reads unsigned LEB128 - single and "
+                      "multi-group values and the full "
+                      "64-bit maximum - and rejects a truncated or overlong "
+                      "encoding",
+                      &tk::tests_decode_options_get_varint },
+                    { "tests_decode_options_get_length",
+                      "get_length<L,E> reads a count per the length policy: a "
+                      "fixed 2/4/8-byte field "
+                      "in byte order E, or a self-delimiting varint",
+                      &tk::tests_decode_options_get_length },
+                } },
 
-        // - II. the leaf families under both orders ----------------------------
-        dt::block_spec{
-            "leaves",
-            "The five dec_tau<E> leaf families under both byte orders, their "
-            "underflow failure paths, a member leaf that owns its layout, and the "
-            "big-endian instance matching decode.hpp.",
-            {
-                { "tests_decode_options_leaf_bool",
-                  "the bool leaf reads one order-independent byte",
-                  &tk::tests_decode_options_leaf_bool },
-                { "tests_decode_options_leaf_integrals",
-                  "integrals read at their natural width from either byte order to the same value",
-                  &tk::tests_decode_options_leaf_integrals },
-                { "tests_decode_options_leaf_enums",
-                  "an enum reads through its underlying integer from either byte order",
-                  &tk::tests_decode_options_leaf_enums },
-                { "tests_decode_options_leaf_floating",
-                  "float and double read from their IEEE-754 fields under either byte order",
-                  &tk::tests_decode_options_leaf_floating },
-                { "tests_decode_options_leaf_member",
-                  "a custom member leaf reads its own layout identically under either order (the "
-                  "option does not reach it)",
-                  &tk::tests_decode_options_leaf_member },
-                { "tests_decode_options_leaf_failures",
-                  "each family fails with ok = false and a bad reader when the input underflows, "
-                  "under either order",
-                  &tk::tests_decode_options_leaf_failures },
-                { "tests_decode_options_big_matches_decode",
-                  "decode_leaf<big> reproduces decode.hpp's fixed dec_tau result across the leaf "
-                  "families",
-                  &tk::tests_decode_options_big_matches_decode },
-            }
-        },
+            // - II. the leaf families under both orders
+            //   ----------------------------
+            dt::block_spec{
+                "leaves",
+                "The five dec_tau<E> leaf families under both byte orders, "
+                "their "
+                "underflow failure paths, a member leaf that owns its layout, "
+                "and the "
+                "big-endian instance matching decode.hpp.",
+                {
+                    { "tests_decode_options_leaf_bool",
+                      "the bool leaf reads one order-independent byte",
+                      &tk::tests_decode_options_leaf_bool },
+                    { "tests_decode_options_leaf_integrals",
+                      "integrals read at their natural width from either byte "
+                      "order to the same value",
+                      &tk::tests_decode_options_leaf_integrals },
+                    { "tests_decode_options_leaf_enums",
+                      "an enum reads through its underlying integer from "
+                      "either byte order",
+                      &tk::tests_decode_options_leaf_enums },
+                    { "tests_decode_options_leaf_floating",
+                      "float and double read from their IEEE-754 fields under "
+                      "either byte order",
+                      &tk::tests_decode_options_leaf_floating },
+                    { "tests_decode_options_leaf_member",
+                      "a custom member leaf reads its own layout identically "
+                      "under either order (the "
+                      "option does not reach it)",
+                      &tk::tests_decode_options_leaf_member },
+                    { "tests_decode_options_leaf_failures",
+                      "each family fails with ok = false and a bad reader when "
+                      "the input underflows, "
+                      "under either order",
+                      &tk::tests_decode_options_leaf_failures },
+                    { "tests_decode_options_big_matches_decode",
+                      "decode_leaf<big> reproduces decode.hpp's fixed dec_tau "
+                      "result across the leaf "
+                      "families",
+                      &tk::tests_decode_options_big_matches_decode },
+                } },
 
-        // - III. the round trip ------------------------------------------------
-        dt::block_spec{
-            "roundtrip",
-            "The parameterised round trip: encode_leaf<E> then decode_leaf<E> "
-            "recovers a value under each order, and put_length then get_length "
-            "recovers a count under every length policy.",
-            {
-                { "tests_decode_options_roundtrip_scalars",
-                  "under big-endian, every leaf family (bool, integral, enum, floating, member) "
-                  "recovers its value",
-                  &tk::tests_decode_options_roundtrip_scalars },
-                { "tests_decode_options_roundtrip_both_orders",
-                  "the round trip holds under BOTH byte orders for each scalar family, including "
-                  "boundary integral values",
-                  &tk::tests_decode_options_roundtrip_both_orders },
-                { "tests_decode_options_roundtrip_length",
-                  "a leading count survives put_length -> get_length under every policy (u16 / u32 "
-                  "/ u64 both orders, and varint) across magnitudes",
-                  &tk::tests_decode_options_roundtrip_length },
-            }
-        },
+            // - III. the round trip
+            //   ------------------------------------------------
+            dt::block_spec{
+                "roundtrip",
+                "The parameterised round trip: encode_leaf<E> then "
+                "decode_leaf<E> "
+                "recovers a value under each order, and put_length then "
+                "get_length "
+                "recovers a count under every length policy.",
+                {
+                    { "tests_decode_options_roundtrip_scalars",
+                      "under big-endian, every leaf family (bool, integral, "
+                      "enum, floating, member) "
+                      "recovers its value",
+                      &tk::tests_decode_options_roundtrip_scalars },
+                    { "tests_decode_options_roundtrip_both_orders",
+                      "the round trip holds under BOTH byte orders for each "
+                      "scalar family, including "
+                      "boundary integral values",
+                      &tk::tests_decode_options_roundtrip_both_orders },
+                    { "tests_decode_options_roundtrip_length",
+                      "a leading count survives put_length -> get_length under "
+                      "every policy (u16 / u32 "
+                      "/ u64 both orders, and varint) across magnitudes",
+                      &tk::tests_decode_options_roundtrip_length },
+                } },
 
-        // - IV. the convenience wrapper ----------------------------------------
-        dt::block_spec{
-            "convenience",
-            "decode_leaf<E>(byte_string): the wrapper that reads one leaf from the "
-            "front of a whole buffer in the chosen byte order.",
-            {
-                { "tests_decode_options_convenience",
-                  "a whole-buffer decode returns the leading value in the chosen order, consuming "
-                  "only the leading leaf and failing on a short buffer",
-                  &tk::tests_decode_options_convenience },
-            }
-        },
-    }
+            // - IV. the convenience wrapper
+            //   ----------------------------------------
+            dt::block_spec{ "convenience",
+                            "decode_leaf<E>(byte_string): the wrapper that "
+                            "reads one leaf from the "
+                            "front of a whole buffer in the chosen byte order.",
+                            {
+                                { "tests_decode_options_convenience",
+                                  "a whole-buffer decode returns the leading "
+                                  "value in the chosen order, consuming "
+                                  "only the leading leaf and failing on a "
+                                  "short buffer",
+                                  &tk::tests_decode_options_convenience },
+                            } },
+        }
     };
 }
 #endif  // DTEST_SPEC_MODE

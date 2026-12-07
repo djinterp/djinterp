@@ -19,11 +19,11 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -116,7 +116,9 @@ bool tests_make_sequence_variadic_class_type()
     ok = ok && (matches(two, { std::string("a"), std::string("b") }));
 
     ok = ok && (three.size() == 3);
-    ok = ok && (matches(three, { std::string("x"), std::string("y"), std::string("z") }));
+    ok = ok &&
+         (matches(three,
+                  { std::string("x"), std::string("y"), std::string("z") }));
 
     return ok;
 }

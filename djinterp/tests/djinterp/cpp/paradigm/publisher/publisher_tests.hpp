@@ -53,14 +53,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <vector>
+#include <functional>  // std::function
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/publisher/publisher.hpp"                      // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"    // module_spec, run_module
-
+#include "../../../../../inc/djinterp/cpp/paradigm/publisher/publisher.hpp"  // the header under test (bare form)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -85,8 +83,8 @@ using string_bus = DBus<std::string, int>;
 //   alias: a registry matching string_bus, for testing the storage core on its
 // own (without a broker wrapped around it).
 using string_registry =
-    DSubscriberRegistry<std::string, std::function<void(const std::string&, const int&)> >;
-
+    DSubscriberRegistry<std::string,
+                        std::function<void(const std::string&, const int&)>>;
 
 // delivery
 //   struct: one recorded delivery - the topic and payload a handler received.
@@ -272,171 +270,327 @@ inline
     m.name       = "pubsub";
     m.descriptor =
         "Publish-subscribe paradigm foundation: status codes, subscription "
-        "tokens and handles, the message envelope, the subscriber registry, the "
-        "CRTP broker base and its customization points, the synchronous bus, the "
+        "tokens and handles, the message envelope, the subscriber registry, "
+        "the "
+        "CRTP broker base and its customization points, the synchronous bus, "
+        "the "
         "conformance traits, the C++20 concepts, and the factories.";
 
-    m.blocks = std::vector<dt::block_spec>
-    {
-        dt::block_spec
-        {
+    m.blocks = std::vector<dt::block_spec>{
+        dt::block_spec{
             "status codes & subscription tokens",
             "the publish status constants and the opaque registration id.",
-            std::vector<dt::test_spec>
-            {
-                { "status codes",        "the standard status constants.",        &tests_status_codes              },
-                { "default publish codes","which codes the default routing emits.", &tests_status_default_publish_codes },
-                { "token default",       "the null token has id zero.",           &tests_token_default             },
-                { "token explicit",      "an explicit id is stored.",             &tests_token_explicit            },
-                { "token valid",         "validity tracks a non-zero id.",        &tests_token_valid               },
-                { "token equality",      "== and != compare ids.",                &tests_token_equality            },
-                { "token id_type",       "the id type is a 64-bit unsigned.",     &tests_token_id_type             }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{ { "status codes",
+                                          "the standard status constants.",
+                                          &tests_status_codes },
+                                        { "default publish codes",
+                                          "which codes the default routing "
+                                          "emits.",
+                                          &tests_status_default_publish_codes },
+                                        { "token default",
+                                          "the null token has id zero.",
+                                          &tests_token_default },
+                                        { "token explicit",
+                                          "an explicit id is stored.",
+                                          &tests_token_explicit },
+                                        { "token valid",
+                                          "validity tracks a non-zero id.",
+                                          &tests_token_valid },
+                                        { "token equality",
+                                          "== and != compare ids.",
+                                          &tests_token_equality },
+                                        { "token id_type",
+                                          "the id type is a 64-bit unsigned.",
+                                          &tests_token_id_type } } },
+        dt::block_spec{
             "subscription handles",
             "subscription, scoped_subscription, and scoped_subscriptions.",
-            std::vector<dt::test_spec>
-            {
-                { "sub default",          "a default handle is inactive.",          &tests_subscription_default              },
-                { "sub active",           "a fresh registration is live.",          &tests_subscription_active               },
-                { "sub token",            "the handle carries its token.",          &tests_subscription_token_accessor       },
-                { "sub unsubscribe",      "lazy revoke deactivates the handle.",    &tests_subscription_unsubscribe          },
-                { "sub unsub idempotent", "revoking twice is safe.",                &tests_subscription_unsubscribe_idempotent },
-                { "sub default unsub",    "revoking a null handle is a no-op.",     &tests_subscription_default_unsubscribe_safe },
-                { "sub release",          "release detaches but keeps it live.",    &tests_subscription_release              },
-                { "sub copies",           "copies share one liveness flag.",        &tests_subscription_copies_share_flag    },
-                { "sub outlives broker",  "a handle never dangles.",                &tests_subscription_outlives_broker      },
-                { "scoped default",       "a default guard is inert.",              &tests_scoped_subscription_default       },
-                { "scoped RAII",          "revokes on destruction.",                &tests_scoped_subscription_raii          },
-                { "scoped move ctor",     "move transfers the obligation.",         &tests_scoped_subscription_move_ctor     },
-                { "scoped move assign",   "move-assign revokes the prior.",         &tests_scoped_subscription_move_assign   },
-                { "scoped self-move",     "self-move-assign is guarded.",           &tests_scoped_subscription_self_move     },
-                { "scoped release",       "release surrenders the obligation.",     &tests_scoped_subscription_release       },
-                { "scoped unsubscribe",   "early revoke through the guard.",        &tests_scoped_subscription_unsubscribe   },
-                { "scoped move-only",     "the guard is not copyable.",             &tests_scoped_subscription_move_only     },
-                { "scoped_subs default",  "an empty collection.",                   &tests_scoped_subscriptions_default      },
-                { "scoped_subs add",      "add tracks a subscription.",             &tests_scoped_subscriptions_add          },
-                { "scoped_subs +=",       "operator+= tracks a subscription.",      &tests_scoped_subscriptions_plus_equals  },
-                { "scoped_subs RAII",     "revokes every held subscription.",       &tests_scoped_subscriptions_raii         },
-                { "scoped_subs unsub_all","explicit bulk revoke empties it.",       &tests_scoped_subscriptions_unsubscribe_all }
-            }
-        },
-        dt::block_spec
-        {
-            "message envelope",
-            "pubsub_message pairs a topic with its payload.",
-            std::vector<dt::test_spec>
-            {
-                { "default",   "value-initialized topic and payload.", &tests_message_default   },
-                { "copy ctor", "constructs from const lvalues.",       &tests_message_copy_ctor },
-                { "move ctor", "constructs by moving both fields.",    &tests_message_move_ctor },
-                { "typedefs",  "topic_type / payload_type aliases.",   &tests_message_typedefs  }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "sub default",
+                  "a default handle is inactive.",
+                  &tests_subscription_default },
+                { "sub active",
+                  "a fresh registration is live.",
+                  &tests_subscription_active },
+                { "sub token",
+                  "the handle carries its token.",
+                  &tests_subscription_token_accessor },
+                { "sub unsubscribe",
+                  "lazy revoke deactivates the handle.",
+                  &tests_subscription_unsubscribe },
+                { "sub unsub idempotent",
+                  "revoking twice is safe.",
+                  &tests_subscription_unsubscribe_idempotent },
+                { "sub default unsub",
+                  "revoking a null handle is a no-op.",
+                  &tests_subscription_default_unsubscribe_safe },
+                { "sub release",
+                  "release detaches but keeps it live.",
+                  &tests_subscription_release },
+                { "sub copies",
+                  "copies share one liveness flag.",
+                  &tests_subscription_copies_share_flag },
+                { "sub outlives broker",
+                  "a handle never dangles.",
+                  &tests_subscription_outlives_broker },
+                { "scoped default",
+                  "a default guard is inert.",
+                  &tests_scoped_subscription_default },
+                { "scoped RAII",
+                  "revokes on destruction.",
+                  &tests_scoped_subscription_raii },
+                { "scoped move ctor",
+                  "move transfers the obligation.",
+                  &tests_scoped_subscription_move_ctor },
+                { "scoped move assign",
+                  "move-assign revokes the prior.",
+                  &tests_scoped_subscription_move_assign },
+                { "scoped self-move",
+                  "self-move-assign is guarded.",
+                  &tests_scoped_subscription_self_move },
+                { "scoped release",
+                  "release surrenders the obligation.",
+                  &tests_scoped_subscription_release },
+                { "scoped unsubscribe",
+                  "early revoke through the guard.",
+                  &tests_scoped_subscription_unsubscribe },
+                { "scoped move-only",
+                  "the guard is not copyable.",
+                  &tests_scoped_subscription_move_only },
+                { "scoped_subs default",
+                  "an empty collection.",
+                  &tests_scoped_subscriptions_default },
+                { "scoped_subs add",
+                  "add tracks a subscription.",
+                  &tests_scoped_subscriptions_add },
+                { "scoped_subs +=",
+                  "operator+= tracks a subscription.",
+                  &tests_scoped_subscriptions_plus_equals },
+                { "scoped_subs RAII",
+                  "revokes every held subscription.",
+                  &tests_scoped_subscriptions_raii },
+                { "scoped_subs unsub_all",
+                  "explicit bulk revoke empties it.",
+                  &tests_scoped_subscriptions_unsubscribe_all } } },
+        dt::block_spec{ "message envelope",
+                        "pubsub_message pairs a topic with its payload.",
+                        std::vector<dt::test_spec>{
+                            { "default",
+                              "value-initialized topic and payload.",
+                              &tests_message_default },
+                            { "copy ctor",
+                              "constructs from const lvalues.",
+                              &tests_message_copy_ctor },
+                            { "move ctor",
+                              "constructs by moving both fields.",
+                              &tests_message_move_ctor },
+                            { "typedefs",
+                              "topic_type / payload_type aliases.",
+                              &tests_message_typedefs } } },
+        dt::block_spec{
             "subscriber registry",
             "the shared topic -> subscribers store and dispatch loop.",
-            std::vector<dt::test_spec>
-            {
-                { "default",             "a fresh registry is empty.",             &tests_registry_default                },
-                { "add",                 "registration creates topic buckets.",    &tests_registry_add                    },
-                { "dispatch",            "visits live handlers in order.",         &tests_registry_dispatch               },
-                { "dispatch (unknown)",  "an unknown topic visits nobody.",        &tests_registry_dispatch_unknown_topic  },
-                { "dispatch skips dead", "deactivated entries are skipped.",       &tests_registry_dispatch_skips_dead    },
-                { "remove",              "eager removal deactivates and erases.",  &tests_registry_remove                 },
-                { "remove (absent)",     "an unknown token reports false.",        &tests_registry_remove_absent          },
-                { "remove drops bucket", "the topic goes with its last entry.",    &tests_registry_remove_drops_empty_bucket },
-                { "remove_topic",        "drops every entry for one topic.",       &tests_registry_remove_topic           },
-                { "remove_topic absent", "an unknown topic removes nothing.",      &tests_registry_remove_topic_absent    },
-                { "clear",               "drops everything, deactivating flags.",  &tests_registry_clear                  },
-                { "compact",             "reclaims lazily revoked entries.",       &tests_registry_compact                },
-                { "compact drops bucket","an all-dead topic is dropped.",          &tests_registry_compact_drops_dead_bucket },
-                { "subscriber_count",    "live tallies, overall and per topic.",   &tests_registry_subscriber_count       },
-                { "has_subscribers",     "per-topic liveness query.",              &tests_registry_has_subscribers        },
-                { "topic_count",         "distinct topics with a live entry.",     &tests_registry_topic_count            },
-                { "empty",               "true when no entry is live.",            &tests_registry_empty                  },
-                { "reserve_topics",      "pre-allocation is transparent.",         &tests_registry_reserve_topics         }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "default",
+                  "a fresh registry is empty.",
+                  &tests_registry_default },
+                { "add",
+                  "registration creates topic buckets.",
+                  &tests_registry_add },
+                { "dispatch",
+                  "visits live handlers in order.",
+                  &tests_registry_dispatch },
+                { "dispatch (unknown)",
+                  "an unknown topic visits nobody.",
+                  &tests_registry_dispatch_unknown_topic },
+                { "dispatch skips dead",
+                  "deactivated entries are skipped.",
+                  &tests_registry_dispatch_skips_dead },
+                { "remove",
+                  "eager removal deactivates and erases.",
+                  &tests_registry_remove },
+                { "remove (absent)",
+                  "an unknown token reports false.",
+                  &tests_registry_remove_absent },
+                { "remove drops bucket",
+                  "the topic goes with its last entry.",
+                  &tests_registry_remove_drops_empty_bucket },
+                { "remove_topic",
+                  "drops every entry for one topic.",
+                  &tests_registry_remove_topic },
+                { "remove_topic absent",
+                  "an unknown topic removes nothing.",
+                  &tests_registry_remove_topic_absent },
+                { "clear",
+                  "drops everything, deactivating flags.",
+                  &tests_registry_clear },
+                { "compact",
+                  "reclaims lazily revoked entries.",
+                  &tests_registry_compact },
+                { "compact drops bucket",
+                  "an all-dead topic is dropped.",
+                  &tests_registry_compact_drops_dead_bucket },
+                { "subscriber_count",
+                  "live tallies, overall and per topic.",
+                  &tests_registry_subscriber_count },
+                { "has_subscribers",
+                  "per-topic liveness query.",
+                  &tests_registry_has_subscribers },
+                { "topic_count",
+                  "distinct topics with a live entry.",
+                  &tests_registry_topic_count },
+                { "empty",
+                  "true when no entry is live.",
+                  &tests_registry_empty },
+                { "reserve_topics",
+                  "pre-allocation is transparent.",
+                  &tests_registry_reserve_topics } } },
+        dt::block_spec{
             "broker surface",
             "subscribe / publish / unsubscribe and bookkeeping, via bus.",
-            std::vector<dt::test_spec>
-            {
-                { "default state",        "a fresh broker is empty.",              &tests_broker_default_state          },
-                { "subscribe tokens",     "tokens are unique, issued from one.",   &tests_broker_subscribe_tokens       },
-                { "publish delivers",     "every live subscriber receives it.",    &tests_broker_publish_delivers       },
-                { "publish order",        "delivery follows registration order.",  &tests_broker_publish_order          },
-                { "publish (no subs)",    "an unsubscribed topic reports so.",     &tests_broker_publish_no_subscribers },
-                { "topic isolation",      "only the named topic receives.",        &tests_broker_publish_topic_isolation },
-                { "publish (message)",    "the envelope overload routes.",         &tests_broker_publish_message        },
-                { "operator()",           "the call operator aliases publish.",    &tests_broker_operator_call          },
-                { "unsubscribe",          "eager revoke by token.",                &tests_broker_unsubscribe_eager      },
-                { "unsubscribe (absent)", "an unknown token reports false.",       &tests_broker_unsubscribe_absent     },
-                { "unsubscribe (lazy)",   "a lazily revoked entry is still found.", &tests_broker_unsubscribe_lazily_revoked_token },
-                { "unsubscribe_topic",    "drops every subscriber of a topic.",    &tests_broker_unsubscribe_topic      },
-                { "unsub_topic (absent)", "an unknown topic removes nothing.",     &tests_broker_unsubscribe_topic_absent },
-                { "unsubscribe_all",      "drops every subscriber everywhere.",    &tests_broker_unsubscribe_all        },
-                { "lazy revoke skipped",  "a revoked handler is not invoked.",     &tests_broker_lazy_revoke_skipped    },
-                { "lazy revoke all dead", "an all-dead topic reports no subs.",    &tests_broker_lazy_revoke_all_dead   },
-                { "compact",              "reclaims lazily revoked storage.",      &tests_broker_compact                },
-                { "subscriber_count",     "live tallies, overall and per topic.",  &tests_broker_subscriber_count       },
-                { "has_subscribers",      "per-topic liveness query.",             &tests_broker_has_subscribers        },
-                { "topic_count",          "distinct topics with a live entry.",    &tests_broker_topic_count            },
-                { "empty",                "true when no subscriber is live.",      &tests_broker_empty                  },
-                { "reserve_topics",       "pre-allocation is transparent.",        &tests_broker_reserve_topics         },
-                { "base not constructible","the CRTP base ctor is protected.",     &tests_broker_not_directly_constructible }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "default state",
+                  "a fresh broker is empty.",
+                  &tests_broker_default_state },
+                { "subscribe tokens",
+                  "tokens are unique, issued from one.",
+                  &tests_broker_subscribe_tokens },
+                { "publish delivers",
+                  "every live subscriber receives it.",
+                  &tests_broker_publish_delivers },
+                { "publish order",
+                  "delivery follows registration order.",
+                  &tests_broker_publish_order },
+                { "publish (no subs)",
+                  "an unsubscribed topic reports so.",
+                  &tests_broker_publish_no_subscribers },
+                { "topic isolation",
+                  "only the named topic receives.",
+                  &tests_broker_publish_topic_isolation },
+                { "publish (message)",
+                  "the envelope overload routes.",
+                  &tests_broker_publish_message },
+                { "operator()",
+                  "the call operator aliases publish.",
+                  &tests_broker_operator_call },
+                { "unsubscribe",
+                  "eager revoke by token.",
+                  &tests_broker_unsubscribe_eager },
+                { "unsubscribe (absent)",
+                  "an unknown token reports false.",
+                  &tests_broker_unsubscribe_absent },
+                { "unsubscribe (lazy)",
+                  "a lazily revoked entry is still found.",
+                  &tests_broker_unsubscribe_lazily_revoked_token },
+                { "unsubscribe_topic",
+                  "drops every subscriber of a topic.",
+                  &tests_broker_unsubscribe_topic },
+                { "unsub_topic (absent)",
+                  "an unknown topic removes nothing.",
+                  &tests_broker_unsubscribe_topic_absent },
+                { "unsubscribe_all",
+                  "drops every subscriber everywhere.",
+                  &tests_broker_unsubscribe_all },
+                { "lazy revoke skipped",
+                  "a revoked handler is not invoked.",
+                  &tests_broker_lazy_revoke_skipped },
+                { "lazy revoke all dead",
+                  "an all-dead topic reports no subs.",
+                  &tests_broker_lazy_revoke_all_dead },
+                { "compact",
+                  "reclaims lazily revoked storage.",
+                  &tests_broker_compact },
+                { "subscriber_count",
+                  "live tallies, overall and per topic.",
+                  &tests_broker_subscriber_count },
+                { "has_subscribers",
+                  "per-topic liveness query.",
+                  &tests_broker_has_subscribers },
+                { "topic_count",
+                  "distinct topics with a live entry.",
+                  &tests_broker_topic_count },
+                { "empty",
+                  "true when no subscriber is live.",
+                  &tests_broker_empty },
+                { "reserve_topics",
+                  "pre-allocation is transparent.",
+                  &tests_broker_reserve_topics },
+                { "base not constructible",
+                  "the CRTP base ctor is protected.",
+                  &tests_broker_not_directly_constructible } } },
+        dt::block_spec{
             "customization points & bus",
             "should_publish / do_deliver / do_publish overrides; bus defaults.",
-            std::vector<dt::test_spec>
-            {
-                { "bus default hooks",   "bus overrides nothing and just works.",  &tests_bus_default_hooks        },
-                { "bus typedefs",        "the inherited type aliases.",            &tests_bus_typedefs            },
-                { "fn-ptr handler",      "a raw function pointer handler.",        &tests_bus_fn_ptr_handler      },
-                { "functor handler",     "a custom functor handler.",              &tests_bus_functor_handler     },
-                { "non-string topic",    "topics need only ==.",                   &tests_bus_nonstring_topic     },
-                { "should_publish veto", "a payload veto yields Rejected.",        &tests_hook_should_publish_veto },
-                { "should_publish state","a broker-state veto yields Rejected.",   &tests_hook_should_publish_state },
-                { "do_deliver override", "per-handler delivery is reshaped.",      &tests_hook_do_deliver_override },
-                { "do_publish override", "routing is replaced wholesale.",         &tests_hook_do_publish_override }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{
+                { "bus default hooks",
+                  "bus overrides nothing and just works.",
+                  &tests_bus_default_hooks },
+                { "bus typedefs",
+                  "the inherited type aliases.",
+                  &tests_bus_typedefs },
+                { "fn-ptr handler",
+                  "a raw function pointer handler.",
+                  &tests_bus_fn_ptr_handler },
+                { "functor handler",
+                  "a custom functor handler.",
+                  &tests_bus_functor_handler },
+                { "non-string topic",
+                  "topics need only ==.",
+                  &tests_bus_nonstring_topic },
+                { "should_publish veto",
+                  "a payload veto yields Rejected.",
+                  &tests_hook_should_publish_veto },
+                { "should_publish state",
+                  "a broker-state veto yields Rejected.",
+                  &tests_hook_should_publish_state },
+                { "do_deliver override",
+                  "per-handler delivery is reshaped.",
+                  &tests_hook_do_deliver_override },
+                { "do_publish override",
+                  "routing is replaced wholesale.",
+                  &tests_hook_do_publish_override } } },
+        dt::block_spec{
             "conformance traits & concepts",
             "pubsub_has_*, is_broker, is_subscription, and the C++20 concepts.",
-            std::vector<dt::test_spec>
-            {
-                { "has_subscribe",     "detects subscribe(topic, handler).",   &tests_trait_has_subscribe    },
-                { "has_publish",       "detects publish(topic, payload).",     &tests_trait_has_publish      },
-                { "has_unsubscribe",   "detects unsubscribe(token).",          &tests_trait_has_unsubscribe  },
-                { "is_broker",         "the composite broker protocol.",       &tests_trait_is_broker        },
-                { "is_broker_v",       "the _v alias mirrors ::value.",        &tests_trait_is_broker_v      },
-                { "is_subscription",   "the handle protocol (active+unsub).",  &tests_trait_is_subscription  },
-                { "is_subscription_v", "the _v alias mirrors ::value.",        &tests_trait_is_subscription_v },
-                { "broker_type",       "the C++20 broker concept (C++20+).",   &tests_concept_broker_type    },
-                { "publisher_handler_for", "the C++20 handler concept (C++20+).", &tests_concept_handler_for    }
-            }
-        },
-        dt::block_spec
-        {
+            std::vector<dt::test_spec>{ { "has_subscribe",
+                                          "detects subscribe(topic, handler).",
+                                          &tests_trait_has_subscribe },
+                                        { "has_publish",
+                                          "detects publish(topic, payload).",
+                                          &tests_trait_has_publish },
+                                        { "has_unsubscribe",
+                                          "detects unsubscribe(token).",
+                                          &tests_trait_has_unsubscribe },
+                                        { "is_broker",
+                                          "the composite broker protocol.",
+                                          &tests_trait_is_broker },
+                                        { "is_broker_v",
+                                          "the _v alias mirrors ::value.",
+                                          &tests_trait_is_broker_v },
+                                        { "is_subscription",
+                                          "the handle protocol (active+unsub).",
+                                          &tests_trait_is_subscription },
+                                        { "is_subscription_v",
+                                          "the _v alias mirrors ::value.",
+                                          &tests_trait_is_subscription_v },
+                                        { "broker_type",
+                                          "the C++20 broker concept (C++20+).",
+                                          &tests_concept_broker_type },
+                                        { "publisher_handler_for",
+                                          "the C++20 handler concept (C++20+).",
+                                          &tests_concept_handler_for } } },
+        dt::block_spec{
             "factories",
             "make_bus and make_message.",
-            std::vector<dt::test_spec>
-            {
-                { "make_bus",          "yields a usable synchronous bus.",   &tests_make_bus               },
-                { "make_bus (handler)","honours an explicit handler type.",  &tests_make_bus_custom_handler },
-                { "make_message",      "builds a topic/payload envelope.",   &tests_make_message           }
-            }
-        }
+            std::vector<dt::test_spec>{ { "make_bus",
+                                          "yields a usable synchronous bus.",
+                                          &tests_make_bus },
+                                        { "make_bus (handler)",
+                                          "honours an explicit handler type.",
+                                          &tests_make_bus_custom_handler },
+                                        { "make_message",
+                                          "builds a topic/payload envelope.",
+                                          &tests_make_message } } }
     };
 
     return m;

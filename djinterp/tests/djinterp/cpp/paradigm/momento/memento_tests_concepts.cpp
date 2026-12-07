@@ -14,9 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "memento_tests.hpp"
+#include "memento_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -102,8 +102,10 @@ bool tests_history_policy_concept()
 #if D_MEMENTO_HAS_CONCEPTS
     using container = std::vector<DMemento<int> >;
 
-    static_assert(history_policy<DUnlimitedHistory, container, int>, "unlimited");
-    static_assert(history_policy<DBoundedHistory<4>, container, int>, "bounded");
+    static_assert(history_policy<DUnlimitedHistory, container, int>,
+                  "unlimited");
+    static_assert(history_policy<DBoundedHistory<4>, container, int>,
+                  "bounded");
 
     return ( history_policy<DUnlimitedHistory, container, int> &&
              history_policy<DBoundedHistory<4>, container, int> );

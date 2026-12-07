@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -36,21 +36,27 @@ bool tests_encode_options_convenience()
     // agrees with a manual encode_leaf_into, big-endian
     {
         DEoSink _s;
-        encode_leaf_into<DSerialEndian::big>(_s, static_cast<re_std::uint32_t>(0xDEADBEEF));
-        D_EO_CHECK(encode_leaf<DSerialEndian::big>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-                   == _s.data);
+        encode_leaf_into<DSerialEndian::big>(
+            _s,
+            static_cast<re_std::uint32_t>(0xDEADBEEF));
+        D_EO_CHECK(encode_leaf<DSerialEndian::big>(
+                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.data);
     }
     // agrees with a manual encode_leaf_into, little-endian
     {
         DEoSink _s;
-        encode_leaf_into<DSerialEndian::little>(_s, static_cast<re_std::uint32_t>(0xDEADBEEF));
-        D_EO_CHECK(encode_leaf<DSerialEndian::little>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-                   == _s.data);
+        encode_leaf_into<DSerialEndian::little>(
+            _s,
+            static_cast<re_std::uint32_t>(0xDEADBEEF));
+        D_EO_CHECK(encode_leaf<DSerialEndian::little>(
+                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.data);
     }
 
     // the option reaches the produced bytes: the two orders differ
-    D_EO_CHECK(encode_leaf<DSerialEndian::big>(static_cast<re_std::uint32_t>(0xDEADBEEF))
-               != encode_leaf<DSerialEndian::little>(static_cast<re_std::uint32_t>(0xDEADBEEF)));
+    D_EO_CHECK(encode_leaf<DSerialEndian::big>(
+                   static_cast<re_std::uint32_t>(0xDEADBEEF)) !=
+               encode_leaf<DSerialEndian::little>(
+                   static_cast<re_std::uint32_t>(0xDEADBEEF)));
 
     return true;
 }

@@ -2,8 +2,8 @@
 * djinterp [cpp][paradigm]                                     visitor_tests.hpp
 *
 *   Unit-test module for the djinterp visitor pattern header.  Declarations and
-* shared fixtures only; each predicate is defined in the section translation unit
-* that owns it, and every test is flat in djinterp::testing.
+* shared fixtures only; each predicate is defined in the section translation
+* unit that owns it, and every test is flat in djinterp::testing.
 *
 *   The header under test offers FOUR dispatch strategies over the same idea -
 * "let an operation be added to a hierarchy without touching the hierarchy" -
@@ -17,7 +17,8 @@
 *
 *     acyclic   (III)  runtime, via dynamic_cast to visitor_of<T>.
 *                      OPEN set: a visitor handles what it cares about and
-*                      ignores the rest.  An unhandled element returns a default.
+*                      ignores the rest.  An unhandled element returns a
+*                      default.
 *
 *     static    (IV)   COMPILE TIME, via CRTP.  No vtable at all.  An unhandled
 *                      element is not a runtime outcome - the call does not
@@ -30,29 +31,31 @@
 * conflated: both use RTTI, both are "the visitor pattern".  The difference is
 * the CONTRACT, and the suite pins it from both sides -
 * tests_d_visitable_unhandled_element_throws and
-* tests_d_acyclic_visitable_ignores_unhandled are the same scenario with opposite
-* required outcomes, and a header that got either one backwards would still pass
-* a naive "does dispatch work" test.
+* tests_d_acyclic_visitable_ignores_unhandled are the same scenario with
+* opposite required outcomes, and a header that got either one backwards would
+* still pass a naive "does dispatch work" test.
 *
-*   BUILD PREREQUISITE.  The shipped header does not compile, and this suite does
-* not build against it.  Five defects, all fixed in the accompanying patch:
+*   BUILD PREREQUISITE.  The shipped header does not compile, and this suite
+* does not build against it.  Five defects, all fixed in the accompanying patch:
 *
 *     A.  variant_visit_with_index_impl declares `static constexpr dispatch_fn
 *         table[]` inside a D_CONSTEXPR_INLINE function.  A variable of static
-*         storage duration is not permitted in a constexpr function before C++23,
-*         so the ENTIRE HEADER fails to compile at C++17 and C++20 - the two
-*         dialects the variant visitor exists for - with nothing instantiated.
+*         storage duration is not permitted in a constexpr function before
+*         C++23, so the ENTIRE HEADER fails to compile at C++17 and C++20 - the
+*         two dialects the variant visitor exists for - with nothing
+*         instantiated.
 *
 *     B.  internal::visitor_of_base's recursive case writes
 *         `using visitor_of_base<R, Tail...>::visit;`, but the terminal
-*         visitor_of_base<R> declares no visit() at all, so the using-declaration
-*         names nothing.  concrete_visitor is a hard error for ANY element count.
-*         The chain also declared its own visit() overloads and never inherited
-*         visitor_of_impl, leaving D_VISITABLE's cast with no subobject to find.
+*         visitor_of_base<R> declares no visit() at all, so the
+*         using-declaration names nothing.  concrete_visitor is a hard error for
+*         ANY element count. The chain also declared its own visit() overloads
+*         and never inherited visitor_of_impl, leaving D_VISITABLE's cast with
+*         no subobject to find.
 *
 *     C.  acyclic_visitable's second template parameter,
-*         `_ReturnType _DefaultReturn = _ReturnType()`, is a NON-TYPE parameter of
-*         type _ReturnType.  void is not a permitted type for one, so
+*         `_ReturnType _DefaultReturn = _ReturnType()`, is a NON-TYPE parameter
+*         of type _ReturnType.  void is not a permitted type for one, so
 *         acyclic_visitable<void> - both the default AND the spelling the
 *         header's own usage example gives - is ill-formed.  The parameter was
 *         never referenced.
@@ -77,17 +80,17 @@
 #define DJINTERP_VISITOR_TESTS_ 1
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "../../../../../inc/djinterp/cpp/paradigm/visitor/visitor.hpp"
+#include "../../../../../inc/djinterp/cpp/paradigm/visitor/visitor.hpp"  // the header under test
 
 #if D_VISITOR_HAS_VARIANT
     // std
-    #include <variant>
+    #include <variant>  // std::variant, std::visit
 #endif
 
 #ifdef DTEST_SPEC_MODE
-    #include "djinterp/modules/test/cpp/test_defaults.hpp"
+    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 
@@ -103,9 +106,9 @@ NS_TESTING
 ///                        SHARED FIXTURES                                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
-//   Fixtures used by more than one section live here.  Section-local ones stay in
-// anonymous namespaces in the section that owns them, so a fixture's blast radius
-// is visible from where it is declared.
+//   Fixtures used by more than one section live here.  Section-local ones stay
+// in anonymous namespaces in the section that owns them, so a fixture's blast
+// radius is visible from where it is declared.
 
 // ---------------------------------------------------------------------------
 // II. classic visitor - a CLOSED shape hierarchy over a std::string sink
@@ -127,8 +130,9 @@ public:
 };
 
 // classic_circle / classic_rect / classic_tri
-//   fixture: the closed element set.  D_VISITABLE injects accept(); each element
-// dispatches to the visitor's visit() overload for its own concrete type.
+//   fixture: the closed element set.  D_VISITABLE injects accept(); each
+// element dispatches to the visitor's visit() overload for its own concrete
+// type.
 class classic_circle : public classic_shape
 {
 public:
@@ -163,8 +167,8 @@ public:
 };
 
 // shape_namer
-//   fixture: a TOTAL visitor - it handles every element in the closed set, which
-// is what concrete_visitor's pure-virtual visit()s require of it.
+//   fixture: a TOTAL visitor - it handles every element in the closed set,
+// which is what concrete_visitor's pure-virtual visit()s require of it.
 class shape_namer : public concrete_visitor<std::string,
                                             classic_circle,
                                             classic_rect,
@@ -239,10 +243,10 @@ public:
 };
 
 // circle_only_visitor
-//   fixture: a PARTIAL visitor - a well-formed visitor over a SMALLER closed set
-// {classic_circle}.  Handing it an element outside that set violates the classic
-// form's closed-set contract, and the suite requires that to be reported rather
-// than silently absorbed.
+//   fixture: a PARTIAL visitor - a well-formed visitor over a SMALLER closed
+// set {classic_circle}.  Handing it an element outside that set violates the
+// classic form's closed-set contract, and the suite requires that to be
+// reported rather than silently absorbed.
 class circle_only_visitor : public concrete_visitor<std::string, classic_circle>
 {
 public:
@@ -262,8 +266,8 @@ class dot;
 
 // dot_base
 //   fixture: element root with the DEFAULT return type, i.e. void.  void is the
-// return type most visitors actually use, and it is the one most likely to break
-// a return-type-generic implementation, so it gets its own hierarchy.
+// return type most visitors actually use, and it is the one most likely to
+// break a return-type-generic implementation, so it gets its own hierarchy.
 class dot_base : public DVisitableBase<>
 {
 public:
@@ -313,8 +317,8 @@ class acyclic_tri;
 
 // acyclic_circle / acyclic_rect / acyclic_tri
 //   fixture: three independent elements.  They share no element root beyond
-// acyclic_visitable<> and, crucially, the VISITOR base knows nothing about them -
-// that is the acyclicity.  acyclic_tri exists to be the element the partial
+// acyclic_visitable<> and, crucially, the VISITOR base knows nothing about them
+// - that is the acyclicity.  acyclic_tri exists to be the element the partial
 // visitor below does not handle.
 class acyclic_circle : public DAcyclicVisitable<>
 {
@@ -355,8 +359,8 @@ public:
 // round_visitor
 //   fixture: handles circle and rect, and knows NOTHING of triangle.  Under the
 // acyclic form this is legitimate, not an error - which is exactly the contract
-// the suite has to pin, since under the classic form the same shape of visitor is
-// a bug.
+// the suite has to pin, since under the classic form the same shape of visitor
+// is a bug.
 class round_visitor : public acyclic_visitor,
                       public DVisitorOf<acyclic_circle>,
                       public DVisitorOf<acyclic_rect>
@@ -395,7 +399,8 @@ class blind_visitor : public acyclic_visitor
 
 // scored_node
 //   fixture: a non-void acyclic element.  The no-match path has to produce a
-// VALUE here, not just do nothing, so it exercises a different line of the macro.
+// VALUE here, not just do nothing, so it exercises a different line of the
+// macro.
 class scored_node;
 
 class scored_node : public DAcyclicVisitable<int>
@@ -460,8 +465,8 @@ public:
 // tag_visitor
 //   fixture: distinguishes every path through static_visitor::apply.  The four
 // overloads return four DIFFERENT strings on purpose: a visitor whose overloads
-// returned the same thing would pass a dispatch test even if apply() selected the
-// wrong one every time.
+// returned the same thing would pass a dispatch test even if apply() selected
+// the wrong one every time.
 class tag_visitor : public DStaticVisitor<tag_visitor>
 {
 public:
@@ -495,7 +500,8 @@ public:
 };
 
 // const_tag_visitor
-//   fixture: only const-callable.  Selects static_visitor::apply's third overload
+//   fixture: only const-callable.  Selects static_visitor::apply's third
+// overload
 // - the one taking `this` by const - and nothing else can.
 class const_tag_visitor : public DStaticVisitor<const_tag_visitor>
 {
@@ -548,8 +554,8 @@ public:
 using cell = std::variant<int, double, std::string>;
 
 // number
-//   fixture: a two-alternative variant, used for multi-variant dispatch where the
-// suite needs a small, fully enumerable cross product.
+//   fixture: a two-alternative variant, used for multi-variant dispatch where
+// the suite needs a small, fully enumerable cross product.
 using number = std::variant<int, double>;
 
 #endif  // D_VISITOR_HAS_VARIANT
@@ -668,7 +674,8 @@ inline
     dt::module_spec spec;
 
     spec.name       = "visitor";
-    spec.descriptor = "visitor pattern: classic, acyclic, static and variant dispatch";
+    spec.descriptor =
+        "visitor pattern: classic, acyclic, static and variant dispatch";
 
     // - I. configuration & feature gates -----------------------------------
     {
@@ -710,7 +717,8 @@ inline
         dt::block_spec block;
 
         block.name       = "classic";
-        block.descriptor = "Gamma-style double dispatch over a closed element set";
+        block.descriptor =
+            "Gamma-style double dispatch over a closed element set";
 
         block.tests.push_back({"visitor_base_return_type_typedef",
             "visitor_base<R>::return_type is R",
@@ -736,24 +744,28 @@ inline
         block.tests.push_back({"concrete_visitor_is_a_visitor_base",
             "and is usable as visitor_base<R>&",
             &tests_concrete_visitor_is_a_visitor_base});
-        block.tests.push_back({"concrete_visitor_inherits_every_per_type_interface",
-            "visitor_of_impl<R,X> is a base for EVERY X, not just the last",
-            &tests_concrete_visitor_inherits_every_per_type_interface});
-        block.tests.push_back({"concrete_visitor_is_abstract_until_all_visits_implemented",
-            "the closed set is enforced at compile time",
-            &tests_concrete_visitor_is_abstract_until_all_visits_implemented});
+        block.tests.push_back(
+            { "concrete_visitor_inherits_every_per_type_interface",
+              "visitor_of_impl<R,X> is a base for EVERY X, not just the last",
+              &tests_concrete_visitor_inherits_every_per_type_interface });
+        block.tests.push_back(
+            { "concrete_visitor_is_abstract_until_all_visits_implemented",
+              "the closed set is enforced at compile time",
+              &tests_concrete_visitor_is_abstract_until_all_visits_implemented });
         block.tests.push_back({"concrete_visitor_overload_set_is_unambiguous",
             "every visit() overload is visible in one scope",
             &tests_concrete_visitor_overload_set_is_unambiguous});
         block.tests.push_back({"concrete_visitor_return_type_typedef",
             "concrete_visitor<R,...>::return_type is R",
             &tests_concrete_visitor_return_type_typedef});
-        block.tests.push_back({"d_visitable_dispatches_to_the_matching_overload",
-            "accept() reaches the overload for the element's own type",
-            &tests_d_visitable_dispatches_to_the_matching_overload});
-        block.tests.push_back({"d_visitable_double_dispatch_through_element_base",
-            "dispatch is on the element's DYNAMIC type",
-            &tests_d_visitable_double_dispatch_through_element_base});
+        block.tests.push_back(
+            { "d_visitable_dispatches_to_the_matching_overload",
+              "accept() reaches the overload for the element's own type",
+              &tests_d_visitable_dispatches_to_the_matching_overload });
+        block.tests.push_back(
+            { "d_visitable_double_dispatch_through_element_base",
+              "dispatch is on the element's DYNAMIC type",
+              &tests_d_visitable_double_dispatch_through_element_base });
         block.tests.push_back({"d_visitable_dispatch_through_visitor_base",
             "and works with the visitor type-erased to visitor_base<R>&",
             &tests_d_visitable_dispatch_through_visitor_base});
@@ -801,24 +813,28 @@ inline
         block.tests.push_back({"acyclic_visitable_is_abstract",
             "accept() is pure virtual",
             &tests_acyclic_visitable_is_abstract});
-        block.tests.push_back({"d_acyclic_visitable_dispatches_to_the_matching_interface",
-            "accept() finds visitor_of<ThisType> on the visitor",
-            &tests_d_acyclic_visitable_dispatches_to_the_matching_interface});
+        block.tests.push_back(
+            { "d_acyclic_visitable_dispatches_to_the_matching_interface",
+              "accept() finds visitor_of<ThisType> on the visitor",
+              &tests_d_acyclic_visitable_dispatches_to_the_matching_interface });
         block.tests.push_back({"d_acyclic_visitable_ignores_unhandled",
             "an element the visitor does not handle is SILENTLY SKIPPED",
             &tests_d_acyclic_visitable_ignores_unhandled});
-        block.tests.push_back({"d_acyclic_visitable_ignores_everything_for_a_blind_visitor",
-            "a visitor handling nothing is legal and inert",
-            &tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor});
-        block.tests.push_back({"d_acyclic_visitable_returns_default_when_unhandled",
-            "the no-match path yields a value-initialized return",
-            &tests_d_acyclic_visitable_returns_default_when_unhandled});
+        block.tests.push_back(
+            { "d_acyclic_visitable_ignores_everything_for_a_blind_visitor",
+              "a visitor handling nothing is legal and inert",
+              &tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor });
+        block.tests.push_back(
+            { "d_acyclic_visitable_returns_default_when_unhandled",
+              "the no-match path yields a value-initialized return",
+              &tests_d_acyclic_visitable_returns_default_when_unhandled });
         block.tests.push_back({"d_acyclic_visitable_non_void_return",
             "and a handled element yields the visitor's value",
             &tests_d_acyclic_visitable_non_void_return});
-        block.tests.push_back({"acyclic_visitor_is_decoupled_from_the_element_set",
-            "the visitor root knows nothing of any element type",
-            &tests_acyclic_visitor_is_decoupled_from_the_element_set});
+        block.tests.push_back(
+            { "acyclic_visitor_is_decoupled_from_the_element_set",
+              "the visitor root knows nothing of any element type",
+              &tests_acyclic_visitor_is_decoupled_from_the_element_set });
         block.tests.push_back({"acyclic_visitor_accumulates_across_a_traversal",
             "a partial visitor accumulates only what it handles",
             &tests_acyclic_visitor_accumulates_across_a_traversal});
@@ -848,12 +864,14 @@ inline
         block.tests.push_back({"static_visitor_apply_dispatches_by_type",
             "apply() reaches the overload for the element's static type",
             &tests_static_visitor_apply_dispatches_by_type});
-        block.tests.push_back({"static_visitor_apply_selects_const_element_overload",
-            "a const element selects visit(const E&)",
-            &tests_static_visitor_apply_selects_const_element_overload});
-        block.tests.push_back({"static_visitor_apply_selects_const_visitor_overload",
-            "a const visitor selects visit(const E&) const",
-            &tests_static_visitor_apply_selects_const_visitor_overload});
+        block.tests.push_back(
+            { "static_visitor_apply_selects_const_element_overload",
+              "a const element selects visit(const E&)",
+              &tests_static_visitor_apply_selects_const_element_overload });
+        block.tests.push_back(
+            { "static_visitor_apply_selects_const_visitor_overload",
+              "a const visitor selects visit(const E&) const",
+              &tests_static_visitor_apply_selects_const_visitor_overload });
         block.tests.push_back({"static_visitor_return_type_follows_the_visitor",
             "the return type is the visitor's, not the base's",
             &tests_static_visitor_return_type_follows_the_visitor});
@@ -898,9 +916,10 @@ inline
         block.tests.push_back({"make_visitor_decays_its_arguments",
             "lvalues and rvalues produce the same overload-set type",
             &tests_make_visitor_decays_its_arguments});
-        block.tests.push_back({"variant_visit_dispatches_on_the_active_alternative",
-            "the alternative held, not the one declared first",
-            &tests_variant_visit_dispatches_on_the_active_alternative});
+        block.tests.push_back(
+            { "variant_visit_dispatches_on_the_active_alternative",
+              "the alternative held, not the one declared first",
+              &tests_variant_visit_dispatches_on_the_active_alternative });
         block.tests.push_back({"variant_visit_returns_the_visitors_value",
             "and the visitor's value is returned unchanged",
             &tests_variant_visit_returns_the_visitors_value});
@@ -913,12 +932,14 @@ inline
         block.tests.push_back({"variant_visit_with_index_supplies_the_index",
             "the visitor receives the active alternative's index",
             &tests_variant_visit_with_index_supplies_the_index});
-        block.tests.push_back({"variant_visit_with_index_is_a_compile_time_constant",
-            "as an integral_constant, usable in a constant expression",
-            &tests_variant_visit_with_index_is_a_compile_time_constant});
-        block.tests.push_back({"variant_visit_with_index_covers_every_alternative",
-            "every alternative reports its own index",
-            &tests_variant_visit_with_index_covers_every_alternative});
+        block.tests.push_back(
+            { "variant_visit_with_index_is_a_compile_time_constant",
+              "as an integral_constant, usable in a constant expression",
+              &tests_variant_visit_with_index_is_a_compile_time_constant });
+        block.tests.push_back(
+            { "variant_visit_with_index_covers_every_alternative",
+              "every alternative reports its own index",
+              &tests_variant_visit_with_index_covers_every_alternative });
 
         spec.blocks.push_back(block);
     }
@@ -945,9 +966,10 @@ inline
         block.tests.push_back({"concept_acyclic_visitor_for",
             "acyclic_visitor_for admits a proper acyclic visitor",
             &tests_concept_acyclic_visitor_for});
-        block.tests.push_back({"concept_acyclic_visitor_for_rejects_plain_visitor",
-            "and requires BOTH the root and every visitor_of<E>",
-            &tests_concept_acyclic_visitor_for_rejects_plain_visitor});
+        block.tests.push_back(
+            { "concept_acyclic_visitor_for_rejects_plain_visitor",
+              "and requires BOTH the root and every visitor_of<E>",
+              &tests_concept_acyclic_visitor_for_rejects_plain_visitor });
         block.tests.push_back({"constrained_accept_dispatches",
             "constrained_accept calls visit() and returns its value",
             &tests_constrained_accept_dispatches});

@@ -16,12 +16,11 @@
 *******************************************************************************/
 
 // std
-#include <set>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <set>     // std::set
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -138,8 +137,8 @@ tests_has_value_type
 */
 bool tests_has_value_type()
 {
-    static_assert( di::has_value_type<probe_value>::value,       "value_type present");
-    static_assert(!di::has_value_type<probe_none>::value,        "value_type absent");
+    static_assert(di::has_value_type<probe_value>::value, "value_type present");
+    static_assert(!di::has_value_type<probe_none>::value, "value_type absent");
 
     bool ok = true;
 
@@ -160,8 +159,8 @@ tests_has_size_method
 */
 bool tests_has_size_method()
 {
-    static_assert( di::has_size_method<probe_sized>::value,      "size() present");
-    static_assert(!di::has_size_method<probe_none>::value,       "size() absent");
+    static_assert(di::has_size_method<probe_sized>::value, "size() present");
+    static_assert(!di::has_size_method<probe_none>::value, "size() absent");
 
     bool ok = true;
 
@@ -182,8 +181,9 @@ tests_has_begin_end
 */
 bool tests_has_begin_end()
 {
-    static_assert( di::has_begin_end<probe_iterable>::value,     "begin/end present");
-    static_assert(!di::has_begin_end<probe_sized>::value,        "begin/end absent");
+    static_assert(di::has_begin_end<probe_iterable>::value,
+                  "begin/end present");
+    static_assert(!di::has_begin_end<probe_sized>::value, "begin/end absent");
 
     bool ok = true;
 
@@ -204,8 +204,9 @@ tests_has_push_back
 */
 bool tests_has_push_back()
 {
-    static_assert( di::has_push_back<probe_pushable>::value,     "push_back present");
-    static_assert(!di::has_push_back<probe_value>::value,        "push_back absent");
+    static_assert(di::has_push_back<probe_pushable>::value,
+                  "push_back present");
+    static_assert(!di::has_push_back<probe_value>::value, "push_back absent");
 
     bool ok = true;
 
@@ -226,8 +227,8 @@ tests_has_insert
 */
 bool tests_has_insert()
 {
-    static_assert( di::has_insert<probe_insertable>::value,      "insert present");
-    static_assert(!di::has_insert<probe_value>::value,          "insert absent");
+    static_assert(di::has_insert<probe_insertable>::value, "insert present");
+    static_assert(!di::has_insert<probe_value>::value, "insert absent");
 
     bool ok = true;
 
@@ -248,8 +249,10 @@ tests_has_subscript_operator
 */
 bool tests_has_subscript_operator()
 {
-    static_assert( di::has_subscript_operator<probe_indexable>::value, "subscript present");
-    static_assert(!di::has_subscript_operator<probe_none>::value,      "subscript absent");
+    static_assert(di::has_subscript_operator<probe_indexable>::value,
+                  "subscript present");
+    static_assert(!di::has_subscript_operator<probe_none>::value,
+                  "subscript absent");
 
     bool ok = true;
 
@@ -306,15 +309,18 @@ bool tests_is_invocable_mapping()
 {
     static_assert( di::is_invocable_mapping<int_to_long, int, long>::value,
                   "int& -> long, convertible to long");
-    static_assert(!di::is_invocable_mapping<int_to_long, std::string, long>::value,
-                  "not callable with string&");
+    static_assert(
+        !di::is_invocable_mapping<int_to_long, std::string, long>::value,
+        "not callable with string&");
 
     bool ok = true;
 
     ok = ok && ( di::is_invocable_mapping<int_to_long, int, long>::value);
     ok = ok && ( di::is_invocable_mapping<int_to_long, int, double>::value);
-    ok = ok && (!di::is_invocable_mapping<int_to_long, std::string, long>::value);
-    ok = ok && (!di::is_invocable_mapping<int_to_long, int, std::string>::value);
+    ok = ok &&
+         (!di::is_invocable_mapping<int_to_long, std::string, long>::value);
+    ok =
+        ok && (!di::is_invocable_mapping<int_to_long, int, std::string>::value);
 
     return ok;
 }
@@ -348,8 +354,10 @@ bool tests_are_value_type_compatible()
     ok = ok && (!are_value_type_compatible<int, int>::value);
 
     // _v mirrors ::value
-    ok = ok && (are_value_type_compatible_v<std::vector<int>, std::vector<long>> ==
-                are_value_type_compatible<std::vector<int>, std::vector<long>>::value);
+    ok =
+        ok &&
+        (are_value_type_compatible_v<std::vector<int>, std::vector<long>> ==
+         are_value_type_compatible<std::vector<int>, std::vector<long>>::value);
     ok = ok && (are_value_type_compatible_v<int, int> == false);
 
     return ok;
@@ -450,7 +458,7 @@ bool tests_adaptation_class()
     ok = ok && ( vv::adaptee_indexable);
     ok = ok && ( vv::target_indexable);
     ok = ok && ( vv::adaptee_has_push_back);
-    ok = ok && (!vv::adaptee_has_insert);        // vector has no single-arg insert
+    ok = ok && (!vv::adaptee_has_insert); // vector has no single-arg insert
     ok = ok && ( vv::is_directly_adaptable);
 
     // set<int> / set<int>

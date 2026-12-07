@@ -8,18 +8,20 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_customization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_customization.cpp
 //   The customization points (section 6) and the concrete bus (section 7).
 //
-//   The three hooks are public, non-virtual members that a derived broker HIDES;
-// the base reaches them through its CRTP cast, so a derived definition wins
-// without any virtual dispatch. Each hook gets its own derived fixture below:
+//   The three hooks are public, non-virtual members that a derived broker
+// HIDES; the base reaches them through its CRTP cast, so a derived definition
+// wins without any virtual dispatch. Each hook gets its own derived fixture
+// below:
 //     - should_publish : a cheap veto consulted before any delivery. Vetoing
 //                        yields DPubSubStatusRejected and touches no handler.
 //     - do_deliver     : reshapes delivery of one message to one handler.
-//     - do_publish     : replaces routing wholesale, so the registry need not be
+//     - do_publish     : replaces routing wholesale, so the registry need not
+//       be
 //                        consulted at all.
 //
 //   The bus tests cover the handler-type parameter: the std::function default,
@@ -32,13 +34,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <functional>   // std::function
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -58,12 +59,12 @@ namespace
         return;
     }
 
-    using fn_ptr_bus = DBus<std::string, int, void(*)(const std::string&, const int&)>;
-
+    using fn_ptr_bus =
+        DBus<std::string, int, void (*)(const std::string&, const int&)>;
 
     // ---- custom functor handler ----------------------------------------
-    // accumulate: a plain functor (not a std::function) used as the handler type
-    // itself, proving the handler parameter accepts any invocable.
+    // accumulate: a plain functor (not a std::function) used as the handler
+    // type itself, proving the handler parameter accepts any invocable.
     struct accumulate
     {
         int* total;
@@ -169,7 +170,7 @@ namespace
         {
             ++published;
 
-            return DPubSubStatusTopicNotFound;   // a code the default never emits
+            return DPubSubStatusTopicNotFound; // a code the default never emits
         }
     };
 }
@@ -198,7 +199,8 @@ bool tests_bus_default_hooks()
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (st != DPubSubStatusRejected);            // nothing vetoed
     ok = ok && (log.size() == 1);
-    ok = ok && (log[0].topic == "t" && log[0].payload == 11);   // delivered verbatim
+    ok = ok &&
+         (log[0].topic == "t" && log[0].payload == 11); // delivered verbatim
 
     return ok;
 }
@@ -218,13 +220,17 @@ bool tests_bus_typedefs()
                   "topic_type");
     static_assert(std::is_same<string_bus::payload_type, int>::value,
                   "payload_type");
-    static_assert(std::is_same<string_bus::handler_type,
-                               std::function<void(const std::string&, const int&)> >::value,
-                  "handler defaults to std::function");
-    static_assert(std::is_same<string_bus::token_type, DSubscriptionToken>::value,
-                  "token_type");
-    static_assert(std::is_same<string_bus::subscription_type, DSubscription>::value,
-                  "subscription_type");
+    static_assert(
+        std::is_same<
+            string_bus::handler_type,
+            std::function<void(const std::string&, const int&)>>::value,
+        "handler defaults to std::function");
+    static_assert(
+        std::is_same<string_bus::token_type, DSubscriptionToken>::value,
+        "token_type");
+    static_assert(
+        std::is_same<string_bus::subscription_type, DSubscription>::value,
+        "subscription_type");
     static_assert(std::is_same<string_bus::message_type,
                                DPubsubMessage<std::string, int> >::value,
                   "message_type");
@@ -338,7 +344,7 @@ bool tests_hook_should_publish_veto()
 
     ok = ok && (allowed == DPubSubStatusOk);
     ok = ok && (vetoed == DPubSubStatusRejected);
-    ok = ok && (log.size() == 1 && log[0].payload == 5);   // only the allowed one
+    ok = ok && (log.size() == 1 && log[0].payload == 5); // only the allowed one
 
     return ok;
 }
@@ -401,8 +407,9 @@ bool tests_hook_do_deliver_override()
 
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (first.size() == 1 && first[0].payload == 10);    // doubled
-    ok = ok && (second.size() == 1 && second[0].payload == 10);  // every subscriber
-    ok = ok && (first[0].topic == "t");                          // topic passes through
+    ok = ok &&
+         (second.size() == 1 && second[0].payload == 10); // every subscriber
+    ok = ok && (first[0].topic == "t"); // topic passes through
 
     return ok;
 }
@@ -412,8 +419,8 @@ tests_hook_do_publish_override
   Verifies a do_publish override replaces routing wholesale.
   Tests the following:
   - publish reaches the override (its counter advances)
-  - the override's own status code is returned, including one the default routing
-    never emits
+  - the override's own status code is returned, including one the default
+    routing never emits
   - no subscriber is invoked, since the registry is never consulted
   - the message and call-operator overloads route through the same override
 */
@@ -429,8 +436,9 @@ bool tests_hook_do_publish_override()
     bool ok = true;
 
     ok = ok && (cb.published == 1);
-    ok = ok && (st == DPubSubStatusTopicNotFound);   // the default never returns this
-    ok = ok && (log.empty());                        // delivery bypassed entirely
+    ok = ok &&
+         (st == DPubSubStatusTopicNotFound); // the default never returns this
+    ok = ok && (log.empty());                // delivery bypassed entirely
 
     // the other publication faces funnel through do_publish too
     cb.publish(DPubsubMessage<std::string, int>("t", 1));
@@ -438,7 +446,7 @@ bool tests_hook_do_publish_override()
 
     ok = ok && (cb.published == 3);
     ok = ok && (log.empty());
-    ok = ok && (cb.subscriber_count("t") == 1);      // the registration still exists
+    ok = ok && (cb.subscriber_count("t") == 1); // the registration still exists
 
     return ok;
 }

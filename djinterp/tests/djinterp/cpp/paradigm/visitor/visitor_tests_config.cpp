@@ -7,16 +7,17 @@
 * language feature is available, and the sections below them are compiled or not
 * on that basis.  A gate that lies does not fail loudly - it silently compiles
 * out a whole dispatch strategy, or admits one the compiler cannot support.  So
-* each gate is checked against the dialect DIRECTLY, from the compiler, rather than
-* against the D_ENV_* macros it is defined in terms of, which would only prove the
-* header agrees with itself.
+* each gate is checked against the dialect DIRECTLY, from the compiler, rather
+* than against the D_ENV_* macros it is defined in terms of, which would only
+* prove the header agrees with itself.
 *
 *   D_VISITOR_DEFAULT_RETURN_TYPE is checked the same way: not merely that the
-* macro is void, but that every default-parameterized root in the header actually
-* PICKS IT UP.  void is the return type most visitors use and the one most likely
-* to break a return-type-generic implementation - acyclic_visitable's ill-formed
-* non-type parameter (bug C) was precisely a void-only failure, and it lived in a
-* default argument, where nobody would look.
+* macro is void, but that every default-parameterized root in the header
+* actually PICKS IT UP.  void is the return type most visitors use and the one
+* most likely to break a return-type-generic implementation -
+* acyclic_visitable's ill-formed non-type parameter (bug C) was precisely a
+* void-only failure, and it lived in a default argument, where nobody would
+* look.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
@@ -26,10 +27,9 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "visitor_tests.hpp"
+#include "visitor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -80,8 +80,8 @@ namespace
 /*
 tests_feature_gate_variadic_templates
   Verifies D_VISITOR_HAS_VARIADIC_TEMPLATES tracks C++11.  This gate is the one
-  that matters most: it guards concrete_visitor, the whole acyclic section and the
-  whole static section.  If it were wrong low, three of the four dispatch
+  that matters most: it guards concrete_visitor, the whole acyclic section and
+  the whole static section.  If it were wrong low, three of the four dispatch
   strategies would simply vanish.
   Tests the following:
   - the gate is 1 exactly when the dialect is C++11 or higher
@@ -102,8 +102,8 @@ bool tests_feature_gate_variadic_templates()
 /*
 tests_feature_gate_variant
   Verifies D_VISITOR_HAS_VARIANT tracks C++17.  This gate guards the entire
-  variant section AND the <variant>/<tuple> includes, so it has to agree with the
-  dialect in both directions.
+  variant section AND the <variant>/<tuple> includes, so it has to agree with
+  the dialect in both directions.
   Tests the following:
   - the gate is 1 exactly when the dialect is C++17 or higher
 */
@@ -138,11 +138,11 @@ bool tests_feature_gate_concepts()
 /*
 tests_feature_gate_fold_expressions
   Verifies D_VISITOR_HAS_FOLD_EXPRESSIONS tracks C++17.  overloaded's
-  `using _Fns::operator()...;` is a pack-expanded using-declaration rather than a
-  fold, and visitor_for's `(... && ...)` is a fold but sits behind the CONCEPTS
-  gate - so this gate currently guards nothing.  It is still part of the module's
-  advertised interface, and a consumer may branch on it, so it must not lie.
-  Tests the following:
+  `using _Fns::operator()...;` is a pack-expanded using-declaration rather than
+  a fold, and visitor_for's `(... && ...)` is a fold but sits behind the
+  CONCEPTS gate - so this gate currently guards nothing.  It is still part of
+  the module's advertised interface, and a consumer may branch on it, so it must
+  not lie. Tests the following:
   - the gate is 1 exactly when the dialect is C++17 or higher
 */
 bool tests_feature_gate_fold_expressions()
@@ -177,8 +177,9 @@ bool tests_feature_gate_deduction_guides()
 
 /*
 tests_feature_gates_agree_with_each_other
-  Verifies the three C++17 gates cannot disagree.  They are defined from the same
-  predicate, so a divergence would mean one of them had been edited independently
+  Verifies the three C++17 gates cannot disagree.  They are defined from the
+  same predicate, so a divergence would mean one of them had been edited
+  independently
   - which is exactly how a gate drifts from the feature it names.
   Tests the following:
   - VARIANT, FOLD_EXPRESSIONS and DEDUCTION_GUIDES are all equal
@@ -212,9 +213,9 @@ tests_default_return_type_is_void
   Verifies the module's default return type is void.
   Tests the following:
   - D_VISITOR_DEFAULT_RETURN_TYPE is void
-  - it is defined (an undefined macro here would be a hard error at every default
-    argument, but a WRONGLY defined one would silently change every root's
-    signature, so it is worth naming explicitly)
+  - it is defined (an undefined macro here would be a hard error at every
+    default argument, but a WRONGLY defined one would silently change every
+    root's signature, so it is worth naming explicitly)
 */
 bool tests_default_return_type_is_void()
 {
@@ -230,11 +231,11 @@ bool tests_default_return_type_is_void()
 
 /*
 tests_default_return_type_propagates_to_every_root
-  Verifies every default-parameterized root actually PICKS UP the default - which
-  is a different claim from the macro being void, and the one that matters.  Each
-  root spells the default independently, so one of them can drift (or, as with
-  acyclic_visitable's non-type parameter, be ill-formed for exactly this value)
-  without any of the others noticing.
+  Verifies every default-parameterized root actually PICKS UP the default -
+  which is a different claim from the macro being void, and the one that
+  matters.  Each root spells the default independently, so one of them can drift
+  (or, as with acyclic_visitable's non-type parameter, be ill-formed for exactly
+  this value) without any of the others noticing.
   Tests the following:
   - visitor_base<>, visitable_base<>, visitor_of<E> and acyclic_visitable<> all
     report void as their return_type
@@ -256,8 +257,8 @@ bool tests_default_return_type_propagates_to_every_root()
                   "acyclic_visitable<> defaults to void");
 
     // ...and the defaulted spelling names the same TYPE as the explicit one.
-    // acyclic_visitable is the one that matters here: its default argument used to
-    // be ill-formed for precisely this return type.
+    // acyclic_visitable is the one that matters here: its default argument used
+    // to be ill-formed for precisely this return type.
     static_assert(std::is_same<DVisitorBase<>, DVisitorBase<void> >::value,
                   "visitor_base<> IS visitor_base<void>");
     static_assert(std::is_same<DVisitableBase<>, DVisitableBase<void> >::value,

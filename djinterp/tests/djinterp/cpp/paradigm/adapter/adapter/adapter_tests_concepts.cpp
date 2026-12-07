@@ -17,11 +17,10 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -95,7 +94,8 @@ bool tests_adapter_for()
 
     ok = ok && ( adapter_for<oa>);
     ok = ok && (!adapter_for<int>);
-    ok = ok && (!adapter_for<legacy_seq>);   // has num_elements(), not size()/adaptee()
+    ok = ok &&
+         (!adapter_for<legacy_seq>); // has num_elements(), not size()/adaptee()
 
     return ok;
 #else
@@ -134,7 +134,7 @@ bool tests_function_adaptable()
 /*
 tests_constrained_adapt
   Verifies the constrained_adapt factory (a requires-guarded object adapter).
-  Tests the following (runtime path only when D_ADAPTER_BYREF_FIXED — BUG 1):
+  Tests the following (runtime path only when D_ADAPTER_BYREF_FIXED - BUG 1):
   - the produced adapter delegates size()/get() correctly
   (Its adaptable_to constraint is exercised compile-time by tests_adaptable_to.)
 */

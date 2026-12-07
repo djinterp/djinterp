@@ -16,17 +16,17 @@
 * scenario as the classic section's tests_d_visitable_unhandled_element_throws -
 * a visitor that covers only part of the element set, handed an element outside
 * it - and requires the OPPOSITE outcome: silently skipped, default returned.
-* The two tests are the contracts, stated from both sides.  A header that swapped
-* them, or that made both throw, or both absorb, would still pass every "does
-* dispatch work" test in either section, which is exactly why neither section's
-* dispatch tests are sufficient on their own.
+* The two tests are the contracts, stated from both sides.  A header that
+* swapped them, or that made both throw, or both absorb, would still pass every
+* "does dispatch work" test in either section, which is exactly why neither
+* section's dispatch tests are sufficient on their own.
 *
 *   acyclic_visitable<> is also where bug C lived: the class carried a second
 * template parameter, `_ReturnType _DefaultReturn = _ReturnType()`, which is a
 * NON-TYPE parameter of type _ReturnType.  void is not a permitted type for one,
 * so the default spelling - and the one the header's own usage example gives -
-* was ill-formed.  Every fixture in this section uses acyclic_visitable<>, so the
-* section as a whole would not compile against the shipped header.
+* was ill-formed.  Every fixture in this section uses acyclic_visitable<>, so
+* the section as a whole would not compile against the shipped header.
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_acyclic.cpp
@@ -36,10 +36,9 @@
 *******************************************************************************/
 
 // std
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::is_same, std::is_abstract, std::is_base_of
 // djinterp
-#include "visitor_tests.hpp"
+#include "visitor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -49,11 +48,11 @@ NS_TESTING
 namespace
 {
     // late_element
-    //   fixture: an element type introduced AFTER round_visitor was written - it
-    // appears nowhere in that visitor's declaration, and the visitor was compiled
-    // without knowing it exists.  Under the classic form this could not be
-    // written at all without editing the visitor's element list; that it can be
-    // written here at all is the acyclicity.
+    //   fixture: an element type introduced AFTER round_visitor was written -
+    // it appears nowhere in that visitor's declaration, and the visitor was
+    // compiled without knowing it exists.  Under the classic form this could
+    // not be written at all without editing the visitor's element list; that it
+    // can be written here at all is the acyclicity.
     class late_element : public DAcyclicVisitable<>
     {
     public:
@@ -92,8 +91,8 @@ namespace
 
 /*
 tests_acyclic_visitor_is_polymorphic
-  Verifies the type-erased visitor root has a vtable.  Everything in this section
-  rests on it: D_ACYCLIC_VISITABLE dispatches by dynamic_cast from an
+  Verifies the type-erased visitor root has a vtable.  Everything in this
+  section rests on it: D_ACYCLIC_VISITABLE dispatches by dynamic_cast from an
   acyclic_visitor&, and dynamic_cast requires a polymorphic source.  A root
   without a virtual destructor would make the strategy impossible AND leak on
   every delete-through-base.
@@ -119,8 +118,8 @@ bool tests_acyclic_visitor_is_polymorphic()
 
 /*
 tests_visitor_of_is_abstract
-  Verifies the per-type acyclic interface's visit() is pure virtual, so a visitor
-  claiming to handle an element must actually implement it.
+  Verifies the per-type acyclic interface's visit() is pure virtual, so a
+  visitor claiming to handle an element must actually implement it.
   Tests the following:
   - visitor_of<E> and visitor_of<E, R> are abstract
   - they are polymorphic, which the dynamic_cast's target must be
@@ -136,10 +135,10 @@ bool tests_visitor_of_is_abstract()
     static_assert(std::is_polymorphic<DVisitorOf<acyclic_circle> >::value,
                   "and the dynamic_cast target must be polymorphic");
 
-    static_assert(!std::is_base_of<acyclic_visitor,
-                                   DVisitorOf<acyclic_circle> >::value,
-                  "the per-type interface is INDEPENDENT of the root - a visitor "
-                  "mixes in whichever subset it wants");
+    static_assert(
+        !std::is_base_of<acyclic_visitor, DVisitorOf<acyclic_circle>>::value,
+        "the per-type interface is INDEPENDENT of the root - a visitor "
+        "mixes in whichever subset it wants");
 
     return true;
 }
@@ -149,9 +148,9 @@ tests_visitor_of_return_type_typedef
   Verifies the per-type interface advertises its return type.
   Tests the following:
   - visitor_of<E, R>::return_type is R
-  - a different R gives a DIFFERENT interface type, so return type is part of the
-    interface's identity - which is why D_ACYCLIC_VISITABLE must name it when it
-    casts
+  - a different R gives a DIFFERENT interface type, so return type is part of
+    the interface's identity - which is why D_ACYCLIC_VISITABLE must name it
+    when it casts
 */
 bool tests_visitor_of_return_type_typedef()
 {
@@ -194,18 +193,18 @@ bool tests_visitor_of_default_return_type_is_void()
 
 /*
 tests_acyclic_visitable_default_is_void
-  Verifies acyclic_visitable is USABLE in its default form.  This is the shape of
-  bug C: the class carried a second template parameter of the form
-  `_ReturnType _DefaultReturn = _ReturnType()`, which is a NON-TYPE parameter whose
-  type is _ReturnType - and void is not a permitted type for one.  So
-  acyclic_visitable<void>, both the default and the spelling the header's own usage
-  comment gives, was ill-formed.  The parameter was never referenced by anything.
-  Tests the following:
+  Verifies acyclic_visitable is USABLE in its default form.  This is the shape
+  of bug C: the class carried a second template parameter of the form
+  `_ReturnType _DefaultReturn = _ReturnType()`, which is a NON-TYPE parameter
+  whose type is _ReturnType - and void is not a permitted type for one.  So
+  acyclic_visitable<void>, both the default and the spelling the header's own
+  usage comment gives, was ill-formed.  The parameter was never referenced by
+  anything. Tests the following:
   - acyclic_visitable<> instantiates, and elements derive from it
   - acyclic_visitable<> and acyclic_visitable<void> are the SAME type, so the
     default argument is present and correct
-  - the class takes exactly one template argument now, so the explicit spelling a
-    caller would reach for is the one that works
+  - the class takes exactly one template argument now, so the explicit spelling
+    a caller would reach for is the one that works
 */
 bool tests_acyclic_visitable_default_is_void()
 {
@@ -233,7 +232,8 @@ tests_acyclic_visitable_return_type_typedef
   Verifies the element root advertises the return type accept() produces.
   Tests the following:
   - acyclic_visitable<R>::return_type is R, for void and for a value type
-  - it agrees with the visitor_of<E, R> the element's macro will dispatch through
+  - it agrees with the visitor_of<E, R> the element's macro will dispatch
+    through
 */
 bool tests_acyclic_visitable_return_type_typedef()
 {
@@ -242,17 +242,18 @@ bool tests_acyclic_visitable_return_type_typedef()
     static_assert(std::is_same<DAcyclicVisitable<int>::return_type, int>::value,
                   "and a value type is carried through");
 
-    static_assert(std::is_same<DAcyclicVisitable<int>::return_type,
-                               DVisitorOf<scored_node, int>::return_type>::value,
-                  "element and per-type interface agree on R");
+    static_assert(
+        std::is_same<DAcyclicVisitable<int>::return_type,
+                     DVisitorOf<scored_node, int>::return_type>::value,
+        "element and per-type interface agree on R");
 
     return true;
 }
 
 /*
 tests_acyclic_visitable_is_abstract
-  Verifies accept() is pure virtual, so an element cannot forget to implement it,
-  and that the macro really satisfies it.
+  Verifies accept() is pure virtual, so an element cannot forget to implement
+  it, and that the macro really satisfies it.
   Tests the following:
   - acyclic_visitable<R> is abstract
   - a concrete element expanding D_ACYCLIC_VISITABLE is not
@@ -264,9 +265,10 @@ bool tests_acyclic_visitable_is_abstract()
     static_assert(std::is_abstract<DAcyclicVisitable<int> >::value,
                   "for every return type");
 
-    static_assert(!std::is_abstract<acyclic_circle>::value,
-                  "D_ACYCLIC_VISITABLE satisfies it (the macro's `override` would "
-                  "have caught it otherwise)");
+    static_assert(
+        !std::is_abstract<acyclic_circle>::value,
+        "D_ACYCLIC_VISITABLE satisfies it (the macro's `override` would "
+        "have caught it otherwise)");
     static_assert(!std::is_abstract<scored_node>::value,
                   "including the non-void case");
 
@@ -301,7 +303,8 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
     ok = ok && (c.seen == 1);
     ok = ok && (r.seen == 1);
 
-    // and through the element root, whose static type carries no element identity
+    // and through the element root, whose static type carries no element
+    // identity
     DAcyclicVisitable<>* elem = &c;
 
     elem->accept(v);
@@ -316,21 +319,22 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 /*
 tests_d_acyclic_visitable_ignores_unhandled
   Verifies the OPEN-SET CONTRACT - the property that distinguishes this strategy
-  from the classic one.  round_visitor handles circles and rects and knows nothing
-  of triangles.  Handing it a triangle is NOT an error: the element is silently
-  skipped and accept() returns.
+  from the classic one.  round_visitor handles circles and rects and knows
+  nothing of triangles.  Handing it a triangle is NOT an error: the element is
+  silently skipped and accept() returns.
 
   This is the same scenario as the classic section's
-  tests_d_visitable_unhandled_element_throws, with the opposite required outcome.
-  Together the two tests are the two contracts.  Either one alone would be
-  satisfied by a header that had them backwards.
+  tests_d_visitable_unhandled_element_throws, with the opposite required
+  outcome. Together the two tests are the two contracts.  Either one alone would
+  be satisfied by a header that had them backwards.
   Tests the following:
   - accept() on an unhandled element does NOT throw
   - it leaves the element untouched - nothing ran
   - it leaves the VISITOR untouched, so no other overload fired by mistake (a
     dynamic_cast that matched the wrong interface would show up here and nowhere
     else)
-  - and the visitor still dispatches correctly afterwards for what it does handle
+  - and the visitor still dispatches correctly afterwards for what it does
+    handle
 */
 bool tests_d_acyclic_visitable_ignores_unhandled()
 {
@@ -366,10 +370,10 @@ bool tests_d_acyclic_visitable_ignores_unhandled()
 
 /*
 tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor
-  Verifies the degenerate case: a visitor that mixes in NO visitor_of<E> at all is
-  legal, constructible, and inert.  This is the far end of the open set, and it has
-  to work, because "the visitor handles a subset" includes the empty subset.
-  Tests the following:
+  Verifies the degenerate case: a visitor that mixes in NO visitor_of<E> at all
+  is legal, constructible, and inert.  This is the far end of the open set, and
+  it has to work, because "the visitor handles a subset" includes the empty
+  subset. Tests the following:
   - an acyclic_visitor with no interfaces at all constructs
   - every element accepts it without throwing
   - no element is touched
@@ -397,10 +401,10 @@ bool tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor()
 
 /*
 tests_d_acyclic_visitable_returns_default_when_unhandled
-  Verifies the no-match path produces a VALUE-INITIALIZED return, not garbage.  For
-  a void element "returns a default" is vacuous, so it is only observable on a
-  non-void one - and this is a different line of the macro from the dispatching
-  path, reached only when the dynamic_cast yields null.
+  Verifies the no-match path produces a VALUE-INITIALIZED return, not garbage.
+  For a void element "returns a default" is vacuous, so it is only observable on
+  a non-void one - and this is a different line of the macro from the
+  dispatching path, reached only when the dynamic_cast yields null.
   Tests the following:
   - a non-void element accepted by a visitor that does not handle it returns
     _ReturnType(), i.e. 0 for int
@@ -459,19 +463,20 @@ bool tests_d_acyclic_visitable_non_void_return()
 /*
 tests_acyclic_visitor_is_decoupled_from_the_element_set
   Verifies the acyclicity itself - the property the strategy is NAMED for.  The
-  visitor root names no element type, so a new element type (and a visitor for it)
-  can be introduced without touching, recompiling the declaration of, or even
-  knowing about, anything that already exists.
+  visitor root names no element type, so a new element type (and a visitor for
+  it) can be introduced without touching, recompiling the declaration of, or
+  even knowing about, anything that already exists.
 
   late_element and late_visitor stand in for that: they are declared in this
-  translation unit, long after round_visitor, and round_visitor's declaration has
-  no idea they exist.  Under the classic form this could not be expressed at all -
-  concrete_visitor's element list would have had to name them.
+  translation unit, long after round_visitor, and round_visitor's declaration
+  has no idea they exist.  Under the classic form this could not be expressed at
+  all - concrete_visitor's element list would have had to name them.
   Tests the following:
   - the visitor ROOT is not parameterized on any element type
-  - an existing visitor, which never heard of the new element, silently ignores it
-    rather than failing to compile
-  - a new visitor for the new element works, and ignores the OLD elements in turn
+  - an existing visitor, which never heard of the new element, silently ignores
+    it rather than failing to compile
+  - a new visitor for the new element works, and ignores the OLD elements in
+    turn
   - so the coupling really does run in neither direction
 */
 bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
@@ -486,7 +491,8 @@ bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
 
     bool ok = true;
 
-    // an OLD visitor, compiled without knowledge of late_element, simply skips it
+    // an OLD visitor, compiled without knowledge of late_element, simply skips
+    // it
     round_visitor old_visitor;
 
     late.accept(old_visitor);
@@ -522,13 +528,14 @@ bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
 tests_acyclic_visitor_accumulates_across_a_traversal
   Verifies a stateful acyclic visitor accumulates over a heterogeneous sequence,
   counting ONLY what it handles.  This is the open set exercised end to end: the
-  sequence contains elements the visitor knows and elements it does not, and both
-  outcomes have to be right at once.
+  sequence contains elements the visitor knows and elements it does not, and
+  both outcomes have to be right at once.
   Tests the following:
   - the visitor tallies each handled element type independently and correctly
   - the unhandled elements contribute nothing to any tally
-  - the handled tallies sum to the number of handled elements, not to the length of
-    the traversal - so the skipped ones were skipped, not miscounted as something
+  - the handled tallies sum to the number of handled elements, not to the length
+    of the traversal - so the skipped ones were skipped, not miscounted as
+    something
 */
 bool tests_acyclic_visitor_accumulates_across_a_traversal()
 {
@@ -562,7 +569,8 @@ bool tests_acyclic_visitor_accumulates_across_a_traversal()
     ok = ok && (t1.seen == 0);
     ok = ok && (t2.seen == 0);
 
-    // and the tallies sum to the HANDLED count (3), not the traversal length (5)
+    // and the tallies sum to the HANDLED count (3), not the traversal length
+    // (5)
     ok = ok && ((v.circles + v.rects) == 3);
 
     return ok;

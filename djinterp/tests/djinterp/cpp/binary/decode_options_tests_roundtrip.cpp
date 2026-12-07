@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 // djinterp
@@ -31,7 +31,8 @@ bool rt_e(
 }
 
 // rt_len
-//   helper: a count survives a length round trip under policy `_L` / order `_E`.
+//   helper: a count survives a length round trip under policy `_L` / order
+// `_E`.
 template<DSerialLength _L,
          DSerialEndian  _E>
 static
@@ -45,7 +46,7 @@ bool rt_len(
     DByteReader   _r(_o);
     re_std::uint64_t _got = 0;
 
-    return ( djinterp::internal::get_length<_L, _E>(_r, _got) && ( _got == _c ) );
+    return (djinterp::internal::get_length<_L, _E>(_r, _got) && (_got == _c));
 }
 
 /*
@@ -64,7 +65,8 @@ bool tests_decode_options_roundtrip_scalars()
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::uint8_t>(0xFF));
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::uint16_t>(0x1234));
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::uint32_t>(0xDEADBEEFu));
-    D_DO_CHECK(rt_e<DSerialEndian::big, re_std::uint64_t>(0xFFFFFFFFFFFFFFFFull));
+    D_DO_CHECK(
+        rt_e<DSerialEndian::big, re_std::uint64_t>(0xFFFFFFFFFFFFFFFFull));
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::int16_t>(-2));
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::int32_t>(-2147483647 - 1));
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::int64_t>(-1));
@@ -77,8 +79,8 @@ bool tests_decode_options_roundtrip_scalars()
 
     // member leaf: compare payload
     {
-        DDecodeResult<DDoLeaf> _r =
-            decode_leaf<DSerialEndian::big, DDoLeaf>(encode_leaf<DSerialEndian::big>(DDoLeaf(0xDEADBEEFu)));
+        DDecodeResult<DDoLeaf> _r = decode_leaf<DSerialEndian::big, DDoLeaf>(
+            encode_leaf<DSerialEndian::big>(DDoLeaf(0xDEADBEEFu)));
         D_DO_CHECK(_r.ok);
         D_DO_CHECK(_r.value.payload == 0xDEADBEEFu);
     }
@@ -104,7 +106,8 @@ bool tests_decode_options_roundtrip_both_orders()
 
     // signed boundaries
     D_DO_CHECK(rt_e<DSerialEndian::big, re_std::int64_t>(0x7FFFFFFFFFFFFFFFll));
-    D_DO_CHECK(rt_e<DSerialEndian::little, re_std::int64_t>(0x7FFFFFFFFFFFFFFFll));
+    D_DO_CHECK(
+        rt_e<DSerialEndian::little, re_std::int64_t>(0x7FFFFFFFFFFFFFFFll));
     D_DO_CHECK(rt_e<DSerialEndian::little, re_std::int32_t>(-2147483647 - 1));
 
     // enum
@@ -136,8 +139,10 @@ bool tests_decode_options_roundtrip_length()
     D_DO_CHECK((rt_len<DSerialLength::u16, DSerialEndian::big>(0xFFFF)));
     D_DO_CHECK((rt_len<DSerialLength::u32, DSerialEndian::big>(0x00010000)));
     D_DO_CHECK((rt_len<DSerialLength::u32, DSerialEndian::little>(0x11223344)));
-    D_DO_CHECK((rt_len<DSerialLength::u64, DSerialEndian::big>(0x0102030405060708ull)));
-    D_DO_CHECK((rt_len<DSerialLength::u64, DSerialEndian::little>(0x0102030405060708ull)));
+    D_DO_CHECK((
+        rt_len<DSerialLength::u64, DSerialEndian::big>(0x0102030405060708ull)));
+    D_DO_CHECK((rt_len<DSerialLength::u64, DSerialEndian::little>(
+        0x0102030405060708ull)));
 
     // varint, order-independent, across magnitudes
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(0)));
@@ -145,7 +150,8 @@ bool tests_decode_options_roundtrip_length()
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(128)));
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::little>(300)));
     D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(16384)));
-    D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(0xFFFFFFFFFFFFFFFFull)));
+    D_DO_CHECK((rt_len<DSerialLength::varint, DSerialEndian::big>(
+        0xFFFFFFFFFFFFFFFFull)));
 
     return true;
 }

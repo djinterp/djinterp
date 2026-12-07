@@ -18,11 +18,11 @@
 *******************************************************************************/
 
 // std
-#include <stack>
-#include <type_traits>
-#include <utility>
+#include <stack>        // std::stack
+#include <type_traits>  // std::is_same
+#include <utility>      // std::move
 // djinterp
-#include "adapter_tests.hpp"
+#include "adapter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -70,7 +70,7 @@ namespace
     };
 
     // rect_adapter
-    //   type: the concrete adapter — satisfies shape_iface by delegating to the
+    //   type: the concrete adapter - satisfies shape_iface by delegating to the
     // privately-inherited legacy_rect through adaptee_ref().  Because the
     // adaptee is a private base, its injected-class-name is inaccessible inside
     // the derived class, so the base type is named through a namespace-scope
@@ -78,7 +78,8 @@ namespace
     // type is referred to via the public adaptee_type alias.
     class rect_adapter;
 
-    using rect_adapter_base = DClassAdapter<shape_iface, legacy_rect, rect_adapter>;
+    using rect_adapter_base =
+        DClassAdapter<shape_iface, legacy_rect, rect_adapter>;
 
     class rect_adapter : public rect_adapter_base
     {
@@ -157,7 +158,8 @@ namespace
     // boxed_counter
     //   type: CRTP adapter over counter_box held by_pointer, so const adaptee()
     // is well-formed and can back a const accessor.
-    class boxed_counter : public DInterfaceAdapter<boxed_counter, counter_box, DByPointer>
+    class boxed_counter
+        : public DInterfaceAdapter<boxed_counter, counter_box, DByPointer>
     {
     public:
         using base = DInterfaceAdapter<boxed_counter, counter_box, DByPointer>;
@@ -308,8 +310,8 @@ bool tests_class_adapter_const_adaptee_ref()
 
     bool ok = true;
 
-    ok = ok && (a.raw().compute_area() == 27);   // const adaptee_ref() via raw()
-    ok = ok && (a.area() == 27);                 // const adaptee_ref() via area()
+    ok = ok && (a.raw().compute_area() == 27); // const adaptee_ref() via raw()
+    ok = ok && (a.area() == 27);               // const adaptee_ref() via area()
 
     return ok;
 }

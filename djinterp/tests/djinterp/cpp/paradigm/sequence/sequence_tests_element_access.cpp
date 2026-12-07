@@ -14,11 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -254,7 +252,8 @@ bool tests_data_contiguous()
         ok = ok && (p[i] == s[i]);
     }
 
-    ok = ok && ((p + s.size()) - p == static_cast<DIntSequence::difference_type>(s.size()));
+    ok = ok && ((p + s.size()) - p ==
+                static_cast<DIntSequence::difference_type>(s.size()));
 
     return ok;
 }

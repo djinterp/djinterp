@@ -5,24 +5,23 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_factory_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : mediator_tests_factory_concepts.cpp
 //   Two dialect-gated layers.  The convenience factories (section 9, C++14+):
-// make_event_bus, make_signal_hub, subscribe_many, unsubscribe_all — bodies
+// make_event_bus, make_signal_hub, subscribe_many, unsubscribe_all - bodies
 // guarded by D_ENV_LANG_IS_CPP14_OR_HIGHER.  The concept-constrained interfaces
 // (section 10, C++20+): mediator_for, colleague_of, mediator_handler_for,
-// constrained_subscribe, constrained_connect — bodies guarded by
+// constrained_subscribe, constrained_connect - bodies guarded by
 // D_MEDIATOR_HAS_CONCEPTS.  Each guarded body reduces to a vacuous pass on a
 // dialect that lacks the feature, so every predicate is declared and defined at
 // all supported language levels and the spec always links.
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -32,7 +31,7 @@ NS_TESTING
 namespace
 {
     // probe_med / probe_colleague : a minimal mediator/colleague pair that
-    // satisfies colleague_of — set_mediator(probe_med*) plus a single-argument
+    // satisfies colleague_of - set_mediator(probe_med*) plus a single-argument
     // on_event(const any&).
     struct probe_med
     {
@@ -100,7 +99,8 @@ bool tests_make_signal_hub()
                   "make_signal_hub returns signal_hub");
 
     int seen = 0;
-    hub.connect(DSignalId("chan"), [&](const re_std::any& _e) { seen = _e.get<int>(); });
+    hub.connect(DSignalId("chan"),
+                [&](const re_std::any& _e) { seen = _e.get<int>(); });
     hub.emit("chan", re_std::any(21));
 
     return (seen == 21);

@@ -24,14 +24,13 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <list>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_constructible, std::is_convertible
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -132,7 +131,8 @@ bool tests_ctor_variadic_class_type()
     bool ok = true;
 
     ok = ok && (s.size() == 3);
-    ok = ok && (matches(s, { std::string("a"), std::string("b"), std::string("c") }));
+    ok = ok &&
+         (matches(s, { std::string("a"), std::string("b"), std::string("c") }));
 
     return ok;
 }
@@ -193,8 +193,9 @@ bool tests_ctor_variadic_sfinae_mixed_types()
                                         std::string, std::string>::value,
                   "a uniform list is accepted");
 
-    return ( !std::is_constructible<DStringSequence, std::string, int>::value &&
-              std::is_constructible<DStringSequence, std::string, std::string>::value );
+    return (!std::is_constructible<DStringSequence, std::string, int>::value &&
+            std::is_constructible<DStringSequence, std::string, std::string>::
+                value);
 }
 
 /*
@@ -459,8 +460,9 @@ tests_ctor_move
 */
 bool tests_ctor_move()
 {
-    DStringSequence source(std::string("a-long-string-defeating-small-string-optimisation"),
-                           std::string("another-long-string-defeating-the-same"));
+    DStringSequence source(
+        std::string("a-long-string-defeating-small-string-optimisation"),
+        std::string("another-long-string-defeating-the-same"));
 
     DStringSequence sink(std::move(source));
 

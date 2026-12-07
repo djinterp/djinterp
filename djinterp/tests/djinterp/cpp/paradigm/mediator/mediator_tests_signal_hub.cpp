@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_signal_hub.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
 //   The named-channel multicast signal hub (section 6): connect (and the
@@ -13,18 +13,17 @@
 // emit and emit_typed, slot_count / slot_count_for, has_channel, and clear.
 // Only the string_view overload test body is dialect-gated.
 //
-//   NOTE: signal_hub::connect is ambiguous for a string LITERAL under C++17 —
+//   NOTE: signal_hub::connect is ambiguous for a string LITERAL under C++17 -
 // the literal converts equally to const std::string& and to std::string_view
 // (BUG 3 in the suite header's notes; the module's own usage example trips
 // it).  These tests pass an explicit signal_id(...) to select the std::string
 // overload unambiguously, which is what any caller must do until it is fixed.
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <string>       // std::string, std::string_view
+#include <type_traits>  // std::is_same
 // djinterp
-#include "mediator_tests.hpp"
+#include "mediator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -82,7 +81,8 @@ bool tests_signal_hub_connect_literal()
     DSignalHub hub;
     int        seen = 0;
 
-    hub.connect("literal", [&](const re_std::any& _e) { seen = _e.get<int>(); });
+    hub.connect("literal",
+                [&](const re_std::any& _e) { seen = _e.get<int>(); });
 
     hub.emit("literal", re_std::any(64));
 
@@ -249,7 +249,8 @@ bool tests_signal_hub_emit_typed()
     int        typed_seen = 0;
 
     hub.connect(DSignalId("chan"),
-                [&](const re_std::any& _e) { raw_holds_ping = _e.holds<ping>(); });
+                [&](const re_std::any& _e)
+                { raw_holds_ping = _e.holds<ping>(); });
     hub.connect_typed<ping>("chan",
                             [&](const ping& _e) { typed_seen = _e.n; });
 

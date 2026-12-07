@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_broker.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test] : publisher_tests_broker.cpp
 //   The broker CRTP base (section 6): the subscribe / publish / unsubscribe
@@ -29,12 +29,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_default_constructible
+#include <vector>       // std::vector
 // djinterp
-#include "publisher_tests.hpp"
+#include "publisher_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -109,7 +109,8 @@ bool tests_broker_publish_delivers()
     bool ok = true;
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (first.size() == 1 && first[0].topic == "t" && first[0].payload == 21);
+    ok = ok &&
+         (first.size() == 1 && first[0].topic == "t" && first[0].payload == 21);
     ok = ok && (second.size() == 1 && second[0].payload == 21);
 
     return ok;
@@ -128,9 +129,11 @@ bool tests_broker_publish_order()
 
     // both handlers append to the same log, tagged by their payload transform
     DSubscription s1 = b.subscribe("t",
-        [&](const std::string& _t, const int& _p) { log.push_back(delivery(_t, _p)); });
+                                   [&](const std::string& _t, const int& _p)
+                                   { log.push_back(delivery(_t, _p)); });
     DSubscription s2 = b.subscribe("t",
-        [&](const std::string& _t, const int& _p) { log.push_back(delivery(_t, 100 + _p)); });
+                                   [&](const std::string& _t, const int& _p)
+                                   { log.push_back(delivery(_t, 100 + _p)); });
 
     b.publish("t", 5);
 
@@ -287,7 +290,7 @@ bool tests_broker_unsubscribe_absent()
     ok = ok && (b.subscriber_count() == 1);
 
     ok = ok && ( b.unsubscribe(s.token()));                // first: found
-    ok = ok && (!b.unsubscribe(s.token()));                // second: already gone
+    ok = ok && (!b.unsubscribe(s.token())); // second: already gone
 
     return ok;
 }
@@ -314,7 +317,7 @@ bool tests_broker_unsubscribe_lazily_revoked_token()
 
     bool ok = (b.subscriber_count() == 0); // live counts drop immediately
 
-    ok = ok && ( b.unsubscribe(s.token()));  // the entry is still there to erase
+    ok = ok && (b.unsubscribe(s.token())); // the entry is still there to erase
     ok = ok && (!b.unsubscribe(s.token()));  // now it really is gone
 
     return ok;
@@ -599,7 +602,7 @@ bool tests_broker_empty()
     ok = ok && (!b.empty());
 
     s.unsubscribe();
-    ok = ok && (b.empty());                // live count is zero, storage retained
+    ok = ok && (b.empty()); // live count is zero, storage retained
 
     return ok;
 }

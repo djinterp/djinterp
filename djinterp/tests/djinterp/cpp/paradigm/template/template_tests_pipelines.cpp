@@ -30,11 +30,10 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
 // djinterp
-#include "template_tests.hpp"
+#include "template_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -58,7 +57,8 @@ bool tests_stages_binary_stage_only()
     bool ok = true;
 
     ok = ok && (pipeline(t, a) == "greet:world");
-    ok = ok && (pipeline(t, a) == concat()(t, a));   // the identity tail changes nothing
+    ok = ok && (pipeline(t, a) ==
+                concat()(t, a)); // the identity tail changes nothing
 
     return ok;
 }
@@ -97,18 +97,19 @@ bool tests_stages_many_unary_stages()
     // "ab" ":" "cde" -> "ab:cde" (6) -> "ab:cde!" (7) -> 7 -> 14
     bool ok = (pipeline(t, a) == 14u);
 
-    static_assert(std::is_same<transformation_sink_t<decltype(pipeline), carrier>,
-                               std::size_t>::value,
-                  "the chain's sink is the last stage's result type");
+    static_assert(
+        std::is_same<transformation_sink_t<decltype(pipeline), carrier>,
+                     std::size_t>::value,
+        "the chain's sink is the last stage's result type");
 
     return ok;
 }
 
 /*
 tests_stages_composition_order
-  Verifies the chain runs LEFT TO RIGHT: f_1 first, f_n last.  Two stages that do
-  not commute make the order observable - if they were applied in the other order
-  the answer would differ.
+  Verifies the chain runs LEFT TO RIGHT: f_1 first, f_n last.  Two stages that
+  do not commute make the order observable - if they were applied in the other
+  order the answer would differ.
   Tests the following:
   - stages(f_1, exclaim, measure) counts the '!' that exclaim added, so exclaim
     ran BEFORE measure
@@ -137,8 +138,8 @@ bool tests_stages_composition_order()
 
 /*
 tests_stages_is_a_transformation
-  Verifies the assembled chain is itself an F - that is the contract that makes it
-  pluggable anywhere a transformation is wanted.
+  Verifies the assembled chain is itself an F - that is the contract that makes
+  it pluggable anywhere a transformation is wanted.
   Tests the following:
   - the chain satisfies is_transformation over the carrier
   - its sink is detectable
@@ -178,7 +179,8 @@ bool tests_stages_plugs_into_template_system()
     bool ok = true;
 
     ok = ok && (sys.apply(t, a) == 12u);                                // 6 * 2
-    ok = ok && (sys.apply(t, a) == evaluate(sys.instantiate(t), a));    // identity holds
+    ok = ok &&
+         (sys.apply(t, a) == evaluate(sys.instantiate(t), a)); // identity holds
     ok = ok && (std::is_same<decltype(sys)::sink_type, std::size_t>::value);
 
     return ok;
@@ -202,9 +204,10 @@ bool tests_stages_decays_its_arguments()
     static_assert(std::is_same<decltype(from_lvalues),
                                decltype(from_rvalues)>::value,
                   "lvalue and rvalue stages decay to the same chain");
-    static_assert(std::is_same<decltype(from_rvalues),
-                               internal::DStageChainHelper<concat, DExclaim>>::value,
-                  "and that type is stage_chain_helper<clean_t<...>...>");
+    static_assert(
+        std::is_same<decltype(from_rvalues),
+                     internal::DStageChainHelper<concat, DExclaim>>::value,
+        "and that type is stage_chain_helper<clean_t<...>...>");
 
     const carrier t = "greet";
     const carrier a = "world";
@@ -249,9 +252,11 @@ bool tests_reader_stages_two_stages()
 
 /*
 tests_reader_stages_threads_the_template
-  Verifies the DEFINING property of the Reader convention, and the one thing that
-  distinguishes it from `stages`: the template is ambient, so EVERY stage sees it
-  - not just the first.  DSuffixTemplate appends the template to its input, which
+  Verifies the DEFINING property of the Reader convention, and the one thing
+  that distinguishes it from `stages`: the template is ambient, so EVERY stage
+  sees it
+  - not just the first.  DSuffixTemplate appends the template to its input,
+    which
   it could only do if the template were still available at stage 2; under
   `stages`, where the template is consumed at stage 1, that information is gone.
   Tests the following:
@@ -268,7 +273,8 @@ bool tests_reader_stages_threads_the_template()
 
     // stage 2 appends the template, so the template must have reached it
     ok = ok && (pipeline(carrier("T"), carrier("A")) == "T<A>/T");
-    ok = ok && (pipeline(carrier("Z"), carrier("A")) == "Z<A>/Z");   // it tracks t
+    ok =
+        ok && (pipeline(carrier("Z"), carrier("A")) == "Z<A>/Z"); // it tracks t
 
     // three stages: the template must still be visible at the last one
     auto deep = reader_stages(wrap(), wrap(), DSuffixTemplate());
@@ -281,8 +287,8 @@ bool tests_reader_stages_threads_the_template()
 
 /*
 tests_reader_stages_is_a_transformation
-  Verifies the Reader chain is an F as well, so both conventions produce something
-  pluggable as the F of a system.
+  Verifies the Reader chain is an F as well, so both conventions produce
+  something pluggable as the F of a system.
   Tests the following:
   - the chain satisfies is_transformation over the carrier
   - it plugs into a DTemplateSystem and the identity holds

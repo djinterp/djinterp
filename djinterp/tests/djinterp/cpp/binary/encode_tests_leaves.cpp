@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -47,8 +47,10 @@ tests_encode_unsigned_integrals
 */
 bool tests_encode_unsigned_integrals()
 {
-    D_EN_CHECK((encode(static_cast<re_std::uint8_t>(0x00)) == DByteString{ 0x00 }));
-    D_EN_CHECK((encode(static_cast<re_std::uint8_t>(0xFF)) == DByteString{ 0xFF }));
+    D_EN_CHECK(
+        (encode(static_cast<re_std::uint8_t>(0x00)) == DByteString{ 0x00 }));
+    D_EN_CHECK(
+        (encode(static_cast<re_std::uint8_t>(0xFF)) == DByteString{ 0xFF }));
 
     D_EN_CHECK((encode(static_cast<re_std::uint16_t>(0x1234))
                 == DByteString{ 0x12, 0x34 }));
@@ -56,20 +58,20 @@ bool tests_encode_unsigned_integrals()
     D_EN_CHECK((encode(static_cast<re_std::uint32_t>(0xDEADBEEF))
                 == DByteString{ 0xDE, 0xAD, 0xBE, 0xEF }));
 
-    D_EN_CHECK((encode(static_cast<re_std::uint64_t>(0x0102030405060708ull))
-                == DByteString{ 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 }));
+    D_EN_CHECK((encode(static_cast<re_std::uint64_t>(0x0102030405060708ull)) ==
+                DByteString{ 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 }));
 
     // maximal 64-bit value is eight 0xFF bytes
-    D_EN_CHECK((encode(static_cast<re_std::uint64_t>(0xFFFFFFFFFFFFFFFFull))
-                == DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
+    D_EN_CHECK((encode(static_cast<re_std::uint64_t>(0xFFFFFFFFFFFFFFFFull)) ==
+                DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
 
     return true;
 }
 
 /*
 tests_encode_signed_integrals
-  signed integrals are written through their two's-complement pattern, big-endian
-  Tests the following:
+  signed integrals are written through their two's-complement pattern,
+  big-endian Tests the following:
   - int8_t boundaries: -128 is 0x80, 127 is 0x7F, -1 is 0xFF
   - int16_t -2 is 0xFF 0xFE
   - int32_t INT32_MIN is 0x80 0x00 0x00 0x00
@@ -78,9 +80,12 @@ tests_encode_signed_integrals
 */
 bool tests_encode_signed_integrals()
 {
-    D_EN_CHECK((encode(static_cast<re_std::int8_t>(-128)) == DByteString{ 0x80 }));
-    D_EN_CHECK((encode(static_cast<re_std::int8_t>(127))  == DByteString{ 0x7F }));
-    D_EN_CHECK((encode(static_cast<re_std::int8_t>(-1))   == DByteString{ 0xFF }));
+    D_EN_CHECK(
+        (encode(static_cast<re_std::int8_t>(-128)) == DByteString{ 0x80 }));
+    D_EN_CHECK(
+        (encode(static_cast<re_std::int8_t>(127)) == DByteString{ 0x7F }));
+    D_EN_CHECK(
+        (encode(static_cast<re_std::int8_t>(-1)) == DByteString{ 0xFF }));
 
     D_EN_CHECK((encode(static_cast<re_std::int16_t>(-2))
                 == DByteString{ 0xFF, 0xFE }));
@@ -88,8 +93,8 @@ bool tests_encode_signed_integrals()
     D_EN_CHECK((encode(static_cast<re_std::int32_t>(-2147483647 - 1))
                 == DByteString{ 0x80, 0x00, 0x00, 0x00 }));
 
-    D_EN_CHECK((encode(static_cast<re_std::int64_t>(-1))
-                == DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
+    D_EN_CHECK((encode(static_cast<re_std::int64_t>(-1)) ==
+                DByteString{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
 
     // a positive value shares the unsigned encoding
     D_EN_CHECK((encode(static_cast<re_std::int16_t>(0x1234))
@@ -110,9 +115,10 @@ tests_encode_char_types
 */
 bool tests_encode_char_types()
 {
-    D_EN_CHECK((encode(static_cast<char>('A'))          == DByteString{ 0x41 }));
-    D_EN_CHECK((encode(static_cast<signed char>(-1))    == DByteString{ 0xFF }));
-    D_EN_CHECK((encode(static_cast<unsigned char>(0xFF)) == DByteString{ 0xFF }));
+    D_EN_CHECK((encode(static_cast<char>('A')) == DByteString{ 0x41 }));
+    D_EN_CHECK((encode(static_cast<signed char>(-1)) == DByteString{ 0xFF }));
+    D_EN_CHECK(
+        (encode(static_cast<unsigned char>(0xFF)) == DByteString{ 0xFF }));
 
     D_EN_CHECK((encode(static_cast<char16_t>(0x1234))
                 == DByteString{ 0x12, 0x34 }));
@@ -123,10 +129,11 @@ bool tests_encode_char_types()
     // wchar_t: width-checked and big-endian, whatever its platform width
     const DByteString _w = encode(static_cast<wchar_t>(0x41));
     D_EN_CHECK(_w.size() == sizeof(wchar_t));
-    D_EN_CHECK(_w.back() == static_cast<byte>(0x41));       // low byte last (big-endian)
+    D_EN_CHECK(_w.back() ==
+               static_cast<byte>(0x41)); // low byte last (big-endian)
     for (std::size_t _i = 0; _i + 1 < _w.size(); ++_i)
     {
-        D_EN_CHECK(_w[_i] == static_cast<byte>(0x00));      // leading bytes zero
+        D_EN_CHECK(_w[_i] == static_cast<byte>(0x00)); // leading bytes zero
     }
 
     return true;
@@ -138,8 +145,10 @@ tests_encode_enums
   Tests the following:
   - a uint16_t-backed scoped enum encodes as a 2-byte big-endian value
   - an int32_t-backed scoped enum with a negative value uses two's complement
-  - an int8_t-backed scoped enum encodes negative and positive values in one byte
-  - an unscoped enum with a fixed unsigned underlying type encodes as that integer
+  - an int8_t-backed scoped enum encodes negative and positive values in one
+    byte
+  - an unscoped enum with a fixed unsigned underlying type encodes as that
+    integer
 */
 bool tests_encode_enums()
 {
@@ -159,8 +168,8 @@ bool tests_encode_enums()
 
 /*
 tests_encode_floating
-  a 4- or 8-byte float encodes through its same-width unsigned bit pattern, big-endian
-  Tests the following:
+  a 4- or 8-byte float encodes through its same-width unsigned bit pattern,
+  big-endian Tests the following:
   - float 1.0 / -2.0 / 0.5 / 0.0 match their IEEE-754 single patterns
   - double 1.0 / -2.0 / 0.5 match their IEEE-754 double patterns
   - encode_floating_leaf is thereby exercised on both the 4- and 8-byte branches
@@ -172,12 +181,12 @@ bool tests_encode_floating()
     D_EN_CHECK((encode(0.5f)  == DByteString{ 0x3F, 0x00, 0x00, 0x00 }));
     D_EN_CHECK((encode(0.0f)  == DByteString{ 0x00, 0x00, 0x00, 0x00 }));
 
-    D_EN_CHECK((encode(1.0)
-                == DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
-    D_EN_CHECK((encode(-2.0)
-                == DByteString{ 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
-    D_EN_CHECK((encode(0.5)
-                == DByteString{ 0x3F, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
+    D_EN_CHECK((encode(1.0) ==
+                DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
+    D_EN_CHECK((encode(-2.0) ==
+                DByteString{ 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
+    D_EN_CHECK((encode(0.5) ==
+                DByteString{ 0x3F, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }));
 
     return true;
 }
@@ -208,7 +217,8 @@ tests_encode_writer_accumulation
   - three leaves of different families written into the same byte_string append
     in call order with no separators
   - the same holds for a minimal push_back sink
-  - this is the container-encoder use of the sink (component bits into one buffer)
+  - this is the container-encoder use of the sink (component bits into one
+    buffer)
 */
 bool tests_encode_writer_accumulation()
 {

@@ -16,13 +16,12 @@
 *******************************************************************************/
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <iterator>
-#include <numeric>
-#include <type_traits>
+#include <algorithm>    // std::find, std::sort
+#include <iterator>     // std::distance
+#include <numeric>      // std::accumulate
+#include <type_traits>  // std::is_same
 // djinterp
-#include "sequence_tests.hpp"
+#include "sequence_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

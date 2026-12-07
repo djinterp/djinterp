@@ -14,9 +14,9 @@
 *******************************************************************************/
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "pattern_tests.hpp"
+#include "pattern_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -79,7 +79,8 @@ bool tests_base_extract_matched()
 
     ok = ok && (r.matched);
     ok = ok && (r.status == DPatternStatusOk);
-    ok = ok && (r.captures.find("key") != nullptr && *r.captures.find("key") == 5);
+    ok = ok &&
+         (r.captures.find("key") != nullptr && *r.captures.find("key") == 5);
 
     return ok;
 }
