@@ -24,11 +24,29 @@
 *   Requires:  djinterp.h (qualifier kit + scalar types) and env/jit/env_jit.h
 *              (backend, policy, and cache-coherency detection).
 *
+* HOW TO USE
+* ----------
+*   d_jit_buffer_init reserves the memory; the emitters, here and in the
+* encoders, append to it; d_jit_buffer_finalize makes it executable and returns
+* where it starts, for D_JIT_FUNC_PTR to cast to the function it holds;
+* d_jit_buffer_release gives the memory back. A label (d_jit_label_init) names a
+* branch target that d_jit_label_bind fixes, forward or back.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_JIT_LABEL_MAX_REFS, the forward references a label holds (16 by default).
+* D_JIT_CLEAR_CACHE and D_JIT_FUNC_PTR may be pre-defined; env_jit.h's
+* detection, D_ENV_JIT_PROHIBITED among it, decides whether init can succeed.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -44,17 +62,17 @@ TABLE OF CONTENTS
     ----------------------
 */
 
-#ifndef DJINTERP_C_JIT_JIT_H
-#define DJINTERP_C_JIT_JIT_H 1
+#ifndef DJINTERP_C_JIT_H
+#define DJINTERP_C_JIT_H 1
 
 // std
 #include <stddef.h>      // for size_t
 // djinterp
-#include "../../../c/djinterp.h"
-#include "../env/env_jit.h"
+#include "../../../c/djinterp.h"  // framework root
+#include "../env/env_jit.h"       // the backend, policy and cache flags
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
-                                           // uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t to uint64_t,
+                                                   // RE_STD_HAS_INT64
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -85,20 +103,20 @@ TABLE OF CONTENTS
         #define D_JIT_CLEAR_CACHE(begin, end)                                \
             ( (void)(begin), (void)(end) )
     #endif
-#endif
+#endif  // D_JIT_CLEAR_CACHE
 
 
 //==============================================================================
 // 2.  FUNCTION-POINTER CAST
 //==============================================================================
-// D_JIT_FUNC_PTR(fn_type, code_ptr)
+// D_JIT_FUNC_PTR
 //   macro: cast a finalized code pointer to a function-pointer type. ISO C
 // only conditionally supports object/function pointer casts; POSIX requires
 // them (dlsym depends on it), so the one necessary cast is isolated here
 // rather than sprinkled through calling code.
 #ifndef D_JIT_FUNC_PTR
     #define D_JIT_FUNC_PTR(fn_type, code_ptr)  ((fn_type)(code_ptr))
-#endif
+#endif  // D_JIT_FUNC_PTR
 
 
 //==============================================================================
@@ -125,82 +143,149 @@ typedef struct dj_jit_buffer
     int            finalized;
 } dj_jit_buffer;
 
-// d_jit_buffer_init
-//   function: reserve at least _capacity bytes of writable, executable-capable
-// memory (page-rounded) and initialise _buf to an empty, non-finalized buffer.
-//   returns: 0 on success; -1 on failure (allocation refused, or the platform
-// cannot allocate executable memory - see D_ENV_JIT_CAN_ALLOCATE_EXEC, and
-// for App Store targets, D_ENV_JIT_PROHIBITED).
-D_NODISCARD int d_jit_buffer_init(
+/**
+ * @brief Reserves at least _capacity bytes of writable, executable-capable
+ *        memory (page-rounded) and initialises _buf to an empty, non-finalized
+ *        buffer.
+ *
+ * @param[out] _buf       the buffer to set up.
+ * @param[in]  _capacity  the bytes wanted, rounded up to a page.
+ * @return 0 on success, or -1 on failure (allocation refused, or the platform
+ *         cannot allocate executable memory - see D_ENV_JIT_CAN_ALLOCATE_EXEC,
+ *         and for App Store targets, D_ENV_JIT_PROHIBITED).
+ */
+D_NODISCARD
+int
+d_jit_buffer_init(
     dj_jit_buffer* _buf,
     size_t         _capacity
 );
 
-// d_jit_emit
-//   function: append _n raw bytes to _buf, advancing the cursor. Checked
-// against capacity; fails if the buffer is finalized.
-//   returns: 0 on success; -1 on overflow or if already finalized.
-D_NODISCARD int d_jit_emit(
+/**
+ * @brief Appends _n raw bytes to _buf, advancing the cursor.
+ *
+ * @note Checked against capacity; fails if the buffer is finalized.
+ *
+ * @param[in,out] _buf    the buffer to append to.
+ * @param[in]     _bytes  the bytes to append.
+ * @param[in]     _n      how many bytes.
+ * @return 0 on success, or -1 on overflow or if already finalized.
+ */
+D_NODISCARD
+int
+d_jit_emit(
     dj_jit_buffer* _buf,
     const void*    _bytes,
     size_t         _n
 );
 
-// d_jit_emit_u8
-//   function: append a single byte. returns 0 / -1 as d_jit_emit.
-D_NODISCARD int d_jit_emit_u8(
+/**
+ * @brief Appends a single byte.
+ *
+ * @param[in,out] _buf  the buffer to append to.
+ * @param[in]     _b    the byte.
+ * @return 0 on success, or -1 if the buffer is unmapped, finalized or full, as
+ *         d_jit_emit.
+ */
+D_NODISCARD
+int
+d_jit_emit_u8(
     dj_jit_buffer* _buf,
     uint8_t        _b
 );
 
-// d_jit_emit_u16
-//   function: append a 16-bit value little-endian (x86 byte order).
-D_NODISCARD int d_jit_emit_u16(
+/**
+ * @brief Appends a 16-bit value little-endian (x86 byte order).
+ *
+ * @param[in,out] _buf  the buffer to append to.
+ * @param[in]     _v    the value.
+ * @return 0 on success, or -1 if the buffer is unmapped, finalized or full, as
+ *         d_jit_emit.
+ */
+D_NODISCARD
+int
+d_jit_emit_u16(
     dj_jit_buffer* _buf,
     uint16_t       _v
 );
 
-// d_jit_emit_u32
-//   function: append a 32-bit value little-endian (disp32 / imm32).
-D_NODISCARD int d_jit_emit_u32(
+/**
+ * @brief Appends a 32-bit value little-endian (disp32 / imm32).
+ *
+ * @param[in,out] _buf  the buffer to append to.
+ * @param[in]     _v    the value.
+ * @return 0 on success, or -1 if the buffer is unmapped, finalized or full, as
+ *         d_jit_emit.
+ */
+D_NODISCARD
+int
+d_jit_emit_u32(
     dj_jit_buffer* _buf,
     uint32_t       _v
 );
 
-// d_jit_emit_u64
-//   function: append a 64-bit value little-endian (imm64 for movabs).
-D_NODISCARD int d_jit_emit_u64(
+/**
+ * @brief Appends a 64-bit value little-endian (imm64 for movabs).
+ *
+ * @param[in,out] _buf  the buffer to append to.
+ * @param[in]     _v    the value.
+ * @return 0 on success, or -1 if the buffer is unmapped, finalized or full, as
+ *         d_jit_emit.
+ */
+D_NODISCARD
+int
+d_jit_emit_u64(
     dj_jit_buffer* _buf,
     uint64_t       _v
 );
 
-// d_jit_buffer_finalize
-//   function: flip the buffer's pages from read-write to read-execute, flush
-// the instruction cache over the emitted range, and mark it finalized. After
-// this the code may be called (cast it with D_JIT_FUNC_PTR); no further
-// emit is permitted.
-//   returns: a pointer to the executable code (== _buf->code) on success, or
-// NULL if protection failed.
-D_NODISCARD void* d_jit_buffer_finalize(
+/**
+ * @brief Flips the buffer's pages from read-write to read-execute, flushes the
+ *        instruction cache over the emitted range, and marks it finalized.
+ *
+ * @note After this the code may be called (cast it with D_JIT_FUNC_PTR); no
+ *       further emit is permitted.
+ *
+ * @param[in,out] _buf  the buffer to make executable.
+ * @return a pointer to the executable code (== _buf->code) on success, or NULL
+ *         if protection failed.
+ */
+D_NODISCARD
+void*
+d_jit_buffer_finalize(
     dj_jit_buffer* _buf
 );
 
-// d_jit_buffer_release
-//   function: release the buffer's memory (munmap / VirtualFree) and zero its
-// fields. Safe on a zeroed or already-released buffer.
-void d_jit_buffer_release(
+/**
+ * @brief Releases the buffer's memory (munmap / VirtualFree) and zeroes its
+ *        fields.
+ *
+ * @note Safe on a zeroed or already-released buffer.
+ *
+ * @param[in,out] _buf  the buffer to release.
+ */
+void
+d_jit_buffer_release(
     dj_jit_buffer* _buf
 );
 
-// d_jit_backend_name
-//   function: the name of the executable-memory backend in use (relocated from
-// env_jit.h). returns a static string such as "mmap" or "VirtualAlloc".
-const char* d_jit_backend_name(void);
+/**
+ * @brief Returns the name of the executable-memory backend in use (relocated
+ *        from env_jit.h).
+ *
+ * @return a static string such as "mmap" or "VirtualAlloc".
+ */
+const char*
+d_jit_backend_name(void);
 
-// d_jit_print_info
-//   function: print the detected JIT environment (backend, availability, W^X
-// policy, cache behaviour, encoder) to stdout. Diagnostics / build check.
-void d_jit_print_info(void);
+/**
+ * @brief Prints the detected JIT environment (backend, availability, W^X
+ *        policy, cache behaviour, encoder) to stdout.
+ *
+ * @note Diagnostics / build check.
+ */
+void
+d_jit_print_info(void);
 
 D_EXTERN_C_END
 
@@ -223,7 +308,7 @@ D_EXTERN_C_END
 // against this. Pre-definable.
 #ifndef D_JIT_LABEL_MAX_REFS
     #define D_JIT_LABEL_MAX_REFS 16
-#endif
+#endif  // D_JIT_LABEL_MAX_REFS
 
 
 //   C linkage for everything below, so a C++ translation unit can consume this
@@ -258,53 +343,91 @@ typedef struct dj_jit_label
     unsigned       n_refs;
 } dj_jit_label;
 
-// d_jit_label_init
-//   function: initialise _label to unbound with no references.
-void d_jit_label_init(
+/**
+ * @brief Initialises _label to unbound with no references.
+ *
+ * @param[out] _label  the label to set up.
+ */
+void
+d_jit_label_init(
     dj_jit_label* _label
 );
 
-// d_jit_buffer_patch
-//   function: overwrite _size bytes (1, 2, or 4) already emitted at offset _at
-// with _value, little-endian. Used to back-patch displacements and immediates
-// before finalize.
-//   returns: 0 on success; -1 if the range is out of bounds, _size is invalid,
-// or the buffer is finalized.
-D_NODISCARD int d_jit_buffer_patch(
+/**
+ * @brief Overwrites _size bytes (1, 2, or 4) already emitted at offset _at with
+ *        _value, little-endian.
+ *
+ * @note Used to back-patch displacements and immediates before finalize.
+ *
+ * @param[in,out] _buf    the buffer to patch.
+ * @param[in]     _at     the byte offset in the buffer.
+ * @param[in]     _value  the value to write.
+ * @param[in]     _size   how many bytes to write: 1, 2 or 4.
+ * @return 0 on success, or -1 if the range is out of bounds, _size is invalid,
+ *         or the buffer is finalized.
+ */
+D_NODISCARD
+int
+d_jit_buffer_patch(
     dj_jit_buffer* _buf,
     size_t         _at,
     uint32_t       _value,
     unsigned       _size
 );
 
-// d_jit_buffer_read_u32
-//   function: read the 4 little-endian bytes already emitted at _at into *_out
-// - for read-modify-write patching of a fixed-width instruction word.
-//   returns: 0 on success; -1 if the range is out of bounds.
-D_NODISCARD int d_jit_buffer_read_u32(
+/**
+ * @brief Reads the 4 little-endian bytes already emitted at _at into *_out -
+ *        for read-modify-write patching of a fixed-width instruction word.
+ *
+ * @param[in]  _buf  the buffer to read.
+ * @param[in]  _at   the byte offset in the buffer.
+ * @param[out] _out  receives the word.
+ * @return 0 on success, or -1 if the range is out of bounds.
+ */
+D_NODISCARD
+int
+d_jit_buffer_read_u32(
     dj_jit_buffer* _buf,
     size_t         _at,
     uint32_t*      _out
 );
 
-// d_jit_label_bind
-//   function: fix _label's target to the current cursor and apply each pending
-// forward reference through its recorded relocation. Call once per label.
-//   returns: 0 on success; -1 if a relocation reports an out-of-range or
-// misaligned displacement.
-D_NODISCARD int d_jit_label_bind(
+/**
+ * @brief Fixes _label's target to the current cursor and applies each pending
+ *        forward reference through its recorded relocation.
+ *
+ * @note Call once per label.
+ *
+ * @param[in,out] _buf    the buffer that holds the branches.
+ * @param[in,out] _label  the label.
+ * @return 0 on success, or -1 if a relocation reports an out-of-range or
+ *         misaligned displacement.
+ */
+D_NODISCARD
+int
+d_jit_label_bind(
     dj_jit_buffer* _buf,
     dj_jit_label*  _label
 );
 
-// d_jit_label_reference
-//   function: register a reference to _label at byte offset _at, patched by
-// the relocation _reloc. Emit the branch (opcode plus a zero displacement
-// placeholder) first, then call this with the recorded offset. If the label is
-// already bound _reloc is applied now; otherwise it is recorded and applied by
-// d_jit_label_bind.
-//   returns: 0 on success; -1 on a relocation error or if the table is full.
-D_NODISCARD int d_jit_label_reference(
+/**
+ * @brief Registers a reference to _label at byte offset _at, patched by the
+ *        relocation _reloc.
+ *
+ * @note Emit the branch (opcode plus a zero displacement placeholder) first,
+ *       then call this with the recorded offset.
+ * @note If the label is already bound _reloc is applied now; otherwise it is
+ *       recorded and applied by d_jit_label_bind.
+ *
+ * @param[in,out] _buf    the buffer that holds the branches.
+ * @param[in,out] _label  the label.
+ * @param[in]     _at     the byte offset in the buffer.
+ * @param[in]     _reloc  the relocation that patches the reference.
+ * @return 0 on success, or -1 on a relocation error or if the table is full.
+ */
+D_NODISCARD
+int
+d_jit_label_reference(
     dj_jit_buffer*  _buf,
     dj_jit_label*   _label,
     size_t          _at,
@@ -316,4 +439,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_H
+#endif  // DJINTERP_C_JIT_H

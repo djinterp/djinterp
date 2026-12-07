@@ -229,16 +229,6 @@ inc/djinterp/modules/db/c/sqlite/sqlite_schema.h	H	1
 inc/djinterp/modules/db/c/sqlite/sqlite_settings.h	H	1
 inc/djinterp/modules/db/c/sqlite/sqlite_statement.h	H	1
 inc/djinterp/modules/db/c/sqlite/sqlite_transaction.h	H	1
-inc/djinterp/modules/jit/c/jit.h	H	1
-inc/djinterp/modules/jit/c/jit_arm.h	H	1
-inc/djinterp/modules/jit/c/jit_arm64.h	H	1
-inc/djinterp/modules/jit/c/jit_mips.h	H	1
-inc/djinterp/modules/jit/c/jit_ppc.h	H	1
-inc/djinterp/modules/jit/c/jit_riscv.h	H	1
-inc/djinterp/modules/jit/c/jit_s390x.h	H	1
-inc/djinterp/modules/jit/c/jit_sparc.h	H	1
-inc/djinterp/modules/jit/c/jit_x64.h	H	1
-inc/djinterp/modules/jit/c/jit_x86.h	H	1
 inc/djinterp/modules/net/c/codec/codec.h	H	1
 inc/djinterp/modules/net/c/codec/codec_base64.h	H	1
 inc/djinterp/modules/net/c/codec/codec_common.h	H	1
@@ -1157,7 +1147,6 @@ inc/djinterp/env/env_pdf.h	H	1
 inc/djinterp/env/env_posix.h	H	1
 inc/djinterp/env/env_printer.h	H	1
 inc/djinterp/env/env_printer.hpp	H	1
-inc/djinterp/modules/jit/env/env_jit.h	H	1
 inc/djinterp/modules/net/env/curl/env_curl.h	H	1
 inc/djinterp/modules/net/env/env_net.h	H	1
 inc/djinterp/modules/net/env/ftp/env_ftp.h	H	1

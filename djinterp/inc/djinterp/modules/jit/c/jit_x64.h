@@ -30,20 +30,67 @@
 *
 *   Requires:  jit.h (the dj_jit_buffer type and emit primitives).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_x64_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_X64 (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_x64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_X64_H
-#define DJINTERP_C_JIT_JIT_X64_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  LEGACY / MANDATORY PREFIXES
+    ---------------------------
+3.  REX PREFIX
+    ----------
+4.  MODR/M AND SIB FIELDS
+    ---------------------
+    1.  Mod field (bits 7-6)
+    2.  Rm-field special encodings
+    3.  SIB scale field (bits 7-6) and special index/base
+5.  REGISTER OPERAND NUMBERS
+    ------------------------
+6.  ONE-BYTE OPCODES
+    ----------------
+7.  TWO-BYTE (0F-MAP) OPCODES + MULTI-BYTE NOPS
+    -------------------------------------------
+8.  ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
+    ------------------------------------------------
+    1.  Group-1 immediate opcodes (operation chosen by the /digit below)
+    2.  Register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
+9.  CONTROL TRANSFER + CONDITION CODES
+    ----------------------------------
+10.  COMPLETE BYTE SEQUENCES
+    -----------------------
+11.  INSTRUCTION EMITTERS
+    --------------------
+*/
+
+#ifndef DJINTERP_C_JIT_X64_H
+#define DJINTERP_C_JIT_X64_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -53,19 +100,19 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_X64_ENCODING
 //   feature: 1, indicating the x86-64 byte-constant table is available.
 #ifndef D_JIT_X64_ENCODING
     #define D_JIT_X64_ENCODING 1
-#endif
+#endif  // D_JIT_X64_ENCODING
 
 
-// ===========================================================================
-// B.   LEGACY / MANDATORY PREFIXES
-// ===========================================================================
+//==============================================================================
+// 2.  LEGACY / MANDATORY PREFIXES
+//==============================================================================
 //   Single-byte prefixes that precede the opcode. The operand-size prefix
 // (0x66) selects 16-bit operands in 64-bit mode and is also the mandatory
 // prefix for parts of the SSE2 map; the address-size prefix (0x67) selects
@@ -119,7 +166,7 @@
 
 
 //==============================================================================
-// 100. REX PREFIX
+// 3.  REX PREFIX
 //==============================================================================
 //   REX is a single optional byte 0100WRXB that must immediately precede the
 // opcode (after any legacy prefixes). W promotes the operation to 64-bit;
@@ -147,7 +194,7 @@
 //   constant: REX bit mask - extends rm / base / opcode-reg field to 4 bits.
 #define D_JIT_X64_REX_B      0x01
 
-// D_JIT_X64_REX(w, r, x, b)
+// D_JIT_X64_REX
 //   macro: compose a REX prefix byte from its four 0/1 bit arguments.
 #ifndef D_JIT_X64_REX
     #define D_JIT_X64_REX(w, r, x, b)                                        \
@@ -156,7 +203,7 @@
           (((r) & 1) << 2) |                                                 \
           (((x) & 1) << 1) |                                                 \
           ((b) & 1) )
-#endif
+#endif  // D_JIT_X64_REX
 
 // common concrete REX bytes (for the frequent operand-size-64 cases)
 // D_JIT_X64_REX_W_BYTE
@@ -197,7 +244,7 @@
 
 
 //==============================================================================
-// 500. MODR/M AND SIB FIELDS
+// 4.  MODR/M AND SIB FIELDS
 //==============================================================================
 //   The ModR/M byte is mod(2) reg(3) rm(3); SIB is scale(2) index(3) base(3).
 // `reg` is either a register operand or an opcode extension digit (the `/n`
@@ -206,10 +253,8 @@
 // no [rbp] base without a displacement); in the SIB byte index=100 means "no
 // index" and base=101 with mod=00 means "no base, disp32 only".
 
-// ---------------------------------------------------------------------------
-// mod field (bits 7-6)
-// ---------------------------------------------------------------------------
-
+// 4.1    Mod field (bits 7-6)
+//------------------------------------------------------------------------------
 // D_JIT_X64_MOD_INDIRECT
 //   constant: ModR/M.mod = [rm] - indirect, no displacement.
 #define D_JIT_X64_MOD_INDIRECT  0x00
@@ -226,10 +271,8 @@
 //   constant: ModR/M.mod = rm - operand is the register itself.
 #define D_JIT_X64_MOD_REG       0x03
 
-// ---------------------------------------------------------------------------
-// rm-field special encodings
-// ---------------------------------------------------------------------------
-
+// 4.2    Rm-field special encodings
+//------------------------------------------------------------------------------
 // D_JIT_X64_RM_SIB
 //   constant: rm=100, mod!=11: a SIB byte follows.
 #define D_JIT_X64_RM_SIB            0x04
@@ -238,7 +281,7 @@
 //   constant: rm=101, mod=00: RIP-relative disp32.
 #define D_JIT_X64_RM_RIP_DISP32     0x05
 
-// D_JIT_X64_MODRM(mod, reg, rm)
+// D_JIT_X64_MODRM
 //   macro: compose a ModR/M byte. `reg` may be a register number or an
 // opcode-extension digit; only the low 3 bits of reg/rm are used (their 4th
 // bits live in REX.R / REX.B).
@@ -247,12 +290,10 @@
         ( (((mod) & 3) << 6) |                                               \
           (((reg) & 7) << 3) |                                               \
           ((rm) & 7) )
-#endif
+#endif  // D_JIT_X64_MODRM
 
-// ---------------------------------------------------------------------------
-// SIB scale field (bits 7-6) and special index/base
-// ---------------------------------------------------------------------------
-
+// 4.3    SIB scale field (bits 7-6) and special index/base
+//------------------------------------------------------------------------------
 // D_JIT_X64_SIB_SCALE_1
 //   constant: index * 1.
 #define D_JIT_X64_SIB_SCALE_1       0x00
@@ -277,7 +318,7 @@
 //   constant: base=101 with mod=00: no base, disp32 only.
 #define D_JIT_X64_SIB_BASE_NONE     0x05
 
-// D_JIT_X64_SIB(scale, index, base)
+// D_JIT_X64_SIB
 //   macro: compose a SIB byte from the scale field (use D_JIT_X64_SIB_SCALE_*)
 // and the low 3 bits of the index and base register numbers.
 #ifndef D_JIT_X64_SIB
@@ -285,38 +326,85 @@
         ( (((scale) & 3) << 6) |                                             \
           (((index) & 7) << 3) |                                             \
           ((base) & 7) )
-#endif
+#endif  // D_JIT_X64_SIB
 
 
-// ===========================================================================
-// E.   REGISTER OPERAND NUMBERS
-// ===========================================================================
+//==============================================================================
+// 5.  REGISTER OPERAND NUMBERS
+//==============================================================================
 //   The 4-bit encoding number for each 64-bit general register. The low 3
 // bits go into a ModR/M or SIB field; bit 3 (r8-r15) is supplied by a REX
 // R/X/B bit. The 32/16/8-bit registers share these same numbers. Note the
 // legacy order is A, C, D, B, SP, BP, SI, DI - not alphabetical.
 
+// D_JIT_X64_REG_RAX
+//   constant: rax, the accumulator, which holds a call's result: register 0.
 #define D_JIT_X64_REG_RAX   0
+
+// D_JIT_X64_REG_RCX
+//   constant: rcx, the counter: register 1.
 #define D_JIT_X64_REG_RCX   1
+
+// D_JIT_X64_REG_RDX
+//   constant: rdx, the data register: register 2.
 #define D_JIT_X64_REG_RDX   2
+
+// D_JIT_X64_REG_RBX
+//   constant: rbx, the base register: register 3.
 #define D_JIT_X64_REG_RBX   3
+
+// D_JIT_X64_REG_RSP
+//   constant: rsp, the stack pointer: register 4.
 #define D_JIT_X64_REG_RSP   4
+
+// D_JIT_X64_REG_RBP
+//   constant: rbp, the frame pointer: register 5.
 #define D_JIT_X64_REG_RBP   5
+
+// D_JIT_X64_REG_RSI
+//   constant: rsi, the source index: register 6.
 #define D_JIT_X64_REG_RSI   6
+
+// D_JIT_X64_REG_RDI
+//   constant: rdi, the destination index: register 7.
 #define D_JIT_X64_REG_RDI   7
+
+// D_JIT_X64_REG_R8
+//   constant: r8, None: register 8.
 #define D_JIT_X64_REG_R8    8
+
+// D_JIT_X64_REG_R9
+//   constant: r9, None: register 9.
 #define D_JIT_X64_REG_R9    9
+
+// D_JIT_X64_REG_R10
+//   constant: r10, None: register 10.
 #define D_JIT_X64_REG_R10   10
+
+// D_JIT_X64_REG_R11
+//   constant: r11, None: register 11.
 #define D_JIT_X64_REG_R11   11
+
+// D_JIT_X64_REG_R12
+//   constant: r12, None: register 12.
 #define D_JIT_X64_REG_R12   12
+
+// D_JIT_X64_REG_R13
+//   constant: r13, None: register 13.
 #define D_JIT_X64_REG_R13   13
+
+// D_JIT_X64_REG_R14
+//   constant: r14, None: register 14.
 #define D_JIT_X64_REG_R14   14
+
+// D_JIT_X64_REG_R15
+//   constant: r15, None: register 15.
 #define D_JIT_X64_REG_R15   15
 
 
-// ===========================================================================
-// F.   ONE-BYTE OPCODES
-// ===========================================================================
+//==============================================================================
+// 6.  ONE-BYTE OPCODES
+//==============================================================================
 //   Opcodes that are a single byte. The push/pop and immediate-mov forms
 // embed the low 3 bits of the register in the opcode itself ("+rd"); add the
 // register number and supply REX.B for r8-r15. CQO and a 64-bit CWDE-family
@@ -399,9 +487,9 @@
 #define D_JIT_X64_OP_XCHG_RM_R      0x87
 
 
-// ===========================================================================
-// G.   TWO-BYTE (0F-MAP) OPCODES + MULTI-BYTE NOPS
-// ===========================================================================
+//==============================================================================
+// 7.  TWO-BYTE (0F-MAP) OPCODES + MULTI-BYTE NOPS
+//==============================================================================
 //   Opcodes introduced by the 0x0F escape byte, plus the canonical multi-byte
 // NOP forms (0F 1F ...) an assembler uses to pad to alignment with a single
 // instruction. The NOP1..NOP9 sequences appear as complete byte lists in the
@@ -452,19 +540,17 @@
 #define D_JIT_X64_OP2_MOVSX_W         0xBF
 
 
-// ===========================================================================
-// H.   ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
-// ===========================================================================
+//==============================================================================
+// 8.  ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
+//==============================================================================
 //   The eight basic ALU operations share a group-1 immediate encoding whose
 // operation is selected by the ModR/M.reg extension digit (0-7), and a family
 // of two-operand register/memory opcodes at a fixed stride. For the register
 // forms, the r/m<-r direction and the r<-r/m direction differ by +2, and the
 // 8-bit variant is one below the 32/64-bit variant.
 
-// ---------------------------------------------------------------------------
-// group-1 immediate opcodes (operation chosen by the /digit below)
-// ---------------------------------------------------------------------------
-
+// 8.1    Group-1 immediate opcodes (operation chosen by the /digit below)
+//------------------------------------------------------------------------------
 // D_JIT_X64_OP_GRP1_RM_IMM8
 //   constant: op r/m, imm8  (imm8 sign-extended to operand size).
 #define D_JIT_X64_OP_GRP1_RM_IMM8     0x83
@@ -478,19 +564,49 @@
 #define D_JIT_X64_OP_GRP1_RM8_IMM8    0x80
 
 // group-1 /digit operation selectors (ModR/M.reg extension for 0x80/81/83)
+
+// D_JIT_X64_GRP1_ADD
+//   constant: the ModR/M reg digit of add, /0, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_ADD    0
+
+// D_JIT_X64_GRP1_OR
+//   constant: the ModR/M reg digit of or, /1, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_OR     1
+
+// D_JIT_X64_GRP1_ADC
+//   constant: the ModR/M reg digit of adc, /2, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_ADC    2
+
+// D_JIT_X64_GRP1_SBB
+//   constant: the ModR/M reg digit of sbb, /3, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_SBB    3
+
+// D_JIT_X64_GRP1_AND
+//   constant: the ModR/M reg digit of and, /4, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_AND    4
+
+// D_JIT_X64_GRP1_SUB
+//   constant: the ModR/M reg digit of sub, /5, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_SUB    5
+
+// D_JIT_X64_GRP1_XOR
+//   constant: the ModR/M reg digit of xor, /6, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_XOR    6
+
+// D_JIT_X64_GRP1_CMP
+//   constant: the ModR/M reg digit of cmp, /7, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X64_GRP1_CMP    7
 
-// ---------------------------------------------------------------------------
-// register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
-// ---------------------------------------------------------------------------
-
+// 8.2    Register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
+//------------------------------------------------------------------------------
 // D_JIT_X64_OP_ADD_RM_R
 //   constant: add r/m, r  (r,r/m = 0x03; r/m8,r8 = 0x00).
 #define D_JIT_X64_OP_ADD_RM_R     0x01
@@ -525,7 +641,7 @@
 
 
 //==============================================================================
-// 1.  CONTROL TRANSFER + CONDITION CODES
+// 9.  CONTROL TRANSFER + CONDITION CODES
 //==============================================================================
 //   Relative branches take a signed displacement measured from the END of the
 // branch instruction. Jcc has a 2-byte rel8 form (0x70+cc) and a 6-byte rel32
@@ -554,11 +670,14 @@
 #define D_JIT_X64_OP_GRP5         0xFF
 
 // group-5 /digit selectors (ModR/M.reg extension for 0xFF)
-// D_JIT_X64_GRP5_CALL_RM: call r/m64 (near, indirect)
+// D_JIT_X64_GRP5_CALL_RM
+//   constant: call r/m64 (near, indirect).
 #define D_JIT_X64_GRP5_CALL_RM    2
-// D_JIT_X64_GRP5_JMP_RM: jmp  r/m64 (near, indirect)
+// D_JIT_X64_GRP5_JMP_RM
+//   constant: jmp r/m64 (near, indirect).
 #define D_JIT_X64_GRP5_JMP_RM     4
-// D_JIT_X64_GRP5_PUSH_RM: push r/m64
+// D_JIT_X64_GRP5_PUSH_RM
+//   constant: push r/m64.
 #define D_JIT_X64_GRP5_PUSH_RM    6
 
 // ---------------------------------------------------------------------------
@@ -566,62 +685,78 @@
 // 0x0F90 (SETcc), or 0x0F40 (CMOVcc). Aliased mnemonics share a value.
 // ---------------------------------------------------------------------------
 
-// D_JIT_X64_CC_O: overflow (OF=1)
+// D_JIT_X64_CC_O
+//   constant: overflow (OF=1).
 #define D_JIT_X64_CC_O    0x0
-// D_JIT_X64_CC_NO: no overflow
+// D_JIT_X64_CC_NO
+//   constant: no overflow.
 #define D_JIT_X64_CC_NO   0x1
-// D_JIT_X64_CC_B: below / carry / not-above-or-equal (CF=1)
+// D_JIT_X64_CC_B
+//   constant: below / carry / not-above-or-equal (CF=1).
 #define D_JIT_X64_CC_B    0x2
-// D_JIT_X64_CC_AE: above-or-equal / not-below / no-carry
+// D_JIT_X64_CC_AE
+//   constant: above-or-equal / not-below / no-carry.
 #define D_JIT_X64_CC_AE   0x3
-// D_JIT_X64_CC_E: equal / zero (ZF=1)
+// D_JIT_X64_CC_E
+//   constant: equal / zero (ZF=1).
 #define D_JIT_X64_CC_E    0x4
-// D_JIT_X64_CC_NE: not-equal / not-zero
+// D_JIT_X64_CC_NE
+//   constant: not-equal / not-zero.
 #define D_JIT_X64_CC_NE   0x5
-// D_JIT_X64_CC_BE: below-or-equal / not-above
+// D_JIT_X64_CC_BE
+//   constant: below-or-equal / not-above.
 #define D_JIT_X64_CC_BE   0x6
-// D_JIT_X64_CC_A: above / not-below-or-equal
+// D_JIT_X64_CC_A
+//   constant: above / not-below-or-equal.
 #define D_JIT_X64_CC_A    0x7
-// D_JIT_X64_CC_S: sign (SF=1)
+// D_JIT_X64_CC_S
+//   constant: sign (SF=1).
 #define D_JIT_X64_CC_S    0x8
-// D_JIT_X64_CC_NS: no sign
+// D_JIT_X64_CC_NS
+//   constant: no sign.
 #define D_JIT_X64_CC_NS   0x9
-// D_JIT_X64_CC_P: parity / parity-even (PF=1)
+// D_JIT_X64_CC_P
+//   constant: parity / parity-even (PF=1).
 #define D_JIT_X64_CC_P    0xA
-// D_JIT_X64_CC_NP: no parity / parity-odd
+// D_JIT_X64_CC_NP
+//   constant: no parity / parity-odd.
 #define D_JIT_X64_CC_NP   0xB
-// D_JIT_X64_CC_L: less / not-greater-or-equal (signed)
+// D_JIT_X64_CC_L
+//   constant: less / not-greater-or-equal (signed).
 #define D_JIT_X64_CC_L    0xC
-// D_JIT_X64_CC_GE: greater-or-equal / not-less (signed)
+// D_JIT_X64_CC_GE
+//   constant: greater-or-equal / not-less (signed).
 #define D_JIT_X64_CC_GE   0xD
-// D_JIT_X64_CC_LE: less-or-equal / not-greater (signed)
+// D_JIT_X64_CC_LE
+//   constant: less-or-equal / not-greater (signed).
 #define D_JIT_X64_CC_LE   0xE
-// D_JIT_X64_CC_G: greater / not-less-or-equal (signed)
+// D_JIT_X64_CC_G
+//   constant: greater / not-less-or-equal (signed).
 #define D_JIT_X64_CC_G    0xF
 
-// D_JIT_X64_JCC_REL8(cc)
+// D_JIT_X64_JCC_REL8
 //   macro: the one-byte opcode for `jcc rel8` with condition code cc.
 #ifndef D_JIT_X64_JCC_REL8
     #define D_JIT_X64_JCC_REL8(cc)  (D_JIT_X64_OP_JCC_REL8 | ((cc) & 0xF))
-#endif
+#endif  // D_JIT_X64_JCC_REL8
 
-// D_JIT_X64_JCC_REL32_OP2(cc)
+// D_JIT_X64_JCC_REL32_OP2
 //   macro: the SECOND opcode byte for `jcc rel32` (follows 0x0F) with cc.
 #ifndef D_JIT_X64_JCC_REL32_OP2
     #define D_JIT_X64_JCC_REL32_OP2(cc)                                      \
         (D_JIT_X64_OP2_JCC_REL32 | ((cc) & 0xF))
-#endif
+#endif  // D_JIT_X64_JCC_REL32_OP2
 
-// D_JIT_X64_SETCC_OP2(cc)
+// D_JIT_X64_SETCC_OP2
 //   macro: the SECOND opcode byte for `setcc r/m8` (follows 0x0F) with cc.
 #ifndef D_JIT_X64_SETCC_OP2
     #define D_JIT_X64_SETCC_OP2(cc)  (D_JIT_X64_OP2_SETCC_RM | ((cc) & 0xF))
-#endif
+#endif  // D_JIT_X64_SETCC_OP2
 
 
-// ===========================================================================
-// J.   COMPLETE BYTE SEQUENCES
-// ===========================================================================
+//==============================================================================
+// 10.  COMPLETE BYTE SEQUENCES
+//==============================================================================
 //   Ready-to-copy, comma-separated byte lists for the handful of fixed
 // fragments a code generator emits verbatim. Each expands to a comma list
 // suitable for a C array initializer, e.g.:
@@ -649,6 +784,9 @@
 #define D_JIT_X64_SEQ_TRAP          0xCC
 
 // canonical multi-byte NOPs (single-instruction alignment padding, 1-9 bytes)
+// D_JIT_X64_SEQ_NOP<1-9>
+//   constant: the canonical N-byte NOP, its bytes separated by commas, for N
+// from 1 to 9.
 #define D_JIT_X64_SEQ_NOP1  0x90
 #define D_JIT_X64_SEQ_NOP2  0x66, 0x90
 #define D_JIT_X64_SEQ_NOP3  0x0F, 0x1F, 0x00
@@ -661,9 +799,9 @@
     0x66, 0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00
 
 
-// ===========================================================================
-// K.   INSTRUCTION EMITTERS
-// ===========================================================================
+//==============================================================================
+// 11.  INSTRUCTION EMITTERS
+//==============================================================================
 //   A small, deliberately minimal set of encoders that write a single x86-64
 // instruction into a dj_jit_buffer using the constants above. This is a
 // starting vocabulary - enough to assemble simple leaf functions - not a
@@ -676,69 +814,140 @@
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// d_jit_x64_emit_prologue
-//   function: push rbp ; mov rbp, rsp  (D_JIT_X64_SEQ_PROLOGUE).
-D_NODISCARD int d_jit_x64_emit_prologue(
+/**
+ * @brief Emits push rbp ; mov rbp, rsp  (D_JIT_X64_SEQ_PROLOGUE).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_prologue(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x64_emit_epilogue
-//   function: leave ; ret  (D_JIT_X64_SEQ_EPILOGUE).
-D_NODISCARD int d_jit_x64_emit_epilogue(
+/**
+ * @brief Emits leave ; ret  (D_JIT_X64_SEQ_EPILOGUE).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_epilogue(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x64_emit_ret
-//   function: ret (near return, no frame teardown).
-D_NODISCARD int d_jit_x64_emit_ret(
+/**
+ * @brief Emits ret (near return, no frame teardown).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_ret(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x64_emit_nop
-//   function: emit exactly _n bytes of padding using the canonical multi-byte
-// NOP forms (chaining the 9-byte form for larger runs).
-D_NODISCARD int d_jit_x64_emit_nop(
+/**
+ * @brief Emits exactly _n bytes of padding using the canonical multi-byte NOP
+ *        forms (chaining the 9-byte form for larger runs).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _n    the bytes of padding.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_nop(
     dj_jit_buffer* _buf,
     size_t         _n
 );
 
-// d_jit_x64_emit_mov_reg_imm32
-//   function: mov r32, imm32 (B8+rd). Writing the 32-bit form zero-extends the
-// value into the full 64-bit register, which is the common way to load a
-// small constant.
-D_NODISCARD int d_jit_x64_emit_mov_reg_imm32(
+/**
+ * @brief Emits mov r32, imm32 (B8+rd).
+ *
+ * @note Writing the 32-bit form zero-extends the value into the full 64-bit
+ *       register, which is the common way to load a small constant.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 15 (a D_JIT_X64_REG_* value).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_mov_reg_imm32(
     dj_jit_buffer* _buf,
     int            _reg,
     uint32_t       _imm
 );
 
-// d_jit_x64_emit_mov_reg_reg
-//   function: mov _dst, _src  (64-bit; REX.W + 0x89 /r).
-D_NODISCARD int d_jit_x64_emit_mov_reg_reg(
+/**
+ * @brief Emits mov _dst, _src  (64-bit; REX.W + 0x89 /r).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _dst  the destination register, 0 to 15 (a D_JIT_X64_REG_*
+ *                      value).
+ * @param[in]     _src  the source register, 0 to 15 (a D_JIT_X64_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_mov_reg_reg(
     dj_jit_buffer* _buf,
     int            _dst,
     int            _src
 );
 
-// d_jit_x64_emit_add_reg_imm32
-//   function: add r64, imm32 (REX.W + 0x81 /0 id).
-D_NODISCARD int d_jit_x64_emit_add_reg_imm32(
+/**
+ * @brief Emits add r64, imm32 (REX.W + 0x81 /0 id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 15 (a D_JIT_X64_REG_* value).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_add_reg_imm32(
     dj_jit_buffer* _buf,
     int            _reg,
     int32_t        _imm
 );
 
-// d_jit_x64_emit_call_reg
-//   function: call r64 (indirect; 0xFF /2).
-D_NODISCARD int d_jit_x64_emit_call_reg(
+/**
+ * @brief Emits call r64 (indirect; 0xFF /2).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 15 (a D_JIT_X64_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x64_emit_call_reg(
     dj_jit_buffer* _buf,
     int            _reg
 );
 
-// d_jit_x64_reg_name
-//   function: the lowercase 64-bit name ("rax".."r15") for a register number,
-// or "?" if out of range.
-const char* d_jit_x64_reg_name(
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the register, 0 to 15 (a D_JIT_X64_REG_* value).
+ * @return the lowercase 64-bit name ("rax".."r15") for a register number, or
+ *         "?" if out of range.
+ */
+const char*
+d_jit_x64_reg_name(
     int _reg
 );
 
@@ -747,4 +956,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_X64_H
+#endif  // DJINTERP_C_JIT_X64_H

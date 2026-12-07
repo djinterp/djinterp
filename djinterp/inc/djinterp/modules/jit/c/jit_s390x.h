@@ -35,20 +35,57 @@
 *
 *   Requires:  jit.h (dj_jit_buffer, the emit primitives, the label facility).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_s390x_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_S390X (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_s390x.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_S390X_H
-#define DJINTERP_C_JIT_JIT_S390X_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  REGISTER AND CONDITION-MASK NUMBERS
+    -----------------------------------
+3.  INSTRUCTION EMITTERS
+    --------------------
+    1.  Register moves, load-and-test, complement, sign/zero extend
+    2.  Load immediate / address
+    3.  Arithmetic (two-operand: r1 = r1 op r2)
+    4.  Divide (dividend in the r1:r1+1 even/odd pair; r1 must be even)
+    5.  Logical (two-operand: r1 = r1 op r2; immediates act on low 32 bits)
+    6.  Shifts (count is a 6-bit immediate; b=0 so no register amount)
+    7.  Compare (sets condition code; register and immediate)
+    8.  Storage: RX forms, 12-bit UNSIGNED displacement (0..4095)
+    9.  Storage: RXY forms, 20-bit SIGNED displacement
+    10. Control transfer (displacements in halfwords from the branch)
+    11. Diagnostics
+*/
+
+#ifndef DJINTERP_C_JIT_S390X_H
+#define DJINTERP_C_JIT_S390X_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -58,22 +95,24 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_S390X_ENCODING
 //   feature: 1, indicating the s390x encoder is available.
 #ifndef D_JIT_S390X_ENCODING
     #define D_JIT_S390X_ENCODING 1
-#endif
+#endif  // D_JIT_S390X_ENCODING
 
 
-// ===========================================================================
-// B.   REGISTER AND CONDITION-MASK NUMBERS
-// ===========================================================================
+//==============================================================================
+// 2.  REGISTER AND CONDITION-MASK NUMBERS
+//==============================================================================
 //   The 16 general registers, 64-bit. r15 is the stack pointer and r14 the
 // return address by convention; as an address base or index, r0 means zero.
 
+// D_JIT_S390X_REG_R<0-15>
+//   constant: general register rN's number, for N from 0 to 15.
 #define D_JIT_S390X_REG_R0      0
 #define D_JIT_S390X_REG_R1      1
 #define D_JIT_S390X_REG_R2      2
@@ -91,22 +130,48 @@
 #define D_JIT_S390X_REG_R14     14
 #define D_JIT_S390X_REG_R15     15
 
+// D_JIT_S390X_REG_SP
+//   constant: the stack pointer of the ELF ABI: r15.
 #define D_JIT_S390X_REG_SP     15
+
+// D_JIT_S390X_REG_RA
+//   constant: the return address of the ELF ABI: r14.
 #define D_JIT_S390X_REG_RA     14
 
 // branch condition masks (bit per condition code: CC0=8 CC1=4 CC2=2 CC3=1)
 //   After a compare, CC0 = equal, CC1 = low (<), CC2 = high (>).
-#define D_JIT_S390X_CC_EQ     0x8   // equal
-#define D_JIT_S390X_CC_NE     0x7   // not equal
-#define D_JIT_S390X_CC_LT     0x4   // less
-#define D_JIT_S390X_CC_GT     0x2   // greater
-#define D_JIT_S390X_CC_LE     0xC   // less or equal
-#define D_JIT_S390X_CC_GE     0xA   // greater or equal
-#define D_JIT_S390X_CC_ALWAYS 0xF   // unconditional
+
+// D_JIT_S390X_CC_EQ
+//   constant: the branch mask of a brc taken on equal.
+#define D_JIT_S390X_CC_EQ     0x8
+
+// D_JIT_S390X_CC_NE
+//   constant: the branch mask of a brc taken on not equal.
+#define D_JIT_S390X_CC_NE     0x7
+
+// D_JIT_S390X_CC_LT
+//   constant: the branch mask of a brc taken on low.
+#define D_JIT_S390X_CC_LT     0x4
+
+// D_JIT_S390X_CC_GT
+//   constant: the branch mask of a brc taken on high.
+#define D_JIT_S390X_CC_GT     0x2
+
+// D_JIT_S390X_CC_LE
+//   constant: the branch mask of a brc taken on low or equal.
+#define D_JIT_S390X_CC_LE     0xC
+
+// D_JIT_S390X_CC_GE
+//   constant: the branch mask of a brc taken on high or equal.
+#define D_JIT_S390X_CC_GE     0xA
+
+// D_JIT_S390X_CC_ALWAYS
+//   constant: the branch mask of a brc taken on always.
+#define D_JIT_S390X_CC_ALWAYS 0xF
 
 
 //==============================================================================
-// 100. INSTRUCTION EMITTERS
+// 3.  INSTRUCTION EMITTERS
 //==============================================================================
 //   Each packs its operands and emits one 2-, 4-, or 6-byte big-endian
 // instruction. Two-operand arithmetic accumulates into r1 (r1 = r1 op r2).
@@ -120,482 +185,967 @@
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// ---------------------------------------------------------------------------
-// register moves, load-and-test, complement, sign/zero extend
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_lr
-//   function: lr r1, r2 - copy r2 to r1 (32-bit).
-D_NODISCARD int d_jit_s390x_emit_lr(
+// 3.1    Register moves, load-and-test, complement, sign/zero extend
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits lr r1, r2 - copy r2 to r1 (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_lgr
-//   function: lgr r1, r2 - copy (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lgr(
+/**
+ * @brief Emits lgr r1, r2 - copy (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_lgfr
-//   function: lgfr r1, r2 - sign-extend r2[32] into r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lgfr(
+/**
+ * @brief Emits lgfr r1, r2 - sign-extend r2[32] into r1 (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_llgfr
-//   function: llgfr r1, r2 - zero-extend r2[32] into r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_llgfr(
+/**
+ * @brief Emits llgfr r1, r2 - zero-extend r2[32] into r1 (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_llgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_ltr
-//   function: ltr r1, r2 - copy and set condition code (32-bit).
-D_NODISCARD int d_jit_s390x_emit_ltr(
+/**
+ * @brief Emits ltr r1, r2 - copy and set condition code (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ltr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_ltgr
-//   function: ltgr r1, r2 - copy and set condition code (64-bit).
-D_NODISCARD int d_jit_s390x_emit_ltgr(
+/**
+ * @brief Emits ltgr r1, r2 - copy and set condition code (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ltgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_lcr
-//   function: lcr r1, r2 - load complement -r2 into r1 (32-bit).
-D_NODISCARD int d_jit_s390x_emit_lcr(
+/**
+ * @brief Emits lcr r1, r2 - load complement -r2 into r1 (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lcr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_lcgr
-//   function: lcgr r1, r2 - load complement -r2 into r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lcgr(
+/**
+ * @brief Emits lcgr r1, r2 - load complement -r2 into r1 (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lcgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// ---------------------------------------------------------------------------
-// load immediate / address
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_lhi
-//   function: lhi r1, imm - load signed 16-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_lhi(
+// 3.2    Load immediate / address
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits lhi r1, imm - load signed 16-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lhi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_lghi
-//   function: lghi r1, imm - load signed 16-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lghi(
+/**
+ * @brief Emits lghi r1, imm - load signed 16-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_lgfi
-//   function: lgfi r1, imm - load signed 32-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lgfi(
+/**
+ * @brief Emits lgfi r1, imm - load signed 32-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lgfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_load_imm
-//   function: load any 64-bit constant into r1 - lghi when it fits 16
-// bits, lgfi when it fits 32, else iihf+iilf.
-D_NODISCARD int d_jit_s390x_emit_load_imm(
+/**
+ * @brief Loads any 64-bit constant into r1 - lghi when it fits 16 bits, lgfi
+ *        when it fits 32, else iihf+iilf.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_load_imm(
     dj_jit_buffer* _buf,
     int            _r1,
     int64_t        _imm
 );
 
-// d_jit_s390x_emit_larl
-//   function: larl r1, _target - load the address of _target (PC-relative
-// long, halfword displacement) into r1.
-D_NODISCARD int d_jit_s390x_emit_larl(
+/**
+ * @brief Emits larl r1, _target - load the address of _target (PC-relative
+ *        long, halfword displacement) into r1.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _r1      the r1 register, 0 to 15.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_larl(
     dj_jit_buffer* _buf,
     int            _r1,
     dj_jit_label*  _target
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic (two-operand: r1 = r1 op r2)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_ar
-//   function: ar r1, r2 - add (32-bit).
-D_NODISCARD int d_jit_s390x_emit_ar(
+// 3.3    Arithmetic (two-operand: r1 = r1 op r2)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits ar r1, r2 - add (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ar(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_agr
-//   function: agr r1, r2 - add (64-bit).
-D_NODISCARD int d_jit_s390x_emit_agr(
+/**
+ * @brief Emits agr r1, r2 - add (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_agr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_sr
-//   function: sr r1, r2 - subtract (32-bit).
-D_NODISCARD int d_jit_s390x_emit_sr(
+/**
+ * @brief Emits sr r1, r2 - subtract (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_sgr
-//   function: sgr r1, r2 - subtract (64-bit).
-D_NODISCARD int d_jit_s390x_emit_sgr(
+/**
+ * @brief Emits sgr r1, r2 - subtract (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_msr
-//   function: msr r1, r2 - multiply (32-bit).
-D_NODISCARD int d_jit_s390x_emit_msr(
+/**
+ * @brief Emits msr r1, r2 - multiply (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_msr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_msgr
-//   function: msgr r1, r2 - multiply (64-bit).
-D_NODISCARD int d_jit_s390x_emit_msgr(
+/**
+ * @brief Emits msgr r1, r2 - multiply (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_msgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_msgfr
-//   function: msgfr r1, r2 - multiply r1 by r2[32] (64-bit).
-D_NODISCARD int d_jit_s390x_emit_msgfr(
+/**
+ * @brief Emits msgfr r1, r2 - multiply r1 by r2[32] (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_msgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_ahi
-//   function: ahi r1, imm - add signed 16-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_ahi(
+/**
+ * @brief Emits ahi r1, imm - add signed 16-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ahi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_aghi
-//   function: aghi r1, imm - add signed 16-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_aghi(
+/**
+ * @brief Emits aghi r1, imm - add signed 16-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_aghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_afi
-//   function: afi r1, imm - add signed 32-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_afi(
+/**
+ * @brief Emits afi r1, imm - add signed 32-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_afi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_agfi
-//   function: agfi r1, imm - add signed 32-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_agfi(
+/**
+ * @brief Emits agfi r1, imm - add signed 32-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_agfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_mhi
-//   function: mhi r1, imm - multiply by signed 16-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_mhi(
+/**
+ * @brief Emits mhi r1, imm - multiply by signed 16-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_mhi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_mghi
-//   function: mghi r1, imm - multiply by signed 16-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_mghi(
+/**
+ * @brief Emits mghi r1, imm - multiply by signed 16-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_mghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// divide (dividend in the r1:r1+1 even/odd pair; r1 must be even)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_dsgr
-//   function: dsgr r1, r2 - signed 64-bit: r1<-remainder, r1+1<-quotient of
-//   (r1:r1+1)/r2.
-D_NODISCARD int d_jit_s390x_emit_dsgr(
+// 3.4    Divide (dividend in the r1:r1+1 even/odd pair; r1 must be even)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits dsgr r1, r2 - signed 64-bit: r1<-remainder, r1+1<-quotient of
+ *        (r1:r1+1)/r2.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_dsgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_dsgfr
-//   function: dsgfr r1, r2 - signed 64/32-bit: divide r1+1 by r2[32].
-D_NODISCARD int d_jit_s390x_emit_dsgfr(
+/**
+ * @brief Emits dsgfr r1, r2 - signed 64/32-bit: divide r1+1 by r2[32].
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_dsgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_dlgr
-//   function: dlgr r1, r2 - unsigned 64-bit divide of the r1:r1+1 pair by r2.
-D_NODISCARD int d_jit_s390x_emit_dlgr(
+/**
+ * @brief Emits dlgr r1, r2 - unsigned 64-bit divide of the r1:r1+1 pair by r2.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_dlgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// ---------------------------------------------------------------------------
-// logical (two-operand: r1 = r1 op r2; immediates act on low 32 bits)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_nr
-//   function: nr r1, r2 - AND (32-bit).
-D_NODISCARD int d_jit_s390x_emit_nr(
+// 3.5    Logical (two-operand: r1 = r1 op r2; immediates act on low 32 bits)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits nr r1, r2 - AND (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_nr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_ngr
-//   function: ngr r1, r2 - AND (64-bit).
-D_NODISCARD int d_jit_s390x_emit_ngr(
+/**
+ * @brief Emits ngr r1, r2 - AND (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ngr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_or
-//   function: or r1, r2 - OR (32-bit).
-D_NODISCARD int d_jit_s390x_emit_or(
+/**
+ * @brief Emits or r1, r2 - OR (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_or(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_ogr
-//   function: ogr r1, r2 - OR (64-bit).
-D_NODISCARD int d_jit_s390x_emit_ogr(
+/**
+ * @brief Emits ogr r1, r2 - OR (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ogr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_xr
-//   function: xr r1, r2 - XOR (32-bit).
-D_NODISCARD int d_jit_s390x_emit_xr(
+/**
+ * @brief Emits xr r1, r2 - XOR (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_xr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_xgr
-//   function: xgr r1, r2 - XOR (64-bit).
-D_NODISCARD int d_jit_s390x_emit_xgr(
+/**
+ * @brief Emits xgr r1, r2 - XOR (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_xgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_nilf
-//   function: nilf r1, imm - AND low 32 bits with a 32-bit mask.
-D_NODISCARD int d_jit_s390x_emit_nilf(
+/**
+ * @brief Emits nilf r1, imm - AND low 32 bits with a 32-bit mask.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_nilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 );
 
-// d_jit_s390x_emit_oilf
-//   function: oilf r1, imm - OR low 32 bits with a 32-bit mask.
-D_NODISCARD int d_jit_s390x_emit_oilf(
+/**
+ * @brief Emits oilf r1, imm - OR low 32 bits with a 32-bit mask.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_oilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 );
 
-// d_jit_s390x_emit_xilf
-//   function: xilf r1, imm - XOR low 32 bits with a 32-bit mask.
-D_NODISCARD int d_jit_s390x_emit_xilf(
+/**
+ * @brief Emits xilf r1, imm - XOR low 32 bits with a 32-bit mask.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_xilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 );
 
-// d_jit_s390x_emit_iihf
-//   function: iihf r1, imm - insert a 32-bit value into the high 32 bits.
-D_NODISCARD int d_jit_s390x_emit_iihf(
+/**
+ * @brief Emits iihf r1, imm - insert a 32-bit value into the high 32 bits.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_iihf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 );
 
-// d_jit_s390x_emit_iilf
-//   function: iilf r1, imm - insert a 32-bit value into the low 32 bits.
-D_NODISCARD int d_jit_s390x_emit_iilf(
+/**
+ * @brief Emits iilf r1, imm - insert a 32-bit value into the low 32 bits.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_iilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 );
 
-// ---------------------------------------------------------------------------
-// shifts (count is a 6-bit immediate; b=0 so no register amount)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_sll
-//   function: sll r1, count - shift left logical (32-bit).
-D_NODISCARD int d_jit_s390x_emit_sll(
+// 3.6    Shifts (count is a 6-bit immediate; b=0 so no register amount)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits sll r1, count - shift left logical (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sll(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 );
 
-// d_jit_s390x_emit_srl
-//   function: srl r1, count - shift right logical (32-bit).
-D_NODISCARD int d_jit_s390x_emit_srl(
+/**
+ * @brief Emits srl r1, count - shift right logical (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_srl(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 );
 
-// d_jit_s390x_emit_sra
-//   function: sra r1, count - shift right arithmetic (32-bit).
-D_NODISCARD int d_jit_s390x_emit_sra(
+/**
+ * @brief Emits sra r1, count - shift right arithmetic (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sra(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 );
 
-// d_jit_s390x_emit_sllg
-//   function: sllg r1, r3, count - shift left logical (64-bit) (r1 <- r3
-//   shifted).
-D_NODISCARD int d_jit_s390x_emit_sllg(
+/**
+ * @brief Emits sllg r1, r3, count - shift left logical (64-bit) (r1 <- r3
+ *        shifted).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _r3     the r3 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sllg(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 );
 
-// d_jit_s390x_emit_srlg
-//   function: srlg r1, r3, count - shift right logical (64-bit) (r1 <- r3
-//   shifted).
-D_NODISCARD int d_jit_s390x_emit_srlg(
+/**
+ * @brief Emits srlg r1, r3, count - shift right logical (64-bit) (r1 <- r3
+ *        shifted).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _r3     the r3 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_srlg(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 );
 
-// d_jit_s390x_emit_srag
-//   function: srag r1, r3, count - shift right arithmetic (64-bit) (r1 <- r3
-//   shifted).
-D_NODISCARD int d_jit_s390x_emit_srag(
+/**
+ * @brief Emits srag r1, r3, count - shift right arithmetic (64-bit) (r1 <- r3
+ *        shifted).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _r3     the r3 register, 0 to 15.
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_srag(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 );
 
-// ---------------------------------------------------------------------------
-// compare (sets condition code; register and immediate)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_cr
-//   function: cr r1, r2 - compare signed (32-bit).
-D_NODISCARD int d_jit_s390x_emit_cr(
+// 3.7    Compare (sets condition code; register and immediate)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits cr r1, r2 - compare signed (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_cgr
-//   function: cgr r1, r2 - compare signed (64-bit).
-D_NODISCARD int d_jit_s390x_emit_cgr(
+/**
+ * @brief Emits cgr r1, r2 - compare signed (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_clr
-//   function: clr r1, r2 - compare unsigned (32-bit).
-D_NODISCARD int d_jit_s390x_emit_clr(
+/**
+ * @brief Emits clr r1, r2 - compare unsigned (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_clr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_clgr
-//   function: clgr r1, r2 - compare unsigned (64-bit).
-D_NODISCARD int d_jit_s390x_emit_clgr(
+/**
+ * @brief Emits clgr r1, r2 - compare unsigned (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_clgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_chi
-//   function: chi r1, imm - compare with signed 16-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_chi(
+/**
+ * @brief Emits chi r1, imm - compare with signed 16-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_chi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_cghi
-//   function: cghi r1, imm - compare with signed 16-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_cghi(
+/**
+ * @brief Emits cghi r1, imm - compare with signed 16-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_cfi
-//   function: cfi r1, imm - compare with signed 32-bit immediate (32-bit).
-D_NODISCARD int d_jit_s390x_emit_cfi(
+/**
+ * @brief Emits cfi r1, imm - compare with signed 32-bit immediate (32-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// d_jit_s390x_emit_cgfi
-//   function: cgfi r1, imm - compare with signed 32-bit immediate (64-bit).
-D_NODISCARD int d_jit_s390x_emit_cgfi(
+/**
+ * @brief Emits cgfi r1, imm - compare with signed 32-bit immediate (64-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cgfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// storage: RX forms, 12-bit UNSIGNED displacement (0..4095)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_l
-//   function: l r1, disp(index, base) - load r1 (32-bit).
-D_NODISCARD int d_jit_s390x_emit_l(
+// 3.8    Storage: RX forms, 12-bit UNSIGNED displacement (0..4095)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits l r1, disp(index, base) - load r1 (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_l(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -603,9 +1153,20 @@ D_NODISCARD int d_jit_s390x_emit_l(
     int            _base
 );
 
-// d_jit_s390x_emit_st
-//   function: st r1, disp(index, base) - store r1 (32-bit).
-D_NODISCARD int d_jit_s390x_emit_st(
+/**
+ * @brief Emits st r1, disp(index, base) - store r1 (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_st(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -613,9 +1174,20 @@ D_NODISCARD int d_jit_s390x_emit_st(
     int            _base
 );
 
-// d_jit_s390x_emit_a
-//   function: a r1, disp(index, base) - add storage to r1 (32-bit).
-D_NODISCARD int d_jit_s390x_emit_a(
+/**
+ * @brief Emits a r1, disp(index, base) - add storage to r1 (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_a(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -623,9 +1195,20 @@ D_NODISCARD int d_jit_s390x_emit_a(
     int            _base
 );
 
-// d_jit_s390x_emit_s
-//   function: s r1, disp(index, base) - subtract storage (32-bit).
-D_NODISCARD int d_jit_s390x_emit_s(
+/**
+ * @brief Emits s r1, disp(index, base) - subtract storage (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_s(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -633,9 +1216,20 @@ D_NODISCARD int d_jit_s390x_emit_s(
     int            _base
 );
 
-// d_jit_s390x_emit_c
-//   function: c r1, disp(index, base) - compare r1 with storage (32-bit).
-D_NODISCARD int d_jit_s390x_emit_c(
+/**
+ * @brief Emits c r1, disp(index, base) - compare r1 with storage (32-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_c(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -643,10 +1237,21 @@ D_NODISCARD int d_jit_s390x_emit_c(
     int            _base
 );
 
-// d_jit_s390x_emit_la
-//   function: la r1, disp(index, base) - load the address disp(index,base)
-//   into r1.
-D_NODISCARD int d_jit_s390x_emit_la(
+/**
+ * @brief Emits la r1, disp(index, base) - load the address disp(index,base)
+ *        into r1.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_la(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -654,13 +1259,22 @@ D_NODISCARD int d_jit_s390x_emit_la(
     int            _base
 );
 
-// ---------------------------------------------------------------------------
-// storage: RXY forms, 20-bit SIGNED displacement
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_lg
-//   function: lg r1, disp(index, base) - load r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lg(
+// 3.9    Storage: RXY forms, 20-bit SIGNED displacement
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits lg r1, disp(index, base) - load r1 (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -668,9 +1282,20 @@ D_NODISCARD int d_jit_s390x_emit_lg(
     int            _base
 );
 
-// d_jit_s390x_emit_stg
-//   function: stg r1, disp(index, base) - store r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_stg(
+/**
+ * @brief Emits stg r1, disp(index, base) - store r1 (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_stg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -678,9 +1303,20 @@ D_NODISCARD int d_jit_s390x_emit_stg(
     int            _base
 );
 
-// d_jit_s390x_emit_ag
-//   function: ag r1, disp(index, base) - add storage to r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_ag(
+/**
+ * @brief Emits ag r1, disp(index, base) - add storage to r1 (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ag(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -688,9 +1324,20 @@ D_NODISCARD int d_jit_s390x_emit_ag(
     int            _base
 );
 
-// d_jit_s390x_emit_sg
-//   function: sg r1, disp(index, base) - subtract storage (64-bit).
-D_NODISCARD int d_jit_s390x_emit_sg(
+/**
+ * @brief Emits sg r1, disp(index, base) - subtract storage (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -698,9 +1345,20 @@ D_NODISCARD int d_jit_s390x_emit_sg(
     int            _base
 );
 
-// d_jit_s390x_emit_cg
-//   function: cg r1, disp(index, base) - compare r1 with storage (64-bit).
-D_NODISCARD int d_jit_s390x_emit_cg(
+/**
+ * @brief Emits cg r1, disp(index, base) - compare r1 with storage (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_cg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -708,9 +1366,20 @@ D_NODISCARD int d_jit_s390x_emit_cg(
     int            _base
 );
 
-// d_jit_s390x_emit_ly
-//   function: ly r1, disp(index, base) - load r1 (32-bit, long displacement).
-D_NODISCARD int d_jit_s390x_emit_ly(
+/**
+ * @brief Emits ly r1, disp(index, base) - load r1 (32-bit, long displacement).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_ly(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -718,10 +1387,21 @@ D_NODISCARD int d_jit_s390x_emit_ly(
     int            _base
 );
 
-// d_jit_s390x_emit_sty
-//   function: sty r1, disp(index, base) - store r1 (32-bit, long
-//   displacement).
-D_NODISCARD int d_jit_s390x_emit_sty(
+/**
+ * @brief Emits sty r1, disp(index, base) - store r1 (32-bit, long
+ *        displacement).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_sty(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -729,10 +1409,21 @@ D_NODISCARD int d_jit_s390x_emit_sty(
     int            _base
 );
 
-// d_jit_s390x_emit_lay
-//   function: lay r1, disp(index, base) - load the address disp(index,base)
-//   into r1.
-D_NODISCARD int d_jit_s390x_emit_lay(
+/**
+ * @brief Emits lay r1, disp(index, base) - load the address disp(index,base)
+ *        into r1.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lay(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -740,10 +1431,21 @@ D_NODISCARD int d_jit_s390x_emit_lay(
     int            _base
 );
 
-// d_jit_s390x_emit_lgf
-//   function: lgf r1, disp(index, base) - load and sign-extend storage[32]
-//   into r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_lgf(
+/**
+ * @brief Emits lgf r1, disp(index, base) - load and sign-extend storage[32]
+ *        into r1 (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_lgf(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -751,10 +1453,21 @@ D_NODISCARD int d_jit_s390x_emit_lgf(
     int            _base
 );
 
-// d_jit_s390x_emit_llgf
-//   function: llgf r1, disp(index, base) - load and zero-extend storage[32]
-//   into r1 (64-bit).
-D_NODISCARD int d_jit_s390x_emit_llgf(
+/**
+ * @brief Emits llgf r1, disp(index, base) - load and zero-extend storage[32]
+ *        into r1 (64-bit).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _r1     the r1 register, 0 to 15.
+ * @param[in]     _disp   the displacement.
+ * @param[in]     _index  the index register of the address, 0 for none.
+ * @param[in]     _base   the base register of the address, 0 for none.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_llgf(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -762,125 +1475,252 @@ D_NODISCARD int d_jit_s390x_emit_llgf(
     int            _base
 );
 
-// ---------------------------------------------------------------------------
-// control transfer (relative displacements are halfwords from the branch)
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_emit_brc
-//   function: brc mask, _target - branch relative on condition (+/-64
-// KB). mask is a D_JIT_S390X_CC_* value; the named wrappers cover the usual
-// conditions.
-D_NODISCARD int d_jit_s390x_emit_brc(
+// 3.10   Control transfer (displacements in halfwords from the branch)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits brc mask, _target - branch relative on condition (+/-64 KB).
+ *        mask is a D_JIT_S390X_CC_* value; the named wrappers cover the usual
+ *        conditions.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _mask    the branch mask, a D_JIT_S390X_CC_* value.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_brc(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_brcl
-//   function: brcl mask, _target - branch relative on condition long
-// (+/-4 GB).
-D_NODISCARD int d_jit_s390x_emit_brcl(
+/**
+ * @brief Emits brcl mask, _target - branch relative on condition long (+/-4
+ *        GB).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _mask    the branch mask, a D_JIT_S390X_CC_* value.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_brcl(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_je
-//   function: je _target - brc, branch if equal.
-D_NODISCARD int d_jit_s390x_emit_je(
+/**
+ * @brief Emits je _target - brc, branch if equal.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_je(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jne
-//   function: jne _target - brc, branch if not equal.
-D_NODISCARD int d_jit_s390x_emit_jne(
+/**
+ * @brief Emits jne _target - brc, branch if not equal.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jne(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jlt
-//   function: jlt _target - brc, branch if less.
-D_NODISCARD int d_jit_s390x_emit_jlt(
+/**
+ * @brief Emits jlt _target - brc, branch if less.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jlt(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jgt
-//   function: jgt _target - brc, branch if greater.
-D_NODISCARD int d_jit_s390x_emit_jgt(
+/**
+ * @brief Emits jgt _target - brc, branch if greater.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jgt(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jle
-//   function: jle _target - brc, branch if less or equal.
-D_NODISCARD int d_jit_s390x_emit_jle(
+/**
+ * @brief Emits jle _target - brc, branch if less or equal.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jle(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jge
-//   function: jge _target - brc, branch if greater or equal.
-D_NODISCARD int d_jit_s390x_emit_jge(
+/**
+ * @brief Emits jge _target - brc, branch if greater or equal.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jge(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_jmp
-//   function: jmp _target - brc, branch if unconditionally.
-D_NODISCARD int d_jit_s390x_emit_jmp(
+/**
+ * @brief Emits jmp _target - brc, branch if unconditionally.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_jmp(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_brasl
-//   function: brasl r1, _target - branch relative and save (call); the
-// return address lands in r1.
-D_NODISCARD int d_jit_s390x_emit_brasl(
+/**
+ * @brief Emits brasl r1, _target - branch relative and save (call); the return
+ *        address lands in r1.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _r1      the r1 register, 0 to 15.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_brasl(
     dj_jit_buffer* _buf,
     int            _r1,
     dj_jit_label*  _target
 );
 
-// d_jit_s390x_emit_basr
-//   function: basr r1, r2 - branch and save to the address in r2 (call
-// through a register).
-D_NODISCARD int d_jit_s390x_emit_basr(
+/**
+ * @brief Emits basr r1, r2 - branch and save to the address in r2 (call through
+ *        a register).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r1   the r1 register, 0 to 15.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_basr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 );
 
-// d_jit_s390x_emit_bcr
-//   function: bcr mask, r2 - branch on condition to the address in r2.
-D_NODISCARD int d_jit_s390x_emit_bcr(
+/**
+ * @brief Emits bcr mask, r2 - branch on condition to the address in r2.
+ *
+ * @param[in,out] _buf   the buffer the instruction is appended to.
+ * @param[in]     _mask  the branch mask, a D_JIT_S390X_CC_* value.
+ * @param[in]     _r2    the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_bcr(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     int            _r2
 );
 
-// d_jit_s390x_emit_br
-//   function: br r2 - unconditional branch to r2 (bcr 15, r2); with r14,
-// the standard return.
-D_NODISCARD int d_jit_s390x_emit_br(
+/**
+ * @brief Emits br r2 - unconditional branch to r2 (bcr 15, r2); with r14, the
+ *        standard return.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _r2   the r2 register, 0 to 15.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_br(
     dj_jit_buffer* _buf,
     int            _r2
 );
 
-// d_jit_s390x_emit_nop
-//   function: nop (bcr 0, 0 = 0x0700).
-D_NODISCARD int d_jit_s390x_emit_nop(
+/**
+ * @brief Emits nop (bcr 0, 0 = 0x0700).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_s390x_emit_nop(
     dj_jit_buffer* _buf
 );
 
-// ---------------------------------------------------------------------------
-// diagnostics
-// ---------------------------------------------------------------------------
-
-// d_jit_s390x_reg_name
-//   function: the register name ("%r0".."%r15") or "?".
-const char* d_jit_s390x_reg_name(
+// 3.11   Diagnostics
+//------------------------------------------------------------------------------
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the reg register, 0 to 15.
+ * @return the register name ("%r0".."%r15") or "?".
+ */
+const char*
+d_jit_s390x_reg_name(
     int _reg
 );
 
@@ -889,4 +1729,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_S390X_H
+#endif  // DJINTERP_C_JIT_S390X_H

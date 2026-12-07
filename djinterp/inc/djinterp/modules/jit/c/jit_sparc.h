@@ -40,20 +40,56 @@
 *
 *   Requires:  jit.h (dj_jit_buffer, the emit primitives, the label facility).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_sparc_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_SPARC32 or D_ENV_JIT_TARGET_SPARC64 (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_sparc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_SPARC_H
-#define DJINTERP_C_JIT_JIT_SPARC_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  REGISTER, CONDITION, AND CC NUMBERS
+    -----------------------------------
+3.  INSTRUCTION EMITTERS
+    --------------------
+    1.  Integer arithmetic / logical, register form (op=10)
+    2.  Arithmetic / logical, immediate form (13-bit signed)
+    3.  Shifts (32-bit): register and immediate (shcnt 0-31)
+    4.  Multiply / divide (V8; result uses %y - see rd_y / wr_yi)
+    5.  Sethi / high-and-low immediate load
+    6.  Loads / stores (immediate addressing: [rs1 + simm13])
+    7.  Control transfer (each needs a delay slot)
+    8.  Register-window and pseudo-instructions
+    9.  V9-ONLY (invalid on a pure 32-bit V8 target)
+    10. Diagnostics
+*/
+
+#ifndef DJINTERP_C_JIT_SPARC_H
+#define DJINTERP_C_JIT_SPARC_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -63,22 +99,24 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_SPARC_ENCODING
 //   feature: 1, indicating the SPARC encoder is available.
 #ifndef D_JIT_SPARC_ENCODING
     #define D_JIT_SPARC_ENCODING 1
-#endif
+#endif  // D_JIT_SPARC_ENCODING
 
 
-// ===========================================================================
-// B.   REGISTER, CONDITION, AND CC NUMBERS
-// ===========================================================================
+//==============================================================================
+// 2.  REGISTER, CONDITION, AND CC NUMBERS
+//==============================================================================
 //   The 32 integer registers by window name. %g0 always reads as 0; writes to
 // it are discarded. %sp/%fp and the return-address regs have aliases.
 
+// D_JIT_SPARC_REG_G<0-7>
+//   constant: global register %gN's number, for N from 0 to 7.
 #define D_JIT_SPARC_REG_G0      0
 #define D_JIT_SPARC_REG_G1      1
 #define D_JIT_SPARC_REG_G2      2
@@ -88,6 +126,8 @@
 #define D_JIT_SPARC_REG_G6      6
 #define D_JIT_SPARC_REG_G7      7
 
+// D_JIT_SPARC_REG_O<0-7>
+//   constant: out register %oN's number, for N from 0 to 7.
 #define D_JIT_SPARC_REG_O0      8
 #define D_JIT_SPARC_REG_O1      9
 #define D_JIT_SPARC_REG_O2      10
@@ -97,6 +137,8 @@
 #define D_JIT_SPARC_REG_O6      14
 #define D_JIT_SPARC_REG_O7      15
 
+// D_JIT_SPARC_REG_L<0-7>
+//   constant: local register %lN's number, for N from 0 to 7.
 #define D_JIT_SPARC_REG_L0      16
 #define D_JIT_SPARC_REG_L1      17
 #define D_JIT_SPARC_REG_L2      18
@@ -106,6 +148,8 @@
 #define D_JIT_SPARC_REG_L6      22
 #define D_JIT_SPARC_REG_L7      23
 
+// D_JIT_SPARC_REG_I<0-7>
+//   constant: in register %iN's number, for N from 0 to 7.
 #define D_JIT_SPARC_REG_I0      24
 #define D_JIT_SPARC_REG_I1      25
 #define D_JIT_SPARC_REG_I2      26
@@ -116,37 +160,113 @@
 #define D_JIT_SPARC_REG_I7      31
 
 // aliases
+
+// D_JIT_SPARC_REG_SP
+//   constant: %sp, the stack pointer: %o6.
 #define D_JIT_SPARC_REG_SP      14
+
+// D_JIT_SPARC_REG_FP
+//   constant: %fp, the frame pointer: %i6.
 #define D_JIT_SPARC_REG_FP      30
+
+// D_JIT_SPARC_REG_RA_LEAF
+//   constant: the return address of a leaf routine, which keeps its caller's
+// window: %o7.
 #define D_JIT_SPARC_REG_RA_LEAF 15
+
+// D_JIT_SPARC_REG_RA
+//   constant: the return address once a routine has its own window (after
+// save): %i7.
 #define D_JIT_SPARC_REG_RA      31
 
 // branch conditions (integer)
+
+// D_JIT_SPARC_COND_A
+//   constant: the cond field of a Bicc or BPcc that branches on always.
 #define D_JIT_SPARC_COND_A     0x8
+
+// D_JIT_SPARC_COND_N
+//   constant: the cond field of a Bicc or BPcc that branches on never.
 #define D_JIT_SPARC_COND_N     0x0
+
+// D_JIT_SPARC_COND_NE
+//   constant: the cond field of a Bicc or BPcc that branches on not equal.
 #define D_JIT_SPARC_COND_NE    0x9
+
+// D_JIT_SPARC_COND_E
+//   constant: the cond field of a Bicc or BPcc that branches on equal.
 #define D_JIT_SPARC_COND_E     0x1
+
+// D_JIT_SPARC_COND_G
+//   constant: the cond field of a Bicc or BPcc that branches on signed greater.
 #define D_JIT_SPARC_COND_G     0xA
+
+// D_JIT_SPARC_COND_LE
+//   constant: the cond field of a Bicc or BPcc that branches on signed less or
+// equal.
 #define D_JIT_SPARC_COND_LE    0x2
+
+// D_JIT_SPARC_COND_GE
+//   constant: the cond field of a Bicc or BPcc that branches on signed greater
+// or equal.
 #define D_JIT_SPARC_COND_GE    0xB
+
+// D_JIT_SPARC_COND_L
+//   constant: the cond field of a Bicc or BPcc that branches on signed less.
 #define D_JIT_SPARC_COND_L     0x3
+
+// D_JIT_SPARC_COND_GU
+//   constant: the cond field of a Bicc or BPcc that branches on unsigned
+// greater.
 #define D_JIT_SPARC_COND_GU    0xC
+
+// D_JIT_SPARC_COND_LEU
+//   constant: the cond field of a Bicc or BPcc that branches on unsigned less
+// or equal.
 #define D_JIT_SPARC_COND_LEU   0x4
+
+// D_JIT_SPARC_COND_GEU
+//   constant: the cond field of a Bicc or BPcc that branches on unsigned
+// greater or equal (carry clear).
 #define D_JIT_SPARC_COND_GEU   0xD
+
+// D_JIT_SPARC_COND_LU
+//   constant: the cond field of a Bicc or BPcc that branches on unsigned less
+// (carry set).
 #define D_JIT_SPARC_COND_LU    0x5
+
+// D_JIT_SPARC_COND_POS
+//   constant: the cond field of a Bicc or BPcc that branches on positive.
 #define D_JIT_SPARC_COND_POS   0xE
+
+// D_JIT_SPARC_COND_NEG
+//   constant: the cond field of a Bicc or BPcc that branches on negative.
 #define D_JIT_SPARC_COND_NEG   0x6
+
+// D_JIT_SPARC_COND_VC
+//   constant: the cond field of a Bicc or BPcc that branches on overflow clear.
 #define D_JIT_SPARC_COND_VC    0xF
+
+// D_JIT_SPARC_COND_VS
+//   constant: the cond field of a Bicc or BPcc that branches on overflow set.
 #define D_JIT_SPARC_COND_VS    0x7
 
 // condition-code bank for V9 BPcc
+
+// D_JIT_SPARC_CC_ICC
+//   constant: the cc field of a BPcc that tests the 32-bit condition codes,
+// icc.
 #define D_JIT_SPARC_CC_ICC    0
+
+// D_JIT_SPARC_CC_XCC
+//   constant: the cc field of a BPcc that tests the 64-bit condition codes,
+// xcc.
 #define D_JIT_SPARC_CC_XCC    2
 
 
-// ===========================================================================
-// C.   INSTRUCTION EMITTERS
-// ===========================================================================
+//==============================================================================
+// 3.  INSTRUCTION EMITTERS
+//==============================================================================
 //   Each packs its operands and emits one 32-bit big-endian word. The
 // destination register is the first argument (SPARC mnemonics write it last).
 // Immediate ALU/memory forms take a signed 13-bit value; sethi takes 22 bits.
@@ -158,765 +278,1562 @@
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// ---------------------------------------------------------------------------
-// integer arithmetic / logical, register form (op=10)
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_add
-//   function: add rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_add(
+// 3.1    Integer arithmetic / logical, register form (op=10)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits add rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_add(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_addcc
-//   function: addcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_addcc(
+/**
+ * @brief Emits addcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_addcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_addx
-//   function: addx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_addx(
+/**
+ * @brief Emits addx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_addx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_addxcc
-//   function: addxcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_addxcc(
+/**
+ * @brief Emits addxcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_addxcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_sub
-//   function: sub rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sub(
+/**
+ * @brief Emits sub rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sub(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_subcc
-//   function: subcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_subcc(
+/**
+ * @brief Emits subcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_subcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_subx
-//   function: subx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_subx(
+/**
+ * @brief Emits subx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_subx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_subxcc
-//   function: subxcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_subxcc(
+/**
+ * @brief Emits subxcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_subxcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_and
-//   function: and rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_and(
+/**
+ * @brief Emits and rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_and(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_andcc
-//   function: andcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_andcc(
+/**
+ * @brief Emits andcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_andcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_andn
-//   function: andn rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_andn(
+/**
+ * @brief Emits andn rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_andn(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_andncc
-//   function: andncc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_andncc(
+/**
+ * @brief Emits andncc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_andncc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_or
-//   function: or rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_or(
+/**
+ * @brief Emits or rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_or(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_orcc
-//   function: orcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_orcc(
+/**
+ * @brief Emits orcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_orcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_orn
-//   function: orn rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_orn(
+/**
+ * @brief Emits orn rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_orn(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_orncc
-//   function: orncc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_orncc(
+/**
+ * @brief Emits orncc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_orncc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_xor
-//   function: xor rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_xor(
+/**
+ * @brief Emits xor rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_xor(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_xorcc
-//   function: xorcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_xorcc(
+/**
+ * @brief Emits xorcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_xorcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_xnor
-//   function: xnor rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_xnor(
+/**
+ * @brief Emits xnor rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_xnor(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_xnorcc
-//   function: xnorcc rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_xnorcc(
+/**
+ * @brief Emits xnorcc rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_xnorcc(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic / logical, immediate form (13-bit signed)
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_addi
-//   function: add rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_addi(
+// 3.2    Arithmetic / logical, immediate form (13-bit signed)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits add rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_addi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_subi
-//   function: sub rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_subi(
+/**
+ * @brief Emits sub rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_subi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_andi
-//   function: and rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_andi(
+/**
+ * @brief Emits and rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_andi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_ori
-//   function: or rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ori(
+/**
+ * @brief Emits or rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ori(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_xori
-//   function: xor rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_xori(
+/**
+ * @brief Emits xor rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_xori(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_addcci
-//   function: addcc rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_addcci(
+/**
+ * @brief Emits addcc rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_addcci(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_subcci
-//   function: subcc rs1, #imm, rd (signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_subcci(
+/**
+ * @brief Emits subcc rs1, #imm, rd (signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_subcci(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// shifts (32-bit): register and immediate (shcnt 0-31)
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_sll
-//   function: sll rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sll(
+// 3.3    Shifts (32-bit): register and immediate (shcnt 0-31)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits sll rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sll(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_slli
-//   function: sll rs1, #shcnt, rd (shcnt 0-31).
-D_NODISCARD int d_jit_sparc_emit_slli(
+/**
+ * @brief Emits sll rs1, #shcnt, rd (shcnt 0-31).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_slli(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// d_jit_sparc_emit_srl
-//   function: srl rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_srl(
+/**
+ * @brief Emits srl rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srl(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_srli
-//   function: srl rs1, #shcnt, rd (shcnt 0-31).
-D_NODISCARD int d_jit_sparc_emit_srli(
+/**
+ * @brief Emits srl rs1, #shcnt, rd (shcnt 0-31).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srli(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// d_jit_sparc_emit_sra
-//   function: sra rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sra(
+/**
+ * @brief Emits sra rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sra(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_srai
-//   function: sra rs1, #shcnt, rd (shcnt 0-31).
-D_NODISCARD int d_jit_sparc_emit_srai(
+/**
+ * @brief Emits sra rs1, #shcnt, rd (shcnt 0-31).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srai(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// ---------------------------------------------------------------------------
-// multiply / divide (V8; result uses %y - see rd_y / wr_yi)
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_umul
-//   function: umul rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_umul(
+// 3.4    Multiply / divide (V8; result uses %y - see rd_y / wr_yi)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits umul rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_umul(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_smul
-//   function: smul rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_smul(
+/**
+ * @brief Emits smul rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_smul(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_udiv
-//   function: udiv rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_udiv(
+/**
+ * @brief Emits udiv rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_udiv(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_sdiv
-//   function: sdiv rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sdiv(
+/**
+ * @brief Emits sdiv rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sdiv(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_rd_y
-//   function: rd %y, rd (read the Y register, e.g. umul high word).
-D_NODISCARD int d_jit_sparc_emit_rd_y(
+/**
+ * @brief Emits rd %y, rd (read the Y register, e.g. umul high word).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_rd_y(
     dj_jit_buffer* _buf,
     int            _rd
 );
 
-// d_jit_sparc_emit_wr_yi
-//   function: wr rs1, #imm, %y (set Y, e.g. before udiv/sdiv).
-D_NODISCARD int d_jit_sparc_emit_wr_yi(
+/**
+ * @brief Emits wr rs1, #imm, %y (set Y, e.g. before udiv/sdiv).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_wr_yi(
     dj_jit_buffer* _buf,
     int            _rs1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// sethi / high-and-low immediate load
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_sethi
-//   function: sethi #imm22, rd (rd[31:10] = imm22, rd[9:0] = 0).
-D_NODISCARD int d_jit_sparc_emit_sethi(
+// 3.5    Sethi / high-and-low immediate load
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits sethi #imm22, rd (rd[31:10] = imm22, rd[9:0] = 0).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _imm22  the 22-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sethi(
     dj_jit_buffer* _buf,
     int            _rd,
     uint32_t       _imm22
 );
 
-// d_jit_sparc_emit_set
-//   function: load a 32-bit immediate into rd: a single or (mov) when it
-// fits 13 bits, a single sethi when the low 10 bits are 0, else sethi+or.
-D_NODISCARD int d_jit_sparc_emit_set(
+/**
+ * @brief Loads a 32-bit immediate into rd: a single or (mov) when it fits 13
+ *        bits, a single sethi when the low 10 bits are 0, else sethi+or.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_set(
     dj_jit_buffer* _buf,
     int            _rd,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// loads / stores (immediate addressing: [rs1 + simm13])
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_ldub
-//   function: ldub [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ldub(
-    dj_jit_buffer* _buf,
-    int            _rd,
-    int            _rs1,
-    int32_t        _imm
-);
-
-// d_jit_sparc_emit_ldsb
-//   function: ldsb [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ldsb(
-    dj_jit_buffer* _buf,
-    int            _rd,
-    int            _rs1,
-    int32_t        _imm
-);
-
-// d_jit_sparc_emit_lduh
-//   function: lduh [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_lduh(
-    dj_jit_buffer* _buf,
-    int            _rd,
-    int            _rs1,
-    int32_t        _imm
-);
-
-// d_jit_sparc_emit_ldsh
-//   function: ldsh [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ldsh(
+// 3.6    Loads / stores (immediate addressing: [rs1 + simm13])
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits ldub [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ldub(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_ld
-//   function: ld [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ld(
+/**
+ * @brief Emits ldsb [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ldsb(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_stb
-//   function: stb rd, [rs1+imm] (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_stb(
+/**
+ * @brief Emits lduh [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_lduh(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_sth
-//   function: sth rd, [rs1+imm] (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_sth(
+/**
+ * @brief Emits ldsh [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ldsh(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_st
-//   function: st rd, [rs1+imm] (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_st(
+/**
+ * @brief Emits ld [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ld(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// control transfer (each needs a delay slot)
-// ---------------------------------------------------------------------------
+/**
+ * @brief Emits stb rd, [rs1+imm] (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_stb(
+    dj_jit_buffer* _buf,
+    int            _rd,
+    int            _rs1,
+    int32_t        _imm
+);
 
-// d_jit_sparc_emit_bicc
-//   function: Bicc cond, _target - branch on icc (+/-8 MB). cond is a
-// D_JIT_SPARC_COND_* value; the named wrappers below cover the common ones.
-D_NODISCARD int d_jit_sparc_emit_bicc(
+/**
+ * @brief Emits sth rd, [rs1+imm] (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sth(
+    dj_jit_buffer* _buf,
+    int            _rd,
+    int            _rs1,
+    int32_t        _imm
+);
+
+/**
+ * @brief Emits st rd, [rs1+imm] (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_st(
+    dj_jit_buffer* _buf,
+    int            _rd,
+    int            _rs1,
+    int32_t        _imm
+);
+
+// 3.7    Control transfer (each needs a delay slot)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits Bicc cond, _target - branch on icc (+/-8 MB). cond is a
+ *        D_JIT_SPARC_COND_* value; the named wrappers below cover the common
+ *        ones.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _cond    the condition, a D_JIT_SPARC_COND_* value.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bicc(
     dj_jit_buffer* _buf,
     unsigned       _cond,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_ba
-//   function: ba _target (branch if always).
-D_NODISCARD int d_jit_sparc_emit_ba(
+/**
+ * @brief Emits ba _target (branch if always).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ba(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_be
-//   function: be _target (branch if equal).
-D_NODISCARD int d_jit_sparc_emit_be(
+/**
+ * @brief Emits be _target (branch if equal).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_be(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bne
-//   function: bne _target (branch if not equal).
-D_NODISCARD int d_jit_sparc_emit_bne(
+/**
+ * @brief Emits bne _target (branch if not equal).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bne(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bl
-//   function: bl _target (branch if less).
-D_NODISCARD int d_jit_sparc_emit_bl(
+/**
+ * @brief Emits bl _target (branch if less).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bl(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_ble
-//   function: ble _target (branch if less or equal).
-D_NODISCARD int d_jit_sparc_emit_ble(
+/**
+ * @brief Emits ble _target (branch if less or equal).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ble(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bg
-//   function: bg _target (branch if greater).
-D_NODISCARD int d_jit_sparc_emit_bg(
+/**
+ * @brief Emits bg _target (branch if greater).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bg(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bge
-//   function: bge _target (branch if greater or equal).
-D_NODISCARD int d_jit_sparc_emit_bge(
+/**
+ * @brief Emits bge _target (branch if greater or equal).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bge(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bgu
-//   function: bgu _target (branch if greater unsigned).
-D_NODISCARD int d_jit_sparc_emit_bgu(
+/**
+ * @brief Emits bgu _target (branch if greater unsigned).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bgu(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bleu
-//   function: bleu _target (branch if less-equal unsigned).
-D_NODISCARD int d_jit_sparc_emit_bleu(
+/**
+ * @brief Emits bleu _target (branch if less-equal unsigned).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bleu(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_bgeu
-//   function: bgeu _target (branch if gtr-equal unsigned).
-D_NODISCARD int d_jit_sparc_emit_bgeu(
+/**
+ * @brief Emits bgeu _target (branch if gtr-equal unsigned).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bgeu(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_blu
-//   function: blu _target (branch if less unsigned).
-D_NODISCARD int d_jit_sparc_emit_blu(
+/**
+ * @brief Emits blu _target (branch if less unsigned).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_blu(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_call
-//   function: call _target - PC-relative call (30-bit word disp); %o7 =
-// return address.
-D_NODISCARD int d_jit_sparc_emit_call(
+/**
+ * @brief Emits call _target - PC-relative call (30-bit word disp); %o7 = return
+ *        address.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_call(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_sparc_emit_jmpl
-//   function: jmpl rs1 + #imm, rd - jump and link (rd = return address).
-D_NODISCARD int d_jit_sparc_emit_jmpl(
+/**
+ * @brief Emits jmpl rs1 + #imm, rd - jump and link (rd = return address).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_jmpl(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_ret
-//   function: ret - return from a non-leaf routine (jmpl %i7+8, %g0).
-D_NODISCARD int d_jit_sparc_emit_ret(
+/**
+ * @brief Emits ret - return from a non-leaf routine (jmpl %i7+8, %g0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ret(
     dj_jit_buffer* _buf
 );
 
-// d_jit_sparc_emit_retl
-//   function: retl - return from a leaf routine (jmpl %o7+8, %g0).
-D_NODISCARD int d_jit_sparc_emit_retl(
+/**
+ * @brief Emits retl - return from a leaf routine (jmpl %o7+8, %g0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_retl(
     dj_jit_buffer* _buf
 );
 
-// ---------------------------------------------------------------------------
-// register-window and pseudo-instructions
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_save_i
-//   function: save rs1, #imm, rd - open a register window (e.g.
-//  save %sp, -framesize, %sp).
-D_NODISCARD int d_jit_sparc_emit_save_i(
+// 3.8    Register-window and pseudo-instructions
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits save rs1, #imm, rd - open a register window (e.g. save %sp,
+ *        -framesize, %sp).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_save_i(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_restore
-//   function: restore - close the register window (restore %g0,%g0,%g0).
-D_NODISCARD int d_jit_sparc_emit_restore(
+/**
+ * @brief Emits restore - close the register window (restore %g0,%g0,%g0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_restore(
     dj_jit_buffer* _buf
 );
 
-// d_jit_sparc_emit_nop
-//   function: nop (sethi 0, %g0 = 0x01000000).
-D_NODISCARD int d_jit_sparc_emit_nop(
+/**
+ * @brief Emits nop (sethi 0, %g0 = 0x01000000).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_nop(
     dj_jit_buffer* _buf
 );
 
-// d_jit_sparc_emit_mov
-//   function: mov rs, rd - move register (or %g0, rs, rd).
-D_NODISCARD int d_jit_sparc_emit_mov(
+/**
+ * @brief Emits mov rs, rd - move register (or %g0, rs, rd).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_mov(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs
 );
 
-// d_jit_sparc_emit_cmp
-//   function: cmp rs1, rs2 - compare (subcc rs1, rs2, %g0).
-D_NODISCARD int d_jit_sparc_emit_cmp(
+/**
+ * @brief Emits cmp rs1, rs2 - compare (subcc rs1, rs2, %g0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_cmp(
     dj_jit_buffer* _buf,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_cmpi
-//   function: cmp rs1, #imm - compare with a signed 13-bit immediate.
-D_NODISCARD int d_jit_sparc_emit_cmpi(
+/**
+ * @brief Emits cmp rs1, #imm - compare with a signed 13-bit immediate.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_cmpi(
     dj_jit_buffer* _buf,
     int            _rs1,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// L.  V9-ONLY (invalid on a pure 32-bit V8 target)
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_emit_ldsw
-//   function: ldsw [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ldsw(
+// 3.9    V9-ONLY (invalid on a pure 32-bit V8 target)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits ldsw [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ldsw(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_ldx
-//   function: ldx [rs1+imm], rd (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_ldx(
+/**
+ * @brief Emits ldx [rs1+imm], rd (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_ldx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_stx
-//   function: stx rd, [rs1+imm] (immediate offset, signed 13-bit).
-D_NODISCARD int d_jit_sparc_emit_stx(
+/**
+ * @brief Emits stx rd, [rs1+imm] (immediate offset, signed 13-bit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_stx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int32_t        _imm
 );
 
-// d_jit_sparc_emit_sllx
-//   function: sllx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sllx(
+/**
+ * @brief Emits sllx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sllx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_sllxi
-//   function: sllx rs1, #shcnt, rd (shcnt 0-63).
-D_NODISCARD int d_jit_sparc_emit_sllxi(
+/**
+ * @brief Emits sllx rs1, #shcnt, rd (shcnt 0-63).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sllxi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// d_jit_sparc_emit_srlx
-//   function: srlx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_srlx(
+/**
+ * @brief Emits srlx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srlx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_srlxi
-//   function: srlx rs1, #shcnt, rd (shcnt 0-63).
-D_NODISCARD int d_jit_sparc_emit_srlxi(
+/**
+ * @brief Emits srlx rs1, #shcnt, rd (shcnt 0-63).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srlxi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// d_jit_sparc_emit_srax
-//   function: srax rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_srax(
+/**
+ * @brief Emits srax rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_srax(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_sraxi
-//   function: srax rs1, #shcnt, rd (shcnt 0-63).
-D_NODISCARD int d_jit_sparc_emit_sraxi(
+/**
+ * @brief Emits srax rs1, #shcnt, rd (shcnt 0-63).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _rd     the rd register, 0 to 31.
+ * @param[in]     _rs1    the rs1 register, 0 to 31.
+ * @param[in]     _shcnt  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sraxi(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     unsigned       _shcnt
 );
 
-// d_jit_sparc_emit_mulx
-//   function: mulx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_mulx(
+/**
+ * @brief Emits mulx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_mulx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_udivx
-//   function: udivx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_udivx(
+/**
+ * @brief Emits udivx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_udivx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_sdivx
-//   function: sdivx rs1, rs2, rd (rd is written last).
-D_NODISCARD int d_jit_sparc_emit_sdivx(
+/**
+ * @brief Emits sdivx rs1, rs2, rd (rd is written last).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rd   the rd register, 0 to 31.
+ * @param[in]     _rs1  the rs1 register, 0 to 31.
+ * @param[in]     _rs2  the rs2 register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_sdivx(
     dj_jit_buffer* _buf,
     int            _rd,
     int            _rs1,
     int            _rs2
 );
 
-// d_jit_sparc_emit_bpcc
-//   function: BPcc cond, cc, _target - V9 branch with prediction (+/-1
-// MB). _cc selects %icc or %xcc (the 64-bit codes); predicted taken.
-D_NODISCARD int d_jit_sparc_emit_bpcc(
+/**
+ * @brief Emits BPcc cond, cc, _target - V9 branch with prediction (+/-1 MB).
+ *
+ * @note _cc selects %icc or %xcc (the 64-bit codes); predicted taken.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _cond    the condition, a D_JIT_SPARC_COND_* value.
+ * @param[in]     _cc      the condition codes tested, D_JIT_SPARC_CC_ICC or
+ *                         D_JIT_SPARC_CC_XCC.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_sparc_emit_bpcc(
     dj_jit_buffer* _buf,
     unsigned       _cond,
     int            _cc,
     dj_jit_label*  _target
 );
 
-// ---------------------------------------------------------------------------
-// diagnostics
-// ---------------------------------------------------------------------------
-
-// d_jit_sparc_reg_name
-//   function: the register name ("%g0".."%i7") or "?".
-const char* d_jit_sparc_reg_name(
+// 3.10   Diagnostics
+//------------------------------------------------------------------------------
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the reg register, 0 to 31.
+ * @return the register name ("%g0".."%i7") or "?".
+ */
+const char*
+d_jit_sparc_reg_name(
     int _reg
 );
 
@@ -925,4 +1842,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_SPARC_H
+#endif  // DJINTERP_C_JIT_SPARC_H

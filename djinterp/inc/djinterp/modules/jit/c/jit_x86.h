@@ -20,20 +20,76 @@
 *
 *   Requires:  jit.h (the dj_jit_buffer type and emit primitives).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_x86_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_X86 (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_x86.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_X86_H
-#define DJINTERP_C_JIT_JIT_X86_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  LEGACY / MANDATORY PREFIXES
+    ---------------------------
+3.  MODR/M AND SIB FIELDS
+    ---------------------
+    1.  Mod field (bits 7-6)
+    2.  Rm-field special encodings
+    3.  SIB scale field and special index/base
+4.  REGISTER OPERAND NUMBERS
+    ------------------------
+5.  ONE-BYTE OPCODES
+    ----------------
+    1.  Group / immediate opcodes (operation set by the /digit)
+6.  TWO-BYTE (0F-MAP) OPCODES
+    -------------------------
+7.  ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
+    ------------------------------------------------
+    1.  Group-1 immediate opcodes (operation chosen by the /digit below)
+    2.  Register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
+8.  CONTROL TRANSFER + CONDITION CODES
+    ----------------------------------
+    1.  Condition codes (tttn) - add to 0x70 (Jcc rel8) or 0x0F80 (Jcc rel32)
+9.  COMPLETE BYTE SEQUENCES
+    -----------------------
+10.  OPERAND MODEL
+    -------------
+    1.  Operand constructors
+    2.  Operation selectors
+11.  INSTRUCTION EMITTERS
+    --------------------
+    1.  Data movement
+    2.  Arithmetic / logic
+    3.  Stack
+    4.  Control flow (branch targets are dj_jit_label; see jit.h)
+    5.  Frame + convenience helpers
+*/
+
+#ifndef DJINTERP_C_JIT_X86_H
+#define DJINTERP_C_JIT_X86_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -43,19 +99,19 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_X86_ENCODING
 //   feature: 1, indicating the 32-bit x86 byte-constant table is available.
 #ifndef D_JIT_X86_ENCODING
     #define D_JIT_X86_ENCODING 1
-#endif
+#endif  // D_JIT_X86_ENCODING
 
 
-// ===========================================================================
-// B.   LEGACY / MANDATORY PREFIXES
-// ===========================================================================
+//==============================================================================
+// 2.  LEGACY / MANDATORY PREFIXES
+//==============================================================================
 //   As on x86-64 minus the segment-base story: in 32-bit mode all six segment
 // overrides are usable. 0x66 selects 16-bit operands, 0x67 selects 16-bit
 // addresses.
@@ -106,16 +162,14 @@
 
 
 //==============================================================================
-// 100. MODR/M AND SIB FIELDS
+// 3.  MODR/M AND SIB FIELDS
 //==============================================================================
 //   Identical layout to x86-64 (there is no REX to extend the fields). The
 // special encodings differ in one place: rm=101 with mod=00 is a plain disp32
 // absolute address in 32-bit mode (x86-64 reinterprets it as RIP-relative).
 
-// ---------------------------------------------------------------------------
-// mod field (bits 7-6)
-// ---------------------------------------------------------------------------
-
+// 3.1    Mod field (bits 7-6)
+//------------------------------------------------------------------------------
 // D_JIT_X86_MOD_INDIRECT
 //   constant: ModR/M.mod = [rm] - indirect, no displacement.
 #define D_JIT_X86_MOD_INDIRECT  0x00
@@ -132,10 +186,8 @@
 //   constant: ModR/M.mod = rm - operand is the register itself.
 #define D_JIT_X86_MOD_REG       0x03
 
-// ---------------------------------------------------------------------------
-// rm-field special encodings
-// ---------------------------------------------------------------------------
-
+// 3.2    Rm-field special encodings
+//------------------------------------------------------------------------------
 // D_JIT_X86_RM_SIB
 //   constant: rm=100, mod!=11: a SIB byte follows.
 #define D_JIT_X86_RM_SIB        0x04
@@ -144,19 +196,17 @@
 //   constant: rm=101, mod=00: disp32 absolute address.
 #define D_JIT_X86_RM_DISP32     0x05
 
-// D_JIT_X86_MODRM(mod, reg, rm)
+// D_JIT_X86_MODRM
 //   macro: compose a ModR/M byte (reg may be a register or /digit).
 #ifndef D_JIT_X86_MODRM
     #define D_JIT_X86_MODRM(mod, reg, rm)                                    \
         ( (((mod) & 3) << 6) |                                               \
           (((reg) & 7) << 3) |                                               \
           ((rm) & 7) )
-#endif
+#endif  // D_JIT_X86_MODRM
 
-// ---------------------------------------------------------------------------
-// SIB scale field and special index/base
-// ---------------------------------------------------------------------------
-
+// 3.3    SIB scale field and special index/base
+//------------------------------------------------------------------------------
 // D_JIT_X86_SIB_SCALE_1
 //   constant: index * 1.
 #define D_JIT_X86_SIB_SCALE_1       0x00
@@ -181,35 +231,58 @@
 //   constant: base=101 with mod=00: no base, disp32 only.
 #define D_JIT_X86_SIB_BASE_NONE     0x05
 
-// D_JIT_X86_SIB(scale, index, base)
+// D_JIT_X86_SIB
 //   macro: compose a SIB byte.
 #ifndef D_JIT_X86_SIB
     #define D_JIT_X86_SIB(scale, index, base)                                \
         ( (((scale) & 3) << 6) |                                             \
           (((index) & 7) << 3) |                                             \
           ((base) & 7) )
-#endif
+#endif  // D_JIT_X86_SIB
 
 
 //==============================================================================
-// 500. REGISTER OPERAND NUMBERS
+// 4.  REGISTER OPERAND NUMBERS
 //==============================================================================
 //   The eight 32-bit general registers, in the legacy A,C,D,B,SP,BP,SI,DI
 // order. The same 3-bit numbers name the 16- and 8-bit registers.
 
+// D_JIT_X86_REG_EAX
+//   constant: eax, the accumulator, which holds a call's result: register 0.
 #define D_JIT_X86_REG_EAX   0
+
+// D_JIT_X86_REG_ECX
+//   constant: ecx, the counter: register 1.
 #define D_JIT_X86_REG_ECX   1
+
+// D_JIT_X86_REG_EDX
+//   constant: edx, the data register: register 2.
 #define D_JIT_X86_REG_EDX   2
+
+// D_JIT_X86_REG_EBX
+//   constant: ebx, the base register: register 3.
 #define D_JIT_X86_REG_EBX   3
+
+// D_JIT_X86_REG_ESP
+//   constant: esp, the stack pointer: register 4.
 #define D_JIT_X86_REG_ESP   4
+
+// D_JIT_X86_REG_EBP
+//   constant: ebp, the frame pointer: register 5.
 #define D_JIT_X86_REG_EBP   5
+
+// D_JIT_X86_REG_ESI
+//   constant: esi, the source index: register 6.
 #define D_JIT_X86_REG_ESI   6
+
+// D_JIT_X86_REG_EDI
+//   constant: edi, the destination index: register 7.
 #define D_JIT_X86_REG_EDI   7
 
 
-// ===========================================================================
-// E.   ONE-BYTE OPCODES
-// ===========================================================================
+//==============================================================================
+// 5.  ONE-BYTE OPCODES
+//==============================================================================
 //   push/pop and the immediate-mov embed the register in the opcode (+rd);
 // there is no REX, so only the eight base registers are reachable this way.
 
@@ -281,10 +354,8 @@
 //   constant: xchg r/m, r  (/r).
 #define D_JIT_X86_OP_XCHG_RM_R      0x87
 
-// ---------------------------------------------------------------------------
-// group / immediate opcodes (operation set by the /digit)
-// ---------------------------------------------------------------------------
-
+// 5.1    Group / immediate opcodes (operation set by the /digit)
+//------------------------------------------------------------------------------
 // D_JIT_X86_OP_GRP3
 //   constant: group 3: test/not/neg/mul/imul/div/idiv r/m, by /digit.
 #define D_JIT_X86_OP_GRP3           0xF7
@@ -315,9 +386,9 @@
 
 
 
-// ===========================================================================
-// F.   TWO-BYTE (0F-MAP) OPCODES
-// ===========================================================================
+//==============================================================================
+// 6.  TWO-BYTE (0F-MAP) OPCODES
+//==============================================================================
 
 // D_JIT_X86_OP_TWOBYTE
 //   constant: two-byte-opcode escape (0F map).
@@ -360,15 +431,13 @@
 #define D_JIT_X86_OP2_MOVSX_W         0xBF
 
 
-// ===========================================================================
-// G.   ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
-// ===========================================================================
+//==============================================================================
+// 7.  ALU OPCODES (GROUP-1 IMMEDIATE + REGISTER FORMS)
+//==============================================================================
 //   Same group-1 immediate encoding and register-form stride as x86-64.
 
-// ---------------------------------------------------------------------------
-// group-1 immediate opcodes (operation chosen by the /digit below)
-// ---------------------------------------------------------------------------
-
+// 7.1    Group-1 immediate opcodes (operation chosen by the /digit below)
+//------------------------------------------------------------------------------
 // D_JIT_X86_OP_GRP1_RM_IMM8
 //   constant: op r/m, imm8  (imm8 sign-extended).
 #define D_JIT_X86_OP_GRP1_RM_IMM8     0x83
@@ -382,19 +451,49 @@
 #define D_JIT_X86_OP_GRP1_RM8_IMM8    0x80
 
 // group-1 /digit operation selectors
+
+// D_JIT_X86_GRP1_ADD
+//   constant: the ModR/M reg digit of add, /0, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_ADD    0
+
+// D_JIT_X86_GRP1_OR
+//   constant: the ModR/M reg digit of or, /1, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_OR     1
+
+// D_JIT_X86_GRP1_ADC
+//   constant: the ModR/M reg digit of adc, /2, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_ADC    2
+
+// D_JIT_X86_GRP1_SBB
+//   constant: the ModR/M reg digit of sbb, /3, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_SBB    3
+
+// D_JIT_X86_GRP1_AND
+//   constant: the ModR/M reg digit of and, /4, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_AND    4
+
+// D_JIT_X86_GRP1_SUB
+//   constant: the ModR/M reg digit of sub, /5, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_SUB    5
+
+// D_JIT_X86_GRP1_XOR
+//   constant: the ModR/M reg digit of xor, /6, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_XOR    6
+
+// D_JIT_X86_GRP1_CMP
+//   constant: the ModR/M reg digit of cmp, /7, in the immediate group (0x80,
+// 0x81, 0x83).
 #define D_JIT_X86_GRP1_CMP    7
 
-// ---------------------------------------------------------------------------
-// register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
-// ---------------------------------------------------------------------------
-
+// 7.2    Register/memory forms: r/m <- r direction (/r). +2 gives r <- r/m.
+//------------------------------------------------------------------------------
 // D_JIT_X86_OP_ADD_RM_R
 //   constant: add r/m, r  (r,r/m = 0x03).
 #define D_JIT_X86_OP_ADD_RM_R     0x01
@@ -420,9 +519,9 @@
 #define D_JIT_X86_OP_CMP_RM_R     0x39
 
 
-// ===========================================================================
-// H.   CONTROL TRANSFER + CONDITION CODES
-// ===========================================================================
+//==============================================================================
+// 8.  CONTROL TRANSFER + CONDITION CODES
+//==============================================================================
 
 // D_JIT_X86_OP_CALL_REL32
 //   constant: call rel32 (disp32 from end of instruction).
@@ -445,66 +544,83 @@
 #define D_JIT_X86_OP_GRP5         0xFF
 
 // group-5 /digit selectors
-// D_JIT_X86_GRP5_CALL_RM: call r/m32
+// D_JIT_X86_GRP5_CALL_RM
+//   constant: call r/m32.
 #define D_JIT_X86_GRP5_CALL_RM    2
-// D_JIT_X86_GRP5_JMP_RM: jmp r/m32
+// D_JIT_X86_GRP5_JMP_RM
+//   constant: jmp r/m32.
 #define D_JIT_X86_GRP5_JMP_RM     4
-// D_JIT_X86_GRP5_PUSH_RM: push r/m32
+// D_JIT_X86_GRP5_PUSH_RM
+//   constant: push r/m32.
 #define D_JIT_X86_GRP5_PUSH_RM    6
 
-// ---------------------------------------------------------------------------
-// condition codes (tttn) - add to 0x70 (Jcc rel8) or 0x0F80 (Jcc rel32)
-// ---------------------------------------------------------------------------
-
-// D_JIT_X86_CC_O: overflow
+// 8.1    Condition codes (tttn) - add to 0x70 (Jcc rel8) or 0x0F80 (Jcc rel32)
+//------------------------------------------------------------------------------
+// D_JIT_X86_CC_O
+//   constant: overflow.
 #define D_JIT_X86_CC_O    0x0
-// D_JIT_X86_CC_NO: no overflow
+// D_JIT_X86_CC_NO
+//   constant: no overflow.
 #define D_JIT_X86_CC_NO   0x1
-// D_JIT_X86_CC_B: below / carry
+// D_JIT_X86_CC_B
+//   constant: below / carry.
 #define D_JIT_X86_CC_B    0x2
-// D_JIT_X86_CC_AE: above-or-equal / no-carry
+// D_JIT_X86_CC_AE
+//   constant: above-or-equal / no-carry.
 #define D_JIT_X86_CC_AE   0x3
-// D_JIT_X86_CC_E: equal / zero
+// D_JIT_X86_CC_E
+//   constant: equal / zero.
 #define D_JIT_X86_CC_E    0x4
-// D_JIT_X86_CC_NE: not-equal / not-zero
+// D_JIT_X86_CC_NE
+//   constant: not-equal / not-zero.
 #define D_JIT_X86_CC_NE   0x5
-// D_JIT_X86_CC_BE: below-or-equal
+// D_JIT_X86_CC_BE
+//   constant: below-or-equal.
 #define D_JIT_X86_CC_BE   0x6
-// D_JIT_X86_CC_A: above
+// D_JIT_X86_CC_A
+//   constant: above.
 #define D_JIT_X86_CC_A    0x7
-// D_JIT_X86_CC_S: sign
+// D_JIT_X86_CC_S
+//   constant: sign.
 #define D_JIT_X86_CC_S    0x8
-// D_JIT_X86_CC_NS: no sign
+// D_JIT_X86_CC_NS
+//   constant: no sign.
 #define D_JIT_X86_CC_NS   0x9
-// D_JIT_X86_CC_P: parity-even
+// D_JIT_X86_CC_P
+//   constant: parity-even.
 #define D_JIT_X86_CC_P    0xA
-// D_JIT_X86_CC_NP: parity-odd
+// D_JIT_X86_CC_NP
+//   constant: parity-odd.
 #define D_JIT_X86_CC_NP   0xB
-// D_JIT_X86_CC_L: less (signed)
+// D_JIT_X86_CC_L
+//   constant: less (signed).
 #define D_JIT_X86_CC_L    0xC
-// D_JIT_X86_CC_GE: greater-or-equal (signed)
+// D_JIT_X86_CC_GE
+//   constant: greater-or-equal (signed).
 #define D_JIT_X86_CC_GE   0xD
-// D_JIT_X86_CC_LE: less-or-equal (signed)
+// D_JIT_X86_CC_LE
+//   constant: less-or-equal (signed).
 #define D_JIT_X86_CC_LE   0xE
-// D_JIT_X86_CC_G: greater (signed)
+// D_JIT_X86_CC_G
+//   constant: greater (signed).
 #define D_JIT_X86_CC_G    0xF
 
-// D_JIT_X86_JCC_REL8(cc)
+// D_JIT_X86_JCC_REL8
 //   macro: the one-byte opcode for `jcc rel8` with condition code cc.
 #ifndef D_JIT_X86_JCC_REL8
     #define D_JIT_X86_JCC_REL8(cc)  (D_JIT_X86_OP_JCC_REL8 | ((cc) & 0xF))
-#endif
+#endif  // D_JIT_X86_JCC_REL8
 
-// D_JIT_X86_JCC_REL32_OP2(cc)
+// D_JIT_X86_JCC_REL32_OP2
 //   macro: the SECOND opcode byte for `jcc rel32` (follows 0x0F) with cc.
 #ifndef D_JIT_X86_JCC_REL32_OP2
     #define D_JIT_X86_JCC_REL32_OP2(cc)                                      \
         (D_JIT_X86_OP2_JCC_REL32 | ((cc) & 0xF))
-#endif
+#endif  // D_JIT_X86_JCC_REL32_OP2
 
 
 //==============================================================================
-// 1.  COMPLETE BYTE SEQUENCES
+// 9.  COMPLETE BYTE SEQUENCES
 //==============================================================================
 //   32-bit fixed fragments. The prologue/epilogue use EBP; the first cdecl
 // integer argument sits at [EBP+8] once the frame is set up.
@@ -530,6 +646,9 @@
 #define D_JIT_X86_SEQ_TRAP            0xCC
 
 // canonical multi-byte NOPs (1-9 bytes; same encodings as 64-bit mode)
+// D_JIT_X86_SEQ_NOP<1-9>
+//   constant: the canonical N-byte NOP, its bytes separated by commas, for N
+// from 1 to 9.
 #define D_JIT_X86_SEQ_NOP1  0x90
 #define D_JIT_X86_SEQ_NOP2  0x66, 0x90
 #define D_JIT_X86_SEQ_NOP3  0x0F, 0x1F, 0x00
@@ -542,9 +661,9 @@
     0x66, 0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00
 
 
-// ===========================================================================
-// J.   OPERAND MODEL
-// ===========================================================================
+//==============================================================================
+// 10.  OPERAND MODEL
+//==============================================================================
 //   A register-or-memory operand, so one emitter can serve every addressing
 // form. A memory operand encodes [base + index*scale + disp]; any part may be
 // absent (base or index = -1, disp = 0). The general ModR/M+SIB+displacement
@@ -576,71 +695,100 @@ typedef struct dj_jit_x86_operand
     int32_t                disp;
 } dj_jit_x86_operand;
 
-// ---------------------------------------------------------------------------
-// operand constructors
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_reg
-//   function: a register operand (D_JIT_X86_REG_* value).
+// 10.1   Operand constructors
+//------------------------------------------------------------------------------
+/**
+ * @brief Makes a register operand.
+ *
+ * @param[in] _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return the operand.
+ */
 D_INLINE
-dj_jit_x86_operand d_jit_x86_reg(
+dj_jit_x86_operand
+d_jit_x86_reg(
     int _reg
 )
 {
-    dj_jit_x86_operand o;
-    o.kind = D_JIT_X86_KIND_REG;
-    o.base = _reg; o.index = -1; o.scale = 1; o.disp = 0;
+    dj_jit_x86_operand o = { D_JIT_X86_KIND_REG, -1, -1, 1, 0 };
+
+    o.base = _reg;
+
     return o;
 }
 
-// d_jit_x86_mem
-//   function: a memory operand [_base + _disp].
+/**
+ * @brief Makes a memory operand, [_base + _disp].
+ *
+ * @param[in] _base  the base register, 0 to 7.
+ * @param[in] _disp  the displacement.
+ * @return the operand.
+ */
 D_INLINE
-dj_jit_x86_operand d_jit_x86_mem(
+dj_jit_x86_operand
+d_jit_x86_mem(
     int     _base,
     int32_t _disp
 )
 {
-    dj_jit_x86_operand o;
-    o.kind = D_JIT_X86_KIND_MEM;
-    o.base = _base; o.index = -1; o.scale = 1; o.disp = _disp;
+    dj_jit_x86_operand o = { D_JIT_X86_KIND_MEM, -1, -1, 1, 0 };
+
+    o.base = _base;
+    o.disp = _disp;
+
     return o;
 }
 
-// d_jit_x86_mem_index
-//   function: a memory operand [_base + _index*_scale + _disp]. _base = -1 for
-// for no base register; _scale must be 1, 2, 4, or 8. ESP cannot be an index.
+/**
+ * @brief Makes a memory operand, [_base + _index*_scale + _disp].
+ *
+ * @note ESP cannot be an index.
+ *
+ * @param[in] _base   the base register, 0 to 7, or -1 for none.
+ * @param[in] _index  the index register, 0 to 7 but 4 (ESP).
+ * @param[in] _scale  the index's scale: 1, 2, 4 or 8.
+ * @param[in] _disp   the displacement.
+ * @return the operand.
+ */
 D_INLINE
-dj_jit_x86_operand d_jit_x86_mem_index(
+dj_jit_x86_operand
+d_jit_x86_mem_index(
     int     _base,
     int     _index,
     int     _scale,
     int32_t _disp
 )
 {
-    dj_jit_x86_operand o;
-    o.kind = D_JIT_X86_KIND_MEM;
-    o.base = _base; o.index = _index; o.scale = _scale; o.disp = _disp;
+    dj_jit_x86_operand o = { D_JIT_X86_KIND_MEM, -1, -1, 1, 0 };
+
+    o.base  = _base;
+    o.index = _index;
+    o.scale = _scale;
+    o.disp  = _disp;
+
     return o;
 }
 
-// d_jit_x86_mem_abs
-//   function: an absolute memory operand [_disp].
+/**
+ * @brief Makes an absolute memory operand, [_disp].
+ *
+ * @param[in] _disp  the address.
+ * @return the operand.
+ */
 D_INLINE
-dj_jit_x86_operand d_jit_x86_mem_abs(
+dj_jit_x86_operand
+d_jit_x86_mem_abs(
     int32_t _disp
 )
 {
-    dj_jit_x86_operand o;
-    o.kind = D_JIT_X86_KIND_MEM;
-    o.base = -1; o.index = -1; o.scale = 1; o.disp = _disp;
+    dj_jit_x86_operand o = { D_JIT_X86_KIND_MEM, -1, -1, 1, 0 };
+
+    o.disp = _disp;
+
     return o;
 }
 
-// ---------------------------------------------------------------------------
-// operation selectors
-// ---------------------------------------------------------------------------
-
+// 10.2   Operation selectors
+//------------------------------------------------------------------------------
 // dj_jit_x86_alu
 //   type: the eight group-1 ALU operations; the value is both the /digit for
 // the immediate forms and the index of the register-form opcode.
@@ -673,9 +821,9 @@ typedef enum dj_jit_x86_unary
 } dj_jit_x86_unary;
 
 
-// ===========================================================================
-// K.   INSTRUCTION EMITTERS
-// ===========================================================================
+//==============================================================================
+// 11.  INSTRUCTION EMITTERS
+//==============================================================================
 //   A reasonably complete integer encoder. Every operand-taking emitter routes
 // through the internal ModR/M+SIB+displacement encoder, so registers and all
 // memory addressing forms work uniformly. Branch emitters take a dj_jit_label
@@ -691,335 +839,712 @@ typedef enum dj_jit_x86_unary
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// ---------------------------------------------------------------------------
-// data movement
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_emit_mov
-//   function: mov _dst, _src for reg<-reg, reg<-mem, or mem<-reg (0x89 / 0x8B
-// /r). A mem<-mem pair is rejected.
-D_NODISCARD int d_jit_x86_emit_mov(
+// 11.1   Data movement
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits mov _dst, _src for reg<-reg, reg<-mem, or mem<-reg (0x89 / 0x8B
+ *        /r).
+ *
+ * @note A mem<-mem pair is rejected.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _dst  the destination operand: a register (d_jit_x86_reg) or
+ *                      memory (d_jit_x86_mem and the like).
+ * @param[in]     _src  the source operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_mov(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _dst,
     dj_jit_x86_operand _src
 );
 
-// d_jit_x86_emit_mov_imm32
-//   function: mov _dst, imm32 into a register or memory (0xC7 /0 id).
-D_NODISCARD int d_jit_x86_emit_mov_imm32(
+/**
+ * @brief Emits mov _dst, imm32 into a register or memory (0xC7 /0 id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _dst  the destination operand: a register (d_jit_x86_reg) or
+ *                      memory (d_jit_x86_mem and the like).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_mov_imm32(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _dst,
     uint32_t           _imm
 );
 
-// d_jit_x86_emit_lea
-//   function: lea _reg, _mem (0x8D /r). _mem must be a memory operand.
-D_NODISCARD int d_jit_x86_emit_lea(
+/**
+ * @brief Emits lea _reg, _mem (0x8D /r).
+ *
+ * @note _mem must be a memory operand.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _mem  the memory operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_lea(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _mem
 );
 
-// d_jit_x86_emit_movzx8
-//   function: movzx _reg, r/m8 (0F B6 /r) - zero-extend a byte.
-D_NODISCARD int d_jit_x86_emit_movzx8(
+/**
+ * @brief Emits movzx _reg, r/m8 (0F B6 /r) - zero-extend a byte.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_movzx8(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_movzx16
-//   function: movzx _reg, r/m16 (0F B7 /r) - zero-extend a word.
-D_NODISCARD int d_jit_x86_emit_movzx16(
+/**
+ * @brief Emits movzx _reg, r/m16 (0F B7 /r) - zero-extend a word.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_movzx16(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_movsx8
-//   function: movsx _reg, r/m8 (0F BE /r) - sign-extend a byte.
-D_NODISCARD int d_jit_x86_emit_movsx8(
+/**
+ * @brief Emits movsx _reg, r/m8 (0F BE /r) - sign-extend a byte.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_movsx8(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_movsx16
-//   function: movsx _reg, r/m16 (0F BF /r) - sign-extend a word.
-D_NODISCARD int d_jit_x86_emit_movsx16(
+/**
+ * @brief Emits movsx _reg, r/m16 (0F BF /r) - sign-extend a word.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_movsx16(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_xchg
-//   function: xchg _rm, _reg (0x87 /r).
-D_NODISCARD int d_jit_x86_emit_xchg(
+/**
+ * @brief Emits xchg _rm, _reg (0x87 /r).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_xchg(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm,
     int                _reg
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic / logic
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_emit_alu
-//   function: <op> _dst, _src for reg<-reg, reg<-mem, or mem<-reg. <op> is
-// one of the eight ALU operations (register-form opcodes).
-D_NODISCARD int d_jit_x86_emit_alu(
+// 11.2   Arithmetic / logic
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits <op> _dst, _src for reg<-reg, reg<-mem, or mem<-reg.
+ *
+ * @note <op> is one of the eight ALU operations (register-form opcodes).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _op   the operation, a dj_jit_x86_alu value.
+ * @param[in]     _dst  the destination operand: a register (d_jit_x86_reg) or
+ *                      memory (d_jit_x86_mem and the like).
+ * @param[in]     _src  the source operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_alu(
     dj_jit_buffer*     _buf,
     dj_jit_x86_alu     _op,
     dj_jit_x86_operand _dst,
     dj_jit_x86_operand _src
 );
 
-// d_jit_x86_emit_alu_imm32
-//   function: <op> _dst, imm32 (0x81 /digit id).
-D_NODISCARD int d_jit_x86_emit_alu_imm32(
+/**
+ * @brief Emits <op> _dst, imm32 (0x81 /digit id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _op   the operation, a dj_jit_x86_alu value.
+ * @param[in]     _dst  the destination operand: a register (d_jit_x86_reg) or
+ *                      memory (d_jit_x86_mem and the like).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_alu_imm32(
     dj_jit_buffer*     _buf,
     dj_jit_x86_alu     _op,
     dj_jit_x86_operand _dst,
     int32_t            _imm
 );
 
-// d_jit_x86_emit_alu_imm8
-//   function: <op> _dst, imm8, sign-extended (0x83 /digit ib).
-D_NODISCARD int d_jit_x86_emit_alu_imm8(
+/**
+ * @brief Emits <op> _dst, imm8, sign-extended (0x83 /digit ib).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _op   the operation, a dj_jit_x86_alu value.
+ * @param[in]     _dst  the destination operand: a register (d_jit_x86_reg) or
+ *                      memory (d_jit_x86_mem and the like).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_alu_imm8(
     dj_jit_buffer*     _buf,
     dj_jit_x86_alu     _op,
     dj_jit_x86_operand _dst,
     int8_t             _imm
 );
 
-// d_jit_x86_emit_test
-//   function: test _rm, _reg (0x85 /r).
-D_NODISCARD int d_jit_x86_emit_test(
+/**
+ * @brief Emits test _rm, _reg (0x85 /r).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_test(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm,
     int                _reg
 );
 
-// d_jit_x86_emit_test_imm32
-//   function: test _rm, imm32 (0xF7 /0 id).
-D_NODISCARD int d_jit_x86_emit_test_imm32(
+/**
+ * @brief Emits test _rm, imm32 (0xF7 /0 id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_test_imm32(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm,
     uint32_t           _imm
 );
 
-// d_jit_x86_emit_unary
-//   function: not/neg/mul/imul/div/idiv _rm (0xF7 /digit).
-D_NODISCARD int d_jit_x86_emit_unary(
+/**
+ * @brief Emits not/neg/mul/imul/div/idiv _rm (0xF7 /digit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _op   the operation, a dj_jit_x86_unary value.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_unary(
     dj_jit_buffer*     _buf,
     dj_jit_x86_unary   _op,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_inc
-//   function: inc _rm (0xFF /0).
-D_NODISCARD int d_jit_x86_emit_inc(
+/**
+ * @brief Emits inc _rm (0xFF /0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_inc(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_dec
-//   function: dec _rm (0xFF /1).
-D_NODISCARD int d_jit_x86_emit_dec(
+/**
+ * @brief Emits dec _rm (0xFF /1).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_dec(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_imul
-//   function: imul _reg, _rm - two-operand signed multiply (0F AF /r).
-D_NODISCARD int d_jit_x86_emit_imul(
+/**
+ * @brief Emits imul _reg, _rm - two-operand signed multiply (0F AF /r).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_imul(
     dj_jit_buffer*     _buf,
     int                _reg,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_shift
-//   function: shift/rotate _rm by an immediate count (0xC1 /digit ib).
-D_NODISCARD int d_jit_x86_emit_shift(
+/**
+ * @brief Emits a shift or rotate of _rm by an immediate count (0xC1 /digit ib).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _op     the operation, a dj_jit_x86_shift value.
+ * @param[in]     _rm     the r/m operand: a register (d_jit_x86_reg) or memory
+ *                        (d_jit_x86_mem and the like).
+ * @param[in]     _count  the shift count.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_shift(
     dj_jit_buffer*     _buf,
     dj_jit_x86_shift   _op,
     dj_jit_x86_operand _rm,
     uint8_t            _count
 );
 
-// d_jit_x86_emit_shift_cl
-//   function: shift/rotate _rm by CL (0xD3 /digit).
-D_NODISCARD int d_jit_x86_emit_shift_cl(
+/**
+ * @brief Emits a shift or rotate of _rm by CL (0xD3 /digit).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _op   the operation, a dj_jit_x86_shift value.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_shift_cl(
     dj_jit_buffer*     _buf,
     dj_jit_x86_shift   _op,
     dj_jit_x86_operand _rm
 );
 
-// ---------------------------------------------------------------------------
-// stack
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_emit_push_reg
-//   function: push r32 (0x50+rd).
-D_NODISCARD int d_jit_x86_emit_push_reg(
+// 11.3   Stack
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits push r32 (0x50+rd).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_push_reg(
     dj_jit_buffer* _buf,
     int            _reg
 );
 
-// d_jit_x86_emit_pop_reg
-//   function: pop r32 (0x58+rd).
-D_NODISCARD int d_jit_x86_emit_pop_reg(
+/**
+ * @brief Emits pop r32 (0x58+rd).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_pop_reg(
     dj_jit_buffer* _buf,
     int            _reg
 );
 
-// d_jit_x86_emit_push
-//   function: push r/m32 (0xFF /6) - register or memory.
-D_NODISCARD int d_jit_x86_emit_push(
+/**
+ * @brief Emits push r/m32 (0xFF /6) - register or memory.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_push(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_pop
-//   function: pop r/m32 (0x8F /0) - register or memory.
-D_NODISCARD int d_jit_x86_emit_pop(
+/**
+ * @brief Emits pop r/m32 (0x8F /0) - register or memory.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_pop(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_push_imm32
-//   function: push imm32 (0x68 id).
-D_NODISCARD int d_jit_x86_emit_push_imm32(
+/**
+ * @brief Emits push imm32 (0x68 id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_push_imm32(
     dj_jit_buffer* _buf,
     int32_t        _imm
 );
 
-// ---------------------------------------------------------------------------
-// control flow (branch targets are dj_jit_label; see jit.h)
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_emit_jmp
-//   function: jmp _target, rel32 (0xE9 id), patched on bind.
-D_NODISCARD int d_jit_x86_emit_jmp(
+// 11.4   Control flow (branch targets are dj_jit_label; see jit.h)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits jmp _target, rel32 (0xE9 id), patched on bind.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_jmp(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_x86_emit_jcc
-//   function: jcc _target, rel32 (0F 80+cc id). _cc is a D_JIT_X86_CC_* value.
-D_NODISCARD int d_jit_x86_emit_jcc(
+/**
+ * @brief Emits jcc _target, rel32 (0F 80+cc id).
+ *
+ * @note _cc is a D_JIT_X86_CC_* value.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _cc      the condition, a D_JIT_X86_CC_* value.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_jcc(
     dj_jit_buffer* _buf,
     int            _cc,
     dj_jit_label*  _target
 );
 
-// d_jit_x86_emit_call
-//   function: call _target, rel32 (0xE8 id), patched on bind.
-D_NODISCARD int d_jit_x86_emit_call(
+/**
+ * @brief Emits call _target, rel32 (0xE8 id), patched on bind.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_call(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_x86_emit_jmp_rm
-//   function: jmp r/m32 - indirect (0xFF /4).
-D_NODISCARD int d_jit_x86_emit_jmp_rm(
+/**
+ * @brief Emits jmp r/m32 - indirect (0xFF /4).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_jmp_rm(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_call_rm
-//   function: call r/m32 - indirect (0xFF /2).
-D_NODISCARD int d_jit_x86_emit_call_rm(
+/**
+ * @brief Emits call r/m32 - indirect (0xFF /2).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rm   the r/m operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_call_rm(
     dj_jit_buffer*     _buf,
     dj_jit_x86_operand _rm
 );
 
-// d_jit_x86_emit_ret_imm16
-//   function: ret and pop _bytes of stack args (0xC2 iw).
-D_NODISCARD int d_jit_x86_emit_ret_imm16(
+/**
+ * @brief Emits ret and pop _bytes of stack args (0xC2 iw).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _bytes  the bytes of stack arguments to pop.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_ret_imm16(
     dj_jit_buffer* _buf,
     uint16_t       _bytes
 );
 
-// d_jit_x86_emit_setcc
-//   function: setcc _rm8 (0F 90+cc /0). _rm8 is a byte register or memory.
-D_NODISCARD int d_jit_x86_emit_setcc(
+/**
+ * @brief Emits setcc _rm8 (0F 90+cc /0).
+ *
+ * @note _rm8 is a byte register or memory.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _cc   the condition, a D_JIT_X86_CC_* value.
+ * @param[in]     _rm8  the byte operand: a register (d_jit_x86_reg) or memory
+ *                      (d_jit_x86_mem and the like).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_setcc(
     dj_jit_buffer*     _buf,
     int                _cc,
     dj_jit_x86_operand _rm8
 );
 
-// d_jit_x86_emit_cdq
-//   function: cdq - sign-extend EAX into EDX:EAX (0x99), for idiv.
-D_NODISCARD int d_jit_x86_emit_cdq(
+/**
+ * @brief Emits cdq - sign-extend EAX into EDX:EAX (0x99), for idiv.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_cdq(
     dj_jit_buffer* _buf
 );
 
-// ---------------------------------------------------------------------------
-// frame + convenience helpers
-// ---------------------------------------------------------------------------
-
-// d_jit_x86_emit_prologue
-//   function: push ebp ; mov ebp, esp  (D_JIT_X86_SEQ_PROLOGUE).
-D_NODISCARD int d_jit_x86_emit_prologue(
+// 11.5   Frame + convenience helpers
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits push ebp ; mov ebp, esp  (D_JIT_X86_SEQ_PROLOGUE).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_prologue(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x86_emit_epilogue
-//   function: pop ebp ; ret  (D_JIT_X86_SEQ_EPILOGUE).
-D_NODISCARD int d_jit_x86_emit_epilogue(
+/**
+ * @brief Emits pop ebp ; ret  (D_JIT_X86_SEQ_EPILOGUE).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_epilogue(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x86_emit_ret
-//   function: ret (near return).
-D_NODISCARD int d_jit_x86_emit_ret(
+/**
+ * @brief Emits ret (near return).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_ret(
     dj_jit_buffer* _buf
 );
 
-// d_jit_x86_emit_nop
-//   function: emit exactly _n bytes of canonical multi-byte NOP padding.
-D_NODISCARD int d_jit_x86_emit_nop(
+/**
+ * @brief Emits exactly _n bytes of canonical multi-byte NOP padding.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _n    the bytes of padding.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_nop(
     dj_jit_buffer* _buf,
     size_t         _n
 );
 
-// d_jit_x86_emit_mov_reg_imm32
-//   function: mov r32, imm32 in the compact form (0xB8+rd id).
-D_NODISCARD int d_jit_x86_emit_mov_reg_imm32(
+/**
+ * @brief Emits mov r32, imm32 in the compact form (0xB8+rd id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_mov_reg_imm32(
     dj_jit_buffer* _buf,
     int            _reg,
     uint32_t       _imm
 );
 
-// d_jit_x86_emit_mov_reg_reg
-//   function: mov _dst, _src, register to register (0x89 /r).
-D_NODISCARD int d_jit_x86_emit_mov_reg_reg(
+/**
+ * @brief Emits mov _dst, _src, register to register (0x89 /r).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _dst  the destination register, 0 to 7 (a D_JIT_X86_REG_*
+ *                      value).
+ * @param[in]     _src  the source register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_mov_reg_reg(
     dj_jit_buffer* _buf,
     int            _dst,
     int            _src
 );
 
-// d_jit_x86_emit_add_reg_imm32
-//   function: add r32, imm32 (0x81 /0 id).
-D_NODISCARD int d_jit_x86_emit_add_reg_imm32(
+/**
+ * @brief Emits add r32, imm32 (0x81 /0 id).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_add_reg_imm32(
     dj_jit_buffer* _buf,
     int            _reg,
     int32_t        _imm
 );
 
-// d_jit_x86_emit_load_arg
-//   function: mov _reg, [ebp + 8 + 4*_index] - load the _index-th cdecl
-// integer argument (0-based), given a standard EBP frame.
-D_NODISCARD int d_jit_x86_emit_load_arg(
+/**
+ * @brief Emits mov _reg, [ebp + 8 + 4*_index] - load the _index-th cdecl
+ *        integer argument (0-based), given a standard EBP frame.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _reg    the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @param[in]     _index  the argument's index, from 0.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_x86_emit_load_arg(
     dj_jit_buffer* _buf,
     int            _reg,
     int            _index
 );
 
-// d_jit_x86_reg_name
-//   function: the lowercase 32-bit name ("eax".."edi"), else "?".
-const char* d_jit_x86_reg_name(
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the register, 0 to 7 (a D_JIT_X86_REG_* value).
+ * @return the lowercase 32-bit name ("eax".."edi"), else "?".
+ */
+const char*
+d_jit_x86_reg_name(
     int _reg
 );
 
@@ -1028,4 +1553,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_X86_H
+#endif  // DJINTERP_C_JIT_X86_H

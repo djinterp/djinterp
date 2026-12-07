@@ -32,11 +32,27 @@
 * D_ENV_COMPILER_* families it reads, and includes it itself. Like env_net.h,
 * it is an opt-in module and may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Read its answers in #if: D_ENV_JIT_AVAILABLE says whether a JIT can run
+* here, D_ENV_JIT_TARGET_<ARCH> which encoder's code the target runs, and
+* D_ENV_JIT_BACKEND_NAME which memory backend jit.h uses.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Any D_ENV_JIT_* may be pre-defined to override detection; a build for an App
+* Store pre-defines D_ENV_JIT_PROHIBITED as 1, and D_CFG_ENV_JIT_WARN
+* (cfg_env.h) set to 0 turns the store warning (2.2) off.
+*
 *
 * path:      /inc/djinterp/modules/jit/env/env_jit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -97,8 +113,8 @@ TABLE OF CONTENTS
          2.  D_ENV_JIT_AVAILABLE
 */
 
-#ifndef DJINTERP_ENV_JIT_ENV_JIT_H
-#define DJINTERP_ENV_JIT_ENV_JIT_H 1
+#ifndef DJINTERP_ENV_JIT_H
+#define DJINTERP_ENV_JIT_H 1
 
 // djinterp
 #include "../../../config/env/cfg_env.h" // D_CFG_ENV_JIT_WARN
@@ -326,7 +342,7 @@ TABLE OF CONTENTS
     #endif
     #ifndef D_INTERNAL_ENV_JIT_STORE_TARGET
         #define D_INTERNAL_ENV_JIT_STORE_TARGET 1
-    #endif
+    #endif  // D_INTERNAL_ENV_JIT_STORE_TARGET
 #else
     #define D_INTERNAL_ENV_JIT_STORE_TARGET 0
 #endif  // D_ENV_OS_ID
@@ -610,4 +626,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_JIT_AVAILABLE
 
 
-#endif  // DJINTERP_ENV_JIT_ENV_JIT_H
+#endif  // DJINTERP_ENV_JIT_H

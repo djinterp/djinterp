@@ -26,20 +26,60 @@
 *
 *   Requires:  jit.h (dj_jit_buffer, the emit primitives, the label facility).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_arm64_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_ARM64 (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_arm64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_ARM64_H
-#define DJINTERP_C_JIT_JIT_ARM64_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  REGISTER OPERAND NUMBERS
+    ------------------------
+3.  CONDITION CODES
+    ---------------
+4.  FIELD POSITIONS
+    ---------------
+5.  BASE OPCODES
+    ------------
+6.  INSTRUCTION EMITTERS
+    --------------------
+    1.  No-op and register move
+    2.  Move-wide immediates
+    3.  Arithmetic and logic (register)
+    4.  Arithmetic (immediate)
+    5.  Load / store (unsigned scaled offset)
+    6.  Branches (targets are dj_jit_label; see jit.h)
+    7.  Returns and indirect branches
+    8.  Diagnostics
+*/
+
+#ifndef DJINTERP_C_JIT_ARM64_H
+#define DJINTERP_C_JIT_ARM64_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -49,23 +89,26 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_ARM64_ENCODING
 //   feature: 1, indicating the AArch64 encoder is available.
 #ifndef D_JIT_ARM64_ENCODING
     #define D_JIT_ARM64_ENCODING 1
-#endif
+#endif  // D_JIT_ARM64_ENCODING
 
 
-// ===========================================================================
-// B.   REGISTER OPERAND NUMBERS
-// ===========================================================================
+//==============================================================================
+// 2.  REGISTER OPERAND NUMBERS
+//==============================================================================
 //   X0-X30 are numbers 0-30. Number 31 encodes SP in add/sub-immediate and
 // load/store base positions, and the zero register XZR everywhere else; both
 // spellings are provided for readable call sites.
 
+// D_JIT_ARM64_REG_X<0-30>
+//   constant: general-purpose register xN's number, for N from 0 to 30; the
+// 32-bit forms name it wN.
 #define D_JIT_ARM64_REG_X0      0
 #define D_JIT_ARM64_REG_X1      1
 #define D_JIT_ARM64_REG_X2      2
@@ -97,55 +140,90 @@
 #define D_JIT_ARM64_REG_X28     28
 #define D_JIT_ARM64_REG_X29     29
 #define D_JIT_ARM64_REG_X30     30
+
+// D_JIT_ARM64_REG_SP
+//   constant: sp, the stack pointer, which register 31 names in the forms that
+// take it.
 #define D_JIT_ARM64_REG_SP     31
+
+// D_JIT_ARM64_REG_XZR
+//   constant: xzr, the zero register, which register 31 names in the other
+// forms.
 #define D_JIT_ARM64_REG_XZR    31
-#define D_JIT_ARM64_REG_FP     29     // frame pointer alias (X29)
-#define D_JIT_ARM64_REG_LR     30     // link register alias (X30)
+
+// D_JIT_ARM64_REG_FP
+//   constant: fp, the frame pointer: x29.
+#define D_JIT_ARM64_REG_FP     29
+
+// D_JIT_ARM64_REG_LR
+//   constant: lr, the link register, a call's return address: x30.
+#define D_JIT_ARM64_REG_LR     30
 
 
 //==============================================================================
-// 100. CONDITION CODES
+// 3.  CONDITION CODES
 //==============================================================================
 //   The 4-bit condition field for B.cond (and the basis of the ARM condition
 // system generally). AL is "always".
 
-// D_JIT_ARM64_CC_EQ: equal (Z=1)
+// D_JIT_ARM64_CC_EQ
+//   constant: equal (Z=1).
 #define D_JIT_ARM64_CC_EQ     0x0
-// D_JIT_ARM64_CC_NE: not equal (Z=0)
+// D_JIT_ARM64_CC_NE
+//   constant: not equal (Z=0).
 #define D_JIT_ARM64_CC_NE     0x1
-// D_JIT_ARM64_CC_CS: carry set / unsigned higher or same (alias HS)
+// D_JIT_ARM64_CC_CS
+//   constant: carry set / unsigned higher or same (alias HS).
 #define D_JIT_ARM64_CC_CS     0x2
-// D_JIT_ARM64_CC_CC: carry clear / unsigned lower (alias LO)
+// D_JIT_ARM64_CC_CC
+//   constant: carry clear / unsigned lower (alias LO).
 #define D_JIT_ARM64_CC_CC     0x3
-// D_JIT_ARM64_CC_MI: minus / negative (N=1)
+// D_JIT_ARM64_CC_MI
+//   constant: minus / negative (N=1).
 #define D_JIT_ARM64_CC_MI     0x4
-// D_JIT_ARM64_CC_PL: plus / non-negative (N=0)
+// D_JIT_ARM64_CC_PL
+//   constant: plus / non-negative (N=0).
 #define D_JIT_ARM64_CC_PL     0x5
-// D_JIT_ARM64_CC_VS: overflow set (V=1)
+// D_JIT_ARM64_CC_VS
+//   constant: overflow set (V=1).
 #define D_JIT_ARM64_CC_VS     0x6
-// D_JIT_ARM64_CC_VC: overflow clear (V=0)
+// D_JIT_ARM64_CC_VC
+//   constant: overflow clear (V=0).
 #define D_JIT_ARM64_CC_VC     0x7
-// D_JIT_ARM64_CC_HI: unsigned higher
+// D_JIT_ARM64_CC_HI
+//   constant: unsigned higher.
 #define D_JIT_ARM64_CC_HI     0x8
-// D_JIT_ARM64_CC_LS: unsigned lower or same
+// D_JIT_ARM64_CC_LS
+//   constant: unsigned lower or same.
 #define D_JIT_ARM64_CC_LS     0x9
-// D_JIT_ARM64_CC_GE: signed greater or equal
+// D_JIT_ARM64_CC_GE
+//   constant: signed greater or equal.
 #define D_JIT_ARM64_CC_GE     0xA
-// D_JIT_ARM64_CC_LT: signed less than
+// D_JIT_ARM64_CC_LT
+//   constant: signed less than.
 #define D_JIT_ARM64_CC_LT     0xB
-// D_JIT_ARM64_CC_GT: signed greater than
+// D_JIT_ARM64_CC_GT
+//   constant: signed greater than.
 #define D_JIT_ARM64_CC_GT     0xC
-// D_JIT_ARM64_CC_LE: signed less or equal
+// D_JIT_ARM64_CC_LE
+//   constant: signed less or equal.
 #define D_JIT_ARM64_CC_LE     0xD
-// D_JIT_ARM64_CC_AL: always
+// D_JIT_ARM64_CC_AL
+//   constant: always.
 #define D_JIT_ARM64_CC_AL     0xE
 // aliases
+
+// D_JIT_ARM64_CC_HS
+//   constant: the condition code of unsigned higher or same (C set).
 #define D_JIT_ARM64_CC_HS     D_JIT_ARM64_CC_CS
+
+// D_JIT_ARM64_CC_LO
+//   constant: the condition code of unsigned lower (C clear).
 #define D_JIT_ARM64_CC_LO     D_JIT_ARM64_CC_CC
 
 
 //==============================================================================
-// 500. FIELD POSITIONS
+// 4.  FIELD POSITIONS
 //==============================================================================
 //   Common field bit positions shared across the A64 formats used here.
 
@@ -182,9 +260,9 @@
 #define D_JIT_ARM64_SHIFT12_BIT   0x00400000
 
 
-// ===========================================================================
-// E.   BASE OPCODES
-// ===========================================================================
+//==============================================================================
+// 5.  BASE OPCODES
+//==============================================================================
 //   Each is a complete 32-bit instruction word with all operand fields zero;
 // the emitters OR the register and immediate fields in. Verified encodings.
 
@@ -285,9 +363,9 @@
 #define D_JIT_ARM64_OP_BLR      0xD63F0000
 
 
-// ===========================================================================
-// F.   INSTRUCTION EMITTERS
-// ===========================================================================
+//==============================================================================
+// 6.  INSTRUCTION EMITTERS
+//==============================================================================
 //   Each packs its operands into the base opcode and emits the 32-bit word.
 // Register arguments are D_JIT_ARM64_REG_* numbers; branch targets are
 // dj_jit_label (see jit.h). Each returns 0 on success, -1 on an emit or
@@ -298,138 +376,273 @@
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// ---------------------------------------------------------------------------
-// no-op and register move
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_nop
-//   function: nop.
-D_NODISCARD int d_jit_arm64_emit_nop(
+// 6.1    No-op and register move
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits nop.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_nop(
     dj_jit_buffer* _buf
 );
 
-// d_jit_arm64_emit_mov_reg
-//   function: mov Xd, Xm (orr Xd, XZR, Xm).
-D_NODISCARD int d_jit_arm64_emit_mov_reg(
+/**
+ * @brief Emits mov Xd, Xm (orr Xd, XZR, Xm).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_mov_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xm
 );
 
-// ---------------------------------------------------------------------------
-// move-wide immediates
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_movz
-//   function: movz Xd, #_imm16, lsl #_shift. _shift must be 0, 16, 32, or 48.
-D_NODISCARD int d_jit_arm64_emit_movz(
+// 6.2    Move-wide immediates
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits movz Xd, #_imm16, lsl #_shift.
+ *
+ * @note _shift must be 0, 16, 32, or 48.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _imm16  the 16-bit immediate.
+ * @param[in]     _shift  the shift of the halfword: 0, 16, 32 or 48.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_movz(
     dj_jit_buffer* _buf,
     int            _xd,
     uint16_t       _imm16,
     unsigned       _shift
 );
 
-// d_jit_arm64_emit_movk
-//   function: movk Xd, #_imm16, lsl #_shift. _shift must be 0, 16, 32, or 48.
-D_NODISCARD int d_jit_arm64_emit_movk(
+/**
+ * @brief Emits movk Xd, #_imm16, lsl #_shift.
+ *
+ * @note _shift must be 0, 16, 32, or 48.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _imm16  the 16-bit immediate.
+ * @param[in]     _shift  the shift of the halfword: 0, 16, 32 or 48.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_movk(
     dj_jit_buffer* _buf,
     int            _xd,
     uint16_t       _imm16,
     unsigned       _shift
 );
 
-// d_jit_arm64_emit_movn
-//   function: movn Xd, #_imm16, lsl #_shift. _shift must be 0, 16, 32, or 48.
-D_NODISCARD int d_jit_arm64_emit_movn(
+/**
+ * @brief Emits movn Xd, #_imm16, lsl #_shift.
+ *
+ * @note _shift must be 0, 16, 32, or 48.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _imm16  the 16-bit immediate.
+ * @param[in]     _shift  the shift of the halfword: 0, 16, 32 or 48.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_movn(
     dj_jit_buffer* _buf,
     int            _xd,
     uint16_t       _imm16,
     unsigned       _shift
 );
 
-// d_jit_arm64_emit_mov_imm
-//   function: load an arbitrary 64-bit constant into Xd, as a movz followed by
-// movk for each remaining non-zero 16-bit halfword (1-4 instructions).
-D_NODISCARD int d_jit_arm64_emit_mov_imm(
+/**
+ * @brief Loads an arbitrary 64-bit constant into Xd, as a movz followed by movk
+ *        for each remaining non-zero 16-bit halfword (1-4 instructions).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _value  the 64-bit value.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_mov_imm(
     dj_jit_buffer* _buf,
     int            _xd,
     uint64_t       _value
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic and logic (register)
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_add_reg
-//   function: add Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_add_reg(
+// 6.3    Arithmetic and logic (register)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits add Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_add_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_sub_reg
-//   function: sub Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_sub_reg(
+/**
+ * @brief Emits sub Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_sub_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_and_reg
-//   function: and Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_and_reg(
+/**
+ * @brief Emits and Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_and_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_orr_reg
-//   function: orr Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_orr_reg(
+/**
+ * @brief Emits orr Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_orr_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_eor_reg
-//   function: eor Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_eor_reg(
+/**
+ * @brief Emits eor Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_eor_reg(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_mul
-//   function: mul Xd, Xn, Xm.
-D_NODISCARD int d_jit_arm64_emit_mul(
+/**
+ * @brief Emits mul Xd, Xn, Xm.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xd   the xd register, 0 to 31.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_mul(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
     int            _xm
 );
 
-// d_jit_arm64_emit_cmp_reg
-//   function: cmp Xn, Xm (subs XZR, Xn, Xm).
-D_NODISCARD int d_jit_arm64_emit_cmp_reg(
+/**
+ * @brief Emits cmp Xn, Xm (subs XZR, Xn, Xm).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @param[in]     _xm   the xm register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_cmp_reg(
     dj_jit_buffer* _buf,
     int            _xn,
     int            _xm
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic (immediate)
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_add_imm
-//   function: add Xd, Xn, #_imm12. _imm12 is 0-4095; _lsl12 != 0 shifts it
-// left by 12. Use REG_SP for Xd/Xn to address the stack pointer.
-D_NODISCARD int d_jit_arm64_emit_add_imm(
+// 6.4    Arithmetic (immediate)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits add Xd, Xn, #_imm12.
+ *
+ * @note _imm12 is 0-4095; _lsl12 != 0 shifts it left by 12.
+ * @note Use REG_SP for Xd/Xn to address the stack pointer.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _xn     the xn register, 0 to 31.
+ * @param[in]     _imm12  the 12-bit immediate, 0 to 4095.
+ * @param[in]     _lsl12  nonzero to shift the immediate left by 12.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_add_imm(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
@@ -437,10 +650,23 @@ D_NODISCARD int d_jit_arm64_emit_add_imm(
     int            _lsl12
 );
 
-// d_jit_arm64_emit_sub_imm
-//   function: sub Xd, Xn, #_imm12. _imm12 is 0-4095; _lsl12 != 0 shifts it
-// left by 12. Use REG_SP for Xd/Xn to address the stack pointer.
-D_NODISCARD int d_jit_arm64_emit_sub_imm(
+/**
+ * @brief Emits sub Xd, Xn, #_imm12.
+ *
+ * @note _imm12 is 0-4095; _lsl12 != 0 shifts it left by 12.
+ * @note Use REG_SP for Xd/Xn to address the stack pointer.
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xd     the xd register, 0 to 31.
+ * @param[in]     _xn     the xn register, 0 to 31.
+ * @param[in]     _imm12  the 12-bit immediate, 0 to 4095.
+ * @param[in]     _lsl12  nonzero to shift the immediate left by 12.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_sub_imm(
     dj_jit_buffer* _buf,
     int            _xd,
     int            _xn,
@@ -448,119 +674,231 @@ D_NODISCARD int d_jit_arm64_emit_sub_imm(
     int            _lsl12
 );
 
-// d_jit_arm64_emit_cmp_imm
-//   function: cmp Xn, #_imm12 (subs XZR, Xn, #_imm12).
-D_NODISCARD int d_jit_arm64_emit_cmp_imm(
+/**
+ * @brief Emits cmp Xn, #_imm12 (subs XZR, Xn, #_imm12).
+ *
+ * @param[in,out] _buf    the buffer the instruction is appended to.
+ * @param[in]     _xn     the xn register, 0 to 31.
+ * @param[in]     _imm12  the 12-bit immediate, 0 to 4095.
+ * @param[in]     _lsl12  nonzero to shift the immediate left by 12.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_cmp_imm(
     dj_jit_buffer* _buf,
     int            _xn,
     uint32_t       _imm12,
     int            _lsl12
 );
 
-// ---------------------------------------------------------------------------
-// load / store (unsigned scaled offset)
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_ldr
-//   function: ldr Xt, [Xn, #_offset]. _offset is a byte offset and must be a
-// multiple of 8 in the range 0-32760.
-D_NODISCARD int d_jit_arm64_emit_ldr(
+// 6.5    Load / store (unsigned scaled offset)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits ldr Xt, [Xn, #_offset].
+ *
+ * @note _offset is a byte offset and must be a multiple of 8 in the range
+ *       0-32760.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _xt      the xt register, 0 to 31.
+ * @param[in]     _xn      the xn register, 0 to 31.
+ * @param[in]     _offset  the byte offset.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_ldr(
     dj_jit_buffer* _buf,
     int            _xt,
     int            _xn,
     uint32_t       _offset
 );
 
-// d_jit_arm64_emit_str
-//   function: str Xt, [Xn, #_offset]. _offset is a byte offset and must be a
-// multiple of 8 in the range 0-32760.
-D_NODISCARD int d_jit_arm64_emit_str(
+/**
+ * @brief Emits str Xt, [Xn, #_offset].
+ *
+ * @note _offset is a byte offset and must be a multiple of 8 in the range
+ *       0-32760.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _xt      the xt register, 0 to 31.
+ * @param[in]     _xn      the xn register, 0 to 31.
+ * @param[in]     _offset  the byte offset.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_str(
     dj_jit_buffer* _buf,
     int            _xt,
     int            _xn,
     uint32_t       _offset
 );
 
-// ---------------------------------------------------------------------------
-// branches (targets are dj_jit_label; see jit.h)
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_b
-//   function: b _target - unconditional branch (+/-128 MB).
-D_NODISCARD int d_jit_arm64_emit_b(
+// 6.6    Branches (targets are dj_jit_label; see jit.h)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits b _target - unconditional branch (+/-128 MB).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_b(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_arm64_emit_bl
-//   function: bl _target - branch with link (call).
-D_NODISCARD int d_jit_arm64_emit_bl(
+/**
+ * @brief Emits bl _target - branch with link (call).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_bl(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_arm64_emit_b_cond
-//   function: b.cond _target (+/-1 MB). _cc is a D_JIT_ARM64_CC_* value.
-D_NODISCARD int d_jit_arm64_emit_b_cond(
+/**
+ * @brief Emits b.cond _target (+/-1 MB).
+ *
+ * @note _cc is a D_JIT_ARM64_CC_* value.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _cc      the condition, a D_JIT_ARM64_CC_* value.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_b_cond(
     dj_jit_buffer* _buf,
     int            _cc,
     dj_jit_label*  _target
 );
 
-// d_jit_arm64_emit_cbz
-//   function: cbz Xt, _target - branch if Xt == 0 (+/-1 MB).
-D_NODISCARD int d_jit_arm64_emit_cbz(
+/**
+ * @brief Emits cbz Xt, _target - branch if Xt == 0 (+/-1 MB).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _xt      the xt register, 0 to 31.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_cbz(
     dj_jit_buffer* _buf,
     int            _xt,
     dj_jit_label*  _target
 );
 
-// d_jit_arm64_emit_cbnz
-//   function: cbnz Xt, _target - branch if Xt != 0 (+/-1 MB).
-D_NODISCARD int d_jit_arm64_emit_cbnz(
+/**
+ * @brief Emits cbnz Xt, _target - branch if Xt != 0 (+/-1 MB).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _xt      the xt register, 0 to 31.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_cbnz(
     dj_jit_buffer* _buf,
     int            _xt,
     dj_jit_label*  _target
 );
 
-// ---------------------------------------------------------------------------
-// returns and indirect branches
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_emit_ret
-//   function: ret (return to X30 / LR).
-D_NODISCARD int d_jit_arm64_emit_ret(
+// 6.7    Returns and indirect branches
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits ret (return to X30 / LR).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_ret(
     dj_jit_buffer* _buf
 );
 
-// d_jit_arm64_emit_ret_reg
-//   function: ret Xn (return to an explicit register).
-D_NODISCARD int d_jit_arm64_emit_ret_reg(
+/**
+ * @brief Emits ret Xn (return to an explicit register).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_ret_reg(
     dj_jit_buffer* _buf,
     int            _xn
 );
 
-// d_jit_arm64_emit_br
-//   function: br Xn - indirect branch.
-D_NODISCARD int d_jit_arm64_emit_br(
+/**
+ * @brief Emits br Xn - indirect branch.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_br(
     dj_jit_buffer* _buf,
     int            _xn
 );
 
-// d_jit_arm64_emit_blr
-//   function: blr Xn - indirect call.
-D_NODISCARD int d_jit_arm64_emit_blr(
+/**
+ * @brief Emits blr Xn - indirect call.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _xn   the xn register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_arm64_emit_blr(
     dj_jit_buffer* _buf,
     int            _xn
 );
 
-// ---------------------------------------------------------------------------
-// diagnostics
-// ---------------------------------------------------------------------------
-
-// d_jit_arm64_reg_name
-//   function: the name "x0".."x30", "sp", or "?" for a register number.
-const char* d_jit_arm64_reg_name(
+// 6.8    Diagnostics
+//------------------------------------------------------------------------------
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the reg register, 0 to 31.
+ * @return the name "x0".."x30", "sp", or "?" for a register number.
+ */
+const char*
+d_jit_arm64_reg_name(
     int _reg
 );
 
@@ -569,4 +907,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_ARM64_H
+#endif  // DJINTERP_C_JIT_ARM64_H

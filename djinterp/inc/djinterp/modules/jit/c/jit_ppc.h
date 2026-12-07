@@ -39,20 +39,61 @@
 *
 *   Requires:  jit.h (dj_jit_buffer, the emit primitives, the label facility).
 *
+* HOW TO USE
+* ----------
+*   Emit into a dj_jit_buffer from jit.h with the d_jit_ppc_emit_* functions,
+* each of which returns 0, or -1 when it cannot encode or place the instruction;
+* then finalize the buffer, and call what it holds only where
+* D_ENV_JIT_TARGET_POWERPC32 or D_ENV_JIT_TARGET_POWERPC64 (env_jit.h) is 1.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: jit.h's and env_jit.h's serve every encoder.
+*
 *
 * path:      /inc/djinterp/modules/jit/c/jit_ppc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_JIT_JIT_PPC_H
-#define DJINTERP_C_JIT_JIT_PPC_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  MODULE MARKER
+    -------------
+2.  REGISTER AND CONDITION-FIELD NUMBERS
+    ------------------------------------
+3.  INSTRUCTION EMITTERS
+    --------------------
+    1.  Integer arithmetic (XO-form)
+    2.  Arithmetic with immediate (D-form; ra = R0 means literal 0)
+    3.  Logical (X-form: ra is the destination)
+    4.  Logical with immediate (D-form, unsigned; ra is the destination)
+    5.  Sign-extend / count-leading-zeros (X-form, ra is the destination)
+    6.  Shifts (X-form register; ra is the destination)
+    7.  Rotate-and-mask (M-form)
+    8.  Loads (D-form; ra = R0 means base 0)
+    9.  Stores (D-form; ra = R0 means base 0)
+    10. Compares (set a CR field; _crf is CR0-CR7)
+    11. Branches (I-/B-form PC-relative to dj_jit_label; XL-form via LR/CTR)
+    12. Link / count register moves (XFX-form)
+    13. Pseudo-instructions
+    14. PPC64-ONLY (invalid on a 32-bit target)
+    15. Diagnostics
+*/
+
+#ifndef DJINTERP_C_JIT_PPC_H
+#define DJINTERP_C_JIT_PPC_H 1
 
 // djinterp
-#include "jit.h"
+#include "jit.h"  // dj_jit_buffer, its emit primitives, labels
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
+#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64 (floor)
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -62,24 +103,26 @@
 #if RE_STD_HAS_INT64
 
 
-// ===========================================================================
-// A.   MODULE MARKER
-// ===========================================================================
+//==============================================================================
+// 1.  MODULE MARKER
+//==============================================================================
 // D_JIT_PPC_ENCODING
 //   feature: 1, indicating the PowerPC encoder is available.
 #ifndef D_JIT_PPC_ENCODING
     #define D_JIT_PPC_ENCODING 1
-#endif
+#endif  // D_JIT_PPC_ENCODING
 
 
-// ===========================================================================
-// B.   REGISTER AND CONDITION-FIELD NUMBERS
-// ===========================================================================
+//==============================================================================
+// 2.  REGISTER AND CONDITION-FIELD NUMBERS
+//==============================================================================
 //   The 32 general-purpose registers R0-R31, and the eight condition-register
 // fields CR0-CR7. R0 denotes the literal value 0 (not the register) when used
 // as the base of addi/addis or a load/store; CR0 is the field the '.' record
 // forms and the simple compares target by default.
 
+// D_JIT_PPC_REG_R<0-31>
+//   constant: general-purpose register rN's number, for N from 0 to 31.
 #define D_JIT_PPC_REG_R0     0
 #define D_JIT_PPC_REG_R1     1
 #define D_JIT_PPC_REG_R2     2
@@ -113,6 +156,8 @@
 #define D_JIT_PPC_REG_R30    30
 #define D_JIT_PPC_REG_R31    31
 
+// D_JIT_PPC_CR<0-7>
+//   constant: condition register field crN's number, for N from 0 to 7.
 #define D_JIT_PPC_CR0        0
 #define D_JIT_PPC_CR1        1
 #define D_JIT_PPC_CR2        2
@@ -123,9 +168,9 @@
 #define D_JIT_PPC_CR7        7
 
 
-// ===========================================================================
-// C.   INSTRUCTION EMITTERS
-// ===========================================================================
+//==============================================================================
+// 3.  INSTRUCTION EMITTERS
+//==============================================================================
 //   Each packs its operands into the correct form and emits one 32-bit word.
 // The destination is the first operand, following PowerPC mnemonic order (for
 // the logical and shift forms the architecture places that register in the RA
@@ -138,377 +183,752 @@
 // under a C compiler, so a C-only build sees no trace of them.
 D_EXTERN_C_BEGIN
 
-// ---------------------------------------------------------------------------
-// integer arithmetic (XO-form)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_add
-//   function: add rt, ra, rb (rt = ra + rb).
-D_NODISCARD int d_jit_ppc_emit_add(
+// 3.1    Integer arithmetic (XO-form)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits add rt, ra, rb (rt = ra + rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_add(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_subf
-//   function: subf rt, ra, rb (rt = rb - ra).
-D_NODISCARD int d_jit_ppc_emit_subf(
+/**
+ * @brief Emits subf rt, ra, rb (rt = rb - ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_subf(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_addc
-//   function: addc rt, ra, rb (carry out).
-D_NODISCARD int d_jit_ppc_emit_addc(
+/**
+ * @brief Emits addc rt, ra, rb (carry out).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_addc(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_adde
-//   function: adde rt, ra, rb (extend carry).
-D_NODISCARD int d_jit_ppc_emit_adde(
+/**
+ * @brief Emits adde rt, ra, rb (extend carry).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_adde(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_subfc
-//   function: subfc rt, ra, rb (rt = rb - ra, carry).
-D_NODISCARD int d_jit_ppc_emit_subfc(
+/**
+ * @brief Emits subfc rt, ra, rb (rt = rb - ra, carry).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_subfc(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_subfe
-//   function: subfe rt, ra, rb (rt = ~ra + rb + CA).
-D_NODISCARD int d_jit_ppc_emit_subfe(
+/**
+ * @brief Emits subfe rt, ra, rb (rt = ~ra + rb + CA).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_subfe(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_neg
-//   function: neg rt, ra (rt = -ra).
-D_NODISCARD int d_jit_ppc_emit_neg(
+/**
+ * @brief Emits neg rt, ra (rt = -ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_neg(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra
 );
 
-// d_jit_ppc_emit_mullw
-//   function: mullw rt, ra, rb (low 32 of product).
-D_NODISCARD int d_jit_ppc_emit_mullw(
+/**
+ * @brief Emits mullw rt, ra, rb (low 32 of product).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mullw(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_mulhw
-//   function: mulhw rt, ra, rb (high 32, signed).
-D_NODISCARD int d_jit_ppc_emit_mulhw(
+/**
+ * @brief Emits mulhw rt, ra, rb (high 32, signed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mulhw(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_mulhwu
-//   function: mulhwu rt, ra, rb (high 32, unsigned).
-D_NODISCARD int d_jit_ppc_emit_mulhwu(
+/**
+ * @brief Emits mulhwu rt, ra, rb (high 32, unsigned).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mulhwu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_divw
-//   function: divw rt, ra, rb (signed 32/32).
-D_NODISCARD int d_jit_ppc_emit_divw(
+/**
+ * @brief Emits divw rt, ra, rb (signed 32/32).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_divw(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_divwu
-//   function: divwu rt, ra, rb (unsigned 32/32).
-D_NODISCARD int d_jit_ppc_emit_divwu(
+/**
+ * @brief Emits divwu rt, ra, rb (unsigned 32/32).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_divwu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// ---------------------------------------------------------------------------
-// arithmetic with immediate (D-form; ra = R0 means literal 0)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_addi
-//   function: addi rt, ra, #si (rt = (ra|0) + si).
-D_NODISCARD int d_jit_ppc_emit_addi(
+// 3.2    Arithmetic with immediate (D-form; ra = R0 means literal 0)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits addi rt, ra, #si (rt = (ra|0) + si).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_addi(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _si
 );
 
-// d_jit_ppc_emit_addis
-//   function: addis rt, ra, #si (rt = (ra|0) + (si<<16)).
-D_NODISCARD int d_jit_ppc_emit_addis(
+/**
+ * @brief Emits addis rt, ra, #si (rt = (ra|0) + (si<<16)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_addis(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _si
 );
 
-// d_jit_ppc_emit_addic
-//   function: addic rt, ra, #si (carry out).
-D_NODISCARD int d_jit_ppc_emit_addic(
+/**
+ * @brief Emits addic rt, ra, #si (carry out).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_addic(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _si
 );
 
-// d_jit_ppc_emit_subfic
-//   function: subfic rt, ra, #si (rt = si - ra).
-D_NODISCARD int d_jit_ppc_emit_subfic(
+/**
+ * @brief Emits subfic rt, ra, #si (rt = si - ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_subfic(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _si
 );
 
-// d_jit_ppc_emit_mulli
-//   function: mulli rt, ra, #si (low 32 of ra*si).
-D_NODISCARD int d_jit_ppc_emit_mulli(
+/**
+ * @brief Emits mulli rt, ra, #si (low 32 of ra*si).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mulli(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _si
 );
 
-// ---------------------------------------------------------------------------
-// logical (X-form: ra is the destination)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_and
-//   function: and ra, rs, rb (ra = rs & rb).
-D_NODISCARD int d_jit_ppc_emit_and(
+// 3.3    Logical (X-form: ra is the destination)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits and ra, rs, rb (ra = rs & rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_and(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_or
-//   function: or ra, rs, rb (ra = rs | rb).
-D_NODISCARD int d_jit_ppc_emit_or(
+/**
+ * @brief Emits or ra, rs, rb (ra = rs | rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_or(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_xor
-//   function: xor ra, rs, rb (ra = rs ^ rb).
-D_NODISCARD int d_jit_ppc_emit_xor(
+/**
+ * @brief Emits xor ra, rs, rb (ra = rs ^ rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_xor(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_nand
-//   function: nand ra, rs, rb (ra = ~(rs & rb)).
-D_NODISCARD int d_jit_ppc_emit_nand(
+/**
+ * @brief Emits nand ra, rs, rb (ra = ~(rs & rb)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_nand(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_nor
-//   function: nor ra, rs, rb (ra = ~(rs | rb)).
-D_NODISCARD int d_jit_ppc_emit_nor(
+/**
+ * @brief Emits nor ra, rs, rb (ra = ~(rs | rb)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_nor(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_andc
-//   function: andc ra, rs, rb (ra = rs & ~rb).
-D_NODISCARD int d_jit_ppc_emit_andc(
+/**
+ * @brief Emits andc ra, rs, rb (ra = rs & ~rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_andc(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_orc
-//   function: orc ra, rs, rb (ra = rs | ~rb).
-D_NODISCARD int d_jit_ppc_emit_orc(
+/**
+ * @brief Emits orc ra, rs, rb (ra = rs | ~rb).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_orc(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_eqv
-//   function: eqv ra, rs, rb (ra = ~(rs ^ rb)).
-D_NODISCARD int d_jit_ppc_emit_eqv(
+/**
+ * @brief Emits eqv ra, rs, rb (ra = ~(rs ^ rb)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_eqv(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// ---------------------------------------------------------------------------
-// logical with immediate (D-form, unsigned; ra is the destination)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_andi_
-//   function: andi. ra, rs, #ui (sets CR0).
-D_NODISCARD int d_jit_ppc_emit_andi_(
+// 3.4    Logical with immediate (D-form, unsigned; ra is the destination)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits andi. ra, rs, #ui (sets CR0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_andi_(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_andis_
-//   function: andis. ra, rs, #ui (ui<<16, sets CR0).
-D_NODISCARD int d_jit_ppc_emit_andis_(
+/**
+ * @brief Emits andis. ra, rs, #ui (ui<<16, sets CR0).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_andis_(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_ori
-//   function: ori ra, rs, #ui (ra = rs | ui).
-D_NODISCARD int d_jit_ppc_emit_ori(
+/**
+ * @brief Emits ori ra, rs, #ui (ra = rs | ui).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_ori(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_oris
-//   function: oris ra, rs, #ui (ra = rs | (ui<<16)).
-D_NODISCARD int d_jit_ppc_emit_oris(
+/**
+ * @brief Emits oris ra, rs, #ui (ra = rs | (ui<<16)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_oris(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_xori
-//   function: xori ra, rs, #ui (ra = rs ^ ui).
-D_NODISCARD int d_jit_ppc_emit_xori(
+/**
+ * @brief Emits xori ra, rs, #ui (ra = rs ^ ui).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_xori(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_xoris
-//   function: xoris ra, rs, #ui (ra = rs ^ (ui<<16)).
-D_NODISCARD int d_jit_ppc_emit_xoris(
+/**
+ * @brief Emits xoris ra, rs, #ui (ra = rs ^ (ui<<16)).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_xoris(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     uint32_t       _ui
 );
 
-// ---------------------------------------------------------------------------
-// sign-extend / count-leading-zeros (X-form, ra is the destination)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_extsb
-//   function: extsb ra, rs (sign-extend byte).
-D_NODISCARD int d_jit_ppc_emit_extsb(
+// 3.5    Sign-extend / count-leading-zeros (X-form, ra is the destination)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits extsb ra, rs (sign-extend byte).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_extsb(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// d_jit_ppc_emit_extsh
-//   function: extsh ra, rs (sign-extend halfword).
-D_NODISCARD int d_jit_ppc_emit_extsh(
+/**
+ * @brief Emits extsh ra, rs (sign-extend halfword).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_extsh(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// d_jit_ppc_emit_cntlzw
-//   function: cntlzw ra, rs (count leading zero bits, 32).
-D_NODISCARD int d_jit_ppc_emit_cntlzw(
+/**
+ * @brief Emits cntlzw ra, rs (count leading zero bits, 32).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cntlzw(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// ---------------------------------------------------------------------------
-// shifts (X-form register; ra is the destination)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_slw
-//   function: slw ra, rs, rb (shift left word).
-D_NODISCARD int d_jit_ppc_emit_slw(
+// 3.6    Shifts (X-form register; ra is the destination)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits slw ra, rs, rb (shift left word).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_slw(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_srw
-//   function: srw ra, rs, rb (shift right word, logical).
-D_NODISCARD int d_jit_ppc_emit_srw(
+/**
+ * @brief Emits srw ra, rs, rb (shift right word, logical).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_srw(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_sraw
-//   function: sraw ra, rs, rb (shift right word, arithmetic).
-D_NODISCARD int d_jit_ppc_emit_sraw(
+/**
+ * @brief Emits sraw ra, rs, rb (shift right word, arithmetic).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_sraw(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_srawi
-//   function: srawi ra, rs, #_sh (arithmetic right shift, _sh 0-31).
-D_NODISCARD int d_jit_ppc_emit_srawi(
+/**
+ * @brief Emits srawi ra, rs, #_sh (arithmetic right shift, _sh 0-31).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_srawi(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     unsigned       _sh
 );
 
-// ---------------------------------------------------------------------------
-// rotate-and-mask (M-form)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_rlwinm
-//   function: rlwinm ra, rs, sh, mb, me - rotate rs left sh, keep mask
-//   [mb:me].
-// Covers word shifts, extracts, and clears (_sh/_mb/_me each 0-31).
-D_NODISCARD int d_jit_ppc_emit_rlwinm(
+// 3.7    Rotate-and-mask (M-form)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits rlwinm ra, rs, sh, mb, me - rotate rs left sh, keep mask
+ *        [mb:me].
+ *
+ * @note Covers word shifts, extracts, and clears (_sh/_mb/_me each 0-31).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @param[in]     _me   the last bit of the mask, me.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rlwinm(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -517,9 +937,21 @@ D_NODISCARD int d_jit_ppc_emit_rlwinm(
     unsigned       _me
 );
 
-// d_jit_ppc_emit_rlwimi
-//   function: rlwimi ra, rs, sh, mb, me - rotate-insert under mask [mb:me].
-D_NODISCARD int d_jit_ppc_emit_rlwimi(
+/**
+ * @brief Emits rlwimi ra, rs, sh, mb, me - rotate-insert under mask [mb:me].
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @param[in]     _me   the last bit of the mask, me.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rlwimi(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -528,9 +960,21 @@ D_NODISCARD int d_jit_ppc_emit_rlwimi(
     unsigned       _me
 );
 
-// d_jit_ppc_emit_rlwnm
-//   function: rlwnm ra, rs, rb, mb, me - rotate by rb, keep mask [mb:me].
-D_NODISCARD int d_jit_ppc_emit_rlwnm(
+/**
+ * @brief Emits rlwnm ra, rs, rb, mb, me - rotate by rb, keep mask [mb:me].
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @param[in]     _me   the last bit of the mask, me.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rlwnm(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -539,455 +983,928 @@ D_NODISCARD int d_jit_ppc_emit_rlwnm(
     unsigned       _me
 );
 
-// ---------------------------------------------------------------------------
-// loads (D-form; ra = R0 means base 0)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_lbz
-//   function: lbz rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lbz(
+// 3.8    Loads (D-form; ra = R0 means base 0)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits lbz rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lbz(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lhz
-//   function: lhz rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lhz(
+/**
+ * @brief Emits lhz rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lhz(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lha
-//   function: lha rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lha(
+/**
+ * @brief Emits lha rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lha(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lwz
-//   function: lwz rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lwz(
+/**
+ * @brief Emits lwz rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lwz(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lbzu
-//   function: lbzu rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lbzu(
+/**
+ * @brief Emits lbzu rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lbzu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lwzu
-//   function: lwzu rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lwzu(
+/**
+ * @brief Emits lwzu rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lwzu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lbzx
-//   function: lbzx rt, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_lbzx(
+/**
+ * @brief Emits lbzx rt, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lbzx(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_lhzx
-//   function: lhzx rt, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_lhzx(
+/**
+ * @brief Emits lhzx rt, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lhzx(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_lwzx
-//   function: lwzx rt, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_lwzx(
+/**
+ * @brief Emits lwzx rt, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lwzx(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// ---------------------------------------------------------------------------
-// stores (D-form; ra = R0 means base 0)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_stb
-//   function: stb rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_stb(
+// 3.9    Stores (D-form; ra = R0 means base 0)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits stb rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stb(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_sth
-//   function: sth rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_sth(
+/**
+ * @brief Emits sth rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_sth(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_stw
-//   function: stw rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_stw(
+/**
+ * @brief Emits stw rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stw(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_stwu
-//   function: stwu rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_stwu(
+/**
+ * @brief Emits stwu rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stwu(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_stbx
-//   function: stbx rs, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_stbx(
+/**
+ * @brief Emits stbx rs, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stbx(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_sthx
-//   function: sthx rs, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_sthx(
+/**
+ * @brief Emits sthx rs, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_sthx(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_stwx
-//   function: stwx rs, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_stwx(
+/**
+ * @brief Emits stwx rs, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stwx(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int            _rb
 );
 
-// ---------------------------------------------------------------------------
-// compares (set a CR field; _crf is CR0-CR7)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_cmpw
-//   function: cmpw crf, ra, rb (signed 32-bit compare).
-D_NODISCARD int d_jit_ppc_emit_cmpw(
+// 3.10   Compares (set a CR field; _crf is CR0-CR7)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits cmpw crf, ra, rb (signed 32-bit compare).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _crf  the condition register field, 0 to 7.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cmpw(
     dj_jit_buffer* _buf,
     int            _crf,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_cmpwi
-//   function: cmpwi crf, ra, #si (signed 32-bit compare).
-D_NODISCARD int d_jit_ppc_emit_cmpwi(
+/**
+ * @brief Emits cmpwi crf, ra, #si (signed 32-bit compare).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _crf  the condition register field, 0 to 7.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _si   the signed 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cmpwi(
     dj_jit_buffer* _buf,
     int            _crf,
     int            _ra,
     int32_t        _si
 );
 
-// d_jit_ppc_emit_cmplw
-//   function: cmplw crf, ra, rb (unsigned 32-bit compare).
-D_NODISCARD int d_jit_ppc_emit_cmplw(
+/**
+ * @brief Emits cmplw crf, ra, rb (unsigned 32-bit compare).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _crf  the condition register field, 0 to 7.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cmplw(
     dj_jit_buffer* _buf,
     int            _crf,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_cmplwi
-//   function: cmplwi crf, ra, #ui (unsigned 32-bit compare).
-D_NODISCARD int d_jit_ppc_emit_cmplwi(
+/**
+ * @brief Emits cmplwi crf, ra, #ui (unsigned 32-bit compare).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _crf  the condition register field, 0 to 7.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cmplwi(
     dj_jit_buffer* _buf,
     int            _crf,
     int            _ra,
     uint32_t       _ui
 );
 
-// ---------------------------------------------------------------------------
-// branches (I-/B-form PC-relative to dj_jit_label; XL-form via LR/CTR)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_b
-//   function: b _target - unconditional branch (+/-32 MB).
-D_NODISCARD int d_jit_ppc_emit_b(
+// 3.11   Branches (I-/B-form PC-relative to dj_jit_label; XL-form via LR/CTR)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits b _target - unconditional branch (+/-32 MB).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_b(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_bl
-//   function: bl _target - branch and link (call); sets LR.
-D_NODISCARD int d_jit_ppc_emit_bl(
+/**
+ * @brief Emits bl _target - branch and link (call); sets LR.
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bl(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_bc
-//   function: bc bo, bi, _target - raw conditional branch (+/-32 KB).
-// bo selects the test, bi the CR bit (4*crf + LT0/GT1/EQ2/SO3).
-D_NODISCARD int d_jit_ppc_emit_bc(
+/**
+ * @brief Emits bc bo, bi, _target - raw conditional branch (+/-32 KB). bo
+ *        selects the test, bi the CR bit (4*crf + LT0/GT1/EQ2/SO3).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _bo      the BO field, which selects the test.
+ * @param[in]     _bi      the BI field, the condition register bit tested.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bc(
     dj_jit_buffer* _buf,
     unsigned       _bo,
     unsigned       _bi,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_beq
-//   function: beq crf, _target (branch if crf shows == 0).
-D_NODISCARD int d_jit_ppc_emit_beq(
+/**
+ * @brief Emits beq crf, _target (branch if crf shows == 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_beq(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_bne
-//   function: bne crf, _target (branch if crf shows != 0).
-D_NODISCARD int d_jit_ppc_emit_bne(
+/**
+ * @brief Emits bne crf, _target (branch if crf shows != 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bne(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_blt
-//   function: blt crf, _target (branch if crf shows < 0).
-D_NODISCARD int d_jit_ppc_emit_blt(
+/**
+ * @brief Emits blt crf, _target (branch if crf shows < 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_blt(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_bge
-//   function: bge crf, _target (branch if crf shows >= 0).
-D_NODISCARD int d_jit_ppc_emit_bge(
+/**
+ * @brief Emits bge crf, _target (branch if crf shows >= 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bge(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_bgt
-//   function: bgt crf, _target (branch if crf shows > 0).
-D_NODISCARD int d_jit_ppc_emit_bgt(
+/**
+ * @brief Emits bgt crf, _target (branch if crf shows > 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bgt(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_ble
-//   function: ble crf, _target (branch if crf shows <= 0).
-D_NODISCARD int d_jit_ppc_emit_ble(
+/**
+ * @brief Emits ble crf, _target (branch if crf shows <= 0).
+ *
+ * @param[in,out] _buf     the buffer the instruction is appended to.
+ * @param[in]     _crf     the condition register field, 0 to 7.
+ * @param[in,out] _target  the label the branch goes to, bound already or bound
+ *                         later by d_jit_label_bind.
+ * @return 0 on success, or -1 when the branch cannot be encoded, appended or
+ *         linked to its label.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_ble(
     dj_jit_buffer* _buf,
     int            _crf,
     dj_jit_label*  _target
 );
 
-// d_jit_ppc_emit_blr
-//   function: blr - return (branch to LR).
-D_NODISCARD int d_jit_ppc_emit_blr(
+/**
+ * @brief Emits blr - return (branch to LR).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_blr(
     dj_jit_buffer* _buf
 );
 
-// d_jit_ppc_emit_bctr
-//   function: bctr - jump to CTR.
-D_NODISCARD int d_jit_ppc_emit_bctr(
+/**
+ * @brief Emits bctr - jump to CTR.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bctr(
     dj_jit_buffer* _buf
 );
 
-// d_jit_ppc_emit_bctrl
-//   function: bctrl - call via CTR; sets LR.
-D_NODISCARD int d_jit_ppc_emit_bctrl(
+/**
+ * @brief Emits bctrl - call via CTR; sets LR.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_bctrl(
     dj_jit_buffer* _buf
 );
 
-// ---------------------------------------------------------------------------
-// link / count register moves (XFX-form)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_mflr
-//   function: mflr rt (rt = LR).
-D_NODISCARD int d_jit_ppc_emit_mflr(
+// 3.12   Link / count register moves (XFX-form)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits mflr rt (rt = LR).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mflr(
     dj_jit_buffer* _buf,
     int            _rt
 );
 
-// d_jit_ppc_emit_mtlr
-//   function: mtlr rs (LR = rs).
-D_NODISCARD int d_jit_ppc_emit_mtlr(
+/**
+ * @brief Emits mtlr rs (LR = rs).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mtlr(
     dj_jit_buffer* _buf,
     int            _rs
 );
 
-// d_jit_ppc_emit_mfctr
-//   function: mfctr rt (rt = CTR).
-D_NODISCARD int d_jit_ppc_emit_mfctr(
+/**
+ * @brief Emits mfctr rt (rt = CTR).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mfctr(
     dj_jit_buffer* _buf,
     int            _rt
 );
 
-// d_jit_ppc_emit_mtctr
-//   function: mtctr rs (CTR = rs).
-D_NODISCARD int d_jit_ppc_emit_mtctr(
+/**
+ * @brief Emits mtctr rs (CTR = rs).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mtctr(
     dj_jit_buffer* _buf,
     int            _rs
 );
 
-// ---------------------------------------------------------------------------
-// pseudo-instructions
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_mr
-//   function: mr ra, rs - move register (or ra, rs, rs).
-D_NODISCARD int d_jit_ppc_emit_mr(
+// 3.13   Pseudo-instructions
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits mr ra, rs - move register (or ra, rs, rs).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mr(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// d_jit_ppc_emit_li
-//   function: load a 32-bit immediate into rt: addi when it fits a signed
-// 16-bit field, else lis+ori (sign-extended into a 64-bit reg on PPC64).
-D_NODISCARD int d_jit_ppc_emit_li(
+/**
+ * @brief Loads a 32-bit immediate into rt: addi when it fits a signed 16-bit
+ *        field, else lis+ori (sign-extended into a 64-bit reg on PPC64).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_li(
     dj_jit_buffer* _buf,
     int            _rt,
     int32_t        _imm
 );
 
-// d_jit_ppc_emit_lis
-//   function: lis rt, #_ui (rt = ui << 16).
-D_NODISCARD int d_jit_ppc_emit_lis(
+/**
+ * @brief Emits lis rt, #_ui (rt = ui << 16).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ui   the unsigned 16-bit immediate.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lis(
     dj_jit_buffer* _buf,
     int            _rt,
     uint32_t       _ui
 );
 
-// d_jit_ppc_emit_nop
-//   function: nop (ori 0, 0, 0 = 0x60000000).
-D_NODISCARD int d_jit_ppc_emit_nop(
+/**
+ * @brief Emits nop (ori 0, 0, 0 = 0x60000000).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_nop(
     dj_jit_buffer* _buf
 );
 
-// ---------------------------------------------------------------------------
-// L.  PPC64-ONLY (invalid on a 32-bit target)
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_emit_mulld
-//   function: mulld rt, ra, rb (low 64 of product).
-D_NODISCARD int d_jit_ppc_emit_mulld(
+// 3.14   PPC64-ONLY (invalid on a 32-bit target)
+//------------------------------------------------------------------------------
+/**
+ * @brief Emits mulld rt, ra, rb (low 64 of product).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mulld(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_mulhd
-//   function: mulhd rt, ra, rb (high 64, signed).
-D_NODISCARD int d_jit_ppc_emit_mulhd(
+/**
+ * @brief Emits mulhd rt, ra, rb (high 64, signed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_mulhd(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_divd
-//   function: divd rt, ra, rb (signed 64/64).
-D_NODISCARD int d_jit_ppc_emit_divd(
+/**
+ * @brief Emits divd rt, ra, rb (signed 64/64).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_divd(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_divdu
-//   function: divdu rt, ra, rb (unsigned 64/64).
-D_NODISCARD int d_jit_ppc_emit_divdu(
+/**
+ * @brief Emits divdu rt, ra, rb (unsigned 64/64).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_divdu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_extsw
-//   function: extsw ra, rs (sign-extend word to 64).
-D_NODISCARD int d_jit_ppc_emit_extsw(
+/**
+ * @brief Emits extsw ra, rs (sign-extend word to 64).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_extsw(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// d_jit_ppc_emit_cntlzd
-//   function: cntlzd ra, rs (count leading zeros, 64).
-D_NODISCARD int d_jit_ppc_emit_cntlzd(
+/**
+ * @brief Emits cntlzd ra, rs (count leading zeros, 64).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_cntlzd(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs
 );
 
-// d_jit_ppc_emit_sld
-//   function: sld ra, rs, rb (shift left doubleword).
-D_NODISCARD int d_jit_ppc_emit_sld(
+/**
+ * @brief Emits sld ra, rs, rb (shift left doubleword).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_sld(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_srd
-//   function: srd ra, rs, rb (shift right dword, logical).
-D_NODISCARD int d_jit_ppc_emit_srd(
+/**
+ * @brief Emits srd ra, rs, rb (shift right dword, logical).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_srd(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_srad
-//   function: srad ra, rs, rb (shift right dword, arithmetic).
-D_NODISCARD int d_jit_ppc_emit_srad(
+/**
+ * @brief Emits srad ra, rs, rb (shift right dword, arithmetic).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_srad(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     int            _rb
 );
 
-// d_jit_ppc_emit_sradi
-//   function: sradi ra, rs, #_sh (arithmetic right shift, _sh 0-63).
-D_NODISCARD int d_jit_ppc_emit_sradi(
+/**
+ * @brief Emits sradi ra, rs, #_sh (arithmetic right shift, _sh 0-63).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_sradi(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
     unsigned       _sh
 );
 
-// d_jit_ppc_emit_rldicl
-//   function: rldicl ra, rs, sh, mb - 64-bit rotate, clear left of mb
-// (_sh/_mb 0-63). The doubleword workhorse for shifts and masks.
-D_NODISCARD int d_jit_ppc_emit_rldicl(
+/**
+ * @brief Emits rldicl ra, rs, sh, mb - 64-bit rotate, clear left of mb (_sh/_mb
+ *        0-63).
+ *
+ * @note The doubleword workhorse for shifts and masks.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rldicl(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -995,9 +1912,20 @@ D_NODISCARD int d_jit_ppc_emit_rldicl(
     unsigned       _mb
 );
 
-// d_jit_ppc_emit_rldicr
-//   function: rldicr ra, rs, sh, me - 64-bit rotate, clear right of me.
-D_NODISCARD int d_jit_ppc_emit_rldicr(
+/**
+ * @brief Emits rldicr ra, rs, sh, me - 64-bit rotate, clear right of me.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _me   the last bit of the mask, me.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rldicr(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -1005,9 +1933,20 @@ D_NODISCARD int d_jit_ppc_emit_rldicr(
     unsigned       _me
 );
 
-// d_jit_ppc_emit_rldic
-//   function: rldic ra, rs, sh, mb - 64-bit rotate then clear.
-D_NODISCARD int d_jit_ppc_emit_rldic(
+/**
+ * @brief Emits rldic ra, rs, sh, mb - 64-bit rotate then clear.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rldic(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -1015,9 +1954,20 @@ D_NODISCARD int d_jit_ppc_emit_rldic(
     unsigned       _mb
 );
 
-// d_jit_ppc_emit_rldimi
-//   function: rldimi ra, rs, sh, mb - 64-bit rotate-insert under mask.
-D_NODISCARD int d_jit_ppc_emit_rldimi(
+/**
+ * @brief Emits rldimi ra, rs, sh, mb - 64-bit rotate-insert under mask.
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _sh   the shift or rotate amount.
+ * @param[in]     _mb   the first bit of the mask, mb.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_rldimi(
     dj_jit_buffer* _buf,
     int            _ra,
     int            _rs,
@@ -1025,76 +1975,149 @@ D_NODISCARD int d_jit_ppc_emit_rldimi(
     unsigned       _mb
 );
 
-// d_jit_ppc_emit_ld
-//   function: ld rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_ld(
+/**
+ * @brief Emits ld rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_ld(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_ldu
-//   function: ldu rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_ldu(
+/**
+ * @brief Emits ldu rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_ldu(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_lwa
-//   function: lwa rt, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_lwa(
+/**
+ * @brief Emits lwa rt, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_lwa(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_ldx
-//   function: ldx rt, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_ldx(
+/**
+ * @brief Emits ldx rt, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rt   the rt register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_ldx(
     dj_jit_buffer* _buf,
     int            _rt,
     int            _ra,
     int            _rb
 );
 
-// d_jit_ppc_emit_std
-//   function: std rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_std(
+/**
+ * @brief Emits std rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_std(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_stdu
-//   function: stdu rs, _d(ra).
-D_NODISCARD int d_jit_ppc_emit_stdu(
+/**
+ * @brief Emits stdu rs, _d(ra).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _d    the signed displacement.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stdu(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int32_t        _d
 );
 
-// d_jit_ppc_emit_stdx
-//   function: stdx rs, ra, rb (indexed).
-D_NODISCARD int d_jit_ppc_emit_stdx(
+/**
+ * @brief Emits stdx rs, ra, rb (indexed).
+ *
+ * @param[in,out] _buf  the buffer the instruction is appended to.
+ * @param[in]     _rs   the rs register, 0 to 31.
+ * @param[in]     _ra   the ra register, 0 to 31.
+ * @param[in]     _rb   the rb register, 0 to 31.
+ * @return 0 on success, or -1 when the instruction cannot be encoded or
+ *         appended.
+ */
+D_NODISCARD
+int
+d_jit_ppc_emit_stdx(
     dj_jit_buffer* _buf,
     int            _rs,
     int            _ra,
     int            _rb
 );
 
-// ---------------------------------------------------------------------------
-// diagnostics
-// ---------------------------------------------------------------------------
-
-// d_jit_ppc_reg_name
-//   function: the GPR name ("r0".."r31") or "?".
-const char* d_jit_ppc_reg_name(
+// 3.15   Diagnostics
+//------------------------------------------------------------------------------
+/**
+ * @brief Names register _reg.
+ *
+ * @param[in] _reg  the reg register, 0 to 31.
+ * @return the GPR name ("r0".."r31") or "?".
+ */
+const char*
+d_jit_ppc_reg_name(
     int _reg
 );
 
@@ -1103,4 +2126,4 @@ D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
 
-#endif  // DJINTERP_C_JIT_JIT_PPC_H
+#endif  // DJINTERP_C_JIT_PPC_H

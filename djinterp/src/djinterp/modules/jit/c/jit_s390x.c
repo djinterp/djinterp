@@ -14,18 +14,28 @@
 * path:      /src/djinterp/modules/jit/c/jit_s390x.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/modules/jit/c/jit_s390x.h"
+#include "../../../../../inc/djinterp/modules/jit/c/jit_s390x.h"  // corresponding header
 
 
 //==============================================================================
 // 1.  BIG-ENDIAN VARIABLE-LENGTH EMIT + RELOCATIONS + FORM ENCODERS
 //==============================================================================
 
+/**
+ * @brief Emits an RR-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _r2   the r2 register.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_rr(
+int
+d_jit_s390x_rr(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -35,11 +45,24 @@ int d_jit_s390x_rr(
     unsigned char b[2];
     b[0] = (unsigned char)_op8;
     b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF));
-    return d_jit_emit(_buf, b, 2);
+
+    return d_jit_emit(_buf,
+                      b,
+                      2);
 }
 
+/**
+ * @brief Emits an RRE-format instruction.
+ *
+ * @param[in,out] _buf   the buffer.
+ * @param[in]     _op16  the 16-bit opcode.
+ * @param[in]     _r1    the r1 register.
+ * @param[in]     _r2    the r2 register.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_rre(
+int
+d_jit_s390x_rre(
     dj_jit_buffer* _buf,
     unsigned       _op16,
     int            _r1,
@@ -51,11 +74,25 @@ int d_jit_s390x_rre(
     b[1] = (unsigned char)(_op16 & 0xFF);
     b[2] = 0x00;
     b[3] = (unsigned char)(((_r1 & 0xF) << 4) | (_r2 & 0xF));
-    return d_jit_emit(_buf, b, 4);
+
+    return d_jit_emit(_buf,
+                      b,
+                      4);
 }
 
+/**
+ * @brief Emits an RI-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _op4  the 4-bit opcode extension.
+ * @param[in]     _imm  the 16-bit immediate.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_ri(
+int
+d_jit_s390x_ri(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -68,11 +105,25 @@ int d_jit_s390x_ri(
     b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_op4 & 0xF));
     b[2] = (unsigned char)((_imm >> 8) & 0xFF);
     b[3] = (unsigned char)(_imm & 0xFF);
-    return d_jit_emit(_buf, b, 4);
+
+    return d_jit_emit(_buf,
+                      b,
+                      4);
 }
 
+/**
+ * @brief Emits an RIL-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _op4  the 4-bit opcode extension.
+ * @param[in]     _imm  the 32-bit immediate.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_ril(
+int
+d_jit_s390x_ril(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -87,11 +138,26 @@ int d_jit_s390x_ril(
     b[3] = (unsigned char)((_imm >> 16) & 0xFF);
     b[4] = (unsigned char)((_imm >> 8) & 0xFF);
     b[5] = (unsigned char)(_imm & 0xFF);
-    return d_jit_emit(_buf, b, 6);
+
+    return d_jit_emit(_buf,
+                      b,
+                      6);
 }
 
+/**
+ * @brief Emits an RX-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _d    the 12-bit displacement.
+ * @param[in]     _x    the index register, 0 for none.
+ * @param[in]     _b    the base register, 0 for none.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_rx(
+int
+d_jit_s390x_rx(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -105,12 +171,29 @@ int d_jit_s390x_rx(
     by[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_x & 0xF));
     by[2] = (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF));
     by[3] = (unsigned char)(_d & 0xFF);
-    return d_jit_emit(_buf, by, 4);
+
+    return d_jit_emit(_buf,
+                      by,
+                      4);
 }
 
-// RXY/RSY share the 20-bit displacement split (12-bit low, 8-bit high).
+/**
+ * @brief Emits an RXY-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the first opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _d    the signed 20-bit displacement.
+ * @param[in]     _x    the index register, 0 for none.
+ * @param[in]     _b    the base register, 0 for none.
+ * @param[in]     _op2  the last opcode byte.
+ * @return 0 on success, or -1 when it cannot be appended.
+ *
+ * The displacement goes in two fields, its low 12 bits, then its high 8.
+ */
 static
-int d_jit_s390x_rxy(
+int
+d_jit_s390x_rxy(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -130,11 +213,26 @@ int d_jit_s390x_rxy(
     by[3] = (unsigned char)(dl & 0xFF);
     by[4] = (unsigned char)dh;
     by[5] = (unsigned char)_op2;
-    return d_jit_emit(_buf, by, 6);
+
+    return d_jit_emit(_buf,
+                      by,
+                      6);
 }
 
+/**
+ * @brief Emits an RS-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _r3   the r3 register.
+ * @param[in]     _d    the 12-bit displacement.
+ * @param[in]     _b    the base register, 0 for none.
+ * @return 0 on success, or -1 when it cannot be appended.
+ */
 static
-int d_jit_s390x_rs(
+int
+d_jit_s390x_rs(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -148,11 +246,29 @@ int d_jit_s390x_rs(
     b[1] = (unsigned char)(((_r1 & 0xF) << 4) | (_r3 & 0xF));
     b[2] = (unsigned char)(((_b & 0xF) << 4) | ((_d >> 8) & 0xF));
     b[3] = (unsigned char)(_d & 0xFF);
-    return d_jit_emit(_buf, b, 4);
+
+    return d_jit_emit(_buf,
+                      b,
+                      4);
 }
 
+/**
+ * @brief Emits an RSY-format instruction.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op8  the first opcode byte.
+ * @param[in]     _r1   the r1 register.
+ * @param[in]     _r3   the r3 register.
+ * @param[in]     _d    the signed 20-bit displacement.
+ * @param[in]     _b    the base register, 0 for none.
+ * @param[in]     _op2  the last opcode byte.
+ * @return 0 on success, or -1 when it cannot be appended.
+ *
+ * The displacement goes in two fields, as RXY has it.
+ */
 static
-int d_jit_s390x_rsy(
+int
+d_jit_s390x_rsy(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _r1,
@@ -172,52 +288,119 @@ int d_jit_s390x_rsy(
     by[3] = (unsigned char)(dl & 0xFF);
     by[4] = (unsigned char)dh;
     by[5] = (unsigned char)_op2;
-    return d_jit_emit(_buf, by, 6);
+
+    return d_jit_emit(_buf,
+                      by,
+                      6);
 }
 
-// relative branch relocations: displacement is a signed halfword count from
-// the branch instruction, patched big-endian into the immediate field.
+/**
+ * @brief Patches an RI-format relative branch's 16-bit immediate so it reaches
+ *        the target.
+ *
+ * @param[in,out] _buf     the buffer that holds the branch.
+ * @param[in]     _at      the branch's offset in the buffer.
+ * @param[in]     _target  the target's offset in the buffer.
+ * @return 0 on success, or -1 when the displacement is misaligned or out of
+ *         range, or the branch is not in the buffer.
+ *
+ * A signed count of halfwords from the branch, written big-endian.
+ */
 static
-int d_jit_s390x_reloc_ri16(
+int
+d_jit_s390x_reloc_ri16(
     dj_jit_buffer* _buf,
     size_t         _at,
     size_t         _target
 )
 {
     long long off = (long long)_target - (long long)_at;
-    long long h;
-    if (off & 1)              { return -1; }
+    long long h = 0;
+    if (off & 1)
+    {
+        return -1;
+    }
+
     h = off / 2;
-    if (h < -32768 || h > 32767) { return -1; }
-    if (_at + 4 > _buf->size)  { return -1; }
+    if ( (h < -32768) ||
+         (h > 32767) )
+    {
+        return -1;
+    }
+
+    if (_at + 4 > _buf->size)
+    {
+        return -1;
+    }
+
     _buf->code[_at + 2] = (unsigned char)((h >> 8) & 0xFF);
     _buf->code[_at + 3] = (unsigned char)(h & 0xFF);
+
     return 0;
 }
 
+/**
+ * @brief Patches an RIL-format relative instruction's 32-bit immediate so it
+ *        reaches the target.
+ *
+ * @param[in,out] _buf     the buffer that holds the branch.
+ * @param[in]     _at      the branch's offset in the buffer.
+ * @param[in]     _target  the target's offset in the buffer.
+ * @return 0 on success, or -1 when the displacement is misaligned or out of
+ *         range, or the branch is not in the buffer.
+ *
+ * A signed count of halfwords from the instruction, written big-endian.
+ */
 static
-int d_jit_s390x_reloc_ril32(
+int
+d_jit_s390x_reloc_ril32(
     dj_jit_buffer* _buf,
     size_t         _at,
     size_t         _target
 )
 {
     long long off = (long long)_target - (long long)_at;
-    long long h;
-    if (off & 1)              { return -1; }
+    long long h = 0;
+    if (off & 1)
+    {
+        return -1;
+    }
+
     h = off / 2;
-    if (h < -2147483647LL - 1 || h > 2147483647LL) { return -1; }
-    if (_at + 6 > _buf->size)  { return -1; }
+    if ( (h < -2147483647LL - 1) ||
+         (h > 2147483647LL) )
+    {
+        return -1;
+    }
+
+    if (_at + 6 > _buf->size)
+    {
+        return -1;
+    }
+
     _buf->code[_at + 2] = (unsigned char)((h >> 24) & 0xFF);
     _buf->code[_at + 3] = (unsigned char)((h >> 16) & 0xFF);
     _buf->code[_at + 4] = (unsigned char)((h >> 8) & 0xFF);
     _buf->code[_at + 5] = (unsigned char)(h & 0xFF);
+
     return 0;
 }
 
-// RI/RIL relative-branch emit: append the base form, then record the reloc.
+/**
+ * @brief Emits an RI-format relative branch, then records the label's reference
+ *        to it.
+ *
+ * @param[in,out] _buf    the buffer.
+ * @param[in]     _op8    the opcode byte.
+ * @param[in]     _field  the R1 or M1 field.
+ * @param[in]     _op4    the 4-bit opcode extension.
+ * @param[in,out] _t      the label.
+ * @return 0 on success, or -1 when the word cannot be appended or linked to its
+ *         label.
+ */
 static
-int d_jit_s390x_bri(
+int
+d_jit_s390x_bri(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _field,
@@ -230,12 +413,34 @@ int d_jit_s390x_bri(
     b[0] = (unsigned char)_op8;
     b[1] = (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF));
     b[2] = 0; b[3] = 0;
-    if (d_jit_emit(_buf, b, 4) != 0) { return -1; }
-    return d_jit_label_reference(_buf, _t, at, d_jit_s390x_reloc_ri16);
+    if (d_jit_emit(_buf,
+                   b,
+                   4) != 0)
+    {
+        return -1;
+    }
+
+    return d_jit_label_reference(_buf,
+                                 _t,
+                                 at,
+                                 d_jit_s390x_reloc_ri16);
 }
 
+/**
+ * @brief Emits an RIL-format relative branch, then records the label's
+ *        reference to it.
+ *
+ * @param[in,out] _buf    the buffer.
+ * @param[in]     _op8    the opcode byte.
+ * @param[in]     _field  the R1 or M1 field.
+ * @param[in]     _op4    the 4-bit opcode extension.
+ * @param[in,out] _t      the label.
+ * @return 0 on success, or -1 when the word cannot be appended or linked to its
+ *         label.
+ */
 static
-int d_jit_s390x_bril(
+int
+d_jit_s390x_bril(
     dj_jit_buffer* _buf,
     unsigned       _op8,
     int            _field,
@@ -248,566 +453,1130 @@ int d_jit_s390x_bril(
     b[0] = (unsigned char)_op8;
     b[1] = (unsigned char)(((_field & 0xF) << 4) | (_op4 & 0xF));
     b[2] = 0; b[3] = 0; b[4] = 0; b[5] = 0;
-    if (d_jit_emit(_buf, b, 6) != 0) { return -1; }
-    return d_jit_label_reference(_buf, _t, at, d_jit_s390x_reloc_ril32);
+    if (d_jit_emit(_buf,
+                   b,
+                   6) != 0)
+    {
+        return -1;
+    }
+
+    return d_jit_label_reference(_buf,
+                                 _t,
+                                 at,
+                                 d_jit_s390x_reloc_ril32);
 }
 
-static int d_jit_s390x_fits_s16(int32_t _v)
-{ return (_v >= -32768 && _v <= 32767); }
-
+/**
+ * @brief Says whether a value fits 16 signed bits.
+ *
+ * @param[in] _v  the value.
+ * @return 1 when it fits, 0 when it does not.
+ */
+static
+int
+d_jit_s390x_fits_s16(
+    int32_t _v
+)
+{
+    return ( (_v >= -32768) &&
+             (_v <= 32767) );
+}
 
 //==============================================================================
 // 2.  REGISTER MOVES / LOAD-AND-TEST / EXTEND
 //==============================================================================
 
-int d_jit_s390x_emit_lr(
+/*
+d_jit_s390x_emit_lr
+  An RR-format instruction: opcode 0x18.
+*/
+int
+d_jit_s390x_emit_lr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x18, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x18,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_ltr(
+/*
+d_jit_s390x_emit_ltr
+  An RR-format instruction: opcode 0x12.
+*/
+int
+d_jit_s390x_emit_ltr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x12, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x12,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_lcr(
+/*
+d_jit_s390x_emit_lcr
+  An RR-format instruction: opcode 0x13.
+*/
+int
+d_jit_s390x_emit_lcr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x13, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x13,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_lgr(
+/*
+d_jit_s390x_emit_lgr
+  An RRE-format instruction: opcode 0xB904.
+*/
+int
+d_jit_s390x_emit_lgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB904, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB904,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_lgfr(
+/*
+d_jit_s390x_emit_lgfr
+  An RRE-format instruction: opcode 0xB914.
+*/
+int
+d_jit_s390x_emit_lgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB914, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB914,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_llgfr(
+/*
+d_jit_s390x_emit_llgfr
+  An RRE-format instruction: opcode 0xB916.
+*/
+int
+d_jit_s390x_emit_llgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB916, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB916,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_ltgr(
+/*
+d_jit_s390x_emit_ltgr
+  An RRE-format instruction: opcode 0xB902.
+*/
+int
+d_jit_s390x_emit_ltgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB902, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB902,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_lcgr(
+/*
+d_jit_s390x_emit_lcgr
+  An RRE-format instruction: opcode 0xB903.
+*/
+int
+d_jit_s390x_emit_lcgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB903, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB903,
+                           _r1,
+                           _r2);
 }
-
 
 //==============================================================================
 // 3.  LOAD IMMEDIATE / ADDRESS
 //==============================================================================
 
-int d_jit_s390x_emit_lhi(
+/*
+d_jit_s390x_emit_lhi
+  An RI-format instruction: opcode 0xA7/0x8. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_lhi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0x8, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0x8,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_lghi(
+/*
+d_jit_s390x_emit_lghi
+  An RI-format instruction: opcode 0xA7/0x9. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_lghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0x9, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0x9,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_lgfi(
+/*
+d_jit_s390x_emit_lgfi
+  An RIL-format instruction: opcode 0xC0/0x1.
+*/
+int
+d_jit_s390x_emit_lgfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0x1, (uint32_t)_imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0x1,
+                           (uint32_t)_imm);
 }
 
-int d_jit_s390x_emit_load_imm(
+/*
+d_jit_s390x_emit_load_imm
+  lghi when the value fits 16 signed bits, lgfi when it fits 32, otherwise iihf
+with the high word, then iilf with the low.
+*/
+int
+d_jit_s390x_emit_load_imm(
     dj_jit_buffer* _buf,
     int            _r1,
     int64_t        _imm
 )
 {
-    if (_imm >= -32768 && _imm <= 32767) {
-        return d_jit_s390x_emit_lghi(_buf, _r1, (int32_t)_imm);
+    if ( (_imm >= -32768) &&
+         (_imm <= 32767) )
+    {
+        return d_jit_s390x_emit_lghi(_buf,
+                                     _r1,
+                                     (int32_t)_imm);
     }
-    if (_imm >= -2147483647LL - 1 && _imm <= 2147483647LL) {
-        return d_jit_s390x_emit_lgfi(_buf, _r1, (int32_t)_imm);
+
+    if ( (_imm >= -2147483647LL - 1) &&
+         (_imm <= 2147483647LL) )
+    {
+        return d_jit_s390x_emit_lgfi(_buf,
+                                     _r1,
+                                     (int32_t)_imm);
     }
-    if (d_jit_s390x_emit_iihf(_buf, _r1,
-            (uint32_t)((uint64_t)_imm >> 32)) != 0) { return -1; }
-    return d_jit_s390x_emit_iilf(_buf, _r1,
-            (uint32_t)((uint64_t)_imm & 0xFFFFFFFFu));
+
+    if (d_jit_s390x_emit_iihf(_buf,
+                              _r1,
+                              (uint32_t)((uint64_t)_imm >> 32)) != 0)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_emit_iilf(_buf,
+                                 _r1,
+                                 (uint32_t)((uint64_t)_imm & 0xFFFFFFFFu));
 }
 
-int d_jit_s390x_emit_larl(
+/*
+d_jit_s390x_emit_larl
+  An RIL-format relative branch: opcode 0xC0/0x0, linked to the label.
+*/
+int
+d_jit_s390x_emit_larl(
     dj_jit_buffer* _buf,
     int            _r1,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_bril(_buf, 0xC0, _r1, 0x0, _target);
+    return d_jit_s390x_bril(_buf,
+                            0xC0,
+                            _r1,
+                            0x0,
+                            _target);
 }
-
 
 //==============================================================================
 // 4.  ARITHMETIC (r1 = r1 op r2; immediate forms)
 //==============================================================================
 
-int d_jit_s390x_emit_ar(
+/*
+d_jit_s390x_emit_ar
+  An RR-format instruction: opcode 0x1A.
+*/
+int
+d_jit_s390x_emit_ar(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x1A, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x1A,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_sr(
+/*
+d_jit_s390x_emit_sr
+  An RR-format instruction: opcode 0x1B.
+*/
+int
+d_jit_s390x_emit_sr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x1B, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x1B,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_agr(
+/*
+d_jit_s390x_emit_agr
+  An RRE-format instruction: opcode 0xB908.
+*/
+int
+d_jit_s390x_emit_agr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB908, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB908,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_sgr(
+/*
+d_jit_s390x_emit_sgr
+  An RRE-format instruction: opcode 0xB909.
+*/
+int
+d_jit_s390x_emit_sgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB909, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB909,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_msr(
+/*
+d_jit_s390x_emit_msr
+  An RRE-format instruction: opcode 0xB252.
+*/
+int
+d_jit_s390x_emit_msr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB252, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB252,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_msgr(
+/*
+d_jit_s390x_emit_msgr
+  An RRE-format instruction: opcode 0xB90C.
+*/
+int
+d_jit_s390x_emit_msgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB90C, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB90C,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_msgfr(
+/*
+d_jit_s390x_emit_msgfr
+  An RRE-format instruction: opcode 0xB91C.
+*/
+int
+d_jit_s390x_emit_msgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB91C, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB91C,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_ahi(
+/*
+d_jit_s390x_emit_ahi
+  An RI-format instruction: opcode 0xA7/0xA. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_ahi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xA, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xA,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_aghi(
+/*
+d_jit_s390x_emit_aghi
+  An RI-format instruction: opcode 0xA7/0xB. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_aghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xB, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xB,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_mhi(
+/*
+d_jit_s390x_emit_mhi
+  An RI-format instruction: opcode 0xA7/0xC. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_mhi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xC, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xC,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_mghi(
+/*
+d_jit_s390x_emit_mghi
+  An RI-format instruction: opcode 0xA7/0xD. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_mghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xD, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xD,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_afi(
+/*
+d_jit_s390x_emit_afi
+  An RIL-format instruction: opcode 0xC2/0x9.
+*/
+int
+d_jit_s390x_emit_afi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC2, _r1, 0x9, (uint32_t)_imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC2,
+                           _r1,
+                           0x9,
+                           (uint32_t)_imm);
 }
 
-int d_jit_s390x_emit_agfi(
+/*
+d_jit_s390x_emit_agfi
+  An RIL-format instruction: opcode 0xC2/0x8.
+*/
+int
+d_jit_s390x_emit_agfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC2, _r1, 0x8, (uint32_t)_imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC2,
+                           _r1,
+                           0x8,
+                           (uint32_t)_imm);
 }
-
 
 //==============================================================================
 // 5.  DIVIDE (r1:r1+1 even/odd pair)
 //==============================================================================
 
-int d_jit_s390x_emit_dsgr(
+/*
+d_jit_s390x_emit_dsgr
+  An RRE-format instruction: opcode 0xB90D.
+*/
+int
+d_jit_s390x_emit_dsgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB90D, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB90D,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_dsgfr(
+/*
+d_jit_s390x_emit_dsgfr
+  An RRE-format instruction: opcode 0xB91D.
+*/
+int
+d_jit_s390x_emit_dsgfr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB91D, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB91D,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_dlgr(
+/*
+d_jit_s390x_emit_dlgr
+  An RRE-format instruction: opcode 0xB987.
+*/
+int
+d_jit_s390x_emit_dlgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB987, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB987,
+                           _r1,
+                           _r2);
 }
-
 
 //==============================================================================
 // 6.  LOGICAL (r1 = r1 op r2; immediate forms act on 32-bit halves)
 //==============================================================================
 
-int d_jit_s390x_emit_nr(
+/*
+d_jit_s390x_emit_nr
+  An RR-format instruction: opcode 0x14.
+*/
+int
+d_jit_s390x_emit_nr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x14, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x14,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_or(
+/*
+d_jit_s390x_emit_or
+  An RR-format instruction: opcode 0x16.
+*/
+int
+d_jit_s390x_emit_or(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x16, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x16,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_xr(
+/*
+d_jit_s390x_emit_xr
+  An RR-format instruction: opcode 0x17.
+*/
+int
+d_jit_s390x_emit_xr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x17, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x17,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_ngr(
+/*
+d_jit_s390x_emit_ngr
+  An RRE-format instruction: opcode 0xB980.
+*/
+int
+d_jit_s390x_emit_ngr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB980, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB980,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_ogr(
+/*
+d_jit_s390x_emit_ogr
+  An RRE-format instruction: opcode 0xB981.
+*/
+int
+d_jit_s390x_emit_ogr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB981, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB981,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_xgr(
+/*
+d_jit_s390x_emit_xgr
+  An RRE-format instruction: opcode 0xB982.
+*/
+int
+d_jit_s390x_emit_xgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB982, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB982,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_nilf(
+/*
+d_jit_s390x_emit_nilf
+  An RIL-format instruction: opcode 0xC0/0xB.
+*/
+int
+d_jit_s390x_emit_nilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0xB, _imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0xB,
+                           _imm);
 }
 
-int d_jit_s390x_emit_oilf(
+/*
+d_jit_s390x_emit_oilf
+  An RIL-format instruction: opcode 0xC0/0xD.
+*/
+int
+d_jit_s390x_emit_oilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0xD, _imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0xD,
+                           _imm);
 }
 
-int d_jit_s390x_emit_xilf(
+/*
+d_jit_s390x_emit_xilf
+  An RIL-format instruction: opcode 0xC0/0x7.
+*/
+int
+d_jit_s390x_emit_xilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0x7, _imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0x7,
+                           _imm);
 }
 
-int d_jit_s390x_emit_iihf(
+/*
+d_jit_s390x_emit_iihf
+  An RIL-format instruction: opcode 0xC0/0x8.
+*/
+int
+d_jit_s390x_emit_iihf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0x8, _imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0x8,
+                           _imm);
 }
 
-int d_jit_s390x_emit_iilf(
+/*
+d_jit_s390x_emit_iilf
+  An RIL-format instruction: opcode 0xC0/0x9.
+*/
+int
+d_jit_s390x_emit_iilf(
     dj_jit_buffer* _buf,
     int            _r1,
     uint32_t       _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC0, _r1, 0x9, _imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC0,
+                           _r1,
+                           0x9,
+                           _imm);
 }
-
 
 //==============================================================================
 // 7.  SHIFTS
 //==============================================================================
 
-int d_jit_s390x_emit_sll(
+/*
+d_jit_s390x_emit_sll
+  An RS-format instruction: opcode 0x89. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_sll(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rs(_buf, 0x89, _r1, 0, _count, 0);
+    if (_count > 63)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rs(_buf,
+                          0x89,
+                          _r1,
+                          0,
+                          _count,
+                          0);
 }
 
-int d_jit_s390x_emit_srl(
+/*
+d_jit_s390x_emit_srl
+  An RS-format instruction: opcode 0x88. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_srl(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rs(_buf, 0x88, _r1, 0, _count, 0);
+    if (_count > 63)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rs(_buf,
+                          0x88,
+                          _r1,
+                          0,
+                          _count,
+                          0);
 }
 
-int d_jit_s390x_emit_sra(
+/*
+d_jit_s390x_emit_sra
+  An RS-format instruction: opcode 0x8A. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_sra(
     dj_jit_buffer* _buf,
     int            _r1,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rs(_buf, 0x8A, _r1, 0, _count, 0);
+    if (_count > 63)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rs(_buf,
+                          0x8A,
+                          _r1,
+                          0,
+                          _count,
+                          0);
 }
 
-int d_jit_s390x_emit_sllg(
+/*
+d_jit_s390x_emit_sllg
+  An RSY-format instruction: opcode 0xEB/0x0D. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_sllg(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rsy(_buf, 0xEB, _r1, _r3, _count, 0, 0x0D);
+    if (_count > 63)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rsy(_buf,
+                           0xEB,
+                           _r1,
+                           _r3,
+                           _count,
+                           0,
+                           0x0D);
 }
 
-int d_jit_s390x_emit_srlg(
+/*
+d_jit_s390x_emit_srlg
+  An RSY-format instruction: opcode 0xEB/0x0C. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_srlg(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rsy(_buf, 0xEB, _r1, _r3, _count, 0, 0x0C);
+    if (_count > 63)
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rsy(_buf,
+                           0xEB,
+                           _r1,
+                           _r3,
+                           _count,
+                           0,
+                           0x0C);
 }
 
-int d_jit_s390x_emit_srag(
+/*
+d_jit_s390x_emit_srag
+  An RSY-format instruction: opcode 0xEB/0x0A. -1 when _count exceeds 63.
+*/
+int
+d_jit_s390x_emit_srag(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r3,
     unsigned       _count
 )
 {
-    if (_count > 63) { return -1; }
-    return d_jit_s390x_rsy(_buf, 0xEB, _r1, _r3, _count, 0, 0x0A);
-}
+    if (_count > 63)
+    {
+        return -1;
+    }
 
+    return d_jit_s390x_rsy(_buf,
+                           0xEB,
+                           _r1,
+                           _r3,
+                           _count,
+                           0,
+                           0x0A);
+}
 
 //==============================================================================
 // 8.  COMPARE
 //==============================================================================
 
-int d_jit_s390x_emit_cr(
+/*
+d_jit_s390x_emit_cr
+  An RR-format instruction: opcode 0x19.
+*/
+int
+d_jit_s390x_emit_cr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x19, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x19,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_clr(
+/*
+d_jit_s390x_emit_clr
+  An RR-format instruction: opcode 0x15.
+*/
+int
+d_jit_s390x_emit_clr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x15, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x15,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_cgr(
+/*
+d_jit_s390x_emit_cgr
+  An RRE-format instruction: opcode 0xB920.
+*/
+int
+d_jit_s390x_emit_cgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB920, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB920,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_clgr(
+/*
+d_jit_s390x_emit_clgr
+  An RRE-format instruction: opcode 0xB921.
+*/
+int
+d_jit_s390x_emit_clgr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rre(_buf, 0xB921, _r1, _r2);
+    return d_jit_s390x_rre(_buf,
+                           0xB921,
+                           _r1,
+                           _r2);
 }
 
-int d_jit_s390x_emit_chi(
+/*
+d_jit_s390x_emit_chi
+  An RI-format instruction: opcode 0xA7/0xE. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_chi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xE, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xE,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_cghi(
+/*
+d_jit_s390x_emit_cghi
+  An RI-format instruction: opcode 0xA7/0xF. -1 when _imm does not fit 16 signed
+bits.
+*/
+int
+d_jit_s390x_emit_cghi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    if (!d_jit_s390x_fits_s16(_imm)) { return -1; }
-    return d_jit_s390x_ri(_buf, 0xA7, _r1, 0xF, (uint16_t)_imm);
+    if (!d_jit_s390x_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_ri(_buf,
+                          0xA7,
+                          _r1,
+                          0xF,
+                          (uint16_t)_imm);
 }
 
-int d_jit_s390x_emit_cfi(
+/*
+d_jit_s390x_emit_cfi
+  An RIL-format instruction: opcode 0xC2/0xD.
+*/
+int
+d_jit_s390x_emit_cfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC2, _r1, 0xD, (uint32_t)_imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC2,
+                           _r1,
+                           0xD,
+                           (uint32_t)_imm);
 }
 
-int d_jit_s390x_emit_cgfi(
+/*
+d_jit_s390x_emit_cgfi
+  An RIL-format instruction: opcode 0xC2/0xC.
+*/
+int
+d_jit_s390x_emit_cgfi(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _imm
 )
 {
-    return d_jit_s390x_ril(_buf, 0xC2, _r1, 0xC, (uint32_t)_imm);
+    return d_jit_s390x_ril(_buf,
+                           0xC2,
+                           _r1,
+                           0xC,
+                           (uint32_t)_imm);
 }
-
 
 //==============================================================================
 // 9.  STORAGE - RX (12-bit unsigned displacement)
 //==============================================================================
 
-int d_jit_s390x_emit_l(
+/*
+d_jit_s390x_emit_l
+  An RX-format instruction: opcode 0x58. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_l(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -815,12 +1584,27 @@ int d_jit_s390x_emit_l(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x58, _r1, (uint32_t)_disp,
-                          _index, _base);
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rx(_buf,
+                          0x58,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
 }
 
-int d_jit_s390x_emit_st(
+/*
+d_jit_s390x_emit_st
+  An RX-format instruction: opcode 0x50. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_st(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -828,12 +1612,27 @@ int d_jit_s390x_emit_st(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x50, _r1, (uint32_t)_disp,
-                          _index, _base);
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rx(_buf,
+                          0x50,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
 }
 
-int d_jit_s390x_emit_a(
+/*
+d_jit_s390x_emit_a
+  An RX-format instruction: opcode 0x5A. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_a(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -841,12 +1640,27 @@ int d_jit_s390x_emit_a(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x5A, _r1, (uint32_t)_disp,
-                          _index, _base);
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rx(_buf,
+                          0x5A,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
 }
 
-int d_jit_s390x_emit_s(
+/*
+d_jit_s390x_emit_s
+  An RX-format instruction: opcode 0x5B. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_s(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -854,12 +1668,27 @@ int d_jit_s390x_emit_s(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x5B, _r1, (uint32_t)_disp,
-                          _index, _base);
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rx(_buf,
+                          0x5B,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
 }
 
-int d_jit_s390x_emit_c(
+/*
+d_jit_s390x_emit_c
+  An RX-format instruction: opcode 0x59. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_c(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -867,12 +1696,27 @@ int d_jit_s390x_emit_c(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x59, _r1, (uint32_t)_disp,
-                          _index, _base);
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rx(_buf,
+                          0x59,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
 }
 
-int d_jit_s390x_emit_la(
+/*
+d_jit_s390x_emit_la
+  An RX-format instruction: opcode 0x41. -1 when _disp is negative or _disp
+exceeds 4095.
+*/
+int
+d_jit_s390x_emit_la(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -880,17 +1724,31 @@ int d_jit_s390x_emit_la(
     int            _base
 )
 {
-    if (_disp < 0 || _disp > 4095) { return -1; }
-    return d_jit_s390x_rx(_buf, 0x41, _r1, (uint32_t)_disp,
-                          _index, _base);
-}
+    if ( (_disp < 0) ||
+         (_disp > 4095) )
+    {
+        return -1;
+    }
 
+    return d_jit_s390x_rx(_buf,
+                          0x41,
+                          _r1,
+                          (uint32_t)_disp,
+                          _index,
+                          _base);
+}
 
 //==============================================================================
 // 10. STORAGE - RXY (20-bit signed displacement)
 //==============================================================================
 
-int d_jit_s390x_emit_lg(
+/*
+d_jit_s390x_emit_lg
+  An RXY-format instruction: opcode 0xE3/0x04. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_lg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -898,12 +1756,28 @@ int d_jit_s390x_emit_lg(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x04);
 }
 
-int d_jit_s390x_emit_stg(
+/*
+d_jit_s390x_emit_stg
+  An RXY-format instruction: opcode 0xE3/0x24. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_stg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -911,12 +1785,28 @@ int d_jit_s390x_emit_stg(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x24);
 }
 
-int d_jit_s390x_emit_ag(
+/*
+d_jit_s390x_emit_ag
+  An RXY-format instruction: opcode 0xE3/0x08. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_ag(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -924,12 +1814,28 @@ int d_jit_s390x_emit_ag(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x08);
 }
 
-int d_jit_s390x_emit_sg(
+/*
+d_jit_s390x_emit_sg
+  An RXY-format instruction: opcode 0xE3/0x09. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_sg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -937,12 +1843,28 @@ int d_jit_s390x_emit_sg(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x09);
 }
 
-int d_jit_s390x_emit_cg(
+/*
+d_jit_s390x_emit_cg
+  An RXY-format instruction: opcode 0xE3/0x20. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_cg(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -950,12 +1872,28 @@ int d_jit_s390x_emit_cg(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x20);
 }
 
-int d_jit_s390x_emit_ly(
+/*
+d_jit_s390x_emit_ly
+  An RXY-format instruction: opcode 0xE3/0x58. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_ly(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -963,12 +1901,28 @@ int d_jit_s390x_emit_ly(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x58);
 }
 
-int d_jit_s390x_emit_sty(
+/*
+d_jit_s390x_emit_sty
+  An RXY-format instruction: opcode 0xE3/0x50. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_sty(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -976,12 +1930,28 @@ int d_jit_s390x_emit_sty(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x50);
 }
 
-int d_jit_s390x_emit_lay(
+/*
+d_jit_s390x_emit_lay
+  An RXY-format instruction: opcode 0xE3/0x71. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_lay(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -989,12 +1959,28 @@ int d_jit_s390x_emit_lay(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x71);
 }
 
-int d_jit_s390x_emit_lgf(
+/*
+d_jit_s390x_emit_lgf
+  An RXY-format instruction: opcode 0xE3/0x14. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_lgf(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -1002,12 +1988,28 @@ int d_jit_s390x_emit_lgf(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x14);
 }
 
-int d_jit_s390x_emit_llgf(
+/*
+d_jit_s390x_emit_llgf
+  An RXY-format instruction: opcode 0xE3/0x16. -1 when _disp is below -524288 or
+_disp exceeds 524287.
+*/
+int
+d_jit_s390x_emit_llgf(
     dj_jit_buffer* _buf,
     int            _r1,
     int32_t        _disp,
@@ -1015,138 +2017,260 @@ int d_jit_s390x_emit_llgf(
     int            _base
 )
 {
-    if (_disp < -524288 || _disp > 524287) { return -1; }
-    return d_jit_s390x_rxy(_buf, 0xE3, _r1, _disp, _index, _base,
+    if ( (_disp < -524288) ||
+         (_disp > 524287) )
+    {
+        return -1;
+    }
+
+    return d_jit_s390x_rxy(_buf,
+                           0xE3,
+                           _r1,
+                           _disp,
+                           _index,
+                           _base,
                            0x16);
 }
-
 
 //==============================================================================
 // 11. CONTROL TRANSFER
 //==============================================================================
 
-int d_jit_s390x_emit_brc(
+/*
+d_jit_s390x_emit_brc
+  An RI-format relative branch: opcode 0xA7/0x4, linked to the label.
+*/
+int
+d_jit_s390x_emit_brc(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_bri(_buf, 0xA7, (int)_mask, 0x4, _target);
+    return d_jit_s390x_bri(_buf,
+                           0xA7,
+                           (int)_mask,
+                           0x4,
+                           _target);
 }
 
-int d_jit_s390x_emit_brcl(
+/*
+d_jit_s390x_emit_brcl
+  An RIL-format relative branch: opcode 0xC0/0x4, linked to the label.
+*/
+int
+d_jit_s390x_emit_brcl(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_bril(_buf, 0xC0, (int)_mask, 0x4, _target);
+    return d_jit_s390x_bril(_buf,
+                            0xC0,
+                            (int)_mask,
+                            0x4,
+                            _target);
 }
 
-int d_jit_s390x_emit_je(
+/*
+d_jit_s390x_emit_je
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_EQ, _target).
+*/
+int
+d_jit_s390x_emit_je(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_EQ, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_EQ,
+                                _target);
 }
 
-int d_jit_s390x_emit_jne(
+/*
+d_jit_s390x_emit_jne
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_NE, _target).
+*/
+int
+d_jit_s390x_emit_jne(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_NE, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_NE,
+                                _target);
 }
 
-int d_jit_s390x_emit_jlt(
+/*
+d_jit_s390x_emit_jlt
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_LT, _target).
+*/
+int
+d_jit_s390x_emit_jlt(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_LT, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_LT,
+                                _target);
 }
 
-int d_jit_s390x_emit_jgt(
+/*
+d_jit_s390x_emit_jgt
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_GT, _target).
+*/
+int
+d_jit_s390x_emit_jgt(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_GT, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_GT,
+                                _target);
 }
 
-int d_jit_s390x_emit_jle(
+/*
+d_jit_s390x_emit_jle
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_LE, _target).
+*/
+int
+d_jit_s390x_emit_jle(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_LE, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_LE,
+                                _target);
 }
 
-int d_jit_s390x_emit_jge(
+/*
+d_jit_s390x_emit_jge
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_GE, _target).
+*/
+int
+d_jit_s390x_emit_jge(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_GE, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_GE,
+                                _target);
 }
 
-int d_jit_s390x_emit_jmp(
+/*
+d_jit_s390x_emit_jmp
+  As d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_ALWAYS, _target).
+*/
+int
+d_jit_s390x_emit_jmp(
     dj_jit_buffer* _buf,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_emit_brc(_buf, D_JIT_S390X_CC_ALWAYS, _target);
+    return d_jit_s390x_emit_brc(_buf,
+                                D_JIT_S390X_CC_ALWAYS,
+                                _target);
 }
 
-int d_jit_s390x_emit_brasl(
+/*
+d_jit_s390x_emit_brasl
+  An RIL-format relative branch: opcode 0xC0/0x5, linked to the label.
+*/
+int
+d_jit_s390x_emit_brasl(
     dj_jit_buffer* _buf,
     int            _r1,
     dj_jit_label*  _target
 )
 {
-    return d_jit_s390x_bril(_buf, 0xC0, _r1, 0x5, _target);
+    return d_jit_s390x_bril(_buf,
+                            0xC0,
+                            _r1,
+                            0x5,
+                            _target);
 }
 
-int d_jit_s390x_emit_basr(
+/*
+d_jit_s390x_emit_basr
+  An RR-format instruction: opcode 0x0D.
+*/
+int
+d_jit_s390x_emit_basr(
     dj_jit_buffer* _buf,
     int            _r1,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x0D, _r1, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x0D,
+                          _r1,
+                          _r2);
 }
 
-int d_jit_s390x_emit_bcr(
+/*
+d_jit_s390x_emit_bcr
+  An RR-format instruction: opcode 0x07.
+*/
+int
+d_jit_s390x_emit_bcr(
     dj_jit_buffer* _buf,
     unsigned       _mask,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x07, (int)_mask, _r2);
+    return d_jit_s390x_rr(_buf,
+                          0x07,
+                          (int)_mask,
+                          _r2);
 }
 
-int d_jit_s390x_emit_br(
+/*
+d_jit_s390x_emit_br
+  An RR-format instruction: opcode 0x07.
+*/
+int
+d_jit_s390x_emit_br(
     dj_jit_buffer* _buf,
     int            _r2
 )
 {
-    return d_jit_s390x_rr(_buf, 0x07, 0xF, _r2);   /* bcr 15, r2 */
+    return d_jit_s390x_rr(_buf,
+                          0x07,
+                          0xF,
+                          _r2);   // bcr 15, r2
 }
 
-int d_jit_s390x_emit_nop(
+/*
+d_jit_s390x_emit_nop
+  An RR-format instruction: opcode 0x07.
+*/
+int
+d_jit_s390x_emit_nop(
     dj_jit_buffer* _buf
 )
 {
-    return d_jit_s390x_rr(_buf, 0x07, 0x0, 0);     /* bcr 0, 0 */
+    return d_jit_s390x_rr(_buf,
+                          0x07,
+                          0x0,
+                          0);     // bcr 0, 0
 }
-
 
 //==============================================================================
 // 12. DIAGNOSTICS
 //==============================================================================
 
-const char* d_jit_s390x_reg_name(
+/*
+d_jit_s390x_reg_name
+  The name from a table of the sixteen general registers, indexed by the number;
+"?" outside it.
+*/
+const char*
+d_jit_s390x_reg_name(
     int _reg
 )
 {
@@ -1154,5 +2278,7 @@ const char* d_jit_s390x_reg_name(
         "%r0",  "%r1",  "%r2",  "%r3",  "%r4",  "%r5",  "%r6",  "%r7",
         "%r8",  "%r9",  "%r10", "%r11", "%r12", "%r13", "%r14", "%r15"
     };
-    return (_reg >= 0 && _reg < 16) ? names[_reg] : "?";
+
+    return ( (_reg >= 0) &&
+             (_reg < 16) ) ? names[_reg] : "?";
 }
