@@ -1,26 +1,20 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                            test_timer.hpp
 *
-*   DTest's timer for the C++ face: the generic timer
-* (cpp/util/timer/timer.hpp), and nothing DTest-specific beyond the
-* milliseconds DTest reports in. C's counterpart is
+* DTest's timer, for the C++ face.
+*   It is the generic timer (cpp/util/timer/timer.hpp), and nothing
+* DTest-specific beyond the milliseconds DTest reports in. C's counterpart is
 * modules/test/c/test_timer.h, also a wrapper.
 *
-* DERIVED
-* -------
-*   DTestTimer<Clock, Duration> is a djinterp::timer<Clock, Duration>: starting,
-* stopping, the five operations, the limit and the children are the generic
-* timer's own.
+*   Derived. DTestTimer<Clock, Duration> is a djinterp::DTimer<Clock, Duration>:
+* starting, stopping, the five operations, the limit and the children are the
+* generic timer's own.
 *
-* TIMED BY HAND
-* -------------
-*   Nothing here knows about events: a suite starts and stops a test timer
-* itself, or binds the handlers of test_timer_event.hpp, the tie-in, to time the
-* span between two events.
+*   Timed by hand. Nothing here knows about events: a suite starts and stops a
+* test timer itself, or binds the handlers of test_timer_event.hpp, the tie-in,
+* to time the span between two events.
 *
-* PORTABILITY
-* -----------
-*   Requires C++11 or later.
+*   C++11 or later.
 *
 * HOW TO USE
 * ----------
@@ -46,23 +40,24 @@
 * path:      /inc/djinterp/modules/test/cpp/test_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TIMER_HPP
 #define DJINTERP_TEST_TIMER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port to C++98 waits until
+// something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <chrono>  // std::chrono::steady_clock
+#include <chrono>  // std::chrono::steady_clock, std::chrono::duration
+#include <ratio>   // std::milli
 // djinterp
-#include "../../../cpp/djinterp.hpp"   // framework root
-#include "../../../cpp/util/timer/timer.hpp" // timer
+#include "../../../cpp/djinterp.hpp"          // framework root
+#include "../../../cpp/util/timer/timer.hpp"  // DTimer
 
 
 NS_DJINTERP
@@ -70,20 +65,20 @@ NS_TEST
 
 
 // DTestTimer
-//   class: the generic timer, as DTest's, reporting in milliseconds.
+//   class: the generic timer, as DTest's, reporting in milliseconds. For
+// example:
 //
-// Example:
-//   DTestTimer<> t;
-//   t.start();
-//   // ... work ...
-//   t.stop();
-//   double ms = t.elapsed_ms();
+//     DTestTimer<> t;
+//     t.start();
+//     // the work
+//     t.stop();
+//     double ms = t.elapsed_ms();
 template<typename Clock    = std::chrono::steady_clock,
          typename Duration = typename Clock::duration>
-class DTestTimer : public timer<Clock, Duration>
+class DTestTimer : public DTimer<Clock, Duration>
 {
 public:
-    using base_type     = timer<Clock, Duration>;
+    using base_type     = DTimer<Clock, Duration>;
     using clock_type    = Clock;
     using duration_type = Duration;
     using rep_type      = typename Duration::rep;
@@ -92,7 +87,7 @@ public:
     using base_type::base_type;
 
     /**
-     * @brief Returns the elapsed time in milliseconds, for reports.
+     * @brief Gives the elapsed time in milliseconds, for reports.
      *
      * @return the elapsed duration, an open interval included, in
      *         milliseconds.
@@ -108,7 +103,6 @@ public:
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_TIMER_HPP

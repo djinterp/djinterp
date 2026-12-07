@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_constructors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -26,7 +26,7 @@ tests_counter_default_ctor
 */
 bool tests_counter_default_ctor()
 {
-    static_assert(std::is_same<counter<>::value_type, int64_t>::value,
+    static_assert(std::is_same<DCounter<>::value_type, int64_t>::value,
                   "default counter value_type should be int64_t");
 
     DCtr c;

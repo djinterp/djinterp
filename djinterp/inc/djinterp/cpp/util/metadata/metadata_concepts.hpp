@@ -1,88 +1,80 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                  metadata_concepts.hpp
 *
-* djinterp metadata concepts module:
-*   C++20 concept-based companions to `metadata_traits.hpp`. Provides
-* `requires`-expression checks for the same three canonical metadata names
-* — `metadata`, `metadata_type`, and `metadata_container_type` — across
-* their three natural class-member shapes (data member, member function,
-* nested type alias).
+* Concepts that ask whether a type carries metadata: metadata_traits.hpp's
+* questions, as C++20 concepts.
+*   Each concept is a requires-expression over one of the same three names
+* (`metadata`, `metadata_type` and `metadata_container_type`) in one of the
+* same three member shapes: data member, member function, nested type alias.
 *
-*   NAMESPACE
-*   =========
-*   To allow this header and `metadata_traits.hpp` to coexist without
-* collision (a concept and a class template sharing a name in the same
-* namespace would clash), all concepts live in the `djinterp::concepts`
-* sub-namespace. Idiomatic use:
+*   A namespace of their own. A concept and a class template of one name in
+* one namespace would clash, so the concepts live in djinterp::concepts, where
+* they and metadata_traits.hpp's traits coexist:
+*
 *     using namespace djinterp::concepts;
 *     template<has_metadata T> void foo(T const&);
 *
-*   CONCEPTS
-*   ========
-*     has_metadata_data_member<T>
-*     has_metadata_method<T>
-*     has_metadata_nested_type<T>
-*     has_metadata<T>                                  — any of the three above
-*     has_metadata_type_data_member<T>
-*     has_metadata_type_method<T>
-*     has_metadata_type_nested_type<T>
-*     has_metadata_type<T>                             — any of the three above
-*     has_metadata_container_type_data_member<T>
-*     has_metadata_container_type_method<T>
-*     has_metadata_container_type_nested_type<T>
-*     has_metadata_container_type<T>                   — any of the three above
+*   The concepts. For each name, one concept per shape and one for any shape:
+* has_metadata_data_member, has_metadata_method, has_metadata_nested_type and
+* has_metadata; the same four for metadata_type and for
+* metadata_container_type.
 *
-*   EXTRACTORS
-*   ==========
-*   The `_t` type-extraction aliases (`metadata_t`,
-* `metadata_type_t`, `metadata_container_type_t`) live in
-* `metadata_traits.hpp` and apply equally under C++20. This header
-* re-exports them inside the `concepts` sub-namespace via using
-* declarations for ergonomics.
+*   The extractors. The _t aliases (metadata_t, metadata_type_t and
+* metadata_container_type_t) live in metadata_traits.hpp and serve C++20 as
+* they are. This header names them in djinterp::concepts too, so a caller in
+* that namespace need not leave it to extract a type.
 *
-*   PORTABILITY
-*   ===========
-*     version: C++20 or higher (header is empty under earlier standards).
-*     dependencies:
-*       - djinterp.hpp           : NS_DJINTERP, D_ENV_CPP_FEATURE_*
-*       - metadata_traits.hpp    : `_t` aliases re-exported here
+*   C++20 or later; below it this header is empty.
+*
+* HOW TO USE
+* ----------
+*     using namespace djinterp::concepts;
+*
+*     template<has_metadata_type T>
+*     metadata_type_t<T> tag_of(const T& _value);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/metadata/metadata_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  `metadata` CONCEPTS
-    -------------------
-2.  `metadata_type` CONCEPTS
-    ------------------------
-3.  `metadata_container_type` CONCEPTS
-    ----------------------------------
-4.  TYPE-EXTRACTION RE-EXPORTS
+1.  METADATA CONCEPTS
+    -----------------
+2.  METADATA_TYPE CONCEPTS
+    ----------------------
+3.  METADATA_CONTAINER_TYPE CONCEPTS
+    --------------------------------
+4.  THE EXTRACTORS, NAMED HERE
     --------------------------
 */
 
-#ifndef DJINTERP_UTIL_METADATA_METADATA_CONCEPTS_HPP
-#define DJINTERP_UTIL_METADATA_METADATA_CONCEPTS_HPP 1
+#ifndef DJINTERP_UTIL_METADATA_CONCEPTS_HPP
+#define DJINTERP_UTIL_METADATA_CONCEPTS_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++11 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <utility>  // std::declval
+#include <type_traits>  // std::remove_cvref_t
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "./metadata_traits.hpp"  // metadata_t, metadata_type_t,
-                                  // metadata_container_type_t,
-                                  // trait_detect_pack_sink
+#include "../../djinterp.hpp"     // framework root
+#include "./metadata_traits.hpp"  // the _t aliases, trait_detect_pack_sink
 
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
@@ -94,23 +86,20 @@ namespace concepts {
 
 
 //==============================================================================
-// 1.  `metadata` CONCEPTS
+// 1.  METADATA CONCEPTS
 //==============================================================================
-//   Concept-form detection of the `metadata` name across the
-// three natural class-member shapes. The unifying `has_metadata`
-// concept is satisfied if any of the shapes is well-formed.
-//   A data member is asked for as a type: the requirement is that
-// decltype of the member access can be formed. A bare `_t.metadata;`
-// would do on GCC and Clang, but MSVC takes it as well-formed when
-// `metadata` is a member function, so the concept would find a data
-// member there and disagree with the trait. A member function named
-// without a call has no decltype on any compiler. The sink is the
-// trait engine's, trait_detect_pack_sink.
+//   the `metadata` name, in each of the three shapes a class member takes.
+// has_metadata is satisfied when any shape is well formed.
+//   A data member is asked for as a type: the requirement is that decltype of
+// the member access can be formed. A bare `_t.metadata;` would do on GCC and
+// Clang, but MSVC takes it as well formed when `metadata` is a member
+// function, so the concept would find a data member there and disagree with
+// the trait. A member function named without a call has no decltype on any
+// compiler. The sink is the trait engine's, trait_detect_pack_sink.
 
 // has_metadata_data_member
-//   concept: satisfied when `Type` exposes `metadata` as a
-// non-static data member accessible on a const-qualified
-// instance.
+//   concept: satisfied when `Type` exposes `metadata` as a non-static data
+// member accessible on a const-qualified instance.
 template<typename Type>
 concept has_metadata_data_member = requires
 {
@@ -119,9 +108,8 @@ concept has_metadata_data_member = requires
 };
 
 // has_metadata_method
-//   concept: satisfied when `Type` exposes a no-argument
-// member function `metadata()` callable on a const-qualified
-// instance.
+//   concept: satisfied when `Type` exposes a member function `metadata()`,
+// taking no arguments, callable on a const-qualified instance.
 template<typename Type>
 concept has_metadata_method = requires(const Type& _t)
 {
@@ -129,10 +117,9 @@ concept has_metadata_method = requires(const Type& _t)
 };
 
 // has_metadata_nested_type
-//   concept: satisfied when `Type` exposes a nested type
-// alias named `metadata`, seen through any reference and
-// cv-qualifier, as the trait sees it - a reference has no
-// nested types of its own.
+//   concept: satisfied when `Type` exposes a nested type alias named
+// `metadata`, seen through any reference and cv-qualifier, as the trait sees
+// it: a reference has no nested types of its own.
 template<typename Type>
 concept has_metadata_nested_type = requires
 {
@@ -140,26 +127,25 @@ concept has_metadata_nested_type = requires
 };
 
 // has_metadata
-//   concept: satisfied iff `Type` exposes `metadata` as a
-// data member, a no-argument member function, or a nested type
-// alias.
+//   concept: satisfied when `Type` exposes `metadata` as a data member, a
+// member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata =
-    ( has_metadata_data_member<Type>  ||
-      has_metadata_method<Type>       ||
-      has_metadata_nested_type<Type> );
+    ( (has_metadata_data_member<Type>) ||
+      (has_metadata_method<Type>)      ||
+      (has_metadata_nested_type<Type>) );
 
 
 //==============================================================================
-// 2.  `metadata_type` CONCEPTS
+// 2.  METADATA_TYPE CONCEPTS
 //==============================================================================
-//   Mirror of section I for the `metadata_type` name. In typical
-// usage `metadata_type` will be a nested type alias, but member
-// and method forms are detected for completeness.
+//   section 1's concepts, for the `metadata_type` name. It is usually a
+// nested type alias, but the data member and member function shapes are
+// detected too.
 
 // has_metadata_type_data_member
-//   concept: satisfied when `Type` exposes `metadata_type` as
-// a non-static data member.
+//   concept: satisfied when `Type` exposes `metadata_type` as a non-static
+// data member.
 template<typename Type>
 concept has_metadata_type_data_member = requires
 {
@@ -168,8 +154,8 @@ concept has_metadata_type_data_member = requires
 };
 
 // has_metadata_type_method
-//   concept: satisfied when `Type` exposes a no-argument
-// member function `metadata_type()`.
+//   concept: satisfied when `Type` exposes a member function
+// `metadata_type()`, taking no arguments.
 template<typename Type>
 concept has_metadata_type_method = requires(const Type& _t)
 {
@@ -177,8 +163,8 @@ concept has_metadata_type_method = requires(const Type& _t)
 };
 
 // has_metadata_type_nested_type
-//   concept: satisfied when `Type` exposes a nested type
-// alias named `metadata_type`.
+//   concept: satisfied when `Type` exposes a nested type alias named
+// `metadata_type`.
 template<typename Type>
 concept has_metadata_type_nested_type = requires
 {
@@ -186,24 +172,23 @@ concept has_metadata_type_nested_type = requires
 };
 
 // has_metadata_type
-//   concept: satisfied iff `Type` exposes `metadata_type` as
-// a data member, a no-argument member function, or a nested
-// type alias.
+//   concept: satisfied when `Type` exposes `metadata_type` as a data member,
+// a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_type =
-    ( has_metadata_type_data_member<Type>  ||
-      has_metadata_type_method<Type>       ||
-      has_metadata_type_nested_type<Type> );
+    ( (has_metadata_type_data_member<Type>) ||
+      (has_metadata_type_method<Type>)      ||
+      (has_metadata_type_nested_type<Type>) );
 
 
 //==============================================================================
-// 3.  `metadata_container_type` CONCEPTS
+// 3.  METADATA_CONTAINER_TYPE CONCEPTS
 //==============================================================================
-//   Mirror of section I for the `metadata_container_type` name.
+//   section 1's concepts, for the `metadata_container_type` name.
 
 // has_metadata_container_type_data_member
-//   concept: satisfied when `Type` exposes
-// `metadata_container_type` as a non-static data member.
+//   concept: satisfied when `Type` exposes `metadata_container_type` as a
+// non-static data member.
 template<typename Type>
 concept has_metadata_container_type_data_member = requires
 {
@@ -212,8 +197,8 @@ concept has_metadata_container_type_data_member = requires
 };
 
 // has_metadata_container_type_method
-//   concept: satisfied when `Type` exposes a no-argument
-// member function `metadata_container_type()`.
+//   concept: satisfied when `Type` exposes a member function
+// `metadata_container_type()`, taking no arguments.
 template<typename Type>
 concept has_metadata_container_type_method = requires(const Type& _t)
 {
@@ -221,8 +206,8 @@ concept has_metadata_container_type_method = requires(const Type& _t)
 };
 
 // has_metadata_container_type_nested_type
-//   concept: satisfied when `Type` exposes a nested type
-// alias named `metadata_container_type`.
+//   concept: satisfied when `Type` exposes a nested type alias named
+// `metadata_container_type`.
 template<typename Type>
 concept has_metadata_container_type_nested_type = requires
 {
@@ -230,33 +215,31 @@ concept has_metadata_container_type_nested_type = requires
 };
 
 // has_metadata_container_type
-//   concept: satisfied iff `Type` exposes
-// `metadata_container_type` as a data member, a no-argument
-// member function, or a nested type alias.
+//   concept: satisfied when `Type` exposes `metadata_container_type` as a
+// data member, a member function taking no arguments, or a nested type alias.
 template<typename Type>
 concept has_metadata_container_type =
-    ( has_metadata_container_type_data_member<Type>  ||
-      has_metadata_container_type_method<Type>       ||
-      has_metadata_container_type_nested_type<Type> );
+    ( (has_metadata_container_type_data_member<Type>) ||
+      (has_metadata_container_type_method<Type>)      ||
+      (has_metadata_container_type_nested_type<Type>) );
 
 
 //==============================================================================
-// 4.  TYPE-EXTRACTION RE-EXPORTS
+// 4.  THE EXTRACTORS, NAMED HERE
 //==============================================================================
-//   The `_t` aliases live in `metadata_traits.hpp` and are
-// re-exported here so callers using the `concepts` namespace
-// don't need to switch namespaces for type extraction.
+//   the _t aliases live in metadata_traits.hpp; they are named here so a
+// caller in djinterp::concepts need not leave it to extract a type.
 
 // metadata_t
-//   alias: re-export of `djinterp::metadata_t`.
+//   type: djinterp::metadata_t, named here.
 using djinterp::metadata_t;
 
 // metadata_type_t
-//   alias: re-export of `djinterp::metadata_type_t`.
+//   type: djinterp::metadata_type_t, named here.
 using djinterp::metadata_type_t;
 
 // metadata_container_type_t
-//   alias: re-export of `djinterp::metadata_container_type_t`.
+//   type: djinterp::metadata_container_type_t, named here.
 using djinterp::metadata_container_type_t;
 
 
@@ -267,6 +250,6 @@ NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // DJINTERP_UTIL_METADATA_METADATA_CONCEPTS_HPP
+#endif  // DJINTERP_UTIL_METADATA_CONCEPTS_HPP

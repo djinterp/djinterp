@@ -3,13 +3,13 @@
 *
 * The timer suite's tests for the four operations a timer shares with the
 * counters - increment, decrement, compare and merge - for timer and
-* mutex_timer, on the hand-advanced test clock.
+* DMutexTimer, on the hand-advanced test clock.
 *
 *
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"
@@ -176,18 +176,18 @@ bool tests_timer_merge()
 
 /*
 tests_mutex_timer_operations
-  mutex_timer.
+  DMutexTimer.
   Tests the following:
   - increment, decrement, compare and merge act as timer's, under the lock
-  - merge takes another mutex_timer or a plain timer
-  - a mutex_timer merged into itself doubles once, without deadlock
+  - merge takes another DMutexTimer or a plain timer
+  - a DMutexTimer merged into itself doubles once, without deadlock
 */
 bool tests_mutex_timer_operations()
 {
     reset_clock();
 
-    mutex_timer<test_clock, DMsec> dest;
-    mutex_timer<test_clock, DMsec> src;
+    DMutexTimer<test_clock, DMsec> dest;
+    DMutexTimer<test_clock, DMsec> src;
     DMsTimer                       plain;
 
     D_TM_CHECK(dest.increment(DMsec(30)));

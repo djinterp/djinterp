@@ -7,10 +7,10 @@
 * `djinterp::testing`; a test returns true on success and false on the first
 * failed check.
 *
-*   test_counter is the generic counter with a step, and test_tally keeps one
+*   DTestCounter is the generic counter with a step, and DTestTally keeps one
 * per key type, so the suite is driven over a single deterministic
 * instantiation,
-*     tc = test_counter<int>, tl = test_tally<int>,
+*     tc = DTestCounter<int>, tl = DTestTally<int>,
 * whose integer values make every assertion exact. The event block binds
 * test_counter_event.hpp's handlers; its events are the suite's own tags
 * (DTcTick, DTcBytes, DTcMiss), which also serve the tally as keys, prefixed
@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_COUNTER_TESTS_
@@ -94,11 +94,11 @@ namespace dt = ::djinterp::test;
 //   type: the test_counter specialization exercised throughout the suite. It
 // fixes the value type to int, so the whole suite shares a single instantiation
 // with small, exact integer values.
-using tc = test::test_counter<int>;
+using tc = test::DTestCounter<int>;
 
 // tl
-//   type: the test_tally over tc.
-using tl = test::test_tally<int>;
+//   type: the DTestTally over tc.
+using tl = test::DTestTally<int>;
 
 
 // -----------------------------------------------------------------

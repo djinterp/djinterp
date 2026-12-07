@@ -1,28 +1,29 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                            counter.hpp
 *
-* djinterp counter header:
-*   This header provides a bounded, nestable counter with configurable value
-* type, and the five operations every counter and timer in djinterp shares:
-* increment, decrement, compare, merge and reset. A counter can also be
-* queried for whether its minimum or maximum limit has been reached.
-*   Its thread-safe forms are atomic_counter.hpp and mutex_counter.hpp; the
-* bindings that move any of the three when an event fires are
-* counter_event.hpp's. C's counterpart is c/util/counter/counter.h.
+* A bounded, nestable counter of any integer type.
+*   DCounter holds a value within [min, max], and gives the five operations
+* every counter and timer in djinterp shares: increment, decrement, compare,
+* merge and reset. It says, too, whether its value sits on either bound. Its
+* thread-safe forms are atomic_counter.hpp and mutex_counter.hpp; the bindings
+* that move any of the three when an event fires are counter_event.hpp's. C's
+* counterpart is c/util/counter/counter.h.
 *
-*   Counters support two nesting models:
-*   - owning:      parent stores child counters by value (lifetime-bound)
-*   - non-owning:  parent observes external counters via pointer (view)
+*   A step clamps, never wraps. A step that would pass a bound, or leave the
+* value type, stops on the bound and returns false; the sum is compared before
+* it is formed, so no step overflows.
 *
-* PORTABILITY
-* -----------
-*   This header uses env.h for C++ version detection and djinterp.hpp for
-* namespace macros. Requires C++17 or later.
+*   Counters nest two ways. A counter owns children, stored by value and gone
+* with it, and observes others, stored by pointer, whose lifetimes are the
+* caller's.
+*
+*   C++17 or later: below it this header is empty. env.h detects the version;
+* djinterp.hpp gives the namespace macros.
 *
 * HOW TO USE
 * ----------
-*     counter<int> hits;                  // at 0, unbounded
-*     counter<int> slots(0, 0, 8);        // initial, min, max
+*     DCounter<int> hits;                 // at 0, unbounded
+*     DCounter<int> slots(0, 0, 8);       // initial, min, max
 *
 *     hits.increment();
 *     slots.decrement(2);                 // false: held at 0
@@ -39,24 +40,38 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_COUNTER_COUNTER_HPP
-#define DJINTERP_UTIL_COUNTER_COUNTER_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  THE COUNTER
+    -----------
+    1.  DCounter
+         1.  Construction
+         2.  Operations
+         3.  Movement
+         4.  Accessors
+         5.  Owned children
+         6.  Observed counters
+*/
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+#ifndef DJINTERP_UTIL_COUNTER_HPP
+#define DJINTERP_UTIL_COUNTER_HPP 1
+
+// the floor, for now: below C++17 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <limits>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_integral_v, std::make_unsigned_t
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -64,51 +79,61 @@
 NS_DJINTERP
 
 
-// counter
-//   class: a bounded, nestable counter with configurable value type.
-//
-//   The counter maintains a current value within [min, max] bounds.
-// Increment and decrement operations return false and clamp when
-// a limit is reached. Children may be owned (stored by value) or
-// observed (stored by pointer).
-//
-//   Template parameter `ValueType` must be an arithmetic type.
+//==============================================================================
+// 1.  THE COUNTER
+//==============================================================================
+
+
+// 1.1    DCounter
+//------------------------------------------------------------------------------
+// DCounter
+//   class: a bounded, nestable counter of an integer type. Its value stays
+// within [min, max]: a step that would pass a bound clamps on it and returns
+// false. Children may be owned (stored by value) or observed (stored by
+// pointer).
 template<typename ValueType = re_std::int64_t>
-class counter
+class DCounter
 {
     static_assert( (std::is_integral_v<ValueType>) &&
                    (!std::is_same_v<ValueType, bool>),
                   "`ValueType` must be an integer type, as C's counters' are.");
 
 private:
-    using self_type     = counter<ValueType>;
+    using self_type     = DCounter<ValueType>;
     using children_type = std::vector<self_type>;
     using observed_type = std::vector<self_type*>;
 
 public:
-    using value_type = ValueType;
-    using size_type  = std::size_t;
+    using value_type    = ValueType;
+    using size_type     = std::size_t;
+    // the unsigned type of the value type's width: it holds any movement
+    using unsigned_type = std::make_unsigned_t<value_type>;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
-    // counter()
-    //   constructor: default-constructs a counter at zero with no bounds.
-    constexpr counter() D_NOEXCEPT
+    /**
+     * @brief Makes a counter at zero with no bounds but its type's.
+     */
+    constexpr
+    DCounter() D_NOEXCEPT
         : m_value(value_type{0}),
           m_initial(value_type{0}),
           m_min(std::numeric_limits<value_type>::lowest()),
           m_max(std::numeric_limits<value_type>::max()),
           m_children(),
           m_observed()
-    {
-    }
+    {}
 
-    // counter(_initial, _min, _max)
-    //   constructor: constructs a counter with an initial value and
-    // optional min/max bounds.
-    constexpr counter(
+    /**
+     * @brief Makes a counter at an initial value, within optional bounds.
+     *
+     * @param[in] _initial  the value it starts at, and resets to.
+     * @param[in] _min      the lower bound; the type's lowest by default.
+     * @param[in] _max      the upper bound; the type's max by default.
+     */
+    constexpr
+    DCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
         value_type _max = std::numeric_limits<value_type>::max()
@@ -119,19 +144,22 @@ public:
           m_max(_max),
           m_children(),
           m_observed()
-    {
-    }
+    {}
 
-    // -----------------------------------------------------------------
-    // operations
-    // -----------------------------------------------------------------
+    // 1.1.2
+    // Operations
 
-    // increment
-    //   increments the counter by `_amount`; a negative amount moves it
-    // down. returns false and clamps to the bound it would pass: max for a
-    // rise, min for a fall. the sum is compared through distance() or
-    // falls_below() before it is formed, so a step that would overflow the
-    // value type clamps instead.
+    /**
+     * @brief Moves the value up by an amount, at most to the upper bound.
+     *
+     * @param[in] _amount  how far; a negative amount moves it down.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass: max for a rise, min for a
+     *         fall.
+     *
+     * The sum is compared through distance() or falls_below() before it is
+     * formed, so a step that would overflow the value type clamps instead.
+     */
     bool increment(
         value_type _amount = value_type{1}
     ) D_NOEXCEPT
@@ -167,11 +195,16 @@ public:
         return true;
     }
 
-    // decrement
-    //   decrements the counter by `_amount`; a negative amount moves it
-    // up. returns false and clamps to the bound it would pass: min for a
-    // fall, max for a rise. as with increment, the difference is never
-    // formed unless it fits.
+    /**
+     * @brief Moves the value down by an amount, at most to the lower bound.
+     *
+     * @param[in] _amount  how far; a negative amount moves it up.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass: min for a fall, max for a
+     *         rise.
+     *
+     * As with increment, the difference is never formed unless it fits.
+     */
     bool decrement(
         value_type _amount = value_type{1}
     ) D_NOEXCEPT
@@ -207,9 +240,11 @@ public:
         return true;
     }
 
-    // reset
-    //   resets the counter to its initial value. does not affect
-    // children or observed counters.
+    /**
+     * @brief Sets the value back to the initial value.
+     *
+     * @note Children and observed counters are left as they are.
+     */
     void reset() D_NOEXCEPT
     {
         m_value = m_initial;
@@ -217,9 +252,11 @@ public:
         return;
     }
 
-    // reset_all
-    //   resets this counter and all owned children recursively.
-    // observed counters are not reset.
+    /**
+     * @brief Resets this counter and every owned child, recursively.
+     *
+     * @note Observed counters are left as they are.
+     */
     void reset_all() D_NOEXCEPT
     {
         m_value = m_initial;
@@ -232,10 +269,15 @@ public:
         return;
     }
 
-    // compare
-    //   three-way comparison by value: -1, 0 or 1 as this counter is below,
-    // equal to or above `_other`. initial values and bounds play no part.
-    constexpr int compare(
+    /**
+     * @brief Compares two counters by value.
+     *
+     * @param[in] _other  the counter to compare with.
+     * @return -1, 0 or 1 as this counter is below, equal to or above
+     *         `_other`. Initial values and bounds play no part.
+     */
+    constexpr
+    int compare(
         const self_type& _other
     ) const D_NOEXCEPT
     {
@@ -244,17 +286,22 @@ public:
                    : ( (_other.m_value < m_value) ? 1 : 0 );
     }
 
-    // merge
-    //   adds `_other`'s movement since its start (its value less its
-    // initial value) to this counter, clamping as increment and decrement
-    // do; returns false when clamped. the movement is exact, as C's
-    // d_counter_ref_merge has it: one wider than the value type holds - a
-    // signed type's movement can be twice its max() - is applied in steps the
-    // type does hold. children are not merged. merging a counter into itself
-    // adds its own movement once.
-    //
-    //   Movement, not value: two counters that start at 10 and each count 3
-    // merge to 16, which is what one counter counting all 6 would hold.
+    /**
+     * @brief Adds another counter's movement since its start to this one.
+     *
+     * @note Movement, not value: two counters that start at 10 and each count
+     *       3 merge to 16, which is what one counter counting all 6 would
+     *       hold. Children are not merged, and a counter merged into itself
+     *       adds its own movement once.
+     *
+     * @param[in] _other  the counter whose movement is added.
+     * @return `true` when the whole movement applied; `false` when this
+     *         counter clamped, as increment and decrement do.
+     *
+     * The movement is exact, as C's d_counter_ref_merge has it: one wider
+     * than the value type holds (a signed type's movement can be twice its
+     * max()) is applied in steps the type does hold.
+     */
     bool merge(
         const self_type& _other
     ) D_NOEXCEPT
@@ -269,15 +316,21 @@ public:
                                        value));
     }
 
-    // unsigned_type
-    //   the unsigned type of the value type's width: it holds any movement.
-    using unsigned_type = std::make_unsigned_t<value_type>;
+    // 1.1.3
+    // Movement
 
-    // movement
-    //   returns how far `_value` lies from `_initial`, either way, as an
-    // unsigned magnitude: exact for any two values, since unsigned
-    // arithmetic wraps and the true distance is below 2^N.
-    static constexpr unsigned_type movement(
+    /**
+     * @brief Gives how far a value lies from an initial value, either way.
+     *
+     * @param[in] _initial  the value measured from.
+     * @param[in] _value    the value measured to.
+     * @return the distance, as an unsigned magnitude.
+     *
+     * Exact for any two values: unsigned arithmetic wraps, and the true
+     * distance is below 2^N.
+     */
+    static constexpr
+    unsigned_type movement(
         value_type _initial,
         value_type _value
     ) D_NOEXCEPT
@@ -289,13 +342,21 @@ public:
                                          static_cast<unsigned_type>(_initial));
     }
 
-    // apply_movement
-    //   moves `_target` up (`_is_up`) or down by `_magnitude`, in steps of at
-    // most max(), so that no step overflows the value type; whether every
-    // step applied whole. `_target` is any counter with increment and
-    // decrement: this one, or an atomic counter.
+    /**
+     * @brief Moves a counter up or down by a magnitude of any size.
+     *
+     * @param[in,out] _target     the counter moved: any with increment and
+     *                            decrement, this kind or an atomic one.
+     * @param[in]     _is_up      `true` to move up, `false` to move down.
+     * @param[in]     _magnitude  how far.
+     * @return `true` when every step applied whole.
+     *
+     * Moves in steps of at most max(), so that no step overflows the value
+     * type.
+     */
     template<typename Target>
-    static bool apply_movement(
+    static
+    bool apply_movement(
         Target&       _target,
         bool          _is_up,
         unsigned_type _magnitude
@@ -312,7 +373,8 @@ public:
                 ? _target.increment(std::numeric_limits<value_type>::max())
                 : _target.decrement(std::numeric_limits<value_type>::max());
 
-            is_exact    = (step) && (is_exact);
+            is_exact    = ( (step) &&
+                            (is_exact) );
             _magnitude  = static_cast<unsigned_type>(_magnitude - most);
         }
 
@@ -320,14 +382,20 @@ public:
             ? _target.increment(static_cast<value_type>(_magnitude))
             : _target.decrement(static_cast<value_type>(_magnitude));
 
-        return (last) && (is_exact);
+        return ( (last) &&
+                 (is_exact) );
     }
 
-    // distance
-    //   returns how far `_to` lies above `_from` (`_to` must not be below
-    // `_from`). for signed integer types the distance may not fit, and is
-    // held at the type's maximum instead of overflowing.
-    static constexpr value_type distance(
+    /**
+     * @brief Gives how far one value lies above another, saturated.
+     *
+     * @param[in] _from  the lower value.
+     * @param[in] _to    the higher value; not below `_from`.
+     * @return the distance, or the type's max when a signed distance does
+     *         not fit.
+     */
+    static constexpr
+    value_type distance(
         value_type _from,
         value_type _to
     ) D_NOEXCEPT
@@ -342,11 +410,19 @@ public:
         return static_cast<value_type>(_to - _from);
     }
 
-    // distance_fits
-    //   whether the distance from `_from` up to `_to` fits the value type,
-    // so that distance returns it rather than the type's maximum. only a
-    // signed integer difference can overflow.
-    static constexpr bool distance_fits(
+    /**
+     * @brief Says whether the distance from one value up to another fits the
+     *        value type.
+     *
+     * @param[in] _from  the lower value.
+     * @param[in] _to    the higher value.
+     * @return `true` when it fits, so that distance returns it rather than
+     *         the type's max.
+     *
+     * Only a signed integer difference can overflow.
+     */
+    static constexpr
+    bool distance_fits(
         value_type _from,
         value_type _to
     ) D_NOEXCEPT
@@ -362,12 +438,20 @@ public:
         return true;
     }
 
-    // falls_below
-    //   whether `_value` plus the negative `_amount` would leave the value
-    // type or land below `_floor`. lowest() - _amount cannot overflow while
-    // `_amount` is negative, so the sum is formed only once it is known to
-    // fit.
-    static constexpr bool falls_below(
+    /**
+     * @brief Says whether a negative step would leave the value type or land
+     *        below a floor.
+     *
+     * @param[in] _value   the value stepped from.
+     * @param[in] _amount  the step; negative.
+     * @param[in] _floor   the lowest value allowed.
+     * @return `true` when `_value` + `_amount` would.
+     *
+     * lowest() - _amount cannot overflow while `_amount` is negative, so the
+     * sum is formed only once it is known to fit.
+     */
+    static constexpr
+    bool falls_below(
         value_type _value,
         value_type _amount,
         value_type _floor
@@ -378,12 +462,20 @@ public:
                  ((_value + _amount) < _floor) );
     }
 
-    // rises_above
-    //   whether `_value` minus the negative `_amount` would leave the value
-    // type or land above `_ceiling`. max() + _amount cannot overflow while
-    // `_amount` is negative, so the difference is formed only once it is
-    // known to fit.
-    static constexpr bool rises_above(
+    /**
+     * @brief Says whether stepping back by a negative amount would leave the
+     *        value type or land above a ceiling.
+     *
+     * @param[in] _value    the value stepped from.
+     * @param[in] _amount   the step; negative.
+     * @param[in] _ceiling  the highest value allowed.
+     * @return `true` when `_value` - `_amount` would.
+     *
+     * max() + _amount cannot overflow while `_amount` is negative, so the
+     * difference is formed only once it is known to fit.
+     */
+    static constexpr
+    bool rises_above(
         value_type _value,
         value_type _amount,
         value_type _ceiling
@@ -394,59 +486,89 @@ public:
                  (_ceiling < (_value - _amount)) );
     }
 
-    // -----------------------------------------------------------------
-    // accessors
-    // -----------------------------------------------------------------
+    // 1.1.4
+    // Accessors
 
-    // value
-    //   returns the current counter value.
-    constexpr value_type value() const D_NOEXCEPT
+    /**
+     * @brief Gives the value.
+     *
+     * @return the value.
+     */
+    constexpr
+    value_type value() const D_NOEXCEPT
     {
         return m_value;
     }
 
-    // initial
-    //   returns the initial value the counter was constructed with.
-    constexpr value_type initial() const D_NOEXCEPT
+    /**
+     * @brief Gives the initial value, which reset returns to.
+     *
+     * @return the initial value.
+     */
+    constexpr
+    value_type initial() const D_NOEXCEPT
     {
         return m_initial;
     }
 
-    // min
-    //   returns the lower bound.
-    constexpr value_type min() const D_NOEXCEPT
+    /**
+     * @brief Gives the lower bound.
+     *
+     * @return the lower bound.
+     */
+    constexpr
+    value_type min() const D_NOEXCEPT
     {
         return m_min;
     }
 
-    // max
-    //   returns the upper bound.
-    constexpr value_type max() const D_NOEXCEPT
+    /**
+     * @brief Gives the upper bound.
+     *
+     * @return the upper bound.
+     */
+    constexpr
+    value_type max() const D_NOEXCEPT
     {
         return m_max;
     }
 
-    // at_min
-    //   returns true if the counter is at its lower bound.
-    constexpr bool at_min() const D_NOEXCEPT
+    /**
+     * @brief Says whether the value sits on its lower bound.
+     *
+     * @return `true` when it does, or lies below it.
+     */
+    constexpr
+    bool at_min() const D_NOEXCEPT
     {
         return (m_value <= m_min);
     }
 
-    // at_max
-    //   returns true if the counter is at its upper bound.
-    constexpr bool at_max() const D_NOEXCEPT
+    /**
+     * @brief Says whether the value sits on its upper bound.
+     *
+     * @return `true` when it does, or lies above it.
+     */
+    constexpr
+    bool at_max() const D_NOEXCEPT
     {
         return (m_value >= m_max);
     }
 
-    // -----------------------------------------------------------------
-    // children (owning)
-    // -----------------------------------------------------------------
+    // 1.1.5
+    // Owned children
 
-    // add_child
-    //   constructs and appends an owned child counter. returns a
-    // reference to the newly added child.
+    /**
+     * @brief Makes an owned child counter and adds it to this one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @param[in] _initial  the child's initial value.
+     * @param[in] _min      the child's lower bound.
+     * @param[in] _max      the child's upper bound.
+     * @return the new child.
+     */
     self_type& add_child(
         value_type _initial = value_type{0},
         value_type _min     = std::numeric_limits<value_type>::lowest(),
@@ -460,8 +582,12 @@ public:
         return m_children.back();
     }
 
-    // child
-    //   returns a reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     self_type& child(
         size_type _index
     )
@@ -469,8 +595,12 @@ public:
         return m_children[_index];
     }
 
-    // child (const)
-    //   returns a const reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child, read-only.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     const self_type& child(
         size_type _index
     ) const
@@ -478,21 +608,25 @@ public:
         return m_children[_index];
     }
 
-    // child_count
-    //   returns the number of owned children.
+    /**
+     * @brief Gives the number of owned children.
+     *
+     * @return the number.
+     */
     size_type child_count() const D_NOEXCEPT
     {
         return m_children.size();
     }
 
-    // -----------------------------------------------------------------
-    // children (non-owning / observed)
-    // -----------------------------------------------------------------
+    // 1.1.6
+    // Observed counters
 
-    // observe
-    //   registers a non-owning reference to an external counter.
-    // the caller is responsible for ensuring the observed counter
-    // outlives this counter.
+    /**
+     * @brief Adds a counter this one observes but does not own.
+     *
+     * @param[in] _target  the counter observed.
+     * @pre `_target` outlives this counter; the caller sees to it.
+     */
     void observe(
         self_type& _target
     ) D_NOEXCEPT
@@ -502,9 +636,12 @@ public:
         return;
     }
 
-    // observed
-    //   returns a pointer to the observed counter at `_index`,
-    // or nullptr if out of range.
+    /**
+     * @brief Gives an observed counter.
+     *
+     * @param[in] _index  its index.
+     * @return the counter, or `nullptr` when `_index` is out of range.
+     */
     self_type* observed(
         size_type _index
     ) const D_NOEXCEPT
@@ -517,8 +654,11 @@ public:
         return m_observed[_index];
     }
 
-    // observed_count
-    //   returns the number of observed (non-owning) children.
+    /**
+     * @brief Gives the number of observed counters.
+     *
+     * @return the number.
+     */
     size_type observed_count() const D_NOEXCEPT
     {
         return m_observed.size();
@@ -536,6 +676,6 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_UTIL_COUNTER_COUNTER_HPP
+#endif  // DJINTERP_UTIL_COUNTER_HPP

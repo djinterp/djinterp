@@ -7,7 +7,7 @@
 * `djinterp::testing`; a test returns true on success and false on the first
 * failed check.
 *
-*   The suite drives a single `counter<int64_t>` specialization (aliased
+*   The suite drives a single `DCounter<int64_t>` specialization (aliased
 * `ctr`) through every branch: increment/decrement bound clamping, reset and
 * recursive reset_all, the bound-query accessors, and both the owning
 * (by-value) and observing (by-pointer) child models.
@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_COUNTER_TESTS_
@@ -75,7 +75,7 @@ NS_TESTING
 // the value type to int64_t (the template's own default), so the entire
 // suite shares a single instantiation and the bound arithmetic stays in a
 // signed 64-bit domain.
-using DCtr = counter<int64_t>;
+using DCtr = DCounter<int64_t>;
 
 
 // -----------------------------------------------------------------

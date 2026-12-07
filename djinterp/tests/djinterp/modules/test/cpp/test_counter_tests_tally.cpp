@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][test]                              test_counter_tests_tally.cpp
 *
-* The test_counter suite, block "tally": test_tally, test counters kept by
+* The test_counter suite, block "tally": DTestTally, test counters kept by
 * event type.
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_counter_tests_tally.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "test_counter_tests.hpp"  // corresponding header

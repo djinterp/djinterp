@@ -1,46 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                      mutex_counter.hpp
 *
-* Lock-policy-based thread-safe counter.
-*   Wraps the base `counter<ValueType>` with a configurable lock policy
-* from the threadsafe module.  Every public operation acquires
-* either a read lock (accessors) or a write lock (mutations) through the
-* policy's RAII guards.
+* A thread-safe counter behind a lock policy.
+*   DMutexCounter holds a DCounter behind a lock policy from the sync module.
+* Every public operation takes, through the policy's guards, a read lock (to
+* read) or a write lock (to change); no public function gives an unguarded
+* reference to the counter inside.
 *
-*   The underlying counter is accessed only through the lock - no public
-* method exposes an unguarded reference to the internal state.
+*   Locks are taken parent before child. A child must hold no reference back
+* to its parent, or the two could deadlock.
 *
-* LOCK ORDERING
-* -------------
-*   Parent locks are always acquired before child locks.  Children must
-* not hold references back to the parent to avoid deadlock.
+*   Any lock policy serves. Those of lock_policy.hpp and lock_policy_c.hpp:
+* null_lock_policy (nothing, for tests), exclusive_lock_policy (std::mutex),
+* shared_lock_policy (std::shared_mutex, concurrent reads), timed_lock_policy
+* (std::timed_mutex), shared_timed_lock_policy (std::shared_timed_mutex), and
+* c_exclusive, c_shared, c_recursive and c_spinlock.
 *
-* POLICY COMPATIBILITY
-* --------------------
-*   Any policy from lock_policy.hpp or lock_policy_c.hpp is accepted:
-*   - null_lock_policy         (compiles to nothing - useful for testing)
-*   - exclusive_lock_policy    (std::mutex)
-*   - shared_lock_policy       (std::shared_mutex, concurrent reads)
-*   - timed_lock_policy        (std::timed_mutex)
-*   - shared_timed_lock_policy (std::shared_timed_mutex)
-*   - c_exclusive, c_shared, c_recursive, c_spinlock
+*   Beside the others. counter.hpp holds the unsynchronized DCounter, and
+* atomic_counter.hpp the lock-free DAtomicCounter.
 *
-* SEE ALSO
-* --------
-*   counter.hpp         - unsynchronized base
-*   atomic_counter.hpp  - lock-free std::atomic variant
-*
-* PORTABILITY
-* -----------
-*   Requires C++17 or later.
+*   C++17 or later.
 *
 * HOW TO USE
 * ----------
-*     mutex_counter<long> hits;
+*     DMutexCounter<long> hits;
 *
 *     hits.increment();                   // under the lock
 *
-*   snapshot() copies it into a counter<> for reading several values together.
+*   snapshot() copies it into a DCounter<> for reading several values
+* together.
 *
 * OPTIONS
 * -------
@@ -55,25 +43,42 @@
 * path:      /inc/djinterp/cpp/util/counter/mutex_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE MUTEX COUNTER
+    -----------------
+    1.  DMutexCounter
+         1.  Construction
+         2.  Operations
+         3.  Operations that do not wait
+         4.  Accessors
+         5.  Owned children
+         6.  Observed counters
+         7.  The mutex
+*/
 
 #ifndef DJINTERP_UTIL_COUNTER_MUTEX_COUNTER_HPP
 #define DJINTERP_UTIL_COUNTER_MUTEX_COUNTER_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++17 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <limits>
+#include <cstddef>      // std::size_t
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_integral_v, std::is_same_v
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../sync/lock_policy.hpp"
-#include "../../sync/lock_guard.hpp"
-#include "./counter.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../../sync/lock_policy.hpp"  // default_lock_policy
+#include "../../sync/lock_guard.hpp"   // the scoped read, write and try locks
+#include "./counter.hpp"               // DCounter
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -81,27 +86,29 @@
 NS_DJINTERP
 
 
-// mutex_counter
-//   class: a thread-safe bounded counter with configurable lock policy.
-//
-//   Wraps `counter<ValueType>` by composition.  Read operations acquire
-// a shared lock (when the policy supports it); write operations acquire
-// an exclusive lock.  Children are mutex_counter objects with the same policy,
-// each with their own mutex.
-//
-//   Template parameter `ValueType` must be an arithmetic type.
-//   Template parameter `Policy` must be a lock policy struct.
+//==============================================================================
+// 1.  THE MUTEX COUNTER
+//==============================================================================
+
+
+// 1.1    DMutexCounter
+//------------------------------------------------------------------------------
+// DMutexCounter
+//   class: a thread-safe bounded counter behind a lock policy. It holds a
+// DCounter; a read takes a shared lock where the policy has one, and a change
+// an exclusive lock. Its children are DMutexCounters of the same policy, each
+// with its own mutex. `Policy` is a lock policy struct.
 template<typename ValueType = re_std::int64_t,
          typename Policy    = default_lock_policy>
-class mutex_counter
+class DMutexCounter
 {
     static_assert( (std::is_integral_v<ValueType>) &&
                    (!std::is_same_v<ValueType, bool>),
                   "`ValueType` must be an integer type, as C's counters' are.");
 
 private:
-    using self_type     = mutex_counter<ValueType, Policy>;
-    using base_type     = counter<ValueType>;
+    using self_type     = DMutexCounter<ValueType, Policy>;
+    using base_type     = DCounter<ValueType>;
     using children_type = std::vector<self_type>;
     using observed_type = std::vector<self_type*>;
     using read_guard    = DScopedReadLock<Policy>;
@@ -113,49 +120,65 @@ public:
     using lock_policy_type = Policy;
     using mutex_type       = typename Policy::mutex_type;
 
-    // --- policy descriptors ---
+    // is_threadsafe, is_shared, is_timed
+    //   constant: the policy's own, for the traits that ask.
     static constexpr bool is_threadsafe = Policy::is_threadsafe;
     static constexpr bool is_shared     = Policy::is_shared;
     static constexpr bool is_timed      = Policy::is_timed;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
-    // mutex_counter()
-    //   constructor: default-constructs a counter at zero with no bounds.
-    mutex_counter()
+    /**
+     * @brief Makes a counter at zero with no bounds but its type's.
+     */
+    DMutexCounter()
         : m_counter(),
           m_children(),
           m_observed(),
           m_mutex()
     {}
 
-    // mutex_counter(_initial, _min, _max)
-    //   constructor: constructs a counter with an initial value and
-    // optional min/max bounds.
-    mutex_counter(
+    /**
+     * @brief Makes a counter at an initial value, within optional bounds.
+     *
+     * @param[in] _initial  the value it starts at, and resets to.
+     * @param[in] _min      the lower bound; the type's lowest by default.
+     * @param[in] _max      the upper bound; the type's max by default.
+     */
+    DMutexCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
         value_type _max = std::numeric_limits<value_type>::max()
     )
-        : m_counter(_initial, _min, _max),
+        : m_counter(_initial,
+                    _min,
+                    _max),
           m_children(),
           m_observed(),
           m_mutex()
     {}
 
-    // non-copyable (mutex is non-copyable)
-    mutex_counter(const mutex_counter&)            = delete;
-    mutex_counter& operator=(const mutex_counter&) = delete;
+    // not copyable: its mutex is not
+    DMutexCounter(
+        const DMutexCounter&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    // operations (write-locked)
-    // -----------------------------------------------------------------
+    DMutexCounter& operator=(
+        const DMutexCounter&
+    ) = delete;
 
-    // increment
-    //   increments the counter by `_amount`. returns false and clamps
-    // to max if the operation would exceed the upper bound.
+    // 1.1.2
+    // Operations
+
+    /**
+     * @brief Moves the value up by an amount, at most to the upper bound,
+     *        under the write lock.
+     *
+     * @param[in] _amount  how far; a negative amount moves it down.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass.
+     */
     bool increment(
         value_type _amount = value_type{1}
     )
@@ -165,9 +188,14 @@ public:
         return m_counter.increment(_amount);
     }
 
-    // decrement
-    //   decrements the counter by `_amount`. returns false and clamps
-    // to min if the operation would exceed the lower bound.
+    /**
+     * @brief Moves the value down by an amount, at most to the lower bound,
+     *        under the write lock.
+     *
+     * @param[in] _amount  how far; a negative amount moves it up.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass.
+     */
     bool decrement(
         value_type _amount = value_type{1}
     )
@@ -177,9 +205,11 @@ public:
         return m_counter.decrement(_amount);
     }
 
-    // reset
-    //   resets the counter to its initial value. does not affect
-    // children or observed counters.
+    /**
+     * @brief Sets the value back to the initial value, under the write lock.
+     *
+     * @note Children and observed counters are left as they are.
+     */
     void reset()
     {
         write_guard guard(m_mutex);
@@ -189,10 +219,15 @@ public:
         return;
     }
 
-    // compare
-    //   three-way comparison by value: -1, 0 or 1 as this counter is below,
-    // equal to or above `_other`. each value is read under its own lock,
-    // one lock at a time.
+    /**
+     * @brief Compares two counters by value.
+     *
+     * @param[in] _other  the counter to compare with.
+     * @return -1, 0 or 1 as this counter is below, equal to or above
+     *         `_other`.
+     *
+     * Each value is read under its own lock, one lock at a time.
+     */
     int compare(
         const self_type& _other
     ) const
@@ -203,11 +238,19 @@ public:
         return (mine < theirs) ? -1 : ( (theirs < mine) ? 1 : 0 );
     }
 
-    // merge
-    //   adds `_other`'s movement since its start to this counter, as
-    // counter::merge does. `_other` is copied under its read lock and
-    // released before this counter's write lock is taken, so no thread
-    // holds two of these locks and a counter may merge itself.
+    /**
+     * @brief Adds another mutex counter's movement since its start to this
+     *        one, as DCounter::merge does.
+     *
+     * @param[in] _other  the counter whose movement is added; it may be this
+     *                    one.
+     * @return `true` when the whole movement applied; `false` when this
+     *         counter clamped.
+     *
+     * `_other` is copied under its read lock, released before this counter's
+     * write lock is taken, so no thread holds two of these locks and a
+     * counter may merge itself.
+     */
     bool merge(
         const self_type& _other
     )
@@ -215,9 +258,14 @@ public:
         return merge(_other.snapshot());
     }
 
-    // merge
-    //   adds a plain counter's movement since its start, under the write
-    // lock.
+    /**
+     * @brief Adds a plain counter's movement since its start to this one,
+     *        under the write lock.
+     *
+     * @param[in] _other  the counter whose movement is added.
+     * @return `true` when the whole movement applied; `false` when this
+     *         counter clamped.
+     */
     bool merge(
         const base_type& _other
     )
@@ -227,10 +275,13 @@ public:
         return m_counter.merge(_other);
     }
 
-    // snapshot
-    //   returns a copy of the guarded counter, taken under the read lock:
-    // its value, start and bounds. this mutex_counter's children are kept
-    // beside the guarded counter, not in it, so the copy carries none.
+    /**
+     * @brief Copies the counter inside, under the read lock: its value,
+     *        start and bounds.
+     *
+     * @return the copy. This counter's children are kept beside the counter
+     *         inside, not in it, so the copy carries none.
+     */
     base_type snapshot() const
     {
         read_guard guard(m_mutex);
@@ -238,12 +289,14 @@ public:
         return m_counter;
     }
 
-    // reset_all
-    //   resets this counter and all owned children recursively.
-    // observed counters are not reset.
-    //
-    // NOTE: acquires this counter's write lock, then each child's
-    // write lock in sequence (parent-before-child ordering).
+    /**
+     * @brief Resets this counter and every owned child, recursively.
+     *
+     * @note Observed counters are left as they are.
+     *
+     * Takes this counter's write lock, then each child's in turn: parent
+     * before child.
+     */
     void reset_all()
     {
         write_guard guard(m_mutex);
@@ -258,14 +311,16 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // try-operations (non-blocking)
-    // -----------------------------------------------------------------
+    // 1.1.3
+    // Operations that do not wait
 
-    // try_increment
-    //   attempts a non-blocking increment. returns false if the lock
-    // could not be acquired or if the counter would exceed its upper
-    // bound (clamped to max in the latter case).
+    /**
+     * @brief increment, if the write lock is free.
+     *
+     * @param[in] _amount  how far; a negative amount moves it down.
+     * @return `false` when the lock was held elsewhere, or when the value
+     *         clamped (on max); `true` when the whole amount applied.
+     */
     bool try_increment(
         value_type _amount = value_type{1}
     )
@@ -280,10 +335,13 @@ public:
         return m_counter.increment(_amount);
     }
 
-    // try_decrement
-    //   attempts a non-blocking decrement. returns false if the lock
-    // could not be acquired or if the counter would exceed its lower
-    // bound (clamped to min in the latter case).
+    /**
+     * @brief decrement, if the write lock is free.
+     *
+     * @param[in] _amount  how far; a negative amount moves it up.
+     * @return `false` when the lock was held elsewhere, or when the value
+     *         clamped (on min); `true` when the whole amount applied.
+     */
     bool try_decrement(
         value_type _amount = value_type{1}
     )
@@ -298,12 +356,14 @@ public:
         return m_counter.decrement(_amount);
     }
 
-    // -----------------------------------------------------------------
-    // accessors (read-locked)
-    // -----------------------------------------------------------------
+    // 1.1.4
+    // Accessors
 
-    // value
-    //   returns the current counter value.
+    /**
+     * @brief Gives the value, under the read lock.
+     *
+     * @return the value.
+     */
     value_type value() const
     {
         read_guard guard(m_mutex);
@@ -311,8 +371,11 @@ public:
         return m_counter.value();
     }
 
-    // initial
-    //   returns the initial value the counter was constructed with.
+    /**
+     * @brief Gives the initial value, which reset returns to.
+     *
+     * @return the initial value.
+     */
     value_type initial() const
     {
         read_guard guard(m_mutex);
@@ -320,8 +383,11 @@ public:
         return m_counter.initial();
     }
 
-    // min
-    //   returns the lower bound.
+    /**
+     * @brief Gives the lower bound.
+     *
+     * @return the lower bound.
+     */
     value_type min() const
     {
         read_guard guard(m_mutex);
@@ -329,8 +395,11 @@ public:
         return m_counter.min();
     }
 
-    // max
-    //   returns the upper bound.
+    /**
+     * @brief Gives the upper bound.
+     *
+     * @return the upper bound.
+     */
     value_type max() const
     {
         read_guard guard(m_mutex);
@@ -338,8 +407,11 @@ public:
         return m_counter.max();
     }
 
-    // at_min
-    //   returns true if the counter is at its lower bound.
+    /**
+     * @brief Says whether the value sits on its lower bound.
+     *
+     * @return `true` when it does, or lies below it.
+     */
     bool at_min() const
     {
         read_guard guard(m_mutex);
@@ -347,8 +419,11 @@ public:
         return m_counter.at_min();
     }
 
-    // at_max
-    //   returns true if the counter is at its upper bound.
+    /**
+     * @brief Says whether the value sits on its upper bound.
+     *
+     * @return `true` when it does, or lies above it.
+     */
     bool at_max() const
     {
         read_guard guard(m_mutex);
@@ -356,17 +431,21 @@ public:
         return m_counter.at_max();
     }
 
-    // -----------------------------------------------------------------
-    // children (owning)
-    // -----------------------------------------------------------------
+    // 1.1.5
+    // Owned children
 
-    // add_child
-    //   constructs and appends an owned child counter. returns a
-    // reference to the newly added child.
-    //
-    // WARNING: the returned reference is invalidated if the
-    // children vector reallocates on a subsequent add_child call.
-    // The child has its own mutex for independent operation.
+    /**
+     * @brief Makes an owned child counter, with a mutex of its own, and adds
+     *        it to this one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @param[in] _initial  the child's initial value.
+     * @param[in] _min      the child's lower bound.
+     * @param[in] _max      the child's upper bound.
+     * @return the new child.
+     */
     self_type& add_child(
         value_type _initial = value_type{0},
         value_type _min     = std::numeric_limits<value_type>::lowest(),
@@ -382,10 +461,15 @@ public:
         return m_children.back();
     }
 
-    // child
-    //   returns a reference to the owned child at `_index`.
-    // the child has its own mutex; callers may operate on it
-    // without holding the parent lock.
+    /**
+     * @brief Gives an owned child.
+     *
+     * @note The child has its own mutex; a caller may use it without holding
+     *       this counter's lock.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     self_type& child(
         size_type _index
     )
@@ -395,8 +479,12 @@ public:
         return m_children[_index];
     }
 
-    // child (const)
-    //   returns a const reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child, read-only.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     const self_type& child(
         size_type _index
     ) const
@@ -406,8 +494,11 @@ public:
         return m_children[_index];
     }
 
-    // child_count
-    //   returns the number of owned children.
+    /**
+     * @brief Gives the number of owned children.
+     *
+     * @return the number.
+     */
     size_type child_count() const
     {
         read_guard guard(m_mutex);
@@ -415,14 +506,15 @@ public:
         return m_children.size();
     }
 
-    // -----------------------------------------------------------------
-    // children (non-owning / observed)
-    // -----------------------------------------------------------------
+    // 1.1.6
+    // Observed counters
 
-    // observe
-    //   registers a non-owning reference to an external counter.
-    // the caller is responsible for ensuring the observed counter
-    // outlives this counter.
+    /**
+     * @brief Adds a counter this one observes but does not own.
+     *
+     * @param[in] _target  the counter observed.
+     * @pre `_target` outlives this counter; the caller sees to it.
+     */
     void observe(
         self_type& _target
     )
@@ -434,9 +526,12 @@ public:
         return;
     }
 
-    // observed
-    //   returns a pointer to the observed counter at `_index`,
-    // or nullptr if out of range.
+    /**
+     * @brief Gives an observed counter.
+     *
+     * @param[in] _index  its index.
+     * @return the counter, or `nullptr` when `_index` is out of range.
+     */
     self_type* observed(
         size_type _index
     ) const
@@ -451,8 +546,11 @@ public:
         return m_observed[_index];
     }
 
-    // observed_count
-    //   returns the number of observed (non-owning) children.
+    /**
+     * @brief Gives the number of observed counters.
+     *
+     * @return the number.
+     */
     size_type observed_count() const
     {
         read_guard guard(m_mutex);
@@ -460,13 +558,15 @@ public:
         return m_observed.size();
     }
 
-    // -----------------------------------------------------------------
-    // mutex access
-    // -----------------------------------------------------------------
+    // 1.1.7
+    // The mutex
 
-    // mutex
-    //   returns a reference to the underlying mutex for external
-    // synchronization or use with portable_condvar.
+    /**
+     * @brief Gives the mutex, for synchronization outside the counter or a
+     *        portable_condvar.
+     *
+     * @return the mutex.
+     */
     mutex_type& mutex() const noexcept
     {
         return m_mutex;
@@ -482,6 +582,6 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_UTIL_COUNTER_MUTEX_COUNTER_HPP

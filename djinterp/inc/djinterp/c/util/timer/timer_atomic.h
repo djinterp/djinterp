@@ -14,9 +14,8 @@
 * the reading when the interval opened, modulo the word's half range, so that
 * the time now is v plus the reading now.
 *
-* WHAT THE FOLDING COSTS
-* ----------------------
-*   - the time holds half the width's range: a us32 timer to 2^31 - 1
+*   What the folding costs. - the time holds half the width's range: a us32
+* timer to 2^31 - 1
 *     microseconds, about 35.8 minutes (D_TIMER_ATOMIC_US32_MAX), and an ns64
 *     timer to 2^63 - 1 nanoseconds, about 292 years (D_TIMER_ATOMIC_NS64_MAX);
 *     and an interval is measured modulo that range, as a us32 plain timer
@@ -64,7 +63,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -72,7 +71,7 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  D_TIMER_ATOMIC_TYPES
+    1.  The types an atomic timer keeps time in
     2.  The most an atomic timer holds
     3.  The atomic timers
     4.  The limited atomic timers
@@ -103,11 +102,11 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-// 1.1
-// D_TIMER_ATOMIC_TYPES
-//   X-macro: D_TIMER_TYPES's rows for which this build has an atomic, as
-// (suffix, tick type, the counter type of its time, arithmetic class, default
-// clock, the most it holds).
+// 1.1    The types an atomic timer keeps time in
+//------------------------------------------------------------------------------
+// D_INTERNAL_TIMER_ATOMIC_TYPES_64
+//   X-macro: the 64-bit rows, where long long exists; empty where it does
+// not.
 #if D_ENV_HAS_LONG_LONG
     #define D_INTERNAL_TIMER_ATOMIC_TYPES_64(X)                               \
         X(ns64, uint64_t, D_COUNTER_U64, 64, d_clock_ns,                      \
@@ -116,6 +115,10 @@ D_EXTERN_C_BEGIN
     #define D_INTERNAL_TIMER_ATOMIC_TYPES_64(X)
 #endif
 
+// D_TIMER_ATOMIC_TYPES
+//   X-macro: D_TIMER_TYPES's rows for which this build has an atomic, as
+// (suffix, tick type, the counter type of its time, arithmetic class, default
+// clock, the most it holds).
 #define D_TIMER_ATOMIC_TYPES(X)                                               \
     X(us32, uint32_t, D_COUNTER_U32, 32, d_clock_us,                          \
       D_TIMER_ATOMIC_US32_MAX)                                                \
@@ -133,6 +136,8 @@ D_EXTERN_C_BEGIN
 
 // 1.3    The atomic timers
 //------------------------------------------------------------------------------
+// dj_timer_atomic_us32
+//   struct: an atomic timer of microseconds in 32 bits.
 struct dj_timer_atomic_us32
 {
     dj_atomic_uint32 state;  // 2 * v + running; see the file's banner
@@ -140,6 +145,8 @@ struct dj_timer_atomic_us32
 
 #if D_ENV_HAS_LONG_LONG
 
+// dj_timer_atomic_ns64
+//   struct: an atomic timer of nanoseconds in 64 bits.
 struct dj_timer_atomic_ns64
 {
     dj_atomic_uint64 state;  // 2 * v + running; see the file's banner
@@ -149,9 +156,12 @@ struct dj_timer_atomic_ns64
 
 // 1.4    The limited atomic timers
 //------------------------------------------------------------------------------
-//   As timer.h's: every other function works on `base`, and `limit_gap` is how
+//   as timer.h's: every other function works on `base`, and `limit_gap` is how
 // far the limit sits below the most the timer holds. It is set by init and
 // never changes.
+
+// dj_timer_atomic_us32_limited
+//   struct: a limited atomic timer of microseconds in 32 bits.
 struct dj_timer_atomic_us32_limited
 {
     struct dj_timer_atomic_us32 base;
@@ -160,6 +170,8 @@ struct dj_timer_atomic_us32_limited
 
 #if D_ENV_HAS_LONG_LONG
 
+// dj_timer_atomic_ns64_limited
+//   struct: a limited atomic timer of nanoseconds in 64 bits.
 struct dj_timer_atomic_ns64_limited
 {
     struct dj_timer_atomic_ns64 base;
@@ -179,7 +191,7 @@ extern const struct dj_timer_ops d_timer_atomic_ops;
 //==============================================================================
 // 2.  THE TYPED FUNCTIONS (timer_atomic.c)
 //==============================================================================
-//   Declared from D_TIMER_ATOMIC_TYPES, for each timer <t>. timer.h's
+//   declared from D_TIMER_ATOMIC_TYPES, for each timer <t>. timer.h's
 // contracts, function for function, within what the banner says the folding
 // costs: NULL is accepted everywhere, an operation on NULL does nothing and
 // fails, and a query answers 0. init is not thread-safe; every other function
@@ -199,49 +211,115 @@ extern const struct dj_timer_ops d_timer_atomic_ops;
 //   _merge_timer_at(timer, source, now)           a plain timer's time
 //   d_timer_atomic_<t>_compare_at(a, b, now)      compare, at one reading
 //   d_timer_atomic_<t>_ref(timer)                 any-timer reference
+
+// D_INTERNAL_TIMER_ATOMIC_DECLARE
+//   macro: declares the plain functions above for one row of
+// D_TIMER_ATOMIC_TYPES.
 #define D_INTERNAL_TIMER_ATOMIC_DECLARE(SFX, U, TYPE, CLASS, CLOCK, MOST)     \
                                                                               \
-void d_timer_atomic_##SFX##_init(struct dj_timer_atomic_##SFX* _timer);       \
-bool d_timer_atomic_##SFX##_start_at(struct dj_timer_atomic_##SFX* _timer,    \
-                                     U _now);                                 \
-bool d_timer_atomic_##SFX##_start(struct dj_timer_atomic_##SFX* _timer);      \
-bool d_timer_atomic_##SFX##_stop_at(struct dj_timer_atomic_##SFX* _timer,     \
-                                    U _now);                                  \
-bool d_timer_atomic_##SFX##_stop(struct dj_timer_atomic_##SFX* _timer);       \
-U    d_timer_atomic_##SFX##_elapsed_at(                                       \
-         const struct dj_timer_atomic_##SFX* _timer, U _now);                 \
-U    d_timer_atomic_##SFX##_elapsed(                                          \
-         const struct dj_timer_atomic_##SFX* _timer);                         \
-bool d_timer_atomic_##SFX##_running(                                          \
-         const struct dj_timer_atomic_##SFX* _timer);                         \
-bool d_timer_atomic_##SFX##_add(struct dj_timer_atomic_##SFX* _timer,         \
-                                U _amount);                                   \
-bool d_timer_atomic_##SFX##_sub(struct dj_timer_atomic_##SFX* _timer,         \
-                                U _amount);                                   \
-bool d_timer_atomic_##SFX##_merge(                                            \
-         struct dj_timer_atomic_##SFX*       _destination,                    \
-         const struct dj_timer_atomic_##SFX* _source);                        \
-bool d_timer_atomic_##SFX##_merge_timer(                                      \
-         struct dj_timer_atomic_##SFX* _destination,                          \
-         const struct dj_timer_##SFX*  _source);                              \
-bool d_timer_atomic_##SFX##_merge_at(                                         \
-         struct dj_timer_atomic_##SFX*       _destination,                    \
-         const struct dj_timer_atomic_##SFX* _source,                         \
-         U                                   _now);                           \
-bool d_timer_atomic_##SFX##_merge_timer_at(                                   \
-         struct dj_timer_atomic_##SFX* _destination,                          \
-         const struct dj_timer_##SFX*  _source,                               \
-         U                             _now);                                 \
-int  d_timer_atomic_##SFX##_compare_at(                                       \
-         const struct dj_timer_atomic_##SFX* _a,                              \
-         const struct dj_timer_atomic_##SFX* _b,                              \
-         U                                   _now);                           \
-void d_timer_atomic_##SFX##_reset(struct dj_timer_atomic_##SFX* _timer);      \
-int  d_timer_atomic_##SFX##_compare(                                          \
-         const struct dj_timer_atomic_##SFX* _a,                              \
-         const struct dj_timer_atomic_##SFX* _b);                             \
-struct dj_timer_ref d_timer_atomic_##SFX##_ref(                               \
-         struct dj_timer_atomic_##SFX* _timer);
+    void                                                                      \
+    d_timer_atomic_##SFX##_init(                                              \
+        struct dj_timer_atomic_##SFX* _timer                                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_start_at(                                          \
+        struct dj_timer_atomic_##SFX* _timer,                                 \
+        U                             _now                                    \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_start(                                             \
+        struct dj_timer_atomic_##SFX* _timer                                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_stop_at(                                           \
+        struct dj_timer_atomic_##SFX* _timer,                                 \
+        U                             _now                                    \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_stop(                                              \
+        struct dj_timer_atomic_##SFX* _timer                                  \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_atomic_##SFX##_elapsed_at(                                        \
+        const struct dj_timer_atomic_##SFX* _timer,                           \
+        U                                   _now                              \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_atomic_##SFX##_elapsed(                                           \
+        const struct dj_timer_atomic_##SFX* _timer                            \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_running(                                           \
+        const struct dj_timer_atomic_##SFX* _timer                            \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_add(                                               \
+        struct dj_timer_atomic_##SFX* _timer,                                 \
+        U                             _amount                                 \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_sub(                                               \
+        struct dj_timer_atomic_##SFX* _timer,                                 \
+        U                             _amount                                 \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_merge(                                             \
+        struct dj_timer_atomic_##SFX*       _destination,                     \
+        const struct dj_timer_atomic_##SFX* _source                           \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_merge_timer(                                       \
+        struct dj_timer_atomic_##SFX* _destination,                           \
+        const struct dj_timer_##SFX*  _source                                 \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_merge_at(                                          \
+        struct dj_timer_atomic_##SFX*       _destination,                     \
+        const struct dj_timer_atomic_##SFX* _source,                          \
+        U                                   _now                              \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_merge_timer_at(                                    \
+        struct dj_timer_atomic_##SFX* _destination,                           \
+        const struct dj_timer_##SFX*  _source,                                \
+        U                             _now                                    \
+    );                                                                        \
+                                                                              \
+    int                                                                       \
+    d_timer_atomic_##SFX##_compare_at(                                        \
+        const struct dj_timer_atomic_##SFX* _a,                               \
+        const struct dj_timer_atomic_##SFX* _b,                               \
+        U                                   _now                              \
+    );                                                                        \
+                                                                              \
+    void                                                                      \
+    d_timer_atomic_##SFX##_reset(                                             \
+        struct dj_timer_atomic_##SFX* _timer                                  \
+    );                                                                        \
+                                                                              \
+    int                                                                       \
+    d_timer_atomic_##SFX##_compare(                                           \
+        const struct dj_timer_atomic_##SFX* _a,                               \
+        const struct dj_timer_atomic_##SFX* _b                                \
+    );                                                                        \
+                                                                              \
+    struct dj_timer_ref                                                       \
+    d_timer_atomic_##SFX##_ref(                                               \
+        struct dj_timer_atomic_##SFX* _timer                                  \
+    );
 
 // 2.2    Limited
 //------------------------------------------------------------------------------
@@ -253,23 +331,50 @@ struct dj_timer_ref d_timer_atomic_##SFX##_ref(                               \
 //   _remaining_at                    as timer.h's
 //   d_timer_atomic_<t>_limited_ref(timer)
 //                                    any-timer reference, to the base
+
+// D_INTERNAL_TIMER_ATOMIC_DECLARE_LIMITED
+//   macro: declares the limited functions above for one row of
+// D_TIMER_ATOMIC_TYPES.
 #define D_INTERNAL_TIMER_ATOMIC_DECLARE_LIMITED(SFX, U, TYPE, CLASS, CLOCK,   \
                                                 MOST)                         \
                                                                               \
-void d_timer_atomic_##SFX##_limited_init(                                     \
-         struct dj_timer_atomic_##SFX##_limited* _timer, U _limit);           \
-U    d_timer_atomic_##SFX##_limited_limit(                                    \
-         const struct dj_timer_atomic_##SFX##_limited* _timer);               \
-bool d_timer_atomic_##SFX##_limited_expired_at(                               \
-         const struct dj_timer_atomic_##SFX##_limited* _timer, U _now);       \
-bool d_timer_atomic_##SFX##_limited_expired(                                  \
-         const struct dj_timer_atomic_##SFX##_limited* _timer);               \
-U    d_timer_atomic_##SFX##_limited_remaining_at(                             \
-         const struct dj_timer_atomic_##SFX##_limited* _timer, U _now);       \
-U    d_timer_atomic_##SFX##_limited_remaining(                                \
-         const struct dj_timer_atomic_##SFX##_limited* _timer);               \
-struct dj_timer_ref d_timer_atomic_##SFX##_limited_ref(                       \
-         struct dj_timer_atomic_##SFX##_limited* _timer);
+    void                                                                      \
+    d_timer_atomic_##SFX##_limited_init(                                      \
+        struct dj_timer_atomic_##SFX##_limited* _timer,                       \
+        U                                       _limit                        \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_atomic_##SFX##_limited_limit(                                     \
+        const struct dj_timer_atomic_##SFX##_limited* _timer                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_limited_expired_at(                                \
+        const struct dj_timer_atomic_##SFX##_limited* _timer,                 \
+        U                                             _now                    \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_atomic_##SFX##_limited_expired(                                   \
+        const struct dj_timer_atomic_##SFX##_limited* _timer                  \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_atomic_##SFX##_limited_remaining_at(                              \
+        const struct dj_timer_atomic_##SFX##_limited* _timer,                 \
+        U                                             _now                    \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_atomic_##SFX##_limited_remaining(                                 \
+        const struct dj_timer_atomic_##SFX##_limited* _timer                  \
+    );                                                                        \
+                                                                              \
+    struct dj_timer_ref                                                       \
+    d_timer_atomic_##SFX##_limited_ref(                                       \
+        struct dj_timer_atomic_##SFX##_limited* _timer                        \
+    );
 
 D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE)
 D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE_LIMITED)

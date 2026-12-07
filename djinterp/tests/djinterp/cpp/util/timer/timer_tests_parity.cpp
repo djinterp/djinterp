@@ -3,7 +3,7 @@
 *
 * The timer suite's parity tests. The C++ timer is the C timer's counterpart,
 * not a face over it (the owner's ruling of 2026-11-12), so the two are kept one
-* behaviour by test: a timer<Clock, nanoseconds> and C's nanosecond timer
+* behaviour by test: a DTimer<Clock, nanoseconds> and C's nanosecond timer
 * (c/util/timer/timer.h), given the same readings of a hand-driven clock - the
 * C++ timer through its Clock, the C timer through its _at forms - and the
 * same operations, must agree after every one on the elapsed time, whether
@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -72,7 +72,7 @@ struct parity_clock
 
 // DParityTimer
 //   type: the C++ timer under comparison.
-using DParityTimer = timer<parity_clock, DNsec>;
+using DParityTimer = DTimer<parity_clock, DNsec>;
 
 // parity_now
 //   function: the clock's reading, as the C timer's _at forms take it.

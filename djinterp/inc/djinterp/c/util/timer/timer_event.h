@@ -11,17 +11,13 @@
 * state) step. Timing a span between two events is two bindings on one
 * timer, start and stop, each bound to its own event, as shown below.
 *
-* ONE BINDING FOR EVERY TIMER
-* ---------------------------
-*   The binding acts through the reference's table, so it works the same on a
-* plain, an atomic or a guarded timer, and on any other kind that provides a
-* struct dj_timer_ops. Nothing here includes a timer kind, and no timer
-* includes this file.
+*   One binding for every timer. The binding acts through the reference's table,
+* so it works the same on a plain, an atomic or a guarded timer, and on any
+* other kind that provides a struct dj_timer_ops. Nothing here includes a timer
+* kind, and no timer includes this file.
 *
-* THE CALLER OWNS THE BINDING
-* ---------------------------
-*   The step keeps a pointer to it, so a binding must outlive every place its
-* step is bound, or be unbound first.
+*   The caller owns the binding. The step keeps a pointer to it, so a binding
+* must outlive every place its step is bound, or be unbound first.
 *
 * HOW TO USE
 * ----------
@@ -67,7 +63,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*

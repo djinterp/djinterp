@@ -1,31 +1,24 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                    test_counter_event.hpp
 *
-* The event tie-in for DTest's counters on the C++ face: handlers that record
-* an occurrence into a tally key, or move a test counter by its step, each time
-* they are called. It couples an event handler to test_counter.hpp and does
-* nothing else: the caller binds the handlers wherever handlers are bound, so
-* this file includes no event header. Neither test_counter.hpp nor DTest's
-* runners include it.
-*   The tally key and the event are separate choices; a suite that likes may
-* use the event's tag as the key.
-*   C's counterpart is modules/test/c/test_counter_event.h.
+* The event tie-in for DTest's counters, on the C++ face.
+*   Its handlers record an occurrence into a tally key, or move a test counter
+* by its step, each time they are called. It couples an event handler to
+* test_counter.hpp and does nothing else: the caller binds the handlers
+* wherever handlers are bound, so this file includes no event header. Neither
+* test_counter.hpp nor DTest's runners include it. The tally key and the event
+* are separate choices; a suite that likes may use the event's tag as the key.
+* C's counterpart is modules/test/c/test_counter_event.h.
 *
-* ONE TEST COUNTER
-* ----------------
-*   A test counter is a counter, so its handler is
-* cpp/util/counter/counter_event.hpp's counter_handler, made by
+*   One test counter. A test counter is a counter, so its handler is
+* cpp/util/counter/counter_event.hpp's DCounterHandler, made by
 * make_test_counter_handler with the counter's step.
 *
-* THE CALLER OWNS THE TALLY AND THE COUNTER
-* -----------------------------------------
-*   A handler keeps a pointer to what it moves, so that must outlive every
-* handler bound to move it, or they are unbound first.
+*   The caller owns the tally and the counter. A handler keeps a pointer to what
+* it moves, so that must outlive every handler bound to move it, or they are
+* unbound first.
 *
-* PORTABILITY
-* -----------
-*   Requires C++17 or later, as test_counter.hpp does; below that this file
-* is empty.
+*   C++17 or later, as test_counter.hpp is; below it this file is empty.
 *
 * HOW TO USE
 * ----------
@@ -34,7 +27,7 @@
 *     D_EVENT(on_retry, "app.retry", int);
 *     struct retried;
 *     DEventDispatcher d;
-*     test_tally<>     tally;
+*     DTestTally<>     tally;
 *
 *     d.bind<on_retry>(make_tally_handler<retried>(tally));
 *     d.fire<on_retry>(3);                // tally.count<retried>() == 1
@@ -52,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_counter_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -60,7 +53,7 @@ TABLE OF CONTENTS
 =================
 1.  A TALLY KEY
     -----------
-    1.  tally_handler
+    1.  DTallyHandler
     2.  make_tally_handler
 2.  A TEST COUNTER
     --------------
@@ -70,14 +63,14 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TEST_COUNTER_EVENT_HPP
 #define DJINTERP_TEST_COUNTER_EVENT_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, as test_counter.hpp is.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++17 this file is empty, as test_counter.hpp is
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // djinterp
-#include "../../../cpp/djinterp.hpp"             // framework root
-#include "../../../cpp/util/counter/counter_event.hpp" // counter_handler
-#include "./test_counter.hpp"                    // test_tally, test_counter
+#include "../../../cpp/djinterp.hpp"                    // framework root
+#include "../../../cpp/util/counter/counter_event.hpp"  // DCounterHandler
+#include "./test_counter.hpp"                           // DTestTally
 
 
 NS_DJINTERP
@@ -89,18 +82,17 @@ NS_TEST
 //==============================================================================
 
 
-// 1.1    tally_handler
+// 1.1    DTallyHandler
 //------------------------------------------------------------------------------
-// tally_handler
+// DTallyHandler
 //   class: an event handler that records one occurrence of `Key` in a tally
 // per call. It ignores the occurrence's payload and returns no verdict, so it
-// never stops an event reaching the handlers bound after it.
+// never stops an event reaching the handlers bound after it. For example:
 //
-// Example:
-//   d.bind<DOnTestFailed>(tally_handler<failed, test_tally<>>(tally));
+//     d.bind<DOnTestFailed>(DTallyHandler<failed, DTestTally<>>(tally));
 template<typename Key,
          typename Tally>
-class tally_handler
+class DTallyHandler
 {
 public:
     using key_type   = Key;
@@ -111,12 +103,12 @@ public:
      *
      * @param[in,out] _tally  the tally; must outlive the handler.
      */
-    explicit tally_handler(
+    explicit
+    DTallyHandler(
         Tally& _tally
     ) noexcept
         : m_tally(&_tally)
-    {
-    }
+    {}
 
     /**
      * @brief Records one occurrence of `Key`.
@@ -134,7 +126,7 @@ public:
     }
 
     /**
-     * @brief Returns the tally the handler records into.
+     * @brief Gives the tally the handler records into.
      *
      * @return the tally.
      */
@@ -147,25 +139,26 @@ private:
     Tally* m_tally;  // the caller's
 };
 
-
 // 1.2    make_tally_handler
 //------------------------------------------------------------------------------
+
 /**
  * @brief Makes the handler that records one occurrence of `Key` in `_tally`
  *        per call, to bind to an event.
  *
  * @tparam Key    the key type.
- * @tparam Tally  the tally's type, a test_tally; deduced.
+ * @tparam Tally  the tally's type, a DTestTally; deduced.
  * @param[in,out] _tally  the tally; must outlive the handler.
  * @return the handler.
  */
 template<typename Key,
          typename Tally>
-tally_handler<Key, Tally> make_tally_handler(
+DTallyHandler<Key, Tally>
+make_tally_handler(
     Tally& _tally
 ) noexcept
 {
-    return tally_handler<Key, Tally>(_tally);
+    return DTallyHandler<Key, Tally>(_tally);
 }
 
 
@@ -176,6 +169,7 @@ tally_handler<Key, Tally> make_tally_handler(
 
 // 2.1    make_test_counter_handler
 //------------------------------------------------------------------------------
+
 /**
  * @brief Makes counter_event.hpp's handler for a test counter: each call
  *        applies `_op`, by the counter's step.
@@ -189,12 +183,13 @@ tally_handler<Key, Tally> make_tally_handler(
  * @return the handler.
  */
 template<typename ValueType>
-counter_handler<test_counter<ValueType>> make_test_counter_handler(
-    test_counter<ValueType>& _counter,
+DCounterHandler<DTestCounter<ValueType>>
+make_test_counter_handler(
+    DTestCounter<ValueType>& _counter,
     DCounterEventOp          _op = DCounterEventOp::increment
 ) noexcept
 {
-    return counter_handler<test_counter<ValueType>>(_counter,
+    return DCounterHandler<DTestCounter<ValueType>>(_counter,
                                                     _op,
                                                     _counter.step());
 }
@@ -203,7 +198,6 @@ counter_handler<test_counter<ValueType>> make_test_counter_handler(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_COUNTER_EVENT_HPP

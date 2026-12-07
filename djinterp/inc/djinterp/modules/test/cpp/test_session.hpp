@@ -43,7 +43,7 @@
 *
 * COUNTERS
 * --------
-*   The session keeps a test_tally keyed by the status event tags,
+*   The session keeps a DTestTally keyed by the status event tags,
 * used only as types (DOnTestPassed, DOnTestFailed,
 * DOnTestSkipped, DOnTestError, and the session's own
 * pending_key). When run(test_handler&) returns, every counter
@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_session.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.12
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -171,8 +171,8 @@ public:
     using element_type    = Element;
     using underlying_type = Underlying;
     using tree_type       = test_tree<Element, Underlying>;
-    using counter_type    = test_counter<re_std::int64_t>;
-    using tally_type      = test_tally<re_std::int64_t>;
+    using counter_type    = DTestCounter<re_std::int64_t>;
+    using tally_type      = DTestTally<re_std::int64_t>;
     using timer_type      = DTestTimer<>;
     using size_type       = std::size_t;
 

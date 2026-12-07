@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -9669,49 +9669,84 @@ d_test_suite_take_stop(void)
         }
 
         _out->show            = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "show",
+                                    _env,
+                                    _scope,
+                                    "show",
                                     (int64_t)_out->show);
         _out->table           = d_internal_test_suite_env_bool(
-                                    _env, _scope, "table", _out->table);
+                                    _env,
+                                    _scope,
+                                    "table",
+                                    _out->table);
         _out->color           = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "color",
+                                    _env,
+                                    _scope,
+                                    "color",
                                     (int64_t)_out->color);
         _out->timing          = d_internal_test_suite_env_bool(
-                                    _env, _scope, "timing", _out->timing);
+                                    _env,
+                                    _scope,
+                                    "timing",
+                                    _out->timing);
         _out->time_unit       = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "time_unit",
+                                    _env,
+                                    _scope,
+                                    "time_unit",
                                     (int64_t)_out->time_unit);
         _out->stop_on_failure = d_internal_test_suite_env_bool(
-                                    _env, _scope, "stop_on_failure",
+                                    _env,
+                                    _scope,
+                                    "stop_on_failure",
                                     _out->stop_on_failure);
         _out->max_failures    = (size_t)d_internal_test_suite_env_int(
-                                    _env, _scope, "max_failures",
+                                    _env,
+                                    _scope,
+                                    "max_failures",
                                     (int64_t)_out->max_failures);
         _out->repeat          = (size_t)d_internal_test_suite_env_int(
-                                    _env, _scope, "repeat",
+                                    _env,
+                                    _scope,
+                                    "repeat",
                                     (int64_t)_out->repeat);
         _out->repeat_until    = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "repeat_until",
+                                    _env,
+                                    _scope,
+                                    "repeat_until",
                                     (int64_t)_out->repeat_until);
         _out->update          = d_internal_test_suite_env_bool(
-                                    _env, _scope, "update", _out->update);
+                                    _env,
+                                    _scope,
+                                    "update",
+                                    _out->update);
         _out->timeout_ms      = (unsigned long)d_internal_test_suite_env_int(
-                                    _env, _scope, "timeout_ms",
+                                    _env,
+                                    _scope,
+                                    "timeout_ms",
                                     (int64_t)_out->timeout_ms);
         _out->timeout_mode    = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "timeout_mode",
+                                    _env,
+                                    _scope,
+                                    "timeout_mode",
                                     (int64_t)_out->timeout_mode);
         _out->listeners       = d_internal_test_suite_env_bool(
-                                    _env, _scope, "listeners",
+                                    _env,
+                                    _scope,
+                                    "listeners",
                                     _out->listeners);
         _out->hook_failure    = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "hook_failure",
+                                    _env,
+                                    _scope,
+                                    "hook_failure",
                                     (int64_t)_out->hook_failure);
         _out->paused_tests    = (int)d_internal_test_suite_env_int(
-                                    _env, _scope, "paused_tests",
+                                    _env,
+                                    _scope,
+                                    "paused_tests",
                                     (int64_t)_out->paused_tests);
         _out->array_diffs     = (size_t)d_internal_test_suite_env_int(
-                                    _env, _scope, "array_diffs",
+                                    _env,
+                                    _scope,
+                                    "array_diffs",
                                     (int64_t)_out->array_diffs);
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,

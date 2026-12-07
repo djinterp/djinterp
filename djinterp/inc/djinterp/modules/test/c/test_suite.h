@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -1942,7 +1942,10 @@ d_test_suite_check_array_at(
 #define D_TEST_REQUIRE_ARRAY_EQ(_a, _b, _count)                               \
     do                                                                        \
     {                                                                         \
-        if (!D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count))                     \
+        if (!D_TEST_CHECK_ARRAY_EQ(NULL,                                      \
+                                   _a,                                        \
+                                   _b,                                        \
+                                   _count))                                   \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
@@ -1955,7 +1958,11 @@ d_test_suite_check_array_at(
 #define D_TEST_REQUIRE_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                     \
     do                                                                        \
     {                                                                         \
-        if (!D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp))           \
+        if (!D_TEST_CHECK_ARRAY_EQ_CMP(NULL,                                  \
+                                       _a,                                    \
+                                       _b,                                    \
+                                       _count,                                \
+                                       _cmp))                                 \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
@@ -1966,14 +1973,21 @@ d_test_suite_check_array_at(
 //   macro: D_TEST_REQUIRE_ARRAY_EQ that goes on after a failure, as
 // D_TEST_EXPECT does. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ(_a, _b, _count)                                \
-    D_TEST_CHECK_ARRAY_EQ(NULL, _a, _b, _count)
+    D_TEST_CHECK_ARRAY_EQ(NULL,                                               \
+                          _a,                                                 \
+                          _b,                                                 \
+                          _count)
 
 // 4.2.10
 // D_TEST_EXPECT_ARRAY_EQ_CMP
 //   macro: D_TEST_EXPECT_ARRAY_EQ by a comparator, as
 // D_TEST_CHECK_ARRAY_EQ_CMP compares. Its value is the check's result.
 #define D_TEST_EXPECT_ARRAY_EQ_CMP(_a, _b, _count, _cmp)                      \
-    D_TEST_CHECK_ARRAY_EQ_CMP(NULL, _a, _b, _count, _cmp)
+    D_TEST_CHECK_ARRAY_EQ_CMP(NULL,                                           \
+                              _a,                                             \
+                              _b,                                             \
+                              _count,                                         \
+                              _cmp)
 
 // 4.3    Spec rows
 //------------------------------------------------------------------------------

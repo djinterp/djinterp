@@ -1,47 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                     atomic_counter.hpp
 *
-* Lock-free atomic counter with bounded increment/decrement.
-*   Uses std::atomic with CAS loops to enforce [min, max] bounds without
-* any mutex.  Suitable for high-contention counters where lock-free
-* progress is required (e.g. reference counts, connection limits,
-* concurrent work-item tracking).
+* A lock-free bounded counter.
+*   DAtomicCounter keeps DCounter's bounds without a mutex: every operation is
+* a compare-and-swap loop over a std::atomic. It suits counters many threads
+* move at once, where lock-free progress matters: reference counts,
+* connection limits, work items in flight.
 *
-*   Unlike mutex_counter, atomic_counter does not support children
-* (owning or observed).  Nesting requires coordination that cannot be
-* expressed lock-free.  If nesting is needed, use mutex_counter instead.
+*   It has no children. Nesting needs coordination that cannot be expressed
+* lock-free; mutex_counter.hpp's DMutexCounter nests, under its lock.
 *
-* DESIGN
-* ------
-*   All operations use compare_exchange_weak CAS loops with configurable
-* memory ordering.  The default ordering is acquire-release, which is
-* correct for most producer-consumer patterns.  Callers may override
-* for relaxed counting or sequentially-consistent fences.
+*   Each operation takes its memory orders. The default is acquire-release,
+* right for most producer-consumer patterns; a caller may pass relaxed orders
+* for plain counting, or sequentially consistent ones for a fence.
 *
-* Relationship to atomic_size:
-*   atomic_size (in container::threadsafe) is an unbounded semantic
-* wrapper around std::atomic<size_t>.  atomic_counter adds bounded
-* clamping, an initial-value reset, and supports signed types.
+*   Beside atomic_size. sync/atomic.hpp's atomic_size wraps a std::size_t with
+* no bounds; DAtomicCounter adds clamping at its bounds, a reset to its initial
+* value, and signed types. counter.hpp holds the unsynchronized DCounter.
 *
-* SEE ALSO
-* --------
-*   counter.hpp        - unsynchronized base
-*   mutex_counter.hpp  - lock-policy-based variant (supports children)
-*   atomic.hpp         - atomic_size, atomic_version (container module)
-*
-* PORTABILITY
-* -----------
-*   Requires C++11 or later.  C++20 adds wait/notify support.
+*   C++17 or later; from C++20, wait and notify too.
 *
 * HOW TO USE
 * ----------
-*     atomic_counter<long> hits;
+*     DAtomicCounter<long> hits;
 *
 *     hits.increment();                   // from any thread
 *     hits.value();
 *
-*   A thread that counts a lot may keep a counter<> of its own and merge it in
-* once.
+*   A thread that counts a lot may keep a DCounter<> of its own and merge it
+* in once.
 *
 * OPTIONS
 * -------
@@ -56,25 +43,39 @@
 * path:      /inc/djinterp/cpp/util/counter/atomic_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE ATOMIC COUNTER
+    ------------------
+    1.  DAtomicCounter
+         1.  Construction
+         2.  Operations
+         3.  Accessors
+         4.  Compare and swap
+         5.  Conversion
+         6.  Waiting
+         7.  Movement
+*/
 
 #ifndef DJINTERP_UTIL_COUNTER_ATOMIC_COUNTER_HPP
 #define DJINTERP_UTIL_COUNTER_ATOMIC_COUNTER_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++17 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <atomic>
-#include <limits>
-#include <type_traits>
+#include <atomic>       // std::atomic, std::memory_order
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_integral_v, std::is_signed_v
 // djinterp
-#include "../../djinterp.hpp"
-#include "./counter.hpp"  // counter, counter::distance
+#include "../../djinterp.hpp"  // framework root
+#include "./counter.hpp"       // DCounter, its distance and movement
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -82,56 +83,58 @@
 NS_DJINTERP
 
 
-// =========================================================================
-// atomic_counter
-//   class: a lock-free bounded counter using std::atomic with CAS loops.
-//
-//   Increment and decrement clamp at the configured [min, max] bounds
-// and return false when a limit prevents the full operation.  All
-// operations are wait-free when uncontended and lock-free under
-// contention (CAS retry).
-//
-//   Does NOT support children or nesting.  Use mutex_counter for
-// hierarchical counters.
-//
-//   Template parameter `ValueType` must be an integral type
-// (floating-point atomics lack the required CAS semantics on most
-// platforms).
-// =========================================================================
+//==============================================================================
+// 1.  THE ATOMIC COUNTER
+//==============================================================================
+
+
+// 1.1    DAtomicCounter
+//------------------------------------------------------------------------------
+// DAtomicCounter
+//   class: a lock-free bounded counter of an integer type. increment and
+// decrement clamp at [min, max] and return false when a bound stops the full
+// step. Every operation is wait-free when uncontended and lock-free under
+// contention, where a compare-and-swap retries. It has no children; use
+// DMutexCounter to nest. The value type is an integer: floating-point atomics
+// lack the compare-and-swap it needs on most platforms.
 template<typename ValueType = re_std::int64_t>
-class atomic_counter
+class DAtomicCounter
 {
     static_assert(std::is_integral_v<ValueType>,
                   "`ValueType` must be an integral type.");
 
 private:
-    using self_type = atomic_counter<ValueType>;
-    using base_type = counter<ValueType>;
+    using self_type = DAtomicCounter<ValueType>;
+    using base_type = DCounter<ValueType>;
 
 public:
     using value_type = ValueType;
 
-    // --- policy descriptors (for trait compatibility) ---
+    // is_threadsafe
+    //   constant: `true`, for the traits that ask.
     static constexpr bool is_threadsafe = true;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
-    // atomic_counter()
-    //   constructor: default-constructs at zero with no bounds.
-    atomic_counter() noexcept
+    /**
+     * @brief Makes a counter at zero with no bounds but its type's.
+     */
+    DAtomicCounter() noexcept
         : m_value(value_type{0}),
           m_initial(value_type{0}),
           m_min(std::numeric_limits<value_type>::lowest()),
           m_max(std::numeric_limits<value_type>::max())
-    {
-    }
+    {}
 
-    // atomic_counter(_initial, _min, _max)
-    //   constructor: constructs with an initial value and optional
-    // min/max bounds.
-    atomic_counter(
+    /**
+     * @brief Makes a counter at an initial value, within optional bounds.
+     *
+     * @param[in] _initial  the value it starts at, and resets to.
+     * @param[in] _min      the lower bound; the type's lowest by default.
+     * @param[in] _max      the upper bound; the type's max by default.
+     */
+    DAtomicCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
         value_type _max = std::numeric_limits<value_type>::max()
@@ -140,31 +143,41 @@ public:
           m_initial(_initial),
           m_min(_min),
           m_max(_max)
-    {
-    }
+    {}
 
-    // non-copyable (atomics are non-copyable)
-    atomic_counter(const atomic_counter&)            = delete;
-    atomic_counter& operator=(const atomic_counter&) = delete;
+    // not copyable: its atomic is not
+    DAtomicCounter(
+        const DAtomicCounter&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    // operations
-    // -----------------------------------------------------------------
+    DAtomicCounter& operator=(
+        const DAtomicCounter&
+    ) = delete;
 
-    // increment
-    //   atomically increments by `_amount`; a negative amount moves it
-    // down. returns false and clamps to the bound it would pass.
-    //
-    // uses a CAS loop: loads the current value, computes the desired
-    // value (clamped), and attempts to swap.  Retries on contention.
+    // 1.1.2
+    // Operations
+
+    /**
+     * @brief Moves the value up by an amount, at most to the upper bound, in
+     *        one atomic step.
+     *
+     * @param[in] _amount   how far; a negative amount moves it down.
+     * @param[in] _success  the memory order of a swap that succeeds.
+     * @param[in] _failure  the memory order of one that fails.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass.
+     *
+     * A compare-and-swap loop: it loads the value, works out the next one,
+     * clamped, and swaps it in, retrying from what it finds if another thread
+     * moved the value first.
+     */
     bool increment(
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        value_type current = m_value.load(
-                                 std::memory_order_relaxed);
+        value_type current = m_value.load(std::memory_order_relaxed);
 
         for (;;)
         {
@@ -181,14 +194,15 @@ public:
                 }
 
                 // clamp to max
-                if (m_value.compare_exchange_weak(
-                        current, m_max,
-                        _success, _failure))
+                if (m_value.compare_exchange_weak(current,
+                                                  m_max,
+                                                  _success,
+                                                  _failure))
                 {
                     return false;
                 }
 
-                // CAS failed - retry with updated current
+                // the swap failed: retry from the value it found
                 continue;
             }
 
@@ -208,9 +222,10 @@ public:
                     }
 
                     // clamp to min
-                    if (m_value.compare_exchange_weak(
-                            current, m_min,
-                            _success, _failure))
+                    if (m_value.compare_exchange_weak(current,
+                                                      m_min,
+                                                      _success,
+                                                      _failure))
                     {
                         return false;
                     }
@@ -219,29 +234,38 @@ public:
                 }
             }
 
-            // normal increment
-            if (m_value.compare_exchange_weak(
-                    current, current + _amount,
-                    _success, _failure))
+            // the whole step
+            if (m_value.compare_exchange_weak(current,
+                                              current + _amount,
+                                              _success,
+                                              _failure))
             {
                 return true;
             }
 
-            // CAS failed - current was reloaded, retry
+            // the swap failed: `current` was reloaded; retry
         }
     }
 
-    // decrement
-    //   atomically decrements by `_amount`; a negative amount moves it
-    // up. returns false and clamps to the bound it would pass.
+    /**
+     * @brief Moves the value down by an amount, at most to the lower bound,
+     *        in one atomic step.
+     *
+     * @param[in] _amount   how far; a negative amount moves it up.
+     * @param[in] _success  the memory order of a swap that succeeds.
+     * @param[in] _failure  the memory order of one that fails.
+     * @return `true` when the whole amount applied; `false` when the value
+     *         clamped on the bound it would pass.
+     *
+     * increment's loop, downward.
+     */
     bool decrement(
         value_type        _amount  = value_type{1},
         std::memory_order _success = std::memory_order_acq_rel,
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        value_type current = m_value.load(
-                                 std::memory_order_relaxed);
+        value_type current = m_value.load(std::memory_order_relaxed);
 
         for (;;)
         {
@@ -258,9 +282,10 @@ public:
                 }
 
                 // clamp to min
-                if (m_value.compare_exchange_weak(
-                        current, m_min,
-                        _success, _failure))
+                if (m_value.compare_exchange_weak(current,
+                                                  m_min,
+                                                  _success,
+                                                  _failure))
                 {
                     return false;
                 }
@@ -284,9 +309,10 @@ public:
                     }
 
                     // clamp to max
-                    if (m_value.compare_exchange_weak(
-                            current, m_max,
-                            _success, _failure))
+                    if (m_value.compare_exchange_weak(current,
+                                                      m_max,
+                                                      _success,
+                                                      _failure))
                     {
                         return false;
                     }
@@ -295,20 +321,27 @@ public:
                 }
             }
 
-            // normal decrement
-            if (m_value.compare_exchange_weak(
-                    current, current - _amount,
-                    _success, _failure))
+            // the whole step
+            if (m_value.compare_exchange_weak(current,
+                                              current - _amount,
+                                              _success,
+                                              _failure))
             {
                 return true;
             }
         }
     }
 
-    // fetch_increment
-    //   atomically increments and returns the value BEFORE the
-    // increment.  Returns the clamped-to value if the bound was hit.
-    // `_is_successful` is set to false if clamping occurred.
+    /**
+     * @brief increment, giving the value it found.
+     *
+     * @param[out] _is_successful  set to `false` when the value clamped, and
+     *                             to `true` when the whole amount applied.
+     * @param[in]  _amount         how far; a negative amount moves it down.
+     * @param[in]  _success        the memory order of a swap that succeeds.
+     * @param[in]  _failure        the memory order of one that fails.
+     * @return the value before the step.
+     */
     value_type fetch_increment(
         bool&             _is_successful,
         value_type        _amount  = value_type{1},
@@ -316,16 +349,17 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        value_type current = m_value.load(
-                                 std::memory_order_relaxed);
+        value_type current = m_value.load(std::memory_order_relaxed);
 
         for (;;)
         {
+            // would exceed upper bound
             if ( (m_max < current) ||
                  ( (value_type{0} < _amount) &&
                    (base_type::distance(current,
                                         m_max) < _amount) ) )
             {
+                // already at max - nothing to do
                 if (current >= m_max)
                 {
                     _is_successful = false;
@@ -333,9 +367,11 @@ public:
                     return current;
                 }
 
-                if (m_value.compare_exchange_weak(
-                        current, m_max,
-                        _success, _failure))
+                // clamp to max
+                if (m_value.compare_exchange_weak(current,
+                                                  m_max,
+                                                  _success,
+                                                  _failure))
                 {
                     _is_successful = false;
 
@@ -363,9 +399,10 @@ public:
                     }
 
                     // clamp to min
-                    if (m_value.compare_exchange_weak(
-                            current, m_min,
-                            _success, _failure))
+                    if (m_value.compare_exchange_weak(current,
+                                                      m_min,
+                                                      _success,
+                                                      _failure))
                     {
                         _is_successful = false;
 
@@ -376,9 +413,11 @@ public:
                 }
             }
 
-            if (m_value.compare_exchange_weak(
-                    current, current + _amount,
-                    _success, _failure))
+            // the whole step
+            if (m_value.compare_exchange_weak(current,
+                                              current + _amount,
+                                              _success,
+                                              _failure))
             {
                 _is_successful = true;
 
@@ -387,9 +426,16 @@ public:
         }
     }
 
-    // fetch_decrement
-    //   atomically decrements and returns the value BEFORE the
-    // decrement.  `_is_successful` is set to false if clamping occurred.
+    /**
+     * @brief decrement, giving the value it found.
+     *
+     * @param[out] _is_successful  set to `false` when the value clamped, and
+     *                             to `true` when the whole amount applied.
+     * @param[in]  _amount         how far; a negative amount moves it up.
+     * @param[in]  _success        the memory order of a swap that succeeds.
+     * @param[in]  _failure        the memory order of one that fails.
+     * @return the value before the step.
+     */
     value_type fetch_decrement(
         bool&             _is_successful,
         value_type        _amount  = value_type{1},
@@ -397,16 +443,17 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        value_type current = m_value.load(
-                                 std::memory_order_relaxed);
+        value_type current = m_value.load(std::memory_order_relaxed);
 
         for (;;)
         {
+            // would exceed lower bound
             if ( (current < m_min) ||
                  ( (value_type{0} < _amount) &&
                    (base_type::distance(m_min,
                                         current) < _amount) ) )
             {
+                // already at min - nothing to do
                 if (current <= m_min)
                 {
                     _is_successful = false;
@@ -414,9 +461,11 @@ public:
                     return current;
                 }
 
-                if (m_value.compare_exchange_weak(
-                        current, m_min,
-                        _success, _failure))
+                // clamp to min
+                if (m_value.compare_exchange_weak(current,
+                                                  m_min,
+                                                  _success,
+                                                  _failure))
                 {
                     _is_successful = false;
 
@@ -444,9 +493,10 @@ public:
                     }
 
                     // clamp to max
-                    if (m_value.compare_exchange_weak(
-                            current, m_max,
-                            _success, _failure))
+                    if (m_value.compare_exchange_weak(current,
+                                                      m_max,
+                                                      _success,
+                                                      _failure))
                     {
                         _is_successful = false;
 
@@ -457,9 +507,11 @@ public:
                 }
             }
 
-            if (m_value.compare_exchange_weak(
-                    current, current - _amount,
-                    _success, _failure))
+            // the whole step
+            if (m_value.compare_exchange_weak(current,
+                                              current - _amount,
+                                              _success,
+                                              _failure))
             {
                 _is_successful = true;
 
@@ -468,22 +520,32 @@ public:
         }
     }
 
-    // reset
-    //   atomically stores the initial value.
+    /**
+     * @brief Sets the value back to the initial value, in one atomic store.
+     *
+     * @param[in] _order  the store's memory order.
+     */
     void reset(
-        std::memory_order _order =
-            std::memory_order_release
+        std::memory_order _order = std::memory_order_release
     ) noexcept
     {
-        m_value.store(m_initial, _order);
+        m_value.store(m_initial,
+                      _order);
 
         return;
     }
 
-    // compare
-    //   three-way comparison by value: -1, 0 or 1 as this counter is below,
-    // equal to or above `_other`. each value is loaded once, so the answer
-    // holds for two moments that may differ.
+    /**
+     * @brief Compares two counters by value.
+     *
+     * @param[in] _other  the counter to compare with.
+     * @param[in] _order  the loads' memory order.
+     * @return -1, 0 or 1 as this counter is below, equal to or above
+     *         `_other`.
+     *
+     * Each value is loaded once, so the answer holds for two moments that may
+     * differ.
+     */
     int compare(
         const self_type&  _other,
         std::memory_order _order = std::memory_order_acquire
@@ -495,103 +557,147 @@ public:
         return (mine < theirs) ? -1 : ( (theirs < mine) ? 1 : 0 );
     }
 
-    // merge
-    //   adds `_other`'s movement since its start to this counter, as
-    // counter::merge does; `_other` is loaded once. returns false when
-    // clamped.
+    /**
+     * @brief Adds another atomic counter's movement since its start to this
+     *        one, as DCounter::merge does.
+     *
+     * @param[in] _other  the counter whose movement is added; loaded once.
+     * @param[in] _order  the load's memory order.
+     * @return `true` when the whole movement applied; `false` when this
+     *         counter clamped.
+     */
     bool merge(
         const self_type&  _other,
         std::memory_order _order = std::memory_order_acquire
     ) noexcept
     {
-        return add_movement(_other.m_initial,
-                            _other.m_value.load(_order));
+        return m_add_movement(_other.m_initial,
+                              _other.m_value.load(_order));
     }
 
-    // merge
-    //   adds a plain counter's movement since its start: how a thread folds
-    // its own tally into a shared one with a single atomic step (two or
-    // three for a movement wider than the value type holds).
+    /**
+     * @brief Adds a plain counter's movement since its start to this one.
+     *
+     * @note How a thread folds its own tally into a shared one: in a single
+     *       atomic step, or two or three for a movement wider than the value
+     *       type holds.
+     *
+     * @param[in] _other  the counter whose movement is added.
+     * @return `true` when the whole movement applied; `false` when this
+     *         counter clamped.
+     */
     bool merge(
         const base_type& _other
     ) noexcept
     {
-        return add_movement(_other.initial(),
-                            _other.value());
+        return m_add_movement(_other.initial(),
+                              _other.value());
     }
 
-    // -----------------------------------------------------------------
-    // accessors
-    // -----------------------------------------------------------------
+    // 1.1.3
+    // Accessors
 
-    // load
-    //   returns the current counter value.
+    /**
+     * @brief Gives the value, in one atomic load.
+     *
+     * @param[in] _order  the load's memory order.
+     * @return the value.
+     */
     value_type load(
-        std::memory_order _order =
-            std::memory_order_acquire
+        std::memory_order _order = std::memory_order_acquire
     ) const noexcept
     {
         return m_value.load(_order);
     }
 
-    // value
-    //   convenience alias for load() with default ordering.
+    /**
+     * @brief Gives the value: load(), with an acquire load.
+     *
+     * @return the value.
+     */
     value_type value() const noexcept
     {
         return m_value.load(std::memory_order_acquire);
     }
 
-    // initial
-    //   returns the initial value the counter was constructed with.
-    // immutable after construction - no synchronization needed.
-    constexpr value_type initial() const noexcept
+    /**
+     * @brief Gives the initial value, which reset returns to.
+     *
+     * @return the initial value; fixed at construction, so read without
+     *         synchronization.
+     */
+    constexpr
+    value_type initial() const noexcept
     {
         return m_initial;
     }
 
-    // min
-    //   returns the lower bound.
-    // immutable after construction - no synchronization needed.
-    constexpr value_type min() const noexcept
+    /**
+     * @brief Gives the lower bound.
+     *
+     * @return the lower bound; fixed at construction, so read without
+     *         synchronization.
+     */
+    constexpr
+    value_type min() const noexcept
     {
         return m_min;
     }
 
-    // max
-    //   returns the upper bound.
-    // immutable after construction - no synchronization needed.
-    constexpr value_type max() const noexcept
+    /**
+     * @brief Gives the upper bound.
+     *
+     * @return the upper bound; fixed at construction, so read without
+     *         synchronization.
+     */
+    constexpr
+    value_type max() const noexcept
     {
         return m_max;
     }
 
-    // at_min
-    //   returns true if the counter is at or below its lower bound.
+    /**
+     * @brief Says whether the value sits on its lower bound.
+     *
+     * @param[in] _order  the load's memory order.
+     * @return `true` when it does, or lies below it.
+     */
     bool at_min(
-        std::memory_order _order =
-            std::memory_order_acquire
+        std::memory_order _order = std::memory_order_acquire
     ) const noexcept
     {
         return (m_value.load(_order) <= m_min);
     }
 
-    // at_max
-    //   returns true if the counter is at or above its upper bound.
+    /**
+     * @brief Says whether the value sits on its upper bound.
+     *
+     * @param[in] _order  the load's memory order.
+     * @return `true` when it does, or lies above it.
+     */
     bool at_max(
-        std::memory_order _order =
-            std::memory_order_acquire
+        std::memory_order _order = std::memory_order_acquire
     ) const noexcept
     {
         return (m_value.load(_order) >= m_max);
     }
 
-    // -----------------------------------------------------------------
-    // CAS (for advanced use)
-    // -----------------------------------------------------------------
+    // 1.1.4
+    // Compare and swap
 
-    // compare_exchange_weak
-    //   raw CAS passthrough for patterns not covered by
-    // increment/decrement (e.g. conditional set).
+    /**
+     * @brief The value's own weak compare-and-swap, for a pattern increment
+     *        and decrement do not cover, such as a conditional set.
+     *
+     * @warning It does not hold the value within its bounds.
+     *
+     * @param[in,out] _expected  the value expected; set to the value found
+     *                           when the swap fails.
+     * @param[in]     _desired   the value to swap in.
+     * @param[in]     _success   the memory order of a swap that succeeds.
+     * @param[in]     _failure   the memory order of one that fails.
+     * @return `true` when it swapped; it may fail spuriously.
+     */
     bool compare_exchange_weak(
         value_type&       _expected,
         value_type        _desired,
@@ -599,12 +705,24 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        return m_value.compare_exchange_weak(
-            _expected, _desired, _success, _failure);
+        return m_value.compare_exchange_weak(_expected,
+                                             _desired,
+                                             _success,
+                                             _failure);
     }
 
-    // compare_exchange_strong
-    //   strong CAS passthrough.
+    /**
+     * @brief The value's own strong compare-and-swap.
+     *
+     * @warning It does not hold the value within its bounds.
+     *
+     * @param[in,out] _expected  the value expected; set to the value found
+     *                           when the swap fails.
+     * @param[in]     _desired   the value to swap in.
+     * @param[in]     _success   the memory order of a swap that succeeds.
+     * @param[in]     _failure   the memory order of one that fails.
+     * @return `true` when it swapped.
+     */
     bool compare_exchange_strong(
         value_type&       _expected,
         value_type        _desired,
@@ -612,63 +730,90 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        return m_value.compare_exchange_strong(
-            _expected, _desired, _success, _failure);
+        return m_value.compare_exchange_strong(_expected,
+                                               _desired,
+                                               _success,
+                                               _failure);
     }
 
-    // -----------------------------------------------------------------
-    // conversion
-    // -----------------------------------------------------------------
+    // 1.1.5
+    // Conversion
 
+    /**
+     * @brief Gives the value, as value() does.
+     *
+     * @return the value.
+     */
     operator value_type() const noexcept
     {
         return m_value.load(std::memory_order_acquire);
     }
 
-    // -----------------------------------------------------------------
-    // C++20 wait / notify
-    // -----------------------------------------------------------------
+    // 1.1.6
+    // Waiting
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-        // wait
-        //   blocks until the value differs from `_old`.
-        void wait(
-            value_type        _old,
-            std::memory_order _order = std::memory_order_acquire
-        ) const noexcept
-        {
-            m_value.wait(_old, _order);
-        }
+    /**
+     * @brief Blocks until the value differs from a value.
+     *
+     * @param[in] _old    the value waited away from.
+     * @param[in] _order  the loads' memory order.
+     */
+    void wait(
+        value_type        _old,
+        std::memory_order _order = std::memory_order_acquire
+    ) const noexcept
+    {
+        m_value.wait(_old,
+                     _order);
 
-        // notify_one
-        //   unblocks one thread waiting on this counter.
-        void notify_one() noexcept
-        {
-            m_value.notify_one();
-        }
+        return;
+    }
 
-        // notify_all
-        //   unblocks all threads waiting on this counter.
-        void notify_all() noexcept
-        {
-            m_value.notify_all();
-        }
+    /**
+     * @brief Wakes one thread waiting on this counter.
+     */
+    void notify_one() noexcept
+    {
+        m_value.notify_one();
 
-#endif  // C++20
+        return;
+    }
+
+    /**
+     * @brief Wakes every thread waiting on this counter.
+     */
+    void notify_all() noexcept
+    {
+        m_value.notify_all();
+
+        return;
+    }
+
+#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 private:
-    // add_movement
-    //   moves this counter by (`_value` - `_initial`), up or down, as
-    // counter::merge moves a counter: exactly, in one atomic step when the
-    // value type holds the movement, and in two or three when it does not.
-    bool add_movement(
+    // 1.1.7
+    // Movement
+
+    /**
+     * @brief Moves this counter by a movement, `_value` - `_initial`, up or
+     *        down, as DCounter::merge moves a counter.
+     *
+     * @param[in] _initial  where the movement starts.
+     * @param[in] _value    where it ends.
+     * @return `true` when the whole movement applied.
+     *
+     * Exact, as the plain counter's merge: in one atomic step when the value
+     * type holds the movement, and in two or three when it does not, each
+     * step one compare-and-swap loop.
+     */
+    bool m_add_movement(
         value_type _initial,
         value_type _value
     ) noexcept
     {
-        // exact, as the plain counter's merge: a movement wider than the
-        // value type holds is applied in steps it does hold, each one CAS
         return base_type::apply_movement(*this,
                                          !(_value < _initial),
                                          base_type::movement(_initial,
@@ -684,6 +829,6 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_UTIL_COUNTER_ATOMIC_COUNTER_HPP

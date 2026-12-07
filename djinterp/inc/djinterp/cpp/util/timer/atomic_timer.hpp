@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                       atomic_timer.hpp
 *
-* Lock-free thread-safe timer.
-*   timer.hpp's operations over a timer whose whole state is one atomic
-* word, changed by compare-and-swap. A timer's state is two things - the
-* time so far, and whether an interval is open - and timer keeps them in
-* separate members; here both are folded into one integer of the duration's
-* rep, so a start, a stop or a step is one CAS:
+* A lock-free timer.
+*   DAtomicTimer gives timer.hpp's operations over a timer whose whole state is
+* one atomic word, changed by compare-and-swap. A timer's state is two things,
+* the time so far and whether an interval is open, and DTimer keeps them in
+* separate members; here both fold into one integer of the duration's rep, so
+* a start, a stop or a step is one compare-and-swap:
 *
 *     state = 2 * v + running
 *
@@ -15,31 +15,23 @@
 * v plus the clock's reading now. C's counterpart is c/util/timer/
 * timer_atomic.h, which uses the same word.
 *
-* WHAT THE FOLDING COSTS
-* ----------------------
-*   - elapsed time saturates at half the rep's range (max_ticks), and the
-*     clock's readings, in ticks since its epoch, must stay within it, as
-*     steady_clock's do;
-*   - a running timer no longer keeps its closed intervals apart from its
-*     open one, so decrement takes time from the whole, open interval
-*     included, where timer takes it from the closed intervals only, and a
-*     clock wound back below an interval's start takes time off where timer
-*     counts none; both stop at zero;
-*   - there are no children: nesting needs coordination that one word cannot
-*     carry. Use mutex_timer for that.
+*   What the folding costs. Elapsed time saturates at half the rep's range
+* (max_ticks), and the clock's readings, in ticks since its epoch, must stay
+* within it, as steady_clock's do. A running timer no longer keeps its closed
+* intervals apart from its open one, so decrement takes time from the whole,
+* open interval included, where DTimer takes it from the closed intervals
+* only; and a clock wound back below an interval's start takes time off where
+* DTimer counts none. Both stop at zero. And there are no children: nesting
+* needs coordination that one word cannot carry, so DMutexTimer nests instead.
 *
-* SEE ALSO
-* --------
-*   timer.hpp        — unsynchronized base
-*   mutex_timer.hpp  — lock-policy-based variant (supports children)
+*   Beside the others. timer.hpp holds the unsynchronized DTimer, and
+* mutex_timer.hpp the DMutexTimer that nests.
 *
-* PORTABILITY
-* -----------
-*   Requires C++11 or later, and a signed integral rep.
+*   C++11 or later, and a signed integral rep.
 *
 * HOW TO USE
 * ----------
-*     atomic_timer<> busy;
+*     DAtomicTimer<> busy;
 *
 *     busy.start();                       // from any thread
 *     busy.stop();
@@ -57,52 +49,67 @@
 * path:      /inc/djinterp/cpp/util/timer/atomic_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE ATOMIC TIMER
+    ----------------
+    1.  DAtomicTimer
+         1.  Construction
+         2.  Operations
+         3.  Accessors
+         4.  The state word
+    2.  max_ticks, before C++17
+*/
 
 #ifndef DJINTERP_UTIL_TIMER_ATOMIC_TIMER_HPP
 #define DJINTERP_UTIL_TIMER_ATOMIC_TIMER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++11 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <atomic>
-#include <chrono>
-#include <limits>
-#include <type_traits>
+#include <atomic>       // std::atomic, std::memory_order_*
+#include <chrono>       // std::chrono::steady_clock, duration_cast
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_integral, std::is_signed
 // djinterp
 #include "../../djinterp.hpp"  // framework root
-#include "./timer.hpp"         // timer, for merge
+#include "./timer.hpp"         // DTimer, for merge
 
 
 NS_DJINTERP
 
 
-// =========================================================================
-// atomic_timer
-//   class: a lock-free timer with configurable clock and duration, and an
-// optional maximum time limit; timer's operations, without children.
-//
-//   Template parameter `Clock` must satisfy the Clock named requirement.
-//   Template parameter `Duration` must be a std::chrono::duration whose rep
-// is a signed integer.
-// =========================================================================
+//==============================================================================
+// 1.  THE ATOMIC TIMER
+//==============================================================================
+
+
+// 1.1    DAtomicTimer
+//------------------------------------------------------------------------------
+// DAtomicTimer
+//   class: a lock-free timer on a chosen clock and duration, with an optional
+// limit: DTimer's operations, without children. `Clock` meets the Clock named
+// requirement; `Duration` is a std::chrono::duration whose rep is a signed
+// integer.
 template<typename Clock    = std::chrono::steady_clock,
          typename Duration = typename Clock::duration>
-class atomic_timer
+class DAtomicTimer
 {
 private:
-    using self_type = atomic_timer<Clock, Duration>;
-    using base_type = timer<Clock, Duration>;
+    using self_type = DAtomicTimer<Clock, Duration>;
+    using base_type = DTimer<Clock, Duration>;
     using rep       = typename Duration::rep;
 
     static_assert( (std::is_integral<rep>::value) &&
                    (std::is_signed<rep>::value),
-                   "atomic_timer: the duration's rep must be a signed "
+                   "DAtomicTimer: the duration's rep must be a signed "
                    "integer, so the state fits one atomic word" );
 
 public:
@@ -111,46 +118,48 @@ public:
     using rep_type      = rep;
 
     // max_ticks
-    //   constant: the most ticks an atomic_timer holds: half the rep's range,
+    //   constant: the most ticks a DAtomicTimer holds: half the rep's range,
     // so that v and the running bit fit one word.
     static constexpr rep max_ticks = std::numeric_limits<rep>::max() / 2;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
     /**
-     * @brief Makes a stopped timer at zero with no maximum limit.
+     * @brief Makes a stopped timer at zero, with no limit.
      */
-    atomic_timer() noexcept
+    DAtomicTimer() noexcept
         : m_state(0),
           m_max(Duration::zero()),
           m_has_max(false)
-    {
-    }
+    {}
 
     /**
-     * @brief Makes a stopped timer at zero with a maximum duration limit.
+     * @brief Makes a stopped timer at zero, with a limit.
      *
      * @param[in] _max  the limit; the timer is expired once its elapsed time
      *                  reaches or exceeds it.
      */
-    explicit atomic_timer(
+    explicit
+    DAtomicTimer(
         Duration _max
     ) noexcept
         : m_state(0),
           m_max(_max),
           m_has_max(true)
-    {
-    }
+    {}
 
-    // non-copyable (the state is atomic)
-    atomic_timer(const atomic_timer&)            = delete;
-    atomic_timer& operator=(const atomic_timer&) = delete;
+    // not copyable: the state is atomic
+    DAtomicTimer(
+        const DAtomicTimer&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    // operations
-    // -----------------------------------------------------------------
+    DAtomicTimer& operator=(
+        const DAtomicTimer&
+    ) = delete;
+
+    // 1.1.2
+    // Operations
 
     /**
      * @brief Starts or resumes the timer; does nothing if it is running or
@@ -190,10 +199,10 @@ public:
         // compute from what was loaded; retry when someone else moved it
         for (;;)
         {
-            const rep v = value_of(state);
+            const rep v = m_value_of(state);
 
             // the two states that cannot start
-            if ( (running_of(state)) ||
+            if ( (m_running_of(state)) ||
                  ( (m_has_max) &&
                    (m_max.count() <= v) ) )
             {
@@ -203,18 +212,18 @@ public:
             // the clock, read after the word it is set against: a reading
             // from before another thread moved the word would open the
             // interval at a time before that thread's
-            const rep now      = now_ticks();
+            const rep now      = m_now_ticks();
             bool      is_exact = true;
-            const rep opened   = held_difference(v,
-                                                 now,
-                                                 -max_ticks,
-                                                 max_ticks,
-                                                 is_exact);
+            const rep opened   = m_held_difference(v,
+                                                   now,
+                                                   -max_ticks,
+                                                   max_ticks,
+                                                   is_exact);
 
             // publish; on failure `state` holds the newer word
             if (m_state.compare_exchange_weak(state,
-                                              encode(opened,
-                                                     true),
+                                              m_encode(opened,
+                                                       true),
                                               std::memory_order_acq_rel,
                                               std::memory_order_acquire))
             {
@@ -237,7 +246,7 @@ public:
         for (;;)
         {
             // nothing to stop
-            if (!running_of(state))
+            if (!m_running_of(state))
             {
                 return false;
             }
@@ -246,14 +255,14 @@ public:
             // before another thread restarted the timer would close the
             // new interval at a time before it opened, and the time so far,
             // held at zero, would be lost, as the C form reads it too
-            const rep now    = now_ticks();
-            const rep closed = time_of(state,
-                                       now);
+            const rep now    = m_now_ticks();
+            const rep closed = m_time_of(state,
+                                         now);
 
             // publish; on failure `state` holds the newer word
             if (m_state.compare_exchange_weak(state,
-                                              encode(closed,
-                                                     false),
+                                              m_encode(closed,
+                                                       false),
                                               std::memory_order_acq_rel,
                                               std::memory_order_acquire))
             {
@@ -276,7 +285,8 @@ public:
     }
 
     /**
-     * @brief Adds `_amount` to the elapsed time, in one successful CAS.
+     * @brief Adds `_amount` to the elapsed time, in one successful
+     *        compare-and-swap.
      *
      * @param[in] _amount  the duration; negative removes time.
      * @return `true` when the full amount applied; `false` when the elapsed
@@ -286,12 +296,13 @@ public:
         Duration _amount
     ) noexcept
     {
-        return step(_amount.count(),
-                    false);
+        return m_step(_amount.count(),
+                      false);
     }
 
     /**
-     * @brief Removes `_amount` from the elapsed time, in one successful CAS.
+     * @brief Removes `_amount` from the elapsed time, in one successful
+     *        compare-and-swap.
      *
      * @note Running, the time comes off the whole, so the open interval may
      *       be shortened.
@@ -303,8 +314,8 @@ public:
         Duration _amount
     ) noexcept
     {
-        return step(_amount.count(),
-                    true);
+        return m_step(_amount.count(),
+                      true);
     }
 
     /**
@@ -352,12 +363,11 @@ public:
         return increment(_other.elapsed());
     }
 
-    // -----------------------------------------------------------------
-    // accessors
-    // -----------------------------------------------------------------
+    // 1.1.3
+    // Accessors
 
     /**
-     * @brief Returns the elapsed duration of one load.
+     * @brief Gives the elapsed time of one load.
      *
      * @return the elapsed time, reading the clock only when the timer is
      *         running.
@@ -366,12 +376,13 @@ public:
     {
         const rep state = m_state.load(std::memory_order_acquire);
 
-        return Duration(time_of(state,
-                                (running_of(state)) ? now_ticks() : rep(0)));
+        return Duration(m_time_of(state,
+                                  (m_running_of(state)) ? m_now_ticks()
+                                                        : rep(0)));
     }
 
     /**
-     * @brief Returns the maximum duration limit.
+     * @brief Gives the limit.
      *
      * @return the limit, or zero when none is set.
      */
@@ -381,7 +392,7 @@ public:
     }
 
     /**
-     * @brief Whether a maximum duration limit is set.
+     * @brief Says whether a limit is set.
      *
      * @return `true` when the timer can expire.
      */
@@ -391,17 +402,17 @@ public:
     }
 
     /**
-     * @brief Whether the timer is running.
+     * @brief Says whether the timer is running.
      *
      * @return the running bit of one load.
      */
     bool running() const noexcept
     {
-        return running_of(m_state.load(std::memory_order_acquire));
+        return m_running_of(m_state.load(std::memory_order_acquire));
     }
 
     /**
-     * @brief Whether the timer has reached its limit.
+     * @brief Says whether the timer has reached its limit.
      *
      * @return `true` when a limit is set and the elapsed time meets or
      *         exceeds it.
@@ -413,7 +424,7 @@ public:
     }
 
     /**
-     * @brief Returns the time remaining before expiry.
+     * @brief Gives the time left before the limit.
      *
      * @return the limit less the elapsed time; zero when no limit is set or
      *         the timer is expired.
@@ -432,12 +443,16 @@ public:
     }
 
 private:
+    // 1.1.4
+    // The state word
+
     /**
      * @brief Reads the clock.
      *
      * @return the reading, in ticks of Duration since the clock's epoch.
      */
-    static rep now_ticks() noexcept
+    static
+    rep m_now_ticks() noexcept
     {
         return std::chrono::duration_cast<Duration>(
                    Clock::now().time_since_epoch()).count();
@@ -451,7 +466,8 @@ private:
      * @param[in] _is_running  whether an interval is open.
      * @return 2 * `_v` + `_is_running`.
      */
-    static constexpr rep encode(
+    static constexpr
+    rep m_encode(
         rep  _v,
         bool _is_running
     ) noexcept
@@ -460,12 +476,13 @@ private:
     }
 
     /**
-     * @brief Whether a state word's interval is open.
+     * @brief Says whether a state word's interval is open.
      *
      * @param[in] _state  the word.
      * @return its running bit.
      */
-    static constexpr bool running_of(
+    static constexpr
+    bool m_running_of(
         rep _state
     ) noexcept
     {
@@ -473,21 +490,22 @@ private:
     }
 
     /**
-     * @brief A state word's v.
+     * @brief Gives a state word's v.
      *
      * @param[in] _state  the word.
      * @return (`_state` - its running bit) / 2, exact for either sign.
      */
-    static constexpr rep value_of(
+    static constexpr
+    rep m_value_of(
         rep _state
     ) noexcept
     {
-        return static_cast<rep>( (_state - ( (running_of(_state)) ? 1 : 0 ))
-                                 / 2 );
+        return static_cast<rep>(
+                   (_state - ( (m_running_of(_state)) ? 1 : 0 )) / 2 );
     }
 
     /**
-     * @brief `_a` + `_b`, held to [`_lo`, `_hi`].
+     * @brief Gives `_a` + `_b`, held to [`_lo`, `_hi`].
      *
      * @note The sum is formed only where it cannot overflow.
      *
@@ -498,7 +516,8 @@ private:
      * @param[out] _is_exact  cleared when the sum was held.
      * @return the held sum.
      */
-    static rep held_sum(
+    static
+    rep m_held_sum(
         rep   _a,
         rep   _b,
         rep   _lo,
@@ -546,7 +565,7 @@ private:
     }
 
     /**
-     * @brief `_a` - `_b`, held to [`_lo`, `_hi`], as held_sum.
+     * @brief Gives `_a` - `_b`, held to [`_lo`, `_hi`], as m_held_sum.
      *
      * @note The rep's minimum, which has no negation, is taken as a step down
      *       by the maximum and then by one.
@@ -558,7 +577,8 @@ private:
      * @param[out] _is_exact  cleared when the difference was held.
      * @return the held difference.
      */
-    static rep held_difference(
+    static
+    rep m_held_difference(
         rep   _a,
         rep   _b,
         rep   _lo,
@@ -569,53 +589,54 @@ private:
         // every other amount negates safely
         if (_b != std::numeric_limits<rep>::min())
         {
-            return held_sum(_a,
-                            static_cast<rep>(-_b),
-                            _lo,
-                            _hi,
-                            _is_exact);
+            return m_held_sum(_a,
+                              static_cast<rep>(-_b),
+                              _lo,
+                              _hi,
+                              _is_exact);
         }
 
-        const rep first = held_sum(_a,
-                                   std::numeric_limits<rep>::max(),
-                                   _lo,
-                                   _hi,
-                                   _is_exact);
+        const rep first = m_held_sum(_a,
+                                     std::numeric_limits<rep>::max(),
+                                     _lo,
+                                     _hi,
+                                     _is_exact);
 
-        return held_sum(first,
-                        rep(1),
-                        _lo,
-                        _hi,
-                        _is_exact);
+        return m_held_sum(first,
+                          rep(1),
+                          _lo,
+                          _hi,
+                          _is_exact);
     }
 
     /**
-     * @brief The elapsed ticks a state word stands for.
+     * @brief Gives the elapsed ticks a state word stands for.
      *
      * @param[in] _state  the word.
      * @param[in] _now    the clock's reading; used only when running.
      * @return v when stopped; v + `_now`, held to [0, max_ticks], when
      *         running.
      */
-    static rep time_of(
+    static
+    rep m_time_of(
         rep _state,
         rep _now
     ) noexcept
     {
         bool is_exact = true;
 
-        return (running_of(_state))
-                   ? held_sum(value_of(_state),
-                              _now,
-                              rep(0),
-                              max_ticks,
-                              is_exact)
-                   : value_of(_state);
+        return (m_running_of(_state))
+                   ? m_held_sum(m_value_of(_state),
+                                _now,
+                                rep(0),
+                                max_ticks,
+                                is_exact)
+                   : m_value_of(_state);
     }
 
     /**
      * @brief Moves the elapsed time by `_amount` ticks with one successful
-     *        CAS.
+     *        compare-and-swap.
      *
      * @note Stopped, v is the time and moves within [0, max_ticks]; running,
      *       v moves within the range that keeps v + now there. The clock is
@@ -626,7 +647,7 @@ private:
      *                           it.
      * @return whether the published step applied in full.
      */
-    bool step(
+    bool m_step(
         rep  _amount,
         bool _is_decrement
     ) noexcept
@@ -638,48 +659,48 @@ private:
         // compute from what was loaded; retry when someone else moved it
         for (;;)
         {
-            const bool is_running = running_of(state);
+            const bool is_running = m_running_of(state);
 
             // the clock, once, and only for a running timer
             if ( (is_running) &&
                  (!has_now) )
             {
-                now     = now_ticks();
+                now     = m_now_ticks();
                 has_now = true;
             }
 
             bool      is_ignored = true;
             const rep lo         = (is_running)
-                                       ? held_difference(rep(0),
-                                                         now,
-                                                         -max_ticks,
-                                                         max_ticks,
-                                                         is_ignored)
+                                       ? m_held_difference(rep(0),
+                                                           now,
+                                                           -max_ticks,
+                                                           max_ticks,
+                                                           is_ignored)
                                        : rep(0);
             const rep hi         = (is_running)
-                                       ? held_difference(max_ticks,
-                                                         now,
-                                                         -max_ticks,
-                                                         max_ticks,
-                                                         is_ignored)
+                                       ? m_held_difference(max_ticks,
+                                                           now,
+                                                           -max_ticks,
+                                                           max_ticks,
+                                                           is_ignored)
                                        : max_ticks;
             bool      is_exact   = true;
             const rep next       = (_is_decrement)
-                                       ? held_difference(value_of(state),
-                                                         _amount,
-                                                         lo,
-                                                         hi,
-                                                         is_exact)
-                                       : held_sum(value_of(state),
-                                                  _amount,
-                                                  lo,
-                                                  hi,
-                                                  is_exact);
+                                       ? m_held_difference(m_value_of(state),
+                                                           _amount,
+                                                           lo,
+                                                           hi,
+                                                           is_exact)
+                                       : m_held_sum(m_value_of(state),
+                                                    _amount,
+                                                    lo,
+                                                    hi,
+                                                    is_exact);
 
             // publish; on failure `state` holds the newer word
             if (m_state.compare_exchange_weak(state,
-                                              encode(next,
-                                                     is_running),
+                                              m_encode(next,
+                                                       is_running),
                                               std::memory_order_acq_rel,
                                               std::memory_order_acquire))
             {
@@ -693,16 +714,19 @@ private:
     bool             m_has_max;  // whether the timer can expire
 };
 
-// before C++17 a static constexpr member that is odr-used needs a definition
+// 1.2    max_ticks, before C++17
+//------------------------------------------------------------------------------
+//   before C++17 a static constexpr member that is odr-used needs a
+// definition.
 #if !D_ENV_LANG_IS_CPP17_OR_HIGHER
     template<typename Clock,
              typename Duration>
-    constexpr typename Duration::rep atomic_timer<Clock, Duration>::max_ticks;
+    constexpr typename Duration::rep DAtomicTimer<Clock, Duration>::max_ticks;
 #endif  // !D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_UTIL_TIMER_ATOMIC_TIMER_HPP

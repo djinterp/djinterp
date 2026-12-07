@@ -10,11 +10,9 @@
 *   Set up, then share; stop sharing, then destroy. init creates the mutex and
 * can fail; destroy releases it. Neither is thread-safe.
 *
-* MERGING TWO SHARED TIMERS
-* -------------------------
-*   A merge reads its source's time under the source's lock and adds it to its
-* destination under the destination's, one lock at a time, so two threads
-* merging two timers into each other cannot deadlock.
+*   Merging two shared timers. A merge reads its source's time under the
+* source's lock and adds it to its destination under the destination's, one lock
+* at a time, so two threads merging two timers into each other cannot deadlock.
 *
 * HOW TO USE
 * ----------
@@ -43,7 +41,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -84,6 +82,9 @@ D_EXTERN_C_BEGIN
 //   timer.h's timer, the mutex that guards it, and whether that mutex was
 // created. Touch `timer` only through the functions below once the timer is
 // shared.
+
+// dj_timer_mutex_us32
+//   struct: a timer of microseconds in 32 bits, guarded by a mutex.
 struct dj_timer_mutex_us32
 {
     struct dj_timer_us32 timer;  // the guarded timer
@@ -91,6 +92,8 @@ struct dj_timer_mutex_us32
     bool                 ready;  // whether `lock` was created
 };
 
+// dj_timer_mutex_ns64
+//   struct: a timer of nanoseconds in 64 bits, guarded by a mutex.
 struct dj_timer_mutex_ns64
 {
     struct dj_timer_ns64 timer;
@@ -100,15 +103,20 @@ struct dj_timer_mutex_ns64
 
 // 1.2    The limited guarded timers
 //------------------------------------------------------------------------------
-//   As timer.h's: every other function works on `base`, and `limit_gap` is how
+//   as timer.h's: every other function works on `base`, and `limit_gap` is how
 // far the limit sits below the width's maximum. It is set by init and never
 // changes, so it needs no lock.
+
+// dj_timer_mutex_us32_limited
+//   struct: a limited timer of microseconds in 32 bits, guarded by a mutex.
 struct dj_timer_mutex_us32_limited
 {
     struct dj_timer_mutex_us32 base;
     uint32_t                   limit_gap;
 };
 
+// dj_timer_mutex_ns64_limited
+//   struct: a limited timer of nanoseconds in 64 bits, guarded by a mutex.
 struct dj_timer_mutex_ns64_limited
 {
     struct dj_timer_mutex_ns64 base;
@@ -126,7 +134,7 @@ extern const struct dj_timer_ops d_timer_mutex_ops;
 //==============================================================================
 // 2.  THE TYPED FUNCTIONS (timer_mutex.c)
 //==============================================================================
-//   Declared from D_TIMER_TYPES, for each timer <t>: us32 and ns64. timer.h's
+//   declared from D_TIMER_TYPES, for each timer <t>: us32 and ns64. timer.h's
 // contracts, function for function: NULL is accepted everywhere, an operation
 // on NULL does nothing and fails, and a query answers 0. A timer whose init
 // failed, or that was destroyed, is not ready, and is treated as NULL. init
@@ -151,53 +159,126 @@ extern const struct dj_timer_ops d_timer_mutex_ops;
 //                                                false, and a stopped zero
 //                                                copy, for NULL
 //   d_timer_mutex_<t>_ref(timer)                 any-timer reference
+
+// D_INTERNAL_TIMER_MUTEX_DECLARE
+//   macro: declares the plain functions above for one row of
+// D_TIMER_TYPES.
 #define D_INTERNAL_TIMER_MUTEX_DECLARE(SFX, U, TYPE, CLASS, CLOCK)            \
                                                                               \
-bool d_timer_mutex_##SFX##_init(struct dj_timer_mutex_##SFX* _timer);         \
-void d_timer_mutex_##SFX##_destroy(struct dj_timer_mutex_##SFX* _timer);      \
-bool d_timer_mutex_##SFX##_start_at(struct dj_timer_mutex_##SFX* _timer,      \
-                                    U _now);                                  \
-bool d_timer_mutex_##SFX##_start(struct dj_timer_mutex_##SFX* _timer);        \
-bool d_timer_mutex_##SFX##_stop_at(struct dj_timer_mutex_##SFX* _timer,       \
-                                   U _now);                                   \
-bool d_timer_mutex_##SFX##_stop(struct dj_timer_mutex_##SFX* _timer);         \
-U    d_timer_mutex_##SFX##_elapsed_at(                                        \
-         const struct dj_timer_mutex_##SFX* _timer, U _now);                  \
-U    d_timer_mutex_##SFX##_elapsed(                                           \
-         const struct dj_timer_mutex_##SFX* _timer);                          \
-bool d_timer_mutex_##SFX##_running(                                           \
-         const struct dj_timer_mutex_##SFX* _timer);                          \
-bool d_timer_mutex_##SFX##_add(struct dj_timer_mutex_##SFX* _timer,           \
-                               U _amount);                                    \
-bool d_timer_mutex_##SFX##_sub(struct dj_timer_mutex_##SFX* _timer,           \
-                               U _amount);                                    \
-bool d_timer_mutex_##SFX##_merge(                                             \
-         struct dj_timer_mutex_##SFX*       _destination,                     \
-         const struct dj_timer_mutex_##SFX* _source);                         \
-bool d_timer_mutex_##SFX##_merge_timer(                                       \
-         struct dj_timer_mutex_##SFX* _destination,                           \
-         const struct dj_timer_##SFX* _source);                               \
-bool d_timer_mutex_##SFX##_merge_at(                                          \
-         struct dj_timer_mutex_##SFX*       _destination,                     \
-         const struct dj_timer_mutex_##SFX* _source,                          \
-         U                                  _now);                            \
-bool d_timer_mutex_##SFX##_merge_timer_at(                                    \
-         struct dj_timer_mutex_##SFX* _destination,                           \
-         const struct dj_timer_##SFX* _source,                                \
-         U                            _now);                                  \
-int  d_timer_mutex_##SFX##_compare_at(                                        \
-         const struct dj_timer_mutex_##SFX* _a,                               \
-         const struct dj_timer_mutex_##SFX* _b,                               \
-         U                                  _now);                            \
-void d_timer_mutex_##SFX##_reset(struct dj_timer_mutex_##SFX* _timer);        \
-int  d_timer_mutex_##SFX##_compare(                                           \
-         const struct dj_timer_mutex_##SFX* _a,                               \
-         const struct dj_timer_mutex_##SFX* _b);                              \
-bool d_timer_mutex_##SFX##_snapshot(                                          \
-         const struct dj_timer_mutex_##SFX* _timer,                           \
-         struct dj_timer_##SFX*             _out);                            \
-struct dj_timer_ref d_timer_mutex_##SFX##_ref(                                \
-         struct dj_timer_mutex_##SFX* _timer);
+    bool                                                                      \
+    d_timer_mutex_##SFX##_init(                                               \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );                                                                        \
+                                                                              \
+    void                                                                      \
+    d_timer_mutex_##SFX##_destroy(                                            \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_start_at(                                           \
+        struct dj_timer_mutex_##SFX* _timer,                                  \
+        U                            _now                                     \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_start(                                              \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_stop_at(                                            \
+        struct dj_timer_mutex_##SFX* _timer,                                  \
+        U                            _now                                     \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_stop(                                               \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_mutex_##SFX##_elapsed_at(                                         \
+        const struct dj_timer_mutex_##SFX* _timer,                            \
+        U                                  _now                               \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_mutex_##SFX##_elapsed(                                            \
+        const struct dj_timer_mutex_##SFX* _timer                             \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_running(                                            \
+        const struct dj_timer_mutex_##SFX* _timer                             \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_add(                                                \
+        struct dj_timer_mutex_##SFX* _timer,                                  \
+        U                            _amount                                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_sub(                                                \
+        struct dj_timer_mutex_##SFX* _timer,                                  \
+        U                            _amount                                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_merge(                                              \
+        struct dj_timer_mutex_##SFX*       _destination,                      \
+        const struct dj_timer_mutex_##SFX* _source                            \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_merge_timer(                                        \
+        struct dj_timer_mutex_##SFX* _destination,                            \
+        const struct dj_timer_##SFX* _source                                  \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_merge_at(                                           \
+        struct dj_timer_mutex_##SFX*       _destination,                      \
+        const struct dj_timer_mutex_##SFX* _source,                           \
+        U                                  _now                               \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_merge_timer_at(                                     \
+        struct dj_timer_mutex_##SFX* _destination,                            \
+        const struct dj_timer_##SFX* _source,                                 \
+        U                            _now                                     \
+    );                                                                        \
+                                                                              \
+    int                                                                       \
+    d_timer_mutex_##SFX##_compare_at(                                         \
+        const struct dj_timer_mutex_##SFX* _a,                                \
+        const struct dj_timer_mutex_##SFX* _b,                                \
+        U                                  _now                               \
+    );                                                                        \
+                                                                              \
+    void                                                                      \
+    d_timer_mutex_##SFX##_reset(                                              \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );                                                                        \
+                                                                              \
+    int                                                                       \
+    d_timer_mutex_##SFX##_compare(                                            \
+        const struct dj_timer_mutex_##SFX* _a,                                \
+        const struct dj_timer_mutex_##SFX* _b                                 \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_snapshot(                                           \
+        const struct dj_timer_mutex_##SFX* _timer,                            \
+        struct dj_timer_##SFX*             _out                               \
+    );                                                                        \
+                                                                              \
+    struct dj_timer_ref                                                       \
+    d_timer_mutex_##SFX##_ref(                                                \
+        struct dj_timer_mutex_##SFX* _timer                                   \
+    );
 
 // 2.2    Limited
 //------------------------------------------------------------------------------
@@ -211,24 +292,54 @@ struct dj_timer_ref d_timer_mutex_##SFX##_ref(                                \
 //   _remaining_at                    as timer.h's
 //   d_timer_mutex_<t>_limited_ref(timer)
 //                                    any-timer reference, to the base
+
+// D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED
+//   macro: declares the limited functions above for one row of
+// D_TIMER_TYPES.
 #define D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED(SFX, U, TYPE, CLASS, CLOCK)    \
                                                                               \
-bool d_timer_mutex_##SFX##_limited_init(                                      \
-         struct dj_timer_mutex_##SFX##_limited* _timer, U _limit);            \
-void d_timer_mutex_##SFX##_limited_destroy(                                   \
-         struct dj_timer_mutex_##SFX##_limited* _timer);                      \
-U    d_timer_mutex_##SFX##_limited_limit(                                     \
-         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
-bool d_timer_mutex_##SFX##_limited_expired_at(                                \
-         const struct dj_timer_mutex_##SFX##_limited* _timer, U _now);        \
-bool d_timer_mutex_##SFX##_limited_expired(                                   \
-         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
-U    d_timer_mutex_##SFX##_limited_remaining_at(                              \
-         const struct dj_timer_mutex_##SFX##_limited* _timer, U _now);        \
-U    d_timer_mutex_##SFX##_limited_remaining(                                 \
-         const struct dj_timer_mutex_##SFX##_limited* _timer);                \
-struct dj_timer_ref d_timer_mutex_##SFX##_limited_ref(                        \
-         struct dj_timer_mutex_##SFX##_limited* _timer);
+    bool                                                                      \
+    d_timer_mutex_##SFX##_limited_init(                                       \
+        struct dj_timer_mutex_##SFX##_limited* _timer,                        \
+        U                                      _limit                         \
+    );                                                                        \
+                                                                              \
+    void                                                                      \
+    d_timer_mutex_##SFX##_limited_destroy(                                    \
+        struct dj_timer_mutex_##SFX##_limited* _timer                         \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_mutex_##SFX##_limited_limit(                                      \
+        const struct dj_timer_mutex_##SFX##_limited* _timer                   \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_limited_expired_at(                                 \
+        const struct dj_timer_mutex_##SFX##_limited* _timer,                  \
+        U                                            _now                     \
+    );                                                                        \
+                                                                              \
+    bool                                                                      \
+    d_timer_mutex_##SFX##_limited_expired(                                    \
+        const struct dj_timer_mutex_##SFX##_limited* _timer                   \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_mutex_##SFX##_limited_remaining_at(                               \
+        const struct dj_timer_mutex_##SFX##_limited* _timer,                  \
+        U                                            _now                     \
+    );                                                                        \
+                                                                              \
+    U                                                                         \
+    d_timer_mutex_##SFX##_limited_remaining(                                  \
+        const struct dj_timer_mutex_##SFX##_limited* _timer                   \
+    );                                                                        \
+                                                                              \
+    struct dj_timer_ref                                                       \
+    d_timer_mutex_##SFX##_limited_ref(                                        \
+        struct dj_timer_mutex_##SFX##_limited* _timer                         \
+    );
 
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE)
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED)

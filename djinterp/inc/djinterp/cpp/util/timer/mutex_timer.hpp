@@ -1,39 +1,26 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                        mutex_timer.hpp
 *
-* Lock-policy-based thread-safe timer.
-*   Wraps the base `timer<Clock, Duration>` with a configurable lock
-* policy from the threadsafe module.  Every public operation
-* acquires either a read lock (accessors) or a write lock (mutations)
-* through the policy's RAII guards.
+* A thread-safe timer behind a lock policy.
+*   DMutexTimer holds a DTimer behind a lock policy from the sync module. Every
+* public operation takes, through the policy's guards, a read lock (to read)
+* or a write lock (to change); no public function gives an unguarded
+* reference to the timer inside.
 *
-*   The underlying timer is accessed only through the lock — no public
-* method exposes an unguarded reference to the internal state.
+*   Locks are taken parent before child. A child must hold no reference back
+* to its parent, or the two could deadlock.
 *
-* LOCK ORDERING
-* -------------
-*   Parent locks are always acquired before child locks.  Children must
-* not hold references back to the parent to avoid deadlock.
+*   Beside the lock-free form. atomic_timer.hpp's DAtomicTimer folds the three
+* coupled fields (the time so far, the start, the running flag) into one word,
+* at the cost of half the duration's range, of a decrement that may shorten an
+* open interval, and of children. DMutexTimer serves where any of those
+* matter; timer.hpp holds the unsynchronized DTimer.
 *
-* NOTE
-* ----
-*   atomic_timer.hpp is the lock-free form. It folds the three coupled fields
-* (accumulated duration, start time_point, running flag) into one word, at the
-* cost of half the duration's range, of a decrement that may shorten an open
-* interval, and of children. Use mutex_timer where any of those matter.
-*
-* SEE ALSO
-* --------
-*   timer.hpp         — unsynchronized base
-*   atomic_timer.hpp  — lock-free variant (no children)
-*
-* PORTABILITY
-* -----------
-*   Requires C++17 or later.
+*   C++11 or later.
 *
 * HOW TO USE
 * ----------
-*     mutex_timer<> busy;
+*     DMutexTimer<> busy;
 *
 *     busy.start();                       // under the lock
 *     busy.stop();
@@ -51,52 +38,68 @@
 * path:      /inc/djinterp/cpp/util/timer/mutex_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE MUTEX TIMER
+    ---------------
+    1.  DMutexTimer
+         1.  Construction
+         2.  Operations
+         3.  Operations that do not wait
+         4.  Accessors
+         5.  Owned children
+         6.  Observed timers
+         7.  The mutex
+*/
 
 #ifndef DJINTERP_UTIL_TIMER_MUTEX_TIMER_HPP
 #define DJINTERP_UTIL_TIMER_MUTEX_TIMER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++11 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <chrono>
-#include <vector>
+#include <chrono>   // std::chrono::steady_clock
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../sync/lock_policy.hpp"
-#include "../../sync/lock_guard.hpp"
-#include "./timer.hpp"
+#include "../../djinterp.hpp"          // framework root
+#include "../../sync/lock_policy.hpp"  // default_lock_policy
+#include "../../sync/lock_guard.hpp"   // the scoped read, write and try locks
+#include "./timer.hpp"                 // DTimer
 
 
 NS_DJINTERP
 
 
-// =========================================================================
-// mutex_timer
-//   class: a thread-safe nestable timer with configurable lock policy.
-//
-//   Wraps `timer<Clock, Duration>` by composition.  Read operations
-// acquire a shared lock (when the policy supports it); write operations
-// acquire an exclusive lock.  Children are mutex_timer objects with the same
-// clock, duration, and policy, each with their own mutex.
-//
-//   Template parameter `Clock` must satisfy the Clock named requirement.
-//   Template parameter `Duration` must be a std::chrono::duration.
-//   Template parameter `Policy` must be a lock policy struct.
-// =========================================================================
+//==============================================================================
+// 1.  THE MUTEX TIMER
+//==============================================================================
+
+
+// 1.1    DMutexTimer
+//------------------------------------------------------------------------------
+// DMutexTimer
+//   class: a thread-safe nestable timer behind a lock policy. It holds a
+// DTimer; a read takes a shared lock where the policy has one, and a change
+// an exclusive lock. Its children are DMutexTimers of the same clock,
+// duration and policy, each with its own mutex. `Clock` meets the Clock named
+// requirement, `Duration` is a std::chrono::duration, and `Policy` is a lock
+// policy struct.
 template<typename Clock    = std::chrono::steady_clock,
          typename Duration = typename Clock::duration,
          typename Policy   = default_lock_policy>
-class mutex_timer
+class DMutexTimer
 {
 private:
-    using self_type      = mutex_timer<Clock, Duration, Policy>;
-    using base_type      = timer<Clock, Duration>;
+    using self_type      = DMutexTimer<Clock, Duration, Policy>;
+    using base_type      = DTimer<Clock, Duration>;
     using children_type  = std::vector<self_type>;
     using observed_type  = std::vector<self_type*>;
     using read_guard     = DScopedReadLock<Policy>;
@@ -110,50 +113,58 @@ public:
     using lock_policy_type = Policy;
     using mutex_type       = typename Policy::mutex_type;
 
-    // --- policy descriptors ---
+    // is_threadsafe, is_shared, is_timed
+    //   constant: the policy's own, for the traits that ask.
     static constexpr bool is_threadsafe = Policy::is_threadsafe;
     static constexpr bool is_shared     = Policy::is_shared;
     static constexpr bool is_timed      = Policy::is_timed;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
-    // mutex_timer()
-    //   constructor: default-constructs a timer with no maximum limit.
-    mutex_timer()
+    /**
+     * @brief Makes a stopped timer at zero, with no limit.
+     */
+    DMutexTimer()
         : m_timer(),
           m_children(),
           m_observed(),
           m_mutex()
-    {
-    }
+    {}
 
-    // mutex_timer(_max)
-    //   constructor: constructs a timer with a maximum duration limit.
-    // the timer is considered expired once accumulated time reaches
-    // or exceeds `_max`.
-    explicit mutex_timer(
-            Duration _max
-        )
+    /**
+     * @brief Makes a stopped timer at zero, with a limit.
+     *
+     * @param[in] _max  the limit: the timer reads as expired once its time
+     *                  meets it.
+     */
+    explicit
+    DMutexTimer(
+        Duration _max
+    )
         : m_timer(_max),
           m_children(),
           m_observed(),
           m_mutex()
-    {
-    }
+    {}
 
-    // non-copyable (mutex is non-copyable)
-    mutex_timer(const mutex_timer&)            = delete;
-    mutex_timer& operator=(const mutex_timer&) = delete;
+    // not copyable: its mutex is not
+    DMutexTimer(
+        const DMutexTimer&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    // operations (write-locked)
-    // -----------------------------------------------------------------
+    DMutexTimer& operator=(
+        const DMutexTimer&
+    ) = delete;
 
-    // start
-    //   starts or resumes the timer. has no effect if already running
-    // or if the timer is expired.
+    // 1.1.2
+    // Operations
+
+    /**
+     * @brief Starts the timer, or resumes it, under the write lock.
+     *
+     * @note Does nothing to a running timer, or an expired one.
+     */
     void start()
     {
         write_guard guard(m_mutex);
@@ -163,9 +174,12 @@ public:
         return;
     }
 
-    // stop
-    //   stops the timer and accumulates elapsed time since the last
-    // start. has no effect if not running.
+    /**
+     * @brief Stops the timer, adding the time since its start, under the
+     *        write lock.
+     *
+     * @note Does nothing to a stopped timer.
+     */
     void stop()
     {
         write_guard guard(m_mutex);
@@ -175,9 +189,12 @@ public:
         return;
     }
 
-    // reset
-    //   stops the timer (if running) and clears all accumulated time.
-    // does not affect children or observed timers.
+    /**
+     * @brief Stops the timer, if running, and clears its time, under the
+     *        write lock.
+     *
+     * @note Children and observed timers are left as they are.
+     */
     void reset()
     {
         write_guard guard(m_mutex);
@@ -187,9 +204,12 @@ public:
         return;
     }
 
-    // increment
-    //   timer::increment under the write lock: adds `_amount` to the
-    // accumulated time.
+    /**
+     * @brief DTimer::increment, under the write lock.
+     *
+     * @param[in] _amount  the time to add; negative to remove.
+     * @return `true` when the whole amount applied.
+     */
     bool increment(
         Duration _amount
     )
@@ -199,8 +219,12 @@ public:
         return m_timer.increment(_amount);
     }
 
-    // decrement
-    //   timer::decrement under the write lock.
+    /**
+     * @brief DTimer::decrement, under the write lock.
+     *
+     * @param[in] _amount  the time to remove; negative to add.
+     * @return `true` when the whole amount applied.
+     */
     bool decrement(
         Duration _amount
     )
@@ -210,9 +234,15 @@ public:
         return m_timer.decrement(_amount);
     }
 
-    // compare
-    //   three-way comparison by elapsed time; each timer is read under its
-    // own lock, one lock at a time.
+    /**
+     * @brief Compares two timers by elapsed time.
+     *
+     * @param[in] _other  the timer to compare with.
+     * @return -1, 0 or 1 as this timer has run less than, as long as, or
+     *         longer than `_other`.
+     *
+     * Each timer is read under its own lock, one lock at a time.
+     */
     int compare(
         const self_type& _other
     ) const
@@ -223,10 +253,16 @@ public:
         return (mine < theirs) ? -1 : ( (theirs < mine) ? 1 : 0 );
     }
 
-    // merge
-    //   adds `_other`'s elapsed time. `_other` is read under its read lock
-    // and released before this timer's write lock is taken, so no thread
-    // holds two of these locks and a timer may merge itself.
+    /**
+     * @brief Adds another mutex timer's elapsed time.
+     *
+     * @param[in] _other  the timer whose time is added; it may be this one.
+     * @return `true` when the whole time applied.
+     *
+     * `_other` is read under its read lock, released before this timer's
+     * write lock is taken, so no thread holds two of these locks and a timer
+     * may merge itself.
+     */
     bool merge(
         const self_type& _other
     )
@@ -234,8 +270,13 @@ public:
         return increment(_other.elapsed());
     }
 
-    // merge
-    //   adds a plain timer's elapsed time, read before the lock is taken.
+    /**
+     * @brief Adds a plain timer's elapsed time, read before the lock is
+     *        taken.
+     *
+     * @param[in] _other  the timer whose time is added.
+     * @return `true` when the whole time applied.
+     */
     bool merge(
         const base_type& _other
     )
@@ -243,12 +284,14 @@ public:
         return increment(_other.elapsed());
     }
 
-    // reset_all
-    //   resets this timer and all owned children recursively.
-    // observed timers are not reset.
-    //
-    // NOTE: acquires this timer's write lock, then each child's
-    // write lock in sequence (parent-before-child ordering).
+    /**
+     * @brief Resets this timer and every owned child, recursively.
+     *
+     * @note Observed timers are left as they are.
+     *
+     * Takes this timer's write lock, then each child's in turn: parent before
+     * child.
+     */
     void reset_all()
     {
         write_guard guard(m_mutex);
@@ -263,13 +306,15 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // try-operations (non-blocking)
-    // -----------------------------------------------------------------
+    // 1.1.3
+    // Operations that do not wait
 
-    // try_start
-    //   attempts a non-blocking start. returns false if the lock
-    // could not be acquired, if already running, or if expired.
+    /**
+     * @brief start, if the write lock is free.
+     *
+     * @return `true` when this call started the timer; `false` when the lock
+     *         was held elsewhere, or the timer was running or expired.
+     */
     bool try_start()
     {
         DScopedTryLock<Policy> guard(m_mutex);
@@ -290,9 +335,12 @@ public:
         return true;
     }
 
-    // try_stop
-    //   attempts a non-blocking stop. returns false if the lock
-    // could not be acquired or if the timer is not running.
+    /**
+     * @brief stop, if the write lock is free.
+     *
+     * @return `true` when this call stopped the timer; `false` when the lock
+     *         was held elsewhere, or the timer was not running.
+     */
     bool try_stop()
     {
         DScopedTryLock<Policy> guard(m_mutex);
@@ -312,13 +360,15 @@ public:
         return true;
     }
 
-    // -----------------------------------------------------------------
-    // accessors (read-locked)
-    // -----------------------------------------------------------------
+    // 1.1.4
+    // Accessors
 
-    // elapsed
-    //   returns the total accumulated duration. if the timer is
-    // currently running, includes time since the last start.
+    /**
+     * @brief Gives the time run, the open interval of a running timer
+     *        included, under the read lock.
+     *
+     * @return the time.
+     */
     Duration elapsed() const
     {
         read_guard guard(m_mutex);
@@ -326,8 +376,11 @@ public:
         return m_timer.elapsed();
     }
 
-    // max
-    //   returns the maximum duration limit, or zero if no limit is set.
+    /**
+     * @brief Gives the limit.
+     *
+     * @return the limit, or zero when none is set.
+     */
     Duration max() const
     {
         read_guard guard(m_mutex);
@@ -335,8 +388,11 @@ public:
         return m_timer.max();
     }
 
-    // has_max
-    //   returns true if a maximum duration limit has been set.
+    /**
+     * @brief Says whether a limit is set.
+     *
+     * @return `true` when one is.
+     */
     bool has_max() const
     {
         read_guard guard(m_mutex);
@@ -344,8 +400,11 @@ public:
         return m_timer.has_max();
     }
 
-    // running
-    //   returns true if the timer is currently running.
+    /**
+     * @brief Says whether the timer is running.
+     *
+     * @return `true` when it is.
+     */
     bool running() const
     {
         read_guard guard(m_mutex);
@@ -353,9 +412,11 @@ public:
         return m_timer.running();
     }
 
-    // expired
-    //   returns true if a maximum limit is set and the accumulated
-    // time meets or exceeds it.
+    /**
+     * @brief Says whether the timer has met its limit.
+     *
+     * @return `true` when a limit is set and the time meets or exceeds it.
+     */
     bool expired() const
     {
         read_guard guard(m_mutex);
@@ -363,9 +424,11 @@ public:
         return m_timer.expired();
     }
 
-    // remaining
-    //   returns the time remaining before expiry, or zero if no
-    // limit is set or the timer is already expired.
+    /**
+     * @brief Gives the time left before the limit.
+     *
+     * @return the time left, or zero when no limit is set or it has passed.
+     */
     Duration remaining() const
     {
         read_guard guard(m_mutex);
@@ -373,17 +436,18 @@ public:
         return m_timer.remaining();
     }
 
-    // -----------------------------------------------------------------
-    // children (owning)
-    // -----------------------------------------------------------------
+    // 1.1.5
+    // Owned children
 
-    // add_child
-    //   constructs and appends an owned child timer with no limit.
-    // returns a reference to the newly added child.
-    //
-    // WARNING: the returned reference is invalidated if the
-    // children vector reallocates on a subsequent add_child call.
-    // The child has its own mutex for independent operation.
+    /**
+     * @brief Makes an owned child timer, with no limit and a mutex of its
+     *        own, and adds it to this one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @return the new child.
+     */
     self_type& add_child()
     {
         write_guard guard(m_mutex);
@@ -393,12 +457,19 @@ public:
         return m_children.back();
     }
 
-    // add_child(_max)
-    //   constructs and appends an owned child timer with a maximum
-    // duration limit. returns a reference to the newly added child.
+    /**
+     * @brief Makes an owned child timer, with a limit and a mutex of its own,
+     *        and adds it to this one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @param[in] _max  the child's limit.
+     * @return the new child.
+     */
     self_type& add_child(
-            Duration _max
-        )
+        Duration _max
+    )
     {
         write_guard guard(m_mutex);
 
@@ -407,32 +478,44 @@ public:
         return m_children.back();
     }
 
-    // child
-    //   returns a reference to the owned child at `_index`.
-    // the child has its own mutex; callers may operate on it
-    // without holding the parent lock.
+    /**
+     * @brief Gives an owned child.
+     *
+     * @note The child has its own mutex; a caller may use it without holding
+     *       this timer's lock.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     self_type& child(
-            size_type _index
-        )
+        size_type _index
+    )
     {
         read_guard guard(m_mutex);
 
         return m_children[_index];
     }
 
-    // child (const)
-    //   returns a const reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child, read-only.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     const self_type& child(
-            size_type _index
-        ) const
+        size_type _index
+    ) const
     {
         read_guard guard(m_mutex);
 
         return m_children[_index];
     }
 
-    // child_count
-    //   returns the number of owned children.
+    /**
+     * @brief Gives the number of owned children.
+     *
+     * @return the number.
+     */
     size_type child_count() const
     {
         read_guard guard(m_mutex);
@@ -440,17 +523,18 @@ public:
         return m_children.size();
     }
 
-    // -----------------------------------------------------------------
-    // children (non-owning / observed)
-    // -----------------------------------------------------------------
+    // 1.1.6
+    // Observed timers
 
-    // observe
-    //   registers a non-owning reference to an external timer.
-    // the caller is responsible for ensuring the observed timer
-    // outlives this timer.
+    /**
+     * @brief Adds a timer this one observes but does not own.
+     *
+     * @param[in] _target  the timer observed.
+     * @pre `_target` outlives this timer; the caller sees to it.
+     */
     void observe(
-            self_type& _target
-        )
+        self_type& _target
+    )
     {
         write_guard guard(m_mutex);
 
@@ -459,12 +543,15 @@ public:
         return;
     }
 
-    // observed
-    //   returns a pointer to the observed timer at `_index`,
-    // or nullptr if out of range.
+    /**
+     * @brief Gives an observed timer.
+     *
+     * @param[in] _index  its index.
+     * @return the timer, or `nullptr` when `_index` is out of range.
+     */
     self_type* observed(
-            size_type _index
-        ) const
+        size_type _index
+    ) const
     {
         read_guard guard(m_mutex);
 
@@ -476,8 +563,11 @@ public:
         return m_observed[_index];
     }
 
-    // observed_count
-    //   returns the number of observed (non-owning) children.
+    /**
+     * @brief Gives the number of observed timers.
+     *
+     * @return the number.
+     */
     size_type observed_count() const
     {
         read_guard guard(m_mutex);
@@ -485,13 +575,15 @@ public:
         return m_observed.size();
     }
 
-    // -----------------------------------------------------------------
-    // mutex access
-    // -----------------------------------------------------------------
+    // 1.1.7
+    // The mutex
 
-    // mutex
-    //   returns a reference to the underlying mutex for external
-    // synchronization or use with portable_condvar.
+    /**
+     * @brief Gives the mutex, for synchronization outside the timer or a
+     *        portable_condvar.
+     *
+     * @return the mutex.
+     */
     mutex_type& mutex() const noexcept
     {
         return m_mutex;
@@ -507,6 +599,6 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_UTIL_TIMER_MUTEX_TIMER_HPP

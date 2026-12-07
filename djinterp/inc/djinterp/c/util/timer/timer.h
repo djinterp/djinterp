@@ -10,33 +10,26 @@
 * timer_atomic.h (lock-free) and timer_mutex.h (locked); timer_event.h acts on
 * any timer when an event fires. DTest's test_timer.h wraps one.
 *
-* THE CLOCK IS AN ARGUMENT
-* ------------------------
-*   Every function that reads the clock has an _at form that takes the reading
-* instead. A test drives a timer with readings of its own and gets exact,
-* repeatable times; a microcontroller drives it with its own tick. The plain
-* forms read the timer's default clock: d_clock_ns for ns64 and d_clock_us for
-* us32. A timer stores no clock, so it costs no bytes for one.
+*   The clock is an argument. Every function that reads the clock has an _at
+* form that takes the reading instead. A test drives a timer with readings of
+* its own and gets exact, repeatable times; a microcontroller drives it with its
+* own tick. The plain forms read the timer's default clock: d_clock_ns for ns64
+* and d_clock_us for us32. A timer stores no clock, so it costs no bytes for
+* one.
 *
-* A 32-BIT TIMER'S READINGS WRAP
-* ------------------------------
-*   A us32 timer keeps only the low 32 bits of a reading and measures an
-* interval modulo 2^32, so a microsecond clock that wraps every 71 minutes
-* still measures each interval shorter than that exactly. An ns64 timer takes
-* a reading earlier than its start as no time passing.
+*   A 32-bit timer's readings wrap. A us32 timer keeps only the low 32 bits of a
+* reading and measures an interval modulo 2^32, so a microsecond clock that
+* wraps every 71 minutes still measures each interval shorter than that exactly.
+* An ns64 timer takes a reading earlier than its start as no time passing.
 *
-* ZERO IS A TIMER
-* ---------------
-*   A zero-filled timer is stopped at zero. A zero-filled limited timer's limit
-* is the width's maximum: it stores the limit as a gap below the maximum, as a
-* bounded counter stores its bounds.
+*   Zero is a timer. A zero-filled timer is stopped at zero. A zero-filled
+* limited timer's limit is the width's maximum: it stores the limit as a gap
+* below the maximum, as a bounded counter stores its bounds.
 *
-* ANY TIMER
-* ---------
-*   A struct dj_timer_ref is any timer of either width and any kind: its kind's
-* table, the timer, and its width. The d_timer_ref_* functions work on it, so
-* timer_event.h's handler serves every timer. Through a reference, times are in
-* the timer's own unit.
+*   Any timer. A struct dj_timer_ref is any timer of either width and any kind:
+* its kind's table, the timer, and its width. The d_timer_ref_* functions work
+* on it, so timer_event.h's handler serves every timer. Through a reference,
+* times are in the timer's own unit.
 *
 * HOW TO USE
 * ----------
@@ -68,7 +61,7 @@
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -96,7 +89,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_UTIL_TIMER_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"      // framework root
 #include "../counter/counter.h"  // the masters, enum dj_counter_type
 
 
@@ -141,12 +134,17 @@ struct dj_timer_ns64
 //   A limit is not a bound: time goes on past it, and the limited forms say
 // whether it has. Every other function works on `base`. `limit_gap` is how far
 // the limit sits below the width's maximum.
+
+// dj_timer_us32_limited
+//   struct: a limited timer of microseconds in 32 bits.
 struct dj_timer_us32_limited
 {
     struct dj_timer_us32 base;
     uint32_t             limit_gap;
 };                      // 16 bytes
 
+// dj_timer_ns64_limited
+//   struct: a limited timer of nanoseconds in 64 bits.
 struct dj_timer_ns64_limited
 {
     struct dj_timer_ns64 base;
@@ -238,14 +236,24 @@ d_clock_us(void);
 // 3.  THE MASTER (internal)
 //==============================================================================
 
-// d_internal_timer_interval
-//   function: the ticks between two readings: modulo 2^32 for a us32 timer,
-// and none for an ns64 reading earlier than its start.
-D_STATIC_INLINE uint64_t
-d_internal_timer_interval(enum dj_counter_type _type,
-                          uint64_t             _started,
-                          uint64_t             _now)
+/**
+ * @brief Gives the ticks between two clock readings.
+ *
+ * @param[in] _type     the timer's tick type: D_COUNTER_U32 or D_COUNTER_U64.
+ * @param[in] _started  the reading the interval opened at.
+ * @param[in] _now      the reading it closes at.
+ * @return the difference, modulo 2^32 for a us32 timer; for an ns64 timer, 0
+ *         when `_now` is earlier than `_started`.
+ */
+D_STATIC_INLINE
+uint64_t
+d_internal_timer_interval(
+    enum dj_counter_type _type,
+    uint64_t             _started,
+    uint64_t             _now
+)
 {
+    // a us32 timer's ticks wrap at 2^32
     if (_type == D_COUNTER_U32)
     {
         return (uint32_t)((uint32_t)_now - (uint32_t)_started);
@@ -258,7 +266,7 @@ d_internal_timer_interval(enum dj_counter_type _type,
 //==============================================================================
 // 4.  THE TYPED FUNCTIONS
 //==============================================================================
-//   Made from D_TIMER_TYPES, for each timer <t>: us32 and ns64. Every function
+//   made from D_TIMER_TYPES, for each timer <t>: us32 and ns64. Every function
 // accepts NULL, as the counters' do.
 
 
@@ -281,176 +289,253 @@ d_internal_timer_interval(enum dj_counter_type _type,
 //   d_timer_<t>_ref(timer)            any-timer reference
 //
 //   A plain form reads the clock only when it needs a reading.
+
+// D_INTERNAL_TIMER_PLAIN
+//   macro: defines the plain functions above for one row of
+// D_TIMER_TYPES.
 #define D_INTERNAL_TIMER_PLAIN(SFX, U, TYPE, CLASS, CLOCK)                    \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_start_at(struct dj_timer_##SFX* _timer,                       \
-                         U                      _now)                         \
-{                                                                             \
-    if ( (_timer == NULL) || (_timer->running) )                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_start_at(                                                 \
+        struct dj_timer_##SFX* _timer,                                        \
+        U                      _now                                           \
+    )                                                                         \
     {                                                                         \
-        return false;                                                         \
+        if ( (_timer == NULL) ||                                              \
+             (_timer->running) )                                              \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
+                                                                              \
+        _timer->started = _now;                                               \
+        _timer->running = true;                                               \
+                                                                              \
+        return true;                                                          \
     }                                                                         \
                                                                               \
-    _timer->started = _now;                                                   \
-    _timer->running = true;                                                   \
-                                                                              \
-    return true;                                                              \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_start(struct dj_timer_##SFX* _timer)                          \
-{                                                                             \
-    return (_timer != NULL) && (!_timer->running)                             \
-        && d_timer_##SFX##_start_at(_timer, (U)CLOCK());                      \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_stop_at(struct dj_timer_##SFX* _timer,                        \
-                        U                      _now)                          \
-{                                                                             \
-    if ( (_timer == NULL) || (!_timer->running) )                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_start(                                                    \
+        struct dj_timer_##SFX* _timer                                         \
+    )                                                                         \
     {                                                                         \
-        return false;                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (!_timer->running) &&                                        \
+                 (d_timer_##SFX##_start_at(_timer,                            \
+                                           (U)CLOCK())) );                    \
     }                                                                         \
                                                                               \
-    (void)d_internal_counter_add##CLASS(                                      \
-        &_timer->elapsed, TYPE,                                               \
-        (U)d_internal_timer_interval(TYPE, _timer->started, _now), 0, 0);     \
-    _timer->running = false;                                                  \
-                                                                              \
-    return true;                                                              \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_stop(struct dj_timer_##SFX* _timer)                           \
-{                                                                             \
-    return (_timer != NULL) && (_timer->running)                              \
-        && d_timer_##SFX##_stop_at(_timer, (U)CLOCK());                       \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE U                                                             \
-d_timer_##SFX##_elapsed_at(const struct dj_timer_##SFX* _timer,               \
-                           U                            _now)                 \
-{                                                                             \
-    U total;                                                                  \
-                                                                              \
-    if (_timer == NULL)                                                       \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_stop_at(                                                  \
+        struct dj_timer_##SFX* _timer,                                        \
+        U                      _now                                           \
+    )                                                                         \
     {                                                                         \
-        return 0;                                                             \
-    }                                                                         \
+        if ( (_timer == NULL) ||                                              \
+             (!_timer->running) )                                             \
+        {                                                                     \
+            return false;                                                     \
+        }                                                                     \
                                                                               \
-    total = _timer->elapsed;                                                  \
-                                                                              \
-    if (_timer->running)                                                      \
-    {                                                                         \
         (void)d_internal_counter_add##CLASS(                                  \
-            &total, TYPE,                                                     \
-            (U)d_internal_timer_interval(TYPE, _timer->started, _now),        \
-            0, 0);                                                            \
-    }                                                                         \
-                                                                              \
-    return total;                                                             \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE U                                                             \
-d_timer_##SFX##_elapsed(const struct dj_timer_##SFX* _timer)                  \
-{                                                                             \
-    if (_timer == NULL)                                                       \
-    {                                                                         \
-        return 0;                                                             \
-    }                                                                         \
-                                                                              \
-    return _timer->running ? d_timer_##SFX##_elapsed_at(_timer, (U)CLOCK())   \
-                           : _timer->elapsed;                                 \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_running(const struct dj_timer_##SFX* _timer)                  \
-{                                                                             \
-    return (_timer != NULL) && (_timer->running);                             \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_add(struct dj_timer_##SFX* _timer,                            \
-                    U                      _amount)                           \
-{                                                                             \
-    return (_timer != NULL)                                                   \
-        && d_internal_counter_add##CLASS(&_timer->elapsed, TYPE, _amount,     \
-                                         0, 0);                               \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_sub(struct dj_timer_##SFX* _timer,                            \
-                    U                      _amount)                           \
-{                                                                             \
-    return (_timer != NULL)                                                   \
-        && d_internal_counter_sub##CLASS(&_timer->elapsed, TYPE, _amount,     \
-                                         0, 0);                               \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_merge_at(struct dj_timer_##SFX*       _destination,           \
-                         const struct dj_timer_##SFX* _source,                \
-                         U                            _now)                   \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_timer_##SFX##_add(_destination,                                  \
-                               d_timer_##SFX##_elapsed_at(_source, _now));    \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_merge(struct dj_timer_##SFX*       _destination,              \
-                      const struct dj_timer_##SFX* _source)                   \
-{                                                                             \
-    return (_destination != NULL) && (_source != NULL)                        \
-        && d_timer_##SFX##_add(_destination,                                  \
-                               d_timer_##SFX##_elapsed(_source));             \
-}                                                                             \
-                                                                              \
-D_STATIC_INLINE void                                                          \
-d_timer_##SFX##_reset(struct dj_timer_##SFX* _timer)                          \
-{                                                                             \
-    if (_timer != NULL)                                                       \
-    {                                                                         \
-        _timer->elapsed = 0;                                                  \
-        _timer->started = 0;                                                  \
+            &_timer->elapsed,                                                 \
+            TYPE,                                                             \
+            (U)d_internal_timer_interval(TYPE,                                \
+                                         _timer->started,                     \
+                                         _now),                               \
+            0,                                                                \
+            0);                                                               \
         _timer->running = false;                                              \
+                                                                              \
+        return true;                                                          \
     }                                                                         \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE int                                                           \
-d_timer_##SFX##_compare_at(const struct dj_timer_##SFX* _a,                   \
-                           const struct dj_timer_##SFX* _b,                   \
-                           U                            _now)                 \
-{                                                                             \
-    U a = d_timer_##SFX##_elapsed_at(_a, _now);                               \
-    U b = d_timer_##SFX##_elapsed_at(_b, _now);                               \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_stop(                                                     \
+        struct dj_timer_##SFX* _timer                                         \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (_timer->running) &&                                         \
+                 (d_timer_##SFX##_stop_at(_timer,                             \
+                                          (U)CLOCK())) );                     \
+    }                                                                         \
                                                                               \
-    return (a > b) - (a < b);                                                 \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    U                                                                         \
+    d_timer_##SFX##_elapsed_at(                                               \
+        const struct dj_timer_##SFX* _timer,                                  \
+        U                            _now                                     \
+    )                                                                         \
+    {                                                                         \
+        if (_timer == NULL)                                                   \
+        {                                                                     \
+            return 0;                                                         \
+        }                                                                     \
                                                                               \
-D_STATIC_INLINE int                                                           \
-d_timer_##SFX##_compare(const struct dj_timer_##SFX* _a,                      \
-                        const struct dj_timer_##SFX* _b)                      \
-{                                                                             \
-    U a = d_timer_##SFX##_elapsed(_a);                                        \
-    U b = d_timer_##SFX##_elapsed(_b);                                        \
+        U total = _timer->elapsed;                                            \
                                                                               \
-    return (a > b) - (a < b);                                                 \
-}                                                                             \
+        if (_timer->running)                                                  \
+        {                                                                     \
+            (void)d_internal_counter_add##CLASS(                              \
+                &total,                                                       \
+                TYPE,                                                         \
+                (U)d_internal_timer_interval(TYPE,                            \
+                                             _timer->started,                 \
+                                             _now),                           \
+                0,                                                            \
+                0);                                                           \
+        }                                                                     \
                                                                               \
-D_STATIC_INLINE struct dj_timer_ref                                           \
-d_timer_##SFX##_ref(struct dj_timer_##SFX* _timer)                            \
-{                                                                             \
-    struct dj_timer_ref ref;                                                  \
+        return total;                                                         \
+    }                                                                         \
                                                                               \
-    ref.ops   = (_timer != NULL) ? &d_timer_plain_ops : NULL;                 \
-    ref.timer = _timer;                                                       \
-    ref.type  = (unsigned char)TYPE;                                          \
+    D_STATIC_INLINE                                                           \
+    U                                                                         \
+    d_timer_##SFX##_elapsed(                                                  \
+        const struct dj_timer_##SFX* _timer                                   \
+    )                                                                         \
+    {                                                                         \
+        if (_timer == NULL)                                                   \
+        {                                                                     \
+            return 0;                                                         \
+        }                                                                     \
                                                                               \
-    return ref;                                                               \
-}
+        return _timer->running ? d_timer_##SFX##_elapsed_at(_timer,           \
+                                                            (U)CLOCK())       \
+                               : _timer->elapsed;                             \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_running(                                                  \
+        const struct dj_timer_##SFX* _timer                                   \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (_timer->running) );                                         \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_add(                                                      \
+        struct dj_timer_##SFX* _timer,                                        \
+        U                      _amount                                        \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (d_internal_counter_add##CLASS(&_timer->elapsed,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                0,                            \
+                                                0)) );                        \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_sub(                                                      \
+        struct dj_timer_##SFX* _timer,                                        \
+        U                      _amount                                        \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (d_internal_counter_sub##CLASS(&_timer->elapsed,             \
+                                                TYPE,                         \
+                                                _amount,                      \
+                                                0,                            \
+                                                0)) );                        \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_merge_at(                                                 \
+        struct dj_timer_##SFX*       _destination,                            \
+        const struct dj_timer_##SFX* _source,                                 \
+        U                            _now                                     \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_timer_##SFX##_add(_destination,                           \
+                                      d_timer_##SFX##_elapsed_at(_source,     \
+                                                                 _now))) );   \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_merge(                                                    \
+        struct dj_timer_##SFX*       _destination,                            \
+        const struct dj_timer_##SFX* _source                                  \
+    )                                                                         \
+    {                                                                         \
+        return ( (_destination != NULL) &&                                    \
+                 (_source != NULL) &&                                         \
+                 (d_timer_##SFX##_add(_destination,                           \
+                                      d_timer_##SFX##_elapsed(_source))) );   \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    void                                                                      \
+    d_timer_##SFX##_reset(                                                    \
+        struct dj_timer_##SFX* _timer                                         \
+    )                                                                         \
+    {                                                                         \
+        if (_timer != NULL)                                                   \
+        {                                                                     \
+            _timer->elapsed = 0;                                              \
+            _timer->started = 0;                                              \
+            _timer->running = false;                                          \
+        }                                                                     \
+                                                                              \
+        return;                                                               \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    int                                                                       \
+    d_timer_##SFX##_compare_at(                                               \
+        const struct dj_timer_##SFX* _a,                                      \
+        const struct dj_timer_##SFX* _b,                                      \
+        U                            _now                                     \
+    )                                                                         \
+    {                                                                         \
+        U a = d_timer_##SFX##_elapsed_at(_a,                                  \
+                                         _now);                               \
+        U b = d_timer_##SFX##_elapsed_at(_b,                                  \
+                                         _now);                               \
+                                                                              \
+        return (a > b) - (a < b);                                             \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    int                                                                       \
+    d_timer_##SFX##_compare(                                                  \
+        const struct dj_timer_##SFX* _a,                                      \
+        const struct dj_timer_##SFX* _b                                       \
+    )                                                                         \
+    {                                                                         \
+        U a = d_timer_##SFX##_elapsed(_a);                                    \
+        U b = d_timer_##SFX##_elapsed(_b);                                    \
+                                                                              \
+        return (a > b) - (a < b);                                             \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    struct dj_timer_ref                                                       \
+    d_timer_##SFX##_ref(                                                      \
+        struct dj_timer_##SFX* _timer                                         \
+    )                                                                         \
+    {                                                                         \
+        struct dj_timer_ref ref = D_TIMER_REF_NONE;                           \
+                                                                              \
+        ref.ops   = (_timer != NULL) ? &d_timer_plain_ops : NULL;             \
+        ref.timer = _timer;                                                   \
+        ref.type  = (unsigned char)TYPE;                                      \
+                                                                              \
+        return ref;                                                           \
+    }
 
 // 4.2    Limited
 //------------------------------------------------------------------------------
@@ -463,76 +548,103 @@ d_timer_##SFX##_ref(struct dj_timer_##SFX* _timer)                            \
 //   d_timer_<t>_limited_ref(timer)          any-timer reference, to the base
 //
 //   Every other function works on `base`. A limit of zero is met at once.
+
+// D_INTERNAL_TIMER_LIMITED
+//   macro: defines the limited functions above for one row of
+// D_TIMER_TYPES.
 #define D_INTERNAL_TIMER_LIMITED(SFX, U, TYPE, CLASS, CLOCK)                  \
                                                                               \
-D_STATIC_INLINE void                                                          \
-d_timer_##SFX##_limited_init(struct dj_timer_##SFX##_limited* _timer,         \
-                             U                                _limit)         \
-{                                                                             \
-    if (_timer != NULL)                                                       \
+    D_STATIC_INLINE                                                           \
+    void                                                                      \
+    d_timer_##SFX##_limited_init(                                             \
+        struct dj_timer_##SFX##_limited* _timer,                              \
+        U                                _limit                               \
+    )                                                                         \
     {                                                                         \
-        d_timer_##SFX##_reset(&_timer->base);                                 \
-        _timer->limit_gap = (U)(d_internal_counter_umax##CLASS(TYPE)          \
-                                - _limit);                                    \
+        if (_timer != NULL)                                                   \
+        {                                                                     \
+            const U most = (U)d_internal_counter_umax##CLASS(TYPE);           \
+                                                                              \
+            d_timer_##SFX##_reset(&_timer->base);                             \
+            _timer->limit_gap = (U)(most - _limit);                           \
+        }                                                                     \
+                                                                              \
+        return;                                                               \
     }                                                                         \
-}                                                                             \
                                                                               \
-D_STATIC_INLINE U                                                             \
-d_timer_##SFX##_limited_limit(                                                \
-    const struct dj_timer_##SFX##_limited* _timer)                            \
-{                                                                             \
-    return (U)(d_internal_counter_umax##CLASS(TYPE)                           \
-               - ((_timer != NULL) ? _timer->limit_gap : (U)0));              \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    U                                                                         \
+    d_timer_##SFX##_limited_limit(                                            \
+        const struct dj_timer_##SFX##_limited* _timer                         \
+    )                                                                         \
+    {                                                                         \
+        const U most = (U)d_internal_counter_umax##CLASS(TYPE);               \
+        const U gap  = (_timer != NULL) ? _timer->limit_gap : (U)0;           \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_limited_expired_at(                                           \
-    const struct dj_timer_##SFX##_limited* _timer,                            \
-    U                                      _now)                              \
-{                                                                             \
-    return (_timer != NULL)                                                   \
-        && ( d_timer_##SFX##_elapsed_at(&_timer->base, _now)                  \
-             >= d_timer_##SFX##_limited_limit(_timer) );                      \
-}                                                                             \
+        return (U)(most - gap);                                               \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE bool                                                          \
-d_timer_##SFX##_limited_expired(                                              \
-    const struct dj_timer_##SFX##_limited* _timer)                            \
-{                                                                             \
-    return (_timer != NULL)                                                   \
-        && ( d_timer_##SFX##_elapsed(&_timer->base)                           \
-             >= d_timer_##SFX##_limited_limit(_timer) );                      \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_limited_expired_at(                                       \
+        const struct dj_timer_##SFX##_limited* _timer,                        \
+        U                                      _now                           \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (( d_timer_##SFX##_elapsed_at(&_timer->base,                 \
+                                               _now)                          \
+                    >= d_timer_##SFX##_limited_limit(_timer) )) );            \
+    }                                                                         \
                                                                               \
-D_STATIC_INLINE U                                                             \
-d_timer_##SFX##_limited_remaining_at(                                         \
-    const struct dj_timer_##SFX##_limited* _timer,                            \
-    U                                      _now)                              \
-{                                                                             \
-    U limit   = d_timer_##SFX##_limited_limit(_timer);                        \
-    U elapsed = (_timer != NULL)                                              \
-                    ? d_timer_##SFX##_elapsed_at(&_timer->base, _now)         \
-                    : (U)0;                                                   \
+    D_STATIC_INLINE                                                           \
+    bool                                                                      \
+    d_timer_##SFX##_limited_expired(                                          \
+        const struct dj_timer_##SFX##_limited* _timer                         \
+    )                                                                         \
+    {                                                                         \
+        return ( (_timer != NULL) &&                                          \
+                 (( d_timer_##SFX##_elapsed(&_timer->base)                    \
+                    >= d_timer_##SFX##_limited_limit(_timer) )) );            \
+    }                                                                         \
                                                                               \
-    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    U                                                                         \
+    d_timer_##SFX##_limited_remaining_at(                                     \
+        const struct dj_timer_##SFX##_limited* _timer,                        \
+        U                                      _now                           \
+    )                                                                         \
+    {                                                                         \
+        U limit   = d_timer_##SFX##_limited_limit(_timer);                    \
+        U elapsed = (_timer != NULL)                                          \
+                        ? d_timer_##SFX##_elapsed_at(&_timer->base,           \
+                                                     _now)                    \
+                        : (U)0;                                               \
                                                                               \
-D_STATIC_INLINE U                                                             \
-d_timer_##SFX##_limited_remaining(                                            \
-    const struct dj_timer_##SFX##_limited* _timer)                            \
-{                                                                             \
-    U limit   = d_timer_##SFX##_limited_limit(_timer);                        \
-    U elapsed = (_timer != NULL) ? d_timer_##SFX##_elapsed(&_timer->base)     \
-                                 : (U)0;                                      \
+        return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;               \
+    }                                                                         \
                                                                               \
-    return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;                   \
-}                                                                             \
+    D_STATIC_INLINE                                                           \
+    U                                                                         \
+    d_timer_##SFX##_limited_remaining(                                        \
+        const struct dj_timer_##SFX##_limited* _timer                         \
+    )                                                                         \
+    {                                                                         \
+        U limit   = d_timer_##SFX##_limited_limit(_timer);                    \
+        U elapsed = (_timer != NULL) ? d_timer_##SFX##_elapsed(&_timer->base) \
+                                     : (U)0;                                  \
                                                                               \
-D_STATIC_INLINE struct dj_timer_ref                                           \
-d_timer_##SFX##_limited_ref(struct dj_timer_##SFX##_limited* _timer)          \
-{                                                                             \
-    return d_timer_##SFX##_ref((_timer != NULL) ? &_timer->base : NULL);      \
-}
+        return (elapsed < limit) ? (U)(limit - elapsed) : (U)0;               \
+    }                                                                         \
+                                                                              \
+    D_STATIC_INLINE                                                           \
+    struct dj_timer_ref                                                       \
+    d_timer_##SFX##_limited_ref(                                              \
+        struct dj_timer_##SFX##_limited* _timer                               \
+    )                                                                         \
+    {                                                                         \
+        return d_timer_##SFX##_ref((_timer != NULL) ? &_timer->base : NULL);  \
+    }
 
 D_TIMER_TYPES(D_INTERNAL_TIMER_PLAIN)
 D_TIMER_TYPES(D_INTERNAL_TIMER_LIMITED)
@@ -541,7 +653,7 @@ D_TIMER_TYPES(D_INTERNAL_TIMER_LIMITED)
 //==============================================================================
 // 5.  ANY TIMER
 //==============================================================================
-//   Through the kind's table. The forms without _at read the default clock of
+//   through the kind's table. The forms without _at read the default clock of
 // the reference's width: d_clock_us for us32, d_clock_ns for ns64.
 
 /**

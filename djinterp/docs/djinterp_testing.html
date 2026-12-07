@@ -476,7 +476,7 @@ The runner never uses them, but leaving them out of the guard is
 harmless and keeps them simple.</li>
 <li><strong>Fixtures that reference the header-under-test's
 types</strong> (probes, sample builders, type aliases like
-<code>using tt = test::test_timer&lt;...&gt;;</code>) must be
+<code>using tt = test::DTestTimer&lt;...&gt;;</code>) must be
 <strong>inside</strong> the guard — in spec mode the header under test
 is not included, so those names do not exist.</li>
 </ul>
@@ -2440,9 +2440,9 @@ zero) and what one occurrence moves it by.
 <p><strong>C++</strong> (<code>modules/test/cpp/test_counter.hpp</code>,
 C++17 and up; <code>test_timer.hpp</code>, C++11 and up):</p>
 <ul>
-<li><code>test_counter&lt;V&gt;</code> is a
-<code>djinterp::counter&lt;V&gt;</code> plus a step and
-<code>record()</code>; <code>test_tally&lt;V&gt;</code> keeps one per
+<li><code>DTestCounter&lt;V&gt;</code> is a
+<code>djinterp::DCounter&lt;V&gt;</code> plus a step and
+<code>record()</code>; <code>DTestTally&lt;V&gt;</code> keeps one per
 key type (any type; one with a static <code>name()</code> lends it to
 reports), with no capacity, and has
 <code>record&lt;Key&gt;()</code>.</li>
@@ -2475,12 +2475,12 @@ timer</td>
 </tr>
 <tr class="odd">
 <td><code>cpp/util/counter/counter_event.hpp</code></td>
-<td><code>counter_handler&lt;Counter&gt;</code>, for any counter
+<td><code>DCounterHandler&lt;Counter&gt;</code>, for any counter
 type</td>
 </tr>
 <tr class="even">
 <td><code>cpp/util/timer/timer_event.hpp</code></td>
-<td><code>timer_handler&lt;Timer&gt;</code>, for any timer type</td>
+<td><code>DTimerHandler&lt;Timer&gt;</code>, for any timer type</td>
 </tr>
 <tr class="odd">
 <td><code>modules/test/c/test_counter_event.h</code></td>
@@ -2493,12 +2493,12 @@ type</td>
 </tr>
 <tr class="odd">
 <td><code>modules/test/cpp/test_counter_event.hpp</code></td>
-<td><code>tally_handler&lt;Key, Tally&gt;</code>; a test counter's
-<code>counter_handler</code></td>
+<td><code>DTallyHandler&lt;Key, Tally&gt;</code>; a test counter's
+<code>DCounterHandler</code></td>
 </tr>
 <tr class="even">
 <td><code>modules/test/cpp/test_timer_event.hpp</code></td>
-<td>a start and a stop <code>timer_handler</code> on a test timer</td>
+<td>a start and a stop <code>DTimerHandler</code> on a test timer</td>
 </tr>
 </tbody>
 </table>
@@ -2614,9 +2614,9 @@ whose <code>_options_init</code> functions read the knobs, passed to
 <code>d_test_counter_init_with</code> and
 <code>d_test_tally_init</code>. A tally's <code>limit</code> may be
 lower than its capacity, never higher. C++'s
-<code>test_counter_options&lt;V&gt; { step, has_floor }</code> starts at
+<code>DTestCounterOptions&lt;V&gt; { step, has_floor }</code> starts at
 the knobs and is taken by <code>test_counter</code>'s and
-<code>test_tally</code>'s constructors.</p></li>
+<code>DTestTally</code>'s constructors.</p></li>
 <li><p><em>The abstract machine</em>, opt-in with
 <code>D_CFG_TEST_COUNTER_MACHINE</code>:
 <code>d_test_counter_env_vars()</code> is a schema for

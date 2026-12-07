@@ -1,49 +1,40 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_counter.hpp
 *
-*   DTest's counters for the C++ face: a test counter is the generic counter
-* (cpp/util/counter/counter.hpp) plus the step one occurrence moves it by, and
-* a tally is a set of test counters kept by key type.
+* DTest's counters, for the C++ face.
+*   A test counter is the generic counter (cpp/util/counter/counter.hpp) plus
+* the step one occurrence moves it by, and a tally is a set of test counters
+* kept by key type.
 *
-* NOTHING HERE KNOWS WHAT IS COUNTED
-* ----------------------------------
-*   The owner's rulings of 2026-11-09 and 11-10 made DTest default-agnostic: a
-* tally counts under whichever tag types its caller names - a test passing, an
-* assertion, a retry, any type at all - and holds whichever counters its caller
-* tracks. C's counterpart is modules/test/c/test_counter.h, which has the same
-* two types.
+*   Nothing here knows what is counted. The owner's rulings of 2026-11-09 and
+* 11-10 made DTest default-agnostic: a tally counts under whichever tag types
+* its caller names (a test passing, an assertion, a retry, any type at all)
+* and holds whichever counters its caller tracks. C's counterpart is
+* modules/test/c/test_counter.h, which has the same two types.
 *
-* DERIVED
-* -------
-*   test_counter<V> is a djinterp::counter<V>: every operation and accessor of
-* the generic counter - the five operations, bounds, children - is its own.
-* What it adds is a step, and record(), which moves it by one step for one
-* occurrence.
+*   Derived. DTestCounter<V> is a djinterp::DCounter<V>: every operation and
+* accessor of the generic counter (the five operations, bounds, children) is
+* its own. What it adds is a step, and record(), which moves it by one step for
+* one occurrence.
 *
-* THE TALLY
-* ---------
-*   test_tally<V> keeps one test counter per key type, created at zero the first
-* time the key is tracked. Counters live in a std::deque, so a counter's address
-* - which a handler may hold - never moves while the tally lives. Unlike C's,
-* it has no capacity, so it never refuses a key and has no overflow.
+*   The tally. DTestTally<V> keeps one test counter per key type, made at zero
+* the first time the key is tracked. Counters live in a std::deque, so a
+* counter's address, which a handler may hold, never moves while the tally
+* lives. Unlike C's, it has no capacity, so it never refuses a key and has no
+* overflow.
 *
-* COUNTED BY HAND
-* ---------------
-*   Nothing here knows about events. A suite records and increments as it goes;
-* one that wants events to count for it binds the handlers of
-* test_counter_event.hpp, the tie-in.
+*   Counted by hand. Nothing here knows about events. A suite records and
+* increments as it goes; one that wants events to count for it binds the
+* handlers of test_counter_event.hpp, the tie-in.
 *
-* PORTABILITY
-* -----------
-*   Requires C++17 or later, as counter.hpp does; below that this file is
-* empty.
+*   C++17 or later, as counter.hpp is; below it this file is empty.
 *
 * HOW TO USE
 * ----------
 *   Count by hand; a tally is keyed by any type:
 *
 *     struct retried;
-*     test_tally<> tally;
+*     DTestTally<> tally;
 *
 *     tally.record<retried>();            // one step
 *     tally.increment<retried>(2);
@@ -53,9 +44,9 @@
 *
 * OPTIONS
 * -------
-*   test_counter_options<V> sets how a counter starts: its step, how far one
-* occurrence moves it, and whether it is held at or above zero. Its defaults are
-* the knobs'; a tally hands its options to every counter it tracks.
+*   DTestCounterOptions<V> sets how a counter starts: its step, how far one
+* occurrence moves it, and whether it is held at or above zero. Its defaults
+* are the knobs'; a tally hands its options to every counter it tracks.
 *
 * CONFIGURATION
 * -------------
@@ -66,40 +57,48 @@
 * path:      /inc/djinterp/modules/test/cpp/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE TEST COUNTER
+1.  KEYS (internal)
+    ---------------
+    1.  test_key
+    2.  test_key_has_name
+2.  THE TEST COUNTER
     ----------------
-    1.  test_counter_options
-    2.  test_counter
-2.  THE TALLY
+    1.  DTestCounterOptions
+    2.  DTestCounter
+3.  THE TALLY
     ---------
-    1.  test_tally
+    1.  DTestTally
+         1.  Construction
+         2.  Counting
+         3.  The keys
+         4.  Finding and tracking
 */
 
 #ifndef DJINTERP_TEST_COUNTER_HPP
 #define DJINTERP_TEST_COUNTER_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but cpp/util/counter/counter.hpp,
-// which it includes, needs C++17. The owner's ruling: compile at every level
-// first; port down only where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but
+// cpp/util/counter/counter.hpp, which it includes, needs C++17. Every level
+// compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>      // std::size_t
 #include <deque>        // std::deque
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::false_type
+#include <type_traits>  // std::false_type, std::void_t, std::remove_cv_t
 // djinterp
-#include "../../../cpp/djinterp.hpp"                          // framework root
-#include "../config/c/cfg_test_counter.h"                     // the knobs
-#include "../../../cpp/util/counter/counter.hpp"              // counter
+#include "../../../cpp/djinterp.hpp"              // framework root
+#include "../config/c/cfg_test_counter.h"         // the knobs
+#include "../../../cpp/util/counter/counter.hpp"  // DCounter
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -108,7 +107,15 @@ NS_DJINTERP
 NS_TEST
 
 
+//==============================================================================
+// 1.  KEYS (internal)
+//==============================================================================
+
+
 NS_INTERNAL
+
+    // 1.1    test_key
+    //--------------------------------------------------------------------------
 
     /**
      * @brief The number a tally tracks a key type by: the address of a
@@ -118,52 +125,52 @@ NS_INTERNAL
      * @return the number.
      */
     template<typename Key>
-    std::size_t test_key() noexcept
+    std::size_t
+    test_key() noexcept
     {
         static const char anchor = '\0';
 
         return reinterpret_cast<std::size_t>(&anchor);
     }
 
+    // 1.2    test_key_has_name
+    //--------------------------------------------------------------------------
     // test_key_has_name
     //   trait: whether a key type has a static name(), for reports.
     template<typename Key,
              typename = void>
     struct test_key_has_name : std::false_type
-    {
-    };
+    {};
 
-    // test_key_has_name
+    // test_key_has_name<Key, ...>
     //   trait: the case of a key type with a static name().
     template<typename Key>
     struct test_key_has_name<Key,
                              std::void_t<decltype(Key::name())>>
         : std::true_type
-    {
-    };
+    {};
 
 NS_END  // internal
 
 
 //==============================================================================
-// 1.  THE TEST COUNTER
+// 2.  THE TEST COUNTER
 //==============================================================================
 
 
-// 1.1    test_counter_options
+// 2.1    DTestCounterOptions
 //------------------------------------------------------------------------------
-// test_counter_options
+// DTestCounterOptions
 //   struct: how a test counter starts. Value-initialized, it holds the knobs'
-// defaults; C's counterpart is struct dj_test_counter_options.
+// defaults; C's counterpart is struct dj_test_counter_options. For example:
 //
-// Example:
-//   test_counter_options<> options;   // the knobs'
-//   options.step      = 2;
-//   options.has_floor = true;
-//   test_counter<>         c(options);
-//   test_tally<>           t(options);
+//     DTestCounterOptions<> options;    // the knobs'
+//     options.step      = 2;
+//     options.has_floor = true;
+//     DTestCounter<>        c(options);
+//     DTestTally<>          t(options);
 template<typename ValueType = re_std::int64_t>
-struct test_counter_options
+struct DTestCounterOptions
 {
     // how far one occurrence moves a counter; not 0
     ValueType step      = static_cast<ValueType>(D_INTERNAL_TEST_COUNTER_STEP);
@@ -171,36 +178,36 @@ struct test_counter_options
     bool      has_floor = (D_INTERNAL_TEST_COUNTER_FLOOR != 0);
 };
 
-
-// 1.2    test_counter
+// 2.2    DTestCounter
 //------------------------------------------------------------------------------
-// test_counter
-//   class: the generic counter, as DTest's, with a step to count by.
+// DTestCounter
+//   class: the generic counter, as DTest's, with a step to count by. For
+// example:
 //
-// Example:
-//   test_counter<int> retries;
-//   retries.record();             // one occurrence: up by the step
-//   retries.increment(4);         // the generic counter's own
-//   retries.value();              // 5, at the knobs' step
+//     DTestCounter<int> retries;
+//     retries.record();             // one occurrence: up by the step
+//     retries.increment(4);         // the generic counter's own
+//     retries.value();              // 5, at the knobs' step
 template<typename ValueType = re_std::int64_t>
-class test_counter : public counter<ValueType>
+class DTestCounter : public DCounter<ValueType>
 {
 public:
-    using base_type    = counter<ValueType>;
+    using base_type    = DCounter<ValueType>;
     using value_type   = ValueType;
-    using options_type = test_counter_options<ValueType>;
+    using options_type = DTestCounterOptions<ValueType>;
 
     // the generic counter's constructors: (), and (initial, min, max); either
     // takes the knobs' step
     using base_type::base_type;
 
     /**
-     * @brief Constructs a counter at zero from `_options`.
+     * @brief Makes a counter at zero from `_options`.
      *
      * @param[in] _options  the step, and whether to hold the counter at or
      *                      above zero; a step of 0 takes the knobs'.
      */
-    explicit test_counter(
+    explicit
+    DTestCounter(
         const options_type& _options
     ) noexcept
         : base_type(value_type{0},
@@ -211,11 +218,10 @@ public:
           m_step( (_options.step != value_type{0})
                       ? _options.step
                       : options_type().step )
-    {
-    }
+    {}
 
     /**
-     * @brief Returns how far one occurrence moves this counter.
+     * @brief Gives how far one occurrence moves this counter.
      *
      * @return the step record() moves by.
      */
@@ -227,7 +233,7 @@ public:
     /**
      * @brief Records one occurrence: moves this counter by its step.
      *
-     * @return as counter::increment.
+     * @return as DCounter::increment.
      */
     bool record()
     {
@@ -240,54 +246,60 @@ private:
 
 
 //==============================================================================
-// 2.  THE TALLY
+// 3.  THE TALLY
 //==============================================================================
 
 
-// 2.1    test_tally
+// 3.1    DTestTally
 //------------------------------------------------------------------------------
-// test_tally
+// DTestTally
 //   class: test counters kept by key type, in the order they were first
 // tracked. A key is any type, complete or not; one with a static name() lends
-// it to reports.
+// it to reports. For example:
 //
-// Example:
-//   struct retried;
-//   test_tally<> tally;
-//   tally.record<retried>();             // one occurrence, by the step
-//   tally.increment<retried>(2);
-//   tally.count<retried>();              // 3, at the knobs' step
+//     struct retried;
+//     DTestTally<> tally;
+//     tally.record<retried>();             // one occurrence, by the step
+//     tally.increment<retried>(2);
+//     tally.count<retried>();              // 3, at the knobs' step
 template<typename ValueType = re_std::int64_t>
-class test_tally
+class DTestTally
 {
+private:
+    // DEntry
+    //   struct: one tracked key: its number, its name and its counter;
+    // defined with the members, once counter_type is declared.
+    struct DEntry;
+
 public:
     using value_type   = ValueType;
-    using counter_type = test_counter<ValueType>;
-    using options_type = test_counter_options<ValueType>;
+    using counter_type = DTestCounter<ValueType>;
+    using options_type = DTestCounterOptions<ValueType>;
     using size_type    = std::size_t;
 
-    /**
-     * @brief Constructs an empty tally whose counters take the knobs'
-     *        options.
-     */
-    test_tally() = default;
+    // 3.1.1
+    // Construction
 
     /**
-     * @brief Constructs an empty tally whose counters take `_options`.
+     * @brief Makes an empty tally whose counters take the knobs' options.
+     */
+    DTestTally() = default;
+
+    /**
+     * @brief Makes an empty tally whose counters take `_options`.
      *
      * @param[in] _options  every tracked counter's step and floor.
      */
-    explicit test_tally(
+    explicit
+    DTestTally(
         const options_type& _options
     )
         : m_options(_options),
           m_entries()
-    {
-    }
+    {}
 
     /**
-     * @brief Returns the options every counter this tally tracks starts
-     *        from.
+     * @brief Gives the options every counter this tally tracks starts from.
      *
      * @return the options.
      */
@@ -296,23 +308,28 @@ public:
         return m_options;
     }
 
+    // 3.1.2
+    // Counting
+
     /**
-     * @brief Returns the counter for `Key`, tracking the key at zero the
-     *        first time.
+     * @brief Gives the counter for `Key`, tracking the key at zero the first
+     *        time.
+     *
+     * @warning Allocates the first time a key is tracked.
      *
      * @tparam Key  the key type.
-     * @return the key's counter; its address is stable while the tally
-     *         lives and is not cleared.
+     * @return the key's counter; its address is stable while the tally lives
+     *         and is not cleared.
      */
     template<typename Key>
     counter_type& track()
     {
-        return track_key(key_of<Key>(),
-                         name_of<Key>());
+        return m_track_key(m_key_of<Key>(),
+                           m_name_of<Key>());
     }
 
     /**
-     * @brief Returns the counter for `Key`, if it is tracked.
+     * @brief Gives the counter for `Key`, if it is tracked.
      *
      * @tparam Key  the key type.
      * @return the key's counter, or nullptr when it is not tracked.
@@ -320,11 +337,11 @@ public:
     template<typename Key>
     counter_type* find() noexcept
     {
-        return find_key(key_of<Key>());
+        return m_find_key(m_key_of<Key>());
     }
 
     /**
-     * @brief Returns the counter for `Key`, if it is tracked.
+     * @brief Gives the counter for `Key`, if it is tracked, read-only.
      *
      * @tparam Key  the key type.
      * @return the key's counter, or nullptr when it is not tracked.
@@ -332,7 +349,7 @@ public:
     template<typename Key>
     const counter_type* find() const noexcept
     {
-        return const_cast<test_tally*>(this)->find_key(key_of<Key>());
+        return const_cast<DTestTally*>(this)->m_find_key(m_key_of<Key>());
     }
 
     /**
@@ -340,7 +357,7 @@ public:
      *        tracking the key if it must.
      *
      * @tparam Key  the key type.
-     * @return as counter::increment.
+     * @return as DCounter::increment.
      */
     template<typename Key>
     bool record()
@@ -354,7 +371,7 @@ public:
      *
      * @tparam Key  the key type.
      * @param[in] _amount  how far to move it; negative moves it down.
-     * @return as counter::increment.
+     * @return as DCounter::increment.
      */
     template<typename Key>
     bool increment(
@@ -365,7 +382,7 @@ public:
     }
 
     /**
-     * @brief Returns the count for `Key`.
+     * @brief Gives the count for `Key`.
      *
      * @tparam Key  the key type.
      * @return the counter's value, or zero for a key not tracked.
@@ -388,7 +405,7 @@ public:
      * @return `true` when every counter merged in full.
      */
     bool merge(
-        const test_tally& _other
+        const DTestTally& _other
     )
     {
         const size_type entries  = _other.m_entries.size();
@@ -397,9 +414,9 @@ public:
         // by index, so a self-merge sees only the entries it started with
         for (size_type i = 0; i < entries; ++i)
         {
-            const entry&  from = _other.m_entries[i];
-            counter_type& into = track_key(from.key,
-                                           from.name);
+            const DEntry& from = _other.m_entries[i];
+            counter_type& into = m_track_key(from.key,
+                                             from.name);
 
             // a cut merge spoils the result but not the rest
             if (!into.merge(from.counter))
@@ -417,7 +434,7 @@ public:
     void reset()
     {
         // each counter, handlers untouched
-        for (entry& each : m_entries)
+        for (DEntry& each : m_entries)
         {
             each.counter.reset();
         }
@@ -429,7 +446,7 @@ public:
      * @brief Forgets every tracked key; the options stay.
      *
      * @pre No handler is bound to a counter of the tally.
-     * @post The tally is empty; every counter it returned is invalid.
+     * @post The tally is empty; every counter it gave is invalid.
      */
     void clear() noexcept
     {
@@ -438,8 +455,11 @@ public:
         return;
     }
 
+    // 3.1.3
+    // The keys
+
     /**
-     * @brief Returns how many keys are tracked.
+     * @brief Gives how many keys are tracked.
      *
      * @return the count of tracked keys.
      */
@@ -449,7 +469,7 @@ public:
     }
 
     /**
-     * @brief Returns the name of the `_index`th tracked key, for reports.
+     * @brief Gives the name of the `_index`th tracked key, for reports.
      *
      * @param[in] _index  the position, in the order keys were tracked.
      * @return the key type's name(), or "" for a key with none or an index
@@ -463,7 +483,7 @@ public:
     }
 
     /**
-     * @brief Returns the `_index`th tracked counter, for reports.
+     * @brief Gives the `_index`th tracked counter, for reports.
      *
      * @param[in] _index  the position; less than size().
      * @return the counter.
@@ -476,36 +496,32 @@ public:
     }
 
 private:
-    // entry
-    //   struct: one tracked key: its number, its name and its counter.
-    struct entry
-    {
-        std::size_t  key;      // internal::test_key<Key>()
-        const char*  name;     // Key::name(), or ""
-        counter_type counter;  // the count
-    };
+    // 3.1.4
+    // Finding and tracking
 
     /**
-     * @brief The number a key type is tracked by.
+     * @brief Gives the number a key type is tracked by.
      *
      * @tparam Key  the key type.
      * @return DTest's per-type number, which needs no RTTI.
      */
     template<typename Key>
-    static std::size_t key_of() noexcept
+    static
+    std::size_t m_key_of() noexcept
     {
         return internal::test_key<std::remove_cv_t<
                    std::remove_reference_t<Key>>>();
     }
 
     /**
-     * @brief The name a key type reports by.
+     * @brief Gives the name a key type reports by.
      *
      * @tparam Key  the key type.
      * @return Key::name() where the type has one, and "" otherwise.
      */
     template<typename Key>
-    static const char* name_of() noexcept
+    static
+    const char* m_name_of() noexcept
     {
         // only a type with a name() has one to give
         if constexpr (internal::test_key_has_name<Key>::value)
@@ -519,17 +535,17 @@ private:
     }
 
     /**
-     * @brief The counter tracked under `_key`, if any.
+     * @brief Gives the counter tracked under `_key`, if any.
      *
      * @param[in] _key  the key's number.
      * @return its counter, or nullptr.
      */
-    counter_type* find_key(
+    counter_type* m_find_key(
         std::size_t _key
     ) noexcept
     {
         // the first, and only, entry for the key
-        for (entry& each : m_entries)
+        for (DEntry& each : m_entries)
         {
             // this key's
             if (each.key == _key)
@@ -542,41 +558,49 @@ private:
     }
 
     /**
-     * @brief The counter tracked under `_key`, tracking it at zero, with the
-     *        tally's options, if new.
+     * @brief Gives the counter tracked under `_key`, tracking it at zero,
+     *        with the tally's options, if new.
+     *
+     * @warning Allocates for a new key.
      *
      * @param[in] _key   the key's number.
      * @param[in] _name  the key's name, for a new entry.
      * @return the counter.
      */
-    counter_type& track_key(
+    counter_type& m_track_key(
         std::size_t _key,
         const char* _name
     )
     {
-        counter_type* found = find_key(_key);
+        counter_type* found = m_find_key(_key);
 
         // a new key gets a counter at zero, as the options say
         if (!found)
         {
-            m_entries.push_back(entry{_key,
-                                      _name,
-                                      counter_type(m_options)});
+            m_entries.push_back(DEntry{_key,
+                                       _name,
+                                       counter_type(m_options)});
             found = &m_entries.back().counter;
         }
 
         return *found;
     }
 
-    options_type      m_options;  // every new counter's
-    std::deque<entry> m_entries;  // by first tracking; addresses stable
+    struct DEntry
+    {
+        std::size_t  key;      // internal::test_key<Key>()
+        const char*  name;     // Key::name(), or ""
+        counter_type counter;  // the count
+    };
+
+    options_type       m_options;  // every new counter's
+    std::deque<DEntry> m_entries;  // by first tracking; addresses stable
 };
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_COUNTER_HPP

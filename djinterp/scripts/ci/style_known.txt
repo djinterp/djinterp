@@ -1039,8 +1039,6 @@ inc/djinterp/cpp/util/git.hpp	H	1
 inc/djinterp/cpp/util/lookup/lookup.hpp	H	1
 inc/djinterp/cpp/util/lookup/lookup_sentinels.hpp	H	1
 inc/djinterp/cpp/util/lookup/lookup_traits.hpp	H	1
-inc/djinterp/cpp/util/metadata/metadata_concepts.hpp	H	1
-inc/djinterp/cpp/util/metadata/metadata_traits.hpp	H	1
 inc/djinterp/cpp/util/output/output_packaging.hpp	H	1
 inc/djinterp/cpp/util/output/output_stream.hpp	H	1
 inc/djinterp/cpp/util/output/output_stream_std.hpp	H	1

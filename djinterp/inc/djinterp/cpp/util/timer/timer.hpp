@@ -1,30 +1,25 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                              timer.hpp
 *
-* djinterp timer header:
-*   This header provides a nestable timer with configurable clock and duration
-* types. A timer can be started, stopped, queried for elapsed time, and
-* optionally bounded by a maximum duration after which it is considered
-* expired. It shares the five operations every counter and timer in djinterp
-* has - increment and decrement, which add and remove time directly;
-* compare, by elapsed time; merge, which adds another timer's elapsed time;
-* and reset.
-*   Its thread-safe forms are atomic_timer.hpp and mutex_timer.hpp; the
-* bindings that drive any of them when an event fires are timer_event.hpp's.
-* C's counterpart is c/util/timer/timer.h.
+* A nestable timer on any clock and duration.
+*   DTimer starts, stops, says how long it has run, and may carry a limit past
+* which it reads as expired. It shares the five operations every counter and
+* timer in djinterp has: increment and decrement, which add and remove time
+* directly; compare, by elapsed time; merge, which adds another timer's
+* elapsed time; and reset. Its thread-safe forms are atomic_timer.hpp and
+* mutex_timer.hpp; the bindings that drive any of them when an event fires are
+* timer_event.hpp's. C's counterpart is c/util/timer/timer.h.
 *
-*   Timers support two nesting models:
-*   - owning:      parent stores child timers by value (lifetime-bound)
-*   - non-owning:  parent observes external timers via pointer (view)
+*   Timers nest two ways. A timer owns children, stored by value and gone with
+* it, and observes others, stored by pointer, whose lifetimes are the
+* caller's.
 *
-* PORTABILITY
-* -----------
-*   This header uses env.h for C++ version detection and djinterp.hpp for
-* namespace macros. Requires C++17 or later.
+*   C++11 or later: below it this header is empty. env.h detects the version;
+* djinterp.hpp gives the namespace macros.
 *
 * HOW TO USE
 * ----------
-*     timer<> span;
+*     DTimer<> span;
 *
 *     span.start();
 *     // the work
@@ -44,47 +39,60 @@
 * path:      /inc/djinterp/cpp/util/timer/timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_TIMER_TIMER_HPP
-#define DJINTERP_UTIL_TIMER_TIMER_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  THE TIMER
+    ---------
+    1.  DTimer
+         1.  Construction
+         2.  Operations
+         3.  Accessors
+         4.  Owned children
+         5.  Observed timers
+         6.  Time, held in range
+*/
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
-// 2's rule). The owner's ruling: compile at every level first; port down only
-// where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
+#ifndef DJINTERP_UTIL_TIMER_HPP
+#define DJINTERP_UTIL_TIMER_HPP 1
+
+// the floor, for now: below C++11 this file is empty rather than an error.
+// Every level compiles first; a port down waits until something needs it.
+#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <chrono>
-#include <vector>
+#include <chrono>   // std::chrono::steady_clock, duration_cast, time_point
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-// =========================================================================
-// timer
-//   class: a nestable timer with configurable clock, duration, and an
-// optional maximum time limit.
-//
-//   The timer tracks elapsed wall-clock time between start/stop pairs.
-// Successive start/stop cycles accumulate. If a maximum duration is
-// set and the accumulated time meets or exceeds it, the timer is
-// considered expired.
-//
-//   Template parameter `Clock` must satisfy the Clock named
-// requirement. `Duration` must be a std::chrono::duration
-// specialization.
-// =========================================================================
+
+//==============================================================================
+// 1.  THE TIMER
+//==============================================================================
+
+
+// 1.1    DTimer
+//------------------------------------------------------------------------------
+// DTimer
+//   class: a nestable timer on a chosen clock and duration, with an optional
+// limit. It sums the time between each start and the stop after it; once the
+// sum meets a limit set at construction, it reads as expired. `Clock` meets
+// the Clock named requirement; `Duration` is a std::chrono::duration.
 template<typename Clock    = std::chrono::steady_clock,
          typename Duration = typename Clock::duration>
-class timer
+class DTimer
 {
 private:
-    using self_type      = timer<Clock, Duration>;
+    using self_type      = DTimer<Clock, Duration>;
     using children_type  = std::vector<self_type>;
     using observed_type  = std::vector<self_type*>;
     using time_point     = std::chrono::time_point<Clock, Duration>;
@@ -95,13 +103,13 @@ public:
     using rep_type      = typename Duration::rep;
     using size_type     = std::size_t;
 
-    // -----------------------------------------------------------------
-    // constructors
-    // -----------------------------------------------------------------
+    // 1.1.1
+    // Construction
 
-    // timer()
-    //   constructor: default-constructs a timer with no maximum limit.
-    timer() D_NOEXCEPT
+    /**
+     * @brief Makes a stopped timer at zero, with no limit.
+     */
+    DTimer() D_NOEXCEPT
         : m_accumulated(Duration::zero()),
           m_max(Duration::zero()),
           m_start_point(),
@@ -109,14 +117,16 @@ public:
           m_has_max(false),
           m_children(),
           m_observed()
-    {
-    }
+    {}
 
-    // timer(_max)
-    //   constructor: constructs a timer with a maximum duration limit.
-    // the timer is considered expired once accumulated time reaches
-    // or exceeds `_max`.
-    explicit timer(
+    /**
+     * @brief Makes a stopped timer at zero, with a limit.
+     *
+     * @param[in] _max  the limit: the timer reads as expired once its time
+     *                  meets it.
+     */
+    explicit
+    DTimer(
         Duration _max
     ) D_NOEXCEPT
         : m_accumulated(Duration::zero()),
@@ -126,16 +136,16 @@ public:
           m_has_max(true),
           m_children(),
           m_observed()
-    {
-    }
+    {}
 
-    // -----------------------------------------------------------------
-    // operations
-    // -----------------------------------------------------------------
+    // 1.1.2
+    // Operations
 
-    // start
-    //   starts or resumes the timer. has no effect if already running
-    // or if the timer is expired.
+    /**
+     * @brief Starts the timer, or resumes it.
+     *
+     * @note Does nothing to a running timer, or an expired one.
+     */
     void start() D_NOEXCEPT
     {
         if ( (m_running) ||
@@ -150,10 +160,12 @@ public:
         return;
     }
 
-    // stop
-    //   stops the timer and accumulates elapsed time since the last
-    // start, held at Duration::max() as increment holds it. has no effect if
-    // not running.
+    /**
+     * @brief Stops the timer, adding the time since its start.
+     *
+     * @note Does nothing to a stopped timer. The sum is held at
+     *       Duration::max(), as increment holds it.
+     */
     void stop() D_NOEXCEPT
     {
         if (!m_running)
@@ -163,17 +175,19 @@ public:
 
         bool is_exact = true;
 
-        m_accumulated = add_held(m_accumulated,
-                                 open_interval(),
-                                 is_exact);
+        m_accumulated = m_add_held(m_accumulated,
+                                   m_open_interval(),
+                                   is_exact);
         m_running     = false;
 
         return;
     }
 
-    // reset
-    //   stops the timer (if running) and clears all accumulated time.
-    // does not affect children or observed timers.
+    /**
+     * @brief Stops the timer, if running, and clears its time.
+     *
+     * @note Children and observed timers are left as they are.
+     */
     void reset() D_NOEXCEPT
     {
         m_running     = false;
@@ -182,28 +196,38 @@ public:
         return;
     }
 
-    // increment
-    //   adds `_amount` to the accumulated time, either sign; a running
-    // timer's open interval runs on top of it. accumulated time is held
-    // between zero and Duration::max(), and the result returns false when
-    // it was held at either.
+    /**
+     * @brief Adds time directly, of either sign.
+     *
+     * @param[in] _amount  the time to add; negative to remove.
+     * @return `true` when the whole amount applied; `false` when the time was
+     *         held at zero or at Duration::max().
+     *
+     * A running timer's open interval runs on top of the time added.
+     */
     bool increment(
         Duration _amount
     ) D_NOEXCEPT
     {
         bool exact = true;
 
-        m_accumulated = add_held(m_accumulated,
-                                 _amount,
-                                 exact);
+        m_accumulated = m_add_held(m_accumulated,
+                                   _amount,
+                                   exact);
 
         return exact;
     }
 
-    // decrement
-    //   removes `_amount` from the accumulated time, as increment adds it.
-    // only closed intervals are shortened: removing more than they hold
-    // stops at zero.
+    /**
+     * @brief Removes time directly, as increment adds it.
+     *
+     * @param[in] _amount  the time to remove; negative to add.
+     * @return `true` when the whole amount applied; `false` when the time was
+     *         held at zero or at Duration::max().
+     *
+     * Only closed intervals shorten: removing more than they hold stops at
+     * zero.
+     */
     bool decrement(
         Duration _amount
     ) D_NOEXCEPT
@@ -224,10 +248,13 @@ public:
                  (second) );
     }
 
-    // compare
-    //   three-way comparison by elapsed time, a running timer's open
-    // interval included: -1, 0 or 1 as this timer has run less than, as
-    // long as, or longer than `_other`.
+    /**
+     * @brief Compares two timers by elapsed time, open intervals included.
+     *
+     * @param[in] _other  the timer to compare with.
+     * @return -1, 0 or 1 as this timer has run less than, as long as, or
+     *         longer than `_other`.
+     */
     int compare(
         const self_type& _other
     ) const D_NOEXCEPT
@@ -238,10 +265,16 @@ public:
         return (mine < theirs) ? -1 : ( (theirs < mine) ? 1 : 0 );
     }
 
-    // merge
-    //   adds `_other`'s elapsed time, its open interval included, to this
-    // timer's accumulated time, as increment does. children are not merged;
-    // merging a timer into itself doubles its time once.
+    /**
+     * @brief Adds another timer's elapsed time, its open interval included,
+     *        as increment does.
+     *
+     * @note Children are not merged; a timer merged into itself doubles its
+     *       time once.
+     *
+     * @param[in] _other  the timer whose time is added.
+     * @return `true` when the whole time applied.
+     */
     bool merge(
         const self_type& _other
     ) D_NOEXCEPT
@@ -249,9 +282,11 @@ public:
         return increment(_other.elapsed());
     }
 
-    // reset_all
-    //   resets this timer and all owned children recursively.
-    // observed timers are not reset.
+    /**
+     * @brief Resets this timer and every owned child, recursively.
+     *
+     * @note Observed timers are left as they are.
+     */
     void reset_all() D_NOEXCEPT
     {
         reset();
@@ -264,52 +299,64 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    // accessors
-    // -----------------------------------------------------------------
+    // 1.1.3
+    // Accessors
 
-    // elapsed
-    //   returns the total accumulated duration. if the timer is
-    // currently running, includes time since the last start; the sum is
-    // held at Duration::max() rather than overflow.
+    /**
+     * @brief Gives the time run, the open interval of a running timer
+     *        included.
+     *
+     * @return the time, held at Duration::max() rather than overflowing.
+     */
     Duration elapsed() const D_NOEXCEPT
     {
         if (m_running)
         {
             bool is_exact = true;
 
-            return add_held(m_accumulated,
-                            open_interval(),
-                            is_exact);
+            return m_add_held(m_accumulated,
+                              m_open_interval(),
+                              is_exact);
         }
 
         return m_accumulated;
     }
 
-    // max
-    //   returns the maximum duration limit, or zero if no limit is set.
+    /**
+     * @brief Gives the limit.
+     *
+     * @return the limit, or zero when none is set.
+     */
     Duration max() const D_NOEXCEPT
     {
         return m_max;
     }
 
-    // has_max
-    //   returns true if a maximum duration limit has been set.
+    /**
+     * @brief Says whether a limit is set.
+     *
+     * @return `true` when one is.
+     */
     bool has_max() const D_NOEXCEPT
     {
         return m_has_max;
     }
 
-    // running
-    //   returns true if the timer is currently running.
+    /**
+     * @brief Says whether the timer is running.
+     *
+     * @return `true` when it is.
+     */
     bool running() const D_NOEXCEPT
     {
         return m_running;
     }
 
-    // expired
-    //   returns true if a maximum limit is set and the accumulated
-    // time meets or exceeds it.
+    /**
+     * @brief Says whether the timer has met its limit.
+     *
+     * @return `true` when a limit is set and the time meets or exceeds it.
+     */
     bool expired() const D_NOEXCEPT
     {
         if (!m_has_max)
@@ -320,9 +367,11 @@ public:
         return (elapsed() >= m_max);
     }
 
-    // remaining
-    //   returns the time remaining before expiry, or zero if no
-    // limit is set or the timer is already expired.
+    /**
+     * @brief Gives the time left before the limit.
+     *
+     * @return the time left, or zero when no limit is set or it has passed.
+     */
     Duration remaining() const D_NOEXCEPT
     {
         if (!m_has_max)
@@ -340,13 +389,18 @@ public:
         return rem;
     }
 
-    // -----------------------------------------------------------------
-    // children (owning)
-    // -----------------------------------------------------------------
+    // 1.1.4
+    // Owned children
 
-    // add_child
-    //   constructs and appends an owned child timer. returns a
-    // reference to the newly added child.
+    /**
+     * @brief Makes an owned child timer, with no limit, and adds it to this
+     *        one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @return the new child.
+     */
     self_type& add_child()
     {
         m_children.emplace_back();
@@ -354,9 +408,16 @@ public:
         return m_children.back();
     }
 
-    // add_child(_max)
-    //   constructs and appends an owned child timer with a maximum
-    // duration limit. returns a reference to the newly added child.
+    /**
+     * @brief Makes an owned child timer, with a limit, and adds it to this
+     *        one.
+     *
+     * @warning Allocates; a later add_child may move every child, so a
+     *          reference from an earlier call no longer holds.
+     *
+     * @param[in] _max  the child's limit.
+     * @return the new child.
+     */
     self_type& add_child(
         Duration _max
     )
@@ -366,8 +427,12 @@ public:
         return m_children.back();
     }
 
-    // child
-    //   returns a reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     self_type& child(
         size_type _index
     )
@@ -375,8 +440,12 @@ public:
         return m_children[_index];
     }
 
-    // child (const)
-    //   returns a const reference to the owned child at `_index`.
+    /**
+     * @brief Gives an owned child, read-only.
+     *
+     * @param[in] _index  its index; below child_count().
+     * @return the child.
+     */
     const self_type& child(
         size_type _index
     ) const
@@ -384,21 +453,25 @@ public:
         return m_children[_index];
     }
 
-    // child_count
-    //   returns the number of owned children.
+    /**
+     * @brief Gives the number of owned children.
+     *
+     * @return the number.
+     */
     size_type child_count() const D_NOEXCEPT
     {
         return m_children.size();
     }
 
-    // -----------------------------------------------------------------
-    // children (non-owning / observed)
-    // -----------------------------------------------------------------
+    // 1.1.5
+    // Observed timers
 
-    // observe
-    //   registers a non-owning reference to an external timer.
-    // the caller is responsible for ensuring the observed timer
-    // outlives this timer.
+    /**
+     * @brief Adds a timer this one observes but does not own.
+     *
+     * @param[in] _target  the timer observed.
+     * @pre `_target` outlives this timer; the caller sees to it.
+     */
     void observe(
         self_type& _target
     ) D_NOEXCEPT
@@ -408,9 +481,12 @@ public:
         return;
     }
 
-    // observed
-    //   returns a pointer to the observed timer at `_index`,
-    // or nullptr if out of range.
+    /**
+     * @brief Gives an observed timer.
+     *
+     * @param[in] _index  its index.
+     * @return the timer, or `nullptr` when `_index` is out of range.
+     */
     self_type* observed(
         size_type _index
     ) const D_NOEXCEPT
@@ -423,18 +499,27 @@ public:
         return m_observed[_index];
     }
 
-    // observed_count
-    //   returns the number of observed (non-owning) children.
+    /**
+     * @brief Gives the number of observed timers.
+     *
+     * @return the number.
+     */
     size_type observed_count() const D_NOEXCEPT
     {
         return m_observed.size();
     }
 
 private:
-    // open_interval
-    //   returns the time since the last start, held at zero should the
-    // clock read earlier than it did then, as the C timer holds it.
-    Duration open_interval() const D_NOEXCEPT
+    // 1.1.6
+    // Time, held in range
+
+    /**
+     * @brief Gives the time since the last start.
+     *
+     * @return the time, held at zero should the clock read earlier than it
+     *         did then, as the C timer holds it.
+     */
+    Duration m_open_interval() const D_NOEXCEPT
     {
         const Duration open =
             std::chrono::duration_cast<Duration>(Clock::now() -
@@ -443,11 +528,19 @@ private:
         return (open < Duration::zero()) ? Duration::zero() : open;
     }
 
-    // add_held
-    //   returns `_value` + `_amount` held to [zero, Duration::max()], with
-    // `_is_exact` cleared when it was held. `_value` lies in that range, so
-    // the sum is formed only where it cannot overflow.
-    static Duration add_held(
+    /**
+     * @brief Adds two times, held to [zero, Duration::max()].
+     *
+     * @param[in]  _value     the time added to; within that range.
+     * @param[in]  _amount    the time added, of either sign.
+     * @param[out] _is_exact  cleared when the sum was held.
+     * @return the sum, held.
+     *
+     * `_value` lies in the range, so the sum is formed only where it cannot
+     * overflow.
+     */
+    static
+    Duration m_add_held(
         Duration _value,
         Duration _amount,
         bool&    _is_exact
@@ -492,6 +585,6 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // DJINTERP_UTIL_TIMER_TIMER_HPP
+#endif  // DJINTERP_UTIL_TIMER_HPP

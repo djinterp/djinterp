@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                  timer_tests_event.cpp
 *
-* The timer suite's event tests: timer_handler, bound on a real
+* The timer suite's event tests: DTimerHandler, bound on a real
 * DEventDispatcher, on the hand-advanced test clock.
 *
 *
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_event.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "timer_tests.hpp"
@@ -120,16 +120,16 @@ bool tests_timer_event_operations()
 
 /*
 tests_timer_event_mutex_timer
-  A mutex_timer target.
+  A DMutexTimer target.
   Tests the following:
-  - start, stop and add drive a mutex_timer as they drive a timer
+  - start, stop and add drive a DMutexTimer as they drive a timer
 */
 bool tests_timer_event_mutex_timer()
 {
     reset_clock();
 
     DEventDispatcher               dispatcher;
-    mutex_timer<test_clock, DMsec> t;
+    DMutexTimer<test_clock, DMsec> t;
 
     (void)dispatcher.bind<DEvTmOpen>(
         make_timer_handler(t,

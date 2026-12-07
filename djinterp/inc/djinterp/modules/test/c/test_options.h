@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/test/c/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -194,14 +194,14 @@ TABLE OF CONTENTS
 // 1.1.2
 // D_TEST_SETTINGS_TO_FLAGS
 //   macro: shifts settings flags from bits 0-3 to bits 16-19.
-#define D_TEST_SETTINGS_TO_FLAGS(_settings)                                 \
+#define D_TEST_SETTINGS_TO_FLAGS(_settings)                                   \
     ( (uint32_t)(_settings) << D_TEST_SETTINGS_SHIFT )
 
 // 1.1.3
 // D_TEST_FLAGS_TO_SETTINGS
 //   macro: extracts settings flags from bits 16-19 and shifts them to bits
 // 0-3.
-#define D_TEST_FLAGS_TO_SETTINGS(_flags)                                    \
+#define D_TEST_FLAGS_TO_SETTINGS(_flags)                                      \
     ( ((_flags) & D_TEST_MASK_SETTINGS_FLAGS) >> D_TEST_SETTINGS_SHIFT )
 
 
@@ -326,26 +326,26 @@ enum DTestEvent
 // 4.1.1
 // D_TEST_MSG_COUNT_FAIL_ALL
 //   constant: counts all failures (every counter fail flag).
-#define D_TEST_MSG_COUNT_FAIL_ALL                                           \
-    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                   \
-     D_TEST_MSG_FLAG_COUNT_TESTS_FAIL   |                                   \
-     D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL  |                                   \
+#define D_TEST_MSG_COUNT_FAIL_ALL                                             \
+    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                     \
+     D_TEST_MSG_FLAG_COUNT_TESTS_FAIL   |                                     \
+     D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL  |                                     \
      D_TEST_MSG_FLAG_COUNT_MODULES_FAIL)
 
 // 4.1.2
 // D_TEST_MSG_COUNT_PASS_ALL
 //   constant: counts all passes (every counter pass flag).
-#define D_TEST_MSG_COUNT_PASS_ALL                                           \
-    (D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS |                                   \
-     D_TEST_MSG_FLAG_COUNT_TESTS_PASS   |                                   \
-     D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS  |                                   \
+#define D_TEST_MSG_COUNT_PASS_ALL                                             \
+    (D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS |                                     \
+     D_TEST_MSG_FLAG_COUNT_TESTS_PASS   |                                     \
+     D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS  |                                     \
      D_TEST_MSG_FLAG_COUNT_MODULES_PASS)
 
 // 4.1.3
 // D_TEST_MSG_COUNT_ALL
 //   constant: counts everything (every counter flag).
-#define D_TEST_MSG_COUNT_ALL                                                \
-    (D_TEST_MSG_COUNT_FAIL_ALL |                                            \
+#define D_TEST_MSG_COUNT_ALL                                                  \
+    (D_TEST_MSG_COUNT_FAIL_ALL |                                              \
      D_TEST_MSG_COUNT_PASS_ALL)
 
 // 4.2    Printing
@@ -353,26 +353,26 @@ enum DTestEvent
 // 4.2.1
 // D_TEST_MSG_PRINT_FAIL_ALL
 //   constant: prints all failures (every print fail flag).
-#define D_TEST_MSG_PRINT_FAIL_ALL                                           \
-    (D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL |                                   \
-     D_TEST_MSG_FLAG_PRINT_TESTS_FAIL   |                                   \
-     D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL  |                                   \
+#define D_TEST_MSG_PRINT_FAIL_ALL                                             \
+    (D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL |                                     \
+     D_TEST_MSG_FLAG_PRINT_TESTS_FAIL   |                                     \
+     D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL  |                                     \
      D_TEST_MSG_FLAG_PRINT_MODULES_FAIL)
 
 // 4.2.2
 // D_TEST_MSG_PRINT_PASS_ALL
 //   constant: prints all passes (every print pass flag).
-#define D_TEST_MSG_PRINT_PASS_ALL                                           \
-    (D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS |                                   \
-     D_TEST_MSG_FLAG_PRINT_TESTS_PASS   |                                   \
-     D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS  |                                   \
+#define D_TEST_MSG_PRINT_PASS_ALL                                             \
+    (D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS |                                     \
+     D_TEST_MSG_FLAG_PRINT_TESTS_PASS   |                                     \
+     D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS  |                                     \
      D_TEST_MSG_FLAG_PRINT_MODULES_PASS)
 
 // 4.2.3
 // D_TEST_MSG_PRINT_ALL
 //   constant: prints everything (every print flag).
-#define D_TEST_MSG_PRINT_ALL                                                \
-    (D_TEST_MSG_PRINT_FAIL_ALL |                                            \
+#define D_TEST_MSG_PRINT_ALL                                                  \
+    (D_TEST_MSG_PRINT_FAIL_ALL |                                              \
      D_TEST_MSG_PRINT_PASS_ALL)
 
 // 4.3    Everything
@@ -380,8 +380,8 @@ enum DTestEvent
 // 4.3.1
 // D_TEST_MSG_ALL
 //   constant: every message flag, counter and print.
-#define D_TEST_MSG_ALL                                                      \
-    (D_TEST_MSG_COUNT_ALL |                                                 \
+#define D_TEST_MSG_ALL                                                        \
+    (D_TEST_MSG_COUNT_ALL |                                                   \
      D_TEST_MSG_PRINT_ALL)
 
 
@@ -396,22 +396,22 @@ enum DTestEvent
 // 5.1.1
 // D_TEST_MSG_ASSERTS_FAIL_ONLY
 //   constant: counts and prints failed assertions.
-#define D_TEST_MSG_ASSERTS_FAIL_ONLY                                        \
-    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                   \
+#define D_TEST_MSG_ASSERTS_FAIL_ONLY                                          \
+    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                     \
      D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL)
 
 // 5.1.2
 // D_TEST_MSG_ASSERTS_PASS_ONLY
 //   constant: counts and prints passed assertions.
-#define D_TEST_MSG_ASSERTS_PASS_ONLY                                        \
-    (D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS |                                   \
+#define D_TEST_MSG_ASSERTS_PASS_ONLY                                          \
+    (D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS |                                     \
      D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS)
 
 // 5.1.3
 // D_TEST_MSG_ASSERTS_ALL
 //   constant: counts and prints every assertion.
-#define D_TEST_MSG_ASSERTS_ALL                                              \
-    (D_TEST_MSG_ASSERTS_FAIL_ONLY |                                         \
+#define D_TEST_MSG_ASSERTS_ALL                                                \
+    (D_TEST_MSG_ASSERTS_FAIL_ONLY |                                           \
      D_TEST_MSG_ASSERTS_PASS_ONLY)
 
 // 5.2    Tests
@@ -419,22 +419,22 @@ enum DTestEvent
 // 5.2.1
 // D_TEST_MSG_TESTS_FAIL_ONLY
 //   constant: counts and prints failed tests.
-#define D_TEST_MSG_TESTS_FAIL_ONLY                                          \
-    (D_TEST_MSG_FLAG_COUNT_TESTS_FAIL |                                     \
+#define D_TEST_MSG_TESTS_FAIL_ONLY                                            \
+    (D_TEST_MSG_FLAG_COUNT_TESTS_FAIL |                                       \
      D_TEST_MSG_FLAG_PRINT_TESTS_FAIL)
 
 // 5.2.2
 // D_TEST_MSG_TESTS_PASS_ONLY
 //   constant: counts and prints passed tests.
-#define D_TEST_MSG_TESTS_PASS_ONLY                                          \
-    (D_TEST_MSG_FLAG_COUNT_TESTS_PASS |                                     \
+#define D_TEST_MSG_TESTS_PASS_ONLY                                            \
+    (D_TEST_MSG_FLAG_COUNT_TESTS_PASS |                                       \
      D_TEST_MSG_FLAG_PRINT_TESTS_PASS)
 
 // 5.2.3
 // D_TEST_MSG_TESTS_ALL
 //   constant: counts and prints every test.
-#define D_TEST_MSG_TESTS_ALL                                                \
-    (D_TEST_MSG_TESTS_FAIL_ONLY |                                           \
+#define D_TEST_MSG_TESTS_ALL                                                  \
+    (D_TEST_MSG_TESTS_FAIL_ONLY |                                             \
      D_TEST_MSG_TESTS_PASS_ONLY)
 
 // 5.3    Blocks
@@ -442,22 +442,22 @@ enum DTestEvent
 // 5.3.1
 // D_TEST_MSG_BLOCKS_FAIL_ONLY
 //   constant: counts and prints failed test blocks.
-#define D_TEST_MSG_BLOCKS_FAIL_ONLY                                         \
-    (D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL |                                    \
+#define D_TEST_MSG_BLOCKS_FAIL_ONLY                                           \
+    (D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL |                                      \
      D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL)
 
 // 5.3.2
 // D_TEST_MSG_BLOCKS_PASS_ONLY
 //   constant: counts and prints passed test blocks.
-#define D_TEST_MSG_BLOCKS_PASS_ONLY                                         \
-    (D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS |                                    \
+#define D_TEST_MSG_BLOCKS_PASS_ONLY                                           \
+    (D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS |                                      \
      D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS)
 
 // 5.3.3
 // D_TEST_MSG_BLOCKS_ALL
 //   constant: counts and prints every test block.
-#define D_TEST_MSG_BLOCKS_ALL                                               \
-    (D_TEST_MSG_BLOCKS_FAIL_ONLY |                                          \
+#define D_TEST_MSG_BLOCKS_ALL                                                 \
+    (D_TEST_MSG_BLOCKS_FAIL_ONLY |                                            \
      D_TEST_MSG_BLOCKS_PASS_ONLY)
 
 // 5.4    Modules
@@ -465,22 +465,22 @@ enum DTestEvent
 // 5.4.1
 // D_TEST_MSG_MODULES_FAIL_ONLY
 //   constant: counts and prints failed modules.
-#define D_TEST_MSG_MODULES_FAIL_ONLY                                        \
-    (D_TEST_MSG_FLAG_COUNT_MODULES_FAIL |                                   \
+#define D_TEST_MSG_MODULES_FAIL_ONLY                                          \
+    (D_TEST_MSG_FLAG_COUNT_MODULES_FAIL |                                     \
      D_TEST_MSG_FLAG_PRINT_MODULES_FAIL)
 
 // 5.4.2
 // D_TEST_MSG_MODULES_PASS_ONLY
 //   constant: counts and prints passed modules.
-#define D_TEST_MSG_MODULES_PASS_ONLY                                        \
-    (D_TEST_MSG_FLAG_COUNT_MODULES_PASS |                                   \
+#define D_TEST_MSG_MODULES_PASS_ONLY                                          \
+    (D_TEST_MSG_FLAG_COUNT_MODULES_PASS |                                     \
      D_TEST_MSG_FLAG_PRINT_MODULES_PASS)
 
 // 5.4.3
 // D_TEST_MSG_MODULES_ALL
 //   constant: counts and prints every module.
-#define D_TEST_MSG_MODULES_ALL                                              \
-    (D_TEST_MSG_MODULES_FAIL_ONLY |                                         \
+#define D_TEST_MSG_MODULES_ALL                                                \
+    (D_TEST_MSG_MODULES_FAIL_ONLY |                                           \
      D_TEST_MSG_MODULES_PASS_ONLY)
 
 
@@ -494,11 +494,11 @@ enum DTestEvent
 // 6.1.1
 // D_TEST_SETTINGS_STACK_PUSH_ALL
 //   constant: pushes every message type onto the stack, as stored flags.
-#define D_TEST_SETTINGS_STACK_PUSH_ALL                                      \
-    D_TEST_SETTINGS_TO_FLAGS(                                               \
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    |                           \
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    |                           \
-        D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING |                           \
+#define D_TEST_SETTINGS_STACK_PUSH_ALL                                        \
+    D_TEST_SETTINGS_TO_FLAGS(                                                 \
+        D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    |                             \
+        D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    |                             \
+        D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING |                             \
         D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO)
 
 
@@ -518,18 +518,18 @@ enum DTestEvent
 // 7.1.2
 // D_TEST_MODE_MINIMAL
 //   constant: counts failures, and prints failed tests only.
-#define D_TEST_MODE_MINIMAL                                                 \
-    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                   \
-     D_TEST_MSG_FLAG_COUNT_TESTS_FAIL   |                                   \
-     D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL  |                                   \
-     D_TEST_MSG_FLAG_COUNT_MODULES_FAIL |                                   \
+#define D_TEST_MODE_MINIMAL                                                   \
+    (D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL |                                     \
+     D_TEST_MSG_FLAG_COUNT_TESTS_FAIL   |                                     \
+     D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL  |                                     \
+     D_TEST_MSG_FLAG_COUNT_MODULES_FAIL |                                     \
      D_TEST_MSG_FLAG_PRINT_TESTS_FAIL)
 
 // 7.1.3
 // D_TEST_MODE_NORMAL
 //   constant: counts everything, and prints failures.
-#define D_TEST_MODE_NORMAL                                                  \
-    (D_TEST_MSG_COUNT_ALL |                                                 \
+#define D_TEST_MODE_NORMAL                                                    \
+    (D_TEST_MSG_COUNT_ALL |                                                   \
      D_TEST_MSG_PRINT_FAIL_ALL)
 
 // 7.1.4
@@ -578,13 +578,13 @@ enum DTestEvent
 // 9.1.1
 // D_TEST_HAS_FLAG
 //   macro: whether a flag is set; every bit of `flag_mask` must be.
-#define D_TEST_HAS_FLAG(_test_options, flag_mask)                           \
+#define D_TEST_HAS_FLAG(_test_options, flag_mask)                             \
     (((_test_options)->flags & (flag_mask)) == (flag_mask))
 
 // 9.1.2
 // D_TEST_HAS_ANY_FLAG
 //   macro: whether any of the flags is set.
-#define D_TEST_HAS_ANY_FLAG(_test_options, flag_mask)                       \
+#define D_TEST_HAS_ANY_FLAG(_test_options, flag_mask)                         \
     (((_test_options)->flags & (flag_mask)) != 0)
 
 // 9.2    Flag extraction
@@ -592,13 +592,13 @@ enum DTestEvent
 // 9.2.1
 // D_TEST_GET_MESSAGE_FLAGS
 //   macro: extracts just the message flags (bits 0-15).
-#define D_TEST_GET_MESSAGE_FLAGS(_test_options)                             \
+#define D_TEST_GET_MESSAGE_FLAGS(_test_options)                               \
     ((_test_options)->flags & D_TEST_MASK_MESSAGE_FLAGS)
 
 // 9.2.2
 // D_TEST_GET_SETTINGS_FLAGS
 //   macro: extracts just the settings flags (bits 16-31).
-#define D_TEST_GET_SETTINGS_FLAGS(_test_options)                            \
+#define D_TEST_GET_SETTINGS_FLAGS(_test_options)                              \
     ((_test_options)->flags & D_TEST_MASK_SETTINGS_FLAGS)
 
 // 9.3    Mode checks
@@ -606,20 +606,20 @@ enum DTestEvent
 // 9.3.1
 // D_TEST_IS_SILENT
 //   macro: whether the options are in silent mode (no message flag set).
-#define D_TEST_IS_SILENT(_test_options)                                     \
+#define D_TEST_IS_SILENT(_test_options)                                       \
     (D_TEST_GET_MESSAGE_FLAGS(_test_options) == 0)
 
 // 9.3.2
 // D_TEST_IS_VERBOSE
 //   macro: whether the options are in verbose mode (every message flag set).
-#define D_TEST_IS_VERBOSE(_test_options)                                    \
-    ( (D_TEST_GET_MESSAGE_FLAGS(_test_options) & D_TEST_MSG_ALL)            \
+#define D_TEST_IS_VERBOSE(_test_options)                                      \
+    ( (D_TEST_GET_MESSAGE_FLAGS(_test_options) & D_TEST_MSG_ALL)              \
       == D_TEST_MSG_ALL)
 
 // 9.3.3
 // D_TEST_IS_MODE
 //   macro: whether the message flags are exactly `mode`.
-#define D_TEST_IS_MODE(_test_options, mode)                                 \
+#define D_TEST_IS_MODE(_test_options, mode)                                   \
     (D_TEST_GET_MESSAGE_FLAGS(_test_options) == (mode))
 
 
@@ -634,124 +634,144 @@ enum DTestEvent
 // 10.1.1
 // D_TEST_SHOULD_COUNT_FAILURES
 //   macro: whether any failure is counted.
-#define D_TEST_SHOULD_COUNT_FAILURES(_options)                              \
-    D_TEST_HAS_ANY_FLAG(_options, D_TEST_MSG_COUNT_FAIL_ALL)
+#define D_TEST_SHOULD_COUNT_FAILURES(_options)                                \
+    D_TEST_HAS_ANY_FLAG(_options,                                             \
+                        D_TEST_MSG_COUNT_FAIL_ALL)
 
 // 10.1.2
 // D_TEST_SHOULD_COUNT_PASSES
 //   macro: whether any pass is counted.
-#define D_TEST_SHOULD_COUNT_PASSES(_options)                                \
-    D_TEST_HAS_ANY_FLAG(_options, D_TEST_MSG_COUNT_PASS_ALL)
+#define D_TEST_SHOULD_COUNT_PASSES(_options)                                  \
+    D_TEST_HAS_ANY_FLAG(_options,                                             \
+                        D_TEST_MSG_COUNT_PASS_ALL)
 
 // 10.1.3
 // D_TEST_SHOULD_COUNT_ASSERTS_FAIL
 //   macro: whether failed assertions are counted.
-#define D_TEST_SHOULD_COUNT_ASSERTS_FAIL(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL)
+#define D_TEST_SHOULD_COUNT_ASSERTS_FAIL(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL)
 
 // 10.1.4
 // D_TEST_SHOULD_COUNT_ASSERTS_PASS
 //   macro: whether passed assertions are counted.
-#define D_TEST_SHOULD_COUNT_ASSERTS_PASS(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS)
+#define D_TEST_SHOULD_COUNT_ASSERTS_PASS(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_ASSERTS_PASS)
 
 // 10.1.5
 // D_TEST_SHOULD_COUNT_TESTS_FAIL
 //   macro: whether failed tests are counted.
-#define D_TEST_SHOULD_COUNT_TESTS_FAIL(_options)                            \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_TESTS_FAIL)
+#define D_TEST_SHOULD_COUNT_TESTS_FAIL(_options)                              \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_TESTS_FAIL)
 
 // 10.1.6
 // D_TEST_SHOULD_COUNT_TESTS_PASS
 //   macro: whether passed tests are counted.
-#define D_TEST_SHOULD_COUNT_TESTS_PASS(_options)                            \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_TESTS_PASS)
+#define D_TEST_SHOULD_COUNT_TESTS_PASS(_options)                              \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_TESTS_PASS)
 
 // 10.1.7
 // D_TEST_SHOULD_COUNT_BLOCKS_FAIL
 //   macro: whether failed test blocks are counted.
-#define D_TEST_SHOULD_COUNT_BLOCKS_FAIL(_options)                           \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL)
+#define D_TEST_SHOULD_COUNT_BLOCKS_FAIL(_options)                             \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_BLOCKS_FAIL)
 
 // 10.1.8
 // D_TEST_SHOULD_COUNT_BLOCKS_PASS
 //   macro: whether passed test blocks are counted.
-#define D_TEST_SHOULD_COUNT_BLOCKS_PASS(_options)                           \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS)
+#define D_TEST_SHOULD_COUNT_BLOCKS_PASS(_options)                             \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_BLOCKS_PASS)
 
 // 10.1.9
 // D_TEST_SHOULD_COUNT_MODULES_FAIL
 //   macro: whether failed modules are counted.
-#define D_TEST_SHOULD_COUNT_MODULES_FAIL(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_MODULES_FAIL)
+#define D_TEST_SHOULD_COUNT_MODULES_FAIL(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_MODULES_FAIL)
 
 // 10.1.10
 // D_TEST_SHOULD_COUNT_MODULES_PASS
 //   macro: whether passed modules are counted.
-#define D_TEST_SHOULD_COUNT_MODULES_PASS(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_COUNT_MODULES_PASS)
+#define D_TEST_SHOULD_COUNT_MODULES_PASS(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_COUNT_MODULES_PASS)
 
 // 10.2   Printing
 //------------------------------------------------------------------------------
 // 10.2.1
 // D_TEST_SHOULD_PRINT_FAILURES
 //   macro: whether any failure is printed.
-#define D_TEST_SHOULD_PRINT_FAILURES(_options)                              \
-    D_TEST_HAS_ANY_FLAG(_options, D_TEST_MSG_PRINT_FAIL_ALL)
+#define D_TEST_SHOULD_PRINT_FAILURES(_options)                                \
+    D_TEST_HAS_ANY_FLAG(_options,                                             \
+                        D_TEST_MSG_PRINT_FAIL_ALL)
 
 // 10.2.2
 // D_TEST_SHOULD_PRINT_PASSES
 //   macro: whether any pass is printed.
-#define D_TEST_SHOULD_PRINT_PASSES(_options)                                \
-    D_TEST_HAS_ANY_FLAG(_options, D_TEST_MSG_PRINT_PASS_ALL)
+#define D_TEST_SHOULD_PRINT_PASSES(_options)                                  \
+    D_TEST_HAS_ANY_FLAG(_options,                                             \
+                        D_TEST_MSG_PRINT_PASS_ALL)
 
 // 10.2.3
 // D_TEST_SHOULD_PRINT_ASSERTS_FAIL
 //   macro: whether failed assertions are printed.
-#define D_TEST_SHOULD_PRINT_ASSERTS_FAIL(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL)
+#define D_TEST_SHOULD_PRINT_ASSERTS_FAIL(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_ASSERTS_FAIL)
 
 // 10.2.4
 // D_TEST_SHOULD_PRINT_ASSERTS_PASS
 //   macro: whether passed assertions are printed.
-#define D_TEST_SHOULD_PRINT_ASSERTS_PASS(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS)
+#define D_TEST_SHOULD_PRINT_ASSERTS_PASS(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_ASSERTS_PASS)
 
 // 10.2.5
 // D_TEST_SHOULD_PRINT_TESTS_FAIL
 //   macro: whether failed tests are printed.
-#define D_TEST_SHOULD_PRINT_TESTS_FAIL(_options)                            \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_TESTS_FAIL)
+#define D_TEST_SHOULD_PRINT_TESTS_FAIL(_options)                              \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_TESTS_FAIL)
 
 // 10.2.6
 // D_TEST_SHOULD_PRINT_TESTS_PASS
 //   macro: whether passed tests are printed.
-#define D_TEST_SHOULD_PRINT_TESTS_PASS(_options)                            \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_TESTS_PASS)
+#define D_TEST_SHOULD_PRINT_TESTS_PASS(_options)                              \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_TESTS_PASS)
 
 // 10.2.7
 // D_TEST_SHOULD_PRINT_BLOCKS_FAIL
 //   macro: whether failed test blocks are printed.
-#define D_TEST_SHOULD_PRINT_BLOCKS_FAIL(_options)                           \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL)
+#define D_TEST_SHOULD_PRINT_BLOCKS_FAIL(_options)                             \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_BLOCKS_FAIL)
 
 // 10.2.8
 // D_TEST_SHOULD_PRINT_BLOCKS_PASS
 //   macro: whether passed test blocks are printed.
-#define D_TEST_SHOULD_PRINT_BLOCKS_PASS(_options)                           \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS)
+#define D_TEST_SHOULD_PRINT_BLOCKS_PASS(_options)                             \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_BLOCKS_PASS)
 
 // 10.2.9
 // D_TEST_SHOULD_PRINT_MODULES_FAIL
 //   macro: whether failed modules are printed.
-#define D_TEST_SHOULD_PRINT_MODULES_FAIL(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_MODULES_FAIL)
+#define D_TEST_SHOULD_PRINT_MODULES_FAIL(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_MODULES_FAIL)
 
 // 10.2.10
 // D_TEST_SHOULD_PRINT_MODULES_PASS
 //   macro: whether passed modules are printed.
-#define D_TEST_SHOULD_PRINT_MODULES_PASS(_options)                          \
-    D_TEST_HAS_FLAG(_options, D_TEST_MSG_FLAG_PRINT_MODULES_PASS)
+#define D_TEST_SHOULD_PRINT_MODULES_PASS(_options)                            \
+    D_TEST_HAS_FLAG(_options,                                                 \
+                    D_TEST_MSG_FLAG_PRINT_MODULES_PASS)
 
 
 //==============================================================================
@@ -765,33 +785,33 @@ enum DTestEvent
 // 11.1.1
 // D_TEST_SHOULD_PUSH_FAILURES
 //   macro: whether failures are pushed onto the stack.
-#define D_TEST_SHOULD_PUSH_FAILURES(_test_config)                           \
-    ( D_TEST_HAS_FLAG(_test_config,                                         \
-                      D_TEST_SETTINGS_TO_FLAGS(                             \
+#define D_TEST_SHOULD_PUSH_FAILURES(_test_config)                             \
+    ( D_TEST_HAS_FLAG(_test_config,                                           \
+                      D_TEST_SETTINGS_TO_FLAGS(                               \
                           D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL)) )
 
 // 11.1.2
 // D_TEST_SHOULD_PUSH_PASSES
 //   macro: whether passes are pushed onto the stack.
-#define D_TEST_SHOULD_PUSH_PASSES(_test_config)                             \
-    ( D_TEST_HAS_FLAG(_test_config,                                         \
-                      D_TEST_SETTINGS_TO_FLAGS(                             \
+#define D_TEST_SHOULD_PUSH_PASSES(_test_config)                               \
+    ( D_TEST_HAS_FLAG(_test_config,                                           \
+                      D_TEST_SETTINGS_TO_FLAGS(                               \
                           D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS)) )
 
 // 11.1.3
 // D_TEST_SHOULD_PUSH_WARNINGS
 //   macro: whether warnings are pushed onto the stack.
-#define D_TEST_SHOULD_PUSH_WARNINGS(_test_config)                           \
-    ( D_TEST_HAS_FLAG(_test_config,                                         \
-                      D_TEST_SETTINGS_TO_FLAGS(                             \
+#define D_TEST_SHOULD_PUSH_WARNINGS(_test_config)                             \
+    ( D_TEST_HAS_FLAG(_test_config,                                           \
+                      D_TEST_SETTINGS_TO_FLAGS(                               \
                           D_TEST_SETTINGS_FLAG_STACK_PUSH_WARNING)) )
 
 // 11.1.4
 // D_TEST_SHOULD_PUSH_INFO
 //   macro: whether information messages are pushed onto the stack.
-#define D_TEST_SHOULD_PUSH_INFO(_test_config)                               \
-    ( D_TEST_HAS_FLAG(_test_config,                                         \
-                      D_TEST_SETTINGS_TO_FLAGS(                             \
+#define D_TEST_SHOULD_PUSH_INFO(_test_config)                                 \
+    ( D_TEST_HAS_FLAG(_test_config,                                           \
+                      D_TEST_SETTINGS_TO_FLAGS(                               \
                           D_TEST_SETTINGS_FLAG_STACK_PUSH_INFO)) )
 
 

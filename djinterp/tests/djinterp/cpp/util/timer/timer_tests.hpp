@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_TIMER_TESTS_
@@ -163,18 +163,18 @@ struct test_clock
 // DMsTimer
 //   type: the primary timer-under-test specialization (millisecond
 // resolution over the manual test clock). equivalent to the default
-// timer<test_clock> since test_clock::duration is milliseconds.
-using DMsTimer = timer<test_clock, DMsec>;
+// DTimer<test_clock> since test_clock::duration is milliseconds.
+using DMsTimer = DTimer<test_clock, DMsec>;
 
 // DUsTimer
 //   type: microsecond-resolution timer over the test clock; used to confirm
 // the template behaves with a duration finer than the clock's tick.
-using DUsTimer = timer<test_clock, DUsec>;
+using DUsTimer = DTimer<test_clock, DUsec>;
 
 // DNsTimer
 //   type: nanosecond-resolution timer over the test clock; used to confirm
 // the template behaves with the finest standard duration.
-using DNsTimer = timer<test_clock, DNsec>;
+using DNsTimer = DTimer<test_clock, DNsec>;
 
 
 // -----------------------------------------------------------------
@@ -323,7 +323,7 @@ bool tests_timer_merge();
 
 bool tests_mutex_timer_operations();
 
-// atomic_timer (timer_tests_atomic.cpp)
+// DAtomicTimer (timer_tests_atomic.cpp)
 bool tests_atomic_timer_operations();
 
 bool tests_atomic_timer_clock_order();

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_session_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.26
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "test_session_tests.hpp"  // corresponding header
@@ -94,8 +94,8 @@ bool tests_session_type_aliases()
 
     static_assert(
         std::is_same<session_type::counter_type,
-                     ::djinterp::test::test_counter<std::int64_t>>::value,
-        "counter_type should be test_counter<std::int64_t>");
+                     ::djinterp::test::DTestCounter<std::int64_t>>::value,
+        "counter_type should be DTestCounter<std::int64_t>");
 
     static_assert(
         std::is_same<session_type::timer_type,
