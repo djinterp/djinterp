@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -26,7 +26,7 @@
 #include "./event_table_internal.h"  // the dispatch bracket and its markers
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // SIZE_MAX
+                                                       // SIZE_MAX
 
 
 // D_INTERNAL_EVENT_TABLE_MAX_ENTRIES
@@ -34,15 +34,18 @@
 // is the null index, so it cannot name a slot.
 #define D_INTERNAL_EVENT_TABLE_MAX_ENTRIES ((size_t)D_EVENT_INDEX_NONE)
 
-
-/*
-d_internal_event_entry_live
-  A live entry is bound and not a zombie. Every query and count goes through
-this test, so a zombie is invisible everywhere except to the dispatch that
-must still fold it.
-*/
-static
-bool d_internal_event_entry_live(
+/**
+ * @brief Whether an entry is live: bound, and not a zombie.
+ *
+ * @param[in] _entry  the entry.
+ * @return true when it is live.
+ *
+ * A live entry is bound and not a zombie. Every query and count goes through
+ * this test, so a zombie is invisible everywhere except to the dispatch that
+ * must still fold it.
+ */
+static bool
+d_internal_event_entry_live(
     const struct dj_event_entry* _entry
 )
 {
@@ -50,13 +53,15 @@ bool d_internal_event_entry_live(
              ((_entry->enabled & D_INTERNAL_EVENT_ENTRY_ZOMBIE) == 0u) );
 }
 
-/*
-d_internal_event_table_ready
-  A table with no bucket arrays was never initialized (or was disposed);
-every operation treats it as empty.
-*/
-static
-bool d_internal_event_table_ready(
+/**
+ * @brief Whether a table has its bucket arrays.
+ *
+ * @param[in] _table  the table.
+ * @return true when it does; false for a table never initialized or disposed,
+ *         which every operation treats as empty.
+ */
+static bool
+d_internal_event_table_ready(
     const struct dj_event_table* _table
 )
 {
@@ -67,14 +72,19 @@ bool d_internal_event_table_ready(
              (_table->bucket_count != 0u) );
 }
 
-/*
-d_internal_event_table_index_of
-  Handler ids are not hashed, so finding one is a scan of the arena up to its
-high-water mark. Unbind and the mask are not on the dispatch path, which is
-what keeps this acceptable.
-*/
-static
-uint32_t d_internal_event_table_index_of(
+/**
+ * @brief The slot of a handler's entry.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _id     the handler's id.
+ * @return the slot; D_EVENT_INDEX_NONE for none.
+ *
+ * Handler ids are not hashed, so finding one is a scan of the arena up to its
+ * high-water mark. Unbind and the mask are not on the dispatch path, which is
+ * what keeps this acceptable.
+ */
+static uint32_t
+d_internal_event_table_index_of(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 )
@@ -99,13 +109,17 @@ uint32_t d_internal_event_table_index_of(
     return D_EVENT_INDEX_NONE;
 }
 
-/*
-d_internal_event_table_append
-  Links a slot at the tail of its key's bucket chain. Appending is the only
-way a chain grows, which is what makes chain order bind order.
-*/
-static
-void d_internal_event_table_append(
+/**
+ * @brief Links a slot at the tail of its key's bucket chain.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _index  the slot.
+ *
+ * Links a slot at the tail of its key's bucket chain. Appending is the only
+ * way a chain grows, which is what makes chain order bind order.
+ */
+static void
+d_internal_event_table_append(
     struct dj_event_table* _table,
     uint32_t               _index
 )
@@ -130,14 +144,20 @@ void d_internal_event_table_append(
     return;
 }
 
-/*
-d_internal_event_table_detach
-  Unlinks a slot from its chain, clears it onto the free list, and hands back
-its state and hook without calling the hook: the caller calls it last, after
-the table is consistent, because a hook may re-enter the table.
-*/
-static
-void d_internal_event_table_detach(
+/**
+ * @brief Unlinks a slot from its chain and clears it onto the free list.
+ *
+ * @param[in,out] _table      the table.
+ * @param[in]     _index      the slot.
+ * @param[out]    _state_out  the entry's state.
+ * @param[out]    _free_out   the entry's hook, not yet called.
+ *
+ * Unlinks a slot from its chain, clears it onto the free list, and hands back
+ * its state and hook without calling the hook: the caller calls it last, after
+ * the table is consistent, because a hook may re-enter the table.
+ */
+static void
+d_internal_event_table_detach(
     struct dj_event_table* _table,
     uint32_t               _index,
     void**                 _state_out,
@@ -179,22 +199,28 @@ void d_internal_event_table_detach(
         }
     }
 
-    memset(entry, 0, sizeof(*entry));
+    memset(entry,
+           0,
+           sizeof(*entry));
     entry->next       = _table->free_head;
     _table->free_head = _index;
 
     return;
 }
 
-/*
-d_internal_event_table_drop
-  Removes one live entry. Outside a dispatch the slot is released at once and
-its hook runs last; during one the entry becomes a zombie, leaving the chain
-the running fold is walking unchanged and the state alive until the reap.
-Either way the counts change now, because the letter is unbound now.
-*/
-static
-void d_internal_event_table_drop(
+/**
+ * @brief Removes one live entry.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _index  the entry's slot.
+ *
+ * Removes one live entry. Outside a dispatch the slot is released at once and
+ * its hook runs last; during one the entry becomes a zombie, leaving the chain
+ * the running fold is walking unchanged and the state alive until the reap.
+ * Either way the counts change now, because the letter is unbound now.
+ */
+static void
+d_internal_event_table_drop(
     struct dj_event_table* _table,
     uint32_t               _index
 )
@@ -221,7 +247,10 @@ void d_internal_event_table_drop(
         return;
     }
 
-    d_internal_event_table_detach(_table, _index, &state, &hook);
+    d_internal_event_table_detach(_table,
+                                  _index,
+                                  &state,
+                                  &hook);
 
     // the hook runs last: it may re-enter the table
     if (hook)
@@ -232,14 +261,18 @@ void d_internal_event_table_drop(
     return;
 }
 
-/*
-d_internal_event_table_find_zombie
-  The reap restarts its search after every hook, because a hook may bind or
-unbind and so restructure the chains under a cursor; a restart costs a scan,
-and zombies are rare.
-*/
-static
-uint32_t d_internal_event_table_find_zombie(
+/**
+ * @brief The first zombie in the chains.
+ *
+ * @param[in] _table  the table.
+ * @return its slot; D_EVENT_INDEX_NONE for none.
+ *
+ * The reap restarts its search after every hook, because a hook may bind or
+ * unbind and so restructure the chains under a cursor; a restart costs a scan,
+ * and zombies are rare.
+ */
+static uint32_t
+d_internal_event_table_find_zombie(
     const struct dj_event_table* _table
 )
 {
@@ -263,14 +296,18 @@ uint32_t d_internal_event_table_find_zombie(
     return D_EVENT_INDEX_NONE;
 }
 
-/*
-d_internal_event_table_monotone
-  True when the live entries' ids rise with their slot index, which holds
-until an unbind frees a slot that a later bind reuses. When it holds, bind
-order is slot order and an ordered walk is a single pass.
-*/
-static
-bool d_internal_event_table_monotone(
+/**
+ * @brief Whether the live entries' ids rise with their slot index.
+ *
+ * @param[in] _table  the table.
+ * @return true when they do.
+ *
+ * True when the live entries' ids rise with their slot index, which holds
+ * until an unbind frees a slot that a later bind reuses. When it holds, bind
+ * order is slot order and an ordered walk is a single pass.
+ */
+static bool
+d_internal_event_table_monotone(
     const struct dj_event_table* _table
 )
 {
@@ -295,17 +332,25 @@ bool d_internal_event_table_monotone(
     return true;
 }
 
-/*
-d_internal_event_table_next_in_order
-  The next live entry in bind order: the one with the smallest id in
-(_last, _bound]. In a monotone arena that is the next live slot at or after
-*_cursor; otherwise it is found by a scan. Both forms re-read the arena on
-every call and never visit an id above _bound, so a visitor or hook that
-binds, unbinds or grows the table mid-walk can neither derail the walk nor
-lengthen it.
-*/
-static
-uint32_t d_internal_event_table_next_in_order(
+/**
+ * @brief The next live entry in bind order.
+ *
+ * @param[in]     _table     the table.
+ * @param[in]     _monotone  whether the arena is monotone.
+ * @param[in,out] _cursor    where a monotone walk resumes.
+ * @param[in]     _last      the id last visited.
+ * @param[in]     _bound     the highest id to visit.
+ * @return its slot; D_EVENT_INDEX_NONE past the last.
+ *
+ * The next live entry in bind order: the one with the smallest id in (_last,
+ * _bound]. In a monotone arena that is the next live slot at or after
+ * *_cursor; otherwise it is found by a scan. Both forms re-read the arena on
+ * every call and never visit an id above _bound, so a visitor or hook that
+ * binds, unbinds or grows the table mid-walk can neither derail the walk nor
+ * lengthen it.
+ */
+static uint32_t
+d_internal_event_table_next_in_order(
     const struct dj_event_table* _table,
     bool                         _monotone,
     uint32_t*                    _cursor,
@@ -357,21 +402,29 @@ uint32_t d_internal_event_table_next_in_order(
     return best;
 }
 
-/*
-d_internal_event_table_next_of_key
-  The next live letter of one word in bind order after id _last, found by
-walking the key's chain afresh: robust to any edit a visitor makes, and a
-word is short.
-*/
-static
-uint32_t d_internal_event_table_next_of_key(
+/**
+ * @brief The next live letter of one word in bind order.
+ *
+ * @param[in] _table  the table.
+ * @param[in] _key    the word's key.
+ * @param[in] _last   the id last visited.
+ * @param[in] _bound  the highest id to visit.
+ * @return its slot; D_EVENT_INDEX_NONE past the last.
+ *
+ * The next live letter of one word in bind order after id _last, found by
+ * walking the key's chain afresh: robust to any edit a visitor makes, and a
+ * word is short.
+ */
+static uint32_t
+d_internal_event_table_next_of_key(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
     dj_handler_id                _last,
     dj_handler_id                _bound
 )
 {
-    const size_t bucket = d_event_key_hash(_key, _table->bucket_count);
+    const size_t bucket = d_event_key_hash(_key,
+                                           _table->bucket_count);
     uint32_t     best   = D_EVENT_INDEX_NONE;
     uint32_t     cur    = _table->bucket_head[bucket];
 
@@ -396,16 +449,26 @@ uint32_t d_internal_event_table_next_of_key(
     return best;
 }
 
-/*
-d_internal_event_table_bind_at
-  bind, also reporting the slot, which merge needs in order to carry the
-mask across without a second lookup. Slots come from the free list first,
-then from the high-water mark, then - for an owning table - from growing
-the arena. The load check runs after the insert; a failed rehash leaves a
-correct if denser table, so it does not fail the bind.
-*/
-static
-int d_internal_event_table_bind_at(
+/**
+ * @brief Binds, and reports the slot.
+ *
+ * @param[in,out] _table       the table.
+ * @param[in]     _key         the event's key.
+ * @param[in]     _step        the handler's step.
+ * @param[in]     _state_free  frees the step's state when the handler goes;
+ *                             null for none.
+ * @param[out]    _id_out      the handler's id; null when not wanted.
+ * @param[out]    _index_out   the entry's slot; null when not wanted.
+ * @return as d_event_table_bind.
+ *
+ * bind, also reporting the slot, which merge needs in order to carry the mask
+ * across without a second lookup. Slots come from the free list first, then
+ * from the high-water mark, then - for an owning table - from growing the
+ * arena. The load check runs after the insert; a failed rehash leaves a
+ * correct if denser table, so it does not fail the bind.
+ */
+static int
+d_internal_event_table_bind_at(
     struct dj_event_table* _table,
     dj_event_key           _key,
     struct dj_event_step   _step,
@@ -480,7 +543,8 @@ int d_internal_event_table_bind_at(
     }
 
     ++_table->next_id;
-    d_internal_event_table_append(_table, index);
+    d_internal_event_table_append(_table,
+                                  index);
     ++_table->count;
     ++_table->enabled_count;
 
@@ -501,21 +565,21 @@ int d_internal_event_table_bind_at(
            (_table->bucket_count * (size_t)D_EVENT_TABLE_LOAD_FACTOR_NUM) ) )
     {
         (void)d_event_table_rehash(
-            _table,
-            _table->bucket_count * (size_t)D_EVENT_TABLE_GROWTH_FACTOR);
+                  _table,
+                  _table->bucket_count * (size_t)D_EVENT_TABLE_GROWTH_FACTOR);
     }
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
     return D_EVENT_OK;
 }
 
-
 /*
 d_internal_event_table_dispatch_begin
   The mark is a single bit, not a depth: a nested dispatch finds it set and
 leaves it set, and only the dispatch that set it clears it.
 */
-bool d_internal_event_table_dispatch_begin(
+bool
+d_internal_event_table_dispatch_begin(
     struct dj_event_table* _table
 )
 {
@@ -532,7 +596,8 @@ d_internal_event_table_dispatch_end
   The mark is cleared before the reap so that an unbind a hook performs
 releases immediately instead of making a new zombie.
 */
-void d_internal_event_table_dispatch_end(
+void
+d_internal_event_table_dispatch_end(
     struct dj_event_table* _table,
     bool                   _outermost
 )
@@ -561,7 +626,10 @@ void d_internal_event_table_dispatch_end(
                 break;
             }
 
-            d_internal_event_table_detach(_table, index, &state, &hook);
+            d_internal_event_table_detach(_table,
+                                          index,
+                                          &state,
+                                          &hook);
 
             if (hook)
             {
@@ -580,14 +648,14 @@ void d_internal_event_table_dispatch_end(
     return;
 }
 
-
 /*
 d_event_table_init_fixed
   A zero bucket count is refused as missing storage: there would be nowhere
 to hash to. A capacity beyond the 32-bit index range is clamped to it, since
 no chain could name the slots above it.
 */
-int d_event_table_init_fixed(
+int
+d_event_table_init_fixed(
     struct dj_event_table* _table,
     struct dj_event_entry* _entries,
     size_t                 _capacity,
@@ -604,10 +672,13 @@ int d_event_table_init_fixed(
          (_bucket_count == 0u) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    memset(_table, 0, sizeof(*_table));
+    memset(_table,
+           0,
+           sizeof(*_table));
     _table->entries      = _entries;
     _table->bucket_head  = _bucket_head;
     _table->bucket_tail  = _bucket_tail;
@@ -636,7 +707,8 @@ d_event_table_init
   All three blocks are allocated up front, so a failure leaves the table
 zeroed rather than half-built.
 */
-int d_event_table_init(
+int
+d_event_table_init(
     struct dj_event_table* _table,
     size_t                 _capacity,
     size_t                 _bucket_count
@@ -646,10 +718,13 @@ int d_event_table_init(
     if (!_table)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    memset(_table, 0, sizeof(*_table));
+    memset(_table,
+           0,
+           sizeof(*_table));
 
     size_t capacity = (_capacity != 0u) ? _capacity
                                         : D_EVENT_TABLE_DEFAULT_CAPACITY;
@@ -715,7 +790,8 @@ it: a zeroed table is what makes a second call, or a call on a table never
 initialized, a no-op. Called from a handler of this table's own dispatch, it
 unbinds everything now and leaves the freeing to the outermost dispatch.
 */
-void d_event_table_dispose(
+void
+d_event_table_dispose(
     struct dj_event_table* _table
 )
 {
@@ -743,7 +819,9 @@ void d_event_table_dispose(
         free(_table->bucket_tail);
     }
 
-    memset(_table, 0, sizeof(*_table));
+    memset(_table,
+           0,
+           sizeof(*_table));
 
     return;
 }
@@ -757,7 +835,8 @@ reset: a handle held from before the clear must never come to name an entry
 bound after it. An emptied table outside a dispatch is compacted back to its
 initial layout.
 */
-void d_event_table_clear(
+void
+d_event_table_clear(
     struct dj_event_table* _table
 )
 {
@@ -777,7 +856,8 @@ void d_event_table_clear(
         if ( (d_internal_event_entry_live(entry)) &&
              (entry->id <= bound) )
         {
-            d_internal_event_table_drop(_table, i);
+            d_internal_event_table_drop(_table,
+                                        i);
         }
     }
 
@@ -804,7 +884,8 @@ d_event_table_clear_key
 call, so the search always starts from a consistent chain whatever a hook
 did in between.
 */
-size_t d_event_table_clear_key(
+size_t
+d_event_table_clear_key(
     struct dj_event_table* _table,
     dj_event_key           _key
 )
@@ -823,14 +904,18 @@ size_t d_event_table_clear_key(
     for (;;)
     {
         const uint32_t index = d_internal_event_table_next_of_key(
-            _table, _key, D_HANDLER_ID_NULL, bound);
+                                   _table,
+                                   _key,
+                                   D_HANDLER_ID_NULL,
+                                   bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
             break;
         }
 
-        d_internal_event_table_drop(_table, index);
+        d_internal_event_table_drop(_table,
+                                    index);
         ++removed;
     }
 
@@ -841,7 +926,8 @@ size_t d_event_table_clear_key(
 d_event_table_bind
   The public form of d_internal_event_table_bind_at.
 */
-int d_event_table_bind(
+int
+d_event_table_bind(
     struct dj_event_table* _table,
     dj_event_key           _key,
     struct dj_event_step   _step,
@@ -853,6 +939,7 @@ int d_event_table_bind(
     if (!_table)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -868,7 +955,8 @@ int d_event_table_bind(
 d_event_table_unbind
   See d_internal_event_table_drop for what happens mid-dispatch.
 */
-int d_event_table_unbind(
+int
+d_event_table_unbind(
     struct dj_event_table* _table,
     dj_handler_id          _id
 )
@@ -879,25 +967,33 @@ int d_event_table_unbind(
         return (_table != NULL) ? D_EVENT_ERR_NOT_FOUND : D_EVENT_ERR_NULL;
     }
 
-    const uint32_t index = d_internal_event_table_index_of(_table, _id);
+    const uint32_t index = d_internal_event_table_index_of(_table,
+                                                           _id);
 
     if (index == D_EVENT_INDEX_NONE)
     {
         return D_EVENT_ERR_NOT_FOUND;
     }
 
-    d_internal_event_table_drop(_table, index);
+    d_internal_event_table_drop(_table,
+                                index);
 
     return D_EVENT_OK;
 }
 
-/*
-d_internal_event_table_set_mask
-  enable and disable differ only in the target state; the three-way result
-is shared.
-*/
-static
-int d_internal_event_table_set_mask(
+/**
+ * @brief Sets an entry's mask on or off.
+ *
+ * @param[in,out] _table  the table.
+ * @param[in]     _id     the handler's id.
+ * @param[in]     _on     true for on.
+ * @return as d_event_table_enable, the target state the one asked for.
+ *
+ * enable and disable differ only in the target state; the three-way result is
+ * shared.
+ */
+static int
+d_internal_event_table_set_mask(
     struct dj_event_table* _table,
     dj_handler_id          _id,
     bool                   _on
@@ -909,7 +1005,8 @@ int d_internal_event_table_set_mask(
         return D_EVENT_ERR_NOT_FOUND;
     }
 
-    const uint32_t index = d_internal_event_table_index_of(_table, _id);
+    const uint32_t index = d_internal_event_table_index_of(_table,
+                                                           _id);
 
     if (index == D_EVENT_INDEX_NONE)
     {
@@ -940,46 +1037,73 @@ int d_internal_event_table_set_mask(
     return D_EVENT_OK;
 }
 
-int d_event_table_enable(
+/*
+d_event_table_enable
+  d_internal_event_table_set_mask, on.
+*/
+int
+d_event_table_enable(
     struct dj_event_table* _table,
     dj_handler_id          _id
 )
 {
-    return d_internal_event_table_set_mask(_table, _id, true);
+    return d_internal_event_table_set_mask(_table,
+                                           _id,
+                                           true);
 }
 
-int d_event_table_disable(
+/*
+d_event_table_disable
+  d_internal_event_table_set_mask, off.
+*/
+int
+d_event_table_disable(
     struct dj_event_table* _table,
     dj_handler_id          _id
 )
 {
-    return d_internal_event_table_set_mask(_table, _id, false);
+    return d_internal_event_table_set_mask(_table,
+                                           _id,
+                                           false);
 }
 
-bool d_event_table_is_enabled(
+/*
+d_event_table_is_enabled
+  The entry is found by id and its mask read.
+*/
+bool
+d_event_table_is_enabled(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 )
 {
-    const struct dj_event_entry* const entry = d_event_table_find(_table, _id);
+    const struct dj_event_entry* const entry = d_event_table_find(_table,
+                                                                  _id);
 
     return ( (entry != NULL) &&
              ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u) );
 }
 
-bool d_event_table_contains(
+/*
+d_event_table_contains
+  Whether the entry is found by id.
+*/
+bool
+d_event_table_contains(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 )
 {
-    return (d_event_table_find(_table, _id) != NULL);
+    return (d_event_table_find(_table,
+                               _id) != NULL);
 }
 
 /*
 d_event_table_first
   Walks the key's bucket chain to its first live letter of that key.
 */
-uint32_t d_event_table_first(
+uint32_t
+d_event_table_first(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 )
@@ -1013,7 +1137,8 @@ d_event_table_next
   A free slot is on no chain, so it has no successor. A zombie still is, so
 a cursor resting on one keeps working.
 */
-uint32_t d_event_table_next(
+uint32_t
+d_event_table_next(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
     uint32_t                     _index
@@ -1044,7 +1169,13 @@ uint32_t d_event_table_next(
     return D_EVENT_INDEX_NONE;
 }
 
-const struct dj_event_entry* d_event_table_at(
+/*
+d_event_table_at
+  The slot, while the table is ready, the index is under the high-water mark
+and the entry is live.
+*/
+const struct dj_event_entry*
+d_event_table_at(
     const struct dj_event_table* _table,
     uint32_t                     _index
 )
@@ -1060,7 +1191,12 @@ const struct dj_event_entry* d_event_table_at(
     return &_table->entries[_index];
 }
 
-const struct dj_event_entry* d_event_table_find(
+/*
+d_event_table_find
+  The slot found by d_internal_event_table_index_of, a scan.
+*/
+const struct dj_event_entry*
+d_event_table_find(
     const struct dj_event_table* _table,
     dj_handler_id                _id
 )
@@ -1071,59 +1207,90 @@ const struct dj_event_entry* d_event_table_find(
         return NULL;
     }
 
-    const uint32_t index = d_internal_event_table_index_of(_table, _id);
+    const uint32_t index = d_internal_event_table_index_of(_table,
+                                                           _id);
 
     return (index == D_EVENT_INDEX_NONE) ? NULL : &_table->entries[index];
 }
 
-size_t d_event_table_count(
+/*
+d_event_table_count
+  The count the table keeps; 0 for a null table.
+*/
+size_t
+d_event_table_count(
     const struct dj_event_table* _table
 )
 {
     return (_table != NULL) ? _table->count : 0u;
 }
 
-size_t d_event_table_enabled_count(
+/*
+d_event_table_enabled_count
+  The count the table keeps; 0 for a null table.
+*/
+size_t
+d_event_table_enabled_count(
     const struct dj_event_table* _table
 )
 {
     return (_table != NULL) ? _table->enabled_count : 0u;
 }
 
-size_t d_event_table_count_for(
+/*
+d_event_table_count_for
+  The word is walked, first to last.
+*/
+size_t
+d_event_table_count_for(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 )
 {
     size_t   count = 0u;
-    uint32_t index = d_event_table_first(_table, _key);
+    uint32_t index = d_event_table_first(_table,
+                                         _key);
 
     // walk the word
     while (index != D_EVENT_INDEX_NONE)
     {
         ++count;
-        index = d_event_table_next(_table, _key, index);
+        index = d_event_table_next(_table,
+                                   _key,
+                                   index);
     }
 
     return count;
 }
 
-bool d_event_table_has_entries_for(
+/*
+d_event_table_has_entries_for
+  Whether the word has a first entry.
+*/
+bool
+d_event_table_has_entries_for(
     const struct dj_event_table* _table,
     dj_event_key                 _key
 )
 {
-    return (d_event_table_first(_table, _key) != D_EVENT_INDEX_NONE);
+    return (d_event_table_first(_table,
+                                _key) != D_EVENT_INDEX_NONE);
 }
 
-/*
-d_internal_event_table_first_in_chain
-  True when no live entry before _index in its chain holds the same key,
-i.e. _index opens its word's run within the bucket. Counting distinct keys
-this way needs no storage.
-*/
-static
-bool d_internal_event_table_first_in_chain(
+/**
+ * @brief Whether an entry opens its word's run within its bucket.
+ *
+ * @param[in] _table   the table.
+ * @param[in] _bucket  the bucket.
+ * @param[in] _index   the entry's slot.
+ * @return true when no live entry before it in the chain holds its key.
+ *
+ * True when no live entry before _index in its chain holds the same key, i.e.
+ * _index opens its word's run within the bucket. Counting distinct keys this
+ * way needs no storage.
+ */
+static bool
+d_internal_event_table_first_in_chain(
     const struct dj_event_table* _table,
     size_t                       _bucket,
     uint32_t                     _index
@@ -1147,7 +1314,13 @@ bool d_internal_event_table_first_in_chain(
     return true;
 }
 
-size_t d_event_table_key_count(
+/*
+d_event_table_key_count
+  Each bucket's chain is walked, counting each entry that opens its key's run;
+no storage is needed.
+*/
+size_t
+d_event_table_key_count(
     const struct dj_event_table* _table
 )
 {
@@ -1184,7 +1357,8 @@ d_event_table_for_each
   Ascending handler id, bounded by the id counter at entry: see
 d_internal_event_table_next_in_order for why the walk survives edits.
 */
-size_t d_event_table_for_each(
+size_t
+d_event_table_for_each(
     const struct dj_event_table* _table,
     fn_event_entry_visitor       _visitor,
     void*                        _context
@@ -1208,7 +1382,11 @@ size_t d_event_table_for_each(
     for (;;)
     {
         const uint32_t index = d_internal_event_table_next_in_order(
-            _table, monotone, &cursor, last, bound);
+                                   _table,
+                                   monotone,
+                                   &cursor,
+                                   last,
+                                   bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
@@ -1218,7 +1396,8 @@ size_t d_event_table_for_each(
         last = _table->entries[index].id;
         ++visited;
 
-        if (!_visitor(&_table->entries[index], _context))
+        if (!_visitor(&_table->entries[index],
+                      _context))
         {
             break;
         }
@@ -1227,7 +1406,13 @@ size_t d_event_table_for_each(
     return visited;
 }
 
-size_t d_event_table_for_each_key(
+/*
+d_event_table_for_each_key
+  The word's next letter is found afresh after each visit, under the id bound
+fixed at entry, so a visitor that binds or unbinds cannot derail the walk.
+*/
+size_t
+d_event_table_for_each_key(
     const struct dj_event_table* _table,
     dj_event_key                 _key,
     fn_event_entry_visitor       _visitor,
@@ -1250,7 +1435,10 @@ size_t d_event_table_for_each_key(
     for (;;)
     {
         const uint32_t index = d_internal_event_table_next_of_key(
-            _table, _key, last, bound);
+                                   _table,
+                                   _key,
+                                   last,
+                                   bound);
 
         if (index == D_EVENT_INDEX_NONE)
         {
@@ -1260,7 +1448,8 @@ size_t d_event_table_for_each_key(
         last = _table->entries[index].id;
         ++visited;
 
-        if (!_visitor(&_table->entries[index], _context))
+        if (!_visitor(&_table->entries[index],
+                      _context))
         {
             break;
         }
@@ -1278,7 +1467,8 @@ letters in word order; the fresh ids therefore follow `_other`'s bind order.
 The walk is bounded by `_other`'s id counter at entry, so merging a table
 into itself doubles each word once instead of chasing its own appends.
 */
-int d_event_table_merge(
+int
+d_event_table_merge(
     struct dj_event_table*       _table,
     const struct dj_event_table* _other,
     size_t*                      _merged_out
@@ -1296,6 +1486,7 @@ int d_event_table_merge(
          (!_other) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -1315,7 +1506,11 @@ int d_event_table_merge(
     for (;;)
     {
         const uint32_t from = d_internal_event_table_next_in_order(
-            _other, monotone, &cursor, last, bound);
+                                  _other,
+                                  monotone,
+                                  &cursor,
+                                  last,
+                                  bound);
         uint32_t       to   = D_EVENT_INDEX_NONE;
 
         if (from == D_EVENT_INDEX_NONE)
@@ -1365,11 +1560,12 @@ int d_event_table_merge(
 d_event_table_get_stats
   One pass over the chains, counting live letters only: a zombie is unbound.
 */
-struct dj_event_table_stats d_event_table_get_stats(
+struct dj_event_table_stats
+d_event_table_get_stats(
     const struct dj_event_table* _table
 )
 {
-    struct dj_event_table_stats stats;
+    struct dj_event_table_stats stats = { 0 };
 
     stats.total_buckets           = 0u;
     stats.used_buckets            = 0u;
@@ -1408,10 +1604,13 @@ struct dj_event_table_stats d_event_table_get_stats(
             used = true;
 
             // a word is measured once, at its first letter
-            if (d_internal_event_table_first_in_chain(_table, bucket, cur))
+            if (d_internal_event_table_first_in_chain(_table,
+                                                      bucket,
+                                                      cur))
             {
                 const size_t length = d_event_table_count_for(
-                    _table, _table->entries[cur].key);
+                                          _table,
+                                          _table->entries[cur].key);
 
                 ++stats.key_count;
 
@@ -1438,7 +1637,12 @@ struct dj_event_table_stats d_event_table_get_stats(
 
 #endif  // D_INTERNAL_EVENT_TABLE_STATS
 
-double d_event_table_load_factor(
+/*
+d_event_table_load_factor
+  The count over the buckets, as a double.
+*/
+double
+d_event_table_load_factor(
     const struct dj_event_table* _table
 )
 {
@@ -1462,7 +1666,8 @@ old chain and a new one, so their relative order - the word - survives;
 only the interleaving of different keys in a bucket can change. Slot indices
 do not move, so a running dispatch's cursor stays valid.
 */
-int d_event_table_rehash(
+int
+d_event_table_rehash(
     struct dj_event_table* _table,
     size_t                 _bucket_count
 )
@@ -1471,6 +1676,7 @@ int d_event_table_rehash(
     if (!_table)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -1553,7 +1759,8 @@ d_event_table_reserve
 every cursor into it speak in indices. A request beyond the index range is
 clamped to it, and is refused only if even that would not grow the arena.
 */
-int d_event_table_reserve(
+int
+d_event_table_reserve(
     struct dj_event_table* _table,
     size_t                 _capacity
 )
@@ -1562,6 +1769,7 @@ int d_event_table_reserve(
     if (!_table)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -1595,7 +1803,8 @@ int d_event_table_reserve(
     }
 
     struct dj_event_entry* const entries =
-        realloc(_table->entries, capacity * sizeof(struct dj_event_entry));
+        realloc(_table->entries,
+                capacity * sizeof(struct dj_event_entry));
 
     if (!entries)
     {
@@ -1610,7 +1819,12 @@ int d_event_table_reserve(
 
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
-size_t d_event_table_footprint(
+/*
+d_event_table_footprint
+  The table's own size, and its entries and bucket arrays when it owns them.
+*/
+size_t
+d_event_table_footprint(
     const struct dj_event_table* _table
 )
 {

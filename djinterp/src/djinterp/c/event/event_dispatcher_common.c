@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/event/event_dispatcher_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // corresponding header
 // std
@@ -42,15 +42,16 @@
 //   constant: set while process runs; unassigned in the public flag space.
 #define D_INTERNAL_EVENT_QUEUE_FLAG_PROCESSING ((uint32_t)0x80000000u)
 
-
-/*
-d_internal_event_queue_padded
-  The bytes a payload occupies in the ring: its size rounded up to the
-alignment. Returns 0 for a size so large that rounding would overflow, which
-the caller refuses.
-*/
-static
-size_t d_internal_event_queue_padded(
+/**
+ * @brief The bytes a payload occupies in the ring: its size rounded up to the
+ *        alignment.
+ *
+ * @param[in] _size  the payload's size.
+ * @return the bytes; 0 for a size so large that rounding would overflow, which
+ *         the caller refuses.
+ */
+static size_t
+d_internal_event_queue_padded(
     size_t _size
 )
 {
@@ -64,15 +65,22 @@ size_t d_internal_event_queue_padded(
            ~(D_INTERNAL_EVENT_QUEUE_ALIGN - 1u);
 }
 
-/*
-d_internal_event_queue_place
-  Finds room for _padded bytes. The live bytes run from bytes_head for
-bytes_used bytes, possibly wrapping; free space is after them up to the end
-and before bytes_head. Placing at the start charges the skipped gap at the end
-too, so that releasing in order always returns exactly what was charged.
-*/
-static
-bool d_internal_event_queue_place(
+/**
+ * @brief Finds room in the ring for a padded payload.
+ *
+ * @param[in]  _queue       the queue.
+ * @param[in]  _padded      the bytes, padded.
+ * @param[out] _offset_out  where the payload goes.
+ * @param[out] _charge_out  the bytes charged for it.
+ * @return true when there is room.
+ *
+ * The live bytes run from bytes_head for bytes_used bytes, possibly wrapping;
+ * free space is after them up to the end and before bytes_head. Placing at the
+ * start charges the skipped gap at the end too, so that releasing in order
+ * always returns exactly what was charged.
+ */
+static bool
+d_internal_event_queue_place(
     const struct dj_event_queue* _queue,
     size_t                       _padded,
     size_t*                      _offset_out,
@@ -124,14 +132,17 @@ bool d_internal_event_queue_place(
     return false;
 }
 
-/*
-d_internal_event_queue_release_head
-  Pops the head slot and returns its bytes - everything from bytes_head to
-the end of its payload, which includes any gap charged to it. An empty
-payload holds no bytes and returns none.
-*/
-static
-void d_internal_event_queue_release_head(
+/**
+ * @brief Pops the head slot and returns its bytes.
+ *
+ * @param[in,out] _queue  the queue.
+ *
+ * Its bytes are everything from bytes_head to the end of its payload, which
+ * includes any gap charged to it. An empty payload holds no bytes and returns
+ * none.
+ */
+static void
+d_internal_event_queue_release_head(
     struct dj_event_queue* _queue
 )
 {
@@ -169,7 +180,13 @@ void d_internal_event_queue_release_head(
     return;
 }
 
-int d_event_queue_init_fixed(
+/*
+d_event_queue_init_fixed
+  The queue is zeroed and given the caller's slots and arena, marked fixed so
+it never grows or frees them.
+*/
+int
+d_event_queue_init_fixed(
     struct dj_event_queue* _queue,
     struct dj_event_slot*  _slots,
     size_t                 _capacity,
@@ -178,15 +195,20 @@ int d_event_queue_init_fixed(
 )
 {
     // the queue, and any storage it is given room in, are required
-    if ( (!_queue)                            ||
-         ( (!_slots) && (_capacity > 0u) )    ||
-         ( (!_bytes) && (_bytes_size > 0u) ) )
+    if ( (!_queue) ||
+         ( (!_slots) &&
+           (_capacity > 0u) ) ||
+         ( (!_bytes) &&
+           (_bytes_size > 0u) ) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    memset(_queue, 0, sizeof(*_queue));
+    memset(_queue,
+           0,
+           sizeof(*_queue));
     _queue->slots      = _slots;
     _queue->capacity   = _capacity;
     _queue->bytes      = _bytes;
@@ -198,7 +220,14 @@ int d_event_queue_init_fixed(
 
 #if (D_INTERNAL_EVENT_QUEUE_ALLOC == 1)
 
-int d_event_queue_init(
+/*
+d_event_queue_init
+  A zero capacity takes its default; the slots and the arena are allocated
+after their sizes are checked against overflow, and the queue is marked as
+owning them.
+*/
+int
+d_event_queue_init(
     struct dj_event_queue* _queue,
     size_t                 _capacity,
     size_t                 _bytes_size
@@ -208,10 +237,13 @@ int d_event_queue_init(
     if (!_queue)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    memset(_queue, 0, sizeof(*_queue));
+    memset(_queue,
+           0,
+           sizeof(*_queue));
 
     const size_t capacity   = (_capacity != 0u)
                                   ? _capacity
@@ -256,7 +288,8 @@ d_event_queue_dispose
   Refused while the queue is processing: the occurrence in flight lives in
 the arena being freed. A handler that must drop the queue clears it instead.
 */
-void d_event_queue_dispose(
+void
+d_event_queue_dispose(
     struct dj_event_queue* _queue
 )
 {
@@ -274,7 +307,9 @@ void d_event_queue_dispose(
         free(_queue->bytes);
     }
 
-    memset(_queue, 0, sizeof(*_queue));
+    memset(_queue,
+           0,
+           sizeof(*_queue));
 
     return;
 }
@@ -285,7 +320,8 @@ d_event_queue_clear
 still reading its payload - and everything behind it is discarded, so the
 running process stops after it.
 */
-void d_event_queue_clear(
+void
+d_event_queue_clear(
     struct dj_event_queue* _queue
 )
 {
@@ -335,7 +371,8 @@ queue untouched. Under the drop-oldest policy the oldest occurrences are
 released unprocessed to make room - but never while processing, when the
 oldest is the one in flight.
 */
-int d_event_queue_enqueue(
+int
+d_event_queue_enqueue(
     struct dj_event_queue*  _queue,
     dj_event_key            _key,
     struct dj_event_payload _payload
@@ -343,9 +380,11 @@ int d_event_queue_enqueue(
 {
     // the queue is required, and so are the bytes of a non-empty payload
     if ( (!_queue) ||
-         ( (_payload.size > 0u) && (!_payload.data) ) )
+         ( (_payload.size > 0u) &&
+           (!_payload.data) ) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -366,11 +405,11 @@ int d_event_queue_enqueue(
     for (;;)
     {
         const bool slot_free = (_queue->count < _queue->capacity);
-        const bool room      = (padded == 0u) ||
-                               d_internal_event_queue_place(_queue,
-                                                            padded,
-                                                            &offset,
-                                                            &charge);
+        const bool room      = ( (padded == 0u) ||
+                                 (d_internal_event_queue_place(_queue,
+                                                               padded,
+                                                               &offset,
+                                                               &charge)) );
 
         if ( (slot_free) &&
              (room) )
@@ -404,7 +443,9 @@ int d_event_queue_enqueue(
     // copy the payload by value: deferral outlives the caller's frame
     if (_payload.size > 0u)
     {
-        memcpy(_queue->bytes + offset, _payload.data, _payload.size);
+        memcpy(_queue->bytes + offset,
+               _payload.data,
+               _payload.size);
         _queue->bytes_used += charge;
     }
 
@@ -420,14 +461,15 @@ a later call. Each occurrence is released only after its dispatch returns,
 and only if a handler has not already cleared it away. A nested process is
 refused, because it would dispatch the occurrence in flight a second time.
 */
-size_t d_event_queue_process(
+size_t
+d_event_queue_process(
     struct dj_event_queue*    _queue,
     struct dj_event_registry* _registry,
     size_t                    _max,
     struct dj_run_result*     _result_out
 )
 {
-    struct dj_run_result run;
+    struct dj_run_result run = { 0 };
     size_t              processed = 0u;
 
     run.occurrences      = 0u;
@@ -447,7 +489,8 @@ size_t d_event_queue_process(
         return 0u;
     }
 
-    const size_t prefix = ( (_max == 0u) || (_max > _queue->count) )
+    const size_t prefix = ( (_max == 0u) ||
+                            (_max > _queue->count) )
                               ? _queue->count
                               : _max;
 
@@ -463,7 +506,9 @@ size_t d_event_queue_process(
                                                           slot.offset)
                                                 : NULL;
         const struct dj_dispatch_result result =
-            d_event_registry_dispatch(_registry, slot.key, payload);
+            d_event_registry_dispatch(_registry,
+                                      slot.key,
+                                      payload);
 
         ++processed;
         ++run.occurrences;
@@ -491,16 +536,29 @@ size_t d_event_queue_process(
     return processed;
 }
 
-size_t d_event_queue_process_all(
+/*
+d_event_queue_process_all
+  d_event_queue_process with no limit.
+*/
+size_t
+d_event_queue_process_all(
     struct dj_event_queue*    _queue,
     struct dj_event_registry* _registry,
     struct dj_run_result*     _result_out
 )
 {
-    return d_event_queue_process(_queue, _registry, 0u, _result_out);
+    return d_event_queue_process(_queue,
+                                 _registry,
+                                 0u,
+                                 _result_out);
 }
 
-const struct dj_event_slot* d_event_queue_peek(
+/*
+d_event_queue_peek
+  The slot at head, while the count is not zero.
+*/
+const struct dj_event_slot*
+d_event_queue_peek(
     const struct dj_event_queue* _queue
 )
 {
@@ -514,7 +572,13 @@ const struct dj_event_slot* d_event_queue_peek(
     return &_queue->slots[_queue->head];
 }
 
-struct dj_event_payload d_event_queue_payload(
+/*
+d_event_queue_payload
+  The slot's offset into the arena, as a view; an empty slot's view has no
+data.
+*/
+struct dj_event_payload
+d_event_queue_payload(
     const struct dj_event_queue* _queue,
     const struct dj_event_slot*  _slot
 )
@@ -534,7 +598,12 @@ struct dj_event_payload d_event_queue_payload(
                                 _slot->arity);
 }
 
-size_t d_event_queue_footprint(
+/*
+d_event_queue_footprint
+  The queue's own size, and its slots and arena when it owns them.
+*/
+size_t
+d_event_queue_footprint(
     const struct dj_event_queue* _queue
 )
 {
@@ -558,10 +627,16 @@ size_t d_event_queue_footprint(
 
 #endif  // D_INTERNAL_EVENT_QUEUE
 
-
 #if (D_INTERNAL_EVENT_QUEUE == 1)
 
-int d_event_dispatcher_init_fixed(
+/*
+d_event_dispatcher_init_fixed
+  The registry is made over the caller's table storage, then the queue over its
+slots and arena where the build has one; a queue that fails takes the registry
+down with it.
+*/
+int
+d_event_dispatcher_init_fixed(
     struct dj_event_dispatcher* _dispatcher,
     struct dj_event_entry*      _entries,
     size_t                      _capacity,
@@ -578,6 +653,7 @@ int d_event_dispatcher_init_fixed(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -610,7 +686,14 @@ int d_event_dispatcher_init_fixed(
 
 #else
 
-int d_event_dispatcher_init_fixed(
+/*
+d_event_dispatcher_init_fixed
+  The registry is made over the caller's table storage, then the queue over its
+slots and arena where the build has one; a queue that fails takes the registry
+down with it.
+*/
+int
+d_event_dispatcher_init_fixed(
     struct dj_event_dispatcher* _dispatcher,
     struct dj_event_entry*      _entries,
     size_t                      _capacity,
@@ -623,6 +706,7 @@ int d_event_dispatcher_init_fixed(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -644,7 +728,8 @@ d_event_dispatcher_init
 way to give the queue storage, so that configuration reports a state error
 and leaves nothing allocated.
 */
-int d_event_dispatcher_init(
+int
+d_event_dispatcher_init(
     struct dj_event_dispatcher* _dispatcher,
     size_t                      _listener_capacity,
     size_t                      _bucket_count,
@@ -656,6 +741,7 @@ int d_event_dispatcher_init(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -676,7 +762,9 @@ int d_event_dispatcher_init(
 #else
     (void)_queue_capacity;
     (void)_queue_bytes;
-    memset(&_dispatcher->queue, 0, sizeof(_dispatcher->queue));
+    memset(&_dispatcher->queue,
+           0,
+           sizeof(_dispatcher->queue));
     status = D_EVENT_ERR_STATE;
 #endif  // D_INTERNAL_EVENT_QUEUE_ALLOC
 
@@ -686,6 +774,7 @@ int d_event_dispatcher_init(
         d_event_registry_dispose(&_dispatcher->registry);
     }
 #else
+
     (void)_queue_capacity;
     (void)_queue_bytes;
 #endif  // D_INTERNAL_EVENT_QUEUE
@@ -695,7 +784,12 @@ int d_event_dispatcher_init(
 
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
-void d_event_dispatcher_dispose(
+/*
+d_event_dispatcher_dispose
+  The queue goes first, where there is one, then the registry.
+*/
+void
+d_event_dispatcher_dispose(
     struct dj_event_dispatcher* _dispatcher
 )
 {
@@ -713,7 +807,12 @@ void d_event_dispatcher_dispose(
     return;
 }
 
-int d_event_dispatcher_bind(
+/*
+d_event_dispatcher_bind
+  After the null check, the call goes to d_event_registry_bind.
+*/
+int
+d_event_dispatcher_bind(
     struct dj_event_dispatcher* _dispatcher,
     dj_event_key                _key,
     struct dj_event_step        _step,
@@ -725,6 +824,7 @@ int d_event_dispatcher_bind(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -735,7 +835,12 @@ int d_event_dispatcher_bind(
                                  _id_out);
 }
 
-int d_event_dispatcher_unbind(
+/*
+d_event_dispatcher_unbind
+  After the null check, the call goes to d_event_registry_unbind.
+*/
+int
+d_event_dispatcher_unbind(
     struct dj_event_dispatcher* _dispatcher,
     dj_handler_id               _id
 )
@@ -744,13 +849,20 @@ int d_event_dispatcher_unbind(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_registry_unbind(&_dispatcher->registry, _id);
+    return d_event_registry_unbind(&_dispatcher->registry,
+                                   _id);
 }
 
-int d_event_dispatcher_enable(
+/*
+d_event_dispatcher_enable
+  After the null check, the call goes to the table's d_event_table_enable.
+*/
+int
+d_event_dispatcher_enable(
     struct dj_event_dispatcher* _dispatcher,
     dj_handler_id               _id
 )
@@ -759,13 +871,20 @@ int d_event_dispatcher_enable(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_table_enable(&_dispatcher->registry.table, _id);
+    return d_event_table_enable(&_dispatcher->registry.table,
+                                _id);
 }
 
-int d_event_dispatcher_disable(
+/*
+d_event_dispatcher_disable
+  After the null check, the call goes to the table's d_event_table_disable.
+*/
+int
+d_event_dispatcher_disable(
     struct dj_event_dispatcher* _dispatcher,
     dj_handler_id               _id
 )
@@ -774,31 +893,51 @@ int d_event_dispatcher_disable(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_table_disable(&_dispatcher->registry.table, _id);
+    return d_event_table_disable(&_dispatcher->registry.table,
+                                 _id);
 }
 
-bool d_event_dispatcher_is_enabled(
+/*
+d_event_dispatcher_is_enabled
+  The table's answer; false for a null dispatcher.
+*/
+bool
+d_event_dispatcher_is_enabled(
     const struct dj_event_dispatcher* _dispatcher,
     dj_handler_id                     _id
 )
 {
     return ( (_dispatcher != NULL) &&
-             (d_event_table_is_enabled(&_dispatcher->registry.table, _id)) );
+             (d_event_table_is_enabled(&_dispatcher->registry.table,
+                                       _id)) );
 }
 
-bool d_event_dispatcher_contains(
+/*
+d_event_dispatcher_contains
+  The table's answer; false for a null dispatcher.
+*/
+bool
+d_event_dispatcher_contains(
     const struct dj_event_dispatcher* _dispatcher,
     dj_handler_id                     _id
 )
 {
     return ( (_dispatcher != NULL) &&
-             (d_event_table_contains(&_dispatcher->registry.table, _id)) );
+             (d_event_table_contains(&_dispatcher->registry.table,
+                                     _id)) );
 }
 
-struct dj_dispatch_result d_event_dispatcher_fire(
+/*
+d_event_dispatcher_fire
+  d_event_registry_dispatch on the registry; a null dispatcher's result is the
+empty one.
+*/
+struct dj_dispatch_result
+d_event_dispatcher_fire(
     struct dj_event_dispatcher* _dispatcher,
     dj_event_key                _key,
     void*                       _payload
@@ -810,12 +949,19 @@ struct dj_dispatch_result d_event_dispatcher_fire(
         return d_dispatch_result_empty();
     }
 
-    return d_event_registry_dispatch(&_dispatcher->registry, _key, _payload);
+    return d_event_registry_dispatch(&_dispatcher->registry,
+                                     _key,
+                                     _payload);
 }
 
 #if (D_INTERNAL_EVENT_QUEUE == 1)
 
-int d_event_dispatcher_queue(
+/*
+d_event_dispatcher_queue
+  After the null check, the call goes to d_event_queue_enqueue.
+*/
+int
+d_event_dispatcher_queue(
     struct dj_event_dispatcher* _dispatcher,
     dj_event_key                _key,
     struct dj_event_payload     _payload
@@ -825,13 +971,22 @@ int d_event_dispatcher_queue(
     if (!_dispatcher)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_queue_enqueue(&_dispatcher->queue, _key, _payload);
+    return d_event_queue_enqueue(&_dispatcher->queue,
+                                 _key,
+                                 _payload);
 }
 
-size_t d_event_dispatcher_process(
+/*
+d_event_dispatcher_process
+  d_event_queue_process over the queue and the registry; a null dispatcher
+passes nulls, which it answers.
+*/
+size_t
+d_event_dispatcher_process(
     struct dj_event_dispatcher* _dispatcher,
     size_t                      _max,
     struct dj_run_result*       _result_out
@@ -840,7 +995,10 @@ size_t d_event_dispatcher_process(
     // no dispatcher: nothing processed, and a zero result
     if (!_dispatcher)
     {
-        return d_event_queue_process(NULL, NULL, _max, _result_out);
+        return d_event_queue_process(NULL,
+                                     NULL,
+                                     _max,
+                                     _result_out);
     }
 
     return d_event_queue_process(&_dispatcher->queue,
@@ -849,19 +1007,31 @@ size_t d_event_dispatcher_process(
                                  _result_out);
 }
 
-size_t d_event_dispatcher_process_all(
+/*
+d_event_dispatcher_process_all
+  d_event_dispatcher_process with no limit.
+*/
+size_t
+d_event_dispatcher_process_all(
     struct dj_event_dispatcher* _dispatcher,
     struct dj_run_result*       _result_out
 )
 {
-    return d_event_dispatcher_process(_dispatcher, 0u, _result_out);
+    return d_event_dispatcher_process(_dispatcher,
+                                      0u,
+                                      _result_out);
 }
 
 #endif  // D_INTERNAL_EVENT_QUEUE
 
 #if (D_INTERNAL_EVENT_REGISTRY_RUN == 1)
 
-struct dj_run_result d_event_dispatcher_run(
+/*
+d_event_dispatcher_run
+  d_event_registry_run on the registry, or on null for a null dispatcher.
+*/
+struct dj_run_result
+d_event_dispatcher_run(
     struct dj_event_dispatcher* _dispatcher,
     dj_event_key                _key,
     void*                       _first,
@@ -888,7 +1058,8 @@ d_event_dispatcher_compile
 allocating compile; a build without staging allocation reports a state error
 and leaves the word zeroed.
 */
-int d_event_dispatcher_compile(
+int
+d_event_dispatcher_compile(
     const struct dj_event_dispatcher* _dispatcher,
     dj_event_key                      _key,
     struct dj_event_word*             _word_out
@@ -899,14 +1070,19 @@ int d_event_dispatcher_compile(
          (!_word_out) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
 #if (D_INTERNAL_EVENT_REGISTRY_STAGING_ALLOC == 1)
-    return d_event_registry_compile(&_dispatcher->registry, _key, _word_out);
+    return d_event_registry_compile(&_dispatcher->registry,
+                                    _key,
+                                    _word_out);
 #else
     (void)_key;
-    memset(_word_out, 0, sizeof(*_word_out));
+    memset(_word_out,
+           0,
+           sizeof(*_word_out));
 
     return D_EVENT_ERR_STATE;
 #endif  // D_INTERNAL_EVENT_REGISTRY_STAGING_ALLOC
@@ -916,7 +1092,13 @@ int d_event_dispatcher_compile(
 
 #if (D_INTERNAL_EVENT_DISPATCHER_MERGE == 1)
 
-int d_event_dispatcher_merge(
+/*
+d_event_dispatcher_merge
+  The tables are merged; the queues are not. A null argument zeroes the count
+asked for.
+*/
+int
+d_event_dispatcher_merge(
     struct dj_event_dispatcher*       _dispatcher,
     const struct dj_event_dispatcher* _other,
     size_t*                           _merged_out
@@ -932,6 +1114,7 @@ int d_event_dispatcher_merge(
         }
 
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -942,7 +1125,12 @@ int d_event_dispatcher_merge(
 
 #endif  // D_INTERNAL_EVENT_DISPATCHER_MERGE
 
-size_t d_event_dispatcher_handler_count(
+/*
+d_event_dispatcher_handler_count
+  The table's count; 0 for a null dispatcher.
+*/
+size_t
+d_event_dispatcher_handler_count(
     const struct dj_event_dispatcher* _dispatcher
 )
 {
@@ -951,7 +1139,12 @@ size_t d_event_dispatcher_handler_count(
         : 0u;
 }
 
-size_t d_event_dispatcher_enabled_count(
+/*
+d_event_dispatcher_enabled_count
+  The table's count; 0 for a null dispatcher.
+*/
+size_t
+d_event_dispatcher_enabled_count(
     const struct dj_event_dispatcher* _dispatcher
 )
 {
@@ -960,19 +1153,30 @@ size_t d_event_dispatcher_enabled_count(
         : 0u;
 }
 
-size_t d_event_dispatcher_handler_count_for(
+/*
+d_event_dispatcher_handler_count_for
+  The table's count for the key; 0 for a null dispatcher.
+*/
+size_t
+d_event_dispatcher_handler_count_for(
     const struct dj_event_dispatcher* _dispatcher,
     dj_event_key                      _key
 )
 {
     return (_dispatcher != NULL)
-        ? d_event_table_count_for(&_dispatcher->registry.table, _key)
+        ? d_event_table_count_for(&_dispatcher->registry.table,
+                                  _key)
         : 0u;
 }
 
 #if (D_INTERNAL_EVENT_QUEUE == 1)
 
-size_t d_event_dispatcher_pending(
+/*
+d_event_dispatcher_pending
+  The queue's count; 0 for a null dispatcher.
+*/
+size_t
+d_event_dispatcher_pending(
     const struct dj_event_dispatcher* _dispatcher
 )
 {
@@ -988,7 +1192,8 @@ d_event_dispatcher_footprint
   The members' own sizes are already inside sizeof the dispatcher, so only
 their owned storage is added.
 */
-size_t d_event_dispatcher_footprint(
+size_t
+d_event_dispatcher_footprint(
     const struct dj_event_dispatcher* _dispatcher
 )
 {

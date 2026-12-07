@@ -5,7 +5,7 @@
 *   Dispatch folds the word in force when the occurrence began, so a letter a
 * handler unbinds mid-dispatch must still be folded - and its state must not
 * be released before it is. While a table is dispatching, unbind therefore
-* leaves the letter in its chain as a ZOMBIE: gone from every query and count,
+* leaves the letter in its chain as a zombie: gone from every query and count,
 * still linked, state intact. The outermost dispatch reaps the zombies when it
 * ends, running their state_free hooks then. The markers live in bits the
 * public header leaves unassigned (the high bits of the table's flags and of
@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/event/event_table_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_EVENT_EVENT_TABLE_INTERNAL_H
@@ -50,17 +50,29 @@
 //   constant: marks an entry unbound during a dispatch and not yet reaped.
 #define D_INTERNAL_EVENT_ENTRY_ZOMBIE           ((uint8_t)0x80u)
 
-// d_internal_event_table_dispatch_begin
-//   function: marks the table as dispatching; returns true when this is the
-// outermost dispatch, the one that must end it.
-bool d_internal_event_table_dispatch_begin(
+/**
+ * @brief Marks the table as dispatching.
+ *
+ * @note Returns true when this is the outermost dispatch, the one that must
+ *       end it.
+ *
+ * @param[in,out] _table  the table.
+ * @return true for the outermost dispatch, the one that must end it.
+ */
+bool
+d_internal_event_table_dispatch_begin(
     struct dj_event_table* _table
 );
 
-// d_internal_event_table_dispatch_end
-//   function: when `_outermost`, clears the mark, reaps the zombies (running
-// their state_free hooks) and performs a disposal a handler requested.
-void d_internal_event_table_dispatch_end(
+/**
+ * @brief When `_outermost`, clears the mark, reaps the zombies (running their
+ *        state_free hooks) and performs a disposal a handler requested.
+ *
+ * @param[in,out] _table      the table.
+ * @param[in]     _outermost  true for a dispatch no other encloses.
+ */
+void
+d_internal_event_table_dispatch_end(
     struct dj_event_table* _table,
     bool                   _outermost
 );

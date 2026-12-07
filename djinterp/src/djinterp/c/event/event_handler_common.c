@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/event/event_handler_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_handler_common.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ d_event_callback_step_fn
 which is exactly the pre-core `listener->fn(event->context)`. A missing state
 or callback behaves as the unit: it passes without a call.
 */
-int32_t d_event_callback_step_fn(
+int32_t
+d_event_callback_step_fn(
     void* _payload,
     void* _state
 )
@@ -50,7 +51,6 @@ int32_t d_event_callback_step_fn(
 
 #endif  // D_INTERNAL_EVENT_HANDLER_ADAPTER
 
-
 #if (D_INTERNAL_EVENT_HANDLER_SEQ == 1)
 
 /*
@@ -61,7 +61,8 @@ that the second stage is not merely outvoted but never called. The result is
 normalized to a pinned code, so a handler returning some other value cannot
 leak it through a seq node.
 */
-int32_t d_event_seq_step_fn(
+int32_t
+d_event_seq_step_fn(
     void* _payload,
     void* _state
 )
@@ -75,18 +76,19 @@ int32_t d_event_seq_step_fn(
     }
 
     // consume is the left zero: the second stage is never invoked
-    if (D_VERDICT_IS_CONSUMED(d_event_step_invoke(&node->first, _payload)))
+    if (D_VERDICT_IS_CONSUMED(d_event_step_invoke(&node->first,
+                                                  _payload)))
     {
         return (int32_t)D_VERDICT_CONSUME;
     }
 
-    return D_VERDICT_IS_CONSUMED(d_event_step_invoke(&node->second, _payload))
+    return D_VERDICT_IS_CONSUMED(d_event_step_invoke(&node->second,
+                                                     _payload))
         ? (int32_t)D_VERDICT_CONSUME
         : (int32_t)D_VERDICT_PASS;
 }
 
 #endif  // D_INTERNAL_EVENT_HANDLER_SEQ
-
 
 /*
 d_event_step_fold
@@ -94,7 +96,8 @@ d_event_step_fold
 the verdict, is unchanged by inserting or removing the unit. The count is
 written even when _steps is NULL, so a caller never reads a stale value.
 */
-int32_t d_event_step_fold(
+int32_t
+d_event_step_fold(
     const struct dj_event_step* _steps,
     size_t                      _count,
     void*                       _payload,
@@ -105,7 +108,10 @@ int32_t d_event_step_fold(
     int32_t verdict = (int32_t)D_VERDICT_PASS;
 
     // fold seq over the word, stopping at the first consume
-    for (size_t i = 0u; (_steps != NULL) && (i < _count); ++i)
+    for (size_t i = 0u;
+         ( (_steps != NULL) &&
+           (i < _count) );
+         ++i)
     {
         // the unit passes without being invoked
         if (d_event_step_is_skip(&_steps[i]))
@@ -116,7 +122,8 @@ int32_t d_event_step_fold(
         ++invoked;
 
         // consume is the left zero: the remainder is not invoked
-        if (D_VERDICT_IS_CONSUMED(d_event_step_invoke(&_steps[i], _payload)))
+        if (D_VERDICT_IS_CONSUMED(d_event_step_invoke(&_steps[i],
+                                                      _payload)))
         {
             verdict = (int32_t)D_VERDICT_CONSUME;
 

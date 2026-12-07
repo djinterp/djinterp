@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/event/event_registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_registry_common.h"  // corresponding header
 // std
@@ -24,10 +24,15 @@
 #include "./event_table_internal.h"  // the dispatch bracket and its markers
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
-                                                     // SIZE_MAX
+                                                       // SIZE_MAX
 
 
-int d_event_registry_init_fixed(
+/*
+d_event_registry_init_fixed
+  After the null check, the call goes to d_event_table_init_fixed.
+*/
+int
+d_event_registry_init_fixed(
     struct dj_event_registry* _registry,
     struct dj_event_entry*    _entries,
     size_t                    _capacity,
@@ -40,6 +45,7 @@ int d_event_registry_init_fixed(
     if (!_registry)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -57,7 +63,8 @@ d_event_registry_init
 links; there it leaves the registry zeroed and reports the missing
 capability as a state error rather than an allocation failure.
 */
-int d_event_registry_init(
+int
+d_event_registry_init(
     struct dj_event_registry* _registry,
     size_t                    _capacity,
     size_t                    _bucket_count
@@ -67,21 +74,31 @@ int d_event_registry_init(
     if (!_registry)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
-    return d_event_table_init(&_registry->table, _capacity, _bucket_count);
+    return d_event_table_init(&_registry->table,
+                              _capacity,
+                              _bucket_count);
 #else
     (void)_capacity;
     (void)_bucket_count;
-    memset(&_registry->table, 0, sizeof(_registry->table));
+    memset(&_registry->table,
+           0,
+           sizeof(_registry->table));
 
     return D_EVENT_ERR_STATE;
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 }
 
-void d_event_registry_dispose(
+/*
+d_event_registry_dispose
+  The table is disposed; a null registry is ignored.
+*/
+void
+d_event_registry_dispose(
     struct dj_event_registry* _registry
 )
 {
@@ -94,7 +111,12 @@ void d_event_registry_dispose(
     return;
 }
 
-int d_event_registry_bind(
+/*
+d_event_registry_bind
+  After the null check, the call goes to d_event_table_bind.
+*/
+int
+d_event_registry_bind(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     struct dj_event_step      _step,
@@ -106,6 +128,7 @@ int d_event_registry_bind(
     if (!_registry)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
@@ -116,7 +139,12 @@ int d_event_registry_bind(
                               _id_out);
 }
 
-int d_event_registry_unbind(
+/*
+d_event_registry_unbind
+  After the null check, the call goes to d_event_table_unbind.
+*/
+int
+d_event_registry_unbind(
     struct dj_event_registry* _registry,
     dj_handler_id             _id
 )
@@ -125,15 +153,22 @@ int d_event_registry_unbind(
     if (!_registry)
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_table_unbind(&_registry->table, _id);
+    return d_event_table_unbind(&_registry->table,
+                                _id);
 }
 
 #if (D_INTERNAL_EVENT_REGISTRY_MERGE == 1)
 
-int d_event_registry_merge(
+/*
+d_event_registry_merge
+  The tables are merged; a null argument zeroes the count asked for.
+*/
+int
+d_event_registry_merge(
     struct dj_event_registry*       _registry,
     const struct dj_event_registry* _other,
     size_t*                         _merged_out
@@ -149,10 +184,13 @@ int d_event_registry_merge(
         }
 
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
-    return d_event_table_merge(&_registry->table, &_other->table, _merged_out);
+    return d_event_table_merge(&_registry->table,
+                               &_other->table,
+                               _merged_out);
 }
 
 #endif  // D_INTERNAL_EVENT_REGISTRY_MERGE
@@ -174,7 +212,8 @@ table afresh after a handler returns, because a handler may grow the arena
 the letters of one key in word order, so following `next` from the current
 slot stays on the word.
 */
-struct dj_dispatch_result d_event_registry_dispatch(
+struct dj_dispatch_result
+d_event_registry_dispatch(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     void*                     _payload
@@ -194,7 +233,8 @@ struct dj_dispatch_result d_event_registry_dispatch(
     struct dj_event_table* const table = &_registry->table;
     const dj_handler_id          bound = table->next_id - 1u;
     uint32_t                    cursor =
-        table->bucket_head[d_event_key_hash(_key, table->bucket_count)];
+        table->bucket_head[d_event_key_hash(_key,
+                                            table->bucket_count)];
 
     // an empty bucket is an empty word
     if (cursor == D_EVENT_INDEX_NONE)
@@ -223,7 +263,10 @@ struct dj_dispatch_result d_event_registry_dispatch(
             const struct dj_event_step step    = entry->step;
             size_t                    invoked = 0u;
             const int32_t             verdict =
-                d_event_step_fold(&step, 1u, _payload, &invoked);
+                d_event_step_fold(&step,
+                                  1u,
+                                  _payload,
+                                  &invoked);
 
             result.invoked += invoked;
 
@@ -239,12 +282,19 @@ struct dj_dispatch_result d_event_registry_dispatch(
         cursor = table->entries[cursor].next;
     }
 
-    d_internal_event_table_dispatch_end(table, outermost);
+    d_internal_event_table_dispatch_end(table,
+                                        outermost);
 
     return result;
 }
 
-struct dj_dispatch_result d_event_registry_dispatch_occurrence(
+/*
+d_event_registry_dispatch_occurrence
+  d_event_registry_dispatch over the occurrence's key and payload; a null
+occurrence's result is the empty one.
+*/
+struct dj_dispatch_result
+d_event_registry_dispatch_occurrence(
     struct dj_event_registry*         _registry,
     const struct dj_event_occurrence* _occurrence
 )
@@ -263,13 +313,17 @@ struct dj_dispatch_result d_event_registry_dispatch_occurrence(
 #if ( (D_INTERNAL_EVENT_REGISTRY_RUN == 1) ||                                  \
       (D_INTERNAL_EVENT_REGISTRY_STAGING == 1) )
 
-/*
-d_internal_event_block
-  The payload block of trace element _i: NULL throughout for a trace of
-empty payloads (arity 0), else _first advanced by _i strides.
-*/
-static
-void* d_internal_event_block(
+/**
+ * @brief The payload block of a trace's i-th element.
+ *
+ * @param[in] _first   the trace's first block; null for a trace of empty
+ *                     payloads.
+ * @param[in] _stride  the bytes from one block to the next.
+ * @param[in] _i       the element's place.
+ * @return the block; null throughout for a trace of empty payloads (arity 0).
+ */
+static void*
+d_internal_event_block(
     void*  _first,
     size_t _stride,
     size_t _i
@@ -289,7 +343,8 @@ d_event_registry_run
   Each element is a separate occurrence, so each dispatch takes its own
 snapshot: an edit a handler makes during element i is in force for i + 1.
 */
-struct dj_run_result d_event_registry_run(
+struct dj_run_result
+d_event_registry_run(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     void*                     _first,
@@ -297,7 +352,7 @@ struct dj_run_result d_event_registry_run(
     size_t                    _count
 )
 {
-    struct dj_run_result run;
+    struct dj_run_result run = { 0 };
 
     run.occurrences      = 0u;
     run.handlers_invoked = 0u;
@@ -313,7 +368,11 @@ struct dj_run_result d_event_registry_run(
     for (size_t i = 0u; i < _count; ++i)
     {
         const struct dj_dispatch_result result = d_event_registry_dispatch(
-            _registry, _key, d_internal_event_block(_first, _stride, i));
+            _registry,
+            _key,
+            d_internal_event_block(_first,
+                                   _stride,
+                                   i));
 
         ++run.occurrences;
         run.handlers_invoked += result.invoked;
@@ -336,7 +395,8 @@ d_event_registry_compile_into
   The snapshot is the live, enabled letters in word order - the masked word
 exactly as a dispatch starting now would fold it.
 */
-int d_event_registry_compile_into(
+int
+d_event_registry_compile_into(
     const struct dj_event_registry* _registry,
     dj_event_key                    _key,
     struct dj_event_step*           _steps,
@@ -345,16 +405,19 @@ int d_event_registry_compile_into(
 )
 {
     // the registry and the word are required, and storage if any fits
-    if ( (!_registry)                     ||
-         (!_word_out)                     ||
-         ( (!_steps) && (_capacity > 0u) ) )
+    if ( (!_registry) ||
+         (!_word_out) ||
+         ( (!_steps) &&
+           (_capacity > 0u) ) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
     const struct dj_event_table* const table = &_registry->table;
-    uint32_t index = d_event_table_first(table, _key);
+    uint32_t index = d_event_table_first(table,
+                                         _key);
 
     _word_out->steps    = _steps;
     _word_out->count    = 0u;
@@ -379,7 +442,9 @@ int d_event_registry_compile_into(
             ++_word_out->count;
         }
 
-        index = d_event_table_next(table, _key, index);
+        index = d_event_table_next(table,
+                                   _key,
+                                   index);
     }
 
     return D_EVENT_OK;
@@ -392,7 +457,8 @@ d_event_registry_compile
   Measures the enabled word first and allocates exactly that many steps; an
 empty word allocates nothing and owns nothing.
 */
-int d_event_registry_compile(
+int
+d_event_registry_compile(
     const struct dj_event_registry* _registry,
     dj_event_key                    _key,
     struct dj_event_word*           _word_out
@@ -403,12 +469,14 @@ int d_event_registry_compile(
          (!_word_out) )
     {
         D_EVENT_STRICT_ARG();
+
         return D_EVENT_ERR_NULL;
     }
 
     const struct dj_event_table* const table = &_registry->table;
     size_t   letters = 0u;
-    uint32_t index   = d_event_table_first(table, _key);
+    uint32_t index   = d_event_table_first(table,
+                                           _key);
 
     // measure the enabled word
     while (index != D_EVENT_INDEX_NONE)
@@ -419,7 +487,9 @@ int d_event_registry_compile(
             ++letters;
         }
 
-        index = d_event_table_next(table, _key, index);
+        index = d_event_table_next(table,
+                                   _key,
+                                   index);
     }
 
     // an empty word needs no storage
@@ -435,7 +505,9 @@ int d_event_registry_compile(
     // the block size would overflow
     if (letters > (SIZE_MAX / sizeof(struct dj_event_step)))
     {
-        memset(_word_out, 0, sizeof(*_word_out));
+        memset(_word_out,
+               0,
+               sizeof(*_word_out));
 
         return D_EVENT_ERR_ALLOC;
     }
@@ -445,7 +517,9 @@ int d_event_registry_compile(
 
     if (!steps)
     {
-        memset(_word_out, 0, sizeof(*_word_out));
+        memset(_word_out,
+               0,
+               sizeof(*_word_out));
 
         return D_EVENT_ERR_ALLOC;
     }
@@ -463,7 +537,12 @@ int d_event_registry_compile(
 
 #endif  // D_INTERNAL_EVENT_REGISTRY_STAGING_ALLOC
 
-void d_event_word_dispose(
+/*
+d_event_word_dispose
+  Steps the word owns are freed, and the word is zeroed.
+*/
+void
+d_event_word_dispose(
     struct dj_event_word* _word
 )
 {
@@ -479,12 +558,20 @@ void d_event_word_dispose(
         free(_word->steps);
     }
 
-    memset(_word, 0, sizeof(*_word));
+    memset(_word,
+           0,
+           sizeof(*_word));
 
     return;
 }
 
-int32_t d_event_word_run_one(
+/*
+d_event_word_run_one
+  d_event_step_fold over the word's steps; a null word passes, and invokes
+nothing.
+*/
+int32_t
+d_event_word_run_one(
     const struct dj_event_word* _word,
     void*                       _payload,
     size_t*                     _invoked_out
@@ -513,14 +600,15 @@ d_event_word_drive
 d_event_step_fold that dispatch uses, which is what the coherence law with
 d_event_registry_run rests on.
 */
-struct dj_drive_result d_event_word_drive(
+struct dj_drive_result
+d_event_word_drive(
     const struct dj_event_word* _word,
     void*                       _first,
     size_t                      _stride,
     size_t                      _count
 )
 {
-    struct dj_drive_result drive;
+    struct dj_drive_result drive = { 0 };
 
     drive.occurrences    = 0u;
     drive.consumed_count = 0u;
@@ -537,7 +625,11 @@ struct dj_drive_result d_event_word_drive(
         ++drive.occurrences;
 
         if (D_VERDICT_IS_CONSUMED(d_event_word_run_one(
-                _word, d_internal_event_block(_first, _stride, i), NULL)))
+                                      _word,
+                                      d_internal_event_block(_first,
+                                                             _stride,
+                                                             i),
+                                      NULL)))
         {
             ++drive.consumed_count;
         }

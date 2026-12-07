@@ -15,11 +15,26 @@
 *             ->  D_INTERNAL_EVENT_LAYOUT_ID, D_INTERNAL_EVENT_PROFILE
 *   requires: cfg_common.h; every cfg_event_*.h
 *
+* HOW TO USE
+* ----------
+*   event.h includes it, through the module's headers. A build sets a knob by
+* defining it before the first include, or on the command line; each knob left
+* undefined takes the default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The presets, and the knobs of the five headers it includes, each described
+* where it is defined.
+*
 *
 * path:      /inc/djinterp/config/c/event/cfg_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -35,18 +50,19 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_EVENT_CFG_EVENT_H 1
 
 // djinterp
-#include "../../cfg_common.h"
+#include "../../cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF, D_CFG_NORM
 // dependency order: root, then each layer over the one below it.
-#include "cfg_event_common.h"
-#include "cfg_event_handler.h"
-#include "cfg_event_table.h"
-#include "cfg_event_registry.h"
-#include "cfg_event_dispatcher.h"
+#include "cfg_event_common.h"      // the presets
+#include "cfg_event_handler.h"     // the handlers' knobs
+#include "cfg_event_table.h"       // the table's knobs
+#include "cfg_event_registry.h"    // the registry's knobs
+#include "cfg_event_dispatcher.h"  // the dispatcher's knobs
 
 
 //==============================================================================
 // 1.  CROSS-CUTTING DERIVED VALUES
 //==============================================================================
+
 
 // D_INTERNAL_EVENT_LAYOUT_ID
 //   brief: a small integer identifying the byte layout this build produces
@@ -79,9 +95,10 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CROSS-CUTTING VALIDATION
 //==============================================================================
-// These are the checks a single layer's config cannot make, because it cannot
+// these are the checks a single layer's config cannot make, because it cannot
 // see the layer above it. They are warnings about coherence, not about
 // syntax - each names a combination that compiles and then disappoints.
+
 
 // staging without a table is not a smaller build, it is an empty one.
 #if D_CFG_IS_ON(D_CFG_EVENT_REGISTRY_STAGING) &&                              \

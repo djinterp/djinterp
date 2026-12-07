@@ -1,21 +1,21 @@
 /*******************************************************************************
 * djinterp [c][event]                                    event_registry_common.h
 *
-* The registry and its folds - the shared C core (tier 0):
-*   The subscription layer: a registry rho is a table read as a family of
-* words indexed by kappa. This header declares the two folds the note
-* defines - dispatch (the inner fold of seq over the masked word, for one
-* occurrence) and run (the outer fold of dispatch over a homogeneous trace) -
-* together with their enriched results and the staging operation that
-* evaluates a static word once into a single closed step.
+*   The registry and its folds - the shared C core (tier 0): the subscription
+* layer: a registry rho is a table read as a family of words indexed by kappa.
+* This header declares the two folds the note defines - dispatch (the inner fold
+* of seq over the masked word, for one occurrence) and run (the outer fold of
+* dispatch over a homogeneous trace) - together with their enriched results and
+* the staging operation that evaluates a static word once into a single closed
+* step.
 *
-*   Dispatch and the fused word share ONE fold, d_event_step_fold, rather than
+*   Dispatch and the fused word share one fold, d_event_step_fold, rather than
 * each carrying its own loop. That is deliberate: the fused/erased coherence
 * law says the two paths agree, and the cheapest way to keep a law true is to
 * leave only one thing that could break it.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   registry  rho in prod_e H_e*  - struct dj_event_registry
+*   Formal correspondence ("Definition of an Event"): registry  rho in prod_e
+* H_e*  - struct dj_event_registry
 *   dispatch  delta_rho           - d_event_registry_dispatch: the inner fold
 *                                    of seq over mask_m(rho_e)
 *   run       run_rho             - d_event_registry_run: the outer fold over
@@ -24,22 +24,38 @@
 *   merge     rho (+) rho'        - d_event_registry_merge
 *   staging   hat-h, once         - d_event_registry_compile -> dj_event_word
 *
-* SNAPSHOT SEMANTICS:
-*   dispatch folds the word in force AT THE START of the occurrence. A handler
-* that binds or unbinds during its own dispatch does not change the word being
-* folded; the edit is visible to the next occurrence. compile() takes the
-* snapshot earlier still - at compile time - so a dj_event_word is unaffected
-* by every later registry edit. Binding time is the whole difference between
-* the two paths, and it is the reason drive() and run() are separate calls.
+*   Snapshot semantics: dispatch folds the word in force at the start of the
+* occurrence. A handler that binds or unbinds during its own dispatch does not
+* change the word being folded; the edit is visible to the next occurrence.
+* compile() takes the snapshot earlier still - at compile time - so a
+* dj_event_word is unaffected by every later registry edit. Binding time is the
+* whole difference between the two paths, and it is the reason drive() and run()
+* are separate calls.
 *
-* PORTABLE ACROSS:
-*   C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23, C++26
+*   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
+* C++26
+*
+* HOW TO USE
+* ----------
+*   Include event.h rather than this header. A registry is a table handlers are
+* bound in and dispatched through: d_event_registry_dispatch folds a key's word
+* over one occurrence, d_event_registry_run over a trace, and the staging
+* functions compile a word for the fused path.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs of cfg_event_registry.h - run, staging and merge - each described
+* where it is defined.
 *
 *
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -51,12 +67,12 @@ TABLE OF CONTENTS
     ------------
 3.  BIND
     ----
-4.  DISPATCH - the inner fold
-    -------------------------
-5.  RUN - the outer fold
-    --------------------
-6.  STAGING - the fused word
+4.  DISPATCH, THE INNER FOLD
     ------------------------
+5.  RUN, THE OUTER FOLD
+    -------------------
+6.  STAGING, THE FUSED WORD
+    -----------------------
 7.  LAYOUT ASSERTIONS
     -----------------
 */
@@ -65,13 +81,15 @@ TABLE OF CONTENTS
 #define DJINTERP_C_EVENT_REGISTRY_COMMON_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
-#include "../djinterp.h"
-#include "../../config/c/event/cfg_event_registry.h"
-#include "./event_common.h"
-#include "./event_handler_common.h"
-#include "./event_table_common.h"
+#include "../djinterp.h"                              // framework root
+#include "../../config/c/event/cfg_event_registry.h"  // the registry's knobs
+#include "./event_common.h"                           // keys, payloads,
+                                                      // verdicts
+#include "./event_handler_common.h"                   // dj_event_step
+#include "./event_table_common.h"                     // dj_event_entry,
+                                                      // dj_event_table
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -89,6 +107,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  ENRICHED RESULTS
 //==============================================================================
+
 
 // dj_dispatch_result
 //   struct: the result of dispatching one occurrence - the pair
@@ -122,10 +141,15 @@ struct dj_drive_result
     size_t consumed_count;
 };
 
-// d_dispatch_result_consumed
-//   function: true if the occurrence was consumed by one of its handlers.
+/**
+ * @brief Whether one of an occurrence's handlers consumed it.
+ *
+ * @param[in] _result  the dispatch's result.
+ * @return true when one did.
+ */
 D_STATIC_INLINE
-bool d_dispatch_result_consumed(
+bool
+d_dispatch_result_consumed(
     const struct dj_dispatch_result* _result
 )
 {
@@ -133,15 +157,20 @@ bool d_dispatch_result_consumed(
              D_VERDICT_IS_CONSUMED(_result->outcome) );
 }
 
-// d_dispatch_result_empty
-//   function: the result of dispatching against an empty word - zero
-// invocations, verdict pass. This is what dispatch returns for a key with no
-// handlers, and it is NOT an error: an alphabet summand with no subscribers
-// is a well-formed state.
+/**
+ * @brief The result of dispatching against an empty word: zero invocations,
+ *        verdict pass.
+ *
+ * @return the result.
+ *
+ * This is what dispatch returns for a key with no handlers, and it is not an
+ * error: an alphabet summand with no subscribers is a well-formed state.
+ */
 D_STATIC_INLINE
-struct dj_dispatch_result d_dispatch_result_empty(void)
+struct dj_dispatch_result
+d_dispatch_result_empty(void)
 {
-    struct dj_dispatch_result result;
+    struct dj_dispatch_result result;  // filled below before it is read
 
     result.invoked  = 0u;
     result.outcome  = (int32_t)D_VERDICT_PASS;
@@ -155,6 +184,7 @@ struct dj_dispatch_result d_dispatch_result_empty(void)
 // 2.  THE REGISTRY
 //==============================================================================
 
+
 // dj_event_registry
 //   struct: the registry rho. It is exactly one table; the type exists so
 // that "the store" and "the thing you fold" are separately nameable, and so
@@ -165,10 +195,24 @@ struct dj_event_registry
     struct dj_event_table table;
 };
 
-// d_event_registry_init_fixed
-//   function: initializes a registry over caller-provided table storage. No
-// allocation. Arguments as for d_event_table_init_fixed.
-int d_event_registry_init_fixed(
+/**
+ * @brief Initializes a registry over caller-provided table storage.
+ *
+ * @note No allocation. Arguments as for d_event_table_init_fixed.
+ *
+ * @param[in,out] _registry      the registry.
+ * @param[in,out] _entries       the entries' storage, the caller's.
+ * @param[in]     _capacity      the entries it holds; 0 for the default.
+ * @param[in,out] _bucket_head   each bucket's first entry, the caller's
+ *                               storage.
+ * @param[in,out] _bucket_tail   each bucket's last entry, the caller's
+ *                               storage.
+ * @param[in]     _bucket_count  the buckets; 0 for the default.
+ * @return D_EVENT_ERR_NULL for a null registry; else as
+ *         d_event_table_init_fixed.
+ */
+int
+d_event_registry_init_fixed(
     struct dj_event_registry* _registry,
     struct dj_event_entry*    _entries,
     size_t                    _capacity,
@@ -177,36 +221,58 @@ int d_event_registry_init_fixed(
     size_t                    _bucket_count
 );
 
-// d_event_registry_init
-//   function: initializes an allocating registry. A zero argument selects the
-// corresponding default.
-int d_event_registry_init(
+/**
+ * @brief Initializes an allocating registry.
+ *
+ * @note A zero argument selects the corresponding default.
+ *
+ * @param[in,out] _registry      the registry.
+ * @param[in]     _capacity      the entries it holds; 0 for the default.
+ * @param[in]     _bucket_count  the buckets; 0 for the default.
+ * @return D_EVENT_ERR_NULL for a null registry; D_EVENT_ERR_STATE where
+ *         allocating is not built; else as d_event_table_init.
+ */
+int
+d_event_registry_init(
     struct dj_event_registry* _registry,
     size_t                    _capacity,
     size_t                    _bucket_count
 );
 
-// d_event_registry_dispose
-//   function: releases the registry's table.
-void d_event_registry_dispose(
+/**
+ * @brief Releases the registry's table.
+ *
+ * @param[in,out] _registry  the registry.
+ */
+void
+d_event_registry_dispose(
     struct dj_event_registry* _registry
 );
 
-// d_event_registry_table
-//   function: the underlying table, for the storage operations the registry
-// does not re-declare (enable, disable, contains, iteration, statistics).
+/**
+ * @brief The registry's table.
+ *
+ * @param[in] _registry  the registry.
+ * @return the table.
+ */
 D_STATIC_INLINE
-struct dj_event_table* d_event_registry_table(
+struct dj_event_table*
+d_event_registry_table(
     struct dj_event_registry* _registry
 )
 {
     return (_registry ? &_registry->table : NULL);
 }
 
-// d_event_registry_table_const
-//   function: const overload of d_event_registry_table.
+/**
+ * @brief The registry's table, const.
+ *
+ * @param[in] _registry  the registry.
+ * @return the table.
+ */
 D_STATIC_INLINE
-const struct dj_event_table* d_event_registry_table_const(
+const struct dj_event_table*
+d_event_registry_table_const(
     const struct dj_event_registry* _registry
 )
 {
@@ -218,11 +284,23 @@ const struct dj_event_table* d_event_registry_table_const(
 // 3.  BIND
 //==============================================================================
 
-// d_event_registry_bind
-//   function: appends a letter to the word for `_key`. Forwards to
-// d_event_table_bind; declared here so that a caller working against the
-// registry never needs to reach for the table.
-int d_event_registry_bind(
+
+/**
+ * @brief Appends a letter to the word for `_key`.
+ *
+ * @note Forwards to d_event_table_bind; declared here so that a caller working
+ *       against the registry never needs to reach for the table.
+ *
+ * @param[in,out] _registry    the registry.
+ * @param[in]     _key         the event's key.
+ * @param[in]     _step        the handler's step.
+ * @param[in]     _state_free  frees the step's state when the handler goes;
+ *                             null for none.
+ * @param[out]    _id_out      the handler's id; null when not wanted.
+ * @return D_EVENT_ERR_NULL for a null registry; else as d_event_table_bind.
+ */
+int
+d_event_registry_bind(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     struct dj_event_step      _step,
@@ -230,19 +308,34 @@ int d_event_registry_bind(
     dj_handler_id*            _id_out
 );
 
-// d_event_registry_unbind
-//   function: removes the letter named by `_id`.
-int d_event_registry_unbind(
+/**
+ * @brief Removes the letter named by `_id`.
+ *
+ * @param[in,out] _registry  the registry.
+ * @param[in]     _id        the handler's id.
+ * @return D_EVENT_ERR_NULL for a null registry; else as d_event_table_unbind.
+ */
+int
+d_event_registry_unbind(
     struct dj_event_registry* _registry,
     dj_handler_id             _id
 );
 
 #if (D_INTERNAL_EVENT_REGISTRY_MERGE == 1)
 
-// d_event_registry_merge
-//   function: pointwise concatenation rho (+) rho'. Forwards to
-// d_event_table_merge; the empty registry is the identity.
-int d_event_registry_merge(
+/**
+ * @brief Pointwise concatenation rho (+) rho'.
+ *
+ * @note Forwards to d_event_table_merge; the empty registry is the identity.
+ *
+ * @param[in,out] _registry    the registry.
+ * @param[in]     _other       the one merged in, left as it was.
+ * @param[out]    _merged_out  how many entries were merged; null when not
+ *                             wanted.
+ * @return D_EVENT_ERR_NULL for a null argument; else as d_event_table_merge.
+ */
+int
+d_event_registry_merge(
     struct dj_event_registry*       _registry,
     const struct dj_event_registry* _other,
     size_t*                         _merged_out
@@ -253,52 +346,79 @@ int d_event_registry_merge(
 
 
 //==============================================================================
-// 4.  DISPATCH - the inner fold
+// 4.  DISPATCH, THE INNER FOLD
 //==============================================================================
 
-// d_event_registry_dispatch
-//   function: evaluates the effective word for `_key` over one occurrence.
-// Enabled letters are invoked in word order; disabled letters are masked out
-// and act as skip; the first consume cuts off the remainder.
-//   `_payload` points at the packed payload block A_e and may be NULL for an
-// event of arity 0. It is passed through untouched: the core never reads it.
-// returns: the enriched (count, verdict) result. An absent word yields
-// d_dispatch_result_empty().
-struct dj_dispatch_result d_event_registry_dispatch(
+
+/**
+ * @brief Evaluates the effective word for `_key` over one occurrence.
+ *
+ * @note Enabled letters are invoked in word order; disabled letters are masked
+ *       out and act as skip; the first consume cuts off the remainder.
+ * @note `_payload` points at the packed payload block A_e and may be NULL for
+ *       an event of arity 0. It is passed through untouched: the core never
+ *       reads it.
+ *
+ * @param[in,out] _registry  the registry.
+ * @param[in]     _key       the event's key.
+ * @param[in,out] _payload   the payload.
+ * @return the dispatch's result: the handlers invoked and the verdict.
+ */
+struct dj_dispatch_result
+d_event_registry_dispatch(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     void*                     _payload
 );
 
-// d_event_registry_dispatch_occurrence
-//   function: dispatch spelled over an occurrence pair (e, a) rather than a
-// loose key and pointer. Equivalent to
-// d_event_registry_dispatch(r, o->key, o->payload.data).
-struct dj_dispatch_result d_event_registry_dispatch_occurrence(
+/**
+ * @brief Dispatch spelled over an occurrence pair (e, a) rather than a loose
+ *        key and pointer.
+ *
+ * @note Equivalent to d_event_registry_dispatch(r, o->key, o->payload.data).
+ *
+ * @param[in,out] _registry    the registry.
+ * @param[in]     _occurrence  the occurrence.
+ * @return the dispatch's result: the handlers invoked and the verdict.
+ */
+struct dj_dispatch_result
+d_event_registry_dispatch_occurrence(
     struct dj_event_registry*         _registry,
     const struct dj_event_occurrence* _occurrence
 );
 
 
 //==============================================================================
-// 5.  RUN - the outer fold
+// 5.  RUN, THE OUTER FOLD
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_REGISTRY_RUN == 1)
 
-// d_event_registry_run
-//   function: folds dispatch over a homogeneous trace of `_key` occurrences.
-// The trace is a contiguous array of payload blocks - `_first` is the base,
-// `_stride` the distance between consecutive blocks, `_count` their number -
-// which is the C spelling of the C++ [first, last) iterator pair.
-//   Each block is dispatched IN PLACE, so a handler taking a mutable payload
-// mutates the caller's array. That differs from the C++ face, which copied
-// each element per occurrence; the copy is a C++ convenience that requires a
-// copy constructor, so it belongs in the face and not in the core. A caller
-// wanting per-occurrence isolation copies into a scratch block and dispatches
-// that.
-// returns: the aggregate run result.
-struct dj_run_result d_event_registry_run(
+/**
+ * @brief Folds dispatch over a homogeneous trace of `_key` occurrences.
+ *
+ * @note The trace is a contiguous array of payload blocks - `_first` is the
+ *       base, `_stride` the distance between consecutive blocks, `_count`
+ *       their number - which is the C spelling of the C++ [first, last)
+ *       iterator pair.
+ * @note Each block is dispatched in place, so a handler taking a mutable
+ *       payload mutates the caller's array. That differs from the C++ face,
+ *       which copied each element per occurrence; the copy is a C++
+ *       convenience that requires a copy constructor, so it belongs in the
+ *       face and not in the core. A caller wanting per-occurrence isolation
+ *       copies into a scratch block and dispatches that.
+ *
+ * @param[in,out] _registry  the registry.
+ * @param[in]     _key       the event's key.
+ * @param[in,out] _first     the first occurrence's payload.
+ * @param[in]     _stride    the bytes from one occurrence's payload to the
+ *                           next.
+ * @param[in]     _count     how many.
+ * @return the run's result.
+ */
+struct dj_run_result
+d_event_registry_run(
     struct dj_event_registry* _registry,
     dj_event_key              _key,
     void*                     _first,
@@ -311,8 +431,9 @@ struct dj_run_result d_event_registry_run(
 
 
 //==============================================================================
-// 6.  STAGING - the fused word
+// 6.  STAGING, THE FUSED WORD
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_REGISTRY_STAGING == 1)
 
@@ -339,15 +460,26 @@ struct dj_event_word
     uint32_t             reserved;   // must be 0
 };
 
-// d_event_registry_compile_into
-//   function: snapshots the enabled letters of the word for `_key` into
-// caller-provided step storage. No allocation.
-//   `_steps` must hold `_capacity` steps. If the word is longer than
-// `_capacity` the snapshot is TRUNCATED and D_EVENT_ERR_CAPACITY is returned
-// with `_word_out` holding the prefix that fitted - a truncated word is a
-// different word, so this is a mechanical failure the caller must not ignore.
-// returns: D_EVENT_OK, D_EVENT_ERR_NULL, or D_EVENT_ERR_CAPACITY.
-int d_event_registry_compile_into(
+/**
+ * @brief Snapshots the enabled letters of the word for `_key` into
+ *        caller-provided step storage.
+ *
+ * @note No allocation.
+ * @note `_steps` must hold `_capacity` steps. If the word is longer than
+ *       `_capacity` the snapshot is truncated and D_EVENT_ERR_CAPACITY is
+ *       returned with `_word_out` holding the prefix that fitted - a truncated
+ *       word is a different word, so this is a mechanical failure the caller
+ *       must not ignore.
+ *
+ * @param[in]     _registry  the registry.
+ * @param[in]     _key       the event's key.
+ * @param[in,out] _steps     the steps.
+ * @param[in]     _capacity  the entries it holds; 0 for the default.
+ * @param[out]    _word_out  the word.
+ * @return D_EVENT_OK, D_EVENT_ERR_NULL, or D_EVENT_ERR_CAPACITY.
+ */
+int
+d_event_registry_compile_into(
     const struct dj_event_registry* _registry,
     dj_event_key                    _key,
     struct dj_event_step*           _steps,
@@ -357,10 +489,20 @@ int d_event_registry_compile_into(
 
 #if (D_INTERNAL_EVENT_REGISTRY_STAGING_ALLOC == 1)
 
-// d_event_registry_compile
-//   function: as d_event_registry_compile_into, but the word allocates and
-// owns its step array. Release it with d_event_word_dispose.
-int d_event_registry_compile(
+/**
+ * @brief As d_event_registry_compile_into, but the word allocates and owns its
+ *        step array.
+ *
+ * @note Release it with d_event_word_dispose.
+ *
+ * @param[in]  _registry  the registry.
+ * @param[in]  _key       the event's key.
+ * @param[out] _word_out  the word.
+ * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null argument; D_EVENT_ERR_ALLOC
+ *         when the word's storage cannot be had.
+ */
+int
+d_event_registry_compile(
     const struct dj_event_registry* _registry,
     dj_event_key                    _key,
     struct dj_event_word*           _word_out
@@ -368,51 +510,75 @@ int d_event_registry_compile(
 
 #endif  // D_INTERNAL_EVENT_REGISTRY_STAGING_ALLOC
 
-// d_event_word_dispose
-//   function: releases a word's step array if it owns one. Safe on a zeroed
-// word and safe to call twice.
-void d_event_word_dispose(
+/**
+ * @brief Releases a word's step array if it owns one.
+ *
+ * @note Safe on a zeroed word and safe to call twice.
+ *
+ * @param[in,out] _word  the word.
+ */
+void
+d_event_word_dispose(
     struct dj_event_word* _word
 );
 
-// d_event_word_size
-//   function: the number of letters fused into the word.
+/**
+ * @brief The number of letters fused into a word.
+ *
+ * @param[in] _word  the word.
+ * @return the number.
+ */
 D_STATIC_INLINE
-size_t d_event_word_size(
+size_t
+d_event_word_size(
     const struct dj_event_word* _word
 )
 {
     return (_word ? _word->count : 0u);
 }
 
-// d_event_word_run_one
-//   function: folds the snapshotted word over one payload block, stopping at
-// the first consume. `_invoked_out` may be NULL.
-// returns: the pinned verdict code.
-int32_t d_event_word_run_one(
+/**
+ * @brief Folds the snapshotted word over one payload block, stopping at the
+ *        first consume.
+ *
+ * @note `_invoked_out` may be NULL.
+ *
+ * @param[in]     _word         the word.
+ * @param[in,out] _payload      the payload.
+ * @param[out]    _invoked_out  how many handlers ran; null when not wanted.
+ * @return the pinned verdict code.
+ */
+int32_t
+d_event_word_run_one(
     const struct dj_event_word* _word,
     void*                       _payload,
     size_t*                     _invoked_out
 );
 
-// d_event_word_drive
-//   function: runs a homogeneous trace through the fused word as a single
-// loop - the fused path's outer fold. Trace arguments as for
-// d_event_registry_run.
-//
-//   COHERENCE LAW: for a registry rho held fixed - no bind, unbind, enable,
-// or disable between the snapshot and the runs -
-//
-//       d_event_registry_compile(&rho, k, &w);
-//       d_event_word_drive(&w, first, stride, n).occurrences
-//           == d_event_registry_run(&rho, k, first, stride, n).occurrences
-//       d_event_word_drive(&w, first, stride, n).consumed_count
-//           == d_event_registry_run(&rho, k, first, stride, n).consumed_count
-//
-// with identical per-occurrence side effects in identical order. This is the
-// operational form of the fused/erased coherence proposition and the contract
-// any fused build must preserve.
-struct dj_drive_result d_event_word_drive(
+/**
+ * @brief Runs a homogeneous trace through the fused word as a single loop -
+ *        the fused path's outer fold.
+ *
+ * @note Trace arguments as for d_event_registry_run.
+ * @note Coherence law: for a registry rho held fixed - no bind, unbind,
+ *       enable, or disable between the snapshot and the runs -
+ *     d_event_registry_compile(&rho, k, &w);
+ *     d_event_word_drive(&w, first, stride, n).occurrences
+ *         == d_event_registry_run(&rho, k, first, stride, n).occurrences
+ *     d_event_word_drive(&w, first, stride, n).consumed_count
+ *         == d_event_registry_run(&rho, k, first, stride, n).consumed_count
+ * @note With identical per-occurrence side effects in identical order. This is
+ *       the operational form of the fused/erased coherence proposition and the
+ *       contract any fused build must preserve.
+ *
+ * @param[in]     _word    the word.
+ * @param[in,out] _first   the first occurrence's payload.
+ * @param[in]     _stride  the bytes from one occurrence's payload to the next.
+ * @param[in]     _count   how many.
+ * @return the run's result.
+ */
+struct dj_drive_result
+d_event_word_drive(
     const struct dj_event_word* _word,
     void*                       _first,
     size_t                      _stride,
@@ -426,6 +592,7 @@ struct dj_drive_result d_event_word_drive(
 //==============================================================================
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
+
 
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
@@ -453,12 +620,15 @@ struct dj_drive_result d_event_word_drive(
 
 #if (D_INTERNAL_EVENT_ASSERT_LAYOUT == 1)
 
-D_STATIC_ASSERT(offsetof(struct dj_dispatch_result, invoked) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_dispatch_result,
+                         invoked) == 0,
                 "dj_dispatch_result field drift");
-D_STATIC_ASSERT(offsetof(struct dj_event_registry, table) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_registry,
+                         table) == 0,
                 "dj_event_registry field drift");
 #if (D_INTERNAL_EVENT_REGISTRY_STAGING == 1)
-D_STATIC_ASSERT(offsetof(struct dj_event_word, steps) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_event_word,
+                         steps) == 0,
                 "dj_event_word field drift");
 #endif
 
