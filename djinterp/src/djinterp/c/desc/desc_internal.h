@@ -461,10 +461,16 @@ struct dj_desc_lexeme
 
 struct dj_desc_spot
 {
-    struct dj_desc_lexeme*   lexemes;
-    uint16_t                 count;
-    uint8_t                  done;
-    uint8_t                  known;   // any lexicon has it
+    struct dj_desc_lexeme*        lexemes;
+    const struct dj_desc_term*    sum;       // what a sum reads from it
+    const struct dj_desc_term*    number;    // (desc_calc.c), and the token
+    uint16_t                      count;     // after it; the number read
+    uint16_t                      sum_end;   // there, and its tokens
+    uint16_t                      number_taken;
+    uint8_t                       done;
+    uint8_t                       known;     // any lexicon has it
+    uint8_t                       sum_done;
+    uint8_t                       number_done;
 };
 
 struct dj_desc_memo
@@ -673,6 +679,55 @@ int  d_desc_glr_read(struct dj_desc*                 _session,
                      struct dj_desc_stop*            _stop);
 void d_desc_glr_free(struct dj_desc_glr* _glr);
 
+// a number as the {number} slot reads it at a token, an ordinal not, its
+// term in *_out: the tokens it takes, 0 for none (desc_read.c)
+size_t d_desc_read_number(struct dj_desc*               _session,
+                          struct dj_desc_chart*         _chart,
+                          size_t                        _at,
+                          const struct dj_desc_term**   _out);
+
+// dj_desc_calc_op, D_DESC_CALC_INFIX ...
+//   struct and constants: an operator of a sum, by its sense in the lexicon
+// (an op entry's: "+", "sum"): its head in a tree ("+"; NULL for a group or a
+// part); the sense of its explicit form ("sum" for +), or NULL; its form -
+// between two operands, before one, an explicit form ("the sum of 3, 4 and
+// 5"), a group ("the quantity 2 plus 3,"), or a part of one ("and"); whether
+// it groups from the right (^); its operands - 1, 2, or 0 for a list of two
+// or more; and its precedence, a form's the floor its last operand is read
+// at (desc_calc.c).
+#define D_DESC_CALC_INFIX    1u
+#define D_DESC_CALC_PREFIX   2u
+#define D_DESC_CALC_OPEN     3u
+#define D_DESC_CALC_GROUP    4u
+#define D_DESC_CALC_PART     5u
+struct dj_desc_calc_op
+{
+    const char*   sense;
+    const char*   head;
+    const char*   open;
+    uint8_t       form;
+    uint8_t       right;
+    uint8_t       arity;
+    int32_t       precedence;
+};
+
+// sums (desc_calc.c): an operator by its sense, and by its head in a tree
+// (the one said between its operands, or before its one); the words a
+// session says a sense with, or NULL; what a sum reads from a token, kept in
+// its spot - (calc TREE), or a number with its sign word ("minus 5") - and
+// the token after it in *_end, or NULL; and freeing what the session read
+// sums with
+struct dj_desc_calc;
+const struct dj_desc_calc_op* d_desc_calc_op(const char* _sense);
+const struct dj_desc_calc_op* d_desc_calc_head(const char* _head);
+const char* d_desc_calc_words(const struct dj_desc*   _session,
+                              const char*             _sense);
+const struct dj_desc_term* d_desc_calc_read(struct dj_desc*         _session,
+                                            struct dj_desc_chart*   _chart,
+                                            size_t                  _at,
+                                            size_t*                 _end);
+void d_desc_calc_free(struct dj_desc* _session);
+
 
 //==============================================================================
 // 6.  THE SESSION
@@ -733,6 +788,8 @@ struct dj_desc
     uint8_t                          reader;
     uint8_t                          read_with;
     struct dj_desc_glr*              glr;
+    // what it reads sums with, made at its first (desc_calc.c)
+    struct dj_desc_calc*             calc;
     // a reading's parts, as d_desc_reading_parts finds them, before it
     // copies them to the reading's arena
     struct dj_desc_part              parts[D_CFG_DESC_PARTS];

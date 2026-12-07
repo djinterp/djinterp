@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -824,6 +824,47 @@ d_internal_min_stack_did(
     return d_desc_term_list(_session, items, 5);
 }
 
+// whether a number, or a sum's value (desc_calc.h), is a whole number of
+// numbers to pop, at least one: into _out
+static int
+d_internal_min_stack_many(
+    struct dj_desc*              _session,
+    const struct dj_desc_term*   _term,
+    int64_t*                     _out
+)
+{
+    struct dj_desc_number value;
+
+    return (d_desc_calc_value(_session, _term, &value) ==
+            D_DESC_CALC_EXACT) &&
+           (d_desc_term_integer_of(d_desc_term_number(_session, &value),
+                                   _out) == 0) &&
+           (*_out >= 1);
+}
+
+// why a sum cannot be pushed, by what working its value out gave
+// (desc_calc.h); anything else is not a number
+static unsigned
+d_internal_min_stack_no_value(
+    int _status
+)
+{
+    switch (_status)
+    {
+        case D_DESC_CALC_NOT_EXACT:
+            return D_INTERNAL_MIN_STACK_SAY_NOT_EXACT;
+
+        case D_DESC_CALC_UNDEFINED:
+            return D_INTERNAL_MIN_STACK_SAY_NO_VALUE;
+
+        case D_DESC_CALC_TOO_BIG:
+            return D_INTERNAL_MIN_STACK_SAY_TOO_BIG;
+
+        default:
+            return D_INTERNAL_MIN_STACK_SAY_NUMBERS_ONLY;
+    }
+}
+
 static int
 d_internal_min_stack_push(
     struct dj_min_stack_desc*    _s,
@@ -836,9 +877,11 @@ d_internal_min_stack_push(
     const struct dj_desc_term*   what;
     const struct dj_desc_term*   number;
     struct dj_desc_number*       copy;
+    struct dj_desc_number        value;
     size_t                       first;
     size_t                       count;
     size_t                       i;
+    int                          status;
     static const char* const     parts[] = { "obj", "onto", "on", "to", "adv",
                                              NULL };
 
@@ -855,19 +898,22 @@ d_internal_min_stack_push(
                                        D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT);
     }
 
-    // a number, or numbers joined: (and 3 8 13)
+    // a number, or numbers joined: (and 3 8 13); a sum is pushed as its
+    // value, which it must have exactly (desc_calc.h)
     first = d_desc_term_is(session, what, "and") ? 1u : 0u;
     count = first ? what->count - 1u : 1u;
 
     for (i = 0; i < count; ++i)
     {
         number = first ? what->items[i + 1u] : what;
+        status = d_desc_calc_value(session, number, &value);
 
-        if (number->kind != D_DESC_TERM_NUMBER)
+        if (status != D_DESC_CALC_EXACT)
         {
             return d_internal_min_stack_no(
-                       _s, _reply, number, NULL,
-                       D_INTERNAL_MIN_STACK_SAY_NUMBERS_ONLY);
+                       _s, _reply, number,
+                       (status == D_DESC_CALC_NOT_A_SUM) ? NULL : number,
+                       d_internal_min_stack_no_value(status));
         }
     }
 
@@ -894,7 +940,7 @@ d_internal_min_stack_push(
             return D_DESC_NO_MEMORY;
         }
 
-        *copy      = number->number;
+        (void)d_desc_calc_value(session, number, copy);
         copy->form = 0;
 
         if (d_internal_min_stack_put(_s->stack, copy) != 0)
@@ -1034,8 +1080,7 @@ d_internal_min_stack_pop(
 
         num = d_desc_term_item(d_desc_term_part(session, what, "num"), 1);
 
-        if ( (num != NULL) &&
-             ( (d_desc_term_integer_of(num, &many) != 0) || (many < 1) ) )
+        if ( (num != NULL) && !d_internal_min_stack_many(session, num, &many) )
         {
             return d_internal_min_stack_no(_s, _reply, num, NULL,
                                            D_INTERNAL_MIN_STACK_SAY_POP_WHOLE);
@@ -1534,21 +1579,27 @@ d_internal_min_stack_is_on(
 {
     struct dj_desc*               session = _s->session;
     const struct dj_desc_term*    said[5];
-    const struct dj_desc_term*    asked;
+    const struct dj_desc_term*    asked = NULL;
     const struct dj_linked_node*  node;
+    struct dj_desc_number         value;
     int                           found = 0;
 
-    asked = d_desc_term_number(session, &_subj->number);
+    // a number, or a sum's value; a sum with none is on no stack
+    if (d_desc_calc_value(session, _subj, &value) == D_DESC_CALC_EXACT)
+    {
+        asked = d_desc_term_number(session, &value);
+    }
 
     if (d_internal_min_stack_is_top(session, _on))
     {
-        found = (_s->stack->top != NULL) &&
+        found = (asked != NULL) && (_s->stack->top != NULL) &&
                 d_desc_term_equal(d_internal_min_stack_value(
                                         _s, _s->stack->top), asked);
     }
     else if (d_internal_min_stack_is_it(session, _on))
     {
-        for (node = _s->stack->top; (node != NULL) && !found;
+        for (node = _s->stack->top;
+             (asked != NULL) && (node != NULL) && !found;
              node = node->next)
         {
             found = d_desc_term_equal(d_internal_min_stack_value(_s, node),
@@ -1705,8 +1756,10 @@ d_internal_min_stack_question(
             answer = d_min_stack_desc_describe(_s);
         }
     }
-    // is 4 on the stack? is 4 on top?
-    else if ( (subj != NULL) && (subj->kind == D_DESC_TERM_NUMBER) &&
+    // is 4 on the stack? is 4 on top? is 2 plus 2 on top?
+    else if ( (subj != NULL) &&
+              ( (subj->kind == D_DESC_TERM_NUMBER) ||
+                d_desc_calc_is(session, subj) ) &&
               (on != NULL) )
     {
         answer = d_internal_min_stack_is_on(_s, _clause, subj, on);

@@ -4,8 +4,9 @@
 *   desc's styles in C++: DStyle, how a session writes, held by value.
 *
 *   A DStyle is desc_style.h's dj_desc_style and nothing more: the tone,
-* how counts and values are written, the serial comma, digit grouping, and
-* whether replies echo the conversation, and the constructions it prefers. Its
+* how counts and values are written, the serial comma, digit grouping,
+* whether replies echo the conversation, how a sum is said, and the
+* constructions it prefers. Its
 * setters return the style, so a style is made in one expression. Preferred
 * constructions are handles (DConstruction), typed by their language and
 * made from its grammar, so a preference names a construction there is.
@@ -40,8 +41,9 @@ TABLE OF CONTENTS
     ----------
     1.  DTone
     2.  DNumbers
-    3.  DConstruction
-    4.  DPreferences
+    3.  DSums
+    4.  DConstruction
+    5.  DPreferences
 2.  STYLES
     ------
     1.  DStyle
@@ -91,6 +93,20 @@ struct DNumbers
 
 
 // 1.3
+// DSums
+//   struct: how a sum is said, D_DESC_SUMS_* by name: plain, never leaning
+// on which operator binds first; written, leaning on it where written math
+// does.
+struct DSums
+{
+    enum value
+    {
+        plain   = D_DESC_SUMS_PLAIN,
+        written = D_DESC_SUMS_WRITTEN
+    };
+};
+
+// 1.4
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
 // and its category. gen_desc.py writes one for every construction a
@@ -103,7 +119,7 @@ struct DConstruction
     const char* category;  // "CL"
 };
 
-// 1.4
+// 1.5
 // DPreferences
 //   class: constructions a style prefers where they can say a meaning, all
 // of one language, as handles: DPreferences<lang::english>(en::d_the). It holds
@@ -248,6 +264,18 @@ public:
     ) D_NOEXCEPT
     {
         m_style.echo = _on ? 1u : 0u;
+
+        return *this;
+    }
+
+    // sums
+    //   function: how a sum is said (DSums).
+    DStyle&
+    sums(
+        DSums::value _how
+    ) D_NOEXCEPT
+    {
+        m_style.sums = static_cast<uint8_t>(_how);
 
         return *this;
     }

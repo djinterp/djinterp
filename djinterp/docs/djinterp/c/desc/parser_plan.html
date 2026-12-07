@@ -169,7 +169,7 @@
 <h1 class="title">desc: bringing in djinterp parse and parsegen, and the
 parser to build</h1>
 </header>
-<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A) and finished (2026-12-06, DS8 A), a word that agrees named from parsegen&#39;s stacks (2026-12-07, DS9 A); step 2 done, its pruning superseded by step 5; owner rulings marked RULED
+<pre><code>status: plan; step 1 built (provisional, the prototype&#39;s log); steps 3 and 4 built in desc&#39;s tree (2026-12-06, DS3 A); step 5 built in desc&#39;s tree (2026-12-06, DS6 A) and finished (2026-12-06, DS8 A), a word that agrees named from parsegen&#39;s stacks (2026-12-07, DS9 A); step 2 done, its pruning superseded by step 5; step 6 built in desc&#39;s tree (2026-12-07, DS10 B), its open choices DS11 to DS14; owner rulings marked RULED
 date: 2026-11-30; revised 2026-12-07
 rulings:
   - &quot;RULED 2026-11-28: ignore vparse for now (tool, window and library)&quot;
@@ -195,8 +195,10 @@ kept as its oracle; the corpus reads alike by both. Steps 2 and 5 are
 finished (2026-12-06, DS8 A): the parser reads every grammar desc loads
 and says why when nothing reads; the reader below reads only as its
 oracle; a category may begin with itself; L19's gate on reading time and
-L22's line are built. Where it says "decide", the decision is the
-owner's.</p>
+L22's line are built. Step 6 is built (2026-12-07, DS10 B): sums are
+read where a number stands, by parse's <code>expr</code>, as
+<code>(calc TREE)</code> (§5). Where it says "decide", the decision is
+the owner's.</p>
 <h2 id="1-where-things-stand">1. Where things stand</h2>
 <ul>
 <li><strong>desc uses none of djinterp parse.</strong> It has its own
@@ -434,6 +436,49 @@ to six words, so expr needs no change for them. Numeric relations and
 chains ("between 1 and 5") go to expr. Gradable comparatives ("bigger",
 "more X than") stay in desc's grammar; that is the comparatives open
 item.</p>
+<p><strong>Built 2026-12-07</strong> (step 6, DS10 B;
+<code>desc_calc.h</code>, <code>desc_calc.c</code>), with no change to
+<code>expr</code>:</p>
+<ul>
+<li><strong>The words</strong> are the lexicon's, a new category
+<code>op</code>, each entry's sense the operator it says
+(<code>op "divided by" sense=/</code>); the marks of written math
+(<code>+ - * / ^</code>) read as their words. Which operator binds first
+is desc's: + and - at 10; *, / and % at 20; a sign before what is not a
+number at 25; ^ at 30, from the right; the explicit forms' last operand
+at 8.</li>
+<li><strong>Reading.</strong> The <code>{number}</code> slot, which the
+parser and its oracle share, reads from a token the longest stretch
+<code>expr</code> reads whole, with the stop option, through a token
+source over desc's chart: numbers as the slot reads them (a sign word
+before one its own: "minus 5" is -5), operators by the lexicon, and a
+comma before "and" the serial comma unless a group is innermost. The
+lattice gains one edge, the sum; a group left open closes where its sum
+ends. A sum stands wherever a number does, a count among them (DS11).</li>
+<li><strong>The list hole with a different last separator</strong> is
+expr's list hole and a closing part: "the sum of" LIST "and" TAIL.</li>
+<li><strong>The spoken renderer</strong> is desc's writer: an operation
+inside another is said in its explicit form ("two plus the product of
+three and four"), a power of two numbers stands as a number does, and a
+group ("the quantity 2 plus 3, to the power of 2") where nothing else
+holds it; a style may lean on precedence where written math does
+(DS12). Numbers are desc's own words or digits.</li>
+<li><strong>The bridge</strong> is <code>(calc TREE)</code>, its
+operators <code>+ - * / % ^ neg</code>. A receiver works a value out
+with <code>d_desc_calc_value</code>, exactly, or says why there is none
+(DS13).</li>
+<li><strong>Measured</strong>: the corpus's new section of 37 sentences
+reads, writes back and reads back the same, by both readers; random
+sums at most one and two operators deep, said and read again, come back
+the same, every one, in both styles, in digits and in words; at most
+three and four deep, every one that reads within the reading's budget.
+The budget stops 0% to 3% of those with their operators drawn evenly,
+and 1.1% to 12.7% with operators as people use them, + and &times; most
+often, two or three to a list: long sums with lists inside lists.</li>
+<li><strong>Not built</strong>: numeric relations and chains ("is at
+least 5", "between 1 and 5"). They come with the comparatives (L38 B),
+which settle what a sentence's "greater" and "than" are.</li>
+</ul>
 <h2 id="6-sub-grammars-loaded-at-run-time-packs">6. Sub-grammars loaded
 at run time (packs)</h2>
 <ul>
@@ -611,7 +656,14 @@ names nothing the parser does not.</td>
 <tr class="even">
 <td>6</td>
 <td><code>expr</code> as lattice edges, plus the spoken renderer</td>
-<td>a new corpus section for math</td>
+<td>a new corpus section for math. <strong>Built 2026-12-07</strong>
+(DS10 B; §5): a sum is read where a number stands, as
+<code>(calc TREE)</code>, by parse's <code>expr</code> through a token
+source over desc's chart; the parser and its oracle read the corpus's
+new section of 37 sentences alike, and each writes back and reads back
+the same; desc says a sum without leaning on which operator binds first
+(DS12), works its value out exactly (DS13), and the stack pushes it. The
+open choices are DS11 to DS14.</td>
 </tr>
 <tr class="odd">
 <td>7</td>

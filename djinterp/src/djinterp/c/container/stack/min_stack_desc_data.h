@@ -25,25 +25,28 @@
 // container.stack's order.
 #define D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT            0u
 #define D_INTERNAL_MIN_STACK_SAY_NUMBERS_ONLY         1u
-#define D_INTERNAL_MIN_STACK_SAY_ONTO_ONLY            2u
-#define D_INTERNAL_MIN_STACK_SAY_FROM_TOP             3u
-#define D_INTERNAL_MIN_STACK_SAY_POP_NUMBERS          4u
-#define D_INTERNAL_MIN_STACK_SAY_POP_WHOLE            5u
-#define D_INTERNAL_MIN_STACK_SAY_NOTHING              6u
-#define D_INTERNAL_MIN_STACK_SAY_AT_MOST              7u
-#define D_INTERNAL_MIN_STACK_SAY_ONE_STACK            8u
-#define D_INTERNAL_MIN_STACK_SAY_CAN_SAY              9u
-#define D_INTERNAL_MIN_STACK_SAY_TELL_ME             10u
-#define D_INTERNAL_MIN_STACK_SAY_CALL_WHAT           11u
-#define D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD          12u
-#define D_INTERNAL_MIN_STACK_SAY_NOW_ONLY            13u
-#define D_INTERNAL_MIN_STACK_SAY_ONCE_NOW            14u
-#define D_INTERNAL_MIN_STACK_SAY_NONE_DONE           15u
-#define D_INTERNAL_MIN_STACK_SAY_NOT_STACK           16u
-#define D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN        17u
-#define D_INTERNAL_MIN_STACK_SAY_NAME_ALONE          18u
-#define D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO          19u
-#define D_INTERNAL_MIN_STACK_SAYS                    20u
+#define D_INTERNAL_MIN_STACK_SAY_NOT_EXACT            2u
+#define D_INTERNAL_MIN_STACK_SAY_NO_VALUE             3u
+#define D_INTERNAL_MIN_STACK_SAY_TOO_BIG              4u
+#define D_INTERNAL_MIN_STACK_SAY_ONTO_ONLY            5u
+#define D_INTERNAL_MIN_STACK_SAY_FROM_TOP             6u
+#define D_INTERNAL_MIN_STACK_SAY_POP_NUMBERS          7u
+#define D_INTERNAL_MIN_STACK_SAY_POP_WHOLE            8u
+#define D_INTERNAL_MIN_STACK_SAY_NOTHING              9u
+#define D_INTERNAL_MIN_STACK_SAY_AT_MOST             10u
+#define D_INTERNAL_MIN_STACK_SAY_ONE_STACK           11u
+#define D_INTERNAL_MIN_STACK_SAY_CAN_SAY             12u
+#define D_INTERNAL_MIN_STACK_SAY_TELL_ME             13u
+#define D_INTERNAL_MIN_STACK_SAY_CALL_WHAT           14u
+#define D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD          15u
+#define D_INTERNAL_MIN_STACK_SAY_NOW_ONLY            16u
+#define D_INTERNAL_MIN_STACK_SAY_ONCE_NOW            17u
+#define D_INTERNAL_MIN_STACK_SAY_NONE_DONE           18u
+#define D_INTERNAL_MIN_STACK_SAY_NOT_STACK           19u
+#define D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN        20u
+#define D_INTERNAL_MIN_STACK_SAY_NAME_ALONE          21u
+#define D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO          22u
+#define D_INTERNAL_MIN_STACK_SAYS                    23u
 
 // dj_internal_min_stack_tongue
 //   struct: the module's data in one language, found by its pack's tag.

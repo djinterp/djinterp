@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -110,7 +110,10 @@ D_EXTERN_C_BEGIN
 #define D_DESC_CATEGORY_UNIT       13u   // unit: cm, m/s^2
 #define D_DESC_CATEGORY_PARTICLE   14u   // particle: not, to
 #define D_DESC_CATEGORY_MODAL      15u   // modal: may, can, must
-#define D_DESC_CATEGORIES          16u
+#define D_DESC_CATEGORY_OP         16u   // op: plus, "divided by", "the sum
+                                         // of": a word of a sum, its
+                                         // operator its sense (desc_calc.c)
+#define D_DESC_CATEGORIES          17u
 
 // 1.2
 // D_DESC_WORD_FORM_*

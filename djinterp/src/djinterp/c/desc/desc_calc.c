@@ -1,0 +1,1506 @@
+/*******************************************************************************
+* djinterp [c][desc]                                                 desc_calc.c
+*
+*   Sums in sentences (desc's parser plan, step 6; L20 A). Where a number may
+* stand, a sum may: parse's expression core (expr) reads it from that token,
+* in a signature of spoken operators, and the meaning is (calc TREE) in
+* expr's operator names. The words are the lexicon's: each op entry names in
+* its sense the operator it says (core.lex), and a word of several
+* ("divided by", "the sum of") is read as one, as every lexeme is. A number
+* is read as the {number} slot reads one (desc_read.c), and a sign word
+* before it is its own ("minus 5" is -5); ", and" is "and". The expression
+* ends at the first word it cannot go on with, so "push 2 plus 3 onto the
+* stack" reads "2 plus 3"; where it cannot end whole ("2 plus onto"), the
+* longest part that does is read.
+*   Which operator binds first is here, the same in every language: + and -
+* at 10; *, / and % at 20; a sign before what is not a number at 25; ^ at
+* 30, from the right. "the sum of" and its kind take their last operand at
+* 8, above everything, so "the sum of 2 and 3 times 4" is (+ 2 (* 3 4)); the
+* group "the quantity X," closes at its comma.
+*   A sum's value is worked out exactly (d_desc_calc_value): digits times a
+* power of ten, as desc's numbers are, never a double. The writer says a sum
+* from the shapes kept here (desc_say.c).
+*
+*
+* path:      /src/djinterp/c/desc/desc_calc.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
+*                                                            revised: 2026.12.07
+*******************************************************************************/
+#include "./desc_internal.h"                            // the engine
+#include "../../../../inc/djinterp/c/desc/desc_calc.h"  // the API
+// djinterp: parse's expression core, its parser, signatures and terms
+#include "../../../../inc/djinterp/modules/parse/c/expr/parse.h"      // parse
+#include "../../../../inc/djinterp/modules/parse/c/expr/signature.h"  // ops
+#include "../../../../inc/djinterp/modules/parse/c/expr/term.h"       // terms
+// std
+#include <stdlib.h>  // calloc, free
+#include <string.h>  // memset, strcmp
+
+
+//==============================================================================
+// 1.  THE OPERATORS
+//==============================================================================
+
+// expr's token classes: 0 is its end; a row's words are its index plus OP
+#define D_INTERNAL_DESC_CALC_NUMBER   1u
+#define D_INTERNAL_DESC_CALC_COMMA    2u
+#define D_INTERNAL_DESC_CALC_OP       8u
+
+// past the most an exact number's 18 digits hold, as desc reads them
+// (desc_text.c)
+#define D_INTERNAL_DESC_CALC_LIMIT    INT64_C(1000000000000000000)
+
+// every operator a sum has, by its sense in the lexicon; expr's id for one
+// is its index plus 1
+static const struct dj_desc_calc_op d_internal_desc_calc_ops[] =
+{
+    // sense        head   open          form                 right arity
+    //                                                           precedence
+    { "+",          "+",   "sum",        D_DESC_CALC_INFIX,     0, 2, 10 },
+    { "-",          "-",   "difference", D_DESC_CALC_INFIX,     0, 2, 10 },
+    { "*",          "*",   "product",    D_DESC_CALC_INFIX,     0, 2, 20 },
+    { "/",          "/",   "quotient",   D_DESC_CALC_INFIX,     0, 2, 20 },
+    { "%",          "%",   NULL,         D_DESC_CALC_INFIX,     0, 2, 20 },
+    { "^",          "^",   NULL,         D_DESC_CALC_INFIX,     1, 2, 30 },
+    { "neg",        "neg", "negation",   D_DESC_CALC_PREFIX,    1, 1, 25 },
+    { "sum",        "+",   NULL,         D_DESC_CALC_OPEN,      1, 0,  8 },
+    { "difference", "-",   NULL,         D_DESC_CALC_OPEN,      1, 2,  8 },
+    { "product",    "*",   NULL,         D_DESC_CALC_OPEN,      1, 0,  8 },
+    { "quotient",   "/",   NULL,         D_DESC_CALC_OPEN,      1, 2,  8 },
+    { "negation",   "neg", NULL,         D_DESC_CALC_OPEN,      1, 1,  8 },
+    { "quantity",   NULL,  NULL,         D_DESC_CALC_GROUP,     0, 1,  0 },
+    { "and",        NULL,  NULL,         D_DESC_CALC_PART,      0, 0,  0 }
+};
+
+#define D_INTERNAL_DESC_CALC_OPS                                              \
+    (sizeof(d_internal_desc_calc_ops) / sizeof(d_internal_desc_calc_ops[0]))
+
+const struct dj_desc_calc_op*
+d_desc_calc_op(
+    const char* _sense
+)
+{
+    size_t i;
+
+    for (i = 0; (_sense != NULL) && (i < D_INTERNAL_DESC_CALC_OPS); ++i)
+    {
+        if (strcmp(d_internal_desc_calc_ops[i].sense, _sense) == 0)
+        {
+            return &d_internal_desc_calc_ops[i];
+        }
+    }
+
+    return NULL;
+}
+
+/*
+d_desc_calc_head
+  A tree's operator by its head: the row whose words stand between its
+operands, or before its one (neg); NULL for a head no sum has.
+*/
+const struct dj_desc_calc_op*
+d_desc_calc_head(
+    const char* _head
+)
+{
+    size_t i;
+
+    for (i = 0; (_head != NULL) && (i < D_INTERNAL_DESC_CALC_OPS); ++i)
+    {
+        if ( (d_internal_desc_calc_ops[i].head != NULL) &&
+             (d_internal_desc_calc_ops[i].form != D_DESC_CALC_OPEN) &&
+             (strcmp(d_internal_desc_calc_ops[i].head, _head) == 0) )
+        {
+            return &d_internal_desc_calc_ops[i];
+        }
+    }
+
+    return NULL;
+}
+
+// a row's index, expr's id one more and its words' class OP more
+static uint32_t
+d_internal_desc_calc_index(
+    const struct dj_desc_calc_op* _op
+)
+{
+    return (uint32_t)(_op - d_internal_desc_calc_ops);
+}
+
+/*
+d_desc_calc_words
+  The words a session says an operator's sense with: the first op entry
+of the first of its lexicons that has one, as d_desc_find_word looks; NULL
+where none has.
+*/
+const char*
+d_desc_calc_words(
+    const struct dj_desc*   _session,
+    const char*             _sense
+)
+{
+    const struct dj_desc_lexicon*   lexicon;
+    const struct dj_desc_entry*     entry;
+    size_t                          l;
+    size_t                          i;
+
+    for (l = 0; (_sense != NULL) && (l < _session->layer_count); ++l)
+    {
+        lexicon = _session->layers[l];
+
+        for (i = 0; i < lexicon->count; ++i)
+        {
+            entry = &lexicon->entries[i];
+
+            if ( (lexicon->dead[i] == 0u) &&
+                 (entry->category == D_DESC_CATEGORY_OP) &&
+                 (entry->sense != NULL) &&
+                 (strcmp(entry->sense, _sense) == 0) )
+            {
+                return entry->lemma;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+
+//==============================================================================
+// 2.  THE SIGNATURE
+//==============================================================================
+
+// expr's operators and roles for the rows, at most
+#define D_INTERNAL_DESC_CALC_EXPR_OPS     16u
+#define D_INTERNAL_DESC_CALC_EXPR_ROLES   32u
+
+// what a session reads sums with, made at its first: expr's signature of
+// the rows, sealed
+struct dj_desc_calc
+{
+    struct dj_parse_expr_signature   signature;
+    struct dj_parse_expr_op          ops[D_INTERNAL_DESC_CALC_EXPR_OPS];
+    struct dj_parse_expr_role        roles[D_INTERNAL_DESC_CALC_EXPR_ROLES];
+    int                              status;  // 0 sealed, -1 not
+};
+
+/*
+d_internal_desc_calc_form
+  An explicit form's parts, for two operands or a list: its opening words,
+its operands but the last - a list's split at commas - then "and", and its
+last operand, which its tail reads at the form's floor. A group has no tail:
+a comma closes it.
+*/
+static struct dj_parse_expr_mixfix
+d_internal_desc_calc_form(
+    const struct dj_desc_calc_op*   _op,
+    uint32_t                        _and
+)
+{
+    struct dj_parse_expr_mixfix m;
+
+    memset(&m, 0, sizeof(m));
+    m.parts            = 1u;
+    m.part[0]          = D_INTERNAL_DESC_CALC_OP +
+                         d_internal_desc_calc_index(_op);
+    m.part_spelling[0] = _op->sense;
+
+    if (_op->form == D_DESC_CALC_GROUP)
+    {
+        m.parts            = 2u;
+        m.part[1]          = D_INTERNAL_DESC_CALC_COMMA;
+        m.part_spelling[1] = ",";
+
+        return m;
+    }
+
+    m.tail             = 1u;
+    m.parts            = 2u;
+    m.part[1]          = _and;
+    m.part_spelling[1] = "and";
+
+    if (_op->arity == 0u)
+    {
+        m.list_hole          = 1u;
+        m.separator          = D_INTERNAL_DESC_CALC_COMMA;
+        m.separator_spelling = ",";
+        m.min_items          = 1u;
+        m.max_items          = D_PARSE_EXPR_ITEMS_UNBOUNDED;
+    }
+
+    return m;
+}
+
+// one row into the signature: its operator, and the role its words have
+static bool
+d_internal_desc_calc_define(
+    struct dj_parse_expr_signature*   _signature,
+    const struct dj_desc_calc_op*     _op,
+    uint32_t                          _and
+)
+{
+    struct dj_parse_expr_mixfix   m;
+    uint32_t                      id  = d_internal_desc_calc_index(_op) + 1u;
+    uint32_t                      cls = D_INTERNAL_DESC_CALC_OP + id - 1u;
+    uint8_t                       assoc;
+
+    assoc = _op->right ? D_PARSE_EXPR_ASSOC_RIGHT : D_PARSE_EXPR_ASSOC_LEFT;
+
+    // an explicit form of one operand, "the negative of", is a prefix that
+    // reads on at the form's floor
+    if ( (_op->form == D_DESC_CALC_PREFIX) ||
+         ( (_op->form == D_DESC_CALC_OPEN) && (_op->arity == 1u) ) )
+    {
+        return d_parse_expr_define_op(_signature, id,
+                                      D_PARSE_EXPR_FORM_PREFIX,
+                                      _op->precedence, assoc, 0u,
+                                      _op->sense) &&
+               d_parse_expr_define_token(_signature, cls,
+                                         D_PARSE_EXPR_OPERAND, id, 0u);
+    }
+
+    switch (_op->form)
+    {
+        case D_DESC_CALC_INFIX:
+            return d_parse_expr_define_op(_signature, id,
+                                          D_PARSE_EXPR_FORM_INFIX,
+                                          _op->precedence, assoc, 0u,
+                                          _op->sense) &&
+                   d_parse_expr_define_token(_signature, cls,
+                                             D_PARSE_EXPR_OPERATOR, id, 0u);
+
+        case D_DESC_CALC_OPEN:
+        case D_DESC_CALC_GROUP:
+            m = d_internal_desc_calc_form(_op, _and);
+
+            return d_parse_expr_define_mixfix(
+                       _signature, id, _op->precedence, assoc,
+                       (_op->form == D_DESC_CALC_GROUP)
+                           ? (uint16_t)D_PARSE_EXPR_OP_TRANSPARENT
+                           : (uint16_t)0u,
+                       &m) &&
+                   d_parse_expr_define_token(_signature, cls,
+                                             D_PARSE_EXPR_OPERAND, id, 0u);
+
+        default:
+            return true;
+    }
+}
+
+/*
+d_internal_desc_calc_made
+  The session's signature, made and sealed at its first sum; NULL where it
+could not be.
+*/
+static const struct dj_desc_calc*
+d_internal_desc_calc_made(
+    struct dj_desc* _session
+)
+{
+    struct dj_desc_calc*   calc = _session->calc;
+    uint32_t               and_;
+    size_t                 i;
+    bool                   ok;
+
+    if (calc != NULL)
+    {
+        return (calc->status == 0) ? calc : NULL;
+    }
+
+    calc = (struct dj_desc_calc*)calloc(1u, sizeof(*calc));
+
+    if (calc == NULL)
+    {
+        return NULL;
+    }
+
+    _session->calc = calc;
+    and_ = D_INTERNAL_DESC_CALC_OP +
+           d_internal_desc_calc_index(d_desc_calc_op("and"));
+    d_parse_expr_signature_init(&calc->signature, calc->ops,
+                                D_INTERNAL_DESC_CALC_EXPR_OPS, calc->roles,
+                                D_INTERNAL_DESC_CALC_EXPR_ROLES);
+    ok = d_parse_expr_define_atom(&calc->signature,
+                                  D_INTERNAL_DESC_CALC_NUMBER, 0u);
+
+    for (i = 0; ok && (i < D_INTERNAL_DESC_CALC_OPS); ++i)
+    {
+        ok = d_internal_desc_calc_define(&calc->signature,
+                                         &d_internal_desc_calc_ops[i], and_);
+    }
+
+    ok           = ok && d_parse_expr_signature_seal(&calc->signature, NULL);
+    calc->status = ok ? 0 : -1;
+
+    return ok ? calc : NULL;
+}
+
+void
+d_desc_calc_free(
+    struct dj_desc* _session
+)
+{
+    free(_session->calc);
+    _session->calc = NULL;
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  THE TOKENS
+//==============================================================================
+
+// expr's source over a chart: the tokens from `at` to `limit`, each read in
+// the position expr reads it in; the numbers it read, by a leaf's value;
+// where each token it gave began, for a shorter try; where it last ended;
+// where commas no one wrote close the groups left open (close_at, NONE for
+// nowhere); and the forms open where it is, innermost last - a group, which
+// a comma closes, or an explicit form's operands, which "and" ends - so that
+// a comma before "and" is a group's where a group is innermost, and else
+// the serial comma ("the sum of 3, 4, and 5")
+#define D_INTERNAL_DESC_CALC_NONE   ((size_t)-1)
+#define D_INTERNAL_DESC_CALC_OPEN   32u
+#define D_INTERNAL_DESC_CALC_IN_GROUP  1u
+#define D_INTERNAL_DESC_CALC_IN_FORM   2u
+struct dj_internal_desc_calc_source
+{
+    struct dj_desc*                 session;
+    struct dj_desc_chart*           chart;
+    size_t                          at;
+    size_t                          limit;
+    size_t                          ended;
+    size_t                          close_at;
+    const struct dj_desc_term**     leaves;
+    uint32_t*                       starts;
+    uint32_t                        leaf_count;
+    uint32_t                        start_count;
+    uint32_t                        depth;
+    uint8_t                         open[D_INTERNAL_DESC_CALC_OPEN];
+};
+
+// what the source's innermost open form is: a group, a form's operands, or
+// 0 for none
+static unsigned
+d_internal_desc_calc_inner(
+    const struct dj_internal_desc_calc_source* _s
+)
+{
+    return ( (_s->depth != 0u) && (_s->depth <= D_INTERNAL_DESC_CALC_OPEN) )
+               ? _s->open[_s->depth - 1u] : 0u;
+}
+
+// a form opened, or closed where the innermost is the one that closes
+static void
+d_internal_desc_calc_track(
+    struct dj_internal_desc_calc_source*   _s,
+    unsigned                               _opened,
+    unsigned                               _closed
+)
+{
+    if (_opened != 0u)
+    {
+        if (_s->depth < D_INTERNAL_DESC_CALC_OPEN)
+        {
+            _s->open[_s->depth] = (uint8_t)_opened;
+        }
+
+        ++_s->depth;
+    }
+    else if ( (_closed != 0u) &&
+              (d_internal_desc_calc_inner(_s) == _closed) )
+    {
+        --_s->depth;
+    }
+
+    return;
+}
+
+/*
+d_internal_desc_calc_word
+  The longest op word at a token that stands where expr reads (_operand: an
+operand's place, else an operator's), within the source's limit: its row,
+and the tokens it takes in _words. "-" stands in both: before an operand
+it is a sign.
+*/
+static const struct dj_desc_calc_op*
+d_internal_desc_calc_word(
+    const struct dj_internal_desc_calc_source*   _s,
+    size_t                                       _at,
+    int                                          _operand,
+    size_t*                                      _words
+)
+{
+    const struct dj_desc_spot*      spot;
+    const struct dj_desc_entry*     entry;
+    const struct dj_desc_calc_op*   op;
+    const struct dj_desc_calc_op*   best = NULL;
+    size_t                          words;
+    size_t                          n;
+    int                             stands;
+
+    *_words = 0u;
+
+    if (_at >= _s->limit)
+    {
+        return NULL;
+    }
+
+    spot = d_desc_spot(_s->session, _s->chart, _at);
+
+    for (n = 0; n < spot->count; ++n)
+    {
+        entry = spot->lexemes[n].analysis.entry;
+        words = spot->lexemes[n].analysis.words;
+        op    = (entry->category == D_DESC_CATEGORY_OP)
+                    ? d_desc_calc_op(entry->sense) : NULL;
+
+        if ( (op == NULL) || (_at + words > _s->limit) ||
+             (words <= *_words) )
+        {
+            continue;
+        }
+
+        stands = _operand ? ( (op->form == D_DESC_CALC_PREFIX) ||
+                              (op->form == D_DESC_CALC_OPEN) ||
+                              (op->form == D_DESC_CALC_GROUP) ||
+                              (strcmp(op->sense, "-") == 0) )
+                          : ( (op->form == D_DESC_CALC_INFIX) ||
+                              (op->form == D_DESC_CALC_PART) );
+
+        if (stands)
+        {
+            best    = op;
+            *_words = words;
+        }
+    }
+
+    return best;
+}
+
+// a number made the negative of another, read over its sign word too
+static const struct dj_desc_term*
+d_internal_desc_calc_negative(
+    struct dj_desc*               _session,
+    const struct dj_desc_term*    _number,
+    uint32_t                      _start
+)
+{
+    struct dj_desc_term* made;
+
+    made = d_desc_term_new(_session->scratch, D_DESC_TERM_NUMBER);
+
+    if (made == NULL)
+    {
+        return NULL;
+    }
+
+    made->number         = _number->number;
+    made->number.digits  = -_number->number.digits;
+    made->start          = _start;
+    made->size           = _number->start + _number->size - _start;
+
+    return made;
+}
+
+/*
+d_internal_desc_calc_operand
+  What stands at the source's token in an operand's place: a number, as
+the {number} slot reads one, or a sign word and the number after it; else a
+sign before what is not a number, an explicit form's opening words, or a
+group's. Its class, and the tokens it takes in _taken; 0 for none.
+*/
+static uint32_t
+d_internal_desc_calc_operand(
+    struct dj_internal_desc_calc_source*   _s,
+    size_t*                                _taken,
+    uint32_t*                              _value
+)
+{
+    const struct dj_desc_term*      number = NULL;
+    const struct dj_desc_calc_op*   op;
+    size_t                          words;
+    size_t                          k;
+
+    k = d_desc_read_number(_s->session, _s->chart, _s->at, &number);
+
+    if ( (k == 0u) || (_s->at + k > _s->limit) )
+    {
+        op = d_internal_desc_calc_word(_s, _s->at, 1, &words);
+
+        if (op == NULL)
+        {
+            return 0u;
+        }
+
+        if ( (op->form != D_DESC_CALC_INFIX) &&
+             (op->form != D_DESC_CALC_PREFIX) )
+        {
+            *_taken = words;
+            d_internal_desc_calc_track(
+                _s, (op->form == D_DESC_CALC_GROUP)
+                        ? D_INTERNAL_DESC_CALC_IN_GROUP
+                        : (op->arity != 1u) ? D_INTERNAL_DESC_CALC_IN_FORM
+                                            : 0u, 0u);
+
+            return D_INTERNAL_DESC_CALC_OP + d_internal_desc_calc_index(op);
+        }
+
+        // a sign: the number after it is negative, else it says negative
+        // what follows
+        k = d_desc_read_number(_s->session, _s->chart, _s->at + words,
+                               &number);
+
+        if ( (k == 0u) || (_s->at + words + k > _s->limit) )
+        {
+            *_taken = words;
+
+            return D_INTERNAL_DESC_CALC_OP +
+                   d_internal_desc_calc_index(d_desc_calc_op("neg"));
+        }
+
+        number = d_internal_desc_calc_negative(
+                     _s->session, number, _s->chart->tokens[_s->at].start);
+        k     += words;
+    }
+
+    if (number == NULL)
+    {
+        return 0u;
+    }
+
+    *_value                     = _s->leaf_count;
+    _s->leaves[_s->leaf_count++] = number;
+    *_taken                     = k;
+
+    return D_INTERNAL_DESC_CALC_NUMBER;
+}
+
+/*
+d_internal_desc_calc_operator
+  What stands at the source's token in an operator's place: an operator's
+words, "and", which ends a form's operands, or a comma, which closes a
+group where one is innermost; a comma "and" follows is "and" (the serial
+comma) where no group is. Its class, and the tokens it takes in _taken; 0
+for none.
+*/
+static uint32_t
+d_internal_desc_calc_operator(
+    struct dj_internal_desc_calc_source*   _s,
+    size_t*                                _taken
+)
+{
+    const struct dj_desc_token*     t = &_s->chart->tokens[_s->at];
+    const struct dj_desc_calc_op*   op;
+    size_t                          words = 0u;
+    int                             comma;
+
+    comma = (t->kind == D_DESC_TOKEN_PUNCT) && (t->length == 1u) &&
+            (t->text[0] == ',');
+    op    = d_internal_desc_calc_word(_s, _s->at + (comma ? 1u : 0u), 0,
+                                      &words);
+
+    if ( comma &&
+         ( (op == NULL) || (op->form != D_DESC_CALC_PART) ||
+           (d_internal_desc_calc_inner(_s) ==
+            D_INTERNAL_DESC_CALC_IN_GROUP) ) )
+    {
+        *_taken = 1u;
+        d_internal_desc_calc_track(_s, 0u, D_INTERNAL_DESC_CALC_IN_GROUP);
+
+        return D_INTERNAL_DESC_CALC_COMMA;
+    }
+
+    if (op == NULL)
+    {
+        return 0u;
+    }
+
+    *_taken = words + (comma ? 1u : 0u);
+
+    if (op->form == D_DESC_CALC_PART)
+    {
+        d_internal_desc_calc_track(_s, 0u, D_INTERNAL_DESC_CALC_IN_FORM);
+    }
+
+    return D_INTERNAL_DESC_CALC_OP + d_internal_desc_calc_index(op);
+}
+
+/*
+d_internal_desc_calc_next
+  expr's source: the next token in the position expr reads it in, its
+offset the chart's token it begins at; the end at the limit, and at a token
+no sum has; and where the groups left open close, a comma for each, taking
+no token, until one is not a group's: there the parse stops.
+*/
+static int
+d_internal_desc_calc_next(
+    void*                         _ctx,
+    uint8_t                       _position,
+    uint32_t                      _mode,
+    struct dj_parse_expr_token*   _out
+)
+{
+    struct dj_internal_desc_calc_source*   s =
+        (struct dj_internal_desc_calc_source*)_ctx;
+    size_t                                 taken = 0u;
+    uint32_t                               value = 0u;
+    uint32_t                               cls   = 0u;
+
+    (void)_mode;
+    memset(_out, 0, sizeof(*_out));
+    _out->offset = (uint32_t)s->at;
+
+    if ( (_position == D_PARSE_EXPR_OPERATOR) && (s->at == s->close_at) )
+    {
+        _out->cls = D_INTERNAL_DESC_CALC_COMMA;
+        d_internal_desc_calc_track(s, 0u, D_INTERNAL_DESC_CALC_IN_GROUP);
+
+        return 1;
+    }
+
+    if (s->at < s->limit)
+    {
+        cls = (_position == D_PARSE_EXPR_OPERAND)
+                  ? d_internal_desc_calc_operand(s, &taken, &value)
+                  : d_internal_desc_calc_operator(s, &taken);
+    }
+
+    if (cls == 0u)
+    {
+        s->ended = s->at;
+
+        return 0;
+    }
+
+    _out->cls                     = cls;
+    _out->length                  = (uint32_t)taken;
+    _out->value                   = value;
+    s->starts[s->start_count++]   = (uint32_t)s->at;
+    s->at                        += taken;
+
+    return 1;
+}
+
+
+//==============================================================================
+// 4.  READING
+//==============================================================================
+
+// what one parse of a sum needs, in the reading's scratch, for a sentence's
+// tokens from one on
+struct dj_internal_desc_calc_room
+{
+    struct dj_parse_expr_node*   nodes;
+    uint32_t*                    args;
+    void*                        scratch;
+    size_t                       scratch_size;
+    uint32_t                     node_count;
+};
+
+/*
+d_internal_desc_calc_tree
+  expr's node as a desc term: a leaf its number; an application a list
+headed by its operator's head, a sign before a number made that number's
+negative. NULL when the scratch is spent.
+*/
+static const struct dj_desc_term*
+d_internal_desc_calc_tree(
+    struct dj_desc*                     _session,
+    const struct dj_parse_expr_term*    _term,
+    uint32_t                            _node,
+    const struct dj_desc_term* const*   _leaves
+)
+{
+    const struct dj_parse_expr_node*   n = &_term->nodes[_node];
+    const struct dj_desc_calc_op*      op;
+    const struct dj_desc_term**        items;
+    uint32_t                           i;
+
+    if (n->kind == D_PARSE_EXPR_NODE_LEAF)
+    {
+        return _leaves[n->first];
+    }
+
+    if ( (n->kind != D_PARSE_EXPR_NODE_APPLY) || (n->op == 0u) ||
+         (n->op > D_INTERNAL_DESC_CALC_OPS) )
+    {
+        return NULL;
+    }
+
+    op    = &d_internal_desc_calc_ops[n->op - 1u];
+    items = (const struct dj_desc_term**)d_desc_arena_get(
+                _session->scratch, sizeof(*items) * (n->count + 1u));
+
+    if ( (items == NULL) || (op->head == NULL) )
+    {
+        return NULL;
+    }
+
+    items[0] = d_desc_term_symbol(_session, op->head);
+
+    for (i = 0; i < n->count; ++i)
+    {
+        items[i + 1u] = d_internal_desc_calc_tree(
+                            _session, _term, _term->args[n->first + i],
+                            _leaves);
+
+        if (items[i + 1u] == NULL)
+        {
+            return NULL;
+        }
+    }
+
+    if ( (op->arity == 1u) && (n->count == 1u) &&
+         (items[1]->kind == D_DESC_TERM_NUMBER) )
+    {
+        return d_internal_desc_calc_negative(_session, items[1],
+                                             items[1]->start);
+    }
+
+    return d_desc_term_list(_session, items, n->count + 1u);
+}
+
+/*
+d_internal_desc_calc_parse
+  One parse from the source's first token to its limit, with the stop
+option: what it read, and where it ended, the token it stopped at unread.
+*/
+static int
+d_internal_desc_calc_parse(
+    const struct dj_desc_calc*               _calc,
+    struct dj_internal_desc_calc_source*     _s,
+    size_t                                   _at,
+    const struct dj_internal_desc_calc_room* _room,
+    struct dj_parse_expr_term*               _term,
+    struct dj_parse_expr_result*             _result
+)
+{
+    struct dj_parse_expr_source    source;
+    struct dj_parse_expr_options   options;
+
+    _s->at          = _at;
+    _s->leaf_count  = 0u;
+    _s->start_count = 0u;
+    _s->depth       = 0u;
+    source.next     = d_internal_desc_calc_next;
+    source.ctx      = _s;
+    memset(&options, 0, sizeof(options));
+    options.flags        = D_PARSE_EXPR_OPTION_STOP;
+    options.scratch      = _room->scratch;
+    options.scratch_size = _room->scratch_size;
+    d_parse_expr_term_init(_term, _room->nodes, _room->node_count,
+                           _room->args, _room->node_count);
+
+    return d_parse_expr_parse(&_calc->signature, &source, &options, _term,
+                              NULL, _result);
+}
+
+/*
+d_internal_desc_calc_begins
+  Whether a sum may begin at a token: a number and an operator after it, or
+words that stand first in one (a sign, "the sum of", "the quantity").
+*/
+static int
+d_internal_desc_calc_begins(
+    struct dj_internal_desc_calc_source*   _s,
+    size_t                                 _at
+)
+{
+    const struct dj_desc_term*   number;
+    size_t                       words;
+    size_t                       k;
+
+    k = d_desc_read_number(_s->session, _s->chart, _at, &number);
+
+    if (k != 0u)
+    {
+        return (d_internal_desc_calc_word(_s, _at + k, 0, &words) != NULL);
+    }
+
+    return (d_internal_desc_calc_word(_s, _at, 1, &words) != NULL);
+}
+
+// the room one parse from a token needs, in the reading's scratch; -1 when
+// the scratch is spent
+static int
+d_internal_desc_calc_room(
+    struct dj_desc*                      _session,
+    struct dj_internal_desc_calc_source* _s,
+    struct dj_internal_desc_calc_room*   _room,
+    size_t                               _tokens
+)
+{
+    _room->node_count   = (uint32_t)(2u * _tokens + 2u);
+    _room->scratch_size = d_parse_expr_scratch_size((uint32_t)_tokens + 1u);
+    _room->nodes        = (struct dj_parse_expr_node*)d_desc_arena_get(
+                              _session->scratch,
+                              sizeof(*_room->nodes) * _room->node_count);
+    _room->args         = (uint32_t*)d_desc_arena_get(
+                              _session->scratch,
+                              sizeof(*_room->args) * _room->node_count);
+    _room->scratch      = d_desc_arena_get(_session->scratch,
+                                           _room->scratch_size);
+    _s->leaves          = (const struct dj_desc_term**)d_desc_arena_get(
+                              _session->scratch,
+                              sizeof(*_s->leaves) * (_tokens + 1u));
+    _s->starts          = (uint32_t*)d_desc_arena_get(
+                              _session->scratch,
+                              sizeof(*_s->starts) * (_tokens + 1u));
+
+    return ( (_room->nodes == NULL) || (_room->args == NULL) ||
+             (_room->scratch == NULL) || (_room->scratch_size == 0u) ||
+             (_s->leaves == NULL) || (_s->starts == NULL) ) ? -1 : 0;
+}
+
+/*
+d_internal_desc_calc_try
+  One stretch read, and where it leaves a group open, again with the group
+closed where the stretch ends, as the writer leaves a group before a mark
+(desc_say.c). D_PARSE_EXPR_OK, ERROR or FATAL.
+*/
+static int
+d_internal_desc_calc_try(
+    const struct dj_desc_calc*               _calc,
+    struct dj_internal_desc_calc_source*     _s,
+    size_t                                   _at,
+    const struct dj_internal_desc_calc_room* _room,
+    struct dj_parse_expr_term*               _term,
+    struct dj_parse_expr_result*             _result
+)
+{
+    int status;
+
+    _s->close_at = D_INTERNAL_DESC_CALC_NONE;
+    status       = d_internal_desc_calc_parse(_calc, _s, _at, _room, _term,
+                                              _result);
+
+    if ( (status == D_PARSE_EXPR_ERROR) &&
+         (_result->code == (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED) )
+    {
+        _s->close_at = _s->ended;
+        status       = d_internal_desc_calc_parse(_calc, _s, _at, _room,
+                                                  _term, _result);
+    }
+
+    return status;
+}
+
+/*
+d_internal_desc_calc_longest
+  The longest sum from a token that reads whole (d_internal_desc_calc_try):
+the whole stretch, else each shorter one, a token at a time, the parse
+stopping where its source ends. Its tree and its end; NULL where nothing
+reads.
+*/
+static const struct dj_desc_term*
+d_internal_desc_calc_longest(
+    const struct dj_desc_calc*               _calc,
+    struct dj_internal_desc_calc_source*     _s,
+    size_t                                   _at,
+    const struct dj_internal_desc_calc_room* _room,
+    size_t*                                  _end
+)
+{
+    struct dj_parse_expr_term     term;
+    struct dj_parse_expr_result   result;
+    int                           status;
+
+    for (;;)
+    {
+        status = d_internal_desc_calc_try(_calc, _s, _at, _room, &term,
+                                          &result);
+
+        if (status == D_PARSE_EXPR_OK)
+        {
+            break;
+        }
+
+        // a shorter stretch: up to the last token this one read
+        if ( (status != D_PARSE_EXPR_ERROR) || (_s->start_count < 2u) )
+        {
+            return NULL;
+        }
+
+        _s->limit = _s->starts[_s->start_count - 1u];
+    }
+
+    *_end = result.next.offset;
+
+    return d_internal_desc_calc_tree(_s->session, &term, result.root,
+                                     _s->leaves);
+}
+
+/*
+d_desc_calc_read
+  What a sum reads from a token, kept in the token's spot so that every
+slot that asks has the same: (calc TREE) and the token after it; a number
+with its sign word, which the number reader alone does not read ("minus 5",
+"negative 2"); or NULL, for a token no sum begins at, a sum that is only a
+number the slot reads already, or a spent scratch.
+*/
+const struct dj_desc_term*
+d_desc_calc_read(
+    struct dj_desc*         _session,
+    struct dj_desc_chart*   _chart,
+    size_t                  _at,
+    size_t*                 _end
+)
+{
+    struct dj_desc_spot*                  spot;
+    const struct dj_desc_calc*            calc;
+    struct dj_internal_desc_calc_source   s;
+    struct dj_internal_desc_calc_room     room;
+    const struct dj_desc_term*            tree;
+    const struct dj_desc_term*            number;
+    const struct dj_desc_term*            items[2];
+    size_t                                end = _at;
+
+    if (_at >= _chart->count)
+    {
+        return NULL;
+    }
+
+    spot = &_chart->spots[_at];
+
+    if (!spot->sum_done)
+    {
+        spot->sum_done = 1u;
+        memset(&s, 0, sizeof(s));
+        s.session  = _session;
+        s.chart    = _chart;
+        s.limit    = _chart->count;
+        s.close_at = D_INTERNAL_DESC_CALC_NONE;
+        calc      = d_internal_desc_calc_made(_session);
+        tree      = ( (calc != NULL) && d_internal_desc_calc_begins(&s, _at) &&
+                      (d_internal_desc_calc_room(_session, &s, &room,
+                                                 _chart->count - _at) == 0) )
+                        ? d_internal_desc_calc_longest(calc, &s, _at, &room,
+                                                       &end)
+                        : NULL;
+
+        // a number reads as a sum only with its sign word, and as its own
+        // term, the one the chart keeps for its token being another's
+        if ( (tree != NULL) && (tree->kind == D_DESC_TERM_NUMBER) )
+        {
+            tree = (d_desc_read_number(_session, _chart, _at, &number) != 0u)
+                       ? NULL : d_desc_term_copy(_session->scratch, tree);
+        }
+        else if ( (tree != NULL) && (tree->kind != D_DESC_TERM_NUMBER) )
+        {
+            items[0] = d_desc_term_symbol(_session, "calc");
+            items[1] = tree;
+            tree     = d_desc_term_list(_session, items, 2u);
+        }
+
+        if ( (tree != NULL) && (end > _at) )
+        {
+            ((struct dj_desc_term*)tree)->start = _chart->tokens[_at].start;
+            ((struct dj_desc_term*)tree)->size  =
+                _chart->tokens[end - 1u].start +
+                _chart->tokens[end - 1u].size - _chart->tokens[_at].start;
+            spot->sum     = tree;
+            spot->sum_end = (uint16_t)end;
+        }
+    }
+
+    *_end = spot->sum_end;
+
+    return spot->sum;
+}
+
+
+//==============================================================================
+// 5.  VALUES
+//==============================================================================
+
+// a + b, or -1 where it does not fit
+static int
+d_internal_desc_calc_add64(
+    int64_t    _a,
+    int64_t    _b,
+    int64_t*   _out
+)
+{
+    if ( ((_b > 0) && (_a > INT64_MAX - _b)) ||
+         ((_b < 0) && (_a < INT64_MIN - _b)) )
+    {
+        return -1;
+    }
+
+    *_out = _a + _b;
+
+    return 0;
+}
+
+// a * b, or -1 where it does not fit
+static int
+d_internal_desc_calc_mul64(
+    int64_t    _a,
+    int64_t    _b,
+    int64_t*   _out
+)
+{
+    if ( (_a == 0) || (_b == 0) )
+    {
+        *_out = 0;
+
+        return 0;
+    }
+
+    if ( (_a > 0) ? ( (_b > 0) ? (_a > INT64_MAX / _b)
+                               : (_b < INT64_MIN / _a) )
+                  : ( (_b > 0) ? (_a < INT64_MIN / _b)
+                               : ( (_a == INT64_MIN) || (_b == INT64_MIN) ||
+                                   (-_a > INT64_MAX / -_b) ) ) )
+    {
+        return -1;
+    }
+
+    *_out = _a * _b;
+
+    return 0;
+}
+
+// a value with its zeros moved into its power of ten (1000 is 1 x 10^3)
+static void
+d_internal_desc_calc_lean(
+    struct dj_desc_number* _n
+)
+{
+    while ( (_n->digits != 0) && ((_n->digits % 10) == 0) &&
+            (_n->exponent < 32767) )
+    {
+        _n->digits /= 10;
+        ++_n->exponent;
+    }
+
+    if (_n->digits == 0)
+    {
+        _n->exponent = 0;
+    }
+
+    return;
+}
+
+/*
+d_internal_desc_calc_fit
+  A value in its fewest digits, its zeros after the point dropped, and an
+integer's zeros kept where 18 digits hold them (30 x 10^-1 is 3; 1000 stays
+1000; 10^20 stays 1 x 10^20): D_DESC_CALC_EXACT, or TOO_BIG where it needs
+more than 18 digits.
+*/
+static int
+d_internal_desc_calc_fit(
+    struct dj_desc_number* _n
+)
+{
+    int64_t   digits;
+    long      e;
+
+    d_internal_desc_calc_lean(_n);
+
+    // an integer's zeros back, where 18 digits hold them all
+    for (digits = _n->digits, e = (long)_n->exponent;
+         (e > 0) && (digits < D_INTERNAL_DESC_CALC_LIMIT / 10) &&
+         (digits > -D_INTERNAL_DESC_CALC_LIMIT / 10); --e)
+    {
+        digits *= 10;
+    }
+
+    if ( (_n->exponent > 0) && (e == 0) )
+    {
+        _n->digits   = digits;
+        _n->exponent = 0;
+    }
+
+    _n->ordinal = 0u;
+    _n->form    = 0u;
+
+    return ( (_n->digits >= D_INTERNAL_DESC_CALC_LIMIT) ||
+             (_n->digits <= -D_INTERNAL_DESC_CALC_LIMIT) )
+               ? D_DESC_CALC_TOO_BIG : D_DESC_CALC_EXACT;
+}
+
+/*
+d_internal_desc_calc_times
+  a x b, fitted: each lean first, so that round numbers multiply in their
+powers of ten. TOO_BIG where the digits or the power cannot be held.
+*/
+static int
+d_internal_desc_calc_times(
+    struct dj_desc_number    _a,
+    struct dj_desc_number    _b,
+    struct dj_desc_number*   _out
+)
+{
+    long e;
+
+    d_internal_desc_calc_lean(&_a);
+    d_internal_desc_calc_lean(&_b);
+    e = (long)_a.exponent + (long)_b.exponent;
+
+    if ( (e > 32767L) || (e < -32767L) ||
+         (d_internal_desc_calc_mul64(_a.digits, _b.digits, &_a.digits) !=
+          0) )
+    {
+        return D_DESC_CALC_TOO_BIG;
+    }
+
+    _a.exponent = (int16_t)e;
+    *_out       = _a;
+
+    return d_internal_desc_calc_fit(_out);
+}
+
+// two values at one power of ten, the lower; TOO_BIG where one cannot be
+static int
+d_internal_desc_calc_align(
+    struct dj_desc_number*   _a,
+    struct dj_desc_number*   _b
+)
+{
+    struct dj_desc_number*   high = (_a->exponent > _b->exponent) ? _a : _b;
+    int16_t                  low  = (_a->exponent > _b->exponent)
+                                        ? _b->exponent : _a->exponent;
+
+    while (high->exponent > low)
+    {
+        if (d_internal_desc_calc_mul64(high->digits, 10, &high->digits) != 0)
+        {
+            return D_DESC_CALC_TOO_BIG;
+        }
+
+        --high->exponent;
+    }
+
+    return D_DESC_CALC_EXACT;
+}
+
+// the greatest common divisor of two values above 0
+static int64_t
+d_internal_desc_calc_gcd(
+    int64_t   _a,
+    int64_t   _b
+)
+{
+    int64_t t;
+
+    while (_b != 0)
+    {
+        t  = _a % _b;
+        _a = _b;
+        _b = t;
+    }
+
+    return _a;
+}
+
+/*
+d_internal_desc_calc_divide
+  a / b, exactly: the quotient's decimal ends exactly where b, its common
+factors with a gone, has no prime factor but 2 and 5. UNDEFINED for b 0;
+NOT_EXACT where the decimal never ends; TOO_BIG where it ends past 18
+digits.
+*/
+static int
+d_internal_desc_calc_divide(
+    struct dj_desc_number           _a,
+    struct dj_desc_number           _b,
+    struct dj_desc_number*          _out
+)
+{
+    int64_t   n;
+    int64_t   d;
+    int64_t   g;
+    int64_t   rest;
+    long      twos  = 0;
+    long      fives = 0;
+    long      k;
+    int       negative;
+
+    if (_b.digits == 0)
+    {
+        return D_DESC_CALC_UNDEFINED;
+    }
+
+    d_internal_desc_calc_lean(&_a);
+    d_internal_desc_calc_lean(&_b);
+    negative = ((_a.digits < 0) != (_b.digits < 0));
+    n        = (_a.digits < 0) ? -_a.digits : _a.digits;
+    d        = (_b.digits < 0) ? -_b.digits : _b.digits;
+    g        = (n == 0) ? d : d_internal_desc_calc_gcd(n, d);
+    n       /= g;
+    d       /= g;
+
+    for (rest = d; (rest % 2) == 0; rest /= 2) ++twos;
+    for (; (rest % 5) == 0; rest /= 5) ++fives;
+
+    if (rest != 1)
+    {
+        return D_DESC_CALC_NOT_EXACT;
+    }
+
+    // n / d is n * (10^k / d) * 10^-k, 10^k / d being 2^(k-twos) 5^(k-fives)
+    k = (twos > fives) ? twos : fives;
+
+    for (; twos < k; ++twos)
+    {
+        if (d_internal_desc_calc_mul64(n, 2, &n) != 0)
+        {
+            return D_DESC_CALC_TOO_BIG;
+        }
+    }
+
+    for (; fives < k; ++fives)
+    {
+        if (d_internal_desc_calc_mul64(n, 5, &n) != 0)
+        {
+            return D_DESC_CALC_TOO_BIG;
+        }
+    }
+
+    _out->digits   = negative ? -n : n;
+    _out->exponent = 0;
+    k              = (long)_a.exponent - (long)_b.exponent - k;
+
+    if ( (k > 32767L) || (k < -32767L) )
+    {
+        return D_DESC_CALC_TOO_BIG;
+    }
+
+    _out->exponent = (int16_t)k;
+
+    return d_internal_desc_calc_fit(_out);
+}
+
+/*
+d_internal_desc_calc_power
+  a ^ b for a whole b, by squaring; a negative b the power's inverse. A b
+not whole is NOT_EXACT: a root is not worked out. 0 ^ 0 is 1.
+*/
+static int
+d_internal_desc_calc_power(
+    struct dj_desc_number           _a,
+    const struct dj_desc_number*    _b,
+    struct dj_desc_number*          _out
+)
+{
+    struct dj_desc_number   one;
+    struct dj_desc_number   result;
+    int64_t                 k;
+    int64_t                 left;
+    int                     status = D_DESC_CALC_EXACT;
+
+    if (d_desc_number_integer(_b, &k) != 0)
+    {
+        return D_DESC_CALC_NOT_EXACT;
+    }
+
+    if ( (_a.digits == 0) && (k < 0) )
+    {
+        return D_DESC_CALC_UNDEFINED;
+    }
+
+    memset(&one, 0, sizeof(one));
+    one.digits = 1;
+    result     = one;
+
+    for (left = (k < 0) ? -k : k;
+         (left > 0) && (status == D_DESC_CALC_EXACT); left >>= 1)
+    {
+        if (left & 1)
+        {
+            status = d_internal_desc_calc_times(result, _a, &result);
+        }
+
+        if ( (left > 1) && (status == D_DESC_CALC_EXACT) )
+        {
+            status = d_internal_desc_calc_times(_a, _a, &_a);
+        }
+    }
+
+    if ( (status != D_DESC_CALC_EXACT) || (k >= 0) )
+    {
+        *_out = result;
+
+        return status;
+    }
+
+    return d_internal_desc_calc_divide(one, result, _out);
+}
+
+/*
+d_internal_desc_calc_two
+  One operator over two values: + - * / % ^. The remainder's sign is the
+divisor's (-7 % 3 is 2).
+*/
+static int
+d_internal_desc_calc_two(
+    const char*              _head,
+    struct dj_desc_number    _a,
+    struct dj_desc_number    _b,
+    struct dj_desc_number*   _out
+)
+{
+    int64_t   r;
+    int       status;
+
+    switch (_head[0])
+    {
+        case '*':
+            return d_internal_desc_calc_times(_a, _b, _out);
+
+        case '/':
+            return d_internal_desc_calc_divide(_a, _b, _out);
+
+        case '^':
+            return d_internal_desc_calc_power(_a, &_b, _out);
+
+        default:
+            break;
+    }
+
+    if ( (_head[0] == '%') && (_b.digits == 0) )
+    {
+        return D_DESC_CALC_UNDEFINED;
+    }
+
+    status = d_internal_desc_calc_align(&_a, &_b);
+
+    if (status != D_DESC_CALC_EXACT)
+    {
+        return status;
+    }
+
+    _out->exponent = _a.exponent;
+
+    if (_head[0] == '%')
+    {
+        r = _a.digits % _b.digits;
+        _out->digits = ( (r != 0) && ((r < 0) != (_b.digits < 0)) )
+                           ? r + _b.digits : r;
+
+        return d_internal_desc_calc_fit(_out);
+    }
+
+    if (d_internal_desc_calc_add64(_a.digits,
+                                   (_head[0] == '-') ? -_b.digits
+                                                     : _b.digits,
+                                   &_out->digits) != 0)
+    {
+        return D_DESC_CALC_TOO_BIG;
+    }
+
+    return d_internal_desc_calc_fit(_out);
+}
+
+/*
+d_internal_desc_calc_of
+  A tree's value: a number's own; an operator's, from its operands', left
+to right (+ and * over a list of more); neg's, its operand's negative.
+*/
+static int
+d_internal_desc_calc_of(
+    const struct dj_desc*          _session,
+    const struct dj_desc_term*     _tree,
+    struct dj_desc_number*         _out
+)
+{
+    struct dj_desc_number           next;
+    const struct dj_desc_calc_op*   op;
+    const char*                     head;
+    size_t                          i;
+    int                             status;
+
+    if (_tree->kind == D_DESC_TERM_NUMBER)
+    {
+        *_out  = _tree->number;
+
+        return d_internal_desc_calc_fit(_out);
+    }
+
+    head = d_desc_symbol_text(_session, d_desc_term_head(_tree));
+    op   = d_desc_calc_head(head);
+
+    if ( (op == NULL) || (_tree->count < 2u) ||
+         ( (op->form == D_DESC_CALC_PREFIX) != (_tree->count == 2u) ) ||
+         ( (_tree->count > 3u) && (head[0] != '+') && (head[0] != '*') ) )
+    {
+        return D_DESC_CALC_NOT_A_SUM;
+    }
+
+    status = d_internal_desc_calc_of(_session, _tree->items[1], _out);
+
+    if (op->form == D_DESC_CALC_PREFIX)
+    {
+        _out->digits = -_out->digits;
+
+        return status;
+    }
+
+    for (i = 2; (i < _tree->count) && (status == D_DESC_CALC_EXACT); ++i)
+    {
+        status = d_internal_desc_calc_of(_session, _tree->items[i], &next);
+
+        if (status == D_DESC_CALC_EXACT)
+        {
+            status = d_internal_desc_calc_two(head, *_out, next, _out);
+        }
+    }
+
+    return status;
+}
+
+int
+d_desc_calc_is(
+    const struct dj_desc*          _session,
+    const struct dj_desc_term*     _term
+)
+{
+    return ( (_session != NULL) && (_term != NULL) &&
+             (_term->kind == D_DESC_TERM_LIST) && (_term->count == 2u) &&
+             d_desc_term_is(_session, _term, "calc") ) ? 1 : 0;
+}
+
+int
+d_desc_calc_value(
+    const struct dj_desc*          _session,
+    const struct dj_desc_term*     _term,
+    struct dj_desc_number*         _out
+)
+{
+    struct dj_desc_number   value;
+    int                     status;
+
+    if ( (_session == NULL) || (_term == NULL) || (_out == NULL) )
+    {
+        return D_DESC_CALC_NOT_A_SUM;
+    }
+
+    // a number's own value, its digits as they were written (2.50)
+    if (_term->kind == D_DESC_TERM_NUMBER)
+    {
+        *_out = _term->number;
+
+        return D_DESC_CALC_EXACT;
+    }
+
+    if (!d_desc_calc_is(_session, _term))
+    {
+        return D_DESC_CALC_NOT_A_SUM;
+    }
+
+    _term = _term->items[1];
+
+    memset(&value, 0, sizeof(value));
+    status = d_internal_desc_calc_of(_session, _term, &value);
+
+    if (status == D_DESC_CALC_EXACT)
+    {
+        *_out = value;
+    }
+
+    return status;
+}

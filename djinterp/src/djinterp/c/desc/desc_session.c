@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -308,6 +308,7 @@ d_desc_free(
     }
 
     d_desc_glr_free(_session->glr);
+    d_desc_calc_free(_session);
     d_desc_lexicon_free(_session->own);
     d_desc_lexicon_free(_session->core);
     free(_session->grammar.elems);

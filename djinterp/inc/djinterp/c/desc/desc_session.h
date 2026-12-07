@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -96,6 +96,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "./desc_term.h"        // terms
+#include "./desc_calc.h"        // sums, and their values
 #include "./desc_lexicon.h"     // lexicons
 #include "./desc_language.h"    // packs
 #include "./desc_style.h"       // styles, evidence

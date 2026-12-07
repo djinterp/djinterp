@@ -3,15 +3,16 @@
 *
 *   A min_stack spoken to in words, tested: a conversation of commands,
 * questions and descriptions, with its refusals and suggestions, in the default
-* style and with echo; the stack named, its name a live word that comes and
-* goes; a construction preferred; every reply read back to the term it was
-* written from; and every shape it does not handle refused, never done.
+* style and with echo; sums, pushed as their values and counted; the stack
+* named, its name a live word that comes and goes; a construction preferred;
+* every reply read back to the term it was written from; and every shape it
+* does not handle refused, never done.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -99,6 +100,41 @@ static const struct dj_tests_desc_exchange d_tests_desc_echoed[] =
     { NULL, NULL }
 };
 
+
+// sums (desc_calc.h): pushed as their values, said back as desc says them;
+// refused where they have no value a stack holds; asked about; counted
+static const struct dj_tests_desc_exchange d_tests_desc_sums[] =
+{
+    { "push 2 plus 3",            "I pushed 2 plus 3; 5 is on top." },
+    { "push 2 plus 3 times 4",    "I pushed 2 plus the product of 3 and 4; "
+                                  "14 is on top." },
+    { "push the sum of 3, 4 and 5",
+                                  "I pushed the sum of 3, 4, and 5; 12 is "
+                                  "on top." },
+    { "push 10 divided by 4",     "I pushed 10 divided by 4; 2.5 is on "
+                                  "top." },
+    { "push 1 divided by 3",      "1 divided by 3 has no exact value, and a "
+                                  "stack of numbers holds exact numbers "
+                                  "only." },
+    { "push 1 divided by 0",      "1 divided by 0 has no value: it divides "
+                                  "by 0." },
+    { "push 1234567891 times 9876543211",
+                                  "1,234,567,891 times 9,876,543,211 needs "
+                                  "more digits than a number holds: 18 at "
+                                  "most." },
+    { "is 2 plus 3 on the stack?",
+                                  "Yes, 2 plus 3 is on the stack." },
+    { "is 1 divided by 3 on the stack?",
+                                  "No, 1 divided by 3 is not on the "
+                                  "stack." },
+    { "pop 2 plus 1 numbers",     "I popped 2.5, 12, and 14; 5 is on top." },
+    { "pop 1 divided by 3 numbers",
+                                  "I pop a whole number of numbers, at "
+                                  "least one." },
+    { "push minus 5",             "I pushed -5; -5 is on top." },
+    { "push 2 + 2",               "I pushed 2 plus 2; 4 is on top." },
+    { NULL, NULL }
+};
 
 // the stack named: its name a word only while it is the stack's
 static const struct dj_tests_desc_exchange d_tests_desc_named[] =
@@ -344,7 +380,9 @@ static const char* const d_tests_desc_said[] =
     "is 8 on the stack?", "is 9 on the stack?", "describe the stack",
     "pop", "pop two numbers", "push 12345", "clear the stack",
     "is the stack empty?", "how many numbers are on the stack?",
-    "call the stack todo", "push 2 onto todo", "what is on todo?", NULL
+    "call the stack todo", "push 2 onto todo", "what is on todo?",
+    "push 2 plus 3 times 4", "push the quantity 7 modulo 3, times 2",
+    "is 2 plus 2 on top?", "pop 2 plus 1 numbers", NULL
 };
 
 
@@ -522,6 +560,11 @@ d_tests_desc_min_stack(
 
     (void)d_test_suite_test(_suite, "a conversation, echoed");
     d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_echoed, 1);
+
+    (void)d_test_suite_test(_suite, "sums pushed as their values, refused "
+                            "where they have none it holds, asked about "
+                            "and counted");
+    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_sums, 0);
 
     (void)d_test_suite_test(_suite, "the stack named, its name a live word");
     d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_named, 0);

@@ -176,7 +176,11 @@ This page is its language half, which was called lingua until
 it where the two overlap. It reads a sentence into a meaning, a term
 such as <code>(command (clause push (obj 5)))</code>; offers that
 meaning to a module's receiver, which does it, refuses it, or says it is
-not its own; and writes the receiver's reply back as a sentence.
+not its own; and writes the receiver's reply back as a sentence. Where a
+number stands, a sum may: "push 2 plus 3 times 4" means
+<code>(command (clause push (obj (calc (+ 2 (* 3 4))))))</code>, read by
+djinterp's expression core, worked out exactly by the receiver, and said
+back as "2 plus the product of 3 and 4".
 Languages are data. A generator turns each one's files into C, and a
 rule engine makes its words' forms. The core is English, with 285
 constructions and some 800 words.</p>
@@ -201,7 +205,9 @@ the merge makes them one. Every decision on it is ruled.</p>
 <td>the engine, in C99: tokens, terms, lexicons, grammars, reading
 (step 5's parser, parsegen's GLR on the grammar's LALR(1) tables, which
 reads every grammar and says why when nothing reads; the chart reader it
-replaced is kept only as its oracle), writing, the English pack</td>
+replaced is kept only as its oracle), sums (<code>desc_calc</code>,
+step 6: parse's expression core reads them, desc works out their values
+and says them), writing, the English pack</td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/cpp/desc/</code></td>

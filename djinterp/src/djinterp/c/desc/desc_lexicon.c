@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -26,7 +26,7 @@
 static const char* const d_internal_desc_categories[D_DESC_CATEGORIES] =
 {
     "", "noun", "name", "pronoun", "verb", "aux", "adj", "adv", "det",
-    "prep", "conj", "wh", "filler", "unit", "particle", "modal"
+    "prep", "conj", "wh", "filler", "unit", "particle", "modal", "op"
 };
 
 const char*

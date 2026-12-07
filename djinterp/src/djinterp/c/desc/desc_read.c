@@ -442,9 +442,9 @@ d_internal_desc_word_term(
 /*
 d_desc_plural
   A term's number: an np is more than one with (plural), or with (num N)
-for N not 1; (and ...) is more than one; (or ...) and (either ...) are as
-their last; a name, a number, a text and (quantity ...) are one; a pronoun
-by its word.
+for N not 1, a sum's value N among them; (and ...) is more than one; (or
+...) and (either ...) are as their last; a name, a number, a text, a sum
+and (quantity ...) are one; a pronoun by its word.
 */
 unsigned
 d_desc_plural(
@@ -454,6 +454,7 @@ d_desc_plural(
 {
     const struct dj_desc_term*   num;
     const char*                  head;
+    struct dj_desc_number        count;
     int64_t                      value;
 
     if (_term == NULL)
@@ -462,7 +463,8 @@ d_desc_plural(
     }
 
     if ( (_term->kind == D_DESC_TERM_NUMBER) ||
-         (_term->kind == D_DESC_TERM_TEXT) )
+         (_term->kind == D_DESC_TERM_TEXT) ||
+         d_desc_calc_is(_session, _term) )
     {
         return 0u;
     }
@@ -484,10 +486,12 @@ d_desc_plural(
         num = d_desc_term_part(_session, _term, "num");
 
         if ( (num != NULL) && (num->count == 2u) &&
-             (num->items[1]->kind == D_DESC_TERM_NUMBER) )
+             ( (num->items[1]->kind == D_DESC_TERM_NUMBER) ||
+               d_desc_calc_is(_session, num->items[1]) ) )
         {
-            return ( (d_desc_number_integer(&num->items[1]->number,
-                                            &value) == 0) &&
+            return ( (d_desc_calc_value(_session, num->items[1], &count) ==
+                      D_DESC_CALC_EXACT) &&
+                     (d_desc_number_integer(&count, &value) == 0) &&
                      (value == 1) ) ? 0u : 1u;
         }
 
@@ -1023,22 +1027,27 @@ d_internal_desc_slot_name(
     return d_desc_symbol(_r->session, name, strlen(name));
 }
 
-static struct dj_desc_result*
-d_internal_desc_number_at(
+/*
+d_internal_desc_number_term
+  The number at a token: digits, an ordinal's among them ("3rd"), or the
+words the language reads as one ("twenty-one", "minus five"). Its term, and
+the tokens it takes in *_taken; NULL for none.
+*/
+static struct dj_desc_term*
+d_internal_desc_number_term(
     struct dj_internal_desc_reader*   _r,
-    size_t                            _at
+    size_t                            _at,
+    size_t*                           _taken
 )
 {
     const struct dj_desc_token* t = d_internal_desc_token(_r, _at);
     const struct dj_desc_language* language = _r->session->language;
     struct dj_desc_number         value;
     struct dj_desc_term*          term;
-    struct dj_desc_result*        result;
     const char*                   words[24];
     size_t                        sizes[24];
     size_t                        n = 0;
     size_t                        length;
-    int64_t                       integer;
 
     if (t == NULL)
     {
@@ -1097,29 +1106,53 @@ d_internal_desc_number_at(
     term->start  = t->start;
     term->size   = _r->chart->tokens[_at + n - 1u].start +
                    _r->chart->tokens[_at + n - 1u].size - t->start;
-    result = d_internal_desc_result(_r, _at + n, term, 0,
-                                    d_internal_desc_count_plural(term));
+    *_taken      = n;
+
+    return term;
+}
+
+/*
+d_internal_desc_number_result
+  A number read as the {number} slot reads one, from its first token to
+_end: a value until a construction finds a noun agreeing with it, the third
+person, singular for 1 and -1 and plural else; its digits grouped as they
+were written ("1,234") or where they should have been.
+*/
+static struct dj_desc_result*
+d_internal_desc_number_result(
+    struct dj_internal_desc_reader*   _r,
+    const struct dj_desc_term*        _term,
+    size_t                            _end
+)
+{
+    const struct dj_desc_language* language = _r->session->language;
+    const struct dj_desc_token*   last = &_r->chart->tokens[_end - 1u];
+    struct dj_desc_result*        result;
+    int64_t                       integer;
+
+    result = d_internal_desc_result(_r, _end, _term, 0,
+                                    d_internal_desc_count_plural(_term));
 
     if (result == NULL)
     {
         return NULL;
     }
 
-    if (d_desc_number_integer(&value, &integer) != 0)
+    if (d_desc_number_integer(&_term->number, &integer) != 0)
     {
         integer = D_INTERNAL_DESC_NONE;
     }
 
     // a value until a construction finds a noun agreeing with it
-    d_internal_desc_tally_number(&result->values, &value);
+    d_internal_desc_tally_number(&result->values, &_term->number);
     result->features = D_DESC_VAL(language, PERSON, THIRD) |
                        ( ((integer == 1) || (integer == -1))
                              ? D_DESC_VAL(language, NUMBER, SG)
                              : D_DESC_VAL(language, NUMBER, PL) );
 
-    if (value.form != D_DESC_NUMBER_WORDS)
+    if (_term->number.form != D_DESC_NUMBER_WORDS)
     {
-        if (d_internal_desc_grouped(t->text, t->length,
+        if (d_internal_desc_grouped(last->text, last->length,
                                     language->profile.group))
         {
             result->grouping = 2u;
@@ -1132,6 +1165,114 @@ d_internal_desc_number_at(
     }
 
     return result;
+}
+
+// the number at a token, read once a chart (d_desc_read_number's spot), as
+// the {number} slot reads one, an ordinal among them
+static struct dj_desc_result*
+d_internal_desc_number_at(
+    struct dj_internal_desc_reader*   _r,
+    size_t                            _at
+)
+{
+    const struct dj_desc_term*   term;
+    size_t                       n;
+
+    (void)d_desc_read_number(_r->session, _r->chart, _at, &term);
+
+    if ( (_at >= _r->chart->count) || (_r->chart->spots[_at].number == NULL) )
+    {
+        return NULL;
+    }
+
+    term = _r->chart->spots[_at].number;
+    n    = _r->chart->spots[_at].number_taken;
+
+    return d_internal_desc_number_result(_r, term, _at + n);
+}
+
+// every number a sum reads, each a value
+static void
+d_internal_desc_sum_tally(
+    struct dj_desc_tally*        _tally,
+    const struct dj_desc_term*   _tree
+)
+{
+    size_t i;
+
+    if (_tree->kind == D_DESC_TERM_NUMBER)
+    {
+        d_internal_desc_tally_number(_tally, &_tree->number);
+
+        return;
+    }
+
+    for (i = 1; (_tree->kind == D_DESC_TERM_LIST) && (i < _tree->count); ++i)
+    {
+        d_internal_desc_sum_tally(_tally, _tree->items[i]);
+    }
+
+    return;
+}
+
+/*
+d_internal_desc_sum_at
+  What a {number} slot reads at a token past a number (desc_calc.c): a sum,
+(calc TREE), read as a number is, the third person, singular where its value
+is 1 or -1 and plural else, so that a noun it counts agrees with it ("pop 2
+plus 1 numbers"); or a number with its sign word, read as any number is.
+*/
+static void
+d_internal_desc_sum_at(
+    struct dj_internal_desc_reader*    _r,
+    size_t                             _at,
+    struct dj_internal_desc_results*   _out
+)
+{
+    const struct dj_desc_language*   language = _r->session->language;
+    const struct dj_desc_term*       sum;
+    struct dj_desc_result*           result;
+    struct dj_desc_number            value;
+    int64_t                          integer = D_INTERNAL_DESC_NONE;
+    size_t                           end = _at;
+    unsigned                         plural;
+
+    sum = d_desc_calc_read(_r->session, _r->chart, _at, &end);
+
+    if (sum == NULL)
+    {
+        return;
+    }
+
+    if (sum->kind == D_DESC_TERM_NUMBER)
+    {
+        result = d_internal_desc_number_result(_r, sum, end);
+    }
+    else
+    {
+        plural = ( (d_desc_calc_value(_r->session, sum, &value) ==
+                    D_DESC_CALC_EXACT) &&
+                   (d_desc_number_integer(&value, &integer) == 0) &&
+                   ( (integer == 1) || (integer == -1) ) ) ? 0u : 1u;
+
+        result = d_internal_desc_result(_r, end, sum, 0, plural);
+
+        if (result != NULL)
+        {
+            d_internal_desc_sum_tally(&result->values, sum->items[1]);
+            result->features = D_DESC_VAL(language, PERSON, THIRD) |
+                               ( (plural == 0u)
+                                     ? D_DESC_VAL(language, NUMBER, SG)
+                                     : D_DESC_VAL(language, NUMBER, PL) );
+        }
+    }
+
+    if (result != NULL)
+    {
+        d_internal_desc_add_result(_out, result);
+    }
+
+    return;
 }
 
 // 0 for singular features, 1 for plural, 2 for neither
@@ -1456,7 +1597,14 @@ d_internal_desc_slot(
         switch (_e->take)
         {
             case D_DESC_TAKE_NUMBER:
-                out.head = d_internal_desc_number_at(_r, _at);
+                result = d_internal_desc_number_at(_r, _at);
+
+                if (result != NULL)
+                {
+                    d_internal_desc_add_result(&out, result);
+                }
+
+                d_internal_desc_sum_at(_r, _at, &out);
                 break;
 
             case D_DESC_TAKE_TEXT:
@@ -2774,6 +2922,47 @@ d_desc_read_slot(
     _chart->quiet = quiet;
 
     return results;
+}
+
+size_t
+d_desc_read_number(
+    struct dj_desc*               _session,
+    struct dj_desc_chart*         _chart,
+    size_t                        _at,
+    const struct dj_desc_term**   _out
+)
+{
+    struct dj_internal_desc_reader   r;
+    struct dj_desc_spot*             spot;
+    size_t                           n = 0;
+
+    *_out = NULL;
+
+    if (_at >= _chart->count)
+    {
+        return 0u;
+    }
+
+    // read once a chart, as a sum asks again and again
+    spot = &_chart->spots[_at];
+
+    if (!spot->number_done)
+    {
+        r.session          = _session;
+        r.chart            = _chart;
+        spot->number_done  = 1u;
+        spot->number       = d_internal_desc_number_term(&r, _at, &n);
+        spot->number_taken = (uint16_t)n;
+    }
+
+    if ( (spot->number != NULL) && !spot->number->number.ordinal )
+    {
+        *_out = spot->number;
+
+        return spot->number_taken;
+    }
+
+    return 0u;
 }
 
 size_t

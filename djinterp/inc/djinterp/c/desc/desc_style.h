@@ -5,7 +5,8 @@
 * saying a meaning is chosen (its tone, and constructions preferred by name),
 * how lists are joined (the serial comma), and how numbers are written: all in
 * digits, all in words, in words up to a size, or as a function of the caller's
-* decides, number by number; and a number that starts a sentence in words.
+* decides, number by number; a number that starts a sentence in words; and
+* how a sum is said: whether it leans on which operator binds first.
 *
 *   What a reader saw is evidence: whether a list it read had a serial comma,
 * the largest number written in words and the smallest in digits, the
@@ -35,7 +36,7 @@
 * path:      /inc/djinterp/c/desc/desc_style.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -49,7 +50,8 @@ TABLE OF CONTENTS
     4.  fn_desc_number_words
     5.  dj_desc_tally
     6.  dj_desc_evidence
-    7.  dj_desc_style
+    7.  D_DESC_SUMS_*
+    8.  dj_desc_style
 2.  OPERATIONS
     ----------
     1.  d_desc_style_init
@@ -137,6 +139,17 @@ struct dj_desc_evidence
 };
 
 // 1.7
+// D_DESC_SUMS_*
+//   constants: how a sum is said (desc_calc.h). PLAIN never leans on which
+// operator binds first: an operation inside another is said in its explicit
+// form ("2 plus the product of 3 and 4"), or a group where it has none ("the
+// quantity 2 plus 3, to the power of 2"); a power of two numbers stands where
+// a number does ("2 times 3 to the power of 2"). WRITTEN leans on it where
+// written math does: "2 plus 3 times 4", "the sum of 2 and 3 times 4".
+#define D_DESC_SUMS_PLAIN     0u
+#define D_DESC_SUMS_WRITTEN   1u
+
+// 1.8
 // dj_desc_style
 //   struct: a style.
 struct dj_desc_style
@@ -157,6 +170,7 @@ struct dj_desc_style
     uint8_t                          echo;          // d_desc_converse: each
                                                     // reply echoes the
                                                     // conversation
+    uint8_t                          sums;          // D_DESC_SUMS_*
     unsigned                         number_flags;  // the pack's; ~0u: its
                                                     // defaults
     int64_t                          words_upto;    // NUMBERS_UPTO's bound,
@@ -179,7 +193,8 @@ struct dj_desc_style
 //   function: the defaults, each a knob (cfg_desc_session.h, section 1.4): by
 // default plain, the serial comma as the language has it, counts in words up
 // to nine, values in digits, digits grouped from 10,000, capitals and marks,
-// a count starting a sentence in words, nothing preferred, no echo.
+// a count starting a sentence in words, nothing preferred, no echo, and sums
+// said without leaning on which operator binds first.
 void d_desc_style_init(struct dj_desc_style* _style);
 
 // 2.2

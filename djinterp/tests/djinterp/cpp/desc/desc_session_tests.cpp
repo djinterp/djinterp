@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -267,6 +267,35 @@ d_tests_desc_face_terms(
                    session.say(three, DStyle().counts(DNumbers::digits)),
                    "There are 3 numbers on the stack.");
         D_TEST_CHECK(_suite, session.say(DTerm()).empty());
+    }
+
+    (void)d_test_suite_test(_suite, "a sum read, its value worked out, and "
+                            "said in each style");
+    {
+        DReport          report = session.read("push 2 plus 3 times 4");
+        DTerm            sum;
+        ::dj_desc_number value  = ::dj_desc_number();
+        int64_t          whole  = 0;
+
+        D_TEST_CHECK(_suite, report.ok() && (report.count() >= 1u));
+
+        if (report.ok() && (report.count() >= 1u))
+        {
+            sum = report.reading().item(1).part("obj").item(1);
+            D_TEST_CHECK(_suite, sum.is_sum() && !sum.item(1).is_sum());
+            D_TEST_CHECK(_suite, (sum.value(value) == D_DESC_CALC_EXACT) &&
+                                 session.number(value).integer(whole) &&
+                                 (whole == 14));
+            check_text(_suite, "plain", session.say(report.reading()),
+                       "Push 2 plus the product of 3 and 4.");
+            check_text(_suite, "written",
+                       session.say(report.reading(),
+                                   DStyle().sums(DSums::written)),
+                       "Push 2 plus 3 times 4.");
+        }
+
+        D_TEST_CHECK(_suite, session.term("(calc (/ 1 3))").value(value) ==
+                             D_DESC_CALC_NOT_EXACT);
     }
 
     return;
