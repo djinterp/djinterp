@@ -166,6 +166,9 @@ TABLE OF CONTENTS
 #include "djinterp/modules/math/config/cpp/expr/cfg_expr.h"  // a run's stack
 // modules/wasm/c: a wasm32 module's knobs (its C library, reals and memory)
 #include "djinterp/modules/wasm/config/c/cfg_wasm.h"  // wasm module
+// modules/crypto/c, then modules/dynload/c, which verifies with it
+#include "djinterp/modules/crypto/config/c/cfg_crypto.h"    // crypto module
+#include "djinterp/modules/dynload/config/c/cfg_dynload.h"  // dynload module
 // net: the foundation, then the bindings, kernels and transports
 #include "djinterp/modules/net/config/c/cfg_net.h"        // foundation
 #include "djinterp/modules/net/config/c/curl/cfg_curl.h"  // libcurl
