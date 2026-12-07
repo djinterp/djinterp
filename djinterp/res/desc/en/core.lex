@@ -167,6 +167,37 @@ particle only function
 particle thank function
 particle thanks function
 
+# ---- the words of a sum (desc_calc.c): each names in its sense the operator
+# it says, and the first for an operator is the one the writer says. One that
+# stands between two numbers (2 plus 3); "minus" before a number is its sign,
+# and before anything else says it negative; "the sum of" and its kind say
+# their numbers as a list, the last after "and" (the sum of 3, 4 and 5), and
+# "the negative of" its one; "the quantity" opens a group a comma closes (the
+# quantity 2 plus 3, to the power of 2). The marks of written math read as
+# their words (2 + 3). Which operator binds first is desc's, the same in
+# every language
+op plus sense=+ function
+op minus sense=- function
+op times sense=* function
+op "multiplied by" sense=* function
+op "divided by" sense=/ function
+op modulo sense=% function
+op "to the power of" sense=^ function
+op "raised to the power of" sense=^ function
+op negative sense=neg function
+op "the sum of" sense=sum function
+op "the difference between" sense=difference function
+op "the product of" sense=product function
+op "the quotient of" sense=quotient function
+op "the negative of" sense=negation function
+op "the quantity" sense=quantity function
+op and sense=and function
+op + sense=+ function
+op - sense=- function
+op * sense=* function
+op / sense=/ function
+op ^ sense=^ function
+
 # ---- auxiliaries: be, do, have, each its own forms ("I am", "you are",
 # "they were"), which the features a slot wants choose among
 aux be s=is past=was participle=been ing=being am=am are=are were=were function

@@ -430,3 +430,44 @@ they'd pushed 5 => they had pushed 5
 I'd push 5 => I would push 5
 the stack can't be empty => the stack cannot be empty
 the file won't open => the file will not open
+
+## sums (the parser plan's step 6, L20 A): a sum stands where a number does,
+## read as (calc TREE); written back without leaning on which operator binds
+## first, "the sum of" and its kind where an operation is inside another
+push 2 plus 3
+push 2 minus 3
+push 2 times 3
+push 10 divided by 4
+push 7 modulo 3
+push 2 to the power of 10
+push 2 plus 3 times 4 => push 2 plus the product of 3 and 4
+push 2 times 3 plus 4
+push 2 plus 3 minus 4
+push 2 minus the difference between 3 and 4
+push the sum of 3, 4, and 5
+push the sum of 3, 4 and 5 => push the sum of 3, 4, and 5
+push the product of 2 plus 3 and 4
+push the product of the sum of 2 and 3 and 4 => push the product of 2 plus 3 and 4
+push the difference between 5 and 3 => push 5 minus 3
+push the quotient of 10 and 4 => push 10 divided by 4
+push the quantity 2 plus 3, to the power of 2
+push 2 times 3 to the power of 2
+push 2 to the power of 3 to the power of 2
+push 2 to the power of the sum of 1 and 2
+push the negative of the sum of 2 and 3
+push minus the sum of 2 and 3 => push the negative of the sum of 2 and 3
+push the negative of the quantity 7 modulo 3
+push minus 5 => push -5
+push 2 + 3 * 4 => push 2 plus the product of 3 and 4
+push 2.5 times 4
+push two plus three => push 2 plus 3
+push 1 divided by 3
+push 2 plus 3 and 4
+push the sum of 2 and 3 and 4 => push 2 plus 3 and 4
+push 2 plus 3 onto the stack
+the stack holds 2 plus 3
+2 plus 3 is on the stack
+is 2 plus 2 on top?
+pop 2 plus 1 numbers
+x push 2 plus
+x push the sum of 2

@@ -77,6 +77,12 @@ const struct dj_internal_min_stack_tongue d_internal_min_stack_tongues[] =
             "Push what? Say a number: push 5.",
             // numbers-only
             "A stack of numbers takes numbers only.",
+            // not-exact
+            "has no exact value, and a stack of numbers holds exact numbers only.",
+            // no-value
+            "has no value: it divides by 0.",
+            // too-big
+            "needs more digits than a number holds: 18 at most.",
             // onto-only
             "I push onto the stack, and nowhere else.",
             // from-top

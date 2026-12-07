@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -91,6 +91,7 @@ TABLE OF CONTENTS
          6.  D_CFG_DESC_STYLE_CAPITALS, D_CFG_DESC_STYLE_MARKS
          7.  D_CFG_DESC_STYLE_GROUP
          8.  D_CFG_DESC_STYLE_ECHO
+         9.  D_CFG_DESC_STYLE_SUMS
     5.  The ties' defaults
          1.  D_CFG_DESC_TIES
          2.  D_CFG_DESC_TIE_RULES
@@ -401,6 +402,16 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_ECHO 0
 #endif
 
+// 1.4.9
+// D_CFG_DESC_STYLE_SUMS
+//   configuration: how a sum is said (desc_style.h's D_DESC_SUMS_*): 0 never
+// leaning on which operator binds first ("2 plus the product of 3 and 4"),
+// 1 leaning on it where written math does ("2 plus 3 times 4"). 0 by
+// default.
+#ifndef D_CFG_DESC_STYLE_SUMS
+    #define D_CFG_DESC_STYLE_SUMS 0
+#endif
+
 
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
@@ -533,6 +544,9 @@ TABLE OF CONTENTS
 #endif
 #if (D_CFG_DESC_STYLE_ECHO != 0) && (D_CFG_DESC_ECHO == 0)
     #error "D_CFG_DESC_STYLE_ECHO needs D_CFG_DESC_ECHO"
+#endif
+#if (D_CFG_DESC_STYLE_SUMS != 0) && (D_CFG_DESC_STYLE_SUMS != 1)
+    #error "D_CFG_DESC_STYLE_SUMS must be 0 or 1"
 #endif
 
 // 2.3

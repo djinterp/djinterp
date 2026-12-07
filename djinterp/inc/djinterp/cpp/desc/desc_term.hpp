@@ -13,8 +13,9 @@
 * ----------
 *   A receiver is handed its reading as a DTerm and looks into it:
 * meaning.is("command"), meaning.item(1).part("obj"), term.integer(value),
-* term.name(). Terms are made by the session (DSessionView::symbol, integer,
-* list, term) and written with write(), which gives the s-expression.
+* term.name(), and a sum's value, term.value(number). Terms are made by the
+* session (DSessionView::symbol, integer, list, term) and written with
+* write(), which gives the s-expression.
 *
 * OPTIONS
 * -------
@@ -28,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -258,6 +259,24 @@ public:
         }
 
         return value;
+    }
+
+    // is_sum, value
+    //   functions: whether the term is a sum, (calc TREE); and a sum's
+    // value, or a number's, worked out exactly into _out (desc_calc.h's
+    // d_desc_calc_value): D_DESC_CALC_EXACT, or why there is none.
+    bool
+    is_sum() const D_NOEXCEPT
+    {
+        return (::d_desc_calc_is(m_session, m_term) != 0);
+    }
+
+    int
+    value(
+        ::dj_desc_number& _out
+    ) const D_NOEXCEPT
+    {
+        return ::d_desc_calc_value(m_session, m_term, &_out);
     }
 
     // write, source

@@ -77,7 +77,8 @@ MODULES = [
 ]
 
 CATEGORIES = ["noun", "name", "pronoun", "verb", "aux", "adj", "adv", "det",
-              "prep", "conj", "wh", "filler", "unit", "particle", "modal"]
+              "prep", "conj", "wh", "filler", "unit", "particle", "modal",
+              "op"]
 FLAGS = {"an": 0x0001, "a": 0x0002, "invariant": 0x0004,
          "plural-only": 0x0008, "mass": 0x0010, "the": 0x0020,
          "double": 0x0040, "function": 0x0080, "spelled": 0x0100,

@@ -554,6 +554,16 @@ has no subject.</li>
 <td>exact: 2.5 is 25 × 10⁻¹, never a double</td>
 </tr>
 <tr class="even">
+<td><code>(calc TREE)</code></td>
+<td>a sum, said where a number stands ("push 2 plus 3"), as it was
+said: TREE is a number or <code>(OP TREE ...)</code>, OP one of
+<code>+ - * / % ^ neg</code> (desc_calc.h). It stands wherever a
+number does, a count among them: <code>(num (calc (+ 2 1)))</code>. A
+receiver that takes a number takes its value with
+<code>d_desc_calc_value</code>, which gives a number's own and works a
+sum's out exactly, or says why it has none (IR9).</td>
+</tr>
+<tr class="even">
 <td>a text term</td>
 <td><code>"quoted text"</code></td>
 </tr>
@@ -572,6 +582,13 @@ has no subject.</li>
 <code>D_DESC_TERM_FLAG_NEW</code> set (written <code>*</code> by
 <code>d_desc_term_write</code>). A receiver MUST NOT act on a new word
 as if it were a known one (see M7).</li>
+<li><strong>IR9.</strong> Wherever a receiver takes a number, it takes a
+sum too: it calls <code>d_desc_calc_value</code> on the term, and acts
+on the value only when the call gives <code>D_DESC_CALC_EXACT</code>.
+Otherwise it refuses, saying why: a decimal that never ends
+(<code>NOT_EXACT</code>), no value (<code>UNDEFINED</code>, a division
+by 0), or more than 18 digits (<code>TOO_BIG</code>). Its reply may
+say the sum as it was said: "I pushed 2 plus 3; 5 is on top."</li>
 </ul>
 <hr />
 <h2 id="5-what-a-binding-is-its-files">5. What a binding is: its
@@ -708,7 +725,7 @@ entry    = CATEGORY SP LEMMA *(SP field)
 LEMMA    = word | DQUOTE words DQUOTE          ; &quot;no one&quot;: up to 6 words
 field    = FLAG | FEATURES | KEY &quot;=&quot; VALUE
 CATEGORY = noun | name | pronoun | verb | aux | adj | adv | det | prep
-         | conj | wh | filler | unit | particle | modal
+         | conj | wh | filler | unit | particle | modal | op
 FLAG     = an | a | invariant | plural-only | mass | the | double
          | function | spelled | aspirate
 FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.dims
@@ -750,6 +767,16 @@ words (<code>D_DESC_LEMMA_WORDS</code>), since a reading looks words up
 by at most six tokens. <code>class=</code> and <code>rank=</code> are
 numbers (<code>class</code> at most 255), and a quote is closed on its
 line. The reader refuses a line that breaks any of these.</li>
+<li><strong>L10.</strong> <code>op</code> is a word of a sum
+(desc_calc.h), its <code>sense=</code> the operator it says:
+<code>+ - * / % ^</code> between two numbers, <code>neg</code> before
+one, <code>sum</code>, <code>difference</code>, <code>product</code>,
+<code>quotient</code> and <code>negation</code> for the explicit forms
+("the sum of 3, 4 and 5"), <code>quantity</code> for a group a comma
+closes, and <code>and</code> for the explicit forms' last word. The
+first entry for a sense is the one the writer says. Which operator binds
+first is desc's, the same in every language; a language gives only the
+words. Mark every op <code>function</code>.</li>
 </ul>
 <h3 id="62-gram-one-construction-a-line">6.2 <code>.gram</code>: one
 construction a line</h3>

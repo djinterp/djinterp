@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -54,6 +54,7 @@ d_desc_style_init(
     _style->marks        = (uint8_t)D_CFG_DESC_STYLE_MARKS;
     _style->group        = (uint8_t)D_CFG_DESC_STYLE_GROUP;
     _style->echo         = (uint8_t)D_CFG_DESC_STYLE_ECHO;
+    _style->sums         = (uint8_t)D_CFG_DESC_STYLE_SUMS;
     _style->number_flags = ~0u;
 
     return;
@@ -690,6 +691,25 @@ d_internal_desc_pronoun_features(
 }
 
 /*
+d_internal_desc_one
+  Whether a count is one: a number, or a sum's value (desc_calc.h), 1 or -1.
+*/
+static int
+d_internal_desc_one(
+    const struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*              _term
+)
+{
+    struct dj_desc_number   value;
+    int64_t                 integer;
+
+    return (d_desc_calc_value(_w->session, _term, &value) ==
+            D_DESC_CALC_EXACT) &&
+           (d_desc_number_integer(&value, &integer) == 0) &&
+           ( (integer == 1) || (integer == -1) );
+}
+
+/*
 d_internal_desc_term_features
   A bound term's features, as what agrees with it reads them: a number's by
 its value; a noun phrase's its noun's, with its number; a pronoun's its
@@ -708,17 +728,17 @@ d_internal_desc_term_features(
     const struct dj_desc_term*       part;
     const char*                      head;
     dj_desc_features                 features;
-    int64_t                          value;
 
     if (_term == NULL)
     {
         return 0u;
     }
 
-    // a number as a thing is one: "8 est sur la pile"; a count's number is
-    // its value's, which a slot taking the number says (slot_features)
+    // a number or a sum as a thing is one: "8 est sur la pile"; a count's
+    // number is its value's, which a slot taking it says (slot_features)
     if ( (_term->kind == D_DESC_TERM_NUMBER) ||
-         (_term->kind == D_DESC_TERM_TEXT) )
+         (_term->kind == D_DESC_TERM_TEXT) ||
+         d_desc_calc_is(_w->session, _term) )
     {
         return D_DESC_VAL(language, PERSON, THIRD) |
                D_DESC_VAL(language, NUMBER, SG);
@@ -752,13 +772,12 @@ d_internal_desc_term_features(
         features &= ~D_DESC_DIM(language, NUMBER);
         part      = d_desc_term_part(_w->session, _term, "num");
 
-        // a count's number is its value's: (num 4) is four of them
+        // a count's number is its value's, a sum's too: (num 4) is four
         if ( (part != NULL) && (part->count >= 2u) &&
-             (part->items[1]->kind == D_DESC_TERM_NUMBER) )
+             ( (part->items[1]->kind == D_DESC_TERM_NUMBER) ||
+               d_desc_calc_is(_w->session, part->items[1]) ) )
         {
-            features |= ( (d_desc_number_integer(&part->items[1]->number,
-                                                 &value) == 0) &&
-                          ((value == 1) || (value == -1)) )
+            features |= d_internal_desc_one(_w, part->items[1])
                             ? D_DESC_VAL(language, NUMBER, SG)
                             : D_DESC_VAL(language, NUMBER, PL);
         }
@@ -819,7 +838,6 @@ d_internal_desc_slot_features(
 {
     const struct dj_desc_language*   language = _w->session->language;
     const struct dj_desc_elem*       e;
-    int64_t                          value;
 
     e = d_internal_desc_slot_elem(&_w->session->grammar, _x, _slot);
 
@@ -839,16 +857,15 @@ d_internal_desc_slot_features(
                    d_internal_desc_pronoun_features(_w, _bound[_slot]));
     }
 
-    // a count: as many as its value
+    // a count: as many as its value, a sum's among them
     if ( (e->take == D_DESC_TAKE_NUMBER) &&
-         (_bound[_slot]->kind == D_DESC_TERM_NUMBER) )
+         ( (_bound[_slot]->kind == D_DESC_TERM_NUMBER) ||
+           d_desc_calc_is(_w->session, _bound[_slot]) ) )
     {
         return d_desc_features_merge(
                    language, e->want,
                    D_DESC_VAL(language, PERSON, THIRD) |
-                   ( ( (d_desc_number_integer(&_bound[_slot]->number,
-                                              &value) == 0) &&
-                       ((value == 1) || (value == -1)) )
+                   ( d_internal_desc_one(_w, _bound[_slot])
                          ? D_DESC_VAL(language, NUMBER, SG)
                          : D_DESC_VAL(language, NUMBER, PL) ));
     }
@@ -920,7 +937,6 @@ d_internal_desc_slot_plural(
 )
 {
     const struct dj_desc_elem*   e;
-    int64_t                      value;
 
     e = d_internal_desc_slot_elem(&_w->session->grammar, _x, _slot);
 
@@ -931,8 +947,7 @@ d_internal_desc_slot_plural(
 
     if (e->take == D_DESC_TAKE_NUMBER)
     {
-        return ( (d_desc_number_integer(&_bound[_slot]->number, &value) == 0)
-                 && ((value == 1) || (value == -1)) ) ? 0u : 1u;
+        return d_internal_desc_one(_w, _bound[_slot]) ? 0u : 1u;
     }
 
     if ( (e->take == D_DESC_TAKE_NOUN) && (e->mode & D_DESC_MODE_PLURAL) )
@@ -1185,6 +1200,345 @@ d_internal_desc_counts(
     return 0;
 }
 
+// sums (desc_calc.h): where a part stands in what holds it - nothing of the
+// sum after it, "and" or a comma after it, or an operator after it, which
+// an explicit form's last operand would read on into
+#define D_INTERNAL_DESC_SUM_END    0u
+#define D_INTERNAL_DESC_SUM_ITEM   1u
+#define D_INTERNAL_DESC_SUM_LEFT   2u
+
+static int d_internal_desc_say_sum(struct dj_internal_desc_writer* _w,
+                                   const struct dj_desc_term* _t,
+                                   unsigned _at);
+
+// a part's operator, or NULL for a number (or a head no sum has)
+static const struct dj_desc_calc_op*
+d_internal_desc_sum_op(
+    const struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*              _t
+)
+{
+    if (_t->kind != D_DESC_TERM_LIST)
+    {
+        return NULL;
+    }
+
+    return d_desc_calc_head(d_desc_symbol_text(_w->session,
+                                               d_desc_term_head(_t)));
+}
+
+// how tightly a part binds: a number most, an operator by its precedence
+static int32_t
+d_internal_desc_sum_binds(
+    const struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*              _t
+)
+{
+    const struct dj_desc_calc_op* op = d_internal_desc_sum_op(_w, _t);
+
+    return (op != NULL) ? op->precedence : 1000;
+}
+
+// whether a part is a power of two numbers, which a plain sum lets stand
+// where a number does: "2 times 3 to the power of 2"
+static int
+d_internal_desc_sum_power(
+    const struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*              _t
+)
+{
+    const struct dj_desc_calc_op* op = d_internal_desc_sum_op(_w, _t);
+
+    return ( (op != NULL) && (op->head[0] == '^') && (_t->count == 3u) &&
+             (_t->items[1]->kind == D_DESC_TERM_NUMBER) &&
+             (_t->items[2]->kind == D_DESC_TERM_NUMBER) ) ? 1 : 0;
+}
+
+// the words a session says a sense with, as one word
+static int
+d_internal_desc_sum_words(
+    struct dj_internal_desc_writer*   _w,
+    const char*                       _sense
+)
+{
+    const char* words = d_desc_calc_words(_w->session, _sense);
+
+    return (words != NULL) &&
+           d_internal_desc_put(_w, words, strlen(words),
+                               D_INTERNAL_DESC_SAY_WORD, 0);
+}
+
+// a part in a group, which a comma closes: "the quantity 2 plus 3,"
+static int
+d_internal_desc_sum_group(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*        _t
+)
+{
+    return d_internal_desc_sum_words(_w, "quantity") &&
+           d_internal_desc_say_sum(_w, _t, D_INTERNAL_DESC_SUM_ITEM) &&
+           d_internal_desc_put(_w, ",", 1u, D_INTERNAL_DESC_SAY_MARK, 0);
+}
+
+static int d_internal_desc_sum_right(struct dj_internal_desc_writer* _w,
+                                     const struct dj_desc_term* _t,
+                                     unsigned _at, int32_t _floor,
+                                     int _from_right);
+
+/*
+d_internal_desc_sum_open
+  A part in its explicit form: "the sum of 3, 4 and 5", "the difference
+between 5 and 3", "the negative of the sum of 2 and 3". Its operands but
+the last stand before a comma or "and", a list's last "and" after a comma
+where the style's lists have one; the last, which the form reads on into,
+stands where the whole does, said as the right operand of something
+binding at the form's floor. Never where an operator follows.
+*/
+static int
+d_internal_desc_sum_open(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*        _t,
+    unsigned                          _at
+)
+{
+    const struct dj_desc_calc_op*   op = d_internal_desc_sum_op(_w, _t);
+    const struct dj_desc_calc_op*   form;
+    size_t                          i;
+    int                             serial;
+
+    form = (op != NULL) ? d_desc_calc_op(op->open) : NULL;
+
+    if ( (form == NULL) || (_at == D_INTERNAL_DESC_SUM_LEFT) ||
+         ( (form->arity != 0u) && (_t->count != form->arity + 1u) ) ||
+         !d_internal_desc_sum_words(_w, op->open) )
+    {
+        return 0;
+    }
+
+    serial = (_t->count > 3u) &&
+             ( (_w->style->serial == D_DESC_SERIAL_ON) ||
+               ( (_w->style->serial == D_DESC_SERIAL_PACK) &&
+                 _w->session->language->profile.serial_comma ) );
+
+    for (i = 1; i + 1u < _t->count; ++i)
+    {
+        if ( !d_internal_desc_say_sum(_w, _t->items[i],
+                                      D_INTERNAL_DESC_SUM_ITEM) ||
+             ( ( (i + 2u < _t->count) || serial ) &&
+               !d_internal_desc_put(_w, ",", 1u, D_INTERNAL_DESC_SAY_MARK,
+                                    0) ) ||
+             ( (i + 2u == _t->count) &&
+               !d_internal_desc_sum_words(_w, "and") ) )
+        {
+            return 0;
+        }
+    }
+
+    return d_internal_desc_sum_right(_w, _t->items[_t->count - 1u], _at,
+                                     form->precedence, 1);
+}
+
+/*
+d_internal_desc_sum_right
+  A part that stands after an operator binding at _floor, or last in an
+explicit form, said where it stands: as it is where a reader reading on
+would group it so - a number, a sign's part, a power of two numbers, or,
+where the style leans on which operator binds first, one that binds tighter
+(or as tight, from the right); else in its explicit form, where nothing
+follows that its last operand would read on into; else in a group.
+*/
+static int
+d_internal_desc_sum_right(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*        _t,
+    unsigned                          _at,
+    int32_t                           _floor,
+    int                               _from_right
+)
+{
+    const struct dj_desc_calc_op*   op    = d_internal_desc_sum_op(_w, _t);
+    int32_t                         binds = d_internal_desc_sum_binds(_w, _t);
+    size_t                          mark  = _w->count;
+
+    if ( (op == NULL) || (op->form == D_DESC_CALC_PREFIX) ||
+         d_internal_desc_sum_power(_w, _t) ||
+         ( (_w->style->sums == D_DESC_SUMS_WRITTEN) &&
+           ( (binds > _floor) || ( (binds == _floor) && _from_right ) ) ) )
+    {
+        if (d_internal_desc_say_sum(_w, _t, _at))
+        {
+            return 1;
+        }
+
+        _w->count = mark;
+    }
+
+    if (d_internal_desc_sum_open(_w, _t, _at))
+    {
+        return 1;
+    }
+
+    _w->count = mark;
+
+    return d_internal_desc_sum_group(_w, _t);
+}
+
+/*
+d_internal_desc_sum_infix
+  An operation of two between its operands: "2 plus 3". The left one as it
+is where the reader groups it so - binding tighter, or as tight from the
+left - else in a group, which only _group allows; the right one as
+d_internal_desc_sum_right says.
+*/
+static int
+d_internal_desc_sum_infix(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*        _t,
+    unsigned                          _at,
+    int                               _group
+)
+{
+    const struct dj_desc_calc_op*   op = d_internal_desc_sum_op(_w, _t);
+    int32_t                         binds;
+    int                             as_is;
+
+    if ( (op == NULL) || (op->form != D_DESC_CALC_INFIX) ||
+         (_t->count != 3u) )
+    {
+        return 0;
+    }
+
+    binds = d_internal_desc_sum_binds(_w, _t->items[1]);
+    as_is = (binds > op->precedence) ||
+            ( (binds == op->precedence) && !op->right &&
+              (_t->items[1]->count <= 3u) );
+
+    if ( !as_is && !_group )
+    {
+        return 0;
+    }
+
+    return ( as_is ? d_internal_desc_say_sum(_w, _t->items[1],
+                                             D_INTERNAL_DESC_SUM_LEFT)
+                   : d_internal_desc_sum_group(_w, _t->items[1]) ) &&
+           d_internal_desc_sum_words(_w, op->sense) &&
+           d_internal_desc_sum_right(_w, _t->items[2], _at, op->precedence,
+                                     op->right);
+}
+
+/*
+d_internal_desc_say_sum
+  A sum's tree, said (desc_calc.h): a number as a value is; a sign's part
+"the negative of X", or "negative" and a group before an operator, a
+number made negative; an operation between its operands where its left one
+stands as it is, else in its explicit form where nothing follows that would
+read on into it, else between its operands with the left grouped; and
+anything else in a group. What it says reads back as the same tree.
+*/
+static int
+d_internal_desc_say_sum(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_term*        _t,
+    unsigned                          _at
+)
+{
+    const struct dj_desc_calc_op*   op = d_internal_desc_sum_op(_w, _t);
+    struct dj_desc_term             negative;
+    size_t                          mark = _w->count;
+
+    if (_t->kind == D_DESC_TERM_NUMBER)
+    {
+        return d_internal_desc_say_number(_w, _t, 0);
+    }
+
+    if (op == NULL)
+    {
+        return 0;
+    }
+
+    if ( (op->form == D_DESC_CALC_PREFIX) && (_t->count == 2u) )
+    {
+        if (_t->items[1]->kind == D_DESC_TERM_NUMBER)
+        {
+            negative               = *_t->items[1];
+            negative.number.digits = -negative.number.digits;
+
+            return d_internal_desc_say_number(_w, &negative, 0);
+        }
+
+        if (d_internal_desc_sum_open(_w, _t, _at))
+        {
+            return 1;
+        }
+
+        _w->count = mark;
+
+        return d_internal_desc_sum_words(_w, op->sense) &&
+               d_internal_desc_sum_group(_w, _t->items[1]);
+    }
+
+    if (d_internal_desc_sum_infix(_w, _t, _at, 0))
+    {
+        return 1;
+    }
+
+    _w->count = mark;
+
+    if (d_internal_desc_sum_open(_w, _t, _at))
+    {
+        return 1;
+    }
+
+    _w->count = mark;
+
+    if (d_internal_desc_sum_infix(_w, _t, _at, 1))
+    {
+        return 1;
+    }
+
+    _w->count = mark;
+
+    return d_internal_desc_sum_group(_w, _t);
+}
+
+/*
+d_internal_desc_say_taken_number
+  A number where a construction takes one: a sum, said where it stands,
+nothing of it after; or a count, agreeing with its noun (duae, une, duos)
+after what its own slot wants ({number.acc}).
+*/
+static int
+d_internal_desc_say_taken_number(
+    struct dj_internal_desc_writer*      _w,
+    const struct dj_desc_construction*   _x,
+    const struct dj_desc_elem*           _e,
+    const struct dj_desc_term*           _term,
+    const struct dj_desc_term* const*    _bound
+)
+{
+    dj_desc_features   saved;
+    int                said;
+
+    if (d_desc_calc_is(_w->session, _term))
+    {
+        return d_internal_desc_say_sum(_w, _term->items[1],
+                                       D_INTERNAL_DESC_SUM_END);
+    }
+
+    saved       = _w->context;
+    _w->context = d_desc_features_merge(
+                      _w->session->language, _e->want,
+                      d_desc_features_merge(
+                          _w->session->language,
+                          d_internal_desc_count_gender(_w, _x, _e, _bound),
+                          saved));
+    said        = d_internal_desc_say_number(
+                      _w, _term, d_internal_desc_counts(_w, _x, _e));
+    _w->context = saved;
+
+    return said;
+}
+
 static int
 d_internal_desc_say_item(
     struct dj_internal_desc_writer*      _w,
@@ -1231,21 +1585,8 @@ d_internal_desc_say_item(
     switch (_e->take)
     {
         case D_DESC_TAKE_NUMBER:
-            // a count agrees with its noun (duae, une, duos), after what
-            // its own slot wants ({number.acc})
-            saved       = _w->context;
-            _w->context = d_desc_features_merge(
-                              _w->session->language, _e->want,
-                              d_desc_features_merge(
-                                  _w->session->language,
-                                  d_internal_desc_count_gender(_w, _x, _e,
-                                                               _bound),
-                                  saved));
-            said        = d_internal_desc_say_number(
-                              _w, _term, d_internal_desc_counts(_w, _x, _e));
-            _w->context = saved;
-
-            return said;
+            return d_internal_desc_say_taken_number(_w, _x, _e, _term,
+                                                    _bound);
 
         case D_DESC_TAKE_TEXT:
             if (_term->kind != D_DESC_TERM_TEXT)
@@ -1926,6 +2267,54 @@ d_internal_desc_capital(
     return;
 }
 
+/*
+d_internal_desc_say_commas
+  A comma a mark follows is left out, the mark closing what it would: a
+sum's group before "; 5 is on top" or before the sentence's own mark, which
+a sentence or a question has where the style gives marks ("... the quantity
+7 modulo 3."); desc_calc.c reads a group closed where its sum ends.
+*/
+static void
+d_internal_desc_say_commas(
+    const struct dj_internal_desc_writer*   _w,
+    struct dj_internal_desc_page*           _page,
+    const struct dj_desc_style*             _style,
+    uint32_t                                _category
+)
+{
+    const struct dj_desc_grammar*   grammar = &_w->session->grammar;
+    size_t                          i;
+    size_t                          next    = _w->count;   // the next kept
+    int                             marked;
+
+    marked = _style->marks && ( (_category == grammar->sentence) ||
+                                (_category == grammar->question) );
+
+    for (i = _w->count; i-- > 0u; )
+    {
+        if (_page->size[i] == 0u)
+        {
+            continue;
+        }
+
+        if ( (_w->said[i].kind == D_INTERNAL_DESC_SAY_MARK) &&
+             (_page->size[i] == 1u) && (_page->text[i][0] == ',') &&
+             ( ( (next == _w->count) && marked ) ||
+               ( (next < _w->count) &&
+                 (_w->said[next].kind == D_INTERNAL_DESC_SAY_MARK) &&
+                 (strchr(";:.?!", _page->text[next][0]) != NULL) ) ) )
+        {
+            _page->size[i] = 0u;
+
+            continue;
+        }
+
+        next = i;
+    }
+
+    return;
+}
+
 size_t
 d_desc_say_in(
     struct dj_desc*               _session,
@@ -1985,6 +2374,8 @@ d_desc_say_in(
     {
         _out[0] = '\0';
     }
+
+    d_internal_desc_say_commas(w, &page, _style, _category);
 
     for (i = 0; i < w->count; ++i)
     {

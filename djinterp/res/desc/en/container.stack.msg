@@ -1,8 +1,13 @@
 # what min_stack says in English besides what desc writes from terms: why it
 # will not do a thing. Every language the stack speaks gives these names.
+# not-exact, no-value and too-big follow the sum they are about, as desc
+# writes it: "1 divided by 3 has no exact value, ..."
 
 push-what    = Push what? Say a number: push 5.
 numbers-only = A stack of numbers takes numbers only.
+not-exact    = has no exact value, and a stack of numbers holds exact numbers only.
+no-value     = has no value: it divides by 0.
+too-big      = needs more digits than a number holds: 18 at most.
 onto-only    = I push onto the stack, and nowhere else.
 from-top     = A stack pops from its top; say how many: pop 2 numbers.
 pop-numbers  = I pop numbers from the stack.

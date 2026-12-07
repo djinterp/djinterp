@@ -3,15 +3,15 @@
 *
 *   desc's tests: the engine (tokens, exact numbers, lexicons, English, the
 * grammar, reading and writing), its frontend to parsegen, step 5's parser,
-* and its first receiver, a min_stack spoken to in words. Every reply the
-* stack writes is read back to the term it was written from: what desc can
-* say, it can read.
+* sums in sentences, and its first receiver, a min_stack spoken to in words.
+* Every reply the stack writes is read back to the term it was written from:
+* what desc can say, it can read.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -59,6 +59,17 @@ the parser; where nothing reads, the parser's own message (DS8 A, DS9 C);
 and a slip said back as it would be written (L22 A).
 */
 void d_tests_desc_glr(
+    struct dj_test_suite* _suite
+);
+
+/*
+d_tests_desc_calc
+  section: sums in sentences (desc_calc.h, the parser plan's step 6): a sum
+read where a number stands, by the parser and the chart reader alike; its
+value worked out exactly; said without leaning on which operator binds
+first, or in the written style; and read back as itself.
+*/
+void d_tests_desc_calc(
     struct dj_test_suite* _suite
 );
 

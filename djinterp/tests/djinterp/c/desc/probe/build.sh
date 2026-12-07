@@ -36,6 +36,7 @@ $CC $FLAGS "$HERE/desc_conflicts.c" $LRUNITS -o desc_conflicts
 $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests.c" "$T/c/desc/desc_session_tests_data.c" \
     "$T/c/desc/desc_session_tests_lr.c" "$T/c/desc/desc_session_tests_glr.c" \
+    "$T/c/desc/desc_session_tests_calc.c" \
     "$T/c/desc/desc_session_tests_min_stack.c" \
     $LRUNITS "$R/src/djinterp/c/text/number_to_string_en.c" "$O"/dt_*.o \
     -o desc_session_tests

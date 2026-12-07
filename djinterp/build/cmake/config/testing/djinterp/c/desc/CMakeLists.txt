@@ -25,7 +25,9 @@
 #       number_to_string_en (the writer desc's English numbers are checked
 #       against), beside DTest's C face; and step 5's parser (desc_glr.c)
 #       and desc's frontend to parsegen (desc_lr.c), with the units of parse
-#       and parsegen they use, which the session reads with (DS8 A).
+#       and parsegen they use, which the session reads with (DS8 A); and
+#       sums in sentences (desc_calc.c, step 6), with parse's expression
+#       core.
 #       tests/djinterp/c/desc/probe/units.sh lists the same units for the
 #       builds outside CMake.
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
@@ -36,7 +38,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.06
+#                                                            revised: 2026.12.07
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -75,19 +77,24 @@ set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
 
-# step 5's parser, desc's frontend to parsegen, and the units of parse and
-# parsegen they use: grammars, lowering, LR tables and counterexamples, the
-# generalized parser, its forest and k-best, and the pool, sink and sets
-# they stand on (in every list units.sh gives)
+# step 5's parser, desc's frontend to parsegen, the sums of step 6, and the
+# units of parse and parsegen they use: grammars, lowering, LR tables and
+# counterexamples, the generalized parser, its forest and k-best, parse's
+# expression core (its parser, signatures and terms), and the pool, sink and
+# sets they stand on (in every list units.sh gives)
 set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
 set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
 set(_lr
     "${_desc}/desc_glr.c"
     "${_desc}/desc_lr.c"
+    "${_desc}/desc_calc.c"
     "${_parse}/charset.c"
     "${_parse}/diagnostic.c"
     "${_parse}/pool.c"
     "${_parse}/storage.c"
+    "${_parse}/expr/parse.c"
+    "${_parse}/expr/signature.c"
+    "${_parse}/expr/term.c"
     "${_parsegen}/compose.c"
     "${_parsegen}/grammar.c"
     "${_parsegen}/identity.c"
@@ -135,6 +142,7 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests_data.c"
         "${_tests_dir}/desc_session_tests_lr.c"
         "${_tests_dir}/desc_session_tests_glr.c"
+        "${_tests_dir}/desc_session_tests_calc.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
         ${_session}
         ${_lr}

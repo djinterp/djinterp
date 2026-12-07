@@ -14,7 +14,8 @@
 # sections, and the C units the face forwards to - desc's, the three
 # packs', the stack's, and the djinterp units desc uses (text_intern, the
 # arena and the memory it draws on, the UTF-8 decoder and encoder, and the
-# units of parse and parsegen step 5's parser reads with) - with
+# units of parse and parsegen step 5's parser reads with, parse's
+# expression core among them, which sums are read with) - with
 # DTest's C face, which the sections use so that they build at every C++
 # level from C++98. The C suite's target is
 # c_desc_session_tests; this one keeps the plain name.
@@ -22,7 +23,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.06
+#                                                            revised: 2026.12.07
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
@@ -30,7 +31,8 @@ set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_desc      "${DJINTERP_SRC_ROOT}/djinterp/c/desc")
 set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
 
-# the units of parse and parsegen step 5's parser and desc's frontend use
+# the units of parse and parsegen step 5's parser, desc's frontend and its
+# sums (step 6) use
 set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
 set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
 set(_glr
@@ -38,6 +40,9 @@ set(_glr
     "${_parse}/diagnostic.c"
     "${_parse}/pool.c"
     "${_parse}/storage.c"
+    "${_parse}/expr/parse.c"
+    "${_parse}/expr/signature.c"
+    "${_parse}/expr/term.c"
     "${_parsegen}/compose.c"
     "${_parsegen}/grammar.c"
     "${_parsegen}/identity.c"
@@ -70,6 +75,7 @@ djinterp_add_test_executable(desc_session_tests
         "${_desc}/desc_ties.c"
         "${_desc}/desc_glr.c"
         "${_desc}/desc_lr.c"
+        "${_desc}/desc_calc.c"
         "${_desc}/desc_rules.c"
         "${_desc}/desc_en.c"
         "${_desc}/desc_en_data.c"
