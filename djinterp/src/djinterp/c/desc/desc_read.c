@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -2879,12 +2879,14 @@ d_internal_desc_agreements(
 /*
 d_internal_desc_every_form
   What a {=lemma@N} element was expected to be where step 5's parser
-stopped, whose failure report does not say what the element agrees with:
-every form agreement could ask for - the form chosen for each person,
-number and gender the language's forms say: "am", "is" and "are" for
-{=be.pres@1}, "has" and "have" for {=have@1} - each a word (DS9 C, until
-parsegen shows the parse's stacks). A lemma no lexicon has, or a function
-word's, is what d_internal_desc_lemma_wanted says.
+stopped, where the parse's stacks cannot say what the element agrees with
+(an agreeing word in a run or a list, a walk back past its bounds): every
+form agreement could ask for - the form chosen for each person, number and
+gender the language's forms say: "am", "is" and "are" for {=be.pres@1},
+"has" and "have" for {=have@1} - each a word (DS9 C). Elsewhere
+d_desc_read_expect_after names the one form from the stacks (DS9 A). A
+lemma no lexicon has, or a function word's, is what
+d_internal_desc_lemma_wanted says.
 */
 static void
 d_internal_desc_every_form(
@@ -2975,7 +2977,9 @@ d_desc_read_expect(
                                    0);
             break;
 
-        // a word that agrees: every form agreement could ask for (DS9)
+        // a word that agrees: every form agreement could ask for, where
+        // the parser's stacks cannot say which (d_desc_read_expect_after
+        // says it from them, DS9 A)
         case D_DESC_ELEM_LEMMA:
             if (_e->agree != 0u)
             {
@@ -3230,6 +3234,107 @@ d_desc_read_construction(
     }
 
     return d_internal_desc_made(&r, _x, &s, _at, term, features, plural, 0u);
+}
+
+int
+d_desc_read_expect_after(
+    struct dj_desc*                      _session,
+    struct dj_desc_chart*                _chart,
+    const struct dj_desc_construction*   _x,
+    size_t                               _start,
+    const struct dj_desc_piece* const*   _kids,
+    size_t                               _count,
+    const struct dj_desc_into*           _into,
+    size_t                               _depth,
+    size_t                               _at
+)
+{
+    const struct dj_desc_grammar*        g = &_session->grammar;
+    struct dj_internal_desc_reader       r;
+    struct dj_internal_desc_state        s;
+    const struct dj_desc_elem*           e = NULL;
+    const struct dj_desc_piece* const*   kids  = _kids;
+    size_t                               count = _count;
+    size_t                               lo    = _x->lo;
+    size_t                               hi    = _x->hi;
+    size_t                               level;
+    size_t                               i;
+    size_t                               k;
+    uint32_t                             wanted;
+    int                                  word;
+    int                                  quiet = _chart->quiet;
+    int                                  replayed;
+
+    r.session = _session;
+    r.chart   = _chart;
+    memset(&s, 0, sizeof(s));
+    s.pos = (uint16_t)_start;
+    d_internal_desc_tally_open(&s.values);
+    d_internal_desc_tally_open(&s.counts);
+
+    for (level = 0; ; ++level)
+    {
+        // the element after the pieces read, which they read up to
+        for (i = lo, k = 0; (k < count) && (i < hi); ++k)
+        {
+            i = d_desc_piece_end(g, i);
+        }
+
+        if ( (k < count) || (i >= hi) )
+        {
+            return -1;
+        }
+
+        // what the pieces read is no expectation of its own
+        _chart->quiet = 1;
+        replayed      = d_internal_desc_replay(&r, lo, i, kids, count, &s);
+        _chart->quiet = quiet;
+        e             = &g->elems[i];
+
+        if ( (replayed != 0) || (level == _depth) )
+        {
+            break;
+        }
+
+        // into the optional, said, or the choice's alternative, as the
+        // replay reads one whole
+        if (e->type == D_DESC_ELEM_OPT)
+        {
+            s.choices |= (uint32_t)1u << e->bit;
+            lo         = e->lo;
+            hi         = e->hi;
+        }
+        else if (e->type == D_DESC_ELEM_ALT)
+        {
+            s.choices |= (uint32_t)_into[level].said << e->bit;
+            d_internal_desc_alternative(g, e, _into[level].said, &lo, &hi);
+        }
+        else
+        {
+            return -1;
+        }
+
+        kids  = _into[level].kids;
+        count = _into[level].count;
+    }
+
+    if (replayed != 0)
+    {
+        return -1;
+    }
+
+    if (e->type != D_DESC_ELEM_LEMMA)
+    {
+        d_desc_read_expect(_session, _chart, e, _at);
+
+        return 0;
+    }
+
+    // the form what was read asks for, as the chart reader names it
+    wanted = (uint32_t)d_internal_desc_lemma_wanted(&r, &s, e, &word);
+    d_internal_desc_expect(&r, _at, wanted, word);
+
+    return 0;
 }
 
 struct dj_desc_result*

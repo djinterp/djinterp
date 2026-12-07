@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -558,13 +558,38 @@ size_t d_desc_read_lemma(struct dj_desc*              _session,
 // what the reader says it expected of a terminal's element at a token,
 // recorded in the chart as a failed match records it (the message of a
 // sentence step 5's parser cannot read). A word that agrees with what was
-// read before it is every form agreement could ask for, since the parse's
-// failure report does not say what that was (DS9: until parsegen shows the
-// parse's stacks)
+// read before it is every form agreement could ask for: this is for where the
+// parse's stacks cannot say what was read (DS9 C)
 void d_desc_read_expect(struct dj_desc*              _session,
                         struct dj_desc_chart*        _chart,
                         const struct dj_desc_elem*   _e,
                         size_t                       _at);
+
+// a piece a path back through the parse's stacks went into, an optional
+// said or a choice's alternative (said), and its first pieces read (kids)
+struct dj_desc_into
+{
+    const struct dj_desc_piece* const*   kids;
+    size_t                               count;
+    unsigned                             said;
+};
+
+// what the reader says it expected after a construction's first _count
+// pieces, read from _kids from token _start, as a path back through the
+// parse's stacks gives them - and, where the path went into the optional or
+// the choice there, after the first pieces of each of _into's _depth, the
+// outermost first: the element there, at _at, and for a word that agrees the
+// form what was read asks for, as the chart reader names it (DS9 A). -1 when
+// there is no such element or the reader would not read the pieces so
+int d_desc_read_expect_after(struct dj_desc*                      _session,
+                             struct dj_desc_chart*                _chart,
+                             const struct dj_desc_construction*   _x,
+                             size_t                               _start,
+                             const struct dj_desc_piece* const*   _kids,
+                             size_t                               _count,
+                             const struct dj_desc_into*           _into,
+                             size_t                               _depth,
+                             size_t                               _at);
 
 // a construction that read no words (an empty piece), read where it is used,
 // at _at: its result, with no cost of its own, which the parser counted
