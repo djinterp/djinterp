@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_CURL_CURL_TESTS_HPP
@@ -16,6 +16,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/curl/curl.hpp"  // the layer under test
 
 
@@ -30,7 +31,7 @@ bool tests_curl_throwing_sink();
 bool tests_curl_errors();
 bool tests_curl_errors_to_net();
 bool tests_curl_versions();
-bool tests_curl_run_all();
+const struct dj_test_module_spec* tests_curl_spec();
 
 NS_END  // testing
 NS_END  // djinterp

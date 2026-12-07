@@ -13,18 +13,28 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf, std::sprintf
+#include <cstdio>   // std::sprintf
 #include <cstdlib>  // std::strtoul
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 NS_DJINTERP
@@ -35,50 +45,6 @@ namespace claude = ::djinterp::net::vendor::claude;
 namespace batch  = ::djinterp::net::vendor::claude::batch;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // decimal
     //   function: an unsigned number as text.
@@ -446,31 +412,31 @@ bool tests_claude_request()
 
     const net::request built = client.build_request(request);
 
-    result = internal::check( (built.method == net::http_method::post)  &&
-                              (built.url ==
-                               "http://example.invalid/v1/messages")    &&
-                              (built.header("x-api-key") == "test-key") &&
-                              (built.header("anthropic-version") ==
-                               claude::default_version)                 &&
-                              (built.header("content-type") ==
-                               "application/json"),
-                             "a POST to /v1/messages with its headers") &&
+    result = D_TESTS_NET_CHECK( (built.method == net::http_method::post)  &&
+                                (built.url ==
+                                 "http://example.invalid/v1/messages")    &&
+                                (built.header("x-api-key") == "test-key") &&
+                                (built.header("anthropic-version") ==
+                                 claude::default_version)                 &&
+                                (built.header("content-type") ==
+                                 "application/json"),
+                               "a POST to /v1/messages with its headers") &&
              result;
-    result = internal::check( (built.body.find("\"model\":\"claude-test\"") !=
-                               std::string::npos) &&
-                              (built.body.find("\"max_tokens\":64") !=
-                               std::string::npos) &&
-                              (built.body.find("\"temperature\":0.500000") !=
-                               std::string::npos) &&
-                              (built.body.find("\"top_k\":40") !=
-                               std::string::npos) &&
-                              (built.body.find("Hi \\\"there\\\"") !=
-                               std::string::npos) &&
-                              (built.body.find("\"role\":\"assistant\"") !=
-                               std::string::npos) &&
-                              (built.body.find("top_p") ==
-                               std::string::npos),
-                             "the body carries what was set") && result;
+    result = D_TESTS_NET_CHECK( (built.body.find("\"model\":\"claude-test\"") !=
+                                 std::string::npos) &&
+                                (built.body.find("\"max_tokens\":64") !=
+                                 std::string::npos) &&
+                                (built.body.find("\"temperature\":0.500000") !=
+                                 std::string::npos) &&
+                                (built.body.find("\"top_k\":40") !=
+                                 std::string::npos) &&
+                                (built.body.find("Hi \\\"there\\\"") !=
+                                 std::string::npos) &&
+                                (built.body.find("\"role\":\"assistant\"") !=
+                                 std::string::npos) &&
+                                (built.body.find("top_p") ==
+                                 std::string::npos),
+                               "the body carries what was set") && result;
 
     return result;
 }
@@ -503,26 +469,26 @@ bool tests_claude_send()
     const claude::message_response error = client.send(bad);
 
     internal::finish(api);
-    result = internal::check( (started)                        &&
-                              (hello.ok())                     &&
-                              (hello.status() == 200)          &&
-                              (hello.text() == "Hello world")  &&
-                              (hello.id() == "msg_1")          &&
-                              (hello.model() == "claude-test") &&
-                              (hello.stop_reason() == "end_turn"),
-                             "a message comes back whole") && result;
-    result = internal::check( (sent.find("x-api-key: test-key") !=
-                               std::string::npos) &&
-                              (sent.find("Say hello") != std::string::npos),
-                             "the stand-in got the key and the prompt") &&
+    result = D_TESTS_NET_CHECK( (started)                        &&
+                                (hello.ok())                     &&
+                                (hello.status() == 200)          &&
+                                (hello.text() == "Hello world")  &&
+                                (hello.id() == "msg_1")          &&
+                                (hello.model() == "claude-test") &&
+                                (hello.stop_reason() == "end_turn"),
+                               "a message comes back whole") && result;
+    result = D_TESTS_NET_CHECK( (sent.find("x-api-key: test-key") !=
+                                 std::string::npos) &&
+                                (sent.find("Say hello") != std::string::npos),
+                               "the stand-in got the key and the prompt") &&
              result;
-    result = internal::check( (!error.ok())             &&
-                              (error.is_error())        &&
-                              (error.status() == 400)   &&
-                              (error.error_type() ==
-                               "invalid_request_error") &&
-                              (error.error_message() == "no such model"),
-                             "a refusal carries the API's error") && result;
+    result = D_TESTS_NET_CHECK( (!error.ok())             &&
+                                (error.is_error())        &&
+                                (error.status() == 400)   &&
+                                (error.error_type() ==
+                                 "invalid_request_error") &&
+                                (error.error_message() == "no such model"),
+                               "a refusal carries the API's error") && result;
 
     return result;
 }
@@ -557,14 +523,14 @@ bool tests_claude_stream()
                       meta);
 
     internal::finish(api);
-    result = internal::check( (started)                                &&
-                              (streamed == net::transport_error::none) &&
-                              (names.size() == 4u)                     &&
-                              (names[0] == "message_start")            &&
-                              (names[3] == "message_stop")             &&
-                              (text == "Hello"),
-                             "every event, in order, and the deltas' "
-                             "text") && result;
+    result = D_TESTS_NET_CHECK( (started)                                &&
+                                (streamed == net::transport_error::none) &&
+                                (names.size() == 4u)                     &&
+                                (names[0] == "message_start")            &&
+                                (names[3] == "message_stop")             &&
+                                (text == "Hello"),
+                               "every event, in order, and the deltas' "
+                               "text") && result;
 
     return result;
 }
@@ -606,64 +572,54 @@ bool tests_claude_batches()
                                                            5000));
 
     internal::finish(api);
-    result = internal::check( (started)                                   &&
-                              (done.final_status.is_ended())              &&
-                              (done.final_status.counts().succeeded == 1) &&
-                              (done.final_status.counts().errored == 1)   &&
-                              (api.retrieved == 2u),
-                             "the batch is polled until it ends") && result;
-    result = internal::check( (done.results.size() == 2u)               &&
-                              (done.results[0].custom_id == "first")    &&
-                              (done.results[0].ok())                    &&
-                              (done.results[0].text() == "done")        &&
-                              (done.results[0].message_id() == "msg_9") &&
-                              (done.results[1].custom_id == "second")   &&
-                              (!done.results[1].ok()),
-                             "its results come back, one each") && result;
+    result = D_TESTS_NET_CHECK( (started)                                   &&
+                                (done.final_status.is_ended())              &&
+                                (done.final_status.counts().succeeded == 1) &&
+                                (done.final_status.counts().errored == 1)   &&
+                                (api.retrieved == 2u),
+                               "the batch is polled until it ends") && result;
+    result = D_TESTS_NET_CHECK( (done.results.size() == 2u)               &&
+                                (done.results[0].custom_id == "first")    &&
+                                (done.results[0].ok())                    &&
+                                (done.results[0].text() == "done")        &&
+                                (done.results[0].message_id() == "msg_9") &&
+                                (done.results[1].custom_id == "second")   &&
+                                (!done.results[1].ok()),
+                               "its results come back, one each") && result;
 
     return result;
 }
 
 /*
-tests_claude_run_all
-  Runs every test, reporting each, and the tally.
+tests_claude_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_claude_run_all()
+const struct dj_test_module_spec* tests_claude_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
+        D_TEST_CASE(tests_claude_request, "request"),
+        D_TEST_CASE(tests_claude_send, "send"),
+        D_TEST_CASE(tests_claude_stream, "stream"),
+        D_TEST_CASE(tests_claude_batches, "batches")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "claude",
+          "requests, sends, streams and batches, against a local server",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_claude",
+        "net/api/claude.hpp: the Claude API client",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
     };
 
-    static const entry CASES[] =
-    {
-        { "request", tests_claude_request },
-        { "send",    tests_claude_send },
-        { "stream",  tests_claude_stream },
-        { "batches", tests_claude_batches }
-    };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
-    {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
-
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

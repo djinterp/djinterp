@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_API_CLAUDE_TESTS_HPP
@@ -16,6 +16,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"          // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/api/claude_api.hpp"  // under test
 
 
@@ -28,7 +29,7 @@ bool tests_claude_request();
 bool tests_claude_send();
 bool tests_claude_stream();
 bool tests_claude_batches();
-bool tests_claude_run_all();
+const struct dj_test_module_spec* tests_claude_spec();
 
 NS_END  // testing
 NS_END  // djinterp

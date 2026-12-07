@@ -15,12 +15,12 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
+#include <cstdio>   // std::fputs, std::sprintf
 #include <cstdlib>  // std::strtoul
 #include <string>   // std::string
 // djinterp
@@ -36,6 +36,16 @@
 #endif  // D_INTERNAL_NET_HAS_INT64
 
 
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
+
+
 NS_DJINTERP
 NS_TESTING
 
@@ -43,50 +53,6 @@ namespace net  = ::djinterp::net;
 namespace http = ::djinterp::net::http;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // site
     //   struct: the handler: /hello says hello, /echo sends the body back
@@ -514,46 +480,46 @@ bool tests_server_requests()
                             (internal::closed_after(*old));
 
     internal::finish(live);
-    result = internal::check( (hello.complete)                           &&
-                              (hello.status == "HTTP/1.1 200 OK")        &&
-                              (hello.body == "hello")                    &&
-                              (internal::field(hello,
-                                               "Content-Length") == "5") &&
-                              (internal::field(hello,
-                                               "Connection") ==
-                               "keep-alive")                             &&
-                              (!internal::field(hello,
-                                                "Server").empty()),
-                              "a GET is answered, the connection kept") &&
+    result = D_TESTS_NET_CHECK( (hello.complete)                           &&
+                                (hello.status == "HTTP/1.1 200 OK")        &&
+                                (hello.body == "hello")                    &&
+                                (internal::field(hello,
+                                                 "Content-Length") == "5") &&
+                                (internal::field(hello,
+                                                 "Connection") ==
+                                 "keep-alive")                             &&
+                                (!internal::field(hello,
+                                                  "Server").empty()),
+                                "a GET is answered, the connection kept") &&
              result;
-    result = internal::check( (sized.complete)                        &&
-                              (sized.body == "abc")                   &&
-                              (internal::field(sized,
-                                               "X-Method") == "POST") &&
-                              (chunked.complete)                      &&
-                              (chunked.body == "abcde"),
-                              "bodies by length and chunked echo back") &&
+    result = D_TESTS_NET_CHECK( (sized.complete)                        &&
+                                (sized.body == "abc")                   &&
+                                (internal::field(sized,
+                                                 "X-Method") == "POST") &&
+                                (chunked.complete)                      &&
+                                (chunked.body == "abcde"),
+                                "bodies by length and chunked echo back") &&
              result;
-    result = internal::check( (head.complete)                            &&
-                              (head.status == "HTTP/1.1 200 OK")         &&
-                              (internal::field(head,
-                                               "Content-Length") == "5") &&
-                              (missing.complete)                         &&
-                              (missing.status.find("404") !=
-                               std::string::npos),
-                              "HEAD has no body; a missing path is 404") &&
+    result = D_TESTS_NET_CHECK( (head.complete)                            &&
+                                (head.status == "HTTP/1.1 200 OK")         &&
+                                (internal::field(head,
+                                                 "Content-Length") == "5") &&
+                                (missing.complete)                         &&
+                                (missing.status.find("404") !=
+                                 std::string::npos),
+                                "HEAD has no body; a missing path is 404") &&
              result;
-    result = internal::check( (last.complete)                            &&
-                              (internal::field(last,
-                                               "Connection") == "close") &&
-                              (ended)                                    &&
-                              (once.complete)                            &&
-                              (once.body == "hello")                     &&
-                              (done),
-                              "close, and HTTP/1.0, end the connection") &&
+    result = D_TESTS_NET_CHECK( (last.complete)                            &&
+                                (internal::field(last,
+                                                 "Connection") == "close") &&
+                                (ended)                                    &&
+                                (once.complete)                            &&
+                                (once.body == "hello")                     &&
+                                (done),
+                                "close, and HTTP/1.0, end the connection") &&
              result;
-    result = internal::check(live.outcome == net::io_error::none,
-                             "stop() ends run() cleanly") && result;
+    result = D_TESTS_NET_CHECK(live.outcome == net::io_error::none,
+                               "stop() ends run() cleanly") && result;
 
     return result;
 }
@@ -638,22 +604,22 @@ bool tests_server_refusals()
                       : internal::reply();
 
     internal::finish(live);
-    result = internal::check( (bad.complete)                                &&
-                              (bad.status.find("400") != std::string::npos) &&
-                              (bad_closed),
-                              "a malformed request is a 400, then closed") &&
+    result = D_TESTS_NET_CHECK( (bad.complete)                                &&
+                                (bad.status.find("400") != std::string::npos) &&
+                                (bad_closed),
+                                "a malformed request is a 400, then closed") &&
              result;
-    result = internal::check( (long_head.complete) &&
-                              (long_head.status.find("413") !=
-                               std::string::npos)  &&
-                              (long_body.complete) &&
-                              (long_body.status.find("413") !=
-                               std::string::npos),
-                              "past a cap is a 413") && result;
-    result = internal::check( (bad_chunks.complete) &&
-                              (bad_chunks.status.find("400") !=
-                               std::string::npos),
-                              "a bad chunk size is a 400") && result;
+    result = D_TESTS_NET_CHECK( (long_head.complete) &&
+                                (long_head.status.find("413") !=
+                                 std::string::npos)  &&
+                                (long_body.complete) &&
+                                (long_body.status.find("413") !=
+                                 std::string::npos),
+                                "past a cap is a 413") && result;
+    result = D_TESTS_NET_CHECK( (bad_chunks.complete) &&
+                                (bad_chunks.status.find("400") !=
+                                 std::string::npos),
+                                "a bad chunk size is a 400") && result;
 
     return result;
 }
@@ -695,13 +661,13 @@ bool tests_server_concurrency()
     const bool ended = (parked) &&
                        (internal::closed_after(*idle));
 
-    result = internal::check( (parked)          &&
-                              (served.complete) &&
-                              (served.body == "hello"),
-                              "an idle connection holds up nobody") && result;
-    result = internal::check( (live.outcome == net::io_error::none) &&
-                              (ended),
-                              "stop() ends an idle connection, and run()") &&
+    result = D_TESTS_NET_CHECK( (parked)          &&
+                                (served.complete) &&
+                                (served.body == "hello"),
+                                "an idle connection holds up nobody") && result;
+    result = D_TESTS_NET_CHECK( (live.outcome == net::io_error::none) &&
+                                (ended),
+                                "stop() ends an idle connection, and run()") &&
              result;
 
     return result;
@@ -713,17 +679,15 @@ tests_server_https
   Tests the following:
   - server<tls_acceptor<>> with a certificate on its context serves a GET
     to a TLS client, the handshake running on the connection's thread
-  Without the OpenSSL-family engine there is nothing to serve, and it
-passes having said so.
+  Without the OpenSSL-family engine there is nothing to serve, and the
+test is skipped.
 */
 bool tests_server_https()
 {
     // a build without the engine has no https to serve
     if (!net::tls_context(net::tls_context::role::server).is_valid())
     {
-        std::printf("    https skipped: no OpenSSL-family engine\n");
-
-        return true;
+        D_TEST_SKIP("https: no OpenSSL-family engine");
     }
 
     internal::secure live;
@@ -782,58 +746,48 @@ bool tests_server_https()
 
     (void)std::remove(cert.c_str());
     (void)std::remove(key.c_str());
-    result = internal::check( (got.complete)                    &&
-                              (got.status == "HTTP/1.1 200 OK") &&
-                              (got.body == "hello")             &&
-                              (live.outcome == net::io_error::none),
-                              "https: a GET over TLS is served") && result;
+    result = D_TESTS_NET_CHECK( (got.complete)                    &&
+                                (got.status == "HTTP/1.1 200 OK") &&
+                                (got.body == "hello")             &&
+                                (live.outcome == net::io_error::none),
+                                "https: a GET over TLS is served") && result;
 
     return result;
 }
 #endif  // D_INTERNAL_NET_HAS_INT64
 
 /*
-tests_server_run_all
-  Runs every test, reporting each, and the tally.
+tests_server_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_server_run_all()
+const struct dj_test_module_spec* tests_server_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
-    };
-
-    static const entry CASES[] =
-    {
-        { "requests",    tests_server_requests },
-        { "refusals",    tests_server_refusals },
-        { "concurrency", tests_server_concurrency },
+        D_TEST_CASE(tests_server_requests, "requests"),
+        D_TEST_CASE(tests_server_refusals, "refusals"),
+        D_TEST_CASE(tests_server_concurrency, "concurrency"),
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-        { "https",       tests_server_https },
+        D_TEST_CASE(tests_server_https, "https"),
 #endif  // D_INTERNAL_NET_HAS_INT64
     };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    static const struct dj_test_block_spec BLOCKS[] =
     {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
+        { "server",
+          "the HTTP server: requests, refusals, concurrency, HTTPS",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_server",
+        "net/server.hpp: the HTTP server",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
+    };
 
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

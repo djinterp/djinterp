@@ -7,24 +7,32 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./client_tests.hpp"  // the suite
-// std
-#include <cstdio>    // std::printf
 // posix
 #include <unistd.h>  // alarm
 
 
 /*
 main
-  Arms the watchdog and announces the suite, which reports each test and
-the tally itself.
+  Arms the watchdog and runs the suite through DTest, which reports each
+test and the tally.
 */
-int main()
+int main(
+    int   _argc,
+    char* _argv[]
+)
 {
-    (void)::alarm(60u);
-    std::printf("djinterp [net] client.hpp tests\n");
+    const struct dj_test_module_spec* modules[1] = { NULL };
 
-    return (::djinterp::testing::tests_client_run_all()) ? 0 : 1;
+    (void)::alarm(60u);
+
+    modules[0] = ::djinterp::testing::tests_client_spec();
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] client.hpp tests",
+                              modules,
+                              1u);
 }

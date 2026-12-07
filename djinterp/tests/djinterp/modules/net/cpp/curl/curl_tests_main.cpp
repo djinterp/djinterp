@@ -7,36 +7,73 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./curl_tests.hpp"  // the suite
 // std
 #include <csignal>   // std::signal, SIGPIPE
-#include <cstdio>    // std::printf
 // posix
 #include <unistd.h>  // alarm
 
 
 /*
-main
-  Arms the watchdog, ignores SIGPIPE for the sockets, and announces the
-suite, which reports each test and the tally itself; without libcurl there
-is nothing to test.
+tests_curl_without_libcurl
+  A run with nothing to test: one test, skipped, saying why.
 */
-int main()
+static
+bool tests_curl_without_libcurl()
 {
+    D_TEST_SKIP("no libcurl: nothing to test");
+}
+
+/*
+tests_curl_without_libcurl_spec
+  The module of that one test.
+*/
+static
+const struct dj_test_module_spec* tests_curl_without_libcurl_spec()
+{
+    static const struct dj_test_case_spec   ROWS[]   =
+    {
+        D_TEST_CASE(tests_curl_without_libcurl, "libcurl")
+    };
+    static const struct dj_test_block_spec  BLOCKS[] =
+    {
+        { "curl", "net/curl/curl.hpp", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE   =
+    {
+        "cpp_net_curl", "net/curl/curl.hpp, without libcurl", BLOCKS, 1u
+    };
+
+    return &MODULE;
+}
+
+
+/*
+main
+  Arms the watchdog, ignores SIGPIPE for the sockets, and runs the suite
+through DTest, which reports each test and the tally; without libcurl there
+is nothing to test, and the run says so as a skipped test.
+*/
+int main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    const struct dj_test_module_spec* modules[1] = { NULL };
+
     (void)::alarm(60u);
     (void)std::signal(SIGPIPE,
                       SIG_IGN);
-    std::printf("djinterp [net] curl C++ layer tests\n");
 
-    // a build without libcurl has no transfers to test
-    if (!::djinterp::net::curl::available())
-    {
-        std::printf("  no libcurl: nothing to test\n");
+    modules[0] = (::djinterp::net::curl::available())
+               ? ::djinterp::testing::tests_curl_spec()
+               : tests_curl_without_libcurl_spec();
 
-        return 0;
-    }
-
-    return (::djinterp::testing::tests_curl_run_all()) ? 0 : 1;
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] curl C++ layer tests",
+                              modules,
+                              1u);
 }

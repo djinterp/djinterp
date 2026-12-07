@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
@@ -26,12 +26,21 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <cstdlib>  // std::free, std::strtoul
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 NS_DJINTERP
@@ -40,50 +49,6 @@ NS_TESTING
 namespace lmtp = ::djinterp::net::lmtp;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the program's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // setting
     //   function: an environment variable's value, or empty, through
@@ -155,10 +120,10 @@ bool tests_lmtp_live()
     if ( (accepts.empty()) ||
          (servers.empty()) )
     {
-        return internal::check(false,
-                               "DJINTERP_TEST_LMTP_ACCEPTS, and "
-                               "DJINTERP_TEST_LMTP_SOCKET or _HOST and _PORT, "
-                               "name a server");
+        return D_TESTS_NET_CHECK(false,
+                                 "DJINTERP_TEST_LMTP_ACCEPTS, and "
+                                 "DJINTERP_TEST_LMTP_SOCKET or _HOST and "
+                                 "_PORT, name a server");
     }
 
     lmtp::envelope envelope;
@@ -197,24 +162,25 @@ bool tests_lmtp_live()
                        "Subject: djinterp's C++ LMTP test\r\n\r\n"
                        "Delivered by cpp_net_lmtp_tests.\r\n");
 
-        result = internal::check( (sent.has_value())                    &&
-                                  (sent->deliveries[0].code / 100u == 2u),
-                                  "the mailbox that takes mail took it") &&
+        result = D_TESTS_NET_CHECK( (sent.has_value())                    &&
+                                    (sent->deliveries[0].code / 100u == 2u),
+                                    "the mailbox that takes mail took it") &&
                  result;
 
         // the rest needs the report
         if (!sent.has_value())
         {
-            std::printf("    live: failure %d, reply %u\n",
-                        static_cast<int>(sent.error().code),
-                        sent.error().server_reply.code);
+            (void)::d_test_suite_note_current("live: failure %d, reply %u",
+                                              static_cast<int>(
+                                                  sent.error().code),
+                                              sent.error().server_reply.code);
 
             continue;
         }
 
         if (refused_at < envelope.recipients.size())
         {
-            result = internal::check(
+            result = D_TESTS_NET_CHECK(
                          (sent->recipients[refused_at].code / 100u == 5u) &&
                          (sent->deliveries[refused_at].code == 0u),
                          "the unknown mailbox is refused at RCPT") && result;
@@ -224,7 +190,7 @@ bool tests_lmtp_live()
         {
             const unsigned int last = sent->deliveries[full_at].code;
 
-            result = internal::check(
+            result = D_TESTS_NET_CHECK(
                          (sent->recipients[full_at].code / 100u == 2u) &&
                          ( (last / 100u == 4u) ||
                            (last / 100u == 5u) ),
@@ -237,21 +203,31 @@ bool tests_lmtp_live()
 }
 
 /*
-tests_lmtp_live_run_all
-  Runs the test, reporting it, and the tally.
+tests_lmtp_live_spec
+  The program as DTest runs it: one block, of the one test.
 */
-bool tests_lmtp_live_run_all()
+const struct dj_test_module_spec* tests_lmtp_live_spec()
 {
-    const bool passed = tests_lmtp_live();
+    static const struct dj_test_case_spec ROWS[] =
+    {
+        D_TEST_CASE(tests_lmtp_live, "a real server")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "lmtp_live",
+          "one session to each transport the environment names",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_lmtp_live",
+        "net/lmtp/lmtp.hpp against a real LMTP server",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
+    };
 
-    std::printf("  [%s] a real server\n",
-                (passed) ? "PASS" : "FAIL");
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return passed;
+    return &MODULE;
 }
 
 NS_END  // testing

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LMTP_TESTS_HPP
@@ -19,6 +19,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"               // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // the layer under test
 
 
@@ -36,7 +37,7 @@ bool tests_lmtp_hang_up();
 #if (D_MOVE_ENABLED == 1)
 bool tests_lmtp_moves();
 #endif  // D_MOVE_ENABLED
-bool tests_lmtp_run_all();
+const struct dj_test_module_spec* tests_lmtp_spec();
 
 NS_END  // testing
 NS_END  // djinterp

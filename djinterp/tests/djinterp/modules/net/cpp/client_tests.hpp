@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_CLIENT_TESTS_HPP
@@ -16,6 +16,7 @@
 
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/cpp/client.hpp"   // the layer under test
 
 
@@ -26,7 +27,7 @@ NS_TESTING
 bool tests_client_retryable();
 bool tests_client_retry();
 bool tests_client_facade();
-bool tests_client_run_all();
+const struct dj_test_module_spec* tests_client_spec();
 
 NS_END  // testing
 NS_END  // djinterp

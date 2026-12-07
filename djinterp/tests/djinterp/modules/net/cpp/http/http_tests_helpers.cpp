@@ -14,15 +14,25 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
 #include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"    // URL helpers
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"   // DTest's C face
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 namespace net = ::djinterp::net;
@@ -239,24 +249,64 @@ bool split_urls()
 }
 
 /*
-main
-  Each group of checks, reported, then the tally.
+tests_http_helpers_names
+  The names to_string gives, and "" for an extension method.
 */
-int main()
+static
+bool tests_http_helpers_names()
+{
+    const bool names = ( (same(net::to_string(net::http_method::delete_),
+                               "DELETE")) &&
+                         (same(net::to_string(net::http_method::other),
+                               ""))       &&
+                         (same(net::to_string(net::http_version::http_1_1),
+                               "HTTP/1.1")) );
+
+    return D_TESTS_NET_CHECK(names,
+                             "names");
+}
+
+/*
+tests_http_helpers_lenient
+  Methods found by name without regard to case; no extension method is
+found.
+*/
+static
+bool tests_http_helpers_lenient()
 {
     net::http_method::value method = net::http_method::get;
 
-    const bool names    = ( (same(net::to_string(net::http_method::delete_),
-                                  "DELETE")) &&
-                            (same(net::to_string(net::http_method::other),
-                                  ""))       &&
-                            (same(net::to_string(net::http_version::http_1_1),
-                                  "HTTP/1.1")) );
-    const bool lenient  = ( (net::method_from_string("post",
-                                                     method))  &&
-                            (method == net::http_method::post) &&
-                            (!net::method_from_string("PROPFIND",
-                                                      method)) );
+    const bool lenient = ( (net::method_from_string("post",
+                                                    method))  &&
+                           (method == net::http_method::post) &&
+                           (!net::method_from_string("PROPFIND",
+                                                     method)) );
+
+    return D_TESTS_NET_CHECK(lenient,
+                             "lenient method names");
+}
+
+/*
+tests_http_helpers_tokens
+  Every method and scheme token, in any mix of case.
+*/
+static
+bool tests_http_helpers_tokens()
+{
+    const bool tokens = ( (every_method()) &&
+                          (every_scheme()) );
+
+    return D_TESTS_NET_CHECK(tokens,
+                             "every method and scheme token");
+}
+
+/*
+tests_http_helpers_statuses
+  The status classes, none below 100, and reason phrases.
+*/
+static
+bool tests_http_helpers_statuses()
+{
     const bool statuses = ( (net::classify(404) ==
                              net::http_status_class::client_error) &&
                             (net::classify(200) ==
@@ -267,38 +317,90 @@ int main()
                                   "OK"))                           &&
                             (same(net::reason_phrase(404),
                                   "Not Found")) );
-    const bool tables   = ( (same(net::http_field::accept,
-                                  "Accept"))       &&
-                            (same(net::http_field::content_type,
-                                  "Content-Type")) &&
-                            (same(net::http_media::json,
-                                  "application/json")) );
-    const bool tokens   = ( (every_method()) &&
-                            (every_scheme()) );
-    const bool headers  = header_lookup();
-    const bool urls     = split_urls();
-    const int  passed   = (names ? 1 : 0)    +
-                          (lenient ? 1 : 0)  +
-                          (tokens ? 1 : 0)   +
-                          (statuses ? 1 : 0) +
-                          (tables ? 1 : 0)   +
-                          (headers ? 1 : 0)  +
-                          (urls ? 1 : 0);
 
-    std::printf("djinterp [net] HTTP and URL helpers\n");
-    std::printf("  %s  names\n  %s  lenient method names\n"
-                "  %s  every method and scheme token\n"
-                "  %s  classes and phrases\n  %s  constant tables\n"
-                "  %s  header lookup\n  %s  URL splitting\n",
-                (names) ? "pass" : "FAIL",
-                (lenient) ? "pass" : "FAIL",
-                (tokens) ? "pass" : "FAIL",
-                (statuses) ? "pass" : "FAIL",
-                (tables) ? "pass" : "FAIL",
-                (headers) ? "pass" : "FAIL",
-                (urls) ? "pass" : "FAIL");
-    std::printf("%d/7 checks\n",
-                passed);
+    return D_TESTS_NET_CHECK(statuses,
+                             "classes and phrases");
+}
 
-    return (passed == 7) ? 0 : 1;
+/*
+tests_http_helpers_tables
+  The constant namespaces hold http.h's literals.
+*/
+static
+bool tests_http_helpers_tables()
+{
+    const bool tables = ( (same(net::http_field::accept,
+                                "Accept"))       &&
+                          (same(net::http_field::content_type,
+                                "Content-Type")) &&
+                          (same(net::http_media::json,
+                                "application/json")) );
+
+    return D_TESTS_NET_CHECK(tables,
+                             "constant tables");
+}
+
+/*
+tests_http_helpers_headers
+  Header names match without regard to case.
+*/
+static
+bool tests_http_helpers_headers()
+{
+    return D_TESTS_NET_CHECK(header_lookup(),
+                             "header lookup");
+}
+
+/*
+tests_http_helpers_urls
+  URLs split as RFC 3986 reads them.
+*/
+static
+bool tests_http_helpers_urls()
+{
+    return D_TESTS_NET_CHECK(split_urls(),
+                             "URL splitting");
+}
+
+/*
+main
+  Runs the seven checks through DTest, a test each, in the order they were
+reported in; DTest reports each test and the tally.
+*/
+int main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    static const struct dj_test_case_spec   ROWS[]     =
+    {
+        D_TEST_CASE(tests_http_helpers_names, "names"),
+        D_TEST_CASE(tests_http_helpers_lenient, "lenient method names"),
+        D_TEST_CASE(tests_http_helpers_tokens, "every method and scheme token"),
+        D_TEST_CASE(tests_http_helpers_statuses, "classes and phrases"),
+        D_TEST_CASE(tests_http_helpers_tables, "constant tables"),
+        D_TEST_CASE(tests_http_helpers_headers, "header lookup"),
+        D_TEST_CASE(tests_http_helpers_urls, "URL splitting")
+    };
+    static const struct dj_test_block_spec  BLOCKS[]   =
+    {
+        { "http_helpers",
+          "names, tokens, classes, phrases, tables, headers and URLs",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE     =
+    {
+        "cpp_net_http_helpers",
+        "net/http/http.hpp and net/net_url.hpp: the string helpers",
+        BLOCKS,
+        1u
+    };
+    const struct dj_test_module_spec*       modules[1] = { &MODULE };
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] HTTP and URL helpers",
+                              modules,
+                              1u);
 }

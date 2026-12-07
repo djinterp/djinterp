@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SMTP_SMTP_TESTS_HPP
@@ -18,6 +18,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // the layer under test
 #if (D_MOVE_ENABLED == 1)
     // std
@@ -43,7 +44,9 @@ bool tests_smtp_tls_paths();
 #if (D_MOVE_ENABLED == 1)
 bool tests_smtp_moves();
 #endif  // D_MOVE_ENABLED
-bool tests_smtp_run_all();
+const struct dj_test_module_spec* tests_smtp_spec();
+// the run's certificates removed, once DTest has run every test
+void tests_smtp_finish();
 
 NS_END  // testing
 NS_END  // djinterp

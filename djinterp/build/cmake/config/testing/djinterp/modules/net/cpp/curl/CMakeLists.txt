@@ -5,8 +5,8 @@
 #  Leaf for the libcurl binding's C++ face (modules/net/cpp/curl), at
 # C++98 and C++20 (cpp_net_tests.cmake):
 #    - cpp_net_curl_tests: transfers over a loopback HTTP server, and
-#      the errors' names and mapping; without libcurl the program says
-#      so and passes.
+#      the errors' names and mapping; without libcurl the run is one
+#      test, skipped, saying why.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================

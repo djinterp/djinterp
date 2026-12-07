@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -21,7 +21,6 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <string>   // std::string
 #include <vector>   // std::vector
 // posix
@@ -30,56 +29,22 @@
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 
 
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
+
+
 NS_DJINTERP
 NS_TESTING
 
 namespace net = ::djinterp::net;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // remover
     //   struct: a reactor callback that counts its calls, records the mask,
@@ -261,17 +226,17 @@ bool tests_reactor_mask()
     bool                   result = true;
 
     mask |= net::event_mask::hangup;
-    result = internal::check( (net::has_event(mask,
-                                              net::event_mask::readable))  &&
-                              (net::has_event(mask,
-                                              net::event_mask::hangup))    &&
-                              (!net::has_event(mask,
-                                               net::event_mask::writable)) &&
-                              (net::any_event(mask))                       &&
-                              (!net::any_event(net::event_mask::none))     &&
-                              ((mask & net::event_mask::readable) ==
-                               net::event_mask::readable),
-                              "masks combine and test") && result;
+    result = D_TESTS_NET_CHECK( (net::has_event(mask,
+                                                net::event_mask::readable))  &&
+                                (net::has_event(mask,
+                                                net::event_mask::hangup))    &&
+                                (!net::has_event(mask,
+                                                 net::event_mask::writable)) &&
+                                (net::any_event(mask))                       &&
+                                (!net::any_event(net::event_mask::none))     &&
+                                ((mask & net::event_mask::readable) ==
+                                 net::event_mask::readable),
+                                "masks combine and test") && result;
 
     return result;
 }
@@ -308,25 +273,25 @@ bool tests_reactor_dispatch()
     const bool    first   = (loop.run_once(1000) == net::io_error::none);
     const bool    quiet   = (loop.run_once(20) == net::io_error::none);
 
-    result = internal::check( (loop.is_valid()) &&
-                              (added)           &&
-                              (written == 1)    &&
-                              (first)           &&
-                              (calls == 1)      &&
-                              (net::has_event(seen,
-                                              net::event_mask::readable)),
-                              "a ready descriptor's callback runs") && result;
-    result = internal::check( (quiet)      &&
-                              (calls == 1) &&
-                              (loop.handle_count() == 0u),
-                              "removing itself took effect after dispatch") &&
+    result = D_TESTS_NET_CHECK( (loop.is_valid()) &&
+                                (added)           &&
+                                (written == 1)    &&
+                                (first)           &&
+                                (calls == 1)      &&
+                                (net::has_event(seen,
+                                                net::event_mask::readable)),
+                                "a ready descriptor's callback runs") && result;
+    result = D_TESTS_NET_CHECK( (quiet)      &&
+                                (calls == 1) &&
+                                (loop.handle_count() == 0u),
+                                "removing itself took effect after dispatch") &&
              result;
-    result = internal::check( (loop.modify(ends[0],
-                                           net::event_mask::writable) ==
-                               net::io_error::invalid_argument) &&
-                              (loop.remove(ends[0]) ==
-                               net::io_error::invalid_argument),
-                              "unknown descriptors are refused") && result;
+    result = D_TESTS_NET_CHECK( (loop.modify(ends[0],
+                                             net::event_mask::writable) ==
+                                 net::io_error::invalid_argument) &&
+                                (loop.remove(ends[0]) ==
+                                 net::io_error::invalid_argument),
+                                "unknown descriptors are refused") && result;
 
     // the pipe's ends, if made
     if (piped)
@@ -450,65 +415,55 @@ bool tests_reactor_echo()
                               D_NULLPTR);
     }
 
-    result = internal::check(short_ok,
-                             "a short message echoes") && result;
-    result = internal::check(bulk_ok,
-                             "a megabyte queues and comes back whole") &&
+    result = D_TESTS_NET_CHECK(short_ok,
+                               "a short message echoes") && result;
+    result = D_TESTS_NET_CHECK(bulk_ok,
+                               "a megabyte queues and comes back whole") &&
              result;
-    result = internal::check( (bye_ok)                           &&
-                              (end.error == net::io_error::none) &&
-                              (end.count == 0u),
-                              "a goodbye is answered before the close") &&
+    result = D_TESTS_NET_CHECK( (bye_ok)                           &&
+                                (end.error == net::io_error::none) &&
+                                (end.count == 0u),
+                                "a goodbye is answered before the close") &&
              result;
-    result = internal::check( (live.tallied.connects == 3)          &&
-                              (live.tallied.closes == 3)            &&
-                              (live.outcome == net::io_error::none) &&
-                              (live.server.connection_count() == 0u),
-                              "three connects, three closes, a clean "
-                              "stop") && result;
+    result = D_TESTS_NET_CHECK( (live.tallied.connects == 3)          &&
+                                (live.tallied.closes == 3)            &&
+                                (live.outcome == net::io_error::none) &&
+                                (live.server.connection_count() == 0u),
+                                "three connects, three closes, a clean "
+                                "stop") && result;
 
     return result;
 }
 
 /*
-tests_reactor_run_all
-  Runs every test, reporting each, and the tally.
+tests_reactor_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_reactor_run_all()
+const struct dj_test_module_spec* tests_reactor_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
+        D_TEST_CASE(tests_reactor_mask, "event masks"),
+        D_TEST_CASE(tests_reactor_dispatch, "dispatch"),
+        D_TEST_CASE(tests_reactor_echo, "echo server")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "reactor",
+          "the reactor's masks, dispatch and an echo server",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_reactor",
+        "net/reactor.hpp: the event reactor",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
     };
 
-    static const entry CASES[] =
-    {
-        { "event masks", tests_reactor_mask },
-        { "dispatch",    tests_reactor_dispatch },
-        { "echo server", tests_reactor_echo }
-    };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
-    {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
-
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

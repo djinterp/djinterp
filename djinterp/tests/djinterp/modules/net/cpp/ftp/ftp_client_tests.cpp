@@ -12,16 +12,16 @@
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <cstring>  // std::memcmp, std::memcpy, std::memset, std::strcmp
 #include <string>   // std::string
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"    // ftp::client
 #include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::client
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
@@ -47,35 +47,14 @@ D_STATIC_ASSERT((static_cast<int>(ftp::data_mode::extended_active) ==
                  D_FTP_DATA_EXTENDED_ACTIVE),
                 "a data mode's values are dj_ftp_data_mode's");
 
-static int g_fail   = 0;
-static int g_checks = 0;
-
-/*
-tests_ftp_client_check
-  Counts one check, and names it when it fails.
-*/
-static
-void tests_ftp_client_check(
-    bool        _ok,
-    const char* _text
-)
-{
-    g_checks++;
-
-    // a failed check says which
-    if (!_ok)
-    {
-        g_fail++;
-        std::printf("FAIL: %s\n",
-                    _text);
-    }
-
-    return;
-}
-
 // D_TESTS_FTP_CLIENT_CHECK
-//   macro: one check, its condition's text naming it when it fails.
-#define D_TESTS_FTP_CLIENT_CHECK(c) tests_ftp_client_check((c), #c)
+//   macro: one check, recorded in the test DTest is running; its
+// condition's text names it when it fails.
+#define D_TESTS_FTP_CLIENT_CHECK(c)                                            \
+    (void)d_test_suite_require(((c) ? true : false),                           \
+                               #c,                                             \
+                               __FILE__,                                       \
+                               __LINE__)
 
 /*
 checksum
@@ -168,12 +147,12 @@ bool start(
 }
 
 /*
-t_plain
+tests_ftp_client_plain
   Plain FTP: login, both callback styles, strings, listings, commands, quit.
 It runs past 75 lines because one session runs through every check.
 */
 static
-void t_plain(void)
+bool tests_ftp_client_plain(void)
 {
     struct dj_tests_ftps_server s;
     D_TESTS_FTP_CLIENT_CHECK(start(s));
@@ -255,15 +234,15 @@ void t_plain(void)
                                            "from C++\r\n",
                                            10u) == 0) );
 
-    return;
+    return true;
 }
 
 /*
-t_secure
+tests_ftp_client_secure
   Explicit FTPS with PROT P, through the toy engine: nothing in the clear.
 */
 static
-void t_secure(void)
+bool tests_ftp_client_secure(void)
 {
     ftp::options o = login_options();
     o.security(ftp::security::explicit_tls)
@@ -303,15 +282,15 @@ void t_secure(void)
                               (!s.saw_user_in_clear) );
     d_tls_context_destroy(&context);
 
-    return;
+    return true;
 }
 
 /*
-t_active
+tests_ftp_client_active
   Active mode: the server connects back to the client's TCP listener.
 */
 static
-void t_active(void)
+bool tests_ftp_client_active(void)
 {
     ftp::options o = login_options();
     o.data_mode(ftp::data_mode::active_auto);
@@ -332,16 +311,16 @@ void t_active(void)
     }
     d_tests_ftps_server_stop(&s);
 
-    return;
+    return true;
 }
 
 /*
-t_errors
+tests_ftp_client_errors
   Errors are values: compared, switched on, converted, and described. It runs
 past 75 lines because each kind of error gets its own short check.
 */
 static
-void t_errors(void)
+bool tests_ftp_client_errors(void)
 {
     {
         ftp::client c;
@@ -420,16 +399,16 @@ void t_errors(void)
     D_TESTS_FTP_CLIENT_CHECK( (!o.c_options().use_utf8) &&
                               (!o.c_options().verify_peer) );
 
-    return;
+    return true;
 }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 /*
-t_lambdas
+tests_ftp_client_lambdas
   C++11: lambdas written in place, and the tier's compile-time guarantees.
 */
 static
-void t_lambdas(void)
+bool tests_ftp_client_lambdas(void)
 {
     static_assert(!std::is_copy_constructible<ftp::client>::value,
                   "a client must not be copyable");
@@ -480,48 +459,104 @@ void t_lambdas(void)
                                            "lambda upload\r\n",
                                            15u) == 0) );
 
-    return;
+    return true;
 }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 /*
 main
-  Runs every test, then prints the count; the exit status is whether any check
-failed.
+  Fills the large transfer's source, then runs the tests through DTest,
+which reports each test and the tally; the title names the C++ standard.
 */
-int main(void)
+int main(
+    int   _argc,
+    char* _argv[]
+)
 {
+    static const struct dj_test_case_spec   ROWS[]     =
+    {
+        D_TEST_CASE(tests_ftp_client_plain, "plain FTP"),
+        D_TEST_CASE(tests_ftp_client_secure, "explicit FTPS, PROT P"),
+        D_TEST_CASE(tests_ftp_client_active, "active mode"),
+        D_TEST_CASE(tests_ftp_client_errors, "errors as values"),
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+        D_TEST_CASE(tests_ftp_client_lambdas, "C++11 lambdas and guarantees"),
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+    };
+    static const struct dj_test_block_spec  BLOCKS[]   =
+    {
+        { "ftp_client",
+          "net/ftp/ftp.hpp and net/ftps/ftps.hpp, over the threaded server",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE     =
+    {
+        "cpp_net_ftp",
+        "the FTP and FTPS C++ clients",
+        BLOCKS,
+        1u
+    };
+    const struct dj_test_module_spec*       modules[1] = { &MODULE };
+
+    // the large transfer's source
     for (std::size_t i = 0u; i < sizeof g_big; i++)
     {
         g_big[i] = (char)(i * 31u + 7u);
     }
 
-    t_plain();
-    t_secure();
-    t_active();
-    t_errors();
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    t_lambdas();
-#endif
-    std::printf("%d checks, %d failures (%s)\n",
-                g_checks,
-                g_fail,
-                D_ENV_LANG_CPP_STANDARD_NAME);
-
-    return g_fail != 0;
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] ftp C++ client tests, "
+                              D_ENV_LANG_CPP_STANDARD_NAME,
+                              modules,
+                              1u);
 }
 
 #else
 
 /*
-main
-  Below the 64-bit floor the clients compile to nothing, and so do the tests.
+tests_ftp_client_without_int64
+  Below the 64-bit floor the clients compile to nothing, and so do the
+tests: one test, skipped, saying why.
 */
-int main(void)
+static
+bool tests_ftp_client_without_int64(void)
 {
-    std::printf("no 64-bit integer type: nothing to test\n");
+    D_TEST_SKIP("no 64-bit integer type: nothing to test");
+}
 
-    return 0;
+/*
+main
+  Runs that one test through DTest.
+*/
+int main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    static const struct dj_test_case_spec   ROWS[]     =
+    {
+        D_TEST_CASE(tests_ftp_client_without_int64, "int64")
+    };
+    static const struct dj_test_block_spec  BLOCKS[]   =
+    {
+        { "ftp_client", "the FTP and FTPS C++ clients", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE     =
+    {
+        "cpp_net_ftp",
+        "the FTP and FTPS C++ clients, without a 64-bit integer type",
+        BLOCKS,
+        1u
+    };
+    const struct dj_test_module_spec*       modules[1] = { &MODULE };
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] ftp C++ client tests",
+                              modules,
+                              1u);
 }
 
 #endif  // D_INTERNAL_NET_HAS_INT64

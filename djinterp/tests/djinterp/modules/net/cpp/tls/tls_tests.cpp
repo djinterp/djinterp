@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
@@ -28,7 +28,7 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::FILE, std::fopen, std::printf, std::remove
+#include <cstdio>   // std::FILE, std::fopen, std::remove
 #include <cstring>  // std::memcmp, std::strlen
 #include <new>      // std::nothrow
 #include <string>   // std::string
@@ -44,56 +44,22 @@
 #endif  // D_MOVE_ENABLED
 
 
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
+
+
 NS_DJINTERP
 NS_TESTING
 
 namespace net = ::djinterp::net;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // CERTIFICATE, KEY
     //   constant: the shared test certificate and its key
@@ -801,21 +767,21 @@ bool tests_tls_context()
     net::tls_context server(net::tls_context::role::server);
     bool             result = true;
 
-    result = internal::check( (client.is_valid()) &&
-                              (server.is_valid()),
-                              "a context is valid in either role") && result;
-    result = internal::check( (internal::pem().written) &&
-                              (server.use_certificate_file(
-                                   internal::pem().certificate) ==
-                               net::io_error::none)     &&
-                              (server.use_private_key_file(
-                                   internal::pem().key) ==
-                               net::io_error::none),
-                              "the certificate and key load") && result;
-    result = internal::check(server.use_certificate_file(
-                                 "/nonexistent/djinterp.pem") ==
-                             net::io_error::invalid_argument,
-                             "a missing file is refused") && result;
+    result = D_TESTS_NET_CHECK( (client.is_valid()) &&
+                                (server.is_valid()),
+                                "a context is valid in either role") && result;
+    result = D_TESTS_NET_CHECK( (internal::pem().written) &&
+                                (server.use_certificate_file(
+                                     internal::pem().certificate) ==
+                                 net::io_error::none)     &&
+                                (server.use_private_key_file(
+                                     internal::pem().key) ==
+                                 net::io_error::none),
+                                "the certificate and key load") && result;
+    result = D_TESTS_NET_CHECK(server.use_certificate_file(
+                                   "/nonexistent/djinterp.pem") ==
+                               net::io_error::invalid_argument,
+                               "a missing file is refused") && result;
 
     return result;
 }
@@ -839,30 +805,30 @@ bool tests_tls_prepare()
     net::open_result    refused;
     bool                result = true;
 
-    result = internal::check( (bare.prepare() ==
-                               net::io_error::invalid_argument)      &&
-                              (bare.failure() == D_TLS_ERROR_CONFIG) &&
-                              (acceptor.accept(refused) ==
-                               net::io_error::invalid_argument)      &&
-                              (!refused.ok())                        &&
-                              (refused.error ==
-                               net::io_error::invalid_argument),
-                              "a server without a certificate is refused") &&
+    result = D_TESTS_NET_CHECK( (bare.prepare() ==
+                                 net::io_error::invalid_argument)      &&
+                                (bare.failure() == D_TLS_ERROR_CONFIG) &&
+                                (acceptor.accept(refused) ==
+                                 net::io_error::invalid_argument)      &&
+                                (!refused.ok())                        &&
+                                (refused.error ==
+                                 net::io_error::invalid_argument),
+                                "a server without a certificate is refused") &&
              result;
-    result = internal::check( (internal::pem().written)         &&
-                              (wrong.use_certificate_file(
-                                   internal::pem().certificate) ==
-                               net::io_error::none)             &&
-                              (wrong.use_private_key_file(
-                                   internal::pem().certificate) ==
-                               net::io_error::invalid_argument) &&
-                              (wrong.failure() == D_TLS_ERROR_CONFIG),
-                              "a key that is no key is refused") && result;
-    result = internal::check( (!none.is_valid())                &&
-                              (none.prepare() ==
-                               net::io_error::invalid_argument) &&
-                              (none.failure() == D_TLS_ERROR_UNSUPPORTED),
-                              "without an engine nothing is made live") &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)         &&
+                                (wrong.use_certificate_file(
+                                     internal::pem().certificate) ==
+                                 net::io_error::none)             &&
+                                (wrong.use_private_key_file(
+                                     internal::pem().certificate) ==
+                                 net::io_error::invalid_argument) &&
+                                (wrong.failure() == D_TLS_ERROR_CONFIG),
+                                "a key that is no key is refused") && result;
+    result = D_TESTS_NET_CHECK( (!none.is_valid())                &&
+                                (none.prepare() ==
+                                 net::io_error::invalid_argument) &&
+                                (none.failure() == D_TLS_ERROR_UNSUPPORTED),
+                                "without an engine nothing is made live") &&
              result;
 
     return result;
@@ -899,18 +865,18 @@ bool tests_tls_settings()
 
     client.set_verify_peer(true);
     server.set_verify_peer(true);
-    result = internal::check( (defaults)                               &&
-                              (off)                                    &&
-                              (mine.verify == D_TLS_VERIFY_REQUIRED)   &&
-                              (mine.verify_hostname)                   &&
-                              (theirs.verify == D_TLS_VERIFY_OPTIONAL) &&
-                              (!theirs.verify_hostname),
-                              "set_verify_peer, in either role") && result;
+    result = D_TESTS_NET_CHECK( (defaults)                               &&
+                                (off)                                    &&
+                                (mine.verify == D_TLS_VERIFY_REQUIRED)   &&
+                                (mine.verify_hostname)                   &&
+                                (theirs.verify == D_TLS_VERIFY_OPTIONAL) &&
+                                (!theirs.verify_hostname),
+                                "set_verify_peer, in either role") && result;
     client.config().use_system_trust = false;
-    result = internal::check( (client.use_default_verify_paths() ==
-                               net::io_error::none) &&
-                              (mine.use_system_trust),
-                              "the system's anchors are trusted again") &&
+    result = D_TESTS_NET_CHECK( (client.use_default_verify_paths() ==
+                                 net::io_error::none) &&
+                                (mine.use_system_trust),
+                                "the system's anchors are trusted again") &&
              result;
 
     const bool failed = ( (server.prepare() ==
@@ -918,9 +884,9 @@ bool tests_tls_settings()
                           (server.failure() == D_TLS_ERROR_CONFIG) );
 
     server.set_min_version(net::tls_context::version::tls1_2);
-    result = internal::check( (failed) &&
-                              (server.failure() == D_TLS_OK),
-                              "a change forgets the last failure") && result;
+    result = D_TESTS_NET_CHECK( (failed) &&
+                                (server.failure() == D_TLS_OK),
+                                "a change forgets the last failure") && result;
 
     const int  before = internal::free_descriptor();
     const bool named  = ( (internal::pem().written) &&
@@ -928,10 +894,10 @@ bool tests_tls_settings()
                                internal::pem().certificate) ==
                            net::io_error::none) );
 
-    result = internal::check( (named)       &&
-                              (before >= 0) &&
-                              (internal::free_descriptor() == before),
-                              "naming a file leaves it closed") && result;
+    result = D_TESTS_NET_CHECK( (named)       &&
+                                (before >= 0) &&
+                                (internal::free_descriptor() == before),
+                                "naming a file leaves it closed") && result;
 
     return result;
 }
@@ -955,32 +921,32 @@ bool tests_tls_naming()
     const std::string& key         = internal::pem().key;
     bool               result      = true;
 
-    result = internal::check( (internal::pem().written)                &&
-                              (client.use_verify_file(key) ==
-                               net::io_error::invalid_argument)        &&
-                              (client.failure() == D_TLS_ERROR_CONFIG) &&
-                              (client.prepare() ==
-                               net::io_error::invalid_argument)        &&
-                              (client.use_verify_file(certificate) ==
-                               net::io_error::none),
-                              "a bundle that does not load is refused when "
-                              "named") && result;
-    result = internal::check( (server.use_certificate_file(certificate) ==
-                               net::io_error::none)             &&
-                              (server.use_private_key_file(key) ==
-                               net::io_error::none)             &&
-                              (server.use_certificate_file(key) ==
-                               net::io_error::none)             &&
-                              (server.prepare() ==
-                               net::io_error::invalid_argument) &&
-                              (server.use_certificate_file(certificate) ==
-                               net::io_error::none)             &&
-                              (server.prepare() == net::io_error::none),
-                              "a certificate waits for its key") && result;
-    result = internal::check( (waiting.use_verify_file(key) ==
-                               net::io_error::none) &&
-                              (waiting.failure() == D_TLS_OK),
-                              "a server without its identity waits") &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written)                &&
+                                (client.use_verify_file(key) ==
+                                 net::io_error::invalid_argument)        &&
+                                (client.failure() == D_TLS_ERROR_CONFIG) &&
+                                (client.prepare() ==
+                                 net::io_error::invalid_argument)        &&
+                                (client.use_verify_file(certificate) ==
+                                 net::io_error::none),
+                                "a bundle that does not load is refused when "
+                                "named") && result;
+    result = D_TESTS_NET_CHECK( (server.use_certificate_file(certificate) ==
+                                 net::io_error::none)             &&
+                                (server.use_private_key_file(key) ==
+                                 net::io_error::none)             &&
+                                (server.use_certificate_file(key) ==
+                                 net::io_error::none)             &&
+                                (server.prepare() ==
+                                 net::io_error::invalid_argument) &&
+                                (server.use_certificate_file(certificate) ==
+                                 net::io_error::none)             &&
+                                (server.prepare() == net::io_error::none),
+                                "a certificate waits for its key") && result;
+    result = D_TESTS_NET_CHECK( (waiting.use_verify_file(key) ==
+                                 net::io_error::none) &&
+                                (waiting.failure() == D_TLS_OK),
+                                "a server without its identity waits") &&
              result;
 
     return result;
@@ -1025,27 +991,27 @@ bool tests_tls_remaking()
     seen[5] = made;
     (void)client.use_verify_file(internal::pem().certificate);
     seen[6] = made;
-    result = internal::check( (seen[0] == 1) &&
-                              (seen[1] == 2) &&
-                              (seen[2] == 3) &&
-                              (seen[3] == 4) &&
-                              (seen[4] == 4) &&
-                              (seen[5] == 5) &&
-                              (seen[6] == 6),
-                              "a context is made again after each change, "
-                              "and only then") && result;
+    result = D_TESTS_NET_CHECK( (seen[0] == 1) &&
+                                (seen[1] == 2) &&
+                                (seen[2] == 3) &&
+                                (seen[3] == 4) &&
+                                (seen[4] == 4) &&
+                                (seen[5] == 5) &&
+                                (seen[6] == 6),
+                                "a context is made again after each change, "
+                                "and only then") && result;
 
     const int before = made;
 
-    result = internal::check( (server.use_certificate_file(
-                                   internal::pem().certificate) ==
-                               net::io_error::none) &&
-                              (made == before)      &&
-                              (server.use_private_key_file(
-                                   internal::pem().key) ==
-                               net::io_error::none) &&
-                              (made == before + 1),
-                              "a server is made live by its key") && result;
+    result = D_TESTS_NET_CHECK( (server.use_certificate_file(
+                                     internal::pem().certificate) ==
+                                 net::io_error::none) &&
+                                (made == before)      &&
+                                (server.use_private_key_file(
+                                     internal::pem().key) ==
+                                 net::io_error::none) &&
+                                (made == before + 1),
+                                "a server is made live by its key") && result;
 
     return result;
 }
@@ -1094,26 +1060,27 @@ bool tests_tls_identity()
 
     const int before = made;
 
-    result = internal::check( (internal::pem().written) &&
-                              (files.use_verify_file(bundle) ==
-                               net::io_error::none)     &&
-                              (made == before + 1)      &&
-                              (memory.use_default_verify_paths() ==
-                               net::io_error::none)     &&
-                              (made == before + 2),
-                              "an identity set through config() completes "
-                              "a server") && result;
-    result = internal::check( (keyed.use_verify_file(bundle) ==
-                               net::io_error::none) &&
-                              (chained.use_default_verify_paths() ==
-                               net::io_error::none) &&
-                              (made == before + 2),
-                              "half an identity leaves a client waiting") &&
+    result = D_TESTS_NET_CHECK( (internal::pem().written) &&
+                                (files.use_verify_file(bundle) ==
+                                 net::io_error::none)     &&
+                                (made == before + 1)      &&
+                                (memory.use_default_verify_paths() ==
+                                 net::io_error::none)     &&
+                                (made == before + 2),
+                                "an identity set through config() completes "
+                                "a server") && result;
+    result = D_TESTS_NET_CHECK( (keyed.use_verify_file(bundle) ==
+                                 net::io_error::none) &&
+                                (chained.use_default_verify_paths() ==
+                                 net::io_error::none) &&
+                                (made == before + 2),
+                                "half an identity leaves a client waiting") &&
              result;
-    result = internal::check( (tiny.use_verify_file(bundle) ==
-                               net::io_error::invalid_argument) &&
-                              (tiny.failure() == D_TLS_ERROR_CONFIG),
-                              "a one-byte identity is complete, and refused") &&
+    result = D_TESTS_NET_CHECK( (tiny.use_verify_file(bundle) ==
+                                 net::io_error::invalid_argument) &&
+                                (tiny.failure() == D_TLS_ERROR_CONFIG),
+                                "a one-byte identity is complete, and "
+                                "refused") &&
              result;
 
     return result;
@@ -1158,18 +1125,18 @@ bool tests_tls_adopt()
                                           net::io_error::unknown);
 
     internal::watching().refuses = false;
-    result = internal::check( (nothing == net::io_error::invalid_argument) &&
-                              (out.error == net::io_error::invalid_argument),
-                              "adopt refuses no transport") && result;
-    result = internal::check(unnamed,
-                             "adopt refuses a name it cannot check") &&
+    result = D_TESTS_NET_CHECK( (nothing == net::io_error::invalid_argument) &&
+                                (out.error == net::io_error::invalid_argument),
+                                "adopt refuses no transport") && result;
+    result = D_TESTS_NET_CHECK(unnamed,
+                               "adopt refuses a name it cannot check") &&
              result;
-    result = internal::check(unready,
-                             "adopt refuses a context that cannot be made "
-                             "live") && result;
-    result = internal::check(unmade,
-                             "adopt refuses a session the engine cannot "
-                             "make") && result;
+    result = D_TESTS_NET_CHECK(unready,
+                               "adopt refuses a context that cannot be made "
+                               "live") && result;
+    result = D_TESTS_NET_CHECK(unmade,
+                               "adopt refuses a session the engine cannot "
+                               "make") && result;
 
     return result;
 }
@@ -1204,15 +1171,15 @@ bool tests_tls_loopback()
 
     client.reset();
     internal::finish(server);
-    result = internal::check(opened,
-                             "a verified connect completes its handshake") &&
+    result = D_TESTS_NET_CHECK(opened,
+                               "a verified connect completes its handshake") &&
              result;
-    result = internal::check( (crossed)                    &&
-                              (server.received == "hello") &&
-                              (server.outcome == net::io_error::none),
-                              "bytes cross both ways") && result;
-    result = internal::check(version >= D_TLS_VERSION_TLS1_2,
-                             "the protocol is TLS 1.2 or later") && result;
+    result = D_TESTS_NET_CHECK( (crossed)                    &&
+                                (server.received == "hello") &&
+                                (server.outcome == net::io_error::none),
+                                "bytes cross both ways") && result;
+    result = D_TESTS_NET_CHECK(version >= D_TLS_VERSION_TLS1_2,
+                               "the protocol is TLS 1.2 or later") && result;
 
     return result;
 }
@@ -1252,13 +1219,13 @@ bool tests_tls_hostname()
     client.reset();
     internal::finish(named);
     internal::finish(wrong);
-    result = internal::check(matched,
-                             "a name the certificate carries verifies") &&
+    result = D_TESTS_NET_CHECK(matched,
+                               "a name the certificate carries verifies") &&
              result;
-    result = internal::check( (mismatched == net::io_error::access_denied) &&
-                              (!refused.ok())                              &&
-                              (refused.error == net::io_error::access_denied),
-                              "a name it lacks is refused at connect") &&
+    result = D_TESTS_NET_CHECK( (mismatched == net::io_error::access_denied) &&
+                                (!refused.ok())                              &&
+                                (refused.error == net::io_error::access_denied),
+                                "a name it lacks is refused at connect") &&
              result;
 
     return result;
@@ -1285,14 +1252,14 @@ bool tests_tls_untrusted()
 
     client.reset();
     internal::finish(server);
-    result = internal::check( (refused == net::io_error::access_denied) &&
-                              (client.get() == D_NULLPTR),
-                              "an untrusted certificate is refused") &&
+    result = D_TESTS_NET_CHECK( (refused == net::io_error::access_denied) &&
+                                (client.get() == D_NULLPTR),
+                                "an untrusted certificate is refused") &&
              result;
-    result = internal::check( (started)                               &&
-                              (server.outcome != net::io_error::none) &&
-                              (server.received.empty()),
-                              "the server's read fails with the handshake") &&
+    result = D_TESTS_NET_CHECK( (started)                               &&
+                                (server.outcome != net::io_error::none) &&
+                                (server.received.empty()),
+                                "the server's read fails with the handshake") &&
              result;
 
     return result;
@@ -1342,11 +1309,11 @@ bool tests_tls_verify_off()
 
     client.reset();
     internal::finish(odd);
-    result = internal::check(crossed,
-                             "unverified, the connection still carries "
-                             "bytes") && result;
-    result = internal::check(unnamed,
-                             "a name that is no host goes unsent") &&
+    result = D_TESTS_NET_CHECK(crossed,
+                               "unverified, the connection still carries "
+                               "bytes") && result;
+    result = D_TESTS_NET_CHECK(unnamed,
+                               "a name that is no host goes unsent") &&
              result;
 
     return result;
@@ -1393,13 +1360,13 @@ bool tests_tls_versions()
     client.reset();
     internal::finish(older);
     internal::finish(oldest);
-    result = internal::check(settled,
-                             "TLS 1.2 is agreed where it is all a server "
-                             "offers") && result;
-    result = internal::check( (demanded == net::io_error::protocol)      &&
-                              (refused.error == net::io_error::protocol) &&
-                              (oldest.outcome != net::io_error::none),
-                              "a client that will have TLS 1.3 is refused") &&
+    result = D_TESTS_NET_CHECK(settled,
+                               "TLS 1.2 is agreed where it is all a server "
+                               "offers") && result;
+    result = D_TESTS_NET_CHECK( (demanded == net::io_error::protocol)      &&
+                                (refused.error == net::io_error::protocol) &&
+                                (oldest.outcome != net::io_error::none),
+                                "a client that will have TLS 1.3 is refused") &&
              result;
 
     return result;
@@ -1469,14 +1436,14 @@ bool tests_tls_closing()
 
     client.reset();
     internal::finish(closing);
-    result = internal::check( (half) &&
-                              (polite.ended),
-                              "shutdown(WRITE) ends the stream, and reads go "
-                              "on") && result;
-    result = internal::check( (closed) &&
-                              (closing.ended),
-                              "close() ends the stream, then closes the "
-                              "transport") && result;
+    result = D_TESTS_NET_CHECK( (half) &&
+                                (polite.ended),
+                                "shutdown(WRITE) ends the stream, and reads go "
+                                "on") && result;
+    result = D_TESTS_NET_CHECK( (closed) &&
+                                (closing.ended),
+                                "close() ends the stream, then closes the "
+                                "transport") && result;
 
     return result;
 }
@@ -1513,8 +1480,8 @@ bool tests_tls_truncation()
 
     client.reset();
     internal::finish(rude);
-    result = internal::check(cut,
-                             "a dropped connection is truncated") && result;
+    result = D_TESTS_NET_CHECK(cut,
+                               "a dropped connection is truncated") && result;
 
     return result;
 }
@@ -1556,8 +1523,8 @@ bool tests_tls_outlives()
 
     client.reset();
     internal::finish(server);
-    result = internal::check(crossed,
-                             "a connection outlives its connector") &&
+    result = D_TESTS_NET_CHECK(crossed,
+                               "a connection outlives its connector") &&
              result;
 
     return result;
@@ -1601,12 +1568,12 @@ bool tests_tls_alpn()
 
     client.reset();
     internal::finish(server);
-    result = internal::check( (crossed)                               &&
-                              (std::string(info.alpn,
-                                           info.alpn_length) == "h2") &&
-                              (info.version >= D_TLS_VERSION_TLS1_2)  &&
-                              (info.has_peer_certificate),
-                              "ALPN set through config() is agreed") &&
+    result = D_TESTS_NET_CHECK( (crossed)                               &&
+                                (std::string(info.alpn,
+                                             info.alpn_length) == "h2") &&
+                                (info.version >= D_TLS_VERSION_TLS1_2)  &&
+                                (info.has_peer_certificate),
+                                "ALPN set through config() is agreed") &&
              result;
 
     return result;
@@ -1657,10 +1624,10 @@ bool tests_tls_upgrade()
 
     client.reset();
     internal::finish_upgrader(server);
-    result = internal::check( (secured)                    &&
-                              (server.received == "hello") &&
-                              (server.outcome == net::io_error::none),
-                              "a plaintext connection upgrades in place") &&
+    result = D_TESTS_NET_CHECK( (secured)                    &&
+                                (server.received == "hello") &&
+                                (server.outcome == net::io_error::none),
+                                "a plaintext connection upgrades in place") &&
              result;
 
     return result;
@@ -1684,9 +1651,9 @@ bool tests_tls_moves()
     net::tls_context live(net::tls_context::role::client);
     bool             result = true;
 
-    result = internal::check( (client.is_valid()) &&
-                              (server.is_valid()),
-                              "the named constructors make valid contexts") &&
+    result = D_TESTS_NET_CHECK( (client.is_valid()) &&
+                                (server.is_valid()),
+                                "the named constructors make valid contexts") &&
              result;
     live.set_verify_peer(false);
 
@@ -1712,11 +1679,11 @@ bool tests_tls_moves()
 
     opened.reset();
     internal::finish(listening);
-    result = internal::check( (crossed)          &&
-                              (!live.is_valid()) &&
-                              (!carried.is_valid()),
-                              "a live context moves, and runs TLS where it "
-                              "goes") && result;
+    result = D_TESTS_NET_CHECK( (crossed)          &&
+                                (!live.is_valid()) &&
+                                (!carried.is_valid()),
+                                "a live context moves, and runs TLS where it "
+                                "goes") && result;
 
     const bool          loaded =
         ( (server.use_certificate_file(internal::pem().certificate) ==
@@ -1734,10 +1701,10 @@ bool tests_tls_moves()
         (bound) ? taking.accept()
                 : net::open_result(net::io_error::unknown);
 
-    result = internal::check( (accepted.ok()) &&
-                              (!server.is_valid()),
-                              "an acceptor takes a context by move, and "
-                              "accepts by value") && result;
+    result = D_TESTS_NET_CHECK( (accepted.ok()) &&
+                                (!server.is_valid()),
+                                "an acceptor takes a context by move, and "
+                                "accepts by value") && result;
 
     return result;
 }
@@ -1780,8 +1747,8 @@ bool tests_tls_moving()
         internal::finish(first);
         internal::finish(second);
 
-        return internal::check(false,
-                               "two connections to move");
+        return D_TESTS_NET_CHECK(false,
+                                 "two connections to move");
     }
 
     net::tls_connection& from  = *static_cast<net::tls_connection*>(one.get());
@@ -1808,14 +1775,14 @@ bool tests_tls_moving()
     two.reset();
     internal::finish(first);
     internal::finish(second);
-    result = internal::check(empty,
-                             "a connection moved from is closed") && result;
-    result = internal::check( (carried) &&
-                              (first.ended),
-                              "the connection moved to carries the bytes, "
-                              "and closes") && result;
-    result = internal::check(second.outcome != net::io_error::none,
-                             "assigning over a connection releases it") &&
+    result = D_TESTS_NET_CHECK(empty,
+                               "a connection moved from is closed") && result;
+    result = D_TESTS_NET_CHECK( (carried) &&
+                                (first.ended),
+                                "the connection moved to carries the bytes, "
+                                "and closes") && result;
+    result = D_TESTS_NET_CHECK(second.outcome != net::io_error::none,
+                               "assigning over a connection releases it") &&
              result;
 
     return result;
@@ -1823,62 +1790,52 @@ bool tests_tls_moving()
 #endif  // D_MOVE_ENABLED
 
 /*
-tests_tls_run_all
-  Runs every test, reporting each, and the tally.
+tests_tls_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_tls_run_all()
+const struct dj_test_module_spec* tests_tls_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
-    };
-
-    static const entry CASES[] =
-    {
-        { "contexts",     tests_tls_context },
-        { "preparing",    tests_tls_prepare },
-        { "settings",     tests_tls_settings },
-        { "naming",       tests_tls_naming },
-        { "remaking",     tests_tls_remaking },
-        { "identities",   tests_tls_identity },
-        { "adopting",     tests_tls_adopt },
-        { "loopback",     tests_tls_loopback },
-        { "server names", tests_tls_hostname },
-        { "untrusted",    tests_tls_untrusted },
-        { "verify off",   tests_tls_verify_off },
-        { "versions",     tests_tls_versions },
-        { "closing",      tests_tls_closing },
-        { "truncation",   tests_tls_truncation },
-        { "outliving",    tests_tls_outlives },
-        { "ALPN",         tests_tls_alpn },
-        { "upgrades",     tests_tls_upgrade },
+        D_TEST_CASE(tests_tls_context, "contexts"),
+        D_TEST_CASE(tests_tls_prepare, "preparing"),
+        D_TEST_CASE(tests_tls_settings, "settings"),
+        D_TEST_CASE(tests_tls_naming, "naming"),
+        D_TEST_CASE(tests_tls_remaking, "remaking"),
+        D_TEST_CASE(tests_tls_identity, "identities"),
+        D_TEST_CASE(tests_tls_adopt, "adopting"),
+        D_TEST_CASE(tests_tls_loopback, "loopback"),
+        D_TEST_CASE(tests_tls_hostname, "server names"),
+        D_TEST_CASE(tests_tls_untrusted, "untrusted"),
+        D_TEST_CASE(tests_tls_verify_off, "verify off"),
+        D_TEST_CASE(tests_tls_versions, "versions"),
+        D_TEST_CASE(tests_tls_closing, "closing"),
+        D_TEST_CASE(tests_tls_truncation, "truncation"),
+        D_TEST_CASE(tests_tls_outlives, "outliving"),
+        D_TEST_CASE(tests_tls_alpn, "ALPN"),
+        D_TEST_CASE(tests_tls_upgrade, "upgrades"),
 #if (D_MOVE_ENABLED == 1)
-        { "moves",        tests_tls_moves },
-        { "moving",       tests_tls_moving },
+        D_TEST_CASE(tests_tls_moves, "moves"),
+        D_TEST_CASE(tests_tls_moving, "moving"),
 #endif  // D_MOVE_ENABLED
     };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    static const struct dj_test_block_spec BLOCKS[] =
     {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
+        { "tls",
+          "TLS over loopback, in the OpenSSL-family engine",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_tls",
+        "net/tls/tls.hpp: the TLS layer",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
+    };
 
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

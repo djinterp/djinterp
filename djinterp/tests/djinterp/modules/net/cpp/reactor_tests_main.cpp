@@ -7,33 +7,79 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // the suite
 // std
 #include <csignal>   // std::signal, SIGPIPE
-#include <cstdio>    // std::printf
 // posix
 #include <unistd.h>  // alarm
 
 
+#if !(D_ENV_NET_HAS_EPOLL)
+
+/*
+tests_reactor_without_epoll
+  A run with nothing to test: one test, skipped, saying why.
+*/
+static
+bool tests_reactor_without_epoll()
+{
+    D_TEST_SKIP("no epoll: nothing to test");
+}
+
+/*
+tests_reactor_without_epoll_spec
+  The module of that one test.
+*/
+static
+const struct dj_test_module_spec* tests_reactor_without_epoll_spec()
+{
+    static const struct dj_test_case_spec   ROWS[]   =
+    {
+        D_TEST_CASE(tests_reactor_without_epoll, "epoll")
+    };
+    static const struct dj_test_block_spec  BLOCKS[] =
+    {
+        { "reactor", "net/reactor.hpp", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE   =
+    {
+        "cpp_net_reactor", "net/reactor.hpp, without epoll", BLOCKS, 1u
+    };
+
+    return &MODULE;
+}
+
+#endif  // D_ENV_NET_HAS_EPOLL
+
+
 /*
 main
-  Arms the watchdog, ignores SIGPIPE for the sockets, and announces the
-suite, which reports each test and the tally itself.
+  Arms the watchdog, ignores SIGPIPE for the sockets, and runs the suite
+through DTest, which reports each test and the tally; without epoll there is
+nothing to test, and the run says so as a skipped test.
 */
-int main()
+int main(
+    int   _argc,
+    char* _argv[]
+)
 {
+    const struct dj_test_module_spec* modules[1] = { NULL };
+
     (void)::alarm(60u);
     (void)std::signal(SIGPIPE,
                       SIG_IGN);
-    std::printf("djinterp [net] reactor tests\n");
 
 #if D_ENV_NET_HAS_EPOLL
-    return (::djinterp::testing::tests_reactor_run_all()) ? 0 : 1;
+    modules[0] = ::djinterp::testing::tests_reactor_spec();
 #else
-    std::printf("  no epoll: nothing to test\n");
-
-    return 0;
+    modules[0] = tests_reactor_without_epoll_spec();
 #endif  // D_ENV_NET_HAS_EPOLL
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] reactor tests",
+                              modules,
+                              1u);
 }

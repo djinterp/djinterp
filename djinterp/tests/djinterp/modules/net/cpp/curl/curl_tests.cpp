@@ -13,17 +13,27 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
 #include <cstddef>    // std::size_t
-#include <cstdio>     // std::printf, std::sprintf
+#include <cstdio>     // std::sprintf
 #include <stdexcept>  // std::runtime_error
 #include <string>     // std::string
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 NS_DJINTERP
@@ -33,50 +43,6 @@ namespace net  = ::djinterp::net;
 namespace curl = ::djinterp::net::curl;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // BIG
     //   constant: the size of /big's body.
@@ -345,14 +311,14 @@ bool tests_curl_library()
     const curl::scoped_global global;
     bool                      result = true;
 
-    result = internal::check( (curl::available())            &&
-                              (curl::version_number() != 0u) &&
-                              (curl::version_string()[0] != '\0'),
-                             "libcurl is there, with a version") && result;
-    result = internal::check( (curl::ensure_global()) &&
-                              (global.ok())           &&
-                              (global.error() == net::transport_error::none),
-                             "the global state initializes") && result;
+    result = D_TESTS_NET_CHECK( (curl::available())            &&
+                                (curl::version_number() != 0u) &&
+                                (curl::version_string()[0] != '\0'),
+                               "libcurl is there, with a version") && result;
+    result = D_TESTS_NET_CHECK( (curl::ensure_global()) &&
+                                (global.ok())           &&
+                                (global.error() == net::transport_error::none),
+                               "the global state initializes") && result;
 
     return result;
 }
@@ -384,15 +350,15 @@ bool tests_curl_perform()
                                              internal::quiet());
 
     internal::finish(server);
-    result = internal::check( (started)                                 &&
-                              (got.error == net::transport_error::none) &&
-                              (got.status == 200)                       &&
-                              (got.body == "hello world")               &&
-                              (got.header("x-test") == "yes"),
-                             "a 200 with its field and body") && result;
-    result = internal::check( (lost.error == net::transport_error::none) &&
-                              (lost.status == 404),
-                             "a 404 is not a transport error") && result;
+    result = D_TESTS_NET_CHECK( (started)                                 &&
+                                (got.error == net::transport_error::none) &&
+                                (got.status == 200)                       &&
+                                (got.body == "hello world")               &&
+                                (got.header("x-test") == "yes"),
+                               "a 200 with its field and body") && result;
+    result = D_TESTS_NET_CHECK( (lost.error == net::transport_error::none) &&
+                                (lost.status == 404),
+                               "a 404 is not a transport error") && result;
 
     return result;
 }
@@ -432,13 +398,13 @@ bool tests_curl_stream()
                              internal::quiet());
 
     internal::finish(server);
-    result = internal::check( (started)                             &&
-                              (whole == net::transport_error::none) &&
-                              (meta.status == 200)                  &&
-                              (total == internal::BIG),
-                             "every byte reaches the sink") && result;
-    result = internal::check(ended == net::transport_error::write_error,
-                             "a refusing sink is a write error") && result;
+    result = D_TESTS_NET_CHECK( (started)                             &&
+                                (whole == net::transport_error::none) &&
+                                (meta.status == 200)                  &&
+                                (total == internal::BIG),
+                               "every byte reaches the sink") && result;
+    result = D_TESTS_NET_CHECK(ended == net::transport_error::write_error,
+                               "a refusing sink is a write error") && result;
 
     return result;
 }
@@ -501,13 +467,13 @@ bool tests_curl_throwing_sink()
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     internal::finish(server);
-    result = internal::check( (started) &&
-                              (what == "boom"),
-                             "a sink's exception arrives with its "
-                             "message") && result;
-    result = internal::check(odd,
-                             "an exception of no standard kind arrives as "
-                             "the level allows") && result;
+    result = D_TESTS_NET_CHECK( (started) &&
+                                (what == "boom"),
+                               "a sink's exception arrives with its "
+                               "message") && result;
+    result = D_TESTS_NET_CHECK(odd,
+                               "an exception of no standard kind arrives as "
+                               "the level allows") && result;
 
     return result;
 }
@@ -538,11 +504,11 @@ bool tests_curl_errors()
     const net::response refused = curl::perform(nowhere,
                                                 internal::quiet());
 
-    result = internal::check( (bound)                                   &&
-                              (refused.error ==
-                               net::transport_error::could_not_connect) &&
-                              (refused.status == 0),
-                             "nothing listening is could_not_connect") &&
+    result = D_TESTS_NET_CHECK( (bound)                                   &&
+                                (refused.error ==
+                                 net::transport_error::could_not_connect) &&
+                                (refused.status == 0),
+                               "nothing listening is could_not_connect") &&
              result;
 
     // two URLs wrong in two ways: a scheme no one speaks, an unclosed [
@@ -557,23 +523,23 @@ bool tests_curl_errors()
     const net::response malformed = curl::perform(unparsed,
                                                   internal::quiet());
 
-    result = internal::check( (unspoken.error ==
-                               net::transport_error::unsupported_protocol) &&
-                              (unspoken.status == 0),
-                             "an unknown scheme is unsupported_protocol") &&
+    result = D_TESTS_NET_CHECK( (unspoken.error ==
+                                 net::transport_error::unsupported_protocol) &&
+                                (unspoken.status == 0),
+                               "an unknown scheme is unsupported_protocol") &&
              result;
-    result = internal::check( (malformed.error ==
-                               net::transport_error::malformed_url) &&
-                              (malformed.status == 0),
-                             "a URL that doesn't parse is malformed_url") &&
+    result = D_TESTS_NET_CHECK( (malformed.error ==
+                                 net::transport_error::malformed_url) &&
+                                (malformed.status == 0),
+                               "a URL that doesn't parse is malformed_url") &&
              result;
-    result = internal::check( (net::to_string(
-                                   net::transport_error::could_not_connect)
-                                   [0] != '\0') &&
-                              (net::to_string(
-                                   net::transport_error::malformed_url)
-                                   [0] != '\0'),
-                             "transport errors have names") && result;
+    result = D_TESTS_NET_CHECK( (net::to_string(
+                                     net::transport_error::could_not_connect)
+                                     [0] != '\0') &&
+                                (net::to_string(
+                                     net::transport_error::malformed_url)
+                                     [0] != '\0'),
+                               "transport errors have names") && result;
 
     return result;
 }
@@ -625,10 +591,10 @@ bool tests_curl_errors_to_net()
         (::d_curl_error_to_net(static_cast< ::dj_curl_error>(15)) ==
          D_NET_ERROR_UNKNOWN);
 
-    result = internal::check(mapped,
-                             "each error maps by net.h's rules") && result;
-    result = internal::check(outside,
-                             "a value outside the enum is unknown") &&
+    result = D_TESTS_NET_CHECK(mapped,
+                               "each error maps by net.h's rules") && result;
+    result = D_TESTS_NET_CHECK(outside,
+                               "a value outside the enum is unknown") &&
              result;
 
     return result;
@@ -686,87 +652,77 @@ bool tests_curl_versions()
                                               quic);
 
     internal::finish(server);
-    result = internal::check(defaulted.http_version ==
-                             curl::version_choice::libcurl_default,
-                             "the default asks for libcurl's choice") &&
+    result = D_TESTS_NET_CHECK(defaulted.http_version ==
+                               curl::version_choice::libcurl_default,
+                               "the default asks for libcurl's choice") &&
              result;
-    result = internal::check( (started)                                    &&
-                              (old_one.error == net::transport_error::none) &&
-                              (old_one.status == 200)                      &&
-                              (old_one.version ==
-                               net::http_version::http_1_1),
-                             "HTTP/1.1 asked for, and said") && result;
-    result = internal::check( (chosen.error == net::transport_error::none) &&
-                              (chosen.version ==
-                               net::http_version::http_1_1),
-                             "libcurl's choice in the clear is HTTP/1.1") &&
+    result = D_TESTS_NET_CHECK( (started)                                    &&
+                                (old_one.error == net::transport_error::none) &&
+                                (old_one.status == 200)                      &&
+                                (old_one.version ==
+                                 net::http_version::http_1_1),
+                               "HTTP/1.1 asked for, and said") && result;
+    result = D_TESTS_NET_CHECK( (chosen.error == net::transport_error::none) &&
+                                (chosen.version ==
+                                 net::http_version::http_1_1),
+                               "libcurl's choice in the clear is HTTP/1.1") &&
              result;
-    result = internal::check( (!has_h2) ||
-                              ( (framed.error !=
-                                 net::transport_error::none) &&
-                                (framed.version ==
-                                 net::http_version::unknown) ),
-                             "HTTP/2's preface to HTTP/1.1 fails") &&
+    result = D_TESTS_NET_CHECK( (!has_h2) ||
+                                ( (framed.error !=
+                                   net::transport_error::none) &&
+                                  (framed.version ==
+                                   net::http_version::unknown) ),
+                               "HTTP/2's preface to HTTP/1.1 fails") &&
              result;
-    result = internal::check( (has_h3)
-                                  ? ( (quick.error ==
-                                       net::transport_error::none) &&
-                                      (quick.version ==
-                                       net::http_version::http_1_1) )
-                                  : (quick.error ==
-                                     net::transport_error::
-                                         unsupported_protocol),
-                             (has_h3)
-                                 ? "http_3 in the clear is HTTP/1.1"
-                                 : "http_3_only needs a libcurl with it") &&
+    result = D_TESTS_NET_CHECK( (has_h3)
+                                    ? ( (quick.error ==
+                                         net::transport_error::none) &&
+                                        (quick.version ==
+                                         net::http_version::http_1_1) )
+                                    : (quick.error ==
+                                       net::transport_error::
+                                           unsupported_protocol),
+                               (has_h3)
+                                   ? "http_3 in the clear is HTTP/1.1"
+                                   : "http_3_only needs a libcurl with it") &&
              result;
 
     return result;
 }
 
 /*
-tests_curl_run_all
-  Runs every test, reporting each, and the tally.
+tests_curl_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_curl_run_all()
+const struct dj_test_module_spec* tests_curl_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
+        D_TEST_CASE(tests_curl_library, "library"),
+        D_TEST_CASE(tests_curl_perform, "perform"),
+        D_TEST_CASE(tests_curl_stream, "stream"),
+        D_TEST_CASE(tests_curl_throwing_sink, "throwing sinks"),
+        D_TEST_CASE(tests_curl_errors, "errors"),
+        D_TEST_CASE(tests_curl_errors_to_net, "errors to net"),
+        D_TEST_CASE(tests_curl_versions, "versions")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "curl",
+          "transfers, streams, sinks and errors, against a local server",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_curl",
+        "net/curl/curl.hpp: the libcurl binding",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
     };
 
-    static const entry CASES[] =
-    {
-        { "library",        tests_curl_library },
-        { "perform",        tests_curl_perform },
-        { "stream",         tests_curl_stream },
-        { "throwing sinks", tests_curl_throwing_sink },
-        { "errors",         tests_curl_errors },
-        { "errors to net",  tests_curl_errors_to_net },
-        { "versions",       tests_curl_versions }
-    };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
-    {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
-
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

@@ -12,18 +12,26 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_HPP
 #define DJINTERP_NET_NET_TESTS_HPP 1
 
-// std
-#include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // the layer under test
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 NS_DJINTERP
@@ -45,58 +53,8 @@ bool tests_net_url_resolution();
 bool tests_net_url_encoding();
 bool tests_net_url_endpoints();
 
-// the suite, over every file's tests
-bool tests_net_run_all();
-
-// the tally every test file records its checks in; inline, so the one
-// instance counts() holds is shared across the files
-NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    inline
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    inline
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
-
-NS_END  // internal
+// the suite, over every file's tests, as DTest runs it
+const struct dj_test_module_spec* tests_net_spec();
 
 NS_END  // testing
 NS_END  // djinterp

@@ -5,8 +5,8 @@
 #  Leaf for net's Claude API client (modules/net/cpp/api), at C++98 and
 # C++20 (cpp_net_tests.cmake):
 #    - cpp_net_claude_tests: requests and replies over a loopback HTTP
-#      server, through libcurl; without libcurl the program says so
-#      and passes.
+#      server, through libcurl; without libcurl the run is one test,
+#      skipped, saying why.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.20
 # =============================================================================

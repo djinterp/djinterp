@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SERVER_TESTS_HPP
@@ -15,6 +15,7 @@
 
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // D_INTERNAL_NET_HAS_INT64
 #include "../../../../../inc/djinterp/modules/net/cpp/server.hpp"   // the layer under test
 
@@ -29,7 +30,7 @@ bool tests_server_concurrency();
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 bool tests_server_https();
 #endif  // D_INTERNAL_NET_HAS_INT64
-bool tests_server_run_all();
+const struct dj_test_module_spec* tests_server_spec();
 
 NS_END  // testing
 NS_END  // djinterp

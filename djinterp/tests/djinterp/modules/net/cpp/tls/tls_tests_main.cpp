@@ -8,38 +8,121 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./tls_tests.hpp"  // the suite
-// std
-#include <cstdio>    // std::printf
 // posix
 #include <unistd.h>  // alarm
 
 
+#if !(D_INTERNAL_NET_HAS_INT64 == 1)
+
 /*
-main
-  Arms the watchdog and announces the suite, which reports each test and
-the tally itself.
+tests_tls_without_int64
+  A run with nothing to test: one test, skipped, saying why.
 */
-int main()
+static
+bool tests_tls_without_int64()
 {
-    (void)::alarm(60u);
-    std::printf("djinterp [net] tls C++ layer tests\n");
+    D_TEST_SKIP("no 64-bit integer type: nothing to test");
+}
+
+/*
+tests_tls_without_int64_spec
+  The module of that one test.
+*/
+static
+const struct dj_test_module_spec* tests_tls_without_int64_spec()
+{
+    static const struct dj_test_case_spec   ROWS[]   =
+    {
+        D_TEST_CASE(tests_tls_without_int64, "int64")
+    };
+    static const struct dj_test_block_spec  BLOCKS[] =
+    {
+        { "tls", "net/tls/tls.hpp", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE   =
+    {
+        "cpp_net_tls",
+        "net/tls/tls.hpp, without a 64-bit integer type",
+        BLOCKS,
+        1u
+    };
+
+    return &MODULE;
+}
+
+#endif  // D_INTERNAL_NET_HAS_INT64
+
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-    // a build without the engine has no TLS to test
-    if (!::djinterp::testing::tests_tls_engine())
+
+/*
+tests_tls_without_engine
+  A run with nothing to test: one test, skipped, saying why.
+*/
+static
+bool tests_tls_without_engine()
+{
+    D_TEST_SKIP("no OpenSSL-family engine: nothing to test");
+}
+
+/*
+tests_tls_without_engine_spec
+  The module of that one test.
+*/
+static
+const struct dj_test_module_spec* tests_tls_without_engine_spec()
+{
+    static const struct dj_test_case_spec   ROWS[]   =
     {
-        std::printf("  skipped: no OpenSSL-family engine\n");
+        D_TEST_CASE(tests_tls_without_engine, "engine")
+    };
+    static const struct dj_test_block_spec  BLOCKS[] =
+    {
+        { "tls", "net/tls/tls.hpp", ROWS, 1u }
+    };
+    static const struct dj_test_module_spec MODULE   =
+    {
+        "cpp_net_tls",
+        "net/tls/tls.hpp, without an OpenSSL-family engine",
+        BLOCKS,
+        1u
+    };
 
-        return 0;
-    }
+    return &MODULE;
+}
 
-    return (::djinterp::testing::tests_tls_run_all()) ? 0 : 1;
-#else
-    std::printf("  no 64-bit integer type: nothing to test\n");
-
-    return 0;
 #endif  // D_INTERNAL_NET_HAS_INT64
+
+
+/*
+main
+  Arms the watchdog and runs the suite through DTest, which reports each
+test and the tally; without an OpenSSL-family engine, or a 64-bit integer
+type, there is nothing to test, and the run says so as a skipped test.
+*/
+int main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    const struct dj_test_module_spec* modules[1] = { NULL };
+
+    (void)::alarm(60u);
+
+#if (D_INTERNAL_NET_HAS_INT64 == 1)
+    modules[0] = (::djinterp::testing::tests_tls_engine())
+               ? ::djinterp::testing::tests_tls_spec()
+               : tests_tls_without_engine_spec();
+#else
+    modules[0] = tests_tls_without_int64_spec();
+#endif  // D_INTERNAL_NET_HAS_INT64
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] tls C++ layer tests",
+                              modules,
+                              1u);
 }

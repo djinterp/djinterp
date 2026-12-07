@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TLS_TLS_TESTS_HPP
@@ -19,6 +19,7 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // the layer under test
 
 
@@ -51,7 +52,7 @@ bool tests_tls_upgrade();
 bool tests_tls_moves();
 bool tests_tls_moving();
 #endif  // D_MOVE_ENABLED
-bool tests_tls_run_all();
+const struct dj_test_module_spec* tests_tls_spec();
 
 NS_END  // testing
 NS_END  // djinterp

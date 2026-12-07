@@ -8,20 +8,28 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.09.27
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./net_tests.hpp"  // the suite
-// std
-#include <cstdio>  // std::printf
 
 
 /*
 main
-  Announces the suite, which reports each test and the tally itself.
+  Runs the suite through DTest, which reports each test and the tally.
 */
-int main()
+int main(
+    int   _argc,
+    char* _argv[]
+)
 {
-    std::printf("djinterp [net] C++ layer tests\n");
+    const struct dj_test_module_spec* modules[1] =
+    {
+        ::djinterp::testing::tests_net_spec()
+    };
 
-    return (::djinterp::testing::tests_net_run_all()) ? 0 : 1;
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp [net] C++ layer tests",
+                              modules,
+                              1u);
 }

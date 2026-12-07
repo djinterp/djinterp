@@ -12,15 +12,23 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./client_tests.hpp"  // corresponding header
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf
 #include <ctime>    // std::time
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_connector, acceptor
+
+
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
 
 
 NS_DJINTERP
@@ -29,50 +37,6 @@ NS_TESTING
 namespace net = ::djinterp::net;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // scripted
     //   struct: a connector that fails `failures` times with `error`, then
@@ -119,7 +83,7 @@ NS_INTERNAL
                   "a type with the in-place connect is a connector");
     static_assert(net::connector<net::tcp_connector>,
                   "tcp_connector is a connector");
-    static_assert(!net::connector<tally>,
+    static_assert(!net::connector<int>,
                   "a type without it is not");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -135,17 +99,17 @@ bool tests_client_retryable()
 {
     bool result = true;
 
-    result = internal::check( (net::is_retryable(net::io_error::timed_out)) &&
-                              (net::is_retryable(
-                                   net::io_error::connection_refused))      &&
-                              (net::is_retryable(net::io_error::interrupted)),
-                              "transient failures retry") && result;
-    result = internal::check( (!net::is_retryable(
-                                   net::io_error::invalid_argument))    &&
-                              (!net::is_retryable(net::io_error::none)) &&
-                              (!net::is_retryable(
-                                   net::io_error::access_denied)),
-                              "permanent failures do not") && result;
+    result = D_TESTS_NET_CHECK( (net::is_retryable(net::io_error::timed_out)) &&
+                                (net::is_retryable(
+                                     net::io_error::connection_refused))      &&
+                                (net::is_retryable(net::io_error::interrupted)),
+                                "transient failures retry") && result;
+    result = D_TESTS_NET_CHECK( (!net::is_retryable(
+                                     net::io_error::invalid_argument))    &&
+                                (!net::is_retryable(net::io_error::none)) &&
+                                (!net::is_retryable(
+                                     net::io_error::access_denied)),
+                                "permanent failures do not") && result;
 
     return result;
 }
@@ -203,22 +167,22 @@ bool tests_client_retry()
                                                   2.0,
                                                   0));
 
-    result = internal::check( (recovered == net::io_error::none) &&
-                              (first.ok())                       &&
-                              (flaky.calls == 3u),
-                              "two transient failures, then a connection") &&
+    result = D_TESTS_NET_CHECK( (recovered == net::io_error::none) &&
+                                (first.ok())                       &&
+                                (flaky.calls == 3u),
+                                "two transient failures, then a connection") &&
              result;
-    result = internal::check( (refused == net::io_error::invalid_argument) &&
-                              (hopeless.calls == 1u)                       &&
-                              (!second.ok()),
-                              "a permanent failure stops at once") && result;
-    result = internal::check( (exhausted == net::io_error::timed_out) &&
-                              (stubborn.calls == 3u)                  &&
-                              (third.error == net::io_error::timed_out),
-                              "max_attempts bounds the tries") && result;
-    result = internal::check( (single == net::io_error::timed_out) &&
-                              (once.calls == 1u),
-                              "zero attempts means one") && result;
+    result = D_TESTS_NET_CHECK( (refused == net::io_error::invalid_argument) &&
+                                (hopeless.calls == 1u)                       &&
+                                (!second.ok()),
+                                "a permanent failure stops at once") && result;
+    result = D_TESTS_NET_CHECK( (exhausted == net::io_error::timed_out) &&
+                                (stubborn.calls == 3u)                  &&
+                                (third.error == net::io_error::timed_out),
+                                "max_attempts bounds the tries") && result;
+    result = D_TESTS_NET_CHECK( (single == net::io_error::timed_out) &&
+                                (once.calls == 1u),
+                                "zero attempts means one") && result;
 
 #if (D_MOVE_ENABLED == 1)
     internal::scripted     later(1u,
@@ -227,9 +191,9 @@ bool tests_client_retry()
                                                            where,
                                                            three);
 
-    result = internal::check( (value.ok()) &&
-                              (later.calls == 2u),
-                              "the by-value form retries the same") && result;
+    result = D_TESTS_NET_CHECK( (value.ok()) &&
+                                (later.calls == 2u),
+                                "the by-value form retries the same") && result;
 #endif  // D_MOVE_ENABLED
 
     return result;
@@ -265,15 +229,16 @@ bool tests_client_facade()
                        opened);
 
     (void)acceptor.accept(accepted);
-    result = internal::check( (bound)                          &&
-                              (reached == net::io_error::none) &&
-                              (opened.ok())                    &&
-                              (accepted.ok()),
-                              "the facade connects by host and port") &&
+    result = D_TESTS_NET_CHECK( (bound)                          &&
+                                (reached == net::io_error::none) &&
+                                (opened.ok())                    &&
+                                (accepted.ok()),
+                                "the facade connects by host and port") &&
              result;
-    result = internal::check( (client.retry().max_attempts == 2u) &&
-                              (client.backend().options().no_delay),
-                              "the policy and the backend are the client's") &&
+    result = D_TESTS_NET_CHECK( (client.retry().max_attempts == 2u) &&
+                                (client.backend().options().no_delay),
+                                "the policy and the backend are the "
+                                "client's") &&
              result;
 
 #if (D_MOVE_ENABLED == 1)
@@ -281,9 +246,9 @@ bool tests_client_facade()
     net::open_result taken;
 
     (void)acceptor.accept(taken);
-    result = internal::check( (by_value.ok()) &&
-                              (taken.ok()),
-                              "the by-value connect reaches it too") &&
+    result = D_TESTS_NET_CHECK( (by_value.ok()) &&
+                                (taken.ok()),
+                                "the by-value connect reaches it too") &&
              result;
 #endif  // D_MOVE_ENABLED
 
@@ -291,44 +256,34 @@ bool tests_client_facade()
 }
 
 /*
-tests_client_run_all
-  Runs every test, reporting each, and the tally.
+tests_client_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_client_run_all()
+const struct dj_test_module_spec* tests_client_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
+        D_TEST_CASE(tests_client_retryable, "retryable"),
+        D_TEST_CASE(tests_client_retry, "retry"),
+        D_TEST_CASE(tests_client_facade, "facade")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "client",
+          "the client facade, its retry policy and its retries",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_client",
+        "net/client.hpp: the client facade and its retries",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
     };
 
-    static const entry CASES[] =
-    {
-        { "retryable", tests_client_retryable },
-        { "retry",     tests_client_retry },
-        { "facade",    tests_client_facade }
-    };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
-    {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
-
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing

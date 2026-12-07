@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -28,7 +28,7 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::printf, std::snprintf
+#include <cstdio>   // std::snprintf
 #include <cstring>  // std::memcpy
 #include <ctime>    // std::time, std::clock
 #include <string>   // std::string
@@ -45,6 +45,16 @@
 #endif  // D_MOVE_ENABLED
 
 
+// D_TESTS_NET_CHECK
+//   macro: records one check in the test DTest is running, with what a
+// failure means, at the place it was made; its value is the check's.
+#define D_TESTS_NET_CHECK(_condition, _message)                                \
+    d_test_suite_require(((_condition) ? true : false),                        \
+                         (_message),                                           \
+                         __FILE__,                                             \
+                         __LINE__)
+
+
 NS_DJINTERP
 NS_TESTING
 
@@ -53,50 +63,6 @@ namespace lmtp = ::djinterp::net::lmtp;
 namespace smtp = ::djinterp::net::smtp;
 
 NS_INTERNAL
-
-    // tally
-    //   struct: checks run and failed across the suite.
-    struct tally
-    {
-        tally()
-            : checks(0u),
-              failures(0u)
-        {}
-
-        std::size_t checks;
-        std::size_t failures;
-    };
-
-    // counts
-    //   function: the suite's tally.
-    static
-    tally& counts() D_NOEXCEPT
-    {
-        static tally instance;
-
-        return instance;
-    }
-
-    // check
-    //   function: records one check, printing it if it failed.
-    static
-    bool check(
-        bool        _condition,
-        const char* _message
-    ) D_NOEXCEPT
-    {
-        counts().checks += 1u;
-
-        // only failures are worth a line
-        if (!_condition)
-        {
-            counts().failures += 1u;
-            std::printf("    FAIL %s\n",
-                        _message);
-        }
-
-        return _condition;
-    }
 
     // seen
     //   struct: what on_deliver was shown, under a lock of its own, as the
@@ -387,19 +353,19 @@ NS_INTERNAL
         // without a session there is nothing more to check
         if (!opened.has_value())
         {
-            return check(false,
-                         _message);
+            return D_TESTS_NET_CHECK(false,
+                                     _message);
         }
 
         const lmtp::report_result sent = session.send(letter(),
                                                       BODY);
         const lmtp::reply_result  bye  = session.quit();
 
-        return check( (sent.has_value()) &&
-                      (bye.has_value())  &&
-                      (delivered(*sent,
-                                 _server.handled)),
-                      _message);
+        return D_TESTS_NET_CHECK( (sent.has_value()) &&
+                                  (bye.has_value())  &&
+                                  (delivered(*sent,
+                                             _server.handled)),
+                                  _message);
     }
 
     // exists
@@ -530,31 +496,31 @@ bool tests_lmtp_vocabulary()
     const smtp::client_options plain;
     bool                       result = true;
 
-    result = internal::check( (client.dialect == lmtp::dialect::lmtp) &&
-                              (client.port == 0u)                     &&
-                              (client.mode ==
-                               lmtp::security::starttls_optional)     &&
-                              (!client.local),
-                              "LMTP's client options default to LMTP's") &&
+    result = D_TESTS_NET_CHECK( (client.dialect == lmtp::dialect::lmtp) &&
+                                (client.port == 0u)                     &&
+                                (client.mode ==
+                                 lmtp::security::starttls_optional)     &&
+                                (!client.local),
+                                "LMTP's client options default to LMTP's") &&
              result;
-    result = internal::check( (attach.dialect == lmtp::dialect::lmtp) &&
-                              (server.dialect == lmtp::dialect::lmtp) &&
-                              (plain.dialect == smtp::dialect::smtp),
-                              "attach and server options are LMTP's; SMTP's "
-                              "stay SMTP's") && result;
-    result = internal::check( (static_cast<int>(lmtp::dialect::lmtp) ==
-                               static_cast<int>(D_SMTP_DIALECT_LMTP)) &&
-                              (static_cast<int>(lmtp::dialect::smtp) ==
-                               static_cast<int>(D_SMTP_DIALECT_SMTP)),
-                              "the dialects are the kernel's") && result;
+    result = D_TESTS_NET_CHECK( (attach.dialect == lmtp::dialect::lmtp) &&
+                                (server.dialect == lmtp::dialect::lmtp) &&
+                                (plain.dialect == smtp::dialect::smtp),
+                                "attach and server options are LMTP's; SMTP's "
+                                "stay SMTP's") && result;
+    result = D_TESTS_NET_CHECK( (static_cast<int>(lmtp::dialect::lmtp) ==
+                                 static_cast<int>(D_SMTP_DIALECT_LMTP)) &&
+                                (static_cast<int>(lmtp::dialect::smtp) ==
+                                 static_cast<int>(D_SMTP_DIALECT_SMTP)),
+                                "the dialects are the kernel's") && result;
 #if (D_MOVE_ENABLED == 1)
-    result = internal::check( (std::is_same<lmtp::send_report,
-                                            smtp::send_report>::value) &&
-                              (std::is_same<lmtp::failure,
-                                            smtp::failure>::value)     &&
-                              (std::is_same<lmtp::result<int>,
-                                            smtp::result<int> >::value),
-                              "LMTP's vocabulary is SMTP's") && result;
+    result = D_TESTS_NET_CHECK( (std::is_same<lmtp::send_report,
+                                              smtp::send_report>::value) &&
+                                (std::is_same<lmtp::failure,
+                                              smtp::failure>::value)     &&
+                                (std::is_same<lmtp::result<int>,
+                                              smtp::result<int> >::value),
+                                "LMTP's vocabulary is SMTP's") && result;
 #endif  // D_MOVE_ENABLED
 
     return result;
@@ -572,9 +538,9 @@ tests_lmtp_loopback
 bool tests_lmtp_loopback()
 {
     internal::running server;
-    bool              result = internal::check(internal::start(server,
-                                                               ""),
-                                               "a loopback LMTP server");
+    bool              result = D_TESTS_NET_CHECK(internal::start(server,
+                                                                 ""),
+                                                 "a loopback LMTP server");
 
     // with no server there is nothing to connect to
     if (!result)
@@ -601,15 +567,15 @@ bool tests_lmtp_loopback()
                                          one,
                                          "Subject: once\r\n\r\nx\r\n");
 
-    result = internal::check( (once.has_value())                 &&
-                              (once->delivered == 1u)            &&
-                              (once->deliveries.size() == 1u)    &&
-                              (once->deliveries[0].code == 250u),
-                              "lmtp::send() delivers in one call") && result;
+    result = D_TESTS_NET_CHECK( (once.has_value())                 &&
+                                (once->delivered == 1u)            &&
+                                (once->deliveries.size() == 1u)    &&
+                                (once->deliveries[0].code == 250u),
+                                "lmtp::send() delivers in one call") && result;
     internal::finish(server);
 
-    return internal::check(server.outcome,
-                           "the accept loop ends cleanly") && result;
+    return D_TESTS_NET_CHECK(server.outcome,
+                             "the accept loop ends cleanly") && result;
 }
 
 /*
@@ -629,16 +595,14 @@ bool tests_lmtp_local()
     if ( (path.empty()) ||
          (!::d_tcp_available()) )
     {
-        std::printf("    skipped: no socket path, or no TCP backend\n");
-
-        return true;
+        D_TEST_SKIP("no socket path, or no TCP backend");
     }
 
     internal::running server;
-    bool              result = internal::check(internal::start(server,
-                                                               path),
-                                               "an LMTP server on a "
-                                               "unix-domain socket");
+    bool              result = D_TESTS_NET_CHECK(internal::start(server,
+                                                                 path),
+                                                 "an LMTP server on a "
+                                                 "unix-domain socket");
 
     // with no server there is nothing to connect to
     if (!result)
@@ -659,24 +623,22 @@ bool tests_lmtp_local()
     const lmtp::void_result    twice = server.host->listen_local(path);
     const lmtp::void_result    empty = other.listen_local("");
 
-    result = internal::check( (!twice.has_value())                         &&
-                              (twice.error().code == lmtp::error::state)   &&
-                              (!empty.has_value())                         &&
-                              (empty.error().code ==
-                               lmtp::error::invalid_argument),
-                              "listening twice, and on no path, are "
-                              "refused") && result;
+    result = D_TESTS_NET_CHECK( (!twice.has_value())                         &&
+                                (twice.error().code == lmtp::error::state)   &&
+                                (!empty.has_value())                         &&
+                                (empty.error().code ==
+                                 lmtp::error::invalid_argument),
+                                "listening twice, and on no path, are "
+                                "refused") && result;
     internal::finish(server);
-    result = internal::check(!internal::exists(path),
-                              "the socket's path goes with the server") &&
+    result = D_TESTS_NET_CHECK(!internal::exists(path),
+                                "the socket's path goes with the server") &&
              result;
 
-    return internal::check(server.outcome,
-                           "the accept loop ends cleanly") && result;
+    return D_TESTS_NET_CHECK(server.outcome,
+                             "the accept loop ends cleanly") && result;
 #else
-    std::printf("    skipped: no unix-domain sockets here\n");
-
-    return true;
+    D_TEST_SKIP("no unix-domain sockets here");
 #endif  // D_ENV_TCP_HAS_UNIX
 }
 
@@ -692,9 +654,9 @@ tests_lmtp_held
 bool tests_lmtp_held()
 {
     internal::running server;
-    bool              result = internal::check(internal::start(server,
-                                                               ""),
-                                               "a loopback LMTP server");
+    bool              result = D_TESTS_NET_CHECK(internal::start(server,
+                                                                 ""),
+                                                 "a loopback LMTP server");
 
     // with no server there is nothing to connect to
     if (!result)
@@ -714,10 +676,10 @@ bool tests_lmtp_held()
     const lmtp::void_result opened  = session.open(swapped);
     const lmtp::reply_result bye    = session.quit();
 
-    result = internal::check( (opened.has_value()) &&
-                              (bye.has_value()),
-                              "the dialect is LMTP's whatever the options "
-                              "say") && result;
+    result = D_TESTS_NET_CHECK( (opened.has_value()) &&
+                                (bye.has_value()),
+                                "the dialect is LMTP's whatever the options "
+                                "say") && result;
     internal::finish(server);
 
     lmtp::client_options    smtp_port = internal::options_for(server,
@@ -732,13 +694,13 @@ bool tests_lmtp_held()
     const lmtp::void_result on_25   = refused.open(smtp_port);
     const lmtp::void_result on_none = refused.open(no_port);
 
-    result = internal::check( (!on_25.has_value())                         &&
-                              (on_25.error().code ==
-                               lmtp::error::invalid_argument)              &&
-                              (!on_none.has_value())                       &&
-                              (on_none.error().code ==
-                               lmtp::error::invalid_argument),
-                              "port 25 and no port are refused over TCP") &&
+    result = D_TESTS_NET_CHECK( (!on_25.has_value())                         &&
+                                (on_25.error().code ==
+                                 lmtp::error::invalid_argument)              &&
+                                (!on_none.has_value())                       &&
+                                (on_none.error().code ==
+                                 lmtp::error::invalid_argument),
+                                "port 25 and no port are refused over TCP") &&
              result;
 
     // an SMTP server, which knows no LHLO
@@ -764,19 +726,19 @@ bool tests_lmtp_held()
 
         const lmtp::void_result met = stranger.open(to_smtp);
 
-        result = internal::check( (!met.has_value())                     &&
-                                  (met.error().code ==
-                                   lmtp::error::rejected)                &&
-                                  (met.error().server_reply.code == 500u),
-                                  "an SMTP server refuses LHLO, and the "
-                                  "open fails") && result;
+        result = D_TESTS_NET_CHECK( (!met.has_value())                     &&
+                                    (met.error().code ==
+                                     lmtp::error::rejected)                &&
+                                    (met.error().server_reply.code == 500u),
+                                    "an SMTP server refuses LHLO, and the "
+                                    "open fails") && result;
         smtp_server.stop();
         (void)::d_thread_join(thread,
                               D_NULLPTR);
     }
 
-    return internal::check(looping,
-                           "an SMTP server to try") && result;
+    return D_TESTS_NET_CHECK(looping,
+                             "an SMTP server to try") && result;
 }
 
 /*
@@ -809,8 +771,8 @@ bool tests_lmtp_hang_up()
                      options);
 
     // without a session there is nothing more to check
-    if (!internal::check(opened.has_value(),
-                         "open() reads the greeting and says LHLO"))
+    if (!D_TESTS_NET_CHECK(opened.has_value(),
+                           "open() reads the greeting and says LHLO"))
     {
         return false;
     }
@@ -826,31 +788,33 @@ bool tests_lmtp_hang_up()
     const lmtp::send_report   report = session.last_report();
     bool                      result = true;
 
-    result = internal::check( (written.compare(0u, 16u,
-                                               "LHLO c.example\r\n") == 0) &&
-                              (written.find("MAIL FROM:<alice@example.org>\r\n"
-                                            "RCPT TO:<bob@example.com>\r\n"
-                                            "RCPT TO:<carol@example.com>\r\n"
-                                            "DATA\r\n") != std::string::npos),
-                              "LHLO, then one pipelined batch") && result;
-    result = internal::check( (!sent.has_value())                        &&
-                              (sent.error().code == lmtp::error::closed) &&
-                              (report.accepted == 2u)                    &&
-                              (report.delivered == 1u)                   &&
-                              (report.deliveries.size() == 2u)           &&
-                              (report.deliveries[0].code == 250u)        &&
-                              (report.deliveries[0].address ==
-                               "bob@example.com")                        &&
-                              (report.deliveries[1].code == 0u)          &&
-                              (report.data_code == 250u),
-                              "the reply that came is kept, the other is 0") &&
+    result = D_TESTS_NET_CHECK( (written.compare(0u, 16u,
+                                                 "LHLO c.example\r\n") == 0) &&
+                                (written.find(
+                                     "MAIL FROM:<alice@example.org>\r\n"
+                                     "RCPT TO:<bob@example.com>\r\n"
+                                     "RCPT TO:<carol@example.com>\r\n"
+                                     "DATA\r\n") != std::string::npos),
+                                "LHLO, then one pipelined batch") && result;
+    result = D_TESTS_NET_CHECK( (!sent.has_value())                        &&
+                                (sent.error().code == lmtp::error::closed) &&
+                                (report.accepted == 2u)                    &&
+                                (report.delivered == 1u)                   &&
+                                (report.deliveries.size() == 2u)           &&
+                                (report.deliveries[0].code == 250u)        &&
+                                (report.deliveries[0].address ==
+                                 "bob@example.com")                        &&
+                                (report.deliveries[1].code == 0u)          &&
+                                (report.data_code == 250u),
+                                "the reply that came is kept, "
+                                "the other is 0") &&
              result;
     session.close();
 
-    return internal::check( (!session.is_open()) &&
-                            (session.last_report().delivered == 1u),
-                            "the report outlives the session, as the last "
-                            "reply does") && result;
+    return D_TESTS_NET_CHECK( (!session.is_open()) &&
+                              (session.last_report().delivered == 1u),
+                              "the report outlives the session, as the last "
+                              "reply does") && result;
 }
 
 #if (D_MOVE_ENABLED == 1)
@@ -863,9 +827,9 @@ tests_lmtp_moves
 bool tests_lmtp_moves()
 {
     internal::running server;
-    bool              result = internal::check(internal::start(server,
-                                                               ""),
-                                               "a loopback LMTP server");
+    bool              result = D_TESTS_NET_CHECK(internal::start(server,
+                                                                 ""),
+                                                 "a loopback LMTP server");
 
     // with no server there is nothing to connect to
     if (!result)
@@ -879,8 +843,8 @@ bool tests_lmtp_moves()
                                           internal::options_for(server,
                                                                 ""));
 
-    result = internal::check(made.has_value(),
-                             "connect() returns an open client") && result;
+    result = D_TESTS_NET_CHECK(made.has_value(),
+                               "connect() returns an open client") && result;
 
     // the rest needs the client
     if (made.has_value())
@@ -893,11 +857,11 @@ bool tests_lmtp_moves()
         const lmtp::report_result sent = assigned.send(internal::letter(),
                                                        internal::BODY);
 
-        result = internal::check( (!made->is_open())   &&
-                                  (!moved.is_open())   &&
-                                  (sent.has_value())   &&
-                                  (sent->delivered == 2u),
-                                  "the session moves, and delivers") &&
+        result = D_TESTS_NET_CHECK( (!made->is_open())   &&
+                                    (!moved.is_open())   &&
+                                    (sent.has_value())   &&
+                                    (sent->delivered == 2u),
+                                    "the session moves, and delivers") &&
                  result;
         (void)assigned.quit();
     }
@@ -909,49 +873,39 @@ bool tests_lmtp_moves()
 #endif  // D_MOVE_ENABLED
 
 /*
-tests_lmtp_run_all
-  Runs every test, reporting each, and the tally.
+tests_lmtp_spec
+  The suite as DTest runs it: one block, a row for each test, in the order
+they ran in.
 */
-bool tests_lmtp_run_all()
+const struct dj_test_module_spec* tests_lmtp_spec()
 {
-    struct entry
+    static const struct dj_test_case_spec ROWS[] =
     {
-        const char* name;
-        bool        (*run)();
-    };
-
-    static const entry CASES[] =
-    {
-        { "vocabulary",         tests_lmtp_vocabulary },
-        { "loopback",           tests_lmtp_loopback },
-        { "unix-domain",        tests_lmtp_local },
-        { "held to LMTP",       tests_lmtp_held },
-        { "hung up on",         tests_lmtp_hang_up },
+        D_TEST_CASE(tests_lmtp_vocabulary, "vocabulary"),
+        D_TEST_CASE(tests_lmtp_loopback, "loopback"),
+        D_TEST_CASE(tests_lmtp_local, "unix-domain"),
+        D_TEST_CASE(tests_lmtp_held, "held to LMTP"),
+        D_TEST_CASE(tests_lmtp_hang_up, "hung up on"),
 #if (D_MOVE_ENABLED == 1)
-        { "moves",              tests_lmtp_moves },
+        D_TEST_CASE(tests_lmtp_moves, "moves"),
 #endif  // D_MOVE_ENABLED
     };
-    bool all = true;
-
-    // run every case, reporting each
-    for (std::size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    static const struct dj_test_block_spec BLOCKS[] =
     {
-        const entry& test   = CASES[i];
-        const bool   passed = test.run();
+        { "lmtp",
+          "the LMTP facade, over loopback and a unix-domain socket",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]) }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "cpp_net_lmtp",
+        "net/lmtp/lmtp.hpp: the LMTP facade",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0])
+    };
 
-        all = ( (all) &&
-                (passed) );
-        std::printf("  [%s] %s\n",
-                    (passed) ? "PASS" : "FAIL",
-                    test.name);
-    }
-
-    std::printf("%lu/%lu checks\n",
-                static_cast<unsigned long>(internal::counts().checks -
-                                           internal::counts().failures),
-                static_cast<unsigned long>(internal::counts().checks));
-
-    return all;
+    return &MODULE;
 }
 
 NS_END  // testing
