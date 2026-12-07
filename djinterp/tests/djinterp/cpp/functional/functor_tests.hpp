@@ -79,7 +79,7 @@ II.   GENERIC OPERATIONS      (functor_map)
 #include "../../../../inc/djinterp/cpp/functional/functor.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -420,14 +420,14 @@ bool test_parity_c_kernel();
 // functor_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 functor_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "functor",
         "functor_traits, is_functor (+ _v), and the absent rebind",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Protocol",
                 {
@@ -467,7 +467,7 @@ functor_spec()
                       &tests_rebind_is_not_core_protocol },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bridge",
                 "Bridge",
                 {
@@ -511,7 +511,7 @@ functor_spec()
                       &tests_bridge_preserves_monad_context },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "structural",
                 "Structural",
                 {
@@ -558,7 +558,7 @@ functor_spec()
                       &tests_concepts_gating },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "map",
                 "Map",
                 {
@@ -611,7 +611,7 @@ functor_spec()
                       &tests_functor_map_generic_over_any_functor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/functor.h)",
                 {

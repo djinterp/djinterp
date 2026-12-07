@@ -26,11 +26,11 @@ tests_tree_add_root_creates_conjunctive_root
 */
 bool tests_tree_add_root_creates_conjunctive_root()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
     const bool before = (t.root() == nullptr);
 
-    test_tree<basic_test>::node_type* child =
+    DTestTree<DBasicTest>::node_type* child =
         t.add_root(make_test(1, true));
 
     const bool after =
@@ -53,14 +53,14 @@ tests_tree_add_root_returns_child_node
 */
 bool tests_tree_add_root_returns_child_node()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
-    test_tree<basic_test>::node_type* child =
+    DTestTree<DBasicTest>::node_type* child =
         t.add_root(make_test(5, true));
 
     return ( (child != nullptr)                            &&
              (child->data().type_id() == 5)               &&
-             status_is(child->data(), test_status::passed) &&
+             status_is(child->data(), DTestStatus::passed) &&
              (t.root() != child)                          &&
              (t.root()->data().type_id() == 0) );
 }
@@ -75,7 +75,7 @@ tests_tree_add_root_multiple_roots
 */
 bool tests_tree_add_root_multiple_roots()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
     t.add_root(make_test(1, true));
     t.add_root(make_test(2, true));
     t.add_root(make_test(3, true));
@@ -96,16 +96,16 @@ tests_tree_add_root_not_rank_checked
 */
 bool tests_tree_add_root_not_rank_checked()
 {
-    std::vector<test_kind> ks;
+    std::vector<DTestKind> ks;
     ks.push_back(make_leaf_kind(5, 1));   // id 5 is a leaf kind
 
-    test_tree<basic_test> t(std::move(ks));
+    DTestTree<DBasicTest> t(std::move(ks));
 
-    test_tree<basic_test>::node_type* a =
+    DTestTree<DBasicTest>::node_type* a =
         t.add_root(make_test(5, true));    // leaf-kind root: fine at top level
-    test_tree<basic_test>::node_type* b =
+    DTestTree<DBasicTest>::node_type* b =
         t.add_root(make_test(1, true));    // lower id after: not rank-checked
-    test_tree<basic_test>::node_type* c =
+    DTestTree<DBasicTest>::node_type* c =
         t.add_root(make_test(99, true));   // higher id: not rank-checked
 
     return ( (a != nullptr) &&
@@ -124,14 +124,14 @@ tests_tree_add_root_conjunctive_root_is_pending
 */
 bool tests_tree_add_root_conjunctive_root_is_pending()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
     t.add_root(make_test(5, true));
 
-    test_tree<basic_test>::node_type* r = t.root();
+    DTestTree<DBasicTest>::node_type* r = t.root();
 
     return ( (r != nullptr)             &&
              (r->data().type_id() == 0) &&
-             status_is(r->data(), test_status::pending) );
+             status_is(r->data(), DTestStatus::pending) );
 }
 
 

@@ -56,7 +56,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -190,9 +190,9 @@ bool tests_sort_view_pipe_from_adapted_view();
 // sort_view_terminals_block
 //   provider: the "terminals" block of sort_view_spec.
 inline
-dt::block_spec sort_view_terminals_block()
+dt::DBlockSpec sort_view_terminals_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "terminals",
         "internal::DSortDefaultTerminal / DSortWithTerminal",
@@ -229,9 +229,9 @@ dt::block_spec sort_view_terminals_block()
 // sort_view_factories_block
 //   provider: the "factories" block of sort_view_spec.
 inline
-dt::block_spec sort_view_factories_block()
+dt::DBlockSpec sort_view_factories_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "factories",
         "sorted() / sorted_by()",
@@ -274,9 +274,9 @@ dt::block_spec sort_view_factories_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_view_tests_runner.cpp.
 inline
-dt::module_spec sort_view_spec()
+dt::DModuleSpec sort_view_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort_view.hpp",
         "the bridge to the functional view subsystem: the two sort "

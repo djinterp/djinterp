@@ -53,9 +53,9 @@ bool operator==(
 using DCmap = DTestOptionMap<diff_key, rgb>;
 
 
-::djinterp::test::block_spec option_diff_rt_values_block()
+::djinterp::test::DBlockSpec option_diff_rt_values_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "B.II  runtime value-level diff";
     block.descriptor = "changed / unchanged / diff_count / sets_equal";
 

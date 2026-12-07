@@ -258,14 +258,14 @@ design:</p>
 <ol type="1">
 <li><p><strong>The suite is a spec, and the spec lives in the
 header.</strong> Every suite header exposes a single
-<code>module_spec</code> provider — a nested
+<code>DModuleSpec</code> provider — a nested
 <code>module → block → test</code> tree in which <em>every node carries
 a name and a descriptor</em>. That spec is the one authoritative
 description of the suite. It is rich enough to render a detailed,
 well-written report on its own.</p></li>
 <li><p><strong>Runners are thin and do nothing but choose
 options.</strong> A runner is a <code>main()</code> that builds a
-<code>test_option_set</code>, hands the spec to <code>run_module</code>,
+<code>DTestOptionSet</code>, hands the spec to <code>run_module</code>,
 and returns its exit code. It contains no per-test logic, no report
 formatting, and no templating. Swapping a suite to a different output
 format is a one-line options change in the runner.</p></li>
@@ -355,7 +355,7 @@ bodies need. The section TUs then define the <code>tests_*</code>
 bodies.</li>
 <li><strong>Spec mode</strong> (the runner — macro defined): the header
 pulls in <code>djinterp/modules/test/cpp/test_defaults.hpp</code>
-instead (for <code>module_spec</code> and <code>run_module</code>) and
+instead (for <code>DModuleSpec</code> and <code>run_module</code>) and
 exposes the <strong><code>&lt;shortname&gt;_spec()</code>
 provider</strong>. No fixtures are compiled.</li>
 </ul>
@@ -381,7 +381,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;something.hpp&quot;</span><span class="pp">                       </span><span class="co">// the header under test (normal)</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifdef DTEST_SPEC_MODE</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/test/cpp/test_defaults.hpp&quot;</span><span class="pp">     </span><span class="co">// module_spec + run_module (spec)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;djinterp/modules/test/cpp/test_defaults.hpp&quot;</span><span class="pp">     </span><span class="co">// DModuleSpec + run_module (spec)</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
@@ -389,7 +389,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>NS_TESTING</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">// dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">// because the spec provider (spec mode) needs dt::module_spec too.</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">// because the spec provider (spec mode) needs dt::DModuleSpec too.</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> dt <span class="op">=</span> <span class="op">::</span>djinterp<span class="op">::</span>test<span class="op">;</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
@@ -418,14 +418,14 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="co">// -- (part 3) the spec provider — spec mode only ---------------------------</span></span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifdef DTEST_SPEC_MODE</span></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> dt<span class="op">::</span>module_spec</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> dt<span class="op">::</span>DModuleSpec</span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>something_spec<span class="op">()</span></span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dt<span class="op">::</span>module_spec<span class="op">{</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dt<span class="op">::</span>DModuleSpec<span class="op">{</span></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;something&quot;</span><span class="op">,</span></span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;&lt;one-paragraph module descriptor: what this module is and does&gt;&quot;</span><span class="op">,</span></span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>        <span class="op">{</span></span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>            dt<span class="op">::</span>block_spec<span class="op">{</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>            dt<span class="op">::</span>DBlockSpec<span class="op">{</span></span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;&lt;block-name&gt;&quot;</span><span class="op">,</span></span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;&lt;what this group of tests covers&gt;&quot;</span><span class="op">,</span></span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>                <span class="op">{</span></span>
@@ -437,7 +437,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>                      <span class="op">&amp;</span>tests_something_beta <span class="op">},</span></span>
 <span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>                <span class="op">}</span></span>
 <span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>            <span class="op">},</span></span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>            <span class="co">// ... one block_spec per section ...</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>            <span class="co">// ... one DBlockSpec per section ...</span></span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
@@ -514,12 +514,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 can contain a top-level comma (e.g.
 <code>std::is_same&lt;A, B&gt;::value</code>).</p>
 <h3 id="34-the-spec-data-model">3.4 The spec data model</h3>
-<p>The provider builds a <code>module_spec</code> out of three aggregate
+<p>The provider builds a <code>DModuleSpec</code> out of three aggregate
 types (defined in <code>test_defaults.hpp</code>):</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> test_spec   <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> test_fn_ptr fn<span class="op">;</span> <span class="op">};</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> block_spec  <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>test_spec<span class="op">&gt;</span>  tests<span class="op">;</span>  <span class="op">};</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> module_spec <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>block_spec<span class="op">&gt;</span> blocks<span class="op">;</span> <span class="op">};</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DTestSpec   <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> DTestFnPtr fn<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DBlockSpec  <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>DTestSpec<span class="op">&gt;</span>  tests<span class="op">;</span>  <span class="op">};</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DModuleSpec <span class="op">{</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">;</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">;</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>DBlockSpec<span class="op">&gt;</span> blocks<span class="op">;</span> <span class="op">};</span></span></code></pre></div>
 <ul>
 <li>A <strong>block</strong> corresponds one-to-one to a <strong>section
 TU</strong>. Its name is a short slug (<code>"construction"</code>,
@@ -535,7 +535,7 @@ declaration above.</li>
 minus its <code>test_</code> prefix:
 <code>test_pack → pack_spec()</code>,
 <code>test_object → object_spec()</code>,
-<code>test_output → output_spec()</code>. (<code>test_kind</code> is the
+<code>test_output → output_spec()</code>. (<code>DTestKind</code> is the
 one exception that kept the full name <code>test_kind_spec()</code>,
 matching its original runner.)</p>
 <p><strong>Conditional blocks.</strong> If some declarations are gated
@@ -571,7 +571,7 @@ cell.</p>
 id="36-the-special-case--a-header-that-is-its-own-authoring-surface">3.6
 The special case — a header that is its own authoring surface</h3>
 <p><code>test_defaults.hpp</code> is both a header under test
-<em>and</em> the surface that supplies <code>module_spec</code> /
+<em>and</em> the surface that supplies <code>DModuleSpec</code> /
 <code>run_module</code>. Its suite
 (<code>test_defaults_tests.hpp</code>) therefore does
 <strong>not</strong> swap the include between modes —
@@ -621,7 +621,7 @@ each declaration is defined in exactly one section TU.</p>
 <p>The runner is a thin <code>main()</code> in the config tree. It
 defines <code>DTEST_SPEC_MODE</code> (selecting the header's provider
 face), includes the suite header, configures a
-<code>test_option_set</code>, and hands the spec to
+<code>DTestOptionSet</code>, and hands the spec to
 <code>run_module</code>:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// build/cmake/config/testing/djinterp/foo/bar/something_tests_runner.cpp</span></span>
@@ -638,9 +638,9 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">namespace</span> dt <span class="op">=</span> <span class="op">::</span>djinterp<span class="op">::</span>test<span class="op">;</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">namespace</span> tt <span class="op">=</span> <span class="op">::</span>djinterp<span class="op">::</span>testing<span class="op">;</span></span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    dt<span class="op">::</span>test_option_set opts <span class="op">=</span> dt<span class="op">::</span>default_test_options<span class="op">();</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    opts<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>document<span class="op">&gt;(</span>dt<span class="op">::</span><span class="dt">test_doc_type</span><span class="op">::</span>pdf<span class="op">);</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    opts<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>output_file<span class="op">&gt;(</span><span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;something_tests.pdf&quot;</span><span class="op">));</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    dt<span class="op">::</span>DTestOptionSet opts <span class="op">=</span> dt<span class="op">::</span>default_test_options<span class="op">();</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    opts<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>DTestOption<span class="op">::</span>document<span class="op">&gt;(</span>dt<span class="op">::</span><span class="dt">test_doc_type</span><span class="op">::</span>pdf<span class="op">);</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    opts<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>DTestOption<span class="op">::</span>output_file<span class="op">&gt;(</span><span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;something_tests.pdf&quot;</span><span class="op">));</span></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dt<span class="op">::</span>run_module<span class="op">(</span></span>
 <span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        tt<span class="op">::</span>something_spec<span class="op">(),</span></span>
@@ -683,7 +683,7 @@ over them (12.7 and 12.8):
 <code>--update</code>, <code>--timeout-ms=N</code>,
 <code>--report-junit=PATH</code> and the rest. <code>--help</code>
 passes; a refused argument is an error, <strong>2</strong>, as in the C
-face. An overload of each takes a <code>test_listeners</code> as its
+face. An overload of each takes a <code>DTestListeners</code> as its
 last argument (12.8).</p>
 <hr />
 <h2 id="6-the-cmakeliststxt">6. The <code>CMakeLists.txt</code></h2>
@@ -945,8 +945,8 @@ that otherwise surfaces on someone else's machine:</p>
 </table>
 <p>The spec provider can be compiled and <strong>linked against the real
 section TUs</strong> even where the full framework is unavailable, by
-standing in a minimal <code>test_spec</code> / <code>block_spec</code> /
-<code>module_spec</code> triple. That is worth doing: linking is what
+standing in a minimal <code>DTestSpec</code> / <code>DBlockSpec</code> /
+<code>DModuleSpec</code> triple. That is worth doing: linking is what
 proves every <code>&amp;tests_x</code> in the provider resolves to a
 definition, which is the parity check above in its strongest form.</p>
 <hr />
@@ -958,20 +958,20 @@ formatting.</p>
 <h3 id="81-entry-points">8.1 Entry points</h3>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// options-driven (what the runners use)</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_module<span class="op">(</span><span class="at">const</span> module_spec<span class="op">&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> subtitle<span class="op">,</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> test_option_set<span class="op">&amp;</span> opts<span class="op">);</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_module<span class="op">(</span><span class="at">const</span> DModuleSpec<span class="op">&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> subtitle<span class="op">,</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> DTestOptionSet<span class="op">&amp;</span> opts<span class="op">);</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_suite <span class="op">(</span><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> suite_name<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> descriptor<span class="op">,</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>module_spec<span class="op">&gt;&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> test_option_set<span class="op">&amp;</span> opts<span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>DModuleSpec<span class="op">&gt;&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> DTestOptionSet<span class="op">&amp;</span> opts<span class="op">);</span></span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">// convenience overloads (title/subtitle + a bare PDF path)</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_module<span class="op">(</span><span class="at">const</span> module_spec<span class="op">&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> subtitle<span class="op">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_module<span class="op">(</span><span class="at">const</span> DModuleSpec<span class="op">&amp;,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> title<span class="op">,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> subtitle<span class="op">,</span></span>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> pdf<span class="op">);</span></span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_suite <span class="op">(...,</span> <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> pdf<span class="op">);</span></span></code></pre></div>
 <p>All four funnel through
-<strong><code>drive_report(report_builder&amp;, const module_spec&amp;)</code></strong>,
+<strong><code>drive_report(DReportBuilder&amp;, const DModuleSpec&amp;)</code></strong>,
 which walks the spec, runs each test's predicate once, and records the
-outcome into a <code>report_builder</code> (open a unit, run each check,
+outcome into a <code>DReportBuilder</code> (open a unit, run each check,
 close the unit). The builder then renders to whatever the options
 requested (console always; a PDF when <code>document == pdf</code>) and
 <code>run_module</code> returns the exit code.</p>
@@ -981,15 +981,15 @@ table</h3>
 results, so a report can be re-parsed by tooling. It is the one place
 the <code>|...|</code> grammar is defined:</p>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string render_spec_pipe_table  <span class="op">(</span><span class="at">const</span> module_spec<span class="op">&amp;);</span>   <span class="co">// RESULT | # | </span><span class="al">TEST</span><span class="co"> | DESCRIPTION</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string render_report_pipe_table<span class="op">(</span><span class="at">const</span> test_report<span class="op">&amp;);</span>   <span class="co">// MODULE | UNIT | RESULT | CHECK</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string render_spec_pipe_table  <span class="op">(</span><span class="at">const</span> DModuleSpec<span class="op">&amp;);</span>   <span class="co">// RESULT | # | </span><span class="al">TEST</span><span class="co"> | DESCRIPTION</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string render_report_pipe_table<span class="op">(</span><span class="at">const</span> DTestReport<span class="op">&amp;);</span>   <span class="co">// MODULE | UNIT | RESULT | CHECK</span></span></code></pre></div>
 <ul>
 <li><code>render_spec_pipe_table</code> runs each predicate to fill its
 <code>RESULT</code> cell and is what the entry points emit — once per
 module, under a greppable caption, via the shared
 <code>internal::emit_spec_pipe_table</code>.</li>
 <li><code>render_report_pipe_table</code> sources the same idea from an
-already-populated <code>test_report</code>, so it runs
+already-populated <code>DTestReport</code>, so it runs
 <strong>nothing</strong>; use it when you hold a finished report.</li>
 </ul>
 <p>Both are plain string assembly over
@@ -1007,11 +1007,11 @@ Both faces count alike, through the C face's
 model (the data the pipeline builds)</h3>
 <p><code>test_report.hpp</code> defines the tree the builder fills and
 the verdict logic:</p>
-<pre><code>test_report      (title, subtitle, description, modules[])   → a run verdict
-  report_module  (name, units[])                             → a module verdict
-    report_unit  (name, checks[], verdict, elapsed_ns)       → a unit verdict
-      report_check (description, status)                     → a leaf</code></pre>
-<p>A <strong>verdict</strong> (<code>report_verdict</code>:
+<pre><code>DTestReport      (title, subtitle, description, modules[])   → a run verdict
+  DReportModule  (name, units[])                             → a module verdict
+    DReportUnit  (name, checks[], verdict, elapsed_ns)       → a unit verdict
+      DReportCheck (description, status)                     → a leaf</code></pre>
+<p>A <strong>verdict</strong> (<code>DReportVerdict</code>:
 <code>empty</code>, <code>passed</code>, <code>failed</code>,
 <code>pending</code>) folds up the tree with a fixed precedence
 (<code>failure &gt; pending &gt; passed</code>; all-<code>skipped</code>
@@ -1022,8 +1022,8 @@ path from a pattern (<code>{module}</code>, <code>{title}</code>,
 <code>{index}</code>, <code>{ext}</code>, date) with
 filesystem-sanitised components.</p>
 <hr />
-<h2 id="9-options-reference-test_option_set">9. Options reference
-(<code>test_option_set</code>)</h2>
+<h2 id="9-options-reference-DTestOptionSet">9. Options reference
+(<code>DTestOptionSet</code>)</h2>
 <p>A runner starts from <code>default_test_options()</code> and sets
 what it needs. The keys seen in use:</p>
 <table>
@@ -1036,155 +1036,155 @@ what it needs. The keys seen in use:</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>test_option::document</code></td>
+<td><code>DTestOption::document</code></td>
 <td><code>document</code></td>
 <td>output document type (<code>test_doc_type</code>: <code>text</code>,
 <code>markdown</code>, <code>html</code>, <code>xml</code>,
 <code>pdf</code>, ...)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::output_file</code></td>
+<td><code>DTestOption::output_file</code></td>
 <td><code>output_path</code></td>
 <td>output path (a <code>std::string</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::ostream</code></td>
+<td><code>DTestOption::ostream</code></td>
 <td><code>ostream</code></td>
 <td>where the console report goes, when set: a
 <code>dj_ostream*</code> of <code>c/util/ostream</code> (a file, the
 console or a string), over stdout</td>
 </tr>
 <tr class="even">
-<td><code>test_option::show</code></td>
+<td><code>DTestOption::show</code></td>
 <td><code>show</code></td>
 <td>what the console lists (<code>DTestShow</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::pack</code></td>
+<td><code>DTestOption::pack</code></td>
 <td><code>pack</code></td>
 <td>packaging mode (<code>DTestOutputPack</code>: none / compress /
 archive)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::compressor</code></td>
+<td><code>DTestOption::compressor</code></td>
 <td><code>compressor</code></td>
-<td>codec for compress mode (<code>test_compressor</code>)</td>
+<td>codec for compress mode (<code>DTestCompressor</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::compress_opts</code></td>
+<td><code>DTestOption::compress_opts</code></td>
 <td><code>compress_opts</code></td>
 <td>codec options (level, ...)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::archive_format</code></td>
+<td><code>DTestOption::archive_format</code></td>
 <td><code>archive_format</code></td>
-<td>container for archive mode (<code>test_archive_format</code>)</td>
+<td>container for archive mode (<code>DTestArchiveFormat</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::archive_opts</code></td>
+<td><code>DTestOption::archive_opts</code></td>
 <td><code>archive_opts</code></td>
 <td>archive options</td>
 </tr>
 <tr class="even">
-<td><code>test_option::split</code></td>
+<td><code>DTestOption::split</code></td>
 <td><code>split</code></td>
 <td>one document for the run, or one per module
 (<code>DTestOutputSplit</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::color</code></td>
+<td><code>DTestOption::color</code></td>
 <td><code>color</code></td>
 <td>when the console report is in colour (<code>DTestColor</code>: <code>automatic</code>, on a terminal; <code>always</code>; <code>never</code>)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::table</code></td>
+<td><code>DTestOption::table</code></td>
 <td><code>table</code></td>
 <td>whether each module's <code>|...|</code> table is printed</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::console</code></td>
+<td><code>DTestOption::console</code></td>
 <td><code>console</code></td>
 <td>the C stream the console report goes to when no ostream is set (stdout, or the knob's)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::filter</code></td>
+<td><code>DTestOption::filter</code></td>
 <td><code>filter</code></td>
 <td>run only the tests whose module/block/test path holds it</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::timing</code></td>
+<td><code>DTestOption::timing</code></td>
 <td><code>show_timing</code></td>
 <td>time each test, each module and the run</td>
 </tr>
 <tr class="even">
-<td><code>test_option::time_unit</code></td>
+<td><code>DTestOption::time_unit</code></td>
 <td><code>time_unit</code></td>
 <td>the unit times print in (<code>DTestTimeUnit</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::stop_on_failure</code></td>
+<td><code>DTestOption::stop_on_failure</code></td>
 <td><code>stop_on_failure</code></td>
 <td>end the run at its first failing test</td>
 </tr>
 <tr class="even">
-<td><code>test_option::max_failures</code></td>
+<td><code>DTestOption::max_failures</code></td>
 <td><code>max_failures</code></td>
 <td>end the run once this many tests have failed; 0 for no limit</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::repeat</code></td>
+<td><code>DTestOption::repeat</code></td>
 <td><code>repeat</code></td>
 <td>how many times the run runs, at least 1</td>
 </tr>
 <tr class="even">
-<td><code>test_option::repeat_until</code></td>
+<td><code>DTestOption::repeat_until</code></td>
 <td><code>repeat_until</code></td>
 <td>every run, or until one fails (<code>DTestRepeatUntil</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::update</code></td>
+<td><code>DTestOption::update</code></td>
 <td><code>update</code></td>
 <td>rewrite each expected text read from a file that differs, and fail the run to say so</td>
 </tr>
 <tr class="even">
-<td><code>test_option::timeout_ms</code></td>
+<td><code>DTestOption::timeout_ms</code></td>
 <td><code>timeout_ms</code></td>
 <td>a test's time limit in milliseconds, for a row with none of its
-own (<code>test_spec::timeout_ms</code>); 0 for none</td>
+own (<code>DTestSpec::timeout_ms</code>); 0 for none</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::timeout_mode</code></td>
+<td><code>DTestOption::timeout_mode</code></td>
 <td><code>timeout_mode</code></td>
 <td>what a limit does (<code>DTestTimeoutMode</code>: <code>after</code>,
 <code>watchdog</code>, <code>isolate</code>)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::listeners</code></td>
+<td><code>DTestOption::listeners</code></td>
 <td><code>listeners</code></td>
 <td>tell the run's listeners; off, only the run's own (its JUnit
 report) are told</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::hook_failure</code></td>
+<td><code>DTestOption::hook_failure</code></td>
 <td><code>hook_failure</code></td>
 <td>what a failed setup or <code>before_each</code> does to the tests
 it guards (<code>DTestHookFailure</code>: <code>skip</code>,
 <code>fail</code>, <code>stop</code>)</td>
 </tr>
 <tr class="even">
-<td><code>test_option::paused_tests</code></td>
+<td><code>DTestOption::paused_tests</code></td>
 <td><code>paused_tests</code></td>
 <td>a paused run's tests, reported skipped or left out
 (<code>DTestPausedTests</code>: <code>report</code>,
 <code>omit</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>test_option::array_diffs</code></td>
+<td><code>DTestOption::array_diffs</code></td>
 <td><code>array_diffs</code></td>
 <td>the differences an arrays-equal failure lists, 1 to 64</td>
 </tr>
 <tr class="even">
-<td><code>test_option::report_junit</code></td>
+<td><code>DTestOption::report_junit</code></td>
 <td><code>report_junit</code></td>
 <td>a JUnit report's path, or <code>-</code> for stdout; empty for
 none</td>
@@ -1211,20 +1211,20 @@ what each does in both faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
-table), <code>report_builder</code> (over its <code>set_file</code>),
+table), <code>DReportBuilder</code> (over its <code>set_file</code>),
 and <code>DTestRunner</code> (over its <code>set_console</code>).
 <code>DTestPrinter</code> takes one as a sink of its own,
 <code>set_sink_ostream</code>. The stream must outlive the run; the run
 flushes it before it returns.</p>
-<p><code>test_option_set</code> has <strong>one shape at every
+<p><code>DTestOptionSet</code> has <strong>one shape at every
 level</strong> the C++ face compiles at: a struct with a named member
 per aspect, and keyed access to the same members. Both spellings compile
 everywhere, so no fixture needs an <code>#if</code>:</p>
 <div class="sourceCode" id="cb13"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>test_option_set o <span class="op">=</span> dt<span class="op">::</span>default_test_options<span class="op">();</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>o<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>document<span class="op">&gt;(</span>dt<span class="op">::</span><span class="dt">test_doc_type</span><span class="op">::</span>pdf<span class="op">);</span>   <span class="co">// keyed</span></span>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>DTestOptionSet o <span class="op">=</span> dt<span class="op">::</span>default_test_options<span class="op">();</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>o<span class="op">.</span>set<span class="op">&lt;</span>dt<span class="op">::</span>DTestOption<span class="op">::</span>document<span class="op">&gt;(</span>dt<span class="op">::</span><span class="dt">test_doc_type</span><span class="op">::</span>pdf<span class="op">);</span>   <span class="co">// keyed</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>o<span class="op">.</span>output_path <span class="op">=</span> <span class="st">&quot;suite.pdf&quot;</span><span class="op">;</span>                                <span class="co">// named member</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>DTestColor c <span class="op">=</span> o<span class="op">.</span>get<span class="op">&lt;</span>dt<span class="op">::</span>test_option<span class="op">::</span>color<span class="op">&gt;();</span>         <span class="co">// keyed read</span></span></code></pre></div>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>dt<span class="op">::</span>DTestColor c <span class="op">=</span> o<span class="op">.</span>get<span class="op">&lt;</span>dt<span class="op">::</span>DTestOption<span class="op">::</span>color<span class="op">&gt;();</span>         <span class="co">// keyed read</span></span></code></pre></div>
 <p>Until 2026-11-05 the set was an <code>option_set&lt;&gt;</code> at
 C++20 and a plain struct below, which the C++ guide rules out ("no level
 changes what a shared type is"); fixtures carried a face-neutral setter
@@ -1236,7 +1236,7 @@ free accessors (<code>document(o)</code>, <code>output_path(o)</code>,
 ...).</p>
 <h3 id="91-packaging-the-report">9.1 Packaging the report</h3>
 <p>With <code>D_TEST_REPORT_ENABLE_ARCHIVE</code> defined,
-<code>report_builder</code> packages the documents it renders as
+<code>DReportBuilder</code> packages the documents it renders as
 <code>pack</code> says. Without it, every document is written loose.</p>
 <ul>
 <li><strong><code>none</code></strong>: each document is written as it
@@ -1328,7 +1328,7 @@ number:</p>
 <li>the codec is a <code>dj_codec_id</code> (0 store, 1 deflate, 2 zlib,
 3 gzip, 4 bzip2, 5 xz, 6 zstd, 7 lz4, 8 brotli);</li>
 <li>the container is a <code>dj_format_id</code> (0 zip, 1 tar, 2 gz, 3
-tar.gz, 4 7z, 5 rar). <code>test_archive_format</code> orders gz and
+tar.gz, 4 7z, 5 rar). <code>DTestArchiveFormat</code> orders gz and
 tar.gz the other way round, and <code>cfg_test_options.h</code>
 converts;</li>
 <li>DTest's two entry knobs take -1, the default, to leave
@@ -1350,7 +1350,7 @@ event substrate under <code>inc/djinterp/cpp/event/</code>.</p>
 <li><p><strong><code>test_common.hpp</code></strong> — the base types
 every other module builds on: <code>test_type_id</code> (the kind id),
 <code>test_callable_id</code> (1-based, <code>k_no_callable = 0</code>
-sentinel), the <code>test_status</code> enum (<code>passed</code> /
+sentinel), the <code>DTestStatus</code> enum (<code>passed</code> /
 <code>failed</code> / <code>skipped</code> / <code>error</code> /
 <code>pending</code>), the <code>test_event</code> record, and the
 <code>D_TEST_CONSTEXPR</code> / <code>D_TEST_STATIC_CONSTEXPR</code>
@@ -1364,9 +1364,9 @@ compile-time <code>contains</code> dispatch, and the resolved queries
 <code>name_of</code>, <code>can_be_child_of</code>.</p></li>
 <li><p><strong><code>test_object.hpp</code></strong> — the unified
 <strong>node</strong>: a <code>test_object&lt;&gt;</code> carrying a
-type id, an evaluated result, a <code>test_status</code>, and a
+type id, an evaluated result, a <code>DTestStatus</code>, and a
 <code>test_metadata</code> key/value store. Aliases
-<code>basic_test</code> (the default instantiation) and
+<code>DBasicTest</code> (the default instantiation) and
 <code>tagged_test</code>, and the factories <code>make_test</code> /
 <code>make_interior</code>.</p></li>
 </ul>
@@ -1427,12 +1427,12 @@ independent channels.</li>
 running</h3>
 <ul>
 <li><strong><code>test_options.hpp</code></strong> — the option system:
-<code>test_option_set</code>, the <code>test_option</code> keys, and
+<code>DTestOptionSet</code>, the <code>DTestOption</code> keys, and
 <code>default_test_options()</code> (Section 9).</li>
 <li><strong><code>test_defaults.hpp</code></strong> — the
 <strong>authoring surface</strong> and the pipeline. Supplies
-<code>module_spec</code> / <code>block_spec</code> /
-<code>test_spec</code>, the kind constants and
+<code>DModuleSpec</code> / <code>DBlockSpec</code> /
+<code>DTestSpec</code>, the kind constants and
 <code>default_test_kinds</code>, the node factories,
 <code>build_enriched_tree</code> (lowers a spec into the six-kind tree),
 <code>drive_report</code>, the <code>run_module</code> /
@@ -1440,13 +1440,13 @@ running</h3>
 view (Section 8). <strong>This is the one file to edit to change how
 reports are produced.</strong></li>
 <li><strong><code>test_builder.hpp</code></strong> — the imperative
-<code>report_builder</code> that <code>drive_report</code> drives
+<code>DReportBuilder</code> that <code>drive_report</code> drives
 (<code>module</code>, <code>open_unit</code>, <code>check</code>,
 <code>close_unit</code>, <code>set_title</code>, <code>use_pdf</code>,
 <code>finish</code>). Suites do not use it directly; the pipeline
 does.</li>
 <li><strong><code>test_context.hpp</code></strong> — the run
-<strong>focus</strong>: a <code>test_context</code> cursor over the
+<strong>focus</strong>: a <code>DTestContext</code> cursor over the
 report/module/unit/check being described, with narrowing accessors. The
 report renderer borrows it to resolve scope-dependent tokens.</li>
 <li><strong><code>test_callable.hpp</code></strong>,
@@ -1467,7 +1467,7 @@ ships a <code>*_spec()</code> suite in the DTEST_SPEC_MODE idiom.)</li>
 <strong><code>output/test_layout.hpp</code></strong> and
 <strong><code>output/test_layout_suite.hpp</code></strong> — the
 report's document, its content, the PDF rendering and the page layout,
-which <code>report_builder</code> drives.</li>
+which <code>DReportBuilder</code> drives.</li>
 <li><strong><code>output/test_packaging.hpp</code></strong> — packaging
 a finished report: compression and archiving through
 <code>util/output/output_packaging.hpp</code>.</li>
@@ -1500,7 +1500,7 @@ helpers, availability routers, the internal enum→tag dispatch, and
 <h3 id="108-concurrency">10.8 Concurrency</h3>
 <ul>
 <li><strong><code>inc/djinterp/modules/test/cpp/sync/</code></strong> —
-the concurrency subframework: <code>test_thread</code>,
+the concurrency subframework: <code>DTestThread</code>,
 <code>test_race</code>, <code>test_deadlock</code>,
 <code>test_stress</code>, <code>test_invariant</code>,
 <code>test_threadsafe</code>, <code>test_concurrent</code>, and the
@@ -1529,8 +1529,8 @@ self-contained check macro stays above it.</li>
 <li><code>bool tests_*();</code> declarations, grouped by section,
 visible in both modes.</li>
 <li><code>#ifdef DTEST_SPEC_MODE</code> →
-<code>inline dt::module_spec &lt;shortname&gt;_spec()</code> with one
-<code>block_spec</code> per section and a body-accurate descriptor on
+<code>inline dt::DModuleSpec &lt;shortname&gt;_spec()</code> with one
+<code>DBlockSpec</code> per section and a body-accurate descriptor on
 every node; gate any conditional block on the same macro as its
 declarations.</li>
 </ul></li>
@@ -1566,7 +1566,7 @@ mechanical):</p>
 <li><strong>Balanced preprocessor guards</strong>, including any nested
 feature <code>#if</code>s.</li>
 <li><strong>Runner is options-only</strong> — no
-<code>report_builder</code>, no per-test calls, no formatting.</li>
+<code>DReportBuilder</code>, no per-test calls, no formatting.</li>
 <li><strong>Block names match section filenames</strong>, so the report
 and the tree agree.</li>
 <li><strong>The glob matches only its own component's sections</strong>
@@ -1669,7 +1669,7 @@ tables and the provider:</p>
 <span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
 <p><code>D_TEST_CASE(fn, "descriptor")</code> writes the row
 <code>{ "fn", "descriptor", &amp;fn }</code>, so a row's name cannot
-drift from its function's. C++'s <code>test_spec</code> has the same
+drift from its function's. C++'s <code>DTestSpec</code> has the same
 three fields in the same order, so the macro writes its rows too; a C++
 table reaches it by including <code>test_suite.h</code>. (Added
 2026-11-16; rows written out by hand stay valid.)</p>
@@ -1853,18 +1853,18 @@ and when they differ, its note says where. Each side is a
 <thead>
 <tr class="header">
 <th>Maker</th>
-<th>The text</th>
+<th>The DText</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>d_test_text_buffer(p, n)</code></td>
 <td><code>n</code> bytes from <code>p</code>, NULs included;
-<code>(NULL, 0)</code> is the empty text</td>
+<code>(NULL, 0)</code> is the empty DText</td>
 </tr>
 <tr class="even">
 <td><code>d_test_text_cstr(s)</code></td>
-<td><code>s</code> to its NUL; <code>NULL</code> is no text</td>
+<td><code>s</code> to its NUL; <code>NULL</code> is no DText</td>
 </tr>
 <tr class="odd">
 <td><code>d_test_text_file(path)</code></td>
@@ -1946,7 +1946,7 @@ for that side, <code>no text (NULL)</code> or
 member of <code>struct dj_test_suite_options</code>, a flag of the
 runners, and a knob of <code>modules/test/config/c/cfg_test_suite.h</code>
 that <code>d_test_suite_options_init</code> starts from. The C++ face's
-<code>test_option_set</code> takes the same knobs and its runners carry
+<code>DTestOptionSet</code> takes the same knobs and its runners carry
 the same settings out (Section 9).</p>
 <table>
 <thead>
@@ -2163,7 +2163,7 @@ it guards</td>
 out of a build that wants none.</p>
 <p><strong>Time limits.</strong> A row's own limit,
 <code>D_TEST_CASE_TIMEOUT(fn, "descriptor", ms)</code> in C or
-<code>test_spec::timeout_ms</code> in C++, wins over the run's
+<code>DTestSpec::timeout_ms</code> in C++, wins over the run's
 <code>timeout_ms</code>. In the <code>after</code> mode a test that
 returns past its limit fails, <code>ran 31 ms, over its 5 ms
 limit</code>; a test that never returns hangs the run. The
@@ -2188,7 +2188,7 @@ around each of its tests, and <code>teardown</code> as it closes; a
 module spec's <code>setup</code> and <code>teardown</code> run around
 its blocks. Each is a <code>bool (void)</code> that returns false when
 it failed (<code>fn_test_hook</code>; in C++, any callable,
-<code>test_hook</code>, so a lambda can hold a fixture). A failed setup
+<code>DTestHook</code>, so a lambda can hold a fixture). A failed setup
 skips the tests it guards, naming it (<code>setup of block basics
 failed</code>), fails them, or, with <code>stop</code>, ends the run;
 a block in a module whose setup failed runs nothing of its own. A
@@ -2216,7 +2216,7 @@ can pause and resume.</p>
 context)</code> binds a <code>dj_test_listener_fn</code> to one kind of
 the event alphabet (<code>test_event.h</code>) and returns a handle for
 <code>d_test_suite_off</code>; the C++ face's runs take a
-<code>test_listeners</code>, whose <code>on</code> binds a C listener
+<code>DTestListeners</code>, whose <code>on</code> binds a C listener
 or any callable, through <code>run_module</code> and
 <code>run_suite</code>'s overloads that take one. Both faces tell the
 same events with the same contexts: the session's start, and its end
@@ -2350,20 +2350,20 @@ names (which replace the <code>test_</code>-prefixed names of
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
-idiom; <code>test_spec</code>, <code>block_spec</code>,
-<code>module_spec</code>; <code>run_module</code> and
+idiom; <code>DTestSpec</code>, <code>DBlockSpec</code>,
+<code>DModuleSpec</code>; <code>run_module</code> and
 <code>run_suite</code> in both their overloads, each test run once and
-its checks counted (from 2026-11-23, with <code>test_run</code>,
-<code>module_run</code>, <code>run_test</code> and
-<code>run_module_tests</code>); <code>test_option_set</code> in its one
-shape, the <code>test_option</code> keys,
+its checks counted (from 2026-11-23, with <code>DTestRun</code>,
+<code>DModuleRun</code>, <code>run_test</code> and
+<code>run_module_tests</code>); <code>DTestOptionSet</code> in its one
+shape, the <code>DTestOption</code> keys,
 <code>get&lt;&gt;</code>/<code>set&lt;&gt;</code>, the members of
 Section 9 and <code>default_test_options()</code>; the two
 <code>|...|</code> tables of 8.2; and the exit code
 <code>run_module</code> returns. Added 2026-12-07 (12.8):
-<code>test_spec::timeout_ms</code>, the specs' hooks and
-<code>test_hook</code>, <code>test_run::skip_reason</code>,
-<code>test_listeners</code>, <code>test_run_control</code>'s
+<code>DTestSpec::timeout_ms</code>, the specs' hooks and
+<code>DTestHook</code>, <code>DTestRun::skip_reason</code>,
+<code>DTestListeners</code>, <code>DTestRunControl</code>'s
 <code>listeners</code>, <code>quiet</code> and <code>next_id</code>, the
 overloads of <code>run_module</code> and <code>run_suite</code> that
 take listeners, <code>DTestTimeoutMode</code>,
@@ -2371,16 +2371,16 @@ take listeners, <code>DTestTimeoutMode</code>,
 Section 9's new keys with their accessors.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
-with C++'s <code>test_status</code> over the same values), and the
+with C++'s <code>DTestStatus</code> over the same values), and the
 counters of 13.1. The field-form tally that stood here until 2026-11-09
 (<code>dj_test_counter</code> with four <code>size_t</code> fields,
 <code>d_test_counter_reset</code> and <code>_add</code>, style #79) is
 replaced by the owner's ruling of that date; 13.1 says how to move.</p>
 <p><strong>Not frozen</strong>, and not to be written against: the C++
-framework's internals (<code>test_tree</code>, <code>test_kind</code>,
-<code>test_session</code>, the report model and the output headers),
+framework's internals (<code>DTestTree</code>, <code>DTestKind</code>,
+<code>DTestSession</code>, the report model and the output headers),
 which may change under the surface above, including
-<code>test_session</code>'s status counts, which it now keeps in a tally
+<code>DTestSession</code>'s status counts, which it now keeps in a tally
 (13.1).</p>
 <p><strong>Retired</strong> (the owner's ruling of 2026-11-06, register
 4.6): the standalone framework, <code>test_standalone.h</code> and
@@ -2390,9 +2390,9 @@ which may change under the surface above, including
 and 11-17, which reverse B5): the classic C tree, whose core never
 compiled in this tree. <code>default/test.h</code>,
 <code>test_block.h</code>, <code>test_module.h</code> and
-<code>assert.h</code>, with their sources; <code>test_handler</code>,
-<code>test_session</code>, <code>test_printer</code> and
-<code>test_tree</code>; the <code>dtest</code> umbrella;
+<code>assert.h</code>, with their sources; <code>DTestHandler</code>,
+<code>DTestSession</code>, <code>test_printer</code> and
+<code>DTestTree</code>; the <code>dtest</code> umbrella;
 <code>test_stats</code>, <code>test_cli</code> and
 <code>test_arg</code>, which served only it; and
 <code>cfg_test_printer.h</code> with its three
@@ -2632,7 +2632,7 @@ them.</p></li>
 cannot track is counted in the tally's overflow counter
 (<code>d_test_tally_overflow</code>), and merge, reset and clear carry
 it; totals stay whole, and the overflow says how much was not told
-apart. <code>test_session</code>'s own status counts step by one and are
+apart. <code>DTestSession</code>'s own status counts step by one and are
 floored whatever the knobs say: they count tests.</p>
 <hr />
 <h2 id="14-migration-guide">14. Migration guide</h2>

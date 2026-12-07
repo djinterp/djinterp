@@ -88,9 +88,9 @@ bool wrap_key_only()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_builder_wrap_block()
+::djinterp::test::DBlockSpec option_builder_wrap_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "I. option_partition_wrap";
     b.descriptor = "has_value_member probe and the key-extracting chunk wrapper";
     b.tests = {

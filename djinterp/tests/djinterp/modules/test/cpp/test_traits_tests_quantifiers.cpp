@@ -243,9 +243,9 @@ bool tests_quantifier_binding()
 
     // two parameters, the second defaulted - the trait_detect.hpp style
     D_TT_CHECK((count_holds<has_member_value_type,
-                            sized, plain, fixtures::value_type_a>::value == 2));
+                            sized, plain, fixtures::DValueTypeA>::value == 2));
     D_TT_CHECK((holds_for_all<has_member_value_type,
-                              sized, fixtures::value_type_a>::value));
+                              sized, fixtures::DValueTypeA>::value));
     D_TT_CHECK((holds_for_none<has_member_value_type,
                                plain, int, void>::value));
 
@@ -255,7 +255,7 @@ bool tests_quantifier_binding()
 
     // std::is_trivially_destructible is a one-parameter std trait, and binds
     D_TT_CHECK((count_holds<std::is_trivially_destructible,
-                            int, fixtures::throwing>::value == 1));
+                            int, fixtures::DThrowing>::value == 1));
 
     return ok;
 }

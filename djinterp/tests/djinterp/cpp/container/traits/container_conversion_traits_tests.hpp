@@ -54,7 +54,7 @@
 #include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the type-testing kit
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -576,15 +576,15 @@ bool tests_trait_shape();
 // container_conversion_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_conversion_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_conversion_traits",
         "conversion - the carrying of a container of one type to another - is "
         "an operation FOUNDED on...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tier",
                 "Tier",
                 {
@@ -595,7 +595,7 @@ container_conversion_traits_spec()
                       &tests_conversion_tier_vocabulary },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction_path",
                 "Construction path",
                 {
@@ -613,7 +613,7 @@ container_conversion_traits_spec()
                       &tests_has_constructive_path },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concerns",
                 "Concerns",
                 {
@@ -635,7 +635,7 @@ container_conversion_traits_spec()
                       &tests_conversion_changes_topology },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {
@@ -669,7 +669,7 @@ container_conversion_traits_spec()
                       &tests_conversion_predicates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate",
                 {
@@ -683,7 +683,7 @@ container_conversion_traits_spec()
                       &tests_conversion_variable_templates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "paths",
                 "Construction paths in depth: the range constructor, the "
                 "two-argument insert, the iterable gate both share, and their "
@@ -705,7 +705,7 @@ container_conversion_traits_spec()
                       &tests_path_has_constructive_path },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "view",
                 "The view predicate, clause by clause: a baseline pair, one "
                 "lever per clause, the discipline asymmetry, and non-containers.",
@@ -746,7 +746,7 @@ container_conversion_traits_spec()
                       &tests_view_non_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stdlib",
                 "The standard containers against each other: identity, "
                 "sequences, associatives, std::array and its extents, "
@@ -775,7 +775,7 @@ container_conversion_traits_spec()
                       &tests_stdlib_structural },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "robustness",
                 "Every trait over cv and references, hostile types and an "
                 "incomplete type, and each trait's shape.",

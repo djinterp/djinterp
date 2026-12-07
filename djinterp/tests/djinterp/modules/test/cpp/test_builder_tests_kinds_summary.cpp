@@ -27,7 +27,7 @@ bool tests_default_kinds_records()
 {
     bool ok = true;
 
-    std::vector<dt::test_kind> k = dt::default_kinds();
+    std::vector<dt::DTestKind> k = dt::default_kinds();
     ok = D_TB_CHECK(k.size() == std::size_t(3))                     && ok;
 
     ok = D_TB_CHECK(k[0].id == dt::k_kind_module)                  && ok;

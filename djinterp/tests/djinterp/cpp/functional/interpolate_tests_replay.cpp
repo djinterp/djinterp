@@ -83,10 +83,10 @@ bool test_replay_typedefs()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec replay_block()
+dt::DBlockSpec replay_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "replay_scanner",
         "replaying a pre-scanned piece cache",
         {
@@ -97,7 +97,7 @@ dt::block_spec replay_block()
         }
     };
 #else
-    return dt::block_spec{ "replay_scanner", "replay scanner (requires C++17)", {} };
+    return dt::DBlockSpec{ "replay_scanner", "replay scanner (requires C++17)", {} };
 #endif
 }
 

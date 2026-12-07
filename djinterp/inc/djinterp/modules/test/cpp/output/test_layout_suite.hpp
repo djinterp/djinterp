@@ -34,7 +34,7 @@
 *
 * HOW TO USE
 * ----------
-*   A runner registers the layout subframework's tests on its report_builder:
+*   A runner registers the layout subframework's tests on its DReportBuilder:
 *
 *     register_layout_tests(rb);
 *
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/report_dialect.hpp" // DReportOp +
                                                         // combinators
 #include "../../../../cpp/util/document/layout/layout_parse.hpp" // the block-DSL surface
-#include "./test_report_runner.hpp"                     // report_builder,
+#include "./test_report_runner.hpp"                     // DReportBuilder,
                                                         // D_CHECK_EQ
 #include "./test_layout.hpp"                            // render_report_layout
 
@@ -389,12 +389,12 @@ D_NODISCARD inline std::string demo_render()
 //   function: record the layout subframework's checks against _rb.  Call it
 // from a runner alongside the other modules.
 //
-//   report_builder rb;
+//   DReportBuilder rb;
 //   register_layout_tests(rb);
 //   rb.finish();
 inline
 void register_layout_tests(
-    report_builder& _rb
+    DReportBuilder& _rb
 )
 {
     _rb.module("layout");

@@ -273,78 +273,78 @@ bool tests_concept_foldable()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_protocol_block()
+dt::DBlockSpec foldable_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0+I. protocol & traits";
     block.descriptor =
         "is_foldable / value_type / vector instance / concept";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable: std::vector",
         "is_foldable<vector<T>> is true",
         &tests_is_foldable_vector_true });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable: seq fixture",
         "is_foldable<seq<T>> is true (non-std foldable)",
         &tests_is_foldable_seq_true });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable: int",
         "is_foldable<int> is false",
         &tests_is_foldable_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable: std::string",
         "is_foldable<string> is false (not specialized here)",
         &tests_is_foldable_string_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable: cv/ref decay",
         "const/ref/rvalue/volatile foldables still detected",
         &tests_is_foldable_cvref_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: std::vector",
         "foldable_value_type_t recovers element type",
         &tests_value_type_vector });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: seq fixture",
         "foldable_value_type_t recovers seq element type",
         &tests_value_type_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: cv/ref decay",
         "foldable_value_type_t decays its argument",
         &tests_value_type_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: present vs absent",
         "trait value_type exists for foldables, absent otherwise",
         &tests_value_type_present_absent });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "vector instance: markers",
         "is_specialized == true_type, value_type == element",
         &tests_vector_traits_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "vector instance: direct fold_left",
         "instance fold_left folds elements left-to-right",
         &tests_vector_traits_fold_left_direct });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_foldable_v shorthand",
         "is_foldable_v agrees with is_foldable<>::value (C++14+)",
         &tests_is_foldable_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Foldable concept",
         "Foldable satisfied by vector/seq, not by int (C++20)",
         &tests_concept_foldable });

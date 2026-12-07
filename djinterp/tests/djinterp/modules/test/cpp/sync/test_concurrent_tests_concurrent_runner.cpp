@@ -87,7 +87,7 @@ bool tests_crunner_clear_workers()
     D_HC_CHECK(runner.thread_count() == 3u);
 
     // and no worker is bound, so a run cannot start
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::not_started);
 
     return true;
@@ -113,7 +113,7 @@ bool tests_crunner_run_zero_threads_not_started()
     dt::DConcurrentRunner runner(0);
     runner.set_worker(hc_bump(sink));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::not_started);
     D_HC_CHECK(rep.thread_count == 0u);
@@ -126,7 +126,7 @@ bool tests_crunner_run_without_worker_not_started()
 {
     dt::DConcurrentRunner runner(3);   // threads configured, no worker bound
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::not_started);
 
@@ -139,7 +139,7 @@ bool tests_crunner_run_homogeneous_success()
     dt::DConcurrentRunner runner(4);
     runner.set_worker(hc_bump(sink));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(rep.success());
@@ -171,7 +171,7 @@ bool tests_crunner_run_thread_ids_unique()
 
     dt::DConcurrentRunner runner(4);
     runner.set_worker(
-        dt::test_thread::worker_fn(
+        dt::DTestThread::worker_fn(
             [&mx, &ids](std::size_t _id)
             {
                 std::lock_guard<std::mutex> lk(mx);
@@ -200,7 +200,7 @@ bool tests_crunner_run_heterogeneous()
     runner.add_worker(hc_bump(b));
     runner.add_worker(hc_bump(c));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(rep.thread_count == 3u);
@@ -217,7 +217,7 @@ bool tests_crunner_run_per_thread_reports()
     dt::DConcurrentRunner runner(3);
     runner.set_worker(hc_bump(sink));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.threads.size() == 3u);
 
@@ -239,7 +239,7 @@ bool tests_crunner_run_thread_threw()
     dt::DConcurrentRunner runner(2);
     runner.set_worker(hc_thrower("worker blew up"));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::thread_threw);
     D_HC_CHECK(!rep.success());
@@ -261,7 +261,7 @@ bool tests_crunner_run_first_exception()
     dt::DConcurrentRunner runner(1);
     runner.set_worker(hc_thrower("captured"));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.first_exception != nullptr);
 
@@ -292,7 +292,7 @@ bool tests_crunner_run_partial_failure_counts()
     runner.add_worker(hc_thrower("bad"));
     runner.add_worker(hc_bump(ok));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::thread_threw);
     D_HC_CHECK(rep.thread_count == 3u);
@@ -311,7 +311,7 @@ bool tests_crunner_run_timeout_outcome()
     runner.set_worker(hc_sleeper(hc_long_ms()));
     runner.set_join_timeout(hc_short());
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::timed_out);
     D_HC_CHECK(!rep.success());
@@ -328,7 +328,7 @@ bool tests_crunner_simultaneous_start()
     runner.set_worker(hc_bump(sink));
     runner.set_simultaneous_start(true);
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(rep.completed_count == 4u);
@@ -336,7 +336,7 @@ bool tests_crunner_simultaneous_start()
 
     // and the handshake can be turned back off
     runner.set_simultaneous_start(false);
-    const dt::concurrent_run_report again = runner.run();
+    const dt::DConcurrentRunReport again = runner.run();
     D_HC_CHECK(again.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(sink.calls.load(std::memory_order_acquire) == 8);
 
@@ -349,10 +349,10 @@ bool tests_crunner_wall_clock_nonnegative()
     dt::DConcurrentRunner runner(2);
     runner.set_worker(hc_bump(sink));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.wall_clock >=
-               dt::concurrent_run_report::duration_type::zero());
+               dt::DConcurrentRunReport::duration_type::zero());
 
     return true;
 }

@@ -23,7 +23,7 @@
 * SYMBOLS
 * -------
 *   The {symbol} specifier (e.g. "[PASS]", "[FAIL]") is resolved by a
-* configurable symbol function: std::function<string(test_status)>.
+* configurable symbol function: std::function<string(DTestStatus)>.
 * The default produces bracketed uppercase labels.  Users may replace
 * it with emoji, colored ANSI, XML tags, or any other mapping.
 * Similarly, {status} is resolved by a configurable status string
@@ -111,7 +111,7 @@
 * HOW TO USE
 * ----------
 *   Give a DTestPrinter a sink and its templates, then walk a tree with it;
-* test_handler drives one when one is set.
+* DTestHandler drives one when one is set.
 *
 * OPTIONS
 * -------
@@ -172,7 +172,7 @@ V.    TEST PRINTER
 // djinterp
 #include "../../../cpp/djinterp.hpp"     // framework root
 #include "../../../cpp/text/text_template.hpp" // DTextTemplate, format, render
-#include "./test_common.hpp"             // test_status, skipped
+#include "./test_common.hpp"             // DTestStatus, skipped
 #include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
@@ -186,9 +186,9 @@ NS_TEST
 ///                I.   NUMBERING MODE                                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// numbering_mode
+// DNumberingMode
 //   enum: controls how the {number} specifier is resolved.
-enum class numbering_mode
+enum class DNumberingMode
 {
     none        = 0,
     global      = 1,
@@ -331,9 +331,9 @@ private:
 ///                III. PRINT CONTEXT
 ///////////////////////////////////////////////////////////////////////////////
 
-// print_context
+// DPrintContext
 //   struct: counters accumulated during a tree walk.
-struct print_context
+struct DPrintContext
 {
     std::size_t  total;
     std::size_t  passed;
@@ -348,7 +348,7 @@ struct print_context
     re_std::int64_t elapsed_total_ns;
     std::vector<std::size_t> depth_counters;
 
-    print_context()
+    DPrintContext()
         : total(0), passed(0), failed(0),
           skipped(0), pending(0), errors(0),
           leaf_number(0), global_number(0),
@@ -357,7 +357,7 @@ struct print_context
     {}
 
     void accumulate(
-        test_status _status
+        DTestStatus _status
     )
     {
         ++total;
@@ -375,21 +375,21 @@ struct print_context
     }
 
     std::string next_number(
-        test::numbering_mode _mode,
+        test::DNumberingMode _mode,
         std::size_t          _depth,
         bool                 _is_leaf
     )
     {
         switch (_mode)
         {
-            case test::numbering_mode::global:
+            case test::DNumberingMode::global:
             {
                 ++global_number;
 
                 return size_to_string(global_number);
             }
 
-            case test::numbering_mode::per_depth:
+            case test::DNumberingMode::per_depth:
             {
                 while (depth_counters.size() <= _depth)
                 {
@@ -412,7 +412,7 @@ struct print_context
                 return size_to_string(depth_counters[_depth]);
             }
 
-            case test::numbering_mode::leaves_only:
+            case test::DNumberingMode::leaves_only:
             {
                 if (!_is_leaf)
                 {
@@ -881,9 +881,9 @@ public:
         std::vector<std::pair<std::string, std::string>> m_bindings;
     };
 
-    using symbol_fn_type         = std::function<std::string(test_status)>;
-    using status_fn_type         = std::function<std::string(test_status)>;
-    using filter_fn_type         = std::function<bool(test_status,
+    using symbol_fn_type         = std::function<std::string(DTestStatus)>;
+    using status_fn_type         = std::function<std::string(DTestStatus)>;
+    using filter_fn_type         = std::function<bool(DTestStatus,
                                                       std::size_t)>;
     using binder_fn_type         = std::function<void(DBoundTemplate&,
                                                       std::size_t)>;
@@ -907,7 +907,7 @@ public:
           m_sec_hdr_fmt(""),
           m_sec_ftr_fmt(""),
           m_indent(),
-          m_numbering(numbering_mode::none),
+          m_numbering(DNumberingMode::none),
           m_print_passing(true),
           m_print_skipped(true),
           m_print_pending(true),
@@ -1022,13 +1022,13 @@ public:
         int _mode
     ) D_NOEXCEPT
     {
-        m_numbering = static_cast<test::numbering_mode>(_mode);
+        m_numbering = static_cast<test::DNumberingMode>(_mode);
 
         return;
     }
 
     void set_numbering_mode(
-        test::numbering_mode _mode
+        test::DNumberingMode _mode
     ) D_NOEXCEPT
     {
         m_numbering = _mode;
@@ -1037,7 +1037,7 @@ public:
     }
 
     void set_numbering(
-        test::numbering_mode _mode
+        test::DNumberingMode _mode
     ) D_NOEXCEPT
     {
         m_numbering = _mode;
@@ -1154,8 +1154,8 @@ public:
     //  context
     // =================================================================
 
-    const print_context& context() const D_NOEXCEPT { return m_context; }
-    void reset_context() { m_context = print_context(); return; }
+    const DPrintContext& context() const D_NOEXCEPT { return m_context; }
+    void reset_context() { m_context = DPrintContext(); return; }
 
 
     // =================================================================
@@ -1209,7 +1209,7 @@ public:
     // =================================================================
 
     void print_node(
-        test_status        _status,
+        DTestStatus        _status,
         const std::string& _name,
         const std::string& _message,
         std::size_t        _depth,
@@ -1220,7 +1220,7 @@ public:
         render_node(
             _status, _name, _message,
             _depth, true, 0,
-            print_context::size_to_string(_number),
+            DPrintContext::size_to_string(_number),
             _elapsed_ns);
 
         return;
@@ -1240,7 +1240,7 @@ public:
     //   _name_fn(elem)    -> string
     //   _msg_fn(elem)     -> string
     //   _depth_fn(elem)   -> size_t
-    //   _status_fn(elem)  -> test_status
+    //   _status_fn(elem)  -> DTestStatus
     //   _leaf_fn(elem)    -> bool
     //   _elapsed_fn(elem) -> re_std::int64_t  (nanoseconds)
     template<typename Container,
@@ -1274,7 +1274,7 @@ public:
         // and rendering through the node template
         for (const auto& elem : _elements)
         {
-            test_status  s     = _status_fn(elem);
+            DTestStatus  s     = _status_fn(elem);
             std::string  name  = _name_fn(elem);
             std::string  msg   = _msg_fn(elem);
             std::size_t  depth = _depth_fn(elem);
@@ -1394,7 +1394,7 @@ private:
 
     static
     std::string default_symbol(
-        test_status _s
+        DTestStatus _s
     )
     {
         switch (static_cast<int>(_s))
@@ -1410,7 +1410,7 @@ private:
 
     static
     std::string default_status_string(
-        test_status _s
+        DTestStatus _s
     )
     {
         switch (static_cast<int>(_s))
@@ -1450,24 +1450,24 @@ private:
     // =================================================================
 
     bool should_print(
-        test_status _status,
+        DTestStatus _status,
         std::size_t _depth
     ) const
     {
         if ( (!m_print_passing) &&
-             (_status == test_status::passed) )
+             (_status == DTestStatus::passed) )
         {
             return false;
         }
 
         if ( (!m_print_skipped) &&
-             (_status == test_status::skipped) )
+             (_status == DTestStatus::skipped) )
         {
             return false;
         }
 
         if ( (!m_print_pending) &&
-             (_status == test_status::pending) )
+             (_status == DTestStatus::pending) )
         {
             return false;
         }
@@ -1487,7 +1487,7 @@ private:
     // =================================================================
 
     void render_node(
-        test_status        _status,
+        DTestStatus        _status,
         const std::string& _name,
         const std::string& _message,
         std::size_t        _depth,
@@ -1527,22 +1527,22 @@ private:
         m_node_tmpl.bind("status",     m_status_fn(_status));
         m_node_tmpl.bind("symbol",     m_symbol_fn(_status));
         m_node_tmpl.bind("depth",
-                         print_context::size_to_string(_depth));
+                         DPrintContext::size_to_string(_depth));
         m_node_tmpl.bind("indent",     indent_str);
         m_node_tmpl.bind("number",     _num_str);
         m_node_tmpl.bind("line",
-                         print_context::size_to_string(line_no));
+                         DPrintContext::size_to_string(line_no));
         m_node_tmpl.bind("message",    _message);
         m_node_tmpl.bind("is_leaf",    _is_leaf ? "true" : "false");
         m_node_tmpl.bind("children",
-                         print_context::size_to_string(_child_count));
+                         DPrintContext::size_to_string(_child_count));
         m_node_tmpl.bind("elapsed",    elapsed_str);
         m_node_tmpl.bind("elapsed_ns",
-                         print_context::int64_to_string(_elapsed_ns));
+                         DPrintContext::int64_to_string(_elapsed_ns));
         m_node_tmpl.bind("elapsed_us",
-                         print_context::int64_to_string(_elapsed_ns / 1000LL));
+                         DPrintContext::int64_to_string(_elapsed_ns / 1000LL));
         m_node_tmpl.bind("elapsed_ms",
-                         print_context::int64_to_string(
+                         DPrintContext::int64_to_string(
                              _elapsed_ns / 1000000LL));
         m_node_tmpl.bind("elapsed_s",  format_seconds(_elapsed_ns));
 
@@ -1564,30 +1564,30 @@ private:
     // bind_context_to
     //   helper: populates the standard counter / aggregate
     // specifiers shared by header, footer, section, and summary
-    // templates from a print_context snapshot.  This includes the
+    // templates from a DPrintContext snapshot.  This includes the
     // total-elapsed and line-count aggregates so summaries can
     // render the {elapsed} and {line} specifiers as suite-wide
     // values rather than per-node.
     void bind_context_to(
         DBoundTemplate&      _tmpl,
-        const print_context& _ctx
+        const DPrintContext& _ctx
     ) const
     {
         _tmpl.bind("total",
-                   print_context::size_to_string(_ctx.total));
+                   DPrintContext::size_to_string(_ctx.total));
         _tmpl.bind("passed",
-                   print_context::size_to_string(_ctx.passed));
+                   DPrintContext::size_to_string(_ctx.passed));
         _tmpl.bind("failed",
-                   print_context::size_to_string(_ctx.failed));
+                   DPrintContext::size_to_string(_ctx.failed));
         _tmpl.bind("skipped",
-                   print_context::size_to_string(_ctx.skipped));
+                   DPrintContext::size_to_string(_ctx.skipped));
         _tmpl.bind("pending",
-                   print_context::size_to_string(_ctx.pending));
+                   DPrintContext::size_to_string(_ctx.pending));
         _tmpl.bind("errors",
-                   print_context::size_to_string(_ctx.errors));
+                   DPrintContext::size_to_string(_ctx.errors));
         _tmpl.bind("pass_rate",  _ctx.pass_rate());
         _tmpl.bind("line",
-                   print_context::size_to_string(_ctx.line_counter));
+                   DPrintContext::size_to_string(_ctx.line_counter));
 
         // elapsed-time aggregate: {elapsed} resolves through the
         // configured formatter (or default), with fixed-unit
@@ -1599,21 +1599,21 @@ private:
 
         _tmpl.bind("elapsed",    elapsed_str);
         _tmpl.bind("elapsed_ns",
-                   print_context::int64_to_string(
+                   DPrintContext::int64_to_string(
                        _ctx.elapsed_total_ns));
         _tmpl.bind("elapsed_us",
-                   print_context::int64_to_string(
+                   DPrintContext::int64_to_string(
                        _ctx.elapsed_total_ns / 1000LL));
         _tmpl.bind("elapsed_ms",
-                   print_context::int64_to_string(
+                   DPrintContext::int64_to_string(
                        _ctx.elapsed_total_ns / 1000000LL));
         _tmpl.bind("elapsed_s",
                    format_seconds(_ctx.elapsed_total_ns));
 
         std::string sym =
             ( ((_ctx.failed > 0) || (_ctx.errors > 0))
-                ? default_symbol(test_status::failed)
-                : default_symbol(test_status::passed) );
+                ? default_symbol(DTestStatus::failed)
+                : default_symbol(DTestStatus::passed) );
 
         _tmpl.bind("symbol",     sym);
 
@@ -1662,7 +1662,7 @@ private:
     std::string m_sec_ftr_fmt;
 
     mutable DIndentState     m_indent;
-    test::numbering_mode     m_numbering;
+    test::DNumberingMode     m_numbering;
 
     bool m_print_passing;
     bool m_print_skipped;
@@ -1674,7 +1674,7 @@ private:
     filter_fn_type         m_filter;
     binder_fn_type         m_node_binder;
 
-    mutable print_context m_context;
+    mutable DPrintContext m_context;
     DPrintSink            m_sink;
 };
 
@@ -1689,7 +1689,7 @@ private:
 //
 //   This is the report-shaped counterpart to the printer's default (flat)
 // presets, and the seam through which a caller can drive the report console
-// through DTestPrinter directly rather than through report_builder.
+// through DTestPrinter directly rather than through DReportBuilder.
 //
 // Parameter(s):
 //   _printer: the printer to configure (its sink and other settings are left
@@ -1707,7 +1707,7 @@ void configure_report_printer(
     _printer.set_summary_format(D_TEST_FMT_SUMMARY_FULL);
     _printer.set_node_format("  {symbol} {name}\n");
     _printer.set_indent("  ", 16);
-    _printer.set_numbering(numbering_mode::none);
+    _printer.set_numbering(DNumberingMode::none);
 
     return;
 }

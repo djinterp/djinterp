@@ -73,7 +73,7 @@
 #include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"                    // the deprecated shim under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -208,9 +208,9 @@ bool tests_forwarding_shim_reexports_new_detectors();
 //   function: the authoritative description of this suite - one block, one row
 // per tests_* body, every node named and described.
 inline
-dt::module_spec member_traits_spec()
+dt::DModuleSpec member_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "member_traits",
         "The DEPRECATED transitional shim. Its entire content is two macro "
         "definitions forwarding the old spellings to the canonical macros in "
@@ -223,7 +223,7 @@ dt::module_spec member_traits_spec()
         "has_<NAME> name derivation is preserved, and that including the shim "
         "makes the new detectors visible.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "forwarding",
                 "The two forwarded macro spellings and the transitive re-export: "
                 "the detection macro emits a working detector under the derived "

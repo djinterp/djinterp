@@ -11,7 +11,7 @@
 *   The session ties together the framework's execution
 * primitives: it owns a tree, drives a handler, manages timer
 * and counter state, and exposes the verdict at the end.  The
-* run(test_handler&) overload below is the main entry point.
+* run(DTestHandler&) overload below is the main entry point.
 *   The following capabilities are still stubbed for future
 * implementation:
 *   - save/load (serialization to/from binary or text)
@@ -31,7 +31,7 @@
 * subtree factories appended through the tree's add_root /
 * append_child surface).  A standalone graft helper can be
 * reintroduced - most naturally as a free function alongside the
-* test_tree convenience aliases in test_defaults.hpp - once its
+* DTestTree convenience aliases in test_defaults.hpp - once its
 * shape is settled.
 *
 * SESSION STATE
@@ -46,7 +46,7 @@
 *   The session keeps a DTestTally keyed by the status event tags,
 * used only as types (DOnTestPassed, DOnTestFailed,
 * DOnTestSkipped, DOnTestError, and the session's own
-* pending_key). When run(test_handler&) returns, every counter
+* pending_key). When run(DTestHandler&) returns, every counter
 * reflects the most recent run's tally, synced from the handler's
 * DSessionResult. A caller who wants events to count into the
 * tally binds test_counter_event.hpp's handlers.
@@ -72,7 +72,7 @@
 *
 * OPTIONS
 * -------
-*   The session carries a test_option_set for quasi-global configuration; test
+*   The session carries a DTestOptionSet for quasi-global configuration; test
 * elements may read their defaults (max failures, verbosity, handler) from it.
 *
 * CONFIGURATION
@@ -114,9 +114,9 @@ II.   Test session
 // djinterp
 #include "../../../cpp/djinterp.hpp" // framework root
 #include "./test_common.hpp"   // skipped
-#include "./test_tree.hpp"     // test_tree
+#include "./test_tree.hpp"     // DTestTree
 #include "./test_counter.hpp"  // counter_type, test_counter, test_tally
-#include "./test_handler.hpp"  // DSessionResult, session_verdict, test_handler
+#include "./test_handler.hpp"  // DSessionResult, DSessionVerdict, DTestHandler
 #include "./test_timer.hpp"    // DTestTimer
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
@@ -145,7 +145,7 @@ enum class DSessionState
 ///                II.  TEST SESSION                                        ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// test_session
+// DTestSession
 //   class: top-level runtime context for test execution.
 // Owns the test tree, statistical counters, execution timer,
 // and session-wide options.
@@ -155,22 +155,22 @@ enum class DSessionState
 //   Underlying: the n-ary tree container type.
 //
 // Usage:
-//   test_session<basic_test, my_tree<basic_test>> session;
+//   DTestSession<DBasicTest, my_tree<DBasicTest>> session;
 //   DDefaultTestHandler                          handler;
 //
 //   // populate session.tree() directly (e.g. via a builder or a
 //   // per-module subtree factory), then run it against a handler:
-//   session_verdict v = session.run(handler);
+//   DSessionVerdict v = session.run(handler);
 //
 //   auto passed = session.passed().value();
 template<typename Element,
          typename Underlying>
-class test_session
+class DTestSession
 {
 public:
     using element_type    = Element;
     using underlying_type = Underlying;
-    using tree_type       = test_tree<Element, Underlying>;
+    using tree_type       = DTestTree<Element, Underlying>;
     using counter_type    = DTestCounter<re_std::int64_t>;
     using tally_type      = DTestTally<re_std::int64_t>;
     using timer_type      = DTestTimer<>;
@@ -195,7 +195,7 @@ public:
     //   tracks the five status counters, each at zero and held at or
     // above it, so the const accessors always find them. They count tests,
     // one at a time, whatever the knobs say.
-    test_session()
+    DTestSession()
         : m_tree(),
           m_state(DSessionState::idle),
           m_tally(session_options()),
@@ -282,16 +282,16 @@ public:
     // verdict computed from current counters).
     //
     // Parameters:
-    //   _handler: the test_handler driving the walk.  Listener
+    //   _handler: the DTestHandler driving the walk.  Listener
     //             bundle (printer, logger, etc.) must already be
     //             attached if any output is desired.  Passed by
     //             reference; the handler is not owned.
     //
     // Returns:
-    //   The session_verdict for this run, equivalent to
+    //   The DSessionVerdict for this run, equivalent to
     //   _handler.result().verdict() once the walk completes.
-    session_verdict run(
-        test_handler& _handler
+    DSessionVerdict run(
+        DTestHandler& _handler
     )
     {
         if (m_state != DSessionState::idle)
@@ -302,7 +302,7 @@ public:
         m_state = DSessionState::running;
         m_timer.start();
 
-        // hand the underlying tree to the handler.  test_handler::run
+        // hand the underlying tree to the handler.  DTestHandler::run
         // brackets its own walk with start_session / end_session and
         // resets its DSessionResult up front, so we always end this
         // call with a fresh, reliable result snapshot.
@@ -327,8 +327,8 @@ public:
     // moving it into m_tree.
     //
     //   No-op if the session is not idle.
-    session_verdict run(
-        test_handler& _handler,
+    DSessionVerdict run(
+        DTestHandler& _handler,
         tree_type&&   _tree
     )
     {
@@ -582,7 +582,7 @@ private:
 
     // sync_counters_from
     //   Copies the per-status totals from a DSessionResult
-    // (produced by test_handler) into this session's status
+    // (produced by DTestHandler) into this session's status
     // counters: each is reset to its start and then incremented
     // to the result's tally.
     void sync_counters_from(
@@ -626,14 +626,14 @@ private:
     }
 
     // current_verdict
-    //   Computes a session_verdict from this session's owned
+    //   Computes a DSessionVerdict from this session's owned
     // counters using the same decision order as
     // DSessionResult::verdict():
     //     - empty when nothing observed
     //     - failed when any failure or error
     //     - pending when no failures but unfinished work
     //     - passed otherwise
-    session_verdict current_verdict() const D_NOEXCEPT
+    DSessionVerdict current_verdict() const D_NOEXCEPT
     {
         const auto p  = passed().value();
         const auto f  = failed().value();
@@ -645,20 +645,20 @@ private:
 
         if (t == 0)
         {
-            return session_verdict::empty;
+            return DSessionVerdict::empty;
         }
 
         if ((f > 0) || (e > 0))
         {
-            return session_verdict::failed;
+            return DSessionVerdict::failed;
         }
 
         if (pn > 0)
         {
-            return session_verdict::pending;
+            return DSessionVerdict::pending;
         }
 
-        return session_verdict::passed;
+        return DSessionVerdict::passed;
     }
 
     // counter_value_type

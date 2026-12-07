@@ -28,17 +28,17 @@ using namespace ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 // metadata() overloads return references to the container type
-static_assert(std::is_same<decltype(std::declval<basic_test&>().metadata()),
+static_assert(std::is_same<decltype(std::declval<DBasicTest&>().metadata()),
                            DTestMetadata&>::value, "");
 static_assert(std::is_same<
-                  decltype(std::declval<const basic_test&>().metadata()),
+                  decltype(std::declval<const DBasicTest&>().metadata()),
                   const DTestMetadata&>::value, "");
 
 // set_metadata(const&) is never noexcept; set_metadata(&&) is noexcept iff the
 // container's move assignment is
-static_assert(!noexcept(std::declval<basic_test&>().set_metadata(
+static_assert(!noexcept(std::declval<DBasicTest&>().set_metadata(
                   std::declval<const DTestMetadata&>())), "");
-static_assert(noexcept(std::declval<basic_test&>().set_metadata(
+static_assert(noexcept(std::declval<DBasicTest&>().set_metadata(
                   std::declval<DTestMetadata&&>())), "");
 static_assert(!noexcept(std::declval<DThrowObject&>().set_metadata(
                   std::declval<throwmeta&&>())), "");
@@ -71,14 +71,14 @@ bool tests_object_metadata_accessor()
 {
     bool ok = true;
 
-    basic_test t;
+    DBasicTest t;
 
     // mutate through the non-const reference
     t.metadata().set("name", "alpha");
     ok = D_TO_CHECK(t.metadata().get("name") == "alpha") && ok;
 
     // observe through the const reference
-    const basic_test& ct = t;
+    const DBasicTest& ct = t;
     ok = D_TO_CHECK(ct.metadata().get("name") == "alpha") && ok;
     ok = D_TO_CHECK(ct.metadata().size() == 1u)           && ok;
 
@@ -111,7 +111,7 @@ bool tests_object_set_metadata_copy()
 {
     bool ok = true;
 
-    basic_test t;
+    DBasicTest t;
 
     DTestMetadata m;
     m.set("name", "alpha");
@@ -148,7 +148,7 @@ bool tests_object_set_metadata_move()
 {
     bool ok = true;
 
-    basic_test t(4, true);
+    DBasicTest t(4, true);
 
     DTestMetadata m;
     m.set("k", "v");
@@ -177,9 +177,9 @@ bool tests_object_metadata_noexcept()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(!noexcept(std::declval<basic_test&>().set_metadata(
+    ok = D_TO_CHECK(!noexcept(std::declval<DBasicTest&>().set_metadata(
                         std::declval<const DTestMetadata&>()))) && ok;
-    ok = D_TO_CHECK(noexcept(std::declval<basic_test&>().set_metadata(
+    ok = D_TO_CHECK(noexcept(std::declval<DBasicTest&>().set_metadata(
                         std::declval<DTestMetadata&&>()))) && ok;
     ok = D_TO_CHECK(!noexcept(std::declval<DThrowObject&>().set_metadata(
                         std::declval<throwmeta&&>()))) && ok;

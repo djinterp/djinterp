@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 // face's alone. In C++ metadata is mandatory: DTestObject<> holds its
 // container by value as a default template argument, which must name a
 // complete type, so test_object.hpp includes test_metadata.hpp
-// unconditionally. Making it conditional would change what basic_test is
+// unconditionally. Making it conditional would change what DBasicTest is
 // under a knob: the one-layout hazard reappearing as template identity.
 //   Uncovered: no gate in this package exercises the off path.
 #ifndef D_CFG_TEST_METADATA

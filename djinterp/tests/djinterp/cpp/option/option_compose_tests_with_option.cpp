@@ -126,9 +126,9 @@ bool with_option_as_strict_same_key()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_compose_with_option_block()
+::djinterp::test::DBlockSpec option_compose_with_option_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "II. with_option / with_option_as";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "define + add one surface (as_set, add / extend / collide, explicit + strict policy)";

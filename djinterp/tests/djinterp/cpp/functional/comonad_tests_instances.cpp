@@ -217,60 +217,60 @@ bool tests_kv_extend_key_only_equality()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec comonad_instances_block()
+dt::DBlockSpec comonad_instances_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "III. instances (Env comonad)";
     block.descriptor =
         "std::pair / kv_pair: direct extract/extend, markers, env/focus, kv equality";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: direct extract",
         "instance extract reads the second component",
         &tests_pair_direct_extract });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: direct extend",
         "instance extend recomputes focus, keeps env",
         &tests_pair_direct_extend });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: markers",
         "is_specialized / value_type == focus (second)",
         &tests_pair_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: env/focus positions",
         "env is first, focus is second",
         &tests_pair_env_focus_positions });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair: direct extend result type",
         "std::pair<Env, mapped focus>",
         &tests_pair_direct_extend_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: direct extract",
         "instance extract reads the value",
         &tests_kv_direct_extract });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: direct extend",
         "instance extend keeps key, recomputes value (field-level)",
         &tests_kv_direct_extend });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: markers",
         "is_specialized / value_type == value (focus)",
         &tests_kv_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: env/focus positions",
         "env is key, focus is value",
         &tests_kv_env_focus_positions });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv: extend + key-only equality",
         "recomputed value still equal (key preserved)",
         &tests_kv_extend_key_only_equality });

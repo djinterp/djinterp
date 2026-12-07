@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                           test_layout.hpp
 *
 *   The structural half of the layout-driven report render: fold a finished
-* test_report into a layout term, and hand that term to the interpreter.  This
+* DTestReport into a layout term, and hand that term to the interpreter.  This
 * is what retires the two hand-written traversals.
 *
 *   What it replaces.
@@ -25,10 +25,10 @@
 * not a special case here.
 *
 *   The mapping.
-*       test_report   -> body{ cover, clearpage, toc, clearpage, sections... }
-*       report_module -> section(module name) { content(module summary), units }
-*       report_unit   -> section(unit name)   { content(assertion table) }
-*       report_check  -> a row of that table  (see test_report_content.hpp)
+*       DTestReport   -> body{ cover, clearpage, toc, clearpage, sections... }
+*       DReportModule -> section(module name) { content(module summary), units }
+*       DReportUnit   -> section(unit name)   { content(assertion table) }
+*       DReportCheck  -> a row of that table  (see test_report_content.hpp)
 *   Numbering and the table of contents fall out of the interpreter's passes:
 *   modules number 1, 2, 3 and their units 1.1, 1.2 - which the old flat
 *   report_layout could not express at all, since it had one literal per level
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/layout/layout_interpret.hpp" // renumber, outline, emit, DContentResolver
 #include "./test_report_content.hpp"                  // resolve_report_content
                                                       // + keys
-#include "./test_report.hpp"                          // test_report + the model
+#include "./test_report.hpp"                          // DTestReport + the model
 
 
 NS_DJINTERP
@@ -127,7 +127,7 @@ NS_TEST
 // aggregate spec, or the block-form parser.
 D_NODISCARD inline ::djinterp::DLayoutDoc< ::djinterp::DReportOp>
 report_to_layout(
-    const test_report& _report
+    const DTestReport& _report
 )
 {
     using ::djinterp::DLayoutDoc;
@@ -151,7 +151,7 @@ report_to_layout(
     // one section per module, holding one section per unit
     for (std::size_t _m = 0; _m < _report.modules.size(); ++_m)
     {
-        const report_module& _module = _report.modules[_m];
+        const DReportModule& _module = _report.modules[_m];
 
         std::vector<DLayoutDoc<DReportOp> > _module_children;
 
@@ -189,7 +189,7 @@ report_to_layout(
 // in it is simply not bound, so a cover renders what is present rather than a
 // row of empty labels.
 D_NODISCARD inline ::djinterp::DDocAttributes report_metadata_bag(
-    const test_report& _report
+    const DTestReport& _report
 )
 {
     ::djinterp::DDocAttributes _bag;
@@ -226,10 +226,10 @@ D_NODISCARD inline ::djinterp::DDocAttributes report_metadata_bag(
 // call, so it holds for them by construction; a caller storing the resolver
 // takes on the obligation.
 D_NODISCARD inline ::djinterp::DContentResolver make_report_resolver(
-    const test_report& _report
+    const DTestReport& _report
 )
 {
-    const test_report* _borrowed = &_report;
+    const DTestReport* _borrowed = &_report;
 
     return ::djinterp::DContentResolver(
         [_borrowed](const ::djinterp::DLayoutAtom& _ref)
@@ -291,7 +291,7 @@ void render_report_layout(
 // emit -> run).  One traversal, any dialect.
 inline
 void render_test_report(
-    const test_report&             _report,
+    const DTestReport&             _report,
     ::djinterp::DDocumentRenderer& _renderer
 )
 {

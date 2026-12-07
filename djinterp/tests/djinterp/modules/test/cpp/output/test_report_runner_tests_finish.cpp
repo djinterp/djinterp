@@ -24,7 +24,7 @@ tests_report_runner_finish_exit_code_pass
 */
 bool tests_report_runner_finish_exit_code_pass()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("alpha");
@@ -36,7 +36,7 @@ bool tests_report_runner_finish_exit_code_pass()
 
     D_RR_CHECK(rc == 0);
     D_RR_CHECK(rb.report().passed());
-    D_RR_CHECK(rb.report().verdict() == dt::report_verdict::passed);
+    D_RR_CHECK(rb.report().verdict() == dt::DReportVerdict::passed);
     D_RR_CHECK(rc == rb.report().exit_code());
 
     return true;
@@ -52,7 +52,7 @@ tests_report_runner_finish_exit_code_fail
 */
 bool tests_report_runner_finish_exit_code_fail()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("clean");
@@ -64,7 +64,7 @@ bool tests_report_runner_finish_exit_code_fail()
 
     D_RR_CHECK(rc != 0);
     D_RR_CHECK(!rb.report().passed());
-    D_RR_CHECK(rb.report().verdict() == dt::report_verdict::failed);
+    D_RR_CHECK(rb.report().verdict() == dt::DReportVerdict::failed);
     D_RR_CHECK(rc == rb.report().exit_code());
 
     // the first module is still individually clean
@@ -88,14 +88,14 @@ bool tests_report_runner_finish_empty_report()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
 
     const int rc = rb.finish();
 
     D_RR_CHECK(rc != 0);
-    D_RR_CHECK(rb.report().verdict() == dt::report_verdict::empty);
+    D_RR_CHECK(rb.report().verdict() == dt::DReportVerdict::empty);
 
     const std::string out = cap.text();
 
@@ -127,7 +127,7 @@ bool tests_report_runner_finish_final_tally()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -175,7 +175,7 @@ bool tests_report_runner_finish_is_repeatable()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -218,7 +218,7 @@ bool tests_report_runner_finish_multi_module_boxes()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -265,7 +265,7 @@ tests_report_runner_finish_empty_unit_is_forgiven
 */
 bool tests_report_runner_finish_empty_unit_is_forgiven()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -275,11 +275,11 @@ bool tests_report_runner_finish_empty_unit_is_forgiven()
     rb.open_unit("never_checked", "opened but never exercised");
     rb.close_unit();
 
-    const dt::report_unit& u = rb.report().modules[0].units.back();
+    const dt::DReportUnit& u = rb.report().modules[0].units.back();
 
     D_RR_CHECK(u.name == "never_checked");
     D_RR_CHECK(u.checks.empty());
-    D_RR_CHECK(u.verdict == dt::report_verdict::empty);
+    D_RR_CHECK(u.verdict == dt::DReportVerdict::empty);
 
     // the unit is not itself a clean pass
     D_RR_CHECK(!u.passed());

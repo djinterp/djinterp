@@ -68,7 +68,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -297,9 +297,9 @@ bool tests_sort_dispatch_entry_pointer_iterators();
 // sort_dispatch_selector_block
 //   provider: the "selector" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_selector_block()
+dt::DBlockSpec sort_dispatch_selector_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "selector",
         "DSortAlgorithm",
@@ -321,9 +321,9 @@ dt::block_spec sort_dispatch_selector_block()
 // sort_dispatch_tags_block
 //   provider: the "tags" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_tags_block()
+dt::DBlockSpec sort_dispatch_tags_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "tags",
         "the six algorithm tags",
@@ -365,9 +365,9 @@ dt::block_spec sort_dispatch_tags_block()
 // sort_dispatch_bridge_block
 //   provider: the "bridge" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_bridge_block()
+dt::DBlockSpec sort_dispatch_bridge_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "bridge",
         "sort_algorithm_traits / properties_of / name_of",
@@ -404,9 +404,9 @@ dt::block_spec sort_dispatch_bridge_block()
 // sort_dispatch_runtime_block
 //   provider: the "runtime" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_runtime_block()
+dt::DBlockSpec sort_dispatch_runtime_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "runtime",
         "internal::dispatch_runtime",
@@ -433,9 +433,9 @@ dt::block_spec sort_dispatch_runtime_block()
 // sort_dispatch_DSorter_block
 //   provider: the "DSorter" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_DSorter_block()
+dt::DBlockSpec sort_dispatch_DSorter_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "DSorter",
         "DSorter<tag> / DSorter<DDynamicAlgorithm>",
@@ -477,9 +477,9 @@ dt::block_spec sort_dispatch_DSorter_block()
 // sort_dispatch_entry_block
 //   provider: the "entry" block of sort_dispatch_spec.
 inline
-dt::block_spec sort_dispatch_entry_block()
+dt::DBlockSpec sort_dispatch_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "the six free sort() overloads",
@@ -517,9 +517,9 @@ dt::block_spec sort_dispatch_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_dispatch_tests_runner.cpp.
 inline
-dt::module_spec sort_dispatch_spec()
+dt::DModuleSpec sort_dispatch_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort_dispatch.hpp",
         "the algorithm-agnostic dispatch facility: the DSortAlgorithm "

@@ -58,7 +58,7 @@ bool tests_kinds_aliases()
 bool tests_kinds_default_set_size()
 {
     bool ok = true;
-    std::vector<dt::test_kind> k = dt::default_test_kinds();
+    std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
     ok = D_TD_CHECK(k.size() == static_cast<std::size_t>(dt::D_TEST_KIND_COUNT))
          && ok;
@@ -71,7 +71,7 @@ bool tests_kinds_default_set_size()
 bool tests_kinds_default_ranks()
 {
     bool ok = true;
-    std::vector<dt::test_kind> k = dt::default_test_kinds();
+    std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
     ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_ASSERT)      == 0) && ok;
     ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_TEST_FN)     == 1) && ok;
@@ -88,7 +88,7 @@ bool tests_kinds_default_ranks()
 bool tests_kinds_default_leaf_flags()
 {
     bool ok = true;
-    std::vector<dt::test_kind> k = dt::default_test_kinds();
+    std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
     ok = D_TD_CHECK( dt::is_leaf(k, dt::D_TEST_KIND_ASSERT))      && ok;
     ok = D_TD_CHECK( dt::is_leaf(k, dt::D_TEST_KIND_TEST_FN))     && ok;
@@ -105,7 +105,7 @@ bool tests_kinds_default_leaf_flags()
 bool tests_kinds_default_names()
 {
     bool ok = true;
-    std::vector<dt::test_kind> k = dt::default_test_kinds();
+    std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
     ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_ASSERT))
                     == "assert")      && ok;
@@ -128,7 +128,7 @@ bool tests_kinds_default_names()
 bool tests_kinds_default_options_null()
 {
     bool ok = true;
-    std::vector<dt::test_kind> k = dt::default_test_kinds();
+    std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
     bool all_null = true;
     for (std::size_t i = 0; i < k.size(); ++i)

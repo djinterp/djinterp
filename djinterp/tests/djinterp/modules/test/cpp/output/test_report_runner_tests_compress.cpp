@@ -41,12 +41,12 @@ bool tests_report_runner_compress_gzip_writes_suffix()
     rr_remove(loose);
     rr_remove(gz);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(loose);
     rr_set_pack(rb.options(), dt::DTestOutputPack::compress);
-    rr_set_compressor(rb.options(), dt::test_compressor::gzip);
+    rr_set_compressor(rb.options(), dt::DTestCompressor::gzip);
 
     rb.module("gzipped");
     rr_seed_units(rb, 2, 1);
@@ -109,14 +109,14 @@ bool tests_report_runner_compress_per_module_each()
         rr_remove(loose + ".gz");
     }
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf("dtest_rr_cm_unused.pdf");
     rb.set_split(dt::DTestOutputSplit::per_module);
     rb.set_file_name_pattern("dtest_rr_cm_{module}.{ext}");
     rr_set_pack(rb.options(), dt::DTestOutputPack::compress);
-    rr_set_compressor(rb.options(), dt::test_compressor::gzip);
+    rr_set_compressor(rb.options(), dt::DTestCompressor::gzip);
 
     // one module, one unit, each
     for (std::size_t i = 0; i < 3u; ++i)
@@ -169,12 +169,12 @@ bool tests_report_runner_compress_store_is_loose()
 
     rr_remove(path);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(path);
     rr_set_pack(rb.options(), dt::DTestOutputPack::compress);
-    rr_set_compressor(rb.options(), dt::test_compressor::store);
+    rr_set_compressor(rb.options(), dt::DTestCompressor::store);
 
     rb.module("unsqueezed");
     rr_seed_units(rb, 1, 0);

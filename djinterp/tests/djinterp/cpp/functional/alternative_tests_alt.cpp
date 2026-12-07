@@ -246,75 +246,75 @@ bool tests_alt_string_element()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec alternative_alt_block()
+dt::DBlockSpec alternative_alt_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.2 alt";
     block.descriptor =
         "associative choice: selection, identity laws, associativity, forwarding";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty | engaged",
         "first empty -> select second",
         &tests_alt_none_just });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "engaged | empty",
         "first engaged -> select first",
         &tests_alt_just_none });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "engaged | engaged",
         "both engaged -> keep the first",
         &tests_alt_just_just_first });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "keeps first (distinct)",
         "swapping operands swaps the result",
         &tests_alt_keeps_first_distinct });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty | empty",
         "two empties -> empty",
         &tests_alt_none_none });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "left identity",
         "alt(aempty, x) == x",
         &tests_alt_left_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "right identity",
         "alt(x, aempty) == x",
         &tests_alt_right_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "associativity",
         "alt(alt(a,b),c) == alt(a,alt(b,c))",
         &tests_alt_associative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "lvalue operands",
         "named lvalue arguments forwarded",
         &tests_alt_lvalue_args });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "rvalue operands",
         "temporary arguments forwarded",
         &tests_alt_rvalue_args });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "mixed lvalue/rvalue",
         "mixed operand value categories in either position",
         &tests_alt_mixed_value_ref });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type identity",
         "decltype(alt(a,b)) is opt<T>",
         &tests_alt_type_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "string element",
         "selection correct at a non-int element type",
         &tests_alt_string_element });

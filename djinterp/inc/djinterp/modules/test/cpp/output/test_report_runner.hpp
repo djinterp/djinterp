@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                    test_report_runner.hpp
 *
-*   The runner-facing front end for the report subsystem.  A report_builder
-* collects a run into a test_report (test_report.hpp) while printing the
+*   The runner-facing front end for the report subsystem.  A DReportBuilder
+* collects a run into a DTestReport (test_report.hpp) while printing the
 * familiar live console output, then - at finish() - renders the configured
 * document(s) through the matching emitter (test_pdf_report.hpp for PDF) and
 * returns the process exit code.  It is what a hand-written *_tests_runner.cpp
@@ -13,7 +13,7 @@
 * ----------------
 *   The standalone runners each carried their own counters, their own printf
 * of "[PASS]/[FAIL] name" lines, and their own "passed: X failed: Y" tally.
-* report_builder folds all of that into one object that also accumulates the
+* DReportBuilder folds all of that into one object that also accumulates the
 * structured report the PDF (and any future emitter) needs - so the console
 * and the document come from a single source and never disagree.
 *
@@ -52,7 +52,7 @@
 * -------------------------------
 *   The report-style console presets and configure_report_printer() helper
 * this layer relies on live in test_printer.hpp; a caller wanting a
-* DTestPrinter-driven console (rather than report_builder's built-in
+* DTestPrinter-driven console (rather than DReportBuilder's built-in
 * emission) configures one with that helper and walks a module's units.
 *
 * PORTABILITY
@@ -64,7 +64,7 @@
 *
 * HOW TO USE
 * ----------
-*     report_builder rb(default_test_options());
+*     DReportBuilder rb(default_test_options());
 *
 *     // open a module, run named boolean tests
 *     return rb.finish();
@@ -73,7 +73,7 @@
 *
 * OPTIONS
 * -------
-*   The builder owns a test_option_set (default_test_options()).  Set
+*   The builder owns a DTestOptionSet (default_test_options()).  Set
 * `document` to test_doc_type::pdf to have finish() emit a PDF; tune
 * split (whole_run vs per_module) / show / output_file via the option set
 * exactly as documented in test_options.hpp, and the report metadata
@@ -144,11 +144,11 @@ II.   FREE-FUNCTION CONVENIENCE
                                                        // packaging engine this
                                                        // runner defers to
 #include "./test_packaging.hpp"        // to_output_config
-#include "../test_common.hpp"          // test_status
-#include "../test_options.hpp"         // test_option_set + accessors + defaults
+#include "../test_common.hpp"          // DTestStatus
+#include "../test_options.hpp"         // DTestOptionSet + accessors + defaults
 #include "../../c/test_suite.h"                     // d_test_suite_color_on,
                                                     // d_test_suite_format_time
-#include "./test_report.hpp"           // test_report model + tallies +
+#include "./test_report.hpp"           // DTestReport model + tallies +
                                        // expand_report_file_name
 #include "./test_report_pdf.hpp"       // render_report_pdf_bytes_table - the
                                        // banded/ruled PDF face, now composed
@@ -192,21 +192,21 @@ NS_TEST
 typedef bool (*DTestPredicateFn)();
 
 
-// report_builder
-//   class: accumulates a run into a test_report while emitting the live
+// DReportBuilder
+//   class: accumulates a run into a DTestReport while emitting the live
 // console report, then renders the configured document(s) at finish().
 //
 // Usage:
-//   report_builder rb;
+//   DReportBuilder rb;
 //   rb.set_title("djinterp Framework Test Suite");
-//   rb.options().set<test_option::document>(test_doc_type::pdf);   // (C++20)
+//   rb.options().set<DTestOption::document>(test_doc_type::pdf);   // (C++20)
 //
 //   rb.module("DTestObject", "Unified test object");
 //   rb.run("default ctor is pending", &tests_default_ctor);
 //   rb.run("evaluate sets status",     &tests_evaluate);
 //
 //   return rb.finish();    // prints summary, writes the PDF, returns exit code
-class report_builder
+class DReportBuilder
 {
 public:
     using size_type = std::size_t;
@@ -215,11 +215,11 @@ public:
     //  a. construction / configuration
     // =================================================================
 
-    // report_builder
+    // DReportBuilder
     //   constructor: a builder with the framework-default options, the
     // console enabled, and output directed at stdout, or at the options'
     // ostream once one is set.
-    report_builder()
+    DReportBuilder()
         : m_report(),
           m_opts(default_test_options()),
           m_module_index(0),
@@ -230,13 +230,13 @@ public:
           m_color(false)
     {}
 
-    // report_builder
+    // DReportBuilder
     //   constructor: a builder seeded with a caller-supplied option set.
-    explicit report_builder(
-        test_option_set _opts
+    explicit DReportBuilder(
+        DTestOptionSet _opts
     )
         : m_report(),
-          m_opts(static_cast<test_option_set&&>(_opts)),
+          m_opts(static_cast<DTestOptionSet&&>(_opts)),
           m_module_index(0),
           m_have_module(false),
           m_console(true),
@@ -248,13 +248,13 @@ public:
     // options
     //   the option set, mutable so a runner can set document / layout /
     // parts / naming before finishing.
-    test_option_set&       options()       D_NOEXCEPT { return m_opts; }
-    const test_option_set& options() const D_NOEXCEPT { return m_opts; }
+    DTestOptionSet&        options()       D_NOEXCEPT { return m_opts; }
+    const DTestOptionSet& options() const D_NOEXCEPT { return m_opts; }
 
     // report
     //   the accumulating report (mutable for advanced population).
-    test_report&       report()       D_NOEXCEPT { return m_report; }
-    const test_report& report() const D_NOEXCEPT { return m_report; }
+    DTestReport&       report()       D_NOEXCEPT { return m_report; }
+    const DTestReport& report() const D_NOEXCEPT { return m_report; }
 
     // report metadata convenience
     void set_title(const std::string& _t)    { m_report.title = _t;    return; }
@@ -278,7 +278,7 @@ public:
     // use_pdf
     //   selects the PDF document and, when given, its output path.  The
     // one call a runner makes to opt into a PDF beside its console output.
-    report_builder& use_pdf(
+    DReportBuilder& use_pdf(
         const std::string& _output_file = std::string()
     )
     {
@@ -297,7 +297,7 @@ public:
         test_doc_type _v
     )
     {
-        m_opts.set<test_option::document>(_v);
+        m_opts.set<DTestOption::document>(_v);
         return;
     }
 
@@ -306,7 +306,7 @@ public:
         const std::string& _v
     )
     {
-        m_opts.set<test_option::output_file>(_v);
+        m_opts.set<DTestOption::output_file>(_v);
         return;
     }
 
@@ -320,7 +320,7 @@ public:
         DTestOutputSplit _v
     )
     {
-        m_opts.set<test_option::split>(_v);
+        m_opts.set<DTestOption::split>(_v);
         return;
     }
 
@@ -329,7 +329,7 @@ public:
         DTestShow _v
     )
     {
-        m_opts.set<test_option::show>(_v);
+        m_opts.set<DTestOption::show>(_v);
         return;
     }
 
@@ -357,12 +357,12 @@ public:
     //   opens a new module, emits its console banner, and makes it the
     // current module for subsequent run() / check() calls.  Returns a
     // reference to the stored module (valid until the next module()).
-    report_module& module(
+    DReportModule& module(
         const std::string& _name,
         const std::string& _description = std::string()
     )
     {
-        m_report.modules.push_back(report_module(_name, _description));
+        m_report.modules.push_back(DReportModule(_name, _description));
         m_module_index = m_report.modules.size() - 1;
         m_have_module  = true;
 
@@ -420,7 +420,7 @@ public:
     {
         ensure_module();
 
-        m_report.modules[m_module_index].units.push_back(report_unit(_name));
+        m_report.modules[m_module_index].units.push_back(DReportUnit(_name));
 
         if (m_console)
         {
@@ -442,7 +442,7 @@ public:
         ensure_module();
 
         m_report.modules[m_module_index].units.push_back(
-            report_unit(_name, _description));
+            DReportUnit(_name, _description));
 
         if (m_console)
         {
@@ -470,7 +470,7 @@ public:
             return;
         }
 
-        report_unit& u =
+        DReportUnit& u =
             m_report.modules[m_module_index].units.back();
 
         u.add_result(_expression, _expected, _actual, _ok);
@@ -502,11 +502,11 @@ public:
             return;
         }
 
-        report_unit& u =
+        DReportUnit& u =
             m_report.modules[m_module_index].units.back();
 
         u.add_check(_description,
-                    _ok ? test_status::passed : test_status::failed,
+                    _ok ? DTestStatus::passed : DTestStatus::failed,
                     _expression,
                     std::string(),
                     std::string());
@@ -523,11 +523,11 @@ public:
     // check (counted-row overload)
     //   records a row built whole, as run_module builds one per test: a
     // named test (_row.expression its name, _row.description its descriptor)
-    // whose checks were counted (report_check's counted fields), passed,
+    // whose checks were counted (DReportCheck's counted fields), passed,
     // failed or skipped.  The console line gives the count, and what the test
     // said follows it, a line each.  No-op if no unit is open.
     void check(
-        const report_check& _row
+        const DReportCheck& _row
     )
     {
         if ( (!m_have_module) ||
@@ -536,7 +536,7 @@ public:
             return;
         }
 
-        report_unit& u =
+        DReportUnit& u =
             m_report.modules[m_module_index].units.back();
 
         u.add_check(_row);
@@ -589,7 +589,7 @@ public:
             return;
         }
 
-        const report_unit& u =
+        const DReportUnit& u =
             m_report.modules[m_module_index].units.back();
 
         if (m_console)
@@ -735,7 +735,7 @@ private:
     // emit_module_results
     //   the per-module results box (assertions / unit tests / status).
     void emit_module_results(
-        const report_module& _module
+        const DReportModule& _module
     )
     {
         if (!m_console)
@@ -760,7 +760,7 @@ private:
         std::size_t                     not_run = 0;
         bool                            timed   = false;
         double                          elapsed = 0.0;
-        const std::vector<report_module> one(1, _module);
+        const std::vector<DReportModule> one(1, _module);
 
         figures(one, not_run, timed, elapsed);
 
@@ -952,7 +952,7 @@ private:
                 // a single-module report carrying the run's cover metadata,
                 // rendered through the same real-table renderer as the whole
                 // run.
-                test_report one;
+                DTestReport one;
                 one.title    = m_report.title;
                 one.subtitle = m_report.subtitle;
                 one.author   = m_report.author;
@@ -1294,7 +1294,7 @@ private:
     // errored), [SKIP], [NOT RUN] for a row the run stopped before, or [....]
     // while pending; in its colour when the report has colour.
     std::string status_symbol(
-        test_status _status,
+        DTestStatus _status,
         bool        _not_run
     ) const
     {
@@ -1305,9 +1305,9 @@ private:
 
         switch (_status)
         {
-            case test_status::passed:  { return paint("[PASS]", true, false); }
-            case test_status::skipped: { return paint("[SKIP]", false, true); }
-            case test_status::pending: { return "[....]"; }
+            case DTestStatus::passed:  { return paint("[PASS]", true, false); }
+            case DTestStatus::skipped: { return paint("[SKIP]", false, true); }
+            case DTestStatus::pending: { return "[....]"; }
             default:                   { return paint("[FAIL]", false, false); }
         }
     }
@@ -1354,7 +1354,7 @@ private:
     // across _modules.
     static
     void figures(
-        const std::vector<report_module>& _modules,
+        const std::vector<DReportModule>& _modules,
         std::size_t&                      _not_run,
         bool&                             _timed,
         double&                           _elapsed
@@ -1368,7 +1368,7 @@ private:
 
             for (u = 0; u < _modules[m].units.size(); ++u)
             {
-                const std::vector<report_check>& rows =
+                const std::vector<DReportCheck>& rows =
                     _modules[m].units[u].checks;
                 std::size_t                      r    = 0;
 
@@ -1406,7 +1406,7 @@ private:
     // "12 checks, 2 failed".
     static
     std::string count_text(
-        const report_check& _row
+        const DReportCheck& _row
     )
     {
         std::string text = size_str(_row.count) +
@@ -1460,8 +1460,8 @@ private:
     //  storage
     // =================================================================
 
-    test_report     m_report;
-    test_option_set m_opts;
+    DTestReport     m_report;
+    DTestOptionSet m_opts;
     size_type       m_module_index;
     bool            m_have_module;
     bool            m_console;
@@ -1497,10 +1497,10 @@ int run_named_tests(
     const std::string*      _names,
     const DTestPredicateFn* _fns,
     std::size_t             _count,
-    test_option_set         _opts
+    DTestOptionSet          _opts
 )
 {
-    report_builder rb(static_cast<test_option_set&&>(_opts));
+    DReportBuilder rb(static_cast<DTestOptionSet&&>(_opts));
     std::size_t    i = 0;
 
     rb.module(_module, _description);
@@ -1556,12 +1556,12 @@ NS_END  // djinterp
 
 
 // D_CHECK_EQ
-//   records "_expr == _expected" against the report_builder _rb: the stringized
+//   records "_expr == _expected" against the DReportBuilder _rb: the stringized
 // expression becomes the ASSERTION cell, to_report_string(_expected) the
 // EXPECTED cell, to_report_string(_expr) the ACTUAL cell, and the pass flag is
 // (actual == expected).  Each operand is evaluated exactly once.
 //
-//   report_builder rb;  rb.module("Suite");  rb.open_unit("Case");
+//   DReportBuilder rb;  rb.module("Suite");  rb.open_unit("Case");
 //   D_CHECK_EQ(rb, tokens.size(), 4u);
 //   rb.close_unit();
 #define D_CHECK_EQ(_rb, _expr, _expected)                                      \

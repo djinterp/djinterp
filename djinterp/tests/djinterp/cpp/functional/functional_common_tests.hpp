@@ -71,7 +71,7 @@ IV.   CONCEPT FACES      (Callable, Predicate)
 #include "../../../../inc/djinterp/cpp/functional/functional_common.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -363,14 +363,14 @@ bool tests_parity_c_kernel();
 // functional_common_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 functional_common_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "functional_common",
         "is_callable, callable_result_t, and the const-lvalue contract",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "callable",
                 "Callable",
                 {
@@ -438,7 +438,7 @@ functional_common_spec()
                       &tests_reexports_function_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicate",
                 "Predicate",
                 {
@@ -491,7 +491,7 @@ functional_common_spec()
                       &tests_is_predicate_integral_constant },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aliases",
                 "Aliases",
                 {
@@ -517,7 +517,7 @@ functional_common_spec()
                       &tests_aliases_gating },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "Concepts",
                 {
@@ -554,7 +554,7 @@ functional_common_spec()
                       &tests_concepts_gating },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/functional_common.h)",
                 {

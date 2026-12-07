@@ -168,9 +168,9 @@ bool append_if_kept_skips_dropped()
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20)
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_override_lazy_block()
+::djinterp::test::DBlockSpec option_override_lazy_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "III. lazy on_delta_only + append_if_kept";
     b.descriptor = "lazy policy-hook access (guards strict assert) and dropped-aware accumulation";
 

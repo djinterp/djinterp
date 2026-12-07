@@ -15,7 +15,7 @@
 //     (b) the SAME test_document drives tree and flow renderings, with
 //         per-iteration fragments identical across the two formats
 //         (T1's invariant, re-asserted at the document level);
-//     (c) a custom test_kind extends the run via doc.env().bind("new_key",
+//     (c) a custom DTestKind extends the run via doc.env().bind("new_key",
 //         ...) - touching no format, no section, no engine.
 
 // std
@@ -31,14 +31,14 @@
 // djinterp
 
 
-using ::djinterp::test::test_context;
+using ::djinterp::test::DTestContext;
 using ::djinterp::test::test_document;
-using ::djinterp::test::test_report;
-using ::djinterp::test::test_status;
-using ::djinterp::test::report_check;
-using ::djinterp::test::report_unit;
-using ::djinterp::test::report_module;
-using ::djinterp::test::report_verdict;
+using ::djinterp::test::DTestReport;
+using ::djinterp::test::DTestStatus;
+using ::djinterp::test::DReportCheck;
+using ::djinterp::test::DReportUnit;
+using ::djinterp::test::DReportModule;
+using ::djinterp::test::DReportVerdict;
 using ::djinterp::test::at_run;
 using ::djinterp::test::at_module;
 using ::djinterp::test::at_unit;
@@ -158,9 +158,9 @@ private:
 // ===========================================================================
 
 static
-test_report build_fixture()
+DTestReport build_fixture()
 {
-    test_report _r;
+    DTestReport _r;
     _r.title       = "DTest 1.4 release run";
     _r.subtitle    = "container + callable + event vocab";
     _r.author      = "Sam";
@@ -169,9 +169,9 @@ test_report build_fixture()
 
     // module 1: container (3 units, all pass)
     {
-        report_module _m("container", "tests of the container vocabulary");
+        DReportModule _m("container", "tests of the container vocabulary");
         {
-            report_unit _u("vector basics");
+            DReportUnit _u("vector basics");
             _u.add_result("size starts at 0", true);
             _u.add_result("push_back grows by 1", true);
             _u.add_result("clear empties", true);
@@ -179,13 +179,13 @@ test_report build_fixture()
             _m.units.push_back(std::move(_u));
         }
         {
-            report_unit _u("vector copy");
+            DReportUnit _u("vector copy");
             _u.add_result("copy is independent", true);
             _u.elapsed_ns = 456789;        // 456.79 us
             _m.units.push_back(std::move(_u));
         }
         {
-            report_unit _u("vector mutation");
+            DReportUnit _u("vector mutation");
             _u.add_result("erase shrinks by 1", true);
             _u.add_result("emplace_back constructs in place", true);
             _u.elapsed_ns = 50000000;      // 50.00 ms
@@ -196,14 +196,14 @@ test_report build_fixture()
 
     // module 2: callable (2 units, ONE FAIL)
     {
-        report_module _m("callable", "tests of the callable vocabulary");
+        DReportModule _m("callable", "tests of the callable vocabulary");
         {
-            report_unit _u("plain function");
+            DReportUnit _u("plain function");
             _u.add_result("invocable yields T", true);
             _m.units.push_back(std::move(_u));
         }
         {
-            report_unit _u("capturing lambda");
+            DReportUnit _u("capturing lambda");
             _u.add_result("captures by value", true);
             _u.add_result("captures by ref", false);  // FAIL
             _m.units.push_back(std::move(_u));
@@ -213,7 +213,7 @@ test_report build_fixture()
 
     // module 3: event (zero units - tests the "empty inner iteration" case)
     {
-        report_module _m("event", "tests of the event vocabulary");
+        DReportModule _m("event", "tests of the event vocabulary");
         _r.modules.push_back(std::move(_m));
     }
 
@@ -283,7 +283,7 @@ void check_lenient_missing(
 {
     const auto& _env = _doc.env();
 
-    test_context _empty;   // every pointer null
+    DTestContext _empty;   // every pointer null
 
     // every projection must return the empty string against a null focus
     auto _spot_check = [&](const char* _k)
@@ -335,7 +335,7 @@ struct module_record
 static
 std::vector<module_record> collect_invariant_records(
     const test_document& _doc,
-    const test_context&  _run_ctx
+    const DTestContext&  _run_ctx
 )
 {
     std::vector<module_record> _out;
@@ -343,8 +343,8 @@ std::vector<module_record> collect_invariant_records(
 
     _doc.per_module().for_each(
         _env, _run_ctx, _out,
-        [&_doc](const ::djinterp::DBindingEnv<test_context>& _e,
-                const test_context& _module_ctx,
+        [&_doc](const ::djinterp::DBindingEnv<DTestContext>& _e,
+                const DTestContext& _module_ctx,
                 std::vector<module_record>& _acc)
         {
             module_record _r;
@@ -359,8 +359,8 @@ std::vector<module_record> collect_invariant_records(
 
             _doc.per_unit_in_module().for_each(
                 _e, _module_ctx, _inner,
-                [&_doc](const ::djinterp::DBindingEnv<test_context>& _ie,
-                        const test_context& _unit_ctx,
+                [&_doc](const ::djinterp::DBindingEnv<DTestContext>& _ie,
+                        const DTestContext& _unit_ctx,
                         std::pair<std::vector<std::string>,
                                   std::vector<std::vector<std::string> > >& _ic)
                 {
@@ -369,8 +369,8 @@ std::vector<module_record> collect_invariant_records(
                     std::vector<std::string> _statuses;
                     _doc.per_check_in_unit().for_each(
                         _ie, _unit_ctx, _statuses,
-                        [](const ::djinterp::DBindingEnv<test_context>& _je,
-                           const test_context& _check_ctx,
+                        [](const ::djinterp::DBindingEnv<DTestContext>& _je,
+                           const DTestContext& _check_ctx,
                            std::vector<std::string>& _ss)
                         {
                             _ss.push_back(
@@ -385,8 +385,8 @@ std::vector<module_record> collect_invariant_records(
             // unit verdicts (re-walk the units for clarity)
             _doc.per_unit_in_module().for_each(
                 _e, _module_ctx, _r.unit_verdicts,
-                [](const ::djinterp::DBindingEnv<test_context>& _ie,
-                   const test_context& _unit_ctx,
+                [](const ::djinterp::DBindingEnv<DTestContext>& _ie,
+                   const DTestContext& _unit_ctx,
                    std::vector<std::string>& _vs)
                 {
                     _vs.push_back(_ie.project("unit_verdict_word", _unit_ctx));
@@ -405,7 +405,7 @@ std::vector<module_record> collect_invariant_records(
 static
 void check_tree_flow_invariant(
     const test_document& _doc,
-    const test_context&  _run_ctx
+    const DTestContext&  _run_ctx
 )
 {
     // 1. compute the canonical record from doc + env directly
@@ -610,10 +610,10 @@ void check_tree_flow_invariant(
 
 
 // ===========================================================================
-// (c) a custom test_kind extends the run via env.bind() - no format touched
+// (c) a custom DTestKind extends the run via env.bind() - no format touched
 // ===========================================================================
 
-//   Simulate a "benchmark" test_kind that records per-unit timing metadata
+//   Simulate a "benchmark" DTestKind that records per-unit timing metadata
 // the baseline doesn't surface as a key.  We just install a new projection
 // reading from the existing unit_elapsed_ns field for demo purposes; in real
 // use the kind would pull from its own per-node metadata table.
@@ -627,7 +627,7 @@ check_test_kind_extension(
     {
         test_document   _baseline;
         const auto&     _env_b = _baseline.env();
-        test_context    _empty;
+        DTestContext    _empty;
         assert(!_env_b.has("benchmark_us"));
         const std::string _v = _env_b.project("benchmark_us", _empty);
         assert(_v.empty());
@@ -641,7 +641,7 @@ check_test_kind_extension(
     const std::size_t _size_before = _doc.env().size();
 
     _doc.env().bind("benchmark_us",
-        [](const test_context& _c) -> std::string
+        [](const DTestContext& _c) -> std::string
         {
             if (_c.unit == nullptr) return std::string();
 
@@ -659,14 +659,14 @@ check_test_kind_extension(
     assert(_size_after == _size_before + 1);    // exactly +1 key
 
     // Now render against a fixture and verify the new key resolves
-    test_report  _run = build_fixture();
-    test_context _here = at_run(&_run);
+    DTestReport  _run = build_fixture();
+    DTestContext _here = at_run(&_run);
 
     // direct projection at a unit focus
-    const report_module* _m = &_run.modules[0];
-    const report_unit*   _u = &_m->units[0];
+    const DReportModule* _m = &_run.modules[0];
+    const DReportUnit*   _u = &_m->units[0];
 
-    test_context _unit_ctx = at_unit(&_run, _m, _u, 1, 1);
+    DTestContext _unit_ctx = at_unit(&_run, _m, _u, 1, 1);
     const std::string _bench = _doc.env().project("benchmark_us", _unit_ctx);
 
     // elapsed_ns = 1234567 -> 1234.57 us
@@ -686,8 +686,8 @@ check_test_kind_extension(
 
 int main()
 {
-    const test_report  _run  = build_fixture();
-    test_context       _here = at_run(&_run);
+    const DTestReport  _run  = build_fixture();
+    DTestContext       _here = at_run(&_run);
 
     test_document      _doc;
 

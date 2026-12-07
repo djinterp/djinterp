@@ -106,7 +106,7 @@
 #include <djinterp/cpp/meta/type_traits.hpp>                  // is_detected
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #endif
 
 
@@ -363,9 +363,9 @@ bool tests_threadsafe_optimistic_is_never_torn();
 // array_spec_construction .. array_spec_threadsafe
 //   function: one block each; array_spec() assembles them.
 inline
-dt::block_spec array_spec_construction()
+dt::DBlockSpec array_spec_construction()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "construction",
         "Building an array<>: value-initialization, the element-list "
         "constructor and its constraints and noexcept, copy and move, the "
@@ -412,9 +412,9 @@ dt::block_spec array_spec_construction()
 }
 
 inline
-dt::block_spec array_spec_access()
+dt::DBlockSpec array_spec_access()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "access",
         "Element access and size queries, and the gating that leaves an "
         "immutable cell read-only while a constexpr cell stays writable.",
@@ -442,9 +442,9 @@ dt::block_spec array_spec_access()
 }
 
 inline
-dt::block_spec array_spec_iteration()
+dt::DBlockSpec array_spec_iteration()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "iteration",
         "begin/end and their const and reverse forms, standard algorithms, "
         "the non-iterable gate, and the empty array.",
@@ -473,9 +473,9 @@ dt::block_spec array_spec_iteration()
 }
 
 inline
-dt::block_spec array_spec_algorithms()
+dt::DBlockSpec array_spec_algorithms()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "algorithms",
         "fill and swap, the free array_equal / array_copy / array_swap, "
         "their lifetime gates, and their use in constant expressions.",
@@ -509,9 +509,9 @@ dt::block_spec array_spec_algorithms()
 }
 
 inline
-dt::block_spec array_spec_traits()
+dt::DBlockSpec array_spec_traits()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "traits",
         "array_traits.hpp's classification of every cell, the standard "
         "containers, C arrays and the wrappers, through cv and references, "
@@ -557,9 +557,9 @@ dt::block_spec array_spec_traits()
 }
 
 inline
-dt::block_spec array_spec_iterators()
+dt::DBlockSpec array_spec_iterators()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "iterators",
         "array_iterator.hpp: the chunk view, the circular iterator, and the "
         "chunk and window iterators with their factories.",
@@ -590,9 +590,9 @@ dt::block_spec array_spec_iterators()
 }
 
 inline
-dt::block_spec array_spec_atomic()
+dt::DBlockSpec array_spec_atomic()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "atomic",
         "DAtomicArray: per-element atomic operations, and no lost update "
         "under contention.",
@@ -623,9 +623,9 @@ dt::block_spec array_spec_atomic()
 }
 
 inline
-dt::block_spec array_spec_cow()
+dt::DBlockSpec array_spec_cow()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "cow",
         "DCowArray: snapshots that writers never disturb, clones taken only "
         "when a snapshot shares the storage, the lock policy option, and "
@@ -661,9 +661,9 @@ dt::block_spec array_spec_cow()
 }
 
 inline
-dt::block_spec array_spec_rcu()
+dt::DBlockSpec array_spec_rcu()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "rcu",
         "rcu_array: guarded reads, copy-modify-publish writes, value "
         "snapshots, and a reader that never sees a half-written array.",
@@ -690,9 +690,9 @@ dt::block_spec array_spec_rcu()
 }
 
 inline
-dt::block_spec array_spec_threadsafe()
+dt::DBlockSpec array_spec_threadsafe()
 {
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "threadsafe",
         "DThreadsafeArray: locked single operations, locked handles, "
         "snapshots, the lock-free queries, the policy aliases, and no lost "
@@ -739,9 +739,9 @@ dt::block_spec array_spec_threadsafe()
 // array_spec
 //   function: the authoritative description of this suite.
 inline
-dt::module_spec array_spec()
+dt::DModuleSpec array_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "array",
         "The array family: array<Options...> in its six lifetime x "
         "iterability cells, its options pack and factories, the "

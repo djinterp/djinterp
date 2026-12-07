@@ -11,7 +11,7 @@
 * compile is itself the proof.
 *
 *   The is_test_evaluable element protocol the specialization forwards to is
-* anchored with a structural positive (DMiniEvaluable, not basic_test) and a
+* anchored with a structural positive (DMiniEvaluable, not DBasicTest) and a
 * clutch of negatives, so the specialization's verdict has a firm floor.
 *
 *
@@ -29,14 +29,14 @@ NS_TESTING
 
 
 // tests_element_evaluable_positive
-//   is_test_evaluable holds for the framework element (basic_test) and for a
+//   is_test_evaluable holds for the framework element (DBasicTest) and for a
 // hand-rolled type that merely exposes the six protocol members - proving the
 // element protocol the specialization forwards to is structural, not nominal.
 bool tests_element_evaluable_positive()
 {
     bool ok = true;
 
-    ok = D_TC_CHECK(dt::is_test_evaluable<dt::basic_test>::value)   && ok;
+    ok = D_TC_CHECK(dt::is_test_evaluable<dt::DBasicTest>::value)   && ok;
     ok = D_TC_CHECK(dt::is_test_evaluable<DMiniEvaluable>::value)   && ok;
 
     return ok;

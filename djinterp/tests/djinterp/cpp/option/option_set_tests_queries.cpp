@@ -156,9 +156,9 @@ bool queries_option_set_key_type()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_queries_block()
+::djinterp::test::DBlockSpec option_set_queries_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name = "VI. queries";
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     b.descriptor = "is_option_set / option_set_contains / option_set_find / option_set_key_type";

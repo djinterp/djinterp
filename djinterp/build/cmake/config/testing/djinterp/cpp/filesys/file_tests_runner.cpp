@@ -56,7 +56,7 @@ int g_failures = 0;
 
 int main(void)
 {
-    ::djinterp::test::test_builder<> suite;
+    ::djinterp::test::DTestBuilder<> suite;
     ::djinterp::test::DTestSummary   summary;
 
     std::printf(
@@ -79,7 +79,7 @@ int main(void)
     // name each failing leaf as it is evaluated; the summary alone would say
     // how many failed but not which
     suite.on_failed(
-        [](const ::djinterp::test::basic_test* _node)
+        [](const ::djinterp::test::DBasicTest* _node)
         {
             std::string name;
 

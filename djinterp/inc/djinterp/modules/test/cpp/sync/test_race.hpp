@@ -44,7 +44,7 @@
 * ----------
 *   Probe a suspected race with a DRaceProbe, record operations in a
 * DLinearizationLog, and check atomicity with a DAtomicityObserver; each report
-* converts to a basic_test.
+* converts to a DBasicTest.
 *
 * OPTIONS
 * -------
@@ -108,8 +108,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/sync/atomic.hpp" // atomic_size
 #include "../test_common.hpp"        // DTestTypeId
-#include "../test_object.hpp"        // basic_test
-#include "./test_thread.hpp"         // test_thread
+#include "../test_object.hpp"        // DBasicTest
+#include "./test_thread.hpp"         // DTestThread
 #include "./test_concurrent.hpp"     // DConcurrentRunner, set_join_timeout
 
 
@@ -164,14 +164,14 @@ struct DRaceProbeReport
         return !any_evidence;
     }
 
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "race_probe"
     ) const
     {
         const bool passed = success();
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "no race evidence observed"
@@ -208,7 +208,7 @@ class DRaceProbe
 {
 public:
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
+    using duration_type = DTestThread::duration_type;
     using setup_fn      = std::function<void()>;
     using operation_fn  = std::function<void(size_type /*tid*/,
                                              size_type /*iter*/)>;
@@ -402,14 +402,14 @@ struct DAtomicityObserverReport
         return (forbidden_state_observations == 0);
     }
 
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "atomicity"
     ) const
     {
         const bool passed = success();
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "only allowed states observed"
@@ -461,7 +461,7 @@ public:
           m_observations(10000),
           m_reader(),
           m_allowed(),
-          m_join_timeout(test_thread::duration_type::zero())
+          m_join_timeout(DTestThread::duration_type::zero())
     {}
 
     DAtomicityObserver(
@@ -505,7 +505,7 @@ public:
     {
         m_join_timeout =
             std::chrono::duration_cast<
-                test_thread::duration_type>(_t);
+                DTestThread::duration_type>(_t);
 
         return;
     }
@@ -584,7 +584,7 @@ private:
     size_type                       m_observations;
     reader_fn                       m_reader;
     allowed_fn                      m_allowed;
-    test_thread::duration_type      m_join_timeout;
+    DTestThread::duration_type      m_join_timeout;
 };
 
 
@@ -597,8 +597,8 @@ private:
 struct DLinearizationEvent
 {
     using size_type  = std::size_t;
-    using clock_type = test_thread::clock_type;
-    using time_point = test_thread::time_point;
+    using clock_type = DTestThread::clock_type;
+    using time_point = DTestThread::time_point;
 
     size_type     thread_id;
     std::string   op_name;
@@ -648,8 +648,8 @@ class DLinearizationLog
 {
 public:
     using size_type  = std::size_t;
-    using clock_type = test_thread::clock_type;
-    using time_point = test_thread::time_point;
+    using clock_type = DTestThread::clock_type;
+    using time_point = DTestThread::time_point;
 
     // DEventHandle
     //   token returned by begin_event; pass to end_event.
@@ -801,14 +801,14 @@ struct DConsistencyCheckReport
           consistent(true)
     {}
 
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "consistency"
     ) const
     {
         const bool passed = consistent;
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "events are sequentially consistent"

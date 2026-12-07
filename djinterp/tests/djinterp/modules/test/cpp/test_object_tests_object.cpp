@@ -41,10 +41,10 @@ namespace
 ///////////////////////////////////////////////////////////////////////////////
 
 // - type aliases -------------------------------------------------------------
-static_assert(std::is_same<basic_test::status_type, std::uint8_t>::value, "");
-static_assert(std::is_same<basic_test::metadata_container_type,
+static_assert(std::is_same<DBasicTest::status_type, std::uint8_t>::value, "");
+static_assert(std::is_same<DBasicTest::metadata_container_type,
                            DTestMetadata>::value, "");
-static_assert(std::is_same<basic_test::metadata_type,
+static_assert(std::is_same<DBasicTest::metadata_type,
                   ::djinterp::DKvPair<std::string, std::string> >::value, "");
 
 static_assert(std::is_same<DTaggedTest::metadata_container_type,
@@ -53,15 +53,15 @@ static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value,
               "");
 
 // - status constants : values are fixed by contract --------------------------
-static_assert(static_cast<int>(basic_test::status_passed)  == 0, "");
-static_assert(static_cast<int>(basic_test::status_failed)  == 1, "");
-static_assert(static_cast<int>(basic_test::status_skipped) == 2, "");
-static_assert(static_cast<int>(basic_test::status_pending) == 3, "");
-static_assert(static_cast<int>(basic_test::status_error)   == 4, "");
+static_assert(static_cast<int>(DBasicTest::status_passed)  == 0, "");
+static_assert(static_cast<int>(DBasicTest::status_failed)  == 1, "");
+static_assert(static_cast<int>(DBasicTest::status_skipped) == 2, "");
+static_assert(static_cast<int>(DBasicTest::status_pending) == 3, "");
+static_assert(static_cast<int>(DBasicTest::status_error)   == 4, "");
 
 // - status constants : typed as the chosen status_type -----------------------
 static_assert(std::is_same<std::remove_cv<
-                  decltype(basic_test::status_passed)>::type,
+                  decltype(DBasicTest::status_passed)>::type,
                   std::uint8_t>::value, "");
 static_assert(std::is_same<std::remove_cv<
                   decltype(DI64Object::status_error)>::type,
@@ -70,35 +70,35 @@ static_assert(std::is_same<std::remove_cv<
 // - storage : member types ---------------------------------------------------
 //   ruling 13 removed the stored m_result; the verdict is derived, so what is
 // pinned here is the accessor's return type, not a member's.
-static_assert(std::is_same<decltype(std::declval<const basic_test&>().result()),
+static_assert(std::is_same<decltype(std::declval<const DBasicTest&>().result()),
                            bool>::value, "");
-static_assert(std::is_same<decltype(basic_test::m_status),
-                           basic_test::status_type>::value, "");
-static_assert(std::is_same<decltype(basic_test::m_type_id),
+static_assert(std::is_same<decltype(DBasicTest::m_status),
+                           DBasicTest::status_type>::value, "");
+static_assert(std::is_same<decltype(DBasicTest::m_type_id),
                            DTestTypeId>::value, "");
-static_assert(std::is_same<decltype(basic_test::m_callable_id),
+static_assert(std::is_same<decltype(DBasicTest::m_callable_id),
                            DTestCallableId>::value, "");
-static_assert(std::is_same<decltype(basic_test::m_metadata),
+static_assert(std::is_same<decltype(DBasicTest::m_metadata),
                            DTestMetadata>::value, "");
 static_assert(std::is_same<decltype(DLitObject::m_metadata), DLitmeta>::value,
               "");
 
 // - traits : triviality tracks the metadata container ------------------------
-static_assert(!std::is_trivially_copyable<basic_test>::value, "");
+static_assert(!std::is_trivially_copyable<DBasicTest>::value, "");
 static_assert(std::is_trivially_copyable<DLitObject>::value, "");
-static_assert(!std::is_trivially_destructible<basic_test>::value, "");
+static_assert(!std::is_trivially_destructible<DBasicTest>::value, "");
 static_assert(std::is_trivially_destructible<DLitObject>::value, "");
 // a user-declared default ctor is present, so default construction is never
 // trivial regardless of the container
-static_assert(!std::is_trivially_default_constructible<basic_test>::value, "");
+static_assert(!std::is_trivially_default_constructible<DBasicTest>::value, "");
 static_assert(!std::is_trivially_default_constructible<DLitObject>::value, "");
 // litmeta is a literal type, so the whole object is standard-layout (portable;
 // the vector-backed instantiations' layout is implementation-defined)
 static_assert(std::is_standard_layout<DLitObject>::value, "");
 
 // - traits : the type_id constructor is explicit -----------------------------
-static_assert(std::is_constructible<basic_test, DTestTypeId>::value, "");
-static_assert(!std::is_convertible<DTestTypeId, basic_test>::value, "");
+static_assert(std::is_constructible<DBasicTest, DTestTypeId>::value, "");
+static_assert(!std::is_convertible<DTestTypeId, DBasicTest>::value, "");
 
 // - traits : the trailing _Options pack is inert -----------------------------
 static_assert(std::is_same<DOptObject::status_type, std::uint8_t>::value, "");
@@ -115,7 +115,7 @@ static_assert(std::is_trivially_copyable<DOptObject>::value, "");
 tests_object_aliases
   Verifies the metadata-protocol and status type aliases.
   Tests the following:
-  - basic_test exposes uint8 status, DTestMetadata container, DKvPair row
+  - DBasicTest exposes uint8 status, DTestMetadata container, DKvPair row
   - DTaggedTest exposes a vector<int32> container with int32 row
   - DLitObject threads its custom container and that container's value_type
 */
@@ -123,11 +123,11 @@ bool tests_object_aliases()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(std::is_same<basic_test::status_type,
+    ok = D_TO_CHECK(std::is_same<DBasicTest::status_type,
                                  std::uint8_t>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<basic_test::metadata_container_type,
+    ok = D_TO_CHECK(std::is_same<DBasicTest::metadata_container_type,
                                  DTestMetadata>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<basic_test::metadata_type,
+    ok = D_TO_CHECK(std::is_same<DBasicTest::metadata_type,
                     ::djinterp::DKvPair<std::string, std::string> >::value)
          && ok;
 
@@ -156,19 +156,19 @@ bool tests_object_status_constants()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(static_cast<int>(basic_test::status_passed)  == 0) && ok;
-    ok = D_TO_CHECK(static_cast<int>(basic_test::status_failed)  == 1) && ok;
-    ok = D_TO_CHECK(static_cast<int>(basic_test::status_skipped) == 2) && ok;
-    ok = D_TO_CHECK(static_cast<int>(basic_test::status_pending) == 3) && ok;
-    ok = D_TO_CHECK(static_cast<int>(basic_test::status_error)   == 4) && ok;
+    ok = D_TO_CHECK(static_cast<int>(DBasicTest::status_passed)  == 0) && ok;
+    ok = D_TO_CHECK(static_cast<int>(DBasicTest::status_failed)  == 1) && ok;
+    ok = D_TO_CHECK(static_cast<int>(DBasicTest::status_skipped) == 2) && ok;
+    ok = D_TO_CHECK(static_cast<int>(DBasicTest::status_pending) == 3) && ok;
+    ok = D_TO_CHECK(static_cast<int>(DBasicTest::status_error)   == 4) && ok;
 
     // distinctness (uint8 holds all five without aliasing)
     const int v[] = {
-        static_cast<int>(basic_test::status_passed),
-        static_cast<int>(basic_test::status_failed),
-        static_cast<int>(basic_test::status_skipped),
-        static_cast<int>(basic_test::status_pending),
-        static_cast<int>(basic_test::status_error)
+        static_cast<int>(DBasicTest::status_passed),
+        static_cast<int>(DBasicTest::status_failed),
+        static_cast<int>(DBasicTest::status_skipped),
+        static_cast<int>(DBasicTest::status_pending),
+        static_cast<int>(DBasicTest::status_error)
     };
     for (std::size_t i = 0; i < 5; ++i)
     {
@@ -203,15 +203,15 @@ bool tests_object_storage()
     bool ok = true;
 
     ok = D_TO_CHECK(std::is_same<
-                        decltype(std::declval<const basic_test&>().result()),
+                        decltype(std::declval<const DBasicTest&>().result()),
                         bool>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<decltype(basic_test::m_status),
-                                 basic_test::status_type>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<decltype(basic_test::m_type_id),
+    ok = D_TO_CHECK(std::is_same<decltype(DBasicTest::m_status),
+                                 DBasicTest::status_type>::value) && ok;
+    ok = D_TO_CHECK(std::is_same<decltype(DBasicTest::m_type_id),
                                  DTestTypeId>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<decltype(basic_test::m_callable_id),
+    ok = D_TO_CHECK(std::is_same<decltype(DBasicTest::m_callable_id),
                                  DTestCallableId>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<decltype(basic_test::m_metadata),
+    ok = D_TO_CHECK(std::is_same<decltype(DBasicTest::m_metadata),
                                  DTestMetadata>::value) && ok;
     ok = D_TO_CHECK(std::is_same<decltype(DLitObject::m_metadata),
                                  DLitmeta>::value) && ok;
@@ -235,18 +235,18 @@ bool tests_object_traits()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(!std::is_trivially_copyable<basic_test>::value)     && ok;
+    ok = D_TO_CHECK(!std::is_trivially_copyable<DBasicTest>::value)     && ok;
     ok = D_TO_CHECK(std::is_trivially_copyable<DLitObject>::value)      && ok;
-    ok = D_TO_CHECK(!std::is_trivially_destructible<basic_test>::value) && ok;
+    ok = D_TO_CHECK(!std::is_trivially_destructible<DBasicTest>::value) && ok;
     ok = D_TO_CHECK(std::is_trivially_destructible<DLitObject>::value)  && ok;
 
     ok = D_TO_CHECK(!std::is_trivially_default_constructible<
-                        basic_test>::value) && ok;
-    ok = D_TO_CHECK(std::is_default_constructible<basic_test>::value) && ok;
+                        DBasicTest>::value) && ok;
+    ok = D_TO_CHECK(std::is_default_constructible<DBasicTest>::value) && ok;
 
-    ok = D_TO_CHECK(std::is_constructible<basic_test, DTestTypeId>::value)
+    ok = D_TO_CHECK(std::is_constructible<DBasicTest, DTestTypeId>::value)
          && ok;
-    ok = D_TO_CHECK(!std::is_convertible<DTestTypeId, basic_test>::value)
+    ok = D_TO_CHECK(!std::is_convertible<DTestTypeId, DBasicTest>::value)
          && ok;
 
     ok = D_TO_CHECK(std::is_standard_layout<DLitObject>::value) && ok;

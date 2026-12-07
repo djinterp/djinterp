@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                            test_report_tests_filename.cpp
 *
-*   Section VII of the test_report suite: file-name expansion.
+*   Section VII of the DTestReport suite: file-name expansion.
 *
 *   expand_report_file_name lowers a pattern into a path by folding in the run's
 * facts - {module}, {index}, {title}, {date}, {time}, {ext} - sanitizing the two

@@ -548,7 +548,7 @@ typedef bool (*fn_test_case)(void);
 
 // 2.3.2
 // dj_test_case_spec
-//   struct: one test of a spec, a row of C++'s test_spec: its name (the
+//   struct: one test of a spec, a row of C++'s DTestSpec: its name (the
 // function's), a one-clause descriptor of what it verifies, the function,
 // and its own time limit, a trailing member that a row leaves 0, the run's.
 // A block and a module take trailing hooks the same way: every table
@@ -1995,7 +1995,7 @@ d_test_suite_check_array_at(
 // D_TEST_CASE
 //   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0 }, so a
 // row's name is always its function's and its time limit the run's. C's
-// dj_test_case_spec and C++'s test_spec (test_defaults.hpp) have the same
+// dj_test_case_spec and C++'s DTestSpec (test_defaults.hpp) have the same
 // four fields in the same order, so it writes a row of either; a C++ table
 // reaches it by including this header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \

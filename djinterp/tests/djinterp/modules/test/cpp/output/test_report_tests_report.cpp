@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][test]                              test_report_tests_report.cpp
 *
-*   Section V of the test_report suite: the run.
+*   Section V of the DTestReport suite: the run.
 *
-*   The top of the fold.  test_report rolls the modules up into the
+*   The top of the fold.  DTestReport rolls the modules up into the
 *   comprehensive
 * figures the summary page prints, and produces the process exit code.
 *
@@ -11,8 +11,8 @@
 *   two
 * levels of the model answer that differently and nobody wrote it down:
 *
-*     report_module::failed_units()    excludes empty units   (verdict != empty)
-*     test_report::failed_modules()    counts  !passed()       - no such guard
+*     DReportModule::failed_units()    excludes empty units   (verdict != empty)
+*     DTestReport::failed_modules()    counts  !passed()       - no such guard
 *
 *   `empty` is not a pass, so an empty module lands in failed_modules() while an
 * empty unit lands in neither of its module's counts.  The unit counts therefore
@@ -45,7 +45,7 @@ NS_TESTING
 // tests_report_report_defaults_to_empty_metadata
 bool tests_report_report_defaults_to_empty_metadata()
 {
-    const dt::test_report _r;
+    const dt::DTestReport _r;
 
     D_RT_CHECK(_r.title.empty());
     D_RT_CHECK(_r.subtitle.empty());
@@ -58,7 +58,7 @@ bool tests_report_report_defaults_to_empty_metadata()
     D_RT_CHECK(_r.total_units()   == 0u);
     D_RT_CHECK(_r.total_checks()  == 0u);
 
-    D_RT_CHECK(_r.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_r.verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(!_r.passed());
 
     //   a report that ran nothing exits NON-ZERO.  Deliberate (nothing was
@@ -77,7 +77,7 @@ bool tests_report_report_defaults_to_empty_metadata()
 // fallback for an empty title; that is the RENDERER's policy, not the model's.)
 bool tests_report_report_carries_its_metadata_verbatim()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
     _r.title       = "  The Run  ";        // leading/trailing space preserved
     _r.subtitle    = "nightly";
@@ -102,15 +102,15 @@ bool tests_report_report_carries_its_metadata_verbatim()
 
 
 // tests_report_report_add_module_and_the_module_convenience
-//   module(name, desc) is add_module(report_module(name, desc)); both return
+//   module(name, desc) is add_module(DReportModule(name, desc)); both return
 //   the
 // stored module for population.
 bool tests_report_report_add_module_and_the_module_convenience()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
-    dt::report_module& _a = _r.add_module(
-        dt::report_module("a", "the a module"));
+    dt::DReportModule& _a = _r.add_module(
+        dt::DReportModule("a", "the a module"));
 
     D_RT_CHECK(_r.total_modules() == 1u);
     D_RT_CHECK(&_a == &_r.modules[0]);
@@ -118,14 +118,14 @@ bool tests_report_report_add_module_and_the_module_convenience()
     D_RT_CHECK(_a.description == "the a module");
 
     // the convenience form, with an explicit description
-    dt::report_module& _b = _r.module("b", "the b module");
+    dt::DReportModule& _b = _r.module("b", "the b module");
 
     D_RT_CHECK(_r.total_modules() == 2u);
     D_RT_CHECK(_b.name == "b");
     D_RT_CHECK(_b.description == "the b module");
 
     // ...and with the description defaulted
-    dt::report_module& _c = _r.module("c");
+    dt::DReportModule& _c = _r.module("c");
 
     D_RT_CHECK(_c.name == "c");
     D_RT_CHECK(_c.description.empty());
@@ -141,7 +141,7 @@ bool tests_report_report_add_module_and_the_module_convenience()
 
 
 // tests_report_report_add_module_invalidates_the_previous_reference
-//   the same vector-reallocation hazard as report_module::add_unit, one level
+//   the same vector-reallocation hazard as DReportModule::add_unit, one level
 //   up:
 // add_module() hands back a reference into `modules`, and the next add_module()
 // may move the buffer out from under it.
@@ -157,10 +157,10 @@ bool tests_report_report_add_module_and_the_module_convenience()
 // reallocation itself is what is shown.
 bool tests_report_report_add_module_invalidates_the_previous_reference()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
-    const dt::report_module* _first = &_r.module("a");
-    const dt::report_module* _buf_a = _r.modules.data();
+    const dt::DReportModule* _first = &_r.module("a");
+    const dt::DReportModule* _buf_a = _r.modules.data();
 
     D_RT_CHECK(_first == _buf_a);
 
@@ -194,11 +194,11 @@ bool tests_report_report_add_module_invalidates_the_previous_reference()
 // tests_report_report_module_tally
 bool tests_report_report_module_tally()
 {
-    const dt::test_report _r = report_of(
+    const dt::DTestReport _r = report_of(
     {
-        module_of("a", { unit_of("u", { dt::test_status::passed }) }),
-        module_of("b", { unit_of("u", { dt::test_status::passed }) }),
-        module_of("c", { unit_of("u", { dt::test_status::failed }) })
+        module_of("a", { unit_of("u", { dt::DTestStatus::passed }) }),
+        module_of("b", { unit_of("u", { dt::DTestStatus::passed }) }),
+        module_of("c", { unit_of("u", { dt::DTestStatus::failed }) })
     });
 
     D_RT_CHECK(_r.total_modules()  == 3u);
@@ -225,12 +225,12 @@ bool tests_report_report_module_tally()
 // all.
 bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
     _r.module("stub");            // declared, never populated -> verdict empty
 
     D_RT_CHECK(_r.total_modules() == 1u);
-    D_RT_CHECK(_r.modules[0].verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_r.modules[0].verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(!_r.modules[0].passed());
 
     D_RT_CHECK(_r.passed_modules() == 0u);
@@ -238,8 +238,8 @@ bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
     D_RT_CHECK(_r.failed_modules() == 1u);
 
     //   ...while the equivalent emptiness one level down is counted as NEITHER
-    const dt::report_module _m = module_of("m",
-                                           { dt::report_unit("empty_unit") });
+    const dt::DReportModule _m = module_of("m",
+                                           { dt::DReportUnit("empty_unit") });
 
     D_RT_CHECK(_m.total_units()  == 1u);
     D_RT_CHECK(_m.passed_units() == 0u);
@@ -268,13 +268,13 @@ bool tests_report_report_module_counts_partition_but_unit_counts_do_not()
     //   a report with an empty module, an empty unit, and one real passing unit
     //   -
     // every degenerate shape at once
-    dt::test_report _r;
+    dt::DTestReport _r;
 
-    _r.add_module(dt::report_module("stub", ""));  // empty MODULE
+    _r.add_module(dt::DReportModule("stub", ""));  // empty MODULE
     _r.add_module(module_of("real",
     {
-        unit_of("k", { dt::test_status::passed }),  // a real unit
-        dt::report_unit("empty_unit")               // empty UNIT
+        unit_of("k", { dt::DTestStatus::passed }),  // a real unit
+        dt::DReportUnit("empty_unit")               // empty UNIT
     }));
 
     // - modules: a strict partition ------------------------------------------
@@ -299,18 +299,18 @@ bool tests_report_report_module_counts_partition_but_unit_counts_do_not()
 // tests_report_report_unit_tally_sums_across_modules
 bool tests_report_report_unit_tally_sums_across_modules()
 {
-    const dt::test_report _r = report_of(
+    const dt::DTestReport _r = report_of(
     {
         module_of("a",
         {
-            unit_of("1", { dt::test_status::passed }),
-            unit_of("2", { dt::test_status::failed })
+            unit_of("1", { dt::DTestStatus::passed }),
+            unit_of("2", { dt::DTestStatus::failed })
         }),
         module_of("b",
         {
-            unit_of("3", { dt::test_status::passed }),
-            unit_with_verdict("4", dt::report_verdict::pending),
-            dt::report_unit("5")                                  // empty
+            unit_of("3", { dt::DTestStatus::passed }),
+            unit_with_verdict("4", dt::DReportVerdict::pending),
+            dt::DReportUnit("5")                                  // empty
         })
     });
 
@@ -319,7 +319,7 @@ bool tests_report_report_unit_tally_sums_across_modules()
     D_RT_CHECK(_r.failed_units() == 2u);      // the failure + the PENDING one
 
     // an empty report sums to nothing
-    const dt::test_report _e;
+    const dt::DTestReport _e;
 
     D_RT_CHECK(_e.total_units()  == 0u);
     D_RT_CHECK(_e.passed_units() == 0u);
@@ -335,20 +335,20 @@ bool tests_report_report_unit_tally_sums_across_modules()
 // line is built from.
 bool tests_report_report_check_tally_sums_across_modules()
 {
-    const dt::test_report _r = report_of(
+    const dt::DTestReport _r = report_of(
     {
         module_of("a",
         {
-            unit_of("1", { dt::test_status::passed,
-                           dt::test_status::passed,
-                           dt::test_status::failed })
+            unit_of("1", { dt::DTestStatus::passed,
+                           dt::DTestStatus::passed,
+                           dt::DTestStatus::failed })
         }),
         module_of("b",
         {
-            unit_of("2", { dt::test_status::error,
-                           dt::test_status::skipped,
-                           dt::test_status::pending }),
-            dt::report_unit("empty")
+            unit_of("2", { dt::DTestStatus::error,
+                           dt::DTestStatus::skipped,
+                           dt::DTestStatus::pending }),
+            dt::DReportUnit("empty")
         })
     });
 
@@ -369,30 +369,30 @@ bool tests_report_report_verdict_folds_the_module_verdicts()
     // all green
     D_RT_CHECK(report_of(
     {
-        module_of("a", { unit_of("u", { dt::test_status::passed }) }),
-        module_of("b", { unit_of("u", { dt::test_status::passed }) })
-    }).verdict() == dt::report_verdict::passed);
+        module_of("a", { unit_of("u", { dt::DTestStatus::passed }) }),
+        module_of("b", { unit_of("u", { dt::DTestStatus::passed }) })
+    }).verdict() == dt::DReportVerdict::passed);
 
     // one red module sinks the run
     D_RT_CHECK(report_of(
     {
-        module_of("a", { unit_of("u", { dt::test_status::passed }) }),
-        module_of("b", { unit_of("u", { dt::test_status::failed }) })
-    }).verdict() == dt::report_verdict::failed);
+        module_of("a", { unit_of("u", { dt::DTestStatus::passed }) }),
+        module_of("b", { unit_of("u", { dt::DTestStatus::failed }) })
+    }).verdict() == dt::DReportVerdict::failed);
 
     // a pending module blocks the pass without failing it
     D_RT_CHECK(report_of(
     {
-        module_of("a", { unit_of("u", { dt::test_status::passed }) }),
-        module_of("b", { unit_of("u", { dt::test_status::pending }) })
-    }).verdict() == dt::report_verdict::pending);
+        module_of("a", { unit_of("u", { dt::DTestStatus::passed }) }),
+        module_of("b", { unit_of("u", { dt::DTestStatus::pending }) })
+    }).verdict() == dt::DReportVerdict::pending);
 
     // failure outranks pending, at the top too
     D_RT_CHECK(report_of(
     {
-        module_of("a", { unit_of("u", { dt::test_status::pending }) }),
-        module_of("b", { unit_of("u", { dt::test_status::failed }) })
-    }).verdict() == dt::report_verdict::failed);
+        module_of("a", { unit_of("u", { dt::DTestStatus::pending }) }),
+        module_of("b", { unit_of("u", { dt::DTestStatus::failed }) })
+    }).verdict() == dt::DReportVerdict::failed);
 
     return true;
 }
@@ -404,13 +404,13 @@ bool tests_report_report_verdict_folds_the_module_verdicts()
 // clean run's VERDICT...
 bool tests_report_report_verdict_ignores_empty_modules()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
     _r.module("stub");                                         // empty
     _r.add_module(
-        module_of("real", { unit_of("u", { dt::test_status::passed }) }));
+        module_of("real", { unit_of("u", { dt::DTestStatus::passed }) }));
 
-    D_RT_CHECK(_r.verdict() == dt::report_verdict::passed);    // still green
+    D_RT_CHECK(_r.verdict() == dt::DReportVerdict::passed);    // still green
     D_RT_CHECK(_r.passed());
     D_RT_CHECK(_r.exit_code() == 0);
 
@@ -445,14 +445,14 @@ bool tests_report_report_verdict_ignores_empty_modules()
 // one of them matches the unit level.
 bool tests_report_report_of_only_empty_modules_contradicts_itself()
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
     _r.module("stub_a");
     _r.module("stub_b");
     _r.module("stub_c");
 
     // 1. the run observed nothing
-    D_RT_CHECK(_r.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_r.verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(std::string(dt::report_verdict_word(_r.verdict())) == "EMPTY");
 
     // 2. ...and yet every module is counted as failed
@@ -470,15 +470,15 @@ bool tests_report_report_of_only_empty_modules_contradicts_itself()
     D_RT_CHECK(_r.failed_checks() == 0u);
 
     //   the same emptiness, one level down, is counted as nothing at all
-    const dt::report_module _m = module_of("m",
+    const dt::DReportModule _m = module_of("m",
     {
-        dt::report_unit("e1"),
-        dt::report_unit("e2"),
-        dt::report_unit("e3")
+        dt::DReportUnit("e1"),
+        dt::DReportUnit("e2"),
+        dt::DReportUnit("e3")
     });
 
     // agrees with the run...
-    D_RT_CHECK(_m.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_m.verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(_m.failed_units() == 0u);  // ...but counts nothing failed
 
     return true;
@@ -491,37 +491,37 @@ bool tests_report_report_of_only_empty_modules_contradicts_itself()
 bool tests_report_report_exit_code_is_zero_only_on_a_clean_pass()
 {
     // a clean run
-    const dt::test_report _pass = report_of(
-        { module_of("a", { unit_of("u", { dt::test_status::passed }) }) });
+    const dt::DTestReport _pass = report_of(
+        { module_of("a", { unit_of("u", { dt::DTestStatus::passed }) }) });
 
-    D_RT_CHECK(_pass.verdict() == dt::report_verdict::passed);
+    D_RT_CHECK(_pass.verdict() == dt::DReportVerdict::passed);
     D_RT_CHECK(_pass.passed());
     D_RT_CHECK(_pass.exit_code() == 0);
 
     // a failing run
-    const dt::test_report _fail = report_of(
-        { module_of("a", { unit_of("u", { dt::test_status::failed }) }) });
+    const dt::DTestReport _fail = report_of(
+        { module_of("a", { unit_of("u", { dt::DTestStatus::failed }) }) });
 
     D_RT_CHECK(_fail.exit_code() == 1);
 
     // a pending run: not failed, but not green either
-    const dt::test_report _pend = report_of(
-        { module_of("a", { unit_of("u", { dt::test_status::pending }) }) });
+    const dt::DTestReport _pend = report_of(
+        { module_of("a", { unit_of("u", { dt::DTestStatus::pending }) }) });
 
-    D_RT_CHECK(_pend.verdict() == dt::report_verdict::pending);
+    D_RT_CHECK(_pend.verdict() == dt::DReportVerdict::pending);
     D_RT_CHECK(_pend.exit_code() == 1);
 
     // an empty run
-    const dt::test_report _empty;
+    const dt::DTestReport _empty;
 
     D_RT_CHECK(_empty.exit_code() == 1);
 
     //   ...and the all-skipped run, which DOES exit zero - the fold's doing
-    const dt::test_report _skipped = report_of(
-        { module_of("a", { unit_of("u", { dt::test_status::skipped,
-                                          dt::test_status::skipped }) }) });
+    const dt::DTestReport _skipped = report_of(
+        { module_of("a", { unit_of("u", { dt::DTestStatus::skipped,
+                                          dt::DTestStatus::skipped }) }) });
 
-    D_RT_CHECK(_skipped.verdict() == dt::report_verdict::passed);
+    D_RT_CHECK(_skipped.verdict() == dt::DReportVerdict::passed);
     D_RT_CHECK(_skipped.exit_code() == 0);        // GREEN, having run nothing
     D_RT_CHECK(_skipped.passed_checks() == 0u);
     D_RT_CHECK(_skipped.total_checks()  == 2u);
@@ -538,22 +538,22 @@ bool tests_report_report_exit_code_is_zero_only_on_a_clean_pass()
 // output formats are wrong together and none of them will disagree.
 bool tests_report_report_tallies_agree_end_to_end()
 {
-    const dt::test_report _r = report_of(
+    const dt::DTestReport _r = report_of(
     {
         //  module a: 2 units, 4 checks (2 passed, 1 failed, 1 skipped) ->
         //  FAILED
         module_of("a",
         {
-            unit_of("a1", { dt::test_status::passed,
-                            dt::test_status::passed }),           // passed
-            unit_of("a2", { dt::test_status::failed,
-                            dt::test_status::skipped })           // failed
+            unit_of("a1", { dt::DTestStatus::passed,
+                            dt::DTestStatus::passed }),           // passed
+            unit_of("a2", { dt::DTestStatus::failed,
+                            dt::DTestStatus::skipped })           // failed
         }),
         //  module b: 2 units, 2 checks (2 passed) -> PASSED
         module_of("b",
         {
-            unit_of("b1", { dt::test_status::passed }),           // passed
-            unit_of("b2", { dt::test_status::passed })            // passed
+            unit_of("b1", { dt::DTestStatus::passed }),           // passed
+            unit_of("b2", { dt::DTestStatus::passed })            // passed
         })
     });
 
@@ -573,7 +573,7 @@ bool tests_report_report_tallies_agree_end_to_end()
     D_RT_CHECK(_r.failed_checks() == 1u);  // the skip is in neither bucket
 
     // the verdict, and the figures a summary would print from it
-    D_RT_CHECK(_r.verdict() == dt::report_verdict::failed);
+    D_RT_CHECK(_r.verdict() == dt::DReportVerdict::failed);
     D_RT_CHECK(_r.exit_code() == 1);
 
     D_RT_CHECK(dt::report_ratio(_r.passed_checks(), _r.total_checks())
@@ -587,10 +587,10 @@ bool tests_report_report_tallies_agree_end_to_end()
     // the per-module figures the module table would print
     D_RT_CHECK(_r.modules[0].total_checks()  == 4u);
     D_RT_CHECK(_r.modules[0].passed_checks() == 2u);
-    D_RT_CHECK(_r.modules[0].verdict() == dt::report_verdict::failed);
+    D_RT_CHECK(_r.modules[0].verdict() == dt::DReportVerdict::failed);
     D_RT_CHECK(_r.modules[1].total_checks()  == 2u);
     D_RT_CHECK(_r.modules[1].passed_checks() == 2u);
-    D_RT_CHECK(_r.modules[1].verdict() == dt::report_verdict::passed);
+    D_RT_CHECK(_r.modules[1].verdict() == dt::DReportVerdict::passed);
 
     return true;
 }

@@ -63,7 +63,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -307,9 +307,9 @@ bool tests_merge_sort_entry_pointer_iterators();
 // merge_sort_traits_block
 //   provider: the "traits" block of merge_sort_spec.
 inline
-dt::block_spec merge_sort_traits_block()
+dt::DBlockSpec merge_sort_traits_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "traits",
         "merge_sort_traits",
@@ -331,9 +331,9 @@ dt::block_spec merge_sort_traits_block()
 // merge_sort_merge_block
 //   provider: the "merge" block of merge_sort_spec.
 inline
-dt::block_spec merge_sort_merge_block()
+dt::DBlockSpec merge_sort_merge_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "merge",
         "internal::merge_runs",
@@ -370,9 +370,9 @@ dt::block_spec merge_sort_merge_block()
 // merge_sort_pass_block
 //   provider: the "pass" block of merge_sort_spec.
 inline
-dt::block_spec merge_sort_pass_block()
+dt::DBlockSpec merge_sort_pass_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "pass",
         "internal::merge_pass / the ping-pong",
@@ -404,9 +404,9 @@ dt::block_spec merge_sort_pass_block()
 // merge_sort_buffered_block
 //   provider: the "buffered" block of merge_sort_spec.
 inline
-dt::block_spec merge_sort_buffered_block()
+dt::DBlockSpec merge_sort_buffered_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "buffered",
         "merge_sort_buffered",
@@ -443,9 +443,9 @@ dt::block_spec merge_sort_buffered_block()
 // merge_sort_entry_block
 //   provider: the "entry" block of merge_sort_spec.
 inline
-dt::block_spec merge_sort_entry_block()
+dt::DBlockSpec merge_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "merge_sort / merge_sort_ordered",
@@ -483,9 +483,9 @@ dt::block_spec merge_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // merge_sort_tests_runner.cpp.
 inline
-dt::module_spec merge_sort_spec()
+dt::DModuleSpec merge_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "merge_sort.hpp",
         "merge sort: the published traits, the merge_runs primitive, the "

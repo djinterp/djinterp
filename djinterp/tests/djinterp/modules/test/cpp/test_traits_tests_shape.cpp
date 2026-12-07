@@ -194,10 +194,10 @@ bool tests_is_bool_trait_non_traits()
     D_TT_CHECK(!is_bool_trait<void>::value);
     D_TT_CHECK(!is_bool_trait<nonesuch>::value);
 
-    D_TT_CHECK(!is_bool_trait<fixtures::empty>::value);
-    D_TT_CHECK(!is_bool_trait<fixtures::incomplete>::value);
-    D_TT_CHECK(!is_bool_trait<fixtures::abstract>::value);
-    D_TT_CHECK(!is_bool_trait<fixtures::greedy>::value);
+    D_TT_CHECK(!is_bool_trait<fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_bool_trait<fixtures::DIncomplete>::value);
+    D_TT_CHECK(!is_bool_trait<fixtures::DAbstract>::value);
+    D_TT_CHECK(!is_bool_trait<fixtures::DGreedy>::value);
     D_TT_CHECK(!is_bool_trait<fixtures::function_type>::value);
     D_TT_CHECK(!is_bool_trait<fixtures::array_type>::value);
     D_TT_CHECK(!is_bool_trait<fixtures::lvalue_ref_type>::value);
@@ -206,8 +206,8 @@ bool tests_is_bool_trait_non_traits()
     // greedy is the one that could have fooled it - it converts to ANYTHING,
     // including bool, so the sink's static_cast<bool> succeeds.  It has no
     // value_type, so the sink rejects it anyway
-    D_TT_CHECK((std::is_convertible<fixtures::greedy, bool>::value));
-    D_TT_CHECK(!is_bool_trait<fixtures::greedy>::value);
+    D_TT_CHECK((std::is_convertible<fixtures::DGreedy, bool>::value));
+    D_TT_CHECK(!is_bool_trait<fixtures::DGreedy>::value);
 
     return ok;
 }

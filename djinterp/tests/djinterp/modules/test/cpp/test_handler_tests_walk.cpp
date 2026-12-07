@@ -33,13 +33,13 @@ bool tests_walk_leaf_status_counters()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed));
-    tree.push_back(make_leaf(dt::test_status::failed));
-    tree.push_back(make_leaf(dt::test_status::skipped));
-    tree.push_back(make_leaf(dt::test_status::pending));
-    tree.push_back(make_leaf(dt::test_status::error));
+    dt::DTestHandler h;
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed));
+    tree.push_back(make_leaf(dt::DTestStatus::failed));
+    tree.push_back(make_leaf(dt::DTestStatus::skipped));
+    tree.push_back(make_leaf(dt::DTestStatus::pending));
+    tree.push_back(make_leaf(dt::DTestStatus::error));
     h.run(tree);
 
     ok = D_TH_CHECK(h.passed()  == 1) && ok;
@@ -60,11 +60,11 @@ bool tests_walk_leaf_events_order()
     bool ok = true;
 
     DLifecycleRecorder rec;
-    dt::test_handler   h;
+    dt::DTestHandler   h;
     rec.bind_all(h);
 
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed));
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed));
     h.run(tree);
 
     ok = D_TH_CHECK(rec.test_start == 1) && ok;
@@ -100,25 +100,25 @@ bool tests_walk_status_event_mapping()
     bool ok = true;
 
     {
-        DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::failed));
+        DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::failed));
         h.run(t);
         ok = D_TH_CHECK(rec.failed == 1 && rec.passed == 0 && rec.skipped == 0
                         && rec.error == 0) && ok;
     }
     {
-        DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::skipped));
+        DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::skipped));
         h.run(t);
         ok = D_TH_CHECK(rec.skipped == 1 && rec.passed == 0 && rec.failed == 0
                         && rec.error == 0) && ok;
     }
     {
-        DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::error));
+        DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::error));
         h.run(t);
         ok = D_TH_CHECK(rec.error == 1 && rec.passed == 0 && rec.failed == 0
                         && rec.skipped == 0) && ok;
@@ -134,9 +134,9 @@ bool tests_walk_pending_no_status_event()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::pending));
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::pending));
     h.run(t);
 
     ok = D_TH_CHECK(rec.test_start == 1 && rec.test_end == 1) && ok;
@@ -154,8 +154,8 @@ bool tests_walk_interior_module_events()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t; t.push_back(make_interior());
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t; t.push_back(make_interior());
     h.run(t);
 
     ok = D_TH_CHECK(rec.module_start == 1 && rec.module_end == 1) && ok;
@@ -174,8 +174,8 @@ bool tests_walk_leaf_vs_interior_boundary()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;
     t.push_back(make_leaf_id(dt::DTestTypeId{0}));   // leaf, passed
     t.push_back(make_leaf_id(dt::DTestTypeId{1}));   // leaf, passed
     t.push_back(make_interior());                     // interior (type_id 2)
@@ -196,9 +196,9 @@ bool tests_walk_to_test_status_default()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf_raw(static_cast<dt::basic_test::status_type>(99)));
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf_raw(static_cast<dt::DBasicTest::status_type>(99)));
     h.run(t);
 
     ok = D_TH_CHECK(h.pending() == 1) && ok;
@@ -216,10 +216,10 @@ bool tests_walk_no_listeners_still_counts()
 {
     bool ok = true;
 
-    dt::test_handler h;   // no recorder bound
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed));
-    t.push_back(make_leaf(dt::test_status::failed));
+    dt::DTestHandler h;   // no recorder bound
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed));
+    t.push_back(make_leaf(dt::DTestStatus::failed));
     h.run(t);
 
     ok = D_TH_CHECK(h.passed() == 1 && h.failed() == 1 && h.total() == 2) && ok;
@@ -234,10 +234,10 @@ bool tests_walk_session_brackets()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed));
-    t.push_back(make_leaf(dt::test_status::failed));
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed));
+    t.push_back(make_leaf(dt::DTestStatus::failed));
     h.run(t);
 
     ok = D_TH_CHECK(rec.session_start == 1) && ok;
@@ -259,13 +259,13 @@ bool tests_walk_mixed_tree()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;
     t.push_back(make_interior());
-    t.push_back(make_leaf(dt::test_status::passed));
-    t.push_back(make_leaf(dt::test_status::passed));
-    t.push_back(make_leaf(dt::test_status::failed));
-    t.push_back(make_leaf(dt::test_status::skipped));
+    t.push_back(make_leaf(dt::DTestStatus::passed));
+    t.push_back(make_leaf(dt::DTestStatus::passed));
+    t.push_back(make_leaf(dt::DTestStatus::failed));
+    t.push_back(make_leaf(dt::DTestStatus::skipped));
     t.push_back(make_interior());
     h.run(t);
 
@@ -275,7 +275,7 @@ bool tests_walk_mixed_tree()
     ok = D_TH_CHECK(rec.test_start == 4 && rec.test_end == 4)     && ok;
     ok = D_TH_CHECK(rec.passed == 2 && rec.failed == 1 && rec.skipped == 1)
          && ok;
-    ok = D_TH_CHECK(h.result().verdict() == dt::session_verdict::failed) && ok;
+    ok = D_TH_CHECK(h.result().verdict() == dt::DSessionVerdict::failed) && ok;
 
     return ok;
 }
@@ -287,14 +287,14 @@ bool tests_walk_empty_tree()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    std::vector<dt::basic_test> t;   // empty
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    std::vector<dt::DBasicTest> t;   // empty
     h.run(t);
 
     ok = D_TH_CHECK(rec.session_start == 1 && rec.session_end == 1) && ok;
     ok = D_TH_CHECK(rec.test_start == 0 && rec.module_start == 0)   && ok;
     ok = D_TH_CHECK(h.total() == 0) && ok;
-    ok = D_TH_CHECK(h.result().verdict() == dt::session_verdict::empty) && ok;
+    ok = D_TH_CHECK(h.result().verdict() == dt::DSessionVerdict::empty) && ok;
     ok = D_TH_CHECK(rec.end_passed == 0 && rec.end_failed == 0) && ok;
 
     return ok;
@@ -307,12 +307,12 @@ bool tests_walk_start_resets_counters()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::failed);   // pre-existing state
-    h.record(dt::test_status::failed);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::failed);   // pre-existing state
+    h.record(dt::DTestStatus::failed);
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed));
     h.run(t);                            // start_session zeroes first
 
     ok = D_TH_CHECK(h.failed() == 0) && ok;   // prior failures wiped

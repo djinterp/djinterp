@@ -25,7 +25,7 @@ bool tests_factory_make_test_thread()
 {
     DHtWorkerRan sink;
 
-    dt::test_thread t =
+    dt::DTestThread t =
         dt::make_test_thread(4, ht_make_stamp(sink));
 
     D_HT_CHECK(t.id() == 4u);
@@ -39,7 +39,7 @@ bool tests_factory_make_named_test_thread()
 {
     DHtWorkerRan sink;
 
-    dt::test_thread t =
+    dt::DTestThread t =
         dt::make_named_test_thread(8, std::string("named"),
                                    ht_make_stamp(sink));
 
@@ -54,7 +54,7 @@ bool tests_factory_make_and_run()
 {
     DHtWorkerRan sink;
 
-    dt::test_thread t =
+    dt::DTestThread t =
         dt::make_test_thread(1, ht_make_stamp(sink));
 
     t.start();
@@ -73,7 +73,7 @@ bool tests_factory_worker_forwarding()
     // local counter is observed to have run after start/join.
     std::atomic<int> hits(0);
 
-    dt::test_thread t =
+    dt::DTestThread t =
         dt::make_test_thread(
             0,
             [&hits](std::size_t)

@@ -3,13 +3,13 @@
 *
 *   Declarations, shared fixtures, and the authored suite spec for the
 * test_pack.hpp unit suite - the bridge that turns a runtime packaging request
-* (the pack / compressor / archive_format knobs of a test_option_set) into the
+* (the pack / compressor / archive_format knobs of a DTestOptionSet) into the
 * matching compile-time facade call.  Two faces, selected by DTEST_SPEC_MODE:
 *   - normal mode (the four section TUs): includes the header under test and
 *     exposes the check helper + the option setters; the TUs define
 *     the tests_* bodies against an instrumented compress / archive facade.
 *   - spec mode (the runner): includes the authoring surface and exposes
-*     pack_spec(), the module_spec provider the runner hands to run_module.
+*     pack_spec(), the DModuleSpec provider the runner hands to run_module.
 * The tests_* declarations are visible in both modes.
 *
 *   Sections -> one translation unit each:
@@ -48,7 +48,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -92,71 +92,71 @@ bool test_pack_check(
 // =========================================================================
 //  option-set setters
 // =========================================================================
-//   test_option_set has one shape at every level, with keyed set<key>(); these
+//   DTestOptionSet has one shape at every level, with keyed set<key>(); these
 // helpers keep the test bodies short.  (They once chose between two faces,
 // the C++20 option_set<> and the struct below it.)
 
 inline
 void tp_set_pack(
-    dt::test_option_set& _o,
+    dt::DTestOptionSet& _o,
     dt::DTestOutputPack  _v
 )
 {
-    _o.set<dt::test_option::pack>(_v);
+    _o.set<dt::DTestOption::pack>(_v);
 }
 
 inline
 void tp_set_compressor(
-    dt::test_option_set& _o,
-    dt::test_compressor  _v
+    dt::DTestOptionSet& _o,
+    dt::DTestCompressor  _v
 )
 {
-    _o.set<dt::test_option::compressor>(_v);
+    _o.set<dt::DTestOption::compressor>(_v);
 }
 
 inline
 void tp_set_compress_opts(
-    dt::test_option_set&        _o,
+    dt::DTestOptionSet&         _o,
     const dj::compress_options& _v
 )
 {
-    _o.set<dt::test_option::compress_opts>(_v);
+    _o.set<dt::DTestOption::compress_opts>(_v);
 }
 
 inline
 void tp_set_archive_format(
-    dt::test_option_set&    _o,
-    dt::test_archive_format _v
+    dt::DTestOptionSet&     _o,
+    dt::DTestArchiveFormat _v
 )
 {
-    _o.set<dt::test_option::archive_format>(_v);
+    _o.set<dt::DTestOption::archive_format>(_v);
 }
 
 inline
 void tp_set_archive_opts(
-    dt::test_option_set&       _o,
+    dt::DTestOptionSet&        _o,
     const dj::archive_options& _v
 )
 {
-    _o.set<dt::test_option::archive_opts>(_v);
+    _o.set<dt::DTestOption::archive_opts>(_v);
 }
 
 inline
 void tp_set_document(
-    dt::test_option_set& _o,
+    dt::DTestOptionSet& _o,
     dt::test_doc_type    _v
 )
 {
-    _o.set<dt::test_option::document>(_v);
+    _o.set<dt::DTestOption::document>(_v);
 }
 
 inline
 void tp_set_output_path(
-    dt::test_option_set& _o,
+    dt::DTestOptionSet& _o,
     const std::string&   _v
 )
 {
-    _o.set<dt::test_option::output_file>(_v);
+    _o.set<dt::DTestOption::output_file>(_v);
 }
 
 #endif  // !DTEST_SPEC_MODE
@@ -229,9 +229,9 @@ bool tests_report_archive_failure();
 // =========================================================================
 
 inline
-dt::module_spec pack_spec()
+dt::DModuleSpec pack_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_pack",
         "test_pack.hpp - the bridge from a runtime packaging request (the pack "
         "/ compressor / archive_format option knobs) to the matching "
@@ -239,7 +239,7 @@ dt::module_spec pack_spec()
         "availability routers, the internal enum->tag dispatch, and "
         "pack_report.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "naming",
                 "The pure output-naming helpers: document extension, base-name "
                 "extraction across unix / windows paths, and "
@@ -276,7 +276,7 @@ dt::module_spec pack_spec()
                       &tests_naming_empty_and_dotfile },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "availability",
                 "pack_enabled and the codec / format availability routers, "
                 "each checked against the facade's own per-tag answer.",
@@ -302,7 +302,7 @@ dt::module_spec pack_spec()
                       &tests_avail_format_default },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatch",
                 "The internal enum -> facade-tag routing, verified by an "
                 "instrumented facade that encodes the selected tag, options, "
@@ -333,7 +333,7 @@ dt::module_spec pack_spec()
                       &tests_dispatch_archive_default },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
                 "pack_report's pack-mode dispatch (none / compress / archive), "
                 "the entry-name integration, and status propagation.",

@@ -44,7 +44,7 @@ using djinterp::output_sink;
 using djinterp::pack_mode;
 using djinterp::write_custom;
 
-using djinterp::test::test_report;
+using djinterp::test::DTestReport;
 using djinterp::test::test_document;
 using djinterp::test::doc_format;
 using djinterp::test::format_extension;
@@ -100,7 +100,7 @@ bool contains(
 
 int main()
 {
-    test_report   _run;
+    DTestReport   _run;
     _run.title = "R";
     test_document _doc;
 

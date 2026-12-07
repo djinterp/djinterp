@@ -81,7 +81,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_stress.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -293,15 +293,15 @@ bool tests_sfactory_make_timed_stress();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec stress_spec()
+dt::DModuleSpec stress_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_stress",
         "High-volume stress harness: a shared stress report with throughput "
         "accounting, a fixed-iteration runner, a wall-clock timed runner, an "
         "operation descriptor, and a weighted chaos runner.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
                 "stress_report defaults, verdict delegation, throughput, and "
                 "lowering into a test object.",
@@ -331,7 +331,7 @@ dt::module_spec stress_spec()
                       &tests_sreport_to_test_object_custom_name },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stress_runner",
                 "stress_runner configuration and the fixed-iteration workload.",
                 {
@@ -381,7 +381,7 @@ dt::module_spec stress_spec()
                       &tests_srunner_run_repeatable },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "timed",
                 "timed_stress duration-bounded execution.",
                 {
@@ -409,7 +409,7 @@ dt::module_spec stress_spec()
                       &tests_stimed_run_join_grace },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "op",
                 "the stress_op descriptor: name, weight, and action.",
                 {
@@ -428,7 +428,7 @@ dt::module_spec stress_spec()
                       &tests_sop_assignable },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "chaos",
                 "chaos_runner op menu, weighted selection, and seed behaviour.",
                 {
@@ -474,7 +474,7 @@ dt::module_spec stress_spec()
                 }
             },
 #if D_HS_FACTORY_RETURNABLE
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_stress / make_timed_stress - require movable runners "
                 "(see the header banner).",

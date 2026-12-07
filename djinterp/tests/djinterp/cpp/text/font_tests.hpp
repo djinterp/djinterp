@@ -4,7 +4,7 @@
 *   Declarations, probe types, and helpers for the font.hpp unit suite.
 * The section TUs (font_tests_*.cpp) define the tests_* functions, flat in
 * djinterp::testing; the runner (font_tests_runner.cpp, in the config tree)
-* registers them with report_builder.
+* registers them with DReportBuilder.
 *
 *   The suite is deliberately built on TWO kinds of subject:
 *

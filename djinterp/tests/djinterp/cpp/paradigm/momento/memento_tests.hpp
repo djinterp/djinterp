@@ -49,7 +49,7 @@
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/momento/memento.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -290,14 +290,14 @@ bool tests_constrained_checkpoint();
 #ifdef DTEST_SPEC_MODE
 
 // memento_spec
-//   function: assembles the module_spec - one block per semantic section of
+//   function: assembles the DModuleSpec - one block per semantic section of
 // memento.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::module_spec memento_spec()
+::djinterp::test::DModuleSpec memento_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "memento";
     m.descriptor =
@@ -306,11 +306,11 @@ inline
         "caretaker), the undo-redo stack, the type-erased memento, the "
         "convenience factories, and the C++20 concept surface.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "configuration & capability traits",
             "feature gates and the SFINAE capability-detection traits.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "feature gates",
                   "D_MEMENTO_HAS_* track the language level.",
                   &tests_feature_gates },
@@ -359,10 +359,10 @@ inline
                 { "_v forms",
                   "variable-template aliases mirror ::value.",
                   &tests_trait_v_forms } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "snapshot strategies",
             "deep-copy / clone / serialized / delta / external policies.",
-            std::vector<dt::test_spec>{ { "deep_copy_snapshot",
+            std::vector<dt::DTestSpec>{ { "deep_copy_snapshot",
                                           "capture by copy, restore by assign.",
                                           &tests_deep_copy_snapshot },
                                         { "clone_snapshot",
@@ -386,9 +386,9 @@ inline
                                         { "make_external_snapshot",
                                           "factory builds a policy (C++14+).",
                                           &tests_make_external_snapshot } } },
-        dt::block_spec{ "history policies",
+        dt::DBlockSpec{ "history policies",
                         "unlimited / bounded / coalescing eviction.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "unlimited_history",
                               "retains everything.",
                               &tests_unlimited_history },
@@ -404,9 +404,9 @@ inline
                             { "coalescing distinct",
                               "keeps distinct consecutive states.",
                               &tests_coalescing_history_distinct } } },
-        dt::block_spec{ "memento core",
+        dt::DBlockSpec{ "memento core",
                         "metadata, memento, and the CRTP originator.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "metadata default",
                               "default sequence is zero.",
                               &tests_memento_metadata_default },
@@ -431,10 +431,10 @@ inline
                             { "originator tagged",
                               "tagged capture (C++17+).",
                               &tests_originator_tagged } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "memento caretaker",
             "history stack with a pluggable eviction policy.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "push + size",
                   "push grows the history.",
                   &tests_caretaker_push_size },
@@ -463,10 +463,10 @@ inline
                 { "bounded policy",
                   "eviction via policy.",
                   &tests_caretaker_bounded } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "undo / redo stack",
             "dual-stack undo/redo over a snapshot policy.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "checkpoint + undo",
                   "undo restores the prior checkpoint.",
                   &tests_undo_redo_checkpoint_undo },
@@ -498,9 +498,9 @@ inline
                 { "peek undo/redo",
                   "optional peeks (C++17+).",
                   &tests_undo_redo_peek } } },
-        dt::block_spec{ "type-erased memento",
+        dt::DBlockSpec{ "type-erased memento",
                         "any_memento and any_memento_caretaker (C++11+).",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "construct + holds",
                               "stores a snapshot; holds<T> checks it.",
                               &tests_any_memento_construct_holds },
@@ -540,10 +540,10 @@ inline
                             { "caretaker try_pop",
                               "optional pop (C++17+).",
                               &tests_any_caretaker_try_pop } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "convenience factories (C++14+)",
             "make_memento / restore_memento / make_caretaker / make_undo_redo.",
-            std::vector<dt::test_spec>{ { "make_memento",
+            std::vector<dt::DTestSpec>{ { "make_memento",
                                           "captures state into a memento.",
                                           &tests_make_memento },
                                         { "make_memento (policy)",
@@ -559,10 +559,10 @@ inline
                                         { "make_undo_redo",
                                           "builds an undo/redo stack.",
                                           &tests_make_undo_redo } } },
-        dt::block_spec{ "concept-constrained interfaces (C++20+)",
+        dt::DBlockSpec{ "concept-constrained interfaces (C++20+)",
                         "memento_source / memento_target / snapshot_strategy / "
                         "history_policy.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "memento_source",
                               "protocol or copyable classification.",
                               &tests_memento_source_concept },

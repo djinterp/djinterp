@@ -62,7 +62,7 @@ III.  PER-SECTION WORKER DECLARATIONS
 #include <djinterp/cpp/meta/dtuple.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -163,8 +163,8 @@ void run_unit_test(
 
 
 // pull the two framework types this header's declarations need into
-// djinterp::testing.  test_handler lives in djinterp::test (see
-// test_handler.hpp); test_option lives in djinterp::test
+// djinterp::testing.  DTestHandler lives in djinterp::test (see
+// test_handler.hpp); DTestOption lives in djinterp::test
 // (see test_options.hpp).  record_assertion is reached via ADL on
 // _test_handler inside each section's .cpp, so it does not need a using.
 
@@ -231,7 +231,7 @@ struct identity_st
 //   Each `dtuple_tests_*_all` symbol is the entry point implemented in
 // the corresponding .cpp file.  Signature matches the function-pointer
 // parameter of `dtuple_tests_runner.cpp::run_module`, which is
-// `void(*)(test_handler&)`.  Sections that need test-option awareness
+// `void(*)(DTestHandler&)`.  Sections that need test-option awareness
 // should consume options through fields on the handler rather than
 // widening this signature, so the runner-side contract stays stable.
 bool dtuple_tests_pack_all();
@@ -253,14 +253,14 @@ bool dtuple_tests_relations_all();
 // dtuple_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 dtuple_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "dtuple",
         "dtuple.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pack",
                 "Pack",
                 {
@@ -269,7 +269,7 @@ dtuple_spec()
                       &dtuple_tests_pack_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Construction",
                 {
@@ -278,7 +278,7 @@ dtuple_spec()
                       &dtuple_tests_construction_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "modifiers",
                 "Modifiers",
                 {
@@ -287,7 +287,7 @@ dtuple_spec()
                       &dtuple_tests_modifiers_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transformation",
                 "Transformation",
                 {
@@ -296,7 +296,7 @@ dtuple_spec()
                       &dtuple_tests_transformation_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "access",
                 "Access",
                 {
@@ -305,7 +305,7 @@ dtuple_spec()
                       &dtuple_tests_access_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "counting",
                 "Counting",
                 {
@@ -314,7 +314,7 @@ dtuple_spec()
                       &dtuple_tests_counting_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "splitting",
                 "Splitting",
                 {
@@ -323,7 +323,7 @@ dtuple_spec()
                       &dtuple_tests_splitting_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "utilities",
                 "Utilities",
                 {
@@ -332,7 +332,7 @@ dtuple_spec()
                       &dtuple_tests_utilities_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "selection",
                 "Selection",
                 {
@@ -341,7 +341,7 @@ dtuple_spec()
                       &dtuple_tests_selection_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "homogeneity",
                 "Homogeneity",
                 {
@@ -350,7 +350,7 @@ dtuple_spec()
                       &dtuple_tests_homogeneity_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "2d",
                 "2d",
                 {
@@ -359,7 +359,7 @@ dtuple_spec()
                       &dtuple_tests_2d_all },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "relations",
                 "Relations",
                 {

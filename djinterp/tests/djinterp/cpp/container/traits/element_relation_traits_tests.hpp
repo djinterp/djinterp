@@ -59,7 +59,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/element_relation_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -313,15 +313,15 @@ bool tests_variable_templates();
 // element_relation_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 element_relation_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "element_relation_traits",
         "the element relation - the =tau (and <tau) the whole content "
         "hierarchy is parameterised over",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "element",
                 "Element",
                 {
@@ -347,7 +347,7 @@ element_relation_traits_spec()
                       &tests_has_three_way_comparable_elements },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "degree",
                 "Degree",
                 {
@@ -367,7 +367,7 @@ element_relation_traits_spec()
                       &tests_element_comparison_degree_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "container",
                 "Container",
                 {
@@ -392,7 +392,7 @@ element_relation_traits_spec()
                       &tests_is_ordered_comparable_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cross",
                 "Cross",
                 {

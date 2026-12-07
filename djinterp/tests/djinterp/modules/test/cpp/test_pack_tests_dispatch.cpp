@@ -2,8 +2,8 @@
 * djinterp [cpp][test]                              test_pack_tests_dispatch.cpp
 *
 *   Section I's runtime -> compile-time hop.  pack_compress_helper switches a
-* test_compressor onto try_compress<Tag>; pack_archive_helper switches a
-* test_archive_format onto try_archive<Tag>.  Built against the instrumented
+* DTestCompressor onto try_compress<Tag>; pack_archive_helper switches a
+* DTestArchiveFormat onto try_archive<Tag>.  Built against the instrumented
 * facade, try_compress<Tag> emits "C|<tag>|<opt.level>|<payload>" and
 * try_archive<Tag> emits "A|<tag>|<count>|<first entry name>", so each
 * enumerator's routing, and the forwarded opt / payload / entry list, are read
@@ -35,7 +35,7 @@ namespace
 
 
 // tests_dispatch_compress_routing
-//   every test_compressor instantiates try_compress<matching tag>.
+//   every DTestCompressor instantiates try_compress<matching tag>.
 bool tests_dispatch_compress_routing()
 {
     bool ok = true;
@@ -47,7 +47,7 @@ bool tests_dispatch_compress_routing()
     #define TP_C(_enum, _id)                                                   \
         do {                                                                   \
             dj::status s = dt::internal::pack_compress_helper(                 \
-                dt::test_compressor::_enum, in, co, out);                      \
+                dt::DTestCompressor::_enum, in, co, out);                      \
             ok = D_TP_CHECK(s == dj::status_ok && out == cexp(_id)) && ok;     \
         } while (0)
 
@@ -76,7 +76,7 @@ bool tests_dispatch_compress_opt_payload()
     dj::byte_blob in = "PAYLOAD", out;
 
     dj::status s = dt::internal::pack_compress_helper(
-        dt::test_compressor::gzip, in, co, out);
+        dt::DTestCompressor::gzip, in, co, out);
     ok = D_TP_CHECK(s == dj::status_ok)             && ok;
     ok = D_TP_CHECK(out == "C|gzip|42|PAYLOAD")     && ok;
 
@@ -94,14 +94,14 @@ bool tests_dispatch_compress_default()
     dj::byte_blob in = "X", out;
 
     dj::status s = dt::internal::pack_compress_helper(
-        static_cast<dt::test_compressor>(99), in, co, out);
+        static_cast<dt::DTestCompressor>(99), in, co, out);
     ok = D_TP_CHECK(s == dj::status_invalid_argument) && ok;
 
     return ok;
 }
 
 // tests_dispatch_archive_routing
-//   every test_archive_format instantiates try_archive<matching tag>.
+//   every DTestArchiveFormat instantiates try_archive<matching tag>.
 bool tests_dispatch_archive_routing()
 {
     bool ok = true;
@@ -116,7 +116,7 @@ bool tests_dispatch_archive_routing()
     #define TP_A(_enum, _id)                                                   \
         do {                                                                   \
             dj::status s = dt::internal::pack_archive_helper(                  \
-                dt::test_archive_format::_enum, items, ao, out);               \
+                dt::DTestArchiveFormat::_enum, items, ao, out);                \
             ok = D_TP_CHECK(s == dj::status_ok && out == aexp(_id)) && ok;     \
         } while (0)
 
@@ -144,7 +144,7 @@ bool tests_dispatch_archive_items()
     dj::byte_blob     out;
 
     dj::status s = dt::internal::pack_archive_helper(
-        dt::test_archive_format::zip, items, ao, out);
+        dt::DTestArchiveFormat::zip, items, ao, out);
     ok = D_TP_CHECK(s == dj::status_ok)                 && ok;
     ok = D_TP_CHECK(out == "A|zip|1|the_report.html")   && ok;
 
@@ -163,7 +163,7 @@ bool tests_dispatch_archive_default()
     dj::byte_blob     out;
 
     dj::status s = dt::internal::pack_archive_helper(
-        static_cast<dt::test_archive_format>(99), items, ao, out);
+        static_cast<dt::DTestArchiveFormat>(99), items, ao, out);
     ok = D_TP_CHECK(s == dj::status_invalid_argument) && ok;
 
     return ok;

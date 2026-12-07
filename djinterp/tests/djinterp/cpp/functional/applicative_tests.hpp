@@ -273,11 +273,11 @@ struct has_app_value_type<
 ///                V.   SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec applicative_protocol_block();
-::djinterp::test::block_spec applicative_applicable_block();
-::djinterp::test::block_spec applicative_pure_block();
-::djinterp::test::block_spec applicative_ap_block();
-::djinterp::test::block_spec applicative_lift_a2_block();
+::djinterp::test::DBlockSpec applicative_protocol_block();
+::djinterp::test::DBlockSpec applicative_applicable_block();
+::djinterp::test::DBlockSpec applicative_pure_block();
+::djinterp::test::DBlockSpec applicative_ap_block();
+::djinterp::test::DBlockSpec applicative_lift_a2_block();
 
 
 NS_END  // testing

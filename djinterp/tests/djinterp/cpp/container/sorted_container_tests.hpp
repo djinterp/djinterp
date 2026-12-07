@@ -47,7 +47,7 @@
 #include "../../../../inc/djinterp/cpp/container/sorted_container.hpp"                     // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
 #endif
 
 
@@ -59,7 +59,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); unconditional so the spec
-// provider can name dt::module_spec in spec mode.
+// provider can name dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -123,16 +123,16 @@ bool tests_sorted_gating_non_container_disabled();
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec sorted_container_spec()
+dt::DModuleSpec sorted_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "sorted_container",
         "The SORTEDNESS axis: the instance-level is_sorted_range check for an "
         "ordered container (default and supplied comparator) and the "
         "enable_if "
         "gate restricting it to ordered containers.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "range",
                 "the runtime is_sorted_range verdict across container kinds, "
                 "comparators, and edge cases.",
@@ -156,7 +156,7 @@ dt::module_spec sorted_container_spec()
                       &tests_sorted_across_containers },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "gating",
                 "the enable_if gate: available for ordered containers, "
                 "removed "

@@ -52,7 +52,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -174,9 +174,9 @@ bool tests_bubble_sort_entry_pointer_iterators();
 // bubble_sort_primitives_block
 //   provider: the "primitives" block of bubble_sort_spec.
 inline
-dt::block_spec bubble_sort_primitives_block()
+dt::DBlockSpec bubble_sort_primitives_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "primitives",
         "bubble_compare_exchange / bubble_pass",
@@ -208,9 +208,9 @@ dt::block_spec bubble_sort_primitives_block()
 // bubble_sort_apply_block
 //   provider: the "apply" block of bubble_sort_spec.
 inline
-dt::block_spec bubble_sort_apply_block()
+dt::DBlockSpec bubble_sort_apply_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "apply",
         "internal::bubble_sort_apply",
@@ -247,9 +247,9 @@ dt::block_spec bubble_sort_apply_block()
 // bubble_sort_entry_block
 //   provider: the "entry" block of bubble_sort_spec.
 inline
-dt::block_spec bubble_sort_entry_block()
+dt::DBlockSpec bubble_sort_entry_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "entry",
         "bubble_sort / bubble_sort_ordered",
@@ -287,9 +287,9 @@ dt::block_spec bubble_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // bubble_sort_tests_runner.cpp.
 inline
-dt::module_spec bubble_sort_spec()
+dt::DModuleSpec bubble_sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "bubble_sort.hpp",
         "bubble sort: the compare-exchange and pass primitives, the internal "

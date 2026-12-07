@@ -29,7 +29,7 @@ NS_TESTING
 
 bool tests_ureach_thread_module()
 {
-    dt::test_thread       t;
+    dt::DTestThread       t;
     dt::DTestThreadGroup g;
 
     D_HU_CHECK(t.is_idle());
@@ -37,16 +37,16 @@ bool tests_ureach_thread_module()
     D_HU_CHECK(g.empty());
 
     // the nested type aliases came along too
-    D_HU_CHECK(t.elapsed() == dt::test_thread::duration_type::zero());
+    D_HU_CHECK(t.elapsed() == dt::DTestThread::duration_type::zero());
 
     return true;
 }
 
 bool tests_ureach_sync_module()
 {
-    dt::test_latch          latch(1);
-    dt::test_barrier        barrier(1);
-    dt::test_gate           gate;
+    dt::DTestLatch          latch(1);
+    dt::DTestBarrier        barrier(1);
+    dt::DTestGate           gate;
     dt::DTestRendezvous<int> rv;
     dt::DSimultaneousStart  start(1);
 
@@ -65,7 +65,7 @@ bool tests_ureach_concurrent_module()
 {
     dt::DConcurrentRunner     runner;
     dt::DPipelineRunner       pipe(1);
-    dt::concurrent_run_report report;
+    dt::DConcurrentRunReport report;
     dt::DThreadReport         tr;
 
     D_HU_CHECK(runner.thread_count() == 0u);
@@ -137,10 +137,10 @@ bool tests_ureach_invariant_module()
 
 bool tests_ureach_deadlock_module()
 {
-    dt::deadlock_watchdog     wd;
-    dt::lock_order_tracker    tracker;
-    dt::deadlock_report       report;
-    dt::deadlock_event        event;
+    dt::DDeadlockWatchdog     wd;
+    dt::DLockOrderTracker     tracker;
+    dt::DDeadlockReport       report;
+    dt::DDeadlockEvent        event;
 
     D_HU_CHECK(!wd.armed());
     D_HU_CHECK(tracker.edge_count() == 0u);
@@ -170,7 +170,7 @@ bool tests_ureach_factories()
     // the thread factories ...
     std::atomic<int> hits(0);
 
-    dt::test_thread t =
+    dt::DTestThread t =
         dt::make_test_thread(
             0,
             [&hits](std::size_t)
@@ -179,13 +179,13 @@ bool tests_ureach_factories()
             });
     D_HU_CHECK(t.id() == 0u);
 
-    dt::test_thread named =
+    dt::DTestThread named =
         dt::make_named_test_thread(
             1, std::string("n"), [](std::size_t) {});
     D_HU_CHECK(named.name() == "n");
 
     // ... and the execution patterns, which must also be callable
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous(
             2,
             [&hits](std::size_t)

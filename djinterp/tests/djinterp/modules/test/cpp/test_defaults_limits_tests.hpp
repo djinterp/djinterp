@@ -38,13 +38,13 @@ bool tests_limits_isolate_results();
 
 // limits_spec
 //   the suite's module spec.
-inline dt::module_spec limits_spec()
+inline dt::DModuleSpec limits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_defaults_limits",
         "modules/test/cpp: the watchdog and isolation of the C++ face's runs",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "watchdog",
                 "ending a hung run",
                 {
@@ -56,7 +56,7 @@ inline dt::module_spec limits_spec()
                       "freed", &tests_limits_watchdog_quiet },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "isolate",
                 "a child process a test",
                 {

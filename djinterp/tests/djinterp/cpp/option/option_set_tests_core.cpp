@@ -147,9 +147,9 @@ bool core_passthrough_contributes_nothing()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_core_block()
+::djinterp::test::DBlockSpec option_set_core_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "IV. option_set pack surface";
     b.descriptor = "size / empty / flat_options_t / option_at, with expansion and passthrough";
     b.tests = {

@@ -28,8 +28,8 @@ using namespace ::djinterp::test;
 // the factory is a constant expression (single-return aggregate init)
 namespace
 {
-    constexpr test_kind k_made      = make_test_kind(5, "made", 1, true);
-    constexpr test_kind k_made_full = make_test_kind(6, "full", 2, false,
+    constexpr DTestKind k_made      = make_test_kind(5, "made", 1, true);
+    constexpr DTestKind k_made_full = make_test_kind(6, "full", 2, false,
                                                      nullptr);
 }
 static_assert(k_made.id == 5,                  "");
@@ -43,7 +43,7 @@ static_assert(k_made_full.is_leaf == false,    "");
 static_assert(noexcept(make_test_kind(0, "", 0, false)), "");
 static_assert(noexcept(make_test_kind(0, "", 0, false, nullptr)), "");
 static_assert(std::is_same<decltype(make_test_kind(0, "", 0, false)),
-                           test_kind>::value, "");
+                           DTestKind>::value, "");
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -62,9 +62,9 @@ bool tests_make_test_kind_basic()
 {
     bool ok = true;
 
-    const test_option_set opts;   // default config; only its address is used
+    const DTestOptionSet opts;    // default config; only its address is used
 
-    test_kind k = make_test_kind(10, "kind", 2, true, &opts);
+    DTestKind k = make_test_kind(10, "kind", 2, true, &opts);
     ok = D_TK_CHECK(k.id == 10)                    && ok;
     ok = D_TK_CHECK(std::string(k.name) == "kind") && ok;
     ok = D_TK_CHECK(k.rank == 2)                   && ok;
@@ -72,7 +72,7 @@ bool tests_make_test_kind_basic()
     ok = D_TK_CHECK(k.default_options == &opts)    && ok;
 
     // matches the equivalent aggregate
-    test_kind agg = { 10, "kind", 2, true, &opts };
+    DTestKind agg = { 10, "kind", 2, true, &opts };
     ok = D_TK_CHECK(k.id == agg.id)             && ok;
     ok = D_TK_CHECK(k.rank == agg.rank)         && ok;
     ok = D_TK_CHECK(k.is_leaf == agg.is_leaf)   && ok;
@@ -82,10 +82,10 @@ bool tests_make_test_kind_basic()
     ok = D_TK_CHECK(k.default_options == agg.default_options) && ok;
 
     // extremes
-    test_kind lo = make_test_kind(INT32_MIN, nullptr, 0, false);
+    DTestKind lo = make_test_kind(INT32_MIN, nullptr, 0, false);
     ok = D_TK_CHECK(lo.id == INT32_MIN)  && ok;
     ok = D_TK_CHECK(lo.name == nullptr)  && ok;
-    test_kind hi = make_test_kind(INT32_MAX, "x", UINT16_MAX, true, &opts);
+    DTestKind hi = make_test_kind(INT32_MAX, "x", UINT16_MAX, true, &opts);
     ok = D_TK_CHECK(hi.id == INT32_MAX)      && ok;
     ok = D_TK_CHECK(hi.rank == UINT16_MAX)   && ok;
 
@@ -104,7 +104,7 @@ bool tests_make_test_kind_default_arg()
 {
     bool ok = true;
 
-    test_kind k = make_test_kind(20, "noopts", 7, false);
+    DTestKind k = make_test_kind(20, "noopts", 7, false);
     ok = D_TK_CHECK(k.default_options == nullptr) && ok;
     ok = D_TK_CHECK(k.id == 20)                   && ok;
     ok = D_TK_CHECK(k.rank == 7)                  && ok;
@@ -125,7 +125,7 @@ bool tests_make_test_kind_constexpr()
 {
     bool ok = true;
 
-    D_CONSTEXPR test_kind k = make_test_kind(30, "ce", 9, true);
+    D_CONSTEXPR DTestKind k = make_test_kind(30, "ce", 9, true);
     ok = D_TK_CHECK(k.id == 30)   && ok;
     ok = D_TK_CHECK(k.rank == 9)  && ok;
     ok = D_TK_CHECK(k.is_leaf)    && ok;

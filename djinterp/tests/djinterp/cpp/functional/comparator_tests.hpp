@@ -28,8 +28,8 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes comparator_spec()
-* (section IV) - the five sections as a module_spec: one block per section, one
-* test_spec per predicate, each stamped with a name and the one-line descriptor
+* (section IV) - the five sections as a DModuleSpec: one block per section, one
+* DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF. That surface, and the enriched
 * runner in .../functional/comparator/ that consumes it, are C++11+ (the DTest
@@ -80,9 +80,9 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes comparator_spec()
-    // (section IV). Pull in the DTest authoring surface: module_spec /
-    // block_spec / test_spec, build_enriched_tree, run_module, and the
-    // test_option_set the runner configures. Resolved via the djinterp include
+    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
+    // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. This is the one C++11+ dependency in the file; gating it here
     // keeps the C++98-subset section builds - which never define
@@ -285,8 +285,8 @@ bool run_all_comparator_tests()
 
 // comparator_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// five sections becomes one block_spec; each predicate declared in section II
-// becomes one test_spec carrying a name (the predicate's identifier minus the
+// five sections becomes one DBlockSpec; each predicate declared in section II
+// becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. run_module() lowers this into the six-kind tree and drives the report
 // / PDF from the same data, running each predicate exactly once for its leaf
@@ -295,14 +295,14 @@ bool run_all_comparator_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec comparator_spec()
+dt::DModuleSpec comparator_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "comparator.hpp",
         "Primitive factories, combinators, the pipeline operator| adapters, "
         "comparator-derived predicates, and traits for comparator.hpp",
         {
-            dt::block_spec{ "primitive",
+            dt::DBlockSpec{ "primitive",
                 "natural / by_key / by_member / by_function",
                 {
                     { "primitive_natural_orders",        "Verifies the natural (operator<) comparator over a built-in type.",       &test_primitive_natural_orders },
@@ -315,7 +315,7 @@ dt::module_spec comparator_spec()
                     { "primitive_by_function_equiv",     "Confirms by_function is a transparent pass-through.",                      &test_primitive_by_function_equiv }
                 }
             },
-            dt::block_spec{ "combinators",
+            dt::DBlockSpec{ "combinators",
                 "reversed / then / lifted",
                 {
                     { "combinators_reversed",            "Verifies reversed produces the inverse ordering of its inner comparator.", &test_combinators_reversed },
@@ -327,7 +327,7 @@ dt::module_spec comparator_spec()
                     { "combinators_lifted_reversed",     "Confirms lifted carries an arbitrary inner comparator, not just natural.", &test_combinators_lifted_reversed }
                 }
             },
-            dt::block_spec{ "pipeline",
+            dt::DBlockSpec{ "pipeline",
                 "operator| with then_adapter / reversed_adapter",
                 {
                     { "pipeline_then_adapter",           "Verifies `primary | then(secondary)` builds the same tie-breaker chain.", &test_pipeline_then_adapter },
@@ -337,7 +337,7 @@ dt::module_spec comparator_spec()
                     { "pipeline_raw_callable_lhs",       "Confirms the pipeline operators accept a raw functor on the left.",       &test_pipeline_raw_callable_lhs }
                 }
             },
-            dt::block_spec{ "predicates",
+            dt::DBlockSpec{ "predicates",
                 "equal_under / less_than / greater_than",
                 {
                     { "predicates_equal_under",        "Verifies equal_under derives an equivalence predicate from a comparator.", &test_predicates_equal_under },
@@ -348,7 +348,7 @@ dt::module_spec comparator_spec()
                     { "predicates_with_reversed",      "Confirms the binders carry whatever ordering the comparator defines.",    &test_predicates_with_reversed }
                 }
             },
-            dt::block_spec{ "traits",
+            dt::DBlockSpec{ "traits",
                 "is_comparator / is_*_predicate / has_result_type / concepts",
                 {
                     { "traits_is_comparator",       "Exercises the is_comparator trait at run time.",         &test_traits_is_comparator },

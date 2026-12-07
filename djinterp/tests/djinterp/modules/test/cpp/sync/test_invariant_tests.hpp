@@ -58,7 +58,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_invariant.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -254,15 +254,15 @@ bool tests_ifactory_make_and_run_background();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec invariant_spec()
+dt::DModuleSpec invariant_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_invariant",
         "Invariant monitoring toolkit: a violation/report model, a polling "
         "background monitor, monotonic and bounded value guards, an RAII "
         "monitoring scope, and the monitor factory.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
                 "invariant_violation and invariant_report aggregation and "
                 "lowering.",
@@ -294,7 +294,7 @@ dt::module_spec invariant_spec()
                       &tests_ireport_to_test_object_custom_name },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "monitor",
                 "invariant_monitor synchronous checking, violation recording, "
                 "and background lifecycle.",
@@ -362,7 +362,7 @@ dt::module_spec invariant_spec()
                       &tests_imonitor_success_and_violation_count },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "monotonic",
                 "monotonic_guard non-decreasing value enforcement.",
                 {
@@ -402,7 +402,7 @@ dt::module_spec invariant_spec()
                       &tests_imonotonic_concurrent_observers_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bounded",
                 "bounded_guard range enforcement.",
                 {
@@ -436,7 +436,7 @@ dt::module_spec invariant_spec()
                       &tests_ibounded_concurrent_observers_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "scope",
                 "invariant_scope RAII monitoring around a block.",
                 {
@@ -459,7 +459,7 @@ dt::module_spec invariant_spec()
                       &tests_iscope_detects_violation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_invariant_monitor (prvalue return - no move constructor "
                 "required).",

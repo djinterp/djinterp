@@ -7,9 +7,9 @@
 *
 *   Two-faced per the DTest authoring guide (DTEST_SPEC_MODE).  Blocks map one
 * to one onto section TUs:
-*     latch         - test_latch (one-shot countdown)
-*     barrier       - test_barrier (reusable N-way, optional completion)
-*     gate          - test_gate (manual open/close)
+*     latch         - DTestLatch (one-shot countdown)
+*     barrier       - DTestBarrier (reusable N-way, optional completion)
+*     gate          - DTestGate (manual open/close)
 *     rendezvous    - DTestRendezvous<T> (two-thread payload exchange)
 *     simultaneous  - DSimultaneousStart ("all go on my mark")
 *
@@ -37,7 +37,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_sync.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -186,17 +186,17 @@ bool tests_simultaneous_wait_then_signal_mt();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec sync_spec()
+dt::DModuleSpec sync_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_sync",
         "Test-coordination primitives: one-shot latch, reusable N-way barrier "
         "with optional completion, manual gate, two-thread rendezvous, and a "
         "simultaneous-start helper.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "latch",
-                "test_latch countdown, arrival accounting, clamping, and "
+                "DTestLatch countdown, arrival accounting, clamping, and "
                 "waited release.",
                 {
                     { "tests_latch_construct",
@@ -245,9 +245,9 @@ dt::module_spec sync_spec()
                       &tests_latch_arrive_and_wait_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "barrier",
-                "test_barrier phase advance, reuse, completion callable, and "
+                "DTestBarrier phase advance, reuse, completion callable, and "
                 "arrive_and_drop.",
                 {
                     { "tests_barrier_construct",
@@ -281,9 +281,9 @@ dt::module_spec sync_spec()
                       &tests_barrier_arrive_and_drop_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "gate",
-                "test_gate open/close state, waited passage, and pass "
+                "DTestGate open/close state, waited passage, and pass "
                 "accounting.",
                 {
                     { "tests_gate_starts_closed",
@@ -315,7 +315,7 @@ dt::module_spec sync_spec()
                       &tests_gate_blocks_until_open_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "rendezvous",
                 "test_rendezvous<T> hand-off: try_receive, blocking send/"
                 "receive, and repeated exchange.",
@@ -348,7 +348,7 @@ dt::module_spec sync_spec()
                       &tests_rendezvous_multiple_exchanges_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "simultaneous",
                 "simultaneous_start ready accounting, the go signal, and the "
                 "coordinated release.",

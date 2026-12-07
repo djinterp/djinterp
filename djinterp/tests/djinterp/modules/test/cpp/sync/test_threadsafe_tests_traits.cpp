@@ -10,7 +10,7 @@
 * traits move namespace, or test_thread.hpp is dropped from the umbrella, this
 * TU stops compiling.
 *
-*   Behavioural coverage of the traits lives in the test_thread suite - here
+*   Behavioural coverage of the traits lives in the DTestThread suite - here
 * only reachability and a single positive/negative pair are asserted, so the
 * two suites do not duplicate each other.
 *

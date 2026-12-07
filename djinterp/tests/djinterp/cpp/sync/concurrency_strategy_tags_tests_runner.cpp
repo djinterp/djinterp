@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  concurrency_strategy_tags_tests_runner.cpp
 //   Entry point for the concurrency_strategy_tags.hpp suite: registers every
-//   section's tests with report_builder, one module per section.
+//   section's tests with DReportBuilder, one module per section.
 
 // djinterp
 #include "concurrency_strategy_tags_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- concurrency_strategy_tags.hpp Test Suite");
     rb.set_subtitle("sync : the strategy tags and the concurrency-signature "

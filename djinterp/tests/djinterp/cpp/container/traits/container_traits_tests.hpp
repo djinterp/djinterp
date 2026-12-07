@@ -68,7 +68,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -263,15 +263,15 @@ bool tests_container_variable_templates();
 // container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_traits",
         "djinterp container compile-time classification traits SFINAE-based "
         "detection and classification...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "method_detection",
                 "Method detection",
                 {
@@ -295,7 +295,7 @@ container_traits_spec()
                       &tests_invariant_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "constexpr_traits",
                 "Constexpr traits",
                 {
@@ -311,7 +311,7 @@ container_traits_spec()
                       &tests_interval_validity },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "array",
                 "Array",
                 {
@@ -320,7 +320,7 @@ container_traits_spec()
                       &tests_array_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lifetime",
                 "Lifetime",
                 {
@@ -329,7 +329,7 @@ container_traits_spec()
                       &tests_lifetime_classification },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bounds",
                 "Bounds",
                 {
@@ -344,7 +344,7 @@ container_traits_spec()
                       &tests_is_unbounded_and_interval_bounded },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "storage",
                 "Storage",
                 {
@@ -358,7 +358,7 @@ container_traits_spec()
                       &tests_is_dynamic_storage },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "multiplicity",
                 "Multiplicity",
                 {
@@ -374,7 +374,7 @@ container_traits_spec()
                       &tests_has_bounded_multiplicity },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "underlying",
                 "Underlying",
                 {
@@ -397,7 +397,7 @@ container_traits_spec()
                       &tests_interval_extraction },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

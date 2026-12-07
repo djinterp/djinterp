@@ -90,7 +90,7 @@ V.    BUILDERS     (test_compress_options_tests_builders.cpp)
 #include "../../../../../../inc/djinterp/modules/test/cpp/compress/test_compress_options.hpp"  // the options' comparators
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -99,7 +99,7 @@ NS_TESTING
 
 // dt
 //   type: names the entities under test (djinterp::test).  Unconditional,
-// because the spec provider needs dt::module_spec in spec mode.
+// because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -590,16 +590,16 @@ bool tests_compress_options_zstd_vs_generic_level();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec compress_options_spec()
+dt::DModuleSpec compress_options_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_compress_options",
         "The data-layer companion to test_compress.hpp: deep equality over "
         "the fifty-field compression option vocabulary, a pristine-default "
         "predicate, a field-level diff description, and the small builders a "
         "suite reaches for when it needs one knob moved.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "blocks",
                 "The six per-codec comparators, each checked field by field "
                 "from the suite's mutation table, and against one another for "
@@ -638,7 +638,7 @@ dt::module_spec compress_options_spec()
                       &tests_compress_options_blocks_ignore_level },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "compress_options_equal over the whole surface: the generic "
                 "level plus delegation to all six block comparators.",
@@ -669,7 +669,7 @@ dt::module_spec compress_options_spec()
                       &tests_compress_options_equal_survives_copy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pristine",
                 "The default baseline and the nothing-has-moved predicate, "
                 "plus the table-completeness pin that keeps this suite honest "
@@ -697,7 +697,7 @@ dt::module_spec compress_options_spec()
                       &tests_compress_options_mutator_table_is_complete },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "diff",
                 "describe_compress_option_diff: the field-level name it "
                 "emits for each of the fifty fields, its separator and "
@@ -735,7 +735,7 @@ dt::module_spec compress_options_spec()
                       &tests_compress_options_diff_from_default_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "builders",
                 "The one-knob presets: each must move exactly what it names "
                 "and leave the rest of the fifty-field surface pristine.",

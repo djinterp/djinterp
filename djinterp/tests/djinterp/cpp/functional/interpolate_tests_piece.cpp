@@ -102,10 +102,10 @@ bool test_piece_constexpr()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec piece_block()
+dt::DBlockSpec piece_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "piece",
         "the piece scan-event token and piece_kind",
         {
@@ -117,7 +117,7 @@ dt::block_spec piece_block()
         }
     };
 #else
-    return dt::block_spec{ "piece", "scan-event vocabulary (requires C++17)", {} };
+    return dt::DBlockSpec{ "piece", "scan-event vocabulary (requires C++17)", {} };
 #endif
 }
 

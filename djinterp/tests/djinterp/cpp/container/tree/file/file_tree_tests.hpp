@@ -43,7 +43,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #else
 #include <filesystem>  // the scanned directory
 #include <fstream>     // its files
@@ -218,14 +218,14 @@ bool tests_file_tree_traits_concepts();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::module_spec file_tree_spec()
+dt::DModuleSpec file_tree_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "file_tree",
         "The file tree's floor: the core, each scanner against a directory "
         "the suite builds, attributes, paths, filters, traits and concepts.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "common",
                 "file_tree_common.hpp and fs_os.hpp: values, building and "
                 "addressing a tree, separation, filtering and renaming, and "
@@ -252,7 +252,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_common_axes },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "scan",
                 "file_tree.hpp and the POSIX scanners, run against the "
                 "suite's directory.",
@@ -271,7 +271,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_scan_null_and_missing },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "foreign",
                 "The apple, ios and windows scanners, allowed off their "
                 "platforms.",
@@ -286,7 +286,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_foreign_off_platform },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "attributes",
                 "file_attributes.hpp: encodings, metadata and populating "
                 "from the suite's directory.",
@@ -304,7 +304,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_attributes_populate },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "path",
                 "file_tree_path.hpp over a built tree.",
                 {
@@ -317,7 +317,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_path_relations },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "filter",
                 "file_tree_filter.hpp's predicates and query over a built "
                 "tree.",
@@ -332,7 +332,7 @@ dt::module_spec file_tree_spec()
                       &tests_file_tree_filter_query },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "file_tree_traits.hpp and file_tree_concepts.hpp.",
                 {

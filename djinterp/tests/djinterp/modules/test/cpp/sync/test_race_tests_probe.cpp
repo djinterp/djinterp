@@ -80,7 +80,7 @@ bool tests_rprobe_report_success_predicate()
 bool tests_rprobe_report_to_test_object()
 {
     dt::DRaceProbeReport clean;
-    dt::basic_test a = clean.to_test_object(hr_type_id());
+    dt::DBasicTest a = clean.to_test_object(hr_type_id());
 
     D_HR_CHECK(a.result());
     D_HR_CHECK(a.type_id() == hr_type_id());
@@ -88,7 +88,7 @@ bool tests_rprobe_report_to_test_object()
 
     dt::DRaceProbeReport dirty;
     dirty.any_evidence = true;
-    dt::basic_test b = dirty.to_test_object(hr_type_id(), "my_probe");
+    dt::DBasicTest b = dirty.to_test_object(hr_type_id(), "my_probe");
 
     D_HR_CHECK(!b.result());
     D_HR_CHECK(b.metadata().get("name") == std::string("my_probe"));

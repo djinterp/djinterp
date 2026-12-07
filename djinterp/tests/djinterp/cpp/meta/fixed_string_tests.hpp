@@ -91,7 +91,7 @@ V.    test declarations
 #include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"                // the module under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -338,15 +338,15 @@ bool tests_fixed_string_nttp_round_trip();
 // fixed_string_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 fixed_string_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "fixed_string",
         "fixed_string<N>: structural string-literal carrier suitable for use "
         "as a C++20 class-type NTTP",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "structure",
                 "Type shape",
                 {
@@ -362,7 +362,7 @@ fixed_string_spec()
                       &tests_fixed_string_distinctness },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Construction and deduction",
                 {
@@ -380,7 +380,7 @@ fixed_string_spec()
                       &tests_fixed_string_embedded_nulls },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "accessors",
                 "Accessors",
                 {
@@ -397,7 +397,7 @@ fixed_string_spec()
                       &tests_fixed_string_view },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "nttp",
                 "Use as a class-type NTTP",
                 {

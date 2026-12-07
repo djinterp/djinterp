@@ -238,70 +238,70 @@ bool tests_onesided_result_types()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec bifunctor_onesided_block()
+dt::DBlockSpec bifunctor_onesided_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.2-3 map_first / map_second";
     block.descriptor =
         "one-sided maps (identity on the other side), composition, result types";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_first: pair",
         "maps first, preserves second",
         &tests_map_first_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_first: pair type change",
         "first type changes, second preserved exactly",
         &tests_map_first_pair_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_first: identity",
         "map_first(id) leaves the value unchanged",
         &tests_map_first_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_first: kv_pair",
         "maps key, preserves value (field-level)",
         &tests_map_first_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_first: custom two",
         "maps first component only",
         &tests_map_first_custom });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_second: pair",
         "maps second, preserves first",
         &tests_map_second_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_second: pair type change",
         "second type changes, first preserved exactly",
         &tests_map_second_pair_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_second: identity",
         "map_second(id) leaves the value unchanged",
         &tests_map_second_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_second: kv_pair",
         "maps value, preserves key (field-level)",
         &tests_map_second_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "map_second: custom two",
         "maps second component only",
         &tests_map_second_custom });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "compose == bimap",
         "map_second(map_first(x,f),g) == bimap(x,f,g)",
         &tests_onesided_compose_equals_bimap });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result types",
         "map_first/map_second preserve the untouched type",
         &tests_onesided_result_types });

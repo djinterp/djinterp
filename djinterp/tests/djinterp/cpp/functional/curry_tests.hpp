@@ -48,7 +48,7 @@ III.  MODULE ENTRY POINTS
 #include "../../../../inc/djinterp/cpp/functional/curry.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -361,14 +361,14 @@ bool test_never();
 // curry_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 curry_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "curry",
         "function currying, uncurrying, and related combinators (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "internal",
                 "Internal",
                 {
@@ -379,7 +379,7 @@ curry_spec()
                       &test_internal_machinery },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicate_traits",
                 "Predicate traits",
                 {
@@ -388,7 +388,7 @@ curry_spec()
                       &test_predicate_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "curry",
                 "Curry",
                 {
@@ -403,7 +403,7 @@ curry_spec()
                       &test_curry_n_factory },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "uncurry",
                 "Uncurry",
                 {
@@ -413,7 +413,7 @@ curry_spec()
                       &test_uncurry },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "flip",
                 "Flip",
                 {
@@ -423,7 +423,7 @@ curry_spec()
                       &test_flip },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "combinators",
                 "Combinators",
                 {

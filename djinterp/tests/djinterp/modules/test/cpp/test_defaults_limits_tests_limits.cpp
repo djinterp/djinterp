@@ -103,13 +103,13 @@ namespace
         return true;
     }
 
-    dt::test_spec spec(
+    dt::DTestSpec spec(
         const char*   _name,
         bool        (*_fn)(),
         unsigned long _timeout_ms = 0
     )
     {
-        dt::test_spec s;
+        dt::DTestSpec s;
 
         s.name       = _name;
         s.descriptor = "d";
@@ -119,14 +119,14 @@ namespace
         return s;
     }
 
-    dt::module_spec of(
+    dt::DModuleSpec of(
         const char*                       _name,
         const char*                       _block,
-        const std::vector<dt::test_spec>& _tests
+        const std::vector<dt::DTestSpec>& _tests
     )
     {
-        dt::module_spec m; m.name = _name; m.descriptor = "d";
-        dt::block_spec  b; b.name = _block; b.descriptor = "";
+        dt::DModuleSpec m; m.name = _name; m.descriptor = "d";
+        dt::DBlockSpec  b; b.name = _block; b.descriptor = "";
 
         b.tests = _tests;
         m.blocks.push_back(b);
@@ -147,19 +147,19 @@ namespace
     };
 
     outcome run_under(
-        const dt::module_spec&    _module,
+        const dt::DModuleSpec&    _module,
         dt::DTestTimeoutMode      _mode,
-        const dt::test_listeners* _listeners = nullptr
+        const dt::DTestListeners* _listeners = nullptr
     )
     {
-        dt::test_option_set  o = dt::default_test_options();
-        dt::test_run_control control;
+        dt::DTestOptionSet   o = dt::default_test_options();
+        dt::DTestRunControl control;
         outcome              out;
 
         o.timeout_mode    = _mode;
         control.listeners = _listeners;
 
-        const dt::module_run run = dt::run_module_tests(_module, o, control);
+        const dt::DModuleRun run = dt::run_module_tests(_module, o, control);
 
         for (const auto& block : run.blocks)
         {
@@ -172,11 +172,11 @@ namespace
                 {
                     ++out.not_run;
                 }
-                else if (r.status == dt::test_status::skipped)
+                else if (r.status == dt::DTestStatus::skipped)
                 {
                     ++out.skipped;
                 }
-                else if (r.status == dt::test_status::failed)
+                else if (r.status == dt::DTestStatus::failed)
                 {
                     ++out.failed;
                 }
@@ -206,7 +206,7 @@ namespace
 
 #if ( D_TEST_SUITE_HAS_WATCHDOG && (!defined(_WIN32)) )
     // the child's run, for the watchdog case
-    dt::module_spec g_hung;
+    dt::DModuleSpec g_hung;
 #endif  // D_TEST_SUITE_HAS_WATCHDOG && !_WIN32
 }
 
@@ -363,7 +363,7 @@ bool tests_limits_isolate_results()
 {
     std::size_t        heard = 0;
     std::string        text;
-    dt::test_listeners ls;
+    dt::DTestListeners ls;
 
     (void)ls.on(D_TEST_EVENT_CHECK_FAILED,
                 [&heard, &text](const dj_test_event_payload& _p)

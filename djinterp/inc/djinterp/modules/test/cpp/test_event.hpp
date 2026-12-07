@@ -27,10 +27,10 @@
 *
 * PAYLOAD CONVENTION
 * ------------------
-*   Every node-scoped tag carries a single `const basic_test*` - the visited
+*   Every node-scoped tag carries a single `const DBasicTest*` - the visited
 * node, from which a handler reads status, type id, and metadata (name /
 * message).  A pointer payload is why this header only forward-declares
-* basic_test rather than including test_object.hpp: it deliberately sits below
+* DBasicTest rather than including test_object.hpp: it deliberately sits below
 * test_object.hpp in the include chain (both test_handler.hpp and
 * test_builder.hpp include this header first), keeping the alphabet a light
 * leaf of the dependency graph.  test_object.hpp completes the type.
@@ -44,7 +44,7 @@
 *
 *   Usage - binding a built-in lifecycle listener:
 *     handler.on<DOnTestFailed>(
-*         [](const basic_test* _n) D_NOEXCEPT
+*         [](const DBasicTest* _n) D_NOEXCEPT
 *         {
 *             std::fprintf(stderr, "FAIL: %s\n",
 *                          _n->metadata().get("name"));
@@ -53,7 +53,7 @@
 *   Usage - declaring and firing a custom test event:
 *     namespace myproj { D_TEST_EVENT(DOnFlakyRetry); }   // node payload
 *     handler.on<myproj::DOnFlakyRetry>(
-*         [](const basic_test*) { ... });
+*         [](const DBasicTest*) { ... });
 *     handler.fire<myproj::DOnFlakyRetry>(&node);
 *
 * PORTABLE ACROSS
@@ -64,7 +64,7 @@
 *
 * HOW TO USE
 * ----------
-*   Bind handlers to the lifecycle tags on a test_handler's dispatcher, or
+*   Bind handlers to the lifecycle tags on a DTestHandler's dispatcher, or
 * declare a tag of your own with D_TEST_EVENT and fire it through the same
 * dispatcher.
 *
@@ -110,11 +110,11 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"                   // framework root
 #include "../../../cpp/event/event_common.hpp"         // verdict, event_traits,
                                                        // D_EVENT[_EMPTY]
-#include "./test_common.hpp"                           // test_status
+#include "./test_common.hpp"                           // DTestStatus
                                                        // (status-change
                                                        // payload),
                                                        // DTestMetadata alias
-                                                       // (basic_test below)
+                                                       // (DBasicTest below)
 #include "../c/test_event_names.h"                     // the twelve names
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
@@ -132,7 +132,7 @@ NS_TEST
 //   the default per-node metadata container (DBasicMetadata<>) is NOT
 // forward-declared here: it arrives as an alias from test_common.hpp (included
 // above), which is where DBasicMetadata and its default template arguments are
-// declared.  Named below only to spell the default argument of the basic_test
+// declared.  Named below only to spell the default argument of the DBasicTest
 // alias, for which the incomplete DBasicMetadata<> suffices (pointer payload).
 
 // DTestObject
@@ -146,12 +146,12 @@ template<typename    StatusType,
          typename... Options>
 struct DTestObject;
 
-// basic_test
+// DBasicTest
 //   type: the default node instantiation (DTestObject<>), the element every
-// lifecycle tag carries by `const basic_test*`.  Spelled with explicit
+// lifecycle tag carries by `const DBasicTest*`.  Spelled with explicit
 // arguments so it resolves before test_object.hpp's defaults are visible;
 // test_object.hpp re-aliases the same type, which is a legal redeclaration.
-using basic_test = DTestObject<re_std::uint8_t, DTestMetadata>;
+using DBasicTest = DTestObject<re_std::uint8_t, DTestMetadata>;
 
 
 //==============================================================================
@@ -185,11 +185,11 @@ D_EVENT(DOnSessionEnd, D_TEST_EVENT_NAME_SESSION_END,
 // DOnModuleStart
 //   an interior node (module / block / test group) is being entered.
 // Payload: the node.
-D_EVENT(DOnModuleStart, D_TEST_EVENT_NAME_MODULE_START, const basic_test*);
+D_EVENT(DOnModuleStart, D_TEST_EVENT_NAME_MODULE_START, const DBasicTest*);
 
 // DOnModuleEnd
 //   an interior node has been fully visited.  Payload: the node.
-D_EVENT(DOnModuleEnd, D_TEST_EVENT_NAME_MODULE_END, const basic_test*);
+D_EVENT(DOnModuleEnd, D_TEST_EVENT_NAME_MODULE_END, const DBasicTest*);
 
 
 // ---- test (leaf node) lifecycle ----
@@ -197,40 +197,40 @@ D_EVENT(DOnModuleEnd, D_TEST_EVENT_NAME_MODULE_END, const basic_test*);
 // DOnTestStart
 //   a leaf (assertion / test function) is being entered, before its
 // status-specific event.  Payload: the node.
-D_EVENT(DOnTestStart, D_TEST_EVENT_NAME_TEST_START, const basic_test*);
+D_EVENT(DOnTestStart, D_TEST_EVENT_NAME_TEST_START, const DBasicTest*);
 
 // DOnTestEnd
 //   a leaf has been fully visited, after its status-specific event.
 // Payload: the node.
-D_EVENT(DOnTestEnd, D_TEST_EVENT_NAME_TEST_END, const basic_test*);
+D_EVENT(DOnTestEnd, D_TEST_EVENT_NAME_TEST_END, const DBasicTest*);
 
 
 // ---- terminal status (leaf node) ----
 
 // DOnTestPassed
-//   a leaf resolved to test_status::passed.  Payload: the node.
-D_EVENT(DOnTestPassed, D_TEST_EVENT_NAME_TEST_PASSED, const basic_test*);
+//   a leaf resolved to DTestStatus::passed.  Payload: the node.
+D_EVENT(DOnTestPassed, D_TEST_EVENT_NAME_TEST_PASSED, const DBasicTest*);
 
 // DOnTestFailed
-//   a leaf resolved to test_status::failed.  Payload: the node.
-D_EVENT(DOnTestFailed, D_TEST_EVENT_NAME_TEST_FAILED, const basic_test*);
+//   a leaf resolved to DTestStatus::failed.  Payload: the node.
+D_EVENT(DOnTestFailed, D_TEST_EVENT_NAME_TEST_FAILED, const DBasicTest*);
 
 // DOnTestSkipped
-//   a leaf resolved to test_status::skipped.  Payload: the node.
+//   a leaf resolved to DTestStatus::skipped.  Payload: the node.
 D_EVENT(DOnTestSkipped, D_TEST_EVENT_NAME_TEST_SKIPPED,
-        const basic_test*);
+        const DBasicTest*);
 
 // DOnTestError
-//   a leaf resolved to test_status::error.  Payload: (node, message),
+//   a leaf resolved to DTestStatus::error.  Payload: (node, message),
 // where the message is an optional diagnostic string (may be null).
 D_EVENT(DOnTestError, D_TEST_EVENT_NAME_TEST_ERROR,
-        const basic_test*, const char*);
+        const DBasicTest*, const char*);
 
 // DOnStatusChange
 //   a leaf's status changed during evaluation (e.g. a deferred leaf was
 // run).  Payload: (node, before, after).
 D_EVENT(DOnStatusChange, D_TEST_EVENT_NAME_STATUS_CHANGE,
-        const basic_test*, test_status, test_status);
+        const DBasicTest*, DTestStatus, DTestStatus);
 
 
 // ---- diagnostics ----
@@ -249,7 +249,7 @@ D_EVENT(DOnListenerThrew, D_TEST_EVENT_NAME_LISTENER_THREW,
 // listeners; the C++ face's walkers report a tree already run, whose checks
 // are gone, and do not fire it.
 D_EVENT(DOnCheckFailed, D_TEST_EVENT_NAME_CHECK_FAILED,
-        const basic_test*, const char*, const char*, const char*, int);
+        const DBasicTest*, const char*, const char*, const char*, int);
 
 
 
@@ -279,30 +279,30 @@ NS_END  // djinterp
 
 // D_TEST_EVENT
 //   declares a custom test event carrying the visited node, matching the
-// built-in lifecycle shape.  Payload: (const basic_test*).
+// built-in lifecycle shape.  Payload: (const DBasicTest*).
 // Usage:
 //   D_TEST_EVENT(DOnFlakyRetry, "myproj.flaky_retry");
 #define D_TEST_EVENT(_type, _name)                                            \
-    D_EVENT(_type, _name, const ::djinterp::test::basic_test*)
+    D_EVENT(_type, _name, const ::djinterp::test::DBasicTest*)
 
 // D_TEST_EVENT_MSG
 //   declares a custom test event carrying the node plus a C-string message,
-// matching the DOnTestError shape.  Payload: (const basic_test*, const char*).
+// matching the DOnTestError shape.  Payload: (const DBasicTest*, const char*).
 // Usage:
 //   D_TEST_EVENT_MSG(DOnSoftWarning, "myproj.soft_warning");
 #define D_TEST_EVENT_MSG(_type, _name)                                        \
-    D_EVENT(_type, _name, const ::djinterp::test::basic_test*, const char*)
+    D_EVENT(_type, _name, const ::djinterp::test::DBasicTest*, const char*)
 
 // D_TEST_EVENT_X
 //   declares a custom test event carrying the node followed by caller-
-//   specified extra payload domains.  Payload: (const basic_test*, ...).
+//   specified extra payload domains.  Payload: (const DBasicTest*, ...).
 // Usage:
 //   D_TEST_EVENT_X(DOnRetry, "myproj.retry", int /*attempt*/);
 //   The definition is this header's own variadic macro, so the warning a
 // strict build gives for it is quieted here, and only here.
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_EVENT_X(_type, _name, ...)                                     \
-    D_EVENT(_type, _name, const ::djinterp::test::basic_test*, __VA_ARGS__)
+    D_EVENT(_type, _name, const ::djinterp::test::DBasicTest*, __VA_ARGS__)
 D_ENV_PP_VARIADIC_QUIET_END
 
 #endif  // floor, for now

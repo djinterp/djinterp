@@ -32,7 +32,7 @@ bool tests_report_none()
     bool ok = true;
     dj::reset_codec_hooks();
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::none);
 
     dj::byte_blob report = "THE-REPORT", out = "stale";
@@ -51,7 +51,7 @@ bool tests_report_clears_out()
 {
     bool ok = true;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, static_cast<dt::DTestOutputPack>(99));   // no matching case
 
     dj::byte_blob report = "R", out = "PRIOR-JUNK";
@@ -71,9 +71,9 @@ bool tests_report_compress()
     bool ok = true;
     dj::reset_codec_hooks();
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::compress);
-    tp_set_compressor(o, dt::test_compressor::zstd);
+    tp_set_compressor(o, dt::DTestCompressor::zstd);
     dj::compress_options co; co.level = 9;
     tp_set_compress_opts(o, co);
 
@@ -95,9 +95,9 @@ bool tests_report_archive()
     bool ok = true;
     dj::reset_format_hooks();
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::archive);
-    tp_set_archive_format(o, dt::test_archive_format::tar);
+    tp_set_archive_format(o, dt::DTestArchiveFormat::tar);
     tp_set_output_path(o, "out/r.zip");
     tp_set_document(o, dt::test_doc_type::html);
 
@@ -119,9 +119,9 @@ bool tests_report_archive_name_variants()
     bool ok = true;
     dj::reset_format_hooks();
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::archive);
-    tp_set_archive_format(o, dt::test_archive_format::zip);
+    tp_set_archive_format(o, dt::DTestArchiveFormat::zip);
     tp_set_output_path(o, "logs/run.tar.gz");
     tp_set_document(o, dt::test_doc_type::pdf);
 
@@ -143,9 +143,9 @@ bool tests_report_compress_failure()
     // force failure
     dj::codec_stat<dj::codecs::gzip>() = dj::status_unavailable;
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::compress);
-    tp_set_compressor(o, dt::test_compressor::gzip);
+    tp_set_compressor(o, dt::DTestCompressor::gzip);
 
     dj::byte_blob report = "RPT", out = "stale";
     dj::status s = dt::pack_report(o, report, out);
@@ -166,9 +166,9 @@ bool tests_report_archive_failure()
     dj::reset_format_hooks();
     dj::fmt_stat<dj::formats::zip>() = dj::status_unavailable;  // force failure
 
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::archive);
-    tp_set_archive_format(o, dt::test_archive_format::zip);
+    tp_set_archive_format(o, dt::DTestArchiveFormat::zip);
     tp_set_output_path(o, "out/r.zip");
     tp_set_document(o, dt::test_doc_type::text);
 

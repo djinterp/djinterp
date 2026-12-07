@@ -119,9 +119,9 @@ bool value_eq_empty()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_compare_value_eq_block()
+::djinterp::test::DBlockSpec option_set_compare_value_eq_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "V. option_set_value_eq";
     b.descriptor = "parameterized value equality via a self-contained custom extractor";
     b.tests = {

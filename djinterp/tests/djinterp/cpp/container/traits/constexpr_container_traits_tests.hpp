@@ -107,7 +107,7 @@ IV.   TEST DECLARATIONS
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -904,16 +904,16 @@ bool tests_hazard_tag_base();
 // constexpr_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 constexpr_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "constexpr_container_traits",
         "The compile-time end of the Lifetime axis: the five "
         "compile-time-size signals, the lattice meet with lifetime_of, and "
         "the classifications built on them",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Compile-time-expressible-size signals",
                 {
@@ -964,7 +964,7 @@ constexpr_container_traits_spec()
                       &tests_signal_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lifetime",
                 "Lifetime of a container",
                 {
@@ -1002,7 +1002,7 @@ constexpr_container_traits_spec()
                       &tests_container_lifetime_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification umbrella",
                 {
@@ -1030,7 +1030,7 @@ constexpr_container_traits_spec()
                       &tests_classification_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "snapshot",
                 "Aggregate snapshot",
                 {
@@ -1052,7 +1052,7 @@ constexpr_container_traits_spec()
                       &tests_class_is_constexpr_and_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "robustness",
                 "Robustness  (cv-ref, hostile types, completeness, trait "
                 "shape)",
@@ -1088,7 +1088,7 @@ constexpr_container_traits_spec()
                       &tests_trait_shape },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stdlib",
                 "Standard library",
                 {
@@ -1106,7 +1106,7 @@ constexpr_container_traits_spec()
                       &tests_stdlib_tuple_pair },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "hazards",
                 "Hazards  (the hard-error boundary; the mines are gated behind",
                 {

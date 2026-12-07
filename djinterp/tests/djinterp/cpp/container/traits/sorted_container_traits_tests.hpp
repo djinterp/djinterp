@@ -90,7 +90,7 @@ VII.  Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/sorted_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -581,15 +581,15 @@ bool tests_sorted_container_class_cv_ref();
 // sorted_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 sorted_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "sorted_container_traits",
         "the SORTEDNESS axis, container-side traits: does a container's TYPE "
         "promise its elements are...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Sortedness signals",
                 {
@@ -623,7 +623,7 @@ sorted_container_traits_spec()
                       &tests_signals_cv_ref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Sortedness classification",
                 {
@@ -658,7 +658,7 @@ sorted_container_traits_spec()
                       &tests_sortedness_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicates",
                 "Classification predicates",
                 {
@@ -703,7 +703,7 @@ sorted_container_traits_spec()
                       &tests_predicates_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "class",
                 "Aggregate snapshot",
                 {

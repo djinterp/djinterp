@@ -32,7 +32,7 @@ bool tests_structure_module_block_test_counts()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m").test_block("bl").test("t").assert_(true);
     dt::DTestSummary s = b.run();
 
@@ -42,11 +42,11 @@ bool tests_structure_module_block_test_counts()
     ok = D_TB_CHECK(s.passed == 1)   && ok;
 
     // and the forest carries one node of each kind
-    auto is_module = [](const dt::basic_test& n){ return n.type_id()
+    auto is_module = [](const dt::DBasicTest& n){ return n.type_id()
                                                   == dt::k_kind_module; };
-    auto is_block  = [](const dt::basic_test& n){ return n.type_id()
+    auto is_block  = [](const dt::DBasicTest& n){ return n.type_id()
                                                   == dt::k_kind_block;  };
-    auto is_test = [](const dt::basic_test& n){ return n.type_id()
+    auto is_test = [](const dt::DBasicTest& n){ return n.type_id()
                                                 == dt::k_kind_test; };
     ok = D_TB_CHECK(b.count_if(is_module) == std::size_t(1)) && ok;
     ok = D_TB_CHECK(b.count_if(is_block)  == std::size_t(1)) && ok;
@@ -61,7 +61,7 @@ bool tests_structure_multiple_and_nesting()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m1")
         .test_block("b1").test("t1").assert_(true)
         .test_block("b2").test("t2").assert_(true);
@@ -84,7 +84,7 @@ bool tests_structure_block_without_module_toplevel()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_block("bl").test("t").assert_(true);
     dt::DTestSummary s = b.run();
 
@@ -103,7 +103,7 @@ bool tests_structure_test_without_scope_toplevel()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test("t").assert_(true);
     dt::DTestSummary s = b.run();
 
@@ -126,8 +126,8 @@ bool tests_structure_scoped_restores_cursor()
 
     // module scope
     {
-        dt::test_builder<> b;
-        b.module("m", [](dt::test_builder<>& m){
+        dt::DTestBuilder<> b;
+        b.module("m", [](dt::DTestBuilder<>& m){
             m.test("inside").assert_(true);
         });
         b.assert_(false);                 // no open test -> no-op if restored
@@ -138,8 +138,8 @@ bool tests_structure_scoped_restores_cursor()
     }
     // block scope
     {
-        dt::test_builder<> b;
-        b.block("bl", [](dt::test_builder<>& bl){
+        dt::DTestBuilder<> b;
+        b.block("bl", [](dt::DTestBuilder<>& bl){
             bl.test("in").assert_(true);
         });
         b.assert_(false);                 // no open test -> no-op if restored
@@ -159,9 +159,9 @@ bool tests_structure_scoped_empty_body()
 {
     bool ok = true;
 
-    dt::test_builder<>::body_type empty;   // default-constructed -> empty
+    dt::DTestBuilder<>::body_type empty;   // default-constructed -> empty
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.module("m", empty);
     dt::DTestSummary s = b.run();
     ok = D_TB_CHECK(s.modules == 1)                && ok;
@@ -175,7 +175,7 @@ bool tests_structure_scoped_empty_body()
 }
 
 // tests_structure_rank_rejection_leaf_block
-//   under a kind set where `block` is a leaf, test_tree rejects a test placed
+//   under a kind set where `block` is a leaf, DTestTree rejects a test placed
 // under a block: the insertion returns null, the builder's guard leaves the
 // test count untouched, and the trailing assert_ (now with no open test) is a
 // safe no-op.
@@ -183,7 +183,7 @@ bool tests_structure_rank_rejection_leaf_block()
 {
     bool ok = true;
 
-    dt::test_builder<> b{ dt::test_tree<dt::basic_test>(leaf_block_kinds()) };
+    dt::DTestBuilder<> b{ dt::DTestTree<dt::DBasicTest>(leaf_block_kinds()) };
     b.test_module("m").test_block("bl").test("t").assert_(true);
     dt::DTestSummary s = b.run();
 
@@ -192,7 +192,7 @@ bool tests_structure_rank_rejection_leaf_block()
     // the test was rejected under a leaf block
     ok = D_TB_CHECK(s.tests == 0)   && ok;
 
-    auto is_test = [](const dt::basic_test& n){ return n.type_id()
+    auto is_test = [](const dt::DBasicTest& n){ return n.type_id()
                                                 == dt::k_kind_test; };
     ok = D_TB_CHECK(b.count_if(is_test) == std::size_t(0)) && ok;
 
@@ -208,8 +208,8 @@ bool tests_structure_explicit_tree_keeps_kinds()
 {
     bool ok = true;
 
-    dt::test_builder<> b{
-        dt::test_tree<dt::basic_test>(std::vector<dt::test_kind>()) };
+    dt::DTestBuilder<> b{
+        dt::DTestTree<dt::DBasicTest>(std::vector<dt::DTestKind>()) };
     b.test_module("m");    // add_root: unconstrained -> succeeds
     // rank check with no kinds: 1001 <= 1000 is false -> rejected
     b.test_block("bl");

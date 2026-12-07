@@ -7,7 +7,7 @@
 * if every check inside it passed.  Tests are grouped into translation units by
 * the section of the header they cover:
 *
-*   - test_handler_tests_result.cpp   -> III. session_verdict + DSessionResult
+*   - test_handler_tests_result.cpp   -> III. DSessionVerdict + DSessionResult
 *                                          (all_passed / any_failed / verdict)
 *   - test_handler_tests_counters.cpp -> IV.  record / reset_counters / result +
 *                                          the per-status counter accessors
@@ -34,7 +34,7 @@
 * DLifecycleRecorder binds one recorder to every built-in lifecycle event and
 * tallies invocations (plus an order log and the DOnSessionEnd payload), so a
 * run() or fire() can be checked by what actually dispatched.  Nodes are built
-* with make_leaf / make_leaf_raw / make_interior - basic_test values whose
+* with make_leaf / make_leaf_raw / make_interior - DBasicTest values whose
 * type_id selects leaf (<=1) vs interior and whose status drives the walk.
 *
 * NOTE
@@ -114,23 +114,23 @@ bool test_handler_check(
 //   fixture: a leaf node (type_id 0, so node_is_leaf is true) carrying the
 // requested status.
 inline
-dt::basic_test make_leaf(
-    dt::test_status _status
+dt::DBasicTest make_leaf(
+    dt::DTestStatus _status
 )
 {
-    dt::basic_test _n(dt::DTestTypeId{0});
+    dt::DBasicTest _n(dt::DTestTypeId{0});
     switch (_status)
     {
-        case dt::test_status::passed:  _n.set_status(
-            dt::basic_test::status_passed);  break;
-        case dt::test_status::failed:  _n.set_status(
-            dt::basic_test::status_failed);  break;
-        case dt::test_status::skipped: _n.set_status(
-            dt::basic_test::status_skipped); break;
-        case dt::test_status::pending: _n.set_status(
-            dt::basic_test::status_pending); break;
-        case dt::test_status::error: _n.set_status(
-            dt::basic_test::status_error); break;
+        case dt::DTestStatus::passed:  _n.set_status(
+            dt::DBasicTest::status_passed);  break;
+        case dt::DTestStatus::failed:  _n.set_status(
+            dt::DBasicTest::status_failed);  break;
+        case dt::DTestStatus::skipped: _n.set_status(
+            dt::DBasicTest::status_skipped); break;
+        case dt::DTestStatus::pending: _n.set_status(
+            dt::DBasicTest::status_pending); break;
+        case dt::DTestStatus::error: _n.set_status(
+            dt::DBasicTest::status_error); break;
     }
     return _n;
 }
@@ -139,11 +139,11 @@ dt::basic_test make_leaf(
 //   fixture: a leaf node carrying a raw status_type value directly (for probing
 // the to_test_status default branch with an out-of-range code).
 inline
-dt::basic_test make_leaf_raw(
-    dt::basic_test::status_type _raw
+dt::DBasicTest make_leaf_raw(
+    dt::DBasicTest::status_type _raw
 )
 {
-    dt::basic_test _n(dt::DTestTypeId{0});
+    dt::DBasicTest _n(dt::DTestTypeId{0});
     _n.set_status(_raw);
     return _n;
 }
@@ -152,19 +152,19 @@ dt::basic_test make_leaf_raw(
 //   fixture: a leaf node with an explicit type_id (for the leaf/interior
 // boundary at type_id <= 1) and a passed status.
 inline
-dt::basic_test make_leaf_id(
+dt::DBasicTest make_leaf_id(
     dt::DTestTypeId _id
 )
 {
-    return dt::basic_test(_id, true);   // passed
+    return dt::DBasicTest(_id, true);   // passed
 }
 
 // make_interior
 //   fixture: an interior node (type_id 2, so node_is_leaf is false).
 inline
-dt::basic_test make_interior()
+dt::DBasicTest make_interior()
 {
-    return dt::basic_test(dt::DTestTypeId{2});
+    return dt::DBasicTest(dt::DTestTypeId{2});
 }
 
 
@@ -210,7 +210,7 @@ struct DLifecycleRecorder
     };
 
     void bind_all(
-        dt::test_handler& _h
+        dt::DTestHandler& _h
     )
     {
         _h.on<dt::DOnSessionStart>(
@@ -221,28 +221,28 @@ struct DLifecycleRecorder
             { ++session_end; end_passed = _p; end_failed = _f;
             order.push_back(m_session_end); return verdict::pass; });
         _h.on<dt::DOnModuleStart>(
-            [this](const dt::basic_test*) { ++module_start;
+            [this](const dt::DBasicTest*) { ++module_start;
             order.push_back(m_module_start); return verdict::pass; });
         _h.on<dt::DOnModuleEnd>(
-            [this](const dt::basic_test*) { ++module_end;
+            [this](const dt::DBasicTest*) { ++module_end;
             order.push_back(m_module_end); return verdict::pass; });
         _h.on<dt::DOnTestStart>(
-            [this](const dt::basic_test*) { ++test_start;
+            [this](const dt::DBasicTest*) { ++test_start;
             order.push_back(m_test_start); return verdict::pass; });
         _h.on<dt::DOnTestEnd>(
-            [this](const dt::basic_test*) { ++test_end;
+            [this](const dt::DBasicTest*) { ++test_end;
             order.push_back(m_test_end); return verdict::pass; });
         _h.on<dt::DOnTestPassed>(
-            [this](const dt::basic_test*) { ++passed; order.push_back(m_passed);
+            [this](const dt::DBasicTest*) { ++passed; order.push_back(m_passed);
             return verdict::pass; });
         _h.on<dt::DOnTestFailed>(
-            [this](const dt::basic_test*) { ++failed; order.push_back(m_failed);
+            [this](const dt::DBasicTest*) { ++failed; order.push_back(m_failed);
             return verdict::pass; });
         _h.on<dt::DOnTestSkipped>(
-            [this](const dt::basic_test*) { ++skipped;
+            [this](const dt::DBasicTest*) { ++skipped;
             order.push_back(m_skipped); return verdict::pass; });
         _h.on<dt::DOnTestError>(
-            [this](const dt::basic_test*, const char*) { ++error;
+            [this](const dt::DBasicTest*, const char*) { ++error;
             order.push_back(m_error); return verdict::pass; });
     }
 };
@@ -254,7 +254,7 @@ struct DLifecycleRecorder
 //  test declarations (visible in both modes; defined in the section TUs)
 // =========================================================================
 
-// DSessionResult / session_verdict
+// DSessionResult / DSessionVerdict
 bool tests_result_default_zero();
 
 bool tests_result_all_passed();
@@ -355,18 +355,18 @@ bool tests_sink_clear();
 // =========================================================================
 
 inline
-dt::module_spec handler_spec()
+dt::DModuleSpec handler_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_handler",
         "The DTest session root: a typed event_dispatcher composed with "
         "per-session counters and a tree walker - session results, the counter "
         "surface, the event facade, the run() walk, and the "
         "session/printer/sink lifecycle.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "result",
-                "session_verdict + session_result: all_passed, any_failed, and "
+                "DSessionVerdict + DSessionResult: all_passed, any_failed, and "
                 "the three-way verdict.",
                 {
                     { "result_default_zero",
@@ -393,7 +393,7 @@ dt::module_spec handler_spec()
                       &tests_result_verdict_failed_dominates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "counters",
                 "record / reset_counters / result and the "
                 "per-status accessors.",
@@ -416,7 +416,7 @@ dt::module_spec handler_spec()
                       &tests_counters_result_snapshot },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatch",
                 "The event facade: bind/unbind/enable/disable, immediate + "
                 "deferred dispatch, presence query, events(), and the macros.",
@@ -458,7 +458,7 @@ dt::module_spec handler_spec()
                       &tests_dispatch_events_accessor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "walk",
                 "run() and the private walk: leaf vs interior, status->event "
                 "mapping, to_test_status, and counter tallying.",
@@ -503,7 +503,7 @@ dt::module_spec handler_spec()
                       &tests_walk_start_resets_counters },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "session",
                 "Session lifecycle, printer wiring (set/clear/printer + the "
                 "install/uninstall hooks), and the assertion sink.",

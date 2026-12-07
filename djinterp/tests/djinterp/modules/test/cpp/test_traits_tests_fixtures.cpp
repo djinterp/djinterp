@@ -42,34 +42,34 @@ bool tests_fixture_shapes()
     bool ok = true;
 
     // empty
-    D_TT_CHECK(std::is_empty<fixtures::empty>::value);
-    D_TT_CHECK(std::is_class<fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<p_front, fixtures::empty>::value);
+    D_TT_CHECK(std::is_empty<fixtures::DEmpty>::value);
+    D_TT_CHECK(std::is_class<fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<p_front, fixtures::DEmpty>::value);
 
     // incomplete: no probe may require completeness, and sizeof does
-    D_TT_CHECK(!is_detected<p_sizeof_ce, fixtures::incomplete>::value);
-    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::empty>::value);
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::incomplete>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::incomplete>::value);
-    D_TT_CHECK(!is_detected<p_default_expr, fixtures::incomplete>::value);
-    D_TT_CHECK(std::is_class<fixtures::incomplete>::value);
+    D_TT_CHECK(!is_detected<p_sizeof_ce, fixtures::DIncomplete>::value);
+    D_TT_CHECK(is_detected<p_sizeof_ce, fixtures::DEmpty>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DIncomplete>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DIncomplete>::value);
+    D_TT_CHECK(!is_detected<p_default_expr, fixtures::DIncomplete>::value);
+    D_TT_CHECK(std::is_class<fixtures::DIncomplete>::value);
 
     // abstract: cannot be materialized
-    D_TT_CHECK(std::is_abstract<fixtures::abstract>::value);
-    D_TT_CHECK(!std::is_constructible<fixtures::abstract>::value);
-    D_TT_CHECK(!is_detected<p_default_expr, fixtures::abstract>::value);
-    D_TT_CHECK(!is_detected<p_default_ce, fixtures::abstract>::value);
+    D_TT_CHECK(std::is_abstract<fixtures::DAbstract>::value);
+    D_TT_CHECK(!std::is_constructible<fixtures::DAbstract>::value);
+    D_TT_CHECK(!is_detected<p_default_expr, fixtures::DAbstract>::value);
+    D_TT_CHECK(!is_detected<p_default_ce, fixtures::DAbstract>::value);
 
     // ...but a REFERENCE to it is fine, which is the distinction a probe that
     // uses declval<_Type&>() relies on
-    D_TT_CHECK(std::is_polymorphic<fixtures::abstract>::value);
+    D_TT_CHECK(std::is_polymorphic<fixtures::DAbstract>::value);
 
     // final: cannot be derived from
-    D_TT_CHECK(std::is_final<fixtures::final_type>::value);
-    D_TT_CHECK(!std::is_final<fixtures::empty>::value);
-    D_TT_CHECK(std::is_empty<fixtures::final_type>::value);
+    D_TT_CHECK(std::is_final<fixtures::DFinalType>::value);
+    D_TT_CHECK(!std::is_final<fixtures::DEmpty>::value);
+    D_TT_CHECK(std::is_empty<fixtures::DFinalType>::value);
 
     return ok;
 }
@@ -95,8 +95,8 @@ bool tests_fixture_private_members()
     bool ok = true;
 
     // it has them, and they are unreachable
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::private_members>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::private_members>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DPrivateMembers>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DPrivateMembers>::value);
 
     // ...and the very same probes find them when they are public.  Without this
     // line the checks above would be satisfied by a fixture that simply had no
@@ -105,7 +105,7 @@ bool tests_fixture_private_members()
     D_TT_CHECK(is_detected<DPSize, sized>::value);
 
     // the inline spelling agrees
-    D_TT_CHECK(!is_valid<fixtures::private_members&>(
+    D_TT_CHECK(!is_valid<fixtures::DPrivateMembers&>(
                    [](auto&& _x) -> decltype(void(_x.size())) {}));
     D_TT_CHECK(is_valid<sized&>(
                    [](auto&& _x) -> decltype(void(_x.size())) {}));
@@ -132,22 +132,22 @@ bool tests_fixture_ambiguous_members()
     bool ok = true;
 
     D_TT_CHECK(!is_detected<p_value_type,
-                            fixtures::ambiguous_members>::value);
+                            fixtures::DAmbiguousMembers>::value);
 
     // each base alone is fine
-    D_TT_CHECK(is_detected<p_value_type, fixtures::value_type_a>::value);
-    D_TT_CHECK(is_detected<p_value_type, fixtures::value_type_b>::value);
+    D_TT_CHECK(is_detected<p_value_type, fixtures::DValueTypeA>::value);
+    D_TT_CHECK(is_detected<p_value_type, fixtures::DValueTypeB>::value);
 
-    D_TT_CHECK((std::is_same<detected_t<p_value_type, fixtures::value_type_a>,
+    D_TT_CHECK((std::is_same<detected_t<p_value_type, fixtures::DValueTypeA>,
                              int>::value));
-    D_TT_CHECK((std::is_same<detected_t<p_value_type, fixtures::value_type_b>,
+    D_TT_CHECK((std::is_same<detected_t<p_value_type, fixtures::DValueTypeB>,
                              char>::value));
 
     // and the derivation is real
-    D_TT_CHECK((std::is_base_of<fixtures::value_type_a,
-                                fixtures::ambiguous_members>::value));
-    D_TT_CHECK((std::is_base_of<fixtures::value_type_b,
-                                fixtures::ambiguous_members>::value));
+    D_TT_CHECK((std::is_base_of<fixtures::DValueTypeA,
+                                fixtures::DAmbiguousMembers>::value));
+    D_TT_CHECK((std::is_base_of<fixtures::DValueTypeB,
+                                fixtures::DAmbiguousMembers>::value));
 
     return ok;
 }
@@ -174,13 +174,13 @@ bool tests_fixture_greedy()
 {
     bool ok = true;
 
-    using greedy = fixtures::greedy;
+    using greedy = fixtures::DGreedy;
 
     // it converts to anything
     D_TT_CHECK((std::is_convertible<greedy, int>::value));
     D_TT_CHECK((std::is_convertible<greedy, bool>::value));
     D_TT_CHECK((std::is_convertible<greedy, std::size_t>::value));
-    D_TT_CHECK((std::is_convertible<greedy, fixtures::empty>::value));
+    D_TT_CHECK((std::is_convertible<greedy, fixtures::DEmpty>::value));
     D_TT_CHECK((std::is_convertible<greedy, sized>::value));
 
     // THE SEPARATION.  a conversion-shaped probe succeeds...
@@ -228,7 +228,7 @@ bool tests_fixture_evil()
 {
     bool ok = true;
 
-    using evil = fixtures::evil;
+    using evil = fixtures::DEvil;
 
     // operator& has taken the address away
     D_TT_CHECK((std::is_same<decltype(&std::declval<evil&>()),
@@ -285,7 +285,7 @@ tests_fixture_throwing_nothrowing
   exception
   specification is IMPLICITLY noexcept(true).  So
 
-      std::is_nothrow_destructible<fixtures::throwing>::value   ==   TRUE
+      std::is_nothrow_destructible<fixtures::DThrowing>::value   ==   TRUE
 
   The one fixture in the zoo whose entire job is to be the negative case for a
   noexcept probe has a NON-THROWING destructor.  A suite testing a
@@ -315,8 +315,8 @@ bool tests_fixture_throwing_nothrowing()
 {
     bool ok = true;
 
-    using t = fixtures::throwing;
-    using n = fixtures::nothrowing;
+    using t = fixtures::DThrowing;
+    using n = fixtures::DNothrowing;
 
     // both have the full surface
     D_TT_CHECK(std::is_default_constructible<t>::value);
@@ -392,27 +392,27 @@ bool tests_fixture_literal_nonliteral()
     bool ok = true;
 
     // literal: constexpr-constructible
-    D_TT_CHECK(is_detected<p_literal_expr, fixtures::literal>::value);
-    D_TT_CHECK(is_detected<p_literal_ce, fixtures::literal>::value);
-    D_TT_CHECK(std::is_trivially_destructible<fixtures::literal>::value);
+    D_TT_CHECK(is_detected<p_literal_expr, fixtures::DLiteral>::value);
+    D_TT_CHECK(is_detected<p_literal_ce, fixtures::DLiteral>::value);
+    D_TT_CHECK(std::is_trivially_destructible<fixtures::DLiteral>::value);
 
     // ...and really is one, at compile time
-    D_CONSTEXPR fixtures::literal lit{7};
+    D_CONSTEXPR fixtures::DLiteral lit{7};
 
     D_TT_CHECK(lit.value == 7);
 
     // nonliteral: constructible, and never constant
-    D_TT_CHECK(std::is_default_constructible<fixtures::nonliteral>::value);
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::nonliteral>::value);
-    D_TT_CHECK(!is_detected<p_default_ce, fixtures::nonliteral>::value);
-    D_TT_CHECK(!std::is_trivially_destructible<fixtures::nonliteral>::value);
+    D_TT_CHECK(std::is_default_constructible<fixtures::DNonliteral>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value);
+    D_TT_CHECK(!is_detected<p_default_ce, fixtures::DNonliteral>::value);
+    D_TT_CHECK(!std::is_trivially_destructible<fixtures::DNonliteral>::value);
 
     // the two probes agree about literal and disagree about nonliteral, which
     // is exactly the caveat, stated
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::empty>::value ==
-               is_detected<p_default_ce, fixtures::empty>::value);
-    D_TT_CHECK(is_detected<p_default_expr, fixtures::nonliteral>::value !=
-               is_detected<p_default_ce, fixtures::nonliteral>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DEmpty>::value ==
+               is_detected<p_default_ce, fixtures::DEmpty>::value);
+    D_TT_CHECK(is_detected<p_default_expr, fixtures::DNonliteral>::value !=
+               is_detected<p_default_ce, fixtures::DNonliteral>::value);
 
     return ok;
 }
@@ -435,21 +435,21 @@ bool tests_fixture_enums()
 {
     bool ok = true;
 
-    D_TT_CHECK(std::is_enum<fixtures::plain_enum>::value);
-    D_TT_CHECK(std::is_enum<fixtures::scoped_enum>::value);
+    D_TT_CHECK(std::is_enum<fixtures::DPlainEnum>::value);
+    D_TT_CHECK(std::is_enum<fixtures::DScopedEnum>::value);
 
     // THE DIFFERENCE
-    D_TT_CHECK((std::is_convertible<fixtures::plain_enum, int>::value));
-    D_TT_CHECK((!std::is_convertible<fixtures::scoped_enum, int>::value));
+    D_TT_CHECK((std::is_convertible<fixtures::DPlainEnum, int>::value));
+    D_TT_CHECK((!std::is_convertible<fixtures::DScopedEnum, int>::value));
 
     // neither is an integral type, whatever it converts to - which is what a
     // trait meaning "is this an integer" should have asked
-    D_TT_CHECK(!std::is_integral<fixtures::plain_enum>::value);
-    D_TT_CHECK(!std::is_integral<fixtures::scoped_enum>::value);
+    D_TT_CHECK(!std::is_integral<fixtures::DPlainEnum>::value);
+    D_TT_CHECK(!std::is_integral<fixtures::DScopedEnum>::value);
 
     // and neither has members
-    D_TT_CHECK(!is_detected<p_value_type, fixtures::plain_enum>::value);
-    D_TT_CHECK(!is_detected<DPSize, fixtures::scoped_enum>::value);
+    D_TT_CHECK(!is_detected<p_value_type, fixtures::DPlainEnum>::value);
+    D_TT_CHECK(!is_detected<DPSize, fixtures::DScopedEnum>::value);
 
     return ok;
 }
@@ -618,9 +618,9 @@ bool tests_hostile_list_complete()
                             D_TEST_HOSTILE_TYPES_COMPLETE>::value < 25));
 
     // the class fixtures it can still be asked about
-    D_TT_CHECK(std::is_trivially_destructible<fixtures::empty>::value);
-    D_TT_CHECK(!std::is_trivially_destructible<fixtures::throwing>::value);
-    D_TT_CHECK(!std::is_trivially_destructible<fixtures::nonliteral>::value);
+    D_TT_CHECK(std::is_trivially_destructible<fixtures::DEmpty>::value);
+    D_TT_CHECK(!std::is_trivially_destructible<fixtures::DThrowing>::value);
+    D_TT_CHECK(!std::is_trivially_destructible<fixtures::DNonliteral>::value);
 
     return ok;
 }

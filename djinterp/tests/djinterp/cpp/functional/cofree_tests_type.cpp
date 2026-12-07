@@ -148,50 +148,50 @@ bool tests_unwrap_returns_const_ref()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_type_block()
+dt::DBlockSpec cofree_type_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "I. the cofree type";
     block.descriptor =
         "default ctor, make, head/unwrap accessors, member typedefs";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "default constructor",
         "value-initialized head, empty layer",
         &tests_default_ctor });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "make: head",
         "make sets the node head",
         &tests_make_head });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "make: empty layer is leaf",
         "a node with an empty layer has no children",
         &tests_make_empty_layer_is_leaf });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "make: with child",
         "two-node chain reads back [2, 1]",
         &tests_make_with_child });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type",
         "cofree<F,A>::value_type is A",
         &tests_value_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "layer_type",
         "cofree<F,A>::layer_type is F<shared_ptr<cofree>>",
         &tests_layer_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "head() returns const ref",
         "accessor yields a reference, not a copy",
         &tests_head_returns_const_ref });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "unwrap() returns const ref",
         "accessor yields a reference, not a copy",
         &tests_unwrap_returns_const_ref });

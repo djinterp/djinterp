@@ -23,9 +23,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec option_factory_make_type_block()
+::djinterp::test::DBlockSpec option_factory_make_type_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "II.  make_option_t";
     block.descriptor = "compile-time factory: option<_Key, _Args...> forwarding";
 

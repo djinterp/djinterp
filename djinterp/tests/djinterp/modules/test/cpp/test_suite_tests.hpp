@@ -5,7 +5,7 @@
 * test functions, and D_TEST_CASE writing rows of C++'s tables as well as C's.
 *   The C face's own suite (tests/djinterp/modules/test/c) holds its behaviour;
 * this one holds what only C++ can show: a template's comma inside a check, a
-* row of C++'s test_spec, a text check made under C++'s run_module, where no
+* row of C++'s DTestSpec, a text check made under C++'s run_module, where no
 * C suite is running, and run_module's check sink, which counts its tests'
 * checks. Each check of a C suite's counts runs that suite as
 * an inner one, reporting to a temporary file, as the C face's suite does.
@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #include "djinterp/cpp/djinterp.hpp"                     // framework root
 #include "djinterp/modules/test/c/test_suite.h"          // under test
 #ifdef DTEST_SPEC_MODE
-    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif  // DTEST_SPEC_MODE
 
 
@@ -206,14 +206,14 @@ bool tests_suite_sink_once();
 // suite_spec
 //   function: the suite's spec, every row written by D_TEST_CASE.
 inline
-::djinterp::test::module_spec
+::djinterp::test::DModuleSpec
 suite_spec()
 {
-    return ::djinterp::test::module_spec{
+    return ::djinterp::test::DModuleSpec{
         "test_suite",
         "test_suite.h, DTest's C face, from C++: its check macros and rows",
         {
-            ::djinterp::test::block_spec{
+            ::djinterp::test::DBlockSpec{
                 "checks",
                 "D_TEST_REQUIRE and D_TEST_EXPECT with a template's comma",
                 {
@@ -223,17 +223,17 @@ suite_spec()
                                 "EXPECT takes it too, and goes on")
                 }
             },
-            ::djinterp::test::block_spec{
+            ::djinterp::test::DBlockSpec{
                 "rows",
                 "D_TEST_CASE, in a C table and in a C++ one",
                 {
                     D_TEST_CASE(tests_suite_case_c_row,
                                 "a dj_test_case_spec row, from C++"),
                     D_TEST_CASE(tests_suite_case_cpp_row,
-                                "a test_spec row, named after its function")
+                                "a DTestSpec row, named after its function")
                 }
             },
-            ::djinterp::test::block_spec{
+            ::djinterp::test::DBlockSpec{
                 "text",
                 "text checks from C++",
                 {
@@ -247,7 +247,7 @@ suite_spec()
                                 "verdict and note")
                 }
             },
-            ::djinterp::test::block_spec{
+            ::djinterp::test::DBlockSpec{
                 "sink",
                 "run_module's check sink",
                 {

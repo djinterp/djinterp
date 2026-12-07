@@ -57,7 +57,7 @@ bool tests_rconsistency_report_defaults()
 bool tests_rconsistency_report_to_test_object()
 {
     dt::DConsistencyCheckReport good;
-    dt::basic_test a = good.to_test_object(hr_type_id());
+    dt::DBasicTest a = good.to_test_object(hr_type_id());
 
     D_HR_CHECK(a.result());
     D_HR_CHECK(a.type_id() == hr_type_id());
@@ -65,7 +65,7 @@ bool tests_rconsistency_report_to_test_object()
 
     dt::DConsistencyCheckReport bad;
     bad.consistent = false;
-    dt::basic_test b = bad.to_test_object(hr_type_id(), "queue_lin");
+    dt::DBasicTest b = bad.to_test_object(hr_type_id(), "queue_lin");
 
     D_HR_CHECK(!b.result());
     D_HR_CHECK(b.metadata().get("name") == std::string("queue_lin"));

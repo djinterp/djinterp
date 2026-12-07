@@ -52,7 +52,7 @@
 #include "../../../../inc/djinterp/cpp/functional/producer.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -335,7 +335,7 @@ struct DUnfoldCountdown
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. PER-SECTION TEST ENTRY POINTS                       ///
 ///////////////////////////////////////////////////////////////////////////////
-// Each section has the framework's leaf signature void(test::test_handler&) and
+// Each section has the framework's leaf signature void(test::DTestHandler&) and
 // records its findings with D_TEST_CHECK (test::record_assertion), so the totals
 // roll up through the runner exactly like every other run_session module.
 
@@ -369,14 +369,14 @@ bool test_parity_c_kernel();
 // producer_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 producer_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "producer",
         "first-class producers (sources) for functional dataflow (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "step",
                 "Step",
                 {
@@ -385,7 +385,7 @@ producer_spec()
                       &test_producer_step },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "generators",
                 "Generators",
                 {
@@ -394,7 +394,7 @@ producer_spec()
                       &test_producer_generators },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adapters",
                 "Adapters",
                 {
@@ -404,7 +404,7 @@ producer_spec()
                       &test_producer_adapters },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "terminals",
                 "Terminals",
                 {
@@ -413,7 +413,7 @@ producer_spec()
                       &test_producer_terminals },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -424,7 +424,7 @@ producer_spec()
                       &test_producer_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/producer.h)",
                 {

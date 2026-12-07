@@ -26,7 +26,7 @@ tests_report_runner_default_construction
 */
 bool tests_report_runner_default_construction()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     D_RR_CHECK(rb.report().modules.empty());
     D_RR_CHECK(rb.report().total_modules() == 0u);
@@ -43,7 +43,7 @@ bool tests_report_runner_default_construction()
     D_RR_CHECK(dt::output_path(rb.options()).empty());
 
     // an empty run is not a clean pass
-    D_RR_CHECK(rb.report().verdict() == dt::report_verdict::empty);
+    D_RR_CHECK(rb.report().verdict() == dt::DReportVerdict::empty);
     D_RR_CHECK(!rb.report().passed());
     D_RR_CHECK(rb.report().exit_code() == 1);
 
@@ -61,14 +61,14 @@ tests_report_runner_option_set_construction
 */
 bool tests_report_runner_option_set_construction()
 {
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    o.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    o.set<dt::test_option::split>(dt::DTestOutputSplit::per_module);
-    o.set<dt::test_option::show>(dt::DTestShow::silent);
-    o.set<dt::test_option::output_file>(std::string("seeded.pdf"));
+    o.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    o.set<dt::DTestOption::split>(dt::DTestOutputSplit::per_module);
+    o.set<dt::DTestOption::show>(dt::DTestShow::silent);
+    o.set<dt::DTestOption::output_file>(std::string("seeded.pdf"));
 
-    dt::report_builder rb(o);
+    dt::DReportBuilder rb(o);
 
     D_RR_CHECK(dt::document(rb.options()) == dt::test_doc_type::pdf);
     D_RR_CHECK(dt::split(rb.options()) == dt::DTestOutputSplit::per_module);
@@ -91,20 +91,20 @@ tests_report_runner_report_accessors
 */
 bool tests_report_runner_report_accessors()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.report().title = "written directly";
 
     D_RR_CHECK(rb.report().title == "written directly");
 
     // the const overload sees the same object
-    const dt::report_builder& crb = rb;
+    const dt::DReportBuilder& crb = rb;
 
     D_RR_CHECK(crb.report().title == "written directly");
     D_RR_CHECK(crb.report().modules.empty());
 
     // a module pushed straight into the model is counted like any other
-    rb.report().modules.push_back(dt::report_module("direct", "seeded"));
+    rb.report().modules.push_back(dt::DReportModule("direct", "seeded"));
     rb.report().modules[0].add_result_unit("leaf", true);
 
     D_RR_CHECK(crb.report().total_modules() == 1u);
@@ -127,16 +127,16 @@ tests_report_runner_options_accessors
 */
 bool tests_report_runner_options_accessors()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::sevenzip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::sevenzip);
 
-    const dt::report_builder& crb = rb;
+    const dt::DReportBuilder& crb = rb;
 
     D_RR_CHECK(dt::pack(crb.options()) == dt::DTestOutputPack::archive);
     D_RR_CHECK(dt::archive_format(crb.options()) ==
-               dt::test_archive_format::sevenzip);
+               dt::DTestArchiveFormat::sevenzip);
 
     // and the untouched knobs keep their defaults
     D_RR_CHECK(dt::document(crb.options()) == dt::test_doc_type::text);
@@ -155,7 +155,7 @@ tests_report_runner_metadata_setters
 */
 bool tests_report_runner_metadata_setters()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_title("The Title");
     rb.set_subtitle("The Subtitle");
@@ -200,7 +200,7 @@ bool tests_report_runner_console_toggle()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -241,7 +241,7 @@ tests_report_runner_null_file_sink
 */
 bool tests_report_runner_null_file_sink()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(nullptr);
     rb.set_console(true);

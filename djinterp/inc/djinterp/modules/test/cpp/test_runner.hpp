@@ -2,14 +2,14 @@
 * djinterp [cpp][test]                                           test_runner.hpp
 *
 *   The top-level run facade for DTest - the single object that composes the
-* pieces so running a suite is one call.  A DTestRunner owns a test_handler
-* (the tree walker + event dispatcher), a test_option_set (the resolved
+* pieces so running a suite is one call.  A DTestRunner owns a DTestHandler
+* (the tree walker + event dispatcher), a DTestOptionSet (the resolved
 * configuration), and an option-driven reporter bundle bound to the event
 * alphabet (test_event.hpp).  Hand it a tree, call run(), read the verdict.
 *
 * WHAT IT COMPOSES
 * ----------------
-*     - test_handler   : walks the tree, fires lifecycle events, tallies.
+*     - DTestHandler   : walks the tree, fires lifecycle events, tallies.
 *     - test_options   : the knobs + per-node routes; the runner resolves each
 *                        node against them and routes its line accordingly.
 *     - DTestEvent     : the tags the reporter binds to (DOnTestEnd,
@@ -21,7 +21,7 @@
 *
 * WHERE OPTIONS MEET EVENTS
 * -------------------------
-*   For every leaf, the reporter builds a match_context from the node (name /
+*   For every leaf, the reporter builds a DMatchContext from the node (name /
 * type id / status, and tags parsed from a "tags" metadata key when present)
 * and calls the free resolve(...).  The resolved verdict decides
 * whether the line is shown (the show policy), how it is formatted (the
@@ -54,7 +54,7 @@
 *
 * PORTABILITY
 * -----------
-*   The runner is C++11 throughout - it drives the runtime test_option_set and
+*   The runner is C++11 throughout - it drives the runtime DTestOptionSet and
 * the free resolve() the option subframework defines.
 *
 * HOW TO USE
@@ -64,7 +64,7 @@
 *
 * OPTIONS
 * -------
-*   A test_option_set (test_options.hpp), whose defaults come from
+*   A DTestOptionSet (test_options.hpp), whose defaults come from
 * default_test_options(). set_options replaces it; the reporters it binds follow
 * it.
 *
@@ -109,13 +109,13 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp" // framework root
-#include "./test_common.hpp"     // test_status
+#include "./test_common.hpp"     // DTestStatus
 #include "./test_event.hpp"      // alphabet
-#include "./test_object.hpp"     // basic_test
-#include "./test_options.hpp"    // test_option_set, DTestResolved,
-                                 // match_context, resolve
-#include "./test_handler.hpp"    // test_handler, DSessionResult,
-                                 // session_verdict, DHandlerId
+#include "./test_object.hpp"     // DBasicTest
+#include "./test_options.hpp"    // DTestOptionSet, DTestResolved,
+                                 // DMatchContext, resolve
+#include "./test_handler.hpp"    // DTestHandler, DSessionResult,
+                                 // DSessionVerdict, DHandlerId
 #include "./test_pack.hpp"       // pack_report, pack_enabled (report packaging)
 #include "../c/test_suite.h"                     // d_test_suite_color_on
 
@@ -132,20 +132,20 @@ NS_INTERNAL
 
     // runner_status_of_helper
     //   helper: map a node's numeric status_type onto the framework
-    // test_status enum (the same mapping the handler uses).
+    // DTestStatus enum (the same mapping the handler uses).
     D_INLINE
-    test_status runner_status_of_helper(
-        basic_test::status_type _raw
+    DTestStatus runner_status_of_helper(
+        DBasicTest::status_type _raw
     )
     {
         switch (_raw)
         {
-            case basic_test::status_passed:  return test_status::passed;
-            case basic_test::status_failed:  return test_status::failed;
-            case basic_test::status_skipped: return test_status::skipped;
-            case basic_test::status_pending: return test_status::pending;
-            case basic_test::status_error:   return test_status::error;
-            default:                         return test_status::pending;
+            case DBasicTest::status_passed:  return DTestStatus::passed;
+            case DBasicTest::status_failed:  return DTestStatus::failed;
+            case DBasicTest::status_skipped: return DTestStatus::skipped;
+            case DBasicTest::status_pending: return DTestStatus::pending;
+            case DBasicTest::status_error:   return DTestStatus::error;
+            default:                         return DTestStatus::pending;
         }
     }
 
@@ -153,16 +153,16 @@ NS_INTERNAL
     //   helper: a fixed-width display token for a status.
     D_INLINE
     const char* runner_status_str_helper(
-        test_status _status
+        DTestStatus _status
     )
     {
         switch (_status)
         {
-            case test_status::passed:  return "PASS";
-            case test_status::failed:  return "FAIL";
-            case test_status::skipped: return "SKIP";
-            case test_status::pending: return "PEND";
-            case test_status::error:   return "ERR ";
+            case DTestStatus::passed:  return "PASS";
+            case DTestStatus::failed:  return "FAIL";
+            case DTestStatus::skipped: return "SKIP";
+            case DTestStatus::pending: return "PEND";
+            case DTestStatus::error:   return "ERR ";
         }
 
         return "?";
@@ -174,7 +174,7 @@ NS_INTERNAL
     D_INLINE
     bool runner_shown_helper(
         DTestShow   _show,
-        test_status _status
+        DTestStatus _status
     )
     {
         switch (_show)
@@ -186,15 +186,15 @@ NS_INTERNAL
 
             case DTestShow::failures_only:
             {
-                return ( (_status == test_status::failed) ||
-                         (_status == test_status::error) );
+                return ( (_status == DTestStatus::failed) ||
+                         (_status == DTestStatus::error) );
             }
 
             case DTestShow::failures_and_skipped:
             {
-                return ( (_status == test_status::failed) ||
-                         (_status == test_status::error)  ||
-                         (_status == test_status::skipped) );
+                return ( (_status == DTestStatus::failed) ||
+                         (_status == DTestStatus::error)  ||
+                         (_status == DTestStatus::skipped) );
             }
 
             case DTestShow::summary_only:
@@ -281,11 +281,11 @@ NS_END  // internal
 //==============================================================================
 
 // DTestRunner
-//   class: the top-level run facade.  Owns a test_handler and a
-// test_option_set, installs an option-driven reporter on the handler's event
+//   class: the top-level run facade.  Owns a DTestHandler and a
+// DTestOptionSet, installs an option-driven reporter on the handler's event
 // dispatcher, and runs a tree to a DSessionResult with one call.  Default
 // construction yields the framework defaults writing to std::cout; supply a
-// test_option_set to
+// DTestOptionSet to
 // change behavior.
 class DTestRunner
 {
@@ -312,10 +312,10 @@ public:
     // DTestRunner
     //   constructor: explicit options.
     explicit DTestRunner(
-        test_option_set _options
+        DTestOptionSet _options
     )
         : m_handler(),
-          m_options(static_cast<test_option_set&&>(_options)),
+          m_options(static_cast<DTestOptionSet&&>(_options)),
           m_console(&std::cout),
           m_file(),
           m_file_open(false),
@@ -338,16 +338,16 @@ public:
 
     // options
     //   returns the runtime option set (mutable / const).
-    test_option_set&       options()       D_NOEXCEPT { return m_options; }
-    const test_option_set& options() const D_NOEXCEPT { return m_options; }
+    DTestOptionSet&        options()       D_NOEXCEPT { return m_options; }
+    const DTestOptionSet& options() const D_NOEXCEPT { return m_options; }
 
     // set_options
     //   replaces the option set.
     void set_options(
-        test_option_set _options
+        DTestOptionSet _options
     )
     {
-        m_options = static_cast<test_option_set&&>(_options);
+        m_options = static_cast<DTestOptionSet&&>(_options);
 
         return;
     }
@@ -414,7 +414,7 @@ public:
     // verdict
     //   the three-way session classification (empty / passed / pending /
     // failed).
-    session_verdict verdict() const D_NOEXCEPT
+    DSessionVerdict verdict() const D_NOEXCEPT
     {
         return m_handler.result().verdict();
     }
@@ -441,10 +441,10 @@ public:
     // ---- advanced access ----
 
     // handler
-    //   the underlying test_handler, for binding additional listeners (custom
+    //   the underlying DTestHandler, for binding additional listeners (custom
     // events, status-specific hooks, instrumentation) alongside the reporter.
-    test_handler&       handler()       D_NOEXCEPT { return m_handler; }
-    const test_handler& handler() const D_NOEXCEPT { return m_handler; }
+    DTestHandler&       handler()       D_NOEXCEPT { return m_handler; }
+    const DTestHandler& handler() const D_NOEXCEPT { return m_handler; }
 
 private:
     // ---- reporter installation ----
@@ -471,7 +471,7 @@ private:
         // interior node: a header line
         m_reporter_ids.push_back(
             m_handler.template on<DOnModuleStart>(
-                [this](const basic_test* _node)
+                [this](const DBasicTest* _node)
                 {
                     this->report_module(_node);
                 }));
@@ -480,7 +480,7 @@ private:
         // event)
         m_reporter_ids.push_back(
             m_handler.template on<DOnTestEnd>(
-                [this](const basic_test* _node)
+                [this](const DBasicTest* _node)
                 {
                     this->report_test(_node);
                 }));
@@ -522,7 +522,7 @@ private:
     //   renders an interior-node header using format_module, routed to the
     // base sink(s).  Suppressed under summary-only / silent.
     void report_module(
-        const basic_test* _node
+        const DBasicTest* _node
     )
     {
         if ( (show(m_options) == DTestShow::summary_only) ||
@@ -545,10 +545,10 @@ private:
     // it, renders its line with the resolved format and routes it to the
     // resolved sink(s).
     void report_test(
-        const basic_test* _node
+        const DBasicTest* _node
     )
     {
-        match_context ctx = context_of(_node);
+        DMatchContext ctx = context_of(_node);
         DTestResolved r   = resolve(m_options, ctx);
 
         ++m_index;
@@ -601,14 +601,14 @@ private:
     // ---- rendering / routing helpers ----
 
     // context_of
-    //   builds the match_context a route predicate resolves against from a
+    //   builds the DMatchContext a route predicate resolves against from a
     // node: name / type id / status, plus tags parsed from a "tags" metadata
     // entry when present.
-    match_context context_of(
-        const basic_test* _node
+    DMatchContext context_of(
+        const DBasicTest* _node
     ) const
     {
-        match_context c;
+        DMatchContext c;
         c.name    = _node->metadata().get("name");
         c.type_id = _node->type_id();
         c.status  = internal::runner_status_of_helper(_node->status());
@@ -626,8 +626,8 @@ private:
     // resolve empty: the walk reports nodes already run, so it has no test's
     // time to give (run_module and run_suite time the tests they run).
     std::string render_test(
-        const basic_test*    _node,
-        const match_context& _ctx,
+        const DBasicTest*    _node,
+        const DMatchContext& _ctx,
         const DTestResolved& _r
     )
     {
@@ -659,7 +659,7 @@ private:
     //   a status's token, in its colour (the C face's D_TEST_SUITE_SGR_*)
     // when _wanted and the run's console shows colour.
     std::string paint_status(
-        test_status _status,
+        DTestStatus _status,
         bool        _wanted
     ) const
     {
@@ -671,10 +671,10 @@ private:
             return std::string(word);
         }
 
-        return std::string((_status == test_status::passed)
+        return std::string((_status == DTestStatus::passed)
                                ? D_TEST_SUITE_SGR_PASS
-                           : ( (_status == test_status::skipped) ||
-                               (_status == test_status::pending) )
+                           : ( (_status == DTestStatus::skipped) ||
+                               (_status == DTestStatus::pending) )
                                ? D_TEST_SUITE_SGR_SKIP
                                : D_TEST_SUITE_SGR_FAIL) +
                word + D_TEST_SUITE_SGR_RESET;
@@ -852,8 +852,8 @@ private:
     }
 
 
-    test_handler            m_handler;
-    test_option_set         m_options;
+    DTestHandler            m_handler;
+    DTestOptionSet          m_options;
     std::ostream*           m_console;
     std::ofstream           m_file;
     bool                    m_file_open;
@@ -889,10 +889,10 @@ D_NODISCARD int run_tests(
 template<typename Iterable>
 D_NODISCARD int run_tests(
     Iterable&       _nodes,
-    test_option_set _options
+    DTestOptionSet _options
 )
 {
-    DTestRunner runner(static_cast<test_option_set&&>(_options));
+    DTestRunner runner(static_cast<DTestOptionSet&&>(_options));
     runner.run(_nodes);
 
     return runner.exit_code();

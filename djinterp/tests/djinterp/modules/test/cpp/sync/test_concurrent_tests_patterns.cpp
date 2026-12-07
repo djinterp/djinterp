@@ -29,7 +29,7 @@ bool tests_cpatterns_run_simultaneous()
 {
     std::atomic<int> hits(0);
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous(
             4,
             [&hits](std::size_t /*id*/)
@@ -48,7 +48,7 @@ bool tests_cpatterns_run_simultaneous_reports()
 {
     std::atomic<int> hits(0);
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous(
             3,
             [&hits](std::size_t /*id*/)
@@ -72,7 +72,7 @@ bool tests_cpatterns_run_simultaneous_reports()
 
 bool tests_cpatterns_run_simultaneous_failure()
 {
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous(
             2,
             [](std::size_t /*id*/)
@@ -91,7 +91,7 @@ bool tests_cpatterns_with_timeout_success()
 {
     std::atomic<int> hits(0);
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous_with_timeout(
             3,
             std::chrono::seconds(5),          // generous window
@@ -110,7 +110,7 @@ bool tests_cpatterns_with_timeout_expires()
 {
     const unsigned sleep_ms = hc_long_ms();
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_simultaneous_with_timeout(
             2,
             hc_short(),  // window far shorter than the work
@@ -131,7 +131,7 @@ bool tests_cpatterns_reader_writer_counts()
     std::atomic<int> reads(0);
     std::atomic<int> writes(0);
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_reader_writer(
             3,   // readers
             2,   // writers
@@ -159,7 +159,7 @@ bool tests_cpatterns_reader_writer_id_split()
     std::set<std::size_t> reader_ids;
     std::set<std::size_t> writer_ids;
 
-    const dt::concurrent_run_report rep =
+    const dt::DConcurrentRunReport rep =
         dt::run_reader_writer(
             2,   // readers -> ids 0,1
             3,   // writers -> ids 2,3,4

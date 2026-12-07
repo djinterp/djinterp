@@ -82,7 +82,7 @@
 #include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // module_spec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // DModuleSpec + run_module
 #endif
 
 
@@ -96,7 +96,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test). Declared UNCONDITIONALLY,
-// because the spec provider (spec mode) needs dt::module_spec too.
+// because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -316,14 +316,14 @@ bool tests_real_tag_over_structure();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec concurrency_strategy_traits_spec()
+dt::DModuleSpec concurrency_strategy_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "concurrency_strategy_traits",
         "compile-time concurrency classification: strategy, monograph "
         "signature, and the concurrent / synchronized / sequential aggregate",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tags",
                 "the strategy enum values and the concurrency_strategy_tag "
                 "alias detector",
@@ -338,7 +338,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_tags_has_strategy_tag },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "structural",
                 "the section-III structural member detectors, each on a type "
                 "that has the member and one that does not",
@@ -366,7 +366,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_structural_hazard_member },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicates",
                 "the five per-strategy predicates: each detection path (tag "
                 "and structural) and the tag-wins precedence",
@@ -397,7 +397,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_predicates_tag_precedence },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "the vacuous / concurrent / synchronized / sequential axis, "
                 "tested as the header's logical invariants",
@@ -421,7 +421,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_aggregate_sequential },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "deduction",
                 "concurrency_strategy_of over the tagged, structural, hybrid, "
                 "precedence, and cv/ref inputs",
@@ -447,7 +447,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_deduction_cvref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signature",
                 "the strategy -> signature table, its projections, and the "
                 "progress-grade shorthands",
@@ -474,7 +474,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_signature_shorthands },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "the container_concurrency_class aggregate forwards every "
                 "member from its component traits",
@@ -498,7 +498,7 @@ dt::module_spec concurrency_strategy_traits_spec()
                       &tests_classification_level_forwarding },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "real_primitives",
                 "the updated /core/sync/ primitives classify through their "
                 "tags and are never misread by incidental structure",

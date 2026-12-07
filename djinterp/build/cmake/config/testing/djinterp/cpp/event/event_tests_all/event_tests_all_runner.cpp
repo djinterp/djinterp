@@ -2,12 +2,12 @@
 * djinterp [test]                                    event_tests_all_runner.cpp
 *
 *   Aggregate runner for the entire event subsystem.  Each suite header now
-* carries its own module_spec provider (spec mode); this file includes all
+* carries its own DModuleSpec provider (spec mode); this file includes all
 * five with DTEST_SPEC_MODE defined - which drops every suite's fixtures, so
 * the otherwise-colliding fixture names (DEvPlain, summing) never meet -
 * collects the five specs, and hands them to run_suite.  run_suite lowers all
 * five into one six-kind test_suite tree and drives a single console report;
-* the document side is configured by the test_option_set below.
+* the document side is configured by the DTestOptionSet below.
 *
 *   OUTPUT VIA TEST_OPTIONS - PER-MODULE PDFs, BUNDLED INTO A .zip:
 *   Every knob rides one option set (test_options.hpp):
@@ -79,7 +79,7 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    std::vector<dt::module_spec> specs;
+    std::vector<dt::DModuleSpec> specs;
     specs.push_back(tt::event_common_spec());
     specs.push_back(tt::event_handler_spec());
     specs.push_back(tt::event_table_spec());
@@ -88,12 +88,12 @@ int main()
 
     // configure the report through the option set: one PDF per suite, all five
     // bundled into a single .zip (stored fallback needs no external library).
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::split>(dt::DTestOutputSplit::per_module);
-    opts.set<dt::test_option::pack>(dt::DTestOutputPack::archive);
-    opts.set<dt::test_option::archive_format>(dt::test_archive_format::zip);
-    opts.set<dt::test_option::output_file>(std::string("event_tests.zip"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::per_module);
+    opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::archive);
+    opts.set<dt::DTestOption::archive_format>(dt::DTestArchiveFormat::zip);
+    opts.set<dt::DTestOption::output_file>(std::string("event_tests.zip"));
 
     return dt::run_suite(
         "djinterp event subsystem",

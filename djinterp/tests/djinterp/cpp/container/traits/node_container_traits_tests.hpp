@@ -67,7 +67,7 @@ VII.  Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/node_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -887,15 +887,15 @@ bool tests_node_container_class_edge_types();
 // node_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 node_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "node_container_traits",
         "compile-time SFINAE-based structural detection for node-based "
         "containers",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "ownership_detect",
                 "Ownership policy detection",
                 {
@@ -922,7 +922,7 @@ node_container_traits_spec()
                       &tests_ownership_detect_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "entry_point",
                 "Entry point detection",
                 {
@@ -982,7 +982,7 @@ node_container_traits_spec()
                       &tests_entry_point_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "node_type",
                 "Node type extraction",
                 {
@@ -1004,7 +1004,7 @@ node_container_traits_spec()
                       &tests_node_type_cv_ref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "ownership_model",
                 "Ownership model classification",
                 {
@@ -1052,7 +1052,7 @@ node_container_traits_spec()
                       &tests_ownership_model_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "identity",
                 "Node container identity",
                 {
@@ -1095,7 +1095,7 @@ node_container_traits_spec()
                       &tests_identity_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Combined classification",
                 {

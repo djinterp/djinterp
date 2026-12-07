@@ -67,7 +67,7 @@ IV.   spec provider         (container_metadata_spec)
 #include "../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"    // the protocol
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -80,7 +80,7 @@ NS_TESTING
 
 // dt
 //   alias: the framework namespace.  Unconditional - the spec provider needs
-// dt::module_spec in spec mode, and the fixtures need nothing from it.
+// dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
 
@@ -180,15 +180,15 @@ bool tests_container_metadata_protocol();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::module_spec container_metadata_spec()
+dt::DModuleSpec container_metadata_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_metadata",
         "An ordered key-value store for a container's metadata over an open "
         "backing store, its detection trait and order-insensitive equality, "
         "and the mixin that carries it through the metadata protocol.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "store",
                 "DContainerMetadata as a collection of named entries.",
                 {
@@ -220,7 +220,7 @@ dt::module_spec container_metadata_spec()
                       &tests_container_metadata_custom_store },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "is_container_metadata, and equality as a comparison of "
                 "named entries.",
@@ -237,7 +237,7 @@ dt::module_spec container_metadata_spec()
                       &tests_container_metadata_equality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "carrier",
                 "DMetadataCarrier and the metadata_traits protocol.",
                 {

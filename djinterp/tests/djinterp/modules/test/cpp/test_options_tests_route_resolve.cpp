@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                      test_options_tests_route_resolve.cpp
 *
-*   Sections A.IV / A.V / B.V - test_route + make_route, apply_tribool_helper,
+*   Sections A.IV / A.V / B.V - DTestRoute + make_route, apply_tribool_helper,
 * and resolve.  A default route matches everything and overrides nothing;
 * make_route sets only the guard.  apply_tribool_helper keeps the inherited
 * value on `inherit` and forces it otherwise.  resolve first seeds a
@@ -30,7 +30,7 @@ NS_TESTING
 bool tests_route_default()
 {
     bool ok = true;
-    dt::test_route r;
+    dt::DTestRoute r;
 
     ok = D_TO_CHECK(r.match.evaluate(make_ctx("anything"))) && ok;
     ok = D_TO_CHECK(!r.has_sinks && !r.has_show && !r.has_format
@@ -48,7 +48,7 @@ bool tests_route_default()
 bool tests_route_make()
 {
     bool ok = true;
-    dt::test_route r = dt::make_route(dt::match_name("login"));
+    dt::DTestRoute r = dt::make_route(dt::match_name("login"));
 
     ok = D_TO_CHECK( r.match.evaluate(make_ctx("login"))) && ok;
     ok = D_TO_CHECK(!r.match.evaluate(make_ctx("other"))) && ok;
@@ -81,7 +81,7 @@ bool tests_tribool_helper()
 bool tests_resolve_seed()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
     dt::DTestResolved   r = dt::resolve(o, make_ctx("n"));
 
     ok = D_TO_CHECK(r.number_tests == true)                          && ok;
@@ -108,13 +108,13 @@ bool tests_resolve_tribool_fold()
 {
     bool ok = true;
     // number=true, timing=false, color=true
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    dt::test_route rt;                                    // matches everything
+    dt::DTestRoute rt;                                    // matches everything
     rt.numbering = dt::DTestTribool::off;                 // -> false
     rt.timing    = dt::DTestTribool::on;                  // -> true
     rt.color     = dt::DTestTribool::off;                 // -> false
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -130,12 +130,12 @@ bool tests_resolve_tribool_fold()
 bool tests_resolve_show_override()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // base show=all
+    dt::DTestOptionSet o = dt::default_test_options();    // base show=all
 
-    dt::test_route rt;
+    dt::DTestRoute rt;
     rt.has_show = true;
     rt.show     = dt::DTestShow::silent;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -149,12 +149,12 @@ bool tests_resolve_show_override()
 bool tests_resolve_format_override()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    dt::test_route rt;
+    dt::DTestRoute rt;
     rt.has_format = true;
     rt.format     = "CUSTOM {name}";
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -168,12 +168,12 @@ bool tests_resolve_format_override()
 bool tests_resolve_document_override()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // base document=txt
+    dt::DTestOptionSet o = dt::default_test_options();    // base document=txt
 
-    dt::test_route rt;
+    dt::DTestRoute rt;
     rt.has_document = true;
     rt.document     = dt::test_doc_type::html;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -187,13 +187,13 @@ bool tests_resolve_document_override()
 bool tests_resolve_sinks_add()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // base sinks=console
+    dt::DTestOptionSet o = dt::default_test_options();    // base sinks=console
 
-    dt::test_route rt;
+    dt::DTestRoute rt;
     rt.has_sinks = true;
     rt.sink_mode = dt::DTestSinkMode::add;
     rt.sinks     = dt::DTestSink::file;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -210,13 +210,13 @@ bool tests_resolve_sinks_add()
 bool tests_resolve_sinks_replace()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // base sinks=console
+    dt::DTestOptionSet o = dt::default_test_options();    // base sinks=console
 
-    dt::test_route rt;
+    dt::DTestRoute rt;
     rt.has_sinks = true;
     rt.sink_mode = dt::DTestSinkMode::replace;
     rt.sinks     = dt::DTestSink::file;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("n"));
@@ -233,12 +233,12 @@ bool tests_resolve_sinks_replace()
 bool tests_resolve_nonmatch_skipped()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();   // base show=all
+    dt::DTestOptionSet o = dt::default_test_options();    // base show=all
 
-    dt::test_route rt = dt::make_route(dt::match_name("nomatch"));
+    dt::DTestRoute rt = dt::make_route(dt::match_name("nomatch"));
     rt.has_show = true;
     rt.show     = dt::DTestShow::silent;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r = dt::resolve(o, make_ctx("other"));  // name != nomatch
@@ -252,12 +252,12 @@ bool tests_resolve_nonmatch_skipped()
 bool tests_resolve_order_later_wins()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    dt::test_route r1; r1.has_show = true; r1.show = dt::DTestShow::silent;
-    dt::test_route r2; r2.has_show = true;
+    dt::DTestRoute r1; r1.has_show = true; r1.show = dt::DTestShow::silent;
+    dt::DTestRoute r2; r2.has_show = true;
     r2.show = dt::DTestShow::summary_only;
-    std::vector<dt::test_route> routes; routes.push_back(r1);
+    std::vector<dt::DTestRoute> routes; routes.push_back(r1);
     routes.push_back(r2);
     set_routes(o, routes);
 
@@ -272,12 +272,12 @@ bool tests_resolve_order_later_wins()
 bool tests_resolve_predicate_selectivity()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    dt::test_route rt = dt::make_route(dt::match_name("login"));
+    dt::DTestRoute rt = dt::make_route(dt::match_name("login"));
     rt.has_show = true;
     rt.show     = dt::DTestShow::silent;
-    std::vector<dt::test_route> routes; routes.push_back(rt);
+    std::vector<dt::DTestRoute> routes; routes.push_back(rt);
     set_routes(o, routes);
 
     dt::DTestResolved r_login = dt::resolve(o, make_ctx("login"));

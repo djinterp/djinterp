@@ -3,7 +3,7 @@
 *
 *   Entry point for the bifunctor.hpp unit suite.  Assembles the four section
 * blocks - each contributed by its own translation unit through the block-
-* providers declared in bifunctor_tests.hpp - into a single module_spec and
+* providers declared in bifunctor_tests.hpp - into a single DModuleSpec and
 * hands it to the framework runner.
 *
 *   Sections:
@@ -36,7 +36,7 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "bifunctor.hpp";
     mod.descriptor =
         "Bifunctor protocol + generic operations (bimap / map_first / map_second)";
@@ -48,11 +48,11 @@ int main()
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("bifunctor_tests_report.pdf"));
-    opts.set<dt::test_option::split>(dt::DTestOutputSplit::whole_run);
-    opts.set<dt::test_option::pack>(dt::DTestOutputPack::none);
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("bifunctor_tests_report.pdf"));
+    opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
+    opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 
     return dt::run_module(
         mod,

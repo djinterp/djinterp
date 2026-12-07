@@ -34,14 +34,14 @@ static_assert(noexcept(make_interior(DTestTypeId(0))),
 static_assert(!noexcept(make_interior(DTestTypeId(0), "x")),
               "named make_interior must not be noexcept");
 
-// all three yield a basic_test
+// all three yield a DBasicTest
 static_assert(std::is_same<decltype(make_test(DTestTypeId(0), true)),
-                           basic_test>::value, "");
+                           DBasicTest>::value, "");
 static_assert(std::is_same<decltype(make_interior(DTestTypeId(0))),
-                           basic_test>::value, "");
+                           DBasicTest>::value, "");
 static_assert(std::is_same<
                   decltype(make_interior(DTestTypeId(0), "x")),
-                  basic_test>::value, "");
+                  DBasicTest>::value, "");
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -61,14 +61,14 @@ bool tests_make_test()
 {
     bool ok = true;
 
-    basic_test pass = make_test(5, true);
+    DBasicTest pass = make_test(5, true);
     ok = D_TO_CHECK(pass.type_id() == 5)                && ok;
     ok = D_TO_CHECK(pass.result() == true)              && ok;
     ok = D_TO_CHECK(pass.passed())                      && ok;
     ok = D_TO_CHECK(pass.callable_id() == k_no_callable) && ok;
     ok = D_TO_CHECK(pass.metadata().size() == 0u)       && ok;
 
-    basic_test fail = make_test(6, false);
+    DBasicTest fail = make_test(6, false);
     ok = D_TO_CHECK(fail.type_id() == 6) && ok;
     ok = D_TO_CHECK(fail.failed())       && ok;
 
@@ -92,9 +92,9 @@ bool tests_make_interior()
 {
     bool ok = true;
 
-    basic_test t = make_interior(7);
+    DBasicTest t = make_interior(7);
     ok = D_TO_CHECK(t.type_id() == 7)                         && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_pending) && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_pending) && ok;
     ok = D_TO_CHECK(t.result() == false)                      && ok;
     ok = D_TO_CHECK(t.passed() == false)                      && ok;
     ok = D_TO_CHECK(t.failed() == false)                      && ok;
@@ -120,25 +120,25 @@ bool tests_make_interior_named()
 
     // non-null name -> stored
     {
-        basic_test t = make_interior(8, "node");
+        DBasicTest t = make_interior(8, "node");
         ok = D_TO_CHECK(t.type_id() == 8)                         && ok;
-        ok = D_TO_CHECK(t.status() == basic_test::status_pending) && ok;
+        ok = D_TO_CHECK(t.status() == DBasicTest::status_pending) && ok;
         ok = D_TO_CHECK(t.metadata().size() == 1u)               && ok;
         ok = D_TO_CHECK(t.metadata().get("name") == "node")      && ok;
     }
 
     // null name -> nothing stored (skip branch)
     {
-        basic_test t = make_interior(9, nullptr);
+        DBasicTest t = make_interior(9, nullptr);
         ok = D_TO_CHECK(t.type_id() == 9)                         && ok;
-        ok = D_TO_CHECK(t.status() == basic_test::status_pending) && ok;
+        ok = D_TO_CHECK(t.status() == DBasicTest::status_pending) && ok;
         ok = D_TO_CHECK(t.metadata().size() == 0u)               && ok;
         ok = D_TO_CHECK(t.metadata().contains("name") == false)  && ok;
     }
 
     // empty-string name is non-null -> stored, reads back empty
     {
-        basic_test t = make_interior(10, "");
+        DBasicTest t = make_interior(10, "");
         ok = D_TO_CHECK(t.metadata().contains("name"))    && ok;
         ok = D_TO_CHECK(t.metadata().get("name") == "")   && ok;
     }

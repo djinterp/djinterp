@@ -186,11 +186,11 @@ bool tests_encode_is_leaf_encodable_v();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec encode_spec()
+::djinterp::test::DModuleSpec encode_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "encode",
         "Unit tests for encode.hpp - the fixed big-endian leaf encoder "
         "enc_tau: its "
@@ -205,7 +205,7 @@ inline
         {
             // - I. medium (public vocabulary)
             //   --------------------------------------
-            dt::block_spec{ "medium",
+            dt::DBlockSpec{ "medium",
                             "The serialization medium: the byte / byte_string "
                             "/ encode_length_type "
                             "vocabulary the encoder reads and writes through.",
@@ -220,7 +220,7 @@ inline
 
             // - II. trait detection
             //   ------------------------------------------------
-            dt::block_spec{ "detection",
+            dt::DBlockSpec{ "detection",
                             "The two structural traits enc_tau dispatches on: "
                             "a push_back-able byte "
                             "sink, and a type carrying its own member "
@@ -240,7 +240,7 @@ inline
 
             // - III. the leaf families
             //   ---------------------------------------------
-            dt::block_spec{ "leaves",
+            dt::DBlockSpec{ "leaves",
                             "The five mutually-exclusive encode_into leaf "
                             "families and the byte "
                             "patterns each writes: member, bool, integral "
@@ -287,7 +287,7 @@ inline
 
             // - IV. the convenience wrapper
             //   ----------------------------------------
-            dt::block_spec{ "convenience",
+            dt::DBlockSpec{ "convenience",
                             "encode(value): the wrapper that runs enc_tau into "
                             "a fresh "
                             "byte_string and returns it.",
@@ -301,7 +301,7 @@ inline
 
             // - V. leaf-encodability trait
             //   -----------------------------------------
-            dt::block_spec{ "encodability",
+            dt::DBlockSpec{ "encodability",
                             "is_leaf_encodable: the trait (and its _v "
                             "companion) recognising the "
                             "types enc_tau can encode.",

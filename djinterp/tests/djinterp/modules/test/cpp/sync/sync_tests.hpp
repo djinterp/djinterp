@@ -21,7 +21,7 @@
 *   The modules are listed in dependency order - the foundational thread and
 * coordination modules first, then the harnesses layered on them, then the
 * umbrella.  A suite report therefore reads bottom-up, which is the order in
-* which a failure is most usefully diagnosed: if test_thread is broken,
+* which a failure is most usefully diagnosed: if DTestThread is broken,
 * everything downstream of it is expected to be noisy too.
 *
 *   The conditional factory blocks inside the module suites (gated on
@@ -47,7 +47,7 @@
 #include <vector>  // std::vector
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>                    // framework root
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 // the eight module suites, each contributing its provider face
 #include "test_thread_tests.hpp"      // thread_spec
 #include "test_sync_tests.hpp"        // sync_spec
@@ -72,9 +72,9 @@ NS_TESTING
 // sync_all_specs
 //   returns every module spec in the subframework, in dependency order.
 inline
-std::vector<dt::module_spec> sync_all_specs()
+std::vector<dt::DModuleSpec> sync_all_specs()
 {
-    std::vector<dt::module_spec> specs;
+    std::vector<dt::DModuleSpec> specs;
     specs.reserve(8);
 
     // foundation: threads and the coordination primitives

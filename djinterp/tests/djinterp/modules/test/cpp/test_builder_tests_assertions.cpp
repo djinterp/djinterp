@@ -53,7 +53,7 @@ bool tests_assert_predicate_deferred_timing()
 
     // predicate: deferred, sees x == 1 at run() time
     int x = 0;
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test("t").assert_([&x]{ return x == 1; });
     x = 1;
     dt::DTestSummary s = b.run();
@@ -61,7 +61,7 @@ bool tests_assert_predicate_deferred_timing()
 
     // value: captured now as (0 == 1) == false, unaffected by the later y = 1
     int y = 0;
-    dt::test_builder<> b2;
+    dt::DTestBuilder<> b2;
     b2.test("t").assert_(y == 1);
     y = 1;
     dt::DTestSummary s2 = b2.run();
@@ -152,7 +152,7 @@ bool tests_assert_no_open_test_is_noop()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.assert_(false);
     b.test_fn([]{ return false; });
     b.assert_all(false);
@@ -173,7 +173,7 @@ bool tests_assert_pending_without_clause()
 {
     bool ok = true;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.test_module("m").test("unimpl");
     dt::DTestSummary s = b.run();
 

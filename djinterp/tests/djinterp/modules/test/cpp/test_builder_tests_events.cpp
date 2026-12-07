@@ -34,9 +34,9 @@ bool tests_events_on_passed_failed_counts()
 
     int passed_calls = 0;
     int failed_calls = 0;
-    const dt::basic_test* lastp = nullptr;
+    const dt::DBasicTest* lastp = nullptr;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on_passed(DNodeCounter{&passed_calls, &lastp});
     b.on_failed(DNodeCounter{&failed_calls, nullptr});
     b.test_module("m")
@@ -64,7 +64,7 @@ bool tests_events_on_skipped_and_error()
     int         err_calls  = 0;
     std::string err_msg;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on_skipped(DNodeCounter{&skip_calls, nullptr});
     b.on_error(DErrorRecorder{&err_calls, &err_msg});
     b.test_module("m")
@@ -90,10 +90,10 @@ bool tests_events_status_change_fired()
 
     int change_calls = 0;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<dt::DOnStatusChange>(
-        [&change_calls](const dt::basic_test*, dt::test_status,
-                        dt::test_status){
+        [&change_calls](const dt::DBasicTest*, dt::DTestStatus,
+                        dt::DTestStatus){
             ++change_calls;
         });
     b.test_module("m")
@@ -115,9 +115,9 @@ bool tests_events_module_start_per_interior()
 
     int module_starts = 0;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<dt::DOnModuleStart>(
-        [&module_starts](const dt::basic_test*){ ++module_starts; });
+        [&module_starts](const dt::DBasicTest*){ ++module_starts; });
     b.test_module("m1")
         .test_block("b1").test("t1").assert_(true)
         .test_block("b2").test("t2").assert_(true);
@@ -141,7 +141,7 @@ bool tests_events_session_end_counts()
     std::size_t sp = 999;
     std::size_t sf = 999;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<dt::DOnSessionStart>([&start_calls]{ ++start_calls; });
     b.on<dt::DOnSessionEnd>(DSessionEndRecorder{&sp, &sf});
     b.test_module("m").test("p").assert_(true).test("f").assert_(false);
@@ -163,7 +163,7 @@ bool tests_events_verdict_consume_halts()
     int first  = 0;
     int second = 0;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<dt::DOnTestPassed>(DConsumingCounter{&first});  // returns consume
     b.on<dt::DOnTestPassed>(DNodeCounter{&second, nullptr});  // must be halted
     b.test_module("m").test("p").assert_(true);
@@ -186,7 +186,7 @@ bool tests_events_listener_exception_captured()
     int         threw = 0;
     std::string ev;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<dt::DOnTestPassed>(DThrowingHandler{});
     b.on<dt::DOnListenerThrew>(DThrewRecorder{&threw, &ev});
     b.test_module("m").test("p").assert_(true);
@@ -208,12 +208,12 @@ bool tests_events_fire_custom_and_on()
     bool ok = true;
 
     int probe_calls = 0;
-    const dt::basic_test* seen = nullptr;
+    const dt::DBasicTest* seen = nullptr;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on<DOnCustomProbe>(DNodeCounter{&probe_calls, &seen});
 
-    dt::basic_test node(dt::k_kind_test);
+    dt::DBasicTest node(dt::k_kind_test);
     b.fire<DOnCustomProbe>(&node);
     ok = D_TB_CHECK(probe_calls == 1) && ok;
     ok = D_TB_CHECK(seen == &node)    && ok;
@@ -242,7 +242,7 @@ bool tests_events_survive_clear()
 
     int passed_calls = 0;
 
-    dt::test_builder<> b;
+    dt::DTestBuilder<> b;
     b.on_passed(DNodeCounter{&passed_calls, nullptr});
     b.test_module("m").test("p").assert_(true);
     b.run();

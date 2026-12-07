@@ -38,7 +38,7 @@ bool tests_report_runner_txt_writes_no_file()
 
     rr_remove(path);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -77,7 +77,7 @@ bool tests_report_runner_pdf_whole_run_writes_one()
 
     rr_remove(path);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(path);
@@ -124,7 +124,7 @@ bool tests_report_runner_pdf_output_path_used()
     rr_remove(path);
     rr_remove(fallback);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.set_title("A Titled Run");
@@ -160,7 +160,7 @@ bool tests_report_runner_pdf_empty_path_falls_back()
 
     rr_remove(expected);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.set_document(dt::test_doc_type::pdf);
@@ -203,7 +203,7 @@ bool tests_report_runner_pdf_per_module_writes_each()
     rr_remove(a);
     rr_remove(b);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.set_document(dt::test_doc_type::pdf);
@@ -258,7 +258,7 @@ bool tests_report_runner_pdf_per_module_ignores_output_path()
     rr_remove(slot);
     rr_remove(expected);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(slot);
@@ -297,7 +297,7 @@ bool tests_report_runner_pdf_file_name_pattern()
     rr_remove(a);
     rr_remove(b);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.set_document(dt::test_doc_type::pdf);
@@ -343,7 +343,7 @@ bool tests_report_runner_pdf_write_failure_reports()
     // a directory that does not exist, so fopen must fail
     const std::string path = "dtest_rr_no_such_dir/report.pdf";
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -370,7 +370,7 @@ bool tests_report_runner_pdf_write_failure_reports()
 
     D_RR_CHECK(cap2.valid());
 
-    dt::report_builder rb2;
+    dt::DReportBuilder rb2;
 
     rb2.set_file(cap2.file());
     rb2.set_console(false);
@@ -408,7 +408,7 @@ bool tests_report_runner_pdf_console_notes_path()
     rr_remove(a);
     rr_remove(b);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);

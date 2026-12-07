@@ -84,7 +84,7 @@
 #include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"                         // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -273,9 +273,9 @@ bool tests_derived_trait_shape_and_companions();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::module_spec lifetime_spec()
+dt::DModuleSpec lifetime_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "lifetime",
         "The compile-time / runtime lifetime vocabulary and the classifier built "
         "on it. A lifetime is a set of evaluation stages (compile-time precedes "
@@ -290,7 +290,7 @@ dt::module_spec lifetime_spec()
         "-- centrally - the classifier priority, including the case where an "
         "opt-in of runtime overrides a structurally-literal type.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "algebra",
                 "The lattice and its operations: the enum bit values, meet as "
                 "bitwise AND and join as bitwise OR across the full 4x4 table, "
@@ -339,7 +339,7 @@ dt::module_spec lifetime_spec()
                       &tests_algebra_lifetime_name_spellings },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "literal_probe",
                 "is_literal_type, the portable constexpr-capability structural "
                 "signal: scalars and trivial class types are literal, "
@@ -368,7 +368,7 @@ dt::module_spec lifetime_spec()
                       &tests_literal_probe_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "opt_in",
                 "has_lifetime_category and the category-member reader: detection "
                 "of the opt-in static member, its absence, cv-ref stripping, and "
@@ -392,7 +392,7 @@ dt::module_spec lifetime_spec()
                       &tests_opt_in_member_reads_declared_value },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "lifetime_of, the priority-ordered classifier: opt-in first, then "
                 "is_literal_type (-> both), then the runtime fallback - including "
@@ -430,7 +430,7 @@ dt::module_spec lifetime_spec()
                       &tests_classification_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "derived",
                 "The three boolean projections of lifetime_of: "
                 "is_constexpr_lifetime (includes compile-time), "

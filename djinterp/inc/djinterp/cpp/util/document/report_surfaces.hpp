@@ -7,7 +7,7 @@
 *
 *     - functional / combinator   body(...), section(...)          [report_dialect.hpp]
 *     - procedural / cursor        DReportDocument, open_section().content()
-*     - declarative / aggregate    DDocumentSpec{ ... } + to_layout   (the module_spec idiom)
+*     - declarative / aggregate    DDocumentSpec{ ... } + to_layout   (the DModuleSpec idiom)
 *     - textual / parsed           parse_document(dsl, report_grammar())
 *
 * The interpreter is indifferent to which built the term; the check that all
@@ -180,7 +180,7 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //   The data-literal surface - typed aggregates, written with nested braces,
 // each converting to the generic DSpecNode so a braced child list may hold
-// different construct specs at once.  This is the module_spec idiom applied to
+// different construct specs at once.  This is the DModuleSpec idiom applied to
 // documents.  `to_layout` (layout_spec.hpp) lowers the result.
 
 // DContentSpec

@@ -211,63 +211,63 @@ bool tests_cofree_concepts()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_protocol_block()
+dt::DBlockSpec cofree_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "III. registration & protocol";
     block.descriptor =
         "is_functor / is_comonad, value types, markers, concepts, layering";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_functor: cofree",
         "cofree registered as a functor",
         &tests_is_functor_cofree });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: cofree",
         "cofree registered as a comonad",
         &tests_is_comonad_cofree });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor_value_type",
         "head type A recovered",
         &tests_functor_value_type_cofree });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "comonad_value_type",
         "head type A recovered",
         &tests_comonad_value_type_cofree });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value types: cv/ref decay",
         "both traits decay their argument",
         &tests_value_types_decay });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "functor instance markers",
         "is_specialized / value_type / rebind",
         &tests_functor_traits_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "comonad instance markers",
         "is_specialized / value_type",
         &tests_comonad_traits_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "protocol layering",
         "opt: functor not comonad; cofree: both; int: neither",
         &tests_protocol_layering });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_functor_v / is_comonad_v",
         "shorthands agree with the traits (C++14+)",
         &tests_is_functor_comonad_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Functor + Comonad concepts",
         "cofree satisfies both, int neither (C++20)",
         &tests_cofree_concepts });

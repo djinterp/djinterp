@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                            test_deadlock_tests_report.cpp
 *
-*   Section TU: DDeadlockEventKind, deadlock_event, and deadlock_report -
+*   Section TU: DDeadlockEventKind, DDeadlockEvent, and DDeadlockReport -
 * the plain aggregates the detection machinery fills in.  Single-threaded
 * throughout.
 *
@@ -35,7 +35,7 @@ bool tests_dreport_event_kind_values()
 
 bool tests_dreport_event_defaults()
 {
-    dt::deadlock_event ev;
+    dt::DDeadlockEvent ev;
 
     D_HD_CHECK(ev.kind == dt::DDeadlockEventKind::user_reported);
     D_HD_CHECK(ev.description.empty());
@@ -50,7 +50,7 @@ bool tests_dreport_event_defaults()
 
 bool tests_dreport_event_fields()
 {
-    dt::deadlock_event ev;
+    dt::DDeadlockEvent ev;
 
     ev.kind        = dt::DDeadlockEventKind::cycle;
     ev.description = "AB-BA";
@@ -69,7 +69,7 @@ bool tests_dreport_event_fields()
 
 bool tests_dreport_defaults()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
 
     D_HD_CHECK(!rep.fired);
     D_HD_CHECK(rep.timeout_count == 0u);
@@ -84,7 +84,7 @@ bool tests_dreport_defaults()
 
 bool tests_dreport_ok_predicate()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
     D_HD_CHECK(rep.ok());
 
     rep.fired = true;
@@ -96,15 +96,15 @@ bool tests_dreport_ok_predicate()
 bool tests_dreport_ok_requires_all_clear()
 {
     // each of the three conditions independently fails ok()
-    dt::deadlock_report a;
+    dt::DDeadlockReport a;
     a.fired = true;
     D_HD_CHECK(!a.ok());
 
-    dt::deadlock_report b;
+    dt::DDeadlockReport b;
     b.timeout_count = 1;
     D_HD_CHECK(!b.ok());
 
-    dt::deadlock_report c;
+    dt::DDeadlockReport c;
     c.cycle_count = 1;
     D_HD_CHECK(!c.ok());
 
@@ -113,14 +113,14 @@ bool tests_dreport_ok_requires_all_clear()
 
 bool tests_dreport_event_count()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
     D_HD_CHECK(rep.event_count() == 0u);
 
-    rep.events.push_back(dt::deadlock_event());
+    rep.events.push_back(dt::DDeadlockEvent());
     D_HD_CHECK(rep.event_count() == 1u);
 
-    rep.events.push_back(dt::deadlock_event());
-    rep.events.push_back(dt::deadlock_event());
+    rep.events.push_back(dt::DDeadlockEvent());
+    rep.events.push_back(dt::DDeadlockEvent());
     D_HD_CHECK(rep.event_count() == 3u);
     D_HD_CHECK(rep.event_count() == rep.events.size());
 
@@ -129,9 +129,9 @@ bool tests_dreport_event_count()
 
 bool tests_dreport_to_test_object_pass()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
 
-    dt::basic_test t = rep.to_test_object(hd_type_id());
+    dt::DBasicTest t = rep.to_test_object(hd_type_id());
 
     D_HD_CHECK(t.result());
     D_HD_CHECK(t.type_id() == hd_type_id());
@@ -142,11 +142,11 @@ bool tests_dreport_to_test_object_pass()
 
 bool tests_dreport_to_test_object_fail()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
     rep.fired         = true;
     rep.timeout_count = 1;
 
-    dt::basic_test t = rep.to_test_object(hd_type_id());
+    dt::DBasicTest t = rep.to_test_object(hd_type_id());
 
     D_HD_CHECK(!t.result());
 
@@ -155,15 +155,15 @@ bool tests_dreport_to_test_object_fail()
 
 bool tests_dreport_to_test_object_custom_name()
 {
-    dt::deadlock_report rep;
+    dt::DDeadlockReport rep;
 
-    dt::basic_test t = rep.to_test_object(hd_type_id(), "queue_lock_order");
+    dt::DBasicTest t = rep.to_test_object(hd_type_id(), "queue_lock_order");
 
     D_HD_CHECK(t.metadata().get("name") == std::string("queue_lock_order"));
     D_HD_CHECK(t.type_id() == hd_type_id());
 
     // the kind argument defaults to zero when omitted
-    dt::basic_test d = rep.to_test_object();
+    dt::DBasicTest d = rep.to_test_object();
     D_HD_CHECK(d.type_id() == static_cast<dt::DTestTypeId>(0));
 
     return true;

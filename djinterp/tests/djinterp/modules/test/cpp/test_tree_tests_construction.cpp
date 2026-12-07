@@ -20,14 +20,14 @@ tests_tree_default_construct_is_empty
   Verifies the default constructor yields an empty tree: no nodes, an empty
   kind set, and a null (not-yet-created) conjunctive root.
   Tests the following:
-  - test_tree() default constructor
+  - DTestTree() default constructor
   - size() / empty() on a fresh tree
   - root() is nullptr before the first add_root
   - kinds() starts empty
 */
 bool tests_tree_default_construct_is_empty()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
     return ( (t.size()         == 0)       &&
              (t.empty()        == true)    &&
@@ -40,18 +40,18 @@ tests_tree_construct_from_kinds
   Verifies the kind-container constructor stores the supplied kinds and that
   they actually govern subsequent rank-checked insertion.
   Tests the following:
-  - explicit test_tree(kind_container_type) (move)
+  - explicit DTestTree(kind_container_type) (move)
   - kinds() reflects the moved-in records
   - forest is still empty after construction
   - the stored kinds drive append_child (interior parent admits in-rank child)
 */
 bool tests_tree_construct_from_kinds()
 {
-    std::vector<test_kind> ks;
+    std::vector<DTestKind> ks;
     ks.push_back(make_interior_kind(10, 5));
     ks.push_back(make_leaf_kind(20, 1));
 
-    test_tree<basic_test> t(std::move(ks));
+    DTestTree<DBasicTest> t(std::move(ks));
 
     const bool stored =
         ( (t.kinds().size() == 2) &&
@@ -59,9 +59,9 @@ bool tests_tree_construct_from_kinds()
 
     // the kinds must be in force: interior parent (id 10, rank 5) admits a
     // rank-1 child (id 20)
-    test_tree<basic_test>::node_type* p =
+    DTestTree<DBasicTest>::node_type* p =
         t.add_root(make_test(10, true));
-    test_tree<basic_test>::node_type* c =
+    DTestTree<DBasicTest>::node_type* c =
         t.append_child(p, make_test(20, true));
 
     const bool in_force =
@@ -77,7 +77,7 @@ tests_tree_construct_from_kinds_and_forest
   Verifies the (kinds, forest) constructor adopts a pre-built backing forest
   wholesale.
   Tests the following:
-  - test_tree(kind_container_type, underlying_container_type) (move both)
+  - DTestTree(kind_container_type, underlying_container_type) (move both)
   - kinds() and the forest are both taken over
   - size() / root() reflect the supplied forest (no extra conjunctive root is
     fabricated for an already-rooted forest)
@@ -85,14 +85,14 @@ tests_tree_construct_from_kinds_and_forest
 */
 bool tests_tree_construct_from_kinds_and_forest()
 {
-    nary_tree<basic_test> f;
-    f.emplace_root(make_status_test(0, test_status::passed));
-    f.append_child(f.root(), make_status_test(1, test_status::passed));
+    nary_tree<DBasicTest> f;
+    f.emplace_root(make_status_test(0, DTestStatus::passed));
+    f.append_child(f.root(), make_status_test(1, DTestStatus::passed));
 
-    std::vector<test_kind> ks;
+    std::vector<DTestKind> ks;
     ks.push_back(make_interior_kind(0, 9));
 
-    test_tree<basic_test> t(std::move(ks), std::move(f));
+    DTestTree<DBasicTest> t(std::move(ks), std::move(f));
 
     return ( (t.kinds().size() == 1)       &&
              (t.size()         == 2)       &&
@@ -110,21 +110,21 @@ tests_tree_type_aliases
 */
 bool tests_tree_type_aliases()
 {
-    using tree = test_tree<basic_test>;
+    using tree = DTestTree<DBasicTest>;
 
     static_assert(
-        std::is_same<tree::value_type, basic_test>::value,
+        std::is_same<tree::value_type, DBasicTest>::value,
         "value_type should be the element type");
 
     static_assert(
         std::is_same<tree::underlying_container_type,
-                     nary_tree<basic_test>>::value,
+                     nary_tree<DBasicTest>>::value,
         "underlying_container_type should default to nary_tree<_Element>");
 
     static_assert(
         std::is_same<tree::kind_container_type,
-                     std::vector<test_kind>>::value,
-        "kind_container_type should default to std::vector<test_kind>");
+                     std::vector<DTestKind>>::value,
+        "kind_container_type should default to std::vector<DTestKind>");
 
     static_assert(
         std::is_same<tree::size_type, std::size_t>::value,
@@ -132,7 +132,7 @@ bool tests_tree_type_aliases()
 
     static_assert(
         std::is_same<tree::node_type,
-                     nary_tree<basic_test>::node_type>::value,
+                     nary_tree<DBasicTest>::node_type>::value,
         "node_type should forward from the backing");
 
     return true;
@@ -147,12 +147,12 @@ tests_tree_kinds_accessor
 */
 bool tests_tree_kinds_accessor()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
     // mutate through the non-const accessor
     t.kinds().push_back(make_leaf_kind(7, 2));
 
-    const test_tree<basic_test>& ct = t;
+    const DTestTree<DBasicTest>& ct = t;
 
     return ( (t.kinds().size()  == 1) &&
              (ct.kinds().size() == 1) );
@@ -167,10 +167,10 @@ tests_tree_underlying_accessor
 */
 bool tests_tree_underlying_accessor()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
     t.add_root(make_test(1, true));
 
-    const test_tree<basic_test>& ct = t;
+    const DTestTree<DBasicTest>& ct = t;
 
     // one root child plus the implied conjunctive root
     return ( (t.underlying().size()  == 2) &&

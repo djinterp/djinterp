@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                 timer_tests_runner.cpp
 *
-*   The runner for timer.hpp's suite: registers each test with report_builder
+*   The runner for timer.hpp's suite: registers each test with DReportBuilder
 * in one module, and writes the console report and timer_tests.pdf.
 *
 *
@@ -23,7 +23,7 @@
 
 int main()
 {
-    ::djinterp::test::report_builder rb;
+    ::djinterp::test::DReportBuilder rb;
 
     rb.set_title("timer.hpp unit tests");
 

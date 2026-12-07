@@ -53,7 +53,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -83,9 +83,9 @@ bool tests_sort_facade_comparator_algebra_end_to_end();
 // sort_surface_block
 //   provider: the "surface" block of sort_spec.
 inline
-dt::block_spec sort_surface_block()
+dt::DBlockSpec sort_surface_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "surface",
         "what sort.hpp includes",
@@ -112,9 +112,9 @@ dt::block_spec sort_surface_block()
 // sort_integration_block
 //   provider: the "integration" block of sort_spec.
 inline
-dt::block_spec sort_integration_block()
+dt::DBlockSpec sort_integration_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "integration",
         "the three headers used together",
@@ -142,9 +142,9 @@ dt::block_spec sort_integration_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_tests_runner.cpp.
 inline
-dt::module_spec sort_spec()
+dt::DModuleSpec sort_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort.hpp",
         "the facade: what a bare include of sort.hpp exports, what it "

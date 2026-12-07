@@ -56,7 +56,7 @@
 #include <djinterp/modules/test/cpp/test_traits.hpp>  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec, run_module
 #endif
 
 
@@ -461,14 +461,14 @@ bool monad_tests_pipeline();
 // monad_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 monad_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "monad",
         "monad.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -478,7 +478,7 @@ monad_spec()
                       &monad_tests_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Protocol",
                 {
@@ -487,7 +487,7 @@ monad_spec()
                       &monad_tests_protocol },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "operations",
                 "Operations",
                 {
@@ -496,7 +496,7 @@ monad_spec()
                       &monad_tests_operations },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "composition",
                 "Composition",
                 {
@@ -505,7 +505,7 @@ monad_spec()
                       &monad_tests_composition },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pipeline",
                 "Pipeline",
                 {

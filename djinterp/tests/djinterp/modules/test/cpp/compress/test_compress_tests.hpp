@@ -85,7 +85,7 @@ IV.   VERIFICATION  (test_compress_tests_verification.cpp)
 #include "../../../../../../inc/djinterp/modules/test/cpp/compress/test_compress.hpp"  // byte_blob
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -94,7 +94,7 @@ NS_TESTING
 
 // dt
 //   type: names the entities under test (djinterp::test).  Unconditional,
-// because the spec provider needs dt::module_spec in spec mode.
+// because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -332,7 +332,7 @@ bool tc_facade_contract_holds(
     const char*          _name
 )
 {
-    const dt::roundtrip_report r = dt::roundtrip<_Codec>(_in);
+    const dt::DRoundtripReport r = dt::roundtrip<_Codec>(_in);
 
     if (r.available)
     {
@@ -466,16 +466,16 @@ bool tests_compress_verification_helpers_agree();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec compress_spec()
+dt::DModuleSpec compress_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_compress",
         "The shared verification surface for compressed output: deterministic "
         "payload corpora, magic-byte predicates for every framed codec, and "
         "the round-trip and decode checks - written so a suite can assert "
         "them on any build, whatever codecs were actually compiled.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "payloads",
                 "The deterministic input builders: their exact lengths, their "
                 "documented content, their degenerate cases, and the "
@@ -532,7 +532,7 @@ dt::module_spec compress_spec()
                       &tests_compress_standard_corpus_is_deterministic },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signatures",
                 "The magic-byte predicates: each accepts its own framing, "
                 "rejects a wrong byte at every position, and rejects any "
@@ -579,7 +579,7 @@ dt::module_spec compress_spec()
                       &tests_compress_expected_signature_unframed_codecs },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "roundtrip",
                 "The compress/decompress cycle and its report - covered on "
                 "both sides of the availability split, so the assertions hold "
@@ -628,7 +628,7 @@ dt::module_spec compress_spec()
                       &tests_compress_roundtrip_never_throws_on_garbage },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verification",
                 "The helpers a suite points at another module's emitted "
                 "bytes: decode-and-compare, well-formedness, and the "

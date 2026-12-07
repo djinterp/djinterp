@@ -317,14 +317,14 @@ bool tests_traits_v_forms();
 #ifdef DTEST_SPEC_MODE
 
 // move_family_spec
-//   function: assembles the module_spec for the move-family suite — one block
+//   function: assembles the DModuleSpec for the move-family suite — one block
 // per header/family-member.  Compiled only in the runner TU.
-inline ::djinterp::test::module_spec
+inline ::djinterp::test::DModuleSpec
 move_family_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "re_std move family";
     m.descriptor =
@@ -332,13 +332,13 @@ move_family_spec()
         "move_backward algorithms, uninitialized_move / _n, the move_iterator "
         "adaptor, the iter_move CPO, and the six move type traits.";
 
-    m.blocks = std::vector<dt::block_spec>
+    m.blocks = std::vector<dt::DBlockSpec>
     {
-        dt::block_spec
+        dt::DBlockSpec
         {
             "utility: move (cast)",
             "re_std::move — the cast to rvalue reference.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "return type",  "move(T&) yields remove_reference&&.", &tests_move_type      },
                 { "noexcept",     "the cast is noexcept.",               &tests_move_noexcept  },
@@ -346,11 +346,11 @@ move_family_spec()
                 { "constexpr",    "usable in a constant expression.",    &tests_move_constexpr }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "utility: move_if_noexcept",
             "move-or-copy cast keyed on nothrow-move / copyability.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "nothrow-move type",   "returns T&& when move is nothrow.",   &tests_move_if_noexcept_nothrow_type      },
                 { "throwing + copyable", "returns const T& to force a copy.",   &tests_move_if_noexcept_throwing_copyable },
@@ -358,11 +358,11 @@ move_family_spec()
                 { "semantics",           "moves vs copies as the rule dictates.", &tests_move_if_noexcept_semantics       }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "algorithm: move",
             "range move into a destination iterator.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "basic",            "moves the range; returns dest end.", &tests_algorithm_move_basic           },
                 { "semantics",        "moves, never copies.",               &tests_algorithm_move_semantics       },
@@ -370,11 +370,11 @@ move_family_spec()
                 { "overload coexist", "1-arg cast vs 3-arg algorithm.",     &tests_algorithm_move_overload_coexist }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "algorithm: move_backward",
             "reverse-order range move for right-shifting overlap.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "basic",     "moves the range; returns dest begin.", &tests_move_backward_basic     },
                 { "overlap",   "correct right-shift on overlap.",      &tests_move_backward_overlap   },
@@ -382,33 +382,33 @@ move_family_spec()
                 { "empty range","no-op on an empty input.",            &tests_move_backward_empty     }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "memory: uninitialized_move",
             "move-construct a range into raw storage.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "basic",             "move-constructs; returns dest end.", &tests_uninitialized_move_basic           },
                 { "semantics",         "moves, never copies.",               &tests_uninitialized_move_semantics       },
                 { "exception safety",  "a throw destroys built elements.",   &tests_uninitialized_move_exception_safety }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "memory: uninitialized_move_n",
             "sized move-construct; returns the iterator pair.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "basic",            "returns {src+n, dest+n}.",       &tests_uninitialized_move_n_basic           },
                 { "semantics",        "moves, never copies.",           &tests_uninitialized_move_n_semantics       },
                 { "exception safety", "a throw destroys built elements.", &tests_uninitialized_move_n_exception_safety }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "iterator: move_iterator",
             "adaptor turning dereference into an xvalue.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "reference (ref iter)",  "reference is T&& for T& bases.",     &tests_move_iterator_reference_ref     },
                 { "reference (proxy)",     "value references pass through.",     &tests_move_iterator_reference_proxy   },
@@ -423,11 +423,11 @@ move_family_spec()
                 { "category / concept",    "category preserved; concept input.", &tests_move_iterator_category          }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "iterator: iter_move",
             "the iter_move CPO and iter_rvalue_reference_t.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "default type",       "default cast yields the rvalue ref.",  &tests_iter_move_default_type            },
                 { "rvalue-ref alias",   "iter_rvalue_reference_t matches.",     &tests_iter_move_rvalue_reference_alias  },
@@ -436,11 +436,11 @@ move_family_spec()
                 { "moves",              "default path actually moves.",         &tests_iter_move_moves                   }
             }
         },
-        dt::block_spec
+        dt::DBlockSpec
         {
             "type traits: move family",
             "the six move traits, cross-checked against <type_traits>.",
-            std::vector<dt::test_spec>
+            std::vector<dt::DTestSpec>
             {
                 { "is_move_constructible",           "constructible from T&&.",        &tests_is_move_constructible            },
                 { "is_move_assignable",              "assignable from T&&.",           &tests_is_move_assignable               },

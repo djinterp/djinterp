@@ -47,7 +47,7 @@
 #include <djinterp/cpp/container/traits/ordered_container_traits.hpp>  // DOrderingKind
 #endif
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec, run_module
 #endif
 
 
@@ -122,16 +122,16 @@ bool tests_names_multiplicity_stays_in_math();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::module_spec math_vocabulary_spec()
+dt::DModuleSpec math_vocabulary_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "math_vocabulary",
         "The math vocabulary in djinterp: its enums' values and underlying "
         "types, its traits over every member, the relation properties' bit "
         "operations, and the old names in djinterp::math, each the same "
         "entity as its new name until 0.9.0-rc.1.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "values",
                 "Each enum's unknown member, its underlying type, the order "
                 "strength's ladder, the sentinels and the compile-time pairs.",
@@ -160,7 +160,7 @@ dt::module_spec math_vocabulary_spec()
                       &tests_values_compile_time_pairs },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The traits over every member of their enums, and the "
                 "relation properties' bit operations.",
@@ -184,7 +184,7 @@ dt::module_spec math_vocabulary_spec()
                       &tests_traits_relation_property_bits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "names",
                 "The old names in djinterp::math, and the two ordering "
                 "enums in one unit.",

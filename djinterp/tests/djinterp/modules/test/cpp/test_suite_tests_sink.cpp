@@ -143,17 +143,17 @@ tests_suite_sink_counts()
 {
     namespace dt = ::djinterp::test;
 
-    const dt::test_run two     = dt::run_test(D_TEST_CASE(sink_inner_two, ""));
-    const dt::test_run bare    = dt::run_test(D_TEST_CASE(sink_inner_bare, ""));
-    const dt::test_run falsely = dt::run_test(
+    const dt::DTestRun two     = dt::run_test(D_TEST_CASE(sink_inner_two, ""));
+    const dt::DTestRun bare    = dt::run_test(D_TEST_CASE(sink_inner_bare, ""));
+    const dt::DTestRun falsely = dt::run_test(
         D_TEST_CASE(sink_inner_false, ""));
-    const dt::test_run expects = dt::run_test(
+    const dt::DTestRun expects = dt::run_test(
         D_TEST_CASE(sink_inner_expects, ""));
-    const dt::test_run skips  = dt::run_test(D_TEST_CASE(sink_inner_skips, ""));
-    const dt::test_run nested = dt::run_test(
+    const dt::DTestRun skips  = dt::run_test(D_TEST_CASE(sink_inner_skips, ""));
+    const dt::DTestRun nested = dt::run_test(
         D_TEST_CASE(sink_inner_nested, ""));
 
-    D_TEST_REQUIRE(two.status == dt::test_status::passed);
+    D_TEST_REQUIRE(two.status == dt::DTestStatus::passed);
     D_TEST_REQUIRE(two.checks == 2);
     D_TEST_REQUIRE(two.checks_failed == 0);
     D_TEST_REQUIRE(two.said.empty());
@@ -161,13 +161,13 @@ tests_suite_sink_counts()
     D_TEST_REQUIRE(bare.passed());
     D_TEST_REQUIRE(bare.checks == 1);
 
-    D_TEST_REQUIRE(falsely.status == dt::test_status::failed);
+    D_TEST_REQUIRE(falsely.status == dt::DTestStatus::failed);
     D_TEST_REQUIRE(falsely.checks == 2);
     D_TEST_REQUIRE(falsely.checks_failed == 1);
     D_TEST_REQUIRE(falsely.said.size() == 1);
     D_TEST_REQUIRE(falsely.said[0] == "FAIL the test returned false");
 
-    D_TEST_REQUIRE(expects.status == dt::test_status::failed);
+    D_TEST_REQUIRE(expects.status == dt::DTestStatus::failed);
     D_TEST_REQUIRE(expects.checks == 3);
     D_TEST_REQUIRE(expects.checks_failed == 1);
     D_TEST_REQUIRE(expects.said.size() == 2);
@@ -176,7 +176,7 @@ tests_suite_sink_counts()
     D_TEST_REQUIRE(expects.said[0].find(": 1 == 2") != std::string::npos);
     D_TEST_REQUIRE(expects.said[1] == "noted 3");
 
-    D_TEST_REQUIRE(skips.status == dt::test_status::skipped);
+    D_TEST_REQUIRE(skips.status == dt::DTestStatus::skipped);
     D_TEST_REQUIRE(skips.checks == 1);
     D_TEST_REQUIRE(skips.said.size() == 1);
     D_TEST_REQUIRE(skips.said[0] == "skipped: not on this platform");
@@ -200,11 +200,11 @@ tests_suite_sink_once()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec module;
+    dt::DModuleSpec module;
 
     module.name       = "inner";
     module.descriptor = "two tests";
-    module.blocks.push_back(dt::block_spec{
+    module.blocks.push_back(dt::DBlockSpec{
         "block",
         "two tests",
         { D_TEST_CASE(sink_inner_counting, "counts its runs"),
@@ -212,13 +212,13 @@ tests_suite_sink_once()
 
     sink_runs = 0;
 
-    const dt::module_run run = dt::run_module_tests(module);
+    const dt::DModuleRun run = dt::run_module_tests(module);
 
     D_TEST_REQUIRE(sink_runs == 1);
     D_TEST_REQUIRE(run.blocks.size() == 1);
     D_TEST_REQUIRE(run.blocks[0].size() == 2);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     dt::drive_report(rb, run);

@@ -4,7 +4,7 @@
 *   Unit tests for the dialect-agnostic document-template subframework built
 * this session.  Each test is a `bool()` predicate in ::djinterp::testing, in
 * the DTest convention (see the runner: D_TO_RUN wires each into
-* report_builder::run).  Grouped by the header under test:
+* DReportBuilder::run).  Grouped by the header under test:
 *
 *     I.   document_attributes      - the open kv hint bag: keys, flags, tokens
 *     II.  DDocumentRenderer        - the abstract protocol + plain realization

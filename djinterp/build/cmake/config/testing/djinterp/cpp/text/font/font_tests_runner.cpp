@@ -2,7 +2,7 @@
 * djinterp [cpp][text]                                     font_tests_runner.cpp
 *
 *   The runner for font.hpp's suite: registers every section's tests with
-* report_builder, one module per like-group section of the header, and writes
+* DReportBuilder, one module per like-group section of the header, and writes
 * the console report and font_tests_report.pdf.
 *
 *
@@ -19,7 +19,7 @@
 // register_feature_flags
 //   function: registers the tests of section 1, the feature flags.
 static void
-register_feature_flags(djinterp::test::report_builder& rb)
+register_feature_flags(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -82,7 +82,7 @@ register_feature_flags(djinterp::test::report_builder& rb)
 // register_core_enums
 //   function: registers the tests of section 2, the core enums.
 static void
-register_core_enums(djinterp::test::report_builder& rb)
+register_core_enums(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -125,7 +125,7 @@ register_core_enums(djinterp::test::report_builder& rb)
 // register_value_types
 //   function: registers the tests of sections 3-6, the value types.
 static void
-register_value_types(djinterp::test::report_builder& rb)
+register_value_types(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -178,7 +178,7 @@ register_value_types(djinterp::test::report_builder& rb)
 // register_ebo_mixins
 //   function: registers the tests of section 7, the EBO mixins.
 static void
-register_ebo_mixins(djinterp::test::report_builder& rb)
+register_ebo_mixins(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -229,7 +229,7 @@ register_ebo_mixins(djinterp::test::report_builder& rb)
 // register_font_struct
 //   function: registers the tests of section 8, the font struct.
 static void
-register_font_struct(djinterp::test::report_builder& rb)
+register_font_struct(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -288,7 +288,7 @@ register_font_struct(djinterp::test::report_builder& rb)
 // register_core_functions
 //   function: registers the tests of section 9a, the core free functions.
 static void
-register_core_functions(djinterp::test::report_builder& rb)
+register_core_functions(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -357,7 +357,7 @@ register_core_functions(djinterp::test::report_builder& rb)
 // register_feature_setters
 //   function: registers the tests of section 9b, the feature setters.
 static void
-register_feature_setters(djinterp::test::report_builder& rb)
+register_feature_setters(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -420,7 +420,7 @@ register_feature_setters(djinterp::test::report_builder& rb)
 // register_collection_setters
 //   function: registers the tests of section 9c, the collection setters.
 static void
-register_collection_setters(djinterp::test::report_builder& rb)
+register_collection_setters(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -489,7 +489,7 @@ register_collection_setters(djinterp::test::report_builder& rb)
 // register_convert_size
 //   function: registers the tests of section 9d, fn_convert_size.
 static void
-register_convert_size(djinterp::test::report_builder& rb)
+register_convert_size(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -555,7 +555,7 @@ register_convert_size(djinterp::test::report_builder& rb)
 //   function: registers the tests of section 10a, the detectors and
 // capabilities.
 static void
-register_detector_traits(djinterp::test::report_builder& rb)
+register_detector_traits(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -621,7 +621,7 @@ register_detector_traits(djinterp::test::report_builder& rb)
 //   function: registers the tests of section 10b, the composites and SFINAE
 // helpers.
 static void
-register_composite_traits(djinterp::test::report_builder& rb)
+register_composite_traits(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -690,7 +690,7 @@ register_composite_traits(djinterp::test::report_builder& rb)
 // register_concepts
 //   function: registers the tests of section 11, the C++20 concepts.
 static void
-register_concepts(djinterp::test::report_builder& rb)
+register_concepts(djinterp::test::DReportBuilder& rb)
 {
     using namespace djinterp::testing;
 
@@ -746,7 +746,7 @@ register_concepts(djinterp::test::report_builder& rb)
 
 int main()
 {
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- font.hpp Test Suite");
     rb.set_subtitle("text : an abstract, framework-agnostic typography model "

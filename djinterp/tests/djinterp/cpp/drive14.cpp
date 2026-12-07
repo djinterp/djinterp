@@ -18,14 +18,14 @@ using namespace djinterp;
 using namespace djinterp::test;
 int main()
 {
-    test_report rep;
+    DTestReport rep;
     rep.title = "Nightly"; rep.subtitle = "build 4412"; rep.author = "teer";
     for (int mi = 0; mi < 2; ++mi) {
-        report_module m; m.name = (mi ? "container" : "meta");
+        DReportModule m; m.name = (mi ? "container" : "meta");
         for (int ui = 0; ui < 2; ++ui) {
-            report_unit u; u.name = std::string(m.name) + "_u" + std::to_string(ui);
-            u.checks.push_back({"a", test_status::passed, "x==y", "1", "1"});
-            u.checks.push_back({"b", test_status::failed, "p==q", "2", "3"});
+            DReportUnit u; u.name = std::string(m.name) + "_u" + std::to_string(ui);
+            u.checks.push_back({"a", DTestStatus::passed, "x==y", "1", "1"});
+            u.checks.push_back({"b", DTestStatus::failed, "p==q", "2", "3"});
             m.units.push_back(u);
         }
         rep.modules.push_back(m);

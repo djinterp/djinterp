@@ -20,8 +20,8 @@
 *        offline - call analyze() after the test completes and
 *        the tracker reports any cycles in the global ordering.
 *
-*   Both mechanisms produce a deadlock_report convertible to a
-* basic_test for the DTest tree via to_test_object().
+*   Both mechanisms produce a DDeadlockReport convertible to a
+* DBasicTest for the DTest tree via to_test_object().
 *
 * USE WITH CARE
 * -------------
@@ -38,8 +38,8 @@
 *
 * HOW TO USE
 * ----------
-*   Arm a deadlock_watchdog (or a DScopedDeadlockWatchdog) around a wait that
-* must end; record lock order with a lock_order_tracker to find cycles.
+*   Arm a DDeadlockWatchdog (or a DScopedDeadlockWatchdog) around a wait that
+* must end; record lock order with a DLockOrderTracker to find cycles.
 *
 * OPTIONS
 * -------
@@ -107,7 +107,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/sync/atomic.hpp" // unused here
 #include "../../../../cpp/sync/condvar.hpp" // portable_condvar
 #include "../test_common.hpp"         // DTestTypeId
-#include "../test_object.hpp"         // basic_test
+#include "../test_object.hpp"         // DBasicTest
 
 
 NS_DJINTERP
@@ -134,9 +134,9 @@ enum class DDeadlockEventKind
     user_reported = 3    // explicit report() call
 };
 
-// deadlock_event
+// DDeadlockEvent
 //   struct: a single recorded deadlock-related occurrence.
-struct deadlock_event
+struct DDeadlockEvent
 {
     DDeadlockEventKind                                    kind;
     std::string                                            description;
@@ -145,7 +145,7 @@ struct deadlock_event
     std::size_t                                            lock_id_a;
     std::size_t                                            lock_id_b;
 
-    deadlock_event()
+    DDeadlockEvent()
         : kind(DDeadlockEventKind::user_reported),
           description(),
           when(std::chrono::steady_clock::now()),
@@ -155,18 +155,18 @@ struct deadlock_event
     {}
 };
 
-// deadlock_report
-//   struct: aggregate result from a deadlock_watchdog or
-// lock_order_tracker run.
-struct deadlock_report
+// DDeadlockReport
+//   struct: aggregate result from a DDeadlockWatchdog or
+// DLockOrderTracker run.
+struct DDeadlockReport
 {
     bool                          fired;
     std::size_t                   timeout_count;
     std::size_t                   cycle_count;
-    std::vector<deadlock_event>   events;
+    std::vector<DDeadlockEvent>   events;
     std::chrono::nanoseconds      configured_timeout;
 
-    deadlock_report()
+    DDeadlockReport()
         : fired(false),
           timeout_count(0),
           cycle_count(0),
@@ -191,14 +191,14 @@ struct deadlock_report
     }
 
     // to_test_object
-    //   converts this report into a basic_test instance.
+    //   converts this report into a DBasicTest instance.
     // The test passes iff no deadlock condition was detected.
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _kind = 0,
         const char* _name = "deadlock_test"
     ) const
     {
-        basic_test t(_kind, ok());
+        DBasicTest t(_kind, ok());
         t.metadata().set("name", _name);
 
         return t;
@@ -210,7 +210,7 @@ struct deadlock_report
 // 2.  DEADLOCK WATCHDOG
 //==============================================================================
 
-// deadlock_watchdog
+// DDeadlockWatchdog
 //   class: a one-shot timer that fires if not disarmed in
 // time.  Spawns a watcher thread on arm(); the watcher
 // sleeps for the configured timeout and then checks the
@@ -219,7 +219,7 @@ struct deadlock_report
 // callback if one is set.
 //
 // Usage:
-//   deadlock_watchdog wd;
+//   DDeadlockWatchdog wd;
 //   wd.set_timeout(std::chrono::seconds(5));
 //   wd.set_description("waiting for lock acquisition");
 //   wd.arm();
@@ -232,7 +232,7 @@ struct deadlock_report
 //   A watchdog may be reused.  Call arm() again after disarm()
 // to start a new countdown.  Each fire is appended to the
 // internal report.
-class deadlock_watchdog
+class DDeadlockWatchdog
 {
 public:
     using duration_type    = std::chrono::nanoseconds;
@@ -242,7 +242,7 @@ public:
     //  construction
     // -----------------------------------------------------------------
 
-    deadlock_watchdog()
+    DDeadlockWatchdog()
         : m_timeout(std::chrono::seconds(30)),
           m_description(),
           m_on_fire(),
@@ -264,7 +264,7 @@ public:
         return;
     }
 
-    ~deadlock_watchdog()
+    ~DDeadlockWatchdog()
     {
         // best-effort cleanup: signal disarm and join
         if (m_armed.load())
@@ -276,11 +276,11 @@ public:
     }
 
     // disable copy
-    deadlock_watchdog(
-        const deadlock_watchdog&
+    DDeadlockWatchdog(
+        const DDeadlockWatchdog&
     ) D_DELETE;
-    deadlock_watchdog& operator=(
-        const deadlock_watchdog&
+    DDeadlockWatchdog& operator=(
+        const DDeadlockWatchdog&
     ) D_DELETE;
 
     // -----------------------------------------------------------------
@@ -359,7 +359,7 @@ public:
         m_disarmed.store(false);
         m_armed.store(true);
 
-        m_watcher = std::thread(&deadlock_watchdog::watcher_loop,
+        m_watcher = std::thread(&DDeadlockWatchdog::watcher_loop,
                                 this);
 
         return;
@@ -428,9 +428,9 @@ public:
     // -----------------------------------------------------------------
 
     // report
-    //   returns the accumulated deadlock_report.  Safe to
+    //   returns the accumulated DDeadlockReport.  Safe to
     // call after disarm().
-    const deadlock_report& report() const D_NOEXCEPT
+    const DDeadlockReport& report() const D_NOEXCEPT
     {
         return m_report;
     }
@@ -445,7 +445,7 @@ public:
             return;
         }
 
-        m_report = deadlock_report();
+        m_report = DDeadlockReport();
         m_report.configured_timeout = m_timeout;
         m_stop_requested.store(false);
 
@@ -481,7 +481,7 @@ private:
         }
 
         // fire path
-        deadlock_event ev;
+        DDeadlockEvent ev;
         ev.kind        = DDeadlockEventKind::timeout;
         ev.description = m_description.empty()
                        ? std::string("watchdog timeout")
@@ -526,7 +526,7 @@ private:
     std::mutex              m_mutex;
     portable_condvar<exclusive_lock_policy>
                             m_cv;
-    deadlock_report         m_report;
+    DDeadlockReport         m_report;
     std::thread             m_watcher;
 };
 
@@ -535,7 +535,7 @@ private:
 // 3.  LOCK ORDER TRACKER
 //==============================================================================
 
-// lock_order_tracker
+// DLockOrderTracker
 //   class: records per-thread lock acquisition orders and
 // detects cycles in the global lock-acquisition order graph.
 //
@@ -546,7 +546,7 @@ private:
 // deadlock is reported.
 //
 // Usage:
-//   lock_order_tracker tracker;
+//   DLockOrderTracker tracker;
 //   // ... in each thread, around each lock acquisition:
 //   tracker.on_acquire(thread_id, lock_id_a);
 //   // ... critical section ...
@@ -557,7 +557,7 @@ private:
 //
 //   auto report = tracker.analyze();
 //   if (!report.ok()) { /* deadlock potential detected */ }
-class lock_order_tracker
+class DLockOrderTracker
 {
 public:
     using lock_id_type   = std::size_t;
@@ -567,7 +567,7 @@ public:
     //  construction
     // -----------------------------------------------------------------
 
-    lock_order_tracker()
+    DLockOrderTracker()
         : m_mutex(),
           m_thread_stacks(),
           m_edges(),
@@ -575,11 +575,11 @@ public:
     {}
 
     // disable copy
-    lock_order_tracker(
-        const lock_order_tracker&
+    DLockOrderTracker(
+        const DLockOrderTracker&
     ) D_DELETE;
-    lock_order_tracker& operator=(
-        const lock_order_tracker&
+    DLockOrderTracker& operator=(
+        const DLockOrderTracker&
     ) D_DELETE;
 
     // -----------------------------------------------------------------
@@ -611,7 +611,7 @@ public:
             // detect immediate cycle: reverse edge present
             if (has_edge_unlocked(_lock, held))
             {
-                deadlock_event ev;
+                DDeadlockEvent ev;
                 ev.kind        = DDeadlockEventKind::cycle;
                 ev.description = std::string(
                     "AB-BA cycle: edge in both directions");
@@ -675,7 +675,7 @@ public:
     // returns an updated report.  Cycles already detected
     // by on_acquire are preserved; analyze() additionally
     // walks the graph to find longer cycles.
-    deadlock_report analyze()
+    DDeadlockReport analyze()
     {
         std::lock_guard<std::mutex> guard(m_mutex);
 
@@ -700,7 +700,7 @@ public:
 
                 if (dfs_cycle_unlocked(i, nodes, color, path))
                 {
-                    deadlock_event ev;
+                    DDeadlockEvent ev;
                     ev.kind        = DDeadlockEventKind::cycle;
                     ev.description = std::string(
                         "graph cycle detected during analysis");
@@ -724,7 +724,7 @@ public:
 
     // report
     //   returns the most recent report without re-analyzing.
-    const deadlock_report& report() const D_NOEXCEPT
+    const DDeadlockReport& report() const D_NOEXCEPT
     {
         return m_report;
     }
@@ -748,7 +748,7 @@ public:
 
         m_thread_stacks.clear();
         m_edges.clear();
-        m_report = deadlock_report();
+        m_report = DDeadlockReport();
 
         return;
     }
@@ -938,7 +938,7 @@ private:
     mutable std::mutex          m_mutex;
     std::vector<DThreadStack>   m_thread_stacks;
     std::vector<edge>           m_edges;
-    deadlock_report             m_report;
+    DDeadlockReport             m_report;
 };
 
 
@@ -947,7 +947,7 @@ private:
 //==============================================================================
 
 // DScopedDeadlockWatchdog
-//   class: RAII wrapper that arms a deadlock_watchdog on
+//   class: RAII wrapper that arms a DDeadlockWatchdog on
 // construction and disarms it on destruction.  Convenient
 // for guarding a critical region:
 //
@@ -961,7 +961,7 @@ public:
     template<typename Rep,
              typename Period>
     DScopedDeadlockWatchdog(
-        deadlock_watchdog&                          _wd,
+        DDeadlockWatchdog&                          _wd,
         const std::chrono::duration<Rep, Period>& _timeout
     )
         : m_wd(_wd)
@@ -987,7 +987,7 @@ public:
     ) D_DELETE;
 
 private:
-    deadlock_watchdog& m_wd;
+    DDeadlockWatchdog& m_wd;
 };
 
 
@@ -997,19 +997,19 @@ private:
 
 // make_deadlock_watchdog
 //   function: convenience constructor for a configured
-// deadlock_watchdog, with the given timeout and description set; not
+// DDeadlockWatchdog, with the given timeout and description set; not
 // yet armed.  It returns an owning pointer: a watchdog owns a thread, a
 // mutex and a condition variable, so it can be neither copied nor moved,
 // and a factory returning one by value could never compile.
 template<typename Rep,
          typename Period>
 D_INLINE
-std::unique_ptr<deadlock_watchdog> make_deadlock_watchdog(
+std::unique_ptr<DDeadlockWatchdog> make_deadlock_watchdog(
     const std::chrono::duration<Rep, Period>& _timeout,
     std::string                               _description = std::string()
 )
 {
-    std::unique_ptr<deadlock_watchdog> wd(new deadlock_watchdog());
+    std::unique_ptr<DDeadlockWatchdog> wd(new DDeadlockWatchdog());
 
     wd->set_timeout(_timeout);
     wd->set_description(std::move(_description));
@@ -1025,7 +1025,7 @@ std::unique_ptr<deadlock_watchdog> make_deadlock_watchdog(
 //   Single-threaded execution: the watchdog never fires
 // and the lock-order tracker is a no-op.
 
-enum deadlock_event_kind_e
+enum DDeadlockEventKind
 {
     DEADLOCK_EVENT_TIMEOUT       = 0,
     DEADLOCK_EVENT_CYCLE         = 1,
@@ -1033,15 +1033,15 @@ enum deadlock_event_kind_e
     DEADLOCK_EVENT_USER_REPORTED = 3
 };
 
-struct deadlock_event
+struct DDeadlockEvent
 {
-    deadlock_event_kind_e kind;
+    DDeadlockEventKind kind;
     const char*           description;
     std::size_t           thread_id;
     std::size_t           lock_id_a;
     std::size_t           lock_id_b;
 
-    deadlock_event()
+    DDeadlockEvent()
         : kind(DEADLOCK_EVENT_USER_REPORTED),
           description(""),
           thread_id(0),
@@ -1050,13 +1050,13 @@ struct deadlock_event
     {}
 };
 
-struct deadlock_report
+struct DDeadlockReport
 {
     bool        fired;
     std::size_t timeout_count;
     std::size_t cycle_count;
 
-    deadlock_report()
+    DDeadlockReport()
         : fired(false),
           timeout_count(0),
           cycle_count(0)
@@ -1067,22 +1067,22 @@ struct deadlock_report
         return !fired;
     }
 
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _kind = 0,
         const char* _name = "deadlock_test"
     ) const
     {
-        basic_test t(_kind, ok());
+        DBasicTest t(_kind, ok());
         t.metadata().set("name", _name);
 
         return t;
     }
 };
 
-class deadlock_watchdog
+class DDeadlockWatchdog
 {
 public:
-    deadlock_watchdog() : m_report() {}
+    DDeadlockWatchdog() : m_report() {}
 
     void arm()    {}
     void disarm() {}
@@ -1090,31 +1090,31 @@ public:
     bool fired()          const { return false; }
     bool stop_requested() const { return false; }
 
-    const deadlock_report&
+    const DDeadlockReport&
     report() const { return m_report; }
 
 private:
-    deadlock_report m_report;
+    DDeadlockReport m_report;
 };
 
-class lock_order_tracker
+class DLockOrderTracker
 {
 public:
     typedef std::size_t lock_id_type;
     typedef std::size_t thread_id_type;
 
-    lock_order_tracker() : m_report() {}
+    DLockOrderTracker() : m_report() {}
 
     void on_acquire(thread_id_type, lock_id_type) {}
     void on_release(thread_id_type, lock_id_type) {}
 
-    deadlock_report analyze() { return m_report; }
+    DDeadlockReport analyze() { return m_report; }
 
-    const deadlock_report&
+    const DDeadlockReport&
     report() const { return m_report; }
 
 private:
-    deadlock_report m_report;
+    DDeadlockReport m_report;
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER

@@ -29,7 +29,7 @@ bool tests_compress_decompresses_to_matching_payload()
 
     for (i = 0; i < c.size(); ++i)
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(c[i]);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(c[i]);
 
         D_TC_CHECK(r.compress_status == dj::status_ok);
 
@@ -63,7 +63,7 @@ tests_compress_decompresses_to_rejects_mismatch
 bool tests_compress_decompresses_to_rejects_mismatch()
 {
     const dj::byte_blob      payload = dt::make_text(500);
-    const dt::roundtrip_report r =
+    const dt::DRoundtripReport r =
         dt::roundtrip<dj::codecs::store>(payload);
 
     D_TC_CHECK(r.compress_status == dj::status_ok);
@@ -112,13 +112,13 @@ tests_compress_decompresses_to_empty_cases
 bool tests_compress_decompresses_to_empty_cases()
 {
     const dj::byte_blob      empty;
-    const dt::roundtrip_report e = dt::roundtrip<dj::codecs::store>(empty);
+    const dt::DRoundtripReport e = dt::roundtrip<dj::codecs::store>(empty);
 
     D_TC_CHECK(e.compress_status == dj::status_ok);
     D_TC_CHECK(dt::decompresses_to<dj::codecs::store>(e.compressed, empty));
 
     // a non-empty payload's stream does not decode to nothing
-    const dt::roundtrip_report r =
+    const dt::DRoundtripReport r =
         dt::roundtrip<dj::codecs::store>(dt::make_text(100));
 
     D_TC_CHECK(!dt::decompresses_to<dj::codecs::store>(r.compressed, empty));
@@ -152,7 +152,7 @@ bool tests_compress_is_valid_stream_accepts_own_output()
 
     for (i = 0; i < c.size(); ++i)
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(c[i]);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(c[i]);
 
         D_TC_CHECK(r.compress_status == dj::status_ok);
 
@@ -167,7 +167,7 @@ bool tests_compress_is_valid_stream_accepts_own_output()
 
     // the check does not consult the payload: it accepts the stream whether
     // or not the caller knows what it decodes to
-    const dt::roundtrip_report r =
+    const dt::DRoundtripReport r =
         dt::roundtrip<dj::codecs::store>(dt::make_text(300));
 
     D_TC_CHECK(dt::is_valid_stream<dj::codecs::store>(r.compressed));
@@ -337,7 +337,7 @@ bool tests_compress_verification_helpers_agree()
 
     for (i = 0; i < c.size(); ++i)
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(c[i]);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(c[i]);
 
         // decode-and-compare implies well-formed
         if (dt::decompresses_to<dj::codecs::store>(r.compressed, c[i]))
@@ -358,7 +358,7 @@ bool tests_compress_verification_helpers_agree()
     if (!dt::is_available<dj::codecs::gzip>())
     {
         const dj::byte_blob      in = dt::make_text(100);
-        const dt::roundtrip_report r  = dt::roundtrip<dj::codecs::gzip>(in);
+        const dt::DRoundtripReport r  = dt::roundtrip<dj::codecs::gzip>(in);
 
         D_TC_CHECK(!dt::roundtrips<dj::codecs::gzip>(in));
         D_TC_CHECK(!dt::is_valid_stream<dj::codecs::gzip>(r.compressed));

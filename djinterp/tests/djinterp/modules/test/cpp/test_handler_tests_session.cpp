@@ -33,11 +33,11 @@ NS_TESTING
 D_EVENT_EMPTY(DProbeEvt, "t.test.handler.probe");
 
 // DProbeHandler
-//   a test_handler subclass whose install hook binds one DProbeEvt listener and
+//   a DTestHandler subclass whose install hook binds one DProbeEvt listener and
 // records its id on the (protected) id vector, so the base uninstall unbinds
 // it. This stands in for a real DDefaultTestHandler's printer bundle without
 // pulling in test_printer.hpp.
-struct DProbeHandler : public dt::test_handler
+struct DProbeHandler : public dt::DTestHandler
 {
     void install_printer_listeners() override
     {
@@ -53,9 +53,9 @@ bool tests_session_start_resets_and_fires()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    h.record(dt::test_status::failed);
-    h.record(dt::test_status::passed);
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    h.record(dt::DTestStatus::failed);
+    h.record(dt::DTestStatus::passed);
 
     h.start_session();
 
@@ -73,10 +73,10 @@ bool tests_session_end_fires_with_counts()
 {
     bool ok = true;
 
-    DLifecycleRecorder rec; dt::test_handler h; rec.bind_all(h);
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::failed);
+    DLifecycleRecorder rec; dt::DTestHandler h; rec.bind_all(h);
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::failed);
 
     h.end_session();
 
@@ -96,7 +96,7 @@ bool tests_printer_set_get_clear()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     char sentinel;
     dt::DTestPrinter* p = reinterpret_cast<dt::DTestPrinter*>(&sentinel);
 
@@ -119,7 +119,7 @@ bool tests_printer_replace()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     char s1, s2;
     dt::DTestPrinter* p1 = reinterpret_cast<dt::DTestPrinter*>(&s1);
     dt::DTestPrinter* p2 = reinterpret_cast<dt::DTestPrinter*>(&s2);
@@ -138,7 +138,7 @@ bool tests_printer_clear_idempotent()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     h.clear_printer();
     ok = D_TH_CHECK(h.printer() == nullptr) && ok;
     h.clear_printer();
@@ -185,7 +185,7 @@ bool tests_printer_dtor_unbinds()
         dt::DTestPrinter* p = reinterpret_cast<dt::DTestPrinter*>(&sentinel);
         h.set_printer(p);
         bound_before = h.has_listeners_for<DProbeEvt>();
-    }   // ~test_handler -> clear_printer -> uninstall_printer_listeners
+    }   // ~DTestHandler -> clear_printer -> uninstall_printer_listeners
 
     // the bundle was present before teardown
     ok = D_TH_CHECK(bound_before) && ok;
@@ -204,21 +204,21 @@ bool tests_sink_push_and_enumerate()
 {
     bool ok = true;
 
-    dt::test_handler h;
+    dt::DTestHandler h;
     ok = D_TH_CHECK(h.sink().empty()) && ok;
 
-    dt::basic_test n1(dt::DTestTypeId{0}, true);    // passed
-    dt::basic_test n2(dt::DTestTypeId{0}, false);   // failed
+    dt::DBasicTest n1(dt::DTestTypeId{0}, true);    // passed
+    dt::DBasicTest n2(dt::DTestTypeId{0}, false);   // failed
     h.push_assertion(n1);
     h.push_assertion(n2);
     ok = D_TH_CHECK(h.sink().size() == 2) && ok;
 
-    const dt::test_handler& ch = h;
+    const dt::DTestHandler& ch = h;
     ok = D_TH_CHECK(ch.sink().size() == 2) && ok;    // const overload
 
-    ok = D_TH_CHECK(h.sink()[0].status() == dt::basic_test::status_passed)
+    ok = D_TH_CHECK(h.sink()[0].status() == dt::DBasicTest::status_passed)
          && ok;
-    ok = D_TH_CHECK(h.sink()[1].status() == dt::basic_test::status_failed)
+    ok = D_TH_CHECK(h.sink()[1].status() == dt::DBasicTest::status_failed)
          && ok;
 
     h.sink().push_back(n1);                          // mutable overload
@@ -233,11 +233,11 @@ bool tests_sink_clear()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    dt::basic_test n(dt::DTestTypeId{0}, true);
+    dt::DTestHandler h;
+    dt::DBasicTest n(dt::DTestTypeId{0}, true);
     h.push_assertion(n);
     h.push_assertion(n);
-    h.record(dt::test_status::passed);   // counter state
+    h.record(dt::DTestStatus::passed);   // counter state
 
     h.clear_sink();
     ok = D_TH_CHECK(h.sink().empty()) && ok;

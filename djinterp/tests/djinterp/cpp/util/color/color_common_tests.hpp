@@ -29,7 +29,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_common.hpp"                     // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
 #endif
 
 
@@ -50,7 +50,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -206,9 +206,9 @@ bool tests_color_common_detail_void_maps_to_void();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_common_spec()
+dt::DModuleSpec color_common_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color_common",
         "The color foundation shared by every model wrapper: the channel_t "
         "scalar, the constant-expression-safe scalar helpers clamp_channel "
@@ -216,7 +216,7 @@ dt::module_spec color_common_spec()
         "color_model_tag, and the is_color_model detection trait that decides "
         "which types participate in the conversion graph.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "channel",
                 "The channel_t scalar: its identity, its numeric character, "
                 "and its willingness to carry out-of-gamut values verbatim.",
@@ -237,7 +237,7 @@ dt::module_spec color_common_spec()
                       &tests_color_common_channel_holds_out_of_gamut_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "scalar",
                 "The two generic scalar helpers: every branch of "
                 "clamp_channel's three-way select and approx_equal's "
@@ -312,7 +312,7 @@ dt::module_spec color_common_spec()
                       &tests_color_common_approx_equal_is_constexpr },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tags",
                 "The model-tag hierarchy: seven empty per-model tags rooted "
                 "at color_model_tag, checked for derivation, distinctness, "
@@ -334,7 +334,7 @@ dt::module_spec color_common_spec()
                       &tests_color_common_tag_base_is_not_a_model_tag_itself },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The is_color_model trait and the has_model_tag_helper / "
                 "color_detail_void machinery beneath it: acceptance, "

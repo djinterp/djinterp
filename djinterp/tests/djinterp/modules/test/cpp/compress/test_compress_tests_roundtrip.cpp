@@ -27,7 +27,7 @@ tests_compress_roundtrip_report_is_fully_populated
 bool tests_compress_roundtrip_report_is_fully_populated()
 {
     const dj::byte_blob      in = dt::make_text(1000);
-    const dt::roundtrip_report r  = dt::roundtrip<dj::codecs::store>(in);
+    const dt::DRoundtripReport r  = dt::roundtrip<dj::codecs::store>(in);
 
     D_TC_CHECK(r.input_size == in.size());
     D_TC_CHECK(r.input_size == 1000u);
@@ -39,7 +39,7 @@ bool tests_compress_roundtrip_report_is_fully_populated()
                ((r.decompress_status == dj::status_ok) && (r.restored == in)));
 
     // the same holds for a codec that may well be absent
-    const dt::roundtrip_report g = dt::roundtrip<dj::codecs::gzip>(in);
+    const dt::DRoundtripReport g = dt::roundtrip<dj::codecs::gzip>(in);
 
     D_TC_CHECK(g.input_size == in.size());
     D_TC_CHECK(g.compressed_size == g.compressed.size());
@@ -66,7 +66,7 @@ bool tests_compress_roundtrip_store_reproduces_input()
     // store is the one codec a bare build is guaranteed to carry
     D_TC_CHECK(dt::is_available<dj::codecs::store>());
 
-    const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(in);
+    const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(in);
 
     D_TC_CHECK(r.available);
     D_TC_CHECK(r.compress_status == dj::status_ok);
@@ -107,7 +107,7 @@ bool tests_compress_roundtrip_unavailable_codec_contract()
     // walk the framed codecs; whichever are absent must obey the contract
     if (!dt::is_available<dj::codecs::gzip>())
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::gzip>(in);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::gzip>(in);
 
         D_TC_CHECK(!r.available);
         D_TC_CHECK(r.compress_status == dj::status_unavailable);
@@ -120,7 +120,7 @@ bool tests_compress_roundtrip_unavailable_codec_contract()
 
     if (!dt::is_available<dj::codecs::bzip2>())
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::bzip2>(in);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::bzip2>(in);
 
         D_TC_CHECK(!r.available);
         D_TC_CHECK(r.compress_status == dj::status_unavailable);
@@ -131,7 +131,7 @@ bool tests_compress_roundtrip_unavailable_codec_contract()
 
     if (!dt::is_available<dj::codecs::zstd>())
     {
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::zstd>(in);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::zstd>(in);
 
         D_TC_CHECK(!r.available);
         D_TC_CHECK(r.compress_status == dj::status_unavailable);
@@ -168,7 +168,7 @@ tests_compress_roundtrip_empty_input
 bool tests_compress_roundtrip_empty_input()
 {
     const dj::byte_blob      empty;
-    const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(empty);
+    const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(empty);
 
     D_TC_CHECK(r.input_size == 0u);
     D_TC_CHECK(r.available);
@@ -209,14 +209,14 @@ bool tests_compress_roundtrip_large_input()
     D_TC_CHECK(prose.size() > 65536u);
     D_TC_CHECK(entropy.size() > 65536u);
 
-    const dt::roundtrip_report p = dt::roundtrip<dj::codecs::store>(prose);
+    const dt::DRoundtripReport p = dt::roundtrip<dj::codecs::store>(prose);
 
     D_TC_CHECK(p.input_size == 200000u);
     D_TC_CHECK(p.compressed_size == p.compressed.size());
     D_TC_CHECK(p.restored_equals_input);
     D_TC_CHECK(p.restored.size() == prose.size());
 
-    const dt::roundtrip_report e = dt::roundtrip<dj::codecs::store>(entropy);
+    const dt::DRoundtripReport e = dt::roundtrip<dj::codecs::store>(entropy);
 
     D_TC_CHECK(e.input_size == 160000u);
     D_TC_CHECK(e.restored_equals_input);
@@ -249,8 +249,8 @@ bool tests_compress_roundtrip_accepts_options()
     best.level = 9;
 
     // an explicit set is accepted, and the cycle is still correct
-    const dt::roundtrip_report f = dt::roundtrip<dj::codecs::store>(in, fast);
-    const dt::roundtrip_report b = dt::roundtrip<dj::codecs::store>(in, best);
+    const dt::DRoundtripReport f = dt::roundtrip<dj::codecs::store>(in, fast);
+    const dt::DRoundtripReport b = dt::roundtrip<dj::codecs::store>(in, best);
 
     D_TC_CHECK(f.restored_equals_input);
     D_TC_CHECK(b.restored_equals_input);
@@ -265,8 +265,8 @@ bool tests_compress_roundtrip_accepts_options()
 
     // the defaulted argument matches an explicitly default set
     const dj::compress_options  fresh;
-    const dt::roundtrip_report  d = dt::roundtrip<dj::codecs::store>(in);
-    const dt::roundtrip_report  x =
+    const dt::DRoundtripReport  d = dt::roundtrip<dj::codecs::store>(in);
+    const dt::DRoundtripReport  x =
         dt::roundtrip<dj::codecs::store>(in, fresh);
 
     D_TC_CHECK(d.compress_status == x.compress_status);
@@ -384,7 +384,7 @@ bool tests_compress_facade_roundtrip_ok_over_corpus()
         D_TC_CHECK(dt::facade_roundtrip_ok<dj::codecs::brotli>(c[i]));
 
         // and the identity codec reproduces the payload exactly
-        const dt::roundtrip_report r = dt::roundtrip<dj::codecs::store>(c[i]);
+        const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::store>(c[i]);
 
         if (!r.restored_equals_input)
         {
@@ -439,7 +439,7 @@ bool tests_compress_roundtrip_never_throws_on_garbage()
     D_TC_CHECK((v3 == true) || (v3 == false));
 
     // a full report over garbage is still fully populated
-    const dt::roundtrip_report r = dt::roundtrip<dj::codecs::gzip>(junk);
+    const dt::DRoundtripReport r = dt::roundtrip<dj::codecs::gzip>(junk);
 
     D_TC_CHECK(r.input_size == junk.size());
     D_TC_CHECK(r.compressed_size == r.compressed.size());

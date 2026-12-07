@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                              test_thread_tests_thread.cpp
 *
-*   Section TU: the test_thread class and DTestThreadState enum.  Normal-mode
+*   Section TU: the DTestThread class and DTestThreadState enum.  Normal-mode
 * include of the suite header brings the header under test, the fixtures, and
 * D_HT_CHECK.  Bodies are flat in djinterp::testing.
 *
@@ -73,7 +73,7 @@ bool tests_thread_state_enum_values()
 
 bool tests_thread_default_construct()
 {
-    dt::test_thread t;
+    dt::DTestThread t;
 
     D_HT_CHECK(t.id() == 0u);
     D_HT_CHECK(t.name().empty());
@@ -90,7 +90,7 @@ bool tests_thread_default_construct()
 bool tests_thread_construct_id_name_worker()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(7, std::string("writer"), ht_make_stamp(sink));
+    dt::DTestThread t(7, std::string("writer"), ht_make_stamp(sink));
 
     D_HT_CHECK(t.id() == 7u);
     D_HT_CHECK(t.name() == "writer");
@@ -102,7 +102,7 @@ bool tests_thread_construct_id_name_worker()
 bool tests_thread_construct_id_worker()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(3, ht_make_stamp(sink));
+    dt::DTestThread t(3, ht_make_stamp(sink));
 
     D_HT_CHECK(t.id() == 3u);
     D_HT_CHECK(t.name().empty());
@@ -113,7 +113,7 @@ bool tests_thread_construct_id_worker()
 
 bool tests_thread_set_name()
 {
-    dt::test_thread t;
+    dt::DTestThread t;
     D_HT_CHECK(t.name().empty());
 
     t.set_name(std::string("renamed"));
@@ -127,7 +127,7 @@ bool tests_thread_set_worker_before_start()
     DHtWorkerRan sink;
 
     // an id, and no worker until set_worker gives it one
-    dt::test_thread t(1, dt::test_thread::worker_fn());
+    dt::DTestThread t(1, dt::DTestThread::worker_fn());
     t.set_worker(ht_make_stamp(sink));
 
     t.start();
@@ -142,7 +142,7 @@ bool tests_thread_set_worker_before_start()
 bool tests_thread_start_runs_worker()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(9, ht_make_stamp(sink));
+    dt::DTestThread t(9, ht_make_stamp(sink));
 
     t.start();
     t.join();
@@ -156,7 +156,7 @@ bool tests_thread_start_runs_worker()
 
 bool tests_thread_start_without_worker_noop()
 {
-    dt::test_thread t;   // no worker bound
+    dt::DTestThread t;   // no worker bound
 
     t.start();
 
@@ -171,7 +171,7 @@ bool tests_thread_start_twice_noop()
     // Verifies the idle-guard on start(): once the thread has left idle, a
     // second start() must not spawn the worker again.
     DHtWorkerRan sink;
-    dt::test_thread t(0, ht_make_stamp(sink));
+    dt::DTestThread t(0, ht_make_stamp(sink));
 
     t.start();
     t.join();
@@ -192,9 +192,9 @@ bool tests_thread_state_query_transitions()
     std::atomic<bool> go(false);
     std::atomic<bool> entered(false);
 
-    dt::test_thread t(
+    dt::DTestThread t(
         0,
-        dt::test_thread::worker_fn(
+        dt::DTestThread::worker_fn(
             [&go, &entered](std::size_t)
             {
                 entered.store(true, std::memory_order_release);
@@ -227,12 +227,12 @@ bool tests_thread_state_query_transitions()
 
 bool tests_thread_join_idempotent()
 {
-    dt::test_thread t;
+    dt::DTestThread t;
     t.join();                       // not joinable: safe no-op
     D_HT_CHECK(!t.joinable());
 
     DHtWorkerRan sink;
-    dt::test_thread u(0, ht_make_stamp(sink));
+    dt::DTestThread u(0, ht_make_stamp(sink));
     u.start();
     u.join();
     D_HT_CHECK(!u.joinable());
@@ -245,7 +245,7 @@ bool tests_thread_join_idempotent()
 bool tests_thread_worker_receives_id()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(42, ht_make_stamp(sink));
+    dt::DTestThread t(42, ht_make_stamp(sink));
 
     t.start();
     t.join();
@@ -257,7 +257,7 @@ bool tests_thread_worker_receives_id()
 
 bool tests_thread_exception_capture()
 {
-    dt::test_thread t(0, ht_make_throwing("boom"));
+    dt::DTestThread t(0, ht_make_throwing("boom"));
 
     t.start();
     t.join();
@@ -272,7 +272,7 @@ bool tests_thread_exception_capture()
 
 bool tests_thread_exception_what()
 {
-    dt::test_thread t(0, ht_make_throwing("kaboom"));
+    dt::DTestThread t(0, ht_make_throwing("kaboom"));
 
     t.start();
     t.join();
@@ -285,7 +285,7 @@ bool tests_thread_exception_what()
 bool tests_thread_exception_what_empty_on_success()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(0, ht_make_stamp(sink));
+    dt::DTestThread t(0, ht_make_stamp(sink));
 
     t.start();
     t.join();
@@ -297,7 +297,7 @@ bool tests_thread_exception_what_empty_on_success()
 
 bool tests_thread_rethrow_if_failed()
 {
-    dt::test_thread t(0, ht_make_throwing("rethrown"));
+    dt::DTestThread t(0, ht_make_throwing("rethrown"));
 
     t.start();
     t.join();
@@ -323,7 +323,7 @@ bool tests_thread_rethrow_if_failed()
 bool tests_thread_rethrow_noop_on_success()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(0, ht_make_stamp(sink));
+    dt::DTestThread t(0, ht_make_stamp(sink));
 
     t.start();
     t.join();
@@ -345,22 +345,22 @@ bool tests_thread_rethrow_noop_on_success()
 
 bool tests_thread_timing_monotonic()
 {
-    dt::test_thread t(0, ht_make_sleeper(5));
+    dt::DTestThread t(0, ht_make_sleeper(5));
 
     t.start();
     t.join();
 
     D_HT_CHECK(t.started_at() <= t.stopped_at());
-    D_HT_CHECK(t.elapsed() >= dt::test_thread::duration_type::zero());
+    D_HT_CHECK(t.elapsed() >= dt::DTestThread::duration_type::zero());
 
     return true;
 }
 
 bool tests_thread_elapsed_zero_when_idle()
 {
-    dt::test_thread t;   // never started
+    dt::DTestThread t;   // never started
 
-    D_HT_CHECK(t.elapsed() == dt::test_thread::duration_type::zero());
+    D_HT_CHECK(t.elapsed() == dt::DTestThread::duration_type::zero());
 
     return true;
 }
@@ -373,9 +373,9 @@ bool tests_thread_detach_state()
     std::atomic<bool> go(false);
     std::atomic<bool> done(false);
 
-    dt::test_thread t(
+    dt::DTestThread t(
         0,
-        dt::test_thread::worker_fn(
+        dt::DTestThread::worker_fn(
             [&go, &done](std::size_t)
             {
                 while (!go.load(std::memory_order_acquire))
@@ -404,7 +404,7 @@ bool tests_thread_detach_state()
 bool tests_thread_try_join_for_success()
 {
     DHtWorkerRan sink;
-    dt::test_thread t(0, ht_make_stamp(sink));
+    dt::DTestThread t(0, ht_make_stamp(sink));
 
     t.start();
 
@@ -420,7 +420,7 @@ bool tests_thread_try_join_for_success()
 
 bool tests_thread_try_join_for_timeout()
 {
-    dt::test_thread t(0, ht_make_sleeper(300));
+    dt::DTestThread t(0, ht_make_sleeper(300));
 
     t.start();
 
@@ -439,9 +439,9 @@ bool tests_thread_try_join_for_timeout()
 bool tests_thread_move_construct()
 {
     DHtWorkerRan sink;
-    dt::test_thread src(11, std::string("mover"), ht_make_stamp(sink));
+    dt::DTestThread src(11, std::string("mover"), ht_make_stamp(sink));
 
-    dt::test_thread dst(static_cast<dt::test_thread&&>(src));
+    dt::DTestThread dst(static_cast<dt::DTestThread&&>(src));
 
     D_HT_CHECK(dst.id() == 11u);
     D_HT_CHECK(dst.name() == "mover");
@@ -462,13 +462,13 @@ bool tests_thread_move_while_running()
     // the worker writes only the shared block, so a move mid-run is safe:
     // under ASan, a worker writing into the moved-from object would show
     DHtWorkerRan    sink;
-    dt::test_thread src(3, std::string("runner"), ht_make_stamp(sink));
-    dt::test_thread slow(4, ht_make_sleeper(30));
+    dt::DTestThread src(3, std::string("runner"), ht_make_stamp(sink));
+    dt::DTestThread slow(4, ht_make_sleeper(30));
 
     slow.start();
     src.start();
 
-    dt::test_thread moved(static_cast<dt::test_thread&&>(slow));
+    dt::DTestThread moved(static_cast<dt::DTestThread&&>(slow));
 
     D_HT_CHECK(slow.is_idle());          // the source is empty
     D_HT_CHECK(!slow.joinable());
@@ -480,7 +480,7 @@ bool tests_thread_move_while_running()
 
     D_HT_CHECK(moved.completed());
     D_HT_CHECK(moved.id() == 4u);
-    D_HT_CHECK(moved.elapsed() > dt::test_thread::duration_type::zero());
+    D_HT_CHECK(moved.elapsed() > dt::DTestThread::duration_type::zero());
     D_HT_CHECK(moved.stopped_at() >= moved.started_at());
     D_HT_CHECK(src.completed());
     D_HT_CHECK(sink.seen_id.load(std::memory_order_acquire) == 3u);

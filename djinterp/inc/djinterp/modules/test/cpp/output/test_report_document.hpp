@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/templates/document_renderer.hpp" // DDocumentRenderer
 #include "../../../../cpp/util/document/templates/document_attributes.hpp" // DDocAttributes, doc_attr_*
 #include "./test_report_content.hpp"                // the emitters + key scheme
-#include "./test_report.hpp"                        // test_report + the model
+#include "./test_report.hpp"                        // DTestReport + the model
 
 
 NS_DJINTERP
@@ -238,7 +238,7 @@ NS_END  // internal
 // several documents may be composed into one.
 inline
 void render_report_document(
-    const test_report&            _report,
+    const DTestReport&            _report,
     DDocumentRenderer&            _renderer,
     const DReportDocumentOptions& _opts = DReportDocumentOptions()
 )
@@ -278,7 +278,7 @@ void render_report_document(
 
     for (std::size_t _m = 0; _m < _report.modules.size(); ++_m)
     {
-        const report_module& _module = _report.modules[_m];
+        const DReportModule& _module = _report.modules[_m];
 
         // a fresh page per suite, when asked and when the dialect paginates.
         // Never before the first - that would open on a blank page.

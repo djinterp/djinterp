@@ -169,7 +169,7 @@ namespace formats
 // through this id rather than through the compile-time formats:: tags, so the
 // double mirrors the production enum here.  The enumerator order matches the
 // production archive.hpp - NOTE gz precedes tar_gz, which is exactly the
-// ordinal mismatch against test_archive_format that test_output_config guards
+// ordinal mismatch against DTestArchiveFormat that test_output_config guards
 // against with a by-value switch.  Plain enum, C++98, as in the real facade.
 enum format_id
 {

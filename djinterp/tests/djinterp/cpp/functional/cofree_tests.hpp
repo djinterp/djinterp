@@ -321,12 +321,12 @@ struct DJoinAlg
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec cofree_type_block();
-::djinterp::test::block_spec cofree_map_block();
-::djinterp::test::block_spec cofree_extend_block();
-::djinterp::test::block_spec cofree_unfold_block();
-::djinterp::test::block_spec cofree_protocol_block();
-::djinterp::test::block_spec cofree_recursion_block();
+::djinterp::test::DBlockSpec cofree_type_block();
+::djinterp::test::DBlockSpec cofree_map_block();
+::djinterp::test::DBlockSpec cofree_extend_block();
+::djinterp::test::DBlockSpec cofree_unfold_block();
+::djinterp::test::DBlockSpec cofree_protocol_block();
+::djinterp::test::DBlockSpec cofree_recursion_block();
 
 
 NS_END  // testing

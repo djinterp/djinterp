@@ -373,75 +373,75 @@ bool tests_fold_left_negatives()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec foldable_fold_left_block()
+dt::DBlockSpec foldable_fold_left_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.1 fold_left";
     block.descriptor =
         "strict left fold: delegation, ordering, accumulator threading, empties";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sum over vector",
         "(+) accumulates all elements",
         &tests_fold_left_sum });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty returns init",
         "zero-iteration fold returns the initial accumulator",
         &tests_fold_left_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "single element",
         "reducer applied exactly once",
         &tests_fold_left_single });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "left-associative order",
         "subtraction gives ((0-1)-2)-3 == -6",
         &tests_fold_left_left_associative });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "left-to-right visitation",
         "digit-append yields \"123\"",
         &tests_fold_left_order_string_append });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "accumulator type differs",
         "fold vector<int> into a std::string",
         &tests_fold_left_acc_type_differs });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "collect into vector",
         "move-threaded vector accumulator grows in order",
         &tests_fold_left_accumulate_into_vector });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "over seq fixture",
         "generic fold_left dispatches over seq<T>",
         &tests_fold_left_over_seq });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "empty seq returns init",
         "zero-iteration fold over seq<T>",
         &tests_fold_left_over_seq_empty });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "const-lvalue foldable",
         "const vector accepted and folded",
         &tests_fold_left_const_lvalue });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "rvalue foldable",
         "temporary vector accepted and folded",
         &tests_fold_left_rvalue_foldable });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "product reducer",
         "running product of [1,2,3,4] is 24",
         &tests_fold_left_product });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "mixed-sign elements",
         "[-1,2,-3,4] sums to 2",
         &tests_fold_left_negatives });

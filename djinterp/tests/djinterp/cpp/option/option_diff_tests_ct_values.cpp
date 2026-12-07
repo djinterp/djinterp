@@ -54,9 +54,9 @@ template<auto... _Keys>
 using kl = ::djinterp::DKeyList<_Keys...>;
 
 
-::djinterp::test::block_spec option_diff_ct_values_block()
+::djinterp::test::DBlockSpec option_diff_ct_values_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "A.III+IV  compile-time value-level diff";
     block.descriptor = "changed / unchanged keys + diff_count / value_equal";
 

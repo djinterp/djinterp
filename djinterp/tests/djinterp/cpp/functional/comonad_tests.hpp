@@ -242,11 +242,11 @@ struct has_co_value_type<
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec comonad_protocol_block();
-::djinterp::test::block_spec comonad_extract_block();
-::djinterp::test::block_spec comonad_extend_block();
-::djinterp::test::block_spec comonad_duplicate_block();
-::djinterp::test::block_spec comonad_instances_block();
+::djinterp::test::DBlockSpec comonad_protocol_block();
+::djinterp::test::DBlockSpec comonad_extract_block();
+::djinterp::test::DBlockSpec comonad_extend_block();
+::djinterp::test::DBlockSpec comonad_duplicate_block();
+::djinterp::test::DBlockSpec comonad_instances_block();
 
 
 NS_END  // testing

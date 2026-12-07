@@ -177,50 +177,50 @@ bool tests_unfold_result_type()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_unfold_block()
+dt::DBlockSpec cofree_unfold_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3c unfold_cofree";
     block.descriptor =
         "coiterative build: head_fn / layer_fn roles, termination, type";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "builds a chain",
         "seed 3 -> [3,2,1]",
         &tests_unfold_builds_chain });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "leaf (empty layer)",
         "seed 1 -> [1]",
         &tests_unfold_leaf });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "longer chain",
         "seed 5 -> [5,4,3,2,1]",
         &tests_unfold_longer });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "head_fn role",
         "head = seed*10 -> [30,20,10]",
         &tests_unfold_head_fn_role });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "head type follows head_fn",
         "string head_fn -> cofree<opt,string>",
         &tests_unfold_head_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "length follows seed",
         "layer_fn controls termination",
         &tests_unfold_length_follows_seed });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "matches manual build",
         "unfold == hand-assembled chain",
         &tests_unfold_matches_manual });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type",
         "cofree<F, head_fn result>",
         &tests_unfold_result_type });

@@ -13,11 +13,11 @@
 * section translation units, one per section of the header's own table of
 * contents:
 *
-*     …_tests_verdict.cpp     I.   report_verdict + verdict_from_counts_helper
-*     …_tests_check.cpp       II.  report_check
-*     …_tests_unit.cpp        III. report_unit    (checks -> a unit verdict)
-*     …_tests_module.cpp      IV.  report_module  (units  -> a module verdict)
-*     …_tests_report.cpp      V.   test_report    (modules -> a run verdict)
+*     …_tests_verdict.cpp     I.   DReportVerdict + verdict_from_counts_helper
+*     …_tests_check.cpp       II.  DReportCheck
+*     …_tests_unit.cpp        III. DReportUnit    (checks -> a unit verdict)
+*     …_tests_module.cpp      IV.  DReportModule  (units  -> a module verdict)
+*     …_tests_report.cpp      V.   DTestReport    (modules -> a run verdict)
 *     …_tests_rates.cpp       VI.  report_pass_rate / report_ratio
 *     …_tests_filename.cpp    VII. expand_report_file_name + its helpers
 *
@@ -63,7 +63,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -104,18 +104,18 @@ namespace dt = ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 // k_all_statuses
-//   the five test_status members, so a sweep can cover every one rather than
+//   the five DTestStatus members, so a sweep can cover every one rather than
 //   the
 // two anybody remembers.
-D_NODISCARD inline const std::vector<dt::test_status>& k_all_statuses()
+D_NODISCARD inline const std::vector<dt::DTestStatus>& k_all_statuses()
 {
-    static const std::vector<dt::test_status> _s =
+    static const std::vector<dt::DTestStatus> _s =
     {
-        dt::test_status::passed,
-        dt::test_status::failed,
-        dt::test_status::skipped,
-        dt::test_status::pending,
-        dt::test_status::error
+        dt::DTestStatus::passed,
+        dt::DTestStatus::failed,
+        dt::DTestStatus::skipped,
+        dt::DTestStatus::pending,
+        dt::DTestStatus::error
     };
 
     return _s;
@@ -123,15 +123,15 @@ D_NODISCARD inline const std::vector<dt::test_status>& k_all_statuses()
 
 
 // k_all_verdicts
-//   the four report_verdict members.
-D_NODISCARD inline const std::vector<dt::report_verdict>& k_all_verdicts()
+//   the four DReportVerdict members.
+D_NODISCARD inline const std::vector<dt::DReportVerdict>& k_all_verdicts()
 {
-    static const std::vector<dt::report_verdict> _v =
+    static const std::vector<dt::DReportVerdict> _v =
     {
-        dt::report_verdict::empty,
-        dt::report_verdict::passed,
-        dt::report_verdict::failed,
-        dt::report_verdict::pending
+        dt::DReportVerdict::empty,
+        dt::DReportVerdict::passed,
+        dt::DReportVerdict::failed,
+        dt::DReportVerdict::pending
     };
 
     return _v;
@@ -141,12 +141,12 @@ D_NODISCARD inline const std::vector<dt::report_verdict>& k_all_verdicts()
 // unit_of
 //   a unit carrying exactly the given statuses, built through add_check so the
 // verdict is DERIVED (the ordinary path).  The one-liner most tests below want.
-D_NODISCARD inline dt::report_unit unit_of(
+D_NODISCARD inline dt::DReportUnit unit_of(
     const std::string&                  _name,
-    const std::vector<dt::test_status>& _statuses
+    const std::vector<dt::DTestStatus>& _statuses
 )
 {
-    dt::report_unit _u(_name);
+    dt::DReportUnit _u(_name);
 
     std::size_t _i = 0;
 
@@ -165,12 +165,12 @@ D_NODISCARD inline dt::report_unit unit_of(
 // level fold over each verdict in turn without having to construct checks that
 // happen to derive it - and to reach `pending`, which no combination of checks
 // can produce alongside a name.
-D_NODISCARD inline dt::report_unit unit_with_verdict(
+D_NODISCARD inline dt::DReportUnit unit_with_verdict(
     const std::string& _name,
-    dt::report_verdict _v
+    dt::DReportVerdict _v
 )
 {
-    dt::report_unit _u(_name);
+    dt::DReportUnit _u(_name);
 
     _u.set_verdict(_v);
 
@@ -180,12 +180,12 @@ D_NODISCARD inline dt::report_unit unit_with_verdict(
 
 // module_of
 //   a module carrying the given units.
-D_NODISCARD inline dt::report_module module_of(
+D_NODISCARD inline dt::DReportModule module_of(
     const std::string&                  _name,
-    const std::vector<dt::report_unit>& _units
+    const std::vector<dt::DReportUnit>& _units
 )
 {
-    dt::report_module _m(_name, _name + " description");
+    dt::DReportModule _m(_name, _name + " description");
 
     std::size_t _i = 0;
 
@@ -200,11 +200,11 @@ D_NODISCARD inline dt::report_module module_of(
 
 // report_of
 //   a report carrying the given modules.
-D_NODISCARD inline dt::test_report report_of(
-    const std::vector<dt::report_module>& _modules
+D_NODISCARD inline dt::DTestReport report_of(
+    const std::vector<dt::DReportModule>& _modules
 )
 {
-    dt::test_report _r;
+    dt::DTestReport _r;
 
     _r.title = "The Run";
 
@@ -470,23 +470,23 @@ bool tests_report_expand_is_vulnerable_to_placeholder_injection();
 // =========================================================================
 
 inline
-dt::module_spec report_spec()
+dt::DModuleSpec report_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_report",
         "test_report.hpp - the report data model and its derivations: the "
-        "report_verdict and its fold from counts, report_check / report_unit / "
-        "report_module / test_report and how a verdict rolls up the tree, the "
+        "DReportVerdict and its fold from counts, DReportCheck / DReportUnit / "
+        "DReportModule / DTestReport and how a verdict rolls up the tree, the "
         "pass-rate / ratio formatters, and expand_report_file_name with its "
         "sanitise / replace helpers.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verdict",
-                "report_verdict, report_verdict_word / is_pass, and the "
+                "DReportVerdict, report_verdict_word / is_pass, and the "
                 "verdict_from_counts fold with its precedence rules.",
                 {
                     { "tests_report_verdict_has_four_members",
-                      "report_verdict has four members with pinned ordinals",
+                      "DReportVerdict has four members with pinned ordinals",
                       &tests_report_verdict_has_four_members },
                     { "tests_report_verdict_word_names_every_member",
                       "report_verdict_word names every member",
@@ -521,31 +521,31 @@ dt::module_spec report_spec()
                       &tests_report_counts_helper_skipped_alone_reads_as_passed },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "check",
-                "report_check: the leaf record of one assertion.",
+                "DReportCheck: the leaf record of one assertion.",
                 {
                     { "tests_report_check_defaults_to_pending",
-                      "a default report_check is empty and pending",
+                      "a default DReportCheck is empty and pending",
                       &tests_report_check_defaults_to_pending },
                     { "tests_report_check_carries_its_description_and_status",
-                      "report_check carries its description and "
+                      "DReportCheck carries its description and "
                       "status verbatim",
                       &tests_report_check_carries_its_description_and_status },
                     { "tests_report_check_passed_is_true_only_for_passed",
-                      "report_check::passed is true only for the passed status",
+                      "DReportCheck::passed is true only for the passed status",
                       &tests_report_check_passed_is_true_only_for_passed },
                     { "tests_report_check_is_a_copyable_value",
-                      "report_check is a copyable value",
+                      "DReportCheck is a copyable value",
                       &tests_report_check_is_a_copyable_value },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "unit",
-                "report_unit: checks fold into a unit verdict, with add_check "
+                "DReportUnit: checks fold into a unit verdict, with add_check "
                 "/ add_result, the pinning set_verdict, and the check tallies.",
                 {{ "tests_report_unit_defaults_to_an_empty_pending_free_unit",
-                      "a default report_unit is empty, pending, and "
+                      "a default DReportUnit is empty, pending, and "
                       "free-standing",
                       &tests_report_unit_defaults_to_an_empty_pending_free_unit },
                     { "tests_report_unit_named_constructor",
@@ -592,13 +592,13 @@ dt::module_spec report_spec()
                       &tests_report_unit_carries_its_elapsed_time_untouched },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "module",
-                "report_module: units fold into a module verdict, with "
+                "DReportModule: units fold into a module verdict, with "
                 "add_unit (and its reference invalidation), the unit tallies, "
                 "and the verdict precedence.",
                 {{ "tests_report_module_defaults_and_named_construction",
-                   "report_module default and named construction",
+                   "DReportModule default and named construction",
                    &tests_report_module_defaults_and_named_construction },
                    { "tests_report_module_add_unit_appends_and_returns_the_stored_unit",
                       "add_unit appends and returns the stored unit",
@@ -638,14 +638,14 @@ dt::module_spec report_spec()
                       &tests_report_module_of_no_units_is_empty_and_not_passed },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
-                "test_report: modules fold into the run verdict, with "
+                "DTestReport: modules fold into the run verdict, with "
                 "add_module, the tallies that sum across modules, and the exit "
                 "code.",
                 {
                     { "tests_report_report_defaults_to_empty_metadata",
-                      "a default test_report has empty metadata",
+                      "a default DTestReport has empty metadata",
                       &tests_report_report_defaults_to_empty_metadata },
                     { "tests_report_report_carries_its_metadata_verbatim",
                       "the report carries its metadata verbatim (untrimmed)",
@@ -692,7 +692,7 @@ dt::module_spec report_spec()
                       &tests_report_report_tallies_agree_end_to_end },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "rates",
                 "report_pass_rate and report_ratio: the percentage and "
                 "fraction formatters, including the zero-total and overflow "
@@ -726,7 +726,7 @@ dt::module_spec report_spec()
                       &tests_report_ratio_survives_the_largest_counts },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "filename",
                 "expand_report_file_name and its helpers: "
                 "sanitise_file_component, replace_all, and the placeholder "

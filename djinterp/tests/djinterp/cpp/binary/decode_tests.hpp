@@ -205,11 +205,11 @@ bool tests_decode_is_leaf_decodable_v();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec decode_spec()
+::djinterp::test::DModuleSpec decode_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "decode",
         "Unit tests for decode.hpp - the fixed big-endian leaf decoder "
         "dec_tau: the "
@@ -224,7 +224,7 @@ inline
         {
             // - I. the reader
             //   ------------------------------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "reader",
                 "byte_reader: construction from the three sources, take() with "
                 "its "
@@ -256,7 +256,7 @@ inline
 
             // - II. the result type
             //   ------------------------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "result",
                 "decode_result<T> and its factories, and the has_member_decode "
                 "trait "
@@ -281,7 +281,7 @@ inline
 
             // - III. the leaf families
             //   ---------------------------------------------
-            dt::block_spec{ "leaves",
+            dt::DBlockSpec{ "leaves",
                             "The five leaf families dec_tau reads (member, "
                             "bool, integral, enum, "
                             "floating), their failure paths on underflow, and "
@@ -327,7 +327,7 @@ inline
 
             // - IV. the round trip
             //   -------------------------------------------------
-            dt::block_spec{ "roundtrip",
+            dt::DBlockSpec{ "roundtrip",
                             "The encode/decode identity: a value encoded by "
                             "enc_tau and read back "
                             "by dec_tau recovers itself, across every leaf "
@@ -354,7 +354,7 @@ inline
 
             // - V. leaf-decodability trait
             //   -----------------------------------------
-            dt::block_spec{ "decodability",
+            dt::DBlockSpec{ "decodability",
                             "is_leaf_decodable: the trait (and its _v "
                             "companion) recognising the "
                             "types dec_tau can decode.",

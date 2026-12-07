@@ -51,7 +51,7 @@ III.  MODULE ENTRY POINTS
 #include "../../../../inc/djinterp/cpp/functional/view.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -348,15 +348,15 @@ bool test_any_all_none();
 // view_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 view_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "view",
         "lazy, pull-based views and a pipeline operator for functional "
         "dataflow (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -368,7 +368,7 @@ view_spec()
                       &test_adapter_terminal_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fundamental",
                 "Fundamental",
                 {
@@ -383,7 +383,7 @@ view_spec()
                       &test_iterator_pair_view },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "source",
                 "Source",
                 {
@@ -404,7 +404,7 @@ view_spec()
                       &test_single },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adapters_basic",
                 "Adapters basic",
                 {
@@ -428,7 +428,7 @@ view_spec()
                       &test_drop_while },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adapters_combining",
                 "Adapters combining",
                 {
@@ -452,7 +452,7 @@ view_spec()
                       &test_stride },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pipeline",
                 "Pipeline",
                 {
@@ -467,7 +467,7 @@ view_spec()
                       &test_pipeline_chain },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "terminal",
                 "Terminal",
                 {

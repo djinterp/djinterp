@@ -24,7 +24,7 @@
 *   The monitor runs alongside the system under test for the duration
 * of the test.  When start_monitoring() is called it spawns the
 * watcher thread; stop_monitoring() joins.  The accumulated report
-* is then converted to a basic_test for the test tree.
+* is then converted to a DBasicTest for the test tree.
 *
 * PORTABILITY
 * -----------
@@ -103,8 +103,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/sync/atomic.hpp" // atomic_size
 #include "../test_common.hpp"        // DTestTypeId
-#include "../test_object.hpp"        // basic_test
-#include "./test_thread.hpp"         // test_thread, running
+#include "../test_object.hpp"        // DBasicTest
+#include "./test_thread.hpp"         // DTestThread, running
 
 
 NS_DJINTERP
@@ -124,7 +124,7 @@ using djinterp::atomic_size;
 //   struct: a single recorded invariant failure.
 struct DInvariantViolation
 {
-    using time_point = test_thread::time_point;
+    using time_point = DTestThread::time_point;
 
     time_point  observed_at;
     std::string detail;
@@ -165,14 +165,14 @@ struct DInvariantReport
         return (violation_count == 0);
     }
 
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "invariant"
     ) const
     {
         const bool passed = success();
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "invariant held throughout monitored period"
@@ -210,9 +210,9 @@ struct DInvariantReport
 class DInvariantMonitor
 {
 public:
-    using clock_type    = test_thread::clock_type;
-    using time_point    = test_thread::time_point;
-    using duration_type = test_thread::duration_type;
+    using clock_type    = DTestThread::clock_type;
+    using time_point    = DTestThread::time_point;
+    using duration_type = DTestThread::duration_type;
     using predicate_fn  = std::function<bool()>;
     using detail_fn     = std::function<std::string()>;
 
@@ -633,7 +633,7 @@ public:
         return (violations() == 0);
     }
 
-    basic_test
+    DBasicTest
     to_test_object(
         DTestTypeId _type_id,
         const char*  _name = "monotonic"
@@ -641,7 +641,7 @@ public:
     {
         const bool passed = success();
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "value remained monotonic"
@@ -765,7 +765,7 @@ public:
         return (violations() == 0);
     }
 
-    basic_test
+    DBasicTest
     to_test_object(
         DTestTypeId _type_id,
         const char*  _name = "bounded"
@@ -773,7 +773,7 @@ public:
     {
         const bool passed = success();
 
-        basic_test t(_type_id, passed);
+        DBasicTest t(_type_id, passed);
         t.metadata().set("name", _name);
         t.metadata().set("message", passed
             ? "value stayed within bounds"

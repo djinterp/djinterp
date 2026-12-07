@@ -169,10 +169,10 @@ bool test_recursive_value_type()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec recursive_block()
+dt::DBlockSpec recursive_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "recursive",
         "recursive_resolver: expand resolved values as nested templates",
         {
@@ -190,7 +190,7 @@ dt::block_spec recursive_block()
         }
     };
 #else
-    return dt::block_spec{ "recursive", "recursive expansion (requires C++17)", {} };
+    return dt::DBlockSpec{ "recursive", "recursive expansion (requires C++17)", {} };
 #endif
 }
 

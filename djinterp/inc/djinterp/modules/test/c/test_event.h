@@ -276,7 +276,7 @@ struct dj_test_event
 //   `status` is int32_t rather than the enum, for the reason compress_common.h
 // gives at length: a struct member declared with an enum type has an
 // implementation-defined size, and C and C++ may resolve it differently for
-// one declaration. Assigning `test_status::passed` to it is an ordinary
+// one declaration. Assigning `DTestStatus::passed` to it is an ordinary
 // conversion, so no call site changes.
 //
 //   `context` is arbitrary, and its meaning comes from `event`. It carries

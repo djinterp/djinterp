@@ -7,9 +7,9 @@
 *
 *   Two-faced per the DTest authoring guide (DTEST_SPEC_MODE).  Blocks map one
 * to one onto section TUs:
-*     report      - DDeadlockEventKind / deadlock_event / deadlock_report
-*     watchdog    - deadlock_watchdog arm / disarm / fire
-*     lock_order  - lock_order_tracker edges and cycle detection
+*     report      - DDeadlockEventKind / DDeadlockEvent / DDeadlockReport
+*     watchdog    - DDeadlockWatchdog arm / disarm / fire
+*     lock_order  - DLockOrderTracker edges and cycle detection
 *     scoped      - DScopedDeadlockWatchdog (RAII)
 *     factory     - make_deadlock_watchdog  (see the gate below)
 *
@@ -28,7 +28,7 @@
 * ----
 *   Unlike the sibling defects in test_concurrent / test_stress /
 *   test_race, this one cannot be fixed by declaring a defaulted move.
-*   deadlock_watchdog holds a std::mutex and a std::condition_variable,
+*   DDeadlockWatchdog holds a std::mutex and a std::condition_variable,
 *   neither of which is movable, so `= default` would itself be deleted.  A
 *   configured watchdog cannot be returned by value at all while the return
 *   statement names a local.  The fix is to make the return a prvalue, which
@@ -37,13 +37,13 @@
 *
 *   Exact substitution, part 1, in
 *   inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp, in class
-*   deadlock_watchdog, added to the public section:
+*   DDeadlockWatchdog, added to the public section:
 *
 *   +   template<typename _Rep, typename _Period>
-*   +   explicit deadlock_watchdog(
+*   +   explicit DDeadlockWatchdog(
 *   +       const std::chrono::duration<_Rep, _Period>& _timeout,
 *   +       std::string _description = std::string())
-*   +       : deadlock_watchdog()
+*   +       : DDeadlockWatchdog()
 *   +   {
 *   +       set_timeout(_timeout);
 *   +       set_description(static_cast<std::string&&>(_description));
@@ -53,17 +53,17 @@
 *   make_deadlock_watchdog - replace the three configuring lines and the
 *   named return with one prvalue return:
 *
-*   -   deadlock_watchdog wd;
+*   -   DDeadlockWatchdog wd;
 *   -   wd.set_timeout(_timeout);
 *   -   wd.set_description(std::move(_description));
 *   -   return wd;
-*   +   return deadlock_watchdog(
+*   +   return DDeadlockWatchdog(
 *   +       _timeout, static_cast<std::string&&>(_description));
 *
 * WHY
 * ---
 *   make_deadlock_watchdog() ends in `return wd;` where `wd` is a named local
-* deadlock_watchdog.  deadlock_watchdog user-declares a deleted copy
+* DDeadlockWatchdog.  DDeadlockWatchdog user-declares a deleted copy
 * constructor and declares no move constructor, so the implicit move is
 * suppressed and the return selects the deleted copy constructor: the
 * template is ill-formed on instantiation.  (Same defect as
@@ -107,7 +107,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -291,17 +291,17 @@ bool tests_dfactory_make_with_description();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec deadlock_spec()
+dt::DModuleSpec deadlock_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_deadlock",
         "Deadlock detection toolkit: an event/report model, a one-shot "
         "watchdog timer, a lock-order graph tracker with AB-BA and long-cycle "
         "detection, and an RAII watchdog scope.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
-                "deadlock_event_kind, deadlock_event, and deadlock_report "
+                "DDeadlockEventKind, DDeadlockEvent, and DDeadlockReport "
                 "aggregation and lowering.",
                 {
                     { "tests_dreport_event_kind_values",
@@ -340,9 +340,9 @@ dt::module_spec deadlock_spec()
                       &tests_dreport_to_test_object_custom_name },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "watchdog",
-                "deadlock_watchdog configuration, the arm/disarm cycle, and "
+                "DDeadlockWatchdog configuration, the arm/disarm cycle, and "
                 "the fire path.",
                 {
                     { "tests_dwatchdog_default_construct",
@@ -409,9 +409,9 @@ dt::module_spec deadlock_spec()
                       &tests_dwatchdog_destructor_disarms },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lock_order",
-                "lock_order_tracker edge recording, AB-BA detection, and "
+                "DLockOrderTracker edge recording, AB-BA detection, and "
                 "graph cycle analysis.",
                 {
                     { "tests_dorder_empty",
@@ -470,7 +470,7 @@ dt::module_spec deadlock_spec()
                       &tests_dorder_concurrent_recording_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "scoped",
                 "scoped_deadlock_watchdog RAII arming around a block.",
                 {
@@ -491,7 +491,7 @@ dt::module_spec deadlock_spec()
                 }
             },
 #if D_HD_FACTORY_RETURNABLE
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_deadlock_watchdog - requires a returnable watchdog (see "
                 "the header banner).",

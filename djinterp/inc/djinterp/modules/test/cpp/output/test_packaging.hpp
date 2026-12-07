@@ -19,7 +19,7 @@
 *   nothing left to do.
 *
 *   The mappings are switches, not casts - deliberately, and permanently.
-* output_packaging.hpp says it outright: test_archive_format and format_id order
+* output_packaging.hpp says it outright: DTestArchiveFormat and format_id order
 * `tar_gz` and `gz` differently, so a static_cast silently produces the wrong
 * container.  The facades own DCodecId / format_id because compress.cpp and
 * archive.cpp are C++98 and dispatch on them; DTest owns its typed enums because
@@ -43,7 +43,7 @@
 *
 * OPTIONS
 * -------
-*   The packaging slots of a test_option_set (pack, compressor, archive_format
+*   The packaging slots of a DTestOptionSet (pack, compressor, archive_format
 * and their options).
 *
 * CONFIGURATION
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
                                                        // format_extension
 #include "../test_options.hpp"                         // the typed test_*
                                                        // packaging enums
-#include "./test_report.hpp"                           // test_report
+#include "./test_report.hpp"                           // DTestReport
 
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -129,20 +129,20 @@ D_NODISCARD inline pack_mode to_pack_mode(
 //   function: DTest's codec selection -> the compression facade's id.  These
 // happen to share an order; the switch does not depend on it.
 D_NODISCARD inline DCodecId to_codec_id(
-    test_compressor _codec
+    DTestCompressor _codec
 ) D_NOEXCEPT
 {
     switch (_codec)
     {
-        case test_compressor::store:   { return codec_id_store;   }
-        case test_compressor::deflate: { return codec_id_deflate; }
-        case test_compressor::zlib:    { return codec_id_zlib;    }
-        case test_compressor::gzip:    { return codec_id_gzip;    }
-        case test_compressor::bzip2:   { return codec_id_bzip2;   }
-        case test_compressor::xz:      { return codec_id_xz;      }
-        case test_compressor::zstd:    { return codec_id_zstd;    }
-        case test_compressor::lz4:     { return codec_id_lz4;     }
-        case test_compressor::brotli:  { return codec_id_brotli;  }
+        case DTestCompressor::store:   { return codec_id_store;   }
+        case DTestCompressor::deflate: { return codec_id_deflate; }
+        case DTestCompressor::zlib:    { return codec_id_zlib;    }
+        case DTestCompressor::gzip:    { return codec_id_gzip;    }
+        case DTestCompressor::bzip2:   { return codec_id_bzip2;   }
+        case DTestCompressor::xz:      { return codec_id_xz;      }
+        case DTestCompressor::zstd:    { return codec_id_zstd;    }
+        case DTestCompressor::lz4:     { return codec_id_lz4;     }
+        case DTestCompressor::brotli:  { return codec_id_brotli;  }
     }
 
     return codec_id_gzip;
@@ -152,22 +152,22 @@ D_NODISCARD inline DCodecId to_codec_id(
 // to_format_id
 //   function: DTest's container selection -> the archive facade's id.
 //
-//   THIS IS THE ONE THAT CANNOT BE A CAST.  test_archive_format orders
+//   THIS IS THE ONE THAT CANNOT BE A CAST.  DTestArchiveFormat orders
 // { zip, tar, tar_gz, gz, ... } and format_id orders { zip, tar, gz, tar_gz,
 // ... } - `tar_gz` and `gz` are transposed.  A static_cast between them
 // compiles cleanly and writes the wrong container.
 D_NODISCARD inline format_id to_format_id(
-    test_archive_format _format
+    DTestArchiveFormat _format
 ) D_NOEXCEPT
 {
     switch (_format)
     {
-        case test_archive_format::zip:      { return format_id_zip;      }
-        case test_archive_format::tar:      { return format_id_tar;      }
-        case test_archive_format::tar_gz:   { return format_id_tar_gz;   }
-        case test_archive_format::gz:       { return format_id_gz;       }
-        case test_archive_format::sevenzip: { return format_id_sevenzip; }
-        case test_archive_format::rar:      { return format_id_rar;      }
+        case DTestArchiveFormat::zip:      { return format_id_zip;      }
+        case DTestArchiveFormat::tar:      { return format_id_tar;      }
+        case DTestArchiveFormat::tar_gz:   { return format_id_tar_gz;   }
+        case DTestArchiveFormat::gz:       { return format_id_gz;       }
+        case DTestArchiveFormat::sevenzip: { return format_id_sevenzip; }
+        case DTestArchiveFormat::rar:      { return format_id_rar;      }
     }
 
     return format_id_zip;
@@ -185,8 +185,8 @@ D_NODISCARD inline format_id to_format_id(
 // caller reads them from its own options and passes them through.
 D_NODISCARD inline output_config to_output_config(
     DTestOutputPack     _pack,
-    test_compressor     _codec,
-    test_archive_format _format,
+    DTestCompressor     _codec,
+    DTestArchiveFormat _format,
     const std::string&  _archive_name = std::string("report")
 )
 {
@@ -250,8 +250,8 @@ D_NODISCARD inline bool emit_report_to_disk(
     const std::vector<std::pair<DDocumentFormat,
                                 DReportDocumentProducer> >& _documents,
     DTestOutputPack           _pack,
-    test_compressor           _codec,
-    test_archive_format       _format,
+    DTestCompressor           _codec,
+    DTestArchiveFormat        _format,
     disk_output_sink::path_fn _path
 )
 {
@@ -274,8 +274,8 @@ D_NODISCARD inline bool emit_report_to_buffer(
     const std::vector<std::pair<DDocumentFormat,
                                 DReportDocumentProducer> >& _documents,
     DTestOutputPack     _pack,
-    test_compressor     _codec,
-    test_archive_format _format,
+    DTestCompressor     _codec,
+    DTestArchiveFormat _format,
     byte_blob&          _out
 )
 {

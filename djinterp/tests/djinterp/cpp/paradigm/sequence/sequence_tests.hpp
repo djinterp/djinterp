@@ -50,7 +50,7 @@
 #include <vector>            // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -287,15 +287,15 @@ bool tests_make_sequence_c_array();
 #ifdef DTEST_SPEC_MODE
 
 // sequence_spec
-//   function: assembles the module_spec - one block per semantic section of
+//   function: assembles the DModuleSpec - one block per semantic section of
 // sequence.hpp, one test per tests_* predicate.  Compiled only in the runner
 // TU.
 inline
-::djinterp::test::module_spec sequence_spec()
+::djinterp::test::DModuleSpec sequence_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "sequence";
     m.descriptor =
@@ -304,11 +304,11 @@ inline
         "comparison, "
         "vector conversion, and the make_sequence factories.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "construction",
             "every constructor overload, and the resolution between them.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "default", "an empty sequence.", &tests_ctor_default },
                 { "variadic (one)",
                   "a single element.",
@@ -369,10 +369,10 @@ inline
                   &tests_ctor_count_value_zero },
                 { "copy", "value-semantic copy.", &tests_ctor_copy },
                 { "move", "value-semantic move.", &tests_ctor_move } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "element access",
             "operator[], front, back, and data.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "operator[]", "indexed read.", &tests_index_operator },
                 { "operator[] (const)",
                   "indexed read through const.",
@@ -403,19 +403,19 @@ inline
                 { "data contiguous",
                   "storage really is contiguous.",
                   &tests_data_contiguous } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "capacity",
             "size and empty.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "size", "the element count.", &tests_size },
                 { "empty", "emptiness tracks the count.", &tests_empty },
                 { "tracks changes",
                   "both follow every modification.",
                   &tests_capacity_tracks_modification } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "iteration",
             "begin / end / cbegin / cend and their uses.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "begin + end", "forward traversal.", &tests_begin_end },
                 { "begin + end const",
                   "traversal through const.",
@@ -433,10 +433,10 @@ inline
                 { "empty range",
                   "begin == end when empty.",
                   &tests_iteration_empty } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "modification",
             "push_back, append, clear, reserve, resize.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "push_back (copy)",
                   "appending a copy.",
                   &tests_push_back_copy },
@@ -466,10 +466,10 @@ inline
                 { "resize (zero)",
                   "resizing to nothing.",
                   &tests_resize_zero } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "subsequence",
             "sub, head, and tail.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "sub", "an interior range.", &tests_sub },
                 { "sub (zero)", "a zero-length range.", &tests_sub_zero_count },
                 { "sub (full)", "the whole sequence.", &tests_sub_full },
@@ -485,10 +485,10 @@ inline
                 { "result is a copy",
                   "the source is left untouched.",
                   &tests_subsequence_is_a_copy } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "comparison",
             "operator== and operator!=.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "equality", "same size, same elements.", &tests_equality },
                 { "equality (self)",
                   "a sequence equals itself.",
@@ -505,10 +505,10 @@ inline
                 { "inequality",
                   "!= is the negation of ==.",
                   &tests_inequality } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "conversion",
             "vec and release.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "vec", "a const view of the storage.", &tests_vec },
                 { "vec reflects",
                   "the view follows modifications.",
@@ -517,9 +517,9 @@ inline
                 { "release empties",
                   "the source is left empty.",
                   &tests_release_empties_source } } },
-        dt::block_spec{ "factories",
+        dt::DBlockSpec{ "factories",
                         "make_sequence in its three forms.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "variadic",
                               "from a list of elements.",
                               &tests_make_sequence_variadic },

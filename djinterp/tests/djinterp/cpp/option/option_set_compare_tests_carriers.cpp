@@ -88,9 +88,9 @@ bool carriers_carrier_eq()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_compare_carriers_block()
+::djinterp::test::DBlockSpec option_set_compare_carriers_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "IV. value carriers";
     b.descriptor = "value_absent / value_present and structural carrier_eq (value-based)";
     b.tests = {

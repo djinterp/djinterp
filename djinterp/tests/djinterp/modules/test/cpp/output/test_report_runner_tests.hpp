@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                              test_report_runner_tests.hpp
 *
 *   Suite header for test_report_runner.hpp - the runner-facing front end for
-* the report subsystem (report_builder, run_named_tests, D_CHECK_EQ).  Declares
+* the report subsystem (DReportBuilder, run_named_tests, D_CHECK_EQ).  Declares
 * every test body, supplies the fixtures the bodies need, and (in
 * DTEST_SPEC_MODE) exposes the spec provider the runner hands to run_module.
 *
@@ -24,11 +24,11 @@
 * unconditionally; per the authoring guide this suite records the prerequisite
 * rather than patching the module.  The suite's CMakeLists therefore defines
 * D_TEST_REPORT_ENABLE_ARCHIVE for the whole target - which also compiles in
-* the packaging arm this suite covers, and keeps report_builder's member set
+* the packaging arm this suite covers, and keeps DReportBuilder's member set
 * identical across every translation unit that links together.
 *
 *   Finding - run_named_tests emits to stdout unconditionally.
-*   run_named_tests constructs its own report_builder from the option set it is
+*   run_named_tests constructs its own DReportBuilder from the option set it is
 * handed and calls finish() on it.  A default-constructed builder starts with
 * its console enabled and its sink set to stdout, and the function exposes no
 * sink parameter and no console flag, so every call prints a full console
@@ -107,10 +107,10 @@ IX.   COMPRESS         (test_report_runner_tests_compress.cpp)
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/modules/test/cpp/output/test_report_runner.hpp"  // report_builder
+#include "../../../../../../inc/djinterp/modules/test/cpp/output/test_report_runner.hpp"  // DReportBuilder
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -119,7 +119,7 @@ NS_TESTING
 
 // dt
 //   type: names the entities under test (djinterp::test).  Unconditional,
-// because the spec provider needs dt::module_spec in spec mode.
+// because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -294,7 +294,7 @@ std::size_t rr_count(
 
 // DRrCapture
 //   class: a scratch file standing in for the console sink, so a test can
-// hand report_builder a FILE* and read back exactly what it emitted.
+// hand DReportBuilder a FILE* and read back exactly what it emitted.
 class DRrCapture
 {
 public:
@@ -325,7 +325,7 @@ public:
     ) = delete;
 
     // file
-    //   the sink to hand report_builder::set_file, or null on failure.
+    //   the sink to hand DReportBuilder::set_file, or null on failure.
     std::FILE* file() const { return m_file; }
 
     // valid
@@ -404,7 +404,7 @@ private:
 
 // - option setters --------------------------------------------------------
 //
-//   report_builder exposes conveniences for document / output_file / split /
+//   DReportBuilder exposes conveniences for document / output_file / split /
 // show only, so the packaging knobs are written here, through the set's
 // keyed set<>, which every level has.
 
@@ -412,11 +412,11 @@ private:
 //   function: selects the packaging mode.
 inline
 void rr_set_pack(
-    dt::test_option_set& _o,
+    dt::DTestOptionSet& _o,
     dt::DTestOutputPack  _v
 )
 {
-    _o.set<dt::test_option::pack>(_v);
+    _o.set<dt::DTestOption::pack>(_v);
     return;
 }
 
@@ -434,11 +434,11 @@ dt::DTestOutputPack rr_default_pack()
 //   function: selects the archive container.
 inline
 void rr_set_archive_format(
-    dt::test_option_set&    _o,
-    dt::test_archive_format _v
+    dt::DTestOptionSet&     _o,
+    dt::DTestArchiveFormat _v
 )
 {
-    _o.set<dt::test_option::archive_format>(_v);
+    _o.set<dt::DTestOption::archive_format>(_v);
     return;
 }
 
@@ -446,11 +446,11 @@ void rr_set_archive_format(
 //   function: selects the codec compress mode uses.
 inline
 void rr_set_compressor(
-    dt::test_option_set& _o,
-    dt::test_compressor  _v
+    dt::DTestOptionSet& _o,
+    dt::DTestCompressor  _v
 )
 {
-    _o.set<dt::test_option::compressor>(_v);
+    _o.set<dt::DTestOption::compressor>(_v);
     return;
 }
 
@@ -459,7 +459,7 @@ void rr_set_compressor(
 // compressed (0), and with which ZIP method (-1 leaves the method unset).
 inline
 void rr_set_entries(
-    dt::test_option_set& _o,
+    dt::DTestOptionSet& _o,
     int                  _store_only,
     int                  _zip_method
 )
@@ -474,7 +474,7 @@ void rr_set_entries(
         a.zip.method = _zip_method;
     }
 
-    _o.set<dt::test_option::archive_opts>(a);
+    _o.set<dt::DTestOption::archive_opts>(a);
 
     return;
 }
@@ -623,7 +623,7 @@ int rr_counted(
 // _rb's current module.
 inline
 void rr_seed_units(
-    dt::report_builder& _rb,
+    dt::DReportBuilder& _rb,
     std::size_t         _pass_n,
     std::size_t         _fail_n
 )
@@ -652,11 +652,11 @@ void rr_seed_units(
 // rr_pdf_options
 //   function: a default option set already switched to PDF output.
 inline
-dt::test_option_set rr_pdf_options()
+dt::DTestOptionSet rr_pdf_options()
 {
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
-    o.set<dt::test_option::document>(dt::test_doc_type::pdf);
+    o.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
 
     return o;
 }
@@ -853,16 +853,16 @@ bool tests_report_runner_compress_store_is_loose();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec report_runner_spec()
+dt::DModuleSpec report_runner_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_report_runner",
         "The runner-facing front end for the report subsystem: a "
-        "report_builder that accumulates a run into a test_report while "
+        "DReportBuilder that accumulates a run into a DTestReport while "
         "emitting the live console report, then renders the configured "
         "document(s) at finish() and returns the process exit code.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Building a builder and reaching its parts - the two "
                 "constructors, the report and option accessors, the metadata "
@@ -898,7 +898,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_null_file_sink },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "options",
                 "The option conveniences: opting into a PDF, "
                 "naming its path, and selecting the split and show knobs "
@@ -936,7 +936,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_options_survive_recording },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "recording",
                 "Accumulating the model: opening modules, running "
                 "predicates, recording known results, and the multi-assertion "
@@ -1001,7 +1001,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_multiple_modules_isolated },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "console",
                 "The live console face: the module banner, per-unit result "
                 "lines, the assertion lines, the per-module results box, the "
@@ -1062,7 +1062,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_console_disabled_emits_nothing },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "finish",
                 "Closing a run: the summaries, the final tally and the "
                 "process exit code the model's verdict decides.",
@@ -1096,7 +1096,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_finish_empty_unit_is_forgiven },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "document",
                 "PDF emission at finish(): the document knob's gate, the "
                 "whole-run and per-module splits, output naming through the "
@@ -1141,7 +1141,7 @@ dt::module_spec report_runner_spec()
                 }
             },
 #if defined(D_TEST_REPORT_ENABLE_ARCHIVE)
-            dt::block_spec{
+            dt::DBlockSpec{
                 "archive",
                 "The opt-in packaging arm: bundling every rendered document "
                 "into one container, naming its entries, falling back on the "
@@ -1185,7 +1185,7 @@ dt::module_spec report_runner_spec()
                       &tests_report_runner_archive_default_follows_build },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "compress",
                 "The compress pack mode: each rendered document compressed "
                 "on its own, written where its loose file would have gone "
@@ -1206,7 +1206,7 @@ dt::module_spec report_runner_spec()
                 }
             },
 #endif  // D_TEST_REPORT_ENABLE_ARCHIVE
-            dt::block_spec{
+            dt::DBlockSpec{
                 "convenience",
                 "The free-function entry point and the assertion-capturing "
                 "macro, together with the value rendering the EXPECTED and "

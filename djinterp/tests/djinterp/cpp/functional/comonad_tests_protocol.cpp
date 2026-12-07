@@ -253,83 +253,83 @@ bool tests_concept_comonad()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec comonad_protocol_block()
+dt::DBlockSpec comonad_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0+I. protocol & traits";
     block.descriptor =
         "is_comonad / value_type (focus = second) / concept across instances";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: std::pair",
         "shipped pair Env instance is detected",
         &tests_is_comonad_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: kv_pair",
         "shipped kv_pair Env instance is detected",
         &tests_is_comonad_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: custom ident",
         "user-defined comonad is detected",
         &tests_is_comonad_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: int",
         "is_comonad<int> is false",
         &tests_is_comonad_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: std::string",
         "is_comonad<string> is false",
         &tests_is_comonad_string_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: container",
         "a one-parameter container is not a comonad",
         &tests_is_comonad_container_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad: cv/ref decay",
         "const/ref/rvalue/volatile comonads still detected",
         &tests_is_comonad_cvref_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: pair focus is second",
         "comonad_value_type_t<pair<E,A>> is A",
         &tests_value_type_pair_is_second });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: kv focus is value",
         "comonad_value_type_t<kv<K,V>> is V",
         &tests_value_type_kv_is_value });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: ident",
         "focus type of the Identity comonad",
         &tests_value_type_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: cv/ref decay",
         "comonad_value_type_t decays its argument",
         &tests_value_type_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: present vs absent",
         "trait value_type exists for comonads, absent otherwise",
         &tests_co_value_type_present_absent });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_comonad_v shorthand",
         "is_comonad_v agrees with is_comonad<>::value (C++14+)",
         &tests_is_comonad_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Comonad concept",
         "Comonad satisfied by instances + custom, not by int (C++20)",
         &tests_concept_comonad });

@@ -138,7 +138,7 @@ tests_report_runner_check_eq_records_detail
 */
 bool tests_report_runner_check_eq_records_detail()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -148,13 +148,13 @@ bool tests_report_runner_check_eq_records_detail()
 
     D_CHECK_EQ(rb, value * 2, 42);
 
-    const dt::report_unit& u = rb.report().modules[0].units[0];
+    const dt::DReportUnit& u = rb.report().modules[0].units[0];
 
     D_RR_CHECK(u.checks.size() == 1u);
     D_RR_CHECK(u.checks[0].expression == "value * 2");
     D_RR_CHECK(u.checks[0].expected == "42");
     D_RR_CHECK(u.checks[0].actual == "42");
-    D_RR_CHECK(u.checks[0].status == dt::test_status::passed);
+    D_RR_CHECK(u.checks[0].status == dt::DTestStatus::passed);
 
     // it works over strings too
     const std::string s = "abc";
@@ -165,7 +165,7 @@ bool tests_report_runner_check_eq_records_detail()
     D_RR_CHECK(u.checks[1].expression == "s");
     D_RR_CHECK(u.checks[1].expected == "abc");
     D_RR_CHECK(u.checks[1].actual == "abc");
-    D_RR_CHECK(u.checks[1].status == dt::test_status::passed);
+    D_RR_CHECK(u.checks[1].status == dt::DTestStatus::passed);
 
     return true;
 }
@@ -181,7 +181,7 @@ tests_report_runner_check_eq_reports_mismatch
 */
 bool tests_report_runner_check_eq_reports_mismatch()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -191,13 +191,13 @@ bool tests_report_runner_check_eq_reports_mismatch()
 
     D_CHECK_EQ(rb, got, 8);
 
-    const dt::report_unit& u = rb.report().modules[0].units[0];
+    const dt::DReportUnit& u = rb.report().modules[0].units[0];
 
     D_RR_CHECK(u.checks.size() == 1u);
     D_RR_CHECK(u.checks[0].expression == "got");
     D_RR_CHECK(u.checks[0].expected == "8");
     D_RR_CHECK(u.checks[0].actual == "7");
-    D_RR_CHECK(u.checks[0].status == dt::test_status::failed);
+    D_RR_CHECK(u.checks[0].status == dt::DTestStatus::failed);
 
     // the unit and the whole run fail with it
     D_RR_CHECK(!u.passed());
@@ -216,7 +216,7 @@ tests_report_runner_check_eq_evaluates_once
 */
 bool tests_report_runner_check_eq_evaluates_once()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -243,7 +243,7 @@ bool tests_report_runner_check_eq_evaluates_once()
     D_RR_CHECK(rr_calls() == 2);
 
     // and every one of them was recorded correctly
-    const dt::report_unit& u = rb.report().modules[0].units[0];
+    const dt::DReportUnit& u = rb.report().modules[0].units[0];
 
     D_RR_CHECK(u.checks.size() == 3u);
     D_RR_CHECK(u.passed());

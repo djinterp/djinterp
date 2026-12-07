@@ -155,11 +155,11 @@ bool tests_encode_options_convenience();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec encode_options_spec()
+::djinterp::test::DModuleSpec encode_options_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "encode_options",
         "Unit tests for encode_options.hpp - the parameterised encoder "
         "enc_tau<E>: "
@@ -175,7 +175,7 @@ inline
         {
             // - I. the serial parameter enums
             //   --------------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "enums",
                 "The serial parameter enums (serial_endian / serial_length / "
                 "serial_fidelity) and the documented default_* constants.",
@@ -194,7 +194,7 @@ inline
 
             // - II. the parameterised byte writers
             //   ---------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "writers",
                 "The internal parameterised writers, reached by direct call "
                 "because the "
@@ -221,7 +221,7 @@ inline
 
             // - III. the leaf families under both orders
             //   ---------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "leaves",
                 "The five enc_tau<E> leaf families under both byte orders: "
                 "bool, "
@@ -262,7 +262,7 @@ inline
 
             // - IV. the convenience wrapper
             //   ----------------------------------------
-            dt::block_spec{ "convenience",
+            dt::DBlockSpec{ "convenience",
                             "encode_leaf<E>(value): the wrapper that runs "
                             "enc_tau<E> into a fresh "
                             "byte_string carrying the chosen byte order.",

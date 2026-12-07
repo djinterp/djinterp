@@ -29,7 +29,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #endif
 
 
@@ -101,15 +101,15 @@ bool tests_radix_tree_text_fixed();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::module_spec radix_tree_spec()
+dt::DModuleSpec radix_tree_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "radix_tree",
         "The radix trees' floor: the key traits, the bit-indexed tree and "
         "the byte-indexed tree, each instantiated and checked against what "
         "its header documents.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "common",
                 "radix_tree_common.hpp: which keys are text and which binary, "
                 "their bits, and the node probes.",
@@ -127,7 +127,7 @@ dt::module_spec radix_tree_spec()
                       &tests_radix_tree_common_node_probes },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "binary",
                 "binary_radix_tree.hpp, on 32-bit keys.",
                 {
@@ -145,7 +145,7 @@ dt::module_spec radix_tree_spec()
                       &tests_radix_tree_binary_fixed },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "text",
                 "text_radix_tree.hpp, on string keys.",
                 {

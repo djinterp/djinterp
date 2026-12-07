@@ -4,7 +4,7 @@
 *   Test-suite header for the djinterp type_traits.hpp module.
 *
 *   Public surface:
-*     - `type_traits_spec()` - the whole suite as one module_spec (plain
+*     - `type_traits_spec()` - the whole suite as one DModuleSpec (plain
 *       data: a block of `{ name, descriptor, bool() }` unit tests, one per
 *       section), in spec mode only. The runner hands it to run_module
 *       (test_defaults.hpp), which runs it and reports it, on the console
@@ -70,7 +70,7 @@
 #include "../../../../inc/djinterp/cpp/meta/dtuple.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -361,7 +361,7 @@ bool type_traits_tests_tuple();
 // IV.  MODULE SPEC  (the data view the spec-based runner consumes)
 // =========================================================================
 //   The framework's one-call runner (run_module in test_defaults.hpp)
-// consumes a module_spec: plain data describing a module as blocks of unit
+// consumes a DModuleSpec: plain data describing a module as blocks of unit
 // tests, each a `{ name, descriptor, bool() }` triple. Each per-section
 // worker is one aggregate unit test. The provider exists in spec mode only;
 // the section .cpp files, built without DTEST_SPEC_MODE, define the
@@ -370,7 +370,7 @@ bool type_traits_tests_tuple();
 
 
 // type_traits_spec
-//   provider: the whole type_traits suite as one module_spec - a single
+//   provider: the whole type_traits suite as one DModuleSpec - a single
 // block whose fifteen unit tests are the per-section workers, in the same
 // declared order as the aggregate driver below.  Hand this to run_module
 // (see the runner) to drive both the six-kind tree and the report / PDF.
@@ -378,9 +378,9 @@ bool type_traits_tests_tuple();
 // section .cpp translation units supply the worker definitions the
 // function-pointer template arguments resolve to at link time.
 inline
-dt::module_spec type_traits_spec()
+dt::DModuleSpec type_traits_spec()
 {
-    dt::module_spec _module;
+    dt::DModuleSpec _module;
 
     _module.name       = "type_traits";
     _module.descriptor =
@@ -389,14 +389,14 @@ dt::module_spec type_traits_spec()
         "portable standard-library traits (section I), and the djinterp "
         "custom trait surface (section III).";
 
-    dt::block_spec _block;
+    dt::DBlockSpec _block;
 
     _block.name       = "type_traits";
     _block.descriptor =
         "One unit test per semantic section; each aggregates its section's "
         "assertions into a single pass/fail verdict.";
 
-    _block.tests = std::vector<dt::test_spec>{
+    _block.tests = std::vector<dt::DTestSpec>{
         { "detection",
           "0.2  detection idiom: nonesuch, detected_or/_t, is_detected[_v], "
           "is_detected_convertible, is_detected_exact",

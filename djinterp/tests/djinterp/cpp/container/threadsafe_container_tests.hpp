@@ -71,7 +71,7 @@
 #include "../../../../inc/djinterp/cpp/container/threadsafe_container.hpp"             // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
 #endif
 
 
@@ -85,7 +85,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test). Declared UNCONDITIONALLY,
-// because the spec provider (spec mode) needs dt::module_spec too.
+// because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -220,15 +220,15 @@ bool tests_concurrent_write_lock();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec threadsafe_container_spec()
+dt::DModuleSpec threadsafe_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "threadsafe_container",
         "runtime building blocks for threadsafe containers: the CRTP mutex "
         "base, locked accessors, atomic state, optimistic reads, CAS retry, "
         "snapshot views, batch guards, and locked ranges",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "base",
                 "threadsafe_container_base: types, lock acquisition, the "
                 "constexpr policy and monograph queries, and copy/move",
@@ -265,7 +265,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_base_copy_move },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "locked_ref",
                 "the RAII locked accessors and the locked_apply helpers",
                 {
@@ -286,7 +286,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_locked_apply },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "atomic_state",
                 "the bundled atomic size + version metadata",
                 {
@@ -304,7 +304,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_atomic_state_snapshot },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "optimistic",
                 "the optimistic-read (seqlock) protocol",
                 {
@@ -319,7 +319,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_optimistic_read_fallback },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cas",
                 "the CAS retry infrastructure: exponential backoff and "
                 "cas_loop",
@@ -338,7 +338,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_cas_loop_update },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "snapshot_view",
                 "the read-locked copy that iterates without holding the lock",
                 {
@@ -356,7 +356,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_snapshot_view_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "batch_guard",
                 "the write-lock-held multi-operation transaction guard",
                 {
@@ -370,7 +370,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_batch_guard_raii },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "locked_range",
                 "the read-lock-held iteration range",
                 {
@@ -384,7 +384,7 @@ dt::module_spec threadsafe_container_spec()
                       &tests_locked_range_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concurrent",
                 "genuine multi-threaded contention with deterministic "
                 "invariants (std::thread)",

@@ -20,7 +20,7 @@
 *                                djinterp::test::text_file("report.txt"));
 *
 *   Either side is a std::string_view (from C++17), a std::string, a C
-* string, a pointer and a length (text_arg(data, size)), or a dj_test_text. A
+* string, a pointer and a length (DTextArg(data, size)), or a dj_test_text. A
 * side's bytes must outlive the call. The check's name is copied, as the C
 * face copies it.
 *
@@ -69,37 +69,37 @@
 NS_DJINTERP
 NS_TEST
 
-// text_arg
+// DTextArg
 //   class: one side of a text check, as the C face's dj_test_text. It is made
 // implicitly from what a test holds its text in, so check_text takes any of
 // them on either side; it owns nothing.
-class text_arg
+class DTextArg
 {
 public:
     // a dj_test_text, as test_suite.h's d_test_text_* make it
-    text_arg(const struct dj_test_text& _text) noexcept
+    DTextArg(const struct dj_test_text& _text) noexcept
         : m_text(_text)
     {}
 
     // a C string, to its NUL; nullptr is no text, which fails
-    text_arg(const char* _text) noexcept
+    DTextArg(const char* _text) noexcept
         : m_text(d_test_text_cstr(_text))
     {}
 
     // _length bytes from _text; a NUL among them is a byte like any other
-    text_arg(const char*  _text,
+    DTextArg(const char*  _text,
              std::size_t  _length) noexcept
         : m_text(d_test_text_buffer(_text, _length))
     {}
 
     // a std::string's bytes
-    text_arg(const std::string& _text) noexcept
+    DTextArg(const std::string& _text) noexcept
         : m_text(d_test_text_buffer(_text.data(), _text.size()))
     {}
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // a std::string_view's bytes
-    text_arg(std::string_view _text) noexcept
+    DTextArg(std::string_view _text) noexcept
         : m_text(d_test_text_buffer(_text.data(), _text.size()))
     {}
 #endif
@@ -133,8 +133,8 @@ text_file(
 inline bool
 check_text(
     const char* _name,
-    text_arg    _actual,
-    text_arg    _expected
+    DTextArg    _actual,
+    DTextArg    _expected
 )
 {
     return d_test_suite_check_text(NULL,
@@ -146,8 +146,8 @@ check_text(
 inline bool
 check_text(
     const std::string& _name,
-    text_arg           _actual,
-    text_arg           _expected
+    DTextArg           _actual,
+    DTextArg           _expected
 )
 {
     return check_text(_name.c_str(), _actual, _expected);
@@ -159,8 +159,8 @@ inline bool
 check_text(
     struct dj_test_suite* _suite,
     const char*           _name,
-    text_arg              _actual,
-    text_arg              _expected
+    DTextArg              _actual,
+    DTextArg              _expected
 )
 {
     return d_test_suite_check_text(_suite,

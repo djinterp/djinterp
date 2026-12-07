@@ -54,7 +54,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_threadsafe.hpp"  // THE UMBRELLA - and nothing else
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -163,21 +163,21 @@ bool tests_uintegration_race_over_concurrent();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec threadsafe_spec()
+dt::DModuleSpec threadsafe_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_threadsafe",
         "Umbrella header for the test/sync subframework: verifies that a "
         "single include makes every submodule, the folded trait surface, and "
         "the production threadsafe types reachable and usable together.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "reachability",
                 "every submodule's public entities resolve and construct "
                 "through the umbrella alone.",
                 {
                     { "tests_ureach_thread_module",
-                      "test_thread and test_thread_group are reachable and "
+                      "DTestThread and DTestThreadGroup are reachable and "
                       "constructible.",
                       &tests_ureach_thread_module },
                     { "tests_ureach_sync_module",
@@ -214,7 +214,7 @@ dt::module_spec threadsafe_spec()
                       &tests_ureach_factories },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "the folded threadsafe-testable trait and concept surface "
                 "arrives through the umbrella (fold regression guard).",
@@ -239,7 +239,7 @@ dt::module_spec threadsafe_spec()
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "production",
                 "the production threadsafe types the harness is built on "
                 "arrive with the umbrella.",
@@ -262,7 +262,7 @@ dt::module_spec threadsafe_spec()
                       &tests_uprod_thread_helpers },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "integration",
                 "short end-to-end flows spanning several submodules at once.",
                 {

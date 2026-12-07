@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                               test_sync_tests_barrier.cpp
 *
-*   Section TU: test_barrier - reusable N-way barrier with an optional
+*   Section TU: DTestBarrier - reusable N-way barrier with an optional
 * completion callable.  Phase accounting is asserted on a 1-way barrier (which
 * trips without blocking); the meeting semantics are asserted with real
 * threads.
@@ -59,7 +59,7 @@ bool hy_spin_until(
 
 bool tests_barrier_construct()
 {
-    dt::test_barrier barrier(3);
+    dt::DTestBarrier barrier(3);
 
     D_HY_CHECK(barrier.expected() == 3u);
     D_HY_CHECK(barrier.arrived() == 0u);
@@ -71,7 +71,7 @@ bool tests_barrier_construct()
 bool tests_barrier_single_way_advances()
 {
     // a 1-way barrier is tripped by its single arrival, so it never blocks
-    dt::test_barrier barrier(1);
+    dt::DTestBarrier barrier(1);
 
     barrier.arrive_and_wait();
 
@@ -83,7 +83,7 @@ bool tests_barrier_single_way_advances()
 
 bool tests_barrier_reusable()
 {
-    dt::test_barrier barrier(1);
+    dt::DTestBarrier barrier(1);
 
     for (unsigned i = 0; i < 4; ++i)
     {
@@ -100,9 +100,9 @@ bool tests_barrier_completion_runs()
 {
     std::atomic<int> hits(0);
 
-    dt::test_barrier barrier(
+    dt::DTestBarrier barrier(
         1,
-        dt::test_barrier::completion_fn(
+        dt::DTestBarrier::completion_fn(
             [&hits]()
             {
                 hits.fetch_add(1, std::memory_order_acq_rel);
@@ -120,7 +120,7 @@ bool tests_barrier_completion_runs()
 bool tests_barrier_arrive_returns_phase()
 {
     // arrive_and_wait returns the phase index the caller arrived in
-    dt::test_barrier barrier(1);
+    dt::DTestBarrier barrier(1);
 
     D_HY_CHECK(barrier.arrive_and_wait() == 0u);
     D_HY_CHECK(barrier.arrive_and_wait() == 1u);
@@ -132,7 +132,7 @@ bool tests_barrier_arrive_returns_phase()
 bool tests_barrier_nway_mt()
 {
     const unsigned n = 4;
-    dt::test_barrier barrier(n);
+    dt::DTestBarrier barrier(n);
     std::atomic<int> released(0);
 
     std::vector<std::thread> ts;
@@ -169,9 +169,9 @@ bool tests_barrier_completion_once_per_phase_mt()
     const unsigned rounds = 2;
     std::atomic<int> completions(0);
 
-    dt::test_barrier barrier(
+    dt::DTestBarrier barrier(
         n,
-        dt::test_barrier::completion_fn(
+        dt::DTestBarrier::completion_fn(
             [&completions]()
             {
                 completions.fetch_add(1, std::memory_order_acq_rel);
@@ -207,7 +207,7 @@ bool tests_barrier_arrive_and_drop_mt()
 {
     // Two workers wait at a 3-way barrier; the coordinator drops out, which
     // lowers the expected count to 2 and therefore completes the round.
-    dt::test_barrier barrier(3);
+    dt::DTestBarrier barrier(3);
     std::atomic<int> released(0);
 
     std::vector<std::thread> ts;

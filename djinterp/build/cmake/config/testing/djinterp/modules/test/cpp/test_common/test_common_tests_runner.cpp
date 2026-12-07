@@ -25,9 +25,9 @@ int main()
     namespace tt = ::djinterp::testing;
 
     // console plus one PDF; leave `document` at its txt default for console-only.
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("test_common_tests.pdf"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("test_common_tests.pdf"));
 
     return dt::run_module(
         tt::common_spec(),

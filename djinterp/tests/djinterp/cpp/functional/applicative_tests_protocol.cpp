@@ -294,83 +294,83 @@ bool tests_concept_applicative()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec applicative_protocol_block()
+dt::DBlockSpec applicative_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0+I. protocol & traits";
     block.descriptor =
         "is_applicative / value_type / bridge + direct markers / concept / layering";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative: box (bridge)",
         "monad bridge makes box an applicative",
         &tests_is_applicative_box_bridge });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative: ident (direct)",
         "direct specialization is detected",
         &tests_is_applicative_ident_direct });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative: int",
         "is_applicative<int> is false",
         &tests_is_applicative_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative: std::string",
         "is_applicative<string> is false",
         &tests_is_applicative_string_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative: cv/ref decay",
         "const/ref/rvalue/volatile applicatives still detected",
         &tests_is_applicative_cvref_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "protocol layering",
         "box: monad+functor+applicative; ident: not a monad; int: none",
         &tests_protocol_orthogonality });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: box (bridge)",
         "applicative_value_type_t recovers inner type",
         &tests_app_value_type_box });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: ident (direct)",
         "applicative_value_type_t recovers inner type",
         &tests_app_value_type_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: cv/ref decay",
         "applicative_value_type_t decays its argument",
         &tests_app_value_type_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: present vs absent",
         "trait value_type exists for applicatives, absent otherwise",
         &tests_app_value_type_present_absent });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "bridge instance: markers",
         "is_specialized/value_type/rebind for the monad bridge",
         &tests_bridge_traits_markers });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "direct instance: markers",
         "is_specialized/value_type for the direct ident",
         &tests_direct_traits_markers });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_applicative_v shorthand",
         "is_applicative_v agrees with is_applicative<>::value (C++14+)",
         &tests_is_applicative_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Applicative concept",
         "Applicative satisfied by box/ident, not by int (C++20)",
         &tests_concept_applicative });

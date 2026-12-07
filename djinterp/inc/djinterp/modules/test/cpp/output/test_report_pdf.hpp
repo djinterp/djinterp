@@ -83,7 +83,7 @@ II.   render_report_pdf_bytes_table (the entry point the runner calls)
 #include "../../../../cpp/djinterp.hpp"     // framework root
 #include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp" // DPdfCanvasDocumentRenderer
 #include "./test_report_document.hpp"       // render_report_document
-#include "./test_report.hpp"                // test_report
+#include "./test_report.hpp"                // DTestReport
 
 
 NS_DJINTERP
@@ -142,7 +142,7 @@ void apply_report_pdf_palette(
 // preserved from the header it replaces, so the runner's call sites are
 // unchanged.
 D_NODISCARD inline std::string render_report_pdf_bytes_table(
-    const test_report&            _report,
+    const DTestReport&            _report,
     const DReportDocumentOptions& _opts = DReportDocumentOptions()
 )
 {
@@ -165,7 +165,7 @@ D_NODISCARD inline std::string render_report_pdf_bytes_table(
 // test_render_pdf.hpp entry point produced, expressed as an option rather than
 // as a second renderer and a second traversal.
 D_NODISCARD inline std::string render_report_pdf_bytes(
-    const test_report& _report
+    const DTestReport& _report
 )
 {
     DReportDocumentOptions _opts;

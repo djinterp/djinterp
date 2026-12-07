@@ -56,10 +56,10 @@ static_assert(k_failed.failed() == true,  "");
 
 // - noexcept matrix ----------------------------------------------------------
 // default / type_id / result: noexcept iff the container's default ctor is
-static_assert(std::is_nothrow_default_constructible<basic_test>::value, "");
-static_assert(std::is_nothrow_constructible<basic_test, DTestTypeId>::value,
+static_assert(std::is_nothrow_default_constructible<DBasicTest>::value, "");
+static_assert(std::is_nothrow_constructible<DBasicTest, DTestTypeId>::value,
               "");
-static_assert(std::is_nothrow_constructible<basic_test,
+static_assert(std::is_nothrow_constructible<DBasicTest,
                   DTestTypeId, bool>::value, "");
 static_assert(!std::is_nothrow_default_constructible<DThrowObject>::value, "");
 static_assert(!std::is_nothrow_constructible<DThrowObject, DTestTypeId>::value,
@@ -67,10 +67,10 @@ static_assert(!std::is_nothrow_constructible<DThrowObject, DTestTypeId>::value,
 static_assert(!std::is_nothrow_constructible<DThrowObject,
                   DTestTypeId, bool>::value, "");
 // metadata copy ctor: never noexcept (it may allocate)
-static_assert(!std::is_nothrow_constructible<basic_test,
+static_assert(!std::is_nothrow_constructible<DBasicTest,
                   DTestTypeId, bool, const DTestMetadata&>::value, "");
 // metadata move ctor: noexcept iff the container's move ctor is
-static_assert(std::is_nothrow_constructible<basic_test,
+static_assert(std::is_nothrow_constructible<DBasicTest,
                   DTestTypeId, bool, DTestMetadata&&>::value, "");
 static_assert(!std::is_nothrow_constructible<DThrowObject,
                   DTestTypeId, bool, throwmeta&&>::value, "");
@@ -92,10 +92,10 @@ bool tests_object_ctor_default()
 {
     bool ok = true;
 
-    basic_test t;
+    DBasicTest t;
 
     ok = D_TO_CHECK(t.result() == false)                       && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_pending)  && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_pending)  && ok;
     ok = D_TO_CHECK(t.type_id() == 0)                          && ok;
     ok = D_TO_CHECK(t.callable_id() == k_no_callable)          && ok;
     ok = D_TO_CHECK(t.has_callable() == false)                 && ok;
@@ -116,17 +116,17 @@ bool tests_object_ctor_type_id()
 {
     bool ok = true;
 
-    basic_test t(42);
+    DBasicTest t(42);
     ok = D_TO_CHECK(t.type_id() == 42)                         && ok;
     ok = D_TO_CHECK(t.result() == false)                       && ok;
-    ok = D_TO_CHECK(t.status() == basic_test::status_pending)  && ok;
+    ok = D_TO_CHECK(t.status() == DBasicTest::status_pending)  && ok;
     ok = D_TO_CHECK(t.callable_id() == k_no_callable)          && ok;
     ok = D_TO_CHECK(t.metadata().size() == 0u)                 && ok;
 
     // full signed-rank range
-    basic_test lo(INT32_MIN);
-    basic_test zero(0);
-    basic_test hi(INT32_MAX);
+    DBasicTest lo(INT32_MIN);
+    DBasicTest zero(0);
+    DBasicTest hi(INT32_MAX);
     ok = D_TO_CHECK(lo.type_id()   == INT32_MIN) && ok;
     ok = D_TO_CHECK(zero.type_id() == 0)         && ok;
     ok = D_TO_CHECK(hi.type_id()   == INT32_MAX) && ok;
@@ -146,16 +146,16 @@ bool tests_object_ctor_type_result()
 {
     bool ok = true;
 
-    basic_test pass(1, true);
+    DBasicTest pass(1, true);
     ok = D_TO_CHECK(pass.result() == true)                      && ok;
-    ok = D_TO_CHECK(pass.status() == basic_test::status_passed) && ok;
+    ok = D_TO_CHECK(pass.status() == DBasicTest::status_passed) && ok;
     ok = D_TO_CHECK(pass.passed())                              && ok;
     ok = D_TO_CHECK(pass.type_id() == 1)                        && ok;
     ok = D_TO_CHECK(pass.callable_id() == k_no_callable)        && ok;
 
-    basic_test fail(2, false);
+    DBasicTest fail(2, false);
     ok = D_TO_CHECK(fail.result() == false)                     && ok;
-    ok = D_TO_CHECK(fail.status() == basic_test::status_failed) && ok;
+    ok = D_TO_CHECK(fail.status() == DBasicTest::status_failed) && ok;
     ok = D_TO_CHECK(fail.failed())                              && ok;
     ok = D_TO_CHECK(fail.type_id() == 2)                        && ok;
 
@@ -182,7 +182,7 @@ bool tests_object_ctor_metadata()
         m.set("name", "alpha");
         m.set("message", "hi");
 
-        basic_test t(7, true, m);
+        DBasicTest t(7, true, m);
 
         ok = D_TO_CHECK(t.type_id() == 7)                      && ok;
         ok = D_TO_CHECK(t.passed())                            && ok;
@@ -198,7 +198,7 @@ bool tests_object_ctor_metadata()
         DTestMetadata m;
         m.set("k", "v");
 
-        basic_test t(8, false, std::move(m));
+        DBasicTest t(8, false, std::move(m));
 
         ok = D_TO_CHECK(t.type_id() == 8)                && ok;
         ok = D_TO_CHECK(t.failed())                      && ok;
@@ -238,11 +238,11 @@ bool tests_object_ctor_noexcept()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(std::is_nothrow_default_constructible<basic_test>::value)
+    ok = D_TO_CHECK(std::is_nothrow_default_constructible<DBasicTest>::value)
          && ok;
-    ok = D_TO_CHECK(std::is_nothrow_constructible<basic_test,
+    ok = D_TO_CHECK(std::is_nothrow_constructible<DBasicTest,
                         DTestTypeId>::value) && ok;
-    ok = D_TO_CHECK(std::is_nothrow_constructible<basic_test,
+    ok = D_TO_CHECK(std::is_nothrow_constructible<DBasicTest,
                         DTestTypeId, bool>::value) && ok;
 
     ok = D_TO_CHECK(!std::is_nothrow_default_constructible<DThrowObject>::value)
@@ -250,10 +250,10 @@ bool tests_object_ctor_noexcept()
     ok = D_TO_CHECK(!std::is_nothrow_constructible<DThrowObject,
                         DTestTypeId, bool>::value) && ok;
 
-    ok = D_TO_CHECK(!std::is_nothrow_constructible<basic_test,
+    ok = D_TO_CHECK(!std::is_nothrow_constructible<DBasicTest,
                         DTestTypeId, bool, const DTestMetadata&>::value) && ok;
 
-    ok = D_TO_CHECK(std::is_nothrow_constructible<basic_test,
+    ok = D_TO_CHECK(std::is_nothrow_constructible<DBasicTest,
                         DTestTypeId, bool, DTestMetadata&&>::value) && ok;
     ok = D_TO_CHECK(!std::is_nothrow_constructible<DThrowObject,
                         DTestTypeId, bool, throwmeta&&>::value) && ok;

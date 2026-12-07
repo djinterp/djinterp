@@ -84,7 +84,7 @@ VI.   Test declarations
 #include "../../../../../inc/djinterp/cpp/container/traits/write_only_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -462,15 +462,15 @@ bool tests_write_only_tag_agreement();
 // write_only_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 write_only_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "write_only_container_traits",
         "is_write_only_container, true iff a handle to the type grants "
         "mutation but NOT observation of...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicate",
                 "A. The predicate",
                 {
@@ -500,7 +500,7 @@ write_only_container_traits_spec()
                       &tests_is_write_only_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lattice",
                 "B. Delegation, metadata, lattice and orthogonality",
                 {

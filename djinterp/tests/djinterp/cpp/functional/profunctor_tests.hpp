@@ -67,7 +67,7 @@ IV.   INSTANCE (profn<F>)
 #include "../../../../inc/djinterp/cpp/functional/profunctor.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -270,14 +270,14 @@ bool tests_instance_generic_dispatch();
 // profunctor_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 profunctor_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "profunctor",
         "construction, call forwarding, make_profn decay, constexpr",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "arrow",
                 "Arrow",
                 {
@@ -307,7 +307,7 @@ profunctor_spec()
                       &tests_profn_return_type },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Protocol",
                 {
@@ -341,7 +341,7 @@ profunctor_spec()
                       &tests_internal_helpers },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "operations",
                 "Operations",
                 {
@@ -386,7 +386,7 @@ profunctor_spec()
                       &tests_operations_constexpr },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "instance",
                 "Instance",
                 {

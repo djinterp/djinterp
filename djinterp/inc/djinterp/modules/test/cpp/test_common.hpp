@@ -15,8 +15,8 @@
 *   Every DTestObject carries a DTestTypeId - a signed 32-bit integer
 * that identifies the kind of test it represents.  In isolation (no
 * test_type registry), the id acts as a numeric rank: a child's id
-* must be <= its parent's.  When a test_tree holds a test_type
-* registry, matching ids resolve to their test_kind definition, which
+* must be <= its parent's.  When a DTestTree holds a test_type
+* registry, matching ids resolve to their DTestKind definition, which
 * supplies rank, leaf/interior classification, and default options.
 *
 * CONSTEXPR EVALUATION
@@ -35,7 +35,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include it for the vocabulary every DTest header shares: test_status,
+*   Include it for the vocabulary every DTest header shares: DTestStatus,
 * DTestTypeId, the metadata container (DBasicMetadata, DTestMetadata) and
 * DTestEvent.
 *
@@ -109,10 +109,10 @@ NS_TEST
 //   type: signed 32-bit identifier for the KIND of test a
 // DTestObject represents.
 //
-//   In isolation (no test_kind set) the id doubles as a
+//   In isolation (no DTestKind set) the id doubles as a
 // numeric rank: a child's id must be <= its parent's.  When a
-// test_kind set is attached to the tree, a matching id resolves
-// to its test_kind definition, which supplies rank,
+// DTestKind set is attached to the tree, a matching id resolves
+// to its DTestKind definition, which supplies rank,
 // leaf/interior classification, and default options.  See
 // test_kind.hpp for the resolved-query free functions.
 //
@@ -168,7 +168,7 @@ D_STATIC D_CONSTEXPR DTestCallableId k_no_callable =
 // a class template's default arguments may appear on only one declaration, and
 // the definition in test_object.hpp deliberately omits them.  Placing them on
 // the floor header is what lets test_event.hpp spell `DTestMetadata` (below)
-// for its `basic_test` alias while sitting beneath test_object.hpp in the
+// for its `DBasicTest` alias while sitting beneath test_object.hpp in the
 // include chain.
 //
 // Template parameters:
@@ -186,7 +186,7 @@ class DBasicMetadata;
 // instantiation (std::string keys / std::string values over a std::vector of
 // rows).  A non-template alias, so every use site spells `DTestMetadata`
 // unchanged; it is the default MetadataContainer for DTestObject (and thus
-// for basic_test).
+// for DBasicTest).
 using DTestMetadata = DBasicMetadata<>;
 
 
@@ -194,13 +194,13 @@ using DTestMetadata = DBasicMetadata<>;
 // 2.  STATUS CLASSIFICATION
 //==============================================================================
 
-// test_status
+// DTestStatus
 //   enum: classification of a test object's evaluation state.
 // A test object transitions from `pending` to `passed` or
 // `failed` upon evaluation.  `skipped` indicates intentional
 // non-evaluation.  `error` indicates that evaluation itself
 // could not complete.
-enum class test_status
+enum class DTestStatus
 {
     passed  = 0,
     failed  = 1,
@@ -235,12 +235,12 @@ typedef std::size_t DTestEventId;
 struct DTestEvent
 {
     DTestEventId event;
-    test_status   status;
+    DTestStatus   status;
     const char*   message;
 
     D_CONSTEXPR DTestEvent(
         DTestEventId _event,
-        test_status   _status,
+        DTestStatus   _status,
         const char*   _message = nullptr
     ) D_NOEXCEPT
         : event(_event),

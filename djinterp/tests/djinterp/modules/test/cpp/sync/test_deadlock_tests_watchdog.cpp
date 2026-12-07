@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                          test_deadlock_tests_watchdog.cpp
 *
-*   Section TU: deadlock_watchdog - configuration, the arm/disarm cycle, and
+*   Section TU: DDeadlockWatchdog - configuration, the arm/disarm cycle, and
 * the fire path.
 *
 *   Timing discipline: tests that must observe a fire arm a short deadline and
@@ -34,7 +34,7 @@ NS_TESTING
 
 bool tests_dwatchdog_default_construct()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     D_HD_CHECK(!wd.armed());
     D_HD_CHECK(!wd.fired());
@@ -50,7 +50,7 @@ bool tests_dwatchdog_default_construct()
 
 bool tests_dwatchdog_set_timeout_records()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     wd.set_timeout(std::chrono::milliseconds(250));
 
@@ -64,7 +64,7 @@ bool tests_dwatchdog_set_timeout_records()
 bool tests_dwatchdog_set_fatal_flag_accepted()
 {
     // only the setter is exercised - a fatal fire would abort the process
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     wd.set_fatal_on_fire(true);
     wd.set_fatal_on_fire(false);
@@ -77,7 +77,7 @@ bool tests_dwatchdog_set_fatal_flag_accepted()
 
 bool tests_dwatchdog_arm_disarm_no_fire()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_long_timeout());   // far beyond any test's life
 
     wd.arm();
@@ -96,7 +96,7 @@ bool tests_dwatchdog_arm_disarm_no_fire()
 
 bool tests_dwatchdog_arm_twice()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_long_timeout());
 
     wd.arm();
@@ -114,7 +114,7 @@ bool tests_dwatchdog_arm_twice()
 
 bool tests_dwatchdog_disarm_without_arm()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     wd.disarm();            // never armed: safe no-op
 
@@ -126,7 +126,7 @@ bool tests_dwatchdog_disarm_without_arm()
 
 bool tests_dwatchdog_disarm_twice()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_long_timeout());
 
     wd.arm();
@@ -141,7 +141,7 @@ bool tests_dwatchdog_disarm_twice()
 
 bool tests_dwatchdog_fires_on_timeout()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     wd.arm();
@@ -156,14 +156,14 @@ bool tests_dwatchdog_fires_on_timeout()
 
 bool tests_dwatchdog_fire_records_event()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     wd.arm();
     hd_await_fire();
     wd.disarm();
 
-    const dt::deadlock_report& rep = wd.report();
+    const dt::DDeadlockReport& rep = wd.report();
 
     // the watchdog is one-shot: exactly one timeout event
     D_HD_CHECK(rep.fired);
@@ -177,7 +177,7 @@ bool tests_dwatchdog_fire_records_event()
 
 bool tests_dwatchdog_fire_sets_stop_requested()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     D_HD_CHECK(!wd.stop_requested());
@@ -196,10 +196,10 @@ bool tests_dwatchdog_fire_invokes_callback()
 {
     std::atomic<int> hits(0);
 
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
     wd.set_on_fire(
-        dt::deadlock_watchdog::on_fire_callback(
+        dt::DDeadlockWatchdog::on_fire_callback(
             [&hits]()
             {
                 hits.fetch_add(1, std::memory_order_acq_rel);
@@ -217,7 +217,7 @@ bool tests_dwatchdog_fire_invokes_callback()
 
 bool tests_dwatchdog_description_in_event()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
     wd.set_description(std::string("queue drain stalled"));
 
@@ -225,7 +225,7 @@ bool tests_dwatchdog_description_in_event()
     hd_await_fire();
     wd.disarm();
 
-    const dt::deadlock_report& rep = wd.report();
+    const dt::DDeadlockReport& rep = wd.report();
     D_HD_CHECK(rep.event_count() == 1u);
     D_HD_CHECK(rep.events[0].description == "queue drain stalled");
 
@@ -234,7 +234,7 @@ bool tests_dwatchdog_description_in_event()
 
 bool tests_dwatchdog_default_description()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
     // no description set
 
@@ -242,7 +242,7 @@ bool tests_dwatchdog_default_description()
     hd_await_fire();
     wd.disarm();
 
-    const dt::deadlock_report& rep = wd.report();
+    const dt::DDeadlockReport& rep = wd.report();
     D_HD_CHECK(rep.event_count() == 1u);
     // a default description is substituted rather than left blank
     D_HD_CHECK(!rep.events[0].description.empty());
@@ -252,7 +252,7 @@ bool tests_dwatchdog_default_description()
 
 bool tests_dwatchdog_reset_clears_report()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     wd.arm();
@@ -276,7 +276,7 @@ bool tests_dwatchdog_reset_clears_report()
 
 bool tests_dwatchdog_reset_ignored_while_armed()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     wd.arm();
@@ -297,7 +297,7 @@ bool tests_dwatchdog_reset_ignored_while_armed()
 
 bool tests_dwatchdog_rearm_after_fire()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
     wd.set_timeout(hd_fire_timeout());
 
     wd.arm();
@@ -326,10 +326,10 @@ bool tests_dwatchdog_destructor_disarms()
     std::atomic<int> hits(0);
 
     {
-        dt::deadlock_watchdog wd;
+        dt::DDeadlockWatchdog wd;
         wd.set_timeout(hd_long_timeout());
         wd.set_on_fire(
-            dt::deadlock_watchdog::on_fire_callback(
+            dt::DDeadlockWatchdog::on_fire_callback(
                 [&hits]()
                 {
                     hits.fetch_add(1, std::memory_order_acq_rel);

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                  test_sync_tests_gate.cpp
 *
-*   Section TU: test_gate - manual reset gate.  State and pass accounting are
+*   Section TU: DTestGate - manual reset gate.  State and pass accounting are
 * asserted single-threaded; the blocking release is asserted with a real
 * waiter.
 *
@@ -26,7 +26,7 @@ NS_TESTING
 
 bool tests_gate_starts_closed()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
 
     D_HY_CHECK(!gate.is_open());
     D_HY_CHECK(gate.pass_count() == 0u);
@@ -36,7 +36,7 @@ bool tests_gate_starts_closed()
 
 bool tests_gate_open_close()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
 
     gate.open();
     D_HY_CHECK(gate.is_open());
@@ -52,7 +52,7 @@ bool tests_gate_open_close()
 
 bool tests_gate_wait_when_open()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
     gate.open();
 
     gate.wait();   // open: returns without blocking
@@ -64,7 +64,7 @@ bool tests_gate_wait_when_open()
 
 bool tests_gate_wait_for_timeout()
 {
-    dt::test_gate gate;   // closed
+    dt::DTestGate gate;   // closed
 
     const bool opened = gate.wait_for(hy_short());
 
@@ -76,7 +76,7 @@ bool tests_gate_wait_for_timeout()
 
 bool tests_gate_wait_for_success()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
     gate.open();
 
     const bool opened = gate.wait_for(hy_short());
@@ -89,7 +89,7 @@ bool tests_gate_wait_for_success()
 
 bool tests_gate_pass_count_accumulates()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
     gate.open();
 
     gate.wait();
@@ -104,7 +104,7 @@ bool tests_gate_pass_count_accumulates()
 
 bool tests_gate_wait_for_no_increment_on_timeout()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
     gate.open();
     gate.wait();
     D_HY_CHECK(gate.pass_count() == 1u);
@@ -120,7 +120,7 @@ bool tests_gate_wait_for_no_increment_on_timeout()
 
 bool tests_gate_reclose()
 {
-    dt::test_gate gate;
+    dt::DTestGate gate;
 
     gate.open();
     D_HY_CHECK(gate.wait_for(hy_short()));
@@ -136,7 +136,7 @@ bool tests_gate_reclose()
 
 bool tests_gate_blocks_until_open_mt()
 {
-    dt::test_gate gate;   // closed
+    dt::DTestGate gate;   // closed
     std::atomic<bool> passed(false);
 
     std::thread waiter(

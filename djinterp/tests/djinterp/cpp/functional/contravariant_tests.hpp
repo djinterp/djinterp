@@ -93,7 +93,7 @@
 #include "../../../../inc/djinterp/cpp/functional/contravariant.hpp"                    // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -120,7 +120,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
-// because the spec provider (spec mode) needs dt::module_spec too.
+// because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -925,9 +925,9 @@ bool tests_contravariant_concept_composes_in_requires_clause();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::module_spec contravariant_spec()
+dt::DModuleSpec contravariant_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "contravariant",
         "The contravariant functor protocol: a type constructor F<A> that "
         "CONSUMES values of A, together with the single operation contramap, "
@@ -941,7 +941,7 @@ dt::module_spec contravariant_spec()
         "structural traits, dispatch and forwarding, the two contravariant laws, "
         "and the concept face against them.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "protocol",
                 "Registration through contravariant_traits and detection through "
                 "is_contravariant: what a specialization must expose, what the "
@@ -1011,7 +1011,7 @@ dt::module_spec contravariant_spec()
 #endif
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "structural",
                 "The Section 0 structural vocabulary: contravariant_value_type, "
                 "its _t alias, and the internal helper that gives it its "
@@ -1061,7 +1061,7 @@ dt::module_spec contravariant_spec()
                       &tests_contravariant_value_type_of_hook_instance },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "contramap",
                 "The one generic operation: its documented usage, its deduced "
                 "result type, its argument order, the pre-composition it "
@@ -1136,7 +1136,7 @@ dt::module_spec contravariant_spec()
 #endif
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "laws",
                 "The two contravariant functor laws - contramap(id) == id and "
                 "contramap(g) . contramap(f) == contramap(f . g) - checked "
@@ -1188,7 +1188,7 @@ dt::module_spec contravariant_spec()
                 }
             },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "The C++20 Contravariant concept: the PascalCase typeclass face "
                 "of is_contravariant, its agreement with the trait, and its "

@@ -25,7 +25,7 @@
 *        runner and an optional human-readable name.
 *
 *   Everything the worker reads or writes lives in a heap block that the
-* worker and the object share, so a test_thread may be moved while it runs,
+* worker and the object share, so a DTestThread may be moved while it runs,
 * and destroyed after detach(); DTestThreadGroup keeps its threads in a deque,
 * so a reference into the group holds across emplace.
 *
@@ -46,12 +46,12 @@
 * C++20 concept layer (formerly test_thread_concepts.hpp) now live in this
 * header under namespace djinterp::test::traits, guarded for C++11+ and
 * C++20+ respectively.  The two standalone headers are retired - include
-* this header instead.  test_thread itself is unchanged and still degrades
+* this header instead.  DTestThread itself is unchanged and still degrades
 * to the single-threaded C++98 stub.
 *
 * HOW TO USE
 * ----------
-*     test_thread t = make_test_thread(1, [] { work(); });
+*     DTestThread t = make_test_thread(1, [] { work(); });
 *
 *     t.start();
 *     t.join();
@@ -151,7 +151,7 @@ NS_TEST
 ///////////////////////////////////////////////////////////////////////////////
 
 // DTestThreadState
-//   enum: lifecycle state of a test_thread.
+//   enum: lifecycle state of a DTestThread.
 //
 //   idle      - constructed but not yet started
 //   running   - the worker function is currently executing
@@ -174,7 +174,7 @@ enum class DTestThreadState
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// test_thread
+// DTestThread
 //   class: managed thread wrapper for the DTest framework.
 // Captures exceptions, records timings, and carries a
 // logical id and optional name.
@@ -182,7 +182,7 @@ enum class DTestThreadState
 //   The worker callable receives the thread's logical id
 // as its first argument:
 //
-//     test_thread t(0, "writer", [](std::size_t _id) {
+//     DTestThread t(0, "writer", [](std::size_t _id) {
 //         // ... work ...
 //     });
 //     t.start();
@@ -190,7 +190,7 @@ enum class DTestThreadState
 //     if (t.failed()) {
 //         std::rethrow_exception(t.exception());
 //     }
-class test_thread
+class DTestThread
 {
 public:
     using clock_type    = std::chrono::steady_clock;
@@ -204,7 +204,7 @@ public:
     // -----------------------------------------------------------------
 
     // default
-    test_thread()
+    DTestThread()
         : m_id(0),
           m_name(),
           m_thread(),
@@ -212,7 +212,7 @@ public:
     {}
 
     // from id, name, and worker
-    test_thread(
+    DTestThread(
         size_type    _id,
         std::string  _name,
         worker_fn    _worker
@@ -226,7 +226,7 @@ public:
     {}
 
     // from id and worker (anonymous)
-    test_thread(
+    DTestThread(
         size_type _id,
         worker_fn _worker
     )
@@ -239,17 +239,17 @@ public:
     {}
 
     // non-copyable: thread is non-copyable
-    test_thread(
-        const test_thread&
+    DTestThread(
+        const DTestThread&
     ) = delete;
-    test_thread& operator=(
-        const test_thread&
+    DTestThread& operator=(
+        const DTestThread&
     ) = delete;
 
     // movable, while running too: the worker writes only the shared
     // block, which the move hands over whole. The moved-from thread is
     // empty: idle, with no worker, and start() does nothing.
-    test_thread(test_thread&& _other) noexcept
+    DTestThread(DTestThread&& _other) noexcept
         : m_id(_other.m_id),
           m_name(static_cast<std::string&&>(_other.m_name)),
           m_thread(static_cast<std::thread&&>(_other.m_thread)),
@@ -258,7 +258,7 @@ public:
     {}
 
     // destructor: joins if joinable, ignores exceptions
-    ~test_thread()
+    ~DTestThread()
     {
         if (m_thread.joinable())
         {
@@ -688,25 +688,25 @@ private:
 #else  // C++98/03 single-threaded stub
 
 
-// test_thread
+// DTestThread
 //   class: single-threaded stub.  All operations execute
 // synchronously on the calling thread.  Provided so that
 // test code targeting C++11+ can also build under C++98
 // without preprocessor branches at the call site.
-class test_thread
+class DTestThread
 {
 public:
     typedef std::size_t                            size_type;
     typedef void                                   (*worker_fn_ptr)(size_type);
 
-    test_thread()
+    DTestThread()
         : m_id(0),
           m_worker(0),
           m_state(DTestThreadState::idle),
           m_failed(false)
     {}
 
-    test_thread(size_type     _id,
+    DTestThread(size_type     _id,
                 worker_fn_ptr _worker)
         : m_id(_id),
           m_worker(_worker),
@@ -774,8 +774,8 @@ class DTestThreadGroup
 {
 public:
     using size_type     = std::size_t;
-    using worker_fn     = test_thread::worker_fn;
-    using duration_type = test_thread::duration_type;
+    using worker_fn     = DTestThread::worker_fn;
+    using duration_type = DTestThread::duration_type;
 
     // -----------------------------------------------------------------
     //  construction
@@ -815,12 +815,12 @@ public:
     // -----------------------------------------------------------------
 
     // emplace
-    //   constructs a new test_thread in place at the back of
+    //   constructs a new DTestThread in place at the back of
     // the group with the given id, name, and worker.  The group
     // keeps its threads in a deque, so an emplace never moves the
     // threads before it: the reference returned, like every
     // reference into the group, holds until clear().
-    test_thread& emplace(
+    DTestThread& emplace(
         size_type   _id,
         std::string _name,
         worker_fn   _worker
@@ -834,7 +834,7 @@ public:
     }
 
     // emplace (anonymous)
-    test_thread& emplace(
+    DTestThread& emplace(
         size_type _id,
         worker_fn _worker
     )
@@ -847,7 +847,7 @@ public:
 
     // emplace (auto-id)
     //   convenience: assigns the next sequential id.
-    test_thread& emplace(
+    DTestThread& emplace(
         worker_fn _worker
     )
     {
@@ -872,14 +872,14 @@ public:
     }
 
     // at
-    test_thread& at(
+    DTestThread& at(
         size_type _index
     )
     {
         return m_threads.at(_index);
     }
 
-    const test_thread& at(
+    const DTestThread& at(
         size_type _index
     ) const
     {
@@ -1036,8 +1036,8 @@ public:
     //  iteration
     // -----------------------------------------------------------------
 
-    using iterator       = std::deque<test_thread>::iterator;
-    using const_iterator = std::deque<test_thread>::const_iterator;
+    using iterator       = std::deque<DTestThread>::iterator;
+    using const_iterator = std::deque<DTestThread>::const_iterator;
 
     iterator       begin()        D_NOEXCEPT { return m_threads.begin();  }
     const_iterator begin()  const D_NOEXCEPT { return m_threads.begin();  }
@@ -1047,7 +1047,7 @@ public:
     const_iterator cend()   const D_NOEXCEPT { return m_threads.cend();   }
 
 private:
-    std::deque<test_thread> m_threads;
+    std::deque<DTestThread> m_threads;
 };
 
 #endif  // C++11
@@ -1061,33 +1061,33 @@ private:
 
 // make_test_thread
 //   function: convenience constructor for an anonymous
-// test_thread bound to a worker callable.
+// DTestThread bound to a worker callable.
 template<typename Worker>
 inline
-test_thread make_test_thread(
+DTestThread make_test_thread(
     std::size_t _id,
     Worker&&    _worker
 )
 {
-    return test_thread(_id,
-                       test_thread::worker_fn(
+    return DTestThread(_id,
+                       DTestThread::worker_fn(
                            static_cast<Worker&&>(_worker)));
 }
 
 // make_named_test_thread
 //   function: convenience constructor for a named
-// test_thread.
+// DTestThread.
 template<typename Worker>
 inline
-test_thread make_named_test_thread(
+DTestThread make_named_test_thread(
     std::size_t _id,
     std::string _name,
     Worker&&    _worker
 )
 {
-    return test_thread(_id,
+    return DTestThread(_id,
                        static_cast<std::string&&>(_name),
-                       test_thread::worker_fn(
+                       DTestThread::worker_fn(
                            static_cast<Worker&&>(_worker)));
 }
 

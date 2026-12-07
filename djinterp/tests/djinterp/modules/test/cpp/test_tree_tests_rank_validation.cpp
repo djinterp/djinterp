@@ -16,12 +16,12 @@ NS_TESTING
 
 
 // tree_no_rank
-//   alias: a test_tree with rank validation compiled out (_ValidateRank ==
+//   alias: a DTestTree with rank validation compiled out (_ValidateRank ==
 // false), otherwise identical to the default instantiation.
 using tree_no_rank =
-    test_tree<basic_test,
-              nary_tree<basic_test>,
-              std::vector<test_kind>,
+    DTestTree<DBasicTest,
+              nary_tree<DBasicTest>,
+              std::vector<DTestKind>,
               false>;
 
 
@@ -33,10 +33,10 @@ tests_tree_validate_rank_flag_true
 */
 bool tests_tree_validate_rank_flag_true()
 {
-    static_assert(test_tree<basic_test>::validate_rank == true,
+    static_assert(DTestTree<DBasicTest>::validate_rank == true,
                   "default _ValidateRank should be true");
 
-    return (test_tree<basic_test>::validate_rank == true);
+    return (DTestTree<DBasicTest>::validate_rank == true);
 }
 
 /*
@@ -83,7 +83,7 @@ tests_tree_rank_disabled_leaf_parent_accepts
 */
 bool tests_tree_rank_disabled_leaf_parent_accepts()
 {
-    std::vector<test_kind> ks;
+    std::vector<DTestKind> ks;
     ks.push_back(make_leaf_kind(5, 1));   // id 5 registered as a leaf
 
     tree_no_rank t(std::move(ks));

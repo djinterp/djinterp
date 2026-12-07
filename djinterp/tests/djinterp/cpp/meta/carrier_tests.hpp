@@ -39,7 +39,7 @@
 #include "../../../../inc/djinterp/cpp/meta/carrier.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -157,14 +157,14 @@ bool tests_carrier_concept_constrains();
 // carrier_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 carrier_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "carrier",
         "Type and value carriers",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "type",
                 "Type",
                 {
@@ -191,7 +191,7 @@ carrier_spec()
                       &tests_carrier_type_c_object },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "Detection",
                 {
@@ -234,7 +234,7 @@ carrier_spec()
                       &tests_carrier_v_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "value",
                 "Value",
                 {
@@ -262,7 +262,7 @@ carrier_spec()
                       &tests_carrier_value_runtime },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "Concepts",
                 {

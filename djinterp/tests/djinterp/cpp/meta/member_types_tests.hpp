@@ -85,7 +85,7 @@
 #include "../../../../inc/djinterp/cpp/meta/member_types.hpp"                     // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -263,9 +263,9 @@ bool tests_extraction_distinct_types_are_distinguished();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::module_spec member_types_spec()
+dt::DModuleSpec member_types_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "member_types",
         "The framework's shared nested-typedef detectors - has_input_type, "
         "has_result_type, has_item_type, has_kind_type, has_value_type, "
@@ -279,7 +279,7 @@ dt::module_spec member_types_spec()
         "typedefs, incomplete types), the trait's integral_constant shape, and "
         "the two branches of pick_member_type.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detectors",
                 "The ten concrete detectors reporting presence and absence: all "
                 "ten on a struct that has everything, none on an empty one, each "
@@ -316,7 +316,7 @@ dt::module_spec member_types_spec()
                       &tests_detectors_value_companions_agree },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "semantics",
                 "The resolution behaviour D_TYPE_TRAIT_HAS_TYPE confers through "
                 "clean_t: cv-ref stripping, pointer opacity, the "
@@ -362,7 +362,7 @@ dt::module_spec member_types_spec()
                       &tests_semantics_trait_shape_is_integral_constant },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "extraction",
                 "internal::pick_member_type<Present, Extracted, Fallback>: the "
                 "two-specialization chooser behind the extract-or-fall-back "

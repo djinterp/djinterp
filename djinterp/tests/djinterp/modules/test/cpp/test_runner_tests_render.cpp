@@ -34,8 +34,8 @@ bool tests_render_leaf_line()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     ok = D_TR_CHECK(contains(oss.str(), "1. alpha [PASS]")) && ok;
@@ -53,10 +53,10 @@ bool tests_render_index_increments()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
-    t.push_back(make_leaf(dt::test_status::passed, "b"));
-    t.push_back(make_leaf(dt::test_status::passed, "c"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+    t.push_back(make_leaf(dt::DTestStatus::passed, "b"));
+    t.push_back(make_leaf(dt::DTestStatus::passed, "c"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -77,12 +77,12 @@ bool tests_render_status_tokens()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed,  "p"));
-    t.push_back(make_leaf(dt::test_status::failed,  "f"));
-    t.push_back(make_leaf(dt::test_status::skipped, "s"));
-    t.push_back(make_leaf(dt::test_status::pending, "n"));
-    t.push_back(make_leaf(dt::test_status::error,   "e"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed,  "p"));
+    t.push_back(make_leaf(dt::DTestStatus::failed,  "f"));
+    t.push_back(make_leaf(dt::DTestStatus::skipped, "s"));
+    t.push_back(make_leaf(dt::DTestStatus::pending, "n"));
+    t.push_back(make_leaf(dt::DTestStatus::error,   "e"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -106,8 +106,8 @@ bool tests_render_name_and_message()
     r.set_console(oss);
     r.options().format_test = "{name}::{message}";
 
-    std::vector<dt::basic_test> t;
-    dt::basic_test leaf = make_leaf(dt::test_status::failed, "alpha");
+    std::vector<dt::DBasicTest> t;
+    dt::DBasicTest leaf = make_leaf(dt::DTestStatus::failed, "alpha");
     leaf.metadata().set("message", "boom");
     t.push_back(leaf);
     r.run(t);
@@ -129,8 +129,8 @@ bool tests_render_numbering_off()
     r.options().number_tests = false;
     r.options().format_test  = "[{number}][{index}]";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
     r.run(t);
 
     ok = D_TR_CHECK(contains(oss.str(), "[][1]")) && ok;
@@ -149,9 +149,9 @@ bool tests_render_module_header()
     r.set_console(oss);
     r.options().format_module = "== {name} ==";
 
-    std::vector<dt::basic_test> t;
+    std::vector<dt::DBasicTest> t;
     t.push_back(make_interior("MyModule"));
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
     r.run(t);
 
     ok = D_TR_CHECK(contains(oss.str(), "== MyModule ==")) && ok;
@@ -171,11 +171,11 @@ bool tests_render_summary()
     r.options().format_summary =
         "P={passed} F={failed} S={skipped} E={errors} N={pending} T={total}";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed,  "a"));
-    t.push_back(make_leaf(dt::test_status::passed,  "b"));
-    t.push_back(make_leaf(dt::test_status::failed,  "c"));
-    t.push_back(make_leaf(dt::test_status::skipped, "d"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed,  "a"));
+    t.push_back(make_leaf(dt::DTestStatus::passed,  "b"));
+    t.push_back(make_leaf(dt::DTestStatus::failed,  "c"));
+    t.push_back(make_leaf(dt::DTestStatus::skipped, "d"));
     r.run(t);
 
     ok = D_TR_CHECK(contains(oss.str(), "P=2 F=1 S=1 E=0 N=0 T=4")) && ok;
@@ -195,8 +195,8 @@ bool tests_render_width_clamp()
     r.options().line_width  = static_cast<std::size_t>(5);
     r.options().format_test = "ABCDEFGHIJ";   // 10 chars, no tokens
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
     r.run(t);
 
     const std::string out = oss.str();
@@ -217,8 +217,8 @@ bool tests_render_duration_timing_empty()
     r.set_console(oss);
     r.options().format_test = "{name}|{duration}|{timing}|";
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(t);
 
     ok = D_TR_CHECK(contains(oss.str(), "alpha|||")) && ok;
@@ -237,8 +237,8 @@ bool tests_render_tags_metadata_path()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> t;
-    dt::basic_test leaf = make_leaf(dt::test_status::passed, "alpha");
+    std::vector<dt::DBasicTest> t;
+    dt::DBasicTest leaf = make_leaf(dt::DTestStatus::passed, "alpha");
     leaf.metadata().set("tags", "fast, smoke, unit");
     t.push_back(leaf);
     r.run(t);

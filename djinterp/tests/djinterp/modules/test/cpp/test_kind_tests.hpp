@@ -26,7 +26,7 @@
 *       fallback) can be exercised deterministically.  Three aliases are used:
 *           DIdSet     : flat set of DTestTypeId, with    contains()
 *           DIdSetNc  : flat set of DTestTypeId, without contains()
-*           DKindSet   : flat set of test_kind keyed by id, with contains()
+*           DKindSet   : flat set of DTestKind keyed by id, with contains()
 *
 * NOTE
 * ----
@@ -56,7 +56,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -65,7 +65,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -97,7 +97,7 @@ bool test_kind_check(
 
 // flat_key_of
 //   helper: extracts the set key from a stored value.  An id stores itself;
-// a test_kind record is keyed by its id.  Declared before DFlatSetCore so
+// a DTestKind record is keyed by its id.  Declared before DFlatSetCore so
 // the latter's dependent call binds to these overloads.
 inline
 ::djinterp::test::DTestTypeId flat_key_of(
@@ -109,7 +109,7 @@ inline
 
 inline
 ::djinterp::test::DTestTypeId flat_key_of(
-    const ::djinterp::test::test_kind& _value
+    const ::djinterp::test::DTestKind& _value
 )
 {
     return _value.id;
@@ -241,7 +241,7 @@ using DIdSet    = flat_set< ::djinterp::test::DTestTypeId,
                             ::djinterp::test::DTestTypeId, true >;
 using DIdSetNc = flat_set< ::djinterp::test::DTestTypeId,
                             ::djinterp::test::DTestTypeId, false >;
-using DKindSet  = flat_set< ::djinterp::test::test_kind,
+using DKindSet  = flat_set< ::djinterp::test::DTestKind,
                             ::djinterp::test::DTestTypeId, true >;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -330,17 +330,17 @@ bool tests_is_test_kind_set_variable();
 // =========================================================================
 //  suite spec provider (spec mode)
 //    test_kind.hpp's suite, authored ONCE as declarative metadata: a nested
-//  module_spec - module > block > test - every node carrying a name AND a
+//  DModuleSpec - module > block > test - every node carrying a name AND a
 //  verbose descriptor.  run_module lowers it into the six-kind tree for the
-//  structural console dump and projects the SAME spec onto the report_builder
-//  that feeds the live console and the PDF.  References only the test_fn_ptr
+//  structural console dump and projects the SAME spec onto the DReportBuilder
+//  that feeds the live console and the PDF.  References only the DTestFnPtr
 //  declarations above; no fixtures required.
 // =========================================================================
 
 inline
-dt::module_spec test_kind_spec()
+dt::DModuleSpec test_kind_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_kind",
         "Unit tests for test_kind.hpp - the ranked test-kind record at the "
         "center of the six-kind test taxonomy (test_suite > test_module > "
@@ -350,14 +350,14 @@ dt::module_spec test_kind_spec()
         "/ leaf / name questions over a range of records, and the structural "
         "trait that recognises a kind-set type.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "record",
-                "The test_kind record itself: aggregate initialisation, the id "
+                "The DTestKind record itself: aggregate initialisation, the id "
                 "/ name / rank / leaf members, its type-trait surface, and the "
                 "canonical kind constants.",
                 {
                     { "tests_test_kind_aggregate",
-                      "a test_kind is an aggregate - brace-initialisation "
+                      "a DTestKind is an aggregate - brace-initialisation "
                       "fills its members in declared order with no "
                       "user-provided constructor",
                       &tests_test_kind_aggregate },
@@ -366,7 +366,7 @@ dt::module_spec test_kind_spec()
                       "exactly the value the record was constructed with",
                       &tests_test_kind_members },
                     { "tests_test_kind_traits",
-                      "test_kind satisfies the expected type traits - "
+                      "DTestKind satisfies the expected type traits - "
                       "trivially copyable and standard-layout, so it is cheap "
                       "to pass and store",
                       &tests_test_kind_traits },
@@ -377,7 +377,7 @@ dt::module_spec test_kind_spec()
                       &tests_test_kind_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_test_kind: the aggregate factory that stamps a record - "
                 "its defaulted trailing argument, its usability in a constant "
@@ -401,7 +401,7 @@ dt::module_spec test_kind_spec()
                       &tests_make_test_kind_noexcept },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "set_construction",
                 "test_kind_set construction: the nested type aliases, the "
                 "default / copy / move constructors, access to the underlying "
@@ -433,7 +433,7 @@ dt::module_spec test_kind_spec()
                       &tests_set_ctor_noexcept },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "set_surface",
                 "The container surface test_kind_set forwards to its storage: "
                 "size / empty, clear, key-unique insert, key-based erase and "
@@ -464,7 +464,7 @@ dt::module_spec test_kind_spec()
                       &tests_set_iteration },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "set_contains",
                 "test_kind_set::contains and the compile-time dispatch that "
                 "prefers the container's native contains() and otherwise falls "
@@ -484,9 +484,9 @@ dt::module_spec test_kind_spec()
                       &tests_set_contains_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "queries",
-                "The resolved queries over a range of test_kind records: "
+                "The resolved queries over a range of DTestKind records: "
                 "find-by-id, rank, leaf / interior classification, name "
                 "lookup, default options, child-of legality, and their "
                 "composition.",
@@ -524,7 +524,7 @@ dt::module_spec test_kind_spec()
                       &tests_queries_compose },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "The is_test_kind_set structural trait: it recognises a "
                 "kind-set type through cv / reference qualifiers and is usable "

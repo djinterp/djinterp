@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  condvar_tests_runner.cpp
 //   Entry point for the condvar.hpp suite: registers every section's tests with
-//   report_builder, one module per section.
+//   DReportBuilder, one module per section.
 
 // djinterp
 #include "condvar_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- condvar.hpp Test Suite");
     rb.set_subtitle("sync : the yield, the core count, call-once, and the "

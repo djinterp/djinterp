@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                    test_builder_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_builder.hpp - the
-* fluent, functional authoring surface over a test_tree.  Each free function
+* fluent, functional authoring surface over a DTestTree.  Each free function
 * exercises one facet of the builder and returns true if every check inside it
 * passed.  Tests are grouped into translation units by the section of the
 * header they cover:
@@ -40,7 +40,7 @@
 * / DSessionEndRecorder read the payloads of DOnListenerThrew / DOnTestError
 * / DOnSessionEnd.  A custom event tag (DOnCustomProbe) exercises the generic
 * on<>/ fire<> surface.  leaf_block_kinds is a kind set in which `block` is a
-* leaf, used to drive test_tree's rank rejection through the builder.
+* leaf, used to drive DTestTree's rank rejection through the builder.
 *
 * PORTABILITY
 * -----------
@@ -49,7 +49,7 @@
 *
 * NOTE
 * ----
-*   test_builder and its neighbours live in djinterp::test; the tests live,
+*   DTestBuilder and its neighbours live in djinterp::test; the tests live,
 * flat, in djinterp::testing (hence the `dt` alias below).  The lifecycle event
 * tags are djinterp::test names, so they are spelled dt::DOnTestPassed etc.;
 * `verdict` resolves unqualified, as in the event suite.
@@ -129,10 +129,10 @@ bool test_builder_check(
 struct DNodeCounter
 {
     int*                    calls;
-    const dt::basic_test**  last;
+    const dt::DBasicTest**  last;
 
     void operator()(
-        const dt::basic_test* _n
+        const dt::DBasicTest* _n
     ) const
     {
         if (calls != nullptr) { ++*calls; }
@@ -148,7 +148,7 @@ struct DConsumingCounter
     int* calls;
 
     verdict operator()(
-        const dt::basic_test*
+        const dt::DBasicTest*
     ) const
     {
         if (calls != nullptr) { ++*calls; }
@@ -163,7 +163,7 @@ struct DConsumingCounter
 struct DThrowingHandler
 {
     void operator()(
-        const dt::basic_test*
+        const dt::DBasicTest*
     ) const
     {
         throw std::runtime_error("handler boom");
@@ -195,7 +195,7 @@ struct DErrorRecorder
     std::string* message;
 
     void operator()(
-        const dt::basic_test*,
+        const dt::DBasicTest*,
         const char* _msg
     ) const
     {
@@ -239,13 +239,13 @@ D_TEST_EVENT(DOnCustomProbe, "t.test.builder.custom_probe");
 
 // leaf_block_kinds
 //   the default three kinds, except the block kind is marked a LEAF - so a
-// test appended under a block is structurally rejected by test_tree, letting
+// test appended under a block is structurally rejected by DTestTree, letting
 // a test exercise the builder's rejection path (and the explicit-tree ctor,
 // which keeps the caller's kinds rather than re-installing the defaults).
 inline
-std::vector<dt::test_kind> leaf_block_kinds()
+std::vector<dt::DTestKind> leaf_block_kinds()
 {
-    std::vector<dt::test_kind> kinds;
+    std::vector<dt::DTestKind> kinds;
 
     kinds.push_back(dt::make_test_kind(dt::k_kind_module, "module", 30, false));
     // leaf!
@@ -372,16 +372,16 @@ bool tests_accessors_tree_and_callables();
 // =========================================================================
 
 inline
-dt::module_spec builder_spec()
+dt::DModuleSpec builder_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_builder",
-        "The fluent authoring surface over a test_tree: default kinds and "
+        "The fluent authoring surface over a DTestTree: default kinds and "
         "summary, structure building with rank safety, predicate-algebra "
         "assertions, inline checks and node ops, the event lifecycle, and "
         "run / summarize / clear.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "kinds_summary",
                 "Default kinds, the run summary, and the make_suite factory.",
                 {
@@ -403,7 +403,7 @@ dt::module_spec builder_spec()
                       &tests_make_suite_fresh },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "structure",
                 "Building the forest: modules, blocks, tests, scoped forms, "
                 "cursor discipline, and rank safety.",
@@ -435,7 +435,7 @@ dt::module_spec builder_spec()
                       &tests_structure_explicit_tree_keeps_kinds },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "assertions",
                 "Predicate algebra conjoined into the current test.",
                 {
@@ -466,7 +466,7 @@ dt::module_spec builder_spec()
                       &tests_assert_pending_without_clause },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "inline_ops",
                 "Immediate inline checks, node ops, and body composition.",
                 {
@@ -499,7 +499,7 @@ dt::module_spec builder_spec()
                       &tests_compose_add_if_conditional },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "events",
                 "The event lifecycle fired by run() and the "
                 "subscription sugar.",
@@ -533,7 +533,7 @@ dt::module_spec builder_spec()
                       &tests_events_survive_clear },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "run",
                 "The terminal run / summarize, evaluation error capture, "
                 "traversal combinators, clear, and accessors.",

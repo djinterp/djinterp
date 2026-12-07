@@ -2,7 +2,7 @@
 * djinterp [tests]                          test_report_runner_tests_runner.cpp
 *
 *   The runner for the test_report_runner.hpp suite: a thin main() that selects
-* the suite header's provider face, builds a test_option_set, and hands the
+* the suite header's provider face, builds a DTestOptionSet, and hands the
 * spec to run_module.  It formats nothing itself - run_module drives the
 * console report and (per the options below) renders the run's own PDF.
 *
@@ -30,16 +30,16 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::test_option_set opts = dt::default_test_options();
+    dt::DTestOptionSet opts = dt::default_test_options();
 
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(
         std::string("test_report_runner_tests.pdf"));
 
     return dt::run_module(
         tt::report_runner_spec(),
         "test_report_runner.hpp unit tests",
-        "the report_builder front end, its recording and console faces, and "
+        "the DReportBuilder front end, its recording and console faces, and "
         "the document and archive emission at finish()",
         opts);
 }

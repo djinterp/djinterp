@@ -31,7 +31,7 @@
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
-#include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec (spec)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #else
 #include <array>   // the edge fixture's edges()
 #include <vector>  // the container fixture's children()
@@ -174,15 +174,15 @@ bool tests_tree_floor_nary_concepts();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::module_spec tree_floor_spec()
+dt::DModuleSpec tree_floor_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "tree_floor",
         "The rest of the tree floor: the arena path helper, the AVL header, "
         "and the n-ary trees' traits and concepts, each compiled alone and "
         "checked against what it documents.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "path",
                 "tree_path.hpp over a node arena of names.",
                 {
@@ -195,7 +195,7 @@ dt::module_spec tree_floor_spec()
                       &tests_tree_floor_path_relations },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "avl",
                 "avl/AVLtree.hpp, which declares nothing yet.",
                 {
@@ -204,7 +204,7 @@ dt::module_spec tree_floor_spec()
                       &tests_tree_floor_avl_alone },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "nary_traits",
                 "nary/nary_tree_traits.hpp on node fixtures of each child "
                 "model.",
@@ -219,7 +219,7 @@ dt::module_spec tree_floor_spec()
                       &tests_tree_floor_nary_traits_classification },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "nary_concepts",
                 "nary/nary_tree_concepts.hpp (C++20).",
                 {

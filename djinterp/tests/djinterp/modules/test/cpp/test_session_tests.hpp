@@ -11,7 +11,7 @@
 * HANDLER WALK / CONJUNCTIVE-ROOT ACCOUNTING (read this once)
 * -----------------------------------------------------------
 *   The handler-driven run path hands the session's backing forest to a live
-* default test_handler.  The handler walks every node of that forest
+* default DTestHandler.  The handler walks every node of that forest
 * (begin()/end(), which includes the implied conjunctive root) and tallies
 * only leaf nodes - those whose type_id() <= 1 - by status; interior nodes
 * (type_id > 1) fire module events but are not counted.  Because the
@@ -52,14 +52,14 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_session.hpp"  // DSessionState
-#include "../../../../../inc/djinterp/modules/test/cpp/test_handler.hpp"  // session_verdict
-#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // basic_test
+#include "../../../../../inc/djinterp/modules/test/cpp/test_handler.hpp"  // DSessionVerdict
+#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // DBasicTest
 #include "../../../../../inc/djinterp/modules/test/cpp/test_common.hpp"  // DTestTypeId
-#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // test_kind
+#include "../../../../../inc/djinterp/modules/test/cpp/test_kind.hpp"  // DTestKind
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -68,7 +68,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -81,14 +81,14 @@ namespace dt = ::djinterp::test;
 //  names under test (brought in from djinterp::test for brevity)
 // ---------------------------------------------------------------------------
 
-using ::djinterp::test::test_session;
-using ::djinterp::test::test_tree;
+using ::djinterp::test::DTestSession;
+using ::djinterp::test::DTestTree;
 using ::djinterp::test::DSessionState;
-using ::djinterp::test::session_verdict;
-using ::djinterp::test::test_handler;
-using ::djinterp::test::basic_test;
-using ::djinterp::test::test_kind;
-using ::djinterp::test::test_status;
+using ::djinterp::test::DSessionVerdict;
+using ::djinterp::test::DTestHandler;
+using ::djinterp::test::DBasicTest;
+using ::djinterp::test::DTestKind;
+using ::djinterp::test::DTestStatus;
 using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
 using ::djinterp::nary_tree;
@@ -99,43 +99,43 @@ using ::djinterp::nary_tree;
 // ---------------------------------------------------------------------------
 
 // session_type
-//   alias: the session instantiation under test - basic_test elements over
+//   alias: the session instantiation under test - DBasicTest elements over
 // the default n-ary tree backing.
-using session_type = test_session<basic_test, nary_tree<basic_test>>;
+using session_type = DTestSession<DBasicTest, nary_tree<DBasicTest>>;
 
 // make_status_test
-//   helper: builds a basic_test of the given type id whose status is forced
+//   helper: builds a DBasicTest of the given type id whose status is forced
 // to _status.  For passed / failed the result flag is set consistently (via
 // evaluate); the other states set only the status.
 inline
-basic_test make_status_test(
+DBasicTest make_status_test(
     DTestTypeId _id,
-    test_status _status
+    DTestStatus _status
 )
 {
-    basic_test t(_id);
+    DBasicTest t(_id);
 
     // drive the node into the requested status
-    if (_status == test_status::passed)
+    if (_status == DTestStatus::passed)
     {
         t.evaluate(true);
     }
-    else if (_status == test_status::failed)
+    else if (_status == DTestStatus::failed)
     {
         t.evaluate(false);
     }
-    else if (_status == test_status::skipped)
+    else if (_status == DTestStatus::skipped)
     {
         t.skip();
     }
-    else if (_status == test_status::error)
+    else if (_status == DTestStatus::error)
     {
-        t.set_status(basic_test::status_error);
+        t.set_status(DBasicTest::status_error);
     }
     else
     {
-        // test_status::pending - the default-constructed state
-        t.set_status(basic_test::status_pending);
+        // DTestStatus::pending - the default-constructed state
+        t.set_status(DBasicTest::status_pending);
     }
 
     return t;
@@ -239,15 +239,15 @@ bool tests_session_current_verdict_passed();
 // =========================================================================
 
 inline
-dt::module_spec session_spec()
+dt::DModuleSpec session_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_session",
         "test_session.hpp - the top-level run context: the owned six-kind "
         "tree, the per-status counters, the timer, the lifecycle state "
         "machine, the handler-driven walk, and the verdict decision.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Construction, type aliases, and initial state.",
                 {
@@ -266,7 +266,7 @@ dt::module_spec session_spec()
                       &tests_session_type_aliases },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "accessors",
                 "The tree / counter / total / timer / elapsed accessors and "
                 "the stubbed save / load.",
@@ -294,7 +294,7 @@ dt::module_spec session_spec()
                       &tests_session_save_load_are_noops },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "state",
                 "The lifecycle state machine: run / pause / resume / finish / "
                 "reset, their legal transitions, and their no-ops.",
@@ -327,7 +327,7 @@ dt::module_spec session_spec()
                       &tests_session_timer_tracks_state },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "run",
                 "The handler-driven run: run(handler) and run(handler, tree), "
                 "the conjunctive-root accounting, and the not-idle early "
@@ -359,7 +359,7 @@ dt::module_spec session_spec()
                       &tests_session_run_handler_and_tree_not_idle_no_move },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verdict",
                 "The verdict decision logic, reached through the non-idle "
                 "early return with counters set directly.",

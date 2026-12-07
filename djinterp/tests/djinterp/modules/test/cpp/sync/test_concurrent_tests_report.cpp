@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                          test_concurrent_tests_report.cpp
 *
-*   Section TU: DThreadReport, concurrent_run_report, the DConcurrentRunOutcome
+*   Section TU: DThreadReport, DConcurrentRunReport, the DConcurrentRunOutcome
 * enum, and the to_test_object lowering.  These are plain aggregates, so the
 * whole section is single-threaded.
 *
@@ -68,7 +68,7 @@ bool tests_creport_thread_report_fields()
 
 bool tests_creport_run_report_defaults()
 {
-    dt::concurrent_run_report rep;
+    dt::DConcurrentRunReport rep;
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::not_started);
     D_HC_CHECK(rep.thread_count == 0u);
@@ -84,7 +84,7 @@ bool tests_creport_run_report_defaults()
 
 bool tests_creport_success_predicate()
 {
-    dt::concurrent_run_report rep;
+    dt::DConcurrentRunReport rep;
 
     rep.outcome = dt::DConcurrentRunOutcome::success;
     D_HC_CHECK(rep.success());
@@ -106,10 +106,10 @@ bool tests_creport_success_predicate()
 
 bool tests_creport_to_test_object_success()
 {
-    dt::concurrent_run_report rep;
+    dt::DConcurrentRunReport rep;
     rep.outcome = dt::DConcurrentRunOutcome::success;
 
-    dt::basic_test t = rep.to_test_object(hc_type_id());
+    dt::DBasicTest t = rep.to_test_object(hc_type_id());
 
     D_HC_CHECK(t.result());
     D_HC_CHECK(t.metadata().contains("name"));
@@ -121,10 +121,10 @@ bool tests_creport_to_test_object_success()
 
 bool tests_creport_to_test_object_thread_threw()
 {
-    dt::concurrent_run_report rep;
+    dt::DConcurrentRunReport rep;
     rep.outcome = dt::DConcurrentRunOutcome::thread_threw;
 
-    dt::basic_test t = rep.to_test_object(hc_type_id());
+    dt::DBasicTest t = rep.to_test_object(hc_type_id());
 
     D_HC_CHECK(!t.result());
     // the message distinguishes a throw from the other failure modes
@@ -136,14 +136,14 @@ bool tests_creport_to_test_object_thread_threw()
 
 bool tests_creport_to_test_object_timed_out()
 {
-    dt::concurrent_run_report threw;
+    dt::DConcurrentRunReport threw;
     threw.outcome = dt::DConcurrentRunOutcome::thread_threw;
 
-    dt::concurrent_run_report timed;
+    dt::DConcurrentRunReport timed;
     timed.outcome = dt::DConcurrentRunOutcome::timed_out;
 
-    dt::basic_test a = threw.to_test_object(hc_type_id());
-    dt::basic_test b = timed.to_test_object(hc_type_id());
+    dt::DBasicTest a = threw.to_test_object(hc_type_id());
+    dt::DBasicTest b = timed.to_test_object(hc_type_id());
 
     D_HC_CHECK(!b.result());
     // each failure mode carries its own message
@@ -154,9 +154,9 @@ bool tests_creport_to_test_object_timed_out()
 
 bool tests_creport_to_test_object_not_started()
 {
-    dt::concurrent_run_report rep;   // defaults to not_started
+    dt::DConcurrentRunReport rep;    // defaults to not_started
 
-    dt::basic_test t = rep.to_test_object(hc_type_id());
+    dt::DBasicTest t = rep.to_test_object(hc_type_id());
 
     D_HC_CHECK(!t.result());
     D_HC_CHECK(t.metadata().contains("message"));
@@ -166,10 +166,10 @@ bool tests_creport_to_test_object_not_started()
 
 bool tests_creport_to_test_object_custom_name()
 {
-    dt::concurrent_run_report rep;
+    dt::DConcurrentRunReport rep;
     rep.outcome = dt::DConcurrentRunOutcome::success;
 
-    dt::basic_test t = rep.to_test_object(hc_type_id(), "my_run");
+    dt::DBasicTest t = rep.to_test_object(hc_type_id(), "my_run");
 
     D_HC_CHECK(t.metadata().get("name") == std::string("my_run"));
     D_HC_CHECK(t.type_id() == hc_type_id());

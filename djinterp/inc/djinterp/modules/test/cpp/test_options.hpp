@@ -2,9 +2,9 @@
 * djinterp [cpp][test]                                          test_options.hpp
 *
 *   The configuration vocabulary for the DTest subframework.  A configuration
-* is `test_option_set`: one type at every level from the module's floor
+* is `DTestOptionSet`: one type at every level from the module's floor
 * (C++11) up, a struct with a named member per aspect and keyed access to the
-* same members, `get<test_option::K>()` and `set<test_option::K>(v)`.  The
+* same members, `get<DTestOption::K>()` and `set<DTestOption::K>(v)`.  The
 * framework reads it through free accessors.
 *
 *   One shape (2026.11.05). Until this revision the set was an
@@ -14,26 +14,26 @@
 * three runner tests broke at C++20 on it.  The struct is now the type at
 * every level, and keyed access is a pair of member templates over a
 * per-key slot trait, which C++11 can express; option_set<> needs C++17.
-* Both spellings, `opts.set<test_option::show>(v)` and `opts.show = v`,
+* Both spellings, `opts.set<DTestOption::show>(v)` and `opts.show = v`,
 * compile everywhere.
 *
 *     Part A - runtime core (C++11, ungated).  The canonical layer every other
 *       test module compiles against: the value enums the knobs range over, the
-*       match_context a node presents to a route, the runtime DTestPredicate IR
-*       (+ value builders), test_route (+ make_route), and DTestResolved.  These
+*       DMatchContext a node presents to a route, the runtime DTestPredicate IR
+*       (+ value builders), DTestRoute (+ make_route), and DTestResolved.  These
 *       carry no auto NTTP, no carrier, and no option<> of their own, so they
 *       sit at the framework's C++11 floor - test_kind.hpp holds a const
-*       test_option_set* and test_session.hpp owns one.
-*     Part B - configuration set (one shape).  `test_option` keys one member
-*       per aspect; `test_option_set` holds them, and its get<>/set<> reach a
+*       DTestOptionSet* and test_session.hpp owns one.
+*     Part B - configuration set (one shape).  `DTestOption` keys one member
+*       per aspect; `DTestOptionSet` holds them, and its get<>/set<> reach a
 *       member by key.  A uniform layer of free accessors (line_width(opts),
 *       routes(opts), ...) is the read surface the rest of the framework uses.
 *       default_test_options() returns the framework defaults, which the
 *       struct's constructor carries, and resolve() folds the routes for one
 *       node into a flat DTestResolved verdict.
 *     Part C - route authoring (C++20).  The type-level vocabulary for writing
-*       the conditional override list - a test_match predicate vocabulary and
-*       route_<> - lowered by make_routes<...>() to the std::vector<test_route>
+*       the conditional override list - a DTestMatch predicate vocabulary and
+*       route_<> - lowered by make_routes<...>() to the std::vector<DTestRoute>
 *       that seeds the `routes` slot.  Routes were always structural (a
 *       predicate is a tree; the list is ordered and repeatable), so they were
 *       never an DOptionGenerator concern; the flat key/value stream does not
@@ -42,7 +42,7 @@
 * AUTHORING
 * ---------
 *   Knobs are set imperatively on a default_test_options() result -
-* opts.set<test_option::line_width>(100), or opts.line_width = 100 - because
+* opts.set<DTestOption::line_width>(100), or opts.line_width = 100 - because
 * several slots (output_file, the format_* templates, routes, and the
 * compress_opts / archive_opts aggregates) carry std::string / std::vector /
 * class-type runtime values.  set<> covers every knob at every level.
@@ -68,16 +68,16 @@
 * ----------
 *   Start from the defaults and set what a run changes:
 *
-*     test_option_set opts = default_test_options();
+*     DTestOptionSet opts = default_test_options();
 *
-*     opts.set<test_option::show>(DTestShow::failures_only);
+*     opts.set<DTestOption::show>(DTestShow::failures_only);
 *
 * OPTIONS
 * -------
-*   This header is the run-time option vocabulary: test_option_set, one member
+*   This header is the run-time option vocabulary: DTestOptionSet, one member
 * per aspect (what is shown, how output is split and named, the sinks,
-* packaging, routes), read with get<test_option::K>() and written with
-* set<test_option::K>(v).
+* packaging, routes), read with get<DTestOption::K>() and written with
+* set<DTestOption::K>(v).
 *
 * CONFIGURATION
 * -------------
@@ -100,19 +100,19 @@ TABLE OF CONTENTS
 
       A.I.    value enums              (doc type, sink, show, packaging, ...)
 
-      A.II.   match_context            (the facts a node presents to a route)
+      A.II.   DMatchContext            (the facts a node presents to a route)
 
       A.III.  DTestPredicate           (runtime match IR + evaluate + builders)
 
-      A.IV.   test_route               (one conditional override + builders)
+      A.IV.   DTestRoute               (one conditional override + builders)
 
       A.V.    DTestResolved            (a node's resolved, flat configuration)
 
       PART B - CONFIGURATION SET
 
-      B.I.    test_option              (the slot key enum)
+      B.I.    DTestOption              (the slot key enum)
 
-      B.II.   test_option_set          (one struct; keyed get<>/set<>)
+      B.II.   DTestOptionSet           (one struct; keyed get<>/set<>)
 
       B.III.  free accessors           (the portable read seam)
 
@@ -126,11 +126,11 @@ TABLE OF CONTENTS
 
       C.II.   override sugar           (numbering_, show_, destination_, ...)
 
-      C.III.  test_match + predicates  (DAnyTest, DNameIs<>, all_of<>, ...)
+      C.III.  DTestMatch + predicates  (DAnyTest, DNameIs<>, DAllOf<>, ...)
 
       C.IV.   route_                   (one conditional override, type-level)
 
-      C.V.    lowering + make_routes   (route_ ... -> std::vector<test_route>)
+      C.V.    lowering + make_routes   (route_ ... -> std::vector<DTestRoute>)
 */
 
 #ifndef DJINTERP_TEST_OPTIONS_HPP
@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 #include "../config/cpp/cfg_test_options.h"                     // D_INTERNAL_TEST_OUTPUT_*: the packaging defaults
 #include "../config/c/cfg_test_suite.h"                     // the run's knobs
 #include "../../../c/util/ostream/ostream.h"  // dj_ostream, d_ostream_write
-#include "./test_common.hpp"                         // DTestTypeId, test_status
+#include "./test_common.hpp"                         // DTestTypeId, DTestStatus
 
 
 NS_DJINTERP
@@ -413,12 +413,12 @@ enum class DTestOutputSplit
     per_module
 };
 
-// test_compressor
+// DTestCompressor
 //   enum: the standalone codec applied when `pack` is `compress`.  `store` is a
 // passthrough; the rest each need their backend present at runtime.  The
 // framework default is `gzip`, or the build's D_CFG_TEST_OUTPUT_CODEC.  Fine
 // per-codec tuning rides compress_opts.
-enum class test_compressor
+enum class DTestCompressor
 {
     store,    // no compression (passthrough)
     deflate,  // raw DEFLATE
@@ -431,13 +431,13 @@ enum class test_compressor
     brotli    // Brotli
 };
 
-// test_archive_format
+// DTestArchiveFormat
 //   enum: the container used when `pack` is `archive`.  Each needs its backend
 // at runtime; `rar` creation is tool-only.  The framework default is `zip`, or
 // the build's D_CFG_TEST_OUTPUT_FORMAT.  Container-level tuning rides
 // archive_opts: store_only chooses stored or compressed entries, level the
 // effort, zip.method and sevenzip.method the method.
-enum class test_archive_format
+enum class DTestArchiveFormat
 {
     zip,       // .zip
     tar,       // .tar (uncompressed)
@@ -452,23 +452,23 @@ enum class test_archive_format
 ///                A.II. MATCH CONTEXT                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// match_context
+// DMatchContext
 //   struct: the facts one test node presents to a route predicate when the
 // option set is resolved for it.  A predicate reads only from here, so matching
 // is a pure function of the context.
-struct match_context
+struct DMatchContext
 {
     std::string              name;
     DTestTypeId             type_id;
-    test_status              status;
+    DTestStatus              status;
     std::vector<std::string> tags;
 
-    // match_context
+    // DMatchContext
     //   constructor: an empty context (no name, id 0, pending, no tags).
-    match_context()
+    DMatchContext()
         : name(),
           type_id(0),
-          status(test_status::pending),
+          status(DTestStatus::pending),
           tags()
     {}
 };
@@ -505,7 +505,7 @@ struct DTestPredicate
     DTestMatchKind             kind;
     std::string                 text;
     DTestTypeId                type_id;
-    test_status                 status;
+    DTestStatus                 status;
     std::vector<DTestPredicate> kids;
 
     // DTestPredicate
@@ -514,7 +514,7 @@ struct DTestPredicate
         : kind(DTestMatchKind::any),
           text(),
           type_id(0),
-          status(test_status::pending),
+          status(DTestStatus::pending),
           kids()
     {}
 
@@ -522,7 +522,7 @@ struct DTestPredicate
     //   function: true iff this predicate matches _ctx.  Pure; the combinators
     // recurse over `kids`.  name_re compiles `text` as a std::regex.
     D_NODISCARD bool evaluate(
-        const match_context& _ctx
+        const DMatchContext& _ctx
     ) const
     {
         switch (kind)
@@ -703,7 +703,7 @@ D_NODISCARD D_INLINE DTestPredicate match_kind(
 // match_status
 //   function: matches a node whose status equals _status.
 D_NODISCARD D_INLINE DTestPredicate match_status(
-    test_status _status
+    DTestStatus _status
 )
 {
     DTestPredicate p;
@@ -770,14 +770,14 @@ D_NODISCARD D_INLINE DTestPredicate match_not(
 ///                A.IV. TEST ROUTE                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// test_route
+// DTestRoute
 //   struct: one conditional override.  When `match` matches a node, the route
 // contributes its set fields to that node's resolved configuration.  Toggles
 // are tristate; value overrides carry a `has_*` guard so an unset field is
 // genuinely "no opinion".  `sinks` additionally carries an add-vs-replace
 // `sink_mode`.  Routes are applied in declaration order (see resolve), so a
 // later matching route wins on any scalar it sets.
-struct test_route
+struct DTestRoute
 {
     DTestPredicate match;
 
@@ -798,10 +798,10 @@ struct test_route
     bool           has_document;
     test_doc_type  document;
 
-    // test_route
+    // DTestRoute
     //   constructor: a route that matches everything and overrides nothing
     // (every toggle `inherit`, every value guard false).
-    test_route()
+    DTestRoute()
         : match(),
           has_sinks(false),
           sinks(DTestSink::none),
@@ -823,13 +823,13 @@ struct test_route
 //   function: a route guarded by _match overriding nothing yet.  Set the
 // fields of interest on the result (it is a plain aggregate of public fields):
 //
-//   test_route r = make_route(match_name_contains("perf"));
+//   DTestRoute r = make_route(match_name_contains("perf"));
 //   r.timing = DTestTribool::on;        // time only the matching tests
-D_NODISCARD D_INLINE test_route make_route(
+D_NODISCARD D_INLINE DTestRoute make_route(
     DTestPredicate _match
 )
 {
-    test_route r;
+    DTestRoute r;
     r.match = static_cast<DTestPredicate&&>(_match);
 
     return r;
@@ -894,13 +894,13 @@ NS_END  // internal
 ///                B.I.  TEST OPTION  (the slot key enum)                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// test_option
-//   enum: one value per configurable aspect - the KEY of a test_option_set
-// member, as get<test_option::K>() and set<test_option::K>() take it.  The
+// DTestOption
+//   enum: one value per configurable aspect - the KEY of a DTestOptionSet
+// member, as get<DTestOption::K>() and set<DTestOption::K>() take it.  The
 // packaging aggregates (compress_opts / archive_opts) are first-class slots
 // carrying the COMPLETE tuning surface; the route list is a single slot of
-// std::vector<test_route>.  Each comment names the member's type.
-enum class test_option
+// std::vector<DTestRoute>.  Each comment names the member's type.
+enum class DTestOption
 {
     // numbering / timing
     numbering,        // field<bool>
@@ -950,14 +950,14 @@ enum class test_option
 
     // output packaging
     pack,             // field<DTestOutputPack>
-    compressor,       // field<test_compressor>
-    archive_format,   // field<test_archive_format>
+    compressor,       // field<DTestCompressor>
+    archive_format,   // field<DTestArchiveFormat>
     compress_opts,    // field<compress_options>   (complete codec tuning)
     archive_opts,     // field<archive_options>     (complete container tuning)
     split,            // field<DTestOutputSplit>   (whole-run vs per-module)
 
     // conditional overrides (the ordered list, as one slot)
-    routes            // field<std::vector<test_route>>
+    routes            // field<std::vector<DTestRoute>>
 };
 
 
@@ -965,7 +965,7 @@ enum class test_option
 ///                B.II. TEST OPTION SET  (one shape)                       ///
 ///////////////////////////////////////////////////////////////////////////////
 
-struct test_option_set;
+struct DTestOptionSet;
 
 // test_ostream_ptr
 //   type: the ostream slot's value, a pointer to c/util/ostream's stream,
@@ -979,22 +979,22 @@ typedef std::FILE* test_console_ptr;
 
 NS_INTERNAL
 
-    // test_option_slot
-    //   trait: the member a test_option key names - its value_type and a
-    // reference to it - specialized once per key after test_option_set below.
+    // DTestOptionSlot
+    //   trait: the member a DTestOption key names - its value_type and a
+    // reference to it - specialized once per key after DTestOptionSet below.
     // The primary is declared and never defined, so a key without a slot
     // fails to compile at its first use.
-    template<test_option Key>
-    struct test_option_slot;
+    template<DTestOption Key>
+    struct DTestOptionSlot;
 
 NS_END  // internal
 
 
-// test_option_set
+// DTestOptionSet
 //   struct: the runtime configuration at every level - a named member per
 // aspect, default-constructed to the framework defaults, and keyed access to
 // the same members through get<>() and set<>().
-struct test_option_set
+struct DTestOptionSet
 {
     bool                number_tests;
     DTestNumberStyle   number_style;
@@ -1029,16 +1029,16 @@ struct test_option_set
     std::string         format_module;
     std::string         format_summary;
     DTestOutputPack    pack;
-    test_compressor     compressor;
-    test_archive_format archive_format;
+    DTestCompressor     compressor;
+    DTestArchiveFormat archive_format;
     compress_options    compress_opts;
     archive_options     archive_opts;
 
     DTestOutputSplit   split;
 
-    std::vector<test_route> routes;
+    std::vector<DTestRoute> routes;
 
-    // test_option_set
+    // DTestOptionSet
     //   constructor: the framework defaults - numbered, ordinal, 80-column
     // word-wrapped text to the console (no ostream), output UNPACKED. The run's
     // settings take the C face's knobs (cfg_test_suite.h), so both faces run
@@ -1050,7 +1050,7 @@ struct test_option_set
     // report, and stdout. The packaging slots take the build's defaults
     // (cfg_test_options.h): with no knob set, unpacked, gzip and zip primed,
     // and archive_opts left to the archive's own defaults.
-    test_option_set()
+    DTestOptionSet()
         : number_tests(true),
           number_style(DTestNumberStyle::ordinal),
           show_timing(D_INTERNAL_TEST_SUITE_TIMING != 0),
@@ -1097,9 +1097,9 @@ struct test_option_set
                          "{skipped} skipped"),
           pack(static_cast<DTestOutputPack>(D_INTERNAL_TEST_OUTPUT_PACK)),
           compressor(
-              static_cast<test_compressor>(D_INTERNAL_TEST_OUTPUT_CODEC)),
+              static_cast<DTestCompressor>(D_INTERNAL_TEST_OUTPUT_CODEC)),
           archive_format(
-              static_cast<test_archive_format>(D_INTERNAL_TEST_OUTPUT_FORMAT)),
+              static_cast<DTestArchiveFormat>(D_INTERNAL_TEST_OUTPUT_FORMAT)),
           split(DTestOutputSplit::whole_run),
           routes()
           // compress_opts / archive_opts default-construct (backend defaults)
@@ -1118,21 +1118,21 @@ struct test_option_set
 
     // get
     //   the member a key names.
-    template<test_option Key>
-    D_NODISCARD const typename internal::test_option_slot<Key>::value_type&
+    template<DTestOption Key>
+    D_NODISCARD const typename internal::DTestOptionSlot<Key>::value_type&
     get() const
     {
-        return internal::test_option_slot<Key>::of(*this);
+        return internal::DTestOptionSlot<Key>::of(*this);
     }
 
     // set
     //   sets the member a key names.
-    template<test_option Key>
+    template<DTestOption Key>
     void set(
-        const typename internal::test_option_slot<Key>::value_type& _value
+        const typename internal::DTestOptionSlot<Key>::value_type& _value
     )
     {
-        internal::test_option_slot<Key>::of(*this) = _value;
+        internal::DTestOptionSlot<Key>::of(*this) = _value;
 
         return;
     }
@@ -1144,16 +1144,16 @@ NS_INTERNAL
     //   macro: one key's slot - its value type and member.
     #define D_INTERNAL_TEST_SLOT(_key, _member, _type)                        \
         template<>                                                            \
-        struct test_option_slot<test_option::_key>                            \
+        struct DTestOptionSlot<DTestOption::_key>                             \
         {                                                                     \
             typedef _type value_type;                                         \
                                                                               \
-            static value_type& of(test_option_set& _o)                        \
+            static value_type& of(DTestOptionSet& _o)                         \
             {                                                                 \
                 return _o._member;                                            \
             }                                                                 \
                                                                               \
-            static const value_type& of(const test_option_set& _o)            \
+            static const value_type& of(const DTestOptionSet& _o)             \
             {                                                                 \
                 return _o._member;                                            \
             }                                                                 \
@@ -1192,13 +1192,13 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(format_module,   format_module,   std::string)
     D_INTERNAL_TEST_SLOT(format_summary,  format_summary,  std::string)
     D_INTERNAL_TEST_SLOT(pack,            pack,            DTestOutputPack)
-    D_INTERNAL_TEST_SLOT(compressor,      compressor,      test_compressor)
-    D_INTERNAL_TEST_SLOT(archive_format,  archive_format,  test_archive_format)
+    D_INTERNAL_TEST_SLOT(compressor,      compressor,      DTestCompressor)
+    D_INTERNAL_TEST_SLOT(archive_format,  archive_format,  DTestArchiveFormat)
     D_INTERNAL_TEST_SLOT(compress_opts,   compress_opts,   compress_options)
     D_INTERNAL_TEST_SLOT(archive_opts,    archive_opts,    archive_options)
     D_INTERNAL_TEST_SLOT(split,           split,           DTestOutputSplit)
     D_INTERNAL_TEST_SLOT(routes,          routes,
-                         std::vector<test_route>)
+                         std::vector<DTestRoute>)
 
     #undef D_INTERNAL_TEST_SLOT
 
@@ -1219,90 +1219,90 @@ NS_END  // internal
 #define D_INTERNAL_TEST_RO(_accessor, _key, _member, _type)                   \
     D_NODISCARD D_INLINE const _type&                                         \
     _accessor(                                                                \
-        const test_option_set& _o                                             \
+        const DTestOptionSet& _o                                              \
     )                                                                         \
     {                                                                         \
         return _o._member;                                                    \
     }
 
 //   the accessor table.  (accessor, slot key, member, value type.)
-D_INTERNAL_TEST_RO(numbering,       test_option::numbering,       number_tests,
+D_INTERNAL_TEST_RO(numbering,       DTestOption::numbering,       number_tests,
                    bool)
-D_INTERNAL_TEST_RO(number_style,    test_option::number_style,    number_style,
+D_INTERNAL_TEST_RO(number_style,    DTestOption::number_style,    number_style,
                    DTestNumberStyle)
-D_INTERNAL_TEST_RO(show_timing,     test_option::timing,          show_timing,
+D_INTERNAL_TEST_RO(show_timing,     DTestOption::timing,          show_timing,
                    bool)
-D_INTERNAL_TEST_RO(time_unit,       test_option::time_unit,       time_unit,
+D_INTERNAL_TEST_RO(time_unit,       DTestOption::time_unit,       time_unit,
                    DTestTimeUnit)
-D_INTERNAL_TEST_RO(line_width,      test_option::line_width,      line_width,
+D_INTERNAL_TEST_RO(line_width,      DTestOption::line_width,      line_width,
                    std::size_t)
-D_INTERNAL_TEST_RO(word_wrap,       test_option::word_wrap,       word_wrap,
+D_INTERNAL_TEST_RO(word_wrap,       DTestOption::word_wrap,       word_wrap,
                    bool)
-D_INTERNAL_TEST_RO(wrap_mode,       test_option::wrap_mode,       wrap_mode,
+D_INTERNAL_TEST_RO(wrap_mode,       DTestOption::wrap_mode,       wrap_mode,
                    DTestWrapMode)
-D_INTERNAL_TEST_RO(indent_width,    test_option::indent_width,    indent_width,
+D_INTERNAL_TEST_RO(indent_width,    DTestOption::indent_width,    indent_width,
                    std::size_t)
-D_INTERNAL_TEST_RO(color,           test_option::color,           color,
+D_INTERNAL_TEST_RO(color,           DTestOption::color,           color,
                    DTestColor)
-D_INTERNAL_TEST_RO(document,        test_option::document,        document,
+D_INTERNAL_TEST_RO(document,        DTestOption::document,        document,
                    test_doc_type)
-D_INTERNAL_TEST_RO(show_table,      test_option::table,           table,
+D_INTERNAL_TEST_RO(show_table,      DTestOption::table,           table,
                    bool)
-D_INTERNAL_TEST_RO(sinks,           test_option::destination,     sinks,
+D_INTERNAL_TEST_RO(sinks,           DTestOption::destination,     sinks,
                    DTestSink)
-D_INTERNAL_TEST_RO(output_path,     test_option::output_file,     output_path,
+D_INTERNAL_TEST_RO(output_path,     DTestOption::output_file,     output_path,
                    std::string)
-D_INTERNAL_TEST_RO(report_ostream,  test_option::ostream,         ostream,
+D_INTERNAL_TEST_RO(report_ostream,  DTestOption::ostream,         ostream,
                    test_ostream_ptr)
-D_INTERNAL_TEST_RO(report_console,  test_option::console,         console,
+D_INTERNAL_TEST_RO(report_console,  DTestOption::console,         console,
                    test_console_ptr)
-D_INTERNAL_TEST_RO(report_junit,    test_option::report_junit,    report_junit,
+D_INTERNAL_TEST_RO(report_junit,    DTestOption::report_junit,    report_junit,
                    std::string)
-D_INTERNAL_TEST_RO(show,            test_option::show,            show,
+D_INTERNAL_TEST_RO(show,            DTestOption::show,            show,
                    DTestShow)
-D_INTERNAL_TEST_RO(max_failures,    test_option::max_failures,    max_failures,
+D_INTERNAL_TEST_RO(max_failures,    DTestOption::max_failures,    max_failures,
                    std::size_t)
-D_INTERNAL_TEST_RO(stop_on_failure, test_option::stop_on_failure,
+D_INTERNAL_TEST_RO(stop_on_failure, DTestOption::stop_on_failure,
                    stop_on_failure, bool)
-D_INTERNAL_TEST_RO(run_filter,      test_option::filter,          filter,
+D_INTERNAL_TEST_RO(run_filter,      DTestOption::filter,          filter,
                    std::string)
-D_INTERNAL_TEST_RO(run_repeat,      test_option::repeat,          repeat,
+D_INTERNAL_TEST_RO(run_repeat,      DTestOption::repeat,          repeat,
                    std::size_t)
-D_INTERNAL_TEST_RO(run_repeat_until, test_option::repeat_until,   repeat_until,
+D_INTERNAL_TEST_RO(run_repeat_until, DTestOption::repeat_until,   repeat_until,
                    DTestRepeatUntil)
-D_INTERNAL_TEST_RO(run_update,      test_option::update,          update,
+D_INTERNAL_TEST_RO(run_update,      DTestOption::update,          update,
                    bool)
-D_INTERNAL_TEST_RO(run_timeout_ms,  test_option::timeout_ms,      timeout_ms,
+D_INTERNAL_TEST_RO(run_timeout_ms,  DTestOption::timeout_ms,      timeout_ms,
                    unsigned long)
-D_INTERNAL_TEST_RO(run_timeout_mode, test_option::timeout_mode,   timeout_mode,
+D_INTERNAL_TEST_RO(run_timeout_mode, DTestOption::timeout_mode,   timeout_mode,
                    DTestTimeoutMode)
-D_INTERNAL_TEST_RO(run_listeners,   test_option::listeners,       listeners,
+D_INTERNAL_TEST_RO(run_listeners,   DTestOption::listeners,       listeners,
                    bool)
-D_INTERNAL_TEST_RO(run_hook_failure, test_option::hook_failure,   hook_failure,
+D_INTERNAL_TEST_RO(run_hook_failure, DTestOption::hook_failure,   hook_failure,
                    DTestHookFailure)
-D_INTERNAL_TEST_RO(run_paused_tests, test_option::paused_tests,   paused_tests,
+D_INTERNAL_TEST_RO(run_paused_tests, DTestOption::paused_tests,   paused_tests,
                    DTestPausedTests)
-D_INTERNAL_TEST_RO(run_array_diffs, test_option::array_diffs,     array_diffs,
+D_INTERNAL_TEST_RO(run_array_diffs, DTestOption::array_diffs,     array_diffs,
                    std::size_t)
-D_INTERNAL_TEST_RO(format_test,     test_option::format_test,    format_test,
+D_INTERNAL_TEST_RO(format_test,     DTestOption::format_test,    format_test,
                    std::string)
-D_INTERNAL_TEST_RO(format_module,  test_option::format_module,  format_module,
+D_INTERNAL_TEST_RO(format_module,  DTestOption::format_module,  format_module,
                    std::string)
-D_INTERNAL_TEST_RO(format_summary, test_option::format_summary, format_summary,
+D_INTERNAL_TEST_RO(format_summary, DTestOption::format_summary, format_summary,
                    std::string)
-D_INTERNAL_TEST_RO(pack,           test_option::pack,           pack,
+D_INTERNAL_TEST_RO(pack,           DTestOption::pack,           pack,
                    DTestOutputPack)
-D_INTERNAL_TEST_RO(compressor,     test_option::compressor,     compressor,
-                   test_compressor)
-D_INTERNAL_TEST_RO(archive_format, test_option::archive_format, archive_format,
-                   test_archive_format)
-D_INTERNAL_TEST_RO(compress_opts,  test_option::compress_opts,  compress_opts,
+D_INTERNAL_TEST_RO(compressor,     DTestOption::compressor,     compressor,
+                   DTestCompressor)
+D_INTERNAL_TEST_RO(archive_format, DTestOption::archive_format, archive_format,
+                   DTestArchiveFormat)
+D_INTERNAL_TEST_RO(compress_opts,  DTestOption::compress_opts,  compress_opts,
                    compress_options)
-D_INTERNAL_TEST_RO(archive_opts, test_option::archive_opts, archive_opts,
+D_INTERNAL_TEST_RO(archive_opts, DTestOption::archive_opts, archive_opts,
                    archive_options)
-D_INTERNAL_TEST_RO(split,  test_option::split,   split,  DTestOutputSplit)
-D_INTERNAL_TEST_RO(routes, test_option::routes,  routes,
-                   std::vector<test_route>)
+D_INTERNAL_TEST_RO(split,  DTestOption::split,   split,  DTestOutputSplit)
+D_INTERNAL_TEST_RO(routes, DTestOption::routes,  routes,
+                   std::vector<DTestRoute>)
 
 #undef D_INTERNAL_TEST_RO
 
@@ -1316,7 +1316,7 @@ NS_INTERNAL
     // the options reaches them all (the owner's ruling of 2026-11-17).
     inline
     void write_report(
-        const test_option_set& _o,
+        const DTestOptionSet& _o,
         std::FILE*             _file,
         const char*            _text,
         std::size_t            _length
@@ -1358,7 +1358,7 @@ NS_INTERNAL
     // fits.
     inline
     void write_reportf(
-        const test_option_set& _o,
+        const DTestOptionSet& _o,
         std::FILE*             _file,
         const char*            _format,
         ...
@@ -1405,7 +1405,7 @@ NS_INTERNAL
     // report written to it has reached its destination when a run returns.
     inline
     void flush_report(
-        const test_option_set& _o
+        const DTestOptionSet& _o
     )
     {
         if (_o.ostream != nullptr)
@@ -1430,10 +1430,10 @@ NS_END  // internal
 // factory is the spelling runners use.
 //
 // Return:
-//   a complete, usable test_option_set.
-D_NODISCARD D_INLINE test_option_set default_test_options()
+//   a complete, usable DTestOptionSet.
+D_NODISCARD D_INLINE DTestOptionSet default_test_options()
 {
-    return test_option_set();   // the struct's constructor carries the defaults
+    return DTestOptionSet();    // the struct's constructor carries the defaults
 }
 
 
@@ -1456,8 +1456,8 @@ D_NODISCARD D_INLINE test_option_set default_test_options()
 // Return:
 //   the node's fully-decided configuration.
 D_NODISCARD D_INLINE DTestResolved resolve(
-    const test_option_set& _opts,
-    const match_context&   _ctx
+    const DTestOptionSet& _opts,
+    const DMatchContext&   _ctx
 )
 {
     DTestResolved r;
@@ -1478,12 +1478,12 @@ D_NODISCARD D_INLINE DTestResolved resolve(
     r.wrap_mode    = wrap_mode(_opts);
     r.indent_width = indent_width(_opts);
 
-    const std::vector<test_route>& rts = routes(_opts);
+    const std::vector<DTestRoute>& rts = routes(_opts);
 
     // fold every matching route in declaration order
     for (i = 0; i < rts.size(); ++i)
     {
-        const test_route& rt = rts[i];
+        const DTestRoute& rt = rts[i];
 
         // a route contributes nothing unless its predicate matches
         if (!rt.match.evaluate(_ctx))
@@ -1544,7 +1544,7 @@ D_NODISCARD D_INLINE DTestResolved resolve(
 
 //   The type-level vocabulary for writing the conditional override list,
 //   lowered
-// to the std::vector<test_route> that seeds the `routes` slot.  Routes are
+// to the std::vector<DTestRoute> that seeds the `routes` slot.  Routes are
 // structural (a predicate is a tree; the list is ordered), so they ride the
 // explicit option<> spelling rather than DOptionGenerator's flat stream.  The
 // scalar knobs are NOT authored here - they are set imperatively (PART B.IV).
@@ -1560,80 +1560,82 @@ D_NODISCARD D_INLINE DTestResolved resolve(
 // flag
 //   alias: a boolean payload (a toggle's state).
 template<bool B>
-using flag = val_t<B>;
+using DFlag = val_t<B>;
 
 // choice
 //   alias: an enumerated-value payload (a show mode, a sink, a document type).
 template<auto Value>
-using choice = val_t<Value>;
+using DChoice = val_t<Value>;
 
 // text
 //   alias: a string payload, carried as the authored fixed_string itself.
 template<DFixedString Str>
-using text = val_t<Str>;
+using DText = val_t<Str>;
 
 
 // ===========================================================================
 // C.II. override sugar
 // ===========================================================================
 //   The node aliases honored as ROUTE OVERRIDES - exactly the set the route
-// layer folds onto a test_route (B.IV scalar knobs are set imperatively, so
+// layer folds onto a DTestRoute (B.IV scalar knobs are set imperatively, so
 // their sugar is retired).  Toggles read as tristates here.
 
 // numbering_
 //   type: force numbering on/off for the matching tests.
 template<bool On = true>
-using DNumbering = option<test_option::numbering, flag<On>>;
+using DNumbering = option<DTestOption::numbering, DFlag<On>>;
 
 // timing_
 //   type: time only / force-untime the matching tests.
 template<bool On = true>
-using DTiming = option<test_option::timing, flag<On>>;
+using DTiming = option<DTestOption::timing, DFlag<On>>;
 
 // color_
 //   type: force colorization on/off for the matching tests.
 template<bool On = true>
-using DColor = option<test_option::color, flag<On>>;
+using DColor = option<DTestOption::color, DFlag<On>>;
 
 // show_
 //   type: select which results reach the report for the matching tests.
 template<DTestShow Show>
-using DShow = option<test_option::show, choice<Show>>;
+using DShow = option<DTestOption::show, DChoice<Show>>;
 
 // document_
 //   type: select the document format for the matching tests.
 template<test_doc_type Doc>
-using DDocument = option<test_option::document, choice<Doc>>;
+using DDocument = option<DTestOption::document, DChoice<Doc>>;
 
 // DFormatTest
 //   type: set the per-test line template for the matching tests.
 template<DFixedString Fmt>
-using DFormatTest = option<test_option::format_test, text<Fmt>>;
+using DFormatTest = option<DTestOption::format_test, DText<Fmt>>;
 
 // destination_
 //   type: REPLACE the inherited destination for the matching tests - route
 // them exclusively there.
 template<DTestSink Sink>
 using DDestination =
-    option<test_option::destination, choice<Sink>,
-           choice<DTestSinkMode::replace>>;
+    option<DTestOption::destination, DChoice<Sink>,
+           DChoice<DTestSinkMode::replace>>;
 
 // DDestinationAdd
 //   type: ADD a destination for the matching tests - "also send these here"
 // while everything else continues to its inherited sink(s).
 template<DTestSink Sink>
 using DDestinationAdd =
-    option<test_option::destination, choice<Sink>, choice<DTestSinkMode::add>>;
+    option<DTestOption::destination,
+           DChoice<Sink>,
+           DChoice<DTestSinkMode::add>>;
 
 
 // ===========================================================================
-// C.III. test_match + predicate vocabulary
+// C.III. DTestMatch + predicate vocabulary
 // ===========================================================================
 
-// test_match
+// DTestMatch
 //   enum: the type-level predicate node-kind, parallel to the runtime
-// DTestMatchKind.  A predicate is `option<test_match::K, payload/child...>`.
-enum class test_match
+// DTestMatchKind.  A predicate is `option<DTestMatch::K, payload/child...>`.
+enum class DTestMatch
 {
     any,        // matches every node
     none,       // matches no node
@@ -1650,56 +1652,56 @@ enum class test_match
 
 // DAnyTest
 //   type: the always-true predicate.
-using DAnyTest = option<test_match::any>;
+using DAnyTest = option<DTestMatch::any>;
 
 // DNoTest
 //   type: the always-false predicate.
-using DNoTest = option<test_match::none>;
+using DNoTest = option<DTestMatch::none>;
 
 // DNameIs
 //   type: matches a node whose name equals Name.
 template<DFixedString Name>
-using DNameIs = option<test_match::name_eq, text<Name>>;
+using DNameIs = option<DTestMatch::name_eq, DText<Name>>;
 
 // name_has
 //   type: matches a node whose name contains Needle.
 template<DFixedString Needle>
-using name_has = option<test_match::name_has, text<Needle>>;
+using DNameHas = option<DTestMatch::name_has, DText<Needle>>;
 
 // name_re
 //   type: matches a node whose name satisfies the regex Pattern.
 template<DFixedString Pattern>
-using name_re = option<test_match::name_re, text<Pattern>>;
+using DNameRe = option<DTestMatch::name_re, DText<Pattern>>;
 
 // kind_is
 //   type: matches a node whose DTestTypeId equals Id.
 template<DTestTypeId Id>
-using kind_is = option<test_match::kind_is, choice<Id>>;
+using DKindIs = option<DTestMatch::kind_is, DChoice<Id>>;
 
 // status_is
 //   type: matches a node whose status equals Status.
-template<test_status Status>
-using status_is = option<test_match::status_is, choice<Status>>;
+template<DTestStatus Status>
+using DStatusIs = option<DTestMatch::status_is, DChoice<Status>>;
 
 // DTagIs
 //   type: matches a node carrying the tag Tag.
 template<DFixedString Tag>
-using DTagIs = option<test_match::tag_has, text<Tag>>;
+using DTagIs = option<DTestMatch::tag_has, DText<Tag>>;
 
 // all_of
 //   type: the conjunction of the child predicates Predicates.
 template<typename... Predicates>
-using all_of = option<test_match::all_of, Predicates...>;
+using DAllOf = option<DTestMatch::all_of, Predicates...>;
 
 // any_of
 //   type: the disjunction of the child predicates Predicates.
 template<typename... Predicates>
-using any_of = option<test_match::any_of, Predicates...>;
+using DAnyOf = option<DTestMatch::any_of, Predicates...>;
 
 // not_
 //   type: the negation of the child predicate Pred.
 template<typename Pred>
-using not_ = option<test_match::negate, Pred>;
+using DNot = option<DTestMatch::negate, Pred>;
 
 
 // ===========================================================================
@@ -1707,9 +1709,9 @@ using not_ = option<test_match::negate, Pred>;
 // ===========================================================================
 
 // DTestRouteTag
-//   enum: the key of the route AUTHORING type.  Distinct from test_option (a
+//   enum: the key of the route AUTHORING type.  Distinct from DTestOption (a
 // route is not an option_set slot - the `routes` slot holds the LOWERED
-// std::vector<test_route>), so route_ never collides with a configuration key.
+// std::vector<DTestRoute>), so route_ never collides with a configuration key.
 enum class DTestRouteTag
 {
     route
@@ -1719,10 +1721,10 @@ enum class DTestRouteTag
 //   type: one conditional override - a predicate followed by override options.
 // Predicate is a PART C.III predicate and each Override is a C.II alias (a
 // toggle read as a tristate, or a guarded value).  The args are an opaque,
-// ordered pack.  Lowered to a test_route by make_routes.
+// ordered pack.  Lowered to a DTestRoute by make_routes.
 //
 // Usage:
-//   route_<name_has<"perf">, timing_<true>>                  // time only perf
+//   route_<DNameHas<"perf">, timing_<true>>                  // time only perf
 //   route_<DNameIs<"login">, DDestinationAdd<DTestSink::console>>
 template<typename    Predicate,
          typename... Overrides>
@@ -1738,7 +1740,7 @@ NS_INTERNAL
     // - predicate lowering -------------------------------------------------
 
     // lower_predicate_helper
-    //   trait: a type-level predicate (test_match AST) -> DTestPredicate
+    //   trait: a type-level predicate (DTestMatch AST) -> DTestPredicate
     // (specialized per node-kind below).
     template<typename Pred>
     struct lower_predicate_helper;
@@ -1753,19 +1755,19 @@ NS_INTERNAL
     }
 
     template<>
-    struct lower_predicate_helper<option<test_match::any>>
+    struct lower_predicate_helper<option<DTestMatch::any>>
     {
         static DTestPredicate go() { return match_any(); }
     };
 
     template<>
-    struct lower_predicate_helper<option<test_match::none>>
+    struct lower_predicate_helper<option<DTestMatch::none>>
     {
         static DTestPredicate go() { return match_none(); }
     };
 
     template<DFixedString Name>
-    struct lower_predicate_helper<option<test_match::name_eq, val_t<Name>>>
+    struct lower_predicate_helper<option<DTestMatch::name_eq, val_t<Name>>>
     {
         static
         DTestPredicate go()
@@ -1775,7 +1777,7 @@ NS_INTERNAL
     };
 
     template<DFixedString Needle>
-    struct lower_predicate_helper<option<test_match::name_has, val_t<Needle>>>
+    struct lower_predicate_helper<option<DTestMatch::name_has, val_t<Needle>>>
     {
         static
         DTestPredicate go()
@@ -1785,7 +1787,7 @@ NS_INTERNAL
     };
 
     template<DFixedString Pattern>
-    struct lower_predicate_helper<option<test_match::name_re, val_t<Pattern>>>
+    struct lower_predicate_helper<option<DTestMatch::name_re, val_t<Pattern>>>
     {
         static
         DTestPredicate go()
@@ -1795,19 +1797,19 @@ NS_INTERNAL
     };
 
     template<DTestTypeId Id>
-    struct lower_predicate_helper<option<test_match::kind_is, val_t<Id>>>
+    struct lower_predicate_helper<option<DTestMatch::kind_is, val_t<Id>>>
     {
         static DTestPredicate go() { return match_kind(Id); }
     };
 
-    template<test_status Status>
-    struct lower_predicate_helper<option<test_match::status_is, val_t<Status>>>
+    template<DTestStatus Status>
+    struct lower_predicate_helper<option<DTestMatch::status_is, val_t<Status>>>
     {
         static DTestPredicate go() { return match_status(Status); }
     };
 
     template<DFixedString Tag>
-    struct lower_predicate_helper<option<test_match::tag_has, val_t<Tag>>>
+    struct lower_predicate_helper<option<DTestMatch::tag_has, val_t<Tag>>>
     {
         static
         DTestPredicate go()
@@ -1817,7 +1819,7 @@ NS_INTERNAL
     };
 
     template<typename... Predicates>
-    struct lower_predicate_helper<option<test_match::all_of, Predicates...>>
+    struct lower_predicate_helper<option<DTestMatch::all_of, Predicates...>>
     {
         static
         DTestPredicate go()
@@ -1829,7 +1831,7 @@ NS_INTERNAL
     };
 
     template<typename... Predicates>
-    struct lower_predicate_helper<option<test_match::any_of, Predicates...>>
+    struct lower_predicate_helper<option<DTestMatch::any_of, Predicates...>>
     {
         static
         DTestPredicate go()
@@ -1841,7 +1843,7 @@ NS_INTERNAL
     };
 
     template<typename Pred>
-    struct lower_predicate_helper<option<test_match::negate, Pred>>
+    struct lower_predicate_helper<option<DTestMatch::negate, Pred>>
     {
         static
         DTestPredicate go()
@@ -1854,7 +1856,7 @@ NS_INTERNAL
     // - route override lowering --------------------------------------------
 
     // DApplyRouteOverrideHelper
-    //   trait: fold one override option onto a test_route (primary handles the
+    //   trait: fold one override option onto a DTestRoute (primary handles the
     // toggles + values the route layer supports; an unsupported key trips the
     // static_assert so it is caught at the authoring boundary).
     template<typename Override>
@@ -1862,7 +1864,7 @@ NS_INTERNAL
     {
         static
         void to(
-            test_route&
+            DTestRoute&
         )
         {
             static_assert(sizeof(Override) == 0,
@@ -1874,11 +1876,11 @@ NS_INTERNAL
     };
 
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<test_option::numbering, val_t<On>>>
+    struct DApplyRouteOverrideHelper<option<DTestOption::numbering, val_t<On>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.numbering = On ? DTestTribool::on : DTestTribool::off;
@@ -1886,11 +1888,11 @@ NS_INTERNAL
     };
 
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<test_option::timing, val_t<On>>>
+    struct DApplyRouteOverrideHelper<option<DTestOption::timing, val_t<On>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.timing = On ? DTestTribool::on : DTestTribool::off;
@@ -1898,11 +1900,11 @@ NS_INTERNAL
     };
 
     template<bool On>
-    struct DApplyRouteOverrideHelper<option<test_option::color, val_t<On>>>
+    struct DApplyRouteOverrideHelper<option<DTestOption::color, val_t<On>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.color = On ? DTestTribool::on : DTestTribool::off;
@@ -1910,11 +1912,11 @@ NS_INTERNAL
     };
 
     template<DTestShow Show>
-    struct DApplyRouteOverrideHelper<option<test_option::show, val_t<Show>>>
+    struct DApplyRouteOverrideHelper<option<DTestOption::show, val_t<Show>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.has_show = true;
@@ -1923,11 +1925,11 @@ NS_INTERNAL
     };
 
     template<test_doc_type Doc>
-    struct DApplyRouteOverrideHelper<option<test_option::document, val_t<Doc>>>
+    struct DApplyRouteOverrideHelper<option<DTestOption::document, val_t<Doc>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.has_document = true;
@@ -1936,12 +1938,12 @@ NS_INTERNAL
     };
 
     template<DFixedString Fmt>
-    struct DApplyRouteOverrideHelper<option<test_option::format_test,
+    struct DApplyRouteOverrideHelper<option<DTestOption::format_test,
                                             val_t<Fmt>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.has_format = true;
@@ -1952,11 +1954,11 @@ NS_INTERNAL
     template<DTestSink      Sink,
              DTestSinkMode Mode>
     struct DApplyRouteOverrideHelper<
-        option<test_option::destination, val_t<Sink>, val_t<Mode>>>
+        option<DTestOption::destination, val_t<Sink>, val_t<Mode>>>
     {
         static
         void to(
-            test_route& _r
+            DTestRoute& _r
         )
         {
             _r.has_sinks = true;
@@ -1969,7 +1971,7 @@ NS_INTERNAL
     // - route lowering -----------------------------------------------------
 
     // lower_route_helper
-    //   trait: one route_ option -> test_route.  Lowers the predicate child,
+    //   trait: one route_ option -> DTestRoute.  Lowers the predicate child,
     // then folds each override onto the route in order.
     template<typename Route>
     struct lower_route_helper;
@@ -1980,9 +1982,9 @@ NS_INTERNAL
         option<DTestRouteTag::route, Predicate, Overrides...>>
     {
         static
-        test_route go()
+        DTestRoute go()
         {
-            test_route r =
+            DTestRoute r =
                 make_route(lower_predicate_value_helper<Predicate>());
 
             // fold the overrides left to right (pack-expansion over a brace
@@ -2000,18 +2002,18 @@ NS_END  // internal
 
 // make_routes
 //   function: lower a pack of route_<> authoring types to a runtime
-// std::vector<test_route>, in declaration order, ready to seed the `routes`
+// std::vector<DTestRoute>, in declaration order, ready to seed the `routes`
 // slot.  This free function replaces the former routes_ wrapper, which existed
 // only to pack multiple routes under one option_set key.
 //
 // Usage:
-//   opts.set<test_option::routes>(make_routes<
-//       route_<name_has<"perf">, timing_<true>>,
+//   opts.set<DTestOption::routes>(make_routes<
+//       route_<DNameHas<"perf">, timing_<true>>,
 //       route_<DNameIs<"login">, DDestinationAdd<DTestSink::console>> >());
 template<typename... Routes>
-D_NODISCARD std::vector<test_route> make_routes()
+D_NODISCARD std::vector<DTestRoute> make_routes()
 {
-    return std::vector<test_route>{
+    return std::vector<DTestRoute>{
         internal::lower_route_helper<Routes>::go()... };
 }
 

@@ -87,7 +87,7 @@ V.    BUILDERS     (test_archive_options_tests_builders.cpp)
 #include "../../../../../../inc/djinterp/modules/test/cpp/archive/test_archive_options.hpp"  // the options' comparators
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -96,7 +96,7 @@ NS_TESTING
 
 // dt
 //   type: names the entities under test (djinterp::test).  Unconditional,
-// because the spec provider needs dt::module_spec in spec mode.
+// because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -582,16 +582,16 @@ bool tests_archive_options_zip_encrypted_empty_pw();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec archive_options_spec()
+dt::DModuleSpec archive_options_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_archive_options",
         "Deep comparison, pristine-default predicates and a readable diff for "
         "the archive option vocabulary - twenty-five own fields across five "
         "per-format blocks, plus an embedded compress_options reported at "
         "deliberately coarser granularity.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "blocks",
                 "The five per-format comparators, each checked field by field "
                 "from the suite's mutation table, and against one another for "
@@ -627,7 +627,7 @@ dt::module_spec archive_options_spec()
                       &tests_archive_options_blocks_compare_strings },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "archive_options_equal over the whole aggregate: the five "
                 "archive-level fields, every per-format block, and the "
@@ -659,7 +659,7 @@ dt::module_spec archive_options_spec()
                       &tests_archive_options_equal_survives_copy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pristine",
                 "The default baseline, the whole-tree pristine predicate, and "
                 "the codec-only predicate a container test leans on to prove "
@@ -691,7 +691,7 @@ dt::module_spec archive_options_spec()
                       &tests_archive_options_mutator_table_is_complete },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "diff",
                 "describe_option_diff: individual names for the archive-level "
                 "and per-format fields, block granularity for the codec with "
@@ -734,7 +734,7 @@ dt::module_spec archive_options_spec()
                       &tests_archive_options_diff_delegates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "builders",
                 "The one-knob presets: each must move exactly what it names "
                 "and leave the rest of the aggregate, including the embedded "

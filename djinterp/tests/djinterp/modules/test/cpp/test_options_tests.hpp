@@ -3,8 +3,8 @@
 *
 *   Declarations for the unit-test suite covering test_options.hpp - the option
 * subframework: the value enums (and DTestSink's bitwise algebra),
-* match_context, the runtime predicate IR (DTestPredicate + evaluate + the
-* value-level builders), test_route + make_route, DTestResolved, the option-set
+* DMatchContext, the runtime predicate IR (DTestPredicate + evaluate + the
+* value-level builders), DTestRoute + make_route, DTestResolved, the option-set
 * accessors + default_test_options, and resolve (the free fold of base knobs and
 * matching routes into a flat per-node configuration).  Each free function
 * exercises one facet and returns true iff every check inside it passed.  Tests
@@ -12,10 +12,10 @@
 *
 *   - test_options_tests_enums.cpp        -> A.I  the value enums + DTestSink
 *                                              bitwise operators + test_sink_has
-*   - test_options_tests_predicate.cpp    -> A.II/A.III  match_context and the
+*   - test_options_tests_predicate.cpp    -> A.II/A.III  DMatchContext and the
 *                                              predicate IR: evaluate over every
 *                                              match kind + every builder
-*   - test_options_tests_route_resolve.cpp -> A.IV/A.V/B.V  test_route +
+*   - test_options_tests_route_resolve.cpp -> A.IV/A.V/B.V  DTestRoute +
 *                                              make_route, apply_tribool_helper,
 *                                              and resolve (seeding + route
 *                                              folding)
@@ -36,8 +36,8 @@
 * SCOPE
 * -----
 *   Part C (the C++20 type-level route-authoring vocabulary - payload carriers,
-* override sugar, DNameIs<>/all_of<>/route_, and make_routes) lowers to the very
-* std::vector<test_route> that resolve consumes; test_route and resolve are
+* override sugar, DNameIs<>/DAllOf<>/route_, and make_routes) lowers to the very
+* std::vector<DTestRoute> that resolve consumes; DTestRoute and resolve are
 * covered exhaustively here.  Exercising the lowering itself would require the
 * foundational meta/option infrastructure (option_set / option / carrier /
 * fixed_string / make_option_set), so it is out of this suite's scope.
@@ -113,16 +113,16 @@ bool test_options_check(
 // =========================================================================
 
 // make_ctx
-//   fixture: a match_context with the given name / type id / status (no tags;
+//   fixture: a DMatchContext with the given name / type id / status (no tags;
 // callers set .tags directly where a tag test needs them).
 inline
-dt::match_context make_ctx(
+dt::DMatchContext make_ctx(
     const std::string& _name = std::string(),
     dt::DTestTypeId    _type_id = 0,
-    dt::test_status    _status = dt::test_status::pending
+    dt::DTestStatus    _status = dt::DTestStatus::pending
 )
 {
-    dt::match_context c;
+    dt::DMatchContext c;
     c.name    = _name;
     c.type_id = _type_id;
     c.status  = _status;
@@ -140,12 +140,12 @@ dt::match_context make_ctx(
 // struct field below it.  (The read side is always the free accessors.)
 inline
 void set_routes(
-    dt::test_option_set&        _opts,
-    std::vector<dt::test_route> _routes
+    dt::DTestOptionSet&         _opts,
+    std::vector<dt::DTestRoute> _routes
 )
 {
-    _opts.template set<dt::test_option::routes>(
-        static_cast<std::vector<dt::test_route>&&>(_routes));
+    _opts.template set<dt::DTestOption::routes>(
+        static_cast<std::vector<dt::DTestRoute>&&>(_routes));
 }
 
 #endif  // !DTEST_SPEC_MODE
@@ -249,15 +249,15 @@ bool tests_opt_keyed_access();
 // =========================================================================
 
 inline
-dt::module_spec options_spec()
+dt::DModuleSpec options_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_options",
         "The option subframework: value enums + test_sink algebra, the "
-        "predicate IR (evaluate + builders), test_route + make_route, resolve "
+        "predicate IR (evaluate + builders), DTestRoute + make_route, resolve "
         "(seeding + route folding), and the option-set accessors + defaults.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "enums",
                 "The value enums and test_sink's bitwise algebra.",
                 {
@@ -278,9 +278,9 @@ dt::module_spec options_spec()
                       &tests_enums_sink_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicate",
-                "match_context and the runtime predicate IR: evaluate across "
+                "DMatchContext and the runtime predicate IR: evaluate across "
                 "every match kind and every value-level builder.",
                 {
                     { "pred_default_any",
@@ -312,9 +312,9 @@ dt::module_spec options_spec()
                       &tests_pred_nested },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "route_resolve",
-                "test_route + make_route, apply_tribool_helper, and resolve "
+                "DTestRoute + make_route, apply_tribool_helper, and resolve "
                 "(seeding from the base knobs + folding matching routes).",
                 {
                     { "route_default",
@@ -358,7 +358,7 @@ dt::module_spec options_spec()
                       &tests_resolve_predicate_selectivity },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "option_set",
                 "The option set's defaults, read through every free accessor.",
                 {

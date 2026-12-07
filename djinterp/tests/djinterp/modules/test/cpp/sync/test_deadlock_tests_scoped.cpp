@@ -24,7 +24,7 @@ NS_TESTING
 
 bool tests_dscoped_arms_and_disarms()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     D_HD_CHECK(!wd.armed());
 
@@ -41,7 +41,7 @@ bool tests_dscoped_arms_and_disarms()
 
 bool tests_dscoped_no_fire_when_prompt()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     {
         dt::DScopedDeadlockWatchdog scope(wd, hd_long_timeout());
@@ -58,7 +58,7 @@ bool tests_dscoped_no_fire_when_prompt()
 
 bool tests_dscoped_sets_timeout()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     {
         dt::DScopedDeadlockWatchdog scope(
@@ -77,7 +77,7 @@ bool tests_dscoped_sets_timeout()
 
 bool tests_dscoped_fire_inside_scope()
 {
-    dt::deadlock_watchdog wd;
+    dt::DDeadlockWatchdog wd;
 
     {
         dt::DScopedDeadlockWatchdog scope(wd, hd_fire_timeout());

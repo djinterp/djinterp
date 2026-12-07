@@ -164,13 +164,13 @@ namespace
         return true;
     }
 
-    dt::test_spec spec(
+    dt::DTestSpec spec(
         const char*   _name,
         bool        (*_fn)(),
         unsigned long _timeout_ms = 0
     )
     {
-        dt::test_spec s;
+        dt::DTestSpec s;
 
         s.name       = _name;
         s.descriptor = "d";
@@ -181,13 +181,13 @@ namespace
     }
 
     // a one-block module of the given tests, with the block's hooks
-    dt::module_spec of(
+    dt::DModuleSpec of(
         const char*                       _name,
-        const std::vector<dt::test_spec>& _tests
+        const std::vector<dt::DTestSpec>& _tests
     )
     {
-        dt::module_spec m; m.name = _name; m.descriptor = "d";
-        dt::block_spec  b; b.name = "blk"; b.descriptor = "";
+        dt::DModuleSpec m; m.name = _name; m.descriptor = "d";
+        dt::DBlockSpec  b; b.name = "blk"; b.descriptor = "";
 
         b.tests = _tests;
         m.blocks.push_back(b);
@@ -196,9 +196,9 @@ namespace
     }
 
     // a module of three passing tests in a block with every hook
-    dt::module_spec hooked()
+    dt::DModuleSpec hooked()
     {
-        dt::module_spec m = of("hooks", { spec("one",   &lf_pass),
+        dt::DModuleSpec m = of("hooks", { spec("one",   &lf_pass),
                                           spec("two",   &lf_pass),
                                           spec("three", &lf_pass) });
 
@@ -222,7 +222,7 @@ namespace
     };
 
     counts tally_of(
-        const dt::module_run& _run
+        const dt::DModuleRun& _run
     )
     {
         counts c;
@@ -242,11 +242,11 @@ namespace
                 {
                     ++c.not_run;
                 }
-                else if (r.status == dt::test_status::skipped)
+                else if (r.status == dt::DTestStatus::skipped)
                 {
                     ++c.skipped;
                 }
-                else if (r.status == dt::test_status::failed)
+                else if (r.status == dt::DTestStatus::failed)
                 {
                     ++c.failed;
                 }
@@ -268,12 +268,12 @@ namespace
 
     // run one module's tests under options, told to listeners
     counts run_of(
-        const dt::module_spec&     _module,
-        const dt::test_option_set& _opts,
-        const dt::test_listeners*  _listeners = nullptr
+        const dt::DModuleSpec&     _module,
+        const dt::DTestOptionSet& _opts,
+        const dt::DTestListeners*  _listeners = nullptr
     )
     {
-        dt::test_run_control control;
+        dt::DTestRunControl control;
 
         control.listeners = _listeners;
         control.quiet     = !dt::run_listeners(_opts);
@@ -351,7 +351,7 @@ namespace
     }
 
     void listen_all(
-        dt::test_listeners& _ls,
+        dt::DTestListeners& _ls,
         heard&              _h
     )
     {
@@ -368,11 +368,11 @@ namespace
     }
 
     // options that print to a held buffer, uncoloured
-    dt::test_option_set quiet_options(
+    dt::DTestOptionSet quiet_options(
         held& _out
     )
     {
-        dt::test_option_set o = dt::default_test_options();
+        dt::DTestOptionSet o = dt::default_test_options();
 
         o.ostream = &_out.os;
         o.color   = dt::DTestColor::never;
@@ -410,12 +410,12 @@ bool tests_life_listeners()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     heard               h;
-    dt::test_listeners  ls;
-    dt::module_spec     m  = of("life", { spec("pass", &lf_pass),
+    dt::DTestListeners  ls;
+    dt::DModuleSpec     m  = of("life", { spec("pass", &lf_pass),
                                           spec("fail", &lf_fail) });
-    dt::block_spec      second;
+    dt::DBlockSpec      second;
 
     second.name = "second";
     second.tests.push_back(spec("skip", &lf_skip));
@@ -475,7 +475,7 @@ bool tests_life_listeners()
     {
         heard              first;
         heard              second_h;
-        dt::test_listeners two;
+        dt::DTestListeners two;
 
         first.verdict = D_TEST_VERDICT_CONSUME;
 
@@ -495,7 +495,7 @@ bool tests_life_listeners()
     // a quiet run tells no one
     {
         heard              none;
-        dt::test_listeners quiet;
+        dt::DTestListeners quiet;
 
         listen_all(quiet, none);
         o.listeners = false;
@@ -513,7 +513,7 @@ bool tests_life_hooks()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     counts              c;
 
     // every hook, each holding
@@ -587,10 +587,10 @@ bool tests_life_module_hooks()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     counts              c;
-    dt::module_spec     m  = of("set", { spec("one", &lf_pass) });
-    dt::block_spec      two;
+    dt::DModuleSpec     m  = of("set", { spec("one", &lf_pass) });
+    dt::DBlockSpec      two;
     int                 fixture = 0;
 
     two.name = "two";
@@ -619,8 +619,8 @@ bool tests_life_module_hooks()
     ok = D_TD_CHECK(has(c.said, "setup of module set failed"))         && ok;
 
     // a run stopped before a block does not set it up
-    dt::module_spec stopping = of("stopping", { spec("fails", &lf_fail) });
-    dt::block_spec  later;
+    dt::DModuleSpec stopping = of("stopping", { spec("fails", &lf_fail) });
+    dt::DBlockSpec  later;
 
     later.name     = "later";
     later.setup    = &lf_setup;
@@ -642,12 +642,12 @@ bool tests_life_pausing()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
-    dt::test_listeners  ls;
+    dt::DTestOptionSet o  = quiet_options(out);
+    dt::DTestListeners  ls;
     counts              c;
-    dt::module_spec     m  = of("pause", { spec("pauses", &lf_pause),
+    dt::DModuleSpec     m  = of("pause", { spec("pauses", &lf_pause),
                                            spec("paused", &lf_pass) });
-    dt::block_spec      resuming;
+    dt::DBlockSpec      resuming;
 
     resuming.name = "resuming";
     resuming.tests.push_back(spec("resumed", &lf_pass));
@@ -692,9 +692,9 @@ bool tests_life_limit()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     counts              c;
-    dt::module_spec     m  = of("limits", { spec("over",   &lf_slow, 5),
+    dt::DModuleSpec     m  = of("limits", { spec("over",   &lf_slow, 5),
                                             spec("within", &lf_slow, 60000),
                                             spec("none",   &lf_slow) });
 
@@ -710,9 +710,9 @@ bool tests_life_limit()
     ok = D_TD_CHECK(has(c.said, "over its 10 ms limit"))               && ok;
 
     // run_test holds a row to its own limit
-    const dt::test_run one = dt::run_test(spec("alone", &lf_slow, 5));
+    const dt::DTestRun one = dt::run_test(spec("alone", &lf_slow, 5));
 
-    ok = D_TD_CHECK(one.status == dt::test_status::failed)             && ok;
+    ok = D_TD_CHECK(one.status == dt::DTestStatus::failed)             && ok;
 
     return ok;
 }
@@ -723,7 +723,7 @@ bool tests_life_arrays()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     counts              c;
 
     o.array_diffs = 1;
@@ -745,9 +745,9 @@ bool tests_life_junit()
 {
     bool                ok   = true;
     held                out;
-    dt::test_option_set o    = quiet_options(out);
+    dt::DTestOptionSet o    = quiet_options(out);
     const std::string   path = out_path("dtest_junit_cpp.xml");
-    dt::module_spec     m    = of("junit", { spec("pass", &lf_pass),
+    dt::DModuleSpec     m    = of("junit", { spec("pass", &lf_pass),
                                              spec("fail", &lf_fail),
                                              spec("skip", &lf_skip),
                                              spec("a<b & \"c\"", &lf_pass) });
@@ -777,7 +777,7 @@ bool tests_life_parse()
 {
     bool                ok = true;
     held                out;
-    dt::test_option_set o  = quiet_options(out);
+    dt::DTestOptionSet o  = quiet_options(out);
     char                a0[] = "tests";
     char                a1[] = "--timeout-ms=250";
     char                a2[] = "--timeout-mode=after";

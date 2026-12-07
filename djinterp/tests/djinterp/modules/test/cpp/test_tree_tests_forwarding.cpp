@@ -26,7 +26,7 @@ tests_tree_size_and_empty
 */
 bool tests_tree_size_and_empty()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
     const bool fresh_ok =
         ( (t.size()  == 0) &&
@@ -59,20 +59,20 @@ tests_tree_root_accessor
 */
 bool tests_tree_root_accessor()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
 
     const bool before = (t.root() == nullptr);
 
     t.add_root(make_test(5, true));
 
-    test_tree<basic_test>::node_type* r = t.root();
+    DTestTree<DBasicTest>::node_type* r = t.root();
 
     const bool after =
         ( (r != nullptr)            &&
           (r->data().type_id() == 0) &&
-          status_is(r->data(), test_status::pending) );
+          status_is(r->data(), DTestStatus::pending) );
 
-    const test_tree<basic_test>& ct = t;
+    const DTestTree<DBasicTest>& ct = t;
 
     const bool const_ok = (ct.root() != nullptr);
 
@@ -92,9 +92,9 @@ tests_tree_begin_end_iteration
 */
 bool tests_tree_begin_end_iteration()
 {
-    test_tree<basic_test> t;
-    t.add_root(make_status_test(1, test_status::passed));
-    t.add_root(make_status_test(2, test_status::failed));
+    DTestTree<DBasicTest> t;
+    t.add_root(make_status_test(1, DTestStatus::passed));
+    t.add_root(make_status_test(2, DTestStatus::failed));
 
     std::size_t walked = 0;
     std::size_t passed = 0;
@@ -103,7 +103,7 @@ bool tests_tree_begin_end_iteration()
     {
         ++walked;
 
-        if (status_is(*it, test_status::passed))
+        if (status_is(*it, DTestStatus::passed))
         {
             ++passed;
         }
@@ -123,10 +123,10 @@ tests_tree_const_begin_end_iteration
 */
 bool tests_tree_const_begin_end_iteration()
 {
-    test_tree<basic_test> t;
-    t.add_root(make_status_test(1, test_status::passed));
+    DTestTree<DBasicTest> t;
+    t.add_root(make_status_test(1, DTestStatus::passed));
 
-    const test_tree<basic_test>& ct = t;
+    const DTestTree<DBasicTest>& ct = t;
 
     std::size_t walked = 0;
 
@@ -148,7 +148,7 @@ tests_tree_clear
 */
 bool tests_tree_clear()
 {
-    test_tree<basic_test> t;
+    DTestTree<DBasicTest> t;
     t.add_root(make_test(1, true));
     t.add_root(make_test(2, true));
 

@@ -23,9 +23,9 @@ NS_DJINTERP
 NS_TESTING
 
 
-::djinterp::test::block_spec optionator_configures_block()
+::djinterp::test::DBlockSpec optionator_configures_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "I.  configures";
     block.descriptor = "is_configurable_stage: adapter presence via completeness";
 

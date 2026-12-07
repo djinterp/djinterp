@@ -300,7 +300,7 @@ bool tests_table_access();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required, which is what lets the
 //  aggregate runner include every suite header in one TU.
 // =========================================================================
@@ -308,15 +308,15 @@ bool tests_table_access();
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec event_registry_spec()
+dt::DModuleSpec event_registry_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "event_registry",
         "Typed subscription layer: bind, dispatch and run folds, the "
         "fused compile path, merge, management, and queries.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "results",
                 "The dispatch_result and run_result records.",
                 {
@@ -328,7 +328,7 @@ dt::module_spec event_registry_spec()
                       &tests_run_result_aggregate },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fused_step",
                 "The compiled fused_step: fold, order, short-circuit.",
                 {
@@ -346,7 +346,7 @@ dt::module_spec event_registry_spec()
                       &tests_fused_step_operator_and_run_one },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "bind_dispatch",
                 "Binding handlers and dispatching occurrences.",
                 {
@@ -385,7 +385,7 @@ dt::module_spec event_registry_spec()
                       &tests_dispatch_multi_event_isolation_and_cvref },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "run",
                 "Folding dispatch over a trace of occurrences.",
                 {
@@ -406,7 +406,7 @@ dt::module_spec event_registry_spec()
                       &tests_run_short_circuit_accumulation },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "compile",
                 "Compiling a registry into a static word.",
                 {
@@ -424,7 +424,7 @@ dt::module_spec event_registry_spec()
                       &tests_compile_snapshot_independent },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "management",
                 "Unbind, enable/disable, merge, and queries.",
                 {

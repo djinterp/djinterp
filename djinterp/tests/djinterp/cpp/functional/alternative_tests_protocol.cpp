@@ -242,68 +242,68 @@ bool tests_concept_alternative()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec alternative_protocol_block()
+dt::DBlockSpec alternative_protocol_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "0+I. protocol & traits";
     block.descriptor =
         "is_alternative / value_type / instance markers / concept / orthogonality";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_alternative: opt fixture",
         "is_alternative<opt<T>> is true",
         &tests_is_alternative_opt_true });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_alternative: int",
         "is_alternative<int> is false",
         &tests_is_alternative_int_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_alternative: std::string",
         "is_alternative<string> is false",
         &tests_is_alternative_string_false });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_alternative: cv/ref decay",
         "const/ref/rvalue/volatile alternatives still detected",
         &tests_is_alternative_cvref_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "protocol orthogonality",
         "Alternative and Foldable are independent protocols",
         &tests_protocol_orthogonality });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: opt fixture",
         "alternative_value_type_t recovers inner type",
         &tests_alt_value_type_opt });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: cv/ref decay",
         "alternative_value_type_t decays its argument",
         &tests_alt_value_type_decays });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "value_type: present vs absent",
         "trait value_type exists for alternatives, absent otherwise",
         &tests_value_type_present_absent });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "instance: markers + operations",
         "is_specialized/value_type; empty disengaged; choice keeps first",
         &tests_alt_traits_markers });
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "is_alternative_v shorthand",
         "is_alternative_v agrees with is_alternative<>::value (C++14+)",
         &tests_is_alternative_v });
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "Alternative concept",
         "Alternative satisfied by opt, not by int (C++20)",
         &tests_concept_alternative });

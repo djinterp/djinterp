@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                        test_deadlock_tests_lock_order.cpp
 *
-*   Section TU: lock_order_tracker - the acquisition-order graph, immediate
+*   Section TU: DLockOrderTracker - the acquisition-order graph, immediate
 * AB-BA detection, and full cycle analysis.
 *
 *   The tracker records history rather than observing live locks, so almost
@@ -28,7 +28,7 @@ NS_TESTING
 
 bool tests_dorder_empty()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     D_HD_CHECK(tracker.edge_count() == 0u);
     D_HD_CHECK(tracker.report().ok());
@@ -39,7 +39,7 @@ bool tests_dorder_empty()
 
 bool tests_dorder_single_acquire_no_edge()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 1);   // nothing held beforehand
 
@@ -51,7 +51,7 @@ bool tests_dorder_single_acquire_no_edge()
 
 bool tests_dorder_nested_acquire_adds_edge()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 1);   // hold A
     tracker.on_acquire(0, 2);   // take B while holding A -> edge A->B
@@ -64,7 +64,7 @@ bool tests_dorder_nested_acquire_adds_edge()
 
 bool tests_dorder_edges_deduplicated()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     for (int i = 0; i < 5; ++i)
     {
@@ -83,7 +83,7 @@ bool tests_dorder_edges_deduplicated()
 
 bool tests_dorder_release_pops_held()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 1);
     tracker.on_release(0, 1);   // A no longer held
@@ -98,7 +98,7 @@ bool tests_dorder_release_pops_held()
 
 bool tests_dorder_release_unknown_thread()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_release(99, 1);   // thread never seen: safe no-op
 
@@ -110,7 +110,7 @@ bool tests_dorder_release_unknown_thread()
 
 bool tests_dorder_sequential_no_edge()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     // strictly non-overlapping acquisition creates no ordering constraint
     tracker.on_acquire(0, 1);
@@ -128,7 +128,7 @@ bool tests_dorder_sequential_no_edge()
 
 bool tests_dorder_consistent_order_no_cycle()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     // both threads take A then B - the classic CORRECT discipline
     tracker.on_acquire(0, 1);
@@ -150,7 +150,7 @@ bool tests_dorder_consistent_order_no_cycle()
 
 bool tests_dorder_ab_ba_detected()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     // thread 0 takes A then B
     tracker.on_acquire(0, 1);
@@ -162,7 +162,7 @@ bool tests_dorder_ab_ba_detected()
     tracker.on_acquire(1, 2);
     tracker.on_acquire(1, 1);
 
-    const dt::deadlock_report& rep = tracker.report();
+    const dt::DDeadlockReport& rep = tracker.report();
 
     D_HD_CHECK(rep.cycle_count == 1u);
     D_HD_CHECK(rep.fired);
@@ -175,7 +175,7 @@ bool tests_dorder_ab_ba_detected()
 
 bool tests_dorder_ab_ba_event_fields()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 10);
     tracker.on_acquire(0, 20);
@@ -185,10 +185,10 @@ bool tests_dorder_ab_ba_event_fields()
     tracker.on_acquire(7, 20);
     tracker.on_acquire(7, 10);   // offending acquisition
 
-    const dt::deadlock_report& rep = tracker.report();
+    const dt::DDeadlockReport& rep = tracker.report();
     D_HD_CHECK(rep.event_count() == 1u);
 
-    const dt::deadlock_event& ev = rep.events[0];
+    const dt::DDeadlockEvent& ev = rep.events[0];
     D_HD_CHECK(ev.kind == dt::DDeadlockEventKind::cycle);
     D_HD_CHECK(ev.thread_id == 7u);          // the thread that closed it
     D_HD_CHECK(ev.lock_id_a == 20u);         // already held
@@ -200,7 +200,7 @@ bool tests_dorder_ab_ba_event_fields()
 
 bool tests_dorder_analyze_clean_graph()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     // a strict chain A->B->C: acyclic
     tracker.on_acquire(0, 1);
@@ -210,7 +210,7 @@ bool tests_dorder_analyze_clean_graph()
     tracker.on_release(0, 2);
     tracker.on_release(0, 1);
 
-    const dt::deadlock_report rep = tracker.analyze();
+    const dt::DDeadlockReport rep = tracker.analyze();
 
     D_HD_CHECK(rep.cycle_count == 0u);
     D_HD_CHECK(rep.ok());
@@ -222,7 +222,7 @@ bool tests_dorder_analyze_finds_long_cycle()
 {
     // A->B, B->C, C->A: no single acquisition sees a reverse edge, so the
     // three-lock cycle is only visible to the graph walk
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 1);   // hold A
     tracker.on_acquire(0, 2);   // A->B
@@ -243,7 +243,7 @@ bool tests_dorder_analyze_finds_long_cycle()
     D_HD_CHECK(tracker.report().cycle_count == 0u);
     D_HD_CHECK(tracker.edge_count() == 3u);
 
-    const dt::deadlock_report rep = tracker.analyze();
+    const dt::DDeadlockReport rep = tracker.analyze();
 
     D_HD_CHECK(rep.cycle_count > 0u);
     D_HD_CHECK(rep.fired);
@@ -254,7 +254,7 @@ bool tests_dorder_analyze_finds_long_cycle()
 
 bool tests_dorder_analyze_preserves_prior()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     // provoke an immediate AB-BA detection first
     tracker.on_acquire(0, 1);
@@ -267,7 +267,7 @@ bool tests_dorder_analyze_preserves_prior()
     const std::size_t caught_live = tracker.report().cycle_count;
     D_HD_CHECK(caught_live == 1u);
 
-    const dt::deadlock_report rep = tracker.analyze();
+    const dt::DDeadlockReport rep = tracker.analyze();
 
     // analysis adds to the record rather than replacing it
     D_HD_CHECK(rep.cycle_count >= caught_live);
@@ -278,7 +278,7 @@ bool tests_dorder_analyze_preserves_prior()
 
 bool tests_dorder_reset()
 {
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     tracker.on_acquire(0, 1);
     tracker.on_acquire(0, 2);
@@ -309,7 +309,7 @@ bool tests_dorder_concurrent_recording_mt()
     const std::size_t threads = 4;
     const std::size_t per     = 200;
 
-    dt::lock_order_tracker tracker;
+    dt::DLockOrderTracker tracker;
 
     std::vector<std::thread> ts;
     for (std::size_t t = 0; t < threads; ++t)

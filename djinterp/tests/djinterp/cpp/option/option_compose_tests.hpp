@@ -50,7 +50,7 @@ I.    FIXTURES              (key enum / opaque value carrier)
 II.   TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-III.  BLOCK PROVIDERS        (one block_spec per section)
+III.  BLOCK PROVIDERS        (one DBlockSpec per section)
       ---------------------------------------------------
 */
 
@@ -60,7 +60,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section)
 // std
 #include <type_traits>
 // djinterp
-#include "djinterp/modules/test/cpp/test_defaults.hpp"   // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"   // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #  include "djinterp/cpp/option/option_compose.hpp" // defopt, with_option(s), compose_options
 #endif
@@ -132,10 +132,10 @@ bool compose_doc_example();
 //   Declared unconditionally; each fills its tests only at C++20 (empty with a
 // skipped descriptor otherwise), so the runner needs no gate at its call site.
 
-::djinterp::test::block_spec option_compose_defopt_block();
-::djinterp::test::block_spec option_compose_with_option_block();
-::djinterp::test::block_spec option_compose_with_options_block();
-::djinterp::test::block_spec option_compose_compose_block();
+::djinterp::test::DBlockSpec option_compose_defopt_block();
+::djinterp::test::DBlockSpec option_compose_with_option_block();
+::djinterp::test::DBlockSpec option_compose_with_options_block();
+::djinterp::test::DBlockSpec option_compose_compose_block();
 
 
 // ===========================================================================
@@ -143,12 +143,12 @@ bool compose_doc_example();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_compose_spec()
+::djinterp::test::DModuleSpec option_compose_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_compose.hpp";
     mod.descriptor = "defopt surface, define-and-add, multi-surface folds, and compose-from-empty";
 

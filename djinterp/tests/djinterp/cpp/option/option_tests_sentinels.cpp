@@ -99,9 +99,9 @@ bool sentinel_arg_npos_type()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_sentinels_block()
+::djinterp::test::DBlockSpec option_sentinels_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "sentinels";
     b.descriptor = "arg_not_found tag + arg_npos index (reserved arg-search miss sentinels)";
     b.tests      = {

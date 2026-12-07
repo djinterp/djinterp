@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][test]                               test_report_tests_check.cpp
 *
-*   Section II of the test_report suite: the check.
+*   Section II of the DTestReport suite: the check.
 *
-*   report_check is the leaf of the model - one assertion line - and the
+*   DReportCheck is the leaf of the model - one assertion line - and the
 *   smallest
 * thing in the header.  It has exactly one behaviour worth pinning beyond its
 * fields: a default-constructed check is `pending`, not `passed`.  That is the
@@ -35,10 +35,10 @@ NS_TESTING
 // half-built report reads as pending rather than green.
 bool tests_report_check_defaults_to_pending()
 {
-    const dt::report_check _c;
+    const dt::DReportCheck _c;
 
     D_RT_CHECK(_c.description.empty());
-    D_RT_CHECK(_c.status == dt::test_status::pending);
+    D_RT_CHECK(_c.status == dt::DTestStatus::pending);
 
     // ...and therefore does not read as a pass
     D_RT_CHECK(!_c.passed());
@@ -50,17 +50,17 @@ bool tests_report_check_defaults_to_pending()
 // tests_report_check_carries_its_description_and_status
 bool tests_report_check_carries_its_description_and_status()
 {
-    const dt::report_check _c("the sky is blue", dt::test_status::passed);
+    const dt::DReportCheck _c("the sky is blue", dt::DTestStatus::passed);
 
     D_RT_CHECK(_c.description == "the sky is blue");
-    D_RT_CHECK(_c.status == dt::test_status::passed);
+    D_RT_CHECK(_c.status == dt::DTestStatus::passed);
     D_RT_CHECK(_c.passed());
 
     // an empty description is legal - the model does not police content
-    const dt::report_check _e("", dt::test_status::failed);
+    const dt::DReportCheck _e("", dt::DTestStatus::failed);
 
     D_RT_CHECK(_e.description.empty());
-    D_RT_CHECK(_e.status == dt::test_status::failed);
+    D_RT_CHECK(_e.status == dt::DTestStatus::failed);
 
     return true;
 }
@@ -78,13 +78,13 @@ bool tests_report_check_passed_is_true_only_for_passed()
 
     for (_i = 0; _i < k_all_statuses().size(); ++_i)
     {
-        const dt::report_check _c("d", k_all_statuses()[_i]);
+        const dt::DReportCheck _c("d", k_all_statuses()[_i]);
 
         if (_c.passed())
         {
             ++_passes;
 
-            D_RT_CHECK(k_all_statuses()[_i] == dt::test_status::passed);
+            D_RT_CHECK(k_all_statuses()[_i] == dt::DTestStatus::passed);
         }
     }
 
@@ -92,15 +92,15 @@ bool tests_report_check_passed_is_true_only_for_passed()
     D_RT_CHECK(_passes == 1u);
 
     // spelled out, for the record
-    D_RT_CHECK(dt::report_check("d", dt::test_status::passed).passed());
-    D_RT_CHECK(!dt::report_check("d", dt::test_status::failed).passed());
-    D_RT_CHECK(!dt::report_check("d", dt::test_status::skipped).passed());
-    D_RT_CHECK(!dt::report_check("d", dt::test_status::pending).passed());
-    D_RT_CHECK(!dt::report_check("d", dt::test_status::error).passed());
+    D_RT_CHECK(dt::DReportCheck("d", dt::DTestStatus::passed).passed());
+    D_RT_CHECK(!dt::DReportCheck("d", dt::DTestStatus::failed).passed());
+    D_RT_CHECK(!dt::DReportCheck("d", dt::DTestStatus::skipped).passed());
+    D_RT_CHECK(!dt::DReportCheck("d", dt::DTestStatus::pending).passed());
+    D_RT_CHECK(!dt::DReportCheck("d", dt::DTestStatus::error).passed());
 
     // an out-of-range status is not a pass either
     D_RT_CHECK(
-        !dt::report_check("d", static_cast<dt::test_status>(99)).passed());
+        !dt::DReportCheck("d", static_cast<dt::DTestStatus>(99)).passed());
 
     return true;
 }
@@ -112,19 +112,19 @@ bool tests_report_check_passed_is_true_only_for_passed()
 // the renderers; copying one must not alias its description.
 bool tests_report_check_is_a_copyable_value()
 {
-    dt::report_check _a("original", dt::test_status::passed);
-    dt::report_check _b = _a;
+    dt::DReportCheck _a("original", dt::DTestStatus::passed);
+    dt::DReportCheck _b = _a;
 
     _b.description = "changed";
-    _b.status      = dt::test_status::failed;
+    _b.status      = dt::DTestStatus::failed;
 
     D_RT_CHECK(_a.description == "original");
-    D_RT_CHECK(_a.status == dt::test_status::passed);
+    D_RT_CHECK(_a.status == dt::DTestStatus::passed);
     D_RT_CHECK(_b.description == "changed");
-    D_RT_CHECK(_b.status == dt::test_status::failed);
+    D_RT_CHECK(_b.status == dt::DTestStatus::failed);
 
     // and survives a round trip through a vector
-    std::vector<dt::report_check> _v;
+    std::vector<dt::DReportCheck> _v;
 
     _v.push_back(_a);
     _v.push_back(_b);

@@ -61,9 +61,9 @@ bool tests_is_nothrow_probe()
 
     // the fixtures that exist for exactly this question
     D_TT_CHECK(std::is_nothrow_default_constructible<
-                   fixtures::nothrowing>::value);
+                   fixtures::DNothrowing>::value);
     D_TT_CHECK(!std::is_nothrow_default_constructible<
-                   fixtures::throwing>::value);
+                   fixtures::DThrowing>::value);
 
     // and the trait is itself a bool trait, in all three rows
     D_TT_CHECK(is_bool_trait<is_nothrow_probe<p_swap_noexcept,
@@ -257,7 +257,7 @@ tests_is_valid_evil
   is_valid's dispatch runs the probed call through `void(...)` rather than a
   bare
   comma, and the trailing return type of every probe lambda is documented as
-  `decltype(void( EXPR ))` for the same reason.  fixtures::evil is what that
+  `decltype(void( EXPR ))` for the same reason.  fixtures::DEvil is what that
   reason looks like.
 
   evil overloads `operator,` as a template, so a bare comma with an evil operand
@@ -284,7 +284,7 @@ bool tests_is_valid_evil()
 {
     bool ok = true;
 
-    using evil = fixtures::evil;
+    using evil = fixtures::DEvil;
 
     // the hijacks are live
     D_TT_CHECK((std::is_same<decltype((std::declval<evil&>(), 0)),

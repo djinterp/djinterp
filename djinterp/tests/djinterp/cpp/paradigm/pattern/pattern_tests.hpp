@@ -45,7 +45,7 @@
 #include <utility>  // std::move
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/pattern/pattern.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -213,14 +213,14 @@ bool tests_combinator_factory_decay();
 #ifdef DTEST_SPEC_MODE
 
 // pattern_spec
-//   function: assembles the module_spec - one block per semantic section of
+//   function: assembles the DModuleSpec - one block per semantic section of
 // pattern.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::module_spec pattern_spec()
+::djinterp::test::DModuleSpec pattern_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "pattern";
     m.descriptor =
@@ -228,11 +228,11 @@ inline
         "match result, the CRTP four-face base, the SFINAE conformance traits, "
         "and the and/or/not combinators.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "status codes & capture map",
             "status constants, pattern_capture, and pattern_capture_map.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "status codes",
                   "the standard status constants.",
                   &tests_status_codes },
@@ -265,10 +265,10 @@ inline
                 { "map entries",
                   "storage access exposes the vector.",
                   &tests_map_entries } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "match result",
             "pattern_match_result construction and inspection.",
-            std::vector<dt::test_spec>{ { "default",
+            std::vector<dt::DTestSpec>{ { "default",
                                           "default is an unmatched NoMatch.",
                                           &tests_match_result_default },
                                         { "success",
@@ -283,10 +283,10 @@ inline
                                         { "captures",
                                           "the capture map travels with it.",
                                           &tests_match_result_captures } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "CRTP base faces",
             "the four public faces via a conforming pattern.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "match", "match forwards to do_match.", &tests_base_match },
                 { "operator()",
                   "predicate face aliases match.",
@@ -306,10 +306,10 @@ inline
                 { "rewrite (no match)",
                   "rewrite passes through other keys.",
                   &tests_base_rewrite_nonmatching } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "capability traits & concept",
             "the seven SFINAE detectors, is_pattern, and the C++20 concept.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "has_input_type",
                   "detects the input_type typedef.",
                   &tests_trait_has_input_type },
@@ -343,10 +343,10 @@ inline
                 { "pattern_type",
                   "the C++20 concept (C++20+).",
                   &tests_trait_pattern_type_concept } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "combinators",
             "pattern_and / pattern_or / pattern_not and nesting.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "and match",
                   "matches iff both sides match.",
                   &tests_and_match },

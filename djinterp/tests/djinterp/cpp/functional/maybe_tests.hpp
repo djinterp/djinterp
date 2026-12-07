@@ -53,7 +53,7 @@ III.  MODULE ENTRY POINTS
 #include "../../../../inc/djinterp/cpp/functional/maybe.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -412,14 +412,14 @@ bool test_parity_c_kernel();
 // maybe_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 maybe_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "maybe",
         "maybe<T> - a monadic optional value type (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "lifetime",
                 "Lifetime",
                 {
@@ -440,7 +440,7 @@ maybe_spec()
                       &test_lifetime },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "monadic",
                 "Monadic",
                 {
@@ -461,7 +461,7 @@ maybe_spec()
                       &test_match },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "equality",
                 "Equality",
                 {
@@ -470,7 +470,7 @@ maybe_spec()
                       &test_equality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -479,7 +479,7 @@ maybe_spec()
                       &test_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factories",
                 "Factories",
                 {
@@ -488,7 +488,7 @@ maybe_spec()
                       &test_factories },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "combinators",
                 "Combinators",
                 {
@@ -497,7 +497,7 @@ maybe_spec()
                       &test_combinators },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "monad_traits",
                 "Monad traits",
                 {
@@ -506,7 +506,7 @@ maybe_spec()
                       &test_monad_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "free",
                 "Free",
                 {
@@ -521,7 +521,7 @@ maybe_spec()
                       &test_collect },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/maybe.h)",
                 {

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                               test_report_tests_rates.cpp
 *
-*   Section VI of the test_report suite: the pass-rate helpers.
+*   Section VI of the DTestReport suite: the pass-rate helpers.
 *
 *   Two small formatters, and the only two places in the model where a number
 *   turns

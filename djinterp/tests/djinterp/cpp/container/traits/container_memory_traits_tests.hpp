@@ -76,7 +76,7 @@
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -284,14 +284,14 @@ bool tests_memory_variable_templates();
 // container_memory_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_memory_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_memory_traits",
         "container_memory_traits.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "alias_detection",
                 "Alias detection",
                 {
@@ -301,7 +301,7 @@ container_memory_traits_spec()
                       &tests_has_memory_strategy_alias },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "discipline",
                 "Discipline",
                 {
@@ -317,7 +317,7 @@ container_memory_traits_spec()
                       &tests_container_memory_discipline_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "predicates",
                 "Predicates",
                 {
@@ -346,7 +346,7 @@ container_memory_traits_spec()
                       &tests_container_memory_resolved },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "consistency",
                 "Consistency",
                 {
@@ -356,7 +356,7 @@ container_memory_traits_spec()
                       &tests_container_memory_consistent },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

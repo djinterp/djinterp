@@ -182,10 +182,10 @@ bool test_prepared_prepare_into()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec prepared_block()
+dt::DBlockSpec prepared_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "prepared",
         "prepared_interpolation: scan once, replay many",
         {
@@ -203,7 +203,7 @@ dt::block_spec prepared_block()
         }
     };
 #else
-    return dt::block_spec{ "prepared", "prepared templates (requires C++17)", {} };
+    return dt::DBlockSpec{ "prepared", "prepared templates (requires C++17)", {} };
 #endif
 }
 

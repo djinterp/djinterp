@@ -5,8 +5,8 @@
 * sections share.
 *
 *   Why the harness is built from std and nothing else:
-*   The framework's own concurrency helpers - test_latch, test_barrier,
-* test_gate, DSimultaneousStart (test_sync.hpp) - are implemented on top of
+*   The framework's own concurrency helpers - DTestLatch, DTestBarrier,
+* DTestGate, DSimultaneousStart (test_sync.hpp) - are implemented on top of
 * portable_condvar and exclusive_lock_policy.  They are downstream of the header
 * under test.  Orchestrating this suite with them would be circular: a broken
 * portable_condvar would break the barrier that was supposed to expose it, and

@@ -1,11 +1,11 @@
 /******************************************************************************
 * djinterp [tests]                              test_thread_tests_runner.cpp
 *
-*   Thin runner for the test_thread suite.  Spec mode selects the suite
+*   Thin runner for the DTestThread suite.  Spec mode selects the suite
 * header's provider face; the runner does nothing but build the option set and
 * hand the spec to run_module.
 *
-* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/test_thread/test_thread_tests_runner.cpp
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/sync/DTestThread/test_thread_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 
@@ -22,9 +22,9 @@ int main()
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(
         std::string("test_thread_tests.pdf"));
 
     return dt::run_module(

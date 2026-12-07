@@ -153,28 +153,28 @@ bool tests_ap_to_monad_equals_composition()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec free_crossstratum_block()
+dt::DBlockSpec free_crossstratum_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "VII cross-stratum lifts";
     block.descriptor = "ap_to_sel / sel_to_monad / ap_to_monad";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_sel: preserves", "same parse, one stratum up", &tests_ap_to_sel_preserves });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_sel: type", "yields free_sel_parser", &tests_ap_to_sel_type });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_to_monad: preserves", "same parse, into Free", &tests_sel_to_monad_preserves });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_to_monad: type", "yields free_parser", &tests_sel_to_monad_type });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_monad: preserves", "same parse, App into Free", &tests_ap_to_monad_preserves });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_monad: type", "yields free_parser", &tests_ap_to_monad_type });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_monad: failure", "failure preserved", &tests_ap_to_monad_failure });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ap_to_monad == sel_to_monad . ap_to_sel", "composition agrees", &tests_ap_to_monad_equals_composition });
 
     return block;

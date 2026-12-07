@@ -109,7 +109,7 @@
 #include "../../../../../inc/djinterp/modules/parse/cpp/parse.hpp"                        // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -654,9 +654,9 @@ bool tests_parse_integration_traits_drive_the_stream();
 // described.  run_module walks it, runs each predicate once, and renders
 // the report from these strings.
 inline
-dt::module_spec parse_spec()
+dt::DModuleSpec parse_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "parse",
         "Common primitives of the parsing subframework: the parseable / "
         "parse_traits minor-major mapping, the parse_status code space, "
@@ -664,7 +664,7 @@ dt::module_spec parse_spec()
         "result<T, parse_error>, and the parse_state<E> surface stream that "
         "carries the formal residual.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parseable",
                 "The minor (token) to major (aggregate) mapping: the "
                 "parseable carrier, the is_parseable detection idiom and "
@@ -718,7 +718,7 @@ dt::module_spec parse_spec()
                       &tests_parse_traits_primary_declared },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "status",
                 "The integral outcome classifier: the parse_status type "
                 "itself, the six standard codes, their disjointness, and "
@@ -759,7 +759,7 @@ dt::module_spec parse_spec()
                       &tests_parse_status_classification },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "error",
                 "The value-semantic failure descriptor: its constructors "
                 "(including the null const char* guard), its accessors, its "
@@ -814,7 +814,7 @@ dt::module_spec parse_spec()
                       &tests_parse_error_extreme_fields },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "result",
                 "The parse_result<T> refinement of result<T, parse_error>: "
                 "its compact legacy face, the inherited monadic surface, "
@@ -920,7 +920,7 @@ dt::module_spec parse_spec()
                       &tests_parse_result_non_trivial_payload },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "state",
                 "The surface stream Sigma*: its construction, its derived "
                 "queries (remaining / at_end / current), the clamping "
@@ -994,7 +994,7 @@ dt::module_spec parse_spec()
                       &tests_parse_state_full_traversal },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "integration",
                 "The pieces composed as the formal definition intends: "
                 "parsers of shape parse_state& -> parse_result<T>, their "

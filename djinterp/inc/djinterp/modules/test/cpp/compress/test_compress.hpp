@@ -322,13 +322,13 @@ bool has_expected_signature(
 ///                III. ROUND-TRIP AND DECODE VERIFICATION                   ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// roundtrip_report
+// DRoundtripReport
 //   struct: the full record of one compress/decompress cycle, so a caller can
 // inspect exactly what happened rather than collapsing it to a single bool.
 // `available` reflects whether this build actually compiled the codec;
 // `restored_equals_input` is true only when decompression both succeeded and
 // reproduced the original bytes.
-struct roundtrip_report
+struct DRoundtripReport
 {
     bool        available;
     status      compress_status;
@@ -348,12 +348,12 @@ struct roundtrip_report
 // from a genuine failure.
 template<typename Codec>
 inline
-roundtrip_report roundtrip(
+DRoundtripReport roundtrip(
     const byte_blob&        _in,
     const compress_options& _opt = compress_options()
 )
 {
-    roundtrip_report r;
+    DRoundtripReport r;
 
     r.available         = codec_is_available<Codec>();
     r.input_size        = _in.size();
@@ -380,7 +380,7 @@ bool roundtrips(
     const compress_options& _opt = compress_options()
 )
 {
-    roundtrip_report r = roundtrip<Codec>(_in, _opt);
+    DRoundtripReport r = roundtrip<Codec>(_in, _opt);
 
     return ( r.available                             &&
              (r.compress_status   == status_ok)      &&
@@ -401,7 +401,7 @@ bool facade_roundtrip_ok(
     const compress_options& _opt = compress_options()
 )
 {
-    roundtrip_report r = roundtrip<Codec>(_in, _opt);
+    DRoundtripReport r = roundtrip<Codec>(_in, _opt);
 
     // available: must complete the cycle and reproduce the input
     if (r.available)

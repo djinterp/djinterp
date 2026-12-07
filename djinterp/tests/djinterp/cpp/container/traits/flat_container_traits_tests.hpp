@@ -60,7 +60,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/flat_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -204,15 +204,15 @@ bool tests_variable_templates();
 // flat_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 flat_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "flat_container_traits",
         "SFINAE structural traits for the FLAT side of the structure axis - "
         "whether a container holds...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {
@@ -225,7 +225,7 @@ flat_container_traits_spec()
                       &tests_is_strictly_flat_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate",
                 {

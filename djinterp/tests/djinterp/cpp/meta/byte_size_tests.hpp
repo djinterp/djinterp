@@ -68,7 +68,7 @@
 #include "../../../../inc/djinterp/cpp/meta/byte_size.hpp"   // system under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -200,15 +200,15 @@ bool tests_byte_size_integration();
 // byte_size_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 byte_size_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "byte_size",
         "the byte footprint of a container, split as the model splits its "
         "storage (Storage axis): a...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "static",
                 "Static",
                 {
@@ -223,7 +223,7 @@ byte_size_spec()
                       &tests_byte_size_static_v },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Signals",
                 {
@@ -253,7 +253,7 @@ byte_size_spec()
                       &tests_byte_size_signal_cleans },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "shape",
                 "Shape",
                 {
@@ -274,7 +274,7 @@ byte_size_spec()
                       &tests_byte_size_own_static },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "descent",
                 "Descent",
                 {
@@ -298,7 +298,7 @@ byte_size_spec()
                       &tests_byte_size_descent_empty },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "public",
                 "Public",
                 {

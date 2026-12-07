@@ -41,7 +41,7 @@
 *     - one runner (option_set_tests_runner.cpp) with main().
 *
 *   All unit tests live FLAT in namespace djinterp::testing.  The framework spec
-* model (module_spec / block_spec / test_spec) and run_module come from
+* model (DModuleSpec / DBlockSpec / DTestSpec) and run_module come from
 * test_defaults.hpp; the header under test and its dependencies come from
 * option_set.hpp.  Both resolve through the project's configured include path.
 *
@@ -61,7 +61,7 @@ I.    FIXTURES              (key enums / expanders / passthrough / non-option)
 II.   TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-III.  BLOCK PROVIDERS        (one block_spec per section group)
+III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
       ---------------------------------------------------------
 */
 
@@ -73,7 +73,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section group)
 #include <tuple>
 #include <type_traits>
 // djinterp
-#include <djinterp/modules/test/cpp/test_defaults.hpp>      // module_spec / block_spec / test_spec, run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>      // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/option/option_set.hpp>  // option_set<>, expand_option, field, queries, concepts
 #endif  // !DTEST_SPEC_MODE
@@ -185,12 +185,12 @@ bool concept_option_set_non_empty();
 // the tests available at the current standard tier (empty otherwise), so the
 // runner needs no version gate at its call site.
 
-::djinterp::test::block_spec option_set_expand_block();
-::djinterp::test::block_spec option_set_checks_block();
-::djinterp::test::block_spec option_set_core_block();
-::djinterp::test::block_spec option_set_values_block();
-::djinterp::test::block_spec option_set_queries_block();
-::djinterp::test::block_spec option_set_concepts_block();
+::djinterp::test::DBlockSpec option_set_expand_block();
+::djinterp::test::DBlockSpec option_set_checks_block();
+::djinterp::test::DBlockSpec option_set_core_block();
+::djinterp::test::DBlockSpec option_set_values_block();
+::djinterp::test::DBlockSpec option_set_queries_block();
+::djinterp::test::DBlockSpec option_set_concepts_block();
 
 
 // ===========================================================================
@@ -198,12 +198,12 @@ bool concept_option_set_non_empty();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_set_spec()
+::djinterp::test::DModuleSpec option_set_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_set.hpp";
     mod.descriptor = "expansion, construction checks, pack surface, value face, queries, concepts";
 

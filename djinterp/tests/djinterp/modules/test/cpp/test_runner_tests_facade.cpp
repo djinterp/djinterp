@@ -5,7 +5,7 @@
 * Default construction adopts the framework option defaults; an explicit option
 * set is taken by value; options() exposes a mutable/const option set and
 * set_options replaces it; set_console redirects the console sink; handler()
-* exposes the underlying test_handler for extra listeners.  run() then tallies a
+* exposes the underlying DTestHandler for extra listeners.  run() then tallies a
 * tree into the counters, and result / verdict / exit_code report it - with the
 * deliberate rule that exit_code (via all_passed) is 0 only for a non-empty,
 * everything-passed run, while verdict is the three-way empty/failed/pending/
@@ -51,7 +51,7 @@ bool tests_facade_explicit_options()
 {
     bool ok = true;
 
-    dt::test_option_set opts;
+    dt::DTestOptionSet opts;
     opts.show       = dt::DTestShow::silent;
     opts.line_width = static_cast<std::size_t>(42);
 
@@ -91,7 +91,7 @@ bool tests_facade_set_options()
     bool ok = true;
     dt::DTestRunner r;
 
-    dt::test_option_set opts;
+    dt::DTestOptionSet opts;
     opts.show = dt::DTestShow::failures_only;
     r.set_options(opts);
 
@@ -111,8 +111,8 @@ bool tests_facade_set_console()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(tree);
 
     ok = D_TR_CHECK(contains(oss.str(), "alpha")) && ok;
@@ -137,10 +137,10 @@ bool tests_facade_console_ostream()
 
     dt::DTestRunner r;
     r.set_console(oss);
-    r.options().set<dt::test_option::ostream>(&os);
+    r.options().set<dt::DTestOption::ostream>(&os);
 
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed, "alpha"));
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed, "alpha"));
     r.run(tree);
 
     ok = D_TR_CHECK(contains(std::string(text), "alpha")) && ok;
@@ -167,11 +167,11 @@ bool tests_facade_handler_access()
 
     int hits = 0;
     r.handler().on<dt::DOnTestEnd>(
-        [&hits](const dt::basic_test*) { ++hits; });
+        [&hits](const dt::DBasicTest*) { ++hits; });
 
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed, "a"));
-    tree.push_back(make_leaf(dt::test_status::failed, "b"));
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+    tree.push_back(make_leaf(dt::DTestStatus::failed, "b"));
     r.run(tree);
 
     ok = D_TR_CHECK(hits == 2) && ok;   // extra listener fired once per leaf
@@ -189,13 +189,13 @@ bool tests_facade_run_counters()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> tree;
-    tree.push_back(make_leaf(dt::test_status::passed,  "a"));
-    tree.push_back(make_leaf(dt::test_status::passed,  "b"));
-    tree.push_back(make_leaf(dt::test_status::failed,  "c"));
-    tree.push_back(make_leaf(dt::test_status::skipped, "d"));
-    tree.push_back(make_leaf(dt::test_status::error,   "e"));
-    tree.push_back(make_leaf(dt::test_status::pending, "f"));
+    std::vector<dt::DBasicTest> tree;
+    tree.push_back(make_leaf(dt::DTestStatus::passed,  "a"));
+    tree.push_back(make_leaf(dt::DTestStatus::passed,  "b"));
+    tree.push_back(make_leaf(dt::DTestStatus::failed,  "c"));
+    tree.push_back(make_leaf(dt::DTestStatus::skipped, "d"));
+    tree.push_back(make_leaf(dt::DTestStatus::error,   "e"));
+    tree.push_back(make_leaf(dt::DTestStatus::pending, "f"));
     r.run(tree);
 
     ok = D_TR_CHECK(r.passed()  == static_cast<std::size_t>(2)) && ok;
@@ -217,33 +217,33 @@ bool tests_facade_verdict()
 
     {   // all passed -> passed
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed, "a"));
-        t.push_back(make_leaf(dt::test_status::passed, "b"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+        t.push_back(make_leaf(dt::DTestStatus::passed, "b"));
         r.run(t);
-        ok = D_TR_CHECK(r.verdict() == dt::session_verdict::passed) && ok;
+        ok = D_TR_CHECK(r.verdict() == dt::DSessionVerdict::passed) && ok;
     }
     {   // a real failure dominates -> failed
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed, "a"));
-        t.push_back(make_leaf(dt::test_status::failed, "b"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+        t.push_back(make_leaf(dt::DTestStatus::failed, "b"));
         r.run(t);
-        ok = D_TR_CHECK(r.verdict() == dt::session_verdict::failed) && ok;
+        ok = D_TR_CHECK(r.verdict() == dt::DSessionVerdict::failed) && ok;
     }
     {   // work remains, nothing failed -> pending
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed,  "a"));
-        t.push_back(make_leaf(dt::test_status::pending, "b"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed,  "a"));
+        t.push_back(make_leaf(dt::DTestStatus::pending, "b"));
         r.run(t);
-        ok = D_TR_CHECK(r.verdict() == dt::session_verdict::pending) && ok;
+        ok = D_TR_CHECK(r.verdict() == dt::DSessionVerdict::pending) && ok;
     }
     {   // nothing observed -> empty
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
+        std::vector<dt::DBasicTest> t;
         r.run(t);
-        ok = D_TR_CHECK(r.verdict() == dt::session_verdict::empty) && ok;
+        ok = D_TR_CHECK(r.verdict() == dt::DSessionVerdict::empty) && ok;
     }
 
     return ok;
@@ -259,29 +259,29 @@ bool tests_facade_exit_code()
 
     {   // all passed -> 0
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::passed, "a"));
-        t.push_back(make_leaf(dt::test_status::passed, "b"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+        t.push_back(make_leaf(dt::DTestStatus::passed, "b"));
         r.run(t);
         ok = D_TR_CHECK(r.exit_code() == 0) && ok;
     }
     {   // a failure -> 1
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::failed, "a"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::failed, "a"));
         r.run(t);
         ok = D_TR_CHECK(r.exit_code() == 1) && ok;
     }
     {   // pending (unfinished) -> 1, never green
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
-        t.push_back(make_leaf(dt::test_status::pending, "a"));
+        std::vector<dt::DBasicTest> t;
+        t.push_back(make_leaf(dt::DTestStatus::pending, "a"));
         r.run(t);
         ok = D_TR_CHECK(r.exit_code() == 1) && ok;
     }
     {   // empty -> 1
         dt::DTestRunner r; r.set_console(oss);
-        std::vector<dt::basic_test> t;
+        std::vector<dt::DBasicTest> t;
         r.run(t);
         ok = D_TR_CHECK(r.exit_code() == 1) && ok;
     }
@@ -299,9 +299,9 @@ bool tests_facade_result_snapshot()
     dt::DTestRunner r;
     r.set_console(oss);
 
-    std::vector<dt::basic_test> t;
-    t.push_back(make_leaf(dt::test_status::passed, "a"));
-    t.push_back(make_leaf(dt::test_status::failed, "b"));
+    std::vector<dt::DBasicTest> t;
+    t.push_back(make_leaf(dt::DTestStatus::passed, "a"));
+    t.push_back(make_leaf(dt::DTestStatus::failed, "b"));
     r.run(t);
 
     dt::DSessionResult res = r.result();

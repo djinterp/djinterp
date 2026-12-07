@@ -22,7 +22,7 @@
 *                                 rank-checked insertion and graft use.
 *
 *   Any user container meeting the minimum is an acceptable
-* test_container; test_tree (test_tree.hpp) is the framework default,
+* test_container; DTestTree (test_tree.hpp) is the framework default,
 * general-use implementation that satisfies the whole ladder.
 *
 *   The structural member probes are emitted through the framework
@@ -34,7 +34,7 @@
 *
 *   This module supersedes the detection role of the retired
 * test_tree_traits.hpp / test_tree_concepts.hpp: the genuinely useful
-* structural probes are reworked here, and the test_tree-overlay-
+* structural probes are reworked here, and the DTestTree-overlay-
 * specific surface (underlying_container_type, validate_rank, the
 * nary-backing predicates) is dropped.
 *

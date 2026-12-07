@@ -53,7 +53,7 @@ bool tests_ratomicity_report_success_predicate()
 bool tests_ratomicity_report_to_test_object()
 {
     dt::DAtomicityObserverReport clean;
-    dt::basic_test a = clean.to_test_object(hr_type_id());
+    dt::DBasicTest a = clean.to_test_object(hr_type_id());
 
     D_HR_CHECK(a.result());
     D_HR_CHECK(a.type_id() == hr_type_id());
@@ -61,7 +61,7 @@ bool tests_ratomicity_report_to_test_object()
 
     dt::DAtomicityObserverReport dirty;
     dirty.forbidden_state_observations = 2;
-    dt::basic_test b = dirty.to_test_object(hr_type_id(), "torn_read");
+    dt::DBasicTest b = dirty.to_test_object(hr_type_id(), "torn_read");
 
     D_HR_CHECK(!b.result());
     D_HR_CHECK(b.metadata().get("name") == std::string("torn_read"));

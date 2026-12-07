@@ -76,7 +76,7 @@ II.   TEST DECLARATIONS
 #include "../../../../inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp"
 
 
-// The suite's floor, and the framework's: report_builder
+// The suite's floor, and the framework's: DReportBuilder
 // (test_report_runner.hpp) requires C++11, so a C++98 build of these tests
 // could not be RUN even though section I of the header under test would
 // compile.  Section II's own C++11 gate is tested from above, in

@@ -26,10 +26,10 @@ using namespace ::djinterp::test;
 ///   compile-time invariants - convenience aliases                          ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// basic_test is exactly DTestObject<> and every equivalent spelling of it
-static_assert(std::is_same<basic_test, DTestObject<> >::value, "");
-static_assert(std::is_same<basic_test, DTestObject<std::uint8_t> >::value, "");
-static_assert(std::is_same<basic_test,
+// DBasicTest is exactly DTestObject<> and every equivalent spelling of it
+static_assert(std::is_same<DBasicTest, DTestObject<> >::value, "");
+static_assert(std::is_same<DBasicTest, DTestObject<std::uint8_t> >::value, "");
+static_assert(std::is_same<DBasicTest,
                   DTestObject<std::uint8_t, DTestMetadata> >::value, "");
 
 // DTaggedTest is exactly the uint8 / vector<int32> instantiation
@@ -59,14 +59,14 @@ bool tests_basic_test()
 {
     bool ok = true;
 
-    ok = D_TO_CHECK(std::is_same<basic_test, DTestObject<> >::value) && ok;
-    ok = D_TO_CHECK(std::is_same<basic_test::status_type,
+    ok = D_TO_CHECK(std::is_same<DBasicTest, DTestObject<> >::value) && ok;
+    ok = D_TO_CHECK(std::is_same<DBasicTest::status_type,
                                  std::uint8_t>::value) && ok;
-    ok = D_TO_CHECK(std::is_same<basic_test::metadata_container_type,
+    ok = D_TO_CHECK(std::is_same<DBasicTest::metadata_container_type,
                                  DTestMetadata>::value) && ok;
 
     // representative lifecycle
-    basic_test t(42, true);
+    DBasicTest t(42, true);
     t.metadata().set("name", "my test");
     ok = D_TO_CHECK(t.type_id() == 42)                    && ok;
     ok = D_TO_CHECK(t.passed())                           && ok;
@@ -82,7 +82,7 @@ tests_tagged_test
   Tests the following:
   - it is the uint8 / vector<int32> instantiation with int32 rows
   - tags can be appended through the metadata accessor and read back
-  - the verdict machinery behaves exactly as for basic_test
+  - the verdict machinery behaves exactly as for DBasicTest
 */
 bool tests_tagged_test()
 {

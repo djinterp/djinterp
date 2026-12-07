@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                             test_kind.hpp
 *
-*   The test_kind module: the kind record, the kind-set wrapper, and
+*   The DTestKind module: the kind record, the kind-set wrapper, and
 * the resolved-query free functions that tie them together.  Storage
 * and lookup of kinds, plus the per-kind structural data (rank,
 * leaf/interior, defaults), live here in one place.
 *
 * TEST KIND RECORD
 * ----------------
-*   A test_kind is the structural definition of one test
+*   A DTestKind is the structural definition of one test
 * classification: the id it answers to, the rank it occupies in the
 * tree hierarchy, whether it is a leaf or an interior node, an
 * optional human-readable name, and a non-owning pointer to default
@@ -19,7 +19,7 @@
 * -------------
 *   A DTestKindSet is a minimalist wrapper around any user-supplied
 * set-classified container (as recognised by set_traits.hpp).  The
-* container holds whatever represents kinds - test_kind records,
+* container holds whatever represents kinds - DTestKind records,
 * integral ids, string tags, enum values - and all set work (lookup,
 * insertion, erasure, iteration) is delegated to it.  DTestKindSet
 * stores no kind data of its own.  The previous test_type<Container>
@@ -30,14 +30,14 @@
 *   The rank / leaf-interior / default-option resolution the old
 * registry performed as member functions is provided as free
 * functions over a kind set:
-*     - find_kind(kinds, id)         -> const test_kind*
+*     - find_kind(kinds, id)         -> const DTestKind*
 *     - rank_of(kinds, id)           -> re_std::uint16_t
 *     - is_leaf(kinds, id)           -> bool
 *     - is_interior(kinds, id)       -> bool
 *     - name_of(kinds, id)           -> const char*
-*     - default_options(kinds, id)   -> const test_option_set*
+*     - default_options(kinds, id)   -> const DTestOptionSet*
 *     - can_be_child_of(kinds, c, p) -> bool
-*   Each composes with a DTestKindSet or any range of test_kind
+*   Each composes with a DTestKindSet or any range of DTestKind
 * records, and each preserves the old registry fallback for an
 * unregistered id: the raw id acts as the rank, the node is treated
 * as a leaf, and it has no default options.
@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_traits.hpp" // void_t
 #include "../../../cpp/container/set/set.hpp" // is_set_like
 #include "./test_common.hpp"            // DTestTypeId
-#include "./test_options.hpp"           // test_option_set
+#include "./test_options.hpp"           // DTestOptionSet
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 
@@ -136,7 +136,7 @@ NS_TEST
 // 1.  TEST KIND RECORD
 //==============================================================================
 
-// test_kind
+// DTestKind
 //   struct: the structural definition of one test classification.
 // Aggregate-initializable.  Describes one class of DTestObject: the
 // id it answers to, its rank in the tree hierarchy, whether it is a
@@ -149,20 +149,20 @@ NS_TEST
 // classifications is entirely user-defined.
 //
 // Usage:
-//   test_kind k = {
+//   DTestKind k = {
 //       10,                // id
 //       "my_test_kind",    // name
 //       2,                 // rank
 //       true,              // is_leaf
 //       nullptr            // default_options
 //   };
-struct test_kind
+struct DTestKind
 {
     DTestTypeId           id;
     const char*            name;
     re_std::uint16_t          rank;
     bool                   is_leaf;
-    const test_option_set* default_options;
+    const DTestOptionSet* default_options;
 };
 
 
@@ -171,19 +171,19 @@ struct test_kind
 //==============================================================================
 
 // make_test_kind
-//   function: convenience constructor for a test_kind record.  A
+//   function: convenience constructor for a DTestKind record.  A
 // single-return aggregate initialization, so it stays a constant
 // expression on C++11 as well.
 D_CONSTEXPR_INLINE
-test_kind make_test_kind(
+DTestKind make_test_kind(
     DTestTypeId            _id,
     const char*            _name,
     re_std::uint16_t       _rank,
     bool                   _is_leaf,
-    const test_option_set* _default_options = nullptr
+    const DTestOptionSet* _default_options = nullptr
 ) D_NOEXCEPT
 {
-    return test_kind{ _id, _name, _rank, _is_leaf, _default_options };
+    return DTestKind{ _id, _name, _rank, _is_leaf, _default_options };
 }
 
 
@@ -430,16 +430,16 @@ private:
 //==============================================================================
 //
 //   These resolve a DTestTypeId against a kind set.  Kinds is any
-// range of test_kind records exposing const_iterator and begin() /
-// end() (a DTestKindSet, a std::vector<test_kind>, etc.); lookup is
+// range of DTestKind records exposing const_iterator and begin() /
+// end() (a DTestKindSet, a std::vector<DTestKind>, etc.); lookup is
 // a linear scan by id - the discipline the retired registry used,
 // first match winning.
 
 // find_kind
-//   returns a pointer to the test_kind whose id is _id within
+//   returns a pointer to the DTestKind whose id is _id within
 // _kinds, or nullptr if none is registered.
 template<typename Kinds>
-const test_kind* find_kind(
+const DTestKind* find_kind(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
@@ -468,7 +468,7 @@ re_std::uint16_t rank_of(
     DTestTypeId  _id
 )
 {
-    const test_kind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds, _id);
 
     if (k)
     {
@@ -487,7 +487,7 @@ bool is_leaf(
     DTestTypeId  _id
 )
 {
-    const test_kind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds, _id);
 
     if (k)
     {
@@ -516,7 +516,7 @@ const char* name_of(
     DTestTypeId  _id
 )
 {
-    const test_kind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds, _id);
 
     if (k)
     {
@@ -530,12 +530,12 @@ const char* name_of(
 //   returns the default options pointer for _id, or nullptr if
 // unregistered or the kind has no defaults.
 template<typename Kinds>
-const test_option_set* default_options(
+const DTestOptionSet* default_options(
     const Kinds& _kinds,
     DTestTypeId  _id
 )
 {
-    const test_kind* k = find_kind(_kinds, _id);
+    const DTestKind* k = find_kind(_kinds, _id);
 
     if (k)
     {

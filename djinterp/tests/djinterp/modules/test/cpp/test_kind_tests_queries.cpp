@@ -29,15 +29,15 @@ using namespace ::djinterp::test;
 
 namespace
 {
-    const test_option_set g_opts;   // default config; only its address is used
+    const DTestOptionSet g_opts;    // default config; only its address is used
 
     // sample_kinds
     //   a small range of records exercising leaf/interior, with/without
     //   options, an empty name, and a duplicate id (id 1 appears twice; the
     //   earlier, rank-5 leaf must win every lookup).
-    std::vector<test_kind> sample_kinds()
+    std::vector<DTestKind> sample_kinds()
     {
-        std::vector<test_kind> v;
+        std::vector<DTestKind> v;
         v.push_back(make_test_kind(1,  "leaf_one",     5, true));
         v.push_back(make_test_kind(2,  "interior_two", 3, false, &g_opts));
         v.push_back(make_test_kind(10, "",             7, true));
@@ -53,26 +53,26 @@ namespace
 
 // return types of the free functions over a range of records
 static_assert(std::is_same<
-    decltype(find_kind(std::declval<const std::vector<test_kind>&>(),
-                       DTestTypeId(0))), const test_kind*>::value, "");
+    decltype(find_kind(std::declval<const std::vector<DTestKind>&>(),
+                       DTestTypeId(0))), const DTestKind*>::value, "");
 static_assert(std::is_same<
-    decltype(rank_of(std::declval<const std::vector<test_kind>&>(),
+    decltype(rank_of(std::declval<const std::vector<DTestKind>&>(),
                      DTestTypeId(0))), std::uint16_t>::value, "");
 static_assert(std::is_same<
-    decltype(is_leaf(std::declval<const std::vector<test_kind>&>(),
+    decltype(is_leaf(std::declval<const std::vector<DTestKind>&>(),
                      DTestTypeId(0))), bool>::value, "");
 static_assert(std::is_same<
-    decltype(is_interior(std::declval<const std::vector<test_kind>&>(),
+    decltype(is_interior(std::declval<const std::vector<DTestKind>&>(),
                          DTestTypeId(0))), bool>::value, "");
 static_assert(std::is_same<
-    decltype(name_of(std::declval<const std::vector<test_kind>&>(),
+    decltype(name_of(std::declval<const std::vector<DTestKind>&>(),
                      DTestTypeId(0))), const char*>::value, "");
 static_assert(std::is_same<
-    decltype(default_options(std::declval<const std::vector<test_kind>&>(),
-                             DTestTypeId(0))), const test_option_set*>::value,
+    decltype(default_options(std::declval<const std::vector<DTestKind>&>(),
+                             DTestTypeId(0))), const DTestOptionSet*>::value,
     "");
 static_assert(std::is_same<
-    decltype(can_be_child_of(std::declval<const std::vector<test_kind>&>(),
+    decltype(can_be_child_of(std::declval<const std::vector<DTestKind>&>(),
                              DTestTypeId(0), DTestTypeId(0))), bool>::value,
     "");
 
@@ -94,20 +94,20 @@ bool tests_find_kind()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
-    const test_kind* p2 = find_kind(v, 2);
+    const DTestKind* p2 = find_kind(v, 2);
     ok = D_TK_CHECK(p2 != nullptr)  && ok;
     ok = D_TK_CHECK(p2->id == 2)    && ok;
     ok = D_TK_CHECK(p2->rank == 3)  && ok;
 
     ok = D_TK_CHECK(find_kind(v, 999) == nullptr) && ok;
 
-    const test_kind* p1 = find_kind(v, 1);
+    const DTestKind* p1 = find_kind(v, 1);
     ok = D_TK_CHECK(p1 != nullptr)  && ok;
     ok = D_TK_CHECK(p1->rank == 5)  && ok;   // first match, not the rank-9 dup
 
-    std::vector<test_kind> empty;
+    std::vector<DTestKind> empty;
     ok = D_TK_CHECK(find_kind(empty, 1) == nullptr) && ok;
 
     return ok;
@@ -127,7 +127,7 @@ bool tests_rank_of()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     ok = D_TK_CHECK(rank_of(v, 2) == 3)  && ok;   // registered
     ok = D_TK_CHECK(rank_of(v, 1) == 5)  && ok;   // first match
@@ -139,7 +139,7 @@ bool tests_rank_of()
     ok = D_TK_CHECK(rank_of(v, -1)
                         == static_cast<std::uint16_t>(-1)) && ok;    // wrap
 
-    std::vector<test_kind> empty;
+    std::vector<DTestKind> empty;
     ok = D_TK_CHECK(rank_of(empty, 50)
                         == static_cast<std::uint16_t>(50)) && ok;
 
@@ -158,7 +158,7 @@ bool tests_is_leaf()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     ok = D_TK_CHECK(is_leaf(v, 1) == true)   && ok;   // leaf
     ok = D_TK_CHECK(is_leaf(v, 2) == false)  && ok;   // interior
@@ -179,7 +179,7 @@ bool tests_is_interior()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     ok = D_TK_CHECK(is_interior(v, 2) == true)    && ok;   // interior
     ok = D_TK_CHECK(is_interior(v, 1) == false)   && ok;   // leaf
@@ -204,7 +204,7 @@ bool tests_name_of()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     const char* n1 = name_of(v, 1);
     ok = D_TK_CHECK(n1 != nullptr)              && ok;
@@ -232,7 +232,7 @@ bool tests_default_options()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     ok = D_TK_CHECK(default_options(v, 2) == &g_opts)  && ok;  // has options
     ok = D_TK_CHECK(default_options(v, 1) == nullptr)  && ok;  // none set
@@ -254,7 +254,7 @@ bool tests_can_be_child_of()
 {
     bool ok = true;
 
-    std::vector<test_kind> v = sample_kinds();
+    std::vector<DTestKind> v = sample_kinds();
 
     // registered: rank(2)=3, rank(1)=5
     ok = D_TK_CHECK(can_be_child_of(v, 2, 1) == true)  && ok;  // 3 <= 5

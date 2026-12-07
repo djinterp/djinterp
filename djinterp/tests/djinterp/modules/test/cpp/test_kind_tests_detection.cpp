@@ -32,9 +32,9 @@ static_assert(is_test_kind_set<DTestKindSet<DKindSet> >::value,  "");
 
 // negative: non-instantiations
 static_assert(!is_test_kind_set<int>::value,                      "");
-static_assert(!is_test_kind_set<test_kind>::value,                "");
+static_assert(!is_test_kind_set<DTestKind>::value,                "");
 static_assert(!is_test_kind_set<DIdSet>::value,                   "");
-static_assert(!is_test_kind_set<std::vector<test_kind> >::value,  "");
+static_assert(!is_test_kind_set<std::vector<DTestKind> >::value,  "");
 static_assert(!is_test_kind_set<DTestTypeId>::value,             "");
 
 // clean_t strips cv and reference qualifiers ...
@@ -76,9 +76,9 @@ bool tests_is_test_kind_set()
     ok = D_TK_CHECK(is_test_kind_set<DTestKindSet<DKindSet> >::value)  && ok;
 
     ok = D_TK_CHECK(!is_test_kind_set<int>::value)                     && ok;
-    ok = D_TK_CHECK(!is_test_kind_set<test_kind>::value)               && ok;
+    ok = D_TK_CHECK(!is_test_kind_set<DTestKind>::value)               && ok;
     ok = D_TK_CHECK(!is_test_kind_set<DIdSet>::value)                  && ok;
-    ok = D_TK_CHECK(!is_test_kind_set<std::vector<test_kind> >::value) && ok;
+    ok = D_TK_CHECK(!is_test_kind_set<std::vector<DTestKind> >::value) && ok;
     ok = D_TK_CHECK(!is_test_kind_set<DTestTypeId>::value)            && ok;
 
     return ok;

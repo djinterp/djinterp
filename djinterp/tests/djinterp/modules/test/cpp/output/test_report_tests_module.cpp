@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                              test_report_tests_module.cpp
 *
-*   Section IV of the test_report suite: the module.
+*   Section IV of the DTestReport suite: the module.
 *
 *   A module folds units into a verdict, and keeps two independent tallies over
 * them: a unit-test tally (over unit verdicts) and an assertion tally (over
@@ -43,17 +43,17 @@ NS_TESTING
 // tests_report_module_defaults_and_named_construction
 bool tests_report_module_defaults_and_named_construction()
 {
-    const dt::report_module _d;
+    const dt::DReportModule _d;
 
     D_RT_CHECK(_d.name.empty());
     D_RT_CHECK(_d.description.empty());
     D_RT_CHECK(_d.units.empty());
     D_RT_CHECK(_d.total_units()  == 0u);
     D_RT_CHECK(_d.total_checks() == 0u);
-    D_RT_CHECK(_d.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_d.verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(!_d.passed());
 
-    const dt::report_module _n("core", "the core module");
+    const dt::DReportModule _n("core", "the core module");
 
     D_RT_CHECK(_n.name == "core");
     D_RT_CHECK(_n.description == "the core module");
@@ -68,18 +68,18 @@ bool tests_report_module_defaults_and_named_construction()
 // mutating the return value really does change the module.
 bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 {
-    dt::report_module _m("m", "");
+    dt::DReportModule _m("m", "");
 
-    dt::report_unit& _stored = _m.add_unit(dt::report_unit("alpha"));
+    dt::DReportUnit& _stored = _m.add_unit(dt::DReportUnit("alpha"));
 
     D_RT_CHECK(_m.total_units() == 1u);
     D_RT_CHECK(&_stored == &_m.units[0]);  // the STORED copy, not a temporary
 
     // ...so the caller may keep populating it, as the header intends
-    _stored.add_check("a", dt::test_status::passed);
+    _stored.add_check("a", dt::DTestStatus::passed);
 
     D_RT_CHECK(_m.units[0].total_checks() == 1u);
-    D_RT_CHECK(_m.units[0].verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_m.units[0].verdict == dt::DReportVerdict::passed);
     D_RT_CHECK(_m.total_checks() == 1u);
 
     return true;
@@ -99,14 +99,14 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 //
 //   - is only safe until the NEXT add_unit().  This is fine:
 //
-//       auto& a = m.add_unit(report_unit("a"));
+//       auto& a = m.add_unit(DReportUnit("a"));
 //       a.add_check(...);                        // done with `a`
-//       auto& b = m.add_unit(report_unit("b"));  // `a` may now dangle
+//       auto& b = m.add_unit(DReportUnit("b"));  // `a` may now dangle
 //
 //   and this is undefined behaviour:
 //
-//       auto& a = m.add_unit(report_unit("a"));
-//       auto& b = m.add_unit(report_unit("b"));  // <- may reallocate
+//       auto& a = m.add_unit(DReportUnit("a"));
+//       auto& b = m.add_unit(DReportUnit("b"));  // <- may reallocate
 //       a.add_check(...);                        // <- USE AFTER FREE
 //
 //   Nothing in the signature or the comment warns of it, and it will work by
@@ -120,10 +120,10 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 // which is the necessary and sufficient condition for the dangle.
 bool tests_report_module_add_unit_invalidates_the_previous_reference()
 {
-    dt::report_module _m("m", "");
+    dt::DReportModule _m("m", "");
 
-    const dt::report_unit* _first = &_m.add_unit(dt::report_unit("a"));
-    const dt::report_unit* _buf_a = _m.units.data();
+    const dt::DReportUnit* _first = &_m.add_unit(dt::DReportUnit("a"));
+    const dt::DReportUnit* _buf_a = _m.units.data();
 
     D_RT_CHECK(_first == _buf_a);  // the reference points into the buffer
 
@@ -137,11 +137,11 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
     while ( (_m.units.data() == _buf_a) &&
             (_adds < 64u) )
     {
-        _m.add_unit(dt::report_unit("filler"));
+        _m.add_unit(dt::DReportUnit("filler"));
         ++_adds;
     }
 
-    const dt::report_unit* _buf_b = _m.units.data();
+    const dt::DReportUnit* _buf_b = _m.units.data();
 
     //   the buffer moved.  _first now points into freed memory - it is NOT
     // dereferenced here, and must not be.
@@ -156,7 +156,7 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
     D_RT_CHECK(_m.units[0].name == "a");
 
     //   the safe idiom: re-index rather than hold a reference across an add
-    _m.units[0].add_check("late", dt::test_status::passed);
+    _m.units[0].add_check("late", dt::DTestStatus::passed);
 
     D_RT_CHECK(_m.units[0].total_checks() == 1u);
 
@@ -173,22 +173,22 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
 // entry point.
 bool tests_report_module_add_result_unit_names_the_check_after_the_unit()
 {
-    dt::report_module _m("m", "");
+    dt::DReportModule _m("m", "");
 
-    dt::report_unit& _u = _m.add_result_unit("my_test", true);
+    dt::DReportUnit& _u = _m.add_result_unit("my_test", true);
 
     D_RT_CHECK(_m.total_units() == 1u);
     D_RT_CHECK(_u.name == "my_test");
     D_RT_CHECK(_u.total_checks() == 1u);
     D_RT_CHECK(_u.checks[0].description == "my_test");     // the name, reused
-    D_RT_CHECK(_u.checks[0].status == dt::test_status::passed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_u.checks[0].status == dt::DTestStatus::passed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::passed);
 
     // false -> a failing unit with a failing check
-    dt::report_unit& _f = _m.add_result_unit("bad_test", false);
+    dt::DReportUnit& _f = _m.add_result_unit("bad_test", false);
 
-    D_RT_CHECK(_f.checks[0].status == dt::test_status::failed);
-    D_RT_CHECK(_f.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_f.checks[0].status == dt::DTestStatus::failed);
+    D_RT_CHECK(_f.verdict == dt::DReportVerdict::failed);
 
     D_RT_CHECK(_m.total_units()   == 2u);
     D_RT_CHECK(_m.total_checks()  == 2u);
@@ -205,11 +205,11 @@ bool tests_report_module_add_result_unit_names_the_check_after_the_unit()
 // counts partition the total.
 bool tests_report_module_unit_tally()
 {
-    const dt::report_module _m = module_of("m",
+    const dt::DReportModule _m = module_of("m",
     {
-        unit_of("a", { dt::test_status::passed }),
-        unit_of("b", { dt::test_status::passed }),
-        unit_of("c", { dt::test_status::failed })
+        unit_of("a", { dt::DTestStatus::passed }),
+        unit_of("b", { dt::DTestStatus::passed }),
+        unit_of("c", { dt::DTestStatus::failed })
     });
 
     D_RT_CHECK(_m.total_units()  == 3u);
@@ -243,10 +243,10 @@ bool tests_report_module_unit_tally()
 // never fire on its own.  It is dead code.
 bool tests_report_module_failed_units_counts_pending_as_failed()
 {
-    const dt::report_module _m = module_of("m",
+    const dt::DReportModule _m = module_of("m",
     {
-        unit_with_verdict("p1", dt::report_verdict::pending),
-        unit_with_verdict("p2", dt::report_verdict::pending)
+        unit_with_verdict("p1", dt::DReportVerdict::pending),
+        unit_with_verdict("p2", dt::DReportVerdict::pending)
     });
 
     D_RT_CHECK(_m.total_units()  == 2u);
@@ -256,22 +256,22 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
     //   ...even though NOTHING failed: the module's own verdict correctly says
     // pending, not failed.  The verdict and the tally disagree about the same
     // units.
-    D_RT_CHECK(_m.verdict() == dt::report_verdict::pending);
+    D_RT_CHECK(_m.verdict() == dt::DReportVerdict::pending);
     D_RT_CHECK(_m.failed_checks() == 0u);     // and no check failed either
 
     //   the dead first clause: every unit the first clause would catch
     // (verdict == failed) is ALSO caught by the second (!passed && != empty),
     // so removing the first would change nothing.  Demonstrated by showing the
     // second clause alone accounts for every counted unit.
-    const dt::report_module _mixed = module_of("x",
+    const dt::DReportModule _mixed = module_of("x",
     {
-        unit_with_verdict("f", dt::report_verdict::failed),    // caught by BOTH
+        unit_with_verdict("f", dt::DReportVerdict::failed),    // caught by BOTH
         // caught by the 2nd only
-        unit_with_verdict("p", dt::report_verdict::pending),
+        unit_with_verdict("p", dt::DReportVerdict::pending),
         // caught by neither
-        unit_with_verdict("k", dt::report_verdict::passed),
+        unit_with_verdict("k", dt::DReportVerdict::passed),
         // caught by neither
-        unit_with_verdict("e", dt::report_verdict::empty)
+        unit_with_verdict("e", dt::DReportVerdict::empty)
     });
 
     // the failed one + the pending one
@@ -283,7 +283,7 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
     for (_i = 0; _i < _mixed.units.size(); ++_i)
     {
         if ( (!_mixed.units[_i].passed()) &&
-             (_mixed.units[_i].verdict != dt::report_verdict::empty) )
+             (_mixed.units[_i].verdict != dt::DReportVerdict::empty) )
         {
             ++_second_clause_only;
         }
@@ -305,11 +305,11 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
 // tests_report_report_module_counts_partition_but_unit_counts_do_not.
 bool tests_report_module_failed_units_excludes_empty_units()
 {
-    const dt::report_module _m = module_of("m",
+    const dt::DReportModule _m = module_of("m",
     {
-        unit_of("k", { dt::test_status::passed }),   // passed
-        dt::report_unit("e1"),                       // empty - no checks
-        dt::report_unit("e2")                        // empty - no checks
+        unit_of("k", { dt::DTestStatus::passed }),   // passed
+        dt::DReportUnit("e1"),                       // empty - no checks
+        dt::DReportUnit("e2")                        // empty - no checks
     });
 
     D_RT_CHECK(_m.total_units()  == 3u);
@@ -334,14 +334,14 @@ bool tests_report_module_failed_units_excludes_empty_units()
 // EMPTY ones, which contribute zero.
 bool tests_report_module_check_tallies_sum_over_units()
 {
-    const dt::report_module _m = module_of("m",
+    const dt::DReportModule _m = module_of("m",
     {
-        unit_of("a", { dt::test_status::passed,
-                       dt::test_status::passed,
-                       dt::test_status::failed }),
-        unit_of("b", { dt::test_status::error,
-                       dt::test_status::skipped }),
-        dt::report_unit("empty")
+        unit_of("a", { dt::DTestStatus::passed,
+                       dt::DTestStatus::passed,
+                       dt::DTestStatus::failed }),
+        unit_of("b", { dt::DTestStatus::error,
+                       dt::DTestStatus::skipped }),
+        dt::DReportUnit("empty")
     });
 
     D_RT_CHECK(_m.total_checks()  == 5u);      // 3 + 2 + 0
@@ -352,7 +352,7 @@ bool tests_report_module_check_tallies_sum_over_units()
     D_RT_CHECK(_m.passed_checks() + _m.failed_checks() == 4u);
 
     // an empty module has an empty tally
-    const dt::report_module _e("e", "");
+    const dt::DReportModule _e("e", "");
 
     D_RT_CHECK(_e.total_checks()  == 0u);
     D_RT_CHECK(_e.passed_checks() == 0u);
@@ -369,28 +369,28 @@ bool tests_report_module_check_tallies_sum_over_units()
 bool tests_report_module_verdict_folds_the_unit_verdicts()
 {
     D_RT_CHECK(
-        module_of("a", { unit_with_verdict("u", dt::report_verdict::passed) })
-                   .verdict() == dt::report_verdict::passed);
+        module_of("a", { unit_with_verdict("u", dt::DReportVerdict::passed) })
+                   .verdict() == dt::DReportVerdict::passed);
 
     D_RT_CHECK(
-        module_of("b", { unit_with_verdict("u", dt::report_verdict::failed) })
-                   .verdict() == dt::report_verdict::failed);
+        module_of("b", { unit_with_verdict("u", dt::DReportVerdict::failed) })
+                   .verdict() == dt::DReportVerdict::failed);
 
     D_RT_CHECK(
-        module_of("c", { unit_with_verdict("u", dt::report_verdict::pending) })
-                   .verdict() == dt::report_verdict::pending);
+        module_of("c", { unit_with_verdict("u", dt::DReportVerdict::pending) })
+                   .verdict() == dt::DReportVerdict::pending);
 
     //   the fold reads the unit's VERDICT, so a unit pinned green over red
     //   checks
     // carries green upward - the module never looks at the checks
-    dt::report_unit _lying("l");
+    dt::DReportUnit _lying("l");
 
-    _lying.set_verdict(dt::report_verdict::passed);
-    _lying.add_check("boom", dt::test_status::failed);
+    _lying.set_verdict(dt::DReportVerdict::passed);
+    _lying.add_check("boom", dt::DTestStatus::failed);
 
-    const dt::report_module _m = module_of("m", { _lying });
+    const dt::DReportModule _m = module_of("m", { _lying });
 
-    D_RT_CHECK(_m.verdict() == dt::report_verdict::passed);   // green...
+    D_RT_CHECK(_m.verdict() == dt::DReportVerdict::passed);   // green...
     D_RT_CHECK(_m.passed());
     D_RT_CHECK(_m.failed_checks() == 1u);  // ...over a failed check
 
@@ -406,25 +406,25 @@ bool tests_report_module_verdict_folds_the_unit_verdicts()
 bool tests_report_module_verdict_ignores_empty_units()
 {
     // only empty units -> the module observed nothing
-    const dt::report_module _all_empty = module_of("m",
+    const dt::DReportModule _all_empty = module_of("m",
     {
-        dt::report_unit("e1"),
-        dt::report_unit("e2")
+        dt::DReportUnit("e1"),
+        dt::DReportUnit("e2")
     });
 
     D_RT_CHECK(_all_empty.total_units() == 2u);  // the units exist...
     // ...but count for nothing
-    D_RT_CHECK(_all_empty.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_all_empty.verdict() == dt::DReportVerdict::empty);
     D_RT_CHECK(!_all_empty.passed());
 
     // an empty unit alongside a passing one does not spoil the pass
-    const dt::report_module _mixed = module_of("m",
+    const dt::DReportModule _mixed = module_of("m",
     {
-        unit_of("k", { dt::test_status::passed }),
-        dt::report_unit("e")
+        unit_of("k", { dt::DTestStatus::passed }),
+        dt::DReportUnit("e")
     });
 
-    D_RT_CHECK(_mixed.verdict() == dt::report_verdict::passed);
+    D_RT_CHECK(_mixed.verdict() == dt::DReportVerdict::passed);
     D_RT_CHECK(_mixed.passed());
 
     return true;
@@ -440,32 +440,32 @@ bool tests_report_module_verdict_precedence()
     // a failure among passes
     D_RT_CHECK(module_of("a",
     {
-        unit_with_verdict("1", dt::report_verdict::passed),
-        unit_with_verdict("2", dt::report_verdict::failed)
-    }).verdict() == dt::report_verdict::failed);
+        unit_with_verdict("1", dt::DReportVerdict::passed),
+        unit_with_verdict("2", dt::DReportVerdict::failed)
+    }).verdict() == dt::DReportVerdict::failed);
 
     // a pending among passes
     D_RT_CHECK(module_of("b",
     {
-        unit_with_verdict("1", dt::report_verdict::passed),
-        unit_with_verdict("2", dt::report_verdict::pending)
-    }).verdict() == dt::report_verdict::pending);
+        unit_with_verdict("1", dt::DReportVerdict::passed),
+        unit_with_verdict("2", dt::DReportVerdict::pending)
+    }).verdict() == dt::DReportVerdict::pending);
 
     // a failure outranks a pending
     D_RT_CHECK(module_of("c",
     {
-        unit_with_verdict("1", dt::report_verdict::pending),
-        unit_with_verdict("2", dt::report_verdict::failed)
-    }).verdict() == dt::report_verdict::failed);
+        unit_with_verdict("1", dt::DReportVerdict::pending),
+        unit_with_verdict("2", dt::DReportVerdict::failed)
+    }).verdict() == dt::DReportVerdict::failed);
 
     // all three, plus an empty for good measure
     D_RT_CHECK(module_of("d",
     {
-        unit_with_verdict("1", dt::report_verdict::passed),
-        unit_with_verdict("2", dt::report_verdict::pending),
-        unit_with_verdict("3", dt::report_verdict::failed),
-        unit_with_verdict("4", dt::report_verdict::empty)
-    }).verdict() == dt::report_verdict::failed);
+        unit_with_verdict("1", dt::DReportVerdict::passed),
+        unit_with_verdict("2", dt::DReportVerdict::pending),
+        unit_with_verdict("3", dt::DReportVerdict::failed),
+        unit_with_verdict("4", dt::DReportVerdict::empty)
+    }).verdict() == dt::DReportVerdict::failed);
 
     return true;
 }
@@ -477,11 +477,11 @@ bool tests_report_module_verdict_precedence()
 // module one level up.  See the report section.
 bool tests_report_module_of_no_units_is_empty_and_not_passed()
 {
-    const dt::report_module _m("nothing", "no units at all");
+    const dt::DReportModule _m("nothing", "no units at all");
 
     D_RT_CHECK(_m.total_units()  == 0u);
     D_RT_CHECK(_m.total_checks() == 0u);
-    D_RT_CHECK(_m.verdict() == dt::report_verdict::empty);
+    D_RT_CHECK(_m.verdict() == dt::DReportVerdict::empty);
 
     D_RT_CHECK(!_m.passed());          // <- the consequential bit
     D_RT_CHECK(!dt::report_verdict_is_pass(_m.verdict()));

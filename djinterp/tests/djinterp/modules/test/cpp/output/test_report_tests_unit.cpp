@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                test_report_tests_unit.cpp
 *
-*   Section III of the test_report suite: the unit.
+*   Section III of the DTestReport suite: the unit.
 *
 *   A unit is the first place the model folds: its checks derive its verdict.
 *   Two
@@ -48,11 +48,11 @@ NS_TESTING
 //   nothing.
 bool tests_report_unit_defaults_to_an_empty_pending_free_unit()
 {
-    const dt::report_unit _u;
+    const dt::DReportUnit _u;
 
     D_RT_CHECK(_u.name.empty());
     D_RT_CHECK(_u.checks.empty());
-    D_RT_CHECK(_u.verdict == dt::report_verdict::empty);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::empty);
     D_RT_CHECK(_u.elapsed_ns == 0);
 
     D_RT_CHECK(!_u.passed());              // empty is NOT a pass
@@ -67,15 +67,15 @@ bool tests_report_unit_defaults_to_an_empty_pending_free_unit()
 // tests_report_unit_named_constructor
 bool tests_report_unit_named_constructor()
 {
-    const dt::report_unit _u("alpha");
+    const dt::DReportUnit _u("alpha");
 
     D_RT_CHECK(_u.name == "alpha");
     D_RT_CHECK(_u.checks.empty());
-    D_RT_CHECK(_u.verdict == dt::report_verdict::empty);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::empty);
 
     // the constructor is explicit - a bare string does not silently become a
     // unit
-    D_RT_CHECK((!std::is_convertible<std::string, dt::report_unit>::value));
+    D_RT_CHECK((!std::is_convertible<std::string, dt::DReportUnit>::value));
 
     return true;
 }
@@ -86,16 +86,16 @@ bool tests_report_unit_named_constructor()
 //   verdict.
 bool tests_report_unit_add_check_appends_and_derives()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
-    D_RT_CHECK(_u.verdict == dt::report_verdict::empty);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::empty);
 
-    _u.add_check("one", dt::test_status::passed);
+    _u.add_check("one", dt::DTestStatus::passed);
 
     D_RT_CHECK(_u.total_checks() == 1u);
     D_RT_CHECK(_u.checks[0].description == "one");
-    D_RT_CHECK(_u.checks[0].status == dt::test_status::passed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);  // derived, not empty
+    D_RT_CHECK(_u.checks[0].status == dt::DTestStatus::passed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::passed);  // derived, not empty
     D_RT_CHECK(_u.passed());
 
     return true;
@@ -109,16 +109,16 @@ bool tests_report_unit_add_check_appends_and_derives()
 // STAYS red when a later check passes.
 bool tests_report_unit_add_check_rederives_on_every_call()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
-    _u.add_check("a", dt::test_status::passed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);
+    _u.add_check("a", dt::DTestStatus::passed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::passed);
 
-    _u.add_check("b", dt::test_status::failed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);    // went red
+    _u.add_check("b", dt::DTestStatus::failed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);    // went red
 
-    _u.add_check("c", dt::test_status::passed);
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);    // ...and stays red
+    _u.add_check("c", dt::DTestStatus::passed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);    // ...and stays red
 
     D_RT_CHECK(_u.total_checks()  == 3u);
     D_RT_CHECK(_u.passed_checks() == 2u);
@@ -135,27 +135,27 @@ bool tests_report_unit_add_check_rederives_on_every_call()
 // whose tests are simply true or false.
 bool tests_report_unit_add_result_maps_bool_to_status()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
     _u.add_result("ok",  true);
     _u.add_result("bad", false);
 
     D_RT_CHECK(_u.total_checks() == 2u);
-    D_RT_CHECK(_u.checks[0].status == dt::test_status::passed);
-    D_RT_CHECK(_u.checks[1].status == dt::test_status::failed);
+    D_RT_CHECK(_u.checks[0].status == dt::DTestStatus::passed);
+    D_RT_CHECK(_u.checks[1].status == dt::DTestStatus::failed);
     D_RT_CHECK(_u.checks[0].description == "ok");
     D_RT_CHECK(_u.checks[1].description == "bad");
 
     // it derives the verdict exactly as add_check does
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);
 
     // a unit of nothing but true results is a clean pass
-    dt::report_unit _clean("c");
+    dt::DReportUnit _clean("c");
 
     _clean.add_result("a", true);
     _clean.add_result("b", true);
 
-    D_RT_CHECK(_clean.verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_clean.verdict == dt::DReportVerdict::passed);
     D_RT_CHECK(_clean.passed());
 
     return true;
@@ -168,16 +168,16 @@ bool tests_report_unit_add_result_maps_bool_to_status()
 // a reason that is not in its assertion list" - a crash, a timeout, a bail-out.
 bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
-    _u.set_verdict(dt::report_verdict::failed);
+    _u.set_verdict(dt::DReportVerdict::failed);
 
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);
 
     // ...and a subsequent PASSING check does not un-fail it
-    _u.add_check("a", dt::test_status::passed);
+    _u.add_check("a", dt::DTestStatus::passed);
 
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);   // still pinned
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);   // still pinned
     D_RT_CHECK(!_u.passed());
 
     // the check WAS still recorded - pinning the verdict does not stop the
@@ -190,12 +190,12 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
     D_RT_CHECK(_u.failed_checks() == 0u);
 
     // the latch works for any verdict, including pinning a PASS over failures
-    dt::report_unit _forced("f");
+    dt::DReportUnit _forced("f");
 
-    _forced.set_verdict(dt::report_verdict::passed);
-    _forced.add_check("boom", dt::test_status::failed);
+    _forced.set_verdict(dt::DReportVerdict::passed);
+    _forced.add_check("boom", dt::DTestStatus::failed);
 
-    D_RT_CHECK(_forced.verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_forced.verdict == dt::DReportVerdict::passed);
     D_RT_CHECK(_forced.passed());
     D_RT_CHECK(_forced.failed_checks() == 1u);      // green verdict, red tally
 
@@ -208,7 +208,7 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 //
 //   `verdict` is public and assignable, so this compiles and looks right:
 //
-//       u.verdict = report_verdict::failed;
+//       u.verdict = DReportVerdict::failed;
 //
 //   It is not right.  The latch that stops add_check() from re-deriving is
 // PRIVATE (m_verdict_explicit) and only set_verdict() raises it - so the next
@@ -223,26 +223,26 @@ bool tests_report_unit_set_verdict_pins_it_against_later_checks()
 bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
 {
     // - the trap: assign the field, then add a check --------------------------
-    dt::report_unit _assigned("a");
+    dt::DReportUnit _assigned("a");
 
-    _assigned.verdict = dt::report_verdict::failed;
+    _assigned.verdict = dt::DReportVerdict::failed;
 
     // ...so far so good
-    D_RT_CHECK(_assigned.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_assigned.verdict == dt::DReportVerdict::failed);
 
-    _assigned.add_check("x", dt::test_status::passed);
+    _assigned.add_check("x", dt::DTestStatus::passed);
 
     //   the assignment is GONE - re-derived from the checks
-    D_RT_CHECK(_assigned.verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_assigned.verdict == dt::DReportVerdict::passed);
     D_RT_CHECK(_assigned.passed());  // silently green
 
     // - the supported form: set_verdict(), then add a check -------------------
-    dt::report_unit _pinned("p");
+    dt::DReportUnit _pinned("p");
 
-    _pinned.set_verdict(dt::report_verdict::failed);
-    _pinned.add_check("x", dt::test_status::passed);
+    _pinned.set_verdict(dt::DReportVerdict::failed);
+    _pinned.add_check("x", dt::DTestStatus::passed);
 
-    D_RT_CHECK(_pinned.verdict == dt::report_verdict::failed);     // held
+    D_RT_CHECK(_pinned.verdict == dt::DReportVerdict::failed);     // held
     D_RT_CHECK(!_pinned.passed());
 
     //   the two units carry IDENTICAL checks and report OPPOSITE verdicts, and
@@ -253,12 +253,12 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
 
     //   the assignment does survive if nothing is added after it, which is what
     // makes the trap quiet: it works right up until someone appends a check
-    dt::report_unit _lucky("l");
+    dt::DReportUnit _lucky("l");
 
-    _lucky.add_check("x", dt::test_status::passed);
-    _lucky.verdict = dt::report_verdict::failed;     // assigned LAST
+    _lucky.add_check("x", dt::DTestStatus::passed);
+    _lucky.verdict = dt::DReportVerdict::failed;     // assigned LAST
 
-    D_RT_CHECK(_lucky.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_lucky.verdict == dt::DReportVerdict::failed);
 
     return true;
 }
@@ -270,14 +270,14 @@ bool tests_report_unit_assigning_the_verdict_field_does_not_pin_it()
 // skipped and pending checks are in `total` but in neither of the other two.
 bool tests_report_unit_check_tallies()
 {
-    const dt::report_unit _u = unit_of("mixed",
+    const dt::DReportUnit _u = unit_of("mixed",
     {
-        dt::test_status::passed,
-        dt::test_status::passed,
-        dt::test_status::failed,
-        dt::test_status::skipped,
-        dt::test_status::pending,
-        dt::test_status::error
+        dt::DTestStatus::passed,
+        dt::DTestStatus::passed,
+        dt::DTestStatus::failed,
+        dt::DTestStatus::skipped,
+        dt::DTestStatus::pending,
+        dt::DTestStatus::error
     });
 
     D_RT_CHECK(_u.total_checks()  == 6u);
@@ -297,14 +297,14 @@ bool tests_report_unit_check_tallies()
 // failed check as far as the tally is concerned.
 bool tests_report_unit_failed_checks_counts_errors_too()
 {
-    const dt::report_unit _e = unit_of("e", { dt::test_status::error });
+    const dt::DReportUnit _e = unit_of("e", { dt::DTestStatus::error });
 
     D_RT_CHECK(_e.failed_checks() == 1u);
     D_RT_CHECK(_e.passed_checks() == 0u);
-    D_RT_CHECK(_e.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_e.verdict == dt::DReportVerdict::failed);
 
-    const dt::report_unit _both = unit_of("b",
-        { dt::test_status::failed, dt::test_status::error });
+    const dt::DReportUnit _both = unit_of("b",
+        { dt::DTestStatus::failed, dt::DTestStatus::error });
 
     D_RT_CHECK(_both.failed_checks() == 2u);
 
@@ -320,15 +320,15 @@ bool tests_report_unit_failed_checks_counts_errors_too()
 // and BE a pass (all skipped; see below).
 bool tests_report_unit_failed_checks_ignores_skipped_and_pending()
 {
-    const dt::report_unit _s = unit_of("s",
-        { dt::test_status::skipped, dt::test_status::pending });
+    const dt::DReportUnit _s = unit_of("s",
+        { dt::DTestStatus::skipped, dt::DTestStatus::pending });
 
     D_RT_CHECK(_s.total_checks()  == 2u);
     D_RT_CHECK(_s.failed_checks() == 0u);      // neither counts as a failure
     D_RT_CHECK(_s.passed_checks() == 0u);      // ...nor as a pass
 
     // the pending check does block the verdict, though
-    D_RT_CHECK(_s.verdict == dt::report_verdict::pending);
+    D_RT_CHECK(_s.verdict == dt::DReportVerdict::pending);
     D_RT_CHECK(!_s.passed());
 
     return true;
@@ -349,14 +349,14 @@ bool tests_report_unit_failed_checks_ignores_skipped_and_pending()
 // causes it and the design question it raises.
 bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
 {
-    const dt::report_unit _u = unit_of("skipped_everything",
+    const dt::DReportUnit _u = unit_of("skipped_everything",
     {
-        dt::test_status::skipped,
-        dt::test_status::skipped,
-        dt::test_status::skipped
+        dt::DTestStatus::skipped,
+        dt::DTestStatus::skipped,
+        dt::DTestStatus::skipped
     });
 
-    D_RT_CHECK(_u.verdict == dt::report_verdict::passed);     // GREEN...
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::passed);     // GREEN...
     D_RT_CHECK(_u.passed());
 
     D_RT_CHECK(_u.total_checks()  == 3u);
@@ -366,10 +366,10 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
     //   one skipped check among passing ones is invisible, which is the same
     //   rule
     // and much less alarming
-    const dt::report_unit _mostly = unit_of("m",
-        { dt::test_status::passed, dt::test_status::skipped });
+    const dt::DReportUnit _mostly = unit_of("m",
+        { dt::DTestStatus::passed, dt::DTestStatus::skipped });
 
-    D_RT_CHECK(_mostly.verdict == dt::report_verdict::passed);
+    D_RT_CHECK(_mostly.verdict == dt::DReportVerdict::passed);
     D_RT_CHECK(_mostly.passed_checks() == 1u);
     D_RT_CHECK(_mostly.total_checks()  == 2u);
 
@@ -383,22 +383,22 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
 // switch is exercised.
 bool tests_report_unit_derives_every_status()
 {
-    D_RT_CHECK(unit_of("a", { dt::test_status::passed  }).verdict ==
-               dt::report_verdict::passed);
-    D_RT_CHECK(unit_of("b", { dt::test_status::failed  }).verdict ==
-               dt::report_verdict::failed);
-    D_RT_CHECK(unit_of("c", { dt::test_status::skipped }).verdict ==
-               dt::report_verdict::passed);      // <- the surprise, again
-    D_RT_CHECK(unit_of("d", { dt::test_status::pending }).verdict ==
-               dt::report_verdict::pending);
-    D_RT_CHECK(unit_of("e", { dt::test_status::error   }).verdict ==
-               dt::report_verdict::failed);
+    D_RT_CHECK(unit_of("a", { dt::DTestStatus::passed  }).verdict ==
+               dt::DReportVerdict::passed);
+    D_RT_CHECK(unit_of("b", { dt::DTestStatus::failed  }).verdict ==
+               dt::DReportVerdict::failed);
+    D_RT_CHECK(unit_of("c", { dt::DTestStatus::skipped }).verdict ==
+               dt::DReportVerdict::passed);      // <- the surprise, again
+    D_RT_CHECK(unit_of("d", { dt::DTestStatus::pending }).verdict ==
+               dt::DReportVerdict::pending);
+    D_RT_CHECK(unit_of("e", { dt::DTestStatus::error   }).verdict ==
+               dt::DReportVerdict::failed);
 
     // ...and the precedence, on a real unit
-    D_RT_CHECK(unit_of("f", { dt::test_status::passed,
-                              dt::test_status::pending,
-                              dt::test_status::failed }).verdict ==
-               dt::report_verdict::failed);      // failure outranks pending
+    D_RT_CHECK(unit_of("f", { dt::DTestStatus::passed,
+                              dt::DTestStatus::pending,
+                              dt::DTestStatus::failed }).verdict ==
+               dt::DReportVerdict::failed);      // failure outranks pending
 
     return true;
 }
@@ -424,12 +424,12 @@ bool tests_report_unit_derives_every_status()
 // enum would land in exactly this gap: red verdict, invisible in every count.
 bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
-    _u.add_check("corrupt", static_cast<dt::test_status>(99));
+    _u.add_check("corrupt", static_cast<dt::DTestStatus>(99));
 
     // the VERDICT treats it as an error -> the unit is red
-    D_RT_CHECK(_u.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_u.verdict == dt::DReportVerdict::failed);
     D_RT_CHECK(!_u.passed());
 
     // the TALLY treats it as neither -> the unit has no failures
@@ -444,11 +444,11 @@ bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
     D_RT_CHECK(_u.failed_checks() == 0u);
 
     //   for contrast, a REAL error is classified the same way by both
-    dt::report_unit _real("r");
+    dt::DReportUnit _real("r");
 
-    _real.add_check("boom", dt::test_status::error);
+    _real.add_check("boom", dt::DTestStatus::error);
 
-    D_RT_CHECK(_real.verdict == dt::report_verdict::failed);
+    D_RT_CHECK(_real.verdict == dt::DReportVerdict::failed);
     D_RT_CHECK(_real.failed_checks() == 1u);   // <- agrees
 
     return true;
@@ -460,14 +460,14 @@ bool tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally()
 // resets it.  A renderer that wants a duration reads it back exactly as set.
 bool tests_report_unit_carries_its_elapsed_time_untouched()
 {
-    dt::report_unit _u("u");
+    dt::DReportUnit _u("u");
 
     D_RT_CHECK(_u.elapsed_ns == 0);
 
     _u.elapsed_ns = 1234567890;
 
-    _u.add_check("a", dt::test_status::passed);
-    _u.set_verdict(dt::report_verdict::failed);
+    _u.add_check("a", dt::DTestStatus::passed);
+    _u.set_verdict(dt::DReportVerdict::failed);
 
     D_RT_CHECK(_u.elapsed_ns == 1234567890);   // untouched by either
 

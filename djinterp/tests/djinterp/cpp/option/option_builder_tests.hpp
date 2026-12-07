@@ -54,7 +54,7 @@ I.    FIXTURES              (key carrier / opaque slots / passthrough / non-key)
 II.   TEST DECLARATIONS     (per section, flat in djinterp::testing)
       --------------------------------------------------------------
 
-III.  BLOCK PROVIDERS        (one block_spec per section)
+III.  BLOCK PROVIDERS        (one DBlockSpec per section)
       ---------------------------------------------------
 */
 
@@ -67,7 +67,7 @@ III.  BLOCK PROVIDERS        (one block_spec per section)
 #include <type_traits>
 // djinterp
 // djinterp (resolved via the project include path)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // module_spec / block_spec / test_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #ifndef DTEST_SPEC_MODE
 #include "djinterp/cpp/option/option_builder.hpp"  // option_partition_wrap, tuple_to_option_set, option_set_from_flat_t
 #endif  // !DTEST_SPEC_MODE
@@ -146,9 +146,9 @@ bool pipeline_empty_schema();
 // III. BLOCK PROVIDERS
 // ===========================================================================
 
-::djinterp::test::block_spec option_builder_wrap_block();
-::djinterp::test::block_spec option_builder_lift_block();
-::djinterp::test::block_spec option_builder_pipeline_block();
+::djinterp::test::DBlockSpec option_builder_wrap_block();
+::djinterp::test::DBlockSpec option_builder_lift_block();
+::djinterp::test::DBlockSpec option_builder_pipeline_block();
 
 
 // ===========================================================================
@@ -156,12 +156,12 @@ bool pipeline_empty_schema();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec option_builder_spec()
+::djinterp::test::DModuleSpec option_builder_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "option_builder.hpp";
     mod.descriptor = "chunk wrapper, tuple-to-set lift, and the flat-schema pipeline";
 

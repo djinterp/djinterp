@@ -26,8 +26,8 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes
-* accumulator_spec() (section IV) - the ten sections as a module_spec: one
-* block per section, one test_spec per predicate, each stamped with a name and
+* accumulator_spec() (section IV) - the ten sections as a DModuleSpec: one
+* block per section, one DTestSpec per predicate, each stamped with a name and
 * the one-line descriptor lifted from its section .cpp. run_module() lowers
 * that spec into the six-kind tree and projects it onto the report / PDF, so
 * the &&-folded section runners below (retained for a bare pass/fail answer and
@@ -82,9 +82,9 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: accumulator_spec)
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes accumulator_spec()
-    // (section IV). Pull in the DTest authoring surface: module_spec /
-    // block_spec / test_spec, build_enriched_tree, run_module, and the
-    // test_option_set the runner configures. Resolved via the djinterp include
+    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
+    // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the C++98-subset section builds - which never define
     // DTEST_SPEC_MODE - stay free of the C++11+ framework.
@@ -324,8 +324,8 @@ bool run_all_accumulator_tests()
 
 // accumulator_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// ten sections becomes one block_spec; each predicate declared in section II
-// becomes one test_spec carrying a name (the predicate's identifier minus the
+// ten sections becomes one DBlockSpec; each predicate declared in section II
+// becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. run_module() lowers this into the six-kind tree and drives the report
 // / PDF from the same data, running each predicate exactly once for its leaf
@@ -333,14 +333,14 @@ bool run_all_accumulator_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec accumulator_spec()
+dt::DModuleSpec accumulator_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "accumulator.hpp",
         "Reducers, statistics, positional folds, collectors, predicate folds, "
         "combinators, parallel combine, boxing, and traits for accumulator.hpp",
         {
-            dt::block_spec{ "primitive",
+            dt::DBlockSpec{ "primitive",
                 "accumulator class + make_accumulator",
                 {
                     { "primitive_construct_and_state", "Constructs a pre-built accumulator and inspects its initial state.", &test_primitive_construct_and_state },
@@ -355,7 +355,7 @@ dt::module_spec accumulator_spec()
                     { "primitive_copy_independence",   "Confirms copies progress independently after construction.",        &test_primitive_copy_independence }
                 }
             },
-            dt::block_spec{ "reducers",
+            dt::DBlockSpec{ "reducers",
                 "sum / product / count / count_if / min / max / min_by / max_by",
                 {
                     { "reducers_sum",         "Folds with additive identity.",                        &test_reducers_sum },
@@ -369,7 +369,7 @@ dt::module_spec accumulator_spec()
                     { "reducers_empty_edges", "Documents the empty-input behaviour of the reducers.", &test_reducers_empty_edges }
                 }
             },
-            dt::block_spec{ "statistics",
+            dt::DBlockSpec{ "statistics",
                 "mean / variance / stddev (Welford, population)",
                 {
                     { "statistics_mean",       "Computes the arithmetic mean.",                                       &test_statistics_mean },
@@ -378,7 +378,7 @@ dt::module_spec accumulator_spec()
                     { "statistics_degenerate", "Exercises the guarded edge cases of the statistics finalizers.",      &test_statistics_degenerate }
                 }
             },
-            dt::block_spec{ "positional",
+            dt::DBlockSpec{ "positional",
                 "first / last / nth",
                 {
                     { "positional_first",       "Captures the first element seen.",                    &test_positional_first },
@@ -387,7 +387,7 @@ dt::module_spec accumulator_spec()
                     { "positional_empty_edges", "Documents the sentinel behaviour at the boundaries.", &test_positional_empty_edges }
                 }
             },
-            dt::block_spec{ "collectors",
+            dt::DBlockSpec{ "collectors",
                 "joining / to_vector / histogram / to_map_by / group_by / top_k",
                 {
                     { "collectors_joining",   "Concatenates stringified elements with a separator.",             &test_collectors_joining },
@@ -398,7 +398,7 @@ dt::module_spec accumulator_spec()
                     { "collectors_top_k",     "Keeps the k largest elements in descending order.",               &test_collectors_top_k }
                 }
             },
-            dt::block_spec{ "predicates",
+            dt::DBlockSpec{ "predicates",
                 "all_match / any_match / none_match",
                 {
                     { "predicates_all_match",   "Folds a conjunction over a predicate.",                 &test_predicates_all_match },
@@ -407,7 +407,7 @@ dt::module_spec accumulator_spec()
                     { "predicates_empty_edges", "Confirms the vacuous-truth conventions on empty input.", &test_predicates_empty_edges }
                 }
             },
-            dt::block_spec{ "combinators",
+            dt::DBlockSpec{ "combinators",
                 "contramap / map_output / filtered / take",
                 {
                     { "combinators_contramap",   "Pre-applies a projection to each input before the inner step.", &test_combinators_contramap },
@@ -417,7 +417,7 @@ dt::module_spec accumulator_spec()
                     { "combinators_composition", "Stacks combinators to confirm they nest cleanly.",               &test_combinators_composition }
                 }
             },
-            dt::block_spec{ "combine",
+            dt::DBlockSpec{ "combine",
                 "variadic parallel folds (applicative)",
                 {
                     { "combine_single",             "Combines a single accumulator.",                       &test_combine_single },
@@ -427,7 +427,7 @@ dt::module_spec accumulator_spec()
                     { "combine_empty",              "Combines over an empty input.",                        &test_combine_empty }
                 }
             },
-            dt::block_spec{ "boxed",
+            dt::DBlockSpec{ "boxed",
                 "boxed_accumulator / box_accumulator (type erasure)",
                 {
                     { "boxed_run_container",            "Folds a container through a type-erased accumulator.",         &test_boxed_run_container },
@@ -436,7 +436,7 @@ dt::module_spec accumulator_spec()
                     { "boxed_factory_deduction",        "Confirms box_accumulator carries the inner accumulator's types.", &test_boxed_factory_deduction }
                 }
             },
-            dt::block_spec{ "traits",
+            dt::DBlockSpec{ "traits",
                 "is_accumulator / is_boxed_accumulator / concepts",
                 {
                     { "traits_is_accumulator",       "Exercises the is_accumulator composite trait at run time.",           &test_traits_is_accumulator },

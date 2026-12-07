@@ -29,12 +29,12 @@ bool tests_counters_record_each_status()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::failed);
-    h.record(dt::test_status::skipped);
-    h.record(dt::test_status::error);
-    h.record(dt::test_status::pending);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::failed);
+    h.record(dt::DTestStatus::skipped);
+    h.record(dt::DTestStatus::error);
+    h.record(dt::DTestStatus::pending);
 
     ok = D_TH_CHECK(h.passed()  == 1) && ok;
     ok = D_TH_CHECK(h.failed()  == 1) && ok;
@@ -52,10 +52,10 @@ bool tests_counters_total_accumulates()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::failed);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::failed);
 
     ok = D_TH_CHECK(h.passed() == 2) && ok;
     ok = D_TH_CHECK(h.failed() == 1) && ok;
@@ -70,9 +70,9 @@ bool tests_counters_reset()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::passed);
-    h.record(dt::test_status::error);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::passed);
+    h.record(dt::DTestStatus::error);
     h.reset_counters();
 
     ok = D_TH_CHECK(h.total()   == 0) && ok;
@@ -91,10 +91,10 @@ bool tests_counters_accessors_reflect()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::skipped);
-    h.record(dt::test_status::pending);
-    h.record(dt::test_status::pending);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::skipped);
+    h.record(dt::DTestStatus::pending);
+    h.record(dt::DTestStatus::pending);
 
     dt::DSessionResult r = h.result();
     ok = D_TH_CHECK(h.passed()  == r.passed)  && ok;
@@ -114,11 +114,11 @@ bool tests_counters_result_snapshot()
 {
     bool ok = true;
 
-    dt::test_handler h;
-    h.record(dt::test_status::passed);
+    dt::DTestHandler h;
+    h.record(dt::DTestStatus::passed);
     dt::DSessionResult snap = h.result();   // captured snapshot
 
-    h.record(dt::test_status::passed);      // handler advances afterward
+    h.record(dt::DTestStatus::passed);      // handler advances afterward
     ok = D_TH_CHECK(snap.passed == 1) && ok;   // snapshot is frozen
     ok = D_TH_CHECK(h.passed()  == 2) && ok;   // handler moved on
 

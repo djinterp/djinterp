@@ -241,60 +241,60 @@ bool tests_lift_a2_ident_arg_order()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec applicative_lift_a2_block()
+dt::DBlockSpec applicative_lift_a2_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3 lift_a2";
     block.descriptor =
         "binary applicative lift: combination, short-circuit, order, type mixing";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: basic combine",
         "lift_a2(just 2, just 3, +) == just 5",
         &tests_lift_a2_box_basic });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: short-circuit first",
         "lift_a2(nothing, just 3, +) == nothing",
         &tests_lift_a2_box_nothing_first });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: short-circuit second",
         "lift_a2(just 2, nothing, +) == nothing",
         &tests_lift_a2_box_nothing_second });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: both empty",
         "lift_a2(nothing, nothing, +) == nothing",
         &tests_lift_a2_box_both_nothing });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: left-biased arg order",
         "first context is first argument (10 - 3 == 7)",
         &tests_lift_a2_box_arg_order });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: result type mixing",
         "two ints -> box<std::string>",
         &tests_lift_a2_box_type_mixing });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: different input types",
         "F<int> and F<string> combined, first first",
         &tests_lift_a2_box_different_input_types });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: result type identity",
         "decltype(lift_a2(...)) is box<C>",
         &tests_lift_a2_box_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: basic combine",
         "direct applicative combines two contexts",
         &tests_lift_a2_ident_basic });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: left-biased arg order",
         "first context is first argument (direct)",
         &tests_lift_a2_ident_arg_order });

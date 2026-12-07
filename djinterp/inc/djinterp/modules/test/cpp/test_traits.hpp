@@ -71,7 +71,7 @@
 * ----------
 *   Ask whether a trait behaves like a trait: the counting and quantifier
 * helpers (count_true, holds_for_all, holds_for_none) run it over a pack of the
-* fixture types (empty, final_type, abstract, incomplete, ...).
+* fixture types (DEmpty, DFinalType, DAbstract, DIncomplete, ...).
 *
 * OPTIONS
 * -------
@@ -178,7 +178,7 @@ NS_TEST
 // holds the expression. The expression must sit there, not in the alias
 // itself: MSVC skips the access check on an expression reached through an
 // alias template, so a probe of a private member would be detected there
-// (the fixture private_members). In a partial specialization's argument
+// (the fixture DPrivateMembers). In a partial specialization's argument
 // every compiler checks it. The probe is still the expression's decltype.
 
 // D_TEST_TYPE_PROBE
@@ -401,7 +401,7 @@ NS_INTERNAL
     // literal 0 the caller passes.
     //
     //   The result is fed through `void(...)` rather than a bare comma so a
-    // probed type that overloads `operator,` (see fixtures::evil) cannot
+    // probed type that overloads `operator,` (see fixtures::DEvil) cannot
     // hijack the dispatch.
     template<typename    Probe,
              typename... Args>
@@ -955,15 +955,15 @@ struct trait_ignores_cvref
 // because it is a known way for a detection trait to be WRONG rather than
 // merely false:
 //
-//     private_members     access failure must be a substitution failure
-//     ambiguous_members   ambiguous lookup must be a substitution failure
-//     incomplete          a probe must not require completeness
-//     greedy              converts to anything: catches a trait that tests
+//     DPrivateMembers     access failure must be a substitution failure
+//     DAmbiguousMembers   ambiguous lookup must be a substitution failure
+//     DIncomplete         a probe must not require completeness
+//     DGreedy             converts to anything: catches a trait that tests
 //                         convertibility where it meant to test an expression
-//     evil                overloads `operator&` and `operator,`: catches a
+//     DEvil               overloads `operator&` and `operator,`: catches a
 //                         probe that spells `&x` or leans on a bare comma
-//     throwing            the negative for every noexcept probe
-//     nonliteral          the negative for every constexpr probe
+//     DThrowing           the negative for every noexcept probe
+//     DNonliteral         the negative for every constexpr probe
 //     the non-class list  void, functions, arrays, references, enums, member
 //                         pointers - the shapes that turn a careless
 //                         `Type::value_type` into a hard error
@@ -981,44 +981,44 @@ NS_FIXTURES
 //  class-type fixtures
 // ---------------------------------------------------------------------------
 
-// empty
+// DEmpty
 //   struct: no members at all.  Every member probe must report false for it,
 // and none may diagnose.
-struct empty
+struct DEmpty
 {
 };
 
-// incomplete
+// DIncomplete
 //   struct: declared and never defined.  A probe must tolerate it - report
 // false - rather than instantiate anything that requires a complete type.
-struct incomplete;
+struct DIncomplete;
 
-// abstract
+// DAbstract
 //   struct: carries a pure virtual, so it is never an object type.  Anything
 // that tries to materialize a value of it (rather than a reference) breaks.
-struct abstract
+struct DAbstract
 {
     virtual
-    ~abstract() = default;
+    ~DAbstract() = default;
 
     virtual
     void run() = 0;
 };
 
-// final_type
+// DFinalType
 //   struct: cannot be derived from.  The fixture for any trait that probes by
 // inheriting from its subject.
-struct final_type final
+struct DFinalType final
 {
 };
 
-// private_members
+// DPrivateMembers
 //   class: carries a `value_type` and a `size()` that are both PRIVATE.  A
 // correct probe reports false; a probe that ignores access control fails to
 // compile.  Access checking is part of substitution, so the failure lands in
 // the immediate context - this fixture is what proves a probe relies on that
 // rather than on luck.
-class private_members
+class DPrivateMembers
 {
 private:
     using value_type = int;
@@ -1026,108 +1026,108 @@ private:
     int size() const;
 };
 
-// value_type_a
-//   struct: a base carrying `value_type`.  Half of ambiguous_members.
-struct value_type_a
+// DValueTypeA
+//   struct: a base carrying `value_type`.  Half of DAmbiguousMembers.
+struct DValueTypeA
 {
     using value_type = int;
 };
 
-// value_type_b
+// DValueTypeB
 //   struct: a second base carrying `value_type`.  The other half.
-struct value_type_b
+struct DValueTypeB
 {
     using value_type = char;
 };
 
-// ambiguous_members
+// DAmbiguousMembers
 //   struct: inherits `value_type` from two bases, so the name is ambiguous.
 // Lookup fails in the immediate context - another substitution failure a
 // probe has to survive rather than diagnose.
-struct ambiguous_members : value_type_a,
-                           value_type_b
+struct DAmbiguousMembers : DValueTypeA,
+                           DValueTypeB
 {
 };
 
-// greedy
+// DGreedy
 //   struct: converts to ANYTHING, via a template conversion operator.  It
 // satisfies every convertibility-shaped probe and no expression-shaped one,
 // which makes it the fixture that separates the two: a trait that claims
-// `greedy` models a contract is testing convertibility where it meant to test
+// `DGreedy` models a contract is testing convertibility where it meant to test
 // an expression.
-struct greedy
+struct DGreedy
 {
     template<typename Type>
     operator Type() const;
 };
 
-// evil
+// DEvil
 //   struct: overloads unary `operator&` and `operator,` - the two operators a
 // carelessly written probe routes through by accident.  A probe that says
 // `&_x` where it meant `std::addressof(_x)`, or that separates sub-expressions
 // with a bare comma, silently changes meaning here and nowhere else.
-struct evil
+struct DEvil
 {
     void* operator&() const;
 
     template<typename Type>
-    evil operator,(
+    DEvil operator,(
         Type&& _rhs
     ) const;
 };
 
-// throwing
+// DThrowing
 //   struct: default-constructs, copies, assigns and destroys, and none of it
 // is noexcept.  The negative fixture for every noexcept probe.
-struct throwing
+struct DThrowing
 {
-    throwing();
-    throwing(
-        const throwing& _other
+    DThrowing();
+    DThrowing(
+        const DThrowing& _other
     );
-    throwing(
-        throwing&& _other
-    );
-
-    throwing& operator=(
-        const throwing& _other
-    );
-    throwing& operator=(
-        throwing&& _other
+    DThrowing(
+        DThrowing&& _other
     );
 
-    ~throwing();
+    DThrowing& operator=(
+        const DThrowing& _other
+    );
+    DThrowing& operator=(
+        DThrowing&& _other
+    );
+
+    ~DThrowing();
 };
 
-// nothrowing
-//   struct: the noexcept mirror of `throwing` - same surface, every operation
+// DNothrowing
+//   struct: the noexcept mirror of `DThrowing` - same surface, every operation
 // non-throwing.  The positive fixture for every noexcept probe.
-struct nothrowing
+struct DNothrowing
 {
-    nothrowing() D_NOEXCEPT;
-    nothrowing(
-        const nothrowing& _other
+    DNothrowing() D_NOEXCEPT;
+    DNothrowing(
+        const DNothrowing& _other
     ) D_NOEXCEPT;
-    nothrowing(
-        nothrowing&& _other
-    ) D_NOEXCEPT;
-
-    nothrowing& operator=(
-        const nothrowing& _other
-    ) D_NOEXCEPT;
-    nothrowing& operator=(
-        nothrowing&& _other
+    DNothrowing(
+        DNothrowing&& _other
     ) D_NOEXCEPT;
 
-    ~nothrowing() D_NOEXCEPT;
+    DNothrowing& operator=(
+        const DNothrowing& _other
+    ) D_NOEXCEPT;
+    DNothrowing& operator=(
+        DNothrowing&& _other
+    ) D_NOEXCEPT;
+
+    ~DNothrowing() D_NOEXCEPT;
 };
 
-// literal
+// DLiteral
 //   struct: a literal type with a constexpr constructor.  The positive
 // fixture for D_TEST_CONSTEXPR_PROBE.
-struct literal
+struct DLiteral
 {
-    D_CONSTEXPR literal(
+    D_CONSTEXPR DLiteral(
         int _value
     ) D_NOEXCEPT
         : value(_value)
@@ -1136,29 +1136,29 @@ struct literal
     int value;
 };
 
-// nonliteral
+// DNonliteral
 //   struct: not a literal type - its constructor and destructor are not
 // constexpr - so no expression that builds one is ever a constant expression.
 // The negative fixture for D_TEST_CONSTEXPR_PROBE.
-struct nonliteral
+struct DNonliteral
 {
-    nonliteral();
+    DNonliteral();
 
-    ~nonliteral();
+    ~DNonliteral();
 };
 
-// plain_enum
+// DPlainEnum
 //   enum: an unscoped enumeration - converts to its underlying type, so it
 // slips through integral-shaped probes that were meant to reject it.
-enum plain_enum
+enum DPlainEnum
 {
     plain_enum_zero = 0
 };
 
-// scoped_enum
+// DScopedEnum
 //   enum: a scoped enumeration - no implicit conversion, so it slips through
 // nothing.
-enum class scoped_enum
+enum class DScopedEnum
 {
     zero = 0
 };
@@ -1168,7 +1168,7 @@ enum class scoped_enum
 //  non-class fixtures
 // ---------------------------------------------------------------------------
 //   Named as aliases so they can be spelled in a pack without a suite having
-// to remember which of `int[]`, `int(&)(int)` and `int literal::*` needs
+// to remember which of `int[]`, `int(&)(int)` and `int DLiteral::*` needs
 // parentheses.
 
 // void_type
@@ -1212,11 +1212,11 @@ using rvalue_ref_type = int&&;
 
 // member_object_ptr_type
 //   type: a pointer to data member.
-using member_object_ptr_type = int literal::*;
+using member_object_ptr_type = int DLiteral::*;
 
 // member_fn_ptr_type
 //   type: a pointer to member function.
-using member_fn_ptr_type = void (throwing::*)();
+using member_fn_ptr_type = void (DThrowing::*)();
 
 // nullptr_type
 //   type: std::nullptr_t - converts to every pointer and models nothing.
@@ -1234,20 +1234,20 @@ NS_END  // fixtures
 // Usage:
 //   holds_for_none<is_test_kind_set, D_TEST_HOSTILE_CLASS_TYPES>::value
 #define D_TEST_HOSTILE_CLASS_TYPES                                            \
-    ::djinterp::test::fixtures::empty,                                        \
-    ::djinterp::test::fixtures::incomplete,                                   \
-    ::djinterp::test::fixtures::abstract,                                     \
-    ::djinterp::test::fixtures::final_type,                                   \
-    ::djinterp::test::fixtures::private_members,                              \
-    ::djinterp::test::fixtures::ambiguous_members,                            \
-    ::djinterp::test::fixtures::greedy,                                       \
-    ::djinterp::test::fixtures::evil,                                         \
-    ::djinterp::test::fixtures::throwing,                                     \
-    ::djinterp::test::fixtures::nothrowing,                                   \
-    ::djinterp::test::fixtures::literal,                                      \
-    ::djinterp::test::fixtures::nonliteral,                                   \
-    ::djinterp::test::fixtures::plain_enum,                                   \
-    ::djinterp::test::fixtures::scoped_enum
+    ::djinterp::test::fixtures::DEmpty,                                       \
+    ::djinterp::test::fixtures::DIncomplete,                                  \
+    ::djinterp::test::fixtures::DAbstract,                                    \
+    ::djinterp::test::fixtures::DFinalType,                                   \
+    ::djinterp::test::fixtures::DPrivateMembers,                              \
+    ::djinterp::test::fixtures::DAmbiguousMembers,                            \
+    ::djinterp::test::fixtures::DGreedy,                                      \
+    ::djinterp::test::fixtures::DEvil,                                        \
+    ::djinterp::test::fixtures::DThrowing,                                    \
+    ::djinterp::test::fixtures::DNothrowing,                                  \
+    ::djinterp::test::fixtures::DLiteral,                                     \
+    ::djinterp::test::fixtures::DNonliteral,                                  \
+    ::djinterp::test::fixtures::DPlainEnum,                                   \
+    ::djinterp::test::fixtures::DScopedEnum
 
 // D_TEST_HOSTILE_NONCLASS_TYPES
 //   macro: the comma-separated list of every NON-class fixture.  Kept apart
@@ -1282,7 +1282,7 @@ NS_END  // fixtures
 //   macro: the class list MINUS the incomplete fixture.
 //
 //   Some traits legitimately require a complete type, and cannot be run
-// against `incomplete` at all - not "report false", but "fail the build".  The
+// against `DIncomplete` at all - not "report false", but "fail the build".  The
 // std library mandates completeness for most of the <type_traits> property
 // traits (is_trivially_destructible and friends), so any probe that routes
 // through one inherits the requirement: a trait built on is_literal_type, or
@@ -1294,19 +1294,19 @@ NS_END  // fixtures
 // SFINAE-friendliness bug and D_TEST_HOSTILE_CLASS_TYPES is the list that
 // finds it - by failing to compile.
 #define D_TEST_HOSTILE_CLASS_TYPES_COMPLETE                                   \
-    ::djinterp::test::fixtures::empty,                                        \
-    ::djinterp::test::fixtures::abstract,                                     \
-    ::djinterp::test::fixtures::final_type,                                   \
-    ::djinterp::test::fixtures::private_members,                              \
-    ::djinterp::test::fixtures::ambiguous_members,                            \
-    ::djinterp::test::fixtures::greedy,                                       \
-    ::djinterp::test::fixtures::evil,                                         \
-    ::djinterp::test::fixtures::throwing,                                     \
-    ::djinterp::test::fixtures::nothrowing,                                   \
-    ::djinterp::test::fixtures::literal,                                      \
-    ::djinterp::test::fixtures::nonliteral,                                   \
-    ::djinterp::test::fixtures::plain_enum,                                   \
-    ::djinterp::test::fixtures::scoped_enum
+    ::djinterp::test::fixtures::DEmpty,                                       \
+    ::djinterp::test::fixtures::DAbstract,                                    \
+    ::djinterp::test::fixtures::DFinalType,                                   \
+    ::djinterp::test::fixtures::DPrivateMembers,                              \
+    ::djinterp::test::fixtures::DAmbiguousMembers,                            \
+    ::djinterp::test::fixtures::DGreedy,                                      \
+    ::djinterp::test::fixtures::DEvil,                                        \
+    ::djinterp::test::fixtures::DThrowing,                                    \
+    ::djinterp::test::fixtures::DNothrowing,                                  \
+    ::djinterp::test::fixtures::DLiteral,                                     \
+    ::djinterp::test::fixtures::DNonliteral,                                  \
+    ::djinterp::test::fixtures::DPlainEnum,                                   \
+    ::djinterp::test::fixtures::DScopedEnum
 
 // D_TEST_HOSTILE_TYPES_COMPLETE
 //   macro: the full zoo minus the incomplete fixture - every adversarial shape
@@ -1361,7 +1361,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // unchanged, so either may be qualified.
 //
 // Usage:
-//   D_TEST_TRAIT_CONCEPT_AGREE(is_test_evaluable, test_evaluable, basic_test)
+//   D_TEST_TRAIT_CONCEPT_AGREE(is_test_evaluable, test_evaluable, DBasicTest)
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TRAIT_CONCEPT_AGREE(TRAIT, CONCEPT, ...)                       \
     ( (TRAIT<__VA_ARGS__>::value) == (CONCEPT<__VA_ARGS__>) )

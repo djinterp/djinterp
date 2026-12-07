@@ -160,10 +160,10 @@ bool test_engine_replay()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec engine_block()
+dt::DBlockSpec engine_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "engine",
         "interpolate_into: the scanner -> resolver -> sink fold",
         {
@@ -179,7 +179,7 @@ dt::block_spec engine_block()
         }
     };
 #else
-    return dt::block_spec{ "engine", "the fold engine (requires C++17)", {} };
+    return dt::DBlockSpec{ "engine", "the fold engine (requires C++17)", {} };
 #endif
 }
 

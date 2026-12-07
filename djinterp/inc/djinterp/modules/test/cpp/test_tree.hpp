@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                             test_tree.hpp
 *
-*   The default, general-use test container.  test_tree is one concrete
+*   The default, general-use test container.  DTestTree is one concrete
 * implementation of the test_container contract (test_container.hpp);
 * using it is not compulsory - any user container meeting the minimum
 * contract is acceptable - but it is the framework reference and is
@@ -9,9 +9,9 @@
 *
 * SHAPE
 * -----
-*   test_tree pairs a set of test kinds with a forest of root
+*   DTestTree pairs a set of test kinds with a forest of root
 *   test_objects:
-*       test_tree = { kinds ; <forest of root test_objects> }
+*       DTestTree = { kinds ; <forest of root test_objects> }
 *   The forest is a single backing tree (default nary_tree<Element>)
 * whose root node is the implied conjunctive root of the formal model:
 * the sequential test roots (the queue) are its immediate children, and
@@ -21,8 +21,8 @@
 *
 * KINDS AND RANK
 * --------------
-*   The kinds are stored as any range of test_kind records (default
-* std::vector<test_kind>; a DTestKindSet<C> works equally, since the
+*   The kinds are stored as any range of DTestKind records (default
+* std::vector<DTestKind>; a DTestKindSet<C> works equally, since the
 * resolved-query free functions in test_kind.hpp accept either).  They
 * are metadata held alongside the tree, never nodes in it.  Insertion is
 * routed through those queries: append_child rejects a child under a
@@ -41,12 +41,12 @@
 *
 * DESIGN
 * ------
-*   test_tree delegates all storage to its backing forest, adding the
+*   DTestTree delegates all storage to its backing forest, adding the
 * kind metadata, the rank-checked build surface, and the run surface on
 * top.  It is templated so callers may vary the element type, the forest
 * storage, and the kind container, with sensible defaults.
 *
-*   This module supersedes the old test_tree overlay and folds in the
+*   This module supersedes the old DTestTree overlay and folds in the
 * detection that previously lived in the retired test_tree_traits.hpp /
 * test_tree_concepts.hpp: only is_test_tree (recogniser for this class
 * template) remains, restated here as a trait and a C++20 concept.
@@ -60,7 +60,7 @@
 *   Seed a tree with a kind set, then append nodes; append_child refuses a node
 * whose rank does not fit under its parent:
 *
-*     test_tree<basic_test> tree(default_test_kinds());
+*     DTestTree<DBasicTest> tree(default_test_kinds());
 *
 * OPTIONS
 * -------
@@ -116,8 +116,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_utility.hpp" // clean_t
 #include "../../../cpp/meta/type_traits.hpp" // unused here
 #include "../../../cpp/container/tree/nary/nary_tree.hpp" // nary_tree, append_child
-#include "./test_common.hpp"            // test_status, skipped, error
-#include "./test_kind.hpp"              // test_kind, find_kind, is_leaf
+#include "./test_common.hpp"            // DTestStatus, skipped, error
+#include "./test_kind.hpp"              // DTestKind, find_kind, is_leaf
 #include "./test_container.hpp"         // unused here
 
 
@@ -129,7 +129,7 @@ NS_TEST
 // 1.  TEST TREE
 //==============================================================================
 
-// test_tree
+// DTestTree
 //   class: the default, general-use test_container.  Pairs a set of
 // test kinds with a forest of root test_objects held in a backing tree
 // whose root node is the implied conjunctive root.  Delegates storage
@@ -142,23 +142,23 @@ NS_TEST
 //   Underlying:    the forest backing.  Must expose root(), size(),
 //                   append_child(node_type*, value_type), and begin()/
 //                   end().  Default: nary_tree<Element>.
-//   KindContainer: storage for the test kinds - any range of test_kind
+//   KindContainer: storage for the test kinds - any range of DTestKind
 //                   records (a DTestKindSet<C> also qualifies).
-//                   Default: std::vector<test_kind>.
+//                   Default: std::vector<DTestKind>.
 //   ValidateRank:  compile-time flag.  When true (default), append_child
 //                   enforces the leaf / rank rules; when false they are
 //                   compiled out.
 //
 // Usage:
-//   test_tree<basic_test> t;                 // default-backed
+//   DTestTree<DBasicTest> t;                 // default-backed
 //   auto* r = t.add_root(make_test(0, true));
 //   t.append_child(r, make_test(1, true));   // rank-checked
 //   bool ok = t.all_passed();
 template<typename Element,
          typename Underlying     = ::djinterp::nary_tree<Element>,
-         typename KindContainer = ::std::vector<test_kind>,
+         typename KindContainer = ::std::vector<DTestKind>,
          bool     ValidateRank   = true>
-class test_tree
+class DTestTree
 {
     static_assert(
         is_test_evaluable<Element>::value,
@@ -201,26 +201,26 @@ public:
     //  construction
     // -----------------------------------------------------------------
 
-    // test_tree
+    // DTestTree
     //   constructor: default.  Empty kind set, empty forest (the
     // conjunctive root is created on first add_root).
-    test_tree()
+    DTestTree()
         : m_kinds(),
           m_forest()
     {}
 
-    // test_tree
+    // DTestTree
     //   constructor: from a kind container (move).
-    explicit test_tree(
+    explicit DTestTree(
         kind_container_type _kinds
     )
         : m_kinds(static_cast<kind_container_type&&>(_kinds)),
           m_forest()
     {}
 
-    // test_tree
+    // DTestTree
     //   constructor: from a kind container and a pre-built forest (move).
-    test_tree(
+    DTestTree(
         kind_container_type       _kinds,
         underlying_container_type _forest
     )
@@ -429,28 +429,28 @@ public:
     size_type
     count_passed() const
     {
-        return count_by_status(test_status::passed);
+        return count_by_status(DTestStatus::passed);
     }
 
     // count_failed
     size_type
     count_failed() const
     {
-        return count_by_status(test_status::failed);
+        return count_by_status(DTestStatus::failed);
     }
 
     // count_skipped
     size_type
     count_skipped() const
     {
-        return count_by_status(test_status::skipped);
+        return count_by_status(DTestStatus::skipped);
     }
 
     // count_pending
     size_type
     count_pending() const
     {
-        return count_by_status(test_status::pending);
+        return count_by_status(DTestStatus::pending);
     }
 
     // all_passed
@@ -458,9 +458,9 @@ public:
     bool
     all_passed() const
     {
-        return ( (count_by_status(test_status::failed)  == 0) &&
-                 (count_by_status(test_status::pending) == 0) &&
-                 (count_by_status(test_status::error)   == 0) );
+        return ( (count_by_status(DTestStatus::failed)  == 0) &&
+                 (count_by_status(DTestStatus::pending) == 0) &&
+                 (count_by_status(DTestStatus::error)   == 0) );
     }
 
     // any_failed
@@ -468,8 +468,8 @@ public:
     bool
     any_failed() const
     {
-        return ( (count_by_status(test_status::failed) > 0) ||
-                 (count_by_status(test_status::error)  > 0) );
+        return ( (count_by_status(DTestStatus::failed) > 0) ||
+                 (count_by_status(DTestStatus::error)  > 0) );
     }
 
 
@@ -519,7 +519,7 @@ private:
         std::true_type
     ) const
     {
-        const test_kind* parent_kind =
+        const DTestKind* parent_kind =
             find_kind(m_kinds, _parent.type_id());
 
         // a registered leaf parent admits no children
@@ -561,7 +561,7 @@ NS_INTERNAL
 
     // is_test_tree_instantiation
     //   trait: detects whether a type is an instantiation of the
-    // test_tree class template.
+    // DTestTree class template.
     template<typename Type>
     struct is_test_tree_instantiation : std::false_type
     {};
@@ -571,14 +571,14 @@ NS_INTERNAL
              typename    KindContainer,
              bool        ValidateRank>
     struct is_test_tree_instantiation<
-        test_tree<Element, Underlying, KindContainer, ValidateRank>>
+        DTestTree<Element, Underlying, KindContainer, ValidateRank>>
         : std::true_type
     {};
 
 NS_END  // internal
 
 // is_test_tree
-//   trait: true iff Type is an instantiation of test_tree.
+//   trait: true iff Type is an instantiation of DTestTree.
 template<typename Type>
 struct is_test_tree
     : internal::is_test_tree_instantiation<clean_t<Type>>
@@ -590,7 +590,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_test_tree)
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // test_tree_type
-//   concept: the type is an instantiation of test_tree; mirrors
+//   concept: the type is an instantiation of DTestTree; mirrors
 // is_test_tree.
 template<typename Type>
 concept test_tree_type =
@@ -604,7 +604,7 @@ concept test_tree_type =
 //==============================================================================
 
 // Convenience aliases for concrete element / backing / kind-container
-// combinations are defined in test_defaults.hpp, once basic_test and the
+// combinations are defined in test_defaults.hpp, once DBasicTest and the
 // framework's default kind set are available.
 
 

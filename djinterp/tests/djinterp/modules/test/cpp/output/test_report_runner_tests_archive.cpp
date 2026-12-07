@@ -40,12 +40,12 @@ bool tests_report_runner_archive_zip_bundles()
     rr_remove(zip);
     rr_remove(loose);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(zip);
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     rb.module("packed");
     rr_seed_units(rb, 2, 0);
@@ -90,7 +90,7 @@ bool tests_report_runner_archive_entry_basenames()
 
     rr_remove(zip);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(zip);
@@ -100,7 +100,7 @@ bool tests_report_runner_archive_entry_basenames()
     rb.set_file_name_pattern("some/nested/dir/{module}.{ext}");
 
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     rb.module("inner_name");
     rr_seed_units(rb, 1, 0);
@@ -136,12 +136,12 @@ bool tests_report_runner_archive_fallback_extension()
 
     rr_remove(expected);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.set_document(dt::test_doc_type::pdf);
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     D_RR_CHECK(dt::output_path(rb.options()).empty());
 
@@ -187,14 +187,14 @@ bool tests_report_runner_archive_per_module_one_container()
     rr_remove(b);
     rr_remove(c);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(zip);
     rb.set_split(dt::DTestOutputSplit::per_module);
     rb.set_file_name_pattern("dtest_rr_mm_{module}.{ext}");
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     rb.module("alpha");
     rr_seed_units(rb, 1, 0);
@@ -251,13 +251,13 @@ bool tests_report_runner_archive_rar_is_unavailable()
 
     rr_remove(path);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
     rb.use_pdf(path);
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::rar);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::rar);
 
     rb.module("m");
     rr_seed_units(rb, 1, 0);
@@ -297,14 +297,14 @@ bool tests_report_runner_archive_pack_none_stays_loose()
     rr_remove(path);
     rr_remove("report.zip");
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(path);
     rr_set_pack(rb.options(), dt::DTestOutputPack::none);
 
     // a format is selected, but the pack knob is left at none
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     D_RR_CHECK(dt::pack(rb.options()) == dt::DTestOutputPack::none);
 
@@ -339,12 +339,12 @@ bool tests_report_runner_archive_store_only_stores()
 
     rr_remove(zip);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(zip);
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
     rr_set_entries(rb.options(), 1, -1);
 
     rb.module("kept_as_is");
@@ -396,12 +396,12 @@ bool tests_report_runner_archive_deflate_compresses()
     // the same report twice, once each way
     for (int pass = 0; pass < 2; ++pass)
     {
-        dt::report_builder rb;
+        dt::DReportBuilder rb;
 
         rb.set_console(false);
         rb.use_pdf((pass == 0) ? deflated : stored);
         rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-        rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+        rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
         rr_set_entries(rb.options(),
                        pass,
                        (pass == 0) ? 8 : -1);
@@ -460,12 +460,12 @@ bool tests_report_runner_archive_default_follows_build()
 
     rr_remove(zip);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf(zip);
     rr_set_pack(rb.options(), dt::DTestOutputPack::archive);
-    rr_set_archive_format(rb.options(), dt::test_archive_format::zip);
+    rr_set_archive_format(rb.options(), dt::DTestArchiveFormat::zip);
 
     rb.module("defaulted");
     rr_seed_units(rb, 1, 0);

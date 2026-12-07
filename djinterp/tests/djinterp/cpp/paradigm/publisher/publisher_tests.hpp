@@ -58,7 +58,7 @@
 #include <vector>      // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/publisher/publisher.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -258,14 +258,14 @@ bool tests_make_message();
 #ifdef DTEST_SPEC_MODE
 
 // publisher_spec
-//   function: assembles the module_spec - one block per semantic section of the
+//   function: assembles the DModuleSpec - one block per semantic section of the
 // module, one test per tests_* predicate.  Compiled only in the runner TU.
 inline
-::djinterp::test::module_spec publisher_spec()
+::djinterp::test::DModuleSpec publisher_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "pubsub";
     m.descriptor =
@@ -276,11 +276,11 @@ inline
         "the "
         "conformance traits, the C++20 concepts, and the factories.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "status codes & subscription tokens",
             "the publish status constants and the opaque registration id.",
-            std::vector<dt::test_spec>{ { "status codes",
+            std::vector<dt::DTestSpec>{ { "status codes",
                                           "the standard status constants.",
                                           &tests_status_codes },
                                         { "default publish codes",
@@ -302,10 +302,10 @@ inline
                                         { "token id_type",
                                           "the id type is a 64-bit unsigned.",
                                           &tests_token_id_type } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "subscription handles",
             "subscription, scoped_subscription, and scoped_subscriptions.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "sub default",
                   "a default handle is inactive.",
                   &tests_subscription_default },
@@ -372,9 +372,9 @@ inline
                 { "scoped_subs unsub_all",
                   "explicit bulk revoke empties it.",
                   &tests_scoped_subscriptions_unsubscribe_all } } },
-        dt::block_spec{ "message envelope",
+        dt::DBlockSpec{ "message envelope",
                         "pubsub_message pairs a topic with its payload.",
-                        std::vector<dt::test_spec>{
+                        std::vector<dt::DTestSpec>{
                             { "default",
                               "value-initialized topic and payload.",
                               &tests_message_default },
@@ -387,10 +387,10 @@ inline
                             { "typedefs",
                               "topic_type / payload_type aliases.",
                               &tests_message_typedefs } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "subscriber registry",
             "the shared topic -> subscribers store and dispatch loop.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "default",
                   "a fresh registry is empty.",
                   &tests_registry_default },
@@ -445,10 +445,10 @@ inline
                 { "reserve_topics",
                   "pre-allocation is transparent.",
                   &tests_registry_reserve_topics } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "broker surface",
             "subscribe / publish / unsubscribe and bookkeeping, via bus.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "default state",
                   "a fresh broker is empty.",
                   &tests_broker_default_state },
@@ -518,10 +518,10 @@ inline
                 { "base not constructible",
                   "the CRTP base ctor is protected.",
                   &tests_broker_not_directly_constructible } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "customization points & bus",
             "should_publish / do_deliver / do_publish overrides; bus defaults.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "bus default hooks",
                   "bus overrides nothing and just works.",
                   &tests_bus_default_hooks },
@@ -549,10 +549,10 @@ inline
                 { "do_publish override",
                   "routing is replaced wholesale.",
                   &tests_hook_do_publish_override } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "conformance traits & concepts",
             "pubsub_has_*, is_broker, is_subscription, and the C++20 concepts.",
-            std::vector<dt::test_spec>{ { "has_subscribe",
+            std::vector<dt::DTestSpec>{ { "has_subscribe",
                                           "detects subscribe(topic, handler).",
                                           &tests_trait_has_subscribe },
                                         { "has_publish",
@@ -579,10 +579,10 @@ inline
                                         { "publisher_handler_for",
                                           "the C++20 handler concept (C++20+).",
                                           &tests_concept_handler_for } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "factories",
             "make_bus and make_message.",
-            std::vector<dt::test_spec>{ { "make_bus",
+            std::vector<dt::DTestSpec>{ { "make_bus",
                                           "yields a usable synchronous bus.",
                                           &tests_make_bus },
                                         { "make_bus (handler)",

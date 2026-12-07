@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  hazard_pointer_tests_runner.cpp
 //   Entry point for the hazard_pointer.hpp suite: registers every section's
-//   tests with report_builder, one module per section.
+//   tests with DReportBuilder, one module per section.
 
 // djinterp
 #include "hazard_pointer_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- hazard_pointer.hpp Test Suite");
     rb.set_subtitle("sync : hazard-pointer memory reclamation -- records, "

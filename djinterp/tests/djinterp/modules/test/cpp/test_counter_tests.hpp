@@ -47,7 +47,7 @@
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -77,7 +77,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test); the tests live here in
-// djinterp::testing.  (Spec mode also uses it for dt::module_spec /
+// djinterp::testing.  (Spec mode also uses it for dt::DModuleSpec /
 // run_module.)
 namespace dt = ::djinterp::test;
 
@@ -187,16 +187,16 @@ bool tests_test_tally_event();
 // =========================================================================
 
 inline
-dt::module_spec counter_spec()
+dt::DModuleSpec counter_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_counter",
         "test_counter.hpp - the generic counter as DTest's, with a step, and "
         "test_tally keeping one per key type; test_counter_event.hpp's "
         "handlers binding them to events; over a deterministic int "
         "instantiation.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "The generic counter's constructors, as the test counter's.",
                 {
@@ -211,7 +211,7 @@ dt::module_spec counter_spec()
                       &tests_test_counter_value_bounds_ctor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "operations",
                 "increment / decrement with bounds clamping, reset "
                 "/ reset_all.",
@@ -237,7 +237,7 @@ dt::module_spec counter_spec()
                       &tests_test_counter_reset_all_recurses },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "accessors",
                 "value / initial / min / max / at_min / at_max.",
                 {
@@ -261,7 +261,7 @@ dt::module_spec counter_spec()
                       "the upper bound", &tests_test_counter_at_max },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tally",
                 "test_tally: test counters kept by key type.",
                 {
@@ -281,7 +281,7 @@ dt::module_spec counter_spec()
                       &tests_test_tally_reset_and_clear },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "event",
                 "test_counter_event.hpp: handlers moving a test counter or a "
                 "tally key per occurrence.",

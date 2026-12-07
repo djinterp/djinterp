@@ -268,75 +268,75 @@ bool tests_extend_result_type()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec cofree_extend_block()
+dt::DBlockSpec cofree_extend_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.3b cofree_extend / extract / duplicate";
     block.descriptor =
         "co-bind over whole sub-trees; extract; duplicate; comonad laws";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extract: head",
         "extract reads the focused node's head",
         &tests_extract_head });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extract: leaf",
         "extract of a single-node chain",
         &tests_extract_leaf });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend: suffix sum",
         "each node decorated by its whole sub-tree",
         &tests_extend_suffix_sum });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend(extract) == id",
         "comonad left identity",
         &tests_extend_head_is_identity });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend: head type change",
         "decorate with sub-tree length (size_t)",
         &tests_extend_type_change });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "cofree_extend direct",
         "direct call matches the decoration",
         &tests_cofree_extend_direct });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend == cofree_extend",
         "generic and direct agree",
         &tests_extend_matches_cofree_extend });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend preserves structure",
         "same node count after extend",
         &tests_extend_preserves_structure });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extract . extend(f) == f",
         "head of extended tree is f(whole)",
         &tests_extract_extend_law });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extract . duplicate == id",
         "duplicate's head is the original tree",
         &tests_duplicate_extract_law });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "duplicate structure",
         "each label maps back to its head",
         &tests_duplicate_structure });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "duplicate result type",
         "cofree<F, cofree<F, A>>",
         &tests_duplicate_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "extend result type",
         "cofree<F, decorated type>",
         &tests_extend_result_type });

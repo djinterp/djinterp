@@ -26,8 +26,8 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes extractor_spec()
-* (section IV) - the five sections as a module_spec: one block per section, one
-* test_spec per predicate, each stamped with a name and the one-line descriptor
+* (section IV) - the five sections as a DModuleSpec: one block per section, one
+* DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF, so the &&-folded section runners
 * below (retained for a bare pass/fail answer) and the enriched spec are two
@@ -81,9 +81,9 @@ IV.   SPEC PROVIDER                        (DTEST_SPEC_MODE: extractor_spec)
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes extractor_spec()
-    // (section IV). Pull in the DTest authoring surface: module_spec /
-    // block_spec / test_spec, build_enriched_tree, run_module, and the
-    // test_option_set the runner configures. Resolved via the djinterp include
+    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
+    // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
@@ -348,8 +348,8 @@ bool run_all_extractor_tests()
 
 // extractor_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// five sections becomes one block_spec; each predicate declared in section II
-// becomes one test_spec carrying a name (the predicate's identifier minus the
+// five sections becomes one DBlockSpec; each predicate declared in section II
+// becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. run_module() lowers this into the six-kind tree and drives the report
 // / PDF from the same data, running each predicate exactly once for its leaf
@@ -357,15 +357,15 @@ bool run_all_extractor_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec extractor_spec()
+dt::DModuleSpec extractor_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "extractor.hpp",
         "Primitive extractors, the combinators, the operator| pipeline "
         "adapters, the container drivers, and structural traits for "
         "extractor.hpp",
         {
-            dt::block_spec{ "primitive",
+            dt::DBlockSpec{ "primitive",
                 "identity / constant / from_function / from_member / from_index",
                 {
                     { "primitive_identity",              "Verifies identity returns its source unchanged.",                          &test_primitive_identity },
@@ -377,7 +377,7 @@ dt::module_spec extractor_spec()
                     { "primitive_constexpr",             "Confirms the primitive extractors are usable in constant expressions.",    &test_primitive_constexpr }
                 }
             },
-            dt::block_spec{ "combinators",
+            dt::DBlockSpec{ "combinators",
                 "then_extract / fanout / mapped / filtered / guarded / defaulted / try_extract",
                 {
                     { "combinators_then_extract",        "Verifies then_extract composes two extractors (outer applied to inner).",  &test_combinators_then_extract },
@@ -393,7 +393,7 @@ dt::module_spec extractor_spec()
                     { "combinators_try_extract_throws",  "Verifies try_extract captures an exception as nothing.",                   &test_combinators_try_extract_throws }
                 }
             },
-            dt::block_spec{ "pipeline",
+            dt::DBlockSpec{ "pipeline",
                 "operator| with the then_extract / mapped / filtered adapters",
                 {
                     { "pipeline_then_extract_adapter", "Verifies `inner | then_extract(outer)` composes via the pipeline operator.", &test_pipeline_then_extract_adapter },
@@ -403,7 +403,7 @@ dt::module_spec extractor_spec()
                     { "pipeline_equivalence",          "Confirms the pipeline forms are equivalent to the direct factory calls.",    &test_pipeline_equivalence }
                 }
             },
-            dt::block_spec{ "drivers",
+            dt::DBlockSpec{ "drivers",
                 "extract_all / extract_first / extract_unique / extract_into_map / group_by_extractor",
                 {
                     { "drivers_extract_all",              "Verifies extract_all applies an extractor to every element in order.",     &test_drivers_extract_all },
@@ -416,7 +416,7 @@ dt::module_spec extractor_spec()
                     { "drivers_group_by_extractor",       "Verifies group_by_extractor buckets sources by an extracted key, in order.", &test_drivers_group_by_extractor }
                 }
             },
-            dt::block_spec{ "traits",
+            dt::DBlockSpec{ "traits",
                 "is_extractor / extractor_result_t / is_maybe / is_maybe_extractor / concepts",
                 {
                     { "traits_is_extractor",       "Exercises the is_extractor trait at run time.",          &test_traits_is_extractor },
@@ -427,7 +427,7 @@ dt::module_spec extractor_spec()
                     { "traits_concepts",           "Exercises the C++20 extractor concepts.",                &test_traits_concepts }
                 }
             },
-            dt::block_spec{ "parity",
+            dt::DBlockSpec{ "parity",
                 "Parity with the C kernel (c/functional/extractor.h)",
                 {
                     { "test_parity_c_kernel", "the same projections read the same values on both faces", &test_parity_c_kernel }

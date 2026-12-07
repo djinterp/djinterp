@@ -13,7 +13,7 @@
 * TUs define them, the provider references them by address.
 *
 *   Blocks (one section TU each):
-*     thread    - test_thread class + DTestThreadState enum
+*     thread    - DTestThread class + DTestThreadState enum
 *     group     - DTestThreadGroup
 *     factory   - make_test_thread / make_named_test_thread
 *     traits    - folded SFINAE trait surface (djinterp::test::traits)
@@ -46,7 +46,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_thread.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -55,7 +55,7 @@ NS_DJINTERP
 NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
-// because the spec provider (spec mode) needs dt::module_spec too.
+// because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -109,13 +109,13 @@ struct DHtWorkerRan
 // ht_make_stamp
 //   fixture: a worker that records that it ran and which id it was handed.
 inline
-dt::test_thread::worker_fn ht_make_stamp(
+dt::DTestThread::worker_fn ht_make_stamp(
     DHtWorkerRan& _sink
 )
 {
     DHtWorkerRan* p = &_sink;
 
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [p](std::size_t _id)
         {
             p->seen_id.store(_id, std::memory_order_release);
@@ -127,13 +127,13 @@ dt::test_thread::worker_fn ht_make_stamp(
 // ht_make_throwing
 //   fixture: a worker that always throws a std::runtime_error carrying _msg.
 inline
-dt::test_thread::worker_fn ht_make_throwing(
+dt::DTestThread::worker_fn ht_make_throwing(
     const char* _msg
 )
 {
     std::string msg(_msg);
 
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [msg](std::size_t /*id*/)
         {
             throw std::runtime_error(msg);
@@ -144,11 +144,11 @@ dt::test_thread::worker_fn ht_make_throwing(
 //   fixture: a worker that busy-idles for _ms milliseconds before returning,
 // used to exercise timing and the try_join_for timeout path.
 inline
-dt::test_thread::worker_fn ht_make_sleeper(
+dt::DTestThread::worker_fn ht_make_sleeper(
     unsigned _ms
 )
 {
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [_ms](std::size_t /*id*/)
         {
             std::this_thread::sleep_for(
@@ -396,17 +396,17 @@ bool tests_concepts_fully_described();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec thread_spec()
+dt::DModuleSpec thread_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_thread",
         "Exception-capturing test-thread wrapper: managed std::thread with "
         "captured exceptions, timing, identity, a thread group, factory "
         "helpers, and the folded threadsafe-testable trait/concept surface.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "thread",
-                "test_thread lifecycle, state machine, exception capture, "
+                "DTestThread lifecycle, state machine, exception capture, "
                 "timing, move, and try-join.",
                 {
                     { "tests_thread_state_enum_values",
@@ -496,7 +496,7 @@ dt::module_spec thread_spec()
                       &tests_thread_move_while_running },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "group",
                 "test_thread_group membership, bulk lifecycle, aggregate "
                 "verdict queries, and iteration.",
@@ -561,7 +561,7 @@ dt::module_spec thread_spec()
                       &tests_group_emplace_after_start },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_test_thread / make_named_test_thread convenience "
                 "constructors.",
@@ -582,7 +582,7 @@ dt::module_spec thread_spec()
                       &tests_factory_worker_forwarding },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "folded threadsafe-testable SFINAE traits: presence probes, "
                 "method probes, and strategy composites.",
@@ -667,7 +667,7 @@ dt::module_spec thread_spec()
                 }
             },
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "folded C++20 concept layer mirroring the trait surface.",
                 {

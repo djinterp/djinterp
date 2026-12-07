@@ -62,7 +62,7 @@ IV.   TRAVERSABLE INSTANCES
 #include "../../../../inc/djinterp/cpp/functional/polynomial.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -232,14 +232,14 @@ bool tests_sequence_poly_unit_const();
 // polynomial_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 polynomial_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "polynomial",
         "poly_var / poly_unit / poly_const / poly_sum / poly_product",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "values",
                 "Values",
                 {
@@ -265,7 +265,7 @@ polynomial_spec()
                       &tests_poly_product },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "shapes",
                 "Shapes",
                 {
@@ -295,7 +295,7 @@ polynomial_spec()
                       &tests_poly_mu_t },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "functor",
                 "Functor",
                 {
@@ -346,7 +346,7 @@ polynomial_spec()
                       &tests_functor_cata_integration },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traversable",
                 "Traversable",
                 {

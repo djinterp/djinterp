@@ -6,7 +6,7 @@
 * harness in a single import:
 *
 *   test_thread.hpp           - exception-capturing thread wrapper
-*                               (test_thread, DTestThreadGroup);
+*                               (DTestThread, DTestThreadGroup);
 *                               also carries the threadsafe-testable
 *                               SFINAE traits and C++20 concepts
 *                               (formerly test_thread_traits.hpp /
@@ -15,7 +15,7 @@
 *                                djinterp::test::traits
 *
 *   test_sync.hpp             - coordination primitives for tests
-*                               (test_latch, test_barrier, test_gate,
+*                               (DTestLatch, DTestBarrier, DTestGate,
 *                                DTestRendezvous, DSimultaneousStart)
 *
 *   test_concurrent.hpp       - N-way concurrent execution drivers
@@ -35,7 +35,7 @@
 *                                DBoundedGuard, DInvariantScope)
 *
 *   test_deadlock.hpp         - deadlock & timeout detection
-*                               (deadlock_watchdog, lock_order_tracker,
+*                               (DDeadlockWatchdog, DLockOrderTracker,
 *                                DScopedDeadlockWatchdog)
 *
 *   test_thread_traits.hpp    - retired: folded into test_thread.hpp.
@@ -62,9 +62,9 @@
 *
 * HOW TO USE
 * ----------
-*   Each module produces a *_report struct convertible to a basic_test
+*   Each module produces a *_report struct convertible to a DBasicTest
 * via to_test_object(DTestTypeId, name).  Test cases adopt the
-* resulting basic_test into their suite tree, integrating multithreaded
+* resulting DBasicTest into their suite tree, integrating multithreaded
 * assertions seamlessly with the rest of DTest.
 *
 *   Users who need only a subset can include the individual submodule
@@ -108,9 +108,9 @@
 #include "../../../../cpp/sync/threadsafe.hpp" // djinterp's sync primitives,
                                          // re-exported
 // foundational thread wrapper and group
-#include "./test_thread.hpp"  // test_thread, DTestThreadGroup (re-exported)
+#include "./test_thread.hpp"  // DTestThread, DTestThreadGroup (re-exported)
 // synchronization primitives
-#include "./test_sync.hpp"  // test_latch, test_barrier (re-exported)
+#include "./test_sync.hpp"  // DTestLatch, DTestBarrier (re-exported)
 // concurrent execution drivers
 #include "./test_concurrent.hpp"  // DConcurrentRunner (re-exported)
 // stress and chaos drivers
@@ -120,7 +120,7 @@
 // invariant monitoring
 #include "./test_invariant.hpp"  // DInvariantMonitor (re-exported)
 // deadlock and timeout detection
-#include "./test_deadlock.hpp"  // deadlock_watchdog (re-exported)
+#include "./test_deadlock.hpp"  // DDeadlockWatchdog (re-exported)
 
 // NOTE: the SFINAE traits (formerly ./test_thread_traits.hpp) and the
 // C++20 concepts (formerly ./test_thread_concepts.hpp) are now folded

@@ -35,9 +35,9 @@ using parsed =
 #endif
 
 
-::djinterp::test::block_spec option_generator_parse_block()
+::djinterp::test::DBlockSpec option_generator_parse_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "II.  stream parse";
     block.descriptor = "parse_stream productions + structural unary detection";
 

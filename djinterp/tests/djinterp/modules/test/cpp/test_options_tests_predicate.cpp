@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                          test_options_tests_predicate.cpp
 *
-*   Sections A.II / A.III - match_context and the runtime predicate IR.  Every
+*   Sections A.II / A.III - DMatchContext and the runtime predicate IR.  Every
 * match kind is exercised through its value-level builder: any / none, exact
 * name (name_eq), substring name (name_has, including the empty-needle case that
 * matches anything), regex name (name_re, a search not a full match), type id,
@@ -114,11 +114,11 @@ bool tests_pred_kind()
 bool tests_pred_status()
 {
     bool ok = true;
-    dt::DTestPredicate p = dt::match_status(dt::test_status::failed);
+    dt::DTestPredicate p = dt::match_status(dt::DTestStatus::failed);
 
-    ok = D_TO_CHECK( p.evaluate(make_ctx("n", 0, dt::test_status::failed)))
+    ok = D_TO_CHECK( p.evaluate(make_ctx("n", 0, dt::DTestStatus::failed)))
          && ok;
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("n", 0, dt::test_status::passed)))
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("n", 0, dt::DTestStatus::passed)))
          && ok;
 
     return ok;
@@ -130,7 +130,7 @@ bool tests_pred_tag()
 {
     bool ok = true;
 
-    dt::match_context c = make_ctx("n");
+    dt::DMatchContext c = make_ctx("n");
     c.tags.push_back("fast");
     c.tags.push_back("smoke");
     // present among several
@@ -151,17 +151,17 @@ bool tests_pred_all_of()
 
     std::vector<dt::DTestPredicate> kids;
     kids.push_back(dt::match_name_contains("perf"));
-    kids.push_back(dt::match_status(dt::test_status::passed));
+    kids.push_back(dt::match_status(dt::DTestStatus::passed));
     dt::DTestPredicate p = dt::match_all(kids);
 
     // both
-    ok = D_TO_CHECK( p.evaluate(make_ctx("perf_x", 0, dt::test_status::passed)))
+    ok = D_TO_CHECK( p.evaluate(make_ctx("perf_x", 0, dt::DTestStatus::passed)))
          && ok;
     // status miss
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("perf_x", 0, dt::test_status::failed)))
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("perf_x", 0, dt::DTestStatus::failed)))
          && ok;
     // name miss
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("other",  0, dt::test_status::passed)))
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("other",  0, dt::DTestStatus::passed)))
          && ok;
     ok = D_TO_CHECK( dt::match_all(std::vector<dt::DTestPredicate>()).evaluate(
         make_ctx("z"))) && ok;
@@ -223,23 +223,23 @@ bool tests_pred_nested()
 
     std::vector<dt::DTestPredicate> outer;
     outer.push_back(dt::match_any_of(inner));
-    outer.push_back(dt::match_not(dt::match_status(dt::test_status::skipped)));
+    outer.push_back(dt::match_not(dt::match_status(dt::DTestStatus::skipped)));
     dt::DTestPredicate p = dt::match_all(outer);
 
     // name login + not skipped -> inner true (name), outer conjunction true
-    ok = D_TO_CHECK( p.evaluate(make_ctx("login", 0, dt::test_status::passed)))
+    ok = D_TO_CHECK( p.evaluate(make_ctx("login", 0, dt::DTestStatus::passed)))
          && ok;
     // name login but skipped -> not(skipped) false -> whole false
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("login", 0, dt::test_status::skipped)))
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("login", 0, dt::DTestStatus::skipped)))
          && ok;
 
     // tag critical (name differs) + passed -> inner true (tag) -> whole true
-    dt::match_context c = make_ctx("other", 0, dt::test_status::passed);
+    dt::DMatchContext c = make_ctx("other", 0, dt::DTestStatus::passed);
     c.tags.push_back("critical");
     ok = D_TO_CHECK( p.evaluate(c)) && ok;
 
     // neither name nor tag -> inner false -> whole false
-    ok = D_TO_CHECK(!p.evaluate(make_ctx("other", 0, dt::test_status::passed)))
+    ok = D_TO_CHECK(!p.evaluate(make_ctx("other", 0, dt::DTestStatus::passed)))
          && ok;
 
     return ok;

@@ -24,7 +24,7 @@ tests_report_runner_use_pdf_selects_document
 */
 bool tests_report_runner_use_pdf_selects_document()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     D_RR_CHECK(dt::document(rb.options()) == dt::test_doc_type::text);
 
@@ -55,7 +55,7 @@ tests_report_runner_use_pdf_sets_path
 */
 bool tests_report_runner_use_pdf_sets_path()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.use_pdf("first.pdf");
 
@@ -85,7 +85,7 @@ tests_report_runner_use_pdf_empty_path_keeps_existing
 */
 bool tests_report_runner_use_pdf_empty_path_keeps_existing()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_output_file("preset.pdf");
     rb.use_pdf();
@@ -99,7 +99,7 @@ bool tests_report_runner_use_pdf_empty_path_keeps_existing()
     D_RR_CHECK(dt::output_path(rb.options()) == "preset.pdf");
 
     // starting from no path at all, use_pdf() leaves it empty
-    dt::report_builder fresh;
+    dt::DReportBuilder fresh;
 
     fresh.use_pdf();
 
@@ -118,9 +118,9 @@ tests_report_runner_use_pdf_returns_self
 */
 bool tests_report_runner_use_pdf_returns_self()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
-    dt::report_builder& back = rb.use_pdf("chained.pdf");
+    dt::DReportBuilder& back = rb.use_pdf("chained.pdf");
 
     D_RR_CHECK(&back == &rb);
 
@@ -142,7 +142,7 @@ tests_report_runner_set_document
 */
 bool tests_report_runner_set_document()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_document(dt::test_doc_type::xml);
     D_RR_CHECK(dt::document(rb.options()) == dt::test_doc_type::xml);
@@ -170,7 +170,7 @@ tests_report_runner_set_output_file
 */
 bool tests_report_runner_set_output_file()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_output_file("a/b/c.pdf");
     D_RR_CHECK(dt::output_path(rb.options()) == "a/b/c.pdf");
@@ -195,7 +195,7 @@ tests_report_runner_set_split
 */
 bool tests_report_runner_set_split()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     D_RR_CHECK(dt::split(rb.options()) == dt::DTestOutputSplit::whole_run);
 
@@ -223,7 +223,7 @@ tests_report_runner_set_show
 */
 bool tests_report_runner_set_show()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     D_RR_CHECK(dt::show(rb.options()) == dt::DTestShow::all);
 
@@ -256,7 +256,7 @@ tests_report_runner_options_survive_recording
 */
 bool tests_report_runner_options_survive_recording()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.use_pdf("stable.pdf");

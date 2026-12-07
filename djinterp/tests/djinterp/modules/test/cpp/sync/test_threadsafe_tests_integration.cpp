@@ -30,10 +30,10 @@ NS_TESTING
 
 bool tests_uintegration_thread_and_sync()
 {
-    // DTestThreadGroup (test_thread) coordinated by a latch (test_sync)
+    // DTestThreadGroup (DTestThread) coordinated by a latch (test_sync)
     const std::size_t workers = 4;
 
-    dt::test_latch       latch(workers);
+    dt::DTestLatch       latch(workers);
     dt::DTestThreadGroup group;
     std::atomic<int>     worked(0);
 
@@ -41,7 +41,7 @@ bool tests_uintegration_thread_and_sync()
     {
         group.emplace(
             i,
-            dt::test_thread::worker_fn(
+            dt::DTestThread::worker_fn(
                 [&latch, &worked](std::size_t)
                 {
                     worked.fetch_add(1, std::memory_order_acq_rel);
@@ -78,7 +78,7 @@ bool tests_uintegration_concurrent_and_invariant()
 
     dt::DConcurrentRunner runner(threads);
     runner.set_worker(
-        dt::test_thread::worker_fn(
+        dt::DTestThread::worker_fn(
             [&guard](std::size_t _tid)
             {
                 for (std::size_t i = 0; i < iters; ++i)
@@ -87,7 +87,7 @@ bool tests_uintegration_concurrent_and_invariant()
                 }
             }));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HU_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HU_CHECK(guard.observations() == (threads * iters));

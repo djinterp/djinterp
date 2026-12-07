@@ -43,9 +43,9 @@ using DDeltaB = opt<diff_key::beta,  99>;
 using DDeltaC = opt<diff_key::gamma, 3>;
 
 
-::djinterp::test::block_spec option_diff_ct_merge_block()
+::djinterp::test::DBlockSpec option_diff_ct_merge_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "A.V  compile-time merge bridge";
     block.descriptor = "merge_mode -> policy map + diff_merge_t (override engine)";
 

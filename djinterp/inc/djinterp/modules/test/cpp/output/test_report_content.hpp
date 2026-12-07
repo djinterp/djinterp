@@ -6,7 +6,7 @@
 * (test_layout.hpp) carries only structure - a cover, a toc, a section per
 * module, a section per unit - and names its content by key.  This header binds
 * those keys to render_actions that drive a DDocumentRenderer, and it is the
-* only place in the render path that knows what a report_check looks like.
+* only place in the render path that knows what a DReportCheck looks like.
 *
 * WHY IT IS ITS OWN HEADER
 * ------------------------
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../../../../cpp/util/document/templates/document_renderer.hpp" // DDocumentRenderer
 #include "../../../../cpp/util/document/templates/document_attributes.hpp" // DDocAttributes, doc_attr_*
-#include "./test_report.hpp"                      // test_report + the model
+#include "./test_report.hpp"                      // DTestReport + the model
 
 
 NS_DJINTERP
@@ -144,16 +144,16 @@ D_NODISCARD inline std::string content_key_unit(
 // status_text
 //   function: a check's status as a short column token.
 D_NODISCARD inline const char* status_text(
-    test_status _status
+    DTestStatus _status
 ) D_NOEXCEPT
 {
     switch (_status)
     {
-        case test_status::passed:  { return "PASS"; }
-        case test_status::failed:  { return "FAIL"; }
-        case test_status::skipped: { return "SKIP"; }
-        case test_status::pending: { return "....."; }
-        case test_status::error:   { return "ERROR"; }
+        case DTestStatus::passed:  { return "PASS"; }
+        case DTestStatus::failed:  { return "FAIL"; }
+        case DTestStatus::skipped: { return "SKIP"; }
+        case DTestStatus::pending: { return "....."; }
+        case DTestStatus::error:   { return "ERROR"; }
     }
 
     return "?";
@@ -164,16 +164,16 @@ D_NODISCARD inline const char* status_text(
 // registry (PDF's register_style, HTML's class).  A dialect without one ignores
 // it, which is the whole of the hint contract.
 D_NODISCARD inline const char* status_style(
-    test_status _status
+    DTestStatus _status
 ) D_NOEXCEPT
 {
     switch (_status)
     {
-        case test_status::passed:  { return "verdict.pass";  }
-        case test_status::failed:  { return "verdict.fail";  }
-        case test_status::skipped: { return "verdict.skip";  }
-        case test_status::pending: { return "verdict.pend";  }
-        case test_status::error:   { return "verdict.error"; }
+        case DTestStatus::passed:  { return "verdict.pass";  }
+        case DTestStatus::failed:  { return "verdict.fail";  }
+        case DTestStatus::skipped: { return "verdict.skip";  }
+        case DTestStatus::pending: { return "verdict.pend";  }
+        case DTestStatus::error:   { return "verdict.error"; }
     }
 
     return "";
@@ -205,7 +205,7 @@ D_NODISCARD inline std::string tally_text(
 // HTML, or a PDF block.  Nothing here is per-format.
 inline
 void emit_unit_table(
-    const report_unit& _unit,
+    const DReportUnit& _unit,
     DDocumentRenderer& _renderer
 )
 {
@@ -232,7 +232,7 @@ void emit_unit_table(
 
     for (std::size_t _i = 0; _i < _unit.checks.size(); ++_i)
     {
-        const report_check& _check = _unit.checks[_i];
+        const DReportCheck& _check = _unit.checks[_i];
 
         DDocAttributes _result_attrs;
 
@@ -267,7 +267,7 @@ void emit_unit_table(
 //   function: one module's figures as labelled values.
 inline
 void emit_module_summary(
-    const report_module& _module,
+    const DReportModule& _module,
     DDocumentRenderer&   _renderer
 )
 {
@@ -297,7 +297,7 @@ void emit_module_summary(
 // document have always had to agree on, now emitted once.
 inline
 void emit_run_summary(
-    const test_report& _report,
+    const DTestReport& _report,
     DDocumentRenderer& _renderer
 )
 {
@@ -324,8 +324,8 @@ void emit_run_summary(
     // the overall verdict wears the same style vocabulary as a check's chip
     _verdict_attrs.set(
         doc_attr_style,
-        std::string((_passed == _total) ? status_style(test_status::passed)
-                                        : status_style(test_status::failed)));
+        std::string((_passed == _total) ? status_style(DTestStatus::passed)
+                                        : status_style(DTestStatus::failed)));
 
     _renderer.key_value(
         std::string("Verdict"),
@@ -350,7 +350,7 @@ void emit_run_summary(
 // resolver asks before committing to an emission, so bindedness is decided
 // without rendering anything.
 D_NODISCARD inline bool report_binds_content(
-    const test_report& _report,
+    const DTestReport& _report,
     const std::string& _key
 )
 {
@@ -390,7 +390,7 @@ D_NODISCARD inline bool report_binds_content(
 //   An unknown key returns false and emits nothing; the interpreter turns that
 // into a graceful hole.
 D_NODISCARD inline bool resolve_report_content(
-    const test_report& _report,
+    const DTestReport& _report,
     const std::string& _key,
     DDocumentRenderer& _renderer
 )

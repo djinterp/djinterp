@@ -232,10 +232,10 @@ bool test_builder_constexpr()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec builder_block()
+dt::DBlockSpec builder_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "builder",
         "the lazy interpolation functor and its terminals",
         {
@@ -257,7 +257,7 @@ dt::block_spec builder_block()
         }
     };
 #else
-    return dt::block_spec{ "builder", "the lazy functor (requires C++17)", {} };
+    return dt::DBlockSpec{ "builder", "the lazy functor (requires C++17)", {} };
 #endif
 }
 

@@ -6,7 +6,7 @@
 * five section translation units:
 *
 *     test_event_tests_node.cpp       I.   node forward declarations
-*                                          (basic_test; the incomplete-type
+*                                          (DBasicTest; the incomplete-type
 *                                          contract that keeps this header a
 *                                          leaf of the include graph)
 *     test_event_tests_alphabet.cpp   II.  the twelve built-in tags: payloads,
@@ -71,12 +71,12 @@
 #include "djinterp/cpp/event/event_dispatcher.hpp"     // DEventDispatcher: bind
                                                        // / fire - the substrate
                                                        // the tags plug into
-#include "../../../../../inc/djinterp/modules/test/cpp/test_event.hpp"  // THE HEADER UNDER TEST: basic_test + the 12 tags + the macros
-#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // completes basic_test, so fixtures can build real nodes
+#include "../../../../../inc/djinterp/modules/test/cpp/test_event.hpp"  // THE HEADER UNDER TEST: DBasicTest + the 12 tags + the macros
+#include "../../../../../inc/djinterp/modules/test/cpp/test_object.hpp"  // completes DBasicTest, so fixtures can build real nodes
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode:
-                                                        // module_spec +
+                                                        // DModuleSpec +
                                                         // run_module
 #endif
 
@@ -119,7 +119,7 @@ namespace dt = ::djinterp::test;
 
 // k_node_name
 //   the metadata name planted in the fixture node, so a listener that receives
-// a `const basic_test*` can be shown to have received a USABLE node and not
+// a `const DBasicTest*` can be shown to have received a USABLE node and not
 // merely a non-null address.
 inline
 const char* k_node_name()
@@ -129,12 +129,12 @@ const char* k_node_name()
 
 
 // make_node
-//   a real basic_test carrying a type id and a metadata name.  The lifecycle
-// tags all carry `const basic_test*`, so this is the payload every node-scoped
+//   a real DBasicTest carrying a type id and a metadata name.  The lifecycle
+// tags all carry `const DBasicTest*`, so this is the payload every node-scoped
 // dispatch test fires with.
-D_NODISCARD inline dt::basic_test make_node()
+D_NODISCARD inline dt::DBasicTest make_node()
 {
-    dt::basic_test _n(static_cast<dt::DTestTypeId>(7));
+    dt::DBasicTest _n(static_cast<dt::DTestTypeId>(7));
 
     _n.metadata().set("name", k_node_name());
 
@@ -153,7 +153,7 @@ using payload_of = typename ::djinterp::event_traits<_Event>::payload_type;
 
 // DNodePayload
 //   the payload shape shared by every node-scoped lifecycle tag.
-using DNodePayload = std::tuple<const dt::basic_test*>;
+using DNodePayload = std::tuple<const dt::DBasicTest*>;
 
 
 // DCallLog
@@ -163,11 +163,11 @@ using DNodePayload = std::tuple<const dt::basic_test*>;
 struct DCallLog
 {
     int                       calls   = 0;
-    const dt::basic_test*     node    = nullptr;
+    const dt::DBasicTest*     node    = nullptr;
     std::size_t               a       = 0;
     std::size_t               b       = 0;
-    dt::test_status           before  = dt::test_status::pending;
-    dt::test_status           after   = dt::test_status::pending;
+    dt::DTestStatus           before  = dt::DTestStatus::pending;
+    dt::DTestStatus           after   = dt::DTestStatus::pending;
     std::string               text_1;
     std::string               text_2;
 };
@@ -320,9 +320,9 @@ bool tests_event_parity_custom_kind_is_not_named();
 // =========================================================================
 
 inline
-dt::module_spec event_spec()
+dt::DModuleSpec event_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_event",
         "test_event.hpp - the DTest event ALPHABET: the forward-declared node "
         "type, the twelve built-in tags (payloads, names, distinctness, "
@@ -330,23 +330,23 @@ dt::module_spec event_spec()
         "dispatch round trip that proves each tag binds and fires with its "
         "declared payload.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "node",
                 "The node forward declaration and the incomplete-type contract "
                 "that keeps this header a leaf of the include graph.",
                 {
                     { "tests_event_basic_test_is_the_default_test_object",
-                      "basic_test is the default test_object instantiation",
+                      "DBasicTest is the default DTestObject instantiation",
                       &tests_event_basic_test_is_the_default_test_object },
                     { "tests_event_basic_test_agrees_with_test_object_realias",
-                      "the forward-declared basic_test agrees with the "
+                      "the forward-declared DBasicTest agrees with the "
                       "test_object re-alias",
                       &tests_event_basic_test_agrees_with_test_object_realias },
                     { "tests_event_basic_test_status_type_is_uint8",
-                      "basic_test's status_type is uint8",
+                      "DBasicTest's status_type is uint8",
                       &tests_event_basic_test_status_type_is_uint8 },
                     { "tests_event_basic_test_metadata_type_is_test_metadata",
-                      "basic_test's metadata container is test_metadata",
+                      "DBasicTest's metadata container is DTestMetadata",
                       &tests_event_basic_test_metadata_type_is_test_metadata },
                     { "tests_event_node_payload_is_a_pointer_not_a_value",
                       "a node tag's payload is a pointer to the "
@@ -361,7 +361,7 @@ dt::module_spec event_spec()
                       &tests_event_forward_declaration_accepts_the_option_pack },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "alphabet",
                 "The twelve built-in tags: payload shapes, names, "
                 "distinctness, and the event_traits / concept surface.",
@@ -419,7 +419,7 @@ dt::module_spec event_spec()
                       &tests_event_tags_satisfy_the_event_concepts },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "macros",
                 "The custom-event macros: D_TEST_EVENT / _MSG / _X.",
                 {{ "tests_event_d_test_event_declares_a_node_tag",
@@ -459,7 +459,7 @@ dt::module_spec event_spec()
                       &tests_event_custom_tags_satisfy_event_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dispatch",
                 "The dispatch round trip: every tag - built-in or custom - "
                 "binds and fires through the subsystem with its declared "
@@ -515,7 +515,7 @@ dt::module_spec event_spec()
                       &tests_event_dispatch_unbind_removes_the_listener },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "C and C++ name every built-in event alike: one table, "
                 "test_event_names.h, read by C's alphabet and C++'s tags.",

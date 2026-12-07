@@ -182,60 +182,60 @@ bool tests_ap_ident_type_changing()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec applicative_ap_block()
+dt::DBlockSpec applicative_ap_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.2 ap";
     block.descriptor =
         "wrapped application, short-circuit, type change, forwarding";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: apply",
         "just(f) <*> just(a) == just(f a)",
         &tests_ap_box_apply });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: short-circuit function",
         "nothing <*> just(a) == nothing",
         &tests_ap_box_nothing_fn });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: short-circuit argument",
         "just(f) <*> nothing == nothing",
         &tests_ap_box_nothing_arg });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: both empty",
         "nothing <*> nothing == nothing",
         &tests_ap_box_both_nothing });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: type-changing function",
         "just(int->string) <*> just(7) == just(\"7\")",
         &tests_ap_box_type_changing });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: second function",
         "just(square) <*> just(4) == just(16)",
         &tests_ap_box_second_fn });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: forwarding",
         "lvalue and rvalue operands",
         &tests_ap_box_forwarding });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "box: result type identity",
         "decltype(ap(...)) is box<U>",
         &tests_ap_box_result_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: apply",
         "direct (total) applicative applies the function",
         &tests_ap_ident_apply });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident: type-changing function",
         "direct applicative may change the value type",
         &tests_ap_ident_type_changing });

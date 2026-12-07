@@ -24,7 +24,7 @@ tests_report_runner_module_appends
 */
 bool tests_report_runner_module_appends()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
 
@@ -62,11 +62,11 @@ tests_report_runner_module_returns_reference
 */
 bool tests_report_runner_module_returns_reference()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
 
-    dt::report_module& m = rb.module("m", "original");
+    dt::DReportModule& m = rb.module("m", "original");
 
     D_RR_CHECK(&m == &rb.report().modules[0]);
 
@@ -96,7 +96,7 @@ tests_report_runner_run_records_result
 */
 bool tests_report_runner_run_records_result()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -104,7 +104,7 @@ bool tests_report_runner_run_records_result()
     rb.run("a_passing_test", &rr_pass);
     rb.run("a_failing_test", &rr_fail);
 
-    const dt::report_module& m = rb.report().modules[0];
+    const dt::DReportModule& m = rb.report().modules[0];
 
     D_RR_CHECK(m.units.size() == 2u);
     D_RR_CHECK(m.units[0].name == "a_passing_test");
@@ -130,7 +130,7 @@ tests_report_runner_run_returns_predicate_value
 */
 bool tests_report_runner_run_returns_predicate_value()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -154,14 +154,14 @@ tests_report_runner_run_null_predicate
 */
 bool tests_report_runner_run_null_predicate()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
 
     D_RR_CHECK(rb.run("null_test", nullptr) == false);
 
-    const dt::report_module& m = rb.report().modules[0];
+    const dt::DReportModule& m = rb.report().modules[0];
 
     D_RR_CHECK(m.units.size() == 1u);
     D_RR_CHECK(m.units[0].name == "null_test");
@@ -187,7 +187,7 @@ tests_report_runner_ensure_module_autocreates
 */
 bool tests_report_runner_ensure_module_autocreates()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
 
@@ -206,7 +206,7 @@ bool tests_report_runner_ensure_module_autocreates()
     D_RR_CHECK(rb.report().modules[0].units.size() == 2u);
 
     // unit() and open_unit() take the same route on a fresh builder
-    dt::report_builder rb2;
+    dt::DReportBuilder rb2;
 
     rb2.set_console(false);
     rb2.unit("u", true);
@@ -214,7 +214,7 @@ bool tests_report_runner_ensure_module_autocreates()
     D_RR_CHECK(rb2.report().modules.size() == 1u);
     D_RR_CHECK(rb2.report().modules[0].name == "tests");
 
-    dt::report_builder rb3;
+    dt::DReportBuilder rb3;
 
     rb3.set_console(false);
     rb3.open_unit("u");
@@ -235,7 +235,7 @@ tests_report_runner_unit_records_known_result
 */
 bool tests_report_runner_unit_records_known_result()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -243,7 +243,7 @@ bool tests_report_runner_unit_records_known_result()
     rb.unit("known_good", true);
     rb.unit("known_bad", false);
 
-    const dt::report_module& m = rb.report().modules[0];
+    const dt::DReportModule& m = rb.report().modules[0];
 
     D_RR_CHECK(m.units.size() == 2u);
     D_RR_CHECK(m.units[0].name == "known_good");
@@ -269,19 +269,19 @@ tests_report_runner_open_unit_named
 */
 bool tests_report_runner_open_unit_named()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
     rb.open_unit("rich_unit");
 
-    const dt::report_module& m = rb.report().modules[0];
+    const dt::DReportModule& m = rb.report().modules[0];
 
     D_RR_CHECK(m.units.size() == 1u);
     D_RR_CHECK(m.units[0].name == "rich_unit");
     D_RR_CHECK(m.units[0].checks.empty());
     D_RR_CHECK(m.units[0].description.empty());
-    D_RR_CHECK(m.units[0].verdict == dt::report_verdict::empty);
+    D_RR_CHECK(m.units[0].verdict == dt::DReportVerdict::empty);
     D_RR_CHECK(!m.units[0].passed());
 
     // the following checks accumulate into it
@@ -305,7 +305,7 @@ tests_report_runner_open_unit_described
 */
 bool tests_report_runner_open_unit_described()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -316,7 +316,7 @@ bool tests_report_runner_open_unit_described()
     rb.close_unit();
     rb.open_unit("blank_descriptor", std::string());
 
-    const dt::report_module& m = rb.report().modules[0];
+    const dt::DReportModule& m = rb.report().modules[0];
 
     D_RR_CHECK(m.units.size() == 3u);
     D_RR_CHECK(m.units[0].name == "described");
@@ -342,7 +342,7 @@ tests_report_runner_check_detail_overload
 */
 bool tests_report_runner_check_detail_overload()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -351,18 +351,18 @@ bool tests_report_runner_check_detail_overload()
     rb.check("tokens.size()", "4", "4", true);
     rb.check("tokens.back()", "z", "q", false);
 
-    const dt::report_unit& u = rb.report().modules[0].units[0];
+    const dt::DReportUnit& u = rb.report().modules[0].units[0];
 
     D_RR_CHECK(u.checks.size() == 2u);
     D_RR_CHECK(u.checks[0].expression == "tokens.size()");
     D_RR_CHECK(u.checks[0].expected == "4");
     D_RR_CHECK(u.checks[0].actual == "4");
-    D_RR_CHECK(u.checks[0].status == dt::test_status::passed);
+    D_RR_CHECK(u.checks[0].status == dt::DTestStatus::passed);
 
     D_RR_CHECK(u.checks[1].expression == "tokens.back()");
     D_RR_CHECK(u.checks[1].expected == "z");
     D_RR_CHECK(u.checks[1].actual == "q");
-    D_RR_CHECK(u.checks[1].status == dt::test_status::failed);
+    D_RR_CHECK(u.checks[1].status == dt::DTestStatus::failed);
 
     // a valued check is what makes a module render its assertion columns
     D_RR_CHECK(!u.passed());
@@ -381,7 +381,7 @@ tests_report_runner_check_named_overload
 */
 bool tests_report_runner_check_named_overload()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
     rb.module("m");
@@ -390,17 +390,17 @@ bool tests_report_runner_check_named_overload()
     rb.check("tests_the_thing", "what the thing does", true);
     rb.check("tests_other", "what the other does", false);
 
-    const dt::report_unit& u = rb.report().modules[0].units[0];
+    const dt::DReportUnit& u = rb.report().modules[0].units[0];
 
     D_RR_CHECK(u.checks.size() == 2u);
     D_RR_CHECK(u.checks[0].expression == "tests_the_thing");
     D_RR_CHECK(u.checks[0].description == "what the thing does");
     D_RR_CHECK(u.checks[0].expected.empty());
     D_RR_CHECK(u.checks[0].actual.empty());
-    D_RR_CHECK(u.checks[0].status == dt::test_status::passed);
+    D_RR_CHECK(u.checks[0].status == dt::DTestStatus::passed);
 
     D_RR_CHECK(u.checks[1].description == "what the other does");
-    D_RR_CHECK(u.checks[1].status == dt::test_status::failed);
+    D_RR_CHECK(u.checks[1].status == dt::DTestStatus::failed);
     D_RR_CHECK(u.checks[1].expected.empty());
 
     return true;
@@ -421,7 +421,7 @@ bool tests_report_runner_check_without_unit_is_noop()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m");
@@ -450,7 +450,7 @@ tests_report_runner_check_without_module_is_noop
 */
 bool tests_report_runner_check_without_module_is_noop()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
 
@@ -488,7 +488,7 @@ bool tests_report_runner_close_unit_without_unit_is_noop()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -524,7 +524,7 @@ tests_report_runner_multiple_modules_isolated
 */
 bool tests_report_runner_multiple_modules_isolated()
 {
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_console(false);
 
@@ -534,7 +534,7 @@ bool tests_report_runner_multiple_modules_isolated()
     rb.module("beta");
     rr_seed_units(rb, 1, 1);
 
-    const dt::test_report& r = rb.report();
+    const dt::DTestReport& r = rb.report();
 
     D_RR_CHECK(r.modules.size() == 2u);
     D_RR_CHECK(r.modules[0].total_units() == 2u);

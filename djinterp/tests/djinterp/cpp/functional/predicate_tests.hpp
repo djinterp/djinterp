@@ -49,7 +49,7 @@
 #include <djinterp/cpp/functional/predicate.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 // DTest framework (run_session model: handler + record_assertion + session).
 // Same include convention as the example suites (view_tests.hpp, ...); adjust
@@ -348,7 +348,7 @@ struct DReturnsVoidPredicate
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. PER-SECTION TEST ENTRY POINTS                       ///
 ///////////////////////////////////////////////////////////////////////////////
-// Each section has the framework's leaf signature void(test::test_handler&) and
+// Each section has the framework's leaf signature void(test::DTestHandler&) and
 // records its findings with D_TEST_CHECK (test::record_assertion), so the totals
 // roll up through the runner exactly like every other run_session module.
 
@@ -384,14 +384,14 @@ bool test_parity_c_kernel();
 // predicate_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 predicate_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "predicate",
         "predicate.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "binary",
                 "Binary",
                 {
@@ -401,7 +401,7 @@ predicate_spec()
                       &test_predicate_binary },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "not",
                 "Not",
                 {
@@ -410,7 +410,7 @@ predicate_spec()
                       &test_predicate_not },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "nand_nor",
                 "Nand nor",
                 {
@@ -419,7 +419,7 @@ predicate_spec()
                       &test_predicate_nand_nor },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "variadic",
                 "Variadic",
                 {
@@ -428,7 +428,7 @@ predicate_spec()
                       &test_predicate_variadic },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -437,7 +437,7 @@ predicate_spec()
                       &test_predicate_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "behavioral",
                 "Behavioral",
                 {
@@ -447,7 +447,7 @@ predicate_spec()
                       &test_predicate_behavioral },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "parity",
                 "Parity with the C kernel (c/functional/predicate.h)",
                 {

@@ -54,11 +54,11 @@ NS_TESTING
 bool tests_event_dispatch_binds_and_fires_a_node_tag()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnTestFailed>(
-        [_log](const dt::basic_test* _n)
+        [_log](const dt::DBasicTest* _n)
         {
             ++_log->calls;
             _log->node = _n;
@@ -81,11 +81,11 @@ bool tests_event_dispatch_binds_and_fires_a_node_tag()
 bool tests_event_dispatch_delivers_a_usable_node()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnTestStart>(
-        [_log](const dt::basic_test* _n)
+        [_log](const dt::DBasicTest* _n)
         {
             ++_log->calls;
             _log->a      = static_cast<std::size_t>(_n->type_id());
@@ -105,7 +105,7 @@ bool tests_event_dispatch_delivers_a_usable_node()
 // tests_event_dispatch_empty_payload_tag_fires_with_no_arguments
 //   the empty summand: D_EVENT_EMPTY gives it std::tuple<>, so the fire site
 // supplies nothing and the listener takes nothing.  This is exactly how
-// test_handler drives it (fire<DOnSessionStart>()).
+// DTestHandler drives it (fire<DOnSessionStart>()).
 bool tests_event_dispatch_empty_payload_tag_fires_with_no_arguments()
 {
     ::djinterp::DEventDispatcher _d;
@@ -159,13 +159,13 @@ bool tests_event_dispatch_two_count_payload_arrives_intact()
 bool tests_event_dispatch_status_change_payload_arrives_intact()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnStatusChange>(
-        [_log](const dt::basic_test* _n,
-               dt::test_status       _before,
-               dt::test_status       _after)
+        [_log](const dt::DBasicTest* _n,
+               dt::DTestStatus       _before,
+               dt::DTestStatus       _after)
         {
             ++_log->calls;
             _log->node   = _n;
@@ -174,13 +174,13 @@ bool tests_event_dispatch_status_change_payload_arrives_intact()
         });
 
     (void) _d.fire<dt::DOnStatusChange>(&_node,
-                                         dt::test_status::pending,
-                                         dt::test_status::passed);
+                                         dt::DTestStatus::pending,
+                                         dt::DTestStatus::passed);
 
     D_TE_CHECK(_log->calls == 1);
     D_TE_CHECK(_log->node == &_node);
-    D_TE_CHECK(_log->before == dt::test_status::pending);
-    D_TE_CHECK(_log->after  == dt::test_status::passed);
+    D_TE_CHECK(_log->before == dt::DTestStatus::pending);
+    D_TE_CHECK(_log->after  == dt::DTestStatus::passed);
 
     return true;
 }
@@ -192,11 +192,11 @@ bool tests_event_dispatch_status_change_payload_arrives_intact()
 bool tests_event_dispatch_error_payload_carries_the_message()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnTestError>(
-        [_log](const dt::basic_test* _n, const char* _msg)
+        [_log](const dt::DBasicTest* _n, const char* _msg)
         {
             ++_log->calls;
             _log->node   = _n;
@@ -253,18 +253,18 @@ bool tests_event_dispatch_listener_threw_payload_arrives_intact()
 bool tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<myapp::DOnCustomDispatch>(
-        [_log](const dt::basic_test* _n)
+        [_log](const dt::DBasicTest* _n)
         {
             ++_log->calls;
             _log->node = _n;
         });
 
     _d.bind<myapp::DOnCustomRetry>(
-        [_log](const dt::basic_test* _n, int _attempt)
+        [_log](const dt::DBasicTest* _n, int _attempt)
         {
             ++_log->calls;
             _log->node = _n;
@@ -294,11 +294,11 @@ bool tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin()
 bool tests_event_dispatch_void_listener_is_an_always_pass()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnTestPassed>(
-        [_log](const dt::basic_test*)
+        [_log](const dt::DBasicTest*)
         {
             ++_log->calls;               // returns void
         });
@@ -322,19 +322,19 @@ bool tests_event_dispatch_void_listener_is_an_always_pass()
 bool tests_event_dispatch_consume_verdict_halts_propagation()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node   = make_node();
+    const dt::DBasicTest         _node   = make_node();
     const DLogPtr                _first  = make_log();
     const DLogPtr                _second = make_log();
 
     _d.bind<dt::DOnTestFailed>(
-        [_first](const dt::basic_test*) -> ::djinterp::verdict
+        [_first](const dt::DBasicTest*) -> ::djinterp::verdict
         {
             ++_first->calls;
             return ::djinterp::verdict::consume;
         });
 
     _d.bind<dt::DOnTestFailed>(
-        [_second](const dt::basic_test*)
+        [_second](const dt::DBasicTest*)
         {
             ++_second->calls;            // must NOT run
         });
@@ -357,15 +357,15 @@ bool tests_event_dispatch_consume_verdict_halts_propagation()
 bool tests_event_dispatch_every_bound_listener_is_invoked()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     _d.bind<dt::DOnTestSkipped>(
-        [_log](const dt::basic_test*) { ++_log->calls; });
+        [_log](const dt::DBasicTest*) { ++_log->calls; });
     _d.bind<dt::DOnTestSkipped>(
-        [_log](const dt::basic_test*) { ++_log->calls; });
+        [_log](const dt::DBasicTest*) { ++_log->calls; });
     _d.bind<dt::DOnTestSkipped>(
-        [_log](const dt::basic_test*) { ++_log->calls; });
+        [_log](const dt::DBasicTest*) { ++_log->calls; });
 
     D_TE_CHECK(_d.has_handlers_for<dt::DOnTestSkipped>());
     D_TE_CHECK(_d.handler_count_for<dt::DOnTestSkipped>() == 3u);
@@ -387,17 +387,17 @@ bool tests_event_dispatch_every_bound_listener_is_invoked()
 bool tests_event_dispatch_tags_are_independent_channels()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node   = make_node();
+    const dt::DBasicTest         _node   = make_node();
     const DLogPtr                _failed = make_log();
     const DLogPtr                _passed = make_log();
     const DLogPtr                _custom = make_log();
 
     _d.bind<dt::DOnTestFailed>(
-        [_failed](const dt::basic_test*) { ++_failed->calls; });
+        [_failed](const dt::DBasicTest*) { ++_failed->calls; });
     _d.bind<dt::DOnTestPassed>(
-        [_passed](const dt::basic_test*) { ++_passed->calls; });
+        [_passed](const dt::DBasicTest*) { ++_passed->calls; });
     _d.bind<myapp::DOnCustomDispatch>(
-        [_custom](const dt::basic_test*) { ++_custom->calls; });
+        [_custom](const dt::DBasicTest*) { ++_custom->calls; });
 
     // all three share the SAME payload type...
     D_TE_CHECK((std::is_same<payload_of<dt::DOnTestFailed>,
@@ -426,7 +426,7 @@ bool tests_event_dispatch_tags_are_independent_channels()
 bool tests_event_dispatch_unbound_tag_invokes_nothing()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
 
     D_TE_CHECK(!_d.has_handlers_for<dt::DOnModuleStart>());
     D_TE_CHECK(_d.handler_count_for<dt::DOnModuleStart>() == 0u);
@@ -446,11 +446,11 @@ bool tests_event_dispatch_unbound_tag_invokes_nothing()
 bool tests_event_dispatch_unbind_removes_the_listener()
 {
     ::djinterp::DEventDispatcher _d;
-    const dt::basic_test         _node = make_node();
+    const dt::DBasicTest         _node = make_node();
     const DLogPtr                _log  = make_log();
 
     const ::djinterp::DHandlerId _id = _d.bind<dt::DOnModuleEnd>(
-        [_log](const dt::basic_test*) { ++_log->calls; });
+        [_log](const dt::DBasicTest*) { ++_log->calls; });
 
     D_TE_CHECK(_d.contains(_id));
     D_TE_CHECK(_d.handler_count_for<dt::DOnModuleEnd>() == 1u);

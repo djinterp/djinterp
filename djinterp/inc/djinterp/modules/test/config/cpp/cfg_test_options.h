@@ -4,7 +4,7 @@
 *   Build-time defaults for how DTest packages its report: whether the report
 * file is written as it is, compressed or put in a container, with which codec
 * and container, and whether the container's entries are stored or compressed.
-*   Every knob here is a default. A test_option_set's slots - pack,
+*   Every knob here is a default. A DTestOptionSet's slots - pack,
 * compressor, archive_format, compress_opts and archive_opts - are the runtime
 * options and always win; these choose only what default_test_options() holds
 * (the owner's ruling of 2026-11-09: complete configurability when the user
@@ -25,7 +25,7 @@
 *
 * OPTIONS
 * -------
-*   Each knob is only a default: a test_option_set's pack, compressor,
+*   Each knob is only a default: a DTestOptionSet's pack, compressor,
 * archive_format, compress_opts and archive_opts slots are the run-time options
 * and always win.
 *
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 
 // D_CFG_TEST_OUTPUT_CODEC
 //   brief: the codec the report is compressed with, by its dj_codec_id number,
-// which is test_compressor's order too: 0 store, 1 deflate, 2 zlib, 3 gzip,
+// which is DTestCompressor's order too: 0 store, 1 deflate, 2 zlib, 3 gzip,
 // 4 bzip2, 5 xz, 6 zstd, 7 lz4, 8 brotli. Default: D_CFG_OUTPUT_CODEC, which
 // is 3.
 #ifndef D_CFG_TEST_OUTPUT_CODEC
@@ -91,7 +91,7 @@ TABLE OF CONTENTS
 //   brief: the container the report is put in, by its dj_format_id number: 0
 // zip, 1 tar, 2 gz, 3 tar.gz, 4 7z, 5 rar. Default: D_CFG_OUTPUT_FORMAT, which
 // is 0.
-//   test_archive_format orders gz and tar.gz the other way round; the derived
+//   DTestArchiveFormat orders gz and tar.gz the other way round; the derived
 // value below converts, so the knob speaks the library's numbers.
 #ifndef D_CFG_TEST_OUTPUT_FORMAT
 #   define D_CFG_TEST_OUTPUT_FORMAT D_CFG_OUTPUT_FORMAT
@@ -147,13 +147,13 @@ TABLE OF CONTENTS
 // --- 0.4  Derived values (D_INTERNAL_*) ---
 
 // D_INTERNAL_TEST_OUTPUT_PACK / _CODEC
-//   brief: the knobs as the integers test_option_set's constructor converts to
-// DTestOutputPack and test_compressor, whose orders they share.
+//   brief: the knobs as the integers DTestOptionSet's constructor converts to
+// DTestOutputPack and DTestCompressor, whose orders they share.
 #define D_INTERNAL_TEST_OUTPUT_PACK   D_CFG_NORM(D_CFG_TEST_OUTPUT_PACK)
 #define D_INTERNAL_TEST_OUTPUT_CODEC  D_CFG_NORM(D_CFG_TEST_OUTPUT_CODEC)
 
 // D_INTERNAL_TEST_OUTPUT_FORMAT
-//   brief: the container as a test_archive_format ordinal: dj_format_id's
+//   brief: the container as a DTestArchiveFormat ordinal: dj_format_id's
 // gz (2) and tar.gz (3) swap places.
 #if ( D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT) == 2 )
 #   define D_INTERNAL_TEST_OUTPUT_FORMAT 3

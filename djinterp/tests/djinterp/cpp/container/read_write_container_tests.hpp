@@ -485,15 +485,15 @@ bool tests_read_write_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec read_write_container_spec()
+dt::DModuleSpec read_write_container_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "read_write_container",
         "The read_write access overlay: the full-capability baseline that "
         "holds its container privately and forwards whichever members that "
         "container actually has, adding uniformity rather than constraint.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Populating the handle: the default, wrapping and emplacing "
                 "constructors, the guard that keeps the variadic form from "
@@ -529,7 +529,7 @@ dt::module_spec read_write_container_spec()
                       &tests_read_write_holds_an_independent_copy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "The three published typedefs and the capability tag that "
                 "identifies this overlay to generic code.",
@@ -555,7 +555,7 @@ dt::module_spec read_write_container_spec()
                       &tests_read_write_typedefs_track_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "observation",
                 "The const half of the surface: the observers that must "
                 "answer on a const handle and keep answering as the "
@@ -590,7 +590,7 @@ dt::module_spec read_write_container_spec()
                       &tests_read_write_observers_track_mutations },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "element_access",
                 "The non-const half: the accessors that hand back references "
                 "through which the held container really can be written.",
@@ -625,7 +625,7 @@ dt::module_spec read_write_container_spec()
                       &tests_read_write_both_overload_sets_coexist },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mutation",
                 "The forwarded mutating surface: each operation reaches the "
                 "held container with its arguments intact and leaves the "
@@ -671,7 +671,7 @@ dt::module_spec read_write_container_spec()
                       &tests_read_write_reserve_affects_capacity_only },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adaptivity",
                 "The wrapper's whole contract as one invariant: the surface "
                 "of the handle equals the surface of the held container, for "

@@ -34,7 +34,7 @@ bool tests_ireport_violation_defaults()
 bool tests_ireport_violation_value_construct()
 {
     const dt::DInvariantViolation::time_point now =
-        dt::test_thread::clock_type::now();
+        dt::DTestThread::clock_type::now();
 
     dt::DInvariantViolation v(now, std::string("size went negative"));
 
@@ -73,7 +73,7 @@ bool tests_ireport_to_test_object_pass()
     dt::DInvariantReport rep;
     rep.checks_performed = 50;
 
-    dt::basic_test t = rep.to_test_object(hi_type_id());
+    dt::DBasicTest t = rep.to_test_object(hi_type_id());
 
     D_HI_CHECK(t.result());
     D_HI_CHECK(t.type_id() == hi_type_id());
@@ -91,8 +91,8 @@ bool tests_ireport_to_test_object_fail()
     fail.checks_performed = 10;
     fail.violation_count  = 2;
 
-    dt::basic_test a = pass.to_test_object(hi_type_id());
-    dt::basic_test b = fail.to_test_object(hi_type_id());
+    dt::DBasicTest a = pass.to_test_object(hi_type_id());
+    dt::DBasicTest b = fail.to_test_object(hi_type_id());
 
     D_HI_CHECK(!b.result());
     // the two verdicts carry distinct messages
@@ -105,7 +105,7 @@ bool tests_ireport_to_test_object_custom_name()
 {
     dt::DInvariantReport rep;
 
-    dt::basic_test t = rep.to_test_object(hi_type_id(), "size_never_negative");
+    dt::DBasicTest t = rep.to_test_object(hi_type_id(), "size_never_negative");
 
     D_HI_CHECK(t.metadata().get("name") ==
                std::string("size_never_negative"));

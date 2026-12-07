@@ -97,9 +97,9 @@ bool checks_run_set_checks_pass()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_checks_block()
+::djinterp::test::DBlockSpec option_set_checks_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "III. construction checks";
     b.descriptor = "are_all_options / all_same_type predicates and run_set_checks success paths";
     b.tests = {

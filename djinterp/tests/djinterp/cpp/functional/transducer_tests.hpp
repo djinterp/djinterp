@@ -69,8 +69,8 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes transducer_spec()
-    // (below). Pull in the DTest authoring surface: module_spec / block_spec /
-    // test_spec, build_enriched_tree, run_module, and the test_option_set the
+    // (below). Pull in the DTest authoring surface: DModuleSpec / DBlockSpec /
+    // DTestSpec, build_enriched_tree, run_module, and the DTestOptionSet the
     // runner configures. Resolved via the djinterp include root, the same root
     // the runners' <djinterp/cpp/djinterp.hpp> resolves against. Gated so the
     // plain sectional builds - which never define DTEST_SPEC_MODE - do not pull
@@ -418,8 +418,8 @@ bool run_all_transducer_tests()
 
 // transducer_spec
 //   function: the suite as plain data for the enriched runner. Each of the six
-// sections becomes one block_spec; each predicate declared above becomes one
-// test_spec carrying a name (the predicate's identifier minus the test_ prefix)
+// sections becomes one DBlockSpec; each predicate declared above becomes one
+// DTestSpec carrying a name (the predicate's identifier minus the test_ prefix)
 // and the one-line descriptor lifted verbatim from its section .cpp. Block
 // order matches the section runners' document order. run_module() lowers this
 // into the six-kind tree and drives the report / PDF from the same data,
@@ -429,14 +429,14 @@ bool run_all_transducer_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::module_spec transducer_spec()
+dt::DModuleSpec transducer_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "transducer.hpp",
         "reducing_state / reduced, the core and extended transducers, "
         "composition, the drivers, and structural traits for transducer.hpp",
         {
-            dt::block_spec{ "state",
+            dt::DBlockSpec{ "state",
                 "reducing_state / reduced",
                 {
                     { "state_reducing_basic",  "Verifies reducing_state exposes a mutable accumulator and starts not-done.", &test_state_reducing_basic },
@@ -445,7 +445,7 @@ dt::module_spec transducer_spec()
                     { "state_reduced_move",    "Verifies the rvalue value() overload moves the wrapped accumulator out.",   &test_state_reduced_move }
                 }
             },
-            dt::block_spec{ "core",
+            dt::DBlockSpec{ "core",
                 "map / filter / filter_not / take / drop",
                 {
                     { "core_map",                 "Verifies map transforms each value before forwarding.",                  &test_core_map },
@@ -458,7 +458,7 @@ dt::module_spec transducer_spec()
                     { "core_drop_all",            "Verifies drop(n) with n >= size forwards nothing.",                      &test_core_drop_all }
                 }
             },
-            dt::block_spec{ "core2",
+            dt::DBlockSpec{ "core2",
                 "take_while / drop_while / distinct / tap / flat_map",
                 {
                     { "core2_take_while",              "Verifies take_while forwards values while the predicate holds, then stops.", &test_core2_take_while },
@@ -471,7 +471,7 @@ dt::module_spec transducer_spec()
                     { "core2_flat_map_short_circuit",  "Verifies flat_map honours mid-expansion termination.",                     &test_core2_flat_map_short_circuit }
                 }
             },
-            dt::block_spec{ "composition",
+            dt::DBlockSpec{ "composition",
                 "compose / operator| / into_reducer",
                 {
                     { "composition_compose2",         "Verifies compose(t1, t2) applies t1 first, then t2 (t1 outer).",       &test_composition_compose2 },
@@ -482,7 +482,7 @@ dt::module_spec transducer_spec()
                     { "composition_into_reducer",     "Verifies into_reducer applies a transducer to a downstream reducer.",  &test_composition_into_reducer }
                 }
             },
-            dt::block_spec{ "drivers",
+            dt::DBlockSpec{ "drivers",
                 "transduce / into_vector / into_accumulator / producer_to_consumer",
                 {
                     { "drivers_transduce",                "Verifies the general transduce driver applies a transducer to a reducer.", &test_drivers_transduce },
@@ -493,7 +493,7 @@ dt::module_spec transducer_spec()
                     { "drivers_short_circuit_stops_source", "Verifies a short-circuiting transducer stops the driver pulling.",       &test_drivers_short_circuit_stops_source }
                 }
             },
-            dt::block_spec{ "traits",
+            dt::DBlockSpec{ "traits",
                 "is_reducing_state / is_reducer / is_transducer / concepts",
                 {
                     { "traits_is_reducing_state",   "Verifies is_reducing_state recognises reducing_state specializations.",  &test_traits_is_reducing_state },
@@ -505,7 +505,7 @@ dt::module_spec transducer_spec()
                     { "traits_concepts",            "Verifies the C++20 concepts accept the right shapes and reject wrong ones.", &test_traits_concepts }
                 }
             },
-            dt::block_spec{ "parity",
+            dt::DBlockSpec{ "parity",
                 "Parity with the C kernel (c/functional/transducer.h)",
                 {
                     { "test_parity_c_kernel",       "the same pipelines collect the same values on both faces", &test_parity_c_kernel }

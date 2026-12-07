@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                            test_context_tests_context.cpp
 *
-*   Section I of the test_context suite: the focus struct itself.  test_context
+*   Section I of the DTestContext suite: the focus struct itself.  DTestContext
 * is a plain aggregate - four nullable report-node pointers (run / module_ /
 * unit / check) and three 1-based display indices (module_index / unit_index /
 * check_index) - so the units here pin the properties an aggregate of that
@@ -11,7 +11,7 @@
 * (copy) semantics - the last mattering because the focus is passed and copied
 * by value as a section re-focuses during iteration.
 *
-*   Every body is C++17-gated (test_context does not exist below C++17); under
+*   Every body is C++17-gated (DTestContext does not exist below C++17); under
 * an older standard each unit passes vacuously.
 *
 *
@@ -37,7 +37,7 @@ bool tests_context_default_members()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    dt::test_context c;
+    dt::DTestContext c;
 
     ok = D_CTX_CHECK(c.run == nullptr)     && ok;
     ok = D_CTX_CHECK(c.module_ == nullptr) && ok;
@@ -53,7 +53,7 @@ bool tests_context_default_members()
 }
 
 // tests_context_aggregate_init
-//   test_context is an aggregate, so brace initialization fills the leading
+//   DTestContext is an aggregate, so brace initialization fills the leading
 // fields and every field left unmentioned falls to its default member
 // initializer - empty braces yield the all-default state, a single leading
 // pointer leaves the rest null/zero, and a full list lands each of the seven
@@ -66,7 +66,7 @@ bool tests_context_aggregate_init()
     DReportFixture f;
 
     // empty braces -> every field at its default member initializer
-    dt::test_context e{};
+    dt::DTestContext e{};
     ok = D_CTX_CHECK(e.run == nullptr && e.module_ == nullptr &&
                      e.unit == nullptr && e.check == nullptr)             && ok;
     ok = D_CTX_CHECK(e.module_index == std::size_t(0) &&
@@ -74,7 +74,7 @@ bool tests_context_aggregate_init()
                      e.check_index == std::size_t(0))                     && ok;
 
     // one leading field named -> the remainder stays at defaults
-    dt::test_context p{&f.run};
+    dt::DTestContext p{&f.run};
     ok = D_CTX_CHECK(p.run == &f.run)                                     && ok;
     ok = D_CTX_CHECK(p.module_ == nullptr && p.unit == nullptr &&
                      p.check == nullptr)                                  && ok;
@@ -83,7 +83,7 @@ bool tests_context_aggregate_init()
                      p.check_index == std::size_t(0))                     && ok;
 
     // all seven fields, distinct values -> each lands in its own slot
-    dt::test_context full{&f.run, &f.module_, &f.unit, &f.check,
+    dt::DTestContext full{&f.run, &f.module_, &f.unit, &f.check,
                           std::size_t(3), std::size_t(5), std::size_t(7)};
     ok = D_CTX_CHECK(full.run == &f.run)                    && ok;
     ok = D_CTX_CHECK(full.module_ == &f.module_)            && ok;
@@ -110,7 +110,7 @@ bool tests_context_field_assignment()
     DReportFixture f;
 
     // assign all seven, read all seven
-    dt::test_context c;
+    dt::DTestContext c;
     c.run          = &f.run;
     c.module_      = &f.module_;
     c.unit         = &f.unit;
@@ -128,7 +128,7 @@ bool tests_context_field_assignment()
     ok = D_CTX_CHECK(c.check_index == std::size_t(33))   && ok;
 
     // isolation, pointer field: set only `unit`
-    dt::test_context iso;
+    dt::DTestContext iso;
     iso.unit = &f.unit;
     ok = D_CTX_CHECK(iso.unit == &f.unit)                                 && ok;
     ok = D_CTX_CHECK(iso.run == nullptr && iso.module_ == nullptr &&
@@ -138,7 +138,7 @@ bool tests_context_field_assignment()
                      iso.check_index == std::size_t(0))                   && ok;
 
     // isolation, index field: set only `check_index`
-    dt::test_context iso2;
+    dt::DTestContext iso2;
     iso2.check_index = std::size_t(99);
     ok = D_CTX_CHECK(iso2.check_index == std::size_t(99))                 && ok;
     ok = D_CTX_CHECK(iso2.module_index == std::size_t(0) &&
@@ -162,11 +162,11 @@ bool tests_context_copy_semantics()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     DReportFixture f;
 
-    dt::test_context src{&f.run, &f.module_, &f.unit, &f.check,
+    dt::DTestContext src{&f.run, &f.module_, &f.unit, &f.check,
                          std::size_t(2), std::size_t(4), std::size_t(6)};
 
     // copy-construct: equal field-by-field
-    dt::test_context cpy = src;
+    dt::DTestContext cpy = src;
     ok = D_CTX_CHECK(cpy.run == src.run && cpy.module_ == src.module_ &&
                      cpy.unit == src.unit && cpy.check == src.check)      && ok;
     ok = D_CTX_CHECK(cpy.module_index == src.module_index &&
@@ -184,7 +184,7 @@ bool tests_context_copy_semantics()
     ok = D_CTX_CHECK(src.module_index == std::size_t(2))   && ok;
 
     // copy-assign onto a default target
-    dt::test_context tgt;
+    dt::DTestContext tgt;
     tgt = src;
     ok = D_CTX_CHECK(tgt.unit == &f.unit && tgt.check_index == std::size_t(6))
          && ok;

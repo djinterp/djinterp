@@ -30,7 +30,7 @@ bool tests_report_runner_module_banner_text()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("the_module");
@@ -73,9 +73,9 @@ bool tests_report_runner_console_ostream()
     std::memset(text, 0, sizeof(text));
     D_RR_CHECK(d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1) == 1);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
-    rb.options().set<dt::test_option::ostream>(&os);
+    rb.options().set<dt::DTestOption::ostream>(&os);
     rb.set_file(cap.file());
     rb.module("streamed");
     (void)rb.finish();
@@ -103,7 +103,7 @@ bool tests_report_runner_module_banner_description()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("described", "what this module covers");
@@ -118,7 +118,7 @@ bool tests_report_runner_module_banner_description()
 
     D_RR_CHECK(cap2.valid());
 
-    dt::report_builder rb2;
+    dt::DReportBuilder rb2;
 
     rb2.set_file(cap2.file());
     rb2.module("plain");
@@ -145,7 +145,7 @@ bool tests_report_runner_unit_line_symbols()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(true);
@@ -184,7 +184,7 @@ bool tests_report_runner_open_unit_banner()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m");
@@ -220,7 +220,7 @@ bool tests_report_runner_check_detail_line()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m");
@@ -254,7 +254,7 @@ bool tests_report_runner_check_named_line()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m");
@@ -291,7 +291,7 @@ bool tests_report_runner_close_unit_line()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m");
@@ -328,7 +328,7 @@ bool tests_report_runner_module_results_box()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -353,7 +353,7 @@ bool tests_report_runner_module_results_box()
 
     D_RR_CHECK(cap2.valid());
 
-    dt::report_builder rb2;
+    dt::DReportBuilder rb2;
 
     rb2.set_file(cap2.file());
     rb2.set_console(false);
@@ -382,7 +382,7 @@ bool tests_report_runner_comprehensive_summary()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -437,7 +437,7 @@ bool tests_report_runner_assessment_pass()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -470,7 +470,7 @@ bool tests_report_runner_assessment_fail()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);
@@ -506,7 +506,7 @@ bool tests_report_runner_rule_width()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.module("m", "described");
@@ -545,7 +545,7 @@ bool tests_report_runner_console_disabled_emits_nothing()
 
     D_RR_CHECK(cap.valid());
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
 
     rb.set_file(cap.file());
     rb.set_console(false);

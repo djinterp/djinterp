@@ -55,7 +55,7 @@
 #include "../../../../inc/djinterp/cpp/meta/flat.hpp"                             // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module (spec)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
 
@@ -140,9 +140,9 @@ bool tests_tag_flat_members_are_constant_expressions();
 // flat_spec
 //   function: the authoritative description of this suite.
 inline
-dt::module_spec flat_spec()
+dt::DModuleSpec flat_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "flat",
         "The FLAT structural-kind tag: the opt-in marker for a type that "
         "holds only leaves (depth 1, no node summand). Its whole surface is "
@@ -153,7 +153,7 @@ dt::module_spec flat_spec()
         "structure traits consult it to assert leaf-ness against a weak "
         "value_type heuristic.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tag",
                 "The flat tag's three members and its shape: nests is false, "
                 "min_depth is 1, name() is \"flat\", the tag is empty, and every "

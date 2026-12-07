@@ -89,7 +89,7 @@ bool tests_sreport_to_test_object_success()
     rep.underlying.outcome = dt::DConcurrentRunOutcome::success;
     rep.total_ops          = 10;
 
-    dt::basic_test t = rep.to_test_object(hs_type_id());
+    dt::DBasicTest t = rep.to_test_object(hs_type_id());
 
     D_HS_CHECK(t.result());
     D_HS_CHECK(t.metadata().contains("name"));
@@ -104,7 +104,7 @@ bool tests_sreport_to_test_object_failure()
     dt::DStressReport rep;
     rep.underlying.outcome = dt::DConcurrentRunOutcome::thread_threw;
 
-    dt::basic_test t = rep.to_test_object(hs_type_id());
+    dt::DBasicTest t = rep.to_test_object(hs_type_id());
 
     D_HS_CHECK(!t.result());
 
@@ -116,7 +116,7 @@ bool tests_sreport_to_test_object_custom_name()
     dt::DStressReport rep;
     rep.underlying.outcome = dt::DConcurrentRunOutcome::success;
 
-    dt::basic_test t = rep.to_test_object(hs_type_id(), "hammer");
+    dt::DBasicTest t = rep.to_test_object(hs_type_id(), "hammer");
 
     D_HS_CHECK(t.metadata().get("name") == std::string("hammer"));
 

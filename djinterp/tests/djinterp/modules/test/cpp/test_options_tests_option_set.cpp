@@ -33,7 +33,7 @@ NS_TESTING
 bool tests_opt_defaults_numbering_timing()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::numbering(o)    == true)                          && ok;
     ok = D_TO_CHECK(dt::number_style(o) == dt::DTestNumberStyle::ordinal)&& ok;
@@ -48,7 +48,7 @@ bool tests_opt_defaults_numbering_timing()
 bool tests_opt_defaults_layout()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::line_width(o)   == static_cast<std::size_t>(80)) && ok;
     ok = D_TO_CHECK(dt::word_wrap(o)    == true)                         && ok;
@@ -63,7 +63,7 @@ bool tests_opt_defaults_layout()
 bool tests_opt_defaults_presentation()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::color(o)    == dt::DTestColor::automatic) && ok;
     ok = D_TO_CHECK(dt::document(o) == dt::test_doc_type::text)  && ok;
@@ -76,7 +76,7 @@ bool tests_opt_defaults_presentation()
 bool tests_opt_defaults_destinations()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::sinks(o)       == dt::DTestSink::console) && ok;
     ok = D_TO_CHECK(dt::output_path(o) == std::string())         && ok;
@@ -90,7 +90,7 @@ bool tests_opt_defaults_destinations()
 bool tests_opt_ostream_slot()
 {
     bool                ok = true;
-    dt::test_option_set o  = dt::default_test_options();
+    dt::DTestOptionSet o  = dt::default_test_options();
 
     ok = D_TO_CHECK(o.ostream == nullptr)                             && ok;
     ok = D_TO_CHECK(dt::report_ostream(o) == nullptr)                 && ok;
@@ -103,8 +103,8 @@ bool tests_opt_ostream_slot()
     ok = D_TO_CHECK(d_ostream_init_fixed(&os, &fixed, text, sizeof(text),
                                          1) == 1)                     && ok;
 
-    o.set<dt::test_option::ostream>(&os);
-    ok = D_TO_CHECK(o.get<dt::test_option::ostream>() == &os)         && ok;
+    o.set<dt::DTestOption::ostream>(&os);
+    ok = D_TO_CHECK(o.get<dt::DTestOption::ostream>() == &os)         && ok;
     ok = D_TO_CHECK(dt::report_ostream(o) == &os)                     && ok;
 
     // the ostream wins over the file, which is never touched
@@ -122,7 +122,7 @@ bool tests_opt_ostream_slot()
 bool tests_opt_defaults_filtering()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::show(o)            == dt::DTestShow::all)         && ok;
     ok = D_TO_CHECK(dt::max_failures(o)    == static_cast<std::size_t>(0))&& ok;
@@ -136,7 +136,7 @@ bool tests_opt_defaults_filtering()
 bool tests_opt_defaults_formats()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::format_test(o)
                     == "{index}. {name} [{status}] {duration}") && ok;
@@ -157,27 +157,27 @@ bool tests_opt_defaults_formats()
 bool tests_opt_defaults_packaging()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     // the knobs, as the constructor converts them
     ok = D_TO_CHECK(dt::pack(o) ==
                     static_cast<dt::DTestOutputPack>(
                         D_INTERNAL_TEST_OUTPUT_PACK)) && ok;
     ok = D_TO_CHECK(dt::compressor(o) ==
-                    static_cast<dt::test_compressor>(
+                    static_cast<dt::DTestCompressor>(
                         D_INTERNAL_TEST_OUTPUT_CODEC)) && ok;
 
     // the container knob speaks dj_format_id, which orders gz and tar.gz the
-    // other way round from test_archive_format
+    // other way round from DTestArchiveFormat
 #if   ( D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT) == 2 )
     ok = D_TO_CHECK(dt::archive_format(o) ==
-                    dt::test_archive_format::gz) && ok;
+                    dt::DTestArchiveFormat::gz) && ok;
 #elif ( D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT) == 3 )
     ok = D_TO_CHECK(dt::archive_format(o) ==
-                    dt::test_archive_format::tar_gz) && ok;
+                    dt::DTestArchiveFormat::tar_gz) && ok;
 #else
     ok = D_TO_CHECK(dt::archive_format(o) ==
-                    static_cast<dt::test_archive_format>(
+                    static_cast<dt::DTestArchiveFormat>(
                         D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT))) && ok;
 #endif
 
@@ -186,9 +186,9 @@ bool tests_opt_defaults_packaging()
       (D_CFG_NORM(D_CFG_TEST_OUTPUT_CODEC) == 3) &&                           \
       (D_CFG_NORM(D_CFG_TEST_OUTPUT_FORMAT) == 0) )
     ok = D_TO_CHECK(dt::pack(o) == dt::DTestOutputPack::none) && ok;
-    ok = D_TO_CHECK(dt::compressor(o) == dt::test_compressor::gzip) && ok;
+    ok = D_TO_CHECK(dt::compressor(o) == dt::DTestCompressor::gzip) && ok;
     ok = D_TO_CHECK(dt::archive_format(o) ==
-                    dt::test_archive_format::zip) && ok;
+                    dt::DTestArchiveFormat::zip) && ok;
 #endif
 
     // the entry knobs: set, they are archive_opts'; unset, archive_opts leaves
@@ -223,7 +223,7 @@ bool tests_opt_defaults_packaging()
 bool tests_opt_defaults_routes()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     ok = D_TO_CHECK(dt::routes(o).empty()) && ok;
 
@@ -236,32 +236,32 @@ bool tests_opt_defaults_routes()
 bool tests_opt_keyed_access()
 {
     bool ok = true;
-    dt::test_option_set o = dt::default_test_options();
+    dt::DTestOptionSet o = dt::default_test_options();
 
     // the members exist at every level the module compiles at
-    bool dt::test_option_set::* const member_show_timing =
-        &dt::test_option_set::show_timing;
+    bool dt::DTestOptionSet::* const member_show_timing =
+        &dt::DTestOptionSet::show_timing;
     (void)member_show_timing;
 
-    o.set<dt::test_option::line_width>(static_cast<std::size_t>(100));
+    o.set<dt::DTestOption::line_width>(static_cast<std::size_t>(100));
     ok = D_TO_CHECK(o.line_width == 100u) && ok;
-    ok = D_TO_CHECK(o.get<dt::test_option::line_width>() == 100u) && ok;
+    ok = D_TO_CHECK(o.get<dt::DTestOption::line_width>() == 100u) && ok;
     ok = D_TO_CHECK(dt::line_width(o) == 100u) && ok;
 
-    o.set<dt::test_option::show>(dt::DTestShow::failures_only);
+    o.set<dt::DTestOption::show>(dt::DTestShow::failures_only);
     ok = D_TO_CHECK(o.show == dt::DTestShow::failures_only) && ok;
 
-    o.set<dt::test_option::output_file>(std::string("keyed.txt"));
+    o.set<dt::DTestOption::output_file>(std::string("keyed.txt"));
     ok = D_TO_CHECK(o.output_path == "keyed.txt") && ok;
     ok = D_TO_CHECK(dt::output_path(o) == "keyed.txt") && ok;
 
-    o.set<dt::test_option::destination>(dt::DTestSink::console);
-    ok = D_TO_CHECK(o.get<dt::test_option::destination>() ==
+    o.set<dt::DTestOption::destination>(dt::DTestSink::console);
+    ok = D_TO_CHECK(o.get<dt::DTestOption::destination>() ==
                     dt::DTestSink::console) && ok;
 
     // a member written directly reads back through its key
     o.color = dt::DTestColor::never;
-    ok = D_TO_CHECK(o.get<dt::test_option::color>() ==
+    ok = D_TO_CHECK(o.get<dt::DTestOption::color>() ==
                     dt::DTestColor::never) && ok;
 
     return ok;

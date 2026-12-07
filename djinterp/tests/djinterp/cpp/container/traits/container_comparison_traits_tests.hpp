@@ -104,7 +104,7 @@ III.  TEST DECLARATIONS
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -647,17 +647,17 @@ bool tests_stdlib_refinement();
 // container_comparison_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_comparison_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_comparison_traits",
         "The comparison of two container TYPES: the content hierarchy, the "
         "discipline strength order, the three realization preorders, the "
         "product refinement they fold into - and the order-theoretic laws "
         "that fold has to obey",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "relations",
                 "Comparison relations",
                 {
@@ -681,7 +681,7 @@ container_comparison_traits_spec()
                       &tests_order_relation_meet_laws },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "content",
                 "Content: the native level lambda",
                 {
@@ -710,7 +710,7 @@ container_comparison_traits_spec()
                       &tests_native_content_level_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "discipline",
                 "Discipline: the overlay strength order",
                 {
@@ -733,7 +733,7 @@ container_comparison_traits_spec()
                       &tests_discipline_non_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "realization",
                 "Realization preorders",
                 {
@@ -768,7 +768,7 @@ container_comparison_traits_spec()
                       &tests_storage_inert },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "profile",
                 "The comparison profile",
                 {
@@ -801,7 +801,7 @@ container_comparison_traits_spec()
                       &tests_profile_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "laws",
                 "The order-theoretic laws",
                 {
@@ -824,7 +824,7 @@ container_comparison_traits_spec()
                       &tests_axis_coupling },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "robustness",
                 "Robustness  (cv-ref, hostile types, completeness, trait "
                 "shape)",
@@ -853,7 +853,7 @@ container_comparison_traits_spec()
                       &tests_trait_shape },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stdlib",
                 "Standard library",
                 {

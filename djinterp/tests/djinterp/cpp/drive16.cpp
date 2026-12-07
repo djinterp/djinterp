@@ -11,7 +11,7 @@
 #include "djinterp/modules/test/cpp/output/test_layout_suite.hpp"
 int main()
 {
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
     djinterp::test::register_layout_tests(rb);
     rb.finish();
     return (rb.failed() == 0) ? 0 : 1;

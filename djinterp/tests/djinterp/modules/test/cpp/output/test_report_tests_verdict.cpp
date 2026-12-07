@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                             test_report_tests_verdict.cpp
 *
-*   Section I of the test_report suite: the verdict.
+*   Section I of the DTestReport suite: the verdict.
 *
 *   verdict_from_counts_helper is the fold the whole model rests on.  It is
 *   called
@@ -37,10 +37,10 @@ NS_TESTING
 // value.
 bool tests_report_verdict_has_four_members()
 {
-    D_RT_CHECK(static_cast<int>(dt::report_verdict::empty)   == 0);
-    D_RT_CHECK(static_cast<int>(dt::report_verdict::passed)  == 1);
-    D_RT_CHECK(static_cast<int>(dt::report_verdict::failed)  == 2);
-    D_RT_CHECK(static_cast<int>(dt::report_verdict::pending) == 3);
+    D_RT_CHECK(static_cast<int>(dt::DReportVerdict::empty)   == 0);
+    D_RT_CHECK(static_cast<int>(dt::DReportVerdict::passed)  == 1);
+    D_RT_CHECK(static_cast<int>(dt::DReportVerdict::failed)  == 2);
+    D_RT_CHECK(static_cast<int>(dt::DReportVerdict::pending) == 3);
 
     D_RT_CHECK(k_all_verdicts().size() == 4u);
 
@@ -54,13 +54,13 @@ bool tests_report_verdict_has_four_members()
 // success on an unfinished run".
 bool tests_report_verdict_word_names_every_member()
 {
-    D_RT_CHECK(std::string(dt::report_verdict_word(dt::report_verdict::passed))
+    D_RT_CHECK(std::string(dt::report_verdict_word(dt::DReportVerdict::passed))
                == "PASS");
-    D_RT_CHECK(std::string(dt::report_verdict_word(dt::report_verdict::failed))
+    D_RT_CHECK(std::string(dt::report_verdict_word(dt::DReportVerdict::failed))
                == "FAIL");
-    D_RT_CHECK(std::string(dt::report_verdict_word(dt::report_verdict::pending))
+    D_RT_CHECK(std::string(dt::report_verdict_word(dt::DReportVerdict::pending))
                == "PENDING");
-    D_RT_CHECK(std::string(dt::report_verdict_word(dt::report_verdict::empty))
+    D_RT_CHECK(std::string(dt::report_verdict_word(dt::DReportVerdict::empty))
                == "EMPTY");
 
     // the four words are pairwise distinct - a reader can always tell them
@@ -92,15 +92,15 @@ bool tests_report_verdict_word_names_every_member()
 bool tests_report_verdict_word_default_arm_reads_empty()
 {
     D_RT_CHECK(std::string(
-        dt::report_verdict_word(static_cast<dt::report_verdict>(99))) ==
+        dt::report_verdict_word(static_cast<dt::DReportVerdict>(99))) ==
                "EMPTY");
     D_RT_CHECK(std::string(
-        dt::report_verdict_word(static_cast<dt::report_verdict>(-1))) ==
+        dt::report_verdict_word(static_cast<dt::DReportVerdict>(-1))) ==
                "EMPTY");
 
     // ...and it is never mistaken for a pass
     D_RT_CHECK(
-        !dt::report_verdict_is_pass(static_cast<dt::report_verdict>(99)));
+        !dt::report_verdict_is_pass(static_cast<dt::DReportVerdict>(99)));
 
     return true;
 }
@@ -113,11 +113,11 @@ bool tests_report_verdict_word_default_arm_reads_empty()
 // did not succeed.
 bool tests_report_verdict_is_pass_only_for_passed()
 {
-    D_RT_CHECK(dt::report_verdict_is_pass(dt::report_verdict::passed));
+    D_RT_CHECK(dt::report_verdict_is_pass(dt::DReportVerdict::passed));
 
-    D_RT_CHECK(!dt::report_verdict_is_pass(dt::report_verdict::empty));
-    D_RT_CHECK(!dt::report_verdict_is_pass(dt::report_verdict::failed));
-    D_RT_CHECK(!dt::report_verdict_is_pass(dt::report_verdict::pending));
+    D_RT_CHECK(!dt::report_verdict_is_pass(dt::DReportVerdict::empty));
+    D_RT_CHECK(!dt::report_verdict_is_pass(dt::DReportVerdict::failed));
+    D_RT_CHECK(!dt::report_verdict_is_pass(dt::DReportVerdict::pending));
 
     // exactly one of the four
     std::size_t _passes = 0;
@@ -144,7 +144,7 @@ bool tests_report_verdict_is_pass_only_for_passed()
 bool tests_report_counts_helper_zero_total_is_empty()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 0, 0, 0) ==
-               dt::report_verdict::empty);
+               dt::DReportVerdict::empty);
 
     return true;
 }
@@ -156,9 +156,9 @@ bool tests_report_counts_helper_zero_total_is_empty()
 bool tests_report_counts_helper_any_failure_is_failed()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 1, 0, 0, 0) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(1000, 1, 0, 0, 0) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
 
     return true;
 }
@@ -171,9 +171,9 @@ bool tests_report_counts_helper_any_failure_is_failed()
 bool tests_report_counts_helper_an_error_is_a_failure()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 0, 0, 1) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(1000, 0, 0, 0, 1) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
 
     return true;
 }
@@ -186,9 +186,9 @@ bool tests_report_counts_helper_an_error_is_a_failure()
 bool tests_report_counts_helper_pending_outranks_passed()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 0, 1, 0) ==
-               dt::report_verdict::pending);
+               dt::DReportVerdict::pending);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(1000, 0, 0, 1, 0) ==
-               dt::report_verdict::pending);
+               dt::DReportVerdict::pending);
 
     return true;
 }
@@ -201,13 +201,13 @@ bool tests_report_counts_helper_pending_outranks_passed()
 bool tests_report_counts_helper_failure_outranks_pending()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 1, 0, 1, 0) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 0, 1, 1) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
 
     // the full precedence chain, in one mixed count
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(5, 1, 2, 3, 4) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
 
     return true;
 }
@@ -217,9 +217,9 @@ bool tests_report_counts_helper_failure_outranks_pending()
 bool tests_report_counts_helper_all_passed_is_passed()
 {
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(1, 0, 0, 0, 0) ==
-               dt::report_verdict::passed);
+               dt::DReportVerdict::passed);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(1000, 0, 0, 0, 0) ==
-               dt::report_verdict::passed);
+               dt::DReportVerdict::passed);
 
     return true;
 }
@@ -253,7 +253,7 @@ bool tests_report_counts_helper_skipped_alone_reads_as_passed()
 {
     // nothing but skips -> a clean PASS
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 5, 0, 0) ==
-               dt::report_verdict::passed);
+               dt::DReportVerdict::passed);
 
     // ...and it really is reported as a pass, not merely as non-failed
     D_RT_CHECK(dt::report_verdict_is_pass(
@@ -262,13 +262,13 @@ bool tests_report_counts_helper_skipped_alone_reads_as_passed()
     // the skip DID count towards the total, which is what lifted it out of
     // `empty`
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 0, 0, 0) ==
-               dt::report_verdict::empty);
+               dt::DReportVerdict::empty);
 
     // ...yet it is powerless against every other rule
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 1, 5, 0, 0) ==
-               dt::report_verdict::failed);
+               dt::DReportVerdict::failed);
     D_RT_CHECK(dt::internal::verdict_from_counts_helper(0, 0, 5, 1, 0) ==
-               dt::report_verdict::pending);
+               dt::DReportVerdict::pending);
 
     // for contrast: pending alone is NOT allowed to read as a pass
     D_RT_CHECK(!dt::report_verdict_is_pass(

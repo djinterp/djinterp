@@ -146,9 +146,9 @@ bool isopt_trait_shape()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_is_option_block()
+::djinterp::test::DBlockSpec option_is_option_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "is_option";
     b.descriptor = "is_option / is_option_v detection of option<> specializations";
     b.tests      = {

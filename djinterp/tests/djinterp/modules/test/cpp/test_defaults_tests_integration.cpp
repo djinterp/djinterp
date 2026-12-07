@@ -1,20 +1,20 @@
 /*******************************************************************************
 * djinterp [cpp][test]                       test_defaults_tests_integration.cpp
 *
-*   The integration tier - the entry points that project a module_spec onto the
-* two views the framework keeps in step: the six-kind test_tree and the report
+*   The integration tier - the entry points that project a DModuleSpec onto the
+* two views the framework keeps in step: the six-kind DTestTree and the report
 * sink.  build_enriched_tree lowers a suite/module/block/test spec into a
 * rank-checked tree, running each predicate as it lowers so the leaf verdicts
 * (count_passed / count_failed / any_failed) are live on return.  drive_report
-* projects the same spec onto a report_builder (module -> one open_unit per
+* projects the same spec onto a DReportBuilder (module -> one open_unit per
 * block -> one check per test -> close_unit).  run_module / run_suite tie it
 * together and return a process exit code (0 all-pass, non-zero on any failure).
 * describe_tree / tree_summary are the console views.
 *
-*   Built against the real test_tree and the real report_builder - no mock and
+*   Built against the real DTestTree and the real DReportBuilder - no mock and
 * no process-global log.  The tree assertions read the tree's live leaf
-* counters.  The drive_report assertions read the report_builder's accumulated
-* test_report model (rb.report()): module -> unit -> check structure, with each
+* counters.  The drive_report assertions read the DReportBuilder's accumulated
+* DTestReport model (rb.report()): module -> unit -> check structure, with each
 * check's descriptor and resolved status - exactly what the console and PDF
 * faces render, so the projection is observed on the artifact it actually
 * produces.  The run_module / run_suite assertions read the real process exit
@@ -70,43 +70,43 @@ namespace
         }
     };
 
-    // file-scope predicates (need addresses for test_spec::fn)
+    // file-scope predicates (need addresses for DTestSpec::fn)
     bool ig_pass() { return true; }
     bool ig_fail() { return false; }
 
-    // a test_spec with a given name + predicate
-    dt::test_spec spec(
+    // a DTestSpec with a given name + predicate
+    dt::DTestSpec spec(
         const char* _name,
         bool (*_fn)()
     )
     {
-        dt::test_spec s; s.name = _name; s.descriptor = "d"; s.fn = _fn;
+        dt::DTestSpec s; s.name = _name; s.descriptor = "d"; s.fn = _fn;
         return s;
     }
 
     // the canonical fixture: module M, block B1 = {ok(pass), bad(fail)},
     // block B2 = {ok2(pass)}  ->  M=1, B=2, U=3, pass=2, fail=1
-    dt::module_spec fixture_module()
+    dt::DModuleSpec fixture_module()
     {
-        dt::module_spec m; m.name = "M"; m.descriptor = "md";
-        dt::block_spec b1; b1.name = "B1"; b1.descriptor = "";
+        dt::DModuleSpec m; m.name = "M"; m.descriptor = "md";
+        dt::DBlockSpec b1; b1.name = "B1"; b1.descriptor = "";
         b1.tests.push_back(spec("ok",  &ig_pass));
         b1.tests.push_back(spec("bad", &ig_fail));
-        dt::block_spec b2; b2.name = "B2"; b2.descriptor = "";
+        dt::DBlockSpec b2; b2.name = "B2"; b2.descriptor = "";
         b2.tests.push_back(spec("ok2", &ig_pass));
         m.blocks.push_back(b1); m.blocks.push_back(b2);
         return m;
     }
 
     // a single-block module of N tests, all pass (fail=false -> all fail)
-    dt::module_spec uniform_module(
+    dt::DModuleSpec uniform_module(
         const char* _name,
         std::size_t _n,
         bool        _pass
     )
     {
-        dt::module_spec m; m.name = _name; m.descriptor = "d";
-        dt::block_spec b; b.name = "blk"; b.descriptor = "";
+        dt::DModuleSpec m; m.name = _name; m.descriptor = "d";
+        dt::DBlockSpec b; b.name = "blk"; b.descriptor = "";
         for (std::size_t i = 0; i < _n; ++i)
         {
             b.tests.push_back(spec("t", _pass ? &ig_pass : &ig_fail));
@@ -224,7 +224,7 @@ bool tests_integration_tree_all_fail()
 bool tests_integration_tree_multi_module()
 {
     bool ok = true;
-    std::vector<dt::module_spec> mods;
+    std::vector<dt::DModuleSpec> mods;
     mods.push_back(uniform_module("A", 2, true));    // 2 pass
     mods.push_back(uniform_module("B", 3, false));   // 3 fail
     dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", mods);
@@ -237,23 +237,23 @@ bool tests_integration_tree_multi_module()
 }
 
 // tests_integration_drive_report
-//   drive_report projects the fixture onto a real report_builder: one module
+//   drive_report projects the fixture onto a real DReportBuilder: one module
 // band, one unit per BLOCK (the fixture has two), one check per test, with the
-// right pass/fail tally.  Read back from the builder's accumulated test_report.
+// right pass/fail tally.  Read back from the builder's accumulated DTestReport.
 bool tests_integration_drive_report()
 {
     bool ok = true;
-    dt::module_spec m = fixture_module();        // M: B1={ok,bad}, B2={ok2}
+    dt::DModuleSpec m = fixture_module();        // M: B1={ok,bad}, B2={ok2}
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
     rb.set_console(false);  // inspect the model, not stdout
     dt::drive_report(rb, m);
 
-    const dt::test_report& rep = rb.report();
+    const dt::DTestReport& rep = rb.report();
     ok = D_TD_CHECK(rep.modules.size() == 1) && ok;        // one module band
     if (rep.modules.size() == 1)
     {
-        const dt::report_module& mod = rep.modules[0];
+        const dt::DReportModule& mod = rep.modules[0];
         ok = D_TD_CHECK(mod.name == "M")          && ok;
         // one unit per block, of two
         ok = D_TD_CHECK(mod.units.size() == 2)    && ok;
@@ -275,22 +275,22 @@ bool tests_integration_drive_report_events()
 {
     bool ok = true;
     // 1 block "blk", 2 passing tests
-    dt::module_spec m = uniform_module("M", 2, true);
+    dt::DModuleSpec m = uniform_module("M", 2, true);
 
-    dt::report_builder rb;
+    dt::DReportBuilder rb;
     rb.set_console(false);
     dt::drive_report(rb, m);
 
-    const dt::test_report& rep = rb.report();
+    const dt::DTestReport& rep = rb.report();
     ok = D_TD_CHECK(rep.modules.size() == 1) && ok;
     if (rep.modules.size() == 1)
     {
-        const dt::report_module& mod = rep.modules[0];
+        const dt::DReportModule& mod = rep.modules[0];
         ok = D_TD_CHECK(mod.name == "M")        && ok;
         ok = D_TD_CHECK(mod.units.size() == 1)  && ok;  // one block -> one unit
         if (mod.units.size() == 1)
         {
-            const dt::report_unit& u = mod.units[0];
+            const dt::DReportUnit& u = mod.units[0];
             ok = D_TD_CHECK(u.name == "blk")        && ok;
             // both tests under the block
             ok = D_TD_CHECK(u.checks.size() == 2)   && ok;
@@ -298,9 +298,9 @@ bool tests_integration_drive_report_events()
             {
                 ok = D_TD_CHECK(u.checks[0].description == "d") && ok;
                 ok = D_TD_CHECK(u.checks[1].description == "d") && ok;
-                ok = D_TD_CHECK(u.checks[0].status == dt::test_status::passed)
+                ok = D_TD_CHECK(u.checks[0].status == dt::DTestStatus::passed)
                      && ok;
-                ok = D_TD_CHECK(u.checks[1].status == dt::test_status::passed)
+                ok = D_TD_CHECK(u.checks[1].status == dt::DTestStatus::passed)
                      && ok;
             }
         }
@@ -342,13 +342,13 @@ bool tests_integration_run_suite()
 {
     bool ok = true;
 
-    std::vector<dt::module_spec> mods;
+    std::vector<dt::DModuleSpec> mods;
     mods.push_back(uniform_module("A", 2, true));
     mods.push_back(uniform_module("B", 1, false));   // forces failure
     ok = D_TD_CHECK(dt::run_suite("S", "sd", mods, "title") == 1) && ok;
 
     // an all-pass suite returns 0
-    std::vector<dt::module_spec> pass;
+    std::vector<dt::DModuleSpec> pass;
     pass.push_back(uniform_module("A", 2, true));
     ok = D_TD_CHECK(dt::run_suite("S", "sd", pass, "title") == 0) && ok;
 
@@ -380,8 +380,8 @@ bool tests_integration_run_module_ostream()
     bool         ok = true;
     ostream_held held;
 
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::ostream>(&held.os);
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::ostream>(&held.os);
 
     int code = dt::run_module(uniform_module("M", 2, true), "title", nullptr,
                               opts);
@@ -396,9 +396,9 @@ bool tests_integration_run_module_ostream()
     // run_suite writes there too
     ostream_held suite_held;
 
-    opts.set<dt::test_option::ostream>(&suite_held.os);
+    opts.set<dt::DTestOption::ostream>(&suite_held.os);
 
-    std::vector<dt::module_spec> mods;
+    std::vector<dt::DModuleSpec> mods;
     mods.push_back(uniform_module("A", 1, true));
     code = dt::run_suite("S", "sd", mods, "title", opts);
 
@@ -421,14 +421,14 @@ bool tests_integration_pipe_table_columns()
 {
     bool ok = true;
 
-    dt::module_spec m; m.name = "W"; m.descriptor = "d";
-    dt::block_spec  b; b.name = "blk"; b.descriptor = "";
+    dt::DModuleSpec m; m.name = "W"; m.descriptor = "d";
+    dt::DBlockSpec  b; b.name = "blk"; b.descriptor = "";
     b.tests.push_back(spec("\xE6\xB5\x8B\xE8\xAF\x95", &ig_pass));
     b.tests.push_back(spec("caf" "e\xCC\x81", &ig_pass));
     b.tests.push_back(spec("plain", &ig_pass));
     m.blocks.push_back(b);
 
-    const dt::module_run run   = dt::run_module_tests(m);
+    const dt::DModuleRun run   = dt::run_module_tests(m);
     const std::string    table = dt::render_run_pipe_table(run);
 
     // every line takes as many columns as the header's

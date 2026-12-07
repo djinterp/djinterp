@@ -42,7 +42,7 @@ static_assert(std::is_same<DTestKindSet<DIdSet>::const_iterator,
 
 // a set whose value_type is the record itself, keyed by id
 static_assert(std::is_same<DTestKindSet<DKindSet>::value_type,
-                           test_kind>::value, "");
+                           DTestKind>::value, "");
 static_assert(std::is_same<DTestKindSet<DKindSet>::key_type,
                            DTestTypeId>::value, "");
 
@@ -74,7 +74,7 @@ tests_set_aliases
   Tests the following:
   - container_type / key_type / value_type / size_type / iterator /
     const_iterator all name the underlying container's corresponding types
-  - a record-valued set reports value_type == test_kind while still keyed by id
+  - a record-valued set reports value_type == DTestKind while still keyed by id
 */
 bool tests_set_aliases()
 {
@@ -89,7 +89,7 @@ bool tests_set_aliases()
     ok = D_TK_CHECK(std::is_same<DTestKindSet<DIdSet>::size_type,
                                  std::size_t>::value) && ok;
     ok = D_TK_CHECK(std::is_same<DTestKindSet<DKindSet>::value_type,
-                                 test_kind>::value) && ok;
+                                 DTestKind>::value) && ok;
 
     return ok;
 }

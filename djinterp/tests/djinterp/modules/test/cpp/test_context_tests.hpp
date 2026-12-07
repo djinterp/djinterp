@@ -6,7 +6,7 @@
 * returns true if every check inside it passed.  Tests are grouped into
 * translation units by the section of test_context.hpp they cover:
 *
-*   - test_context_tests_context.cpp   -> I.  test_context (the focus struct)
+*   - test_context_tests_context.cpp   -> I.  DTestContext (the focus struct)
 *   - test_context_tests_builders.cpp  -> II. at_run / at_module / at_unit /
 *                                              at_check (the focus builders)
 *
@@ -17,7 +17,7 @@
 * PORTABILITY (why the bodies are C++17-gated)
 * --------------------------------------------
 *   test_context.hpp self-suppresses below C++17 (it builds on the document
-* stack, which is C++17), so test_context, at_run, at_module, at_unit and
+* stack, which is C++17), so DTestContext, at_run, at_module, at_unit and
 * at_check simply do not exist under an older standard.  Every test body is
 * therefore wrapped in `#if D_ENV_LANG_IS_CPP17_OR_HIGHER ... #else return
 * true;`, so the suite still compiles at C++11/14 (each unit passing vacuously)
@@ -26,8 +26,8 @@
 * only the C++11 report node types, so they stay unconditional.
 *
 *   Fixtures.  DReportFixture holds one default-constructed instance of each of
-* the four report nodes (test_report / report_module / report_unit /
-* report_check), giving a test four stable, distinct addresses to hand to the
+* the four report nodes (DTestReport / DReportModule / DReportUnit /
+* DReportCheck), giving a test four stable, distinct addresses to hand to the
 * focus parts - which is all the builders ever do with them (store, never
 * dereference), so default-constructed nodes are sufficient and a heavier,
 * populated report would witness nothing more.
@@ -114,10 +114,10 @@ bool test_context_check(
 // focus type it feeds is C++17-only.
 struct DReportFixture
 {
-    ::djinterp::test::test_report   run;
-    ::djinterp::test::report_module module_;
-    ::djinterp::test::report_unit   unit;
-    ::djinterp::test::report_check  check;
+    ::djinterp::test::DTestReport   run;
+    ::djinterp::test::DReportModule module_;
+    ::djinterp::test::DReportUnit   unit;
+    ::djinterp::test::DReportCheck  check;
 };
 
 #endif  // !DTEST_SPEC_MODE
@@ -127,7 +127,7 @@ struct DReportFixture
 //  test declarations (visible in both modes; defined in the section TUs)
 // =========================================================================
 
-// I.  test_context (the focus struct)
+// I.  DTestContext (the focus struct)
 bool tests_context_default_members();
 
 bool tests_context_aggregate_init();
@@ -162,20 +162,20 @@ bool tests_builder_focus_depth_invariant();
 //  suite spec provider (spec mode)
 //    Mirrors this suite as data - each unit test paired with its name and a
 //  one-line descriptor - so run_module / run_suite can lower it into the
-//  six-kind tree and drive the report.  References only the test_fn_ptr
+//  six-kind tree and drive the report.  References only the DTestFnPtr
 //  declarations above; no fixtures required.
 // =========================================================================
 
 inline
-dt::module_spec context_spec()
+dt::DModuleSpec context_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_context",
         "The DTest document-layer focus: a fat nullable context naming the "
         "four report depths (run / module / unit / check), and the focus "
         "builders that address one specific node.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "context",
                 "The focus struct: default members, aggregate initialization, "
                 "field assignment, and value (copy) semantics.",
@@ -196,7 +196,7 @@ dt::module_spec context_spec()
                       &tests_context_copy_semantics },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "builders",
                 "The focus builders: at_run / at_module / at_unit / at_check, "
                 "their default index arguments, null tolerance, and the "

@@ -2,7 +2,7 @@
 * djinterp [cpp][filesys]                                         file_tests.hpp
 *
 *   Unit tests for the djinterp C++ filesystem layer (core/filesys/file_*.hpp),
-* authored against the DTest framework's native C++ surface - test_builder -
+* authored against the DTest framework's native C++ surface - DTestBuilder -
 * rather than the C ABI bridge the c/filesys suite uses. Same framework underneath;
 * this side simply speaks to it directly, which is what makes deferred
 * predicates and RAII-aware cases possible.
@@ -85,9 +85,9 @@ namespace testing
 {
 
 // suite_type
-//   type: the builder every section populates. test_builder<> defaults to a
-// test_tree<basic_test>, which is the forest run() walks.
-typedef ::djinterp::test::test_builder<> suite_type;
+//   type: the builder every section populates. DTestBuilder<> defaults to a
+// DTestTree<DBasicTest>, which is the forest run() walks.
+typedef ::djinterp::test::DTestBuilder<> suite_type;
 
 
 /******************************************************************************

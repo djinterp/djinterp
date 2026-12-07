@@ -102,7 +102,7 @@ VI.   ROUNDTRIP    (test_archive_tests_roundtrip.cpp)
 #include "../../../../../../inc/djinterp/modules/test/cpp/archive/test_archive.hpp"  // make_text_entry
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -111,7 +111,7 @@ NS_TESTING
 
 // dt
 //   type: names the entities under test (djinterp::test).  Unconditional,
-// because the spec provider needs dt::module_spec in spec mode.
+// because the spec provider needs dt::DModuleSpec in spec mode.
 namespace dt = ::djinterp::test;
 
 
@@ -564,16 +564,16 @@ bool tests_archive_writability_is_independent();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::module_spec archive_spec()
+dt::DModuleSpec archive_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_archive",
         "The shared verification surface for the archive facade: entry "
         "construction, slash-tolerant list inspection, payload comparison, "
         "lenient container sniffers driven by hand-built bytes, and "
         "round-trip drivers written to hold on any build.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "endian",
                 "The little-endian readers every ZIP structural field goes "
                 "through - byte order, offset handling, and the full value "
@@ -596,7 +596,7 @@ dt::module_spec archive_spec()
                       &tests_archive_read_u32_le_range_and_offset },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "entries",
                 "The entry builders: what each records, what each defaults, "
                 "and the binary transparency an archive member needs.",
@@ -626,7 +626,7 @@ dt::module_spec archive_spec()
                       &tests_archive_entries_are_independent_values },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "inspection",
                 "Name normalisation and the slash-tolerant lookups built on "
                 "it, plus the member tallies.",
@@ -665,7 +665,7 @@ dt::module_spec archive_spec()
                       &tests_archive_count_files_and_dirs },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "payload",
                 "Fetching one member's bytes and the whole-list payload "
                 "comparison a round-trip check rests on.",
@@ -692,7 +692,7 @@ dt::module_spec archive_spec()
                       &tests_archive_files_preserved_ignores_directories },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "sniffers",
                 "The structural probes, driven by containers this suite "
                 "assembles byte by byte so every branch is reachable - then "
@@ -745,7 +745,7 @@ dt::module_spec archive_spec()
                       &tests_archive_sniffers_agree_with_real_containers },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "roundtrip",
                 "The archive/extract drivers, written to hold whatever this "
                 "build supports - including the writability inconsistency "

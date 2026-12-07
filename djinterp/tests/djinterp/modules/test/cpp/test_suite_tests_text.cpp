@@ -276,7 +276,7 @@ text_parity_inner_cpp()
 #else
             return ::djinterp::test::check_text(
                 "the case",
-                ::djinterp::test::text_arg("frame  2  shell\n", 16),
+                ::djinterp::test::DTextArg("frame  2  shell\n", 16),
                 "frame   2  shell\n");
 #endif
         case 2:
@@ -288,7 +288,7 @@ text_parity_inner_cpp()
             return ::djinterp::test::check_text(
                 "the case",
                 text_parity_nul,
-                ::djinterp::test::text_arg("a\0c\n", 4));
+                ::djinterp::test::DTextArg("a\0c\n", 4));
         case 4:
             // a file, and a name built in a temporary that the check copies
             return ::djinterp::test::check_text(

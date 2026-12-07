@@ -1,6 +1,6 @@
 // djinterp
 #include "atomic_tests.hpp"                                // the suite decls
-#include <djinterp/modules/test/cpp/output/test_report_runner.hpp>     // report_builder + model
+#include <djinterp/modules/test/cpp/output/test_report_runner.hpp>     // DReportBuilder + model
 
 
 // D_AT_RUN
@@ -12,7 +12,7 @@
 
 int main()
 {
-    ::djinterp::test::report_builder rb;
+    ::djinterp::test::DReportBuilder rb;
 
     rb.set_title("atomic.hpp unit tests");
 

@@ -40,7 +40,7 @@ bool tests_group_emplace_id_name_worker()
     DHtWorkerRan sink;
     dt::DTestThreadGroup g;
 
-    dt::test_thread& t = g.emplace(5, std::string("w5"), ht_make_stamp(sink));
+    dt::DTestThread& t = g.emplace(5, std::string("w5"), ht_make_stamp(sink));
 
     D_HT_CHECK(g.size() == 1u);
     D_HT_CHECK(!g.empty());
@@ -56,7 +56,7 @@ bool tests_group_emplace_id_worker()
     DHtWorkerRan sink;
     dt::DTestThreadGroup g;
 
-    dt::test_thread& t = g.emplace(2, ht_make_stamp(sink));
+    dt::DTestThread& t = g.emplace(2, ht_make_stamp(sink));
 
     D_HT_CHECK(g.size() == 1u);
     D_HT_CHECK(t.id() == 2u);
@@ -73,7 +73,7 @@ bool tests_group_emplace_auto_id()
     // each emplace may move the ones before it, so read them back by index
     (void)g.emplace(ht_make_stamp(s0));
     (void)g.emplace(ht_make_stamp(s1));
-    dt::test_thread& c = g.emplace(ht_make_stamp(s2));
+    dt::DTestThread& c = g.emplace(ht_make_stamp(s2));
 
     D_HT_CHECK(g.at(0).id() == 0u);
     D_HT_CHECK(g.at(1).id() == 1u);
@@ -306,7 +306,7 @@ bool tests_group_range_iteration()
 
     std::size_t seen      = 0;
     std::size_t completed = 0;
-    for (const dt::test_thread& t : g)
+    for (const dt::DTestThread& t : g)
     {
         ++seen;
         if (t.completed())
@@ -328,7 +328,7 @@ bool tests_group_emplace_after_start()
     DHtWorkerRan         first_sink;
     dt::DTestThreadGroup g;
 
-    dt::test_thread& first = g.emplace(0, ht_make_stamp(first_sink));
+    dt::DTestThread& first = g.emplace(0, ht_make_stamp(first_sink));
 
     first.start();
 

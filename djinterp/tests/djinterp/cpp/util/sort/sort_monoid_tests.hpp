@@ -58,7 +58,7 @@ NS_END  // test
 NS_TESTING
 
 //   dt names the entities under test (djinterp::test).  Declared
-// UNCONDITIONALLY: the spec provider below needs dt::module_spec too.
+// UNCONDITIONALLY: the spec provider below needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
@@ -166,9 +166,9 @@ bool tests_sort_monoid_to_singleton_runs();
 // sort_monoid_run_block
 //   provider: the "run" block of sort_monoid_spec.
 inline
-dt::block_spec sort_monoid_run_block()
+dt::DBlockSpec sort_monoid_run_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "run",
         "DSortedRun",
@@ -205,9 +205,9 @@ dt::block_spec sort_monoid_run_block()
 // sort_monoid_merge_block
 //   provider: the "merge" block of sort_monoid_spec.
 inline
-dt::block_spec sort_monoid_merge_block()
+dt::DBlockSpec sort_monoid_merge_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "merge",
         "internal::merge_sorted_helper",
@@ -239,9 +239,9 @@ dt::block_spec sort_monoid_merge_block()
 // sort_monoid_algebra_block
 //   provider: the "algebra" block of sort_monoid_spec.
 inline
-dt::block_spec sort_monoid_algebra_block()
+dt::DBlockSpec sort_monoid_algebra_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "algebra",
         "semigroup / monoid registration and laws",
@@ -288,9 +288,9 @@ dt::block_spec sort_monoid_algebra_block()
 // sort_monoid_factories_block
 //   provider: the "factories" block of sort_monoid_spec.
 inline
-dt::block_spec sort_monoid_factories_block()
+dt::DBlockSpec sort_monoid_factories_block()
 {
-    return dt::block_spec
+    return dt::DBlockSpec
     {
         "factories",
         "make / adopt / singleton / to_singleton_runs",
@@ -328,9 +328,9 @@ dt::block_spec sort_monoid_factories_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_monoid_tests_runner.cpp.
 inline
-dt::module_spec sort_monoid_spec()
+dt::DModuleSpec sort_monoid_spec()
 {
-    return dt::module_spec
+    return dt::DModuleSpec
     {
         "sort_monoid.hpp",
         "the DSortedRun merge monoid: the newtype and its constructors, the "

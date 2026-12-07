@@ -9,7 +9,7 @@
 *******************************************************************************/
 // djinterp [test]  lock_guard_tests_runner.cpp
 //   Entry point for the lock_guard.hpp suite: registers every section's tests
-//   with report_builder, one module per section.
+//   with DReportBuilder, one module per section.
 
 // djinterp
 #include "lock_guard_tests.hpp"
@@ -19,7 +19,7 @@
 int main()
 {
     using namespace djinterp::testing;
-    djinterp::test::report_builder rb;
+    djinterp::test::DReportBuilder rb;
 
     rb.set_title("djinterp -- lock_guard.hpp Test Suite");
     rb.set_subtitle("sync : policy-aware RAII lock guards -- read, write, try, "

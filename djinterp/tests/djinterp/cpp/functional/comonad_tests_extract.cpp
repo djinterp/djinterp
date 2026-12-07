@@ -131,45 +131,45 @@ bool tests_extract_result_type()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec comonad_extract_block()
+dt::DBlockSpec comonad_extract_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "II.1 extract";
     block.descriptor =
         "read the focus: over both instances + custom, env ignored, result type";
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "pair focus",
         "extract reads the second component",
         &tests_extract_pair });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "env ignored",
         "same focus, different env -> same extract",
         &tests_extract_pair_env_ignored });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "focus type independence",
         "focus is the second component whatever its type",
         &tests_extract_pair_focus_type });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "kv focus",
         "extract reads the value",
         &tests_extract_kv });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "ident focus",
         "extract reads the Identity focus",
         &tests_extract_ident });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "forwarding",
         "lvalue and rvalue comonad operands",
         &tests_extract_forwarding });
 
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "result type",
         "focus returned by value",
         &tests_extract_result_type });

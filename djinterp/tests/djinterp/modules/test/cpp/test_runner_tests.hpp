@@ -3,7 +3,7 @@
 *
 *   Declarations for the unit-test suite covering test_runner.hpp - the
 *   top-level
-* run facade that composes a test_handler, a test_option_set, and an
+* run facade that composes a DTestHandler, a DTestOptionSet, and an
 * option-driven reporter bound to the event alphabet.  Each free function
 * exercises one facet and returns true if every check inside it passed.  Tests
 * are grouped into translation units by the section of the header they cover:
@@ -34,7 +34,7 @@
 * ostringstream (set_console) and reading the captured text; file output is
 * observed by pointing output_path at a scratch file and reading it back.
 * Counters / verdict / exit_code are read from the facade after run().  Nodes
-* are built with make_leaf / make_interior (basic_test values whose type_id
+* are built with make_leaf / make_interior (DBasicTest values whose type_id
 * selects leaf vs interior and whose "name" metadata drives rendering).
 *
 * NOTE
@@ -116,24 +116,24 @@ bool test_runner_check(
 //   fixture: a leaf node (type_id 0) with the requested status and a "name"
 // metadata entry.
 inline
-dt::basic_test make_leaf(
-    dt::test_status    _status,
+dt::DBasicTest make_leaf(
+    dt::DTestStatus    _status,
     const std::string& _name
 )
 {
-    dt::basic_test _n(dt::DTestTypeId{0});
+    dt::DBasicTest _n(dt::DTestTypeId{0});
     switch (_status)
     {
-        case dt::test_status::passed:  _n.set_status(
-            dt::basic_test::status_passed);  break;
-        case dt::test_status::failed:  _n.set_status(
-            dt::basic_test::status_failed);  break;
-        case dt::test_status::skipped: _n.set_status(
-            dt::basic_test::status_skipped); break;
-        case dt::test_status::pending: _n.set_status(
-            dt::basic_test::status_pending); break;
-        case dt::test_status::error: _n.set_status(
-            dt::basic_test::status_error); break;
+        case dt::DTestStatus::passed:  _n.set_status(
+            dt::DBasicTest::status_passed);  break;
+        case dt::DTestStatus::failed:  _n.set_status(
+            dt::DBasicTest::status_failed);  break;
+        case dt::DTestStatus::skipped: _n.set_status(
+            dt::DBasicTest::status_skipped); break;
+        case dt::DTestStatus::pending: _n.set_status(
+            dt::DBasicTest::status_pending); break;
+        case dt::DTestStatus::error: _n.set_status(
+            dt::DBasicTest::status_error); break;
     }
     _n.metadata().set("name", _name);
     return _n;
@@ -142,11 +142,11 @@ dt::basic_test make_leaf(
 // make_interior
 //   fixture: an interior node (type_id 2) with a "name" metadata entry.
 inline
-dt::basic_test make_interior(
+dt::DBasicTest make_interior(
     const std::string& _name
 )
 {
-    dt::basic_test _n(dt::DTestTypeId{2});
+    dt::DBasicTest _n(dt::DTestTypeId{2});
     _n.metadata().set("name", _name);
     return _n;
 }
@@ -318,16 +318,16 @@ bool tests_free_run_tests();
 // =========================================================================
 
 inline
-dt::module_spec runner_spec()
+dt::DModuleSpec runner_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_runner",
         "The top-level RUN facade: the internal reporter helpers, the facade "
         "(construction / options / handler / results), the reporter's rendered "
         "output, and the show policies + sink routing + free-function entry "
         "points.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "helpers",
                 "The internal reporter helpers: status mapping/token, the show "
                 "policy, substitution, and tag splitting.",
@@ -360,7 +360,7 @@ dt::module_spec runner_spec()
                       &tests_helper_split_tags },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "facade",
                 "Construction, options / set_options, set_console, handler(), "
                 "and the result / verdict / exit_code / counter surface.",
@@ -402,7 +402,7 @@ dt::module_spec runner_spec()
                       &tests_facade_result_snapshot },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "render",
                 "The reporter's rendered output: leaf lines, module headers, "
                 "the summary, token interpolation, width, and numbering.",
@@ -441,7 +441,7 @@ dt::module_spec runner_spec()
                       &tests_render_tags_metadata_path },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "show_route",
                 "Show policies, sink routing (console / file / packing), and "
                 "the run_tests free functions.",

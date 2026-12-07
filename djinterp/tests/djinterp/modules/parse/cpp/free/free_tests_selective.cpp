@@ -187,31 +187,31 @@ bool tests_sel_branch_right()
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-dt::block_spec free_selective_block()
+dt::DBlockSpec free_selective_block()
 {
-    dt::block_spec block;
+    dt::DBlockSpec block;
 
     block.name       = "VI selective stratum";
     block.descriptor = "sel_pure / sel_lift / sel_select / sel_branch";
 
     // Unaffected by the bridge defect:
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_pure", "inject a value, no consumption", &tests_sel_pure });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_lift", "wrap an atom", &tests_sel_lift });
 
     // Pending the selective.hpp monad-bridge fix (see BUILD NOTE); auto-enabled
     // when DJINTERP_FREE_TESTS_SELECTIVE_BRIDGE_FIXED is defined:
 #if DJINTERP_FREE_TESTS_SELECTIVE_BRIDGE_FIXED
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_select: Right", "Right short-circuits", &tests_sel_select_right });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_select: Left", "Left runs handler", &tests_sel_select_left });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_select: disc fail", "discriminant failure", &tests_sel_select_disc_fail });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_branch: Left", "left handler", &tests_sel_branch_left });
-    block.tests.push_back(dt::test_spec{
+    block.tests.push_back(dt::DTestSpec{
         "sel_branch: Right", "right handler", &tests_sel_branch_right });
 #endif
 

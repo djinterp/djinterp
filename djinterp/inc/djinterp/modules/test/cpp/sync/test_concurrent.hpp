@@ -55,7 +55,7 @@
 * HOW TO USE
 * ----------
 *   Make a runner, give it a thread count and a worker, and run it; the report
-* converts to a basic_test with to_test_object:
+* converts to a DBasicTest with to_test_object:
 *
 *     DConcurrentRunner runner = make_concurrent_runner(8, worker);
 *
@@ -118,9 +118,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/sync/condvar.hpp" // unused here
 #include "../test_common.hpp"         // DTestTypeId
-#include "../test_object.hpp"         // basic_test
+#include "../test_object.hpp"         // DBasicTest
 #include "./test_thread.hpp"          // DTestThreadState, DTestThreadGroup
-#include "./test_sync.hpp"            // DSimultaneousStart, test_barrier
+#include "./test_sync.hpp"            // DSimultaneousStart, DTestBarrier
 
 
 NS_DJINTERP
@@ -149,7 +149,7 @@ enum class DConcurrentRunOutcome
 struct DThreadReport
 {
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
+    using duration_type = DTestThread::duration_type;
 
     size_type          id;
     std::string        name;
@@ -168,12 +168,12 @@ struct DThreadReport
     {}
 };
 
-// concurrent_run_report
+// DConcurrentRunReport
 //   struct: aggregate report from a single concurrent run.
-struct concurrent_run_report
+struct DConcurrentRunReport
 {
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
+    using duration_type = DTestThread::duration_type;
 
     DConcurrentRunOutcome      outcome;
     size_type                   thread_count;
@@ -184,7 +184,7 @@ struct concurrent_run_report
     std::vector<DThreadReport>  threads;
     std::exception_ptr          first_exception;
 
-    concurrent_run_report()
+    DConcurrentRunReport()
         : outcome(DConcurrentRunOutcome::not_started),
           thread_count(0),
           completed_count(0),
@@ -204,15 +204,15 @@ struct concurrent_run_report
     }
 
     // to_test_object
-    //   converts the report into a basic_test for inclusion
+    //   converts the report into a DBasicTest for inclusion
     // in a test tree.  The result encodes outcome as
     // pass/fail and the message string summarizes the run.
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "concurrent_run"
     ) const
     {
-        basic_test t(_type_id, success());
+        DBasicTest t(_type_id, success());
         t.metadata().set("name", _name);
 
         if (success())
@@ -246,7 +246,7 @@ struct concurrent_run_report
 // workloads.  Thread count, optional join timeout, and
 // per-thread workers are configured via setters; run()
 // drives the whole orchestration and returns a populated
-// concurrent_run_report.
+// DConcurrentRunReport.
 //
 // Example (homogeneous workload):
 //   threadsafe_counter<int, exclusive_lock_policy> ctr;
@@ -269,9 +269,9 @@ class DConcurrentRunner
 {
 public:
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
-    using clock_type    = test_thread::clock_type;
-    using worker_fn     = test_thread::worker_fn;
+    using duration_type = DTestThread::duration_type;
+    using clock_type    = DTestThread::clock_type;
+    using worker_fn     = DTestThread::worker_fn;
 
     // -----------------------------------------------------------------
     //  construction
@@ -418,9 +418,9 @@ public:
     // configured workers and counts must be valid; if
     // misconfigured, returns a report with outcome
     // not_started.
-    concurrent_run_report run()
+    DConcurrentRunReport run()
     {
-        concurrent_run_report report;
+        DConcurrentRunReport report;
 
         size_type total = thread_count();
 
@@ -514,7 +514,7 @@ public:
         // aggregate per-thread state
         for (size_type i = 0; i < total; ++i)
         {
-            test_thread& t = group.at(i);
+            DTestThread& t = group.at(i);
 
             DThreadReport tr;
             tr.id          = t.id();
@@ -588,13 +588,13 @@ private:
 // timeout, returning the report.
 template<typename Worker>
 inline
-concurrent_run_report run_simultaneous(
+DConcurrentRunReport run_simultaneous(
     std::size_t _thread_count,
     Worker&&    _worker
 )
 {
     DConcurrentRunner runner(_thread_count);
-    runner.set_worker(test_thread::worker_fn(
+    runner.set_worker(DTestThread::worker_fn(
         static_cast<Worker&&>(_worker)));
 
     return runner.run();
@@ -607,7 +607,7 @@ template<typename Worker,
          typename Rep,
          typename Period>
 inline
-concurrent_run_report run_simultaneous_with_timeout(
+DConcurrentRunReport run_simultaneous_with_timeout(
     std::size_t                               _thread_count,
     const std::chrono::duration<Rep, Period>& _timeout,
     Worker&&                                  _worker
@@ -615,7 +615,7 @@ concurrent_run_report run_simultaneous_with_timeout(
 {
     DConcurrentRunner runner(_thread_count);
 
-    runner.set_worker(test_thread::worker_fn(
+    runner.set_worker(DTestThread::worker_fn(
         static_cast<Worker&&>(_worker)));
     runner.set_join_timeout(_timeout);
 
@@ -632,7 +632,7 @@ concurrent_run_report run_simultaneous_with_timeout(
 template<typename ReaderFn,
          typename WriterFn>
 inline
-concurrent_run_report run_reader_writer(
+DConcurrentRunReport run_reader_writer(
     std::size_t _readers,
     std::size_t _writers,
     ReaderFn&&  _reader,
@@ -641,10 +641,10 @@ concurrent_run_report run_reader_writer(
 {
     DConcurrentRunner runner;
 
-    test_thread::worker_fn reader_w =
-        test_thread::worker_fn(static_cast<ReaderFn&&>(_reader));
-    test_thread::worker_fn writer_w =
-        test_thread::worker_fn(static_cast<WriterFn&&>(_writer));
+    DTestThread::worker_fn reader_w =
+        DTestThread::worker_fn(static_cast<ReaderFn&&>(_reader));
+    DTestThread::worker_fn writer_w =
+        DTestThread::worker_fn(static_cast<WriterFn&&>(_writer));
 
     for (std::size_t i = 0; i < _readers; ++i)
     {
@@ -694,7 +694,7 @@ public:
     )
         : m_thread_count(_thread_count),
           m_phases(),
-          m_join_timeout(test_thread::duration_type::zero())
+          m_join_timeout(DTestThread::duration_type::zero())
     {}
 
     DPipelineRunner(
@@ -731,16 +731,16 @@ public:
     {
         m_join_timeout =
             std::chrono::duration_cast<
-                test_thread::duration_type>(_timeout);
+                DTestThread::duration_type>(_timeout);
 
         return;
     }
 
     // run
     //   executes all phases across all threads with a
-    // barrier between each.  Returns a concurrent_run_report
+    // barrier between each.  Returns a DConcurrentRunReport
     // covering the entire pipeline.
-    concurrent_run_report run()
+    DConcurrentRunReport run()
     {
         DConcurrentRunner runner(m_thread_count);
 
@@ -748,7 +748,7 @@ public:
 
         // shared barrier across all threads
         auto barrier =
-            std::make_shared<test_barrier>(m_thread_count);
+            std::make_shared<DTestBarrier>(m_thread_count);
 
         const auto& phases = m_phases;
 
@@ -769,7 +769,7 @@ public:
 private:
     size_type                       m_thread_count;
     std::vector<phase_fn>           m_phases;
-    test_thread::duration_type      m_join_timeout;
+    DTestThread::duration_type      m_join_timeout;
 };
 
 
@@ -788,7 +788,7 @@ DConcurrentRunner make_concurrent_runner(
 )
 {
     DConcurrentRunner runner(_thread_count);
-    runner.set_worker(test_thread::worker_fn(
+    runner.set_worker(DTestThread::worker_fn(
         static_cast<Worker&&>(_worker)));
 
     return runner;
@@ -799,10 +799,10 @@ DConcurrentRunner make_concurrent_runner(
 
 
 // Minimal sequential stub: drives a worker pointer once.
-struct concurrent_run_report
+struct DConcurrentRunReport
 {
     bool success;
-    concurrent_run_report() : success(true) {}
+    DConcurrentRunReport() : success(true) {}
 };
 
 // In C++98 mode the runner is a no-op shell; user code that

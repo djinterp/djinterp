@@ -18,7 +18,7 @@
 *     anonymous.  This is why the parity body for a tree can record a node's
 *     path without the node having ever carried one.
 *
-*     No classification.  Leaf-vs-interior is resolved through a test_kind set
+*     No classification.  Leaf-vs-interior is resolved through a DTestKind set
 *     held by the tree.  In isolation the type_id acts as the rank.
 *
 *     No inline closure.  A node carries a callable ID - a 1-based index into
@@ -51,8 +51,8 @@
 * rows and nothing in this header changes.
 *
 *   The alternative was to block this step on j, and it was rejected for the
-* reason the roadmap gives for the spine generally: it would strand test_tree,
-* test_handler and test_session behind three thousand lines none of them need.
+* reason the roadmap gives for the spine generally: it would strand DTestTree,
+* DTestHandler and DTestSession behind three thousand lines none of them need.
 *
 *   Status is claimed twice, again. test_object.hpp declares its own status
 * constants - status_passed = 0 through status_error = 4 - as static members of

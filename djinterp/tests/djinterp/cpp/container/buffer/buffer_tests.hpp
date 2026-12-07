@@ -74,7 +74,7 @@ VIII. default policy aliases             (buffer_tests_defaults.cpp)
 #include "../../../../../inc/djinterp/cpp/container/buffer/buffer.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -409,14 +409,14 @@ bool tests_default_policy_aliases();
 // buffer_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 buffer_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "buffer",
         "foundational buffer module for the djinterp container framework",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "enums",
                 "Growth strategy enum",
                 {
@@ -425,7 +425,7 @@ buffer_spec()
                       &tests_buffer_growth_strategy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "enums",
                 "Cursor model enum",
                 {
@@ -434,7 +434,7 @@ buffer_spec()
                       &tests_buffer_cursor_model },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "growth_policies",
                 "Growth policies",
                 {
@@ -452,7 +452,7 @@ buffer_spec()
                       &tests_page_growth_policy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "cursor_policies",
                 "Cursor policies",
                 {
@@ -464,7 +464,7 @@ buffer_spec()
                       &tests_dual_cursor_policy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "dbufferbase",
                 "DBufferBase",
                 {
@@ -537,7 +537,7 @@ buffer_spec()
                       &tests_buffer_base_move_assignment },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "policy_selection",
                 "Growth policy selection",
                 {
@@ -547,7 +547,7 @@ buffer_spec()
                       &tests_select_growth_policy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "policy_selection",
                 "Cursor policy selection",
                 {
@@ -557,7 +557,7 @@ buffer_spec()
                       &tests_select_cursor_policy },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "defaults",
                 "Default policy aliases",
                 {

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_builder.hpp
 *
-*   The fluent, functional builder over a test_tree.  Where test_tree.hpp
+*   The fluent, functional builder over a DTestTree.  Where test_tree.hpp
 * is the storage and test_object.hpp the node, this module is the authoring
 * surface: a single chainable object that grows a rank-checked forest of
 * test_objects and binds each leaf's deferred work into a
@@ -9,7 +9,7 @@
 *
 * ONE OBJECT, MANY IDIOMS
 * -----------------------
-*   Every mutating method returns `test_builder&`, so the same surface
+*   Every mutating method returns `DTestBuilder&`, so the same surface
 * serves three authoring styles with no separate API:
 *
 *     Procedural - statements in sequence, each standing alone:
@@ -18,11 +18,11 @@
 *         suite.test("is mutable").assert_(cond);
 *
 *     Functional - one chained expression, plus the scoped lambda forms
-*     (module/block taking a `void(test_builder&)` body) for clean nesting
+*     (module/block taking a `void(DTestBuilder&)` body) for clean nesting
 *     and the predicate-driven add_if / assert_all / assert_any:
 *         make_suite()
-*             .module("foo", [](test_builder<>& m){
-*                 m.block("flat props", [](test_builder<>& b){
+*             .module("foo", [](DTestBuilder<>& m){
+*                 m.block("flat props", [](DTestBuilder<>& b){
 *                     b.test("is mutable").assert_(cond);
 *                 });
 *             })
@@ -34,7 +34,7 @@
 *                  .test("is flat, static, mutable")
 *                      .assert_(cond)
 *                      .test_fn(&test_flat_static_mutable)
-*              .add_if(want_extra, [](test_builder<>& s){ s.test_block("extra");
+*              .add_if(want_extra, [](DTestBuilder<>& s){ s.test_block("extra");
 *              }) .test_block("container properties")
 *                  .test("holds elements")
 *                      .assert_([]{ return true; })
@@ -59,7 +59,7 @@
 * RANK SAFETY
 * -----------
 *   The builder seeds the tree's kind set with three default kinds -
-* module > block > test by rank, test a leaf - so test_tree's rank-checked
+* module > block > test by rank, test a leaf - so DTestTree's rank-checked
 * append_child structurally forbids nonsense (a module inside a test).
 * Callers may register their own kinds before building to extend the
 * vocabulary.
@@ -97,7 +97,7 @@
 *   Grow a forest with the chainable methods, binding each leaf's work, then run
 * it; every mutating method returns the builder:
 *
-*     test_builder<> suite;
+*     DTestBuilder<> suite;
 *
 *     suite.test_module("foo").test_block("props")
 *          .test("is mutable").assert_([]{ return true; });
@@ -172,11 +172,11 @@ VI.   FACTORY FUNCTIONS
 #include "../../../cpp/event/event_common.hpp" // verdict
 #include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, events, fire
 #include "./test_common.hpp"            // DTestTypeId, DTestCallableId
-#include "./test_object.hpp"            // basic_test
-#include "./test_kind.hpp"              // test_kind
+#include "./test_object.hpp"            // DBasicTest
+#include "./test_kind.hpp"              // DTestKind
 #include "./test_callable.hpp"          // DTestCallableTable, thunk_type
-#include "./test_event.hpp"             // basic_test
-#include "./test_tree.hpp"              // all_passed, any_failed, test_tree
+#include "./test_event.hpp"             // DBasicTest
+#include "./test_tree.hpp"              // all_passed, any_failed, DTestTree
 
 
 NS_DJINTERP
@@ -189,7 +189,7 @@ NS_TEST
 //
 //   The builder's default classification vocabulary: three kinds whose
 // ranks descend module > block > test, with test the only leaf.  Because
-// test_tree's append_child enforces rank monotonicity (child rank <=
+// DTestTree's append_child enforces rank monotonicity (child rank <=
 // parent rank) and refuses children under a leaf, seeding these into the
 // tree's kind set makes the nesting module -> block -> test structurally
 // enforced rather than merely conventional.  The ids occupy a small
@@ -215,9 +215,9 @@ D_STATIC D_CONSTEXPR DTestTypeId k_kind_test =
 //   function: the three-record kind set the builder installs by default.
 // Ranks 30 / 20 / 10 keep module > block > test; only test is a leaf.
 D_INLINE
-std::vector<test_kind> default_kinds()
+std::vector<DTestKind> default_kinds()
 {
-    std::vector<test_kind> kinds;
+    std::vector<DTestKind> kinds;
 
     kinds.push_back(make_test_kind(k_kind_module, "module", 30, false));
     kinds.push_back(make_test_kind(k_kind_block,  "block",  20, false));
@@ -314,39 +314,39 @@ NS_END  // internal
 ///                V.   TEST BUILDER                                         ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// test_builder
-//   class: the fluent, functional authoring surface over a test_tree.
+// DTestBuilder
+//   class: the fluent, functional authoring surface over a DTestTree.
 // Holds the tree, the callable table its leaves bind into, a structural
 // cursor (current module / block / test node), and small bookkeeping; every
 // mutator returns `*this` for chaining.  See the module banner for the
 // procedural / functional / hybrid idioms this single surface supports.
 //
 // Template parameters:
-//   Tree - the backing test container.  Defaults to test_tree<basic_test>.
-//           Its value_type must be basic_test (the builder authors names
-//           through DTestMetadata and status through the basic_test
+//   Tree - the backing test container.  Defaults to DTestTree<DBasicTest>.
+//           Its value_type must be DBasicTest (the builder authors names
+//           through DTestMetadata and status through the DBasicTest
 //           protocol); the tree's backing and rank-validation flag are
 //           free to vary.
 //
 // Usage:
-//   test_builder<> suite;
+//   DTestBuilder<> suite;
 //   suite.test_module("foo").test_block("props")
 //        .test("is mutable").assert_([]{ return true; });
 //   DTestSummary s = suite.run();
-template<typename Tree = test_tree<basic_test> >
-class test_builder
+template<typename Tree = DTestTree<DBasicTest> >
+class DTestBuilder
 {
     static_assert(
-        std::is_same<typename Tree::value_type, basic_test>::value,
-        "`test_builder` v1 authors basic_test nodes; `Tree::value_type` "
-        "must be basic_test.");
+        std::is_same<typename Tree::value_type, DBasicTest>::value,
+        "`DTestBuilder` v1 authors DBasicTest nodes; `Tree::value_type` "
+        "must be DBasicTest.");
 
 public:
     // -----------------------------------------------------------------
     //  type aliases
     // -----------------------------------------------------------------
     using tree_type   = Tree;
-    using value_type  = basic_test;
+    using value_type  = DBasicTest;
     using node_type   = typename Tree::node_type;
     using size_type   = std::size_t;
     using thunk_type  = DTestCallableTable::thunk_type;
@@ -355,18 +355,18 @@ public:
     //   type: a scoped authoring body - the lambda the module()/block()
     // forms hand a reference to this builder so structure can be defined
     // by a higher-order function.
-    using body_type   = std::function<void(test_builder&)>;
+    using body_type   = std::function<void(DTestBuilder&)>;
 
 
     // -----------------------------------------------------------------
     //  construction
     // -----------------------------------------------------------------
 
-    // test_builder
+    // DTestBuilder
     //   constructor: default.  Installs the default module/block/test
     // kinds so the rank-checked build surface enforces the nesting, and
     // starts with an empty cursor (no module/block/test open).
-    test_builder()
+    DTestBuilder()
         : m_tree(default_kinds()),
           m_callables(),
           m_events(),
@@ -379,11 +379,11 @@ public:
           m_inline(0)
     {}
 
-    // test_builder
+    // DTestBuilder
     //   constructor: from a pre-built tree (move).  The tree keeps
     // whatever kinds it already carries; the default kinds are NOT
     // re-installed, so a caller supplying a tree owns its vocabulary.
-    explicit test_builder(
+    explicit DTestBuilder(
         tree_type _tree
     )
         : m_tree(static_cast<tree_type&&>(_tree)),
@@ -407,7 +407,7 @@ public:
     //   opens a module: a top-rank interior node under the tree's
     // conjunctive root.  Resets the block and test cursor, so subsequent
     // test_block()s nest under this module.  Returns *this.
-    test_builder&
+    DTestBuilder&
     test_module(
         const char* _name
     )
@@ -428,7 +428,7 @@ public:
     // test_block
     //   opens a block under the current module (or, with no module open,
     // as a top-level root).  Resets the test cursor.  Returns *this.
-    test_builder&
+    DTestBuilder&
     test_block(
         const char* _name
     )
@@ -450,7 +450,7 @@ public:
     // or a top-level root - whichever is the nearest open scope).  The
     // leaf starts with no clause bound, so it is `pending` until an
     // assert_ / test_fn gives it work.  Returns *this.
-    test_builder&
+    DTestBuilder&
     test(
         const char* _name
     )
@@ -477,7 +477,7 @@ public:
     // contents are defined by a higher-order function), then restores the
     // cursor that was in effect before the call - so the scoped form is
     // self-contained and siblings compose cleanly.  Returns *this.
-    test_builder&
+    DTestBuilder&
     module(
         const char* _name,
         body_type   _body
@@ -490,7 +490,7 @@ public:
     //   opens a block, runs _body against this builder, then restores the
     // prior cursor.  As with module(), the body defines the block's
     // contents and the scope is self-contained.  Returns *this.
-    test_builder&
+    DTestBuilder&
     block(
         const char* _name,
         body_type   _body
@@ -515,7 +515,7 @@ public:
     // `assert` is unusable because <cassert> may define `assert` as a
     // function-like macro that would rewrite the call.
     template<typename Cond>
-    test_builder&
+    DTestBuilder&
     assert_(
         Cond&& _cond
     )
@@ -529,7 +529,7 @@ public:
     // `bool()` test routine (e.g. `&test_flat_static_mutable`).  Returns
     // *this.
     template<typename Fn>
-    test_builder&
+    DTestBuilder&
     test_fn(
         Fn&& _fn
     )
@@ -542,7 +542,7 @@ public:
     // the test passes only if all of them pass.  Mirrors
     // functional/predicate.hpp's all_of.  Returns *this.
     template<typename... Conds>
-    test_builder&
+    DTestBuilder&
     assert_all(
         Conds&&... _conds
     )
@@ -574,7 +574,7 @@ public:
     // the clause passes if any of them passes.  Mirrors
     // functional/predicate.hpp's any_of.  Returns *this.
     template<typename... Conds>
-    test_builder&
+    DTestBuilder&
     assert_any(
         Conds&&... _conds
     )
@@ -609,7 +609,7 @@ public:
     // skip
     //   marks the current test intentionally skipped (it will not be
     // evaluated at run()).  No-op if no test is open.  Returns *this.
-    test_builder&
+    DTestBuilder&
     skip()
     {
         if (m_test != nullptr)
@@ -624,7 +624,7 @@ public:
     //   writes a key/value pair onto the current test's metadata (e.g. a
     // category, an owner, a ticket).  No-op if no test is open.  Returns
     // *this.
-    test_builder&
+    DTestBuilder&
     tag(
         const char* _key,
         const char* _value
@@ -650,7 +650,7 @@ public:
     // carries no name and no callable row, and it does NOT become the
     // current test.  Returns *this.
     template<typename Cond>
-    test_builder&
+    DTestBuilder&
     check(
         Cond&& _cond
     )
@@ -662,7 +662,7 @@ public:
     //   a named alias of check(): the inline outcome is recorded under
     // `_name` for readability in the forest.  Returns *this.
     template<typename Cond>
-    test_builder&
+    DTestBuilder&
     expect(
         const char* _name,
         Cond&&     _cond
@@ -681,7 +681,7 @@ public:
     // escape hatch for splicing a reusable authoring function into a
     // chain.  The cursor is NOT saved or restored; _body sees and leaves
     // the live cursor.  Returns *this.
-    test_builder&
+    DTestBuilder&
     add(
         body_type _body
     )
@@ -700,7 +700,7 @@ public:
     // structure, the functional spelling of "include these tests when X".
     // Returns *this.
     template<typename Cond>
-    test_builder&
+    DTestBuilder&
     add_if(
         Cond&&   _cond,
         body_type _body
@@ -748,7 +748,7 @@ public:
     // static_asserts that contract.
     template<typename Event,
              typename Callable>
-    test_builder&
+    DTestBuilder&
     on(
         Callable&& _handler
     )
@@ -762,11 +762,11 @@ public:
     //   named sugar binding a handler to the matching per-test status event.
     // on_failed is the principled replacement for "do X when a test fails":
     // run() fires DOnTestFailed for every failing leaf, so the handler runs
-    // once per failure with that leaf as a `const basic_test*`.  on_error's
+    // once per failure with that leaf as a `const DBasicTest*`.  on_error's
     // handler additionally receives the diagnostic `const char*`.  Each
     // returns *this for chaining.
     template<typename Callable>
-    test_builder&
+    DTestBuilder&
     on_passed(
         Callable&& _handler
     )
@@ -778,7 +778,7 @@ public:
     }
 
     template<typename Callable>
-    test_builder&
+    DTestBuilder&
     on_failed(
         Callable&& _handler
     )
@@ -790,7 +790,7 @@ public:
     }
 
     template<typename Callable>
-    test_builder&
+    DTestBuilder&
     on_skipped(
         Callable&& _handler
     )
@@ -802,7 +802,7 @@ public:
     }
 
     template<typename Callable>
-    test_builder&
+    DTestBuilder&
     on_error(
         Callable&& _handler
     )
@@ -827,7 +827,7 @@ public:
     // events().fire<Event>(...) directly when you want it.
     template<typename Event,
              typename... Args>
-    test_builder&
+    DTestBuilder&
     fire(
         Args&&... _args
     )
@@ -846,7 +846,7 @@ public:
     //   applies _fn to every node in the forest (a mutating visitor over
     // value_type&).  Returns *this.
     template<typename Fn>
-    test_builder&
+    DTestBuilder&
     each(
         Fn _fn
     )
@@ -989,7 +989,7 @@ public:
     // the default kinds.  The event subscriptions are deliberately left
     // intact, so reporting wired up before a rebuild survives it; call
     // events().clear() as well for a total reset.  Returns *this.
-    test_builder&
+    DTestBuilder&
     clear()
     {
         m_tree.clear();
@@ -1120,7 +1120,7 @@ private:
     //   conjoins _clause onto the current test's callable row under
     // short-circuit AND, allocating the row on first use.  No-op if no
     // test is open.
-    test_builder&
+    DTestBuilder&
     bind_clause(
         thunk_type _clause
     )
@@ -1155,7 +1155,7 @@ private:
     //   adds an anonymous leaf under the nearest open scope, runs _thunk
     // immediately, writes the outcome onto the leaf, and tallies it.  The
     // leaf carries no callable row, so run() leaves its status intact.
-    test_builder&
+    DTestBuilder&
     inline_eval(
         const char* _name,
         thunk_type  _thunk
@@ -1193,7 +1193,7 @@ private:
     //   opens a node of _kind named _name, runs _body against this
     // builder, then restores the cursor triple in effect before the call
     // so the scope is self-contained and siblings compose.
-    test_builder&
+    DTestBuilder&
     scoped(
         const char*  _name,
         body_type    _body,
@@ -1269,7 +1269,7 @@ private:
     {
         safe_fire<DOnTestStart>(&_node);
 
-        test_status before = static_cast<test_status>(_node.status());
+        DTestStatus before = static_cast<DTestStatus>(_node.status());
 
         // deferred leaves are evaluated now; inline and pending leaves keep
         // the status they already hold.
@@ -1278,7 +1278,7 @@ private:
             evaluate_node(_node);
         }
 
-        test_status after = static_cast<test_status>(_node.status());
+        DTestStatus after = static_cast<DTestStatus>(_node.status());
 
         if (after != before)
         {
@@ -1299,28 +1299,28 @@ private:
     void
     dispatch_status_event(
         value_type&  _node,
-        test_status  _status,
+        DTestStatus  _status,
         std::size_t& _passed,
         std::size_t& _failed
     )
     {
         switch (_status)
         {
-            case test_status::passed:
+            case DTestStatus::passed:
                 safe_fire<DOnTestPassed>(&_node);
                 ++_passed;
                 break;
 
-            case test_status::failed:
+            case DTestStatus::failed:
                 safe_fire<DOnTestFailed>(&_node);
                 ++_failed;
                 break;
 
-            case test_status::skipped:
+            case DTestStatus::skipped:
                 safe_fire<DOnTestSkipped>(&_node);
                 break;
 
-            case test_status::error:
+            case DTestStatus::error:
             {
                 // keep the diagnostic alive across the synchronous fire so the
                 // const char* payload cannot dangle inside a handler.
@@ -1332,7 +1332,7 @@ private:
                 break;
             }
 
-            case test_status::pending:
+            case DTestStatus::pending:
             default:
                 break;
         }
@@ -1439,7 +1439,7 @@ private:
         s.passed  = m_tree.count_passed();
         s.failed  = m_tree.count_failed();
         s.skipped = m_tree.count_skipped();
-        s.errored = m_tree.count_by_status(test_status::error);
+        s.errored = m_tree.count_by_status(DTestStatus::error);
 
         // interior structural nodes are perpetually pending; subtract them
         // so `pending` reflects only not-yet-implemented tests.
@@ -1492,9 +1492,9 @@ private:
 //               .test("smoke").assert_([]{ return true; })
 //               .run();
 D_INLINE
-test_builder<> make_suite()
+DTestBuilder<> make_suite()
 {
-    return test_builder<>();
+    return DTestBuilder<>();
 }
 
 

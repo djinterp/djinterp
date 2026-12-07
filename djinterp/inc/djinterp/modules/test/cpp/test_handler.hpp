@@ -11,7 +11,7 @@
 *
 * DESIGN
 * ------
-*   test_handler owns an `DEventDispatcher` and a small set of session
+*   DTestHandler owns an `DEventDispatcher` and a small set of session
 * counters (passed / failed / skipped / errors / pending / total).  It
 * does not own a tree or options set; trees are passed by reference
 * into `run(...)`, options are looked up externally.  The handler may
@@ -58,7 +58,7 @@
 *   Usage example - printing a custom-event warning:
 *     D_EVENT_EMPTY(on_unreachable_path, "app.unreachable_path");
 *
-*     test_handler handler;
+*     DTestHandler handler;
 *     handler.on<on_unreachable_path>(
 *         []() D_NOEXCEPT
 *         {
@@ -71,7 +71,7 @@
 * PRINTER WIRING
 * --------------
 *     DTestPrinter printer( ... );
-*     test_handler handler;
+*     DTestHandler handler;
 *     handler.set_printer(&printer);   // installs lifecycle bundle
 *     handler.run(my_tree);            // walk + dispatch
 *     handler.clear_printer();         // unbinds (also done in dtor)
@@ -93,7 +93,7 @@
 *
 * HOW TO USE
 * ----------
-*   Hand a test_handler a tree and run it; bind observers with on<Event>()
+*   Hand a DTestHandler a tree and run it; bind observers with on<Event>()
 * before the run and read the DSessionResult after.
 *
 * OPTIONS
@@ -156,9 +156,9 @@ V.    CONVENIENCE MACROS
 #include "../../../cpp/djinterp.hpp"         // framework root
 #include "../../../cpp/event/event_handler.hpp" // DHandlerId
 #include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, process_all
-#include "./test_common.hpp"                 // DTestTypeId, test_status
-#include "./test_event.hpp"                  // basic_test
-#include "./test_object.hpp"                 // basic_test, status_type
+#include "./test_common.hpp"                 // DTestTypeId, DTestStatus
+#include "./test_event.hpp"                  // DBasicTest
+#include "./test_object.hpp"                 // DBasicTest, status_type
 
 
 // feature gates
@@ -196,7 +196,7 @@ NS_TEST
 //   forward declaration: full definition lives in test_printer.hpp.
 // We hold only a non-owning pointer to a DTestPrinter; forward
 // declaring it here avoids pulling the printer's transitive
-// include set into every translation unit that uses test_handler.
+// include set into every translation unit that uses DTestHandler.
 class DTestPrinter;
 
 
@@ -204,13 +204,13 @@ class DTestPrinter;
 // III. SESSION RESULTS
 // =========================================================================
 
-// session_verdict
+// DSessionVerdict
 //   enum: three-way outcome classification used by
 // DSessionResult::verdict().  Distinguishes "tests
 // remain unimplemented" (pending) from "tests actually
 // failed" (failed) so that report writers can emit a
 // truthful status line for unfinished suites.
-enum class session_verdict
+enum class DSessionVerdict
 {
     // No leaves were observed.  Suites with zero leaves
     // are treated as empty rather than passing.
@@ -236,8 +236,8 @@ enum class session_verdict
 
 // DSessionResult
 //   struct: snapshot of the per-session counter aggregates
-// maintained by test_handler.  Returned from
-// test_handler::result() and passed to consumers that prefer
+// maintained by DTestHandler.  Returned from
+// DTestHandler::result() and passed to consumers that prefer
 // pull-based reporting over event subscription.
 struct DSessionResult
 {
@@ -259,7 +259,7 @@ struct DSessionResult
 
     // all_passed
     //   returns true if total > 0 and every observed node
-    // resolved to test_status::passed.
+    // resolved to DTestStatus::passed.
     //
     //   NOTE: the predicate intentionally does NOT treat
     // pending as a pass.  An unfinished suite reports
@@ -277,7 +277,7 @@ struct DSessionResult
 
     // any_failed
     //   returns true if at least one node resolved to
-    // test_status::failed or test_status::error.
+    // DTestStatus::failed or DTestStatus::error.
     D_CONSTEXPR
     bool any_failed() const D_NOEXCEPT
     {
@@ -287,7 +287,7 @@ struct DSessionResult
 
     // verdict
     //   returns the three-way classification.  See
-    // session_verdict for the semantics of each state.
+    // DSessionVerdict for the semantics of each state.
     //
     //   Decision order: failed/errors dominate (a real
     // failure outranks any number of pending), pending
@@ -296,15 +296,15 @@ struct DSessionResult
     // every leaf resolved to passed AND at least one
     // leaf was observed.
     D_CONSTEXPR
-    session_verdict verdict() const D_NOEXCEPT
+    DSessionVerdict verdict() const D_NOEXCEPT
     {
         return ( (total == 0)
-            ?  session_verdict::empty
+            ?  DSessionVerdict::empty
             :  ( ( (failed > 0) || (errors > 0) )
-                 ?  session_verdict::failed
+                 ?  DSessionVerdict::failed
                  :  ( (pending > 0)
-                      ?  session_verdict::pending
-                      :  session_verdict::passed ) ) );
+                      ?  DSessionVerdict::pending
+                      :  DSessionVerdict::passed ) ) );
     }
 };
 
@@ -313,17 +313,17 @@ struct DSessionResult
 // IV.  TEST HANDLER
 // =========================================================================
 
-// test_handler
+// DTestHandler
 //   class: session root for the DTest framework.  Owns one
 // DEventDispatcher and the per-session counters; provides a thin
 // typed facade for binding listeners, firing built-in or custom
 // events, walking a tree of DTestObject-protocol elements, and
 // - when a printer is attached via set_printer - installing a
 // listener bundle that drives the printer from event dispatches.
-class test_handler
+class DTestHandler
 {
 public:
-    test_handler()
+    DTestHandler()
         : m_events(),
           m_result(),
           m_sink(),
@@ -336,12 +336,12 @@ public:
     // anyway, but explicit unbinding keeps the bookkeeping
     // observable in the destruction order.
     //
-    //   Virtual because test_handler is designed for subclassing
+    //   Virtual because DTestHandler is designed for subclassing
     // (DDefaultTestHandler in test_defaults.hpp extends the
     // listener bundle), so polymorphic deletion through a base
     // pointer must invoke the derived destructor.
     virtual
-    ~test_handler()
+    ~DTestHandler()
     {
         clear_printer();
     }
@@ -579,7 +579,7 @@ public:
     // adapters bridging non-event evaluation paths into the
     // handler's bookkeeping.
     void record(
-        test_status _status
+        DTestStatus _status
     ) D_NOEXCEPT
     {
         increment_for(_status);
@@ -676,26 +676,26 @@ public:
     //   returns the per-session assertion sink (mutable).  This is
     // the same vector that record_assertion appends to via
     // push_assertion; callers can enumerate or clear it as needed.
-    std::vector<basic_test>& sink() D_NOEXCEPT
+    std::vector<DBasicTest>& sink() D_NOEXCEPT
     {
         return m_sink;
     }
 
     // sink
     //   const overload - read-only enumeration of recorded assertions.
-    const std::vector<basic_test>& sink() const D_NOEXCEPT
+    const std::vector<DBasicTest>& sink() const D_NOEXCEPT
     {
         return m_sink;
     }
 
     // push_assertion
-    //   appends a basic_test node to the internal sink.  Called by
+    //   appends a DBasicTest node to the internal sink.  Called by
     // record_assertion / record_status / run_unit_test in
     // test_defaults.hpp; safe to call directly from custom recorders
     // that want to drop a leaf into the report without touching the
     // counter side of the handler.
     void push_assertion(
-        const basic_test& _node
+        const DBasicTest& _node
     )
     {
         m_sink.push_back(_node);
@@ -765,10 +765,10 @@ private:
     // tallies it; it performs no evaluation of its own.  Walks
     // therefore observe a const node.
     void visit_node(
-        const basic_test& _node
+        const DBasicTest& _node
     )
     {
-        const basic_test* obj_ptr = &_node;
+        const DBasicTest* obj_ptr = &_node;
         bool              is_leaf = node_is_leaf(_node);
 
         // dispatch interior-vs-leaf entry event
@@ -799,55 +799,55 @@ private:
     }
 
     // to_test_status
-    //   helper: maps the basic_test's numeric status_type
-    // (uint8_t by default) onto the framework-wide test_status
+    //   helper: maps the DBasicTest's numeric status_type
+    // (uint8_t by default) onto the framework-wide DTestStatus
     // enum used by the counters and status events.
     static
-    test_status to_test_status(
-        typename basic_test::status_type _raw
+    DTestStatus to_test_status(
+        typename DBasicTest::status_type _raw
     ) D_NOEXCEPT
     {
         switch (_raw)
         {
-            case basic_test::status_passed:  return test_status::passed;
-            case basic_test::status_failed:  return test_status::failed;
-            case basic_test::status_skipped: return test_status::skipped;
-            case basic_test::status_pending: return test_status::pending;
-            case basic_test::status_error:   return test_status::error;
-            default:                         return test_status::pending;
+            case DBasicTest::status_passed:  return DTestStatus::passed;
+            case DBasicTest::status_failed:  return DTestStatus::failed;
+            case DBasicTest::status_skipped: return DTestStatus::skipped;
+            case DBasicTest::status_pending: return DTestStatus::pending;
+            case DBasicTest::status_error:   return DTestStatus::error;
+            default:                         return DTestStatus::pending;
         }
     }
 
     // dispatch_status_event
-    //   maps a test_status value to the corresponding
+    //   maps a DTestStatus value to the corresponding
     // status-specific event and fires it (gated by
     // listener presence to keep the no-listener path free).
     void dispatch_status_event(
-        const basic_test* _obj,
-        test_status       _status
+        const DBasicTest* _obj,
+        DTestStatus       _status
     )
     {
         switch (_status)
         {
-            case test_status::passed:
+            case DTestStatus::passed:
                 fire_if_listened<DOnTestPassed>(_obj);
                 break;
 
-            case test_status::failed:
+            case DTestStatus::failed:
                 fire_if_listened<DOnTestFailed>(_obj);
                 break;
 
-            case test_status::skipped:
+            case DTestStatus::skipped:
                 fire_if_listened<DOnTestSkipped>(_obj);
                 break;
 
-            case test_status::error:
+            case DTestStatus::error:
                 fire_if_listened<DOnTestError>(
                     _obj,
                     static_cast<const char*>(nullptr));
                 break;
 
-            case test_status::pending:
+            case DTestStatus::pending:
                 // no status event; pending is a non-terminal
                 // observation
                 break;
@@ -879,28 +879,28 @@ private:
     //   updates the appropriate counter for an observed
     // status, plus the running total.
     void increment_for(
-        test_status _status
+        DTestStatus _status
     ) D_NOEXCEPT
     {
         switch (_status)
         {
-            case test_status::passed:
+            case DTestStatus::passed:
                 ++m_result.passed;
                 break;
 
-            case test_status::failed:
+            case DTestStatus::failed:
                 ++m_result.failed;
                 break;
 
-            case test_status::skipped:
+            case DTestStatus::skipped:
                 ++m_result.skipped;
                 break;
 
-            case test_status::error:
+            case DTestStatus::error:
                 ++m_result.errors;
                 break;
 
-            case test_status::pending:
+            case DTestStatus::pending:
                 ++m_result.pending;
                 break;
         }
@@ -925,14 +925,14 @@ private:
     // - test_handler.hpp does not need to include
     // test_defaults.hpp for the kind enumeration.
     //
-    //   Custom test_handler subclasses or alternative walkers
+    //   Custom DTestHandler subclasses or alternative walkers
     // that use a richer kind taxonomy may override this method
     // (it is virtual) to plug in a kind-set-aware predicate
     // (e.g. resolving through is_leaf(kinds, id) from
     // test_kind.hpp).
     virtual
     bool node_is_leaf(
-        const basic_test& _node
+        const DBasicTest& _node
     ) const D_NOEXCEPT
     {
         return ( _node.type_id() <= DTestTypeId{1} );
@@ -940,7 +940,7 @@ private:
 
     DEventDispatcher        m_events;
     DSessionResult          m_result;
-    std::vector<basic_test> m_sink;
+    std::vector<DBasicTest> m_sink;
 
 protected:
     // m_printer is protected (not private) so subclasses that

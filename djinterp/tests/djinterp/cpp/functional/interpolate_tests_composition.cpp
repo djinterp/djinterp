@@ -192,10 +192,10 @@ bool test_when_factory()
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-dt::block_spec composition_block()
+dt::DBlockSpec composition_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    return dt::block_spec{
+    return dt::DBlockSpec{
         "composition",
         "chain and when resolver composition",
         {
@@ -213,7 +213,7 @@ dt::block_spec composition_block()
         }
     };
 #else
-    return dt::block_spec{ "composition", "resolver composition (requires C++17)", {} };
+    return dt::DBlockSpec{ "composition", "resolver composition (requires C++17)", {} };
 #endif
 }
 

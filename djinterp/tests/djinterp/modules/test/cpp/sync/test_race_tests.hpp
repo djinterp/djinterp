@@ -83,7 +83,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_race.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -280,15 +280,15 @@ bool tests_rfactory_make_and_run();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec race_spec()
+dt::DModuleSpec race_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_race",
         "Data-race detection toolkit: a repeated-run race probe with a "
         "post-run invariant, an atomicity observer classifying snapshots, an "
         "append-only linearization log, and a sequential-consistency checker.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "probe",
                 "race_probe_report accounting and the race_probe repeated-run "
                 "workload.",
@@ -352,7 +352,7 @@ dt::module_spec race_spec()
                       &tests_rprobe_run_throwing_invariant },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "atomicity",
                 "atomicity_observer snapshot classification and its report.",
                 {
@@ -397,7 +397,7 @@ dt::module_spec race_spec()
                       &tests_ratomicity_run_reader_invoked },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "linearization",
                 "linearization_event fields and the append-only "
                 "linearization_log.",
@@ -435,7 +435,7 @@ dt::module_spec race_spec()
                       &tests_rlog_concurrent_append_mt },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "consistency",
                 "consistency_check structural verification of a log.",
                 {
@@ -469,7 +469,7 @@ dt::module_spec race_spec()
                 }
             },
 #if D_HR_FACTORY_RETURNABLE
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_race_probe - requires a movable race_probe (see the "
                 "header banner).",

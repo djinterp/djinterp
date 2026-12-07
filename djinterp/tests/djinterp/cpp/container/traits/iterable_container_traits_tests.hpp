@@ -81,7 +81,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/iterable_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -252,15 +252,15 @@ bool tests_variable_templates();
 // iterable_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 iterable_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "iterable_container_traits",
         "SFINAE structural traits for the ITERABILITY axis - in what mode a "
         "container's contents may be...",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "Detection",
                 {
@@ -272,7 +272,7 @@ iterable_container_traits_spec()
                       &tests_alias_detection },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {
@@ -285,7 +285,7 @@ iterable_container_traits_spec()
                       &tests_is_non_iterable_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mode_algebra",
                 "Mode algebra",
                 {
@@ -309,7 +309,7 @@ iterable_container_traits_spec()
                       &tests_iteration_mode_subsumes },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "mode",
                 "Mode",
                 {
@@ -331,7 +331,7 @@ iterable_container_traits_spec()
                       &tests_derived_mode_predicates },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate",
                 {

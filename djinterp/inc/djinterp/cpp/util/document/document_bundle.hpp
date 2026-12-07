@@ -42,8 +42,8 @@
 * projections.
 *
 *   DTEST-AGNOSTIC:
-*   DDocumentBundle names no format, no test_report, no test_options.  A custom
-* test_kind that adds documents adds bundle items; a custom destination is an
+*   DDocumentBundle names no format, no DTestReport, no test_options.  A custom
+* DTestKind that adds documents adds bundle items; a custom destination is an
 * output_sink subclass.  Both touch this layer not at all.
 *
 *   PORTABILITY:

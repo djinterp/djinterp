@@ -52,7 +52,7 @@
 #include "../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -307,7 +307,7 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //   One section function per like-group semantic section of
 // consumer.hpp.  Each matches the framework's section signature
-// `void(test::test_handler&)`.
+// `void(test::DTestHandler&)`.
 
 bool consumer_tests_traits();
 bool consumer_tests_primitives();
@@ -338,14 +338,14 @@ bool consumer_tests_erasure();
 // consumer_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 consumer_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "consumer",
         "first-class consumers (sinks) for functional dataflow (C++)",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "Traits",
                 {
@@ -355,7 +355,7 @@ consumer_spec()
                       &consumer_tests_traits },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "primitives",
                 "Primitives",
                 {
@@ -364,7 +364,7 @@ consumer_spec()
                       &consumer_tests_primitives },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "adapters",
                 "Adapters",
                 {
@@ -374,7 +374,7 @@ consumer_spec()
                       &consumer_tests_adapters },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tee",
                 "Tee",
                 {
@@ -383,7 +383,7 @@ consumer_spec()
                       &consumer_tests_tee },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "flow",
                 "Flow",
                 {
@@ -393,7 +393,7 @@ consumer_spec()
                       &consumer_tests_flow },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "branching",
                 "Branching",
                 {
@@ -403,7 +403,7 @@ consumer_spec()
                       &consumer_tests_branching },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "erasure",
                 "Erasure",
                 {

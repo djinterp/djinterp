@@ -60,7 +60,7 @@
 #include "../../../../../inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -237,15 +237,15 @@ bool tests_variable_templates();
 // hierarchical_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 hierarchical_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "hierarchical_container_traits",
         "SFINAE structural traits for the HIERARCHICAL side of the structure "
         "axis - whether a container NESTS",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Signals",
                 {
@@ -260,7 +260,7 @@ hierarchical_container_traits_spec()
                       &tests_has_structure_category },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "depth",
                 "Depth",
                 {
@@ -275,7 +275,7 @@ hierarchical_container_traits_spec()
                       &tests_max_depth_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "verdict",
                 "Verdict",
                 {
@@ -287,7 +287,7 @@ hierarchical_container_traits_spec()
                       &tests_is_depth_bounded_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "kind",
                 "Kind",
                 {
@@ -302,7 +302,7 @@ hierarchical_container_traits_spec()
                       &tests_structure_kind_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "aggregate",
                 "Aggregate",
                 {

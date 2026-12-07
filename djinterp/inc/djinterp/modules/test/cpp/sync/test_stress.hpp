@@ -106,8 +106,8 @@ TABLE OF CONTENTS
 #include "../../../../cpp/sync/atomic.hpp" // atomic_size
 #include "../../../../cpp/sync/condvar.hpp" // unused here
 #include "../test_common.hpp"         // DTestTypeId
-#include "../test_object.hpp"         // basic_test
-#include "./test_thread.hpp"          // test_thread, running
+#include "../test_object.hpp"         // DBasicTest
+#include "./test_thread.hpp"          // DTestThread, running
 #include "./test_concurrent.hpp"      // DConcurrentRunner
 
 
@@ -126,15 +126,15 @@ using djinterp::atomic_size;
 
 // DStressReport
 //   struct: aggregate result from a stress run.  Combines
-// the underlying concurrent_run_report with stress-specific
+// the underlying DConcurrentRunReport with stress-specific
 // counters: total operations executed, per-thread totals,
 // and (for DChaosRunner) per-op counts.
 struct DStressReport
 {
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
+    using duration_type = DTestThread::duration_type;
 
-    concurrent_run_report   underlying;
+    DConcurrentRunReport    underlying;
     size_type               total_ops;
     std::vector<size_type>  ops_per_thread;
     std::vector<size_type>  ops_per_kind;     // chaos only
@@ -174,12 +174,12 @@ struct DStressReport
     }
 
     // to_test_object
-    basic_test to_test_object(
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "stress_run"
     ) const
     {
-        basic_test t(_type_id, success());
+        DBasicTest t(_type_id, success());
         t.metadata().set("name", _name);
 
         if (!success())
@@ -218,8 +218,8 @@ class DStressRunner
 {
 public:
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
-    using clock_type    = test_thread::clock_type;
+    using duration_type = DTestThread::duration_type;
+    using clock_type    = DTestThread::clock_type;
     using operation_fn  =
         std::function<void(size_type /*tid*/,
                            size_type /*iter*/)>;
@@ -405,8 +405,8 @@ class DTimedStress
 {
 public:
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
-    using clock_type    = test_thread::clock_type;
+    using duration_type = DTestThread::duration_type;
+    using clock_type    = DTestThread::clock_type;
     using operation_fn  = DStressRunner::operation_fn;
 
     DTimedStress()
@@ -642,8 +642,8 @@ class DChaosRunner
 {
 public:
     using size_type     = std::size_t;
-    using duration_type = test_thread::duration_type;
-    using clock_type    = test_thread::clock_type;
+    using duration_type = DTestThread::duration_type;
+    using clock_type    = DTestThread::clock_type;
     using operation_fn  = DStressOp::operation_fn;
 
     DChaosRunner()

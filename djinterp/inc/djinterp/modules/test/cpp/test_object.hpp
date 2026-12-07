@@ -10,7 +10,7 @@
 *   Every DTestObject carries a DTestTypeId - a signed 32-bit integer
 * that identifies the kind of test it represents.  Resolution of that
 * id to a kind classification is handled outside DTestObject, via the
-* test_kind set wrapper held elsewhere (typically by the tree).
+* DTestKind set wrapper held elsewhere (typically by the tree).
 *
 * IDENTITY AND DEPTH (NOT STORED)
 * -------------------------------
@@ -106,7 +106,7 @@
 *
 * HOW TO USE
 * ----------
-*     basic_test leaf = make_test(kind_id, true);
+*     DBasicTest leaf = make_test(kind_id, true);
 *
 *     leaf.metadata().set("name", "parses empty input");
 *
@@ -185,7 +185,7 @@ NS_TEST
 // template parameters.  Their defaults (std::string / std::string /
 // std::vector<row>) are declared in test_common.hpp, whose all-defaulted
 // alias `DTestMetadata` is the default MetadataContainer for DTestObject
-// (and therefore for basic_test) - which is why every use site keeps spelling
+// (and therefore for DBasicTest) - which is why every use site keeps spelling
 // `DTestMetadata` with no angle brackets.
 //
 //   PROTOCOL:
@@ -309,7 +309,7 @@ private:
 // container the user picks via MetadataContainer.
 //
 //   Structural classification (rank, leaf/interior) is NOT
-// stored here.  It is resolved through a test_kind set held by
+// stored here.  It is resolved through a DTestKind set held by
 // the tree; in isolation, the DTestTypeId acts as the rank.
 //
 //   Structural POSITION (address, depth) is NOT stored here
@@ -447,7 +447,7 @@ struct DTestObject
     }
 
     //   DERIVED, NOT STORED.  Kept on the surface because is_test_evaluable
-    // probes for it and test_tree static-asserts that protocol on every
+    // probes for it and DTestTree static-asserts that protocol on every
     // element; what went away is the member behind it, not the accessor.
     D_CONSTEXPR bool
     result() const D_NOEXCEPT
@@ -513,7 +513,7 @@ struct DTestObject
     // type_id
     //   returns the DTestTypeId for this object.  In isolation
     // this doubles as a numeric rank for tree ordering; when a
-    // test_kind set is attached to the tree the id resolves
+    // DTestKind set is attached to the tree the id resolves
     // through it.
     D_CONSTEXPR DTestTypeId
     type_id() const D_NOEXCEPT
@@ -641,7 +641,7 @@ struct DTestObject
 // callable_id(), and metadata().  Probed on a const lvalue, so a
 // const-qualified element agrees with its bare form.  This is the
 // element-level protocol reused by test_container.hpp and the
-// test_tree build surface (originally in test_object_traits.hpp,
+// DTestTree build surface (originally in test_object_traits.hpp,
 // folded in here).
 //
 //   The boolean probe uses static_cast<bool> rather than a bare
@@ -660,12 +660,12 @@ D_TYPE_TRAIT_TRUE(is_test_evaluable,
 ///                III. CONVENIENCE ALIASES                                  ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// basic_test
+// DBasicTest
 //   type: default test object - uint8 status and the default
 // DTestMetadata key/value container carrying name / message strings.
 // Equivalent to DTestObject<>, so it stays the same type as any
 // DTestObject<uint8> signature elsewhere in the framework.
-using basic_test = DTestObject<>;
+using DBasicTest = DTestObject<>;
 
 // DTaggedTest
 //   type: test object using a plain integer-tag list as its metadata
@@ -680,27 +680,27 @@ using DTaggedTest = DTestObject<re_std::uint8_t,
 ///////////////////////////////////////////////////////////////////////////////
 
 // make_test
-//   function: creates a basic_test from a type id and result.
+//   function: creates a DBasicTest from a type id and result.
 D_INLINE
-basic_test make_test(
+DBasicTest make_test(
     DTestTypeId _type_id,
     bool        _result
 ) D_NOEXCEPT
 {
-    return basic_test(_type_id, _result);
+    return DBasicTest(_type_id, _result);
 }
 
 // make_interior
 //   function: creates a pending object of the given type.
 // The caller is responsible for ensuring _type_id corresponds
-// to an interior kind in their test_kind set.
+// to an interior kind in their DTestKind set.
 D_INLINE
-basic_test make_interior(
+DBasicTest make_interior(
     DTestTypeId _type_id
 ) D_NOEXCEPT
 {
-    basic_test t(_type_id);
-    t.set_status(basic_test::status_pending);
+    DBasicTest t(_type_id);
+    t.set_status(DBasicTest::status_pending);
 
     return t;
 }
@@ -710,13 +710,13 @@ basic_test make_interior(
 // _name under the "name" metadata key.  Not D_NOEXCEPT: setting a
 // metadata entry may allocate.
 D_INLINE
-basic_test make_interior(
+DBasicTest make_interior(
     DTestTypeId _type_id,
     const char* _name
 )
 {
-    basic_test t(_type_id);
-    t.set_status(basic_test::status_pending);
+    DBasicTest t(_type_id);
+    t.set_status(DBasicTest::status_pending);
 
     if (_name != nullptr)
     {

@@ -115,9 +115,9 @@ bool flatten_tuples_edge_cases()
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
-::djinterp::test::block_spec option_set_expand_block()
+::djinterp::test::DBlockSpec option_set_expand_block()
 {
-    ::djinterp::test::block_spec b;
+    ::djinterp::test::DBlockSpec b;
     b.name       = "I+II. expansion + flattening";
     b.descriptor = "expand_option (default wrap / ::expanded_t / passthrough) and flatten_tuples_t";
     b.tests = {

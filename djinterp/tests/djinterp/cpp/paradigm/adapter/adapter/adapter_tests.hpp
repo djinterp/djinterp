@@ -10,7 +10,7 @@
 *       includes the header this way and DEFINES the predicates it owns.
 *
 *     - spec-provider face (DTEST_SPEC_MODE defined): the above PLUS
-*       adapter_spec(), which assembles the module_spec the runner hands to
+*       adapter_spec(), which assembles the DModuleSpec the runner hands to
 *       run_module.  Only the runner defines DTEST_SPEC_MODE, so adapter_spec()
 *       is compiled exactly once and the section TUs contribute only bodies.
 *
@@ -37,7 +37,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/paradigm/adapter/adapter.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module (full-from-inc)
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUG NOTES (adapter.hpp, as shipped)                       ///
@@ -310,16 +310,16 @@ bool tests_constrained_adapt();
 #ifdef DTEST_SPEC_MODE
 
 // adapter_spec
-//   function: assembles the module_spec for the adapter suite - one block per
+//   function: assembles the DModuleSpec for the adapter suite - one block per
 // semantic section of adapter.hpp, one test per tests_* predicate.  Compiled
 // only in the runner TU (the sole definer of DTEST_SPEC_MODE); the section
 // TUs supply the predicate bodies these entries point at.
 inline
-::djinterp::test::module_spec adapter_spec()
+::djinterp::test::DModuleSpec adapter_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec m;
+    dt::DModuleSpec m;
 
     m.name       = "adapter";
     m.descriptor =
@@ -327,11 +327,11 @@ inline
         "object / class / interface adapters, function + view adapters, the "
         "convenience factories, and the C++20 concept surface.";
 
-    m.blocks = std::vector<dt::block_spec>{
-        dt::block_spec{
+    m.blocks = std::vector<dt::DBlockSpec>{
+        dt::DBlockSpec{
             "configuration & ownership policies",
             "feature gates and the five ownership storage policies.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "feature gates",
                   "D_ADAPTER_HAS_* track the language level.",
                   &tests_feature_gates },
@@ -350,10 +350,10 @@ inline
                 { "by_unique_ptr",
                   "unique_ptr store: typedefs + access().",
                   &tests_by_unique_ptr } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "adaptation traits",
             "structural probes, value-type compatibility, invocable mapping.",
-            std::vector<dt::test_spec>{ { "has_value_type",
+            std::vector<dt::DTestSpec>{ { "has_value_type",
                                           "detects T::value_type.",
                                           &tests_has_value_type },
                                         { "has_size_method",
@@ -390,10 +390,10 @@ inline
                                         { "adaptation_class",
                                           "aggregate classification struct.",
                                           &tests_adaptation_class } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "object adapter",
             "composition adapter across ownership policies + delegation.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "typedefs",
                   "adaptee/adaptation/ownership aliases.",
                   &tests_object_adapter_typedefs },
@@ -418,10 +418,10 @@ inline
                 { "forward",
                   "variadic forward() through the policy.",
                   &tests_object_adapter_forward } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "class / interface adapters + forwarding",
             "MI adapter, CRTP adapter, and the method-forwarding policies.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "class_adapter basic",
                   "delegation through adaptee_ref().",
                   &tests_class_adapter_basic },
@@ -449,10 +449,10 @@ inline
                 { "forward_with_transform",
                   "argument-transforming forwarding.",
                   &tests_forward_with_transform } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "function adapters",
             "callable wrappers: transform, result, argument, compose.",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "function_adapter transform",
                   "per-arg transform then call.",
                   &tests_function_adapter_transform },
@@ -480,10 +480,10 @@ inline
                 { "compose_adapter const",
                   "const operator() overload.",
                   &tests_compose_adapter_const } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "view adapters",
             "non-owning projections: adapted_ref / const_ref / view.",
-            std::vector<dt::test_spec>{ { "adapted_ref basic",
+            std::vector<dt::DTestSpec>{ { "adapted_ref basic",
                                           "size/get delegation.",
                                           &tests_adapted_ref_basic },
                                         { "adapted_ref mutation",
@@ -504,10 +504,10 @@ inline
                                         { "adapted_view size",
                                           "size() passthrough.",
                                           &tests_adapted_view_size } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "convenience factories",
             "make_* deduction helpers (C++14+).",
-            std::vector<dt::test_spec>{
+            std::vector<dt::DTestSpec>{
                 { "make_object_adapter",
                   "by_reference object adapter.",
                   &tests_make_object_adapter },
@@ -530,10 +530,10 @@ inline
                 { "make_adapted_view",
                   "adapted_view projection.",
                   &tests_make_adapted_view } } },
-        dt::block_spec{
+        dt::DBlockSpec{
             "concept-constrained adapters",
             "C++20 concepts + the constrained factory.",
-            std::vector<dt::test_spec>{ { "adaptable_to",
+            std::vector<dt::DTestSpec>{ { "adaptable_to",
                                           "value + structural adaptability.",
                                           &tests_adaptable_to },
                                         { "adapter_for",

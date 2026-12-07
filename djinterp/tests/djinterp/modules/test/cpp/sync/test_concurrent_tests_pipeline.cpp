@@ -62,7 +62,7 @@ bool tests_cpipeline_run_no_phases()
 {
     dt::DPipelineRunner pipe(3);
 
-    const dt::concurrent_run_report rep = pipe.run();
+    const dt::DConcurrentRunReport rep = pipe.run();
 
     // no phases: every thread still spawns, runs an empty loop, and completes
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
@@ -88,7 +88,7 @@ bool tests_cpipeline_run_all_phases()
                 }));
     }
 
-    const dt::concurrent_run_report rep = pipe.run();
+    const dt::DConcurrentRunReport rep = pipe.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     // every phase runs once on every thread
@@ -136,7 +136,7 @@ bool tests_cpipeline_phase_indices()
                 seen_phase_1.insert(_tid);
             }));
 
-    const dt::concurrent_run_report rep = pipe.run();
+    const dt::DConcurrentRunReport rep = pipe.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(!mismatched.load(std::memory_order_acquire));
@@ -186,7 +186,7 @@ bool tests_cpipeline_barrier_ordering()
                 }));
     }
 
-    const dt::concurrent_run_report rep = pipe.run();
+    const dt::DConcurrentRunReport rep = pipe.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(!violation.load(std::memory_order_acquire));

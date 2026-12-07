@@ -274,23 +274,23 @@ struct DUnconfiguredTag {};   // no adapter
 
 // ===========================================================================
 //
-//   Each returns the section's block_spec; the runner assembles them into a
-// single module_spec.  Names mirror the header's own section grouping.
+//   Each returns the section's DBlockSpec; the runner assembles them into a
+// single DModuleSpec.  Names mirror the header's own section grouping.
 
 // I.        configures / is_configurable_stage   (optionator_tests_configures.cpp)
-::djinterp::test::block_spec optionator_configures_block();
+::djinterp::test::DBlockSpec optionator_configures_block();
 
 // II + III. descriptors + factories              (optionator_tests_descriptors.cpp)
-::djinterp::test::block_spec optionator_descriptors_block();
+::djinterp::test::DBlockSpec optionator_descriptors_block();
 
 // IV.       pipeline internals                   (optionator_tests_internals.cpp)
-::djinterp::test::block_spec optionator_internals_block();
+::djinterp::test::DBlockSpec optionator_internals_block();
 
 // V + VI.   assembly + operator| execution       (optionator_tests_pipeline.cpp)
-::djinterp::test::block_spec optionator_pipeline_block();
+::djinterp::test::DBlockSpec optionator_pipeline_block();
 
 // VII.      traits & concepts                    (optionator_tests_traits.cpp)
-::djinterp::test::block_spec optionator_traits_block();
+::djinterp::test::DBlockSpec optionator_traits_block();
 
 
 // ===========================================================================
@@ -298,12 +298,12 @@ struct DUnconfiguredTag {};   // no adapter
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec optionator_spec()
+::djinterp::test::DModuleSpec optionator_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
-    dt::module_spec mod;
+    dt::DModuleSpec mod;
     mod.name       = "optionator.hpp";
     mod.descriptor =
         "option_set as a compile-time environment for an operator|-pluggable "

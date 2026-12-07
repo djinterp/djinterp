@@ -226,10 +226,10 @@ struct has_bi_types<
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::block_spec bifunctor_protocol_block();
-::djinterp::test::block_spec bifunctor_bimap_block();
-::djinterp::test::block_spec bifunctor_onesided_block();
-::djinterp::test::block_spec bifunctor_instances_block();
+::djinterp::test::DBlockSpec bifunctor_protocol_block();
+::djinterp::test::DBlockSpec bifunctor_bimap_block();
+::djinterp::test::DBlockSpec bifunctor_onesided_block();
+::djinterp::test::DBlockSpec bifunctor_instances_block();
 
 
 NS_END  // testing

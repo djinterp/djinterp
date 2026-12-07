@@ -51,7 +51,7 @@ bool tests_cfactory_make_and_run()
     dt::DConcurrentRunner runner =
         dt::make_concurrent_runner(4, hc_bump(sink));
 
-    const dt::concurrent_run_report rep = runner.run();
+    const dt::DConcurrentRunReport rep = runner.run();
 
     D_HC_CHECK(rep.outcome == dt::DConcurrentRunOutcome::success);
     D_HC_CHECK(rep.thread_count == 4u);

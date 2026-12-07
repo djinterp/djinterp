@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                 test_suite_tests_rows.cpp
 *
 * test_suite.h from C++, section 2: D_TEST_CASE, which writes a row of C's
-* dj_test_case_spec and of C++'s test_spec alike, since the two have the same
+* dj_test_case_spec and of C++'s DTestSpec alike, since the two have the same
 * fields in the same order.
 *
 *
@@ -16,7 +16,7 @@
 // std
 #include <cstring>  // std::strcmp
 // djinterp
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // test_spec
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTestSpec
 
 
 NS_DJINTERP
@@ -70,18 +70,18 @@ tests_suite_case_c_row()
 
 /*
 tests_suite_case_cpp_row
-  D_TEST_CASE writes a row of C++'s test_spec, alone and in a table.
+  D_TEST_CASE writes a row of C++'s DTestSpec, alone and in a table.
   Tests the following:
   - its three fields, as for the C row
-  - a block_spec's rows, written by it, keep their order
+  - a DBlockSpec's rows, written by it, keep their order
 */
 bool
 tests_suite_case_cpp_row()
 {
-    const ::djinterp::test::test_spec  row   =
+    const ::djinterp::test::DTestSpec  row   =
         D_TEST_CASE(suite_inner_passes,
                     "passes");
-    const ::djinterp::test::block_spec block =
+    const ::djinterp::test::DBlockSpec block =
         { "b",
           "two rows",
           { D_TEST_CASE(tests_suite_case_c_row,

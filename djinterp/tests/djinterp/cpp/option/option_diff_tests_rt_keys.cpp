@@ -29,9 +29,9 @@ using DImap = DTestOptionMap<diff_key, int>;
 using DDk   = diff_key;
 
 
-::djinterp::test::block_spec option_diff_rt_keys_block()
+::djinterp::test::DBlockSpec option_diff_rt_keys_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "B.I  runtime key-level diff";
     block.descriptor = "keys_in / added / removed / common over the map surface";
 

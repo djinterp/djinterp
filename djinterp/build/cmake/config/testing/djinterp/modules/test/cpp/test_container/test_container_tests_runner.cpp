@@ -3,10 +3,10 @@
 *
 *   Standalone runner for the test_container suite.  It includes the single
 * suite header with DTEST_SPEC_MODE defined - which drops the header's
-* fixtures and check helper and exposes its module_spec provider instead -
+* fixtures and check helper and exposes its DModuleSpec provider instead -
 * collects that one spec, and hands it to run_module.  run_module lowers the
-* spec into the six-kind test_tree (view 1: structure + per-node metadata) and
-* projects the same spec onto a report_builder driving the console report and,
+* spec into the six-kind DTestTree (view 1: structure + per-node metadata) and
+* projects the same spec onto a DReportBuilder driving the console report and,
 * here, one PDF (view 2: the roll-up the document renders).  The four section
 * translation units (probes / element / contract / concepts), compiled WITHOUT
 * DTEST_SPEC_MODE, supply the bool() definitions the spec's function pointers
@@ -50,9 +50,9 @@ int main()
     namespace tt = ::djinterp::testing;
 
     // configure the report through the option set: console plus one PDF.
-    dt::test_option_set opts = dt::default_test_options();
-    opts.set<dt::test_option::document>(dt::test_doc_type::pdf);
-    opts.set<dt::test_option::output_file>(std::string("test_container_tests.pdf"));
+    dt::DTestOptionSet opts = dt::default_test_options();
+    opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
+    opts.set<dt::DTestOption::output_file>(std::string("test_container_tests.pdf"));
 
     return dt::run_module(
         tt::container_spec(),                             // the suite, as data

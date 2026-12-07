@@ -172,11 +172,11 @@ bool tests_decode_options_convenience();
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::module_spec decode_options_spec()
+::djinterp::test::DModuleSpec decode_options_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "decode_options",
         "Unit tests for decode_options.hpp - the parameterised decoder "
         "dec_tau<E>: "
@@ -193,7 +193,7 @@ inline
         {
             // - I. the parameterised byte readers
             //   ----------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "readers",
                 "The internal parameterised readers, reached by direct call: "
                 "get_uint<E> with its width guard, the LEB128 get_varint with "
@@ -221,7 +221,7 @@ inline
 
             // - II. the leaf families under both orders
             //   ----------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "leaves",
                 "The five dec_tau<E> leaf families under both byte orders, "
                 "their "
@@ -263,7 +263,7 @@ inline
 
             // - III. the round trip
             //   ------------------------------------------------
-            dt::block_spec{
+            dt::DBlockSpec{
                 "roundtrip",
                 "The parameterised round trip: encode_leaf<E> then "
                 "decode_leaf<E> "
@@ -290,7 +290,7 @@ inline
 
             // - IV. the convenience wrapper
             //   ----------------------------------------
-            dt::block_spec{ "convenience",
+            dt::DBlockSpec{ "convenience",
                             "decode_leaf<E>(byte_string): the wrapper that "
                             "reads one leaf from the "
                             "front of a whole buffer in the chosen byte order.",

@@ -12,8 +12,8 @@
 * ------------
 *   The facades (compress.hpp / archive.hpp) select a codec / format with a
 * tag type at compile time (codecs::gzip, formats::zip); the configuration
-* selects with a runtime enum (test_compressor, test_archive_format), because a
-* test_option_set is a runtime value.  The one thing this header does, then, is
+* selects with a runtime enum (DTestCompressor, DTestArchiveFormat), because a
+* DTestOptionSet is a runtime value.  The one thing this header does, then, is
 * the runtime -> compile-time hop: a switch over the enum that instantiates the
 * matching try_compress<Tag> / try_archive<Tag>.  Everything else (the actual
 * backend work) lives behind the facades' non-template leaves, compiled once in
@@ -23,7 +23,7 @@
 * ----------------------
 *   Configuration values are read through the test_options.hpp free accessors
 * (pack(_o), compressor(_o), document(_o), output_path(_o), ...), the read
-* surface the whole framework shares.  (test_option_set has one shape at every
+* surface the whole framework shares.  (DTestOptionSet has one shape at every
 * level; the accessors once also hid a C++20 option_set<> face.)
 *
 * WHAT IT PRODUCES
@@ -54,7 +54,7 @@
 *
 * OPTIONS
 * -------
-*   The pack, compressor and archive_format slots of a test_option_set, and its
+*   The pack, compressor and archive_format slots of a DTestOptionSet, and its
 * embedded compress_options and archive_options.
 *
 * CONFIGURATION
@@ -106,7 +106,7 @@ TABLE OF CONTENTS
 // codec_is_available<>/format_is_writable<>.
 #include "../../../cpp/util/archive/archive.hpp" // entry_list, formats::
 #include "../../../cpp/util/compress/compress.hpp" // byte_blob, codecs::
-#include "./test_options.hpp"                // test_option_set + the packaging
+#include "./test_options.hpp"                // DTestOptionSet + the packaging
                                              // enums + accessors
 
 
@@ -122,17 +122,17 @@ NS_INTERNAL
 
     // pack_compress_helper
     //   helper: the runtime -> compile-time hop for compression.  Maps a
-    // test_compressor value onto the matching codec tag and forwards to the
+    // DTestCompressor value onto the matching codec tag and forwards to the
     // facade's non-throwing try_compress, passing the codec knob-set through.
     // An unhandled enumerator returns status_invalid_argument (it cannot occur
-    // for a well-formed test_option_set).
+    // for a well-formed DTestOptionSet).
     //   Here and below the tags are qualified (codecs::, formats::) rather
     // than brought in by a using-directive: a suite that also includes
     // functional's views sees djinterp's zip adapter, and there an unqualified
     // zip names that template instead of the archive format.
     D_INLINE
     status pack_compress_helper(
-        test_compressor         _codec,
+        DTestCompressor         _codec,
         const byte_blob&        _in,
         const compress_options& _opt,
         byte_blob&              _out
@@ -140,23 +140,23 @@ NS_INTERNAL
     {
         switch (_codec)
         {
-            case test_compressor::store:
+            case DTestCompressor::store:
                 return try_compress<codecs::store>(_in, _out, _opt);
-            case test_compressor::deflate:
+            case DTestCompressor::deflate:
                 return try_compress<codecs::deflate>(_in, _out, _opt);
-            case test_compressor::zlib:
+            case DTestCompressor::zlib:
                 return try_compress<codecs::zlib>(_in, _out, _opt);
-            case test_compressor::gzip:
+            case DTestCompressor::gzip:
                 return try_compress<codecs::gzip>(_in, _out, _opt);
-            case test_compressor::bzip2:
+            case DTestCompressor::bzip2:
                 return try_compress<codecs::bzip2>(_in, _out, _opt);
-            case test_compressor::xz:
+            case DTestCompressor::xz:
                 return try_compress<codecs::xz>(_in, _out, _opt);
-            case test_compressor::zstd:
+            case DTestCompressor::zstd:
                 return try_compress<codecs::zstd>(_in, _out, _opt);
-            case test_compressor::lz4:
+            case DTestCompressor::lz4:
                 return try_compress<codecs::lz4>(_in, _out, _opt);
-            case test_compressor::brotli:
+            case DTestCompressor::brotli:
                 return try_compress<codecs::brotli>(_in, _out, _opt);
         }
 
@@ -165,11 +165,11 @@ NS_INTERNAL
 
     // pack_archive_helper
     //   helper: the runtime -> compile-time hop for archiving.  Maps a
-    // test_archive_format value onto the matching format tag and forwards to
+    // DTestArchiveFormat value onto the matching format tag and forwards to
     // try_archive, passing the container knob-set through.
     D_INLINE
     status pack_archive_helper(
-        test_archive_format    _format,
+        DTestArchiveFormat     _format,
         const entry_list&      _items,
         const archive_options& _opt,
         byte_blob&             _out
@@ -177,17 +177,17 @@ NS_INTERNAL
     {
         switch (_format)
         {
-            case test_archive_format::zip:
+            case DTestArchiveFormat::zip:
                 return try_archive<formats::zip>(_items, _out, _opt);
-            case test_archive_format::tar:
+            case DTestArchiveFormat::tar:
                 return try_archive<formats::tar>(_items, _out, _opt);
-            case test_archive_format::tar_gz:
+            case DTestArchiveFormat::tar_gz:
                 return try_archive<formats::tar_gz>(_items, _out, _opt);
-            case test_archive_format::gz:
+            case DTestArchiveFormat::gz:
                 return try_archive<formats::gz>(_items, _out, _opt);
-            case test_archive_format::sevenzip:
+            case DTestArchiveFormat::sevenzip:
                 return try_archive<formats::sevenzip>(_items, _out, _opt);
-            case test_archive_format::rar:
+            case DTestArchiveFormat::rar:
                 return try_archive<formats::rar>(_items, _out, _opt);
         }
 
@@ -273,39 +273,39 @@ NS_END  // internal
 // `none`).  The caller uses this to decide whether to buffer-and-pack the
 // report file or stream it raw.
 D_NODISCARD D_INLINE bool pack_enabled(
-    const test_option_set& _opts
+    const DTestOptionSet& _opts
 )
 {
     return (pack(_opts) != DTestOutputPack::none);
 }
 
 // report_codec_available
-//   function: runtime availability of the codec a test_compressor selects -
+//   function: runtime availability of the codec a DTestCompressor selects -
 // whether the backend was built into this binary.  Lets the caller warn (and
 // fall back) before attempting to compress.
 D_NODISCARD D_INLINE bool report_codec_available(
-    test_compressor _codec
+    DTestCompressor _codec
 )
 {
     switch (_codec)
     {
-        case test_compressor::store:
+        case DTestCompressor::store:
             return codec_is_available<codecs::store>();
-        case test_compressor::deflate:
+        case DTestCompressor::deflate:
             return codec_is_available<codecs::deflate>();
-        case test_compressor::zlib:
+        case DTestCompressor::zlib:
             return codec_is_available<codecs::zlib>();
-        case test_compressor::gzip:
+        case DTestCompressor::gzip:
             return codec_is_available<codecs::gzip>();
-        case test_compressor::bzip2:
+        case DTestCompressor::bzip2:
             return codec_is_available<codecs::bzip2>();
-        case test_compressor::xz:
+        case DTestCompressor::xz:
             return codec_is_available<codecs::xz>();
-        case test_compressor::zstd:
+        case DTestCompressor::zstd:
             return codec_is_available<codecs::zstd>();
-        case test_compressor::lz4:
+        case DTestCompressor::lz4:
             return codec_is_available<codecs::lz4>();
-        case test_compressor::brotli:
+        case DTestCompressor::brotli:
             return codec_is_available<codecs::brotli>();
     }
 
@@ -314,24 +314,24 @@ D_NODISCARD D_INLINE bool report_codec_available(
 
 // report_format_available
 //   function: runtime WRITE availability of the container a
-// test_archive_format selects.
+// DTestArchiveFormat selects.
 D_NODISCARD D_INLINE bool report_format_available(
-    test_archive_format _format
+    DTestArchiveFormat _format
 )
 {
     switch (_format)
     {
-        case test_archive_format::zip:
+        case DTestArchiveFormat::zip:
             return format_is_writable<formats::zip>();
-        case test_archive_format::tar:
+        case DTestArchiveFormat::tar:
             return format_is_writable<formats::tar>();
-        case test_archive_format::tar_gz:
+        case DTestArchiveFormat::tar_gz:
             return format_is_writable<formats::tar_gz>();
-        case test_archive_format::gz:
+        case DTestArchiveFormat::gz:
             return format_is_writable<formats::gz>();
-        case test_archive_format::sevenzip:
+        case DTestArchiveFormat::sevenzip:
             return format_is_writable<formats::sevenzip>();
-        case test_archive_format::rar:
+        case DTestArchiveFormat::rar:
             return format_is_writable<formats::rar>();
     }
 
@@ -363,7 +363,7 @@ D_NODISCARD D_INLINE bool report_format_available(
 // Return:
 //   status_ok on success; otherwise a facade status (e.g. status_unavailable).
 D_NODISCARD D_INLINE status pack_report(
-    const test_option_set& _opts,
+    const DTestOptionSet& _opts,
     const byte_blob&       _report,
     byte_blob&             _out
 )

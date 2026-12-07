@@ -72,7 +72,7 @@ III.  TEST DECLARATIONS
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -613,15 +613,15 @@ bool tests_stdlib_associative();
 // bounded_container_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 bounded_container_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "bounded_container_traits",
         "The boundedness axis: capacity signals, domain signals, and the "
         "classifications built on them",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Structural signals",
                 {
@@ -658,7 +658,7 @@ bounded_container_traits_spec()
                       &tests_signal_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "capacity",
                 "Capacity classification",
                 {
@@ -701,7 +701,7 @@ bounded_container_traits_spec()
                       &tests_capacity_value_companions },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "domain",
                 "Domain classification",
                 {
@@ -720,7 +720,7 @@ bounded_container_traits_spec()
                       &tests_domain_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "summary",
                 "Capacity-bound summary",
                 {
@@ -750,7 +750,7 @@ bounded_container_traits_spec()
                       &tests_capacity_bound_of_value_companion },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "snapshot",
                 "Aggregate snapshot",
                 {
@@ -775,7 +775,7 @@ bounded_container_traits_spec()
                       &tests_class_is_constexpr },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "robustness",
                 "Robustness  (cv-ref, hostile types, incomplete types, trait "
                 "shape)",
@@ -813,7 +813,7 @@ bounded_container_traits_spec()
                       &tests_trait_shape },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "stdlib",
                 "Standard library",
                 {

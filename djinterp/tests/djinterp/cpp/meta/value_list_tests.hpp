@@ -87,7 +87,7 @@ VI.   REDUCTION        (fold)
 #include "../../../../inc/djinterp/cpp/meta/value_list.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -435,14 +435,14 @@ bool tests_fold_and_transform_compose();
 // value_list_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 value_list_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "value_list",
         "size(), the empty-object layout, heterogeneity, the C++17 tier",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "list",
                 "List",
                 {
@@ -481,7 +481,7 @@ value_list_spec()
                       &tests_value_list_tier_gate },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "detection",
                 "Detection",
                 {
@@ -518,7 +518,7 @@ value_list_spec()
                       &tests_concept_value_list_gating },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "access",
                 "Access",
                 {
@@ -564,7 +564,7 @@ value_list_spec()
                       &tests_traits_require_an_unqualified_list },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "growth",
                 "Growth",
                 {
@@ -609,7 +609,7 @@ value_list_spec()
                       &tests_concat_monoid_laws },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "transform",
                 "Transform",
                 {
@@ -650,7 +650,7 @@ value_list_spec()
                       &tests_transform_preserves_length },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "fold",
                 "Fold",
                 {

@@ -90,7 +90,7 @@
 #endif
 
 #ifdef DTEST_SPEC_MODE
-    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
+    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 
@@ -667,11 +667,11 @@ bool tests_constrained_accept_is_gated_by_the_concept();
 // so the spec - and therefore the test count - is identical across every
 // dialect, and the runner needs no conditional wiring.
 inline
-::djinterp::test::module_spec visitor_spec()
+::djinterp::test::DModuleSpec visitor_spec()
 {
     namespace dt = ::djinterp::test;
 
-    dt::module_spec spec;
+    dt::DModuleSpec spec;
 
     spec.name       = "visitor";
     spec.descriptor =
@@ -679,7 +679,7 @@ inline
 
     // - I. configuration & feature gates -----------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "configuration";
         block.descriptor = "feature gates and the default return type";
@@ -714,7 +714,7 @@ inline
 
     // - II. classic visitor ------------------------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "classic";
         block.descriptor =
@@ -787,7 +787,7 @@ inline
 
     // - III. acyclic visitor -----------------------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "acyclic";
         block.descriptor = "dynamic_cast dispatch over an OPEN element set";
@@ -844,7 +844,7 @@ inline
 
     // - IV. static visitor -------------------------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "static";
         block.descriptor = "CRTP compile-time dispatch - no vtable, no RTTI";
@@ -896,7 +896,7 @@ inline
 
     // - V. variant visitor -------------------------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "variant";
         block.descriptor = "std::visit over a closed alternative set (C++17+)";
@@ -946,7 +946,7 @@ inline
 
     // - VI. concepts -------------------------------------------------------
     {
-        dt::block_spec block;
+        dt::DBlockSpec block;
 
         block.name       = "concepts";
         block.descriptor = "concept-constrained visitation (C++20+)";

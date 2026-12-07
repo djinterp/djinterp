@@ -26,28 +26,28 @@ using namespace ::djinterp::test;
 ///////////////////////////////////////////////////////////////////////////////
 
 // member types
-static_assert(std::is_same<decltype(test_kind::id), DTestTypeId>::value, "");
-static_assert(std::is_same<decltype(test_kind::name), const char*>::value, "");
-static_assert(std::is_same<decltype(test_kind::rank), std::uint16_t>::value,
+static_assert(std::is_same<decltype(DTestKind::id), DTestTypeId>::value, "");
+static_assert(std::is_same<decltype(DTestKind::name), const char*>::value, "");
+static_assert(std::is_same<decltype(DTestKind::rank), std::uint16_t>::value,
               "");
-static_assert(std::is_same<decltype(test_kind::is_leaf), bool>::value, "");
-static_assert(std::is_same<decltype(test_kind::default_options),
-                           const test_option_set*>::value, "");
+static_assert(std::is_same<decltype(DTestKind::is_leaf), bool>::value, "");
+static_assert(std::is_same<decltype(DTestKind::default_options),
+                           const DTestOptionSet*>::value, "");
 
 // structural traits: a plain aggregate value type
-static_assert(std::is_standard_layout<test_kind>::value, "");
-static_assert(std::is_trivially_copyable<test_kind>::value, "");
-static_assert(std::is_trivially_destructible<test_kind>::value, "");
-static_assert(std::is_default_constructible<test_kind>::value, "");
-static_assert(std::is_trivially_default_constructible<test_kind>::value, "");
+static_assert(std::is_standard_layout<DTestKind>::value, "");
+static_assert(std::is_trivially_copyable<DTestKind>::value, "");
+static_assert(std::is_trivially_destructible<DTestKind>::value, "");
+static_assert(std::is_default_constructible<DTestKind>::value, "");
+static_assert(std::is_trivially_default_constructible<DTestKind>::value, "");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-static_assert(std::is_aggregate<test_kind>::value, "");
+static_assert(std::is_aggregate<DTestKind>::value, "");
 #endif
 
 // aggregate initialization is a constant expression
 namespace
 {
-    constexpr test_kind k_ce = { 10, "ce", 2, true, nullptr };
+    constexpr DTestKind k_ce = { 10, "ce", 2, true, nullptr };
 }
 static_assert(k_ce.id == 10,        "");
 static_assert(k_ce.rank == 2,       "");
@@ -72,9 +72,9 @@ bool tests_test_kind_aggregate()
 {
     bool ok = true;
 
-    const test_option_set opts;   // default config; only its address is used
+    const DTestOptionSet opts;    // default config; only its address is used
 
-    test_kind k = { 10, "my_kind", 2, true, &opts };
+    DTestKind k = { 10, "my_kind", 2, true, &opts };
     ok = D_TK_CHECK(k.id == 10)                       && ok;
     ok = D_TK_CHECK(std::string(k.name) == "my_kind") && ok;
     ok = D_TK_CHECK(k.rank == 2)                      && ok;
@@ -82,13 +82,13 @@ bool tests_test_kind_aggregate()
     ok = D_TK_CHECK(k.default_options == &opts)       && ok;
 
     // brace-init without '=' agrees
-    test_kind k2{ 11, "other", 3, false, nullptr };
+    DTestKind k2{ 11, "other", 3, false, nullptr };
     ok = D_TK_CHECK(k2.id == 11)               && ok;
     ok = D_TK_CHECK(k2.is_leaf == false)       && ok;
     ok = D_TK_CHECK(k2.default_options == nullptr) && ok;
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-    test_kind k3 = { .id = 12, .name = "desig", .rank = 4,
+    DTestKind k3 = { .id = 12, .name = "desig", .rank = 4,
                      .is_leaf = true, .default_options = nullptr };
     ok = D_TK_CHECK(k3.id == 12)   && ok;
     ok = D_TK_CHECK(k3.rank == 4)  && ok;
@@ -103,22 +103,22 @@ tests_test_kind_members
   Verifies the record's member types.
   Tests the following:
   - id is DTestTypeId, name is const char*, rank is uint16,
-    is_leaf is bool, default_options is const test_option_set*
+    is_leaf is bool, default_options is const DTestOptionSet*
 */
 bool tests_test_kind_members()
 {
     bool ok = true;
 
-    ok = D_TK_CHECK(std::is_same<decltype(test_kind::id),
+    ok = D_TK_CHECK(std::is_same<decltype(DTestKind::id),
                                  DTestTypeId>::value) && ok;
-    ok = D_TK_CHECK(std::is_same<decltype(test_kind::name),
+    ok = D_TK_CHECK(std::is_same<decltype(DTestKind::name),
                                  const char*>::value) && ok;
-    ok = D_TK_CHECK(std::is_same<decltype(test_kind::rank),
+    ok = D_TK_CHECK(std::is_same<decltype(DTestKind::rank),
                                  std::uint16_t>::value) && ok;
-    ok = D_TK_CHECK(std::is_same<decltype(test_kind::is_leaf),
+    ok = D_TK_CHECK(std::is_same<decltype(DTestKind::is_leaf),
                                  bool>::value) && ok;
-    ok = D_TK_CHECK(std::is_same<decltype(test_kind::default_options),
-                                 const test_option_set*>::value) && ok;
+    ok = D_TK_CHECK(std::is_same<decltype(DTestKind::default_options),
+                                 const DTestOptionSet*>::value) && ok;
 
     return ok;
 }
@@ -136,12 +136,12 @@ bool tests_test_kind_traits()
 {
     bool ok = true;
 
-    ok = D_TK_CHECK(std::is_standard_layout<test_kind>::value)            && ok;
-    ok = D_TK_CHECK(std::is_trivially_copyable<test_kind>::value)         && ok;
-    ok = D_TK_CHECK(std::is_trivially_destructible<test_kind>::value)     && ok;
-    ok = D_TK_CHECK(std::is_default_constructible<test_kind>::value)      && ok;
+    ok = D_TK_CHECK(std::is_standard_layout<DTestKind>::value)            && ok;
+    ok = D_TK_CHECK(std::is_trivially_copyable<DTestKind>::value)         && ok;
+    ok = D_TK_CHECK(std::is_trivially_destructible<DTestKind>::value)     && ok;
+    ok = D_TK_CHECK(std::is_default_constructible<DTestKind>::value)      && ok;
     ok = D_TK_CHECK(std::is_trivially_default_constructible<
-                        test_kind>::value) && ok;
+                        DTestKind>::value) && ok;
 
     return ok;
 }
@@ -161,22 +161,22 @@ bool tests_test_kind_values()
 {
     bool ok = true;
 
-    const test_option_set opts;   // default config; only its address is used
+    const DTestOptionSet opts;    // default config; only its address is used
 
-    test_kind lo = { INT32_MIN, nullptr, 0, false, nullptr };
+    DTestKind lo = { INT32_MIN, nullptr, 0, false, nullptr };
     ok = D_TK_CHECK(lo.id == INT32_MIN)         && ok;
     ok = D_TK_CHECK(lo.rank == 0)               && ok;
     ok = D_TK_CHECK(lo.name == nullptr)         && ok;
     ok = D_TK_CHECK(lo.is_leaf == false)        && ok;
 
-    test_kind hi = { INT32_MAX, "", UINT16_MAX, true, &opts };
+    DTestKind hi = { INT32_MAX, "", UINT16_MAX, true, &opts };
     ok = D_TK_CHECK(hi.id == INT32_MAX)         && ok;
     ok = D_TK_CHECK(hi.rank == UINT16_MAX)      && ok;
     ok = D_TK_CHECK(hi.name != nullptr)         && ok;
     ok = D_TK_CHECK(hi.name[0] == '\0')         && ok;
     ok = D_TK_CHECK(hi.default_options == &opts) && ok;
 
-    test_kind zero = { 0, "z", 1, true, nullptr };
+    DTestKind zero = { 0, "z", 1, true, nullptr };
     ok = D_TK_CHECK(zero.id == 0) && ok;
 
     return ok;

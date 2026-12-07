@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #include <djinterp/env/env.h>         // D_ENV_PP_VARIADIC_QUIET_BEGIN, _END
 #ifdef DTEST_SPEC_MODE
-    #include <djinterp/modules/test/cpp/test_defaults.hpp>  // module_spec
+    #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #endif  // DTEST_SPEC_MODE
 
 
@@ -427,16 +427,16 @@ tests_arena_tree_concepts();
  * @return the spec.
  */
 inline
-dt::module_spec
+dt::DModuleSpec
 arena_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "arena",
         "container/arena/: the node ids, the link flags and policies, "
         "DArenaNode, DNodeArena, their traits and concepts, and the arena "
         "tree with its traits and concepts.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "links",
                 "arena.hpp 1 and 2: the node ids, the flags, the policy "
                 "generator and the presets.",
@@ -458,7 +458,7 @@ arena_spec()
                       &tests_arena_link_policy_indices },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "node",
                 "arena.hpp 3: DArenaNode.",
                 {
@@ -477,7 +477,7 @@ arena_spec()
                       &tests_arena_node_equality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "arena",
                 "arena.hpp 4: DNodeArena.",
                 {
@@ -530,7 +530,7 @@ arena_spec()
                       &tests_arena_equivalence },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "traits",
                 "arena_traits.hpp.",
                 {
@@ -551,7 +551,7 @@ arena_spec()
                       &tests_arena_traits_class },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concepts",
                 "arena_concepts.hpp.",
                 {
@@ -563,7 +563,7 @@ arena_spec()
                       &tests_arena_concepts_node_and_arena },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tree",
                 "tree/arena_tree.hpp.",
                 {
@@ -591,7 +591,7 @@ arena_spec()
                       &tests_arena_tree_aliases },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "tree traits",
                 "tree/arena_tree_traits.hpp and tree/arena_tree_concepts.hpp.",
                 {

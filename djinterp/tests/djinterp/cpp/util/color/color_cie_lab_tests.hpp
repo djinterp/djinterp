@@ -30,7 +30,7 @@
 #include "../../../../../inc/djinterp/cpp/util/color/color_cie_lab.hpp"                    // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // module_spec + run_module
+#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
 #endif
 
 
@@ -49,7 +49,7 @@ NS_TESTING
 
 // dt
 //   namespace alias: the entities under test live in djinterp::test; declared
-// unconditionally because the spec provider needs dt::module_spec too.
+// unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
 
 
@@ -220,9 +220,9 @@ bool tests_color_cie_lab_clamp_agrees_with_kernel();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::module_spec color_cie_lab_spec()
+dt::DModuleSpec color_cie_lab_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "color_cie_lab",
         "The C++ ergonomic layer for the two CIE models. cie_xyz is the "
         "device-independent tristimulus hub, valid on the non-negative "
@@ -232,7 +232,7 @@ dt::module_spec color_cie_lab_spec()
         "from their kernel PODs without adding state, and each block below "
         "covers both types.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "construction",
                 "Constructors, the no-added-state guarantee over each kernel "
                 "POD, and the type identities that enrol both models in the "
@@ -291,7 +291,7 @@ dt::module_spec color_cie_lab_spec()
                       &tests_color_cie_models_are_distinct_types },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "comparison",
                 "operator== as exact channel equality on both models: "
                 "reflexivity, per-channel discrimination, IEEE corner cases, "
@@ -335,7 +335,7 @@ dt::module_spec color_cie_lab_spec()
                       &tests_color_cie_lab_inequality_is_the_negation_of_equality },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "validation",
                 "The two very different is_valid predicates: cie_xyz admits "
                 "the whole non-negative orthant with no ceiling, while "
@@ -391,7 +391,7 @@ dt::module_spec color_cie_lab_spec()
                       &tests_color_cie_lab_is_valid_agrees_with_kernel },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "clamping",
                 "The two clamps: cie_xyz projects onto the non-negative "
                 "orthant with no ceiling, while cie_lab bounds L* to "

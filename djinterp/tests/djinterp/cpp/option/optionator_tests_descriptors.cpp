@@ -58,9 +58,9 @@ std::vector<int> drain(
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
-::djinterp::test::block_spec optionator_descriptors_block()
+::djinterp::test::DBlockSpec optionator_descriptors_block()
 {
-    ::djinterp::test::block_spec block;
+    ::djinterp::test::DBlockSpec block;
     block.name       = "II+III.  descriptors + factories";
     block.descriptor = "stage / into / collect / terminal return types + build()";
 

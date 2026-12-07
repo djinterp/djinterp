@@ -63,7 +63,7 @@
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
@@ -217,14 +217,14 @@ bool tests_overlay_variable_templates();
 // container_overlay_traits_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 container_overlay_traits_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "container_overlay_traits",
         "container_overlay_traits.hpp",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "vocabulary",
                 "Vocabulary",
                 {
@@ -242,7 +242,7 @@ container_overlay_traits_spec()
                       &tests_scope_of_restriction },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "signals",
                 "Signals",
                 {
@@ -251,7 +251,7 @@ container_overlay_traits_spec()
                       &tests_is_keyed_container },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "algebra",
                 "Algebra",
                 {
@@ -269,7 +269,7 @@ container_overlay_traits_spec()
                       &tests_overlay_meet },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "overlay_of",
                 "Overlay of",
                 {
@@ -285,7 +285,7 @@ container_overlay_traits_spec()
                       &tests_wears_overlay },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "canonical",
                 "Canonical",
                 {
@@ -304,7 +304,7 @@ container_overlay_traits_spec()
                       &tests_canonical_overlay_of },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "classification",
                 "Classification",
                 {

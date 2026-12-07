@@ -3,7 +3,7 @@
 *
 *   The DECLARATIVE construction surface - a pure-data description of a document
 * lowered to the term by a free function, the idiom the test framework's
-* module_spec / block_spec use.  A spec is a plain aggregate tree written with
+* DModuleSpec / DBlockSpec use.  A spec is a plain aggregate tree written with
 * nested braces; `to_layout` lowers it to a DLayoutDoc.  No fluent chaining, no
 * interpretation - just data, so a document literal reads like an outline.
 *
@@ -12,7 +12,7 @@
 * DSpecNode variant (leaf-or-branch), and a dialect's typed *_spec aggregates
 * convert INTO it.  That conversion is what lets a braced child list hold
 * different construct specs at once (each converts to DSpecNode), exactly as
-* block_spec's list holds homogeneous entries - generalised to a document's
+* DBlockSpec's list holds homogeneous entries - generalised to a document's
 * heterogeneity.  The typed specs live in the dialect (they name constructs);
 * only the variant and the lowering are generic and live here.
 *

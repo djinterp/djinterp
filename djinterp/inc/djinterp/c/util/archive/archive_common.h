@@ -144,7 +144,7 @@ D_EXTERN_C_BEGIN
 //   Values are pinned explicitly and MUST NOT be reordered.  This ordering -
 // zip, tar, gz, tar_gz, sevenzip, rar - is the one output_packaging and
 // document_bundle already pass by value, and it deliberately differs from
-// DTest's test_archive_format, which orders tar_gz before gz.  A static_cast
+// DTest's DTestArchiveFormat, which orders tar_gz before gz.  A static_cast
 // between the two produces the wrong container silently; the bridge is three
 // switches for that reason and must stay so.
 

@@ -325,7 +325,7 @@ bool tests_trait_across_cvref()
     D_TT_CHECK((trait_across_cvref<always_true,
                                    fixtures::array_type>().all()));
     D_TT_CHECK((trait_across_cvref<always_true,
-                                   fixtures::incomplete>().all()));
+                                   fixtures::DIncomplete>().all()));
 
     return ok;
 }

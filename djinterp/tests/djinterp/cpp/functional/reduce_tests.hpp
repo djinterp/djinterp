@@ -94,7 +94,7 @@ IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"   // Reducer (C++20 face)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec, run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
 
@@ -522,14 +522,14 @@ bool tests_module_tier_gate();
 // reduce_spec
 //   function: the suite as DTest's module spec, one block per section.
 inline
-dt::module_spec
+dt::DModuleSpec
 reduce_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "reduce",
         "the iterator-range form, the iterable form, and constexpr folding",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "rt",
                 "Rt",
                 {
@@ -586,7 +586,7 @@ reduce_spec()
                       &tests_rt_does_not_consume_its_source },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "value",
                 "Value",
                 {
@@ -624,7 +624,7 @@ reduce_spec()
                       &tests_ct_value_list_visits_each_element_once },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "type",
                 "Type",
                 {
@@ -685,7 +685,7 @@ reduce_spec()
                       &tests_ct_tuple_visits_each_element_once },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "unified",
                 "Unified",
                 {

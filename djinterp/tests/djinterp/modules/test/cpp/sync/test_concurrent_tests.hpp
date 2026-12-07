@@ -8,7 +8,7 @@
 *
 *   Two-faced per the DTest authoring guide (DTEST_SPEC_MODE).  Blocks map one
 * to one onto section TUs:
-*     report    - DThreadReport / concurrent_run_report / outcome enum
+*     report    - DThreadReport / DConcurrentRunReport / outcome enum
 *     DConcurrentRunner - the runner class: configuration and run()
 *     patterns  - run_simultaneous / _with_timeout / run_reader_writer
 *     pipeline  - DPipelineRunner phase execution
@@ -41,7 +41,7 @@
 * constructor and declares no move constructor, so the implicit move
 * constructor is suppressed; returning by value selects the deleted copy
 * constructor and the template is ill-formed on instantiation.  (Compare
-* test_thread and DTestThreadGroup, which both explicitly declare moves and
+* DTestThread and DTestThreadGroup, which both explicitly declare moves and
 * whose factories therefore work.)
 *
 *   The factory block is gated so this suite compiles against the module as it
@@ -77,7 +77,7 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec +
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec +
                                                         // run_module (spec)
 #endif
 
@@ -146,13 +146,13 @@ struct DHcCounter
 // hc_bump
 //   fixture: worker that bumps a counter once per invocation.
 inline
-dt::test_thread::worker_fn hc_bump(
+dt::DTestThread::worker_fn hc_bump(
     DHcCounter& _sink
 )
 {
     DHcCounter* p = &_sink;
 
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [p](std::size_t /*id*/)
         {
             p->calls.fetch_add(1, std::memory_order_acq_rel);
@@ -162,13 +162,13 @@ dt::test_thread::worker_fn hc_bump(
 // hc_thrower
 //   fixture: worker that always throws with the given message.
 inline
-dt::test_thread::worker_fn hc_thrower(
+dt::DTestThread::worker_fn hc_thrower(
     const char* _msg
 )
 {
     std::string msg(_msg);
 
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [msg](std::size_t /*id*/)
         {
             throw std::runtime_error(msg);
@@ -178,11 +178,11 @@ dt::test_thread::worker_fn hc_thrower(
 // hc_sleeper
 //   fixture: worker that outlives a short join timeout.
 inline
-dt::test_thread::worker_fn hc_sleeper(
+dt::DTestThread::worker_fn hc_sleeper(
     unsigned _ms
 )
 {
-    return dt::test_thread::worker_fn(
+    return dt::DTestThread::worker_fn(
         [_ms](std::size_t /*id*/)
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(_ms));
@@ -294,17 +294,17 @@ bool tests_cfactory_make_and_run();
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::module_spec concurrent_spec()
+dt::DModuleSpec concurrent_spec()
 {
-    return dt::module_spec{
+    return dt::DModuleSpec{
         "test_concurrent",
         "Concurrent execution harness: per-thread and aggregate run reports, "
         "the configurable concurrent_runner, the simultaneous / reader-writer "
         "execution patterns, and the barrier-separated phase pipeline.",
         {
-            dt::block_spec{
+            dt::DBlockSpec{
                 "report",
-                "thread_report and concurrent_run_report defaults, the outcome "
+                "DThreadReport and DConcurrentRunReport defaults, the outcome "
                 "enum, and lowering a report into a test object.",
                 {
                     { "tests_creport_outcome_enum_values",
@@ -345,7 +345,7 @@ dt::module_spec concurrent_spec()
                       &tests_creport_to_test_object_custom_name },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "concurrent_runner",
                 "concurrent_runner configuration, worker resolution, and the "
                 "outcomes produced by run().",
@@ -414,7 +414,7 @@ dt::module_spec concurrent_spec()
                       &tests_crunner_wall_clock_nonnegative },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "patterns",
                 "the convenience execution patterns layered over the runner.",
                 {
@@ -446,7 +446,7 @@ dt::module_spec concurrent_spec()
                       &tests_cpatterns_reader_writer_id_split },
                 }
             },
-            dt::block_spec{
+            dt::DBlockSpec{
                 "pipeline",
                 "pipeline_runner phase registration and barrier-separated "
                 "phase execution.",
@@ -473,7 +473,7 @@ dt::module_spec concurrent_spec()
                 }
             },
 #if D_HC_FACTORY_RETURNABLE
-            dt::block_spec{
+            dt::DBlockSpec{
                 "factory",
                 "make_concurrent_runner - requires a movable concurrent_runner "
                 "(see the header banner).",

@@ -14,13 +14,13 @@
 *
 * PRIMITIVES
 * ----------
-*     test_latch       - one-shot countdown latch (count_down/wait)
-*     test_barrier     - reusable N-way barrier with optional
+*     DTestLatch       - one-shot countdown latch (count_down/wait)
+*     DTestBarrier     - reusable N-way barrier with optional
 *                        completion callable
-*     test_gate        - manual reset gate (open/close/wait)
+*     DTestGate        - manual reset gate (open/close/wait)
 *     DTestRendezvous  - two-thread meeting point with payload
 *                        exchange
-*     DSimultaneousStart - convenience type built on test_gate
+*     DSimultaneousStart - convenience type built on DTestGate
 *                          for "all threads go on my mark" patterns
 *
 * PORTABILITY
@@ -30,14 +30,14 @@
 * counters still advance but wait() and arrive() never block (there
 * is, by definition, no other thread to coordinate with).
 *
-*   On C++20, test_latch is implemented in terms of std::latch when
-* available, and test_barrier in terms of std::barrier.  The
+*   On C++20, DTestLatch is implemented in terms of std::latch when
+* available, and DTestBarrier in terms of std::barrier.  The
 * fallback path uses portable_condvar from condvar.hpp.
 *
 * HOW TO USE
 * ----------
-*   Coordinate test threads at chosen moments with test_barrier, test_latch,
-* test_gate, DSimultaneousStart or DTestRendezvous.
+*   Coordinate test threads at chosen moments with DTestBarrier, DTestLatch,
+* DTestGate, DSimultaneousStart or DTestRendezvous.
 *
 * OPTIONS
 * -------
@@ -125,7 +125,7 @@ NS_TEST
 using djinterp::portable_condvar;
 using djinterp::exclusive_lock_policy;
 
-// test_latch
+// DTestLatch
 //   class: one-shot countdown latch.  Threads call
 // count_down() to decrement the counter; threads waiting
 // in wait() unblock when the counter reaches zero.
@@ -138,7 +138,7 @@ using djinterp::exclusive_lock_policy;
 // for N workers to finish a setup step.
 //
 // Example:
-//   test_latch latch(4);
+//   DTestLatch latch(4);
 //   for (int i = 0; i < 4; ++i) {
 //       group.emplace([&latch](std::size_t) {
 //           // ... setup ...
@@ -147,7 +147,7 @@ using djinterp::exclusive_lock_policy;
 //       });
 //   }
 //   latch.wait();   // block until all four reach this point
-class test_latch
+class DTestLatch
 {
 public:
     using size_type = std::size_t;
@@ -156,7 +156,7 @@ public:
     //  construction
     // -----------------------------------------------------------------
 
-    explicit test_latch(
+    explicit DTestLatch(
         size_type _count
     )
         : m_initial(_count),
@@ -166,11 +166,11 @@ public:
           m_cv()
     {}
 
-    test_latch(
-        const test_latch&
+    DTestLatch(
+        const DTestLatch&
     ) = delete;
-    test_latch& operator=(
-        const test_latch&
+    DTestLatch& operator=(
+        const DTestLatch&
     ) = delete;
 
     // -----------------------------------------------------------------
@@ -319,7 +319,7 @@ private:
 // 2.  TEST BARRIER
 //==============================================================================
 
-// test_barrier
+// DTestBarrier
 //   class: reusable N-way synchronization barrier.  Each
 // arriving thread calls arrive_and_wait().  When N threads
 // have arrived, they all unblock and the barrier resets
@@ -331,7 +331,7 @@ private:
 // state between phases.
 //
 // Example:
-//   test_barrier barrier(4, []() { /* phase boundary */ });
+//   DTestBarrier barrier(4, []() { /* phase boundary */ });
 //   for (int i = 0; i < 4; ++i) {
 //       group.emplace([&barrier](std::size_t) {
 //           // ... phase 1 ...
@@ -340,7 +340,7 @@ private:
 //           barrier.arrive_and_wait();
 //       });
 //   }
-class test_barrier
+class DTestBarrier
 {
 public:
     using size_type      = std::size_t;
@@ -350,7 +350,7 @@ public:
     //  construction
     // -----------------------------------------------------------------
 
-    explicit test_barrier(
+    explicit DTestBarrier(
         size_type     _count,
         completion_fn _completion = completion_fn()
     )
@@ -362,11 +362,11 @@ public:
           m_cv()
     {}
 
-    test_barrier(
-        const test_barrier&
+    DTestBarrier(
+        const DTestBarrier&
     ) = delete;
-    test_barrier& operator=(
-        const test_barrier&
+    DTestBarrier& operator=(
+        const DTestBarrier&
     ) = delete;
 
     // -----------------------------------------------------------------
@@ -497,17 +497,17 @@ private:
 // 3.  TEST GATE
 //==============================================================================
 
-// test_gate
+// DTestGate
 //   class: a manual-reset gate.  Threads call wait() and
 // block until another thread calls open().  Once opened,
 // the gate stays open for every subsequent wait() until
 // close() is called.
 //
-//   Distinguished from test_latch by being two-state and
+//   Distinguished from DTestLatch by being two-state and
 // repeatable, rather than one-shot.
 //
 // Example (controlled start):
-//   test_gate gate;
+//   DTestGate gate;
 //   for (int i = 0; i < 4; ++i) {
 //       group.emplace([&gate](std::size_t) {
 //           gate.wait();   // all four block here
@@ -516,21 +516,21 @@ private:
 //   }
 //   group.start_all();
 //   gate.open();           // release all four
-class test_gate
+class DTestGate
 {
 public:
-    test_gate()
+    DTestGate()
         : m_open(false),
           m_pass_count(0),
           m_mutex(),
           m_cv()
     {}
 
-    test_gate(
-        const test_gate&
+    DTestGate(
+        const DTestGate&
     ) = delete;
-    test_gate& operator=(
-        const test_gate&
+    DTestGate& operator=(
+        const DTestGate&
     ) = delete;
 
     // -----------------------------------------------------------------
@@ -767,7 +767,7 @@ private:
 //==============================================================================
 
 // DSimultaneousStart
-//   class: thin wrapper around test_gate tuned for the
+//   class: thin wrapper around DTestGate tuned for the
 // "all threads stand at the line, fire on my signal"
 // pattern that dominates concurrent test setups.
 //
@@ -968,12 +968,12 @@ private:
 // advance for introspection but no thread coordination is
 // performed.
 
-class test_latch
+class DTestLatch
 {
 public:
     typedef std::size_t size_type;
 
-    explicit test_latch(size_type _count)
+    explicit DTestLatch(size_type _count)
         : m_remaining(_count)
     {}
 
@@ -993,12 +993,12 @@ private:
     size_type m_remaining;
 };
 
-class test_barrier
+class DTestBarrier
 {
 public:
     typedef std::size_t size_type;
 
-    explicit test_barrier(size_type _count)
+    explicit DTestBarrier(size_type _count)
         : m_count(_count), m_arrived(0), m_phase(0)
     {}
 
@@ -1016,10 +1016,10 @@ private:
     size_type m_phase;
 };
 
-class test_gate
+class DTestGate
 {
 public:
-    test_gate() : m_open(false) {}
+    DTestGate() : m_open(false) {}
 
     void open()  { m_open = true;  }
     void close() { m_open = false; }

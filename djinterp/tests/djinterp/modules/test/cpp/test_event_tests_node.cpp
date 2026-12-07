@@ -5,7 +5,7 @@
 *
 *   This section is small but it guards the header's structural reason for
 * existing.  test_event.hpp deliberately does not include test_object.hpp: it
-* forward-declares the DTestObject template and spells `basic_test` as a pointer
+* forward-declares the DTestObject template and spells `DBasicTest` as a pointer
 * payload, so the alphabet stays a leaf of the include graph (test_handler.hpp
 * and test_builder.hpp both include it first, before the node type is complete).
 * The tests below pin both halves of that:
@@ -38,7 +38,7 @@
 //   `incomplete_probe` is declared and NEVER defined.  Declaring an event over
 // a pointer to it must still compile and must still yield a well-formed payload
 // tuple - which is precisely the property that lets test_event.hpp name
-// basic_test before test_object.hpp completes it.  If D_EVENT ever started
+// DBasicTest before test_object.hpp completes it.  If D_EVENT ever started
 // requiring a complete type (by, say, storing the payload by value), this
 // translation unit would stop compiling.
 // ---------------------------------------------------------------------------
@@ -63,11 +63,11 @@ NS_TESTING
 
 // tests_event_basic_test_is_the_default_test_object
 //   the alias spelled in test_event.hpp - DTestObject<std::uint8_t,
-// DTestMetadata> - is what basic_test resolves to.
+// DTestMetadata> - is what DBasicTest resolves to.
 bool tests_event_basic_test_is_the_default_test_object()
 {
     D_TE_CHECK((std::is_same<
-                    dt::basic_test,
+                    dt::DBasicTest,
                     dt::DTestObject<std::uint8_t, dt::DTestMetadata> >::value));
 
     return true;
@@ -82,7 +82,7 @@ bool tests_event_basic_test_is_the_default_test_object()
 // including both headers in one TU (as this one does) is well-formed.
 bool tests_event_basic_test_agrees_with_test_object_realias()
 {
-    D_TE_CHECK((std::is_same<dt::basic_test, dt::DTestObject<> >::value));
+    D_TE_CHECK((std::is_same<dt::DBasicTest, dt::DTestObject<> >::value));
 
     return true;
 }
@@ -92,7 +92,7 @@ bool tests_event_basic_test_agrees_with_test_object_realias()
 //   the node's status domain is the 8-bit one the alias pins.
 bool tests_event_basic_test_status_type_is_uint8()
 {
-    D_TE_CHECK((std::is_same<dt::basic_test::status_type,
+    D_TE_CHECK((std::is_same<dt::DBasicTest::status_type,
                              std::uint8_t>::value));
 
     return true;
@@ -107,7 +107,7 @@ bool tests_event_basic_test_status_type_is_uint8()
 // alias pins `metadata_container_type`.)
 bool tests_event_basic_test_metadata_type_is_test_metadata()
 {
-    D_TE_CHECK((std::is_same<dt::basic_test::metadata_container_type,
+    D_TE_CHECK((std::is_same<dt::DBasicTest::metadata_container_type,
                              dt::DTestMetadata>::value));
     D_TE_CHECK((std::is_same<dt::DTestMetadata,
                              dt::DBasicMetadata<> >::value));
@@ -127,7 +127,7 @@ bool tests_event_node_payload_is_a_pointer_not_a_value()
     D_TE_CHECK((std::is_same<payload_of<dt::DOnTestFailed>,
                              DNodePayload>::value));
     D_TE_CHECK(std::is_pointer<first>::value);
-    D_TE_CHECK((std::is_same<first, const dt::basic_test*>::value));
+    D_TE_CHECK((std::is_same<first, const dt::DBasicTest*>::value));
 
     // pointer-to-const: a listener observes the node, it does not mutate it
     D_TE_CHECK(std::is_const<
@@ -170,13 +170,13 @@ bool tests_event_forward_declaration_accepts_the_option_pack()
     // the empty-pack spelling test_event.hpp itself uses
     D_TE_CHECK((std::is_same<
                     dt::DTestObject<std::uint8_t, dt::DTestMetadata>,
-                    dt::basic_test>::value));
+                    dt::DBasicTest>::value));
 
     // a DIFFERENT instantiation is a different type: the parameters are real,
     // not decoration
     D_TE_CHECK(!(std::is_same<
                      dt::DTestObject<std::uint16_t, dt::DTestMetadata>,
-                     dt::basic_test>::value));
+                     dt::DBasicTest>::value));
 
     return true;
 }

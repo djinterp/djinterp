@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                 test_sync_tests_latch.cpp
 *
-*   Section TU: test_latch - one-shot countdown latch.  Countdown/arrival
+*   Section TU: DTestLatch - one-shot countdown latch.  Countdown/arrival
 * accounting is asserted single-threaded; release is asserted with real
 * waiters on separate threads.
 *
@@ -27,7 +27,7 @@ NS_TESTING
 
 bool tests_latch_construct()
 {
-    dt::test_latch latch(3);
+    dt::DTestLatch latch(3);
 
     D_HY_CHECK(latch.remaining() == 3u);
     D_HY_CHECK(latch.initial_count() == 3u);
@@ -40,7 +40,7 @@ bool tests_latch_construct()
 
 bool tests_latch_count_down_single()
 {
-    dt::test_latch latch(3);
+    dt::DTestLatch latch(3);
 
     latch.count_down();
 
@@ -52,7 +52,7 @@ bool tests_latch_count_down_single()
 
 bool tests_latch_count_down_amount()
 {
-    dt::test_latch latch(5);
+    dt::DTestLatch latch(5);
 
     latch.count_down(3);
 
@@ -64,7 +64,7 @@ bool tests_latch_count_down_amount()
 
 bool tests_latch_reaches_zero_opens()
 {
-    dt::test_latch latch(2);
+    dt::DTestLatch latch(2);
 
     latch.count_down();
     D_HY_CHECK(!latch.try_wait());
@@ -79,7 +79,7 @@ bool tests_latch_reaches_zero_opens()
 
 bool tests_latch_count_down_clamped()
 {
-    dt::test_latch latch(2);
+    dt::DTestLatch latch(2);
 
     latch.count_down(5);   // clamped to the 2 remaining
 
@@ -95,7 +95,7 @@ bool tests_latch_count_down_clamped()
 
 bool tests_latch_wait_returns_when_open()
 {
-    dt::test_latch latch(1);
+    dt::DTestLatch latch(1);
     latch.count_down();
 
     latch.wait();   // already open: must return without blocking
@@ -107,7 +107,7 @@ bool tests_latch_wait_returns_when_open()
 
 bool tests_latch_wait_for_timeout()
 {
-    dt::test_latch latch(1);   // never counted down
+    dt::DTestLatch latch(1);   // never counted down
 
     const bool opened = latch.wait_for(hy_short());
 
@@ -119,7 +119,7 @@ bool tests_latch_wait_for_timeout()
 
 bool tests_latch_wait_for_success()
 {
-    dt::test_latch latch(1);
+    dt::DTestLatch latch(1);
     latch.count_down();
 
     const bool opened = latch.wait_for(hy_short());
@@ -131,7 +131,7 @@ bool tests_latch_wait_for_success()
 
 bool tests_latch_arrival_count_tracks()
 {
-    dt::test_latch latch(4);
+    dt::DTestLatch latch(4);
 
     latch.count_down();
     latch.count_down(2);
@@ -147,7 +147,7 @@ bool tests_latch_arrival_count_tracks()
 
 bool tests_latch_arrive_and_wait_single()
 {
-    dt::test_latch latch(1);
+    dt::DTestLatch latch(1);
 
     latch.arrive_and_wait();   // last arriver: opens, does not block
 
@@ -160,7 +160,7 @@ bool tests_latch_arrive_and_wait_single()
 
 bool tests_latch_is_open_alias()
 {
-    dt::test_latch latch(1);
+    dt::DTestLatch latch(1);
     D_HY_CHECK(latch.is_open() == latch.try_wait());   // both false
 
     latch.count_down();
@@ -171,7 +171,7 @@ bool tests_latch_is_open_alias()
 
 bool tests_latch_blocks_until_zero_mt()
 {
-    dt::test_latch latch(1);
+    dt::DTestLatch latch(1);
     std::atomic<bool> passed(false);
 
     std::thread waiter(
@@ -198,7 +198,7 @@ bool tests_latch_blocks_until_zero_mt()
 bool tests_latch_arrive_and_wait_mt()
 {
     const unsigned n = 4;
-    dt::test_latch latch(n);
+    dt::DTestLatch latch(n);
     std::atomic<int> done(0);
 
     std::vector<std::thread> ts;
