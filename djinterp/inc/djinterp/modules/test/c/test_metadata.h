@@ -105,6 +105,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_metadata.h"  // D_CFG/D_INTERNAL_TEST_METADATA_*
 #include "./test_object.h"                  // enum dj_test_object_result
 
+
 //   the framework root above is load-bearing, not conventional. This header
 // used to open with
 //
