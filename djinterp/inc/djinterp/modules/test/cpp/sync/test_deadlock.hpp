@@ -250,6 +250,7 @@ public:
           m_armed(),
           m_disarmed(),
           m_stop_requested(),
+          m_fired(),
           m_mutex(),
           m_cv(),
           m_report(),
@@ -258,6 +259,7 @@ public:
         m_armed.store(false);
         m_disarmed.store(false);
         m_stop_requested.store(false);
+        m_fired.store(false);
 
         m_report.configured_timeout = m_timeout;
 
@@ -421,13 +423,15 @@ public:
     }
 
     /**
-     * @brief Says whether the watchdog has fired since it was made.
+     * @brief Says whether the watchdog has fired since it was made, or since
+     *        reset; safe from any thread, while armed too.
      *
-     * @return `true` when it has.
+     * @return `true` when it has; once it is, the report the firing wrote
+     *         may be read on the calling thread.
      */
     bool fired() const D_NOEXCEPT
     {
-        return m_report.fired;
+        return m_fired.load(std::memory_order_acquire);
     }
 
     /**
@@ -443,7 +447,9 @@ public:
     }
 
     /**
-     * @brief Gives the report gathered; safe after disarm.
+     * @brief Gives the report gathered; safe after disarm, and, while
+     *        armed, once fired is `true`: the watcher writes nothing after
+     *        it fires.
      *
      * @return the report.
      */
@@ -468,6 +474,7 @@ public:
         m_report.configured_timeout = m_timeout;
 
         m_stop_requested.store(false);
+        m_fired.store(false);
 
         return;
     }
@@ -511,6 +518,9 @@ private:
         m_report.timeout_count += 1;
         m_report.fired          = true;
 
+        // the report is written: fired publishes it to other threads
+        m_fired.store(true,
+                      std::memory_order_release);
         m_stop_requested.store(true);
 
         lock.unlock();
@@ -537,6 +547,7 @@ private:
     std::atomic<bool> m_armed;           // whether it counts down
     std::atomic<bool> m_disarmed;        // raised to stop the count
     std::atomic<bool> m_stop_requested;  // raised when it fired
+    std::atomic<bool> m_fired;           // raised once the report is written
     std::mutex        m_mutex;           // guards the wait
     portable_condvar<exclusive_lock_policy> m_cv;  // the watcher waits here
     DDeadlockReport   m_report;          // what it found
