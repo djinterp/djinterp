@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                        cfg_file_path.h
 *
-* Build-time configuration for cpp/filesys/file_path.hpp - djinterp::path.
+* Build-time configuration for cpp/filesys/file_path.hpp - djinterp::DPath.
 *   Two knobs, both read by that one header: whether a failed allocation
 * throws, and how much stack a lexical operation borrows before it allocates.
 * Plus the one language-feature gate the header needs, three-way comparison.
@@ -12,11 +12,26 @@
 *             D_INTERNAL_PATH_STACK_BUF, D_INTERNAL_PATH_HAS_SPACESHIP
 *   requires: cfg_common.h
 *
+* HOW TO USE
+* ----------
+*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
+* file_path.hpp includes this one. Each knob holds its default where it is not
+* set.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
+* them and are not set from outside.
+*
 *
 * path:      /inc/djinterp/config/cpp/filesys/cfg_file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -50,7 +65,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins.
+// each is #ifndef-guarded, so a value defined earlier wins.
 
 
 // 1.1    Failure reporting
@@ -105,7 +120,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-// What file_path.hpp reads. Nothing outside this file resolves them.
+// what file_path.hpp reads. Nothing outside this file resolves them.
 
 
 // 3.1    Effective values

@@ -16,13 +16,14 @@
 * path:      /src/djinterp/c/filesys/file_open.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_open.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EBADF, EINVAL, ENOENT, ENOSYS
 #include <stddef.h>  // NULL, size_t
-#include <stdio.h>   // FILE, EOF, fopen, freopen, fclose, fdopen, setvbuf
+#include <stdio.h>   // the stream calls: FILE, EOF, fopen, freopen, fclose,
+                     // fdopen, setvbuf
 #include <string.h>  // memcpy, strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
@@ -101,13 +102,18 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
     #define D_INTERNAL_OPEN_FREOPEN_S freopen_s
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/*
-d_internal_file_open_head
-  The length of a mode proper: the characters before any encoding, which glibc
-and the Windows CRT both spell after a comma (",ccs=UTF-8").
-*/
+/**
+ * @brief The length of a mode proper: the characters before any encoding.
+ *
+ * @param[in] _mode  the mode string, NUL-terminated; must not be `NULL`.
+ * @return the length in bytes.
+ *
+ * glibc and the Windows CRT both spell an encoding after a comma
+ * (",ccs=UTF-8").
+ */
 static
-size_t d_internal_file_open_head(
+size_t
+d_internal_file_open_head(
     const char* _mode
 )
 {
@@ -117,14 +123,18 @@ size_t d_internal_file_open_head(
     return comma ? (size_t)(comma - _mode) : strlen(_mode);
 }
 
-/*
-d_internal_file_open_names
-  What the first _head characters of a mode already ask for, as
-D_INTERNAL_OPEN_NAMES_* bits: 'b', 't', and the target's close-on-exec
-character.
-*/
+/**
+ * @brief What a mode proper already asks for, as D_INTERNAL_OPEN_NAMES_* bits.
+ *
+ * @param[in] _mode  the mode string; must not be `NULL`.
+ * @param[in] _head  the mode proper's length (d_internal_file_open_head).
+ * @return the bits.
+ *
+ * The bits are for 'b', 't', and the target's close-on-exec character.
+ */
 static
-int d_internal_file_open_names(
+int
+d_internal_file_open_names(
     const char* _mode,
     size_t      _head
 )
@@ -145,23 +155,30 @@ int d_internal_file_open_names(
     return names;
 }
 
-/*
-d_internal_file_open_mode
-  Rewrites a caller's mode so it carries this build's open policy: a 'b' when
-D_CFG_FILE_OPEN_BINARY_DEFAULT is set and the caller named neither 'b' nor 't'
--- nor an encoding, which only a text stream may have - and, when _cloexec
-is set, the target's close-on-exec character. Anything the caller asked for
-is left alone: an explicit "rt" is an explicit request for text mode, and the
-job here is to supply a default, not to overrule. The additions go at the end
-of the mode proper (d_internal_file_open_head): after an encoding they would
-be read as part of its name, and the open would fail.
-  If the rewrite would not fit, the caller's string is returned untouched: a
-mode string longer than the buffer is malformed, and fopen rejects it with a
-better error than could be invented here. So the result is _buf or _mode,
-and never NULL.
-*/
+/**
+ * @brief Rewrites a caller's mode so it carries this build's open policy.
+ *
+ * @param[in]  _mode     the caller's mode string; must not be `NULL`.
+ * @param[out] _buf      receives the rewritten mode, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @param[in]  _cloexec  nonzero to add the target's close-on-exec character.
+ * @return `_buf` with the rewritten mode, or `_mode` untouched; never `NULL`.
+ *
+ * A 'b' is added when D_CFG_FILE_OPEN_BINARY_DEFAULT is set and the caller
+ * named neither 'b' nor 't' - nor an encoding, which only a text stream may
+ * have - and, when _cloexec is set, the target's close-on-exec character.
+ * Anything the caller asked for is left alone: an explicit "rt" is an explicit
+ * request for text mode, and the job here is to supply a default, not to
+ * overrule. The additions go at the end of the mode proper
+ * (d_internal_file_open_head): after an encoding they would be read as part of
+ * its name, and the open would fail. If the rewrite would not fit, the caller's
+ * string is returned untouched: a mode string longer than the buffer is
+ * malformed, and fopen rejects it with a better error than could be invented
+ * here.
+ */
 static
-const char* d_internal_file_open_mode(
+const char*
+d_internal_file_open_mode(
     const char* _mode,
     char*       _buf,
     size_t      _bufsize,
@@ -214,17 +231,22 @@ const char* d_internal_file_open_mode(
 
 #if (D_INTERNAL_FILE_OPEN_SETVBUF == 1)
 
-/*
-d_internal_file_open_configure
-  Applies this build's post-open policy to a freshly opened stream - at
-present, the configured stdio buffering. A setvbuf failure is deliberately not
-fatal: the stream is open and usable, and refusing to hand it back because the
-platform declined a buffer size would turn a tuning preference into an outage.
-The argument is returned as given, NULL included, so that an open expression
-can be wrapped in it.
-*/
+/**
+ * @brief Applies this build's post-open policy to a freshly opened stream.
+ *
+ * @param[in,out] _stream  the stream; may be `NULL`.
+ * @return `_stream`, as given, so that an open expression can be wrapped in it.
+ *
+ * Applies this build's post-open policy to a freshly opened stream - at
+ * present, the configured stdio buffering. A setvbuf failure is deliberately
+ * not fatal: the stream is open and usable, and refusing to hand it back
+ * because the platform declined a buffer size would turn a tuning preference
+ * into an outage. The argument is returned as given, NULL included, so that an
+ * open expression can be wrapped in it.
+ */
 static
-FILE* d_internal_file_open_configure(
+FILE*
+d_internal_file_open_configure(
     FILE* _stream
 )
 {
@@ -248,13 +270,18 @@ FILE* d_internal_file_open_configure(
 
 #else
 
-/*
-d_internal_file_open_configure
-  This build leaves a stream's buffering to stdio; the argument is returned as
-given.
-*/
+/**
+ * @brief Applies this build's post-open policy to a freshly opened stream.
+ *
+ * @param[in,out] _stream  the stream; may be `NULL`.
+ * @return `_stream`, as given, so that an open expression can be wrapped in it.
+ *
+ * This build leaves a stream's buffering to stdio; the argument is returned as
+ * given.
+ */
 static
-FILE* d_internal_file_open_configure(
+FILE*
+d_internal_file_open_configure(
     FILE* _stream
 )
 {
@@ -265,14 +292,21 @@ FILE* d_internal_file_open_configure(
 
 #if (D_INTERNAL_FILE_OPEN_USE_FSOPEN == 1)
 
-/*
-d_internal_file_open_raw
-  The one place this subframework asks the platform to open a path, so the
-backend choice is made once rather than per entry point. This build shares the
-file through _fsopen, with the sharing mode it was configured for.
-*/
+/**
+ * @brief Opens a path with the platform's call: the one place this subframework
+ *        asks the platform to open a path.
+ *
+ * @param[in] _filename  the path, in the platform's text; must not be `NULL`.
+ * @param[in] _mode      the mode, in the platform's text; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * The one place this subframework asks the platform to open a path, so the
+ * backend choice is made once rather than per entry point. This build shares
+ * the file through _fsopen, with the sharing mode it was configured for.
+ */
 static
-FILE* d_internal_file_open_raw(
+FILE*
+d_internal_file_open_raw(
     const dj_internal_file_nchar_t* _filename,
     const dj_internal_file_nchar_t* _mode
 )
@@ -284,16 +318,23 @@ FILE* d_internal_file_open_raw(
 
 #elif (D_INTERNAL_FILE_OPEN_FOPEN_S == 1)
 
-/*
-d_internal_file_open_raw
-  The one place this subframework asks the platform to open a path, so the
-backend choice is made once rather than per entry point. This build uses
-fopen_s, which reports through its return value; that is normalized to the
-fopen contract - NULL, with the code in errno - so every caller has one
-failure shape.
-*/
+/**
+ * @brief Opens a path with the platform's call: the one place this subframework
+ *        asks the platform to open a path.
+ *
+ * @param[in] _filename  the path, in the platform's text; must not be `NULL`.
+ * @param[in] _mode      the mode, in the platform's text; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * The one place this subframework asks the platform to open a path, so the
+ * backend choice is made once rather than per entry point. This build uses
+ * fopen_s, which reports through its return value; that is normalized to the
+ * fopen contract - NULL, with the code in errno - so every caller has one
+ * failure shape.
+ */
 static
-FILE* d_internal_file_open_raw(
+FILE*
+d_internal_file_open_raw(
     const dj_internal_file_nchar_t* _filename,
     const dj_internal_file_nchar_t* _mode
 )
@@ -316,14 +357,21 @@ FILE* d_internal_file_open_raw(
 
 #else
 
-/*
-d_internal_file_open_raw
-  The one place this subframework asks the platform to open a path, so the
-backend choice is made once rather than per entry point. This build uses
-plain fopen.
-*/
+/**
+ * @brief Opens a path with the platform's call: the one place this subframework
+ *        asks the platform to open a path.
+ *
+ * @param[in] _filename  the path, in the platform's text; must not be `NULL`.
+ * @param[in] _mode      the mode, in the platform's text; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * The one place this subframework asks the platform to open a path, so the
+ * backend choice is made once rather than per entry point. This build uses
+ * plain fopen.
+ */
 static
-FILE* d_internal_file_open_raw(
+FILE*
+d_internal_file_open_raw(
     const dj_internal_file_nchar_t* _filename,
     const dj_internal_file_nchar_t* _mode
 )
@@ -336,13 +384,22 @@ FILE* d_internal_file_open_raw(
 
 #if (D_INTERNAL_FILE_OPEN_FOPEN_S == 1)
 
-/*
-d_internal_file_open_reraw
-  freopen_s, its return value normalized to the freopen contract as
-d_internal_file_open_raw normalizes fopen_s.
-*/
+/**
+ * @brief Reopens a stream with the platform's call.
+ *
+ * @param[in]     _filename  the path, in the platform's text; `NULL` to keep
+ *                           the file.
+ * @param[in]     _mode      the mode, in the platform's text; must not be
+ *                           `NULL`.
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set and the stream closed.
+ *
+ * freopen_s, its return value normalized to the freopen contract as
+ * d_internal_file_open_raw normalizes fopen_s.
+ */
 static
-FILE* d_internal_file_open_reraw(
+FILE*
+d_internal_file_open_reraw(
     const dj_internal_file_nchar_t* _filename,
     const dj_internal_file_nchar_t* _mode,
     FILE*                           _stream
@@ -367,12 +424,21 @@ FILE* d_internal_file_open_reraw(
 
 #else
 
-/*
-d_internal_file_open_reraw
-  Plain freopen.
-*/
+/**
+ * @brief Reopens a stream with the platform's call.
+ *
+ * @param[in]     _filename  the path, in the platform's text; `NULL` to keep
+ *                           the file.
+ * @param[in]     _mode      the mode, in the platform's text; must not be
+ *                           `NULL`.
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set and the stream closed.
+ *
+ * Plain freopen.
+ */
 static
-FILE* d_internal_file_open_reraw(
+FILE*
+d_internal_file_open_reraw(
     const dj_internal_file_nchar_t* _filename,
     const dj_internal_file_nchar_t* _mode,
     FILE*                           _stream
@@ -385,15 +451,21 @@ FILE* d_internal_file_open_reraw(
 
 #endif  // D_INTERNAL_FILE_OPEN_FOPEN_S == 1
 
-/*
-d_internal_file_open_named
-  The mode and the path, given the platform's text (d_internal_file_to_native),
-then opened (d_internal_file_open_raw). A mode that will not convert is no
-mode the platform takes, and fails with EINVAL, as fopen fails a malformed
-one; a path that will not convert fails with the conversion's reason.
-*/
+/**
+ * @brief Opens a path given in UTF-8, converting it and the mode to the
+ *        platform's text.
+ *
+ * @param[in] _filename  the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _mode      the mode string, NUL-terminated; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * A mode that will not convert is no mode the platform takes, and fails with
+ * EINVAL, as fopen fails a malformed one; a path that will not convert fails
+ * with the conversion's reason.
+ */
 static
-FILE* d_internal_file_open_named(
+FILE*
+d_internal_file_open_named(
     const char* _filename,
     const char* _mode
 )
@@ -431,15 +503,22 @@ FILE* d_internal_file_open_named(
     return result;
 }
 
-/*
-d_internal_file_open_renamed
-  d_internal_file_open_named's conversions, then the reopen
-(d_internal_file_open_reraw). A reopen that cannot start closes the stream,
-as a failed one does, so the caller meets one contract: failure ends the
-stream.
-*/
+/**
+ * @brief Reopens a stream on a path given in UTF-8, converting it and the mode
+ *        to the platform's text.
+ *
+ * @param[in]     _filename  the path, NUL-terminated; must not be `NULL`.
+ * @param[in]     _mode      the mode string, NUL-terminated; must not be
+ *                           `NULL`.
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set and the stream closed.
+ *
+ * A reopen that cannot start closes the stream, as a failed one does, so the
+ * caller meets one contract: failure ends the stream.
+ */
 static
-FILE* d_internal_file_open_renamed(
+FILE*
+d_internal_file_open_renamed(
     const char* _filename,
     const char* _mode,
     FILE*       _stream
@@ -484,14 +563,19 @@ FILE* d_internal_file_open_renamed(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/*
-d_internal_file_open_translation
-  Puts a descriptor in the translation a mode names - binary for 'b', text
-for 't' - and leaves it alone when the mode names neither. The result is 0,
-or -1 with errno set.
-*/
+/**
+ * @brief Puts a descriptor in the translation a mode names.
+ *
+ * @param[in] _fd    the descriptor.
+ * @param[in] _mode  the mode string; must not be `NULL`.
+ * @return 0, or -1 with `errno` set.
+ *
+ * Binary for 'b', text for 't'; a mode that names neither leaves the descriptor
+ * alone.
+ */
 static
-int d_internal_file_open_translation(
+int
+d_internal_file_open_translation(
     int         _fd,
     const char* _mode
 )
@@ -521,17 +605,24 @@ int d_internal_file_open_translation(
                          : _O_TEXT) < 0) ? -1 : 0;
 }
 
-/*
-d_internal_file_open_in_place
-  The CRT cannot reopen a stream on no file - freopen with a null path is an
-invalid parameter, which by default ends the process - and the one change it
-can make in place is the translation. So a reopen without a file is that: the
-stream is flushed and made binary when the mode names 'b' - the build's
-default included - and text otherwise, and keeps everything else. A refusal
-closes the stream, as a failed reopen does.
-*/
+/**
+ * @brief Reopens a stream on its own file, changing its mode as far as the
+ *        platform allows.
+ *
+ * @param[in]     _mode    the mode string; must not be `NULL`.
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set and the stream closed.
+ *
+ * The CRT cannot reopen a stream on no file - freopen with a null path is an
+ * invalid parameter, which by default ends the process - and the one change it
+ * can make in place is the translation. So a reopen without a file is that: the
+ * stream is flushed and made binary when the mode names 'b' - the build's
+ * default included - and text otherwise, and keeps everything else. A refusal
+ * closes the stream, as a failed reopen does.
+ */
 static
-FILE* d_internal_file_open_in_place(
+FILE*
+d_internal_file_open_in_place(
     const char* _mode,
     FILE*       _stream
 )
@@ -560,15 +651,21 @@ FILE* d_internal_file_open_in_place(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_file_open_adopt
-  The CRT's _fdopen, which takes the stream's translation from the descriptor
-and ignores the mode's 'b' or 't': a mode that names one - the build's
-default included - is applied to the descriptor first
-(d_internal_file_open_translation), so the stream does what the mode says.
-*/
+/**
+ * @brief Opens a stream on a descriptor, as fdopen does.
+ *
+ * @param[in] _fd    the descriptor; the stream owns it on success.
+ * @param[in] _mode  the mode string; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * The CRT's _fdopen, which takes the stream's translation from the descriptor
+ * and ignores the mode's 'b' or 't': a mode that names one - the build's
+ * default included - is applied to the descriptor first
+ * (d_internal_file_open_translation), so the stream does what the mode says.
+ */
 static
-FILE* d_internal_file_open_adopt(
+FILE*
+d_internal_file_open_adopt(
     int         _fd,
     const char* _mode
 )
@@ -588,13 +685,20 @@ FILE* d_internal_file_open_adopt(
 
 #else
 
-/*
-d_internal_file_open_in_place
-  freopen with a null path, which changes the stream's mode in place as far as
-the platform allows.
-*/
+/**
+ * @brief Reopens a stream on its own file, changing its mode as far as the
+ *        platform allows.
+ *
+ * @param[in]     _mode    the mode string; must not be `NULL`.
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set and the stream closed.
+ *
+ * freopen with a null path, which changes the stream's mode in place as far as
+ * the platform allows.
+ */
 static
-FILE* d_internal_file_open_in_place(
+FILE*
+d_internal_file_open_in_place(
     const char* _mode,
     FILE*       _stream
 )
@@ -606,12 +710,18 @@ FILE* d_internal_file_open_in_place(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_file_open_adopt
-  POSIX fdopen, which has no translation to apply.
-*/
+/**
+ * @brief Opens a stream on a descriptor, as fdopen does.
+ *
+ * @param[in] _fd    the descriptor; the stream owns it on success.
+ * @param[in] _mode  the mode string; must not be `NULL`.
+ * @return the stream, or `NULL` with `errno` set.
+ *
+ * POSIX fdopen, which has no translation to apply.
+ */
 static
-FILE* d_internal_file_open_adopt(
+FILE*
+d_internal_file_open_adopt(
     int         _fd,
     const char* _mode
 )
@@ -634,7 +744,8 @@ d_file_open_stream
 through the backend call this build selected, and the new stream is given the
 configured buffering.
 */
-FILE* d_file_open_stream(
+FILE*
+d_file_open_stream(
     const char* _filename,
     const char* _mode
 )
@@ -682,7 +793,8 @@ d_file_open_stream_s
 else can fail. A failed open that left errno clear is reported as ENOENT
 rather than as success.
 */
-int d_file_open_stream_s(
+int
+d_file_open_stream_s(
     FILE**      _stream,
     const char* _filename,
     const char* _mode
@@ -731,7 +843,8 @@ a file, the platform's change of mode in place (d_internal_file_open_in_place).
 The C contract makes failure destructive - the original stream is closed
 whether or not the reopen succeeds - and the failure notice says so.
 */
-FILE* d_file_reopen_stream(
+FILE*
+d_file_reopen_stream(
     const char* _filename,
     const char* _mode,
     FILE*       _stream
@@ -784,7 +897,8 @@ d_file_reopen_stream_s
 anything else can fail. A failed reopen that left errno clear is reported as
 ENOENT rather than as success.
 */
-int d_file_reopen_stream_s(
+int
+d_file_reopen_stream_s(
     FILE**      _newstream,
     const char* _filename,
     const char* _mode,
@@ -834,7 +948,8 @@ d_file_open_stream_fd
   The ISO C backend has no descriptors to adopt, so this cannot be emulated -
 only reported, as ENOSYS.
 */
-FILE* d_file_open_stream_fd(
+FILE*
+d_file_open_stream_fd(
     int         _fd,
     const char* _mode
 )
@@ -859,7 +974,8 @@ translation is applied to the descriptor (d_internal_file_open_adopt); not
 close-on-exec, which belongs to the descriptor. The new stream is given the
 same configured buffering as any other open.
 */
-FILE* d_file_open_stream_fd(
+FILE*
+d_file_open_stream_fd(
     int         _fd,
     const char* _mode
 )
@@ -909,7 +1025,8 @@ d_file_close_stream
 across callers - and fclose's failure mode is worth surfacing: a buffered
 write that could not be flushed is reported here, at close, and nowhere else.
 */
-int d_file_close_stream(
+int
+d_file_close_stream(
     FILE* _stream
 )
 {

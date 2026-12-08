@@ -18,11 +18,11 @@
 * path:      /src/djinterp/c/filesys/file_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // corresponding header
 // std
-#include <errno.h>   // EINVAL, ERANGE
+#include <errno.h>   // the codes EINVAL and ERANGE
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memmove, strlen
 // djinterp
@@ -45,15 +45,21 @@ struct dj_internal_path_span
     size_t      length;  // the number of bytes
 };
 
-/*
-d_internal_path_is_sep
-  On POSIX only '/' separates - '\\' is an ordinary byte in a filename there,
-and treating it as a separator would silently corrupt legitimate names. Under
-Windows syntax '\\' always separates, being Windows' own, and '/' does as well
-unless D_CFG_FILE_PATH_ACCEPT_ALT_SEP turns it away.
-*/
+/**
+ * @brief Says whether a byte separates a path's components in this build's
+ *        syntax.
+ *
+ * @param[in] _c  the byte.
+ * @return nonzero for a separator, or 0.
+ *
+ * On POSIX only '/' separates - '\\' is an ordinary byte in a filename there,
+ * and treating it as a separator would silently corrupt legitimate names. Under
+ * Windows syntax '\\' always separates, being Windows' own, and '/' does as
+ * well unless D_CFG_FILE_PATH_ACCEPT_ALT_SEP turns it away.
+ */
 static
-int d_internal_path_is_sep(
+int
+d_internal_path_is_sep(
     char _c
 )
 {
@@ -69,13 +75,16 @@ int d_internal_path_is_sep(
              (D_INTERNAL_FILE_PATH_WINDOWS == 1) );
 }
 
-/*
-d_internal_path_is_letter
-  An ASCII letter, compared by range so the C locale has no say in what a
-drive letter is.
-*/
+/**
+ * @brief Says whether a byte is an ASCII letter, compared by range so the C
+ *        locale has no say in what a drive letter is.
+ *
+ * @param[in] _c  the byte.
+ * @return nonzero for a letter, or 0.
+ */
 static
-int d_internal_path_is_letter(
+int
+d_internal_path_is_letter(
     char _c
 )
 {
@@ -85,15 +94,22 @@ int d_internal_path_is_letter(
                (_c <= 'z') ) );
 }
 
-/*
-d_internal_path_copy
-  One place for the truncation decision: a path that does not fit is a
-failure, not a shortened path. Silently handing back a prefix of a path is how
-a program deletes the wrong directory. The source need not be NUL-terminated;
-the copy always is.
-*/
+/**
+ * @brief Copies a path whole, or fails: a path that does not fit is a failure,
+ *        not a shortened path.
+ *
+ * @param[out] _buf      receives the copy, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @param[in]  _src      the path; need not be NUL-terminated.
+ * @param[in]  _length   the path's length in bytes.
+ * @return `_buf`, or `NULL` with `errno` `ERANGE` when the copy does not fit.
+ *
+ * Silently handing back a prefix of a path is how a program deletes the wrong
+ * directory.
+ */
 static
-char* d_internal_path_copy(
+char*
+d_internal_path_copy(
     char*       _buf,
     size_t      _bufsize,
     const char* _src,
@@ -126,14 +142,19 @@ char* d_internal_path_copy(
     return _buf;
 }
 
-/*
-d_internal_path_share_len
-  The length of the share that opens _path, which begins with two separators
-and a name: the server (or the "?" of an extended path), then a separator and
-the share's own name, where there is one.
-*/
+/**
+ * @brief The length of the share that opens a path.
+ *
+ * @param[in] _path  the path, NUL-terminated, starting with two separators.
+ * @return the share's length in bytes.
+ *
+ * The share begins with two separators and a name: the server (or the "?" of an
+ * extended path), then a separator and the share's own name, where there is
+ * one.
+ */
 static
-size_t d_internal_path_share_len(
+size_t
+d_internal_path_share_len(
     const char* _path
 )
 {
@@ -171,7 +192,8 @@ size_t d_internal_path_share_len(
  *         it aside; a volume name with the separator after it.
  */
 static
-size_t d_internal_path_long_root_len(
+size_t
+d_internal_path_long_root_len(
     const char* _rest
 )
 {
@@ -185,9 +207,12 @@ size_t d_internal_path_long_root_len(
     size_t idx = 0;
 
     // "UNC\\server\\share" - the server, then the share
-    if ( ( (_rest[0] == 'U') || (_rest[0] == 'u') ) &&
-         ( (_rest[1] == 'N') || (_rest[1] == 'n') ) &&
-         ( (_rest[2] == 'C') || (_rest[2] == 'c') ) &&
+    if ( ( (_rest[0] == 'U') ||
+           (_rest[0] == 'u') ) &&
+         ( (_rest[1] == 'N') ||
+           (_rest[1] == 'n') ) &&
+         ( (_rest[2] == 'C') ||
+           (_rest[2] == 'c') ) &&
          (d_internal_path_is_sep(_rest[3])) )
     {
         idx = 4;
@@ -223,26 +248,31 @@ size_t d_internal_path_long_root_len(
     return (d_internal_path_is_sep(_rest[idx])) ? (idx + 1) : idx;
 }
 
-/*
-d_internal_path_root_len
-  Measures the root prefix of a path - the leading run that names a starting
-point rather than a component, and that ".." may never climb above. The forms
-recognised depend on configuration, not on the host, so a POSIX build can be
-told to parse Windows paths (a cross-compiler, an archiver) and a Windows
-build always parses its own:
-  POSIX     "/"                    -> 1
-            "//"                   -> 2   (POSIX reserves exactly two)
-            "///"                  -> 1   (three or more is just root)
-  Windows   "C:"                   -> 2   (drive-relative; NOT absolute)
-            "C:\\"                 -> 3   (drive-absolute)
-            "\\\\server\\share"    -> whole prefix
-            "\\\\?\\C:"            -> whole prefix
-            "\\"                   -> 1   (rooted on the current drive)
-Each byte is read only once the one before it has been seen not to end the
-string, so a short path is never read past its terminator.
-*/
+/**
+ * @brief Measures the root prefix of a path: the leading run that names a
+ *        starting point rather than a component, and that ".." may never climb
+ *        above.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return the root's length in bytes; 0 for a relative path.
+ *
+ * The forms recognised depend on configuration, not on the host, so a POSIX
+ * build can be told to parse Windows paths (a cross-compiler, an archiver) and
+ * a Windows build always parses its own:
+ *   POSIX     "/"                    -> 1
+ *             "//"                   -> 2   (POSIX reserves exactly two)
+ *             "///"                  -> 1   (three or more is just root)
+ *   Windows   "C:"                   -> 2   (drive-relative; NOT absolute)
+ *             "C:\\"                 -> 3   (drive-absolute)
+ *             "\\\\server\\share"    -> whole prefix
+ *             "\\\\?\\C:"            -> whole prefix
+ *             "\\"                   -> 1   (rooted on the current drive)
+ * Each byte is read only once the one before it has been seen not to end the
+ * string, so a short path is never read past its terminator.
+ */
 static
-size_t d_internal_path_root_len(
+size_t
+d_internal_path_root_len(
     const char* _path
 )
 {
@@ -303,14 +333,20 @@ size_t d_internal_path_root_len(
     return 0;
 }
 
-/*
-d_internal_path_is_bare_drive
-  "C:" with nothing after the colon that separates: the drive alone, naming
-no directory on it. It anchors nothing - ".." may climb out of "C:x" - and
-a component follows it directly, since "C:\\x" means something else.
-*/
+/**
+ * @brief Says whether a root is a drive alone, "C:", naming no directory on it.
+ *
+ * @param[in] _path      the path; must not be `NULL`.
+ * @param[in] _root_len  the root's length (d_internal_path_root_len).
+ * @return nonzero for a bare drive, or 0.
+ *
+ * "C:" with nothing after the colon that separates: the drive alone, naming no
+ * directory on it. It anchors nothing - ".." may climb out of "C:x" - and a
+ * component follows it directly, since "C:\\x" means something else.
+ */
 static
-int d_internal_path_is_bare_drive(
+int
+d_internal_path_is_bare_drive(
     const char* _path,
     size_t      _root_len
 )
@@ -320,14 +356,21 @@ int d_internal_path_is_bare_drive(
              (_path[1] == ':') );
 }
 
-/*
-d_internal_path_root_needs_sep
-  Whether the first component after a root needs a separator of its own. Only
-a share does: a root directory ends in one already, a bare drive takes its
-component directly, and an empty root is no root at all.
-*/
+/**
+ * @brief Says whether the first component after a root needs a separator of its
+ *        own.
+ *
+ * @param[in] _path      the path; must not be `NULL`.
+ * @param[in] _root_len  the root's length (d_internal_path_root_len).
+ * @return nonzero where one is needed (after a share), or 0.
+ *
+ * Whether the first component after a root needs a separator of its own. Only a
+ * share does: a root directory ends in one already, a bare drive takes its
+ * component directly, and an empty root is no root at all.
+ */
 static
-int d_internal_path_root_needs_sep(
+int
+d_internal_path_root_needs_sep(
     const char* _path,
     size_t      _root_len
 )
@@ -338,16 +381,22 @@ int d_internal_path_root_needs_sep(
                                              _root_len)) );
 }
 
-/*
-d_internal_path_root_name_len
-  The part of a root that names a volume - "C:" of "C:\\", the whole of
-"\\\\server\\share" - as against a root directory, which names none. POSIX
-roots have no name. A join keeps the first path's name when the second brings
-only a root directory ("\\x"), and lets the second's replace it unless the two
-name the same volume.
-*/
+/**
+ * @brief The length of the part of a root that names a volume.
+ *
+ * @param[in] _path      the path; must not be `NULL`.
+ * @param[in] _root_len  the root's length (d_internal_path_root_len).
+ * @return the name's length in bytes; 0 for a root with no name.
+ *
+ * The part of a root that names a volume - "C:" of "C:\\", the whole of
+ * "\\\\server\\share" - as against a root directory, which names none. POSIX
+ * roots have no name. A join keeps the first path's name when the second brings
+ * only a root directory ("\\x"), and lets the second's replace it unless the
+ * two name the same volume.
+ */
 static
-size_t d_internal_path_root_name_len(
+size_t
+d_internal_path_root_name_len(
     const char* _path,
     size_t      _root_len
 )
@@ -373,13 +422,17 @@ size_t d_internal_path_root_name_len(
     return 0;
 }
 
-/*
-d_internal_path_fold
-  A byte of a root name as Windows compares it: either separator the same,
-and ASCII letters without case.
-*/
+/**
+ * @brief A byte of a root name as Windows compares it.
+ *
+ * @param[in] _c  the byte.
+ * @return the folded byte.
+ *
+ * Either separator is the same, and ASCII letters are without case.
+ */
 static
-char d_internal_path_fold(
+char
+d_internal_path_fold(
     char _c
 )
 {
@@ -399,13 +452,22 @@ char d_internal_path_fold(
     return _c;
 }
 
-/*
-d_internal_path_same_name
-  Whether two root names name the same volume, compared as Windows compares
-them: "c:" is "C:", and "//server/share" is "\\\\SERVER\\share".
-*/
+/**
+ * @brief Says whether two root names name the same volume, compared as Windows
+ *        compares them.
+ *
+ * @param[in] _a      the first name; must not be `NULL`.
+ * @param[in] _a_len  the first name's length in bytes.
+ * @param[in] _b      the second name; must not be `NULL`.
+ * @param[in] _b_len  the second name's length in bytes.
+ * @return 1 for the same volume, or 0.
+ *
+ * Whether two root names name the same volume, compared as Windows compares
+ * them: "c:" is "C:", and "//server/share" is "\\\\SERVER\\share".
+ */
 static
-int d_internal_path_same_name(
+int
+d_internal_path_same_name(
     const char* _a,
     size_t      _a_len,
     const char* _b,
@@ -431,15 +493,22 @@ int d_internal_path_same_name(
     return 1;
 }
 
-/*
-d_internal_path_end
-  "a/b/" and "a/b" have the same final component; trimming trailing
-separators is what makes them agree. A root is never trimmed away - "/" would
-otherwise become "". The result is the index one past the last meaningful
-byte.
-*/
+/**
+ * @brief Where a path's meaningful bytes end, its trailing separators trimmed
+ *        but never its root.
+ *
+ * @param[in] _path      the path; must not be `NULL`.
+ * @param[in] _length    the path's length in bytes.
+ * @param[in] _root_len  the root's length (d_internal_path_root_len).
+ * @return the index one past the last meaningful byte.
+ *
+ * "a/b/" and "a/b" have the same final component; trimming trailing separators
+ * is what makes them agree. A root is never trimmed away - "/" would otherwise
+ * become "".
+ */
 static
-size_t d_internal_path_end(
+size_t
+d_internal_path_end(
     const char* _path,
     size_t      _length,
     size_t      _root_len
@@ -457,14 +526,22 @@ size_t d_internal_path_end(
     return end;
 }
 
-/*
-d_internal_path_concat
-  Writes _head, a separator if _sep says so, and _tail into _buf - or refuses
-with ERANGE when they do not fit. _head may begin at _buf itself, as when a
-caller joins onto its own buffer; _tail may not overlap it.
-*/
+/**
+ * @brief Writes a head, a separator if asked for, and a tail into a buffer.
+ *
+ * @param[out] _buf      receives the result, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @param[in]  _head     the head; may begin at `_buf`.
+ * @param[in]  _sep      nonzero to write a separator between the two.
+ * @param[in]  _tail     the tail; must not overlap `_buf`.
+ * @return `_buf`, or `NULL` with `errno` `ERANGE` when the result does not fit.
+ *
+ * The head may begin at the buffer itself, as when a caller joins onto its own
+ * buffer; the tail may not overlap it.
+ */
 static
-char* d_internal_path_concat(
+char*
+d_internal_path_concat(
     char*                        _buf,
     size_t                       _bufsize,
     struct dj_internal_path_span _head,
@@ -511,17 +588,26 @@ char* d_internal_path_concat(
     return _buf;
 }
 
-/*
-d_internal_path_join_relative
-  The textual join: the first path without its trailing separators - never
-cut into its root, so "//" and "C:" survive whole - one separator unless the
-first path is a root that needs none, then the second path without its leading
-separators. "/" and "b" give "/b", "C:" and "b" give "C:b", and a share and
-"b" give "\\\\server\\share\\b". The first path is a whole path, ending in its
-terminator, since its root is measured; the second is only copied.
-*/
+/**
+ * @brief Joins a relative second path onto a first.
+ *
+ * @param[out] _buf      receives the join, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @param[in]  _path1    the first path, a whole path ending in its terminator.
+ * @param[in]  _path2    the second path; only copied.
+ * @return `_buf`, or `NULL` with `errno` `ERANGE` when the join does not fit.
+ *
+ * The textual join: the first path without its trailing separators - never cut
+ * into its root, so "//" and "C:" survive whole - one separator unless the
+ * first path is a root that needs none, then the second path without its
+ * leading separators. "/" and "b" give "/b", "C:" and "b" give "C:b", and a
+ * share and "b" give "\\\\server\\share\\b". The first path is a whole path,
+ * ending in its terminator, since its root is measured; the second is only
+ * copied.
+ */
 static
-char* d_internal_path_join_relative(
+char*
+d_internal_path_join_relative(
     char*                        _buf,
     size_t                       _bufsize,
     struct dj_internal_path_span _path1,
@@ -563,18 +649,28 @@ char* d_internal_path_join_relative(
                                   _path2);
 }
 
-/*
-d_internal_path_join_rooted
-  A second path with a root decides how much of the first survives, as
-std::filesystem's operator/ and Python's ntpath.join decide it: an absolute
-one replaces it outright; one that names a volume ("D:x") replaces it unless
-the first is on the same volume, where the rest joins on ("C:\\a" and "C:x"
-give "C:\\a\\x"); and a root directory alone ("\\x") keeps the first path's
-volume and nothing else ("C:\\a" and "\\x" give "C:\\x"). Under POSIX syntax
-every root is absolute, so the first rule is the only one.
-*/
+/**
+ * @brief Joins a second path that has a root onto a first, keeping as much of
+ *        the first as the root allows.
+ *
+ * @param[out] _buf      receives the join, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @param[in]  _path1    the first path, a whole path ending in its terminator.
+ * @param[in]  _path2    the second path.
+ * @param[in]  _root2    the second path's root length.
+ * @return `_buf`, or `NULL` with `errno` `ERANGE` when the join does not fit.
+ *
+ * A second path with a root decides how much of the first survives, as
+ * std::filesystem's operator/ and Python's ntpath.join decide it: an absolute
+ * one replaces it outright; one that names a volume ("D:x") replaces it unless
+ * the first is on the same volume, where the rest joins on ("C:\\a" and "C:x"
+ * give "C:\\a\\x"); and a root directory alone ("\\x") keeps the first path's
+ * volume and nothing else ("C:\\a" and "\\x" give "C:\\x"). Under POSIX syntax
+ * every root is absolute, so the first rule is the only one.
+ */
 static
-char* d_internal_path_join_rooted(
+char*
+d_internal_path_join_rooted(
     char*                        _buf,
     size_t                       _bufsize,
     struct dj_internal_path_span _path1,
@@ -632,14 +728,20 @@ char* d_internal_path_join_rooted(
                                          rest2);
 }
 
-/*
-d_internal_path_ends_in_dotdot
-  Whether the last component written is a ".." that had to be kept - one
-with nothing left to climb over - which a later ".." must keep company with
-rather than climb over.
-*/
+/**
+ * @brief Says whether the last component written is a ".." that had to be kept.
+ *
+ * @param[in] _buf       the output so far; must not be `NULL`.
+ * @param[in] _out       the output's length in bytes.
+ * @param[in] _root_len  the root's length in the output.
+ * @return nonzero for a kept "..", or 0.
+ *
+ * A ".." is kept when there is nothing left to climb over, and a later ".."
+ * must keep company with it rather than climb over it.
+ */
 static
-int d_internal_path_ends_in_dotdot(
+int
+d_internal_path_ends_in_dotdot(
     const char* _buf,
     size_t      _out,
     size_t      _root_len
@@ -652,16 +754,24 @@ int d_internal_path_ends_in_dotdot(
                (_buf[_out - 3] == D_INTERNAL_FILE_PATH_OUT_SEP) ) );
 }
 
-/*
-d_internal_path_climb
-  Backs the written output over its last component and the separators before
-it, never into the root, and reports where the output now ends. A "./" left at
-the front can only be the one written ahead of a drive-like component
-(d_internal_path_looks_like_drive) - a "." of the input is never written -
-so it goes with that component.
-*/
+/**
+ * @brief Backs the output over its last component and the separators before it,
+ *        never into the root.
+ *
+ * @param[in] _buf       the output so far; must not be `NULL`.
+ * @param[in] _out       the output's length in bytes.
+ * @param[in] _root_len  the root's length in the output.
+ * @return where the output now ends.
+ *
+ * Backs the written output over its last component and the separators before
+ * it, never into the root, and reports where the output now ends. A "./" left
+ * at the front can only be the one written ahead of a drive-like component
+ * (d_internal_path_looks_like_drive) - a "." of the input is never written - so
+ * it goes with that component.
+ */
 static
-size_t d_internal_path_climb(
+size_t
+d_internal_path_climb(
     const char* _buf,
     size_t      _out,
     size_t      _root_len
@@ -694,13 +804,17 @@ size_t d_internal_path_climb(
     return back;
 }
 
-/*
-d_internal_path_put_seps
-  Writes _count of this build's separators at _out and reports where the
-output now ends.
-*/
+/**
+ * @brief Writes this build's separators into the output.
+ *
+ * @param[out] _buf    the output; receives the separators at `_out`.
+ * @param[in]  _out    where the output ends.
+ * @param[in]  _count  the separators to write.
+ * @return where the output now ends.
+ */
 static
-size_t d_internal_path_put_seps(
+size_t
+d_internal_path_put_seps(
     char*  _buf,
     size_t _out,
     size_t _count
@@ -715,18 +829,26 @@ size_t d_internal_path_put_seps(
     return _out;
 }
 
-/*
-d_internal_path_separate
-  Writes the separators that go before a component - _run, the input's run
-of them - and reports where the output now ends. After another component
-they are the run, collapsed to one under D_CFG_FILE_PATH_COLLAPSE_SEPARATORS
-and kept whole without it. Directly after the root, a run that follows the
-root in the input is kept whole without collapsing ("///a" stays "///a");
-otherwise only a share takes a separator there, since a root directory ends
-in one and a bare drive takes its component directly ("C:a\\..\\b" is "C:b").
-*/
+/**
+ * @brief Writes the separators that go before a component.
+ *
+ * @param[out] _buf   the output; receives the separators at `_out`.
+ * @param[in]  _out   where the output ends.
+ * @param[in]  _root  the input's root.
+ * @param[in]  _run   the input's run of separators before the component.
+ * @return where the output now ends.
+ *
+ * Writes the separators that go before a component - _run, the input's run of
+ * them - and reports where the output now ends. After another component they
+ * are the run, collapsed to one under D_CFG_FILE_PATH_COLLAPSE_SEPARATORS and
+ * kept whole without it. Directly after the root, a run that follows the root
+ * in the input is kept whole without collapsing ("///a" stays "///a");
+ * otherwise only a share takes a separator there, since a root directory ends
+ * in one and a bare drive takes its component directly ("C:a\\..\\b" is "C:b").
+ */
 static
-size_t d_internal_path_separate(
+size_t
+d_internal_path_separate(
     char*                        _buf,
     size_t                       _out,
     struct dj_internal_path_span _root,
@@ -762,16 +884,24 @@ size_t d_internal_path_separate(
     return _out;
 }
 
-/*
-d_internal_path_trailing
-  The separators that end a path - _run, the input's last run of them -
-dropped under D_CFG_FILE_PATH_STRIP_TRAILING_SEP, and otherwise kept: one, or
-the whole run where runs are kept, after the last component, or after a
-share, whose root directory they are. A root that ends in a separator already
-keeps itself as it is.
-*/
+/**
+ * @brief Writes the separators that end a path, or drops them.
+ *
+ * @param[out] _buf   the output; receives the separators at `_out`.
+ * @param[in]  _out   where the output ends.
+ * @param[in]  _root  the input's root.
+ * @param[in]  _run   the input's last run of separators.
+ * @return where the output now ends.
+ *
+ * The separators that end a path - _run, the input's last run of them - dropped
+ * under D_CFG_FILE_PATH_STRIP_TRAILING_SEP, and otherwise kept: one, or the
+ * whole run where runs are kept, after the last component, or after a share,
+ * whose root directory they are. A root that ends in a separator already keeps
+ * itself as it is.
+ */
 static
-size_t d_internal_path_trailing(
+size_t
+d_internal_path_trailing(
     char*                        _buf,
     size_t                       _out,
     struct dj_internal_path_span _root,
@@ -795,15 +925,22 @@ size_t d_internal_path_trailing(
                                     collapse ? 1 : _run.length);
 }
 
-/*
-d_internal_path_looks_like_drive
-  Whether a component written first in a relative path would read back as a
-drive: a letter and a colon. In "./D:" the component is a name; written as
-"D:" it would be drive D's current directory instead, so normalize keeps a
-"./" ahead of it, as Python's ntpath.normpath does.
-*/
+/**
+ * @brief Says whether a component written first in a relative path would read
+ *        back as a drive.
+ *
+ * @param[in] _seg  the component; must not be `NULL`.
+ * @param[in] _len  the component's length in bytes.
+ * @return nonzero for a letter and a colon, or 0.
+ *
+ * Whether a component written first in a relative path would read back as a
+ * drive: a letter and a colon. In "./D:" the component is a name; written as
+ * "D:" it would be drive D's current directory instead, so normalize keeps a
+ * "./" ahead of it, as Python's ntpath.normpath does.
+ */
 static
-int d_internal_path_looks_like_drive(
+int
+d_internal_path_looks_like_drive(
     const char* _seg,
     size_t      _len
 )
@@ -814,12 +951,17 @@ int d_internal_path_looks_like_drive(
              (_seg[1] == ':') );
 }
 
-/*
-d_internal_path_is_dot
-  Whether the _len bytes at _seg are "." (_dots 1) or ".." (_dots 2).
-*/
+/**
+ * @brief Says whether a component is "." or "..".
+ *
+ * @param[in] _seg   the component; must not be `NULL`.
+ * @param[in] _len   the component's length in bytes.
+ * @param[in] _dots  1 to test for ".", 2 for "..".
+ * @return nonzero for a match, or 0.
+ */
 static
-int d_internal_path_is_dot(
+int
+d_internal_path_is_dot(
     const char* _seg,
     size_t      _len,
     size_t      _dots
@@ -843,7 +985,8 @@ that ends the parent and then past the separator run itself, never into the
 root. A path that is only a root is its own parent, and a relative path with
 no separator has "." as its parent.
 */
-char* d_path_dirname(
+char*
+d_path_dirname(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -942,7 +1085,8 @@ d_path_basename
   The final component runs from the separator before the meaningful end up to
 that end; a path that is nothing but a root names itself.
 */
-char* d_path_basename(
+char*
+d_path_basename(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -1007,7 +1151,8 @@ opens the name is hiding the file, not typing it, so it starts no extension.
 A path that ends in a separator has an empty final name here, and so no
 extension: the result is a suffix of _path, which would carry the separator.
 */
-const char* d_path_extension(
+const char*
+d_path_extension(
     const char* _path
 )
 {
@@ -1073,7 +1218,8 @@ end to cut. Where there is an extension the path does not end in a separator,
 so the extension is the end of the basename, and stem and extension can never
 disagree.
 */
-char* d_path_stem(
+char*
+d_path_stem(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -1122,7 +1268,8 @@ silently builds "/base/etc/passwd" for code that meant to be handed an
 absolute override. Otherwise the two are joined as text, with exactly one
 separator between them where the first is not a root that needs none.
 */
-char* d_path_join(
+char*
+d_path_join(
     char*       _buf,
     size_t      _bufsize,
     const char* _path1,
@@ -1194,7 +1341,8 @@ drive) is anchored - each leaves the volume or the directory to the process,
 as std::filesystem and Python's ntpath both hold. Under POSIX syntax every
 root is absolute.
 */
-int d_path_is_absolute(
+int
+d_path_is_absolute(
     const char* _path
 )
 {
@@ -1225,7 +1373,8 @@ d_path_root_length
   The public face of d_internal_path_root_len, with NULL answered as a path
 that has no root.
 */
-size_t d_path_root_length(
+size_t
+d_path_root_length(
     const char* _path
 )
 {
@@ -1236,6 +1385,165 @@ size_t d_path_root_length(
     }
 
     return d_internal_path_root_len(_path);
+}
+
+/**
+ * @brief Writes one component of a path being normalized, or drops it: "."
+ *        always, ".." where it climbs.
+ *
+ * @param[in,out] _buf       the output.
+ * @param[in]     _out       the output's length so far.
+ * @param[in]     _root      the input's root.
+ * @param[in]     _anchored  nonzero when the root anchors (any but a bare
+ *                           drive).
+ * @param[in]     _run       the separators before the component.
+ * @param[in]     _seg       the component.
+ * @return the output's length after it.
+ *
+ * ".." removes the last written component unless there is nothing to climb
+ * over or that component is itself a ".." that had to be kept; directly above
+ * a root that anchors it is dropped, as POSIX says "/.." is "/". A first
+ * component that would read back as a drive keeps a "./" ahead of it; the
+ * input had at least that much before it, since a drive there would have been
+ * the root.
+ */
+static
+size_t
+d_internal_path_take_component(
+    char*                        _buf,
+    size_t                       _out,
+    struct dj_internal_path_span _root,
+    int                          _anchored,
+    struct dj_internal_path_span _run,
+    struct dj_internal_path_span _seg
+)
+{
+    // "." is a component that means "stay here"
+    if (d_internal_path_is_dot(_seg.text,
+                               _seg.length,
+                               1))
+    {
+        return _out;
+    }
+
+    // ".." climbs, where it may
+    if ( (D_CFG_IS_ON(D_CFG_FILE_PATH_NORMALIZE_DOTDOT)) &&
+         (d_internal_path_is_dot(_seg.text,
+                                 _seg.length,
+                                 2)) )
+    {
+        // a component to climb over
+        if ( (_out > _root.length) &&
+             (!d_internal_path_ends_in_dotdot(_buf,
+                                              _out,
+                                              _root.length)) )
+        {
+            return d_internal_path_climb(_buf,
+                                         _out,
+                                         _root.length);
+        }
+
+        // the root has no parent
+        if ( (_out == _root.length) &&
+             (_anchored) )
+        {
+            return _out;
+        }
+    }
+
+    size_t out = d_internal_path_separate(_buf,
+                                          _out,
+                                          _root,
+                                          _run);
+
+    // a first component that would read back as a drive
+    if ( (out == 0) &&
+         (d_internal_path_looks_like_drive(_seg.text,
+                                           _seg.length)) )
+    {
+        _buf[out++] = '.';
+        _buf[out++] = D_INTERNAL_FILE_PATH_OUT_SEP;
+    }
+
+    memmove(_buf + out,
+            _seg.text,
+            _seg.length);
+
+    return out + _seg.length;
+}
+
+/**
+ * @brief Writes the components after a path's root, normalized, each with
+ *        the separators before it.
+ *
+ * @param[in,out] _buf       the output, its root written already.
+ * @param[in]     _path      the input.
+ * @param[in]     _length    the input's length.
+ * @param[in]     _root      the input's root.
+ * @param[in]     _anchored  nonzero when the root anchors.
+ * @return the output's length.
+ *
+ * Separators with no component after them end the path, and
+ * d_internal_path_trailing decides what they leave.
+ */
+static
+size_t
+d_internal_path_normalize_tail(
+    char*                        _buf,
+    const char*                  _path,
+    size_t                       _length,
+    struct dj_internal_path_span _root,
+    int                          _anchored
+)
+{
+    size_t out = _root.length;
+    size_t idx = _root.length;
+
+    // each component after the root, with the separators before it
+    while (idx < _length)
+    {
+        const size_t run_start = idx;
+
+        // the separators before the next component
+        while ( (idx < _length) &&
+                (d_internal_path_is_sep(_path[idx])) )
+        {
+            ++idx;
+        }
+
+        const struct dj_internal_path_span run = { _path + run_start,
+                                                  idx - run_start };
+
+        // separators with no component after them end the path
+        if (idx == _length)
+        {
+            return d_internal_path_trailing(_buf,
+                                            out,
+                                            _root,
+                                            run);
+        }
+
+        const size_t seg_start = idx;
+
+        // measure the component
+        while ( (idx < _length) &&
+                (!d_internal_path_is_sep(_path[idx])) )
+        {
+            ++idx;
+        }
+
+        const struct dj_internal_path_span seg = { _path + seg_start,
+                                                  idx - seg_start };
+
+        out = d_internal_path_take_component(_buf,
+                                             out,
+                                             _root,
+                                             _anchored,
+                                             run,
+                                             seg);
+    }
+
+    return out;
 }
 
 /*
@@ -1253,7 +1561,8 @@ relative result that would begin with a drive begins with "./" instead
 (d_internal_path_looks_like_drive). Output is never longer than input, so the
 input's size bounds the buffer, and _buf may be _path itself.
 */
-char* d_path_normalize(
+char*
+d_path_normalize(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -1308,103 +1617,11 @@ char* d_path_normalize(
                         : _path[idx];
     }
 
-    size_t out = root_len;
-    size_t idx = root_len;
-
-    // each component after the root, with the separators before it
-    while (idx < length)
-    {
-        const size_t run_start = idx;
-
-        // the separators before the next component
-        while ( (idx < length) &&
-                (d_internal_path_is_sep(_path[idx])) )
-        {
-            ++idx;
-        }
-
-        const struct dj_internal_path_span run = { _path + run_start,
-                                                  idx - run_start };
-
-        // separators with no component after them end the path
-        if (idx == length)
-        {
-            out = d_internal_path_trailing(_buf,
-                                           out,
-                                           root,
-                                           run);
-
-            break;
-        }
-
-        const size_t seg_start = idx;
-
-        // measure the component
-        while ( (idx < length) &&
-                (!d_internal_path_is_sep(_path[idx])) )
-        {
-            ++idx;
-        }
-
-        const size_t seg_len = idx - seg_start;
-
-        // "." is a component that means "stay here"
-        if (d_internal_path_is_dot(_path + seg_start,
-                                   seg_len,
-                                   1))
-        {
-            continue;
-        }
-
-        // ".." climbs, where it may: over a component that is not a kept
-        // "..", and not at all above a root that anchors
-        if ( (D_CFG_IS_ON(D_CFG_FILE_PATH_NORMALIZE_DOTDOT)) &&
-             (d_internal_path_is_dot(_path + seg_start,
-                                     seg_len,
-                                     2)) )
-        {
-            // a component to climb over
-            if ( (out > root_len) &&
-                 (!d_internal_path_ends_in_dotdot(_buf,
-                                                  out,
-                                                  root_len)) )
-            {
-                out = d_internal_path_climb(_buf,
-                                            out,
-                                            root_len);
-
-                continue;
-            }
-
-            // the root has no parent; POSIX says "/.." is "/"
-            if ( (out == root_len) &&
-                 (anchored) )
-            {
-                continue;
-            }
-        }
-
-        out = d_internal_path_separate(_buf,
-                                       out,
-                                       root,
-                                       run);
-
-        // a first component that would read back as a drive keeps a "./"
-        // ahead of it; the input had at least that much before it, since a
-        // drive there would have been the root
-        if ( (out == 0) &&
-             (d_internal_path_looks_like_drive(_path + seg_start,
-                                               seg_len)) )
-        {
-            _buf[out++] = '.';
-            _buf[out++] = D_INTERNAL_FILE_PATH_OUT_SEP;
-        }
-
-        memmove(_buf + out,
-                _path + seg_start,
-                seg_len);
-        out += seg_len;
-    }
+    const size_t out = d_internal_path_normalize_tail(_buf,
+                                                      _path,
+                                                      length,
+                                                      root,
+                                                      anchored);
 
     // everything cancelled out; "" is not a path, "." is
     if (out == 0)

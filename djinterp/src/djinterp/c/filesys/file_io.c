@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -65,17 +65,23 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
               : (size_t)(D_INTERNAL_FILE_READ_MAX_SIZE) )
 #endif  // D_INTERNAL_FILE_READ_MAX_SIZE == 0
 
-/*
-d_internal_file_io_clamp
-  Not tuning. Windows' _read and _write both take an unsigned int, and POSIX
-only guarantees a transfer up to SSIZE_MAX, so a size_t-sized request has to
-be broken somewhere no matter what. Clamping here means callers may pass any
-size, and a short transfer stays a normal documented outcome rather than a
-platform quirk that surfaces on one target. Read and write pass different
-limits because they are tuned separately; the rule itself lives once.
-*/
+/**
+ * @brief Clamps a transfer's size to what one platform call can carry.
+ *
+ * @param[in] _count  the bytes asked for.
+ * @param[in] _limit  the most one call may move.
+ * @return the smaller of the two.
+ *
+ * Not tuning. Windows' _read and _write both take an unsigned int, and POSIX
+ * only guarantees a transfer up to SSIZE_MAX, so a size_t-sized request has to
+ * be broken somewhere no matter what. Clamping here means callers may pass any
+ * size, and a short transfer stays a normal documented outcome rather than a
+ * platform quirk that surfaces on one target. Read and write pass different
+ * limits because they are tuned separately; the rule itself lives once.
+ */
 static
-size_t d_internal_file_io_clamp(
+size_t
+d_internal_file_io_clamp(
     size_t _count,
     size_t _limit
 )
@@ -106,12 +112,18 @@ size_t d_internal_file_io_clamp(
 // - which, by default, ends the process.
 #define D_INTERNAL_IO_CALL_MAX ((size_t)INT_MAX)
 
-/*
-d_internal_io_read
-  The CRT's _read, asked for no more than it can carry.
-*/
+/**
+ * @brief Reads from a descriptor with the platform's call, asked for no more
+ *        than it carries.
+ *
+ * @param[in]  _fd     the descriptor.
+ * @param[out] _buf    receives the bytes; must not be `NULL`.
+ * @param[in]  _count  the bytes asked for; clamped (d_internal_file_io_clamp).
+ * @return the bytes read, 0 at end of file, or -1 with `errno` set.
+ */
 static
-ssize_t d_internal_io_read(
+ssize_t
+d_internal_io_read(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -124,12 +136,18 @@ ssize_t d_internal_io_read(
                               D_INTERNAL_IO_CALL_MAX));
 }
 
-/*
-d_internal_io_write
-  The CRT's _write, offered no more than it can carry.
-*/
+/**
+ * @brief Writes to a descriptor with the platform's call, offered no more than
+ *        it carries.
+ *
+ * @param[in] _fd     the descriptor.
+ * @param[in] _buf    the bytes; must not be `NULL`.
+ * @param[in] _count  the bytes offered; clamped (d_internal_file_io_clamp).
+ * @return the bytes written, or -1 with `errno` set.
+ */
 static
-ssize_t d_internal_io_write(
+ssize_t
+d_internal_io_write(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -144,20 +162,25 @@ ssize_t d_internal_io_write(
 
 #if D_INTERNAL_IO_EMULATES
 
-/*
-d_internal_io_seek
-  The CRT's 64-bit seek.
-*/
+/**
+ * @brief Moves a descriptor's position with the platform's 64-bit call.
+ *
+ * @param[in] _fd      the descriptor.
+ * @param[in] _offset  the offset, counted from `_whence`.
+ * @param[in] _whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
+ * @return the new position, or -1 with `errno` set.
+ */
 static
-dj_off64_t d_internal_io_seek(
+dj_off64_t
+d_internal_io_seek(
     int        _fd,
     dj_off64_t _offset,
     int        _whence
 )
 {
     return (dj_off64_t)_lseeki64(_fd,
-                                (__int64)_offset,
-                                _whence);
+                                 (__int64)_offset,
+                                 _whence);
 }
 
 #endif  // D_INTERNAL_IO_EMULATES
@@ -169,12 +192,18 @@ dj_off64_t d_internal_io_seek(
 // a count past SSIZE_MAX to the implementation.
 #define D_INTERNAL_IO_CALL_MAX ((size_t)SSIZE_MAX)
 
-/*
-d_internal_io_read
-  read(2), asked for no more than it is defined for.
-*/
+/**
+ * @brief Reads from a descriptor with the platform's call, asked for no more
+ *        than it carries.
+ *
+ * @param[in]  _fd     the descriptor.
+ * @param[out] _buf    receives the bytes; must not be `NULL`.
+ * @param[in]  _count  the bytes asked for; clamped (d_internal_file_io_clamp).
+ * @return the bytes read, 0 at end of file, or -1 with `errno` set.
+ */
 static
-ssize_t d_internal_io_read(
+ssize_t
+d_internal_io_read(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -186,12 +215,18 @@ ssize_t d_internal_io_read(
                                          D_INTERNAL_IO_CALL_MAX));
 }
 
-/*
-d_internal_io_write
-  write(2), offered no more than it is defined for.
-*/
+/**
+ * @brief Writes to a descriptor with the platform's call, offered no more than
+ *        it carries.
+ *
+ * @param[in] _fd     the descriptor.
+ * @param[in] _buf    the bytes; must not be `NULL`.
+ * @param[in] _count  the bytes offered; clamped (d_internal_file_io_clamp).
+ * @return the bytes written, or -1 with `errno` set.
+ */
 static
-ssize_t d_internal_io_write(
+ssize_t
+d_internal_io_write(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -205,20 +240,25 @@ ssize_t d_internal_io_write(
 
 #if D_INTERNAL_IO_EMULATES
 
-/*
-d_internal_io_seek
-  lseek(2), whose off_t is 64-bit in this build (file_common.h, 6.4.1).
-*/
+/**
+ * @brief Moves a descriptor's position with the platform's 64-bit call.
+ *
+ * @param[in] _fd      the descriptor.
+ * @param[in] _offset  the offset, counted from `_whence`.
+ * @param[in] _whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
+ * @return the new position, or -1 with `errno` set.
+ */
 static
-dj_off64_t d_internal_io_seek(
+dj_off64_t
+d_internal_io_seek(
     int        _fd,
     dj_off64_t _offset,
     int        _whence
 )
 {
     return (dj_off64_t)lseek(_fd,
-                            (off_t)_offset,
-                            _whence);
+                             (off_t)_offset,
+                             _whence);
 }
 
 #endif  // D_INTERNAL_IO_EMULATES
@@ -227,13 +267,21 @@ dj_off64_t d_internal_io_seek(
 
 #if (D_INTERNAL_FILE_READ_HAS_PREAD == 1)
 
-/*
-d_internal_io_pread
-  pread(2), which reads at the offset without touching the shared position -
-atomic against every other user of the descriptor.
-*/
+/**
+ * @brief Reads at an offset, leaving the descriptor's position alone.
+ *
+ * @param[in]  _fd      the descriptor.
+ * @param[out] _buf     receives the bytes; must not be `NULL`.
+ * @param[in]  _count   the bytes asked for.
+ * @param[in]  _offset  where to read from.
+ * @return the bytes read, 0 at end of file, or -1 with `errno` set.
+ *
+ * pread(2), which reads at the offset without touching the shared position -
+ * atomic against every other user of the descriptor.
+ */
 static
-ssize_t d_internal_io_pread(
+ssize_t
+d_internal_io_pread(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -249,14 +297,22 @@ ssize_t d_internal_io_pread(
 
 #else
 
-/*
-d_internal_io_pread
-  pread emulated: save the position, seek, read, and seek back - not atomic,
-since another user of the descriptor can move it in between, and said so at
-info severity. The read's errno survives the seek back.
-*/
+/**
+ * @brief Reads at an offset, leaving the descriptor's position alone.
+ *
+ * @param[in]  _fd      the descriptor.
+ * @param[out] _buf     receives the bytes; must not be `NULL`.
+ * @param[in]  _count   the bytes asked for.
+ * @param[in]  _offset  where to read from.
+ * @return the bytes read, 0 at end of file, or -1 with `errno` set.
+ *
+ * pread emulated: save the position, seek, read, and seek back - not atomic,
+ * since another user of the descriptor can move it in between, and said so at
+ * info severity. The read's errno survives the seek back.
+ */
 static
-ssize_t d_internal_io_pread(
+ssize_t
+d_internal_io_pread(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -264,8 +320,8 @@ ssize_t d_internal_io_pread(
 )
 {
     const dj_off64_t saved = d_internal_io_seek(_fd,
-                                               0,
-                                               SEEK_CUR);
+                                                0,
+                                                SEEK_CUR);
 
     D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_INFO,
                            0,
@@ -299,12 +355,20 @@ ssize_t d_internal_io_pread(
 
 #if (D_INTERNAL_FILE_WRITE_HAS_PWRITE == 1)
 
-/*
-d_internal_io_pwrite
-  pwrite(2), which writes at the offset without touching the shared position.
-*/
+/**
+ * @brief Writes at an offset, leaving the descriptor's position alone.
+ *
+ * @param[in] _fd      the descriptor.
+ * @param[in] _buf     the bytes; must not be `NULL`.
+ * @param[in] _count   the bytes offered.
+ * @param[in] _offset  where to write.
+ * @return the bytes written, or -1 with `errno` set.
+ *
+ * pwrite(2), which writes at the offset without touching the shared position.
+ */
 static
-ssize_t d_internal_io_pwrite(
+ssize_t
+d_internal_io_pwrite(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -320,13 +384,21 @@ ssize_t d_internal_io_pwrite(
 
 #else
 
-/*
-d_internal_io_pwrite
-  pwrite emulated as d_internal_io_pread emulates pread: not atomic, and said
-so at info severity.
-*/
+/**
+ * @brief Writes at an offset, leaving the descriptor's position alone.
+ *
+ * @param[in] _fd      the descriptor.
+ * @param[in] _buf     the bytes; must not be `NULL`.
+ * @param[in] _count   the bytes offered.
+ * @param[in] _offset  where to write.
+ * @return the bytes written, or -1 with `errno` set.
+ *
+ * pwrite emulated as d_internal_io_pread emulates pread: not atomic, and said
+ * so at info severity.
+ */
 static
-ssize_t d_internal_io_pwrite(
+ssize_t
+d_internal_io_pwrite(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -334,8 +406,8 @@ ssize_t d_internal_io_pwrite(
 )
 {
     const dj_off64_t saved = d_internal_io_seek(_fd,
-                                               0,
-                                               SEEK_CUR);
+                                                0,
+                                                SEEK_CUR);
 
     D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_INFO,
                            0,
@@ -371,15 +443,18 @@ ssize_t d_internal_io_pwrite(
 
 #if (D_INTERNAL_FILE_READ_HINT == 1)
 
-/*
-d_internal_file_read_hint
-  Tells the kernel that what follows is a front-to-back read of the whole
-file, so it reads ahead aggressively instead of inferring the pattern one
-fault at a time. Advisory in the strictest sense: a failure changes nothing
-about correctness and is not reported.
-*/
+/**
+ * @brief Tells the kernel that a front-to-back read of the whole file follows.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ *
+ * The kernel then reads ahead aggressively instead of inferring the pattern one
+ * fault at a time. Advisory in the strictest sense: a failure changes nothing
+ * about correctness and is not reported.
+ */
 static
-void d_internal_file_read_hint(
+void
+d_internal_file_read_hint(
     FILE* _stream
 )
 {
@@ -399,12 +474,18 @@ void d_internal_file_read_hint(
 
 #else
 
-/*
-d_internal_file_read_hint
-  This build gives the kernel no read-ahead advice.
-*/
+/**
+ * @brief Tells the kernel that a front-to-back read of the whole file follows.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ *
+ * The kernel then reads ahead aggressively instead of inferring the pattern one
+ * fault at a time. Advisory in the strictest sense: a failure changes nothing
+ * about correctness and is not reported.
+ */
 static
-void d_internal_file_read_hint(
+void
+d_internal_file_read_hint(
     FILE* _stream
 )
 {
@@ -417,26 +498,32 @@ void d_internal_file_read_hint(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_file_read_size_hint
-  Prefers a stat on the stream's descriptor to seeking to the end: seeking
-perturbs the stream, fails outright on a pipe, and on a text-mode Windows
-stream reports a length that does not match what will actually be read. Two
-results are rejected as untrustworthy rather than believed: a non-regular file
-(pipe, socket, character device), whose size means nothing, and a regular file
-reporting zero bytes. That second one is the subtle case. Every entry under
-/proc and /sys IS a regular file by S_ISREG, and every one of them stats as
-zero bytes and then produces data on read; believing the zero is exactly how
-d_file_read_all("/proc/self/status") returns an empty buffer and no error.
-The cost of the distrust is one wasted growth allocation for a genuinely
-empty file, which is the right trade.
-  A stream reads from where it is, so the length is what lies past its
-position, and a remainder that seems empty is distrusted the same way. The
-result is 1 when *_size holds a length to trust, and 0 when the source must
-be read until EOF instead.
-*/
+/**
+ * @brief Measures what lies past a stream's position, where the measure can be
+ *        trusted.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[out]    _size    receives the length to trust; must not be `NULL`.
+ * @return 1 when `*_size` holds a length to trust, or 0 when the source must be
+ *         read until end of file instead.
+ *
+ * Prefers a stat on the stream's descriptor to seeking to the end: seeking
+ * perturbs the stream, fails outright on a pipe, and on a text-mode Windows
+ * stream reports a length that does not match what will actually be read. Two
+ * results are rejected as untrustworthy rather than believed: a non-regular
+ * file (pipe, socket, character device), whose size means nothing, and a
+ * regular file reporting zero bytes. That second one is the subtle case. Every
+ * entry under /proc and /sys IS a regular file by S_ISREG, and every one of
+ * them stats as zero bytes and then produces data on read; believing the zero
+ * is exactly how d_file_read_all("/proc/self/status") returns an empty buffer
+ * and no error. The cost of the distrust is one wasted growth allocation for a
+ * genuinely empty file, which is the right trade. A stream reads from where it
+ * is, so the length is what lies past its position, and a remainder that seems
+ * empty is distrusted the same way.
+ */
 static
-int d_internal_file_read_size_hint(
+int
+d_internal_file_read_size_hint(
     FILE*   _stream,
     size_t* _size
 )
@@ -488,15 +575,22 @@ int d_internal_file_read_size_hint(
 
 #else
 
-/*
-d_internal_file_read_size_hint
-  ISO C has no descriptors, so seek-and-restore is the only way to measure,
-and the same distrust applies: no length, or an apparently empty remainder,
-means "read until EOF and find out". The result is 1 when *_size holds a
-length to trust, and 0 otherwise.
-*/
+/**
+ * @brief Measures what lies past a stream's position, where the measure can be
+ *        trusted.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[out]    _size    receives the length to trust; must not be `NULL`.
+ * @return 1 when `*_size` holds a length to trust, or 0 when the source must be
+ *         read until end of file instead.
+ *
+ * ISO C has no descriptors, so seek-and-restore is the only way to measure, and
+ * the same distrust applies: no length, or an apparently empty remainder, means
+ * "read until EOF and find out".
+ */
 static
-int d_internal_file_read_size_hint(
+int
+d_internal_file_read_size_hint(
     FILE*   _stream,
     size_t* _size
 )
@@ -541,15 +635,20 @@ int d_internal_file_read_size_hint(
 
 #endif  // !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_file_read_ends
-  Whether a stream that has just filled a buffer is at its end: 1 when the
-next read finds end of file, 0 when there is more - the byte that said so
-is pushed back, so the stream is as it was - and -1 when that read fails,
-which fgetc's EOF alone cannot tell from the end.
-*/
+/**
+ * @brief Says whether a stream that has just filled a buffer is at its end.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @return 1 when the next read finds end of file, 0 when there is more, and -1
+ *         when that read fails.
+ *
+ * The byte that says there is more is pushed back, so the stream is as it was.
+ * A read that fails is told apart from the end, which fgetc's EOF alone cannot
+ * do.
+ */
 static
-int d_internal_file_read_ends(
+int
+d_internal_file_read_ends(
     FILE* _stream
 )
 {
@@ -569,15 +668,23 @@ int d_internal_file_read_ends(
     return ferror(_stream) ? -1 : 1;
 }
 
-/*
-d_internal_file_read_fail
-  Ends a whole-file read that failed: frees the buffer, if there is one, and
-reports the failure - with _code, the module's own, or with 0 for the
-platform's errno; or EIO, when a stream's error indicator is set and errno is
-not, so that a failure never reads as errno 0.
-*/
+/**
+ * @brief Ends a whole-file read that failed: frees the buffer and reports the
+ *        failure.
+ *
+ * @param[in,out] _buffer   the buffer, freed here; may be `NULL`.
+ * @param[in]     _code     the module's own code, or 0 for the platform's
+ *                          `errno`.
+ * @param[in]     _message  why it failed, for the notice.
+ * @return `NULL`, always, for the caller to return.
+ *
+ * The failure is reported with _code, the module's own, or with 0 the
+ * platform's errno; or EIO, when a stream's error indicator is set and errno is
+ * not, so that a failure never reads as errno 0.
+ */
 static
-void* d_internal_file_read_fail(
+void*
+d_internal_file_read_fail(
     void*       _buffer,
     int         _code,
     const char* _message
@@ -600,14 +707,20 @@ void* d_internal_file_read_fail(
     return NULL;
 }
 
-/*
-d_internal_file_read_finish
-  Ends a whole-file read that succeeded: terminates the payload when the build
-terminates - the buffer was allocated with the byte for it - and reports
-its size.
-*/
+/**
+ * @brief Ends a whole-file read that succeeded: terminates the payload when the
+ *        build terminates, and reports its size.
+ *
+ * @param[in,out] _buffer  the buffer; must not be `NULL`.
+ * @param[in]     _used    the bytes read.
+ * @param[out]    _size    receives the size, where not `NULL`.
+ * @return `_buffer`.
+ *
+ * The buffer was allocated with the byte for the terminator.
+ */
 static
-void* d_internal_file_read_finish(
+void*
+d_internal_file_read_finish(
     char*   _buffer,
     size_t  _used,
     size_t* _size
@@ -628,17 +741,24 @@ void* d_internal_file_read_finish(
     return _buffer;
 }
 
-/*
-d_internal_file_read_sized
-  Reads a source of known length into a fresh allocation. The ceiling is
-checked before allocating - the whole point of it is not to attempt the
-allocation. Fewer bytes than measured are not a failure: a text-mode stream
-translates line endings and delivers fewer, and a file that shrank since it
-was measured has fewer to give; only an error is. A file that grew is read
-to the length it had.
-*/
+/**
+ * @brief Reads a source of known length into a fresh allocation.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[in]     _length  the length measured (d_internal_file_read_size_hint).
+ * @param[out]    _size    receives the bytes read, where not `NULL`.
+ * @return the buffer, which the caller frees, or `NULL` with `errno` set and
+ *         the failure reported.
+ *
+ * The ceiling is checked before allocating - the whole point of it is not to
+ * attempt the allocation. Fewer bytes than measured are not a failure: a
+ * text-mode stream translates line endings and delivers fewer, and a file that
+ * shrank since it was measured has fewer to give; only an error is. A file that
+ * grew is read to the length it had.
+ */
 static
-void* d_internal_file_read_sized(
+void*
+d_internal_file_read_sized(
     FILE*   _stream,
     size_t  _length,
     size_t* _size
@@ -691,15 +811,20 @@ void* d_internal_file_read_sized(
 
 #if (D_INTERNAL_FILE_READ_GROW == 1)
 
-/*
-d_internal_file_read_next
-  The capacity a full buffer grows to: twice what it was, but never past the
-read ceiling - the whole point of the ceiling is not to attempt the
-allocation - so a source the ceiling admits always fits. Without a ceiling
-a doubling that would overflow, terminator included, is refused with 0.
-*/
+/**
+ * @brief The capacity a full buffer grows to: twice what it was, but never past
+ *        the read ceiling.
+ *
+ * @param[in] _capacity  the buffer's capacity now.
+ * @return the new capacity, or 0 where, with no ceiling, doubling would
+ *         overflow.
+ *
+ * The whole point of the ceiling is not to attempt the allocation, so a source
+ * the ceiling admits always fits.
+ */
 static
-size_t d_internal_file_read_next(
+size_t
+d_internal_file_read_next(
     size_t _capacity
 )
 {
@@ -717,16 +842,20 @@ size_t d_internal_file_read_next(
                : (_capacity * 2);
 }
 
-/*
-d_internal_file_read_full
-  A full buffer at the read ceiling has no room to make, and one more read
-decides (d_internal_file_read_ends): a source that ends there fits exactly,
-and one that does not fails with EFBIG, as a measured file does. The result
-is 0 when the source ended, and -1 on failure, when the buffer is freed and
-the failure reported.
-*/
+/**
+ * @brief Lets one more read decide a full buffer at the read ceiling.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[in,out] _buffer  the buffer; freed on failure.
+ * @return 0 when the source ended, or -1 on failure, the buffer freed and the
+ *         failure reported.
+ *
+ * A source that ends there fits exactly, and one that does not fails with
+ * EFBIG, as a measured file does (d_internal_file_read_ends).
+ */
 static
-int d_internal_file_read_full(
+int
+d_internal_file_read_full(
     FILE* _stream,
     char* _buffer
 )
@@ -750,16 +879,22 @@ int d_internal_file_read_full(
     return -1;
 }
 
-/*
-d_internal_file_read_grow
-  Makes room in a full buffer (d_internal_file_read_next), or at the ceiling
-lets one more read decide (d_internal_file_read_full). The result is 1 when
-the buffer grew, 0 when the source ended at the ceiling, and -1 on failure,
-when the buffer is freed and the failure reported. A failed realloc frees the
-block it left valid.
-*/
+/**
+ * @brief Makes room in a full buffer, or at the ceiling lets one more read
+ *        decide.
+ *
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @param[in,out] _buffer    the buffer; replaced when it grows, freed on
+ *                           failure.
+ * @param[in,out] _capacity  the buffer's capacity; updated when it grows.
+ * @return 1 when the buffer grew, 0 when the source ended at the ceiling, and
+ *         -1 on failure, the buffer freed and the failure reported.
+ *
+ * A failed realloc frees the block it left valid.
+ */
 static
-int d_internal_file_read_grow(
+int
+d_internal_file_read_grow(
     FILE*   _stream,
     char**  _buffer,
     size_t* _capacity
@@ -807,16 +942,24 @@ int d_internal_file_read_grow(
     return 1;
 }
 
-/*
-d_internal_file_read_shrink
-  With D_CFG_FILE_READ_SHRINK_TO_FIT, hands back what was read rather than what
-was reserved. A declined shrink keeps the larger block, since it is no reason
-to fail a read that has succeeded - and so does an empty read with no
-terminator, which would ask the allocator for zero bytes: realloc may free
-the block for that and return NULL, which is not a declined shrink.
-*/
+/**
+ * @brief Hands back what was read rather than what was reserved, with
+ *        D_CFG_FILE_READ_SHRINK_TO_FIT.
+ *
+ * @param[in,out] _buffer    the buffer; must not be `NULL`.
+ * @param[in]     _used      the bytes read.
+ * @param[in]     _capacity  the buffer's capacity.
+ * @return the shrunk block, or `_buffer` where the shrink is declined or not
+ *         asked for.
+ *
+ * A declined shrink keeps the larger block, since it is no reason to fail a
+ * read that has succeeded - and so does an empty read with no terminator, which
+ * would ask the allocator for zero bytes: realloc may free the block for that
+ * and return NULL, which is not a declined shrink.
+ */
 static
-char* d_internal_file_read_shrink(
+char*
+d_internal_file_read_shrink(
     char*  _buffer,
     size_t _used,
     size_t _capacity
@@ -839,13 +982,15 @@ char* d_internal_file_read_shrink(
     return shrunk ? shrunk : _buffer;
 }
 
-/*
-d_internal_file_read_first
-  The first allocation for a source that cannot be measured:
-D_CFG_FILE_READ_GROW_INITIAL, or the read ceiling when that is smaller.
-*/
+/**
+ * @brief The first allocation for a source that cannot be measured.
+ *
+ * @return D_CFG_FILE_READ_GROW_INITIAL, or the read ceiling when that is
+ *         smaller.
+ */
 static
-size_t d_internal_file_read_first(void)
+size_t
+d_internal_file_read_first(void)
 {
     const size_t initial = (size_t)D_INTERNAL_FILE_READ_GROW_INITIAL;
     const size_t ceiling = D_INTERNAL_IO_READ_CEILING;
@@ -860,16 +1005,23 @@ size_t d_internal_file_read_first(void)
     return initial;
 }
 
-/*
-d_internal_file_read_some
-  One read, of at most a chunk, into the room left in the buffer. The result is
-1 when it filled what it asked for, so there may be more; 0 at end of file;
-and -1 on a read error, when the buffer is freed and the failure reported. A
-short read from an unsized source means EOF or an error, and ferror is the
-only way to tell them apart.
-*/
+/**
+ * @brief Reads at most a chunk into the room left in a buffer.
+ *
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @param[in,out] _buffer    the buffer; freed on failure.
+ * @param[in]     _capacity  the buffer's capacity.
+ * @param[in,out] _used      the bytes read so far; advanced by the read.
+ * @return 1 when the read filled what it asked for, so there may be more; 0 at
+ *         end of file; -1 on a read error, the buffer freed and the failure
+ *         reported.
+ *
+ * A short read from an unsized source means end of file or an error, and ferror
+ * is the only way to tell them apart.
+ */
 static
-int d_internal_file_read_some(
+int
+d_internal_file_read_some(
     FILE*   _stream,
     char*   _buffer,
     size_t  _capacity,
@@ -905,17 +1057,24 @@ int d_internal_file_read_some(
     return 0;
 }
 
-/*
-d_internal_file_read_unsized
-  Reads a stream of unknown length by doubling a buffer until EOF - the path
-that makes d_file_read_all work on a pipe, a character device, and every
-entry under /proc and /sys, all of which report zero bytes and then hand over
-data. The buffer starts at d_internal_file_read_first and grows by
-d_internal_file_read_grow; each read (d_internal_file_read_some) says whether
-there may be more. The helpers free the buffer when they fail.
-*/
+/**
+ * @brief Reads a stream of unknown length.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[out]    _size    receives the bytes read, where not `NULL`.
+ * @return the buffer, which the caller frees, or `NULL` with `errno` set and
+ *         the failure reported.
+ *
+ * Reads a stream of unknown length by doubling a buffer until EOF - the path
+ * that makes d_file_read_all work on a pipe, a character device, and every
+ * entry under /proc and /sys, all of which report zero bytes and then hand over
+ * data. The buffer starts at d_internal_file_read_first and grows by
+ * d_internal_file_read_grow; each read (d_internal_file_read_some) says whether
+ * there may be more. The helpers free the buffer when they fail.
+ */
 static
-void* d_internal_file_read_unsized(
+void*
+d_internal_file_read_unsized(
     FILE*   _stream,
     size_t* _size
 )
@@ -966,16 +1125,23 @@ void* d_internal_file_read_unsized(
 
 #else
 
-/*
-d_internal_file_read_unsized
-  Without D_CFG_FILE_READ_GROW_UNSIZED a source that cannot be measured is
-refused with ESPIPE - unless one read finds it empty
-(d_internal_file_read_ends): an empty file stats as unmeasurably as a /proc
-entry does, and is no reason to fail. It reads as the empty buffer every
-empty source reads as.
-*/
+/**
+ * @brief Reads a stream of unknown length.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[out]    _size    receives the bytes read, where not `NULL`.
+ * @return the buffer, which the caller frees, or `NULL` with `errno` set and
+ *         the failure reported.
+ *
+ * Without D_CFG_FILE_READ_GROW_UNSIZED a source that cannot be measured is
+ * refused with ESPIPE - unless one read finds it empty
+ * (d_internal_file_read_ends): an empty file stats as unmeasurably as a /proc
+ * entry does, and is no reason to fail. It reads as the empty buffer every
+ * empty source reads as.
+ */
 static
-void* d_internal_file_read_unsized(
+void*
+d_internal_file_read_unsized(
     FILE*   _stream,
     size_t* _size
 )
@@ -1018,14 +1184,18 @@ void* d_internal_file_read_unsized(
 
 #endif  // D_INTERNAL_FILE_READ_GROW == 1
 
-/*
-d_internal_file_read_refuse
-  Reports d_file_read_all_into's failure and hands back its code: _code, the
-module's own, or with 0 the platform's errno - or EIO, so that a failure
-never reads as success.
-*/
+/**
+ * @brief Reports d_file_read_all_into's failure and hands back its code.
+ *
+ * @param[in] _code     the module's own code, or 0 for the platform's `errno`.
+ * @param[in] _path     the path read, for the notice.
+ * @param[in] _message  why it failed, for the notice.
+ * @return `_code`, or with 0 the platform's `errno`, or `EIO`, so that a
+ *         failure never reads as success.
+ */
 static
-int d_internal_file_read_refuse(
+int
+d_internal_file_read_refuse(
     int         _code,
     const char* _path,
     const char* _message
@@ -1047,16 +1217,25 @@ int d_internal_file_read_refuse(
     return code;
 }
 
-/*
-d_internal_file_read_into
-  d_file_read_all_into's read, on the stream it opened: a measured source
-larger than the buffer is refused before a byte is read; an unmeasured one is
-read to capacity, and filling the buffer exactly is accepted only when the
-next read finds end of file (d_internal_file_read_ends). The result is 0 or
-an errno-style code: ERANGE when the source does not fit.
-*/
+/**
+ * @brief Reads a whole stream into the caller's buffer: d_file_read_all_into's
+ *        read.
+ *
+ * @param[in,out] _stream    the stream; must not be `NULL`.
+ * @param[out]    _buf       receives the bytes.
+ * @param[in]     _capacity  `_buf`'s bytes.
+ * @param[out]    _size      receives the bytes read, where not `NULL`.
+ * @param[in]     _path      the path read, for the notice.
+ * @return 0, or an `errno` value: `ERANGE` when the source does not fit.
+ *
+ * A measured source larger than the buffer is refused before a byte is read; an
+ * unmeasured one is read to capacity, and filling the buffer exactly is
+ * accepted only when the next read finds end of file
+ * (d_internal_file_read_ends).
+ */
 static
-int d_internal_file_read_into(
+int
+d_internal_file_read_into(
     FILE*       _stream,
     char*       _buf,
     size_t      _capacity,
@@ -1108,16 +1287,22 @@ int d_internal_file_read_into(
 
 #if D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_file_write_stream
-  fwrite is allowed to come up short, and a caller that treats a short write
-as fatal without retrying loses data it was told was written - so this
-loops, a clamped chunk at a time. A pass that moves nothing is a real error;
-without that check a stream that keeps returning 0 would spin forever. errno
-is left as the platform set it.
-*/
+/**
+ * @brief Writes a whole buffer to a stream, a clamped chunk at a time.
+ *
+ * @param[in,out] _stream  the stream; must not be `NULL`.
+ * @param[in]     _data    the bytes; must not be `NULL`.
+ * @param[in]     _size    the bytes to write.
+ * @return 0, or -1 with `errno` as the platform set it.
+ *
+ * fwrite is allowed to come up short, and a caller that treats a short write as
+ * fatal without retrying loses data it was told was written - so this loops. A
+ * pass that moves nothing is a real error; without that check a stream that
+ * keeps returning 0 would spin forever.
+ */
 static
-int d_internal_file_write_stream(
+int
+d_internal_file_write_stream(
     FILE*       _stream,
     const void* _data,
     size_t      _size
@@ -1151,17 +1336,24 @@ int d_internal_file_write_stream(
     return 0;
 }
 
-/*
-d_internal_io_store
-  Writes a file through its own name, rewriting it or appending to it. The ISO
-C backend has only streams: fopen's mode creates a missing file with the
-platform's default permissions - ISO C cannot choose them - and neither the
-sync nor the reservation is available. The close counts, since it is where a
-buffered write finally reports failure; but the first failure is the one
-reported.
-*/
+/**
+ * @brief Writes a file through its own name, rewriting it or appending to it.
+ *
+ * @param[in] _path    the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _data    the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in] _size    the bytes to write.
+ * @param[in] _append  nonzero to append, 0 to rewrite.
+ * @return 0, or -1 with `errno` set.
+ *
+ * The ISO C backend has only streams: fopen's mode creates a missing file with
+ * the platform's default permissions - ISO C cannot choose them - and neither
+ * the sync nor the reservation is available. The close counts, since it is
+ * where a buffered write finally reports failure; but the first failure is the
+ * one reported.
+ */
 static
-int d_internal_io_store(
+int
+d_internal_io_store(
     const char* _path,
     const void* _data,
     size_t      _size,
@@ -1200,15 +1392,21 @@ int d_internal_io_store(
 
 #if (D_INTERNAL_FILE_WRITE_SYNC == 1)
 
-/*
-d_internal_io_sync_fd
-  Moves the kernel's copy of a file onto the device, as d_file_sync_fd does on
-this platform (d_internal_file_sync_raw): F_FULLFSYNC on Apple's systems,
-whose fsync stops short of the drive's cache, under cfg_file_sync.h's
-choices.
-*/
+/**
+ * @brief Moves the kernel's copy of a file onto the device, where the build
+ *        waits for durable storage.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return 0, or -1 with `errno` set.
+ *
+ * Moves the kernel's copy of a file onto the device, as d_file_sync_fd does on
+ * this platform (d_internal_file_sync_raw): F_FULLFSYNC on Apple's systems,
+ * whose fsync stops short of the drive's cache, under cfg_file_sync.h's
+ * choices.
+ */
 static
-int d_internal_io_sync_fd(
+int
+d_internal_io_sync_fd(
     int _fd
 )
 {
@@ -1217,13 +1415,19 @@ int d_internal_io_sync_fd(
 
 #else
 
-/*
-d_internal_io_sync_fd
-  This build does not wait for durable storage, so there is nothing to do:
-success means the kernel has the data.
-*/
+/**
+ * @brief Moves the kernel's copy of a file onto the device, where the build
+ *        waits for durable storage.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return 0, or -1 with `errno` set.
+ *
+ * This build does not wait for durable storage, so there is nothing to do:
+ * success means the kernel has the data.
+ */
 static
-int d_internal_io_sync_fd(
+int
+d_internal_io_sync_fd(
     int _fd
 )
 {
@@ -1236,14 +1440,19 @@ int d_internal_io_sync_fd(
 
 #if (D_INTERNAL_FILE_WRITE_PREALLOC == 1)
 
-/*
-d_internal_io_prealloc
-  Reserves a file's extents up front, so the filesystem allocates once instead
-of growing the file a write at a time. Advisory: a refusal is not reported,
-since the writing that follows meets the same shortage and reports it.
-*/
+/**
+ * @brief Reserves a file's extents up front, where the build asks.
+ *
+ * @param[in] _fd    the descriptor.
+ * @param[in] _size  the bytes to reserve.
+ *
+ * The filesystem then allocates once instead of growing the file a write at a
+ * time. Advisory: a refusal is not reported, since the writing that follows
+ * meets the same shortage and reports it.
+ */
 static
-void d_internal_io_prealloc(
+void
+d_internal_io_prealloc(
     int    _fd,
     size_t _size
 )
@@ -1261,12 +1470,19 @@ void d_internal_io_prealloc(
 
 #else
 
-/*
-d_internal_io_prealloc
-  This build reserves nothing up front.
-*/
+/**
+ * @brief Reserves a file's extents up front, where the build asks.
+ *
+ * @param[in] _fd    the descriptor.
+ * @param[in] _size  the bytes to reserve.
+ *
+ * The filesystem then allocates once instead of growing the file a write at a
+ * time. Advisory: a refusal is not reported, since the writing that follows
+ * meets the same shortage and reports it.
+ */
 static
-void d_internal_io_prealloc(
+void
+d_internal_io_prealloc(
     int    _fd,
     size_t _size
 )
@@ -1279,15 +1495,22 @@ void d_internal_io_prealloc(
 
 #endif  // D_INTERNAL_FILE_WRITE_PREALLOC == 1
 
-/*
-d_internal_io_fill
-  Puts the whole buffer through a descriptor and, when the build waits for
-durable storage, onto the device. d_file_write_full_fd moves everything or
-fails, so its count is compared in size_t: a buffer past SSIZE_MAX comes back
-as the same bits, and -1 is never a size a buffer can have.
-*/
+/**
+ * @brief Puts a whole buffer through a descriptor and, where the build waits
+ *        for durable storage, onto the device.
+ *
+ * @param[in] _fd    the descriptor.
+ * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in] _size  the bytes to write.
+ * @return 0, or -1 with `errno` set.
+ *
+ * d_file_write_full_fd moves everything or fails, so its count is compared in
+ * size_t: a buffer past SSIZE_MAX comes back as the same bits, and -1 is never
+ * a size a buffer can have.
+ */
 static
-int d_internal_io_fill(
+int
+d_internal_io_fill(
     int         _fd,
     const void* _data,
     size_t      _size
@@ -1306,15 +1529,20 @@ int d_internal_io_fill(
     return d_internal_io_sync_fd(_fd);
 }
 
-/*
-d_internal_io_finish
-  Closes a descriptor that was written through and settles the outcome. The
-close counts - some filesystems, NFS among them, report a failed write only
-there - but the first failure is the one reported: the close's only when
-everything before it went through.
-*/
+/**
+ * @brief Closes a descriptor that was written through and settles the outcome.
+ *
+ * @param[in] _fd      the descriptor; closed here.
+ * @param[in] _result  the outcome so far: 0 for success.
+ * @return 0, or -1 with `errno` set.
+ *
+ * The close counts - some filesystems, NFS among them, report a failed write
+ * only there - but the first failure is the one reported: the close's only when
+ * everything before it went through.
+ */
 static
-int d_internal_io_finish(
+int
+d_internal_io_finish(
     int _fd,
     int _result
 )
@@ -1333,16 +1561,23 @@ int d_internal_io_finish(
     return (closed != 0) ? -1 : 0;
 }
 
-/*
-d_internal_io_store
-  Writes a file through its own name, rewriting it or appending to it. A file
-this creates gets D_CFG_FILE_WRITE_CREATE_MODE under the umask; one that
-exists keeps its permission bits, since it keeps its inode. A known size is
-reserved first when the build asks and the file is rewritten - a reservation
-from offset 0 means nothing to an append.
-*/
+/**
+ * @brief Writes a file through its own name, rewriting it or appending to it.
+ *
+ * @param[in] _path    the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _data    the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in] _size    the bytes to write.
+ * @param[in] _append  nonzero to append, 0 to rewrite.
+ * @return 0, or -1 with `errno` set.
+ *
+ * A file this creates gets D_CFG_FILE_WRITE_CREATE_MODE under the umask; one
+ * that exists keeps its permission bits, since it keeps its inode. A known size
+ * is reserved first when the build asks and the file is rewritten - a
+ * reservation from offset 0 means nothing to an append.
+ */
 static
-int d_internal_io_store(
+int
+d_internal_io_store(
     const char* _path,
     const void* _data,
     size_t      _size,
@@ -1378,17 +1613,23 @@ int d_internal_io_store(
 #if ( (D_INTERNAL_FILE_WRITE_SYNC == 1) &&                                     \
       D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32) )
 
-/*
-d_internal_io_sync_dir
-  A file's name is an entry in its directory, and the entry reaches the device
-only when the directory is synced too: without this, a crash can lose a file
-the call created, or the rename that replaced one. The directory is the
-path's own (d_path_dirname). A platform that cannot sync a directory says so
-with EINVAL or EBADF, as PostgreSQL found, and that is taken as done: there is
-nothing more to do there.
-*/
+/**
+ * @brief Syncs the directory a path's entry is in, where the build waits for
+ *        durable storage.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set.
+ *
+ * A file's name is an entry in its directory, and the entry reaches the device
+ * only when the directory is synced too: without this, a crash can lose a file
+ * the call created, or the rename that replaced one. The directory is the
+ * path's own (d_path_dirname). A platform that cannot sync a directory says so
+ * with EINVAL or EBADF, as PostgreSQL found, and that is taken as done: there
+ * is nothing more to do there.
+ */
 static
-int d_internal_io_sync_dir(
+int
+d_internal_io_sync_dir(
     const char* _path
 )
 {
@@ -1431,14 +1672,20 @@ int d_internal_io_sync_dir(
 
 #else
 
-/*
-d_internal_io_sync_dir
-  Nothing to do: the build does not wait for durable storage, or this is
-Windows, where the C runtime cannot sync a directory and a replacement's
-MoveFileEx write-through is all there is.
-*/
+/**
+ * @brief Syncs the directory a path's entry is in, where the build waits for
+ *        durable storage.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set.
+ *
+ * Nothing to do: the build does not wait for durable storage, or this is
+ * Windows, where the C runtime cannot sync a directory and a replacement's
+ * MoveFileEx write-through is all there is.
+ */
 static
-int d_internal_io_sync_dir(
+int
+d_internal_io_sync_dir(
     const char* _path
 )
 {
@@ -1449,15 +1696,21 @@ int d_internal_io_sync_dir(
 
 #endif  // D_INTERNAL_FILE_WRITE_SYNC == 1 && !D_CFG_FILE_HAS_WIN32
 
-/*
-d_internal_io_settle
-  The last step of a whole-file write that went through: its directory is
-synced, when the build asks (d_internal_io_sync_dir). A failure there is a
-failure of the call, although the file is written: what the caller was
-promised is that it would survive a crash, and that is no longer certain.
-*/
+/**
+ * @brief The last step of a whole-file write that went through: its directory
+ *        is synced, when the build asks (d_internal_io_sync_dir).
+ *
+ * @param[in] _path  the path written, NUL-terminated; must not be `NULL`.
+ * @param[in] _fn    the public function asked, for the notice.
+ * @return 0, or -1 with `errno` set and the failure reported.
+ *
+ * A failure there is a failure of the call, although the file is written: what
+ * the caller was promised is that it would survive a crash, and that is no
+ * longer certain.
+ */
 static
-int d_internal_io_settle(
+int
+d_internal_io_settle(
     const char* _path,
     const char* _fn
 )
@@ -1482,17 +1735,23 @@ int d_internal_io_settle(
 
 #if (D_INTERNAL_FILE_WRITE_ATOMIC == 1)
 
-/*
-d_internal_io_temp_name
-  The replacement's template: the target's own path, then
-D_INTERNAL_FILE_WRITE_TEMP_SUFFIX, then the placeholder
-d_internal_file_temp_create writes a name into. A sibling and not the system
-temp directory, deliberately: rename is only atomic within a filesystem, and
-/tmp is very often a different one. A name that would not fit fails rather
-than being truncated.
-*/
+/**
+ * @brief Writes a replacement's template: the target's own path, the temporary
+ *        suffix, then the placeholder.
+ *
+ * @param[in]  _path     the target's path, NUL-terminated; must not be `NULL`.
+ * @param[out] _buf      receives the template, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @return 0, or -1 with `errno` `ERANGE` for a template that would not fit.
+ *
+ * The suffix is D_INTERNAL_FILE_WRITE_TEMP_SUFFIX, and the placeholder is what
+ * d_internal_file_temp_create writes a name into. A sibling and not the system
+ * temp directory, deliberately: rename is only atomic within a filesystem, and
+ * /tmp is very often a different one.
+ */
 static
-int d_internal_io_temp_name(
+int
+d_internal_io_temp_name(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -1525,13 +1784,19 @@ int d_internal_io_temp_name(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/*
-d_internal_io_kept_bits
-  Nothing to keep on Windows: its one permission, the read-only attribute,
-makes MoveFileEx refuse the replacement anyway. The result is always -1.
-*/
+/**
+ * @brief The permission bits a replacement keeps from the file it takes the
+ *        place of.
+ *
+ * @param[in] _path  the target's path, NUL-terminated; must not be `NULL`.
+ * @return the bits, or -1 when there are none to keep.
+ *
+ * Nothing to keep on Windows: its one permission, the read-only attribute,
+ * makes MoveFileEx refuse the replacement anyway.
+ */
 static
-int d_internal_io_kept_bits(
+int
+d_internal_io_kept_bits(
     const char* _path
 )
 {
@@ -1540,12 +1805,17 @@ int d_internal_io_kept_bits(
     return -1;
 }
 
-/*
-d_internal_io_restore_bits
-  Nothing to restore on Windows (d_internal_io_kept_bits).
-*/
+/**
+ * @brief Gives a replacement the bits of the file it takes the place of.
+ *
+ * @param[in] _fd    the replacement's descriptor.
+ * @param[in] _bits  the bits (d_internal_io_kept_bits), or -1 for none.
+ *
+ * Nothing to restore on Windows (d_internal_io_kept_bits).
+ */
 static
-void d_internal_io_restore_bits(
+void
+d_internal_io_restore_bits(
     int _fd,
     int _bits
 )
@@ -1565,19 +1835,26 @@ void d_internal_io_restore_bits(
     #define D_INTERNAL_IO_MOVE MoveFileExA
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/*
-d_internal_io_promote
-  Windows' rename fails outright when the target exists, so the promotion goes
-through MoveFileEx, which replaces - and, with MOVEFILE_WRITE_THROUGH, does
-not return until the move is on disk. A target in use is refused: one held
-open without delete sharing, as the C runtime opens every file, by a reader,
-an indexer or a virus scanner, or one another writer is replacing that
-moment. So the move is retried first, on git's schedule - a yield, then 1,
-10, 20 and 40 ms - and a refusal that outlasts it, like every other failure,
-is translated as every Win32 failure here is: in use is EACCES.
-*/
+/**
+ * @brief Renames a replacement over its target, replacing it.
+ *
+ * @param[in] _temp    the replacement's path, NUL-terminated; must not be
+ *                     `NULL`.
+ * @param[in] _target  the target's path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set (`EACCES` for a target in use).
+ *
+ * Windows' rename fails outright when the target exists, so the promotion goes
+ * through MoveFileEx, which replaces - and, with MOVEFILE_WRITE_THROUGH, does
+ * not return until the move is on disk. A target in use is refused: one held
+ * open without delete sharing, as the C runtime opens every file, by a reader,
+ * an indexer or a virus scanner, or one another writer is replacing that
+ * moment. So the move is retried first, on git's schedule - a yield, then 1,
+ * 10, 20 and 40 ms - and a refusal that outlasts it, like every other failure,
+ * is translated as every Win32 failure here is: in use is EACCES.
+ */
 static
-int d_internal_io_promote(
+int
+d_internal_io_promote(
     const char* _temp,
     const char* _target
 )
@@ -1637,15 +1914,21 @@ int d_internal_io_promote(
 
 #else
 
-/*
-d_internal_io_kept_bits
-  The permission bits of the file a replacement takes the place of, or -1 when
-there is none to keep: no file, or not a regular one - a directory fails at
-the rename. stat follows a link, so a link at the path lends the replacement
-its file's bits.
-*/
+/**
+ * @brief The permission bits a replacement keeps from the file it takes the
+ *        place of.
+ *
+ * @param[in] _path  the target's path, NUL-terminated; must not be `NULL`.
+ * @return the bits, or -1 when there are none to keep.
+ *
+ * The permission bits of the file a replacement takes the place of, or -1 when
+ * there is none to keep: no file, or not a regular one - a directory fails at
+ * the rename. stat follows a link, so a link at the path lends the replacement
+ * its file's bits.
+ */
 static
-int d_internal_io_kept_bits(
+int
+d_internal_io_kept_bits(
     const char* _path
 )
 {
@@ -1662,17 +1945,22 @@ int d_internal_io_kept_bits(
     return (int)(st.st_mode & 0777);
 }
 
-/*
-d_internal_io_restore_bits
-  A replacement for an existing file is created owner-only, so no one else can
-open it while it is not yet theirs to read; here it takes the old file's bits
-exactly, since the umask the create went through may not take bits away from
-a file that already had them. A filesystem that refuses - FAT, some network
-mounts - leaves it owner-only: narrower than the file it replaces, never
-wider.
-*/
+/**
+ * @brief Gives a replacement the bits of the file it takes the place of.
+ *
+ * @param[in] _fd    the replacement's descriptor.
+ * @param[in] _bits  the bits (d_internal_io_kept_bits), or -1 for none.
+ *
+ * A replacement for an existing file is created owner-only, so no one else can
+ * open it while it is not yet theirs to read; here it takes the old file's bits
+ * exactly, since the umask the create went through may not take bits away from
+ * a file that already had them. A filesystem that refuses - FAT, some network
+ * mounts - leaves it owner-only: narrower than the file it replaces, never
+ * wider.
+ */
 static
-void d_internal_io_restore_bits(
+void
+d_internal_io_restore_bits(
     int _fd,
     int _bits
 )
@@ -1687,12 +1975,19 @@ void d_internal_io_restore_bits(
     return;
 }
 
-/*
-d_internal_io_promote
-  POSIX rename already replaces the target atomically.
-*/
+/**
+ * @brief Renames a replacement over its target, replacing it.
+ *
+ * @param[in] _temp    the replacement's path, NUL-terminated; must not be
+ *                     `NULL`.
+ * @param[in] _target  the target's path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set (`EACCES` for a target in use).
+ *
+ * POSIX rename already replaces the target atomically.
+ */
 static
-int d_internal_io_promote(
+int
+d_internal_io_promote(
     const char* _temp,
     const char* _target
 )
@@ -1711,14 +2006,18 @@ int d_internal_io_promote(
     #define D_INTERNAL_IO_REMOVE remove
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/*
-d_internal_io_discard
-  Removes a replacement that will not be promoted, keeping the errno of the
-failure that stopped it. Its name was made by d_file_open in this build's
-text, so it converts as it did then.
-*/
+/**
+ * @brief Removes a replacement that will not be promoted, keeping the `errno`
+ *        of the failure that stopped it.
+ *
+ * @param[in] _temp  the replacement's path, NUL-terminated; must not be `NULL`.
+ *
+ * Its name was made by d_file_open in this build's text, so it converts as it
+ * did then.
+ */
 static
-void d_internal_io_discard(
+void
+d_internal_io_discard(
     const char* _temp
 )
 {
@@ -1740,18 +2039,25 @@ void d_internal_io_discard(
     return;
 }
 
-/*
-d_internal_io_stage
-  Writes the replacement at the template _temp: a sibling made exclusively,
-under a name no one else can have chosen (d_internal_file_temp_create), so
-two writers never share one and nothing planted at a predictable name is
-written through. It takes the target's permission bits, as a rewritten file
-keeps them, or for a new target D_CFG_FILE_WRITE_CREATE_MODE under the umask;
-it is synced before it is closed, when the build asks. A replacement that
-failed is removed.
-*/
+/**
+ * @brief Writes a replacement at a template.
+ *
+ * @param[in]     _path  the target's path, NUL-terminated; must not be `NULL`.
+ * @param[in,out] _temp  the template; receives the replacement's name.
+ * @param[in]     _data  the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in]     _size  the bytes to write.
+ * @return 0, or -1 with `errno` set.
+ *
+ * The replacement is a sibling made exclusively, under a name no one else can
+ * have chosen (d_internal_file_temp_create), so two writers never share one and
+ * nothing planted at a predictable name is written through. It takes the
+ * target's permission bits, as a rewritten file keeps them, or for a new target
+ * D_CFG_FILE_WRITE_CREATE_MODE under the umask; it is synced before it is
+ * closed, when the build asks. A replacement that failed is removed.
+ */
 static
-int d_internal_io_stage(
+int
+d_internal_io_stage(
     const char* _path,
     char*       _temp,
     const void* _data,
@@ -1788,17 +2094,27 @@ int d_internal_io_stage(
     return 0;
 }
 
-/*
-d_internal_io_write_all
-  Replaces the target: the bytes go to a sibling (d_internal_io_stage) that is
-renamed over it, so a reader sees the whole old file or the whole new one,
-and a failure leaves the old one as it was. Durability comes before
-promotion, because a rename that beats its own data to the device can publish
-an empty file; and after it the directory is synced, because the rename is
-only an entry there.
-*/
+/**
+ * @brief Replaces a target with new contents, atomically.
+ *
+ * @param[in]  _path       the target's path, NUL-terminated; must not be
+ *                         `NULL`.
+ * @param[in]  _data       the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in]  _size       the bytes to write.
+ * @param[out] _temp_room  room for the replacement's name, of
+ *                         `D_INTERNAL_FILE_PATH_ROOM` bytes.
+ * @return 0, or -1 with `errno` set and the failure reported.
+ *
+ * The bytes go to a sibling (d_internal_io_stage) that is renamed over the
+ * target, so a reader sees the whole old file or the whole new one, and a
+ * failure leaves the old one as it was. Durability comes before promotion,
+ * because a rename that beats its own data to the device can publish an empty
+ * file; and after it the directory is synced, because the rename is only an
+ * entry there.
+ */
 static
-int d_internal_io_write_all_in(
+int
+d_internal_io_write_all_in(
     const char* _path,
     const void* _data,
     size_t      _size,
@@ -1852,14 +2168,21 @@ int d_internal_io_write_all_in(
                                 "d_file_write_all");
 }
 
-/*
-d_internal_io_write_all
-  d_internal_io_write_all's work is d_internal_io_write_all_in; this keeps the
-room it builds a path in, on the heap where that is 32 KiB
-(dj_internal_file_path).
-*/
+/**
+ * @brief Replaces a file's contents.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in] _size  the bytes to write.
+ * @return 0, or -1 with `errno` set.
+ *
+ * d_internal_io_write_all's work is d_internal_io_write_all_in; this keeps the
+ * room it builds a path in, on the heap where that is 32 KiB
+ * (dj_internal_file_path).
+ */
 static
-int d_internal_io_write_all(
+int
+d_internal_io_write_all(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -1888,13 +2211,20 @@ int d_internal_io_write_all(
 
 #else
 
-/*
-d_internal_io_write_all
-  Rewrites the target in place, through its own name (d_internal_io_store):
-a reader arriving mid-call sees a truncated file, and a crash can leave one.
-*/
+/**
+ * @brief Replaces a file's contents.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @param[in] _data  the bytes; must not be `NULL` unless `_size` is 0.
+ * @param[in] _size  the bytes to write.
+ * @return 0, or -1 with `errno` set.
+ *
+ * Rewrites the target in place, through its own name (d_internal_io_store): a
+ * reader arriving mid-call sees a truncated file, and a crash can leave one.
+ */
 static
-int d_internal_io_write_all(
+int
+d_internal_io_write_all(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -1932,7 +2262,8 @@ d_file_read_fd
   The ISO C backend has no descriptors, and none can be emulated, so this only
 reports ENOSYS.
 */
-ssize_t d_file_read_fd(
+ssize_t
+d_file_read_fd(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -1958,7 +2289,8 @@ more than one platform call carries (d_internal_io_read) - retried across
 interruptions. A zero-length request returns 0 without calling the platform,
 and needs no buffer, as read(2) needs none.
 */
-ssize_t d_file_read_fd(
+ssize_t
+d_file_read_fd(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -1973,11 +2305,11 @@ ssize_t d_file_read_fd(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_read_fd",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_read_fd",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
 
     // a zero-length read is a no-op, not an error
     if (_count == 0)
@@ -2017,7 +2349,8 @@ data - a signal, a pipe boundary, a socket's buffer - so code that wants N
 bytes has to loop. This is that loop, written once; end of file ends it
 early with whatever was collected.
 */
-ssize_t d_file_read_full_fd(
+ssize_t
+d_file_read_full_fd(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -2032,11 +2365,11 @@ ssize_t d_file_read_full_fd(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_read_full_fd",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_read_full_fd",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
 
     size_t total = 0;
 
@@ -2072,7 +2405,8 @@ d_file_pread_fd64
   The ISO C backend has no descriptors, and none can be emulated, so this only
 reports ENOSYS.
 */
-ssize_t d_file_pread_fd64(
+ssize_t
+d_file_pread_fd64(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -2099,7 +2433,8 @@ d_file_pread_fd64
 of the same descriptor. Where it does not - Windows among them - the read
 is emulated by seeking there and back (d_internal_io_pread), which is not.
 */
-ssize_t d_file_pread_fd64(
+ssize_t
+d_file_pread_fd64(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -2115,11 +2450,11 @@ ssize_t d_file_pread_fd64(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_pread_fd64",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_pread_fd64",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
     D_INTERNAL_FILE_REQUIRE(_offset >= 0,
                             EINVAL,
                             "d_file_pread_fd64",
@@ -2166,7 +2501,8 @@ d_file_write_fd
   The ISO C backend has no descriptors, and none can be emulated, so this only
 reports ENOSYS.
 */
-ssize_t d_file_write_fd(
+ssize_t
+d_file_write_fd(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -2192,7 +2528,8 @@ no more than one platform call carries (d_internal_io_write) - retried
 across interruptions. A zero-length request returns 0 without calling the
 platform, and needs no buffer.
 */
-ssize_t d_file_write_fd(
+ssize_t
+d_file_write_fd(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -2207,11 +2544,11 @@ ssize_t d_file_write_fd(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_write_fd",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_write_fd",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
 
     // a zero-length write is a no-op, not an error
     if (_count == 0)
@@ -2252,7 +2589,8 @@ news. Unlike the read side, running out of room is a failure here, not a
 graceful end: a partial write is a corrupt file. A pass that moves nothing
 without an error fails with EIO, because looping on it would hang.
 */
-ssize_t d_file_write_full_fd(
+ssize_t
+d_file_write_full_fd(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -2267,11 +2605,11 @@ ssize_t d_file_write_full_fd(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_write_full_fd",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_write_full_fd",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
 
     size_t total = 0;
 
@@ -2312,7 +2650,8 @@ d_file_pwrite_fd64
   The ISO C backend has no descriptors, and none can be emulated, so this only
 reports ENOSYS.
 */
-ssize_t d_file_pwrite_fd64(
+ssize_t
+d_file_pwrite_fd64(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -2340,7 +2679,8 @@ users of the same descriptor. Where it does not - Windows among them - the
 write is emulated by seeking there and back (d_internal_io_pwrite), which is
 not.
 */
-ssize_t d_file_pwrite_fd64(
+ssize_t
+d_file_pwrite_fd64(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -2356,11 +2696,11 @@ ssize_t d_file_pwrite_fd64(
                             -1);
     D_INTERNAL_FILE_REQUIRE( (_buf != NULL) ||
                              (_count == 0),
-                            EINVAL,
-                            "d_file_pwrite_fd64",
-                            NULL,
-                            "buffer is NULL",
-                            -1);
+                             EINVAL,
+                             "d_file_pwrite_fd64",
+                             NULL,
+                             "buffer is NULL",
+                             -1);
     D_INTERNAL_FILE_REQUIRE(_offset >= 0,
                             EINVAL,
                             "d_file_pwrite_fd64",
@@ -2409,7 +2749,8 @@ reads in its own mode: a text-mode one delivers translated bytes, fewer than
 it measured, and that is not a failure. The read-ahead hint goes first; it is
 advisory and never fails the read.
 */
-void* d_file_read_all_stream(
+void*
+d_file_read_all_stream(
     FILE*   _stream,
     size_t* _size
 )
@@ -2453,7 +2794,8 @@ the returned size disagree with the file's own on exactly one platform - and
 hands the stream to d_file_read_all_stream. The close must not overwrite the
 read's errno, which is the code the caller is about to look at.
 */
-void* d_file_read_all(
+void*
+d_file_read_all(
     const char* _path,
     size_t*     _size
 )
@@ -2504,7 +2846,8 @@ back a prefix is how a caller ends up parsing half a config file
 a byte of the caller's buffer, and the close must not overwrite the read's
 errno.
 */
-int d_file_read_all_into(
+int
+d_file_read_all_into(
     const char* _path,
     void*       _buf,
     size_t      _bufsize,
@@ -2571,7 +2914,8 @@ every platform - and are synced, with their directory, when the build asks.
 The ISO C backend writes through a stream instead, and creates with the
 platform's default mode.
 */
-int d_file_write_all(
+int
+d_file_write_all(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -2606,7 +2950,8 @@ extended cannot be replaced. Otherwise as d_file_write_all's rewrite: through
 the file's own name, a new file created with D_CFG_FILE_WRITE_CREATE_MODE,
 and the file and its directory synced when the build asks.
 */
-int d_file_append_all(
+int
+d_file_append_all(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -2654,7 +2999,8 @@ int d_file_append_all(
 d_file_pread_fd32
   Widens the offset and reads; nothing comes back that needs narrowing.
 */
-ssize_t d_file_pread_fd32(
+ssize_t
+d_file_pread_fd32(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -2671,7 +3017,8 @@ ssize_t d_file_pread_fd32(
 d_file_pwrite_fd32
   Widens the offset and writes; nothing comes back that needs narrowing.
 */
-ssize_t d_file_pwrite_fd32(
+ssize_t
+d_file_pwrite_fd32(
     int         _fd,
     const void* _buf,
     size_t      _count,

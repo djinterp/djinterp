@@ -9,11 +9,28 @@
 * file_io and anything else that needs a stream.
 *   This module owns streams only. Raw descriptors are file_desc.h.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. d_file_open_stream and d_file_reopen_stream open a
+* FILE*, d_file_open_stream_fd wraps a descriptor in one, and
+* d_file_close_stream closes it.
+*
+* OPTIONS
+* -------
+*   The mode string each open takes ("r", "w", "a", with "+" and "b" as fopen
+* reads them).
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_open.h: binary mode by default, close-on-exec, the buffering mode
+* and size (D_CFG_FILE_OPEN_BUFFER_*) and Windows' sharing mode
+* (D_CFG_FILE_OPEN_SHARE).
+*
 *
 * path:      /inc/djinterp/c/filesys/file_open.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -41,7 +58,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  STREAMS
 //==============================================================================
-// Each open applies the build's policy to the mode: a 'b' when
+// each open applies the build's policy to the mode: a 'b' when
 // D_CFG_FILE_OPEN_BINARY_DEFAULT is set and the caller named neither 'b' nor
 // 't' - nor an encoding (",ccs=UTF-8"), which only a text stream may have -
 // and the platform's close-on-exec flag when D_CFG_FILE_OPEN_CLOEXEC is set,
@@ -62,10 +79,12 @@ D_EXTERN_C_BEGIN
  * @return the stream, or `NULL` on failure with errno set.
  * @post The caller owns the stream and closes it with d_file_close_stream.
  */
-FILE* d_file_open_stream(
+FILE*
+d_file_open_stream(
     const char* _filename,
     const char* _mode
 );
+
 /**
  * @brief Opens a file as a stream, reporting through the return value (C11
  *        Annex K fopen_s equivalent).
@@ -78,11 +97,13 @@ FILE* d_file_open_stream(
  * @return 0, or a non-zero error code: EINVAL for a bad argument, otherwise
  *         the platform's errno.
  */
-int d_file_open_stream_s(
+int
+d_file_open_stream_s(
     FILE**      _stream,
     const char* _filename,
     const char* _mode
 );
+
 /**
  * @brief Reopens an existing stream on a new file or in a new mode (portable
  *        freopen).
@@ -100,11 +121,13 @@ int d_file_open_stream_s(
  * @param[in,out] _stream    the stream to reopen.
  * @return the reopened stream, or `NULL` on failure.
  */
-FILE* d_file_reopen_stream(
+FILE*
+d_file_reopen_stream(
     const char* _filename,
     const char* _mode,
     FILE*       _stream
 );
+
 /**
  * @brief Reopens an existing stream, reporting through the return value (C11
  *        Annex K freopen_s equivalent).
@@ -119,12 +142,14 @@ FILE* d_file_reopen_stream(
  * @return 0, or a non-zero error code: EINVAL for a bad argument, otherwise
  *         the platform's errno.
  */
-int d_file_reopen_stream_s(
+int
+d_file_reopen_stream_s(
     FILE**      _newstream,
     const char* _filename,
     const char* _mode,
     FILE*       _stream
 );
+
 /**
  * @brief Associates a stream with an already open descriptor (POSIX fdopen
  *        equivalent).
@@ -142,7 +167,8 @@ int d_file_reopen_stream_s(
  *         C backend, which has no descriptors.
  * @post The stream owns `_fd`.
  */
-FILE* d_file_open_stream_fd(
+FILE*
+d_file_open_stream_fd(
     int         _fd,
     const char* _mode
 );
@@ -160,7 +186,8 @@ FILE* d_file_open_stream_fd(
  * @return 0, or EOF on failure with errno set.
  * @post `_stream` is closed whatever the result, and must not be used again.
  */
-int d_file_close_stream(
+int
+d_file_close_stream(
     FILE* _stream
 );
 

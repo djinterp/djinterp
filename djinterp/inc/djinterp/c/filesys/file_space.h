@@ -17,11 +17,26 @@
 * available_kib - so code written for one unit fails to compile against the
 * other rather than reading the wrong number.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. d_file_space64 (or its 32-bit twin) fills a capacity
+* record for the filesystem that holds a path; what a caller may use is its
+* available field, not its free one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_space.h: which platform call answers (statvfs on POSIX, Windows'
+* own elsewhere), as the build finds them.
+*
 *
 * path:      /inc/djinterp/c/filesys/file_space.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -111,7 +126,8 @@ struct dj_space32_t
  * @return 0, or -1 on failure with errno set; ENOSYS where the platform
  *         reports no capacity, which is never emulated.
  */
-int d_file_space64(
+int
+d_file_space64(
     const char*          _path,
     struct dj_space64_t* _out
 );
@@ -124,7 +140,8 @@ int d_file_space64(
  * @return 0, or -1 on failure with errno set; EOVERFLOW for a filesystem of
  *         4 TiB or more, ENOSYS where the platform reports no capacity.
  */
-int d_file_space32(
+int
+d_file_space32(
     const char*          _path,
     struct dj_space32_t* _out
 );

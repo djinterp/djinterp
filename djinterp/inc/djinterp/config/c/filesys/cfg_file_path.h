@@ -16,11 +16,26 @@
 *             D_INTERNAL_FILE_PATH_*
 *   requires: cfg_file_common.h
 *
+* HOW TO USE
+* ----------
+*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
+* file_path.h includes this one. Each knob holds its default where it is not
+* set.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
+* them and are not set from outside.
+*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -73,7 +88,7 @@ TABLE OF CONTENTS
 
 // 1.1    Path syntax
 //------------------------------------------------------------------------------
-//   Selection model, and the master knob of this module.
+// a selection, and the master knob of this module.
 //
 //   THIS IS ONE QUESTION, NOT FOUR. An earlier cut of this file had separate
 // booleans for alt separators, drive letters and UNC, and they could be set
@@ -333,7 +348,8 @@ TABLE OF CONTENTS
 #define D_FILE_PATH_UNDERSTANDS_WINDOWS D_INTERNAL_FILE_PATH_WINDOWS
 
 // 4.1.2
-// D_FILE_PATH_OUT_SEP / D_FILE_PATH_OUT_SEP_STR
+// D_FILE_PATH_OUT_SEP
+// D_FILE_PATH_OUT_SEP_STR
 //   constant: the separator this build EMITS, in char and string form -
 // D_CFG_FILE_PATH_OUT_SEP, whose default is the GRAMMAR's own separator.
 //   Distinct from D_FILE_PATH_SEP, which is the PLATFORM's separator and is
@@ -349,7 +365,7 @@ TABLE OF CONTENTS
 #else
     #define D_FILE_PATH_OUT_SEP          '/'
     #define D_FILE_PATH_OUT_SEP_STR      "/"
-#endif
+#endif  // D_INTERNAL_FILE_PATH_OUT_SEP
 
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_PATH_H

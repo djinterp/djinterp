@@ -13,11 +13,25 @@
 * must report does not fit. The unsuffixed names follow D_FILE_WIDTH, and
 * file_common.h has the rules every twin keeps.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. The seek, tell and truncate functions come in a
+* 32-bit and a 64-bit twin; the unsuffixed names follow D_FILE_WIDTH.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_seek.h: whether a stream is flushed before it is truncated
+* (D_CFG_FILE_SEEK_FLUSH_BEFORE_TRUNCATE).
+*
 *
 * path:      /inc/djinterp/c/filesys/file_seek.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -36,7 +50,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FILESYS_FILE_SEEK_H 1
 
 // std
-#include <stdio.h>  // FILE, SEEK_SET, SEEK_CUR, SEEK_END
+#include <stdio.h>  // FILE, and the whences SEEK_SET, SEEK_CUR, SEEK_END
 // djinterp
 #include "./file_common.h"                         // foundation, dj_off32_t,
                                                    // dj_off64_t
@@ -63,18 +77,21 @@ D_EXTERN_C_BEGIN
  * @return 0, or -1 on failure with errno set; EOVERFLOW where the build has
  *         no 64-bit seek and `_offset` does not fit a long.
  */
-int d_file_seek_stream64(
+int
+d_file_seek_stream64(
     FILE*      _stream,
     dj_off64_t _offset,
     int        _whence
 );
+
 /**
  * @brief Reports a stream's position, 64-bit on every target.
  *
  * @param[in] _stream  an open stream.
  * @return the current offset, or -1 on failure with errno set.
  */
-dj_off64_t d_file_tell_stream64(
+dj_off64_t
+d_file_tell_stream64(
     FILE* _stream
 );
 #endif  // D_FILE_64_IS_AVAILABLE
@@ -87,11 +104,13 @@ dj_off64_t d_file_tell_stream64(
  * @param[in] _whence  SEEK_SET, SEEK_CUR or SEEK_END.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_seek_stream32(
+int
+d_file_seek_stream32(
     FILE*      _stream,
     dj_off32_t _offset,
     int        _whence
 );
+
 /**
  * @brief Reports a stream's position as a 32-bit offset.
  *
@@ -99,9 +118,11 @@ int d_file_seek_stream32(
  * @return the current offset, or -1 on failure with errno set; EOVERFLOW
  *         when the position is past 2 GiB - 1.
  */
-dj_off32_t d_file_tell_stream32(
+dj_off32_t
+d_file_tell_stream32(
     FILE* _stream
 );
+
 /**
  * @brief Returns a stream to its start and clears its error flag - unlike
  *        ISO C's rewind, reporting whether it could.
@@ -110,7 +131,8 @@ dj_off32_t d_file_tell_stream32(
  * @return 0, or -1 on failure with errno set; a stream that refuses is
  *         usually a pipe.
  */
-int d_file_rewind_stream(
+int
+d_file_rewind_stream(
     FILE* _stream
 );
 
@@ -128,10 +150,12 @@ int d_file_rewind_stream(
  * @param[in] _length  the new length in bytes; not negative.
  * @return 0, or -1 on failure with errno set; ENOSYS on the ISO C backend.
  */
-int d_file_truncate_fd64(
+int
+d_file_truncate_fd64(
     int        _fd,
     dj_off64_t _length
 );
+
 /**
  * @brief Sets a file's length through the stream that owns it, flushing
  *        stdio's buffer first.
@@ -144,7 +168,8 @@ int d_file_truncate_fd64(
  * @param[in] _length  the new length in bytes; not negative.
  * @return 0, or -1 on failure with errno set; ENOSYS on the ISO C backend.
  */
-int d_file_truncate_stream64(
+int
+d_file_truncate_stream64(
     FILE*      _stream,
     dj_off64_t _length
 );
@@ -156,10 +181,12 @@ int d_file_truncate_stream64(
  * @param[in] _length  the new length in bytes; not negative.
  * @return 0, or -1 on failure with errno set; ENOSYS on the ISO C backend.
  */
-int d_file_truncate_fd32(
+int
+d_file_truncate_fd32(
     int        _fd,
     dj_off32_t _length
 );
+
 /**
  * @brief d_file_truncate_stream64 with a 32-bit length.
  *
@@ -167,7 +194,8 @@ int d_file_truncate_fd32(
  * @param[in] _length  the new length in bytes; not negative.
  * @return 0, or -1 on failure with errno set; ENOSYS on the ISO C backend.
  */
-int d_file_truncate_stream32(
+int
+d_file_truncate_stream32(
     FILE*      _stream,
     dj_off32_t _length
 );
@@ -181,9 +209,11 @@ int d_file_truncate_stream32(
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_seek_stream
-//   alias: the call's twin at D_FILE_WIDTH, so it takes a dj_off_t
-// (file_common.h, 3.2); d_file_tell_stream, d_file_truncate_fd and
-// d_file_truncate_stream after it are the same alias for their calls.
+// d_file_tell_stream
+// d_file_truncate_fd
+// d_file_truncate_stream
+//   alias: each call's twin at D_FILE_WIDTH, so it takes a dj_off_t
+// (file_common.h, 3.2).
 #if (D_FILE_WIDTH == 64)
     #define d_file_seek_stream     d_file_seek_stream64
     #define d_file_tell_stream     d_file_tell_stream64
