@@ -1,50 +1,59 @@
 /*******************************************************************************
 * djinterp [cpp][sync]                             concurrency_strategy_tags.hpp
 *
-*   Concurrency-strategy tag types AND the concurrency-signature
-* vocabulary for the trait classification system.
-*   The tag aliases (section I) are consulted by the "fast path" of
-* concurrency_strategy_traits.hpp. A type that wishes to declare
-* its synchronization strategy exposes
+* The concurrency-strategy tag types, and the concurrency-signature vocabulary
+* of the trait classification system.
+*   The tag aliases (section 1) are consulted by the "fast path" of
+* concurrency_strategy_traits.hpp. A type that wishes to declare its
+* synchronization strategy exposes
+*
 *     using concurrency_strategy_tag = DLockedStrategyTag;
+*
 * and the trait system reads it directly - no structural probing.
-*   The signature enums (section II) name the monograph's concurrency
-* coordinates - progress grade, arity, iteration overlap-semantics,
-* and reclamation obligation. They live here, not in the trait
-* header, so the lower mechanism layer (threadsafe_container_traits)
-* can name a progress grade without a cycle back to the strategy
-* layer that consumes them.
-*
-*   This header is intentionally lightweight: it has NO dependencies
-* beyond djinterp.hpp itself. Production-side primitives in
-* /sync (atomic, cow, rcu, hazard_pointer) and /container
-* (DThreadsafeContainerBase) include this header to declare their
-* tag without taking a transitive dependency on
-* concurrency_strategy_traits.hpp (which would create a cycle, since
-* the trait header consumes the strategies).
-*
+*   The signature enums (section 2) name the monograph's concurrency
+* coordinates - progress grade, arity, iteration overlap-semantics, and
+* reclamation obligation. They live here, not in the trait header, so the
+* lower mechanism layer (threadsafe_container_traits) can name a progress
+* grade without a cycle back to the strategy layer that consumes them.
+*   This header is intentionally lightweight: it has NO dependencies beyond
+* djinterp.hpp itself. Production-side primitives in /sync (atomic, cow, rcu,
+* hazard_pointer) and /container (DThreadsafeContainerBase) include this
+* header to declare their tag without taking a transitive dependency on
+* concurrency_strategy_traits.hpp (which would create a cycle, since the trait
+* header consumes the strategies).
 *   The tag definitions previously lived inside
-* concurrency_strategy_traits.hpp. They have been factored out so
-* that the foundation primitives can self-tag without depending on
-* the trait header.  concurrency_strategy_traits.hpp now includes
-* this file and the tag names remain visible in traits
-* from the trait header for all existing call sites.
+* concurrency_strategy_traits.hpp. They have been factored out so that the
+* foundation primitives can self-tag without depending on the trait header.
+* concurrency_strategy_traits.hpp now includes this file, and the tag names
+* remain visible from the trait header for all existing call sites.
+*
+* HOW TO USE
+* ----------
+*   Include it, or threadsafe.hpp, to tag a container with its strategy, or to
+* read one's concurrency signature through the traits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    STRATEGY TAG TYPES
-      ------------------
-
-II.   CONCURRENCY SIGNATURE VOCABULARY  (MONOGRAPH "CONCURRENCY")
-      -----------------------------------------------------------
+1.  STRATEGY TAG TYPES
+    ------------------
+2.  THE CONCURRENCY SIGNATURE VOCABULARY
+    ------------------------------------
 */
 
 #ifndef DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP
@@ -55,13 +64,16 @@ II.   CONCURRENCY SIGNATURE VOCABULARY  (MONOGRAPH "CONCURRENCY")
 #endif
 
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-// I.    Strategy tag types
-//   Empty tag types used by the trait system to classify
+
+//==============================================================================
+// 1.  STRATEGY TAG TYPES
+//==============================================================================
+//   empty tag types used by the trait system to classify
 // synchronization strategies. Foundation primitives expose
 // `using concurrency_strategy_tag = <name>;` to declare
 // their strategy.
@@ -101,13 +113,15 @@ struct DHazardStrategyTag {};
 struct DHybridStrategyTag {};
 
 
-// II.   Concurrency Signature Vocabulary  (monograph "Concurrency")
-//   The monograph fixes a container's place on the concurrency (access)
+//==============================================================================
+// 2.  THE CONCURRENCY SIGNATURE VOCABULARY
+//==============================================================================
+//   the monograph fixes a container's place on the concurrency (access)
 // axis as a PAIR (progress grade, arity), together with the ITERATION
 // overlap-semantics it offers and the RECLAMATION discipline it owes. The
 // four enums below name those coordinates.
 //
-//   They live HERE, beside the strategy tags, for a layering reason: BOTH
+//   they live HERE, beside the strategy tags, for a layering reason: BOTH
 // the mechanism layer (threadsafe_container_traits.hpp, which maps a lock
 // policy to a progress grade) and the strategy layer
 // (concurrency_strategy_traits.hpp, which maps a strategy to a full
@@ -115,11 +129,11 @@ struct DHybridStrategyTag {};
 // strategy layer without a cycle. This lightweight, dependency-free header
 // is the common ancestor both already reach.
 //
-//   Only the VOCABULARY is here. The strategy -> signature MAPPING, and the
+//   only the VOCABULARY is here. The strategy -> signature MAPPING, and the
 // `DConcurrencySignature` aggregate that bundles these four, belong with the
 // strategy classification and live in concurrency_strategy_traits.hpp.
 //
-//   Every level: the four are scoped by structs (decision 3.4), as usable
+//   at every level the four are scoped by structs (decision 3.4), as usable
 // in C++98 as the tag structs above.
 
 // DConcurrencyProgress
