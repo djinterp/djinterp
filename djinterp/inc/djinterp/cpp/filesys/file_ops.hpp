@@ -24,11 +24,25 @@
 *   NO OS. Every decision was made in c/filesys; these are three-line
 * wrappers - validate the path, call the C function, translate errno.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. The free functions remove, rename and copy a file
+* by path, and report through a DError.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_ops.h's knobs, D_CFG_FILE_OPS_COPY_OVERWRITE among them, shape the
+* calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_ops.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -47,8 +61,8 @@ TABLE OF CONTENTS
 // std
 #include <cerrno>  // EINVAL
 // djinterp
-#include "file_path.hpp"               // path
-#include "file_common.hpp"             // error, the D_* kit
+#include "file_path.hpp"               // DPath
+#include "file_common.hpp"             // DError, the D_* kit
 #include "../../c/filesys/file_ops.h"  // d_file_remove, d_file_unlink,
                                        // d_file_rename, d_file_copy
 
@@ -59,7 +73,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  OPERATIONS
 //==============================================================================
-// Each validates its paths, calls the c/filesys operation, and translates
+// each validates its paths, calls the c/filesys operation, and translates
 // errno: true on success with the error cleared, false with it set.
 
 
@@ -78,7 +92,8 @@ NS_DJINTERP
  * @return true when this call removed `_p`.
  */
 inline
-bool remove(
+bool
+remove(
     const DPath& _p,
     DError&      _ec
 )
@@ -118,7 +133,8 @@ bool remove(
  * @return true when this call removed `_p`.
  */
 inline
-bool remove_file(
+bool
+remove_file(
     const DPath& _p,
     DError&      _ec
 )
@@ -164,7 +180,8 @@ bool remove_file(
  * @return true on success.
  */
 inline
-bool rename(
+bool
+rename(
     const DPath& _from,
     const DPath& _to,
     DError&      _ec
@@ -212,7 +229,8 @@ bool rename(
  * @return true on success.
  */
 inline
-bool copy_file(
+bool
+copy_file(
     const DPath& _src,
     const DPath& _dst,
     DError&      _ec

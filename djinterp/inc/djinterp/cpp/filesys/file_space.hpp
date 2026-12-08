@@ -23,11 +23,24 @@
 * 64 (D_FILE_WIDTH_IS_NARROWED) the header publishes nothing, since no level
 * changes what a shared type is.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Ask for a path's DSpaceInfo and use its available
+* count, not its free one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_space.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -46,11 +59,12 @@ TABLE OF CONTENTS
 // std
 #include <cerrno>  // EINVAL
 // djinterp
-#include "file_path.hpp"                 // path
-#include "file_common.hpp"               // error, the D_* kit
+#include "file_path.hpp"                 // DPath
+#include "file_common.hpp"               // DError, the D_* kit
 #include "../../c/filesys/file_space.h"  // d_file_space, dj_space_t
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
+
 
 // DSpaceInfo carries a width; where this level has had to narrow it, it is
 // absent rather than a different type (see the banner)
@@ -95,7 +109,8 @@ struct DSpaceInfo
      *
      * @param[in] _s  the filled capacity; copied.
      */
-    explicit DSpaceInfo(
+    explicit
+    DSpaceInfo(
         const struct dj_space_t& _s
     )
         : capacity(_s.capacity),
@@ -124,7 +139,8 @@ struct DSpaceInfo
      *
      * @param[in] _s  the filled capacity; copied.
      */
-    explicit DSpaceInfo(
+    explicit
+    DSpaceInfo(
         const struct dj_space_t& _s
     )
         : capacity_kib(_s.capacity_kib),
@@ -150,7 +166,8 @@ struct DSpaceInfo
  * @return the capacity, or a zeroed DSpaceInfo on failure.
  */
 inline
-DSpaceInfo space(
+DSpaceInfo
+space(
     const DPath& _p,
     DError&      _ec
 )

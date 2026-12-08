@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                          file_pipe.hpp
 *
-* djinterp::process - a child process run through the shell, its standard
+* djinterp::DProcess - a child process run through the shell, its standard
 * input or output connected to this handle by a pipe (the popen model,
 * roadmap Phase 8).
 *   It is the RAII owner of that pipe: reading or writing talks to the
@@ -27,14 +27,29 @@
 * exited() is true. A missing command, a command that dies - these surface as
 * an exit status (127, 128+signal), not as a close failure.
 *   AVAILABILITY. The whole facility is compiled out where the platform has no
-* pipes (D_FILE_PIPE_IS_AVAILABLE == 0); on such a build djinterp::process does
+* pipes (D_FILE_PIPE_IS_AVAILABLE == 0); on such a build djinterp::DProcess does
 * not exist, and naming it is a compile error rather than a link-time surprise.
+*
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp, and guard each use with D_FILE_PIPE_IS_AVAILABLE.
+* A DProcess runs a command through the shell and owns the pipe; never hand it
+* untrusted text.
+*
+* OPTIONS
+* -------
+*   The direction a DProcess opens: reading the child's output or writing its
+* input.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_pipe.h's knob shapes the calls it makes.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_pipe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -56,7 +71,7 @@ TABLE OF CONTENTS
 #include <cstdio>  // FILE, std::fread, std::fwrite, std::fflush, std::ferror,
                    // std::clearerr
 // djinterp
-#include "file_common.hpp"              // error, the D_* kit
+#include "file_common.hpp"              // DError, the D_* kit
 #include "../../c/filesys/file_pipe.h"  // d_pipe_open, d_pipe_close,
                                         // d_pipe_exit_code
 #include "../../env/env.h"              // D_ENV_LANG_*
@@ -72,7 +87,7 @@ NS_DJINTERP
 //==============================================================================
 
 
-// process
+// DProcess
 //   class: owns a pipe to a shell-run child process. Non-copyable on every
 // tier; movable on C++11+. Read or write it like a file; close() reaps the
 // child and exit_status() then reports how it ended.
@@ -104,7 +119,8 @@ public:
      *       constructor cannot say why not; when the reason matters,
      *       default-construct and call open(_command, _mode, ec).
      */
-    explicit DProcess(
+    explicit
+    DProcess(
         const char* _command,
         const char* _mode
     )
@@ -154,7 +170,9 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    DProcess& operator=(DProcess&& _other) D_NOEXCEPT
+    DProcess& operator=(
+        DProcess&& _other
+    ) D_NOEXCEPT
     {
         // a self-move leaves the handle as it was
         if (this != &_other)
@@ -219,10 +237,12 @@ public:
         if (!m_stream)
         {
             _ec = (errno != 0) ? DError::from_errno() : DError(EINVAL);
+
             return false;
         }
 
         _ec.clear();
+
         return true;
     }
 
@@ -261,6 +281,7 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
+
             return 0;
         }
 
@@ -318,6 +339,7 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
+
             return 0;
         }
 

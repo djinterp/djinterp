@@ -1,17 +1,17 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                        file_stream.hpp
 *
-* djinterp::file - an open file, owned.
+* djinterp::DFile - an open file, owned.
 *   This is the RAII core of the C++ file layer (roadmap Phase 3), and it makes
 * the two decisions the roadmap reserved for exactly this class.
 *   D4, OWNERSHIP. A file owns a FILE*, and a FILE* cannot be shared by copying
-* - two owners would each close it. So `file` is NON-COPYABLE on every tier,
+* - two owners would each close it. So `DFile` is NON-COPYABLE on every tier,
 * and MOVABLE on C++11+. The move is ADDED on C++11 (D1), never substituted: a
-* C++98 caller constructs in place (`file f(p, "rb");`) and passes by
+* C++98 caller constructs in place (`DFile f(p, "rb");`) and passes by
 * reference, and that same source compiles on C++11 unchanged. The copy
 * operations are deleted, not merely private-and-undefined-with-a-comment -
 * see D_DELETED_FN.
-*   D3, ERROR CHANNEL. Every operation reports through an `error& _ec`
+*   D3, ERROR CHANNEL. Every operation reports through a `DError& _ec`
 * out-parameter and a bool/size_t return - the return says whether it worked,
 * _ec says why not. There is no throwing overload here yet; that is a later,
 * additive tier (D1), and valid()-style state plus the return value already
@@ -19,7 +19,7 @@
 * cannot take an _ec (constructors have no return), so a failed open leaves
 * is_open() false and the reason unreadable - use open(p, mode, ec) on a
 * default-constructed file when you need the reason.
-*   ONE BUFFERING MODEL. `file` is the stdio wrapper: it owns a FILE* and does
+*   ONE BUFFERING MODEL. `DFile` is the stdio wrapper: it owns a FILE* and does
 * byte I/O through stdio (fread/fwrite), because mixing buffered stdio with
 * raw-fd reads on the same descriptor desynchronizes the two. The fd-based
 * c/filesys byte functions (d_file_read_fd/d_file_write_fd) are for a caller
@@ -38,11 +38,24 @@
 * of the build keeps at 64 (D_FILE_WIDTH_IS_NARROWED), those four are absent
 * - no level changes what a shared type is - and the rest of file remains.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Open a DFile on a path with a mode, read and write
+* through it, and let it close the file when it goes.
+*
+* OPTIONS
+* -------
+*   The mode string each open takes, as file_open.h reads it.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_open.h's knobs shape the calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -68,8 +81,8 @@ TABLE OF CONTENTS
 #include <cstdio>  // FILE, std::fread, std::fwrite, std::ferror,
                    // std::clearerr
 // djinterp
-#include "file_path.hpp"                // path
-#include "file_common.hpp"              // error, the D_* kit
+#include "file_path.hpp"                // DPath
+#include "file_common.hpp"              // DError, the D_* kit
 #include "file_stat.hpp"                // DFileStatus
 #include "../../c/filesys/file_open.h"  // d_file_open_stream,
                                         // d_file_close_stream
@@ -91,7 +104,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  FILE
 //==============================================================================
-// The move/noexcept/explicit/deleted spellings - D_MOVE_ENABLED, D_NOEXCEPT,
+// the move/noexcept/explicit/deleted spellings - D_MOVE_ENABLED, D_NOEXCEPT,
 // D_EXPLICIT_BOOL, D_DELETED_FN - come from djinterp.hpp, through
 // file_common.hpp. file was one of the three headers that carried a private
 // copy of that kit (D_FILE_*) as a stopgap; this is the promoted,
@@ -99,7 +112,7 @@ NS_DJINTERP
 // fourth re-derivation waiting to drift.
 
 
-// file
+// DFile
 //   class: owns an open file. Non-copyable on every tier; movable on C++11+.
 class DFile
 {
@@ -128,9 +141,10 @@ public:
      * @param[in] _mode  an fopen mode.
      * @post is_open() reports whether the open succeeded.
      */
-    explicit DFile(
+    explicit
+    DFile(
         const DPath& _p,
-        const char* _mode
+        const char*  _mode
     )
         : m_stream(_p.valid() ? d_file_open_stream(_p.c_str(),
                                                    _mode)
@@ -178,7 +192,9 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    DFile& operator=(DFile&& _other) D_NOEXCEPT
+    DFile& operator=(
+        DFile&& _other
+    ) D_NOEXCEPT
     {
         // a self-move leaves the file as it was
         if (this != &_other)
@@ -234,6 +250,7 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
+
             return 0;
         }
 
@@ -292,6 +309,7 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
+
             return 0;
         }
 
@@ -499,10 +517,10 @@ public:
 
     // 1.5    Advisory locking
     //--------------------------------------------------------------------------
-    //   Advisory: these locks bind only processes that ALSO call them. They do
-    // not stop a process that never locks from reading or writing the file -
-    // that is what "advisory" means, and it is the only kind POSIX offers
-    // portably. A lock is released by unlock() or when the file closes.
+    // these locks are advisory: they bind only processes that ALSO call them.
+    // They do not stop a process that never locks from reading or writing the
+    // file - that is what "advisory" means, and it is the only kind POSIX
+    // offers portably. A lock is released by unlock() or when the file closes.
     //   The blocking forms wait for the lock; the try_ forms do not - they
     // return false immediately when the lock is held elsewhere, and in THAT
     // case _ec is EWOULDBLOCK or EAGAIN, which is how a caller tells an honest
@@ -805,7 +823,7 @@ public:
      * @brief Retrieves the metadata of THIS open file, via fstat on its
      *        descriptor.
      *
-     * @note Unlike the free status(path), this cannot be raced: the descriptor
+     * @note Unlike the free status(DPath), this cannot be raced: the descriptor
      *       names one file for its whole lifetime, so what comes back
      *       describes the very bytes you are reading, not whatever the path
      *       resolves to a moment later - the TOCTOU-free query file_stat.h

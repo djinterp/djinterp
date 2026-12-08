@@ -6,23 +6,36 @@
 *   Every file_*.hpp module includes this one, directly or transitively, for
 * the shared foundation: the framework prelude (namespace and the D_*
 * qualifier kit), the C common's shared types and constants, and
-* djinterp::error, the failure channel the whole layer reports through.
-*   error is deliberately small. It wraps an errno-style int and nothing more,
+* djinterp::DError, the failure channel the whole layer reports through.
+*   DError is deliberately small. It wraps an errno-style int and nothing more,
 * because that is all the c/filesys modules produce: they report through errno
 * (D_INTERNAL_FILE_SET_ERR sets it), not through a d_error type - there is
-* none to wrap. `error` gives that raw int a name, a message and a success
+* none to wrap. `DError` gives that raw int a name, a message and a success
 * test, so a C++ caller is not passing a bare `int& out` around and
 * remembering which sign means trouble.
 *   There is NO operator bool. `if (ec)` reads as either "if error" or "if ok"
 * depending on who wrote it, and the filesys methods already carry success in
-* their return value - so `error` answers only the unambiguous question,
+* their return value - so `DError` answers only the unambiguous question,
 * failed().
+*
+* HOW TO USE
+* ----------
+*   Include a module's header (file_path.hpp, file_stream.hpp, ...): each
+* includes this one. Include it alone for DError and the D_* portability kit.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_common.h's knobs reach it through file_common.h.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -31,7 +44,7 @@ TABLE OF CONTENTS
 1.  ERROR
     -----
     1.  Error codes
-         1.  error
+         1.  DError
     2.  Comparison
 */
 
@@ -57,7 +70,7 @@ NS_DJINTERP
 // 1.1    Error codes
 //------------------------------------------------------------------------------
 // 1.1.1
-// error
+// DError
 //   class: a typed carrier for an errno-style code; value() == 0 is success.
 class DError
 {
@@ -74,7 +87,8 @@ public:
      *
      * @param[in] _code  the code; 0 means success.
      */
-    explicit DError(
+    explicit
+    DError(
         int _code
     )
         : m_code(_code)
@@ -122,7 +136,9 @@ public:
         // MSVC builds C++14 and up, so the buffer can be thread_local
         static thread_local char text[256];
 
-        if (::strerror_s(text, sizeof(text), m_code) != 0)
+        if (::strerror_s(text,
+                         sizeof(text),
+                         m_code) != 0)
         {
             text[0] = '\0';
         }
@@ -139,6 +155,8 @@ public:
     void clear(void)
     {
         m_code = 0;
+
+        return;
     }
 
     /**
@@ -153,6 +171,8 @@ public:
     )
     {
         m_code = _code;
+
+        return;
     }
 
     /**
@@ -176,7 +196,7 @@ private:
 // 1.2    Comparison
 //------------------------------------------------------------------------------
 /**
- * @brief Compares two errors by code, so `ec == error()` is a success test
+ * @brief Compares two errors by code, so `ec == DError()` is a success test
  *        and two failures with the same errno are equal.
  *
  * @param[in] _a  the first error.
@@ -184,7 +204,8 @@ private:
  * @return true when the codes match.
  */
 inline
-bool operator==(
+bool
+operator==(
     const DError& _a,
     const DError& _b
 )
@@ -200,7 +221,8 @@ bool operator==(
  * @return true when the codes differ.
  */
 inline
-bool operator!=(
+bool
+operator!=(
     const DError& _a,
     const DError& _b
 )

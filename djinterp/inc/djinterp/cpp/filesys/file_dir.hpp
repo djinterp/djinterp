@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                           file_dir.hpp
 *
-* djinterp::directory - an open directory you can walk with a range-for
+* djinterp::DDirectory - an open directory you can walk with a range-for
 * (roadmap Phase 6).
 *   This is the first C++ piece with iterator machinery rather than a flat set
 * of methods, and it makes the same D4 ownership decision file does, for the
@@ -31,11 +31,24 @@
 * which has no width either, and so reads every entry on every build, below
 * the 64-bit floor included.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Open a DDirectory on a path and walk it with a
+* range-for; each DDirectoryEntry names an entry and its type.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_dir.h's knobs shape the calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -72,19 +85,18 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_DIR_HPP 1
 
 // std
-#include <cerrno>   // errno, EBADF, EINVAL
-#include <cstring>  // unused: is_dot compares bytes directly
+#include <cerrno>  // errno, EBADF, EINVAL
 // djinterp
 #include "../djinterp.hpp"          // framework root
-#include "file_path.hpp"               // path
-#include "file_common.hpp"             // error, the D_* kit
+#include "file_path.hpp"               // DPath
+#include "file_common.hpp"             // DError, the D_* kit
 #include "file_stat.hpp"               // DFileKind
 #include "../../c/filesys/file_dir.h"  // d_dir_open, d_dir_read_name,
                                        // d_dir_rewind, d_dir_close,
                                        // d_dir_create, d_dir_remove
 #include "../../env/env.h"             // D_ENV_LANG_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t, uint32_t
 
 
 NS_DJINTERP
@@ -242,6 +254,8 @@ public:
     {
         m_name = DPath(_name);
         m_type = _type;
+
+        return;
     }
 
 private:
@@ -255,7 +269,7 @@ private:
 //==============================================================================
 
 
-// directory
+// DDirectory
 //   class: forward declaration; defined in section 3. The iterator points at
 // one.
 class DDirectory;
@@ -285,7 +299,8 @@ public:
      *
      * @param[in] _dir  the directory to walk; borrowed, not owned.
      */
-    explicit DDirectoryIterator(
+    explicit
+    DDirectoryIterator(
         DDirectory* _dir
     )
         : m_dir(_dir)
@@ -327,7 +342,7 @@ private:
 //==============================================================================
 
 
-// directory
+// DDirectory
 //   class: an open directory. Owns the dj_dir_t*; non-copyable on every tier,
 // movable on C++11+ (the same D4 rule as file). Walk it with read() or
 // range-for.
@@ -355,7 +370,8 @@ public:
      *                    otherwise the platform's code.
      * @post is_open() reports whether the directory opened.
      */
-    explicit DDirectory(
+    explicit
+    DDirectory(
         const DPath& _path,
         DError&      _ec
     )
@@ -426,7 +442,9 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    DDirectory& operator=(DDirectory&& _other) D_NOEXCEPT
+    DDirectory& operator=(
+        DDirectory&& _other
+    ) D_NOEXCEPT
     {
         // a self-move leaves the directory as it was
         if (this != &_other)
@@ -564,15 +582,26 @@ public:
 
     // 3.4    Observers
     //--------------------------------------------------------------------------
-    // whether a directory is open for walking
+    /**
+     * @brief Reports whether a directory is open for walking.
+     *
+     * @return true when one is open.
+     */
     bool is_open(void) const
     {
         return m_dir != 0;
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // from C++11, as an explicit conversion; below, is_open() is the
-    // spelling (decision 3.2)
+    /**
+     * @brief Reports whether a directory is open for walking, as is_open()
+     *        does.
+     *
+     * @note From C++11, as an explicit conversion; below, is_open() is the
+     *       spelling (decision 3.2).
+     *
+     * @return true when one is open.
+     */
     D_EXPLICIT_BOOL
     operator bool(void) const
     {
@@ -648,6 +677,8 @@ private:
             m_at_end = true;
             m_error.assign(ENOMEM);
         }
+
+        return;
     }
 
     /**
@@ -695,7 +726,8 @@ private:
  * @post The reference is valid until the next advance.
  */
 inline
-const DDirectoryEntry& DDirectoryIterator::operator*(void) const
+const DDirectoryEntry&
+DDirectoryIterator::operator*(void) const
 {
     return m_dir->m_current;
 }
@@ -707,7 +739,8 @@ const DDirectoryEntry& DDirectoryIterator::operator*(void) const
  * @return the entry, owned by the directory.
  */
 inline
-const DDirectoryEntry* DDirectoryIterator::operator->(void) const
+const DDirectoryEntry*
+DDirectoryIterator::operator->(void) const
 {
     return &m_dir->m_current;
 }
@@ -720,7 +753,8 @@ const DDirectoryEntry* DDirectoryIterator::operator->(void) const
  * @return `*this`.
  */
 inline
-DDirectoryIterator& DDirectoryIterator::operator++(void)
+DDirectoryIterator&
+DDirectoryIterator::operator++(void)
 {
     m_dir->read_next();
 
@@ -754,7 +788,8 @@ DDirectoryIterator& DDirectoryIterator::operator++(void)
  * @return true on success.
  */
 inline
-bool create_directory(
+bool
+create_directory(
     const DPath& _p,
     DError&      _ec
 )
@@ -796,7 +831,8 @@ bool create_directory(
  * @return true on success.
  */
 inline
-bool remove_directory(
+bool
+remove_directory(
     const DPath& _p,
     DError&      _ec
 )

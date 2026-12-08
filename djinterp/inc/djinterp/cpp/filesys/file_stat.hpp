@@ -18,7 +18,7 @@
 * three of these.
 *   TOCTOU. Every path-based query here is a hazard by construction: what
 * status(p) saw and what the next open(p) gets may be two different files.
-* When it matters, open the file and call file::status() - an fstat on the
+* When it matters, open the file and call DFile::status() - an fstat on the
 * live descriptor, which names one file for its whole lifetime and cannot be
 * swapped underneath you. That method lives in file_stream.hpp; this header is
 * what it returns.
@@ -42,11 +42,24 @@
 * build - a file too large for a 32-bit snapshot still exists, and is still
 * a regular file.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Read a path's DFileStatus once and ask it what you
+* need; each query of its own would be a call of its own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_stat.h's knobs shape the call it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_stat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -78,15 +91,14 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_STAT_HPP 1
 
 // std
-#include <cerrno>  // ENOENT, ENOTDIR, EINVAL
+#include <cerrno>  // the codes ENOENT, ENOTDIR and EINVAL
 // djinterp
-#include "./file_path.hpp"              // path
-#include "./file_common.hpp"            // error, the D_* kit
+#include "./file_path.hpp"              // DPath
+#include "./file_common.hpp"            // DError, the D_* kit
 #include "../../c/filesys/file_stat.h"  // d_file_stat, d_file_mode,
                                         // dj_stat_t, S_IS*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, int64_t,
-                                              // uint64_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t to uint64_t
 
 
 NS_DJINTERP
@@ -189,7 +201,7 @@ public:
 //==============================================================================
 // 2.  TYPE QUERIES
 //==============================================================================
-// What a path names, from its mode alone. Each is one query, following
+// what a path names, from its mode alone. Each is one query, following
 // symlinks. An absent file is a plain false with no error; a failure to find
 // out - a permission problem, say - sets _ec. The mode has no width, so
 // these answer on every build: a file too large for a 32-bit snapshot still
@@ -216,7 +228,8 @@ NS_INTERNAL
      *         failure.
      */
     inline
-    DFileKind::file_type type_query(
+    DFileKind::file_type
+    type_query(
         const DPath& _p,
         bool         _follow,
         DError&      _ec
@@ -270,7 +283,8 @@ NS_END  // internal
  * @return true when the path exists.
  */
 inline
-bool exists(
+bool
+exists(
     const DPath& _p,
     DError&      _ec
 )
@@ -291,7 +305,8 @@ bool exists(
  * @return true for a regular file.
  */
 inline
-bool is_regular_file(
+bool
+is_regular_file(
     const DPath& _p,
     DError&      _ec
 )
@@ -309,7 +324,8 @@ bool is_regular_file(
  * @return true for a directory.
  */
 inline
-bool is_directory(
+bool
+is_directory(
     const DPath& _p,
     DError&      _ec
 )
@@ -369,7 +385,8 @@ public:
      *
      * @param[in] _buf  the filled buffer; copied.
      */
-    explicit DFileStatus(
+    explicit
+    DFileStatus(
         const struct dj_stat_t& _buf
     )
         : m_type(type_of_mode(_buf.st_mode)),
@@ -382,7 +399,8 @@ public:
      *
      * @param[in] _type  the type to report.
      */
-    explicit DFileStatus(
+    explicit
+    DFileStatus(
         file_type _type
     )
         : m_type(_type),
@@ -553,7 +571,7 @@ private:
 //==============================================================================
 // 4.  STATUS QUERIES
 //==============================================================================
-// Each is one stat. At D_FILE_WIDTH 32 a value the snapshot cannot hold fails
+// each is one stat. At D_FILE_WIDTH 32 a value the snapshot cannot hold fails
 // the query with EOVERFLOW, as d_file_stat32 does.
 
 
@@ -580,7 +598,8 @@ NS_INTERNAL
      * @return the snapshot.
      */
     inline
-    DFileStatus status_query(
+    DFileStatus
+    status_query(
         const DPath& _p,
         bool         _follow,
         DError&      _ec
@@ -636,7 +655,8 @@ NS_END  // internal
  * @return the snapshot; type_not_found for an absent file.
  */
 inline
-DFileStatus status(
+DFileStatus
+status(
     const DPath& _p,
     DError&      _ec
 )
@@ -655,7 +675,8 @@ DFileStatus status(
  * @return the snapshot; type_not_found for an absent file.
  */
 inline
-DFileStatus symlink_status(
+DFileStatus
+symlink_status(
     const DPath& _p,
     DError&      _ec
 )
@@ -680,7 +701,8 @@ DFileStatus symlink_status(
  *         from a real, empty file.
  */
 inline
-DFileStatus::size_type file_size(
+DFileStatus::size_type
+file_size(
     const DPath& _p,
     DError&      _ec
 )
