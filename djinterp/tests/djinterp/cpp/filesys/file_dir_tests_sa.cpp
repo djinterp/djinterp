@@ -340,18 +340,18 @@ void d_tests_dir_touch(
 static
 const char* d_tests_dir_make(void)
 {
-    static char      dir[64];
-    static int       seq = 0;
-    djinterp::DError ec;
+    static char     dir[64];
+    static int      seq = 0;
+    djinterp::error ec;
 
     (void)snprintf(dir, sizeof(dir), "djinterp_dtest_%d", seq);
     ++seq;
 
-    djinterp::create_directory(djinterp::DPath(dir), ec);
+    djinterp::create_directory(djinterp::path(dir), ec);
     d_tests_dir_touch(d_tests_dir_child(dir, "file_a.txt"));
     d_tests_dir_touch(d_tests_dir_child(dir, "file_b.txt"));
     d_tests_dir_touch(d_tests_dir_child(dir, "file_c.txt"));
-    djinterp::create_directory(djinterp::DPath(d_tests_dir_child(dir, "sub")), ec);
+    djinterp::create_directory(djinterp::path(d_tests_dir_child(dir, "sub")), ec);
 
     return dir;
 }
@@ -364,13 +364,13 @@ void d_tests_dir_teardown(
     const char* _dir
 )
 {
-    djinterp::DError ec;
+    djinterp::error ec;
 
     (void)remove(d_tests_dir_child(_dir, "file_a.txt"));
     (void)remove(d_tests_dir_child(_dir, "file_b.txt"));
     (void)remove(d_tests_dir_child(_dir, "file_c.txt"));
-    djinterp::remove_directory(djinterp::DPath(d_tests_dir_child(_dir, "sub")), ec);
-    djinterp::remove_directory(djinterp::DPath(_dir), ec);
+    djinterp::remove_directory(djinterp::path(d_tests_dir_child(_dir, "sub")), ec);
+    djinterp::remove_directory(djinterp::path(_dir), ec);
 }
 
 // d_tests_dir_collect
@@ -383,8 +383,8 @@ size_t d_tests_dir_collect(
     size_t                     _max
 )
 {
-    djinterp::DError         ec;
-    djinterp::DDirectory     d(djinterp::DPath(_dir), ec);
+    djinterp::error         ec;
+    djinterp::directory     d(djinterp::path(_dir), ec);
     djinterp::DDirectoryEntry e;
     size_t                  n = 0;
 
@@ -437,7 +437,7 @@ struct dj_test_object* d_tests_dir_construct(void)
     idx = 0;
 
     {
-        djinterp::DDirectory d;
+        djinterp::directory d;
 
         items[idx++] = D_ASSERT_FALSE("default_not_open", d.is_open(),  "a default directory owns nothing");
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -476,8 +476,8 @@ struct dj_test_object* d_tests_dir_read(void)
     dir = d_tests_dir_make();
 
     {
-        djinterp::DError          ec;
-        djinterp::DDirectory      d(djinterp::DPath(dir), ec);
+        djinterp::error           ec;
+        djinterp::directory       d(djinterp::path(dir), ec);
         djinterp::DDirectoryEntry e;
 
         open_ok = d.is_open() && !ec.failed();
@@ -533,8 +533,8 @@ struct dj_test_object* d_tests_dir_rangefor(void)
     dir = d_tests_dir_make();
 
     {
-        djinterp::DError     ec;
-        djinterp::DDirectory d(djinterp::DPath(dir), ec);
+        djinterp::error     ec;
+        djinterp::directory d(djinterp::path(dir), ec);
 
         for (djinterp::DDirectoryIterator it = d.begin(); it != d.end(); ++it)
         {
@@ -642,8 +642,8 @@ struct dj_test_object* d_tests_dir_rewind(void)
     dir = d_tests_dir_make();
 
     {
-        djinterp::DError          ec;
-        djinterp::DDirectory      d(djinterp::DPath(dir), ec);
+        djinterp::error           ec;
+        djinterp::directory       d(djinterp::path(dir), ec);
         djinterp::DDirectoryEntry e;
 
         while (d.read(e, ec)) { ++first; }
@@ -688,31 +688,31 @@ struct dj_test_object* d_tests_dir_create_remove(void)
     idx = 0;
 
     {
-        djinterp::DError ec;
-        create_ok = djinterp::create_directory(djinterp::DPath("djinterp_dtest_cr"), ec) && !ec.failed();
+        djinterp::error ec;
+        create_ok = djinterp::create_directory(djinterp::path("djinterp_dtest_cr"), ec) && !ec.failed();
     }
     {
-        djinterp::DError ec;
-        djinterp::create_directory(djinterp::DPath("djinterp_dtest_cr"), ec);   // again
+        djinterp::error ec;
+        djinterp::create_directory(djinterp::path("djinterp_dtest_cr"), ec);   // again
         exists_err = (ec.value() == EEXIST);
     }
     {
-        djinterp::DError ec;
-        remove_ok = djinterp::remove_directory(djinterp::DPath("djinterp_dtest_cr"), ec) && !ec.failed();
+        djinterp::error ec;
+        remove_ok = djinterp::remove_directory(djinterp::path("djinterp_dtest_cr"), ec) && !ec.failed();
     }
     {
         // a non-empty directory cannot be removed
-        const char*      dir = d_tests_dir_make();
-        djinterp::DError ec;
+        const char*     dir = d_tests_dir_make();
+        djinterp::error ec;
 
-        djinterp::remove_directory(djinterp::DPath(dir), ec);
+        djinterp::remove_directory(djinterp::path(dir), ec);
         nonempty = (ec.value() == ENOTEMPTY);
 
         d_tests_dir_teardown(dir);
     }
     {
-        djinterp::DError     ec;
-        djinterp::DDirectory d(djinterp::DPath("no_such_djinterp_dir"), ec);
+        djinterp::error     ec;
+        djinterp::directory d(djinterp::path("no_such_djinterp_dir"), ec);
 
         missing_err = !d.is_open() && (ec.value() == ENOENT);
     }
@@ -747,14 +747,14 @@ struct dj_test_object* d_tests_dir_failure(void)
     idx = 0;
 
     {
-        djinterp::DError     ec;
-        djinterp::DDirectory d(djinterp::DPath((const char*)0), ec);
+        djinterp::error     ec;
+        djinterp::directory d(djinterp::path((const char*)0), ec);
 
         einval = !d.is_open() && (ec.value() == EINVAL);
     }
     {
-        djinterp::DDirectory      d;   // never opened
-        djinterp::DError          ec;
+        djinterp::directory       d;   // never opened
+        djinterp::error           ec;
         djinterp::DDirectoryEntry e;
 
         ebadf = !d.read(e, ec) && (ec.value() == EBADF);
@@ -790,9 +790,9 @@ struct dj_test_object* d_tests_dir_ownership(void)
         const char* dir = d_tests_dir_make();
 
         {
-            djinterp::DError     ec;
-            djinterp::DDirectory a(djinterp::DPath(dir), ec);
-            djinterp::DDirectory b(static_cast<djinterp::DDirectory&&>(a));
+            djinterp::error     ec;
+            djinterp::directory a(djinterp::path(dir), ec);
+            djinterp::directory b(static_cast<djinterp::directory&&>(a));
             djinterp::DDirectoryEntry e;
 
             items[idx++] = D_ASSERT_TRUE("move_ctor_target",
@@ -806,11 +806,11 @@ struct dj_test_object* d_tests_dir_ownership(void)
                                          "...the moved-to directory walks");
         }
         {
-            djinterp::DError     ec;
-            djinterp::DDirectory a(djinterp::DPath(dir), ec);
-            djinterp::DDirectory b;
+            djinterp::error     ec;
+            djinterp::directory a(djinterp::path(dir), ec);
+            djinterp::directory b;
 
-            b = static_cast<djinterp::DDirectory&&>(a);
+            b = static_cast<djinterp::directory&&>(a);
             items[idx++] = D_ASSERT_TRUE("move_assign_target",
                                          b.is_open(),
                                          "move-assign gives the handle to the target");

@@ -2,7 +2,7 @@
 * djinterp [cpp][test]                                test_builder_tests_run.cpp
 *
 *   The terminal and the read surface.  run() walks the forest, evaluates each
-* deferred leaf, and m_summarize() folds the result into a tally: passed /
+* deferred leaf, and summarize() folds the result into a tally: passed /
 * failed / skipped / errored come from the evaluated nodes, while pending is
 * corrected to leaf-only by subtracting the perpetually-pending structural
 * interiors (the modules, the blocks, and the conjunctive root).  A thunk that

@@ -379,7 +379,7 @@ bool tests_report_unit_an_all_skipped_unit_reads_as_passed()
 
 // tests_report_unit_derives_every_status
 //   the derivation swept over each status ALONE, so every arm of
-//   m_derive_verdict's
+//   derive_verdict's
 // switch is exercised.
 bool tests_report_unit_derives_every_status()
 {
@@ -407,10 +407,10 @@ bool tests_report_unit_derives_every_status()
 // tests_report_unit_an_unknown_status_splits_the_verdict_from_the_tally
 //   A FINDING, pinned as fact.
 //
-//   m_derive_verdict() and failed_checks() classify an out-of-range status
+//   derive_verdict() and failed_checks() classify an out-of-range status
 // DIFFERENTLY, because they are written differently:
 //
-//     m_derive_verdict() switches, with `default:` folding into the ERROR count
+//     derive_verdict()   switches, with `default:` folding into the ERROR count
 //     failed_checks()    tests  == failed || == error,  explicitly
 //
 //   So an unknown status is an error to the VERDICT (the unit goes red) and is

@@ -33,15 +33,8 @@
 * path:      /inc/djinterp/modules/test/cpp/test_timer_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  THE HANDLERS
-    ------------
-*/
 
 #ifndef DJINTERP_TEST_TIMER_EVENT_HPP
 #define DJINTERP_TEST_TIMER_EVENT_HPP 1
@@ -62,35 +55,23 @@ NS_DJINTERP
 NS_TEST
 
 
-//==============================================================================
-// 1.  THE HANDLERS
-//==============================================================================
-
-// DTestTimerHandlers
-//   type: the pair make_test_timer_handlers gives: the handler that starts a
-// test timer, then the one that stops it.
-template<typename Clock,
-         typename Duration>
-using DTestTimerHandlers =
-    std::pair<DTimerHandler<DTestTimer<Clock, Duration>>,
-              DTimerHandler<DTestTimer<Clock, Duration>>>;
-
 /**
  * @brief Makes the two handlers that time a span on a test timer: the first
  *        starts it, the second stops it.
  *
- * @tparam        Clock     the timer's clock; deduced.
- * @tparam        Duration  the timer's duration; deduced.
- * @param[in,out] _timer    the timer; must outlive the handlers.
- * @return the start handler, then the stop handler.
+ * @note Bind each to its own event. A start while running, or a stop while
+ *       stopped, does nothing, so an event that arrives twice does not
+ *       corrupt the time.
  *
- * Bind each to its own event. A start while running, or a stop while
- * stopped, does nothing, so an event that arrives twice does not corrupt the
- * time.
+ * @tparam Clock     the timer's clock; deduced.
+ * @tparam Duration  the timer's duration; deduced.
+ * @param[in,out] _timer  the timer; must outlive the handlers.
+ * @return the start handler, then the stop handler.
  */
 template<typename Clock,
          typename Duration>
-DTestTimerHandlers<Clock, Duration>
+std::pair<DTimerHandler<DTestTimer<Clock, Duration>>,
+          DTimerHandler<DTestTimer<Clock, Duration>>>
 make_test_timer_handlers(
     DTestTimer<Clock, Duration>& _timer
 ) noexcept

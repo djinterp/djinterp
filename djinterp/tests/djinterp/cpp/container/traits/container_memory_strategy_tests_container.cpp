@@ -238,37 +238,37 @@ bool tests_container_kind_inference()
 
     // --- shape inference maps directly ---
     D_CN_CHECK(internal::DCmsInferKind<DCnContainerExtent>::value
-                   == DStorageKind::static_storage);
+                   == storage_kind::static_storage);
     D_CN_CHECK(internal::DCmsInferKind<std::array<int, 5>>::value
-                   == DStorageKind::static_storage);
+                   == storage_kind::static_storage);
     D_CN_CHECK(internal::DCmsInferKind<DCnContainerGrowable>::value
-                   == DStorageKind::dynamic_storage);
+                   == storage_kind::dynamic_storage);
     D_CN_CHECK(internal::DCmsInferKind<DCnContainerFixedCap>::value
-                   == DStorageKind::fixed_storage);
+                   == storage_kind::fixed_storage);
     D_CN_CHECK(internal::DCmsInferKind<DCnContainerOpaque>::value
-                   == DStorageKind::unknown);
+                   == storage_kind::unknown);
 
     // --- declared kind wins when a strategy resolves ---
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerAllocator>::kind
-                   == DStorageKind::dynamic_storage);
+                   == storage_kind::dynamic_storage);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerExplicit>::kind
-                   == DStorageKind::dynamic_storage);
+                   == storage_kind::dynamic_storage);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerExtent>::kind
-                   == DStorageKind::static_storage);
+                   == storage_kind::static_storage);
 
     // --- INDEPENDENCE: resolves to void, yet the shape infers a kind ---
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerGrowable>::resolved);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerGrowable>::kind
-                   == DStorageKind::dynamic_storage);
+                   == storage_kind::dynamic_storage);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerGrowable>::is_dynamic);
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerFixedCap>::resolved);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerFixedCap>::kind
-                   == DStorageKind::fixed_storage);
+                   == storage_kind::fixed_storage);
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerFixedCap>::is_fixed);
 
     // --- opaque: unknown and void ---
     D_CN_CHECK(DContainerMemoryStrategy<DCnContainerOpaque>::kind
-                   == DStorageKind::unknown);
+                   == storage_kind::unknown);
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerOpaque>::resolved);
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerOpaque>::is_static);
     D_CN_CHECK(!DContainerMemoryStrategy<DCnContainerOpaque>::is_fixed);

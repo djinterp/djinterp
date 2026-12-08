@@ -49,7 +49,7 @@ bool tests_reclaim_frees_matching_nodes()
     list.retire(new int(2), log.deleter_for());
 
     const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+        [](const DReclaimList<int>::entry&) { return true; });
 
     return ( (freed == 2)          &&
              (list.pending() == 0) &&
@@ -74,7 +74,7 @@ bool tests_reclaim_keeps_non_matching_nodes()
     list.retire(new int(2), log.deleter_for());
 
     const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return false; });
+        [](const DReclaimList<int>::entry&) { return false; });
 
     const bool kept = ( (freed == 0)          &&
                         (list.pending() == 2) &&
@@ -107,7 +107,7 @@ bool tests_reclaim_returns_the_count()
 
     // approve tags 0 and 2 only
     const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry& _entry)
+        [](const DReclaimList<int>::entry& _entry)
         {
             return ((_entry.tag == 0) || (_entry.tag == 2));
         });
@@ -224,7 +224,7 @@ bool tests_reclaim_compacts_non_contiguous_survivors()
     }
 
     const std::size_t freed = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry& _entry)
+        [](const DReclaimList<int>::entry& _entry)
         {
             return ((_entry.tag % 2) == 1);       // frees 1 and 3
         });
@@ -263,7 +263,7 @@ bool tests_reclaim_on_an_empty_list_is_a_no_op()
     bool predicate_ran = false;
 
     const std::size_t freed = list.reclaim_if(
-        [&predicate_ran](const DReclaimList<int>::DEntry&)
+        [&predicate_ran](const DReclaimList<int>::entry&)
         {
             predicate_ran = true;
             return true;
@@ -292,10 +292,10 @@ bool tests_reclaim_can_free_everything()
     }
 
     const std::size_t first = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+        [](const DReclaimList<int>::entry&) { return true; });
 
     const std::size_t second = list.reclaim_if(
-        [](const DReclaimList<int>::DEntry&) { return true; });
+        [](const DReclaimList<int>::entry&) { return true; });
 
     return ( (first == 6)          &&
              (second == 0)         &&

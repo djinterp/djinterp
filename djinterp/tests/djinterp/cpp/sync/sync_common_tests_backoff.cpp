@@ -63,7 +63,7 @@ tests_backoff_starts_at_the_shortest_spin
 */
 bool tests_backoff_starts_at_the_shortest_spin()
 {
-    DBackoff bo;
+    backoff bo;
 
     const std::chrono::steady_clock::time_point start =
         std::chrono::steady_clock::now();
@@ -88,14 +88,14 @@ tests_backoff_pause_is_noexcept
 */
 bool tests_backoff_pause_is_noexcept()
 {
-    DBackoff bo;
+    backoff bo;
 
     const bool ops_noexcept =
         ( noexcept(bo.pause()) &&
           noexcept(bo.reset()) &&
-          std::is_nothrow_default_constructible<DBackoff>::value );
+          std::is_nothrow_default_constructible<backoff>::value );
 
-    static_assert(std::is_nothrow_default_constructible<DBackoff>::value,
+    static_assert(std::is_nothrow_default_constructible<backoff>::value,
                   "backoff construction must be noexcept");
 
     return ops_noexcept;
@@ -114,7 +114,7 @@ tests_backoff_escalates_without_hanging
 */
 bool tests_backoff_escalates_without_hanging()
 {
-    DBackoff bo;
+    backoff bo;
 
     const std::chrono::steady_clock::time_point start =
         std::chrono::steady_clock::now();
@@ -149,7 +149,7 @@ tests_backoff_reset_returns_to_the_start
 bool tests_backoff_reset_returns_to_the_start()
 {
     // how long a short burst of pauses costs from a FRESH backoff
-    DBackoff fresh;
+    backoff fresh;
 
     const std::chrono::steady_clock::time_point fresh_start =
         std::chrono::steady_clock::now();
@@ -165,7 +165,7 @@ bool tests_backoff_reset_returns_to_the_start()
                 std::chrono::steady_clock::now() - fresh_start).count());
 
     // the same burst from a backoff that has been escalated then RESET
-    DBackoff recycled;
+    backoff recycled;
     for (int i = 0; i < 5; ++i)
     {
         recycled.pause();
@@ -186,7 +186,7 @@ bool tests_backoff_reset_returns_to_the_start()
                 std::chrono::steady_clock::now() - reset_start).count());
 
     // and the same burst from one that was NOT reset - the control
-    DBackoff escalated;
+    backoff escalated;
     for (int i = 0; i < 5; ++i)
     {
         escalated.pause();
@@ -222,7 +222,7 @@ bool tests_backoff_reset_returns_to_the_start()
 tests_backoff_is_copyable
   a backoff is a value, not a resource.
   Tests the following:
-  - DBackoff is copy- and move-constructible, and assignable both ways
+  - backoff is copy- and move-constructible, and assignable both ways
   It holds only a step counter and owns nothing, so it is deliberately NOT
   one of the pinned types: a caller may keep one per retry loop, pass it by
   value, or store it in a struct without ceremony.
@@ -230,16 +230,16 @@ tests_backoff_is_copyable
 bool tests_backoff_is_copyable()
 {
     const bool is_value_like =
-        ( std::is_copy_constructible<DBackoff>::value &&
-          std::is_copy_assignable<DBackoff>::value    &&
-          std::is_move_constructible<DBackoff>::value &&
-          std::is_move_assignable<DBackoff>::value );
+        ( std::is_copy_constructible<backoff>::value &&
+          std::is_copy_assignable<backoff>::value    &&
+          std::is_move_constructible<backoff>::value &&
+          std::is_move_assignable<backoff>::value );
 
     // and a copy is independently usable
-    DBackoff original;
+    backoff original;
     original.pause();
 
-    DBackoff duplicate(original);
+    backoff duplicate(original);
     duplicate.pause();
     duplicate.reset();
 
@@ -250,13 +250,13 @@ bool tests_backoff_is_copyable()
 tests_backoff_costs_only_a_counter
   the whole wait is one small integer.
   Tests the following:
-  - sizeof(DBackoff) is no larger than an unsigned int
+  - sizeof(backoff) is no larger than an unsigned int
   There is no lock, no allocation and no atomic inside: a backoff can live in
   a register-sized slot on the stack of the hottest retry loop.
 */
 bool tests_backoff_costs_only_a_counter()
 {
-    return (sizeof(DBackoff) <= sizeof(unsigned int));
+    return (sizeof(backoff) <= sizeof(unsigned int));
 }
 
 /*
@@ -270,7 +270,7 @@ tests_backoff_survives_a_long_spin_loop
 */
 bool tests_backoff_survives_a_long_spin_loop()
 {
-    DBackoff bo;
+    backoff bo;
 
     const std::chrono::steady_clock::time_point start =
         std::chrono::steady_clock::now();

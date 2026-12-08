@@ -55,25 +55,25 @@ namespace
 // traversal cases. Removes any leftover first so a case is never confused by
 // a previous run's debris.
 // returns the directory's path, or an empty path on failure.
-DPath make_walk_dir(
+path make_walk_dir(
     const char* _name
 )
 {
-    DError ec;
-    DPath  dir = fs_test_path(_name);
+    error ec;
+    path  dir = fs_test_path(_name);
 
     remove_all(dir, ec);
 
     if (!create_directory(dir, ec))
     {
-        return DPath();
+        return path();
     }
 
-    if ( (!fs_test_write(dir / DPath("one.txt"), "1", 1)) ||
-         (!fs_test_write(dir / DPath("two.txt"), "22", 2)) ||
-         (!fs_test_write(dir / DPath("three.txt"), "333", 3)) )
+    if ( (!fs_test_write(dir / path("one.txt"), "1", 1)) ||
+         (!fs_test_write(dir / path("two.txt"), "22", 2)) ||
+         (!fs_test_write(dir / path("three.txt"), "333", 3)) )
     {
-        return DPath();
+        return path();
     }
 
     return dir;
@@ -97,23 +97,23 @@ void tests_fs_dir(
     _suite.test("directory is NOT copyable")
           .assert_([]() -> bool
           {
-              return ( (!::std::is_copy_constructible<DDirectory>::value) &&
-                       (!::std::is_copy_assignable<DDirectory>::value) );
+              return ( (!::std::is_copy_constructible<directory>::value) &&
+                       (!::std::is_copy_assignable<directory>::value) );
           });
 
     _suite.test("directory IS movable")
           .assert_([]() -> bool
           {
-              return ( (::std::is_move_constructible<DDirectory>::value) &&
-                       (::std::is_move_assignable<DDirectory>::value) );
+              return ( (::std::is_move_constructible<directory>::value) &&
+                       (::std::is_move_assignable<directory>::value) );
           });
 
     _suite.test("a move transfers the handle and closes the source")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DDirectory source(fs_test_root(), ec);
-              DDirectory sink(static_cast<DDirectory&&>(source));
+              error     ec;
+              directory source(fs_test_root(), ec);
+              directory sink(static_cast<directory&&>(source));
 
               return ( (sink.is_open()) &&
                        (!source.is_open()) );
@@ -128,7 +128,7 @@ void tests_fs_dir(
     _suite.test("a default-constructed directory owns nothing")
           .assert_([]() -> bool
           {
-              DDirectory d;
+              directory d;
 
               return ( (!d.is_open()) &&
                        (!static_cast<bool>(d)) );
@@ -137,8 +137,8 @@ void tests_fs_dir(
     _suite.test("an existing directory opens cleanly")
           .assert_([]() -> bool
           {
-              DError     ec(EIO);
-              DDirectory d(fs_test_root(), ec);
+              error     ec(EIO);
+              directory d(fs_test_root(), ec);
 
               return ( (d.is_open()) &&
                        (!ec.failed()) );
@@ -147,8 +147,8 @@ void tests_fs_dir(
     _suite.test("a missing directory fails to open, with a reason")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DDirectory d(fs_test_path("no_such_directory"), ec);
+              error     ec;
+              directory d(fs_test_path("no_such_directory"), ec);
 
               return ( (!d.is_open()) &&
                        (ec.failed()) );
@@ -157,8 +157,8 @@ void tests_fs_dir(
     _suite.test("a regular file is not a directory -- ENOTDIR")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DDirectory d(fs_test_path(D_CF_TEST_FILE), ec);
+              error     ec;
+              directory d(fs_test_path(D_CF_TEST_FILE), ec);
 
               return ( (!d.is_open()) &&
                        (ec.failed()) );
@@ -167,8 +167,8 @@ void tests_fs_dir(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DDirectory d(fs_test_invalid_path(), ec);
+              error     ec;
+              directory d(fs_test_invalid_path(), ec);
 
               return ( (!d.is_open()) &&
                        (ec.value() == EINVAL) );
@@ -183,8 +183,8 @@ void tests_fs_dir(
     _suite.test("every file in the directory is visited exactly once")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_read");
+              error           ec;
+              path            dir = make_walk_dir("dir_read");
               DDirectoryEntry entry;
               int             seen_one   = 0;
               int             seen_two   = 0;
@@ -198,15 +198,15 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   while (d.read(entry, ec))
                   {
                       ++total;
 
-                      if (entry.name() == DPath("one.txt"))   { ++seen_one; }
-                      if (entry.name() == DPath("two.txt"))   { ++seen_two; }
-                      if (entry.name() == DPath("three.txt")) { ++seen_three; }
+                      if (entry.name() == path("one.txt"))   { ++seen_one; }
+                      if (entry.name() == path("two.txt"))   { ++seen_two; }
+                      if (entry.name() == path("three.txt")) { ++seen_three; }
                   }
 
                   ok = ( (total == 3)     &&
@@ -223,8 +223,8 @@ void tests_fs_dir(
     _suite.test("\".\" and \"..\" are SKIPPED -- unlike the C layer")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_dots");
+              error           ec;
+              path            dir = make_walk_dir("dir_dots");
               DDirectoryEntry entry;
               bool            saw_dot = false;
               bool            ok;
@@ -235,12 +235,12 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   while (d.read(entry, ec))
                   {
-                      if ( (entry.name() == DPath(".")) ||
-                           (entry.name() == DPath("..")) )
+                      if ( (entry.name() == path(".")) ||
+                           (entry.name() == path("..")) )
                       {
                           saw_dot = true;
                       }
@@ -256,9 +256,9 @@ void tests_fs_dir(
     _suite.test("a clean end leaves the error CLEAR")
           .assert_([]() -> bool
           {
-              DError          ec(EIO);
+              error           ec(EIO);
               DDirectoryEntry entry;
-              DDirectory      d(fs_test_root(), ec);
+              directory       d(fs_test_root(), ec);
 
               while (d.read(entry, ec))
               {
@@ -272,9 +272,9 @@ void tests_fs_dir(
     _suite.test("a clean walk leaves last_error clear and failed() false")
           .assert_([]() -> bool
           {
-              DError          ec;
+              error           ec;
               DDirectoryEntry entry;
-              DDirectory      d(fs_test_root(), ec);
+              directory       d(fs_test_root(), ec);
 
               while (d.read(entry, ec))
               {
@@ -287,9 +287,9 @@ void tests_fs_dir(
     _suite.test("reading a CLOSED directory is EBADF")
           .assert_([]() -> bool
           {
-              DError          ec;
+              error           ec;
               DDirectoryEntry entry;
-              DDirectory      d;
+              directory       d;
 
               return ( (!d.read(entry, ec)) &&
                        (ec.value() == EBADF) );
@@ -298,8 +298,8 @@ void tests_fs_dir(
     _suite.test("rewind restarts the walk")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_rewind");
+              error           ec;
+              path            dir = make_walk_dir("dir_rewind");
               DDirectoryEntry entry;
               int             first_pass  = 0;
               int             second_pass = 0;
@@ -311,7 +311,7 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   while (d.read(entry, ec)) { ++first_pass; }
 
@@ -335,8 +335,8 @@ void tests_fs_dir(
     _suite.test("rewinding a CLOSED directory is EBADF")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DDirectory d;
+              error     ec;
+              directory d;
 
               return ( (!d.rewind(ec)) &&
                        (ec.value() == EBADF) );
@@ -351,11 +351,11 @@ void tests_fs_dir(
     _suite.test("an entry KEEPS its name after the walk moves on")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_entry_copy");
+              error           ec;
+              path            dir = make_walk_dir("dir_entry_copy");
               DDirectoryEntry first;
               DDirectoryEntry later;
-              DPath           remembered;
+              path            remembered;
               bool            ok;
 
               if (!dir.valid())
@@ -364,7 +364,7 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   if (!d.read(first, ec))
                   {
@@ -391,8 +391,8 @@ void tests_fs_dir(
     _suite.test("an entry names a file, not a full path")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_entry_name");
+              error           ec;
+              path            dir = make_walk_dir("dir_entry_name");
               DDirectoryEntry entry;
               bool            ok = false;
 
@@ -402,15 +402,15 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   while (d.read(entry, ec))
                   {
-                      if (entry.name() == DPath("one.txt"))
+                      if (entry.name() == path("one.txt"))
                       {
                           // a bare component: no separator, so joining it to
                           // the directory is the caller's job
-                          ok = (entry.name().parent() == DPath("."));
+                          ok = (entry.name().parent() == path("."));
                       }
                   }
               }
@@ -423,8 +423,8 @@ void tests_fs_dir(
     _suite.test("a regular file entry classifies as one, however type is learned")
           .assert_([]() -> bool
           {
-              DError          ec;
-              DPath           dir = make_walk_dir("dir_entry_type");
+              error           ec;
+              path            dir = make_walk_dir("dir_entry_type");
               DDirectoryEntry entry;
               bool            ok = false;
 
@@ -434,11 +434,11 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   while (d.read(entry, ec))
                   {
-                      if (entry.name() == DPath("one.txt"))
+                      if (entry.name() == path("one.txt"))
                       {
                           // where d_type is unreported the entry says so
                           // rather than guessing; either answer is correct,
@@ -473,10 +473,10 @@ void tests_fs_dir(
     _suite.test("a range-for visits the same entries read() does")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  dir = make_walk_dir("dir_rangefor");
-              int    count = 0;
-              bool   ok;
+              error ec;
+              path  dir = make_walk_dir("dir_rangefor");
+              int   count = 0;
+              bool  ok;
 
               if (!dir.valid())
               {
@@ -484,7 +484,7 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   for (const DDirectoryEntry& entry : d)
                   {
@@ -503,10 +503,10 @@ void tests_fs_dir(
     _suite.test("the loop reads each entry's name")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  dir = make_walk_dir("dir_rangefor_names");
-              int    named = 0;
-              bool   ok;
+              error ec;
+              path  dir = make_walk_dir("dir_rangefor_names");
+              int   named = 0;
+              bool  ok;
 
               if (!dir.valid())
               {
@@ -514,7 +514,7 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   for (const DDirectoryEntry& entry : d)
                   {
@@ -535,10 +535,10 @@ void tests_fs_dir(
     _suite.test("an empty directory yields no iterations, and no error")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  dir = fs_test_path("dir_empty");
-              int    count = 0;
-              bool   ok;
+              error ec;
+              path  dir = fs_test_path("dir_empty");
+              int   count = 0;
+              bool  ok;
 
               remove_all(dir, ec);
 
@@ -548,7 +548,7 @@ void tests_fs_dir(
               }
 
               {
-                  DDirectory d(dir, ec);
+                  directory d(dir, ec);
 
                   for (const DDirectoryEntry& entry : d)
                   {
@@ -575,9 +575,9 @@ void tests_fs_dir(
     _suite.test("a directory is created and reported as one")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = fs_test_path("dir_created");
-              bool   ok;
+              error ec(EIO);
+              path  p = fs_test_path("dir_created");
+              bool  ok;
 
               remove_all(p, ec);
 
@@ -594,9 +594,9 @@ void tests_fs_dir(
     _suite.test("creating one that already exists fails -- EEXIST")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  p = fs_test_path("dir_twice");
-              bool   ok;
+              error ec;
+              path  p = fs_test_path("dir_twice");
+              bool  ok;
 
               remove_all(p, ec);
               create_directory(p, ec);
@@ -612,7 +612,7 @@ void tests_fs_dir(
     _suite.test("creating with an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!create_directory(fs_test_invalid_path(), ec)) &&
                        (ec.value() == EINVAL) );
@@ -621,8 +621,8 @@ void tests_fs_dir(
     _suite.test("an empty directory is removed")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = fs_test_path("dir_removed");
+              error ec(EIO);
+              path  p = fs_test_path("dir_removed");
 
               remove_all(p, ec);
               create_directory(p, ec);
@@ -635,7 +635,7 @@ void tests_fs_dir(
     _suite.test("removing a missing directory fails")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!remove_directory(fs_test_path("no_such_rmdir"), ec)) &&
                        (ec.failed()) );
@@ -644,9 +644,9 @@ void tests_fs_dir(
     _suite.test("a NON-empty directory is refused, not emptied")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  dir = make_walk_dir("dir_nonempty");
-              bool   ok;
+              error ec;
+              path  dir = make_walk_dir("dir_nonempty");
+              bool  ok;
 
               if (!dir.valid())
               {
@@ -656,7 +656,7 @@ void tests_fs_dir(
               // the narrow promise: this cannot delete a tree by surprise
               ok = (!remove_directory(dir, ec)) &&
                    (ec.failed())                &&
-                   fs_test_exists(dir / DPath("one.txt"));
+                   fs_test_exists(dir / path("one.txt"));
 
               remove_all(dir, ec);
 

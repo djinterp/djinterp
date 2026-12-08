@@ -27,27 +27,11 @@
 * whose grammar follows D_CFG_FILE_PATH_SYNTAX and so may be the other
 * platform's.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h. d_dir_open, d_dir_read_name (or the width-specific
-* readers) and d_dir_close walk a directory; d_dir_create, d_dir_create_parents,
-* d_dir_remove and d_dir_remove_all change the tree.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_dir.h: the creation mode (D_CFG_FILE_DIR_CREATE_MODE), whether
-* d_dir_create_parents accepts an existing directory, whether a walk skips "."
-* and "..", how realpath allocates, and whether an entry's type is filled.
-*
 *
 * path:      /inc/djinterp/c/filesys/file_dir.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.21
 *******************************************************************************/
 
 /*
@@ -72,7 +56,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "./file_common.h"                        // foundation, dj_dir_t,
-                                                  // the dj_dirent types
+                                                  // dj_dirent32_t, dj_dirent64_t
 #include "./file_path.h"                          // the lexical path operations
 #include "../../config/c/filesys/cfg_file_dir.h"  // module configuration
 // re_std
@@ -98,12 +82,10 @@ D_EXTERN_C_BEGIN
  * @return 0, or -1 on failure with errno set: ENOENT for a missing parent,
  *         EEXIST for an existing target.
  */
-int
-d_dir_create(
+int d_dir_create(
     const char* _path,
     uint32_t    _mode
 );
-
 /**
  * @brief Creates a directory and any missing parents (mkdir -p).
  *
@@ -120,8 +102,7 @@ d_dir_create(
  * @return 0, or -1 on failure with errno set; ENOTDIR when a component exists
  *         and is not a directory.
  */
-int
-d_dir_create_parents(
+int d_dir_create_parents(
     const char* _path,
     uint32_t    _mode
 );
@@ -139,8 +120,7 @@ d_dir_create_parents(
  * @return 0, or -1 on failure with errno set; ENOTEMPTY (EEXIST on some
  *         platforms) for a directory that is not empty.
  */
-int
-d_dir_remove(
+int d_dir_remove(
     const char* _path
 );
 
@@ -155,8 +135,7 @@ d_dir_remove(
  *         directory.
  * @post The caller owns the handle and releases it with d_dir_close.
  */
-struct dj_dir_t*
-d_dir_open(
+struct dj_dir_t* d_dir_open(
     const char* _path
 );
 #if D_FILE_64_IS_AVAILABLE
@@ -174,8 +153,7 @@ d_dir_open(
  * @post The entry belongs to `_dir`: it stays valid until the next read on
  *       the same handle, at either width, and dies with d_dir_close.
  */
-struct dj_dirent64_t*
-d_dir_read64(
+struct dj_dirent64_t* d_dir_read64(
     struct dj_dir_t* _dir
 );
 #endif  // D_FILE_64_IS_AVAILABLE
@@ -189,11 +167,9 @@ d_dir_read64(
  * @return the next entry, or `NULL` at the end or on failure.
  * @post The entry belongs to `_dir`, as d_dir_read64's does.
  */
-struct dj_dirent32_t*
-d_dir_read32(
+struct dj_dirent32_t* d_dir_read32(
     struct dj_dir_t* _dir
 );
-
 /**
  * @brief Reads the next entry's name and type, at no width: with no inode
  *        number in the answer there is nothing that can fail to fit.
@@ -206,12 +182,10 @@ d_dir_read32(
  * @return the entry's name, or `NULL` at the end or on failure.
  * @post The name belongs to `_dir`, as an entry d_dir_read64 returns does.
  */
-const char*
-d_dir_read_name(
+const char* d_dir_read_name(
     struct dj_dir_t* _dir,
     uint8_t*         _type
 );
-
 /**
  * @brief Builds the path of an entry read from a directory, for the running
  *        platform to open: the directory, D_FILE_PATH_SEP, then the name.
@@ -231,14 +205,12 @@ d_dir_read_name(
  * @return `_buf`, or `NULL` on failure with errno set: EINVAL for a bad
  *         argument, ERANGE when the path does not fit.
  */
-char*
-d_dir_entry_path(
+char* d_dir_entry_path(
     char*       _buf,
     size_t      _bufsize,
     const char* _dir,
     const char* _name
 );
-
 /**
  * @brief Returns a directory handle to its first entry.
  *
@@ -248,11 +220,9 @@ d_dir_entry_path(
  * @param[in] _dir  an open handle.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_dir_rewind(
+int d_dir_rewind(
     struct dj_dir_t* _dir
 );
-
 /**
  * @brief Closes a directory handle and releases it.
  *
@@ -261,8 +231,7 @@ d_dir_rewind(
  * @post `_dir`, and the entry last read from it, are invalid whatever the
  *       result.
  */
-int
-d_dir_close(
+int d_dir_close(
     struct dj_dir_t* _dir
 );
 
@@ -280,12 +249,10 @@ d_dir_close(
  * @return `_buf`, or `NULL` on failure with errno set; ERANGE when the path
  *         does not fit.
  */
-char*
-d_dir_get_current(
+char* d_dir_get_current(
     char*  _buf,
     size_t _size
 );
-
 /**
  * @brief Changes the current working directory.
  *
@@ -296,11 +263,9 @@ d_dir_get_current(
  * @param[in] _path  the directory to move to.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_dir_set_current(
+int d_dir_set_current(
     const char* _path
 );
-
 /**
  * @brief Resolves a path to its canonical absolute form, following every
  *        symbolic link on the way.
@@ -321,8 +286,7 @@ d_dir_set_current(
  * @post An allocated result belongs to the caller, who releases it with the
  *       configured deallocator (D_CFG_FILE_FREE).
  */
-char*
-d_path_resolve(
+char* d_path_resolve(
     const char* _path,
     char*       _resolved,
     size_t      _size
@@ -331,7 +295,7 @@ d_path_resolve(
 
 // 1.5    Directory-relative operations
 //------------------------------------------------------------------------------
-// each names an entry by its name in a directory already open, rather than by
+// Each names an entry by its name in a directory already open, rather than by
 // a path built afresh: whatever is renamed or swapped for a link meanwhile,
 // the entry is looked up in the directory that was read. POSIX does it with
 // openat and unlinkat; Windows, which has neither, holds each directory open
@@ -354,12 +318,10 @@ d_path_resolve(
  *         ISO C backend.
  * @post The parent may be closed first; the handle stands on its own.
  */
-struct dj_dir_t*
-d_dir_open_at(
+struct dj_dir_t* d_dir_open_at(
     struct dj_dir_t* _parent,
     const char*      _name
 );
-
 /**
  * @brief Removes an entry of an open directory: an empty directory with
  *        D_DIR_REMOVE_DIRECTORY, anything else - a link to a directory
@@ -371,13 +333,11 @@ d_dir_open_at(
  * @return 0, or -1 with errno set as unlinkat sets it, EINVAL for a name that
  *         is a path, and ENOSYS on the ISO C backend.
  */
-int
-d_dir_remove_at(
+int d_dir_remove_at(
     struct dj_dir_t* _dir,
     const char*      _name,
     int              _flags
 );
-
 /**
  * @brief Removes a path and everything beneath it, following no link: a link
  *        is removed as itself, wherever in the tree it is.
@@ -393,8 +353,7 @@ d_dir_remove_at(
  *         failure, which stops the removal with what it removed already gone.
  *         ENOSYS on the ISO C backend.
  */
-int
-d_dir_remove_all(
+int d_dir_remove_all(
     const char* _path
 );
 

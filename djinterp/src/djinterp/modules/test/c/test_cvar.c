@@ -12,13 +12,12 @@
 * path:      /src/djinterp/modules/test/c/test_cvar.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.11.08
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
 #include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
 // re_std
@@ -356,7 +355,7 @@ d_internal_test_registry_init_once(void)
 /**
  * @brief Finds a row by its flag, and its index.
  *
- * @param[in]  _flag       a dj_test_config_key or a dj_test_metadata_flag.
+ * @param[in]  _flag       a DTestConfigKey or a DTestMetadataFlag.
  * @param[out] _out_index  the row's index, 0 when there is none; may be
  *                         `NULL`.
  * @return the row, or `NULL` if no row has `_flag`.

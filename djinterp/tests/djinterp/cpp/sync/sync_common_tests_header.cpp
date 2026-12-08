@@ -57,7 +57,7 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DBackoff) > 0) &&
+        ( (sizeof(backoff) > 0) &&
           (sizeof(derived_noncopyable) > 0) );
 
     return intact;
@@ -89,19 +89,19 @@ bool tests_header_can_stand_first()
 tests_entities_live_in_the_djinterp_namespace
   the utilities sit directly in djinterp.
   Tests the following:
-  - DNoncopyable, DNonmovable and DBackoff, found by unqualified lookup from
+  - noncopyable, nonmovable and backoff, found by unqualified lookup from
     djinterp::testing, ARE ::djinterp's
   These are the names dependent modules will inherit from and hold by value.
 */
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     const bool public_surface =
-        ( std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value &&
-          std::is_same<DNonmovable, ::djinterp::DNonmovable>::value   &&
-          std::is_same<DBackoff, ::djinterp::DBackoff>::value );
+        ( std::is_same<noncopyable, ::djinterp::noncopyable>::value &&
+          std::is_same<nonmovable, ::djinterp::nonmovable>::value   &&
+          std::is_same<backoff, ::djinterp::backoff>::value );
 
     static_assert(
-        std::is_same<DNoncopyable, ::djinterp::DNoncopyable>::value,
+        std::is_same<noncopyable, ::djinterp::noncopyable>::value,
         "the sync_common utilities must live directly in djinterp");
 
     return public_surface;
@@ -111,7 +111,7 @@ bool tests_entities_live_in_the_djinterp_namespace()
 tests_header_defines_no_stray_type_macros
   the header's TYPE vocabulary is types, not macros.
   Tests the following:
-  - none of DNoncopyable / DNonmovable / DBackoff / DScopeGuard / cpu_relax is a
+  - none of noncopyable / nonmovable / backoff / DScopeGuard / cpu_relax is a
     macro
   A macro here would leak into every dependent TU and collide with member or
   variable names; the ownership macros are the deliberate exception, checked
@@ -119,10 +119,10 @@ tests_header_defines_no_stray_type_macros
 */
 bool tests_header_defines_no_stray_type_macros()
 {
-#if ( defined(DNoncopyable)  || \
-      defined(DNonmovable)   || \
-      defined(DBackoff)      || \
-      defined(scope_guard)   || \
+#if ( defined(noncopyable)  || \
+      defined(nonmovable)   || \
+      defined(backoff)      || \
+      defined(scope_guard)  || \
       defined(cpu_relax) )
     const bool names_are_types = false;
 #else
@@ -164,7 +164,7 @@ bool tests_header_is_gated_to_cpp11()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     const bool present =
-        ( (sizeof(DBackoff) > 0)             &&
+        ( (sizeof(backoff) > 0)              &&
           (sizeof(derived_noncopyable) > 0)  &&
           (sizeof(derived_nonmovable) > 0) );
 

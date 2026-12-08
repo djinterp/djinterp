@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                         condvar_tests_condvar.cpp
-//   Section IV (c): DPortableCondvar's SURFACE - what the wrapper is, before
+//   Section IV (c): portable_condvar's SURFACE - what the wrapper is, before
 // anything blocks on it.
 //
 //   The class is a policy-keyed alias plus one member and a handful of
@@ -28,14 +28,14 @@ NS_TESTING
 
 namespace
 {
-    typedef DPortableCondvar<DNullLockPolicy>      null_cv;
-    typedef DPortableCondvar<DExclusiveLockPolicy> exclusive_cv;
-    typedef DPortableCondvar<DTimedLockPolicy>     timed_cv;
+    typedef portable_condvar<null_lock_policy>      null_cv;
+    typedef portable_condvar<exclusive_lock_policy> exclusive_cv;
+    typedef portable_condvar<timed_lock_policy>     timed_cv;
 }
 
 /*
 tests_condvar_is_default_constructible
-  a DPortableCondvar is ready the moment it exists.
+  a portable_condvar is ready the moment it exists.
   Tests the following:
   - it is default-constructible under every policy
   - constructing one takes no argument: it is not keyed on a mutex INSTANCE,
@@ -50,7 +50,7 @@ bool tests_condvar_is_default_constructible()
           std::is_default_constructible<timed_cv>::value );
 
     static_assert(constructible,
-                  "a DPortableCondvar must be default-constructible");
+                  "a portable_condvar must be default-constructible");
 
     null_cv      a;
     exclusive_cv b;
@@ -81,7 +81,7 @@ bool tests_condvar_is_not_copyable()
           !std::is_copy_constructible<timed_cv>::value     &&
           !std::is_copy_assignable<timed_cv>::value );
 
-    static_assert(no_copy, "a DPortableCondvar must not be copyable");
+    static_assert(no_copy, "a portable_condvar must not be copyable");
 
     return no_copy;
 }
@@ -93,10 +93,10 @@ tests_condvar_is_not_movable
   - is_move_constructible and is_move_assignable are false under every policy
   - declaring the deleted copy suppressed the implicit moves; overload
     resolution then finds the deleted copy
-  - note this holds even for the NULL policy, whose DNoOpCondvar member is
+  - note this holds even for the NULL policy, whose no_op_condvar member is
     perfectly movable.  The wrapper's deleted copy, not the member, is what
     settles it
-  So a DPortableCondvar cannot be returned from a factory or stored by value in
+  So a portable_condvar cannot be returned from a factory or stored by value in
   a container.  Give the owning type a reference, or hold it in place.
 */
 bool tests_condvar_is_not_movable()
@@ -109,9 +109,9 @@ bool tests_condvar_is_not_movable()
 
     // ...even though the no-op condvar it wraps IS movable
     D_CONSTEXPR bool the_member_would_have_allowed_it =
-        std::is_move_constructible<internal::DNoOpCondvar>::value;
+        std::is_move_constructible<internal::no_op_condvar>::value;
 
-    static_assert(no_move, "a DPortableCondvar must not be movable");
+    static_assert(no_move, "a portable_condvar must not be movable");
 
     return (no_move && the_member_would_have_allowed_it);
 }
@@ -128,7 +128,7 @@ bool tests_condvar_exposes_its_condvar_type()
 {
     D_CONSTEXPR bool agrees_with_the_selector =
         ( std::is_same<null_cv::condvar_type,
-                       internal::condvar_selector<DNoOpMutex>::type>::value &&
+                       internal::condvar_selector<no_op_mutex>::type>::value &&
           std::is_same<exclusive_cv::condvar_type,
                        internal::condvar_selector<std::mutex>::type>::value  &&
           std::is_same<timed_cv::condvar_type,
@@ -166,7 +166,7 @@ bool tests_condvar_notify_is_noexcept()
           noexcept(std::declval<timed_cv&>().notify_all()) );
 
     static_assert(all_noexcept,
-                  "DPortableCondvar's notifies must be noexcept");
+                  "portable_condvar's notifies must be noexcept");
 
     null.notify_one();
     exclusive.notify_one();
@@ -205,7 +205,7 @@ bool tests_condvar_native_returns_the_underlying()
 
 /*
 tests_condvar_native_has_a_const_overload
-  a const DPortableCondvar still hands out its condvar - as const.
+  a const portable_condvar still hands out its condvar - as const.
   Tests the following:
   - the const overload returns const condvar_type&
   - it names the same object as the non-const one: same address, one member
@@ -231,7 +231,7 @@ bool tests_condvar_native_has_a_const_overload()
 tests_condvar_costs_exactly_its_condvar
   the wrapper is free.
   Tests the following:
-  - sizeof(DPortableCondvar<P>) is sizeof(P's condvar) for every policy: one
+  - sizeof(portable_condvar<P>) is sizeof(P's condvar) for every policy: one
     member, no bookkeeping, no vtable
   - under the null policy that is ONE BYTE
 */
@@ -263,7 +263,7 @@ bool tests_condvar_has_no_vtable()
           !std::has_virtual_destructor<exclusive_cv>::value &&
           !std::is_abstract<exclusive_cv>::value );
 
-    static_assert(plain, "a DPortableCondvar must have no vtable");
+    static_assert(plain, "a portable_condvar must have no vtable");
 
     return plain;
 }
@@ -299,16 +299,16 @@ tests_condvar_instances_are_independent
   one condvar, one queue of waiters.
   Tests the following:
   - a waiter blocked on condvar A is NOT woken by a notify_all on condvar B,
-    even though both are DPortableCondvar<DExclusiveLockPolicy>
+    even though both are portable_condvar<exclusive_lock_policy>
   - it is still blocked after the settle window
   - and it wakes as soon as A itself is published and notified
 */
 bool tests_condvar_instances_are_independent()
 {
-    channel<DExclusiveLockPolicy> a;
-    channel<DExclusiveLockPolicy> b;
+    channel<exclusive_lock_policy> a;
+    channel<exclusive_lock_policy> b;
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &a);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &a);
 
     const bool reached_the_wait = spin_until(a.waiting, k_deadline_ms);
 

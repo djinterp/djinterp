@@ -32,27 +32,11 @@
 * D_FILE_PLATFORM_WINDOWS / _POSIX give way to the capability being asked
 * about (D_FILE_PATH_UNDERSTANDS_WINDOWS, D_FILE_BACKEND_IS_NATIVE).
 *
-* HOW TO USE
-* ----------
-*   Include it for every filesys module at once, in a quick program or a test
-* harness. A library includes the modules it calls (file_open.h, file_io.h and
-* the rest) instead, so it links only those.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   Every module's: each file_*.h reads its own cfg_file_*.h, and every one
-* reads cfg_file_common.h. Set a knob with -D, or in cfg_custom.h, before any
-* djinterp header.
-*
 *
 * path:      /inc/djinterp/c/filesys/dfile.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.13
 *******************************************************************************/
 
 #ifndef DJINTERP_C_FILESYS_DFILE_H

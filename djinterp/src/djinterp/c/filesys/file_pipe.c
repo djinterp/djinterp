@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/filesys/file_pipe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_pipe.h"  // corresponding header
 // std
@@ -25,8 +25,7 @@
 // posix
 #if ( (D_INTERNAL_FILE_HAS_PIPES == 1) &&                                      \
       (!D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
-    #include <sys/wait.h>  // the status tests: WIFEXITED, WEXITSTATUS,
-                           // WIFSIGNALED, WTERMSIG
+    #include <sys/wait.h>  // WIFEXITED, WEXITSTATUS, WIFSIGNALED, WTERMSIG
 #endif
 
 
@@ -67,8 +66,7 @@
  *         CRT's reason.
  */
 static
-FILE*
-d_internal_pipe_wpopen(
+FILE* d_internal_pipe_wpopen(
     const char* _command,
     const char* _mode
 )
@@ -103,7 +101,6 @@ d_internal_pipe_wpopen(
                                       &units) != 0)
     {
         D_INTERNAL_FILE_SET_ERR(EILSEQ);
-
         return NULL;
     }
 
@@ -141,25 +138,16 @@ d_internal_pipe_wpopen(
 // letters after it, the one this build adds - and the terminator.
 #define D_INTERNAL_PIPE_MODE_MAX 8
 
-/**
- * @brief Copies the caller's mode with this build's letter appended, unless the
- *        caller has chosen already.
- *
- * @param[in]  _mode  the caller's mode string; must not be `NULL`.
- * @param[out] _buf   receives the mode, NUL-terminated; of
- *                    `D_INTERNAL_PIPE_MODE_MAX` bytes.
- * @return 1 on success, or 0 for a mode too long to be one, with `errno`
- *         `EINVAL`.
- *
- * The caller's mode in _buf, with this build's letter appended unless the
- * caller has made that choice already: 'b', for binary pipes on Windows, stands
- * aside for a 'b' or a 't'; 'e', glibc's close-on-exec, for an 'e'. An explicit
- * choice is never overruled, as in file_open. A mode too long to be one is
- * malformed.
- */
+/*
+d_internal_pipe_mode
+  The caller's mode in _buf, with this build's letter appended unless the
+caller has made that choice already: 'b', for binary pipes on Windows, stands
+aside for a 'b' or a 't'; 'e', glibc's close-on-exec, for an 'e'. An explicit
+choice is never overruled, as in file_open. A mode too long to be one is
+malformed.
+*/
 static
-int
-d_internal_pipe_mode(
+int d_internal_pipe_mode(
     const char* _mode,
     char*       _buf
 )
@@ -191,21 +179,14 @@ d_internal_pipe_mode(
     return 1;
 }
 
-/**
- * @brief Starts a command with the platform's popen, with the mode this build
- *        wants.
- *
- * @param[in] _command  the command line, NUL-terminated; must not be `NULL`.
- * @param[in] _mode     the caller's mode string; must not be `NULL`.
- * @return the stream, or `NULL` with `errno` set.
- *
- * The platform's popen, given the mode with this build's letter
- * (d_internal_pipe_mode): on glibc that is 'e', which makes the parent's end
- * close-on-exec atomically.
- */
+/*
+d_internal_pipe_raw
+  The platform's popen, given the mode with this build's letter
+(d_internal_pipe_mode): on glibc that is 'e', which makes the parent's end
+close-on-exec atomically.
+*/
 static
-FILE*
-d_internal_pipe_raw(
+FILE* d_internal_pipe_raw(
     const char* _command,
     const char* _mode
 )
@@ -225,24 +206,17 @@ d_internal_pipe_raw(
 
 #elif (D_INTERNAL_FILE_PIPE_CLOEXEC == 1)
 
-/**
- * @brief Starts a command with the platform's popen, with the mode this build
- *        wants.
- *
- * @param[in] _command  the command line, NUL-terminated; must not be `NULL`.
- * @param[in] _mode     the caller's mode string; must not be `NULL`.
- * @return the stream, or `NULL` with `errno` set.
- *
- * popen, then close-on-exec for the parent's end, which this platform's popen
- * takes no letter for. Without it every child started later inherits the pipe,
- * and a "w" pipe's command, waiting for an end of input that the other child's
- * copy keeps from coming, outlives the close. The child popen started already
- * has its own end and is unaffected. A refusal is reported, not fatal: the pipe
- * works.
- */
+/*
+d_internal_pipe_raw
+  popen, then close-on-exec for the parent's end, which this platform's popen
+takes no letter for. Without it every child started later inherits the pipe,
+and a "w" pipe's command, waiting for an end of input that the other child's
+copy keeps from coming, outlives the close. The child popen started already
+has its own end and is unaffected. A refusal is reported, not fatal: the pipe
+works.
+*/
 static
-FILE*
-d_internal_pipe_raw(
+FILE* d_internal_pipe_raw(
     const char* _command,
     const char* _mode
 )
@@ -274,20 +248,13 @@ d_internal_pipe_raw(
 
 #else
 
-/**
- * @brief Starts a command with the platform's popen, with the mode this build
- *        wants.
- *
- * @param[in] _command  the command line, NUL-terminated; must not be `NULL`.
- * @param[in] _mode     the caller's mode string; must not be `NULL`.
- * @return the stream, or `NULL` with `errno` set.
- *
- * The platform's popen as it is: on Windows the CRT keeps the parent's end from
- * the child itself, and this build adds no letter to the mode.
- */
+/*
+d_internal_pipe_raw
+  The platform's popen as it is: on Windows the CRT keeps the parent's end
+from the child itself, and this build adds no letter to the mode.
+*/
 static
-FILE*
-d_internal_pipe_raw(
+FILE* d_internal_pipe_raw(
     const char* _command,
     const char* _mode
 )
@@ -310,8 +277,7 @@ is why D_CFG_FILE_CLOEXEC_DEFAULT is on: inheritance becomes something asked
 for rather than something that happens - and the pipe's own end, which popen
 leaves inheritable, is kept back too (d_internal_pipe_raw).
 */
-FILE*
-d_pipe_open(
+FILE* d_pipe_open(
     const char* _command,
     const char* _mode
 )
@@ -365,8 +331,7 @@ d_pipe_close
 status into an exit code here would discard the signal information it
 carries; d_pipe_exit_code does that decoding for the callers who want it.
 */
-int
-d_pipe_close(
+int d_pipe_close(
     FILE* _stream
 )
 {
@@ -403,8 +368,7 @@ the identity, for every value: a crash ends a process with an NTSTATUS such as
 failed wait. An exit code of 0xFFFFFFFF is that -1 as well, and nothing can
 tell those two apart.
 */
-int
-d_pipe_exit_code(
+int d_pipe_exit_code(
     int _status
 )
 {
@@ -421,8 +385,7 @@ here rather than in each caller, so that every caller makes the same one. A
 status that is neither a normal exit nor a signal comes back unchanged rather
 than mapped onto a plausible-looking number.
 */
-int
-d_pipe_exit_code(
+int d_pipe_exit_code(
     int _status
 )
 {

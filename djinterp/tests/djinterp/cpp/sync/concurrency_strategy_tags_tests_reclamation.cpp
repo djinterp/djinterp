@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]       concurrency_strategy_tags_tests_reclamation.cpp
-//   Section II (d): DReclamationObligation - what a container owes when a cell
+//   Section II (d): reclamation_obligation - what a container owes when a cell
 // is freed while other agents are running.
 //
 //   Six disciplines, 0..5.  Two of the header's sentences are testable claims
@@ -36,10 +36,10 @@ namespace
 {
     // obligation
     //   type: the reclamation obligation, spelled short.  The tests that are
-    // ABOUT the type still name it in full (DReclamationObligation); the
+    // ABOUT the type still name it in full (reclamation_obligation); the
     // shorthand is for the ENUMERATORS, whose comparisons would otherwise
     // carry more qualification than content.
-    using obligation = DReclamationObligation;
+    using obligation = reclamation_obligation;
 
     // sound_for_lock_free_freeing
     //   trait: a policy keyed on the OBLIGATION as a non-type template
@@ -56,8 +56,8 @@ namespace
 
     // hazard
     //   type: a local entity deliberately named for one of the obligations.
-    // It compiles, and it is unrelated to both DReclamationObligation::hazard
-    // and DHazardStrategyTag - because the enum is SCOPED, so the word
+    // It compiles, and it is unrelated to both reclamation_obligation::hazard
+    // and hazard_strategy_tag - because the enum is SCOPED, so the word
     // `hazard` was never injected into namespace djinterp for it to collide
     // with.  (The same goes for `none`, `individual` and `collector`.)
     struct hazard
@@ -98,18 +98,18 @@ tests_reclamation_is_scoped
 bool tests_reclamation_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DReclamationObligation>::type;
+        typename std::underlying_type<reclamation_obligation>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DReclamationObligation>::value                &&
-          std::is_enum<DReclamationObligation>::value                         &&
-          !std::is_convertible<DReclamationObligation, int>::value            &&
-          !std::is_convertible<DReclamationObligation,
+        ( is_scoped_enumeration<reclamation_obligation>::value                &&
+          std::is_enum<reclamation_obligation>::value                         &&
+          !std::is_convertible<reclamation_obligation, int>::value            &&
+          !std::is_convertible<reclamation_obligation,
                                underlying_type>::value                        &&
-          !std::is_convertible<DReclamationObligation, bool>::value           &&
-          !std::is_convertible<int, DReclamationObligation>::value );
+          !std::is_convertible<reclamation_obligation, bool>::value           &&
+          !std::is_convertible<int, reclamation_obligation>::value );
 
-    static_assert(scoped, "DReclamationObligation must be a scoped enum");
+    static_assert(scoped, "reclamation_obligation must be a scoped enum");
 
     return scoped;
 }
@@ -124,15 +124,15 @@ tests_reclamation_underlying_type
 bool tests_reclamation_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DReclamationObligation>::type;
+        typename std::underlying_type<reclamation_obligation>::type;
 
     D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
 
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DReclamationObligation)  == sizeof(int)) &&
-          (alignof(DReclamationObligation) == alignof(int)) );
+        ( (sizeof(reclamation_obligation)  == sizeof(int)) &&
+          (alignof(reclamation_obligation) == alignof(int)) );
 
-    static_assert(is_int, "DReclamationObligation must be backed by int");
+    static_assert(is_int, "reclamation_obligation must be backed by int");
 
     return (is_int && same_as_int);
 }
@@ -369,10 +369,10 @@ tests_reclamation_enumerators_do_not_collide_with_the_tags
   the scoping keeps six very generic words out of namespace djinterp.
   Tests the following:
   - a local type may be named `hazard` with no ambiguity, because the
-    obligation is reachable only as DReclamationObligation::hazard
-  - that local `hazard` is neither the obligation nor DHazardStrategyTag
-  - the tag names themselves are untouched: DHazardStrategyTag and
-    DNoneStrategyTag still name their one-byte tag types
+    obligation is reachable only as reclamation_obligation::hazard
+  - that local `hazard` is neither the obligation nor hazard_strategy_tag
+  - the tag names themselves are untouched: hazard_strategy_tag and
+    none_strategy_tag still name their one-byte tag types
   An unscoped enum here would have injected `none`, `individual`,
   `reference_count`, `grace_period`, `hazard` and `collector` into the
   namespace of every consumer of this header.
@@ -380,21 +380,21 @@ tests_reclamation_enumerators_do_not_collide_with_the_tags
 bool tests_reclamation_enumerators_do_not_collide_with_the_tags()
 {
     D_CONSTEXPR bool the_local_name_is_free =
-        ( std::is_class<hazard>::value                      &&
-          !std::is_same<hazard, DHazardStrategyTag>::value  &&
+        ( std::is_class<hazard>::value                       &&
+          !std::is_same<hazard, hazard_strategy_tag>::value  &&
           !std::is_enum<hazard>::value );
 
     D_CONSTEXPR bool the_obligation_is_qualified =
         ( std::is_enum<
               decltype(obligation::hazard)>::value &&
           std::is_same<decltype(obligation::hazard),
-                       DReclamationObligation>::value );
+                       reclamation_obligation>::value );
 
     D_CONSTEXPR bool the_tags_are_untouched =
-        ( (sizeof(DHazardStrategyTag) == 1) &&
-          (sizeof(DNoneStrategyTag)   == 1) &&
-          is_strategy_tag<DHazardStrategyTag>::value &&
-          is_strategy_tag<DNoneStrategyTag>::value );
+        ( (sizeof(hazard_strategy_tag) == 1) &&
+          (sizeof(none_strategy_tag)   == 1) &&
+          is_strategy_tag<hazard_strategy_tag>::value &&
+          is_strategy_tag<none_strategy_tag>::value );
 
     const bool the_obligation_still_reads =
         (underlying(obligation::hazard) == 4);

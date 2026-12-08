@@ -28,9 +28,9 @@
 /*
 d_tests_cvar_default_by_flag
   Tests known defaults by reading through key-based macros after reset_all.
-  NOTE: dj_test_config_key and dj_test_metadata_flag both start at 0, so their
-  numeric values overlap. The flag-based d_test_registry_get() performs a linear
-  scan and may return the wrong row when flags collide. Key-based access is
+  NOTE: DTestConfigKey and DTestMetadataFlag both start at 0, so their numeric
+  values overlap. The flag-based d_test_registry_get() performs a linear scan
+  and may return the wrong row when flags collide. Key-based access is
   unambiguous and is the correct way to verify defaults.
   Tests the following:
   - config-enabled default is true (bool)

@@ -1,69 +1,80 @@
 /*******************************************************************************
 * djinterp [c][sync]                                         threadsafe_common.h
 *
-* The thread-safety vocabulary C shares with C++, and a spinlock. datomic.h
-* has the atomic flag and dmutex.h the full mutexes, but neither has a
-* spinlock: this header builds one on the flag, which spins on one atomic
-* test-and-set and costs nothing beyond that instruction.
-*   It also names the thread-safety levels in C, as the C++ DThreadSafetyLevel
-* does (lock_policy.hpp), so a C container reports its guarantee in the same
-* words as a C++ one.
-*   Every function here is static inline, so no symbol is emitted. Where
-* <stdatomic.h> or <atomic> is available the spinlock is a loop on the
-* standard's atomic_flag; elsewhere it goes through datomic.h's fallback, at
-* the cost of the Interlocked* or __sync_* instruction it maps to. The header
-* is C99, C11, C17 and C23, and C++98 through C++26.
+* Cross-platform thread safety vocabulary and inline spinlock.
+*   Composes primitives from datomic.h and dmutex.h into higher-level
+* synchronization building blocks usable from both C and C++.
 *
-* HOW TO USE
-* ----------
-*   Include it for the spinlock: set a dj_spinlock_t up with d_spinlock_init,
-* then d_spinlock_lock, d_spinlock_trylock and d_spinlock_unlock. Hold it only
-* for a few instructions; a longer wait wants a dmutex.h mutex.
+*   Neither datomic.h nor dmutex.h individually provides a spinlock -
+* datomic.h has the atomic flag primitive, dmutex.h has full mutexes.
+* This header bridges the gap with an inline spinlock that compiles
+* down to a single atomic test-and-set in the spin loop: zero
+* overhead beyond the atomic instruction itself.
 *
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
+*   Also provides the thread safety level enumeration in C, mirroring
+* the C++ thread_safety_level enum class so that C containers can
+* report their synchronization guarantees through the same vocabulary.
 *
-* CONFIGURATION
-* -------------
-*   None: no D_CFG_* knob reaches this header.
+* ZERO-OVERHEAD GUARANTEE:
+*   Every function in this header is static inline. No link-time
+*   symbol is emitted. On platforms with stdatomic (C11, C++11+),
+*   the spinlock compiles to a raw atomic_flag_test_and_set loop.
+*   On other platforms, it delegates to the datomic.h shim which
+*   maps to Interlocked* or __sync_* with the same cost.
+*
+* DEPENDENCIES:
+*   datomic.h   - dj_atomic_flag, test_and_set, clear, memory orders
+*   dmutex.h    - d_thread_hardware_concurrency (re-exported)
 *
 *
 * path:      /inc/djinterp/c/sync/threadsafe_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.09.20
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THREAD-SAFETY LEVELS
-    --------------------
-2.  THE SPINLOCK
-    ------------
-    1.  The type
-    2.  Operations
+I.    THREAD SAFETY LEVEL (C ENUM)
+      ----------------------------
+      1.    dj_thread_safety_levels
+
+II.   SPINLOCK TYPE
+      -------------
+      1.    dj_spinlock_t
+      2.    D_SPINLOCK_INIT
+
+III.  SPINLOCK OPERATIONS (STATIC INLINE)
+      -----------------------------------
+      1.    d_spinlock_init
+      2.    d_spinlock_lock
+      3.    d_spinlock_trylock
+      4.    d_spinlock_unlock
+
+IV.   HARDWARE CONCURRENCY
+      --------------------
+      1.    d_thread_hardware_concurrency  (re-exported from dmutex.h)
 */
 
 #ifndef DJINTERP_C_SYNC_THREADSAFE_COMMON_H
 #define DJINTERP_C_SYNC_THREADSAFE_COMMON_H 1
 
 // djinterp
-#include "./datomic.h"  // dj_atomic_flag, D_MEMORY_ORDER_*
-#include "./dmutex.h"   // D_MUTEX_SUCCESS, D_MUTEX_BUSY
+#include "./datomic.h"
+#include "./dmutex.h"
 
 D_EXTERN_C_BEGIN
 
 
-//==============================================================================
-// 1.  THREAD-SAFETY LEVELS
-//==============================================================================
-
+// I     Thread safety level (c enum)
+// Mirrors the C++ thread_safety_level enum class so that C
+// containers can classify their synchronization guarantee
+// through the same vocabulary as the C++ trait system.
 
 // dj_thread_safety_levels
-//   enum: how much synchronization a container gives, as lock_policy.hpp's
-// DThreadSafetyLevel classifies it for C++.
+//   enum: synchronization guarantee classification. Mirrors the C++
+// thread_safety_level enum class in lock_policy.hpp.
 enum dj_thread_safety_levels
 {
     D_THREAD_SAFETY_NONE         = 0,
@@ -75,46 +86,43 @@ enum dj_thread_safety_levels
 };
 
 
-//==============================================================================
-// 2.  THE SPINLOCK
-//==============================================================================
-// the lightest mutex there is: one atomic flag, taken with acquire and given
-// back with release. It suits a critical section of a few instructions,
-// where a full mutex's wait queue would cost more than the work.
-
-
-// 2.1    The type
-//------------------------------------------------------------------------------
-// dj_spinlock
-//   struct: a spinlock: one atomic flag, set while the lock is held.
-struct dj_spinlock
-{
-    dj_atomic_flag flag;  // set while held
-};
+// II    Spinlock type
+// A spinlock is the lightest possible mutex: a single
+// atomic flag with acquire/release semantics. Suitable
+// only for very short critical sections where the cost of
+// a full mutex (kernel transition, wait queue) is
+// disproportionate.
 
 // dj_spinlock_t
-//   type: the name a caller uses for struct dj_spinlock.
+//   type: inline spinlock backed by dj_atomic_flag. A single atomic flag with
+// acquire/release semantics - the lightest mutex there is.
+struct dj_spinlock
+{
+    dj_atomic_flag flag;
+};
+
 typedef struct dj_spinlock dj_spinlock_t;
 
 // D_SPINLOCK_INIT
-//   macro: a dj_spinlock_t's static initializer: not held.
+//   macro: static initializer for a dj_spinlock_t.
 #define D_SPINLOCK_INIT                                                       \
     {                                                                         \
         D_ATOMIC_FLAG_INIT                                                    \
     }
 
-// 2.2    Operations
-//------------------------------------------------------------------------------
-/**
- * @brief Prepares a spinlock at run time, as D_SPINLOCK_INIT does for one
- *        that is static.
- *
- * @param[out] _lock  the lock.
- * @post the lock is not held.
- */
+
+// III   Spinlock operations (static inline)
+// Every operation is static inline. On stdatomic platforms
+// (C11, C++11+) the compiler inlines the atomic instruction
+// directly. On Windows/GCC-sync fallback platforms, the
+// call goes through the datomic.h shim at the same cost as
+// using the Interlocked* / __sync_* primitive directly.
+
+// d_spinlock_init
+//   function: runtime initialization of a spinlock.
+// Equivalent to D_SPINLOCK_INIT for stack/heap spinlocks.
 static inline
-void
-d_spinlock_init(
+void d_spinlock_init(
     dj_spinlock_t* _lock
 )
 {
@@ -123,47 +131,36 @@ d_spinlock_init(
     return;
 }
 
-/**
- * @brief Takes a spinlock, spinning until it is free.
- *
- * @param[in,out] _lock  the lock.
- * @pre the calling thread does not hold it.
- *
- * The test-and-set acquires, so everything the critical section reads comes
- * after the lock is taken.
- */
+// d_spinlock_lock
+//   function: acquires the spinlock, spinning until the
+// flag is cleared. Uses acquire ordering so that all
+// memory operations after the lock are visible.
 static inline
-void
-d_spinlock_lock(
+void d_spinlock_lock(
     dj_spinlock_t* _lock
 )
 {
-    // spin while another thread holds it; a critical section this lock
-    // suits is a few instructions long
-    while (d_atomic_flag_test_and_set_explicit(&_lock->flag,
-                                               D_MEMORY_ORDER_ACQUIRE))
+    while (d_atomic_flag_test_and_set_explicit(
+        &_lock->flag, D_MEMORY_ORDER_ACQUIRE))
     {
+        // spin - suitable only for very short
+        // critical sections
     }
 
     return;
 }
 
-/**
- * @brief Takes a spinlock if it is free, without spinning.
- *
- * @param[in,out] _lock  the lock.
- * @return `D_MUTEX_SUCCESS` when taken, or `D_MUTEX_BUSY` when another thread
- *         holds it.
- */
+// d_spinlock_trylock
+//   function: attempts to acquire the spinlock without
+// blocking. Returns D_MUTEX_SUCCESS (0) if acquired,
+// D_MUTEX_BUSY (-2) if already held.
 static inline
-int
-d_spinlock_trylock(
+int d_spinlock_trylock(
     dj_spinlock_t* _lock
 )
 {
-    // set already: another thread holds it
-    if (d_atomic_flag_test_and_set_explicit(&_lock->flag,
-                                            D_MEMORY_ORDER_ACQUIRE))
+    if (d_atomic_flag_test_and_set_explicit(
+            &_lock->flag, D_MEMORY_ORDER_ACQUIRE))
     {
         return D_MUTEX_BUSY;
     }
@@ -171,26 +168,31 @@ d_spinlock_trylock(
     return D_MUTEX_SUCCESS;
 }
 
-/**
- * @brief Gives back a spinlock the calling thread holds.
- *
- * @param[in,out] _lock  the lock.
- * @pre the calling thread holds it.
- *
- * The clear releases, so everything the critical section wrote is seen by the
- * next thread to take the lock.
- */
+// d_spinlock_unlock
+//   function: releases the spinlock. Uses release
+// ordering so that all memory operations before the
+// unlock are visible to the next acquirer.
 static inline
-void
-d_spinlock_unlock(
+void d_spinlock_unlock(
     dj_spinlock_t* _lock
 )
 {
-    d_atomic_flag_clear_explicit(&_lock->flag,
-                                 D_MEMORY_ORDER_RELEASE);
+    d_atomic_flag_clear_explicit(
+        &_lock->flag, D_MEMORY_ORDER_RELEASE);
 
     return;
 }
+
+
+// IV    Hardware concurrency
+// Re-exports d_thread_hardware_concurrency from dmutex.h
+// for convenience. No additional wrapper - the dmutex.h
+// declaration is sufficient. Documented here for
+// discoverability.
+//
+// int d_thread_hardware_concurrency(void);
+//   Returns the number of hardware threads available, or
+//   0 if the value cannot be determined.
 
 
 D_EXTERN_C_END

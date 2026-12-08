@@ -10,23 +10,16 @@
 * path:      /src/djinterp/modules/test/c/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_counter.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
-// djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_i64_bounded
-#include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_counter.h"  // the knobs
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
     // std
     #include <string.h>  // strlen
-    // djinterp
-    #include "../../../../../inc/djinterp/c/option/option_common.h"  // dj_option_result
-    #include "../../../../../inc/djinterp/c/option/option_env.h"  // dj_option_env
 #endif
 
 

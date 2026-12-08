@@ -2,8 +2,8 @@
 * djinterp [c][test]                                  test_options_tests_enums.c
 *
 * test_options.h's suite, block "config_enum_all": the values of
-* dj_test_message_flag, dj_test_settings_flag, dj_test_config_key,
-* dj_test_metadata_flag and dj_test_lifecycle_event.
+* DTestMessageFlag, DTestSettingsFlag, DTestConfigKey, DTestMetadataFlag and
+* DTestEvent.
 *
 *
 * path:      /tests/djinterp/modules/test/c/test_options_tests_enums.c
@@ -20,7 +20,7 @@
 
 /*
 d_tests_options_enum_message_flag
-  Tests the dj_test_message_flag enum values.
+  Tests the DTestMessageFlag enum values.
   Tests the following:
   - Each counter flag occupies a unique bit in bits 0-7
   - Each print flag occupies a unique bit in bits 8-15
@@ -155,7 +155,7 @@ d_tests_options_enum_message_flag(
 
 /*
 d_tests_options_enum_settings_flag
-  Tests the dj_test_settings_flag enum values.
+  Tests the DTestSettingsFlag enum values.
   Tests the following:
   - Each settings flag is a unique power of 2
   - Settings flags are within bits 0-3 (before shifting)
@@ -211,7 +211,7 @@ d_tests_options_enum_settings_flag(
 
 /*
 d_tests_options_enum_config_key
-  Tests the dj_test_config_key enum values.
+  Tests the DTestConfigKey enum values.
   Tests the following:
   - Enum values are sequential starting from 0
   - Each key has a distinct value
@@ -278,7 +278,7 @@ d_tests_options_enum_config_key(
 
 /*
 d_tests_options_enum_metadata_flag
-  Tests the dj_test_metadata_flag enum values.
+  Tests the DTestMetadataFlag enum values.
   Tests the following:
   - UNKNOWN is 0
   - Subsequent values are sequential from 1
@@ -330,7 +330,7 @@ d_tests_options_enum_metadata_flag(
 
 /*
 d_tests_options_enum_event
-  Tests the dj_test_lifecycle_event enum values.
+  Tests the DTestEvent enum values.
   Tests the following:
   - Events are sequential starting from 0
   - All six events have distinct values

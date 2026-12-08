@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -104,12 +104,11 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"                       // framework root
 #include "../../../cpp/meta/type_utility.hpp"              // clean_t
+#include "../../../cpp/meta/type_traits.hpp"               // unused here
 #include "../../../cpp/container/tree/nary/nary_tree.hpp"  // nary_tree
-#include "../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL
 #include "./test_common.hpp"                               // DTestStatus
 #include "./test_kind.hpp"                                 // find_kind
-#include "./test_container.hpp"                            // has_*_method
-#include "./test_object.hpp"                               // is_test_evaluable
+#include "./test_container.hpp"                            // unused here
 
 
 NS_DJINTERP

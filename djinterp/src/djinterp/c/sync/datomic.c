@@ -1,36 +1,31 @@
 /*******************************************************************************
 * djinterp [c][sync]                                                   datomic.c
 *
-* The atomic operations of datomic.h, for the backend datomic.h chose: the
-* primitives each backend spells differently, the stamps that build every
-* integer width's functions from them, and the pointer's, flag's and fences'
-* functions, written out.
+* TBA
 *
 *
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.16
+* author(s): TBA                                                    created: TBA
+*                                                            revised: 2026.11.22
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/sync/datomic.h"  // corresponding header
+#include "../../../../inc/djinterp/c/sync/datomic.h"
 
 
-//==============================================================================
-// 1.  BACKEND PRIMITIVES
-//==============================================================================
+///////////////////////////////////////////////////////////////////////////////
+///             BACKEND-SPECIFIC HELPER MACROS                              ///
+///////////////////////////////////////////////////////////////////////////////
+//
+// Each helper performs a single atomic primitive for the active backend.
+// The stamp macros in the next section call these helpers to generate
+// complete function definitions for every type in D_ATOMIC_INTEGER_TYPES.
+//
+// Naming: D_INTERNAL_ATOMIC_DO_<OP>(obj, arg..., vtype)
+//
+// For Windows, sizeof(vtype) selects the 32-bit or 64-bit Interlocked
+// intrinsic. Both branches are syntactically valid; the compiler
+// eliminates the dead branch at compile time.
 
-// D_INTERNAL_ATOMIC_DO_*
-//   macro (internal): one atomic primitive each, as the active backend spells
-// it, D_INTERNAL_ATOMIC_DO_<OP>(obj, arg..., vtype), for INIT, LOAD, STORE,
-// EXCHANGE and FETCH_ADD, _SUB, _OR, _XOR and _AND. The stamps of section 2
-// build every width's functions from them. On Windows, sizeof(vtype) picks
-// the Interlocked function of the width: every branch compiles for every
-// width, and the compiler drops the ones of other sizes.
-// D_INTERNAL_ATOMIC_LOAD_ORDER
-// D_INTERNAL_ATOMIC_STORE_ORDER
-// D_INTERNAL_ATOMIC_FAILURE_ORDER
-//   macro (internal): on the __atomic_* backend, the order a load, a store or
-// a failed compare-and-exchange is given for the one asked for.
 #if D_ATOMIC_USE_STDATOMIC
 
     #define D_INTERNAL_ATOMIC_DO_INIT(obj, val, vtype)                 \
@@ -260,20 +255,18 @@
     #define D_INTERNAL_ATOMIC_DO_FETCH_AND(obj, arg, order, vtype)     \
         ((void)(order), __sync_fetch_and_and((obj), (arg)))
 
-#endif  // D_ATOMIC_USE_STDATOMIC
+#endif  /* backend selection */
 
-//==============================================================================
-// 2.  DEFINITION STAMPS
-//==============================================================================
-// each stamp defines a width's functions for one row of D_ATOMIC_INTEGER_TYPES,
-// (suffix, value_type, atomic_type, zero): the plain form and the _explicit
-// one. Section 3 expands each over every row.
 
-// 2.1    Init, load, store and exchange
-//------------------------------------------------------------------------------
+///////////////////////////////////////////////////////////////////////////////
+///             GENERIC STAMP MACROS                                        ///
+///////////////////////////////////////////////////////////////////////////////
+//
+// Each stamp produces TWO function definitions (explicit + non-explicit)
+// for one (suffix, value_type, atomic_type, zero) tuple. Expanding via
+// D_ATOMIC_INTEGER_TYPES generates every type variant at once.
 
-// D_INTERNAL_ATOMIC_IMPL_INIT
-//   macro (internal): defines d_atomic_init_<sfx>.
+// I.    init
 #define D_INTERNAL_ATOMIC_IMPL_INIT(sfx, vtype, atype, zero)          \
     void                                                               \
     d_atomic_init_##sfx                                                \
@@ -290,8 +283,7 @@
         return;                                                        \
     }
 
-// D_INTERNAL_ATOMIC_IMPL_LOAD
-//   macro (internal): defines d_atomic_load_<sfx> and its _explicit form.
+// II.   load
 #define D_INTERNAL_ATOMIC_IMPL_LOAD(sfx, vtype, atype, zero)          \
     vtype                                                              \
     d_atomic_load_##sfx##_explicit                                     \
@@ -320,8 +312,7 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-// D_INTERNAL_ATOMIC_IMPL_STORE
-//   macro (internal): defines d_atomic_store_<sfx> and its _explicit form.
+// III.  store
 #define D_INTERNAL_ATOMIC_IMPL_STORE(sfx, vtype, atype, zero)         \
     void                                                               \
     d_atomic_store_##sfx##_explicit                                    \
@@ -355,8 +346,7 @@
         return;                                                        \
     }
 
-// D_INTERNAL_ATOMIC_IMPL_EXCHANGE
-//   macro (internal): defines d_atomic_exchange_<sfx> and its _explicit form.
+// IV.   exchange
 #define D_INTERNAL_ATOMIC_IMPL_EXCHANGE(sfx, vtype, atype, zero)      \
     vtype                                                              \
     d_atomic_exchange_##sfx##_explicit                                 \
@@ -388,11 +378,7 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-// 2.2    Fetch and modify
-//------------------------------------------------------------------------------
-// D_INTERNAL_ATOMIC_IMPL_FETCH
-//   macro (internal): defines one fetch-and-modify operation, plain and
-// _explicit, from its primitive, for one row.
+// V.    fetch operations (one stamp per operation)
 #define D_INTERNAL_ATOMIC_IMPL_FETCH(do_op, opname,                    \
                                       sfx, vtype, atype, zero)        \
     vtype                                                              \
@@ -424,50 +410,42 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-// D_INTERNAL_ATOMIC_IMPL_FETCH_ADD
-//   macro (internal): D_INTERNAL_ATOMIC_IMPL_FETCH bound to add, a stamp
-// section 3 expands, as are the four below.
+// adapter stamps that bind D_INTERNAL_ATOMIC_IMPL_FETCH to each
+// backend helper - these are what D_ATOMIC_INTEGER_TYPES expands.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_ADD(sfx, vtype, atype, zero)     \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_ADD, add,                           \
         sfx, vtype, atype, zero)
 
-// D_INTERNAL_ATOMIC_IMPL_FETCH_SUB
-//   macro (internal): bound to sub.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_SUB(sfx, vtype, atype, zero)     \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_SUB, sub,                           \
         sfx, vtype, atype, zero)
 
-// D_INTERNAL_ATOMIC_IMPL_FETCH_OR
-//   macro (internal): bound to or.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_OR(sfx, vtype, atype, zero)      \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_OR, or,                             \
         sfx, vtype, atype, zero)
 
-// D_INTERNAL_ATOMIC_IMPL_FETCH_XOR
-//   macro (internal): bound to xor.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_XOR(sfx, vtype, atype, zero)     \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_XOR, xor,                           \
         sfx, vtype, atype, zero)
 
-// D_INTERNAL_ATOMIC_IMPL_FETCH_AND
-//   macro (internal): bound to and.
 #define D_INTERNAL_ATOMIC_IMPL_FETCH_AND(sfx, vtype, atype, zero)     \
     D_INTERNAL_ATOMIC_IMPL_FETCH(                                      \
         D_INTERNAL_ATOMIC_DO_FETCH_AND, and,                           \
         sfx, vtype, atype, zero)
 
-// 2.3    Compare and exchange
-//------------------------------------------------------------------------------
-// D_INTERNAL_ATOMIC_IMPL_CAS
-//   macro (internal): defines the four compare-and-exchange functions for one
-// row. A compare-and-exchange needs a local and a conditional update of
-// *_expected, so it is no expression primitive: the stamp is written per
-// backend, the standard's alone and the three fallbacks' through
-// D_INTERNAL_ATOMIC_DO_CAS.
+
+///////////////////////////////////////////////////////////////////////////////
+///             COMPARE-AND-EXCHANGE STAMP MACROS                          ///
+///////////////////////////////////////////////////////////////////////////////
+//
+// CAS requires a local variable and conditional *_expected update,
+// so it cannot use a simple expression helper. The stamp is defined
+// per backend inside #if blocks.
+
 #if D_ATOMIC_USE_STDATOMIC
 
 #define D_INTERNAL_ATOMIC_IMPL_CAS(sfx, vtype, atype, zero)           \
@@ -539,13 +517,13 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-#else
+#else  /* D_ATOMIC_USE_GNU, _WINDOWS or _SYNC: a shared CAS stamp */
        /* weak == strong on these backends (no spurious failure)   */
 
 // D_INTERNAL_ATOMIC_DO_CAS
-//   macro (internal): one compare-and-exchange on a fallback backend: true on
-// a match; otherwise false, with the object's value written to *expected_ptr.
-// Only the __atomic_* backend reads the orders.
+//   helper: performs a single CAS, writes old value into *old_out.
+// Returns true on match, false otherwise. Defined per backend; only the
+// __atomic_* backend reads the orders.
 #if D_ATOMIC_USE_GNU
     #define D_INTERNAL_ATOMIC_DO_CAS(obj, expected_ptr, desired,       \
                                       old_out, vtype, success, failure) \
@@ -677,12 +655,12 @@
                    D_MEMORY_ORDER_SEQ_CST);                            \
     }
 
-#endif  // D_ATOMIC_USE_STDATOMIC
+#endif  /* CAS backend selection */
 
-//==============================================================================
-// 3.  THE INTEGER WIDTHS
-//==============================================================================
-// every stamp of section 2, over every row of D_ATOMIC_INTEGER_TYPES.
+
+///////////////////////////////////////////////////////////////////////////////
+///             STAMP EXPANSIONS - INTEGER TYPES                            ///
+///////////////////////////////////////////////////////////////////////////////
 
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_INIT)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_LOAD)
@@ -695,17 +673,24 @@ D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_OR)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_XOR)
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_IMPL_FETCH_AND)
 
-//==============================================================================
-// 4.  THE POINTER
-//==============================================================================
+
+///////////////////////////////////////////////////////////////////////////////
+///             POINTER ATOMIC OPERATIONS                                   ///
+///////////////////////////////////////////////////////////////////////////////
 
 /*
 d_atomic_init_ptr
-  A plain store on the fallbacks, and atomic_init on the standard backend: the
-object is not shared yet, so no ordering is needed.
+  Initializes an atomic pointer (non-atomic - call before sharing).
+
+Parameter(s):
+  _obj:   the atomic pointer to initialize.
+  _value: the initial value.
+Return:
+  none.
 */
 void
-d_atomic_init_ptr(
+d_atomic_init_ptr
+(
     dj_atomic_ptr* _obj,
     void*         _value
 )
@@ -713,8 +698,7 @@ d_atomic_init_ptr(
     if (_obj)
     {
 #if D_ATOMIC_USE_STDATOMIC
-        atomic_init(_obj,
-                    _value);
+        atomic_init(_obj, _value);
 #else
         *_obj = _value;
 #endif
@@ -725,13 +709,15 @@ d_atomic_init_ptr(
 
 /*
 d_atomic_load_ptr_explicit
-  Each backend's load, with a NULL object answered first. The __atomic_* backend
-gives a load the strongest order it can take for one it cannot; Windows reads
-with a compare-exchange of 0 for 0, and the __sync_* backend likewise, both full
-barriers.
+  Atomically loads a pointer value with the specified memory order.
+
+Parameter(s):
+  _obj:   the atomic pointer to read.
+  _order: the memory ordering constraint.
+Return:
+  the current value, or NULL if _obj is NULL.
 */
-void*
-d_atomic_load_ptr_explicit(
+void* d_atomic_load_ptr_explicit(
     const dj_atomic_ptr* _obj,
     dj_memory_order      _order
 )
@@ -742,39 +728,36 @@ d_atomic_load_ptr_explicit(
     }
 
 #if D_ATOMIC_USE_STDATOMIC
-    return atomic_load_explicit((dj_atomic_ptr*)_obj,
-                                _order);
+    return atomic_load_explicit((dj_atomic_ptr*)_obj, _order);
 #elif D_ATOMIC_USE_GNU
     return __atomic_load_n((void* const volatile*)_obj,
                            D_INTERNAL_ATOMIC_LOAD_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return (void*)InterlockedCompareExchange64(
-                   (long long volatile*)_obj,
-                   0,
-                   0);
+                   (long long volatile*)_obj, 0, 0);
     #else
         return (void*)(size_t)InterlockedCompareExchange(
-                   (long volatile*)_obj,
-                   0,
-                   0);
+                   (long volatile*)_obj, 0, 0);
     #endif
 #else
     (void)_order;
 
     return (void*)__sync_val_compare_and_swap(
-               (void* volatile*)_obj,
-               NULL,
-               NULL);
+               (void* volatile*)_obj, NULL, NULL);
 #endif
 }
 
 /*
 d_atomic_load_ptr
-  The _explicit form at sequential consistency.
+  Atomically loads a pointer value with sequential consistency.
+
+Parameter(s):
+  _obj: the atomic pointer to read.
+Return:
+  the current value, or NULL if _obj is NULL.
 */
-void*
-d_atomic_load_ptr(
+void* d_atomic_load_ptr(
     const dj_atomic_ptr* _obj
 )
 {
@@ -784,12 +767,16 @@ d_atomic_load_ptr(
 
 /*
 d_atomic_store_ptr_explicit
-  Each backend's store, with a NULL object ignored. Windows and the __sync_*
-backend store by exchange, which is a full barrier and so never weaker than the
-order asked for.
+  Atomically stores a pointer value with the specified memory order.
+
+Parameter(s):
+  _obj:   the atomic pointer to write.
+  _value: the value to store.
+  _order: the memory ordering constraint.
+Return:
+  none.
 */
-void
-d_atomic_store_ptr_explicit(
+void d_atomic_store_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void*           _value,
     dj_memory_order _order
@@ -801,12 +788,9 @@ d_atomic_store_ptr_explicit(
     }
 
 #if D_ATOMIC_USE_STDATOMIC
-    atomic_store_explicit(_obj,
-                          _value,
-                          _order);
+    atomic_store_explicit(_obj, _value, _order);
 #elif D_ATOMIC_USE_GNU
-    __atomic_store_n((void* volatile*)_obj,
-                     _value,
+    __atomic_store_n((void* volatile*)_obj, _value,
                      D_INTERNAL_ATOMIC_STORE_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
@@ -824,8 +808,7 @@ d_atomic_store_ptr_explicit(
     (void)_order;
     __sync_synchronize();
     (void)__sync_lock_test_and_set(
-        (void* volatile*)_obj,
-        _value);
+        (void* volatile*)_obj, _value);
     __sync_synchronize();
 #endif
 
@@ -834,10 +817,15 @@ d_atomic_store_ptr_explicit(
 
 /*
 d_atomic_store_ptr
-  The _explicit form at sequential consistency.
+  Atomically stores a pointer with sequential consistency.
+
+Parameter(s):
+  _obj:   the atomic pointer to write.
+  _value: the value to store.
+Return:
+  none.
 */
-void
-d_atomic_store_ptr(
+void d_atomic_store_ptr(
     dj_atomic_ptr* _obj,
     void*          _value
 )
@@ -851,11 +839,16 @@ d_atomic_store_ptr(
 
 /*
 d_atomic_exchange_ptr_explicit
-  Each backend's exchange, with a NULL object answered first; Windows uses the
-pointer-sized InterlockedExchangePointer.
+  Atomically exchanges a pointer value.
+
+Parameter(s):
+  _obj:   the atomic pointer to modify.
+  _value: the new value.
+  _order: the memory ordering constraint.
+Return:
+  the previous value, or NULL if _obj is NULL.
 */
-void*
-d_atomic_exchange_ptr_explicit(
+void* d_atomic_exchange_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void*           _value,
     dj_memory_order _order
@@ -867,13 +860,9 @@ d_atomic_exchange_ptr_explicit(
     }
 
 #if D_ATOMIC_USE_STDATOMIC
-    return atomic_exchange_explicit(_obj,
-                                    _value,
-                                    _order);
+    return atomic_exchange_explicit(_obj, _value, _order);
 #elif D_ATOMIC_USE_GNU
-    return __atomic_exchange_n((void* volatile*)_obj,
-                               _value,
-                               (int)_order);
+    return __atomic_exchange_n((void* volatile*)_obj, _value, (int)_order);
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return (void*)InterlockedExchange64(
@@ -888,17 +877,21 @@ d_atomic_exchange_ptr_explicit(
     (void)_order;
 
     return (void*)__sync_lock_test_and_set(
-               (void* volatile*)_obj,
-               _value);
+               (void* volatile*)_obj, _value);
 #endif
 }
 
 /*
 d_atomic_exchange_ptr
-  The _explicit form at sequential consistency.
+  Atomically exchanges a pointer with sequential consistency.
+
+Parameter(s):
+  _obj:   the atomic pointer to modify.
+  _value: the new value.
+Return:
+  the previous value, or NULL if _obj is NULL.
 */
-void*
-d_atomic_exchange_ptr(
+void* d_atomic_exchange_ptr(
     dj_atomic_ptr* _obj,
     void*          _value
 )
@@ -911,12 +904,18 @@ d_atomic_exchange_ptr(
 
 /*
 d_atomic_compare_exchange_strong_ptr_explicit
-  Each backend's compare-and-exchange. On a fallback the old value is read in
-the same step that compares, and copied into *_expected when it differs, so a
-caller's loop sees what it raced with.
+  Atomically performs a strong compare-and-exchange on a pointer.
+
+Parameter(s):
+  _obj:      the atomic pointer to modify.
+  _expected: pointer to the expected value; updated on failure.
+  _desired:  the value to store on match.
+  _success:  memory order on success.
+  _failure:  memory order on failure.
+Return:
+  true if the exchange occurred, false otherwise.
 */
-bool
-d_atomic_compare_exchange_strong_ptr_explicit(
+bool d_atomic_compare_exchange_strong_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void**          _expected,
     void*           _desired,
@@ -925,32 +924,24 @@ d_atomic_compare_exchange_strong_ptr_explicit(
 )
 {
 #if !D_ATOMIC_USE_STDATOMIC
-    void* old_val = NULL;
+    void* old_val;
 #endif
 
-    if ( (!_obj) ||
-         (!_expected) )
+    if ( (!_obj) || (!_expected) )
     {
         return false;
     }
 
 #if D_ATOMIC_USE_STDATOMIC
     return atomic_compare_exchange_strong_explicit(
-               _obj,
-               _expected,
-               _desired,
-               _success,
-               _failure);
+               _obj, _expected, _desired,
+               _success, _failure);
 #elif D_ATOMIC_USE_GNU
     (void)old_val;
 
     return __atomic_compare_exchange_n(
-               (void* volatile*)_obj,
-               _expected,
-               _desired,
-               false,
-               (int)_success,
-               D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
+               (void* volatile*)_obj, _expected, _desired, false,
+               (int)_success, D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
 #elif D_ATOMIC_USE_WINDOWS
     (void)_success;
     (void)_failure;
@@ -997,31 +988,42 @@ d_atomic_compare_exchange_strong_ptr_explicit(
 
 /*
 d_atomic_compare_exchange_strong_ptr
-  The _explicit form at sequential consistency, for success and failure.
+  Strong compare-and-exchange on a pointer (sequential consistency).
+
+Parameter(s):
+  _obj:      the atomic pointer to modify.
+  _expected: pointer to the expected value; updated on failure.
+  _desired:  the value to store on match.
+Return:
+  true if the exchange occurred, false otherwise.
 */
-bool
-d_atomic_compare_exchange_strong_ptr(
+bool d_atomic_compare_exchange_strong_ptr(
     dj_atomic_ptr* _obj,
     void**         _expected,
     void*          _desired
 )
 {
     return d_atomic_compare_exchange_strong_ptr_explicit(
-               _obj,
-               _expected,
-               _desired,
+               _obj, _expected, _desired,
                D_MEMORY_ORDER_SEQ_CST,
                D_MEMORY_ORDER_SEQ_CST);
 }
 
 /*
 d_atomic_compare_exchange_weak_ptr_explicit
-  The weak form where the standard and the __atomic_* builtins have one;
-elsewhere the strong form, which never fails spuriously and so keeps the weak
-form's contract.
+  Weak compare-and-exchange on a pointer (may spuriously fail on
+C11; identical to strong on Windows/__sync_*).
+
+Parameter(s):
+  _obj:      the atomic pointer to modify.
+  _expected: pointer to the expected value; updated on failure.
+  _desired:  the value to store on match.
+  _success:  memory order on success.
+  _failure:  memory order on failure.
+Return:
+  true if the exchange occurred, false otherwise.
 */
-bool
-d_atomic_compare_exchange_weak_ptr_explicit(
+bool d_atomic_compare_exchange_weak_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void**          _expected,
     void*           _desired,
@@ -1030,72 +1032,69 @@ d_atomic_compare_exchange_weak_ptr_explicit(
 )
 {
 #if D_ATOMIC_USE_STDATOMIC
-    if ( (!_obj) ||
-         (!_expected) )
+    if ( (!_obj) || (!_expected) )
     {
         return false;
     }
 
     return atomic_compare_exchange_weak_explicit(
-               _obj,
-               _expected,
-               _desired,
-               _success,
-               _failure);
+               _obj, _expected, _desired,
+               _success, _failure);
 #elif D_ATOMIC_USE_GNU
-    if ( (!_obj) ||
-         (!_expected) )
+    if ( (!_obj) || (!_expected) )
     {
         return false;
     }
 
     return __atomic_compare_exchange_n(
-               (void* volatile*)_obj,
-               _expected,
-               _desired,
-               true,
-               (int)_success,
-               D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
+               (void* volatile*)_obj, _expected, _desired, true,
+               (int)_success, D_INTERNAL_ATOMIC_FAILURE_ORDER(_failure));
 #else
     return d_atomic_compare_exchange_strong_ptr_explicit(
-               _obj,
-               _expected,
-               _desired,
-               _success,
-               _failure);
+               _obj, _expected, _desired,
+               _success, _failure);
 #endif
 }
 
 /*
 d_atomic_compare_exchange_weak_ptr
-  The _explicit form at sequential consistency, for success and failure.
+  Weak compare-and-exchange on a pointer (sequential consistency).
+
+Parameter(s):
+  _obj:      the atomic pointer to modify.
+  _expected: pointer to the expected value; updated on failure.
+  _desired:  the value to store on match.
+Return:
+  true if the exchange occurred, false otherwise.
 */
-bool
-d_atomic_compare_exchange_weak_ptr(
+bool d_atomic_compare_exchange_weak_ptr(
     dj_atomic_ptr* _obj,
     void**         _expected,
     void*          _desired
 )
 {
     return d_atomic_compare_exchange_weak_ptr_explicit(
-               _obj,
-               _expected,
-               _desired,
+               _obj, _expected, _desired,
                D_MEMORY_ORDER_SEQ_CST,
                D_MEMORY_ORDER_SEQ_CST);
 }
 
-//==============================================================================
-// 5.  THE FLAG
-//==============================================================================
+
+///////////////////////////////////////////////////////////////////////////////
+///             ATOMIC FLAG OPERATIONS                                      ///
+///////////////////////////////////////////////////////////////////////////////
 
 /*
 d_atomic_flag_test_and_set_explicit
-  Each backend's exchange of 1 into the flag, the old value turned into a bool;
-a NULL flag answers false.
+  Atomically sets the flag and returns the previous value.
+
+Parameter(s):
+  _flag:  the atomic flag.
+  _order: the memory ordering constraint.
+Return:
+  the previous value of the flag.
 */
-bool
-d_atomic_flag_test_and_set_explicit(
+bool d_atomic_flag_test_and_set_explicit(
     dj_atomic_flag* _flag,
     dj_memory_order _order
 )
@@ -1106,31 +1105,28 @@ d_atomic_flag_test_and_set_explicit(
     }
 
 #if D_ATOMIC_USE_STDATOMIC
-    return atomic_flag_test_and_set_explicit(_flag,
-                                             _order);
+    return atomic_flag_test_and_set_explicit(_flag, _order);
 #elif D_ATOMIC_USE_GNU
-    return (__atomic_exchange_n(&_flag->value,
-                                1,
-                                (int)_order) != 0);
+    return (__atomic_exchange_n(&_flag->value, 1, (int)_order) != 0);
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
-
-    return (bool)InterlockedExchange(&_flag->value,
-                                     1L);
+    return (bool)InterlockedExchange(&_flag->value, 1L);
 #else
     (void)_order;
-
-    return (bool)__sync_lock_test_and_set(&_flag->value,
-                                          1);
+    return (bool)__sync_lock_test_and_set(&_flag->value, 1);
 #endif
 }
 
 /*
 d_atomic_flag_test_and_set
-  The _explicit form at sequential consistency.
+  Atomically sets the flag (sequential consistency).
+
+Parameter(s):
+  _flag: the atomic flag.
+Return:
+  the previous value of the flag.
 */
-bool
-d_atomic_flag_test_and_set(
+bool d_atomic_flag_test_and_set(
     dj_atomic_flag* _flag
 )
 {
@@ -1141,11 +1137,15 @@ d_atomic_flag_test_and_set(
 
 /*
 d_atomic_flag_clear_explicit
-  Each backend's store of 0, with a NULL flag ignored; the __atomic_* backend
-gives a store the strongest order it can take for one it cannot.
+  Atomically clears the flag.
+
+Parameter(s):
+  _flag:  the atomic flag.
+  _order: the memory ordering constraint.
+Return:
+  none.
 */
-void
-d_atomic_flag_clear_explicit(
+void d_atomic_flag_clear_explicit(
     dj_atomic_flag* _flag,
     dj_memory_order _order
 )
@@ -1156,16 +1156,12 @@ d_atomic_flag_clear_explicit(
     }
 
 #if D_ATOMIC_USE_STDATOMIC
-    atomic_flag_clear_explicit(_flag,
-                               _order);
+    atomic_flag_clear_explicit(_flag, _order);
 #elif D_ATOMIC_USE_GNU
-    __atomic_store_n(&_flag->value,
-                     0,
-                     D_INTERNAL_ATOMIC_STORE_ORDER(_order));
+    __atomic_store_n(&_flag->value, 0, D_INTERNAL_ATOMIC_STORE_ORDER(_order));
 #elif D_ATOMIC_USE_WINDOWS
     (void)_order;
-    InterlockedExchange(&_flag->value,
-                        0L);
+    InterlockedExchange(&_flag->value, 0L);
 #else
     (void)_order;
     __sync_lock_release(&_flag->value);
@@ -1176,10 +1172,14 @@ d_atomic_flag_clear_explicit(
 
 /*
 d_atomic_flag_clear
-  The _explicit form at sequential consistency.
+  Atomically clears the flag (sequential consistency).
+
+Parameter(s):
+  _flag: the atomic flag.
+Return:
+  none.
 */
-void
-d_atomic_flag_clear(
+void d_atomic_flag_clear(
     dj_atomic_flag* _flag
 )
 {
@@ -1189,17 +1189,21 @@ d_atomic_flag_clear(
     return;
 }
 
-//==============================================================================
-// 6.  FENCES AND LOCK-FREEDOM
-//==============================================================================
+
+///////////////////////////////////////////////////////////////////////////////
+///             MEMORY ORDERING AND FENCES                                  ///
+///////////////////////////////////////////////////////////////////////////////
 
 /*
 d_atomic_thread_fence
-  The standard's fence, or the __atomic_* builtin's; Windows' MemoryBarrier and
-__sync_synchronize are full fences, never weaker than the order asked for.
+  Issues a thread fence with the specified memory order.
+
+Parameter(s):
+  _order: the memory ordering constraint.
+Return:
+  none.
 */
-void
-d_atomic_thread_fence(
+void d_atomic_thread_fence(
     dj_memory_order _order
 )
 {
@@ -1220,11 +1224,14 @@ d_atomic_thread_fence(
 
 /*
 d_atomic_signal_fence
-  A compiler barrier: the standard's, the __atomic_* builtin's, Windows'
-_ReadWriteBarrier, or an empty asm that clobbers memory.
+  Issues a signal fence with the specified memory order.
+
+Parameter(s):
+  _order: the memory ordering constraint.
+Return:
+  none.
 */
-void
-d_atomic_signal_fence(
+void d_atomic_signal_fence(
     dj_memory_order _order
 )
 {
@@ -1245,11 +1252,14 @@ d_atomic_signal_fence(
 
 /*
 d_atomic_is_lock_free_1
-  The standard's ATOMIC_CHAR_LOCK_FREE where it is defined, true only when it
-says always; the fallbacks are lock-free at this width.
+  Reports whether 1-byte atomics are lock-free.
+
+Parameter(s):
+  none.
+Return:
+  true if 1-byte atomics are lock-free on this platform.
 */
-bool
-d_atomic_is_lock_free_1(void)
+bool d_atomic_is_lock_free_1(void)
 {
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef ATOMIC_CHAR_LOCK_FREE
@@ -1264,10 +1274,14 @@ d_atomic_is_lock_free_1(void)
 
 /*
 d_atomic_is_lock_free_2
-  As d_atomic_is_lock_free_1, from ATOMIC_SHORT_LOCK_FREE.
+  Reports whether 2-byte atomics are lock-free.
+
+Parameter(s):
+  none.
+Return:
+  true if 2-byte atomics are lock-free on this platform.
 */
-bool
-d_atomic_is_lock_free_2(void)
+bool d_atomic_is_lock_free_2(void)
 {
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef ATOMIC_SHORT_LOCK_FREE
@@ -1282,10 +1296,14 @@ d_atomic_is_lock_free_2(void)
 
 /*
 d_atomic_is_lock_free_4
-  As d_atomic_is_lock_free_1, from ATOMIC_INT_LOCK_FREE.
+  Reports whether 4-byte atomics are lock-free.
+
+Parameter(s):
+  none.
+Return:
+  true if 4-byte atomics are lock-free on this platform.
 */
-bool
-d_atomic_is_lock_free_4(void)
+bool d_atomic_is_lock_free_4(void)
 {
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef ATOMIC_INT_LOCK_FREE
@@ -1300,12 +1318,14 @@ d_atomic_is_lock_free_4(void)
 
 /*
 d_atomic_is_lock_free_8
-  The standard's ATOMIC_LLONG_LOCK_FREE; the __atomic_* builtins' answer for 8
-bytes; on Windows, true on a 64-bit target; and on the __sync_* backend, true
-when long long is no wider than a pointer.
+  Reports whether 8-byte atomics are lock-free.
+
+Parameter(s):
+  none.
+Return:
+  true if 8-byte atomics are lock-free on this platform.
 */
-bool
-d_atomic_is_lock_free_8(void)
+bool d_atomic_is_lock_free_8(void)
 {
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef ATOMIC_LLONG_LOCK_FREE
@@ -1314,8 +1334,7 @@ d_atomic_is_lock_free_8(void)
         return false;
     #endif
 #elif D_ATOMIC_USE_GNU
-    return __atomic_always_lock_free(8,
-                                     0);
+    return __atomic_always_lock_free(8, 0);
 #elif D_ATOMIC_USE_WINDOWS
     #if (defined(_WIN64))
         return true;

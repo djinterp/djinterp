@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -63,21 +63,14 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
     #define D_INTERNAL_DESC_TMPFILE 0
 #endif
 
-/**
- * @brief Says whether an open with these flags may create a file, and so
- *        carries a mode argument.
- *
- * @param[in] _flags  the open flags.
- * @return nonzero for O_CREAT, or for all of Linux's O_TMPFILE bits; 0
- *         otherwise.
- *
- * Whether a call with these flags may create a file, and so carries a mode
- * argument: O_CREAT, or Linux's O_TMPFILE, which is several bits that must all
- * be present.
- */
+/*
+d_internal_desc_takes_mode
+  Whether a call with these flags may create a file, and so carries a mode
+argument: O_CREAT, or Linux's O_TMPFILE, which is several bits that must all
+be present.
+*/
 static
-int
-d_internal_desc_takes_mode(
+int d_internal_desc_takes_mode(
     int _flags
 )
 {
@@ -88,22 +81,14 @@ d_internal_desc_takes_mode(
                ((_flags & temporary) == temporary) ) );
 }
 
-/**
- * @brief The creation mode to use: the caller's, or the build's default in
- *        place of a 0.
- *
- * @param[in] _mode  the mode the caller passed.
- * @param[in] _path  the path being opened, for the warning; may be `NULL`.
- * @return `_mode`, or D_CFG_FILE_DESC_CREATE_MODE (with a warning) where
- *         `_mode` is 0.
- *
- * The creation mode a caller passed, unless it is 0: a caller who may create
- * with mode 0 almost certainly forgot the argument rather than intending a file
- * nobody can open, so it becomes D_CFG_FILE_DESC_CREATE_MODE, with a warning.
- */
+/*
+d_internal_desc_mode
+  The creation mode a caller passed, unless it is 0: a caller who may create
+with mode 0 almost certainly forgot the argument rather than intending a file
+nobody can open, so it becomes D_CFG_FILE_DESC_CREATE_MODE, with a warning.
+*/
 static
-int
-d_internal_desc_mode(
+int d_internal_desc_mode(
     int         _mode,
     const char* _path
 )
@@ -144,26 +129,21 @@ d_internal_desc_mode(
     #define D_INTERNAL_DESC_OPEN_CALL _open
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/**
- * @brief Applies this build's open policy to a caller's flags.
- *
- * @param[in] _flags  the caller's open flags.
- * @return the flags to open with.
- *
- * Two additions, each closing a hole the caller would otherwise have to
- * remember at every call site:
- *   _O_NOINHERIT  the descriptor's handle is not inherited by a child process
- *                 - Windows' close-on-exec. Without it, any process spawned
- *                 with handles inherited holds the file open, and on Windows
- *                 an open file cannot be deleted or renamed.
- *   _O_BINARY     a text-mode descriptor translates line endings, so
- *                 d_file_read_fd of N bytes from an N-byte file returns fewer,
- *                 and the caller cannot tell why.
- * A caller who asked for any text mode is left in it.
- */
+/*
+d_internal_desc_flags
+  Applies this build's open policy to a caller's flags. Two additions, each
+closing a hole the caller would otherwise have to remember at every call site:
+    _O_NOINHERIT  the descriptor's handle is not inherited by a child process
+                  - Windows' close-on-exec. Without it, any process spawned
+                  with handles inherited holds the file open, and on Windows
+                  an open file cannot be deleted or renamed.
+    _O_BINARY     a text-mode descriptor translates line endings, so
+                  d_file_read_fd of N bytes from an N-byte file returns fewer,
+                  and the caller cannot tell why.
+  A caller who asked for any text mode is left in it.
+*/
 static
-int
-d_internal_desc_flags(
+int d_internal_desc_flags(
     int _flags
 )
 {
@@ -179,21 +159,14 @@ d_internal_desc_flags(
     return flags;
 }
 
-/**
- * @brief Opens a descriptor with the platform's call.
- *
- * @param[in] _path   the path, NUL-terminated; must not be `NULL`.
- * @param[in] _flags  the open flags, the build's policy applied.
- * @param[in] _mode   the creation mode, read where the flags may create.
- * @return the descriptor, or -1 with `errno` set.
- *
- * The CRT's _open, or _wopen, which take the mode as an int, given the path in
- * the build's text (d_internal_file_to_native): a path that will not convert
- * fails here, with its reason in errno.
- */
+/*
+d_internal_desc_open
+  The CRT's _open, or _wopen, which take the mode as an int, given the path in
+the build's text (d_internal_file_to_native): a path that will not convert
+fails here, with its reason in errno.
+*/
 static
-int
-d_internal_desc_open(
+int d_internal_desc_open(
     const char* _path,
     int         _flags,
     int         _mode
@@ -219,20 +192,14 @@ d_internal_desc_open(
     return result;
 }
 
-/**
- * @brief The descriptor under a stream.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the descriptor, or -1 with `errno` `EBADF` for a stream that has
- *         none.
- *
- * The CRT's _fileno, whose answer for a stream with no descriptor - -2, when a
- * program without a console asks about stdout - is not -1 and sets no errno;
- * both are put right here.
- */
+/*
+d_internal_desc_fileno
+  The CRT's _fileno, whose answer for a stream with no descriptor - -2, when a
+program without a console asks about stdout - is not -1 and sets no errno;
+both are put right here.
+*/
 static
-int
-d_internal_desc_fileno(
+int d_internal_desc_fileno(
     FILE* _stream
 )
 {
@@ -249,21 +216,16 @@ d_internal_desc_fileno(
     return fd;
 }
 
-/**
- * @brief Keeps a duplicate descriptor's handle from a child process.
- *
- * @param[in] _fd  the duplicate; closed here if it cannot be kept back.
- * @return `_fd`, or -1 with `errno` set and `_fd` closed.
- *
- * Keeps a duplicate's handle from a child process, as _O_NOINHERIT keeps an
- * opened one: the CRT's _dup makes the copy inheritable, as POSIX dup clears
- * FD_CLOEXEC. A console's handle is left as it is, since Windows before 8
- * cannot change one - as Python leaves it. A copy that cannot be kept back is
- * closed, and the dup fails with the reason.
- */
+/*
+d_internal_desc_noinherit
+  Keeps a duplicate's handle from a child process, as _O_NOINHERIT keeps an
+opened one: the CRT's _dup makes the copy inheritable, as POSIX dup clears
+FD_CLOEXEC. A console's handle is left as it is, since Windows before 8
+cannot change one - as Python leaves it. A copy that cannot be kept back is
+closed, and the dup fails with the reason.
+*/
 static
-int
-d_internal_desc_noinherit(
+int d_internal_desc_noinherit(
     int _fd
 )
 {
@@ -288,19 +250,13 @@ d_internal_desc_noinherit(
     return -1;
 }
 
-/**
- * @brief Duplicates a descriptor, the copy close-on-exec where the build asks
- *        and the platform allows.
- *
- * @param[in] _fd  the descriptor to copy.
- * @return the new descriptor, or -1 with `errno` set.
- *
- * The CRT's _dup, its copy kept from a child process when the build asks
- * (d_internal_desc_noinherit).
- */
+/*
+d_internal_desc_dup
+  The CRT's _dup, its copy kept from a child process when the build asks
+(d_internal_desc_noinherit).
+*/
 static
-int
-d_internal_desc_dup(
+int d_internal_desc_dup(
     int _fd
 )
 {
@@ -309,19 +265,13 @@ d_internal_desc_dup(
     return (result < 0) ? result : d_internal_desc_noinherit(result);
 }
 
-/**
- * @brief Duplicates a descriptor onto a given number, with POSIX's answer.
- *
- * @param[in] _fd   the descriptor to copy.
- * @param[in] _fd2  the number the copy takes; closed first if open.
- * @return `_fd2`, or -1 with `errno` set.
- *
- * The CRT's _dup2, which reports success as 0 rather than the new descriptor;
- * normalized to the POSIX contract, so callers have one shape to test.
- */
+/*
+d_internal_desc_dup2
+  The CRT's _dup2, which reports success as 0 rather than the new descriptor;
+normalized to the POSIX contract, so callers have one shape to test.
+*/
 static
-int
-d_internal_desc_dup2(
+int d_internal_desc_dup2(
     int _fd,
     int _fd2
 )
@@ -330,36 +280,25 @@ d_internal_desc_dup2(
                   _fd2) == 0) ? _fd2 : -1;
 }
 
-/**
- * @brief Closes a descriptor with the platform's call.
- *
- * @param[in] _fd  the descriptor.
- * @return 0 on success, or -1 with `errno` set.
- *
- * The CRT's _close.
- */
+/*
+d_internal_desc_close
+  The CRT's _close.
+*/
 static
-int
-d_internal_desc_close(
+int d_internal_desc_close(
     int _fd
 )
 {
     return _close(_fd);
 }
 
-/**
- * @brief Says whether a descriptor is a terminal (a console, on Windows).
- *
- * @param[in] _fd  the descriptor.
- * @return 1 for a terminal; 0 for anything else, `errno` as it was; -1 with
- *         `errno` `EBADF` for a descriptor that is not open.
- *
- * A console: a character device whose handle has a console mode. The CRT's
- * _isatty answers for any character device, NUL and the serial ports too.
- */
+/*
+d_internal_desc_terminal
+  A console: a character device whose handle has a console mode. The CRT's
+_isatty answers for any character device, NUL and the serial ports too.
+*/
 static
-int
-d_internal_desc_terminal(
+int d_internal_desc_terminal(
     int _fd
 )
 {
@@ -380,37 +319,26 @@ d_internal_desc_terminal(
 
 #else
 
-/**
- * @brief Applies this build's open policy to a caller's flags.
- *
- * @param[in] _flags  the caller's open flags.
- * @return the flags to open with.
- *
- * O_CLOEXEC, atomic with the open. Setting it afterwards with fcntl leaves a
- * window in which another thread's fork+exec inherits the descriptor.
- */
+/*
+d_internal_desc_flags
+  Applies this build's open policy to a caller's flags: O_CLOEXEC, atomic with
+the open. Setting it afterwards with fcntl leaves a window in which another
+thread's fork+exec inherits the descriptor.
+*/
 static
-int
-d_internal_desc_flags(
+int d_internal_desc_flags(
     int _flags
 )
 {
     return _flags | D_INTERNAL_DESC_NOINHERIT;
 }
 
-/**
- * @brief Opens a descriptor with the platform's call.
- *
- * @param[in] _path   the path, NUL-terminated; must not be `NULL`.
- * @param[in] _flags  the open flags, the build's policy applied.
- * @param[in] _mode   the creation mode, read where the flags may create.
- * @return the descriptor, or -1 with `errno` set.
- *
- * POSIX open, which takes the mode as a mode_t.
- */
+/*
+d_internal_desc_open
+  POSIX open, which takes the mode as a mode_t.
+*/
 static
-int
-d_internal_desc_open(
+int d_internal_desc_open(
     const char* _path,
     int         _flags,
     int         _mode
@@ -421,19 +349,13 @@ d_internal_desc_open(
                 (mode_t)_mode);
 }
 
-/**
- * @brief The descriptor under a stream.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the descriptor, or -1 with `errno` `EBADF` for a stream that has
- *         none.
- *
- * POSIX fileno, which already answers -1 with EBADF for a stream that has no
- * descriptor.
- */
+/*
+d_internal_desc_fileno
+  POSIX fileno, which already answers -1 with EBADF for a stream that has no
+descriptor.
+*/
 static
-int
-d_internal_desc_fileno(
+int d_internal_desc_fileno(
     FILE* _stream
 )
 {
@@ -443,21 +365,15 @@ d_internal_desc_fileno(
 #if ( (D_INTERNAL_FILE_DESC_DUP_CLOEXEC == 1) &&                               \
       defined(F_DUPFD_CLOEXEC) )
 
-/**
- * @brief Duplicates a descriptor, the copy close-on-exec where the build asks
- *        and the platform allows.
- *
- * @param[in] _fd  the descriptor to copy.
- * @return the new descriptor, or -1 with `errno` set.
- *
- * POSIX dup() clears close-on-exec on the copy, so a careful O_CLOEXEC open
- * followed by a dup silently yields an inheritable descriptor. F_DUPFD_CLOEXEC
- * is atomic; a kernel too old to know that command gets dup plus FD_CLOEXEC
- * instead, which leaves a brief window but still ends in the right state.
- */
+/*
+d_internal_desc_dup
+  POSIX dup() clears close-on-exec on the copy, so a careful O_CLOEXEC open
+followed by a dup silently yields an inheritable descriptor. F_DUPFD_CLOEXEC
+is atomic; a kernel too old to know that command gets dup plus FD_CLOEXEC
+instead, which leaves a brief window but still ends in the right state.
+*/
 static
-int
-d_internal_desc_dup(
+int d_internal_desc_dup(
     int _fd
 )
 {
@@ -491,19 +407,13 @@ d_internal_desc_dup(
 
 #else
 
-/**
- * @brief Duplicates a descriptor, the copy close-on-exec where the build asks
- *        and the platform allows.
- *
- * @param[in] _fd  the descriptor to copy.
- * @return the new descriptor, or -1 with `errno` set.
- *
- * POSIX dup, whose copy is inheritable: the build does not ask otherwise, or
- * the platform cannot do it atomically.
- */
+/*
+d_internal_desc_dup
+  POSIX dup, whose copy is inheritable: the build does not ask otherwise, or
+the platform cannot do it atomically.
+*/
 static
-int
-d_internal_desc_dup(
+int d_internal_desc_dup(
     int _fd
 )
 {
@@ -512,18 +422,12 @@ d_internal_desc_dup(
 
 #endif  // D_INTERNAL_FILE_DESC_DUP_CLOEXEC == 1 && F_DUPFD_CLOEXEC
 
-/**
- * @brief Duplicates a descriptor onto a given number, with POSIX's answer.
- *
- * @param[in] _fd   the descriptor to copy.
- * @param[in] _fd2  the number the copy takes; closed first if open.
- * @return `_fd2`, or -1 with `errno` set.
- *
- * POSIX dup2, which already returns the new descriptor.
- */
+/*
+d_internal_desc_dup2
+  POSIX dup2, which already returns the new descriptor.
+*/
 static
-int
-d_internal_desc_dup2(
+int d_internal_desc_dup2(
     int _fd,
     int _fd2
 )
@@ -532,37 +436,26 @@ d_internal_desc_dup2(
                 _fd2);
 }
 
-/**
- * @brief Closes a descriptor with the platform's call.
- *
- * @param[in] _fd  the descriptor.
- * @return 0 on success, or -1 with `errno` set.
- *
- * POSIX close.
- */
+/*
+d_internal_desc_close
+  POSIX close.
+*/
 static
-int
-d_internal_desc_close(
+int d_internal_desc_close(
     int _fd
 )
 {
     return close(_fd);
 }
 
-/**
- * @brief Says whether a descriptor is a terminal (a console, on Windows).
- *
- * @param[in] _fd  the descriptor.
- * @return 1 for a terminal; 0 for anything else, `errno` as it was; -1 with
- *         `errno` `EBADF` for a descriptor that is not open.
- *
- * POSIX isatty, whose 0 sets errno: EBADF is a failure, and any other reason
- * (ENOTTY, or EINVAL where a system says so) is only "not a terminal", with
- * errno as it was.
- */
+/*
+d_internal_desc_terminal
+  POSIX isatty, whose 0 sets errno: EBADF is a failure, and any other reason
+(ENOTTY, or EINVAL where a system says so) is only "not a terminal", with
+errno as it was.
+*/
 static
-int
-d_internal_desc_terminal(
+int d_internal_desc_terminal(
     int _fd
 )
 {
@@ -598,8 +491,7 @@ d_file_open
   The ISO C backend has no descriptors, and none can be emulated, so this only
 reports ENOSYS.
 */
-int
-d_file_open(
+int d_file_open(
     const char* _path,
     int         _flags,
     ...
@@ -619,8 +511,7 @@ d_file_open(
 d_file_descriptor_stream
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_descriptor_stream(
+int d_file_descriptor_stream(
     FILE* _stream
 )
 {
@@ -637,8 +528,7 @@ d_file_descriptor_stream(
 d_file_is_terminal
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_is_terminal(
+int d_file_is_terminal(
     int _fd
 )
 {
@@ -655,8 +545,7 @@ d_file_is_terminal(
 d_file_is_terminal_stream
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_is_terminal_stream(
+int d_file_is_terminal_stream(
     FILE* _stream
 )
 {
@@ -673,8 +562,7 @@ d_file_is_terminal_stream(
 d_file_dup_fd
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_dup_fd(
+int d_file_dup_fd(
     int _fd
 )
 {
@@ -691,8 +579,7 @@ d_file_dup_fd(
 d_file_dup2_fd
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_dup2_fd(
+int d_file_dup2_fd(
     int _fd,
     int _fd2
 )
@@ -711,8 +598,7 @@ d_file_dup2_fd(
 d_file_close_fd
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_close_fd(
+int d_file_close_fd(
     int _fd
 )
 {
@@ -736,8 +622,7 @@ the flags may create (d_internal_desc_takes_mode: O_TMPFILE as well as
 O_CREAT), and a mode of 0 is taken for a forgotten argument and replaced
 (d_internal_desc_mode); the two cases cannot be told apart.
 */
-int
-d_file_open(
+int d_file_open(
     const char* _path,
     int         _flags,
     ...
@@ -793,8 +678,7 @@ d_file_descriptor_stream
 ownership of what is returned. A stream with no descriptor answers -1 with
 EBADF on every platform (d_internal_desc_fileno).
 */
-int
-d_file_descriptor_stream(
+int d_file_descriptor_stream(
     FILE* _stream
 )
 {
@@ -814,8 +698,7 @@ d_file_dup_fd
   The copy is kept from a child process when the build asks
 (d_internal_desc_dup), where the platform's own dup would clear that.
 */
-int
-d_file_dup_fd(
+int d_file_dup_fd(
     int _fd
 )
 {
@@ -851,8 +734,7 @@ d_file_dup2_fd
 to install a descriptor on 0, 1 or 2 for a child to inherit, and forcing the
 flag would defeat the call.
 */
-int
-d_file_dup2_fd(
+int d_file_dup2_fd(
     int _fd,
     int _fd2
 )
@@ -898,8 +780,7 @@ just opened onto the same number - a use-after-free with a file handle. POSIX
 2008 made the state unspecified precisely because implementations disagreed.
 Closing once and reporting the error is the only defensible behaviour.
 */
-int
-d_file_close_fd(
+int d_file_close_fd(
     int _fd
 )
 {
@@ -933,8 +814,7 @@ d_file_is_terminal
   A question, not a change: nothing about the descriptor is touched, and a
 descriptor that is not a terminal is no failure (d_internal_desc_terminal).
 */
-int
-d_file_is_terminal(
+int d_file_is_terminal(
     int _fd
 )
 {
@@ -954,8 +834,7 @@ d_file_is_terminal_stream
   The stream's descriptor, asked as d_file_is_terminal asks one: a stream
 with none fails as d_file_descriptor_stream does.
 */
-int
-d_file_is_terminal_stream(
+int d_file_is_terminal_stream(
     FILE* _stream
 )
 {

@@ -17,7 +17,7 @@
 // it is a scoped enum over int (no accidental integer conversions), and the one
 // wart worth remembering - the enum's name is MISSPELLED
 // (DThreadSafetyLeavel),
-// with a correctly spelled alias (DThreadSafetyLevel) naming the same type.
+// with a correctly spelled alias (thread_safety_level) naming the same type.
 //
 //   All of this exists from C++11 (the enum is `enum class`); below that the
 // header uses a struct-with-nested-enum instead, which is out of the suite's
@@ -116,7 +116,7 @@ bool tests_level_is_a_scoped_enum_over_int()
 tests_the_correctly_spelled_alias_names_the_same_enum
   the wart: the enum is misspelled, and an alias rescues the spelling.
   Tests the following:
-  - DThreadSafetyLevel (spelled correctly) and DThreadSafetyLeavel (the
+  - thread_safety_level (spelled correctly) and DThreadSafetyLeavel (the
     actual,
     misspelled enum name) are the SAME type
   - so code may use either spelling interchangeably
@@ -128,10 +128,10 @@ tests_the_correctly_spelled_alias_names_the_same_enum
 bool tests_the_correctly_spelled_alias_names_the_same_enum()
 {
     D_CONSTEXPR bool same =
-        std::is_same<DThreadSafetyLevel, DThreadSafetyLeavel>::value;
+        std::is_same<thread_safety_level, DThreadSafetyLeavel>::value;
 
     static_assert(same,
-                  "DThreadSafetyLevel must alias thread_safety_leavel");
+                  "thread_safety_level must alias thread_safety_leavel");
 
     return same;
 }

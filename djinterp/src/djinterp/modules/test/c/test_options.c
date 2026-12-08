@@ -4,27 +4,24 @@
 * The option set of test_options.h: creating, copying and releasing one, and
 * reading and overriding the registry's config keys through it.
 *   An override lives in the option set's dj_min_enum_map, keyed by the
-* dj_test_config_key, and is stored as the value itself, cast to a pointer. A
-* read takes the override when there is one and the registry's default
-* otherwise; the message flags are not an override at all, but the option set's
-* `flags`.
+* DTestConfigKey, and is stored as the value itself, cast to a pointer. A read
+* takes the override when there is one and the registry's default otherwise;
+* the message flags are not an override at all, but the option set's `flags`.
 *
 *
 * path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // calloc, free
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/container/container_codes.h"  // d_container_*
 #include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_*
+#include "../../../../../inc/djinterp/c/container/registry/registry.h"  // dj_registry
 #include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
-#include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // dj_test_registry_row
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                           // uint16_t
@@ -36,10 +33,10 @@
 
 // D_TEST_OPTIONS_KEY_INVALID
 //   constant: what d_test_options_key_from_string returns for a key that is not
-// found or is not a config entry. Not one of dj_test_config_key's values: an
-// error sentinel.
+// found or is not a config entry. Not one of DTestConfigKey's values: an error
+// sentinel.
 #ifndef D_TEST_OPTIONS_KEY_INVALID
-    #define D_TEST_OPTIONS_KEY_INVALID ((enum dj_test_config_key)UINT32_MAX)
+    #define D_TEST_OPTIONS_KEY_INVALID ((enum DTestConfigKey)UINT32_MAX)
 #endif  // D_TEST_OPTIONS_KEY_INVALID
 
 // dj_test_options_override_row
@@ -49,7 +46,7 @@
 struct dj_test_options_override_row
 {
     const char*         key;         // must be first
-    uint32_t            flag;        // dj_test_config_key
+    uint32_t            flag;        // DTestConfigKey
     uint32_t            value_type;  // d_type_info
     union dj_test_value value;       // override value
 };
@@ -76,13 +73,13 @@ d_internal_test_registry_init_once(void)
 /**
  * @brief Finds the config row with a flag.
  *
- * @param[in] _flag  a dj_test_config_key.
+ * @param[in] _flag  a DTestConfigKey.
  * @return the row, or `NULL` if no config row has `_flag`.
  *
- * dj_test_metadata_flag starts at 0x100, past every dj_test_config_key, so a
- * flag names one row; the row must also be a config row, so a metadata flag
- * never reads as a config key. D_TEST_REGISTRY_FOREACH declares `row` itself,
- * in its loop.
+ * DTestMetadataFlag starts at 0x100, past every DTestConfigKey, so a flag
+ * names one row; the row must also be a config row, so a metadata flag never
+ * reads as a config key. D_TEST_REGISTRY_FOREACH declares `row` itself, in its
+ * loop.
  */
 static
 const struct dj_test_registry_row*
@@ -853,7 +850,7 @@ d_test_options_key_from_string
   The registry resolves the name, aliases included; the row must then be a
 config row, so a metadata key does not come back as a config key.
 */
-enum dj_test_config_key
+enum DTestConfigKey
 d_test_options_key_from_string(
     const char* _key
 )
@@ -875,5 +872,5 @@ d_test_options_key_from_string(
         return D_TEST_OPTIONS_KEY_INVALID;
     }
 
-    return (enum dj_test_config_key)row->flag;
+    return (enum DTestConfigKey)row->flag;
 }

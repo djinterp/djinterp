@@ -9,7 +9,7 @@
 * hand-rolling: ownership bases, a spin backoff, and a scope guard.  Every one
 * of them is about a contract rather than a computation, so most of the suite
 * is trait- and effect-based:
-*     DNoncopyable / DNonmovable   - bases that state a type's copy/move story;
+*     noncopyable / nonmovable   - bases that state a type's copy/move story;
 *     D_NONCOPYABLE / D_NONMOVABLE - the same intent as in-class macros, which
 *                                  must agree with the bases exactly;
 *     cpu_relax / backoff        - the adaptive spin wait: pause, escalate to
@@ -18,7 +18,7 @@
 *
 * THE SHARP EDGES THE SUITE PINS
 * ------------------------------
-*     - the bases and the macros must match.  DNoncopyable keeps move; a bare
+*     - the bases and the macros must match.  noncopyable keeps move; a bare
 *       deleted copy constructor would suppress the implicit move, so the
 *       D_NONCOPYABLE macro defaults the move members explicitly.  The suite
 *       checks base and macro against each other, in both directions, because
@@ -99,9 +99,9 @@ NS_TESTING
 //////////////////////////////////////////
 
 // derived_noncopyable
-//   type: inherits the DNoncopyable base.  Copy must be gone, move must
+//   type: inherits the noncopyable base.  Copy must be gone, move must
 // survive - the base's whole point.
-struct derived_noncopyable : private DNoncopyable
+struct derived_noncopyable : private noncopyable
 {
     int value;
 
@@ -111,8 +111,8 @@ struct derived_noncopyable : private DNoncopyable
 };
 
 // derived_nonmovable
-//   type: inherits the DNonmovable base.  Neither copy nor move survives.
-struct derived_nonmovable : private DNonmovable
+//   type: inherits the nonmovable base.  Neither copy nor move survives.
+struct derived_nonmovable : private nonmovable
 {
     int value;
 

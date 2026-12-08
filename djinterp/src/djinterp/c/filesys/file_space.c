@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/filesys/file_space.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.20
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_space.h"  // corresponding header
 // std
@@ -41,22 +41,16 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_STATVFS)
 
-/**
- * @brief Measures the volume a path is on.
- *
- * @param[in]  _path  the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out   receives the volume's sizes; must not be `NULL`.
- * @return 0 on success, or -1 with `errno` set.
- *
- * statvfs, retried across interruptions like any other call. f_frsize, not
- * f_bsize: the block counts are in fragment units, and f_bsize is the preferred
- * I/O size, a different number that happens to be equal often enough to hide
- * the bug for years. An implementation that reports no fragment size means
- * f_bsize.
- */
+/*
+d_internal_space_query
+  statvfs, retried across interruptions like any other call. f_frsize, not
+f_bsize: the block counts are in fragment units, and f_bsize is the preferred
+I/O size, a different number that happens to be equal often enough to hide
+the bug for years. An implementation that reports no fragment size means
+f_bsize.
+*/
 static
-int
-d_internal_space_query(
+int d_internal_space_query(
     const char*          _path,
     struct dj_space64_t* _out
 )
@@ -96,21 +90,15 @@ d_internal_space_query(
     #define D_INTERNAL_SPACE_ASK GetDiskFreeSpaceExA
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/**
- * @brief Asks GetDiskFreeSpaceEx about one directory.
- *
- * @param[in]  _dir  the directory, NUL-terminated; must not be `NULL`.
- * @param[out] _out  receives the volume's sizes; must not be `NULL`.
- * @return 1 for an answer; 0 for a failure left in GetLastError; -1 for a path
- *         the platform's text cannot carry, with `errno` set by the conversion.
- *
- * GetDiskFreeSpaceEx, whose first out-parameter is quota-aware and is the
- * ANALOGUE OF f_bavail, not of f_bfree - the argument order invites getting
- * that backwards.
- */
+/*
+d_internal_space_ask
+  GetDiskFreeSpaceEx, whose first out-parameter is quota-aware and is the
+ANALOGUE OF f_bavail, not of f_bfree - the argument order invites getting
+that backwards. 1 for an answer; 0 for a failure left in GetLastError; -1 for
+a path the platform's text cannot carry, with errno set by the conversion.
+*/
 static
-int
-d_internal_space_ask(
+int d_internal_space_ask(
     const char*          _dir,
     struct dj_space64_t* _out
 )
@@ -150,15 +138,12 @@ d_internal_space_ask(
     return 1;
 }
 
-/**
- * @brief Sets `errno` to what statvfs would have set for a Win32 reason.
- *
- * @param[in] _error  the Win32 reason.
- * @return -1, always, for the caller to return.
- */
+/*
+d_internal_space_refuse
+  A Win32 reason, as the errno statvfs would have set for it.
+*/
 static
-int
-d_internal_space_refuse(
+int d_internal_space_refuse(
     DWORD _error
 )
 {
@@ -171,23 +156,15 @@ d_internal_space_refuse(
     return -1;
 }
 
-/**
- * @brief Measures the volume a path is on, measuring a file by its directory.
- *
- * @param[in]  _path      the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out       receives the volume's sizes; must not be `NULL`.
- * @param[out] _dir_room  room for the file's directory, of
- *                        `D_INTERNAL_FILE_PATH_ROOM` bytes; must not be `NULL`.
- * @return 0 on success, or -1 with `errno` set.
- *
- * GetDiskFreeSpaceEx takes a directory where statvfs takes any path, and
- * refuses a file with ERROR_DIRECTORY; a file is measured by its directory,
- * which on Windows is on the same volume. Nothing broader is tried - the
- * volume's root, say - since that answers for a path that does not exist.
- */
+/*
+d_internal_space_query
+  GetDiskFreeSpaceEx takes a directory where statvfs takes any path, and
+refuses a file with ERROR_DIRECTORY; a file is measured by its directory,
+which on Windows is on the same volume. Nothing broader is tried - the
+volume's root, say - since that answers for a path that does not exist.
+*/
 static
-int
-d_internal_space_query_in(
+int d_internal_space_query_in(
     const char*          _path,
     struct dj_space64_t* _out,
     char*                _dir_room
@@ -232,20 +209,14 @@ d_internal_space_query_in(
     return d_internal_space_refuse(GetLastError());
 }
 
-/**
- * @brief Measures the volume a path is on.
- *
- * @param[in]  _path  the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out   receives the volume's sizes; must not be `NULL`.
- * @return 0 on success, or -1 with `errno` set.
- *
- * d_internal_space_query's work is d_internal_space_query_in; this keeps the
- * room it builds a path in, on the heap where that is 32 KiB
- * (dj_internal_file_path).
- */
+/*
+d_internal_space_query
+  d_internal_space_query's work is d_internal_space_query_in; this keeps the
+room it builds a path in, on the heap where that is 32 KiB
+(dj_internal_file_path).
+*/
 static
-int
-d_internal_space_query(
+int d_internal_space_query(
     const char*          _path,
     struct dj_space64_t* _out
 )
@@ -284,8 +255,7 @@ d_file_space64
 zeroed before anything can fail, so a caller who ignores the return code
 never reads a plausible stale number.
 */
-int
-d_file_space64(
+int d_file_space64(
     const char*          _path,
     struct dj_space64_t* _out
 )
@@ -334,8 +304,7 @@ d_file_space64
 available: capacity cannot be derived from anything else here, and a
 fabricated number would be acted upon. The output is still zeroed.
 */
-int
-d_file_space64(
+int d_file_space64(
     const char*          _path,
     struct dj_space64_t* _out
 )
@@ -375,8 +344,7 @@ KiB reach 4 TiB. Rounding down never claims room that is not there. A
 filesystem too large even for that fails whole, with EOVERFLOW, rather than
 report a capacity that is wrong by a multiple of 4 TiB.
 */
-int
-d_file_space32(
+int d_file_space32(
     const char*          _path,
     struct dj_space32_t* _out
 )

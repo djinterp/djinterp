@@ -104,8 +104,8 @@ struct DCnElementDynamic
 {
     using value_type = int;
 
-    static constexpr DStorageKind strategy_storage_kind =
-        DStorageKind::dynamic_storage;
+    static constexpr storage_kind strategy_storage_kind =
+        storage_kind::dynamic_storage;
     static constexpr bool         pointer_stable              = false;
     static constexpr bool         supports_individual_release = true;
 
@@ -126,8 +126,8 @@ struct DCnElementStaticMonotonic
 {
     using value_type = double;
 
-    static constexpr DStorageKind strategy_storage_kind =
-        DStorageKind::static_storage;
+    static constexpr storage_kind strategy_storage_kind =
+        storage_kind::static_storage;
     static constexpr bool         pointer_stable              = true;
     static constexpr bool         supports_individual_release = false;
 

@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]          concurrency_strategy_tags_tests_progress.cpp
-//   Section II (a): DConcurrencyProgress - the progress grade.
+//   Section II (a): concurrency_progress - the progress grade.
 //
 //   The header states a TOTAL ORDER, in words, above the enum:
 //       sequential < blocking < lock_free < wait_free
@@ -32,10 +32,10 @@ namespace
 {
     // progress
     //   type: the progress grade, spelled short.  The tests that are ABOUT
-    // the type still name it in full (DConcurrencyProgress); the shorthand
+    // the type still name it in full (concurrency_progress); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using progress = DConcurrencyProgress;
+    using progress = concurrency_progress;
 
     // demands_no_global_stall
     //   trait: a policy keyed on the GRADE as a non-type template parameter -
@@ -81,12 +81,12 @@ tests_progress_is_an_enum_not_an_integer
 bool tests_progress_is_an_enum_not_an_integer()
 {
     D_CONSTEXPR bool classified =
-        ( std::is_enum<DConcurrencyProgress>::value        &&
-          !std::is_integral<DConcurrencyProgress>::value   &&
-          !std::is_arithmetic<DConcurrencyProgress>::value &&
-          !std::is_class<DConcurrencyProgress>::value );
+        ( std::is_enum<concurrency_progress>::value        &&
+          !std::is_integral<concurrency_progress>::value   &&
+          !std::is_arithmetic<concurrency_progress>::value &&
+          !std::is_class<concurrency_progress>::value );
 
-    static_assert(classified, "DConcurrencyProgress must be an enum type");
+    static_assert(classified, "concurrency_progress must be an enum type");
 
     return classified;
 }
@@ -105,16 +105,16 @@ tests_progress_is_scoped
 bool tests_progress_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyProgress>::type;
+        typename std::underlying_type<concurrency_progress>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DConcurrencyProgress>::value                &&
-          !std::is_convertible<DConcurrencyProgress, int>::value            &&
-          !std::is_convertible<DConcurrencyProgress, underlying_type>::value &&
-          !std::is_convertible<int, DConcurrencyProgress>::value            &&
-          !std::is_convertible<DConcurrencyProgress, bool>::value );
+        ( is_scoped_enumeration<concurrency_progress>::value                &&
+          !std::is_convertible<concurrency_progress, int>::value            &&
+          !std::is_convertible<concurrency_progress, underlying_type>::value &&
+          !std::is_convertible<int, concurrency_progress>::value            &&
+          !std::is_convertible<concurrency_progress, bool>::value );
 
-    static_assert(scoped, "DConcurrencyProgress must be a scoped enum");
+    static_assert(scoped, "concurrency_progress must be a scoped enum");
 
     return scoped;
 }
@@ -131,13 +131,13 @@ tests_progress_underlying_type
 bool tests_progress_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyProgress>::type;
+        typename std::underlying_type<concurrency_progress>::type;
 
     D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
 
     D_CONSTEXPR bool is_signed = std::is_signed<underlying_type>::value;
 
-    static_assert(is_int, "DConcurrencyProgress must be backed by int");
+    static_assert(is_int, "concurrency_progress must be backed by int");
 
     return (is_int && is_signed);
 }
@@ -153,8 +153,8 @@ tests_progress_size_and_alignment
 bool tests_progress_size_and_alignment()
 {
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DConcurrencyProgress)  == sizeof(int)) &&
-          (alignof(DConcurrencyProgress) == alignof(int)) );
+        ( (sizeof(concurrency_progress)  == sizeof(int)) &&
+          (alignof(concurrency_progress) == alignof(int)) );
 
     static_assert(same_as_int, "a progress grade must cost one int");
 

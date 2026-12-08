@@ -8,18 +8,18 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                  lock_policy_c_tests_policies.cpp
-//   Section III: the C-backed policy structs - DCExclusive, DCShared,
-// DCRecursive (and, via the spinlock section, DCSpinlock).
+//   Section III: the C-backed policy structs - c_exclusive, c_shared,
+// c_recursive (and, via the spinlock section, c_spinlock).
 //
 // Each is a policy in the same shape as the base header's: type aliases
 // (mutex_type, read_lock_type, write_lock_type) plus boolean descriptors and a
 // `level`.  The section pins those, and two structural facts worth calling out:
-// DCShared is the only C policy whose read and write locks DIFFER (a shared
-// reader guard vs an exclusive writer guard), and THREE policies - DCExclusive,
-// DCRecursive and DCSpinlock - all report the SAME level, `exclusive`, since
+// c_shared is the only C policy whose read and write locks DIFFER (a shared
+// reader guard vs an exclusive writer guard), and THREE policies - c_exclusive,
+// c_recursive and c_spinlock - all report the SAME level, `exclusive`, since
 // the level enum has no recursive or spin rung.
 //
-// The `level` members use DThreadSafetyLevel, the CORRECTLY spelled alias from
+// The `level` members use thread_safety_level, the CORRECTLY spelled alias from
 // the base header, and are gated to C++11+ there; the suite floors at C++11, so
 // they are always present.  All static - no threads in this section.
 
@@ -32,23 +32,23 @@ NS_TESTING
 
 /*
 tests_c_exclusive_aliases
-  DCExclusive names the platform mutex and a DCLockGuard over it.
+  c_exclusive names the platform mutex and a DCLockGuard over it.
   Tests the following:
   - read_lock_type and write_lock_type are both
-    DCLockGuard<DCExclusive::mutex_type>
+    DCLockGuard<c_exclusive::mutex_type>
   So both reading and writing take an exclusive DCLockGuard - there is no
   shared path.
 */
 bool tests_c_exclusive_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<DCExclusive::read_lock_type,
-                       DCLockGuard<DCExclusive::mutex_type> >::value &&
-          std::is_same<DCExclusive::write_lock_type,
-                       DCLockGuard<DCExclusive::mutex_type> >::value );
+        ( std::is_same<c_exclusive::read_lock_type,
+                       DCLockGuard<c_exclusive::mutex_type> >::value &&
+          std::is_same<c_exclusive::write_lock_type,
+                       DCLockGuard<c_exclusive::mutex_type> >::value );
 
     static_assert(aliases_ok,
-                  "DCExclusive must use c_lock_guard for read and write");
+                  "c_exclusive must use c_lock_guard for read and write");
 
     return aliases_ok;
 }
@@ -63,18 +63,18 @@ tests_c_exclusive_read_and_write_are_identical
 bool tests_c_exclusive_read_and_write_are_identical()
 {
     D_CONSTEXPR bool same =
-        std::is_same<DCExclusive::read_lock_type,
-                     DCExclusive::write_lock_type>::value;
+        std::is_same<c_exclusive::read_lock_type,
+                     c_exclusive::write_lock_type>::value;
 
     static_assert(same,
-                  "DCExclusive read and write locks must be identical");
+                  "c_exclusive read and write locks must be identical");
 
     return same;
 }
 
 /*
 tests_c_exclusive_descriptors
-  DCExclusive advertises exclusive thread-safety.
+  c_exclusive advertises exclusive thread-safety.
   Tests the following:
   - is_threadsafe is true, is_shared is false, is_timed is false
   - usable in a constant expression (the C policies spell these
@@ -82,51 +82,51 @@ tests_c_exclusive_descriptors
 */
 bool tests_c_exclusive_descriptors()
 {
-    static_assert(DCExclusive::is_threadsafe,
-                  "DCExclusive is thread-safe");
-    static_assert(!DCExclusive::is_shared,
-                  "DCExclusive is not shared");
-    static_assert(!DCExclusive::is_timed,
-                  "DCExclusive is not timed");
+    static_assert(c_exclusive::is_threadsafe,
+                  "c_exclusive is thread-safe");
+    static_assert(!c_exclusive::is_shared,
+                  "c_exclusive is not shared");
+    static_assert(!c_exclusive::is_timed,
+                  "c_exclusive is not timed");
 
-    return ( DCExclusive::is_threadsafe    &&
-             (!DCExclusive::is_shared)     &&
-             (!DCExclusive::is_timed) );
+    return ( c_exclusive::is_threadsafe    &&
+             (!c_exclusive::is_shared)     &&
+             (!c_exclusive::is_timed) );
 }
 
 /*
 tests_c_exclusive_level_is_exclusive
-  DCExclusive sits at the `exclusive` level.
+  c_exclusive sits at the `exclusive` level.
   Tests the following:
-  - DCExclusive::level is DThreadSafetyLevel::exclusive
+  - c_exclusive::level is thread_safety_level::exclusive
 */
 bool tests_c_exclusive_level_is_exclusive()
 {
-    static_assert(DCExclusive::level == DThreadSafetyLevel::exclusive,
-                  "DCExclusive's level must be exclusive");
+    static_assert(c_exclusive::level == thread_safety_level::exclusive,
+                  "c_exclusive's level must be exclusive");
 
-    return (DCExclusive::level == DThreadSafetyLevel::exclusive);
+    return (c_exclusive::level == thread_safety_level::exclusive);
 }
 
 /*
 tests_c_shared_aliases
-  DCShared names an rwlock, with a shared reader and an exclusive writer.
+  c_shared names an rwlock, with a shared reader and an exclusive writer.
   Tests the following:
-  - read_lock_type is DCSharedGuard<DCShared::mutex_type> (the shared path)
-  - write_lock_type is DCLockGuard<DCShared::mutex_type> (the exclusive path)
+  - read_lock_type is DCSharedGuard<c_shared::mutex_type> (the shared path)
+  - write_lock_type is DCLockGuard<c_shared::mutex_type> (the exclusive path)
   So a reader takes the rwlock shared while a writer takes it exclusively -
   exactly the reader/writer split.
 */
 bool tests_c_shared_aliases()
 {
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<DCShared::read_lock_type,
-                       DCSharedGuard<DCShared::mutex_type> >::value &&
-          std::is_same<DCShared::write_lock_type,
-                       DCLockGuard<DCShared::mutex_type> >::value );
+        ( std::is_same<c_shared::read_lock_type,
+                       DCSharedGuard<c_shared::mutex_type> >::value &&
+          std::is_same<c_shared::write_lock_type,
+                       DCLockGuard<c_shared::mutex_type> >::value );
 
     static_assert(aliases_ok,
-                  "DCShared must use c_shared_guard to read, c_lock_guard to "
+                  "c_shared must use c_shared_guard to read, c_lock_guard to "
                   "write");
 
     return aliases_ok;
@@ -134,27 +134,27 @@ bool tests_c_shared_aliases()
 
 /*
 tests_c_shared_read_and_write_differ
-  DCShared is the one C policy whose read and write locks differ.
+  c_shared is the one C policy whose read and write locks differ.
   Tests the following:
   - read_lock_type and write_lock_type are NOT the same type
   - which is the structural signature of reader/writer locking, and the contrast
-    with DCExclusive, DCRecursive and DCSpinlock, where they are identical
+    with c_exclusive, c_recursive and c_spinlock, where they are identical
 */
 bool tests_c_shared_read_and_write_differ()
 {
     D_CONSTEXPR bool differ =
-        !std::is_same<DCShared::read_lock_type,
-                      DCShared::write_lock_type>::value;
+        !std::is_same<c_shared::read_lock_type,
+                      c_shared::write_lock_type>::value;
 
     static_assert(differ,
-                  "DCShared read and write locks must differ");
+                  "c_shared read and write locks must differ");
 
     return differ;
 }
 
 /*
 tests_c_shared_descriptors
-  DCShared advertises SHARED thread-safety.
+  c_shared advertises SHARED thread-safety.
   Tests the following:
   - is_threadsafe is true
   - is_shared is TRUE - the only C policy for which it is
@@ -162,92 +162,92 @@ tests_c_shared_descriptors
 */
 bool tests_c_shared_descriptors()
 {
-    static_assert(DCShared::is_threadsafe, "DCShared is thread-safe");
-    static_assert(DCShared::is_shared,     "DCShared IS shared");
-    static_assert(!DCShared::is_timed,     "DCShared is not timed");
+    static_assert(c_shared::is_threadsafe, "c_shared is thread-safe");
+    static_assert(c_shared::is_shared,     "c_shared IS shared");
+    static_assert(!c_shared::is_timed,     "c_shared is not timed");
 
-    return ( DCShared::is_threadsafe &&
-             DCShared::is_shared     &&
-             (!DCShared::is_timed) );
+    return ( c_shared::is_threadsafe &&
+             c_shared::is_shared     &&
+             (!c_shared::is_timed) );
 }
 
 /*
 tests_c_shared_level_is_shared
-  DCShared sits at the `shared` level.
+  c_shared sits at the `shared` level.
   Tests the following:
-  - DCShared::level is DThreadSafetyLevel::shared
+  - c_shared::level is thread_safety_level::shared
   - which outranks exclusive, matching that a shared lock offers everything an
     exclusive one does plus reader concurrency
 */
 bool tests_c_shared_level_is_shared()
 {
-    static_assert(DCShared::level == DThreadSafetyLevel::shared,
-                  "DCShared's level must be shared");
+    static_assert(c_shared::level == thread_safety_level::shared,
+                  "c_shared's level must be shared");
 
     const bool above_exclusive =
-        ( static_cast<int>(DCShared::level) >
-          static_cast<int>(DCExclusive::level) );
+        ( static_cast<int>(c_shared::level) >
+          static_cast<int>(c_exclusive::level) );
 
-    return ( (DCShared::level == DThreadSafetyLevel::shared) &&
+    return ( (c_shared::level == thread_safety_level::shared) &&
              above_exclusive );
 }
 
 /*
 tests_c_recursive_aliases_and_descriptors
-  DCRecursive is an exclusive policy over a recursive mutex.
+  c_recursive is an exclusive policy over a recursive mutex.
   Tests the following:
   - read_lock_type and write_lock_type are both
-    DCLockGuard<DCRecursive::mutex_type>, and identical to each other
+    DCLockGuard<c_recursive::mutex_type>, and identical to each other
   - is_threadsafe is true, is_shared is false, is_timed is false
-  Structurally it looks just like DCExclusive - same guard, same descriptors -
+  Structurally it looks just like c_exclusive - same guard, same descriptors -
   and only its mutex_type (a recursive mutex) and its RUN-TIME reentrancy set it
   apart, which the mutex section covers.
 */
 bool tests_c_recursive_aliases_and_descriptors()
 {
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<DCRecursive::read_lock_type,
-                       DCLockGuard<DCRecursive::mutex_type> >::value &&
-          std::is_same<DCRecursive::write_lock_type,
-                       DCLockGuard<DCRecursive::mutex_type> >::value &&
-          std::is_same<DCRecursive::read_lock_type,
-                       DCRecursive::write_lock_type>::value );
+        ( std::is_same<c_recursive::read_lock_type,
+                       DCLockGuard<c_recursive::mutex_type> >::value &&
+          std::is_same<c_recursive::write_lock_type,
+                       DCLockGuard<c_recursive::mutex_type> >::value &&
+          std::is_same<c_recursive::read_lock_type,
+                       c_recursive::write_lock_type>::value );
 
     static_assert(aliases_ok,
-                  "DCRecursive must use one c_lock_guard for read and write");
+                  "c_recursive must use one c_lock_guard for read and write");
 
     const bool descriptors_ok =
-        ( DCRecursive::is_threadsafe    &&
-          (!DCRecursive::is_shared)     &&
-          (!DCRecursive::is_timed) );
+        ( c_recursive::is_threadsafe    &&
+          (!c_recursive::is_shared)     &&
+          (!c_recursive::is_timed) );
 
     return (aliases_ok && descriptors_ok);
 }
 
 /*
 tests_c_recursive_level_is_exclusive
-  DCRecursive reports the `exclusive` level - there is no recursive level.
+  c_recursive reports the `exclusive` level - there is no recursive level.
   Tests the following:
-  - DCRecursive::level is DThreadSafetyLevel::exclusive
-  - so the level does NOT record recursiveness; a caller cannot tell DCRecursive
-    from DCExclusive by level alone
+  - c_recursive::level is thread_safety_level::exclusive
+  - so the level does NOT record recursiveness; a caller cannot tell c_recursive
+    from c_exclusive by level alone
   The recursiveness lives in the mutex's behaviour, not in the policy's
   descriptors - a deliberate limitation of the level vocabulary, pinned.
 */
 bool tests_c_recursive_level_is_exclusive()
 {
-    static_assert(DCRecursive::level == DThreadSafetyLevel::exclusive,
-                  "DCRecursive's level must be exclusive");
+    static_assert(c_recursive::level == thread_safety_level::exclusive,
+                  "c_recursive's level must be exclusive");
 
-    return (DCRecursive::level == DThreadSafetyLevel::exclusive);
+    return (c_recursive::level == thread_safety_level::exclusive);
 }
 
 /*
 tests_three_policies_share_the_exclusive_level
   three distinct policies all report level `exclusive`.
   Tests the following:
-  - DCExclusive, DCRecursive and (at C++11+) DCSpinlock all have level
-    DThreadSafetyLevel::exclusive
+  - c_exclusive, c_recursive and (at C++11+) c_spinlock all have level
+    thread_safety_level::exclusive
   - so the level is many-to-one here: it groups these three under one rung, and
     their real differences (recursiveness, busy-waiting) are not expressible as
     a level
@@ -257,12 +257,12 @@ tests_three_policies_share_the_exclusive_level
 bool tests_three_policies_share_the_exclusive_level()
 {
     const bool exclusive_and_recursive =
-        ( (DCExclusive::level == DThreadSafetyLevel::exclusive) &&
-          (DCRecursive::level == DThreadSafetyLevel::exclusive) );
+        ( (c_exclusive::level == thread_safety_level::exclusive) &&
+          (c_recursive::level == thread_safety_level::exclusive) );
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     const bool spin_too =
-        (DCSpinlock::level == DThreadSafetyLevel::exclusive);
+        (c_spinlock::level == thread_safety_level::exclusive);
 #else
     const bool spin_too = true;
 #endif

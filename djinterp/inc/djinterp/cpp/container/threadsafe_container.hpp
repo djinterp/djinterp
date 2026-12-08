@@ -141,10 +141,10 @@ NS_DJINTERP
 // The mutex is declared mutable: a const container must
 // still be able to acquire a read lock for safe access.
 //
-// On DNullLockPolicy, every lock method inlines to nothing.
+// On null_lock_policy, every lock method inlines to nothing.
 
 template<typename Derived,
-         typename Policy = DDefaultLockPolicy>
+         typename Policy = default_lock_policy>
 class DThreadsafeContainerBase
 {
 public:
@@ -157,9 +157,9 @@ public:
     //   alias: declares all types deriving from this base as lock-based
     // strategy. Read by concurrency_strategy_traits.hpp tag-alias fast path.
     // Derived containers using a mixed strategy (e.g. locked metadata over a
-    // cow payload) should override this with `DHybridStrategyTag` in their
+    // cow payload) should override this with `hybrid_strategy_tag` in their
     // own class body.
-    using concurrency_strategy_tag = DLockedStrategyTag;
+    using concurrency_strategy_tag = locked_strategy_tag;
 
 protected:
     DThreadsafeContainerBase()  = default;
@@ -218,7 +218,7 @@ public:
 
     // --- policy queries (constexpr) ---
 
-    static constexpr DThreadSafetyLevel::value
+    static constexpr thread_safety_level::value
     safety_level() noexcept
     {
         return Policy::level;
@@ -484,7 +484,7 @@ auto locked_apply_read(
 // Used by:
 //   - Optimistic reads (version check)
 //   - ABA prevention (generation counter)
-//   - Lock-free size queries (DAtomicSize)
+//   - Lock-free size queries (atomic_size)
 //
 // On C++98/03 this section is unavailable (requires
 // <atomic>).
@@ -496,8 +496,8 @@ auto locked_apply_read(
 // atomic - no mutex needed for reading individual fields.
 struct DAtomicState
 {
-    DAtomicSize    size;
-    DAtomicVersion version;
+    atomic_size    size;
+    atomic_version version;
 
     DAtomicState() noexcept
         : size(0)

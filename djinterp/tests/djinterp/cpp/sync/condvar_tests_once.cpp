@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                            condvar_tests_once.cpp
-//   Section III: DPortableOnce - run this exactly once, however many threads
+//   Section III: portable_once - run this exactly once, however many threads
 // arrive.
 //
 //   The class is four lines of forwarding around std::call_once, and that is
@@ -43,10 +43,10 @@ namespace
 {
     // contender
     //   function: a thread that waits at the gate, then races everyone else
-    // into the same DPortableOnce.  The gate is a plain atomic spin - the
+    // into the same portable_once.  The gate is a plain atomic spin - the
     // suite's rendezvous may not be built from the primitives under test.
     void contender(
-        DPortableOnce*           _once,
+        portable_once*           _once,
         const std::atomic<bool>* _go,
         std::atomic<int>*        _body_runs,
         std::atomic<int>*        _returned,
@@ -125,7 +125,7 @@ namespace
 
 /*
 tests_once_is_default_constructible
-  a fresh DPortableOnce is armed and has not fired.
+  a fresh portable_once is armed and has not fired.
   Tests the following:
   - it is default-constructible (the class defaults that constructor)
   - constructing one and then calling it runs the callable, so the fresh state
@@ -134,13 +134,13 @@ tests_once_is_default_constructible
 bool tests_once_is_default_constructible()
 {
     D_CONSTEXPR bool constructible =
-        std::is_default_constructible<DPortableOnce>::value;
+        std::is_default_constructible<portable_once>::value;
 
     static_assert(constructible,
-                  "DPortableOnce must be default-constructible");
+                  "portable_once must be default-constructible");
 
     std::atomic<int> calls(0);
-    DPortableOnce    once;
+    portable_once    once;
 
     once.call(call_counter(&calls));
 
@@ -150,7 +150,7 @@ bool tests_once_is_default_constructible()
 
 /*
 tests_once_is_not_copyable
-  a DPortableOnce cannot be copied - the flag is the identity.
+  a portable_once cannot be copied - the flag is the identity.
   Tests the following:
   - the copy constructor and copy assignment are deleted, and the traits say so
   - which is right: copying a fired flag would hand out a second "already done"
@@ -159,13 +159,13 @@ tests_once_is_not_copyable
 bool tests_once_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy_ctor =
-        !std::is_copy_constructible<DPortableOnce>::value;
+        !std::is_copy_constructible<portable_once>::value;
 
     D_CONSTEXPR bool no_copy_assign =
-        !std::is_copy_assignable<DPortableOnce>::value;
+        !std::is_copy_assignable<portable_once>::value;
 
     static_assert(no_copy_ctor && no_copy_assign,
-                  "DPortableOnce must not be copyable");
+                  "portable_once must not be copyable");
 
     return (no_copy_ctor && no_copy_assign);
 }
@@ -178,20 +178,20 @@ tests_once_is_not_movable
   - not because the moves are deleted, but because DECLARING the deleted copy
     suppresses their implicit declaration, and overload resolution then falls
     back to the deleted copy
-  The practical consequence is worth knowing before you meet it: a DPortableOnce
+  The practical consequence is worth knowing before you meet it: a portable_once
   cannot be stored in a std::vector, returned from a factory, or held in a type
   that wants to be movable.  Hold it by reference, or behind a pointer.
 */
 bool tests_once_is_not_movable()
 {
     D_CONSTEXPR bool no_move_ctor =
-        !std::is_move_constructible<DPortableOnce>::value;
+        !std::is_move_constructible<portable_once>::value;
 
     D_CONSTEXPR bool no_move_assign =
-        !std::is_move_assignable<DPortableOnce>::value;
+        !std::is_move_assignable<portable_once>::value;
 
     static_assert(no_move_ctor && no_move_assign,
-                  "DPortableOnce must not be movable");
+                  "portable_once must not be movable");
 
     return (no_move_ctor && no_move_assign);
 }
@@ -200,19 +200,19 @@ bool tests_once_is_not_movable()
 tests_once_holds_one_flag_and_nothing_else
   the wrapper adds no state of its own.
   Tests the following:
-  - sizeof(DPortableOnce) is sizeof(std::once_flag): one member, no padding, no
+  - sizeof(portable_once) is sizeof(std::once_flag): one member, no padding, no
     bookkeeping
   - it is a class, and it has no vtable
 */
 bool tests_once_holds_one_flag_and_nothing_else()
 {
-    const bool same_size = (sizeof(DPortableOnce) == sizeof(std::once_flag));
+    const bool same_size = (sizeof(portable_once) == sizeof(std::once_flag));
 
     D_CONSTEXPR bool plain_class =
-        ( std::is_class<DPortableOnce>::value          &&
-          !std::is_polymorphic<DPortableOnce>::value );
+        ( std::is_class<portable_once>::value          &&
+          !std::is_polymorphic<portable_once>::value );
 
-    static_assert(plain_class, "DPortableOnce must be a plain class");
+    static_assert(plain_class, "portable_once must be a plain class");
 
     return (same_size && plain_class);
 }
@@ -226,7 +226,7 @@ tests_once_runs_the_callable
 bool tests_once_runs_the_callable()
 {
     std::atomic<int> calls(0);
-    DPortableOnce    once;
+    portable_once    once;
 
     once.call(call_counter(&calls));
 
@@ -244,7 +244,7 @@ tests_once_runs_it_only_once
 bool tests_once_runs_it_only_once()
 {
     std::atomic<int> calls(0);
-    DPortableOnce    once;
+    portable_once    once;
     int              i = 0;
 
     for (i = 0; i < 5; ++i)
@@ -261,7 +261,7 @@ tests_once_ignores_a_later_callable
   Tests the following:
   - after a first callable has run, a call() with a DIFFERENT callable does not
     run it
-  - so a DPortableOnce is a one-shot gate on a piece of state, and not a cache
+  - so a portable_once is a one-shot gate on a piece of state, and not a cache
     keyed on what you passed it.  Two initializers behind one flag means the
     second one silently never happens.
 */
@@ -269,7 +269,7 @@ bool tests_once_ignores_a_later_callable()
 {
     std::atomic<int> first_calls(0);
     std::atomic<int> second_calls(0);
-    DPortableOnce    once;
+    portable_once    once;
 
     once.call(call_counter(&first_calls));
     once.call(call_counter(&second_calls));
@@ -282,13 +282,13 @@ bool tests_once_ignores_a_later_callable()
 tests_once_runs_exactly_once_under_contention
   the whole point: many threads, one invocation.
   Tests the following:
-  - four threads wait at a gate and then race into the same DPortableOnce
+  - four threads wait at a gate and then race into the same portable_once
   - the body runs exactly ONCE
   - all four calls return (nobody is left holding the flag)
 */
 bool tests_once_runs_exactly_once_under_contention()
 {
-    DPortableOnce            once;
+    portable_once            once;
     std::atomic<bool>        go(false);
     std::atomic<int>         body_runs(0);
     std::atomic<int>         returned(0);
@@ -327,7 +327,7 @@ bool tests_once_runs_exactly_once_under_contention()
 tests_once_publishes_the_result_to_every_caller
   the memory guarantee: the losers see the winner's writes.
   Tests the following:
-  - four threads race into one DPortableOnce whose body writes a PLAIN int
+  - four threads race into one portable_once whose body writes a PLAIN int
   - every thread, after its call() returned, reads that int and sees the value
   - a plain (non-atomic) int is sufficient, and that it is sufficient IS the
     guarantee: the completion of the winner's invocation synchronizes-with the
@@ -336,7 +336,7 @@ tests_once_publishes_the_result_to_every_caller
 */
 bool tests_once_publishes_the_result_to_every_caller()
 {
-    DPortableOnce            once;
+    portable_once            once;
     std::atomic<bool>        go(false);
     std::atomic<int>         body_runs(0);
     std::atomic<int>         returned(0);
@@ -384,8 +384,8 @@ bool tests_once_forwards_its_arguments()
 {
     std::atomic<int> sum(0);
     std::atomic<int> took_an_rvalue(0);
-    DPortableOnce    once;
-    DPortableOnce    once_rvalue;
+    portable_once    once;
+    portable_once    once_rvalue;
 
     once.call([&sum](int _a, int _b, int _c)
               {
@@ -410,14 +410,14 @@ tests_once_forwards_by_reference
   a reference passed to call() arrives AS a reference.
   Tests the following:
   - a callable taking int& writes through it, and the caller's variable changes
-  - so DPortableOnce does NOT decay-copy its arguments the way std::thread and
+  - so portable_once does NOT decay-copy its arguments the way std::thread and
     std::async do, and std::ref is not needed here
   This is the difference that bites: the same argument list handed to a thread
   would have been copied, and the write would have gone into the copy.
 */
 bool tests_once_forwards_by_reference()
 {
-    DPortableOnce once;
+    portable_once once;
     int           value = 0;
 
     once.call([](int& _out)
@@ -445,10 +445,10 @@ bool tests_once_accepts_any_callable()
     std::atomic<int> functor_calls(0);
     target           object;
 
-    DPortableOnce as_lambda;
-    DPortableOnce as_function;
-    DPortableOnce as_functor;
-    DPortableOnce as_member;
+    portable_once as_lambda;
+    portable_once as_function;
+    portable_once as_functor;
+    portable_once as_member;
 
     greeter functor;
     functor.calls = &functor_calls;
@@ -479,7 +479,7 @@ tests_once_propagates_an_exception
 */
 bool tests_once_propagates_an_exception()
 {
-    DPortableOnce once;
+    portable_once once;
     bool          caught  = false;
     bool          message = false;
 
@@ -507,7 +507,7 @@ bool tests_once_propagates_an_exception()
 tests_once_retries_after_an_exception
   a throw does NOT consume the flag.
   Tests the following:
-  - a callable that throws leaves the DPortableOnce unfired
+  - a callable that throws leaves the portable_once unfired
   - the next call() runs the callable AGAIN
   - only a callable that RETURNS sets the flag; the third attempt here succeeds,
     and a fourth call does nothing
@@ -517,7 +517,7 @@ tests_once_retries_after_an_exception
 */
 bool tests_once_retries_after_an_exception()
 {
-    DPortableOnce    once;
+    portable_once    once;
     std::atomic<int> attempts(0);
     int              i = 0;
 
@@ -560,15 +560,15 @@ bool tests_once_retries_after_an_exception()
 tests_once_instances_are_independent
   one flag, one gate.
   Tests the following:
-  - two DPortableOnce objects each fire their own callable
+  - two portable_once objects each fire their own callable
   - firing the first does not fire, or consume, the second
 */
 bool tests_once_instances_are_independent()
 {
     std::atomic<int> first_calls(0);
     std::atomic<int> second_calls(0);
-    DPortableOnce    first;
-    DPortableOnce    second;
+    portable_once    first;
+    portable_once    second;
 
     first.call(call_counter(&first_calls));
     first.call(call_counter(&first_calls));

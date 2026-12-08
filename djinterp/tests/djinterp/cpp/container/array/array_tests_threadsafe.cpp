@@ -271,7 +271,7 @@ bool tests_threadsafe_copy_assignment()
 tests_threadsafe_policies
   The lock policies.
   Tests the following:
-  - the default is DDefaultLockPolicy
+  - the default is default_lock_policy
   - DMutexArray, DSharedArray and DTimedArray select exclusive, shared and
     timed policies, and each works
 */
@@ -282,13 +282,13 @@ bool tests_threadsafe_policies()
     using timed4  = DTimedArray<DArrayOptType<int>, DArrayOptExtent<4>>;
 
     D_AY_CHECK((std::is_same<ts4::lock_policy_type,
-                             DDefaultLockPolicy>::value));
+                             default_lock_policy>::value));
     D_AY_CHECK((std::is_same<mutex4::lock_policy_type,
-                             DExclusiveLockPolicy>::value));
+                             exclusive_lock_policy>::value));
     D_AY_CHECK((std::is_same<shared4::lock_policy_type,
-                             DSharedLockPolicy>::value));
+                             shared_lock_policy>::value));
     D_AY_CHECK((std::is_same<timed4::lock_policy_type,
-                             DTimedLockPolicy>::value));
+                             timed_lock_policy>::value));
 
     mutex4  m(1, 2, 3, 4);
     shared4 s(1, 2, 3, 4);

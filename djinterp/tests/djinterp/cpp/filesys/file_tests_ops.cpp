@@ -52,8 +52,8 @@ void tests_fs_ops(
     _suite.test("a regular file is removed")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = fs_test_path("ops_remove.txt");
+              error ec(EIO);
+              path  p = fs_test_path("ops_remove.txt");
 
               if (!fs_test_write(p, "x", 1))
               {
@@ -68,8 +68,8 @@ void tests_fs_ops(
     _suite.test("an EMPTY directory is removed too")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  p = fs_test_path("ops_remove_dir");
+              error ec;
+              path  p = fs_test_path("ops_remove_dir");
 
               remove_all(p, ec);
 
@@ -85,7 +85,7 @@ void tests_fs_ops(
     _suite.test("a missing path fails")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!remove(fs_test_path("no_such_remove"), ec)) &&
                        (ec.failed()) );
@@ -94,7 +94,7 @@ void tests_fs_ops(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!remove(fs_test_invalid_path(), ec)) &&
                        (ec.value() == EINVAL) );
@@ -109,8 +109,8 @@ void tests_fs_ops(
     _suite.test("a regular file is removed")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = fs_test_path("ops_remove_file.txt");
+              error ec(EIO);
+              path  p = fs_test_path("ops_remove_file.txt");
 
               if (!fs_test_write(p, "x", 1))
               {
@@ -125,9 +125,9 @@ void tests_fs_ops(
     _suite.test("a DIRECTORY is refused, and survives")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  p = fs_test_path("ops_remove_file_dir");
-              bool   ok;
+              error ec;
+              path  p = fs_test_path("ops_remove_file_dir");
+              bool  ok;
 
               remove_all(p, ec);
 
@@ -150,7 +150,7 @@ void tests_fs_ops(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!remove_file(fs_test_invalid_path(), ec)) &&
                        (ec.value() == EINVAL) );
@@ -165,10 +165,10 @@ void tests_fs_ops(
     _suite.test("a file moves to a free destination")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  from = fs_test_path("ops_rename_from.txt");
-              DPath  to   = fs_test_path("ops_rename_to.txt");
-              bool   ok;
+              error ec(EIO);
+              path  from = fs_test_path("ops_rename_from.txt");
+              path  to   = fs_test_path("ops_rename_to.txt");
+              bool  ok;
 
               remove(to, ec);
 
@@ -190,10 +190,10 @@ void tests_fs_ops(
     _suite.test("an EXISTING destination is REPLACED, not refused")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  from = fs_test_path("ops_rename_over_from.txt");
-              DPath  to   = fs_test_path("ops_rename_over_to.txt");
-              bool   ok;
+              error ec;
+              path  from = fs_test_path("ops_rename_over_from.txt");
+              path  to   = fs_test_path("ops_rename_over_to.txt");
+              bool  ok;
 
               if ( (!fs_test_write(from, "new", 3)) ||
                    (!fs_test_write(to, "old", 3)) )
@@ -216,7 +216,7 @@ void tests_fs_ops(
     _suite.test("a missing source fails")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!rename(fs_test_path("no_such_rename"),
                                 fs_test_path("ops_rename_dest.txt"),
@@ -227,9 +227,9 @@ void tests_fs_ops(
     _suite.test("either path being invalid is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec_from;
-              DError ec_to;
-              DPath  real = fs_test_path(D_CF_TEST_FILE);
+              error ec_from;
+              error ec_to;
+              path  real = fs_test_path(D_CF_TEST_FILE);
 
               return ( (!rename(fs_test_invalid_path(), real, ec_from)) &&
                        (ec_from.value() == EINVAL)                      &&
@@ -246,10 +246,10 @@ void tests_fs_ops(
     _suite.test("contents are duplicated, and the source stays")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  src = fs_test_path("ops_copy_src.txt");
-              DPath  dst = fs_test_path("ops_copy_dst.txt");
-              bool   ok;
+              error ec(EIO);
+              path  src = fs_test_path("ops_copy_src.txt");
+              path  dst = fs_test_path("ops_copy_dst.txt");
+              bool  ok;
 
               remove(dst, ec);
 
@@ -272,10 +272,10 @@ void tests_fs_ops(
     _suite.test("an existing destination is replaced")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  src = fs_test_path("ops_copy_over_src.txt");
-              DPath  dst = fs_test_path("ops_copy_over_dst.txt");
-              bool   ok;
+              error ec;
+              path  src = fs_test_path("ops_copy_over_src.txt");
+              path  dst = fs_test_path("ops_copy_over_dst.txt");
+              bool  ok;
 
               if ( (!fs_test_write(src, "fresh", 5)) ||
                    (!fs_test_write(dst, "stale contents", 14)) )
@@ -295,10 +295,10 @@ void tests_fs_ops(
     _suite.test("an empty source copies to an empty destination")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  src = fs_test_path("ops_copy_empty_src.txt");
-              DPath  dst = fs_test_path("ops_copy_empty_dst.txt");
-              bool   ok;
+              error ec;
+              path  src = fs_test_path("ops_copy_empty_src.txt");
+              path  dst = fs_test_path("ops_copy_empty_dst.txt");
+              bool  ok;
 
               remove(dst, ec);
 
@@ -320,7 +320,7 @@ void tests_fs_ops(
     _suite.test("a missing source fails")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!copy_file(fs_test_path("no_such_copy_src"),
                                    fs_test_path("ops_copy_none.txt"),
@@ -331,7 +331,7 @@ void tests_fs_ops(
     _suite.test("a directory source is refused")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (!copy_file(fs_test_root(),
                                    fs_test_path("ops_copy_from_dir.txt"),
@@ -342,9 +342,9 @@ void tests_fs_ops(
     _suite.test("either path being invalid is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec_src;
-              DError ec_dst;
-              DPath  real = fs_test_path(D_CF_TEST_FILE);
+              error ec_src;
+              error ec_dst;
+              path  real = fs_test_path(D_CF_TEST_FILE);
 
               return ( (!copy_file(fs_test_invalid_path(), real, ec_src)) &&
                        (ec_src.value() == EINVAL)                         &&

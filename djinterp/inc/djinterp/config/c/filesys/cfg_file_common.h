@@ -29,26 +29,11 @@
 *             D_INTERNAL_FILE_*
 *   requires: cfg_common.h, env/env.h, and re_std's dstdint.h (INT64_MAX)
 *
-* HOW TO USE
-* ----------
-*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
-* file_common.h includes this one. Each knob holds its default where it is not
-* set, and D_CFG_FILE_ALL turns every optional feature on.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
-* them and are not set from outside.
-*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.05
 *******************************************************************************/
 
 /*
@@ -166,7 +151,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// pre-define any knob before including a c/filesys header to override it;
+//   Pre-define any knob before including a c/filesys header to override it;
 // otherwise it takes the default resolved here.
 
 
@@ -196,7 +181,7 @@ TABLE OF CONTENTS
 
 // 1.2    Backend selection
 //------------------------------------------------------------------------------
-// a selection: the sentinels are ordered by increasing platform
+//   Selection model. The sentinels are ordered by increasing platform
 // specificity; they are values, not gates. The modules tell only two of them
 // apart: the ISO C backend, and the platform's. POSIX and NATIVE build the
 // same code - each platform's own calls - and differ only in the name
@@ -303,7 +288,7 @@ TABLE OF CONTENTS
 
 // 1.4    Notifications / diagnostics
 //------------------------------------------------------------------------------
-// the notification layer is how a filesys module reports "what happened and
+//   The notification layer is how a filesys module reports "what happened and
 // why" without inventing a return channel. It is compiled out entirely when
 // D_CFG_FILE_NOTIFY is 0 - no code, no strings, no per-call branch.
 
@@ -425,7 +410,7 @@ TABLE OF CONTENTS
 
 // 1.6    Allocation hooks
 //------------------------------------------------------------------------------
-// values: these expand to callable expressions, not to 0/1. Every
+//   Value model: these expand to callable expressions, not to 0/1. Every
 // filesys allocation goes through them, so a host with its own arena can
 // capture all of it without patching sources.
 
@@ -493,7 +478,7 @@ TABLE OF CONTENTS
     #endif  // D_CFG_FILE_ALL
 #endif  // D_CFG_FILE_EINTR_RETRY
 
-// thread safety, with no knob (fs decision 10, ruled 2026.11.04: the knob
+//   THREAD SAFETY, WITH NO KNOB (fs decision 10, ruled 2026.11.04: the knob
 // is removed until the thread-safe variant exists). Two threads may drive two
 // different handles whatever the build: the modules keep no state between
 // calls except the notification hook, set once at startup by contract, and
@@ -524,7 +509,7 @@ TABLE OF CONTENTS
 
 // 1.9    Platform feature gates
 //------------------------------------------------------------------------------
-// each gate answers "does this target have the call at all". They are
+//   Each gate answers "does this target have the call at all". They are
 // env-detected but user-overridable, which is the escape hatch for a cross
 // build whose host headers lie about the target. Where section 3 resolves a
 // gate into a D_INTERNAL_FILE_HAS_* value, folding in the backend or a knob, a
@@ -914,7 +899,7 @@ TABLE OF CONTENTS
 
 // 1.10   Width
 //------------------------------------------------------------------------------
-// a selection: every declaration that holds a file offset, a size, a
+//   Selection model. Every declaration that holds a file offset, a size, a
 // timestamp, an inode number or a capacity comes in two widths, each with a
 // fixed layout: a 32-bit twin (dj_stat32_t, d_file_stat32) and a 64-bit one
 // (dj_stat64_t, d_file_stat64). The unsuffixed name - dj_stat_t, d_file_stat
@@ -952,7 +937,7 @@ TABLE OF CONTENTS
 
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
-// cheap, and it catches a typo before it silently mis-gates a definition.
+//   Cheap, and it catches a typo before it silently mis-gates a definition.
 //   Only the boolean gates are checked here; selection and value knobs are
 // validated by their own rules below.
 
@@ -1105,7 +1090,7 @@ TABLE OF CONTENTS
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
-// what the modules actually read. Do not override these; set the D_CFG_*
+//   What the modules actually read. Do not override these; set the D_CFG_*
 // knobs above instead.
 
 // 3.1.1
@@ -1412,18 +1397,12 @@ TABLE OF CONTENTS
 // for the test suite, which must skip what the build cannot do.
 
 // 4.1.1
-// D_FILE_BACKEND_IS_NATIVE
-//   query: 1 when the native backend is the resolved one, else 0.
+// D_FILE_BACKEND_IS_NATIVE / _IS_POSIX / _IS_STDC
+//   query: 1 when the named backend is the resolved one, else 0.
 #define D_FILE_BACKEND_IS_NATIVE                                               \
     (D_INTERNAL_FILE_BACKEND == D_CFG_FILE_BACKEND_NATIVE)
-
-// D_FILE_BACKEND_IS_POSIX
-//   query: 1 when the POSIX backend is the resolved one, else 0.
 #define D_FILE_BACKEND_IS_POSIX                                                \
     (D_INTERNAL_FILE_BACKEND == D_CFG_FILE_BACKEND_POSIX)
-
-// D_FILE_BACKEND_IS_STDC
-//   query: 1 when the ISO C backend is the resolved one, else 0.
 #define D_FILE_BACKEND_IS_STDC                                                 \
     (D_INTERNAL_FILE_BACKEND == D_CFG_FILE_BACKEND_STDC)
 

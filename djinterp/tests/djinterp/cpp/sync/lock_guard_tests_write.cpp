@@ -46,14 +46,14 @@ tests_write_exposes_its_policy_aliases
 bool tests_write_exposes_its_policy_aliases()
 {
     D_CONSTEXPR bool exclusive_aliases =
-        ( std::is_same<DScopedWriteLock<DExclusiveLockPolicy>::lock_type,
-                       DExclusiveLockPolicy::write_lock_type>::value &&
-          std::is_same<DScopedWriteLock<DExclusiveLockPolicy>::mutex_type,
-                       DExclusiveLockPolicy::mutex_type>::value );
+        ( std::is_same<DScopedWriteLock<exclusive_lock_policy>::lock_type,
+                       exclusive_lock_policy::write_lock_type>::value &&
+          std::is_same<DScopedWriteLock<exclusive_lock_policy>::mutex_type,
+                       exclusive_lock_policy::mutex_type>::value );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool shared_write_is_exclusive =
-        std::is_same<DScopedWriteLock<DSharedLockPolicy>::lock_type,
+        std::is_same<DScopedWriteLock<shared_lock_policy>::lock_type,
                      std::unique_lock<std::shared_mutex> >::value;
 #else
     D_CONSTEXPR bool shared_write_is_exclusive = true;
@@ -69,7 +69,7 @@ bool tests_write_exposes_its_policy_aliases()
 tests_write_lock_acquires_exclusively
   building the guard takes the lock, exclusively.
   Tests the following:
-  - while a DScopedWriteLock<DExclusiveLockPolicy> is alive, a try_lock on the
+  - while a DScopedWriteLock<exclusive_lock_policy> is alive, a try_lock on the
     underlying std::mutex FAILS
   - the guard holds the exclusive lock for its whole scope
 */
@@ -77,7 +77,7 @@ bool tests_write_lock_acquires_exclusively()
 {
     std::mutex mutex;
 
-    DScopedWriteLock<DExclusiveLockPolicy> guard(mutex);
+    DScopedWriteLock<exclusive_lock_policy> guard(mutex);
 
     const bool held = (!mutex.try_lock());
 
@@ -95,7 +95,7 @@ bool tests_write_lock_releases_on_destruction()
     std::mutex mutex;
 
     {
-        DScopedWriteLock<DExclusiveLockPolicy> guard(mutex);
+        DScopedWriteLock<exclusive_lock_policy> guard(mutex);
 
         if (mutex.try_lock())
         {
@@ -124,9 +124,9 @@ bool tests_write_lock_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DScopedWriteLock<DExclusiveLockPolicy> >::value &&
+              DScopedWriteLock<exclusive_lock_policy> >::value &&
           !std::is_copy_assignable<
-              DScopedWriteLock<DExclusiveLockPolicy> >::value );
+              DScopedWriteLock<exclusive_lock_policy> >::value );
 
     static_assert(no_copy, "scoped_write_lock must not be copyable");
 
@@ -137,16 +137,16 @@ bool tests_write_lock_is_not_copyable()
 tests_write_lock_is_movable_for_a_real_policy
   for a policy whose lock is movable, the guard is movable.
   Tests the following:
-  - DScopedWriteLock<DExclusiveLockPolicy> is move-constructible and
+  - DScopedWriteLock<exclusive_lock_policy> is move-constructible and
     move-assignable - its std::unique_lock member moves
 */
 bool tests_write_lock_is_movable_for_a_real_policy()
 {
     D_CONSTEXPR bool movable =
         ( std::is_move_constructible<
-              DScopedWriteLock<DExclusiveLockPolicy> >::value &&
+              DScopedWriteLock<exclusive_lock_policy> >::value &&
           std::is_move_assignable<
-              DScopedWriteLock<DExclusiveLockPolicy> >::value );
+              DScopedWriteLock<exclusive_lock_policy> >::value );
 
     static_assert(movable,
                   "scoped_write_lock over a real policy must be movable");
@@ -156,10 +156,10 @@ bool tests_write_lock_is_movable_for_a_real_policy()
 
 /*
 tests_write_lock_is_not_movable_for_the_null_policy
-  the same sharp edge as the read guard: NOT movable under DNullLockPolicy.
+  the same sharp edge as the read guard: NOT movable under null_lock_policy.
   Tests the following:
-  - DScopedWriteLock<DNullLockPolicy> is neither move-constructible nor
-    move-assignable, because its DNoOpGuard member is non-movable and the
+  - DScopedWriteLock<null_lock_policy> is neither move-constructible nor
+    move-assignable, because its no_op_guard member is non-movable and the
     guard's `= default` move is therefore implicitly deleted
   - nor is it copyable
   Pinned separately from the read guard because they are distinct types.
@@ -168,16 +168,16 @@ bool tests_write_lock_is_not_movable_for_the_null_policy()
 {
     D_CONSTEXPR bool not_movable =
         ( !std::is_move_constructible<
-              DScopedWriteLock<DNullLockPolicy> >::value &&
+              DScopedWriteLock<null_lock_policy> >::value &&
           !std::is_move_assignable<
-              DScopedWriteLock<DNullLockPolicy> >::value );
+              DScopedWriteLock<null_lock_policy> >::value );
 
     D_CONSTEXPR bool not_copyable =
         !std::is_copy_constructible<
-            DScopedWriteLock<DNullLockPolicy> >::value;
+            DScopedWriteLock<null_lock_policy> >::value;
 
     static_assert(not_movable,
-                  "scoped_write_lock<DNullLockPolicy> must not be movable");
+                  "scoped_write_lock<null_lock_policy> must not be movable");
 
     return (not_movable && not_copyable);
 }
@@ -186,7 +186,7 @@ bool tests_write_lock_is_not_movable_for_the_null_policy()
 tests_write_lock_is_exclusive_even_under_the_shared_policy
   a write lock excludes EVERYONE, readers included.
   Tests the following:
-  - while a DScopedWriteLock<DSharedLockPolicy> is held, the underlying
+  - while a DScopedWriteLock<shared_lock_policy> is held, the underlying
     shared_mutex cannot be shared-locked (try_lock_shared fails) NOR exclusively
     locked (try_lock fails)
   - so the write guard is a true exclusive lock even on the policy that
@@ -201,7 +201,7 @@ bool tests_write_lock_is_exclusive_even_under_the_shared_policy()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     std::shared_mutex mutex;
 
-    DScopedWriteLock<DSharedLockPolicy> guard(mutex);
+    DScopedWriteLock<shared_lock_policy> guard(mutex);
 
     // no reader may join
     const bool reader_excluded = (!mutex.try_lock_shared());
@@ -230,17 +230,17 @@ tests_write_lock_under_the_null_policy_is_a_no_op
   under the null policy the write guard constructs and destructs, locking
   nothing.
   Tests the following:
-  - a DScopedWriteLock<DNullLockPolicy> over a DNoOpMutex builds and tears
+  - a DScopedWriteLock<null_lock_policy> over a no_op_mutex builds and tears
     down without error
   - the same call site that takes an exclusive lock under a real policy costs
     nothing under the null one
 */
 bool tests_write_lock_under_the_null_policy_is_a_no_op()
 {
-    DNoOpMutex mutex;
+    no_op_mutex mutex;
 
     {
-        DScopedWriteLock<DNullLockPolicy> guard(mutex);
+        DScopedWriteLock<null_lock_policy> guard(mutex);
 
         (void)guard;
     }

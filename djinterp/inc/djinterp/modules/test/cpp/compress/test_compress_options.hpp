@@ -1,37 +1,51 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                 test_compress_options.hpp
 *
-* The compression options' comparisons, under DTest's namespace.
-*   The comparison, pristine and diff surfaces this header once defined live on
-* the vocabulary they describe, cpp/util/compress/compress_options.hpp, built
-* on the kernel's knob table rather than a walk of fifty fields written by
-* hand. What remains here is a set of using-declarations, so every `dt::` call
-* site goes on compiling unchanged.
+* RE-EXPORT SHIM
+* --------------
+*   The comparison, pristine and diff surfaces this header used to define now
+* live on the vocabulary they describe -
+* core/util/compress/compress_options.hpp - implemented over the kernel's knob
+* table rather than as a hand-written fifty-field walk.  What remains here is a
+* set of using-declarations, so that every existing `dt::` call site keeps
+* compiling unchanged.
 *
-*   Why they moved. compress_options grew d_compress_options_equal,
-* _are_default and _diff in the C kernel, backed by a dense knob table that
-* carries each knob's name and owning codec. This header's chain of fields was
-* a second copy of that table, edited by hand each time a knob was added, and
-* would quietly have missed a knob that was not. compress_common.h is the one
-* walk now.
+* WHY THE MOVE
+* ------------
+*   compress_options grew d_compress_options_equal, _are_default and _diff in
+* the C kernel, backed by a dense knob table that carries each knob's name and
+* owning codec.  This header's field-by-field chain was a second
+* implementation of that table - one that had to be edited by hand every time
+* a knob was added, and would silently stop covering the new knob if it was
+* not.  compress_common.h is the single walk now.
 *
-*   What it costs a caller: nothing, as measured. A differential harness ran
-* both over 19 option sets (361 ordered pairs) through every function here,
-* and they never differed. The diff strings are the same to the byte, as the
-* kernel's table of knob names holds the spellings ("zstd.window_log") the
-* chain used.
+* WHAT THIS COSTS A CALLER
+* ------------------------
+*   Nothing, and that is measured rather than assumed.  A differential harness
+* ran both implementations over 19 option sets (361 ordered pairs) across every
+* function here: zero divergences.  The diff strings are byte-identical, because
+* the kernel's knob name table carries the same spellings ("zstd.window_log")
+* the hand-written chain used.
 *
-*   New code includes cpp/util/compress/compress_options.hpp and drops the
-* `dt::`; the names resolve in ::djinterp. This header can go once no call site
-* names it. Its floor is C++11, djinterp.hpp's. It is not free of links: the
-* kernel's walk lives in compress_common.c, so a unit using these comparators
-* links it, as it already did, compress_options.hpp's operator== having called
-* d_compress_options_equal since the kernel's refactor.
+* MIGRATION
+* ---------
+*   New code should include core/util/compress/compress_options.hpp and drop
+* the `dt::` qualification; the names resolve in ::djinterp.  This header can
+* go once no call site names it.
+*
+* PORTABILITY
+* -----------
+*   Target floor C++98, effective floor C++11 - djinterp.hpp gates below it,
+* so no includer compiles at C++98 today.  Verified at C++11/17/20.  Note
+* that the surface is no longer link-free: the kernel walk lives in
+* compress_common.c, so a TU using these comparators links it.  It already did
+* in practice, since compress_options.hpp's operator== has forwarded to
+* d_compress_options_equal since the kernel refactor.
 *
 * HOW TO USE
 * ----------
-*   Nothing new: it keeps the dt:: call sites compiling. New code includes
-* cpp/util/compress/compress_options.hpp.
+*   Nothing new: it keeps existing dt:: call sites compiling. New code includes
+* core/util/compress/compress_options.hpp.
 *
 * OPTIONS
 * -------
@@ -45,7 +59,7 @@
 * path:      /inc/djinterp/modules/test/cpp/compress/test_compress_options.hpp
 * link(s):   compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.09.30
 *******************************************************************************/
 
 /*
@@ -53,25 +67,21 @@ TABLE OF CONTENTS
 =================
 1.  RE-EXPORTS
     ----------
-    1.  Comparing a codec's block
-    2.  Comparing the whole
-    3.  The pristine defaults
-    4.  Describing a difference
-    5.  The builders
 */
 
 #ifndef DJINTERP_TEST_COMPRESS_OPTIONS_HPP
 #define DJINTERP_TEST_COMPRESS_OPTIONS_HPP 1
 
-// the floor, for now: below C++11 this file is empty rather than an error
-// (README rule 5). Every level compiles first; a port down to C++98 waits
-// until something needs it.
-#include "../../../../env/env.h"  // D_ENV_LANG_*
+// djinterp
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                        // framework root
-#include "../../../../cpp/util/compress/compress_options.hpp"  // the surface
+#include "../../../../cpp/util/compress/compress_options.hpp" // the real surface
 
 
 NS_DJINTERP
@@ -81,14 +91,12 @@ NS_TEST
 //==============================================================================
 // 1.  RE-EXPORTS
 //==============================================================================
-//   lookup in the enclosing namespace would find these from inside
-// djinterp::test already, but the call sites spell them dt::, which needs the
-// name to be a member of djinterp::test. These declarations make it one
-// without making a second definition.
+//   Ordinary enclosing-namespace lookup would already find these from inside
+// djinterp::test, but the call sites spell them dt::, which requires the name
+// to be a member of djinterp::test.  These declarations make it one without
+// making it a second definition.
 
-
-// 1.1    Comparing a codec's block
-//------------------------------------------------------------------------------
+// - per-codec block comparison ----------------------------------------------
 using ::djinterp::deflate_options_equal;
 using ::djinterp::bzip2_options_equal;
 using ::djinterp::lzma_options_equal;
@@ -96,22 +104,18 @@ using ::djinterp::zstd_options_equal;
 using ::djinterp::lz4_options_equal;
 using ::djinterp::brotli_options_equal;
 
-// 1.2    Comparing the whole
-//------------------------------------------------------------------------------
+// - aggregate comparison ----------------------------------------------------
 using ::djinterp::compress_options_equal;
 
-// 1.3    The pristine defaults
-//------------------------------------------------------------------------------
+// - pristine-default predicates ---------------------------------------------
 using ::djinterp::default_compress_options;
 using ::djinterp::compress_options_are_default;
 
-// 1.4    Describing a difference
-//------------------------------------------------------------------------------
+// - diff description --------------------------------------------------------
 using ::djinterp::describe_compress_option_diff;
 using ::djinterp::describe_compress_diff_from_default;
 
-// 1.5    The builders
-//------------------------------------------------------------------------------
+// - option builders ---------------------------------------------------------
 using ::djinterp::compress_level_options;
 using ::djinterp::deflate_tuned_options;
 using ::djinterp::zstd_level_options;

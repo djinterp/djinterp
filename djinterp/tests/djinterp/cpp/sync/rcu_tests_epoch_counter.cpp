@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                  rcu_tests_epoch_counter.cpp
-// Section II: DEpochCounter - the monotonic global epoch that the whole scheme
+// Section II: epoch_counter - the monotonic global epoch that the whole scheme
 // is timed against.  Writers advance() it after a modification; readers
 // snapshot current() to stamp the start of a critical section.  The section
 // pins its starting value, the fetch_add semantics of advance() (it returns the
@@ -30,13 +30,13 @@ NS_TESTING
 tests_epoch_counter_starts_at_zero
   a fresh counter reads epoch 0.
   Tests the following:
-  - a default-constructed DEpochCounter reports current() == 0
+  - a default-constructed epoch_counter reports current() == 0
   Epoch 0 is the initial generation; every retired node and reader stamp is
   measured from here.
 */
 bool tests_epoch_counter_starts_at_zero()
 {
-    DEpochCounter counter;
+    epoch_counter counter;
 
     return (counter.current() == 0);
 }
@@ -53,7 +53,7 @@ tests_epoch_counter_advance_returns_previous
 */
 bool tests_epoch_counter_advance_returns_previous()
 {
-    DEpochCounter counter;
+    epoch_counter counter;
 
     const bool first_is_zero = (counter.advance() == 0);
     const bool second_is_one = (counter.advance() == 1);
@@ -71,7 +71,7 @@ tests_epoch_counter_advance_increments
 */
 bool tests_epoch_counter_advance_increments()
 {
-    DEpochCounter counter;
+    epoch_counter counter;
 
     counter.advance();
     const bool after_one = (counter.current() == 1);
@@ -87,7 +87,7 @@ bool tests_epoch_counter_advance_increments()
 tests_epoch_counter_inactive_is_uint64_max
   the inactive sentinel is the largest uint64.
   Tests the following:
-  - DEpochCounter::inactive == UINT64_MAX
+  - epoch_counter::inactive == UINT64_MAX
   A thread not in a critical section parks this value in its slot; because it is
   the MAXIMUM, an idle slot never lowers the registry's minimum-active-epoch
   scan (nothing real is >= it), which is exactly how "idle" reads as "no
@@ -95,22 +95,22 @@ tests_epoch_counter_inactive_is_uint64_max
 */
 bool tests_epoch_counter_inactive_is_uint64_max()
 {
-    return (DEpochCounter::inactive == UINT64_MAX);
+    return (epoch_counter::inactive == UINT64_MAX);
 }
 
 /*
 tests_epoch_counter_inactive_is_constexpr
   the sentinel is a compile-time constant.
   Tests the following:
-  - DEpochCounter::inactive is usable in a constant expression (it is declared
+  - epoch_counter::inactive is usable in a constant expression (it is declared
     `static constexpr std::uint64_t`)
 */
 bool tests_epoch_counter_inactive_is_constexpr()
 {
-    static_assert(DEpochCounter::inactive == UINT64_MAX,
+    static_assert(epoch_counter::inactive == UINT64_MAX,
                   "inactive must be a constexpr equal to UINT64_MAX");
 
-    D_CONSTEXPR std::uint64_t sentinel = DEpochCounter::inactive;
+    D_CONSTEXPR std::uint64_t sentinel = epoch_counter::inactive;
 
     return (sentinel == UINT64_MAX);
 }
@@ -119,16 +119,16 @@ bool tests_epoch_counter_inactive_is_constexpr()
 tests_epoch_counter_is_not_copyable
   the counter cannot be copied.
   Tests the following:
-  - DEpochCounter is not copy-constructible or copy-assignable (both deleted)
+  - epoch_counter is not copy-constructible or copy-assignable (both deleted)
   A shared epoch must be one object; copying it would fork the timeline.
 */
 bool tests_epoch_counter_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
-        ( !std::is_copy_constructible<DEpochCounter>::value &&
-          !std::is_copy_assignable<DEpochCounter>::value );
+        ( !std::is_copy_constructible<epoch_counter>::value &&
+          !std::is_copy_assignable<epoch_counter>::value );
 
-    static_assert(no_copy, "DEpochCounter must not be copyable");
+    static_assert(no_copy, "epoch_counter must not be copyable");
 
     return no_copy;
 }
@@ -137,17 +137,17 @@ bool tests_epoch_counter_is_not_copyable()
 tests_epoch_counter_is_not_movable
   the counter cannot be moved either.
   Tests the following:
-  - DEpochCounter is neither move-constructible nor move-assignable
+  - epoch_counter is neither move-constructible nor move-assignable
   It is suppressed by the deleted copy operations, and in any case its
   std::atomic member is itself non-movable.
 */
 bool tests_epoch_counter_is_not_movable()
 {
     D_CONSTEXPR bool no_move =
-        ( !std::is_move_constructible<DEpochCounter>::value &&
-          !std::is_move_assignable<DEpochCounter>::value );
+        ( !std::is_move_constructible<epoch_counter>::value &&
+          !std::is_move_assignable<epoch_counter>::value );
 
-    static_assert(no_move, "DEpochCounter must not be movable");
+    static_assert(no_move, "epoch_counter must not be movable");
 
     return no_move;
 }
@@ -163,16 +163,16 @@ tests_epoch_counter_operations_are_noexcept
 bool tests_epoch_counter_operations_are_noexcept()
 {
     D_CONSTEXPR bool ctor_noexcept =
-        std::is_nothrow_default_constructible<DEpochCounter>::value;
+        std::is_nothrow_default_constructible<epoch_counter>::value;
 
-    DEpochCounter counter;
+    epoch_counter counter;
 
     D_CONSTEXPR bool ops_noexcept =
         ( noexcept(counter.current()) &&
           noexcept(counter.advance()) );
 
     static_assert(ctor_noexcept && ops_noexcept,
-                  "DEpochCounter operations must be noexcept");
+                  "epoch_counter operations must be noexcept");
 
     return (ctor_noexcept && ops_noexcept);
 }

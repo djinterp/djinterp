@@ -7,9 +7,9 @@
 *   Why the harness is built from std and nothing else:
 *   The framework's own concurrency helpers - DTestLatch, DTestBarrier,
 * DTestGate, DSimultaneousStart (test_sync.hpp) - are implemented on top of
-* DPortableCondvar and DExclusiveLockPolicy.  They are downstream of the header
+* portable_condvar and exclusive_lock_policy.  They are downstream of the header
 * under test.  Orchestrating this suite with them would be circular: a broken
-* DPortableCondvar would break the barrier that was supposed to expose it, and
+* portable_condvar would break the barrier that was supposed to expose it, and
 * the suite could pass, hang, or lie.  So every rendezvous below is built from
 * std::atomic + std::thread + std::chrono only - a harness that cannot be broken
 * by the thing it is testing.
@@ -28,13 +28,13 @@
 *   Three facts fell out of testing and are pinned deliberately, each in a named
 * test, because code that relies on the header's "same code, locked or not"
 * promise will meet them:
-*     - DNoOpCondvar has no wait_until, so DPortableCondvar<DNullLockPolicy>
+*     - no_op_condvar has no wait_until, so portable_condvar<null_lock_policy>
 * ::wait_until does not compile (tests_only_the_real_condvars_have_wait_until);
 *     - std::condition_variable has no stop_token overload, so the C++20 wait()
 *       does not compile for a std::mutex policy - only for the policies that
 *       select condition_variable_any (tests_only_condition_variable_any_takes_
 *       a_stop_token);
-*     - DNoOpCondvar::wait(lock, pred) ignores the predicate entirely (it is
+*     - no_op_condvar::wait(lock, pred) ignores the predicate entirely (it is
 *       never even invoked), while wait_for(lock, dur, pred) calls it once and
 *       returns it (tests_no_op_wait_ignores_its_predicate).
 *
@@ -49,7 +49,7 @@
 * -----------
 *   The suite requires C++11 (the framework's floor, and the gate sections III
 * and IV of the header sit behind).  The C++14 / C++17 / C++20 faces -
-* DSharedTimedLockPolicy, DSharedLockPolicy, the stop_token wait - are gated
+* shared_timed_lock_policy, shared_lock_policy, the stop_token wait - are gated
 * where they appear, and their tests degrade to a stated no-op below their
 * standard rather than being silently dropped.
 *
@@ -75,10 +75,10 @@ II.   TEST DECLARATIONS
       a. the header contract
       b. I.   thread yield
       c.    II.  hardware concurrency
-            d. III. DPortableOnce
+            d. III. portable_once
             e. IV.  the condvar selector
             f. IV.  the no-op condvar
-            g. IV.  DPortableCondvar's surface
+            g. IV.  portable_condvar's surface
             h. IV.  wait + notify
       i.    IV.  timed waits
             j. IV.  the lock policies
@@ -233,8 +233,8 @@ bool spin_until_count(
 // b.   capability detection (SFINAE)
 //////////////////////////////////////////
 //   These probe the SELECTED condvar type - std::condition_variable,
-// std::condition_variable_any, internal::DNoOpCondvar - and never
-// DPortableCondvar itself.  That is not a stylistic choice: DPortableCondvar's
+// std::condition_variable_any, internal::no_op_condvar - and never
+// portable_condvar itself.  That is not a stylistic choice: portable_condvar's
 // waits are member TEMPLATES that forward, so a missing member on the wrapped
 // condvar is a hard error inside the body, not a substitution failure in the
 // immediate context.  A probe aimed at the wrapper would break the build it was
@@ -313,7 +313,7 @@ struct has_wait_for<_CondVar,
 
 // has_wait_until
 //   trait: the condvar can wait_until(lock, time_point).  FALSE for
-// DNoOpCondvar - which is the gap tests_only_the_real_condvars_have_wait_until
+// no_op_condvar - which is the gap tests_only_the_real_condvars_have_wait_until
 // pins.
 template<typename _CondVar,
          typename _Lock,
@@ -335,10 +335,10 @@ struct has_wait_until<_CondVar,
 // has_predicate_wait_until
 //   trait: wait_until(lock, deadline, predicate) - the THREE-argument form.
 // std::condition_variable and std::condition_variable_any both have it;
-// DPortableCondvar does NOT forward it, and this is the trait that says so.
+// portable_condvar does NOT forward it, and this is the trait that says so.
 //
 //   Safe to aim at the WRAPPER, unlike the two-argument probes above: a
-// three-argument call does not match DPortableCondvar's two-parameter
+// three-argument call does not match portable_condvar's two-parameter
 // wait_until
 // template at all, so deduction fails in the immediate context and no body is
 // ever instantiated.
@@ -368,7 +368,7 @@ struct has_predicate_wait_until<_CondVar,
 
 // has_stop_token_wait
 //   trait: the condvar can wait(lock, stop_token, predicate).  TRUE only for
-// std::condition_variable_any - which is what makes DPortableCondvar's C++20
+// std::condition_variable_any - which is what makes portable_condvar's C++20
 // overload unusable under a std::mutex policy.
 template<typename _CondVar,
          typename _Lock,
@@ -484,7 +484,7 @@ struct mock_mutex
 
 // call_counter
 //   type: a copyable niladic callable that counts its invocations through a
-// pointer.  DPortableOnce takes its callable by forwarding reference, but
+// pointer.  portable_once takes its callable by forwarding reference, but
 // std::call_once may copy it; the pointer keeps the count honest either way.
 struct call_counter
 {
@@ -509,7 +509,7 @@ struct call_counter
 //////////////////////////////////////////
 
 // channel
-//   type: one mutex, one DPortableCondvar, and the shared state a waiter waits
+//   type: one mutex, one portable_condvar, and the shared state a waiter waits
 // on - the whole of the canonical condvar protocol, in one object, for whatever
 // lock policy it is given.
 //
@@ -523,10 +523,10 @@ struct channel
     typedef typename _Policy::mutex_type           mutex_type;
     typedef typename _Policy::write_lock_type      lock_type;
     typedef typename _Policy::read_lock_type       read_lock_type;
-    typedef typename DPortableCondvar<_Policy>::condvar_type condvar_type;
+    typedef typename portable_condvar<_Policy>::condvar_type condvar_type;
 
     mutex_type                mutex;
-    DPortableCondvar<_Policy> cv;
+    portable_condvar<_Policy> cv;
 
     std::atomic<bool> ready;       // the condition the waiters wait for
     std::atomic<bool> abort;       // the rescue hatch (see flag_predicate)
@@ -689,7 +689,7 @@ bool tests_hardware_is_callable_from_many_threads();
 
 bool tests_hardware_has_one_definition_across_tus();
 
-// d.   III. DPortableOnce
+// d.   III. portable_once
 //////////////////////////////////////////
 bool tests_once_is_default_constructible();
 
@@ -767,7 +767,7 @@ bool tests_no_op_condvar_lives_in_internal();
 
 bool tests_the_null_policy_condvar_is_free();
 
-// g.   IV. DPortableCondvar's surface
+// g.   IV. portable_condvar's surface
 //////////////////////////////////////////
 bool tests_condvar_is_default_constructible();
 

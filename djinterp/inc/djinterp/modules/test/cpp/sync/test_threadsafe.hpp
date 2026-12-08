@@ -1,52 +1,75 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                       test_threadsafe.hpp
 *
-* DTest's suite for testing threads and threadsafe behaviour, in one include.
-*   It includes each part of the multithreaded test harness:
+* Umbrella header for the DTest multithreading and threadsafe-behavior
+* testing suite.  Includes every submodule of the multithreaded test
+* harness in a single import:
 *
-*     test_thread.hpp      a thread wrapper that captures exceptions
-*                          (DTestThread, DTestThreadGroup); it also carries
-*                          the SFINAE traits of what is threadsafe to test,
-*                          and their C++20 concepts, in djinterp::test::traits
-*     test_sync.hpp        primitives that coordinate tests (DTestLatch,
-*                          DTestBarrier, DTestGate, DTestRendezvous,
-*                          DSimultaneousStart)
-*     test_concurrent.hpp  drivers that run N ways at once
-*                          (DConcurrentRunner, run_simultaneous,
-*                          run_reader_writer, DPipelineRunner)
-*     test_stress.hpp      drivers that repeat operations under pressure
-*                          (DStressRunner, DTimedStress, DChaosRunner, and
-*                          DStressOp for a weighted mix)
-*     test_race.hpp        fine observation of races (DRaceProbe,
-*                          DAtomicityObserver, DLinearizationLog,
-*                          DConsistencyCheck)
-*     test_invariant.hpp   watching invariants under concurrency
-*                          (DInvariantMonitor, DMonotonicGuard,
-*                          DBoundedGuard, DInvariantScope)
-*     test_deadlock.hpp    finding deadlocks and timeouts
-*                          (DDeadlockWatchdog, DLockOrderTracker,
-*                          DScopedDeadlockWatchdog)
+*   test_thread.hpp           - exception-capturing thread wrapper
+*                               (DTestThread, DTestThreadGroup);
+*                               also carries the threadsafe-testable
+*                               SFINAE traits and C++20 concepts
+*                               (formerly test_thread_traits.hpp /
+*                                test_thread_concepts.hpp, folded in
+*                                2026.07) in namespace
+*                                djinterp::test::traits
 *
-* test_thread_traits.hpp and test_thread_concepts.hpp were folded into
-* test_thread.hpp in 2026.07 and are gone; include test_thread.hpp for them.
+*   test_sync.hpp             - coordination primitives for tests
+*                               (DTestLatch, DTestBarrier, DTestGate,
+*                                DTestRendezvous, DSimultaneousStart)
 *
-*   What it complements. The threadsafe foundation (cpp/sync/threadsafe.hpp)
-* gives the primitives production uses (lock_policy, atomic, condvar, cow,
-* hazard_pointer, rcu); this suite uses them to exercise threadsafe code
-* under concurrent load it controls.
+*   test_concurrent.hpp       - N-way concurrent execution drivers
+*                               (DConcurrentRunner, run_simultaneous,
+*                                run_reader_writer, DPipelineRunner)
 *
-*   Each part needs C++11 (<thread>, <mutex>, <chrono>, <atomic>,
-* <condition_variable>); below it, where it can, a part gives a fallback,
-* typically a degenerate stub that runs on one thread and always succeeds.
+*   test_stress.hpp           - high-pressure repeated-operation drivers
+*                               (DStressRunner, DTimedStress, DChaosRunner,
+*                                DStressOp for weighted op-mix)
+*
+*   test_race.hpp             - fine-grained race observation
+*                               (DRaceProbe, DAtomicityObserver,
+*                                DLinearizationLog, DConsistencyCheck)
+*
+*   test_invariant.hpp        - concurrent invariant monitoring
+*                               (DInvariantMonitor, DMonotonicGuard,
+*                                DBoundedGuard, DInvariantScope)
+*
+*   test_deadlock.hpp         - deadlock & timeout detection
+*                               (DDeadlockWatchdog, DLockOrderTracker,
+*                                DScopedDeadlockWatchdog)
+*
+*   test_thread_traits.hpp    - retired: folded into test_thread.hpp.
+*   test_thread_concepts.hpp    Both are gone as standalone headers;
+*                               their contents (the SFINAE trait
+*                               surface and the C++20 concept layer)
+*                               now live in test_thread.hpp above.
+*                               Include test_thread.hpp for them.
+*
+* COMPLEMENTS
+* -----------
+*   This suite complements the threadsafe foundation module
+* (../../core/sync/threadsafe.hpp) which provides the production-side
+* primitives (lock_policy, atomic, condvar, cow, hazard_pointer, rcu).
+* The test suite consumes those primitives to exercise threadsafe
+* code under controlled concurrent load.
+*
+* PORTABILITY
+* -----------
+*   All submodules require C++11 minimum (uses <thread>, <mutex>,
+* <chrono>, <atomic>, <condition_variable>).  C++98 fallbacks are
+* provided where feasible - typically as single-threaded degenerate
+* stubs that always succeed.
 *
 * HOW TO USE
 * ----------
-*   Each part makes a *_report struct that to_test_object(DTestTypeId, name)
-* turns into a DBasicTest, which a test case adopts into its suite's tree, so
-* multithreaded assertions sit with the rest of DTest.
+*   Each module produces a *_report struct convertible to a DBasicTest
+* via to_test_object(DTestTypeId, name).  Test cases adopt the
+* resulting DBasicTest into their suite tree, integrating multithreaded
+* assertions seamlessly with the rest of DTest.
 *
-*   A caller that needs only some of it can include those parts directly;
-* code that includes this header goes on working as it did.
+*   Users who need only a subset can include the individual submodule
+* headers directly.  Existing code that includes this umbrella header
+* continues to work unchanged.
 *
 * OPTIONS
 * -------
@@ -60,46 +83,51 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_threadsafe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.10.01
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  THE PARTS
-    ---------
-*/
 
 #ifndef DJINTERP_TEST_SYNC_TEST_THREADSAFE_HPP
 #define DJINTERP_TEST_SYNC_TEST_THREADSAFE_HPP 1
 
-// the floor, for now: below C++17 this file is empty rather than an error
-// (README rule 5). Its module's floor is C++11, but the closed_interval.hpp it
-// reaches needs C++17. Every level compiles first; a port down waits until
-// something needs it.
+// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
+// rule 5); its module's floor is C++11, but math/interval/closed_interval.hpp,
+// which it reaches, needs C++17. The owner's ruling: compile at every level
+// first; port down only where something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-//==============================================================================
-// 1.  THE PARTS
-//==============================================================================
-//   threadsafe.hpp comes in with the rest, so a caller that includes this
-// header to test its threadsafe code need not include it too; each part also
-// includes the sync headers it uses.
-
 // djinterp
-#include "../../../../cpp/djinterp.hpp"         // framework root
-#include "../../../../cpp/sync/threadsafe.hpp"  // the sync primitives
-#include "./test_thread.hpp"      // DTestThread, DTestThreadGroup
-#include "./test_sync.hpp"        // DTestLatch, DTestBarrier
-#include "./test_concurrent.hpp"  // DConcurrentRunner
-#include "./test_stress.hpp"      // DStressRunner
-#include "./test_race.hpp"        // DRaceProbe
-#include "./test_invariant.hpp"   // DInvariantMonitor
-#include "./test_deadlock.hpp"    // DDeadlockWatchdog
+// --- threadsafe foundation (production-side primitives) ---
+//
+//   Pulled in transitively so that callers who include this
+// umbrella to test their threadsafe code do not also need to
+// include <djinterp/cpp/sync/threadsafe.hpp> separately.  The
+// individual test submodules also include the specific sync
+// headers they consume.
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../cpp/sync/threadsafe.hpp" // djinterp's sync primitives,
+                                         // re-exported
+// foundational thread wrapper and group
+#include "./test_thread.hpp"  // DTestThread, DTestThreadGroup (re-exported)
+// synchronization primitives
+#include "./test_sync.hpp"  // DTestLatch, DTestBarrier (re-exported)
+// concurrent execution drivers
+#include "./test_concurrent.hpp"  // DConcurrentRunner (re-exported)
+// stress and chaos drivers
+#include "./test_stress.hpp"  // DStressRunner (re-exported)
+// race observation and linearization
+#include "./test_race.hpp"  // DRaceProbe (re-exported)
+// invariant monitoring
+#include "./test_invariant.hpp"  // DInvariantMonitor (re-exported)
+// deadlock and timeout detection
+#include "./test_deadlock.hpp"  // DDeadlockWatchdog (re-exported)
 
+// NOTE: the SFINAE traits (formerly ./test_thread_traits.hpp) and the
+// C++20 concepts (formerly ./test_thread_concepts.hpp) are now folded
+// into ./test_thread.hpp (included above), so there is nothing to
+// include here.  The standalone headers have been removed.
 
-#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+#endif  // floor, for now
+
 
 #endif  // DJINTERP_TEST_SYNC_TEST_THREADSAFE_HPP

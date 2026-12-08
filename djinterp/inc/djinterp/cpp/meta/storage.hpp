@@ -48,7 +48,7 @@
 * In particular a runtime-FIXED, non-growable out-of-line buffer is still
 * DYNAMIC siting (its cells are out of line) - growability is a Boundedness
 * concern, orthogonal to where the cells live.  The memory layer's richer
-* DStorageKind (which splits dynamic into fixed / growable) PROJECTS onto this
+* storage_kind (which splits dynamic into fixed / growable) PROJECTS onto this
 * siting axis; unifying the two is the business of that layer, not this one.
 *
 *   CONTAINER-AGNOSTIC:

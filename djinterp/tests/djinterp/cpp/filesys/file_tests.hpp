@@ -9,8 +9,8 @@
 *
 * WHAT IS UNDER TEST
 * ------------------
-*   The C++ layer only: djinterp::path, DFileStatus, file, directory, process,
-* DSpaceInfo, error, and the free functions over them. The C modules beneath are
+*   The C++ layer only: djinterp::path, file_status, file, directory, process,
+* space_info, error, and the free functions over them. The C modules beneath are
 * exercised by the c/filesys suite and are assumed working here - when a case
 * fails in both suites, the C one names the real fault.
 *
@@ -125,12 +125,12 @@ bool fs_test_teardown(void);
 //   function: the absolute scratch directory. Returns a reference to storage
 // the helper owns, so a deferred clause may call this instead of capturing a
 // path it would otherwise have to keep alive itself.
-const DPath& fs_test_root(void);
+const path& fs_test_root(void);
 
 // fs_test_path
 //   function: _name resolved under the scratch directory.
 // returns a fresh path by value.
-DPath fs_test_path(
+path fs_test_path(
     const char* _name
 );
 
@@ -140,7 +140,7 @@ DPath fs_test_path(
 // under test would let one bug hide another.
 // returns true on success.
 bool fs_test_write(
-    const DPath&  _p,
+    const path&   _p,
     const void*   _data,
     ::std::size_t _size
 );
@@ -150,7 +150,7 @@ bool fs_test_write(
 // of _expect. Reads with raw stdio, for the same reason fs_test_write writes
 // with it.
 bool fs_test_contents_are(
-    const DPath& _p,
+    const path& _p,
     const char* _expect
 );
 
@@ -159,7 +159,7 @@ bool fs_test_contents_are(
 // rather than djinterp::exists - so a case that VERIFIES a removal does not
 // depend on the query it is trying to corroborate.
 bool fs_test_exists(
-    const DPath& _p
+    const path& _p
 );
 
 // fs_test_invalid_path
@@ -167,7 +167,7 @@ bool fs_test_exists(
 // moving one away. This is the portable way to reach the EINVAL branch every
 // free function guards with, which allocation failure alone could not reach in
 // a test.
-DPath fs_test_invalid_path(void);
+path fs_test_invalid_path(void);
 
 // fs_test_symlinks_creatable
 //   function: cached probe - can this process actually CREATE a symlink here?
@@ -190,7 +190,7 @@ void tests_fs_path(
     suite_type& _suite
 );
 
-// III.   DFileStatus    - one stat, many questions (+ the free queries)
+// III.   file_status    - one stat, many questions (+ the free queries)
 void tests_fs_status(
     suite_type& _suite
 );
@@ -220,7 +220,7 @@ void tests_fs_temp(
     suite_type& _suite
 );
 
-// IX.    capacity       - DSpaceInfo / space
+// IX.    capacity       - space_info / space
 void tests_fs_space(
     suite_type& _suite
 );

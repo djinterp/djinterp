@@ -38,7 +38,7 @@
 *       forwarding constructor took a non-const DThreadsafeArray lvalue
 *       away from the copy constructor (a compile error); and optimistic()
 *       returned torn arrays under a concurrent writer;
-*     - DCowArray defaulted to DNullLockPolicy: two threads, its
+*     - DCowArray defaulted to null_lock_policy: two threads, its
 *       purpose, corrupted the heap;
 *     - array<>'s element-list constructor was unconstrained, so
 *       std::is_constructible said yes to too many or unconvertible

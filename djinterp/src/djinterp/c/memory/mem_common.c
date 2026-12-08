@@ -1,115 +1,110 @@
 /*******************************************************************************
 * djinterp [c][memory]                                              mem_common.c
 *
-* The out-of-line half of mem_common.h: block views, checked arithmetic, slot
-* geometry, accounting, the hardening fills and the status names. It also
-* declares the header's inline kernels again, so that the compiled C library
-* holds exactly one external definition of each (none under
-* D_CFG_MEM_HEADER_ONLY).
+*   Implementation unit for mem_common.h. Carries the out-of-line vocabulary -
+* block views, checked arithmetic, slot geometry, accounting, the hardening
+* fills and the status names - and re-declares the header's `inline` kernels
+* so exactly one external definition of each is emitted for the compiled C
+* library (no effect under D_CFG_MEM_HEADER_ONLY).
 *
 *
 * path:      /src/djinterp/c/memory/mem_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.10.31
 *******************************************************************************/
 
-#include "../../../../inc/djinterp/c/memory/mem_common.h"  // corresponding header
+#include "../../../../inc/djinterp/c/memory/mem_common.h"
 
 
-//==============================================================================
-// 1.  THE KERNELS, OUT OF LINE
-//==============================================================================
-// the kernels in mem_common.h are inline with their bodies in the header, so a
-// C++ translation unit and a C caller that inlines them use them directly.
-// Under C99's inline rules that emits no external definition, which a call
-// the compiler does not inline (at -O0) or a taken address still needs, so
-// exactly one translation unit declares each of them again with `extern
-// inline`, and this is that unit. Under D_CFG_MEM_HEADER_ONLY the kernels are
-// static inline, every translation unit has its own copy, and a declaration
-// here would emit a second, unused one; hence the guard.
-
+/*   C99 out-of-line emission. The kernels in mem_common.h are declared
+* `inline` with their bodies in the header, so a C++ TU and an inlining C
+* caller use them directly. Under C99 inline rules that emits NO external
+* definition, which a non-inlined call (at -O0) or a taken address still
+* needs - so exactly one translation unit must re-declare each of them with
+* `extern inline`, and this is that unit.
+*   Under D_CFG_MEM_HEADER_ONLY the kernels are `static inline` instead,
+* every TU carries its own copy, and re-declaring here would emit a second
+* unused static definition; hence the guard.
+*/
 #if (D_INTERNAL_MEM_HEADER_ONLY == 0)
 
-D_MEM_EXTERN_INLINE bool
-d_mem_is_pow2(
+D_MEM_EXTERN_INLINE
+bool d_mem_is_pow2(
     dj_mem_size _value
 );
-
-D_MEM_EXTERN_INLINE dj_mem_size
-d_mem_align_normalize(
+D_MEM_EXTERN_INLINE
+dj_mem_size d_mem_align_normalize(
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE bool
-d_mem_align_is_valid(
+D_MEM_EXTERN_INLINE
+bool d_mem_align_is_valid(
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE dj_mem_size
-d_mem_align_accept(
+D_MEM_EXTERN_INLINE
+dj_mem_size d_mem_align_accept(
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE dj_mem_size
-d_mem_align_up(
+D_MEM_EXTERN_INLINE
+dj_mem_size d_mem_align_up(
     dj_mem_size _value,
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE dj_mem_size
-d_mem_align_padding(
+D_MEM_EXTERN_INLINE
+dj_mem_size d_mem_align_padding(
     dj_mem_size _value,
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE bool
-d_mem_align_would_overflow(
+D_MEM_EXTERN_INLINE
+bool d_mem_align_would_overflow(
     dj_mem_size _value,
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE bool
-d_mem_is_aligned(
+D_MEM_EXTERN_INLINE
+bool d_mem_is_aligned(
     const void* _ptr,
     dj_mem_size _align
 );
-
-D_MEM_EXTERN_INLINE bool
-d_mem_add_would_overflow(
+D_MEM_EXTERN_INLINE
+bool d_mem_add_would_overflow(
     dj_mem_size _a,
     dj_mem_size _b
 );
-
-D_MEM_EXTERN_INLINE bool
-d_mem_mul_would_overflow(
+D_MEM_EXTERN_INLINE
+bool d_mem_mul_would_overflow(
     dj_mem_size _a,
     dj_mem_size _b
 );
-
-D_MEM_EXTERN_INLINE dj_mem_size
-d_mem_redzone_lead(
+D_MEM_EXTERN_INLINE
+dj_mem_size d_mem_redzone_lead(
     dj_mem_size _align
 );
 
 #endif  // D_INTERNAL_MEM_HEADER_ONLY
 
-//==============================================================================
-// 2.  THE BLOCK VIEW
-//==============================================================================
 
 /*
 d_mem_block_make
-  Starts from the empty block and takes the range only when its base is not
-NULL, so a NULL base with a size claimed for it still gives the one empty block.
+  Builds a block view over an existing byte range. The view borrows: it does
+not copy, own, or validate the bytes, and it is valid only for as long as the
+allocator that produced them says it is.
+
+Parameter(s):
+  _ptr:  the first byte, or NULL.
+  _size: the length in bytes.
+Return:
+  A block view of (_ptr, _size). A null _ptr yields the empty block regardless
+of _size, so that "empty" has one representation rather than two.
 */
-struct dj_mem_block
-d_mem_block_make(
+struct dj_mem_block d_mem_block_make(
     void*       _ptr,
     dj_mem_size _size
 )
 {
-    struct dj_mem_block block = d_mem_block_empty();
+    struct dj_mem_block block;
+
+    block.ptr  = NULL;
+    block.size = 0;
 
     // a null base is the empty block whatever size was claimed for it
     if (_ptr)
@@ -121,13 +116,17 @@ d_mem_block_make(
     return block;
 }
 
+
 /*
 d_mem_block_empty
-  Written field by field rather than as a compound literal, which C++ lacks, so
-both faces build it the same way.
+  Builds the canonical empty block.
+
+Parameter(s):
+  none.
+Return:
+  A block view whose pointer is NULL and whose size is zero.
 */
-struct dj_mem_block
-d_mem_block_empty(void)
+struct dj_mem_block d_mem_block_empty(void)
 {
     struct dj_mem_block block;
 
@@ -137,12 +136,22 @@ d_mem_block_empty(void)
     return block;
 }
 
+
 /*
 d_mem_block_is_empty
-  A NULL block is empty, so a caller may test a block it was never given.
+  Reports whether a block names any bytes.
+
+Parameter(s):
+  _block: the block to test; may be NULL.
+Return:
+  A boolean value corresponding to either:
+  - true, if any of the following were true:
+    - _block is NULL,
+    - the block's pointer is NULL,
+    - the block's size is zero, or
+  - false, otherwise.
 */
-bool
-d_mem_block_is_empty(
+bool d_mem_block_is_empty(
     const struct dj_mem_block* _block
 )
 {
@@ -151,17 +160,21 @@ d_mem_block_is_empty(
         return true;
     }
 
-    return ( (!_block->ptr) ||
-             (_block->size == 0) );
+    return ( (!_block->ptr) || (_block->size == 0) );
 }
+
 
 /*
 d_mem_block_end
-  Measured from a char pointer, since arithmetic on void* is an extension; an
-empty block has no end to give.
+  Computes the one-past-the-end address of a block.
+
+Parameter(s):
+  _block: the block to measure; may be NULL.
+Return:
+  A pointer one past the block's last byte, or NULL when the block is empty.
+The result is a valid comparison operand but must not be dereferenced.
 */
-void*
-d_mem_block_end(
+void* d_mem_block_end(
     const struct dj_mem_block* _block
 )
 {
@@ -173,20 +186,33 @@ d_mem_block_end(
     return (void*)((char*)_block->ptr + _block->size);
 }
 
+
 /*
 d_mem_block_contains
-  Compares pointers that need not be part of one array object, which the
-standard leaves unspecified. Every allocator of the subframework needs the
-question answered anyway, so it is answered once, here, through uintptr_t,
-whose ordering the implementation's address mapping defines rather than the
-language.
+  Reports whether an address falls inside a block.
+
+  NOTE ON PORTABILITY: this compares pointers that are not necessarily part of
+the same array object, which the standard leaves unspecified. Every allocator
+in this subframework needs the question answered anyway, so the comparison is
+done ONCE, here, through uintptr_t - where the ordering is defined by the
+implementation's address mapping rather than left to the language.
+
+Parameter(s):
+  _block: the block to test against; may be NULL.
+  _ptr:   the address to locate; may be NULL.
+Return:
+  A boolean value corresponding to either:
+  - true, if the block is non-empty and _ptr lies within [begin, end), or
+  - false, otherwise.
 */
-bool
-d_mem_block_contains(
+bool d_mem_block_contains(
     const struct dj_mem_block* _block,
     const void*                _ptr
 )
 {
+    uintptr_t begin;
+    uintptr_t end;
+    uintptr_t target;
 
     if ( (d_mem_block_is_empty(_block)) ||
          (!_ptr) )
@@ -194,23 +220,31 @@ d_mem_block_contains(
         return false;
     }
 
-    uintptr_t begin  = (uintptr_t)_block->ptr;
-    uintptr_t end    = begin + (uintptr_t)_block->size;
-    uintptr_t target = (uintptr_t)_ptr;
+    begin  = (uintptr_t)_block->ptr;
+    end    = begin + (uintptr_t)_block->size;
+    target = (uintptr_t)_ptr;
 
-    return ( (target >= begin) &&
-             (target < end) );
+    return ( (target >= begin) && (target < end) );
 }
 
-//==============================================================================
-// 3.  CHECKED ARITHMETIC
-//==============================================================================
 
 /*
 d_mem_align_up_checked
+  Rounds a value up to the next multiple of an alignment, reporting rather
+than wrapping when the rounded value would exceed D_MEM_SIZE_MAX.
   This is the routine every module calls on a caller-supplied magnitude. The
-unchecked d_mem_align_up exists for the internal cases where the magnitude is a
-compile-time-bounded slot or header size and the comparison would be dead.
+unchecked d_mem_align_up exists for the internal cases where the magnitude is
+a compile-time-bounded slot or header size and the comparison would be dead.
+
+Parameter(s):
+  _value: the magnitude to round.
+  _align: the alignment; normalized and validated here, so 0 is accepted and
+          means "the configured default".
+  _out:   receives the rounded value on success; untouched on failure.
+Return:
+  D_MEM_OK on success, D_MEM_ERR_NULL when _out is NULL, D_MEM_ERR_INVALID
+when the normalized alignment is not an admissible power of two, or
+D_MEM_ERR_OVERFLOW when the rounded value would not fit.
 */
 enum dj_mem_status
 d_mem_align_up_checked(
@@ -219,11 +253,11 @@ d_mem_align_up_checked(
     dj_mem_size* _out
 )
 {
+    dj_mem_size align;
 
-    D_MEM_REQUIRE(_out != NULL,
-                  D_MEM_ERR_NULL);
+    D_MEM_REQUIRE(_out != NULL, D_MEM_ERR_NULL);
 
-    dj_mem_size align = d_mem_align_accept(_align);
+    align = d_mem_align_accept(_align);
 
     // reject an alignment no allocator in this subframework will honour
     if (align == 0)
@@ -232,22 +266,28 @@ d_mem_align_up_checked(
     }
 
     // the rounded value must still be representable
-    if (d_mem_align_would_overflow(_value,
-                                   align))
+    if (d_mem_align_would_overflow(_value, align))
     {
         return D_MEM_ERR_OVERFLOW;
     }
 
-    *_out = d_mem_align_up(_value,
-                           align);
+    *_out = d_mem_align_up(_value, align);
 
     return D_MEM_OK;
 }
 
+
 /*
 d_mem_add_checked
-  d_mem_add_would_overflow answers first, so the sum is never formed when it
-would wrap.
+  Adds two magnitudes, reporting rather than wrapping on overflow.
+
+Parameter(s):
+  _a:   the first addend.
+  _b:   the second addend.
+  _out: receives the sum on success; untouched on failure.
+Return:
+  D_MEM_OK on success, D_MEM_ERR_NULL when _out is NULL, or
+D_MEM_ERR_OVERFLOW when the sum would exceed D_MEM_SIZE_MAX.
 */
 enum dj_mem_status
 d_mem_add_checked(
@@ -256,11 +296,9 @@ d_mem_add_checked(
     dj_mem_size* _out
 )
 {
-    D_MEM_REQUIRE(_out != NULL,
-                  D_MEM_ERR_NULL);
+    D_MEM_REQUIRE(_out != NULL, D_MEM_ERR_NULL);
 
-    if (d_mem_add_would_overflow(_a,
-                                 _b))
+    if (d_mem_add_would_overflow(_a, _b))
     {
         return D_MEM_ERR_OVERFLOW;
     }
@@ -270,10 +308,21 @@ d_mem_add_checked(
     return D_MEM_OK;
 }
 
+
 /*
 d_mem_mul_checked
-  d_mem_mul_would_overflow answers first, dividing rather than multiplying, so
-the product is never formed when it would wrap.
+  Multiplies two magnitudes, reporting rather than wrapping on overflow. This
+is the guard on every "count times element size" computation in the
+subframework, which is the classic place an attacker-supplied count turns into
+an under-sized allocation.
+
+Parameter(s):
+  _a:   the first factor.
+  _b:   the second factor.
+  _out: receives the product on success; untouched on failure.
+Return:
+  D_MEM_OK on success, D_MEM_ERR_NULL when _out is NULL, or
+D_MEM_ERR_OVERFLOW when the product would exceed D_MEM_SIZE_MAX.
 */
 enum dj_mem_status
 d_mem_mul_checked(
@@ -282,11 +331,9 @@ d_mem_mul_checked(
     dj_mem_size* _out
 )
 {
-    D_MEM_REQUIRE(_out != NULL,
-                  D_MEM_ERR_NULL);
+    D_MEM_REQUIRE(_out != NULL, D_MEM_ERR_NULL);
 
-    if (d_mem_mul_would_overflow(_a,
-                                 _b))
+    if (d_mem_mul_would_overflow(_a, _b))
     {
         return D_MEM_ERR_OVERFLOW;
     }
@@ -296,29 +343,37 @@ d_mem_mul_checked(
     return D_MEM_OK;
 }
 
-//==============================================================================
-// 4.  SLOT GEOMETRY
-//==============================================================================
 
 /*
 d_mem_slot_align
+  Computes the alignment a fixed-size slot must carry.
   When the slot will hold an intrusive link while unused, it must also satisfy
-that link's alignment, which is why slot geometry is a computation rather than
-a copy of the caller's request.
-  The link's alignment is a parameter rather than a flag, because the link is
+that link's alignment - which is the whole reason slot geometry is a
+computation rather than a copy of the caller's request.
+  The link's alignment is a PARAMETER rather than a flag, because the link is
 not always a pointer: a pool threading its free list by 32-bit index needs
 four-byte alignment where one threading it by pointer needs eight, and the
-difference is the pool's minimum slot size. Pass D_MEM_LINK_ALIGN for a pointer
-link, or 0 for no link at all.
+difference is the pool's minimum slot size. Pass D_MEM_LINK_ALIGN for a
+pointer link, or 0 for no link at all.
+
+Parameter(s):
+  _align:      the caller's required alignment; 0 means the configured
+               default.
+  _link_align: the alignment of the link stored in an unused slot; 0 when
+               unused slots hold nothing.
+Return:
+  The normalized alignment, raised to the link's alignment where a link shares
+the storage. The result is a power of two, or 0 when the normalized alignment
+was inadmissible.
 */
-dj_mem_size
-d_mem_slot_align(
+dj_mem_size d_mem_slot_align(
     dj_mem_size _align,
     dj_mem_size _link_align
 )
 {
+    dj_mem_size align;
 
-    dj_mem_size align = d_mem_align_accept(_align);
+    align = d_mem_align_accept(_align);
 
     if (align == 0)
     {
@@ -334,19 +389,29 @@ d_mem_slot_align(
     return align;
 }
 
+
 /*
 d_mem_slot_size
-  The object, then its guard bands, then room for the free list's link, then the
-rounding to the slot alignment; each addition is checked before it is made, and
-any that would wrap gives 0.
+  Computes the byte stride of a fixed-size slot: the object widened to hold an
+intrusive link when one will share the storage, widened by the guard bands
+when redzones are configured, and rounded up to the slot alignment.
+
+Parameter(s):
+  _object_size: the caller's object size in bytes; must be non-zero.
+  _slot_align:  the slot alignment, as returned by d_mem_slot_align.
+  _link_size:   the size of the link stored in an unused slot; 0 when unused
+                slots hold nothing.
+Return:
+  The slot stride in bytes, or 0 when the arguments are inadmissible or the
+computation would overflow.
 */
-dj_mem_size
-d_mem_slot_size(
+dj_mem_size d_mem_slot_size(
     dj_mem_size _object_size,
     dj_mem_size _slot_align,
     dj_mem_size _link_size
 )
 {
+    dj_mem_size size;
 
     if ( (_object_size == 0) ||
          (!d_mem_align_is_valid(_slot_align)) )
@@ -354,20 +419,22 @@ d_mem_slot_size(
         return 0;
     }
 
-    dj_mem_size size = _object_size;
+    size = _object_size;
 
-    // guard bands sit on both sides of the payload, but not at one width:
-    // the leading one is rounded up to the slot alignment, so the payload
-    // after it stays aligned. That is why this is d_mem_redzone_lead plus
-    // D_MEM_REDZONE_BYTES rather than D_MEM_REDZONE_TOTAL; getting it wrong
-    // once put the leading band on top of the preceding block's header
+    //   Guard bands sit on both sides of the payload, but they are NOT the
+    // same width: the leading one is rounded up to the slot alignment so that
+    // the payload, which starts after it, stays aligned. That asymmetry is
+    // why this is d_mem_redzone_lead plus D_MEM_REDZONE_BYTES rather than
+    // D_MEM_REDZONE_TOTAL - and getting it wrong put the leading band on top
+    // of the preceding block's header.
     if (D_MEM_REDZONE_BYTES != 0)
     {
-        dj_mem_size guards = (dj_mem_size)(d_mem_redzone_lead(_slot_align) +
-                                           D_MEM_REDZONE_BYTES);
+        dj_mem_size guards;
 
-        if (d_mem_add_would_overflow(size,
-                                     guards))
+        guards = (dj_mem_size)(d_mem_redzone_lead(_slot_align) +
+                              D_MEM_REDZONE_BYTES);
+
+        if (d_mem_add_would_overflow(size, guards))
         {
             return 0;
         }
@@ -382,47 +449,48 @@ d_mem_slot_size(
     }
 
     // the stride must keep every slot after the first correctly aligned
-    if (d_mem_align_would_overflow(size,
-                                   _slot_align))
+    if (d_mem_align_would_overflow(size, _slot_align))
     {
         return 0;
     }
 
-    return d_mem_align_up(size,
-                          _slot_align);
+    return d_mem_align_up(size, _slot_align);
 }
 
-//==============================================================================
-// 5.  ACCOUNTING
-//==============================================================================
 
 /*
 d_mem_stats_clear
-  One memset, so a field added to the block later is cleared without a change
-here.
+  Returns an accounting block to its zero state.
+
+Parameter(s):
+  _stats: the block to clear; may be NULL, in which case nothing happens.
+Return:
+  none.
 */
-void
-d_mem_stats_clear(
+void d_mem_stats_clear(
     struct dj_mem_stats* _stats
 )
 {
     if (_stats)
     {
-        memset(_stats,
-               0,
-               sizeof(struct dj_mem_stats));
+        memset(_stats, 0, sizeof(struct dj_mem_stats));
     }
 
     return;
 }
 
+
 /*
 d_mem_stats_on_reserve
-  Counts the bytes and the request: each reserve is one call on the upstream
-source.
+  Records bytes obtained from the upstream source.
+
+Parameter(s):
+  _stats: the block to update; may be NULL.
+  _bytes: the number of bytes obtained.
+Return:
+  none.
 */
-void
-d_mem_stats_on_reserve(
+void d_mem_stats_on_reserve(
     struct dj_mem_stats* _stats,
     dj_mem_size          _bytes
 )
@@ -438,13 +506,18 @@ d_mem_stats_on_reserve(
     return;
 }
 
+
 /*
 d_mem_stats_on_unreserve
-  Clamps at 0 rather than wrapping: an under-count is a wrong number, but a
-count that wrapped is a wrong number that looks like a leak.
+  Records bytes returned to the upstream source.
+
+Parameter(s):
+  _stats: the block to update; may be NULL.
+  _bytes: the number of bytes returned.
+Return:
+  none.
 */
-void
-d_mem_stats_on_unreserve(
+void d_mem_stats_on_unreserve(
     struct dj_mem_stats* _stats,
     dj_mem_size          _bytes
 )
@@ -467,13 +540,19 @@ d_mem_stats_on_unreserve(
     return;
 }
 
+
 /*
 d_mem_stats_on_acquire
-  The running totals always; the high-water marks only under
-D_CFG_MEM_STATS_PEAK, since they cost a compare and a store on every allocation.
+  Records bytes handed to a caller, updating the running and (when configured)
+high-water totals.
+
+Parameter(s):
+  _stats: the block to update; may be NULL.
+  _bytes: the number of bytes handed out, including padding and guard bands.
+Return:
+  none.
 */
-void
-d_mem_stats_on_acquire(
+void d_mem_stats_on_acquire(
     struct dj_mem_stats* _stats,
     dj_mem_size          _bytes
 )
@@ -507,12 +586,18 @@ d_mem_stats_on_acquire(
     return;
 }
 
+
 /*
 d_mem_stats_on_release
-  Clamps at 0, as d_mem_stats_on_unreserve does, and counts the release.
+  Records bytes returned by a caller.
+
+Parameter(s):
+  _stats: the block to update; may be NULL.
+  _bytes: the number of bytes returned.
+Return:
+  none.
 */
-void
-d_mem_stats_on_release(
+void d_mem_stats_on_release(
     struct dj_mem_stats* _stats,
     dj_mem_size          _bytes
 )
@@ -537,13 +622,19 @@ d_mem_stats_on_release(
     return;
 }
 
+
 /*
 d_mem_stats_on_reset
-  Every acquire counts as released, so the live count, acquires less releases,
-is 0 as well as the live bytes, and the reserved bytes stay.
+  Records a bulk reclamation: every live byte becomes free at once, but the
+backing storage is retained, so the reserved total survives and the live total
+does not.
+
+Parameter(s):
+  _stats: the block to update; may be NULL.
+Return:
+  none.
 */
-void
-d_mem_stats_on_reset(
+void d_mem_stats_on_reset(
     struct dj_mem_stats* _stats
 )
 {
@@ -556,25 +647,32 @@ d_mem_stats_on_reset(
     return;
 }
 
+
 /*
 d_mem_stats_utilization
-  Computed in double, and clamped at 1.0, so a count that drifted cannot give a
-ratio above one.
+  Computes the fraction of reserved bytes that are currently live.
+
+Parameter(s):
+  _stats: the block to read; may be NULL.
+Return:
+  A value in [0.0, 1.0], or 0.0 when the block is NULL or nothing has been
+reserved. Values above 1.0 are impossible by construction and are clamped, so
+a caller may use the result as a ratio without checking it.
 */
-double
-d_mem_stats_utilization(
+double d_mem_stats_utilization(
     const struct dj_mem_stats* _stats
 )
 {
+    double live;
+    double reserved;
 
-    if ( (!_stats) ||
-         (_stats->bytes_reserved == 0) )
+    if ( (!_stats) || (_stats->bytes_reserved == 0) )
     {
         return 0.0;
     }
 
-    double live     = (double)_stats->bytes_live;
-    double reserved = (double)_stats->bytes_reserved;
+    live     = (double)_stats->bytes_live;
+    reserved = (double)_stats->bytes_reserved;
 
     if (live >= reserved)
     {
@@ -584,28 +682,28 @@ d_mem_stats_utilization(
     return (live / reserved);
 }
 
-//==============================================================================
-// 6.  HARDENING
-//==============================================================================
 
 /*
 d_mem_poison
-  A memset under D_CFG_MEM_POISON_ALLOC; with it off, the body names its
-parameters and does nothing.
+  Fills a range with the allocation poison byte, so that a read of memory that
+was never written produces a recognisable value rather than a plausible one.
+Compiles to nothing when poisoning is off.
+
+Parameter(s):
+  _ptr:  the first byte; may be NULL.
+  _size: the number of bytes to fill.
+Return:
+  none.
 */
-void
-d_mem_poison(
+void d_mem_poison(
     void*       _ptr,
     dj_mem_size _size
 )
 {
 #if (D_INTERNAL_MEM_POISON_ALLOC == 1)
-    if ( (_ptr) &&
-         (_size > 0) )
+    if ( (_ptr) && (_size > 0) )
     {
-        memset(_ptr,
-               D_MEM_POISON_ALLOC,
-               (size_t)_size);
+        memset(_ptr, D_MEM_POISON_ALLOC, (size_t)_size);
     }
 #else
     D_MEM_UNUSED(_ptr);
@@ -615,24 +713,28 @@ d_mem_poison(
     return;
 }
 
+
 /*
 d_mem_poison_free
-  A memset under the release poison knob; with it off, the body names its
-parameters and does nothing.
+  Fills a range with the release poison byte. Distinct from d_mem_poison so
+that a dump distinguishes "never written" from "written, then freed" - which
+is the difference between an initialisation bug and a use-after-free.
+
+Parameter(s):
+  _ptr:  the first byte; may be NULL.
+  _size: the number of bytes to fill.
+Return:
+  none.
 */
-void
-d_mem_poison_free(
+void d_mem_poison_free(
     void*       _ptr,
     dj_mem_size _size
 )
 {
 #if (D_INTERNAL_MEM_POISON_FREE == 1)
-    if ( (_ptr) &&
-         (_size > 0) )
+    if ( (_ptr) && (_size > 0) )
     {
-        memset(_ptr,
-               D_MEM_POISON_FREE,
-               (size_t)_size);
+        memset(_ptr, D_MEM_POISON_FREE, (size_t)_size);
     }
 #else
     D_MEM_UNUSED(_ptr);
@@ -642,45 +744,57 @@ d_mem_poison_free(
     return;
 }
 
+
 /*
 d_mem_zero
-  A memset; a NULL range or an empty one is left alone.
+  Fills a range with zero. Unconditional - this is the routine a caller asks
+for explicitly, as distinct from d_mem_prepare, which honours the configured
+policy.
+
+Parameter(s):
+  _ptr:  the first byte; may be NULL.
+  _size: the number of bytes to fill.
+Return:
+  none.
 */
-void
-d_mem_zero(
+void d_mem_zero(
     void*       _ptr,
     dj_mem_size _size
 )
 {
-    if ( (_ptr) &&
-         (_size > 0) )
+    if ( (_ptr) && (_size > 0) )
     {
-        memset(_ptr,
-               0,
-               (size_t)_size);
+        memset(_ptr, 0, (size_t)_size);
     }
 
     return;
 }
 
+
 /*
 d_mem_prepare
-  The two are resolved against each other in cfg_mem_common.h rather than here,
-so this function has one branch per configuration and every allocator in the
-subframework calls exactly one routine on its vend path.
+  Applies the configured allocate-edge treatment to a freshly vended range:
+zeroing when D_CFG_MEM_ZERO_ON_ALLOC is on, poisoning when it is off and
+D_CFG_MEM_POISON is on, and nothing otherwise.
+  The two are resolved against each other in cfg_mem_common.h rather than
+here, so this function has one branch per configuration and every allocator in
+the subframework calls exactly one routine on its vend path.
+
+Parameter(s):
+  _ptr:  the first byte; may be NULL.
+  _size: the number of bytes to treat.
+Return:
+  none.
 */
-void
-d_mem_prepare(
+void d_mem_prepare(
     void*       _ptr,
     dj_mem_size _size
 )
 {
 #if (D_INTERNAL_MEM_ZERO == 1)
-    d_mem_zero(_ptr,
-               _size);
+    d_mem_zero(_ptr, _size);
 #elif (D_INTERNAL_MEM_POISON_ALLOC == 1)
-    d_mem_poison(_ptr,
-                 _size);
+    d_mem_poison(_ptr, _size);
 #else
     D_MEM_UNUSED(_ptr);
     D_MEM_UNUSED(_size);
@@ -689,24 +803,35 @@ d_mem_prepare(
     return;
 }
 
+
 /*
 d_mem_redzone_write
+  Stamps the guard bands around a payload. _payload points at the first byte
+the CALLER will see; the bands sit immediately before and after it, which is
+why the pointer handed to the caller is always D_MEM_REDZONE_BYTES past the
+start of the underlying block.
   Compiles to nothing when redzones are off.
+
+Parameter(s):
+  _payload:      the first byte of the caller-visible range; may be NULL.
+  _payload_size: the length of the caller-visible range.
+Return:
+  none.
 */
-void
-d_mem_redzone_write(
+void d_mem_redzone_write(
     void*       _payload,
     dj_mem_size _payload_size
 )
 {
 #if (D_INTERNAL_MEM_REDZONE == 1)
+    char* base;
 
     if (!_payload)
     {
         return;
     }
 
-    char* base = (char*)_payload;
+    base = (char*)_payload;
 
     memset(base - (size_t)D_MEM_REDZONE_BYTES,
            D_MEM_REDZONE_FILL,
@@ -722,26 +847,36 @@ d_mem_redzone_write(
     return;
 }
 
+
 /*
 d_mem_redzone_verify
-  Reads the leading band backwards from the payload and the trailing band
-forwards from its end, a byte at a time, and stops at the first byte that is not
-the fill. With guard bands off there is nothing to check, so it answers true.
+  Checks that the guard bands around a payload are intact.
+
+Parameter(s):
+  _payload:      the first byte of the caller-visible range; may be NULL.
+  _payload_size: the length of the caller-visible range.
+Return:
+  A boolean value corresponding to either:
+  - true, if any of the following were true:
+    - redzones are disabled (there is nothing to violate),
+    - both guard bands still hold the fill byte, or
+  - false, if either band has been overwritten.
 */
-bool
-d_mem_redzone_verify(
+bool d_mem_redzone_verify(
     const void* _payload,
     dj_mem_size _payload_size
 )
 {
 #if (D_INTERNAL_MEM_REDZONE == 1)
-    const unsigned char* base  = (const unsigned char*)_payload;
-    dj_mem_size          index = 0;
+    const unsigned char* base;
+    dj_mem_size           index;
 
     if (!_payload)
     {
         return true;
     }
+
+    base = (const unsigned char*)_payload;
 
     // the band that precedes the payload catches an under-run
     for (index = 0; index < D_MEM_REDZONE_BYTES; ++index)
@@ -772,15 +907,19 @@ d_mem_redzone_verify(
 #endif
 }
 
-//==============================================================================
-// 7.  DIAGNOSTICS
-//==============================================================================
 
 /*
 d_mem_status_string
+  Names a status value.
   The strings are stable and are part of the reporting contract: a differential
 test that diffs two text streams compares these, so changing one is a wire-
 format change and not a cosmetic edit.
+
+Parameter(s):
+  _status: the status to name.
+Return:
+  A pointer to a static, null-terminated name. Never NULL - an unrecognized
+value yields "unknown", so a caller may print the result without checking it.
 */
 const char*
 d_mem_status_string(
@@ -805,10 +944,17 @@ d_mem_status_string(
     return "unknown";
 }
 
+
 /*
 d_mem_status_is_ok
-  A function rather than a comparison at the caller, so the C++ face and the
-tests have one name for success.
+  Reports whether a status names success.
+
+Parameter(s):
+  _status: the status to test.
+Return:
+  A boolean value corresponding to either:
+  - true, if _status is D_MEM_OK, or
+  - false, otherwise.
 */
 bool
 d_mem_status_is_ok(

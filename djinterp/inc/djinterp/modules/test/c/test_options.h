@@ -56,10 +56,10 @@ TABLE OF CONTENTS
 3.  CONFIGURATION ENUMS AND FLAGS
     -----------------------------
     1.  Flags
-         1.  dj_test_message_flag
-         2.  dj_test_settings_flag
+         1.  DTestMessageFlag
+         2.  DTestSettingsFlag
     2.  Events
-         1.  dj_test_lifecycle_event
+         1.  DTestEvent
     3.  Aliases
          1.  D_TEST_OPTIONS_INDENT
 4.  MESSAGE FLAG COMBINATIONS
@@ -173,7 +173,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                    // framework root
 #include "../../../c/container/map/min_enum_map.h"  // dj_min_enum_map
-#include "./test_cvar.h"                            // registry and its keys
+#include "./test_cvar.h"                            // DTestConfigKey, registry
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -247,7 +247,7 @@ TABLE OF CONTENTS
 // 3.1    Flags
 //------------------------------------------------------------------------------
 // 3.1.1
-// dj_test_message_flag
+// DTestMessageFlag
 //   enum: message output flags, for counting and printing.
 // All flags pack into a single uint32_t:
 //   bits 0-15  (0x0000FFFF): message flags (count and print)
@@ -258,7 +258,7 @@ TABLE OF CONTENTS
 // Settings flags layout (bits 16-31):
 //   bits 16-19 (0x000F0000): stack push flags
 //   bits 20-31 (0xFFF00000): reserved for future use
-enum dj_test_message_flag
+enum DTestMessageFlag
 {
     // counting flags (bits 0-7)
     D_TEST_MSG_FLAG_COUNT_ASSERTS_FAIL = 0x01 << 0,  // bit 0
@@ -281,10 +281,10 @@ enum dj_test_message_flag
 };
 
 // 3.1.2
-// dj_test_settings_flag
+// DTestSettingsFlag
 //   enum: behaviour settings flags, declared from bit 0 and stored in bits
 // 16-19 through D_TEST_SETTINGS_TO_FLAGS.
-enum dj_test_settings_flag
+enum DTestSettingsFlag
 {
     D_TEST_SETTINGS_FLAG_STACK_PUSH_FAIL    = 0x01,
     D_TEST_SETTINGS_FLAG_STACK_PUSH_PASS    = 0x02,
@@ -296,9 +296,9 @@ enum dj_test_settings_flag
 // 3.2    Events
 //------------------------------------------------------------------------------
 // 3.2.1
-// dj_test_lifecycle_event
+// DTestEvent
 //   enum: test lifecycle events, for callbacks and logging.
-enum dj_test_lifecycle_event
+enum DTestEvent
 {
     D_TEST_EVENT_SETUP,             // test setup phase
     D_TEST_EVENT_START,             // test execution started
@@ -825,7 +825,7 @@ enum dj_test_lifecycle_event
 // 12.1.1
 // dj_test_options
 //   struct: an option set: the packed flags, the overrides of the registry's
-// config keys, keyed by dj_test_config_key, and stage hooks.
+// config keys, keyed by DTestConfigKey, and stage hooks.
 struct dj_test_options
 {
     uint32_t                flags;        // packed message and settings flags
@@ -906,7 +906,7 @@ d_test_options_free(
  * @brief Reads a config key as a bool.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the value's bool member, whatever the key's type; `false` for a
  *         key that is not a config key.
  */
@@ -920,7 +920,7 @@ d_test_options_get_bool(
  * @brief Reads a size_t, uint16_t or uint32_t config key as a size_t.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the value, widened; 0 for a key that is not a config key or is of
  *         another type.
  */
@@ -934,7 +934,7 @@ d_test_options_get_size_t(
  * @brief Reads an int32_t config key.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the value; 0 for a key that is not a config key or is of another
  *         type.
  */
@@ -948,7 +948,7 @@ d_test_options_get_int32(
  * @brief Reads a size_t, uint16_t or uint32_t config key as a uint32_t.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the value, a uint16_t widened and a size_t narrowed; 0 for a key
  *         that is not a config key or is of another type.
  */
@@ -962,7 +962,7 @@ d_test_options_get_uint32(
  * @brief Reads a string config key.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the string, borrowed; `NULL` for a key that is not a config key or
  *         is of another type.
  */
@@ -976,7 +976,7 @@ d_test_options_get_string(
  * @brief Reads a config key as a raw pointer.
  *
  * @param[in] _config  the option set; `NULL` reads the defaults.
- * @param[in] _key     the config key, a dj_test_config_key.
+ * @param[in] _key     the config key, a DTestConfigKey.
  * @return the value's pointer member, whatever the key's type; `NULL` for a
  *         key that is not a config key.
  */
@@ -992,7 +992,7 @@ d_test_options_get_ptr(
  * @brief Overrides a bool config key.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the value.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type bool.
@@ -1008,7 +1008,7 @@ d_test_options_set_bool(
  * @brief Overrides a size_t, uint16_t or uint32_t config key.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the value.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of one of those types.
@@ -1024,7 +1024,7 @@ d_test_options_set_size_t(
  * @brief Overrides an int32_t config key.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the value.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type int32_t.
@@ -1043,7 +1043,7 @@ d_test_options_set_int32(
  *       `_config->flags`.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the value.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of one of those types.
@@ -1059,7 +1059,7 @@ d_test_options_set_uint32(
  * @brief Overrides a string config key.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the string; not copied, so it must outlive its use.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key of type string.
@@ -1075,7 +1075,7 @@ d_test_options_set_string(
  * @brief Overrides any config key with a pointer, whatever the key's type.
  *
  * @param[in,out] _config  the option set.
- * @param[in]     _key     the config key, a dj_test_config_key.
+ * @param[in]     _key     the config key, a DTestConfigKey.
  * @param[in]     _value   the pointer; not owned by the option set.
  * @return `true` if set; `false` if `_config` is `NULL` or `_key` is not a
  *         config key.
@@ -1096,7 +1096,7 @@ d_test_options_set_ptr(
  * @return the key, or UINT32_MAX, cast to the enum, if `_key` is `NULL`,
  *         unknown, or names a metadata entry.
  */
-enum dj_test_config_key
+enum DTestConfigKey
 d_test_options_key_from_string(
     const char* _key
 );

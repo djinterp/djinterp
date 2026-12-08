@@ -38,7 +38,7 @@ NS_TESTING
 
 namespace
 {
-    typedef DCowState<tracked, DExclusiveLockPolicy> tracked_state;
+    typedef DCowState<tracked, exclusive_lock_policy> tracked_state;
 
     // lock_prober
     //   function: try to take the state's mutex from ANOTHER thread while the
@@ -47,10 +47,10 @@ namespace
     // the
     // callable really did run under it.
     void lock_prober(
-        DCowState<int, DExclusiveLockPolicy>* _state,
-        const std::atomic<bool>*              _inside,
-        std::atomic<bool>*                    _took_the_lock,
-        std::atomic<bool>*                    _done
+        DCowState<int, exclusive_lock_policy>* _state,
+        const std::atomic<bool>*               _inside,
+        std::atomic<bool>*                     _took_the_lock,
+        std::atomic<bool>*                     _done
     )
     {
         while (!_inside->load())
@@ -285,7 +285,7 @@ tests_state_modify_runs_under_the_write_lock
 */
 bool tests_state_modify_runs_under_the_write_lock()
 {
-    DCowState<int, DExclusiveLockPolicy> state(0);
+    DCowState<int, exclusive_lock_policy> state(0);
 
     std::atomic<bool> inside(false);
     std::atomic<bool> took_the_lock(true);      // pessimistic: must be cleared

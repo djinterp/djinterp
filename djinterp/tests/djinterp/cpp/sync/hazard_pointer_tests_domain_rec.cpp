@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                  hazard_pointer_tests_domain_rec.cpp
-//   Section III (a): DHazardDomain - claiming and returning records.
+//   Section III (a): hazard_domain - claiming and returning records.
 //
 //   The domain owns a fixed array of records, allocated once at construction,
 // so
@@ -41,11 +41,11 @@ tests_domain_reports_its_capacity
 bool tests_domain_reports_its_capacity()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain small(4);
-    DHazardDomain defaulted;
+    hazard_domain small(4);
+    hazard_domain defaulted;
 
     D_CONSTEXPR bool is_noexcept =
-        noexcept(std::declval<const DHazardDomain&>().capacity());
+        noexcept(std::declval<const hazard_domain&>().capacity());
 
     static_assert(is_noexcept, "capacity() must be noexcept");
 
@@ -69,10 +69,10 @@ bool tests_domain_is_not_copyable()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool no_copy =
-        ( !std::is_copy_constructible<DHazardDomain>::value &&
-          !std::is_copy_assignable<DHazardDomain>::value );
+        ( !std::is_copy_constructible<hazard_domain>::value &&
+          !std::is_copy_assignable<hazard_domain>::value );
 
-    static_assert(no_copy, "DHazardDomain must not be copyable");
+    static_assert(no_copy, "hazard_domain must not be copyable");
 
     return no_copy;
 #else
@@ -84,11 +84,11 @@ bool tests_domain_is_not_copyable()
 tests_domain_declares_the_hazard_strategy_tag
   the seam between this header and concurrency_strategy_tags.hpp.
   Tests the following:
-  - DHazardDomain::concurrency_strategy_tag IS DHazardStrategyTag - not rcu,
+  - hazard_domain::concurrency_strategy_tag IS hazard_strategy_tag - not rcu,
     not locked, not a tag of its own
   - the alias is PUBLIC, which it must be: the trait layer's fast path reads it
     by name
-  This is what classifies a container built on DHazardDomain as
+  This is what classifies a container built on hazard_domain as
   hazard-pointer-strategy, without the trait layer knowing anything else about
   it.
 */
@@ -96,17 +96,17 @@ bool tests_domain_declares_the_hazard_strategy_tag()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool tagged_hazard =
-        std::is_same<DHazardDomain::concurrency_strategy_tag,
-                     DHazardStrategyTag>::value;
+        std::is_same<hazard_domain::concurrency_strategy_tag,
+                     hazard_strategy_tag>::value;
 
     D_CONSTEXPR bool not_another_tag =
-        ( !std::is_same<DHazardDomain::concurrency_strategy_tag,
-                        DRcuStrategyTag>::value &&
-          !std::is_same<DHazardDomain::concurrency_strategy_tag,
-                        DLockedStrategyTag>::value );
+        ( !std::is_same<hazard_domain::concurrency_strategy_tag,
+                        rcu_strategy_tag>::value &&
+          !std::is_same<hazard_domain::concurrency_strategy_tag,
+                        locked_strategy_tag>::value );
 
     static_assert(tagged_hazard,
-                  "DHazardDomain must declare the hazard strategy tag");
+                  "hazard_domain must declare the hazard strategy tag");
 
     return (tagged_hazard && not_another_tag);
 #else
@@ -118,7 +118,7 @@ bool tests_domain_declares_the_hazard_strategy_tag()
 tests_domain_marks_itself_with_hazard_domain_type
   the self-marker a trait probes for.
   Tests the following:
-  - DHazardDomain::hazard_domain_type IS DHazardDomain - the type names itself
+  - hazard_domain::hazard_domain_type IS hazard_domain - the type names itself
   - so has_hazard_domain_type<X> answers true for the domain, and for any
     container that forwards the alias, without either naming the other
 */
@@ -126,10 +126,10 @@ bool tests_domain_marks_itself_with_hazard_domain_type()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool names_itself =
-        std::is_same<DHazardDomain::hazard_domain_type, DHazardDomain>::value;
+        std::is_same<hazard_domain::hazard_domain_type, hazard_domain>::value;
 
     static_assert(names_itself,
-                  "DHazardDomain's self-marker must name DHazardDomain");
+                  "hazard_domain's self-marker must name hazard_domain");
 
     return names_itself;
 #else
@@ -147,8 +147,8 @@ tests_acquire_hands_out_a_record
 bool tests_acquire_hands_out_a_record()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(4);
-    DHazardRecord* record = domain.acquire();
+    hazard_domain  domain(4);
+    hazard_record* record = domain.acquire();
 
     const bool handed_out =
         ( (record != nullptr) &&
@@ -177,10 +177,10 @@ tests_acquire_hands_out_distinct_records
 bool tests_acquire_hands_out_distinct_records()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(4);
-    DHazardRecord* first  = domain.acquire();
-    DHazardRecord* second = domain.acquire();
-    DHazardRecord* third  = domain.acquire();
+    hazard_domain  domain(4);
+    hazard_record* first  = domain.acquire();
+    hazard_record* second = domain.acquire();
+    hazard_record* third  = domain.acquire();
 
     const bool all_distinct =
         ( (first != nullptr)  &&
@@ -213,11 +213,11 @@ tests_acquire_fills_the_pool_then_returns_null
 bool tests_acquire_fills_the_pool_then_returns_null()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(3);
-    DHazardRecord* a = domain.acquire();
-    DHazardRecord* b = domain.acquire();
-    DHazardRecord* c = domain.acquire();
-    DHazardRecord* overflow = domain.acquire();     // the 4th: must be null
+    hazard_domain  domain(3);
+    hazard_record* a = domain.acquire();
+    hazard_record* b = domain.acquire();
+    hazard_record* c = domain.acquire();
+    hazard_record* overflow = domain.acquire();     // the 4th: must be null
 
     const bool filled_then_failed =
         ( (a != nullptr) &&
@@ -228,7 +228,7 @@ bool tests_acquire_fills_the_pool_then_returns_null()
     // release one, and the pool has room again
     domain.release(b);
 
-    DHazardRecord* reused = domain.acquire();
+    hazard_record* reused = domain.acquire();
 
     const bool reuse_works = (reused != nullptr);
 
@@ -253,14 +253,14 @@ tests_release_returns_a_record_to_the_pool
 bool tests_release_returns_a_record_to_the_pool()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(1);
-    DHazardRecord* first = domain.acquire();
+    hazard_domain  domain(1);
+    hazard_record* first = domain.acquire();
 
     const bool empty_now = (domain.acquire() == nullptr);
 
     domain.release(first);
 
-    DHazardRecord* again = domain.acquire();
+    hazard_record* again = domain.acquire();
 
     const bool available_again = (again != nullptr);
 
@@ -288,9 +288,9 @@ tests_release_clears_the_protected_pointer
 bool tests_release_clears_the_protected_pointer()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(2);
+    hazard_domain  domain(2);
     int            object = 0;
-    DHazardRecord* record = domain.acquire();
+    hazard_record* record = domain.acquire();
 
     record->protected_ptr.store(&object);
 
@@ -317,12 +317,12 @@ tests_release_of_null_is_a_no_op
 bool tests_release_of_null_is_a_no_op()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
 
     domain.release(nullptr);
     domain.release(nullptr);
 
-    DHazardRecord* record = domain.acquire();
+    hazard_record* record = domain.acquire();
 
     const bool still_works = (record != nullptr);
 
@@ -356,16 +356,16 @@ tests_a_reacquired_record_is_clean
 bool tests_a_reacquired_record_is_clean()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain  domain(1);        // one slot: a reacquire reuses it
+    hazard_domain  domain(1);        // one slot: a reacquire reuses it
     int            object = 0;
 
-    DHazardRecord* first = domain.acquire();
+    hazard_record* first = domain.acquire();
 
     first->protected_ptr.store(&object);
 
     domain.release(first);
 
-    DHazardRecord* reused = domain.acquire();   // the very same record
+    hazard_record* reused = domain.acquire();   // the very same record
 
     const bool clean =
         ( (reused == first)                              &&   // really reused
@@ -391,12 +391,12 @@ tests_a_zero_capacity_domain_acquires_nothing
   - acquire() returns nullptr immediately (the scan loop runs zero times)
   - is_protected of any pointer is false, and collect gathers nothing
   A zero-capacity domain is a degenerate but legal construction - `new
-  DHazardRecord[0]` is well-defined - and every query has to survive it.
+  hazard_record[0]` is well-defined - and every query has to survive it.
 */
 bool tests_a_zero_capacity_domain_acquires_nothing()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(0);
+    hazard_domain domain(0);
 
     int object = 0;
 

@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // corresponding header
 // std
@@ -80,21 +80,16 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief Copies the platform's timestamps into djinterp's description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * Windows reports creation, last access and last write, in whole seconds
- * through the CRT, whose st_ctime IS the creation time. It has no
- * metadata-change time at all, so st_changed stays 0 - substituting the
- * creation time there is exactly the conflation the field names exist to
- * prevent.
- */
+/*
+d_internal_stat_fill_times
+  Windows reports creation, last access and last write, in whole seconds
+through the CRT, whose st_ctime IS the creation time. It has no
+metadata-change time at all, so st_changed stays 0 - substituting the
+creation time there is exactly the conflation the field names exist to
+prevent.
+*/
 static
-void
-d_internal_stat_fill_times(
+void d_internal_stat_fill_times(
     const struct _stat64* _native,
     struct dj_stat64_t*   _out
 )
@@ -115,19 +110,13 @@ d_internal_stat_fill_times(
 
 #if (D_INTERNAL_FILE_STAT_NSEC == 1)
 
-/**
- * @brief Copies the platform's sub-second timestamp parts into djinterp's
- *        description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * The sub-second parts as POSIX.1-2008 spells them: st_mtim and its kin are
- * struct timespec.
- */
+/*
+d_internal_stat_fill_nsec
+  The sub-second parts as POSIX.1-2008 spells them: st_mtim and its kin are
+struct timespec.
+*/
 static
-void
-d_internal_stat_fill_nsec(
+void d_internal_stat_fill_nsec(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -141,19 +130,13 @@ d_internal_stat_fill_nsec(
 
 #elif (D_INTERNAL_FILE_STAT_NSEC == 2)
 
-/**
- * @brief Copies the platform's sub-second timestamp parts into djinterp's
- *        description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * The sub-second parts as macOS spells them, having got there before POSIX
- * under another name.
- */
+/*
+d_internal_stat_fill_nsec
+  The sub-second parts as macOS spells them, having got there before POSIX
+under another name.
+*/
 static
-void
-d_internal_stat_fill_nsec(
+void d_internal_stat_fill_nsec(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -167,19 +150,13 @@ d_internal_stat_fill_nsec(
 
 #elif (D_INTERNAL_FILE_STAT_NSEC == 4)
 
-/**
- * @brief Copies the platform's sub-second timestamp parts into djinterp's
- *        description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * The sub-second parts as Darwin spells them for a build at a POSIX level
- * without _DARWIN_C_SOURCE: a long of nanoseconds beside each time_t.
- */
+/*
+d_internal_stat_fill_nsec
+  The sub-second parts as Darwin spells them for a build at a POSIX level
+without _DARWIN_C_SOURCE: a long of nanoseconds beside each time_t.
+*/
 static
-void
-d_internal_stat_fill_nsec(
+void d_internal_stat_fill_nsec(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -193,19 +170,13 @@ d_internal_stat_fill_nsec(
 
 #else
 
-/**
- * @brief Copies the platform's sub-second timestamp parts into djinterp's
- *        description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * Whole seconds only, by the platform or by D_CFG_FILE_STAT_NSEC: the
- * sub-second fields stay 0.
- */
+/*
+d_internal_stat_fill_nsec
+  Whole seconds only, by the platform or by D_CFG_FILE_STAT_NSEC: the
+sub-second fields stay 0.
+*/
 static
-void
-d_internal_stat_fill_nsec(
+void d_internal_stat_fill_nsec(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -222,22 +193,16 @@ d_internal_stat_fill_nsec(
       ( (D_INTERNAL_FILE_OS_DARWIN == 1) ||                                    \
         (D_INTERNAL_FILE_STAT_BSD_BIRTH != 0) ) )
 
-/**
- * @brief Copies the platform's creation time into djinterp's description, where
- *        it keeps one.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * Apple's systems, FreeBSD and NetBSD keep the creation time beside the other
- * three. On Darwin and NetBSD st_birthtime reads it at every level they build
- * at: a member of its own at a POSIX level, and a name for st_birthtimespec's
- * seconds otherwise. FreeBSD names its st_birthtim member at every level, and
- * st_birthtime only where its BSD names are visible.
- */
+/*
+d_internal_stat_fill_birth
+  Apple's systems, FreeBSD and NetBSD keep the creation time beside the other
+three. On Darwin and NetBSD st_birthtime reads it at every level they build
+at: a member of its own at a POSIX level, and a name for st_birthtimespec's
+seconds otherwise. FreeBSD names its st_birthtim member at every level, and
+st_birthtime only where its BSD names are visible.
+*/
 static
-void
-d_internal_stat_fill_birth(
+void d_internal_stat_fill_birth(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -253,19 +218,13 @@ d_internal_stat_fill_birth(
 
 #else
 
-/**
- * @brief Copies the platform's creation time into djinterp's description, where
- *        it keeps one.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * stat(2) has no creation time to read here - on Linux only statx reports one -
- * so st_created stays 0.
- */
+/*
+d_internal_stat_fill_birth
+  stat(2) has no creation time to read here - on Linux only statx reports
+one - so st_created stays 0.
+*/
 static
-void
-d_internal_stat_fill_birth(
+void d_internal_stat_fill_birth(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -276,22 +235,17 @@ d_internal_stat_fill_birth(
     return;
 }
 
-#endif  // D_INTERNAL_FILE_STAT_BIRTHTIME == 1 && (Darwin || a BSD birth)
+#endif  // D_INTERNAL_FILE_STAT_BIRTHTIME == 1 && (Darwin || a BSD that keeps one)
 
-/**
- * @brief Copies the platform's timestamps into djinterp's description.
- *
- * @param[in]     _native  the platform's description; must not be `NULL`.
- * @param[in,out] _out     the description to fill; must not be `NULL`.
- *
- * POSIX: st_mtime and friends are MACROS here, not members - the whole reason
- * dj_stat64_t's fields are named st_modified. Reading them off the platform's
- * struct is fine; declaring fields by those names is not. The sub-second parts
- * and the creation time are read as the build spells them.
- */
+/*
+d_internal_stat_fill_times
+  POSIX: st_mtime and friends are MACROS here, not members - the whole reason
+dj_stat64_t's fields are named st_modified. Reading them off the platform's
+struct is fine; declaring fields by those names is not. The sub-second parts
+and the creation time are read as the build spells them.
+*/
 static
-void
-d_internal_stat_fill_times(
+void d_internal_stat_fill_times(
     const struct stat*  _native,
     struct dj_stat64_t* _out
 )
@@ -311,23 +265,18 @@ d_internal_stat_fill_times(
 
 #ifdef D_INTERNAL_STAT_NATIVE
 
-/**
- * @brief Translates the platform's struct stat into djinterp's.
- *
- * @param[in]  _native  the platform's description; must not be `NULL`.
- * @param[out] _out     receives the description, zeroed first; must not be
- *                      `NULL`.
- *
- * This and d_internal_stat_fill_times are the only code that knows how the
- * target spells a timestamp, which is where D_CFG_FILE_HAS_STAT_NSEC earns its
- * keep: env cannot rename djinterp's own fields to dodge the st_mtime macro
- * collision, but it can say which member to read. The output is zeroed first,
- * so every field the platform cannot answer reads 0 rather than whatever was on
- * the caller's stack.
- */
+/*
+d_internal_stat_fill
+  Translates the platform's struct stat into djinterp's. This and
+d_internal_stat_fill_times are the only code that knows how the target spells
+a timestamp, which is where D_CFG_FILE_HAS_STAT_NSEC earns its keep: env
+cannot rename djinterp's own fields to dodge the st_mtime macro collision,
+but it can say which member to read. The output is zeroed first, so every
+field the platform cannot answer reads 0 rather than whatever was on the
+caller's stack.
+*/
 static
-void
-d_internal_stat_fill(
+void d_internal_stat_fill(
     const D_INTERNAL_STAT_NATIVE* _native,
     struct dj_stat64_t*           _out
 )
@@ -356,15 +305,13 @@ d_internal_stat_fill(
 //   constant: the seconds from 1601, where a FILETIME counts from, to 1970.
 #define D_INTERNAL_STAT_EPOCH_DIFF ((int64_t)11644473600)
 
-/**
- * @brief A FILETIME - 100-nanosecond ticks since 1601 - in Unix seconds.
- *
- * @param[in] _time  the FILETIME.
- * @return the seconds; 0 for a zeroed FILETIME, which no file has.
- */
+/*
+d_internal_stat_unix_time
+  A FILETIME - 100-nanosecond ticks since 1601 - in Unix seconds. A zeroed
+one, which no file has, reads 0.
+*/
 static
-int64_t
-d_internal_stat_unix_time(
+int64_t d_internal_stat_unix_time(
     FILETIME _time
 )
 {
@@ -380,20 +327,15 @@ d_internal_stat_unix_time(
     return (int64_t)(ticks / 10000000u) - D_INTERNAL_STAT_EPOCH_DIFF;
 }
 
-/**
- * @brief Describes a symbolic link or a junction as POSIX lstat describes a
- *        link.
- *
- * @param[in]  _path  the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out   receives the description of a link; must not be `NULL`.
- * @return 1 for such a link; 0 for anything else, which _stat64 then describes.
- *
- * S_IFLNK, with the link's own times and link count, where _stat64 would follow
- * it. Its size reads 0.
- */
+/*
+d_internal_stat_native_link
+  A symbolic link or a junction, described as POSIX lstat describes a link -
+S_IFLNK, with the link's own times and link count - where _stat64 would
+follow it. Its size reads 0. Returns 1 for such a link, and 0 for anything
+else, which _stat64 then describes.
+*/
 static
-int
-d_internal_stat_native_link(
+int d_internal_stat_native_link(
     const char*         _path,
     struct dj_stat64_t* _out
 )
@@ -424,19 +366,14 @@ d_internal_stat_native_link(
     return 1;
 }
 
-/**
- * @brief The length of a path without the separators that end it.
- *
- * @param[in] _path    the path; must not be `NULL`.
- * @param[in] _length  the path's length in bytes.
- * @return the length left.
- *
- * Never into its root, and never the one separator a root such as
- * "\\\\server\\share\\" ends in.
- */
+/*
+d_internal_stat_trim
+  The length of a path without the separators that end it - never into its
+root, and never the one separator a root such as "\\\\server\\share\\" ends
+in.
+*/
 static
-size_t
-d_internal_stat_trim(
+size_t d_internal_stat_trim(
     const char* _path,
     size_t      _length
 )
@@ -480,18 +417,13 @@ d_internal_stat_trim(
     #define D_INTERNAL_STAT_CHMOD _chmod
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/**
- * @brief Describes one path with the CRT's _stat64, translated.
- *
- * @param[in]  _path  the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out   receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * The path is put in the platform's text first (d_internal_file_to_native).
- */
+/*
+d_internal_stat_native
+  The CRT's _stat64 on one path, translated; the path in the platform's text
+first (d_internal_file_to_native).
+*/
 static
-int
-d_internal_stat_native(
+int d_internal_stat_native(
     const char*         _path,
     struct dj_stat64_t* _out
 )
@@ -525,23 +457,14 @@ d_internal_stat_native(
     return 0;
 }
 
-/**
- * @brief Describes a path that ends in separators, as POSIX does.
- *
- * @param[in]  _path       the path; must not be `NULL`.
- * @param[in]  _length     the path's length in bytes.
- * @param[out] _out        receives the description; must not be `NULL`.
- * @param[out] _name_room  room for the path without its separators, of
- *                         `D_INTERNAL_FILE_PATH_ROOM` bytes.
- * @return 0, or -1 with `errno` set.
- *
- * It is asked without them, as msvcrt's _stat64 needs, and answered as POSIX
- * answers it: the path must then name a directory, so "file.txt\\" fails with
- * ENOTDIR.
- */
+/*
+d_internal_stat_native_dir
+  A path that ends in separators, asked without them as msvcrt's _stat64
+needs, and answered as POSIX answers it: the path must then name a directory,
+so "file.txt\\" fails with ENOTDIR.
+*/
 static
-int
-d_internal_stat_native_dir_in(
+int d_internal_stat_native_dir_in(
     const char*         _path,
     size_t              _length,
     struct dj_stat64_t* _out,
@@ -583,21 +506,14 @@ d_internal_stat_native_dir_in(
     return 0;
 }
 
-/**
- * @brief Describes a path that ends in separators, as POSIX does.
- *
- * @param[in]  _path    the path; must not be `NULL`.
- * @param[in]  _length  the path's length in bytes.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * d_internal_stat_native_dir's work is d_internal_stat_native_dir_in; this
- * keeps the room it builds a path in, on the heap where that is 32 KiB
- * (dj_internal_file_path).
- */
+/*
+d_internal_stat_native_dir
+  d_internal_stat_native_dir's work is d_internal_stat_native_dir_in; this
+keeps the room it builds a path in, on the heap where that is 32 KiB
+(dj_internal_file_path).
+*/
 static
-int
-d_internal_stat_native_dir(
+int d_internal_stat_native_dir(
     const char*         _path,
     size_t              _length,
     struct dj_stat64_t* _out
@@ -624,26 +540,17 @@ d_internal_stat_native_dir(
     return result;
 }
 
-/**
- * @brief Describes a path with the platform's call, following a final link or
- *        not.
- *
- * @param[in]  _path    the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _follow  nonzero to describe what a final link names, 0 for the
- *                      link.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Win32's CRT has no lstat, and _stat64 always follows a reparse point, so not
- * following is done here: a symbolic link or a junction asked about without
- * following describes itself (d_internal_stat_native_link). A trailing
- * separator is handled as POSIX handles one, since msvcrt's _stat64 fails
- * "C:\\dir\\" with ENOENT (d_internal_stat_native_dir) - and like POSIX it
- * reaches through a link, whatever _follow says.
- */
+/*
+d_internal_stat_native_path
+  Win32's CRT has no lstat, and _stat64 always follows a reparse point, so not
+following is done here: a symbolic link or a junction asked about without
+following describes itself (d_internal_stat_native_link). A trailing
+separator is handled as POSIX handles one, since msvcrt's _stat64 fails
+"C:\\dir\\" with ENOENT (d_internal_stat_native_dir) - and like POSIX it
+reaches through a link, whatever _follow says.
+*/
 static
-int
-d_internal_stat_native_path(
+int d_internal_stat_native_path(
     const char*         _path,
     int                 _follow,
     struct dj_stat64_t* _out
@@ -675,16 +582,12 @@ d_internal_stat_native_path(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Describes an open descriptor with the platform's call, translated.
- *
- * @param[in]  _fd   the descriptor.
- * @param[out] _out  receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_stat_native_fd
+  The CRT's _fstat64 on a descriptor, translated.
+*/
 static
-int
-d_internal_stat_native_fd(
+int d_internal_stat_native_fd(
     int                 _fd,
     struct dj_stat64_t* _out
 )
@@ -704,17 +607,12 @@ d_internal_stat_native_fd(
     return 0;
 }
 
-/**
- * @brief The descriptor under a stream.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the descriptor, or -1 with `errno` set.
- *
- * The CRT's spelling of fileno.
- */
+/*
+d_internal_stat_fileno
+  The CRT's spelling of fileno.
+*/
 static
-int
-d_internal_stat_fileno(
+int d_internal_stat_fileno(
     FILE* _stream
 )
 {
@@ -723,20 +621,14 @@ d_internal_stat_fileno(
 
 #endif  // !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Checks a path's accessibility with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  `F_OK`, or any of `R_OK`, `W_OK` and `X_OK`.
- * @return 0 if allowed, or -1 with `errno` set.
- *
- * The CRT has no notion of execute permission, so X_OK is masked off: asking
- * for it on a file that exists would report a failure, a worse answer than the
- * one Windows can give.
- */
+/*
+d_internal_stat_access
+  The CRT has no notion of execute permission, so X_OK is masked off: asking
+for it on a file that exists would report a failure, a worse answer than the
+one Windows can give.
+*/
 static
-int
-d_internal_stat_access(
+int d_internal_stat_access(
     const char* _path,
     int         _mode
 )
@@ -760,19 +652,13 @@ d_internal_stat_access(
     return result;
 }
 
-/**
- * @brief Changes a path's permission bits with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits.
- * @return 0, or -1 with `errno` set.
- *
- * The CRT's _chmod, which maps the mode onto the read-only attribute and
- * discards everything else without complaint.
- */
+/*
+d_internal_stat_chmod
+  The CRT's _chmod, which maps the mode onto the read-only attribute and
+discards everything else without complaint.
+*/
 static
-int
-d_internal_stat_chmod(
+int d_internal_stat_chmod(
     const char* _path,
     uint32_t    _mode
 )
@@ -798,21 +684,12 @@ d_internal_stat_chmod(
 
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
 
-/**
- * @brief Describes a path with the platform's call, following a final link or
- *        not.
- *
- * @param[in]  _path    the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _follow  nonzero to describe what a final link names, 0 for the
- *                      link.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * stat resolves a symbolic link; lstat describes the link itself.
- */
+/*
+d_internal_stat_native_path
+  stat resolves a symbolic link; lstat describes the link itself.
+*/
 static
-int
-d_internal_stat_native_path(
+int d_internal_stat_native_path(
     const char*         _path,
     int                 _follow,
     struct dj_stat64_t* _out
@@ -838,16 +715,12 @@ d_internal_stat_native_path(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Describes an open descriptor with the platform's call, translated.
- *
- * @param[in]  _fd   the descriptor.
- * @param[out] _out  receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_stat_native_fd
+  fstat on a descriptor, translated.
+*/
 static
-int
-d_internal_stat_native_fd(
+int d_internal_stat_native_fd(
     int                 _fd,
     struct dj_stat64_t* _out
 )
@@ -867,17 +740,12 @@ d_internal_stat_native_fd(
     return 0;
 }
 
-/**
- * @brief The descriptor under a stream.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the descriptor, or -1 with `errno` set.
- *
- * POSIX fileno.
- */
+/*
+d_internal_stat_fileno
+  POSIX fileno.
+*/
 static
-int
-d_internal_stat_fileno(
+int d_internal_stat_fileno(
     FILE* _stream
 )
 {
@@ -886,18 +754,12 @@ d_internal_stat_fileno(
 
 #endif  // !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Checks a path's accessibility with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  `F_OK`, or any of `R_OK`, `W_OK` and `X_OK`.
- * @return 0 if allowed, or -1 with `errno` set.
- *
- * access(2), which checks the real user rather than the effective one.
- */
+/*
+d_internal_stat_access
+  access(2), which checks the real user rather than the effective one.
+*/
 static
-int
-d_internal_stat_access(
+int d_internal_stat_access(
     const char* _path,
     int         _mode
 )
@@ -906,18 +768,12 @@ d_internal_stat_access(
                   _mode);
 }
 
-/**
- * @brief Changes a path's permission bits with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits.
- * @return 0, or -1 with `errno` set.
- *
- * chmod(2).
- */
+/*
+d_internal_stat_chmod
+  chmod(2).
+*/
 static
-int
-d_internal_stat_chmod(
+int d_internal_stat_chmod(
     const char* _path,
     uint32_t    _mode
 )
@@ -928,24 +784,15 @@ d_internal_stat_chmod(
 
 #else
 
-/**
- * @brief Describes a path with the platform's call, following a final link or
- *        not.
- *
- * @param[in]  _path    the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _follow  nonzero to describe what a final link names, 0 for the
- *                      link.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Neither POSIX nor Windows is here to ask, and ISO C has no way to describe a
- * file, so this reports ENOSYS - the ISO C backend's answer, which is the only
- * backend such a build can have. Every query is built on it, so each one says
- * the same; the predicates answer no.
- */
+/*
+d_internal_stat_native_path
+  Neither POSIX nor Windows is here to ask, and ISO C has no way to describe a
+file, so this reports ENOSYS - the ISO C backend's answer, which is the only
+backend such a build can have. Every query is built on it, so each one says
+the same; the predicates answer no.
+*/
 static
-int
-d_internal_stat_native_path(
+int d_internal_stat_native_path(
     const char*         _path,
     int                 _follow,
     struct dj_stat64_t* _out
@@ -960,18 +807,12 @@ d_internal_stat_native_path(
     return -1;
 }
 
-/**
- * @brief Checks a path's accessibility with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  `F_OK`, or any of `R_OK`, `W_OK` and `X_OK`.
- * @return 0 if allowed, or -1 with `errno` set.
- *
- * No platform API to ask, so ENOSYS (d_internal_stat_native_path).
- */
+/*
+d_internal_stat_access
+  No platform API to ask, so ENOSYS (d_internal_stat_native_path).
+*/
 static
-int
-d_internal_stat_access(
+int d_internal_stat_access(
     const char* _path,
     int         _mode
 )
@@ -984,18 +825,12 @@ d_internal_stat_access(
     return -1;
 }
 
-/**
- * @brief Changes a path's permission bits with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits.
- * @return 0, or -1 with `errno` set.
- *
- * No platform API to ask, so ENOSYS (d_internal_stat_native_path).
- */
+/*
+d_internal_stat_chmod
+  No platform API to ask, so ENOSYS (d_internal_stat_native_path).
+*/
 static
-int
-d_internal_stat_chmod(
+int d_internal_stat_chmod(
     const char* _path,
     uint32_t    _mode
 )
@@ -1020,29 +855,24 @@ d_internal_stat_chmod(
 // thread may be the one to find out.
 static int d_internal_stat_statx_ok = 1;
 
-/**
- * @brief Says whether statx is still worth asking.
- *
- * @return nonzero if it is, or 0 once a refusal has been remembered.
- *
- * Whether statx is still worth asking.
- */
+/*
+d_internal_stat_statx_on
+  Whether statx is still worth asking.
+*/
 static
-int
-d_internal_stat_statx_on(void)
+int d_internal_stat_statx_on(void)
 {
     return __atomic_load_n(&d_internal_stat_statx_ok,
                            __ATOMIC_RELAXED);
 }
 
-/**
- * @brief Stops asking statx for the life of the process.
- *
- * @return nonzero if this call is the one that stopped it, or 0.
- */
+/*
+d_internal_stat_statx_off
+  Stops asking statx for the life of the process, and reports whether this
+call is the one that did.
+*/
 static
-int
-d_internal_stat_statx_off(void)
+int d_internal_stat_statx_off(void)
 {
     return __atomic_exchange_n(&d_internal_stat_statx_ok,
                                0,
@@ -1051,63 +881,47 @@ d_internal_stat_statx_off(void)
 
 #else
 
-/**
- * @brief Says whether statx is still worth asking.
- *
- * @return nonzero if it is, or 0 once a refusal has been remembered.
- *
- * No memo in this build (D_INTERNAL_FILE_STAT_STATX_MEMO): statx is asked every
- * time, and a refusal costs one failed call per stat.
- */
+/*
+d_internal_stat_statx_on
+  No memo in this build (D_INTERNAL_FILE_STAT_STATX_MEMO): statx is asked
+every time, and a refusal costs one failed call per stat.
+*/
 static
-int
-d_internal_stat_statx_on(void)
+int d_internal_stat_statx_on(void)
 {
     return 1;
 }
 
-/**
- * @brief Stops asking statx for the life of the process.
- *
- * @return nonzero if this call is the one that stopped it, or 0.
- *
- * Nothing is remembered without atomics (d_internal_stat_statx_on).
- */
+/*
+d_internal_stat_statx_off
+  Nothing is remembered without atomics (d_internal_stat_statx_on).
+*/
 static
-int
-d_internal_stat_statx_off(void)
+int d_internal_stat_statx_off(void)
 {
     return 0;
 }
 
 #endif  // D_INTERNAL_FILE_STAT_STATX_MEMO == 1
 
-/**
- * @brief Fills dj_stat64_t from Linux statx.
- *
- * @param[in]  _dirfd  the directory a relative `_path` is from, or `AT_FDCWD`.
- * @param[in]  _path   the path, NUL-terminated; "" with `AT_EMPTY_PATH` for
- *                     `_dirfd` itself.
- * @param[in]  _flags  statx's flags, `AT_SYMLINK_NOFOLLOW` among them.
- * @param[out] _out    receives the description; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * The reason this exists is btime: the creation time is in the inode, and
- * stat() has no field to hand it back in. statx does, and returns in one
- * syscall what stat reports in pieces. It is asked as stat(2) asks, without
- * automounting the last component (AT_NO_AUTOMOUNT, which stat implies): a
- * question about a path must not mount a filesystem to answer. statx reports
- * which fields it actually answered, via stx_mask, and that is respected rather
- * than assumed: a filesystem that does not store btime returns success WITHOUT
- * STATX_BTIME set, and reading stx_btime then would be reading a zero and
- * calling it a timestamp. The knobs are honoured here as on the stat path -
- * statx hands back sub-second and birth times whether or not the build asked
- * for them, and a query macro that says no while the fields say yes is a lie
- * the caller cannot defend against.
- */
+/*
+d_internal_stat_statx
+  Fills dj_stat64_t from Linux statx(2). The reason this exists is btime: the
+creation time is in the inode, and stat() has no field to hand it back in.
+statx does, and returns in one syscall what stat reports in pieces. It is
+asked as stat(2) asks, without automounting the last component
+(AT_NO_AUTOMOUNT, which stat implies): a question about a path must not mount
+a filesystem to answer.
+  statx reports which fields it actually answered, via stx_mask, and that is
+respected rather than assumed: a filesystem that does not store btime returns
+success WITHOUT STATX_BTIME set, and reading stx_btime then would be reading a
+zero and calling it a timestamp. The knobs are honoured here as on the stat
+path - statx hands back sub-second and birth times whether or not the build
+asked for them, and a query macro that says no while the fields say yes is a
+lie the caller cannot defend against.
+*/
 static
-int
-d_internal_stat_statx(
+int d_internal_stat_statx(
     int                 _dirfd,
     const char*         _path,
     int                 _flags,
@@ -1162,18 +976,14 @@ d_internal_stat_statx(
     return 0;
 }
 
-/**
- * @brief Says whether a statx failure refuses the call itself rather than
- *        answering about the path.
- *
- * @param[in] _error  the `errno` statx left.
- * @return nonzero for a refusal, or 0.
- *
- * ENOSYS comes from a kernel without it, EPERM from a sandbox that filters it.
- */
+/*
+d_internal_stat_refused
+  Whether a statx failure refuses the call itself - ENOSYS from a kernel
+without it, EPERM from a sandbox that filters it - rather than answering
+about the path.
+*/
 static
-int
-d_internal_stat_refused(
+int d_internal_stat_refused(
     int _error
 )
 {
@@ -1181,23 +991,16 @@ d_internal_stat_refused(
              (_error == EPERM) );
 }
 
-/**
- * @brief Settles what a refused statx says, from what stat did next.
- *
- * @param[in] _result   stat's result.
- * @param[in] _refusal  the `errno` of statx's refusal.
- * @param[in] _fn       the public function asked, for the notice.
- * @return `_result`.
- *
- * After a refused statx (_refusal, its errno), what stat did decides. A path
- * stat answered proves the refusal was statx's own, and statx is not asked
- * again in this process. A stat that failed as well leaves statx alone: the
- * file itself was refused, as a FUSE filesystem may refuse one file, and that
- * says nothing about the next one.
- */
+/*
+d_internal_stat_settle
+  After a refused statx (_refusal, its errno), what stat did decides. A path
+stat answered proves the refusal was statx's own, and statx is not asked
+again in this process. A stat that failed as well leaves statx alone: the
+file itself was refused, as a FUSE filesystem may refuse one file, and that
+says nothing about the next one.
+*/
 static
-int
-d_internal_stat_settle(
+int d_internal_stat_settle(
     int         _result,
     int         _refusal,
     const char* _fn
@@ -1227,24 +1030,14 @@ d_internal_stat_settle(
     return _result;
 }
 
-/**
- * @brief Describes a path with statx where it is still worth asking, or with
- *        stat.
- *
- * @param[in]  _path    the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _follow  nonzero to describe what a final link names, 0 for the
- *                      link.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @param[in]  _fn      the public function asked, for the notice.
- * @return 0, or -1 with `errno` set.
- *
- * statx where it is still worth asking, falling back to stat or lstat when the
- * call itself is refused. Any other statx failure is a real answer about a real
- * path and is returned as it is.
- */
+/*
+d_internal_stat_lookup_path
+  statx where it is still worth asking, falling back to stat or lstat when
+the call itself is refused. Any other statx failure is a real answer about a
+real path and is returned as it is.
+*/
 static
-int
-d_internal_stat_lookup_path(
+int d_internal_stat_lookup_path(
     const char*         _path,
     int                 _follow,
     struct dj_stat64_t* _out,
@@ -1285,22 +1078,14 @@ d_internal_stat_lookup_path(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Describes a descriptor with statx where it is still worth asking, or
- *        with fstat.
- *
- * @param[in]  _fd   the descriptor.
- * @param[out] _out  receives the description; must not be `NULL`.
- * @param[in]  _fn   the public function asked, for the notice.
- * @return 0, or -1 with `errno` set.
- *
- * d_internal_stat_lookup_path for a descriptor: statx on the descriptor itself
- * (AT_EMPTY_PATH), so the creation time a path reports is the one its open file
- * reports too, and fstat where statx is refused.
- */
+/*
+d_internal_stat_lookup_fd
+  d_internal_stat_lookup_path for a descriptor: statx on the descriptor
+itself (AT_EMPTY_PATH), so the creation time a path reports is the one its
+open file reports too, and fstat where statx is refused.
+*/
 static
-int
-d_internal_stat_lookup_fd(
+int d_internal_stat_lookup_fd(
     int                 _fd,
     struct dj_stat64_t* _out,
     const char*         _fn
@@ -1339,22 +1124,12 @@ d_internal_stat_lookup_fd(
 
 #else
 
-/**
- * @brief Describes a path with statx where it is still worth asking, or with
- *        stat.
- *
- * @param[in]  _path    the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _follow  nonzero to describe what a final link names, 0 for the
- *                      link.
- * @param[out] _out     receives the description; must not be `NULL`.
- * @param[in]  _fn      the public function asked, for the notice.
- * @return 0, or -1 with `errno` set.
- *
- * No statx in this build: the platform's stat, and nothing to fall back from.
- */
+/*
+d_internal_stat_lookup_path
+  No statx in this build: the platform's stat, and nothing to fall back from.
+*/
 static
-int
-d_internal_stat_lookup_path(
+int d_internal_stat_lookup_path(
     const char*         _path,
     int                 _follow,
     struct dj_stat64_t* _out,
@@ -1370,20 +1145,12 @@ d_internal_stat_lookup_path(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/**
- * @brief Describes a descriptor with statx where it is still worth asking, or
- *        with fstat.
- *
- * @param[in]  _fd   the descriptor.
- * @param[out] _out  receives the description; must not be `NULL`.
- * @param[in]  _fn   the public function asked, for the notice.
- * @return 0, or -1 with `errno` set.
- *
- * No statx in this build: the platform's fstat.
- */
+/*
+d_internal_stat_lookup_fd
+  No statx in this build: the platform's fstat.
+*/
 static
-int
-d_internal_stat_lookup_fd(
+int d_internal_stat_lookup_fd(
     int                 _fd,
     struct dj_stat64_t* _out,
     const char*         _fn
@@ -1399,17 +1166,13 @@ d_internal_stat_lookup_fd(
 
 #endif  // D_INTERNAL_FILE_STAT_STATX == 1
 
-/**
- * @brief Says whether a failure means only that nothing is there.
- *
- * @param[in] _error  the `errno` value.
- * @return nonzero if nothing is there, or 0.
- *
- * ENOENT, or ENOTDIR for a component on the way that is not a directory.
- */
+/*
+d_internal_stat_absent
+  Whether a failure means only that nothing is there: ENOENT, or ENOTDIR for
+a component on the way that is not a directory.
+*/
 static
-int
-d_internal_stat_absent(
+int d_internal_stat_absent(
     int _error
 )
 {
@@ -1417,23 +1180,16 @@ d_internal_stat_absent(
              (_error == ENOTDIR) );
 }
 
-/**
- * @brief Describes a path: the single path-based entry point, so the
- *        follow-or-not decision and the report are made once.
- *
- * @param[in]  _path  the path, NUL-terminated; must not be `NULL`.
- * @param[out] _out   receives the description; must not be `NULL`.
- * @param[in]  _how   D_INTERNAL_STAT_FOLLOW, D_INTERNAL_STAT_PROBE, both or
- *                    neither.
- * @param[in]  _fn    the public function asked, for the notice.
- * @return 0, or -1 with `errno` set.
- *
- * A failure is reported as an error, except a probe's "nothing there", which is
- * the answer it asked for.
- */
+/*
+d_internal_stat_path
+  The single path-based entry point, so the follow-or-not decision and the
+report are made once rather than at every call site. _how is
+D_INTERNAL_STAT_FOLLOW, D_INTERNAL_STAT_PROBE, both or neither. A failure is
+reported as an error, except a probe's "nothing there", which is the answer
+it asked for.
+*/
 static
-int
-d_internal_stat_path(
+int d_internal_stat_path(
     const char*         _path,
     struct dj_stat64_t* _out,
     int                 _how,
@@ -1476,8 +1232,7 @@ d_dir_exists on a link to a directory says yes. Whether it follows is
 D_INTERNAL_FILE_STAT_FOLLOW, so a build can make every query here stop at the
 link instead.
 */
-int
-d_file_stat64(
+int d_file_stat64(
     const char*         _path,
     struct dj_stat64_t* _buf
 )
@@ -1508,8 +1263,7 @@ d_file_stat_nofollow64
 D_CFG_FILE_STAT_FOLLOW_SYMLINKS. On Windows, where _stat64 follows every
 reparse point, a link is described without it (d_internal_stat_native_link).
 */
-int
-d_file_stat_nofollow64(
+int d_file_stat_nofollow64(
     const char*         _path,
     struct dj_stat64_t* _buf
 )
@@ -1540,8 +1294,7 @@ d_file_stat_nofollow64(
 d_file_stat_fd64
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_stat_fd64(
+int d_file_stat_fd64(
     int                 _fd,
     struct dj_stat64_t* _buf
 )
@@ -1564,8 +1317,7 @@ d_file_stat_fd64
 fstat otherwise - and the same translation every path query uses, so the
 two answers agree field for field.
 */
-int
-d_file_stat_fd64(
+int d_file_stat_fd64(
     int                 _fd,
     struct dj_stat64_t* _buf
 )
@@ -1610,8 +1362,7 @@ both layouts, so there is nothing to narrow and nothing that can overflow. It
 asks what a path is, and "nothing" is one of the answers, so a missing path
 fails without a notice.
 */
-int
-d_file_mode(
+int d_file_mode(
     const char* _path,
     uint32_t*   _mode
 )
@@ -1650,8 +1401,7 @@ d_file_mode(
 d_file_mode_nofollow
   d_file_mode without following a final link, so a link describes itself.
 */
-int
-d_file_mode_nofollow(
+int d_file_mode_nofollow(
     const char* _path,
     uint32_t*   _mode
 )
@@ -1694,8 +1444,7 @@ the CRT would take it to its invalid-parameter handler, which by default ends
 the process. A refusal is reported at info severity, because "no" is the
 answer this function exists to give.
 */
-int
-d_file_access(
+int d_file_access(
     const char* _path,
     int         _mode
 )
@@ -1735,8 +1484,7 @@ d_file_chmod
   chmod, or the CRT's _chmod, which maps the mode onto the read-only attribute
 and discards everything else without complaint (d_internal_stat_chmod).
 */
-int
-d_file_chmod(
+int d_file_chmod(
     const char* _path,
     uint32_t    _mode
 )
@@ -1772,8 +1520,7 @@ it produces kilobytes - the right answer to "what size does this file
 report" and the wrong one to "how many bytes will I get". d_file_read_all
 answers the second by distrusting a reported zero.
 */
-int64_t
-d_file_size64(
+int64_t d_file_size64(
     const char* _path
 )
 {
@@ -1803,8 +1550,7 @@ d_file_size64(
 d_file_size_stream64
   The ISO C backend has no descriptors to ask, so this only reports ENOSYS.
 */
-int64_t
-d_file_size_stream64(
+int64_t d_file_size_stream64(
     FILE* _stream
 )
 {
@@ -1826,8 +1572,7 @@ the position, fail on a pipe, and on a Windows text-mode stream report a
 length that disagrees with what a read will actually produce. What the
 stream still buffers is not the file's yet, so it is not counted.
 */
-int64_t
-d_file_size_stream64(
+int64_t d_file_size_stream64(
     FILE* _stream
 )
 {
@@ -1871,8 +1616,7 @@ d_file_exists
 asked a yes/no, and "no" is a meaningful answer rather than an error - as it
 is for a path that is not there, which raises no notice.
 */
-int
-d_file_exists(
+int d_file_exists(
     const char* _path
 )
 {
@@ -1901,8 +1645,7 @@ d_file_is_regular
   Regular specifically: a directory, device, FIFO or socket all answer 0, and
 so does a dangling symlink, which has nothing to follow to.
 */
-int
-d_file_is_regular(
+int d_file_is_regular(
     const char* _path
 )
 {
@@ -1931,8 +1674,7 @@ d_dir_exists
   One stat, as d_file_stat64 asks, so a symbolic link to a directory counts as
 a directory.
 */
-int
-d_dir_exists(
+int d_dir_exists(
     const char* _path
 )
 {
@@ -1960,17 +1702,13 @@ d_dir_exists(
 // 2.  32-BIT TWINS
 //==============================================================================
 
-/**
- * @brief Says whether a signed 64-bit value has a 32-bit twin.
- *
- * @param[in] _value  the value.
- * @return 1 if it lies between INT32_MIN and INT32_MAX, or 0.
- *
- * A time before 1901 overflows as surely as one after 2038.
- */
+/*
+d_internal_stat_fits_int32
+  1 when a signed 64-bit value has a 32-bit twin: between INT32_MIN and
+INT32_MAX, so a time before 1901 overflows as surely as one after 2038.
+*/
 static
-int
-d_internal_stat_fits_int32(
+int d_internal_stat_fits_int32(
     int64_t _value
 )
 {
@@ -1978,23 +1716,15 @@ d_internal_stat_fits_int32(
              (_value <= (int64_t)INT32_MAX) );
 }
 
-/**
- * @brief Copies a dj_stat64_t into the 32-bit layout, or fails when any value
- *        does not fit.
- *
- * @param[in]  _wide  the wide description; must not be `NULL`.
- * @param[out] _out   receives the narrow description; must not be `NULL`.
- * @param[in]  _fn    the public function asked, for the notice.
- * @param[in]  _path  the path asked about, for the notice; may be `NULL`.
- * @return 0, or -1 with `errno` `EOVERFLOW` and the failure reported.
- *
- * The check comes before anything is written, so the output is the whole answer
- * or the zeroes the caller already put there. Only the fields that are 64-bit
- * in the wide layout need a check; the rest are 32-bit in both.
- */
+/*
+d_internal_stat_narrow
+  Copies a dj_stat64_t into the 32-bit layout, or fails with EOVERFLOW when any
+value does not fit - checked before anything is written, so the output is
+the whole answer or the zeroes the caller already put there. Only the fields
+that are 64-bit in the wide layout need a check; the rest are 32-bit in both.
+*/
 static
-int
-d_internal_stat_narrow(
+int d_internal_stat_narrow(
     const struct dj_stat64_t* _wide,
     struct dj_stat32_t*       _out,
     const char*               _fn,
@@ -2045,8 +1775,7 @@ d_file_stat32
   d_file_stat64, narrowed. The output is zeroed first, so a failure of any
 kind - the stat's or the narrowing's - leaves no stale value behind.
 */
-int
-d_file_stat32(
+int d_file_stat32(
     const char*         _path,
     struct dj_stat32_t* _buf
 )
@@ -2088,8 +1817,7 @@ d_file_stat32(
 d_file_stat_nofollow32
   d_file_stat_nofollow64, narrowed, zeroing first as d_file_stat32 does.
 */
-int
-d_file_stat_nofollow32(
+int d_file_stat_nofollow32(
     const char*         _path,
     struct dj_stat32_t* _buf
 )
@@ -2132,8 +1860,7 @@ d_file_stat_fd32
   d_file_stat_fd64, narrowed, zeroing first as d_file_stat32 does. On the ISO
 C backend the 64-bit twin's ENOSYS passes straight through.
 */
-int
-d_file_stat_fd32(
+int d_file_stat_fd32(
     int                 _fd,
     struct dj_stat32_t* _buf
 )
@@ -2170,8 +1897,7 @@ d_file_size32
   d_file_size64, narrowed: a size past INT32_MAX fails with EOVERFLOW, since
 -1 must stay free to mean failure.
 */
-int32_t
-d_file_size32(
+int32_t d_file_size32(
     const char* _path
 )
 {
@@ -2200,8 +1926,7 @@ d_file_size32(
 d_file_size_stream32
   d_file_size_stream64, narrowed as d_file_size32 is.
 */
-int32_t
-d_file_size_stream32(
+int32_t d_file_size_stream32(
     FILE* _stream
 )
 {

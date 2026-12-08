@@ -25,10 +25,9 @@
 *                                             the run() lifecycle firing,
 *                                             verdict consume,
 *                                             listener-exception capture
-*   - test_builder_tests_run.cpp          -> V run() / m_summarize, evaluate
-*                                             error capture, each / count_if /
-*                                             fold, clear, tree / callables
-*                                             accessors
+*   - test_builder_tests_run.cpp          -> V run() / summarize, evaluate error
+*                                             capture, each / count_if / fold,
+*                                             clear, tree / callables accessors
 *
 *   The lone shared check helper, test_builder_check, reports a failing check
 * (with its stringized expression and source location) and forwards the
@@ -160,7 +159,7 @@ struct DConsumingCounter
 
 // DThrowingHandler
 //   fixture: a node handler that escapes with an exception, to drive the
-// builder's listener-exception capture (m_safe_fire -> DOnListenerThrew).
+// builder's listener-exception capture (safe_fire -> DOnListenerThrew).
 struct DThrowingHandler
 {
     void operator()(
@@ -346,7 +345,7 @@ bool tests_events_fire_custom_and_on();
 
 bool tests_events_survive_clear();
 
-// run / m_summarize / traversal / clear / accessors
+// run / summarize / traversal / clear / accessors
 bool tests_run_summary_tally();
 
 bool tests_run_pending_is_leaf_only();
@@ -380,7 +379,7 @@ dt::DModuleSpec builder_spec()
         "The fluent authoring surface over a DTestTree: default kinds and "
         "summary, structure building with rank safety, predicate-algebra "
         "assertions, inline checks and node ops, the event lifecycle, and "
-        "run / m_summarize / clear.",
+        "run / summarize / clear.",
         {
             dt::DBlockSpec{
                 "kinds_summary",
@@ -536,7 +535,7 @@ dt::DModuleSpec builder_spec()
             },
             dt::DBlockSpec{
                 "run",
-                "The terminal run / m_summarize, evaluation error capture, "
+                "The terminal run / summarize, evaluation error capture, "
                 "traversal combinators, clear, and accessors.",
                 {
                     { "run_summary_tally",

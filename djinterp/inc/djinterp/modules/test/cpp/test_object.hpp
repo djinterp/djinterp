@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -121,6 +121,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
+#include <string>       // unused here
 #include <type_traits>  // std::is_arithmetic
 #include <utility>      // std::declval
 #include <vector>       // std::vector

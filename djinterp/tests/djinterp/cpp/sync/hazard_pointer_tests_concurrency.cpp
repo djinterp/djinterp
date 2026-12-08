@@ -56,10 +56,10 @@ namespace
     // hold it.  If every thread gets a DISTINCT non-null record, the CAS in
     // acquire() is doing its job under contention.
     void acquirer(
-        DHazardDomain*               _domain,
+        hazard_domain*               _domain,
         const std::atomic<bool>*     _go,
         std::atomic<int>*            _ready,
-        std::atomic<DHazardRecord*>* _slot
+        std::atomic<hazard_record*>* _slot
     )
     {
         _ready->fetch_add(1);
@@ -80,7 +80,7 @@ namespace
         DMultiHazardDomain<2>*       _domain,
         const std::atomic<bool>*     _go,
         std::atomic<int>*            _ready,
-        std::atomic<DHazardRecord*>* _slot
+        std::atomic<hazard_record*>* _slot
     )
     {
         _ready->fetch_add(1);
@@ -113,11 +113,11 @@ tests_concurrent_acquire_hands_out_distinct_records
 bool tests_concurrent_acquire_hands_out_distinct_records()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(k_acquire_agents);
+    hazard_domain domain(k_acquire_agents);
 
     std::atomic<bool>            go(false);
     std::atomic<int>             ready(0);
-    std::atomic<DHazardRecord*>  slots[k_acquire_agents];
+    std::atomic<hazard_record*>  slots[k_acquire_agents];
     std::vector<std::thread>     threads;
     int                          i = 0;
 
@@ -198,7 +198,7 @@ bool tests_a_protected_node_survives_a_concurrent_scan()
 #if D_HAS_CUSTOM_HAZARD
     probe_reset();
 
-    DHazardDomain              domain(4);
+    hazard_domain              domain(4);
     DRetiredList<counted_node> list;
 
     counted_node* node = new counted_node(42);
@@ -206,7 +206,7 @@ bool tests_a_protected_node_survives_a_concurrent_scan()
     std::atomic<bool> protected_flag(false);
     std::atomic<bool> release_reader(false);
 
-    DHazardRecord* record = domain.acquire();
+    hazard_record* record = domain.acquire();
 
     std::thread reader(
         [record, node, &protected_flag, &release_reader]()
@@ -277,7 +277,7 @@ tests_validation_under_a_churning_source_is_sound
 bool tests_validation_under_a_churning_source_is_sound()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(4);
+    hazard_domain domain(4);
 
     int node_a = 1;
     int node_b = 2;
@@ -354,7 +354,7 @@ bool tests_concurrent_protect_and_scan_leak_nothing()
     probe_reset();
 
     const int     node_count = 32;
-    DHazardDomain domain(k_agents + 1);
+    hazard_domain domain(k_agents + 1);
 
     // a fixed pool of nodes, retired over the course of the test
     std::vector<counted_node*> nodes;
@@ -389,7 +389,7 @@ bool tests_concurrent_protect_and_scan_leak_nothing()
 
                 for (r = 0; r < 200; ++r)
                 {
-                    DScopedHazard guard(domain);
+                    scoped_hazard guard(domain);
 
                     if (guard.valid())
                     {
@@ -460,7 +460,7 @@ bool tests_group_acquisition_is_atomic_under_contention()
 
     std::atomic<bool>            go(false);
     std::atomic<int>             ready(0);
-    std::atomic<DHazardRecord*>  slots[k_agents];
+    std::atomic<hazard_record*>  slots[k_agents];
     std::vector<std::thread>     threads;
     int                          i = 0;
 
@@ -501,8 +501,8 @@ bool tests_group_acquisition_is_atomic_under_contention()
 
         for (b = a + 1; b < k_agents; ++b)
         {
-            DHazardRecord* ga = slots[a].load();
-            DHazardRecord* gb = slots[b].load();
+            hazard_record* ga = slots[a].load();
+            hazard_record* gb = slots[b].load();
 
             // two valid groups must not be the same, and must not overlap:
             // their bases differ by at least _SlotsPerThread records

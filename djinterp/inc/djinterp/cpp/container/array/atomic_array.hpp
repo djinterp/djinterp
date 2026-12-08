@@ -130,7 +130,7 @@ public:
     // -------------------------------------------------------------
 
     // strategy tag - read by concurrency_strategy_traits
-    using concurrency_strategy_tag = DAtomicStrategyTag;
+    using concurrency_strategy_tag = atomic_strategy_tag;
 
     // axis re-export
     D_STATIC_CONSTEXPR size_type         extent      = axes_resolver::extent;

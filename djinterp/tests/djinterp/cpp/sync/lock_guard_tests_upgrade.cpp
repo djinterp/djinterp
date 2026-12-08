@@ -24,7 +24,7 @@
 //
 //   The whole section exists only at C++17 and above, where std::shared_mutex
 // and the shared policy first appear; below that it degrades to a stated no-op.
-// Everything is exercised through DSharedLockPolicy, the policy the guard is
+// Everything is exercised through shared_lock_policy, the policy the guard is
 // actually meant for.
 
 // std
@@ -55,12 +55,12 @@ bool tests_upgrade_exposes_its_aliases()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<DUpgradeLock<DSharedLockPolicy>::mutex_type,
-                       DSharedLockPolicy::mutex_type>::value     &&
-          std::is_same<DUpgradeLock<DSharedLockPolicy>::read_lock,
-                       DSharedLockPolicy::read_lock_type>::value &&
-          std::is_same<DUpgradeLock<DSharedLockPolicy>::write_lock,
-                       DSharedLockPolicy::write_lock_type>::value );
+        ( std::is_same<DUpgradeLock<shared_lock_policy>::mutex_type,
+                       shared_lock_policy::mutex_type>::value     &&
+          std::is_same<DUpgradeLock<shared_lock_policy>::read_lock,
+                       shared_lock_policy::read_lock_type>::value &&
+          std::is_same<DUpgradeLock<shared_lock_policy>::write_lock,
+                       shared_lock_policy::write_lock_type>::value );
 
     static_assert(aliases_ok,
                   "upgrade_lock must republish the policy's lock types");
@@ -90,7 +90,7 @@ bool tests_upgrade_acquires_the_write_lock()
 
     std::shared_lock<std::shared_mutex> read(mutex);
 
-    DUpgradeLock<DSharedLockPolicy> upgraded(std::move(read), mutex);
+    DUpgradeLock<shared_lock_policy> upgraded(std::move(read), mutex);
 
     const bool owns = upgraded.owns_lock();
 
@@ -137,7 +137,7 @@ bool tests_upgrade_empties_the_source_read_lock()
     const bool read_owned_before = read.owns_lock();
 
     {
-        DUpgradeLock<DSharedLockPolicy> upgraded(std::move(read), mutex);
+        DUpgradeLock<shared_lock_policy> upgraded(std::move(read), mutex);
 
         // the constructor unlocked the read lock we passed
         const bool read_released = (!read.owns_lock());
@@ -172,7 +172,7 @@ bool tests_upgrade_downgrade_releases_the_write_lock()
 
     std::shared_lock<std::shared_mutex> read(mutex);
 
-    DUpgradeLock<DSharedLockPolicy> upgraded(std::move(read), mutex);
+    DUpgradeLock<shared_lock_policy> upgraded(std::move(read), mutex);
 
     upgraded.downgrade();
 
@@ -216,7 +216,7 @@ bool tests_upgrade_releases_on_destruction()
     {
         std::shared_lock<std::shared_mutex> read(mutex);
 
-        DUpgradeLock<DSharedLockPolicy> upgraded(std::move(read), mutex);
+        DUpgradeLock<shared_lock_policy> upgraded(std::move(read), mutex);
 
         if (!upgraded.owns_lock())
         {
@@ -250,9 +250,9 @@ bool tests_upgrade_is_not_copyable()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DUpgradeLock<DSharedLockPolicy> >::value &&
+              DUpgradeLock<shared_lock_policy> >::value &&
           !std::is_copy_assignable<
-              DUpgradeLock<DSharedLockPolicy> >::value );
+              DUpgradeLock<shared_lock_policy> >::value );
 
     static_assert(no_copy, "upgrade_lock must not be copyable");
 
@@ -277,11 +277,11 @@ bool tests_upgrade_is_move_constructible()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool move_ctor =
         std::is_move_constructible<
-            DUpgradeLock<DSharedLockPolicy> >::value;
+            DUpgradeLock<shared_lock_policy> >::value;
 
     D_CONSTEXPR bool no_move_assign =
         !std::is_move_assignable<
-            DUpgradeLock<DSharedLockPolicy> >::value;
+            DUpgradeLock<shared_lock_policy> >::value;
 
     static_assert(move_ctor,
                   "upgrade_lock must be move-constructible");

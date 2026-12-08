@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                    hazard_pointer_tests_scoped.cpp
-//   Section IV: DScopedHazard - RAII around a record.
+//   Section IV: scoped_hazard - RAII around a record.
 //
-//   DScopedHazard turns the acquire/release pair into a lifetime: it claims a
+//   scoped_hazard turns the acquire/release pair into a lifetime: it claims a
 // record when it is built and returns it when it dies, so a reader cannot leak
 // a
 // slot by forgetting to release.  Its protect() and clear() forward to the
@@ -31,7 +31,7 @@ NS_TESTING
 
 /*
 tests_scoped_acquires_on_construction
-  a DScopedHazard claims a record as soon as it exists.
+  a scoped_hazard claims a record as soon as it exists.
   Tests the following:
   - a guard built on a domain with free records is valid()
   - it consumed exactly one record: a capacity-1 domain has none left afterwards
@@ -39,9 +39,9 @@ tests_scoped_acquires_on_construction
 bool tests_scoped_acquires_on_construction()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(1);
+    hazard_domain domain(1);
 
-    DScopedHazard guard(domain);
+    scoped_hazard guard(domain);
 
     const bool valid_and_took_one =
         ( guard.valid() &&
@@ -64,10 +64,10 @@ tests_scoped_releases_on_destruction
 bool tests_scoped_releases_on_destruction()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(1);
+    hazard_domain domain(1);
 
     {
-        DScopedHazard guard(domain);
+        scoped_hazard guard(domain);
 
         // check if the guard failed to take the only record
         if (domain.acquire() != nullptr)
@@ -77,7 +77,7 @@ bool tests_scoped_releases_on_destruction()
     }
 
     // the guard is gone; the record must be back
-    DHazardRecord* reclaimed = domain.acquire();
+    hazard_record* reclaimed = domain.acquire();
 
     const bool released = (reclaimed != nullptr);
 
@@ -102,10 +102,10 @@ tests_scoped_protect_publishes
 bool tests_scoped_protect_publishes()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
     int           object = 0;
 
-    DScopedHazard guard(domain);
+    scoped_hazard guard(domain);
 
     guard.protect(&object);
 
@@ -127,10 +127,10 @@ tests_scoped_clear_unpublishes
 bool tests_scoped_clear_unpublishes()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
     int           object = 0;
 
-    DScopedHazard guard(domain);
+    scoped_hazard guard(domain);
 
     guard.protect(&object);
 
@@ -158,7 +158,7 @@ bool tests_scoped_clear_unpublishes()
 tests_scoped_is_not_copyable
   a guard owns a record and cannot be copied.
   Tests the following:
-  - DScopedHazard is not copy-constructible or copy-assignable
+  - scoped_hazard is not copy-constructible or copy-assignable
   - which is right: two guards over one record would both release it, returning
     the same slot to the pool twice
 */
@@ -166,10 +166,10 @@ bool tests_scoped_is_not_copyable()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool no_copy =
-        ( !std::is_copy_constructible<DScopedHazard>::value &&
-          !std::is_copy_assignable<DScopedHazard>::value );
+        ( !std::is_copy_constructible<scoped_hazard>::value &&
+          !std::is_copy_assignable<scoped_hazard>::value );
 
-    static_assert(no_copy, "DScopedHazard must not be copyable");
+    static_assert(no_copy, "scoped_hazard must not be copyable");
 
     return no_copy;
 #else
@@ -190,16 +190,16 @@ tests_scoped_hazard_survives_exhaustion
 bool tests_scoped_hazard_survives_exhaustion()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
 
-    DScopedHazard first(domain);
-    DScopedHazard second(domain);
+    scoped_hazard first(domain);
+    scoped_hazard second(domain);
 
     const bool reals_are_valid =
         ( first.valid() && second.valid() );
 
     {
-        DScopedHazard overflow(domain);   // the pool is empty
+        scoped_hazard overflow(domain);   // the pool is empty
 
         const bool overflow_is_invalid = (!overflow.valid());
 
@@ -235,10 +235,10 @@ tests_scoped_protect_while_invalid_is_a_no_op
 bool tests_scoped_protect_while_invalid_is_a_no_op()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(1);
+    hazard_domain domain(1);
 
-    DScopedHazard holder(domain);         // takes the only record
-    DScopedHazard invalid(domain);        // gets nothing
+    scoped_hazard holder(domain);         // takes the only record
+    scoped_hazard invalid(domain);        // gets nothing
 
     int object = 0;
 

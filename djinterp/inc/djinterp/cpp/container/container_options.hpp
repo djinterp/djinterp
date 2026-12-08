@@ -497,7 +497,7 @@ NS_END  // internal
 // Usage:
 //   using policy = container_axis_type_t<options_type,
 //                                        container_axis::lock_policy,
-//                                        DNullLockPolicy>;
+//                                        null_lock_policy>;
 template<typename       Set,
          DContainerAxis Axis,
          typename       Default>

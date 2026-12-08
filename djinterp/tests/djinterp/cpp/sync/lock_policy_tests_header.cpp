@@ -65,8 +65,8 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DNullLockPolicy) > 0) &&
-          (sizeof(DNoOpMutex) > 0) );
+        ( (sizeof(null_lock_policy) > 0) &&
+          (sizeof(no_op_mutex) > 0) );
 
     // the enum still has its values
     const bool enum_intact =
@@ -138,7 +138,7 @@ bool tests_header_provides_the_std_facilities()
 tests_entities_live_in_the_djinterp_namespace
   the enum and the policies sit directly in djinterp.
   Tests the following:
-  - DThreadSafetyLeavel, DNoOpMutex, DNoOpGuard and DNullLockPolicy, found
+  - DThreadSafetyLeavel, no_op_mutex, no_op_guard and null_lock_policy, found
     by
     unqualified lookup from djinterp::testing, ARE ::djinterp's
   - at C++11 the exclusive and timed policies are too
@@ -147,14 +147,14 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_surface =
-        ( std::is_same<DNoOpMutex, ::djinterp::DNoOpMutex>::value           &&
-          std::is_same<DNoOpGuard, ::djinterp::DNoOpGuard>::value           &&
-          std::is_same<DNullLockPolicy,
-                       ::djinterp::DNullLockPolicy>::value                   &&
-          std::is_same<DExclusiveLockPolicy,
-                       ::djinterp::DExclusiveLockPolicy>::value              &&
-          std::is_same<DTimedLockPolicy,
-                       ::djinterp::DTimedLockPolicy>::value );
+        ( std::is_same<no_op_mutex, ::djinterp::no_op_mutex>::value           &&
+          std::is_same<no_op_guard, ::djinterp::no_op_guard>::value           &&
+          std::is_same<null_lock_policy,
+                       ::djinterp::null_lock_policy>::value                   &&
+          std::is_same<exclusive_lock_policy,
+                       ::djinterp::exclusive_lock_policy>::value              &&
+          std::is_same<timed_lock_policy,
+                       ::djinterp::timed_lock_policy>::value );
 
     static_assert(public_surface,
                   "the policies must live directly in namespace djinterp");
@@ -200,18 +200,18 @@ bool tests_the_selector_impl_lives_in_the_internal_namespace()
 tests_header_defines_no_stray_macros
   the header publishes types, not macros.
   Tests the following:
-  - none of DNullLockPolicy / DExclusiveLockPolicy / DNoOpMutex /
-    DSelectLockPolicy / DDefaultLockPolicy is a macro
+  - none of null_lock_policy / exclusive_lock_policy / no_op_mutex /
+    DSelectLockPolicy / default_lock_policy is a macro
   - so a consumer may declare, alias or qualify any of them without the
     preprocessor rewriting it first
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(DNullLockPolicy)      || \
-      defined(DExclusiveLockPolicy) || \
-      defined(DNoOpMutex)           || \
-      defined(select_lock_policy)   || \
-      defined(DDefaultLockPolicy) )
+#if ( defined(null_lock_policy)      || \
+      defined(exclusive_lock_policy) || \
+      defined(no_op_mutex)           || \
+      defined(select_lock_policy)    || \
+      defined(default_lock_policy) )
     const bool names_are_types = false;
 #else
     const bool names_are_types = true;
@@ -225,10 +225,10 @@ tests_the_policies_are_gated_by_standard
   the policies appear as the standard rises, matching the banner's version
   table.
   Tests the following:
-  - DNullLockPolicy, DExclusiveLockPolicy and DTimedLockPolicy are present at
+  - null_lock_policy, exclusive_lock_policy and timed_lock_policy are present at
     the suite's C++11 floor
-  - DSharedTimedLockPolicy is present IFF the build is C++14 or higher
-  - DSharedLockPolicy is present IFF the build is C++17 or higher
+  - shared_timed_lock_policy is present IFF the build is C++14 or higher
+  - shared_lock_policy is present IFF the build is C++17 or higher
   - and the suite checks exactly these correspondences rather than assuming them
   The check for the higher policies is written so that it only NAMES them under
   the standard that defines them - because below that standard the name does not
@@ -238,20 +238,20 @@ bool tests_the_policies_are_gated_by_standard()
 {
     // always at the floor
     const bool floor_present =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
-          (sizeof(DTimedLockPolicy) > 0) );
+        ( (sizeof(null_lock_policy) > 0)      &&
+          (sizeof(exclusive_lock_policy) > 0) &&
+          (sizeof(timed_lock_policy) > 0) );
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     const bool shared_timed_tracks_cpp14 =
-        (sizeof(DSharedTimedLockPolicy) > 0);
+        (sizeof(shared_timed_lock_policy) > 0);
 #else
     const bool shared_timed_tracks_cpp14 = true;
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     const bool shared_tracks_cpp17 =
-        (sizeof(DSharedLockPolicy) > 0);
+        (sizeof(shared_lock_policy) > 0);
 #else
     const bool shared_tracks_cpp17 = true;
 #endif

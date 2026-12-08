@@ -16,26 +16,11 @@
 *             D_INTERNAL_FILE_STAT_*
 *   requires: cfg_file_common.h
 *
-* HOW TO USE
-* ----------
-*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
-* file_stat.h includes this one. Each knob holds its default where it is not
-* set.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
-* them and are not set from outside.
-*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_stat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.01
 *******************************************************************************/
 
 /*
@@ -247,9 +232,6 @@ TABLE OF CONTENTS
     #define D_INTERNAL_FILE_STAT_BSD_BIRTH 0
 #endif
 
-// D_INTERNAL_FILE_STAT_BIRTHTIME
-//   internal: 1 when a creation time is asked for, allowed, and reported by
-// this system (Windows, Darwin, a BSD that has one, or Linux's statx).
 #if ( (D_CFG_IS_ON(D_CFG_FILE_STAT_BIRTHTIME)) &&                              \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_BIRTHTIME)) &&                               \
       ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) ||                                 \
@@ -293,16 +275,13 @@ TABLE OF CONTENTS
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
-// D_FILE_STAT_HAS_NSEC
-//   query: 1 when dj_stat_t's sub-second fields carry real data, else 0. Safe
-// in #if, as D_FILE_STAT_HAS_BIRTHTIME is; the test suite uses both to decide
-// what it may assert.
+// D_FILE_STAT_HAS_NSEC / D_FILE_STAT_HAS_BIRTHTIME
+//   query: 1 when the corresponding dj_stat_t fields carry real data, else 0.
+// Safe in #if; the test suite uses them to decide what it may assert. On
+// Linux the creation time answers for a translation unit built as
+// file_stat.c is, with _GNU_SOURCE; one built without reads 0 even where the
+// library reports one.
 #define D_FILE_STAT_HAS_NSEC      (D_INTERNAL_FILE_STAT_NSEC != 0)
-
-// D_FILE_STAT_HAS_BIRTHTIME
-//   query: 1 when dj_stat_t's creation time carries real data, else 0. On
-// Linux it answers for a translation unit built as file_stat.c is, with
-// _GNU_SOURCE; one built without reads 0 even where the library reports one.
 #define D_FILE_STAT_HAS_BIRTHTIME D_INTERNAL_FILE_STAT_BIRTHTIME
 
 

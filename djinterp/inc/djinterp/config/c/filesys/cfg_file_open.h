@@ -13,26 +13,11 @@
 *             D_INTERNAL_FILE_OPEN_*
 *   requires: cfg_file_common.h
 *
-* HOW TO USE
-* ----------
-*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
-* file_open.h includes this one. Each knob holds its default where it is not
-* set.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
-* them and are not set from outside.
-*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_open.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.01
 *******************************************************************************/
 
 /*
@@ -137,7 +122,7 @@ TABLE OF CONTENTS
 
 // 1.3    Sharing (Windows)
 //------------------------------------------------------------------------------
-// a selection: POSIX has no equivalent - an open file is shareable
+//   Selection model. POSIX has no equivalent - an open file is shareable
 // and locking is advisory - so these are ignored there.
 
 // 1.3.1
@@ -177,7 +162,7 @@ TABLE OF CONTENTS
 
 // 1.4    Buffering
 //------------------------------------------------------------------------------
-// a selection: the platform's own _IOFBF, _IOLBF and _IONBF cannot be
+//   Selection model. The platform's own _IOFBF, _IOLBF and _IONBF cannot be
 // the values: _IOFBF is 0 in glibc and in the Windows CRT, which is the value
 // that has to mean "leave it alone". These are chosen apart from every
 // platform's _IO* values, so a build still passing one of those fails to

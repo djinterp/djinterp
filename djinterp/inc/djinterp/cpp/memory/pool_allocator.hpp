@@ -5,6 +5,7 @@
 *   `DPoolAllocator<T>` and `DArenaAllocator<T>` present the kernels as
 * Allocator-conforming types, so std::vector, std::list, std::map and every
 * other standard container can be given one.
+*
 *   THIS FILE IS PURE NOTATION, and is the clearest case in the subframework
 * of the framework's phase rule (AGENT_README.md section 8): it computes
 * NOTHING. Every allocate() call forwards to the kernel, and the adapter's
@@ -12,14 +13,8 @@
 * operators that the Allocator requirements demand. There is no C counterpart
 * because there is no C notion of an Allocator to have one - which is exactly
 * the "C++-only notation over shared semantics" the framework permits.
-*   Both adapters hold a REFERENCE to their allocator, not a copy. The pool or
-* arena must outlive every container that was given one - and every copy of
-* every iterator into it. Nothing here can check that.
-*   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
 *
-* HOW TO USE
-* ----------
-*   Which adapter for which container:
+* WHICH ADAPTER FOR WHICH CONTAINER:
 *
 *   DPoolAllocator   fixed-size nodes, so it fits the NODE-BASED containers -
 *                    std::list, std::forward_list, std::set, std::map,
@@ -40,72 +35,64 @@
 *                    buffers behind. That is the arena's trade, stated here so
 *                    it is chosen rather than discovered.
 *
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
+* LIFETIME:
+*   Both adapters hold a REFERENCE to their allocator, not a copy. The pool or
+* arena must outlive every container that was given one - and every copy of
+* every iterator into it. Nothing here can check that.
 *
-* CONFIGURATION
-* -------------
-*   None of its own: cfg_pool.h's and cfg_arena.h's knobs, as the kernels read
-* them.
+* PORTABLE ACROSS:
+*   C++11, C++14, C++17, C++20, C++23, C++26
 *
 *
 * path:      /inc/djinterp/cpp/memory/pool_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.11.25
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE NODE POOL
-    -------------
-    1.  Construction
-    2.  Acquisition and release
-    3.  Observers
-2.  THE POOL ALLOCATOR
-    ------------------
-    1.  Types and rebinding
-    2.  Construction and allocation
-    3.  Equality
-3.  THE ARENA ALLOCATOR
-    -------------------
-    1.  Types and rebinding
-    2.  Construction and allocation
-    3.  Equality
-4.  THE COST LAW
-    ------------
+I.    DPoolAllocator<T>
+      -----------------
+      a. typedefs and rebind
+      b. allocate / deallocate
+      c. equality
+II.   DArenaAllocator<T>
+      ------------------
+      a. typedefs and rebind
+      b. allocate / deallocate (no-op)
+      c. equality
 */
 
 #ifndef DJINTERP_MEMORY_POOL_ALLOCATOR_HPP
 #define DJINTERP_MEMORY_POOL_ALLOCATOR_HPP 1
 
-// floor, for now: below C++11 this file is empty, rather than an error (round
+// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>      // std::size_t, std::ptrdiff_t
-#include <new>          // std::bad_alloc
+#include <cstddef>
+#include <memory>       // the standard library's own allocations
+#include <new>
 #include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include "../djinterp.hpp"              // framework root
-#include "./mem_common.hpp"             // DMemSize
-#include "./arena.hpp"                  // DArena
-#include "../../c/memory/mem_source.h"  // dj_mem_source, d_mem_source_allocate
-#include "../../c/memory/pool.h"        // dj_pool, d_pool_init, d_pool_acquire
+#include "../djinterp.hpp"
+#include "./mem_common.hpp"
+#include "./mem_source.hpp"
+#include "./pool.hpp"
+#include "./arena.hpp"
 
 
 NS_DJINTERP
 
 
-//==============================================================================
-// 1.  THE NODE POOL
-//==============================================================================
-
+///////////////////////////////////////////////////////////////////////////////
+///                   I.   DPoolAllocator<T>                                ///
+///////////////////////////////////////////////////////////////////////////////
 
 // DNodePool
 //   class: a pool that configures itself on FIRST USE, plus a fallback source
@@ -135,20 +122,10 @@ NS_DJINTERP
 class DNodePool
 {
 public:
-    // 1.1    Construction
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Constructs an unconfigured pool.
-     *
-     * @param[in] _source           the source of blocks and overflow; the
-     *                              configured default unless given.
-     * @param[in] _slots_per_block  the slots a block holds; 0 for the default.
-     * @param[in] _max_slots        the most slots the pool may hold; 0 for no
-     *                              limit.
-     *
-     * Its slot geometry is fixed by the first allocation, and its blocks and
-     * overflow both come from _source.
-     */
+
+    // DNodePool (parameterized)
+    //   constructor: an unconfigured pool. Its slot geometry is fixed by the
+    // first allocation, and its blocks and overflow both come from _source.
     explicit D_INLINE
     DNodePool(
         const ::dj_mem_source& _source         = ::d_mem_source_none(),
@@ -162,9 +139,6 @@ public:
           m_ready(false)
     {}
 
-    /**
-     * @brief Releases the pool, where it was configured.
-     */
     D_INLINE
     ~DNodePool()
     {
@@ -181,18 +155,9 @@ public:
         const DNodePool&
     ) = delete;
 
-    // 1.2    Acquisition and release
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Storage for bytes at an alignment: from the pool when its slots
-     *        fit, from the upstream source otherwise.
-     *
-     * @warning Allocates. The first request that fits configures the pool.
-     *
-     * @param[in] _bytes  the bytes asked for.
-     * @param[in] _align  their alignment.
-     * @return the storage, or `NULL` when neither can serve it.
-     */
+    // acquire
+    //   operation: storage for _bytes bytes at _align - from the pool when
+    // its slots fit, from the upstream source otherwise.
     D_INLINE
     void* acquire(
         DMemSize _bytes,
@@ -201,8 +166,7 @@ public:
     {
         if (!m_ready)
         {
-            configure(_bytes,
-                      _align);
+            configure(_bytes, _align);
         }
 
         if ( (m_ready) &&
@@ -212,47 +176,28 @@ public:
             return ::d_pool_acquire(&m_pool);
         }
 
-        return ::d_mem_source_allocate(&m_source,
-                                       _bytes,
-                                       _align);
+        return ::d_mem_source_allocate(&m_source, _bytes, _align);
     }
 
-    /**
-     * @brief Storage for bytes at an alignment from the upstream source, never
-     *        from the pool and without configuring it.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _bytes  the bytes asked for.
-     * @param[in] _align  their alignment.
-     * @return the storage, or `NULL` when the source refuses.
-     *
-     * For a request that is not one of the container's nodes (an array, or the
-     * standard library's own bookkeeping), so that it cannot fix the slot
-     * geometry. release() returns it to the source.
-     */
+    // acquire_unpooled
+    //   operation: storage for _bytes bytes at _align from the upstream
+    // source, never from the pool and without configuring it: for a request
+    // that is not one of the container's nodes (an array, or the standard
+    // library's own bookkeeping), so that it cannot fix the slot geometry.
+    // release() returns it to the source.
     D_INLINE
     void* acquire_unpooled(
         DMemSize _bytes,
         DMemSize _align
     )
     {
-        return ::d_mem_source_allocate(&m_source,
-                                       _bytes,
-                                       _align);
+        return ::d_mem_source_allocate(&m_source, _bytes, _align);
     }
 
-    /**
-     * @brief Returns storage to wherever it came from.
-     *
-     * @param[in] _ptr    the storage; may be `NULL`.
-     * @param[in] _bytes  the bytes it was acquired with.
-     * @param[in] _align  the alignment it was acquired with.
-     *
-     * The pool is asked whether the pointer is one of its slots, which is exact
-     * rather than inferred from the size: two different requests can share a
-     * size.
-     */
+    // release
+    //   operation: returns storage to wherever it came from. The pool is
+    // asked whether the pointer is one of its slots, which is exact rather
+    // than inferred from the size - two different requests can share a size.
     D_INLINE
     void release(
         void*    _ptr,
@@ -261,39 +206,31 @@ public:
     ) noexcept
     {
         if ( (m_ready) &&
-             (::d_pool_index_of(&m_pool,
-                                _ptr) != D_POOL_INDEX_NONE) )
+             (::d_pool_index_of(&m_pool, _ptr) != D_POOL_INDEX_NONE) )
         {
-            ::d_pool_release_slot(&m_pool,
-                                  _ptr);
+            ::d_pool_release_slot(&m_pool, _ptr);
 
             return;
         }
 
-        ::d_mem_source_release(&m_source,
-                               _ptr,
-                               _bytes,
-                               _align);
+        ::d_mem_source_release(&m_source, _ptr, _bytes, _align);
 
         return;
     }
 
-    // 1.3    Observers
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Reports whether the slot geometry has been fixed yet.
-     *
-     * @return true once it has.
-     *
-     * False until the first allocation, which is the whole point of the class.
-     */
+    // ---------------------------------------------------------------
+    //  queries
+    // ---------------------------------------------------------------
+
+    // is_configured
+    //   query: whether the slot geometry has been fixed yet. False until the
+    // first allocation, which is the whole point of the class.
     D_INLINE
     bool is_configured() const noexcept
     {
         return m_ready;
     }
 
-    // the pool's accounting, each 0 until it is configured; none can fail
     D_INLINE
     ::dj_pool_index size() const noexcept
     {
@@ -326,28 +263,22 @@ public:
 
 private:
 
-    /**
-     * @brief Fixes the slot geometry from the first request seen.
-     *
-     * @param[in] _bytes  the request's bytes: the slot size.
-     * @param[in] _align  the request's alignment: the slot alignment.
-     */
+    // configure
+    //   helper: fixes the slot geometry from the first request seen.
     D_INLINE
     void configure(
         DMemSize _bytes,
         DMemSize _align
     )
     {
-        ::dj_pool_config config = ::d_pool_config_default(_bytes,
-                                                          _align);
+        ::dj_pool_config config = ::d_pool_config_default(_bytes, _align);
 
         config.source          = m_source;
         config.slots_per_block = m_slots_per_block;
         config.max_slots       = m_max_slots;
         config.policy          = D_POOL_POLICY_FREE_LIST;
 
-        m_ready = (::d_pool_init(&m_pool,
-                                 &config) == D_MEM_OK);
+        m_ready = (::d_pool_init(&m_pool, &config) == D_MEM_OK);
 
         return;
     }
@@ -358,11 +289,6 @@ private:
     ::dj_pool_index m_max_slots;
     bool           m_ready;
 };
-
-
-//==============================================================================
-// 2.  THE POOL ALLOCATOR
-//==============================================================================
 
 
 NS_INTERNAL
@@ -379,9 +305,6 @@ NS_INTERNAL
     {};
 
 #if defined(_MSVC_STL_VERSION)
-
-    // pool_allocator_bookkeeping
-    //   trait (specialization): true for MSVC's std::_Container_proxy.
     template<>
     struct pool_allocator_bookkeeping<std::_Container_proxy> : std::true_type
     {};
@@ -398,8 +321,7 @@ template<typename Type>
 class DPoolAllocator
 {
 public:
-    // 2.1    Types and rebinding
-    //--------------------------------------------------------------------------
+
     using value_type      = Type;
     using pointer         = Type*;
     using const_pointer   = const Type*;
@@ -415,7 +337,7 @@ public:
     using propagate_on_container_move_assignment = std::true_type;
 
     // is_always_equal
-    //   trait: FALSE. Two DPoolAllocators are interchangeable only when they
+    //   trait: FALSE. Two pool_allocators are interchangeable only when they
     // name the same DNodePool, so the containers must compare them. Declaring
     // this true is how memory from one pool ends up returned to another.
     using is_always_equal = std::false_type;
@@ -429,14 +351,9 @@ public:
         using other = DPoolAllocator<Other>;
     };
 
-    // 2.2    Construction and allocation
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Draws from a node pool.
-     *
-     * @param[in] _pool  the pool; it must outlive every container holding this
-     *                   allocator, and every copy of it.
-     */
+    // DPoolAllocator (parameterized)
+    //   constructor: draws from _pool, which must outlive every container
+    // holding this allocator and every copy of it.
     explicit D_INLINE
     DPoolAllocator(
         DNodePool& _pool
@@ -444,15 +361,10 @@ public:
         : m_pool(&_pool)
     {}
 
-    /**
-     * @brief Converts from an allocator of another type, sharing its pool.
-     *
-     * @tparam Other  the other allocator's value type.
-     * @param[in] _other  the allocator to share the pool of.
-     *
-     * This is the conversion the container performs when it rebinds to its node
-     * type, and the point at which the real node size becomes knowable.
-     */
+    // DPoolAllocator (rebinding copy)
+    //   constructor: the conversion the container performs when it rebinds to
+    // its node type - and the point at which the real node size becomes
+    // knowable.
     template<typename Other>
     D_INLINE
     DPoolAllocator(
@@ -461,33 +373,26 @@ public:
         : m_pool(_other.resource())
     {}
 
-    /**
-     * @brief Storage for objects: a single node from the pool, anything else
-     *        from its fallback source.
-     *
-     * @warning Allocates. The first node configures the pool.
-     *
-     * @param[in] _count  the objects.
-     * @return the storage; never `NULL`.
-     * @throws std::bad_array_new_length for a `_count` past max_size(), as
-     *         std::allocator does; std::bad_alloc when neither the pool nor its
-     *         source can serve it.
-     *
-     * An array, or the standard library's bookkeeping, goes to the fallback
-     * without configuring the pool, since pool slots are individually recycled
-     * and are not guaranteed adjacent.
-     */
+    // allocate
+    //   operation: storage for _count objects. A single node comes from the
+    // pool, and the first one configures it; anything else (an array, or the
+    // standard library's bookkeeping) goes to the pool's fallback source
+    // without configuring it, since pool slots are individually recycled and
+    // are not guaranteed adjacent. A _count past max_size() throws
+    // std::bad_array_new_length, as std::allocator does.
     D_INLINE
     pointer allocate(
         size_type _count
     )
     {
+        void* storage;
+
         if (_count > max_size())
         {
             throw std::bad_array_new_length();
         }
 
-        void* const storage = ( (_count == 1) &&
+        storage = ( (_count == 1) &&
                     (!internal::pool_allocator_bookkeeping<Type>::value) )
             ? m_pool->acquire(static_cast<DMemSize>(sizeof(Type)),
                               align_of<Type>::value)
@@ -503,12 +408,8 @@ public:
         return static_cast<pointer>(storage);
     }
 
-    /**
-     * @brief Returns storage to whichever of the two it came from.
-     *
-     * @param[in] _ptr    the storage.
-     * @param[in] _count  the objects it was allocated for.
-     */
+    // deallocate
+    //   operation: returns the storage to whichever of the two it came from.
     D_INLINE
     void deallocate(
         pointer   _ptr,
@@ -522,23 +423,17 @@ public:
         return;
     }
 
-    /**
-     * @brief The largest count allocate() could be asked for.
-     *
-     * @return the count.
-     */
+    // max_size
+    //   query: the largest _count allocate could be asked for.
     D_INLINE
     size_type max_size() const noexcept
     {
         return (static_cast<size_type>(D_MEM_SIZE_MAX) / sizeof(Type));
     }
 
-    /**
-     * @brief The node pool this allocator draws from, so a rebound copy can
-     *        share it.
-     *
-     * @return the pool.
-     */
+    // resource
+    //   query: the DNodePool this allocator draws from, so a rebound copy can
+    // share it.
     D_INLINE
     DNodePool* resource() const noexcept
     {
@@ -550,16 +445,15 @@ private:
     DNodePool* m_pool;
 };
 
-// 2.3    Equality
-//------------------------------------------------------------------------------
-// operator== and operator!= over DPoolAllocators: two are interchangeable
-// exactly when they name the same DNodePool. Anything looser would let a
-// container deallocate into a pool that never vended the slot.
+
+// operator== / operator!=  (DPoolAllocator)
+//   compare: two pool allocators are interchangeable exactly when they name
+// the same DNodePool. Anything looser would let a container deallocate into a
+// pool that never vended the slot.
 template<typename Left,
          typename Right>
 D_INLINE
-bool
-operator==(
+bool operator==(
     const DPoolAllocator<Left>&  _left,
     const DPoolAllocator<Right>& _right
 ) noexcept
@@ -570,8 +464,7 @@ operator==(
 template<typename Left,
          typename Right>
 D_INLINE
-bool
-operator!=(
+bool operator!=(
     const DPoolAllocator<Left>&  _left,
     const DPoolAllocator<Right>& _right
 ) noexcept
@@ -580,10 +473,9 @@ operator!=(
 }
 
 
-//==============================================================================
-// 3.  THE ARENA ALLOCATOR
-//==============================================================================
-
+///////////////////////////////////////////////////////////////////////////////
+///                  II.   DArenaAllocator<T>                               ///
+///////////////////////////////////////////////////////////////////////////////
 
 // DArenaAllocator
 //   class: an Allocator over an arena, for variable-size allocations in a
@@ -598,8 +490,7 @@ template<typename Type>
 class DArenaAllocator
 {
 public:
-    // 3.1    Types and rebinding
-    //--------------------------------------------------------------------------
+
     using value_type      = Type;
     using pointer         = Type*;
     using const_pointer   = const Type*;
@@ -609,22 +500,15 @@ public:
     using propagate_on_container_move_assignment = std::true_type;
     using is_always_equal                        = std::false_type;
 
-    // rebind
-    //   trait: the C++11 spelling containers still reach for.
     template<typename Other>
     struct rebind
     {
         using other = DArenaAllocator<Other>;
     };
 
-    // 3.2    Construction and allocation
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Draws from an arena.
-     *
-     * @param[in] _arena  the arena; it must outlive every container holding
-     *                    this allocator.
-     */
+    // DArenaAllocator (parameterized)
+    //   constructor: draws from _arena, which must outlive every container
+    // holding this allocator.
     explicit D_INLINE
     DArenaAllocator(
         DArena& _arena
@@ -632,13 +516,8 @@ public:
         : m_arena(&_arena)
     {}
 
-    /**
-     * @brief Converts from an allocator of another type, sharing its arena: the
-     *        conversion a container performs when it rebinds.
-     *
-     * @tparam Other  the other allocator's value type.
-     * @param[in] _other  the allocator to share the arena of.
-     */
+    // DArenaAllocator (rebinding copy)
+    //   constructor: the conversion a container performs when it rebinds.
     template<typename Other>
     D_INLINE
     DArenaAllocator(
@@ -647,16 +526,9 @@ public:
         : m_arena(_other.resource())
     {}
 
-    /**
-     * @brief Storage for objects, aligned for Type.
-     *
-     * @warning Allocates from the arena. The product is guarded against
-     *          overflow by the kernel.
-     *
-     * @param[in] _count  the objects.
-     * @return the storage; never `NULL`.
-     * @throws std::bad_alloc when the arena cannot serve it.
-     */
+    // allocate
+    //   operation: storage for _count objects, aligned for Type. The product
+    // is guarded against overflow by the kernel.
     D_INLINE
     pointer allocate(
         size_type _count
@@ -676,15 +548,10 @@ public:
         return static_cast<pointer>(storage);
     }
 
-    /**
-     * @brief Does nothing: an arena reclaims in bulk.
-     *
-     * @param[in] _ptr    the storage; unused.
-     * @param[in] _count  the objects; unused.
-     *
-     * Pretending otherwise here would be the lie that makes the trade
-     * invisible; see the class comment.
-     */
+    // deallocate
+    //   operation: nothing. See the class comment - an arena reclaims in
+    // bulk, and pretending otherwise here would be the lie that makes the
+    // trade invisible.
     D_INLINE
     void deallocate(
         pointer   _ptr,
@@ -697,22 +564,16 @@ public:
         return;
     }
 
-    /**
-     * @brief The largest count allocate() could be asked for.
-     *
-     * @return the count.
-     */
+    // max_size
+    //   query: the largest _count allocate could be asked for.
     D_INLINE
     size_type max_size() const noexcept
     {
         return (static_cast<size_type>(D_MEM_SIZE_MAX) / sizeof(Type));
     }
 
-    /**
-     * @brief The arena this allocator draws from.
-     *
-     * @return the arena.
-     */
+    // resource
+    //   query: the arena this allocator draws from.
     D_INLINE
     DArena* resource() const noexcept
     {
@@ -724,15 +585,13 @@ private:
     DArena* m_arena;
 };
 
-// 3.3    Equality
-//------------------------------------------------------------------------------
-// operator== and operator!= over DArenaAllocators: two are interchangeable
-// exactly when they name the same arena.
+
+// operator== / operator!=  (DArenaAllocator)
+//   compare: interchangeable exactly when they name the same arena.
 template<typename Left,
          typename Right>
 D_INLINE
-bool
-operator==(
+bool operator==(
     const DArenaAllocator<Left>&  _left,
     const DArenaAllocator<Right>& _right
 ) noexcept
@@ -743,8 +602,7 @@ operator==(
 template<typename Left,
          typename Right>
 D_INLINE
-bool
-operator!=(
+bool operator!=(
     const DArenaAllocator<Left>&  _left,
     const DArenaAllocator<Right>& _right
 ) noexcept
@@ -753,21 +611,20 @@ operator!=(
 }
 
 
-//==============================================================================
-// 4.  THE COST LAW
-//==============================================================================
-//   both adapters are one pointer, and the assertions say so. An allocator
+///////////////////////////////////////////////////////////////////////////////
+///                     III.   THE COST LAW                                 ///
+///////////////////////////////////////////////////////////////////////////////
+//   Both adapters are one pointer, and the assertions say so. An allocator
 // that grew a second member would be copied into every rebound instantiation
 // of every container using it, which is the one place in this subframework
 // where a stray member multiplies.
 
 D_STATIC_ASSERT(sizeof(DPoolAllocator<char>) == sizeof(void*),
-                "DPoolAllocator must be exactly one pointer");
+                "pool_allocator must be exactly one pointer");
 D_STATIC_ASSERT(sizeof(DPoolAllocator<double>) == sizeof(void*),
-                "DPoolAllocator must be exactly one pointer, "
-                "per instantiation");
+                "pool_allocator must be exactly one pointer, per instantiation");
 D_STATIC_ASSERT(sizeof(DArenaAllocator<char>) == sizeof(void*),
-                "DArenaAllocator must be exactly one pointer");
+                "arena_allocator must be exactly one pointer");
 
 //   DNodePool is DELIBERATELY EXEMPT from the cost law, and the exemption is
 // worth stating rather than leaving to be noticed. Every other wrapper in this
@@ -782,7 +639,7 @@ D_STATIC_ASSERT(sizeof(DArenaAllocator<char>) == sizeof(void*),
 // initialization into the kernel to serve a language feature the kernel does
 // not have.
 D_STATIC_ASSERT(sizeof(DNodePool) > sizeof(::dj_pool),
-                "DNodePool is a deferred-configuration holder, not a "
+                "node_pool is a deferred-configuration holder, not a "
                 "zero-cost wrapper; if this ever becomes equal, the deferral "
                 "state has been lost");
 

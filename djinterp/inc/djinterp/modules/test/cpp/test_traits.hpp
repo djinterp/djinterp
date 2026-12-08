@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -146,6 +146,7 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"           // framework root
 #include "../../../cpp/meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_*
 #include "../../../cpp/meta/type_traits.hpp"   // the detection idiom
+#include "./test_common.hpp"                   // unused here
 
 
 // D_KEYWORD_FIXTURES

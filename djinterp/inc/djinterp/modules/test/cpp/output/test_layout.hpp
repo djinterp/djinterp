@@ -1,56 +1,58 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_layout.hpp
 *
-* A finished report as a layout term, rendered by the interpreter.
-*   The structural half of the report's layout-driven render: it folds a
-* finished DTestReport into a layout term and hands the term to the
-* interpreter. It is what retired the two traversals written by hand.
+*   The structural half of the layout-driven report render: fold a finished
+* DTestReport into a layout term, and hand that term to the interpreter.  This
+* is what retires the two hand-written traversals.
 *
-*   What it replaced. test_render.hpp had report_layout (seven literal slots)
-* and render_report, a walk for each string format, with escaping_sink and
-* four literal layout_*() tables; test_render_pdf.hpp had pdf_layout (the same
-* seven slots as lists of styled ops) and a second walk, the same in structure
-* and differing only in what it emitted (its own banner called the two "a
-* candidate to factor into one visitor-driven walk"). Both are now one fold to
-* a term, and the interpreter's one fold over it.
+*   What it replaces.
+*     test_render.hpp      report_layout (7 literal slots) + render_report, one
+*                          walk per string format, plus escaping_sink and four
+*                          layout_*() literal tables.
+*     test_render_pdf.hpp  pdf_layout (the same 7 slots as styled-op lists) +
+*                          a second walk, structurally identical, differing only
+*                          in emission.  Its own banner named the two traversals
+*                          "a candidate to factor into one visitor-driven walk".
+*   Both are now one fold to a term plus the interpreter's single fold over it.
 *
-*   DTest defines no new constructs, and that is the point. A test report is a
-* cover, a table of contents, and nested numbered sections holding content;
-* report_dialect.hpp names exactly that set already (body, cover, clearpage,
-* toc, section, with content as a body_ref leaf). So this header registers
+*   Dtest defines no new constructs - and that is the point.  A test report is
+* a cover, a table of contents, and nested numbered sections holding content;
+* report_dialect.hpp already names exactly that set (body / cover / clearpage /
+* toc / section, with content as a body_ref leaf).  So this header registers
 * nothing and lowers nothing: it builds a DReportOp term with the dialect's own
-* combinators and hands it to the dialect's own signature. Were DTest to need
-* a construct the dialect lacks, the fix would be a lowering in a dialect
-* header, not a special case here.
+* combinators and hands it to the dialect's own signature.  If DTest needed a
+* construct the dialect lacks, the fix would be a lowering in a dialect header,
+* not a special case here.
 *
-*   The mapping:
+*   The mapping.
+*       DTestReport   -> body{ cover, clearpage, toc, clearpage, sections... }
+*       DReportModule -> section(module name) { content(module summary), units }
+*       DReportUnit   -> section(unit name)   { content(assertion table) }
+*       DReportCheck  -> a row of that table  (see test_report_content.hpp)
+*   Numbering and the table of contents fall out of the interpreter's passes:
+*   modules number 1, 2, 3 and their units 1.1, 1.2 - which the old flat
+*   report_layout could not express at all, since it had one literal per level
+*   and no notion of depth.
 *
-*     DTestReport   -> body{ cover, clearpage, toc, clearpage, sections... }
-*     DReportModule -> section(module name) { content(summary), units }
-*     DReportUnit   -> section(unit name)   { content(assertion table) }
-*     DReportCheck  -> a row of that table  (test_report_content.hpp)
+* CONTENT IS RESOLVED LATE, BY NAME
+* ---------------------------------
+*   The term carries keys, not text; the resolver binds them against the report
+* at render time (test_report_content.hpp).  The report is borrowed by reference
+* into that closure, so it must outlive the render call - the same lifetime
+* rule test_output's deferred producers already carry, and it holds by
+* construction for the entry points below, which build and render within one
+* call.
 *
-* The numbering and the table of contents come from the interpreter's passes:
-* modules number 1, 2, 3 and their units 1.1, 1.2, which the old flat
-* report_layout could not say at all, having one literal for each level and no
-* notion of depth.
-*
-*   Content is resolved late, by name. The term carries keys, not text; the
-* resolver binds them against the report as it renders
-* (test_report_content.hpp). The report is borrowed by reference into that
-* closure, so it must outlive the render: the lifetime rule test_output's
-* deferred producers already had, which the entry points below keep by
-* building and rendering within one call.
-*
-*   Its floor is layout.hpp's, C++14 (the interpreter's higher-order
-* deduction); below it the header is empty.
+* PORTABILITY
+* -----------
+*   C++14 (layout.hpp's floor - the interpreter's higher-order deduction);
+* self-suppresses below it.
 *
 * HOW TO USE
 * ----------
 *     render_test_report(report, renderer);
 *
-*   render_report_layout takes a layout term and a signature of the caller's
-* own.
+*   render_report_layout takes a layout term and signature of the caller's own.
 *
 * OPTIONS
 * -------
@@ -64,28 +66,31 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.10.03
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE TERM
-    --------
-2.  THE METADATA
-    ------------
-3.  THE RESOLVER
-    ------------
-4.  RENDERING
-    ---------
+1.  report_to_layout            (the fold: report -> DLayoutDoc<DReportOp>)
+    -----------------------------------------------------------------------
+2.  report_metadata_bag         (cover / meta_ref bindings)
+    -------------------------------------------------------
+3.  make_report_resolver        (DContentResolver over a borrowed report)
+    ---------------------------------------------------------------------
+4.  render_test_report          (drive any DDocumentRenderer)
+    ---------------------------------------------------------
+    1.    render_report_layout  (render_document, for a report term)
+    2.    render_test_report    (fold, bind, render)
 */
 
 #ifndef DJINTERP_TEST_OUTPUT_TEST_LAYOUT_HPP
 #define DJINTERP_TEST_OUTPUT_TEST_LAYOUT_HPP 1
 
-// the floor, for now: below C++14 this file is empty rather than an error
-// (README rule 5). Its module's floor is C++11, but the layout.hpp it reaches
-// needs C++14. Every level compiles first; a port down waits until something
+// FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (README
+// rule 5); its module's floor is C++11, but
+// core/util/document/layout/layout.hpp, which it reaches, needs C++14. The
+// owner's ruling: compile at every level first; port down only where something
 // needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -96,15 +101,14 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../../../../cpp/util/document/report_dialect.hpp"  // DReportOp
-#include "../../../../cpp/util/document/layout/layout_interpret.hpp"  // render
-#include "../../../../cpp/functional/maybe.hpp"  // maybe, just, nothing
-#include "../../../../cpp/util/document/layout/layout.hpp"  // DLayoutDoc, DLayoutAtom
-#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
-#include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DDocumentRenderer
-#include "./test_report_content.hpp"     // resolve_report_content, the keys
-#include "./test_report.hpp"             // DTestReport
+#include "../../../../cpp/djinterp.hpp"               // framework root
+#include "../../../../cpp/util/document/report_dialect.hpp" // DReportOp, the
+                                                      // combinator surface,
+                                                      // make_report_signature
+#include "../../../../cpp/util/document/layout/layout_interpret.hpp" // renumber, outline, emit, DContentResolver
+#include "./test_report_content.hpp"                  // resolve_report_content
+                                                      // + keys
+#include "./test_report.hpp"                          // DTestReport + the model
 
 
 NS_DJINTERP
@@ -112,24 +116,16 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  THE TERM
+// 1.  report_to_layout
 //==============================================================================
 
-/**
- * @brief Folds the report's model into the document's term: structure only;
- *        every piece of text that is content rather than structure leaves as
- *        a named body_ref, resolved later.
- *
- * @warning Allocates.
- *
- * @param[in] _report  the report.
- * @return the term, an ordinary DLayoutDoc: the interpreter cannot tell it
- *         was built here rather than by the cursor, the aggregate spec or the
- *         block-form parser.
- */
-D_NODISCARD
-inline
-::djinterp::DLayoutDoc< ::djinterp::DReportOp>
+// report_to_layout
+//   function: the fold from the report model to the document term.  Structure
+// only - every piece of text that is CONTENT rather than STRUCTURE leaves as a
+// named body_ref, resolved later.  The result is an ordinary DLayoutDoc: the
+// interpreter cannot tell it was built here rather than by the cursor, the
+// aggregate spec, or the block-form parser.
+D_NODISCARD inline ::djinterp::DLayoutDoc< ::djinterp::DReportOp>
 report_to_layout(
     const DTestReport& _report
 )
@@ -137,179 +133,141 @@ report_to_layout(
     using ::djinterp::DLayoutDoc;
     using ::djinterp::DReportOp;
 
-    std::vector<DLayoutDoc<DReportOp> > top{};
+    std::vector<DLayoutDoc<DReportOp> > _top;
 
-    // the cover, then a table of contents, each on a page of its own
-    top.push_back(::djinterp::cover({
-        std::pair<std::string, std::string>("subtitle",
-                                            _report.subtitle),
-        std::pair<std::string, std::string>("author",
-                                            _report.author) }));
-    top.push_back(::djinterp::clearpage());
-    top.push_back(::djinterp::toc());
-    top.push_back(::djinterp::clearpage());
+    // the cover, then a table of contents, each on its own page
+    _top.push_back(::djinterp::cover({
+        std::pair<std::string, std::string>("subtitle", _report.subtitle),
+        std::pair<std::string, std::string>("author",   _report.author) }));
+    _top.push_back(::djinterp::clearpage());
+    _top.push_back(::djinterp::toc());
+    _top.push_back(::djinterp::clearpage());
 
-    // the run's figures, as a numbered section of their own
-    top.push_back(::djinterp::section(
+    // the run-level figures, as their own numbered section
+    _top.push_back(::djinterp::section(
         std::string("Summary"),
         { ::djinterp::content(content_key_run_summary()) }));
 
-    // a section for each module, holding a section for each unit
-    for (std::size_t m = 0; m < _report.modules.size(); ++m)
+    // one section per module, holding one section per unit
+    for (std::size_t _m = 0; _m < _report.modules.size(); ++_m)
     {
-        const DReportModule&                module = _report.modules[m];
-        std::vector<DLayoutDoc<DReportOp> > module_children{};
+        const DReportModule& _module = _report.modules[_m];
+
+        std::vector<DLayoutDoc<DReportOp> > _module_children;
 
         // the module's own figures lead its section
-        module_children.push_back(
-            ::djinterp::content(content_key_module_summary(m)));
+        _module_children.push_back(
+            ::djinterp::content(content_key_module_summary(_m)));
 
-        // each unit: its table of assertions is its whole body; its
-        // descriptor rides inside the table's emission, not beside it
-        for (std::size_t u = 0; u < module.units.size(); ++u)
+        for (std::size_t _u = 0; _u < _module.units.size(); ++_u)
         {
-            std::vector<DLayoutDoc<DReportOp> > unit_children{};
+            // the unit's assertion table is its whole body; its descriptor
+            // rides inside the table's emission, not as a sibling
+            std::vector<DLayoutDoc<DReportOp> > _unit_children;
 
-            unit_children.push_back(
-                ::djinterp::content(content_key_unit(m,
-                                                     u)));
+            _unit_children.push_back(
+                ::djinterp::content(content_key_unit(_m, _u)));
 
-            module_children.push_back(
-                ::djinterp::section(module.units[u].name,
-                                    unit_children));
+            _module_children.push_back(
+                ::djinterp::section(_module.units[_u].name, _unit_children));
         }
 
-        top.push_back(::djinterp::section(module.name,
-                                          module_children));
+        _top.push_back(::djinterp::section(_module.name, _module_children));
     }
 
-    return ::djinterp::body(top);
+    return ::djinterp::body(_top);
 }
 
 
 //==============================================================================
-// 2.  THE METADATA
+// 2.  report_metadata_bag
 //==============================================================================
 
-/**
- * @brief Gives the flat bag meta_ref leaves resolve against, and that the
- *        cover reads its title, subtitle and author from.
- *
- * @warning Allocates.
- *
- * @param[in] _report  the report.
- * @return the bag; a field of the report with nothing in it is not bound, so
- *         a cover renders what is there rather than a row of empty labels.
- */
-D_NODISCARD
-inline
-::djinterp::DDocAttributes
-report_metadata_bag(
+// report_metadata_bag
+//   function: the flat bag meta_ref leaves resolve against, and the seed the
+// cover reads its title / subtitle / author from.  A report field with nothing
+// in it is simply not bound, so a cover renders what is present rather than a
+// row of empty labels.
+D_NODISCARD inline ::djinterp::DDocAttributes report_metadata_bag(
     const DTestReport& _report
 )
 {
-    ::djinterp::DDocAttributes bag{};
+    ::djinterp::DDocAttributes _bag;
 
-    // the title, when there is one
     if (!_report.title.empty())
     {
-        bag.set(std::string("title"),
-                _report.title);
+        _bag.set(std::string("title"), _report.title);
     }
 
-    // the subtitle, when there is one
     if (!_report.subtitle.empty())
     {
-        bag.set(std::string("subtitle"),
-                _report.subtitle);
+        _bag.set(std::string("subtitle"), _report.subtitle);
     }
 
-    // the author, when there is one
     if (!_report.author.empty())
     {
-        bag.set(std::string("author"),
-                _report.author);
+        _bag.set(std::string("author"), _report.author);
     }
 
-    return bag;
+    return _bag;
 }
 
 
 //==============================================================================
-// 3.  THE RESOLVER
+// 3.  make_report_resolver
 //==============================================================================
 
-/**
- * @brief Gives the content's side of the boundary: a body_ref's key to how it
- *        emits, bound against `_report`.
- *
- * @warning Allocates.
- *
- * @param[in] _report  the report, borrowed by pointer into the resolver.
- * @return the resolver.
- *
- * `_report` must outlive every use of the resolver. The entry points below
- * build and render within one call, so it holds for them; a caller that keeps
- * the resolver takes the duty on.
- */
-D_NODISCARD
-inline
-::djinterp::DContentResolver
-make_report_resolver(
+// make_report_resolver
+//   function: the content side of the boundary - a body_ref key to how it
+// emits, bound against _report.
+//
+//   LIFETIME: _report is borrowed by pointer into the returned closure and MUST
+// outlive every use of it.  The entry points below build and render within one
+// call, so it holds for them by construction; a caller storing the resolver
+// takes on the obligation.
+D_NODISCARD inline ::djinterp::DContentResolver make_report_resolver(
     const DTestReport& _report
 )
 {
-    const DTestReport* borrowed = &_report;
+    const DTestReport* _borrowed = &_report;
 
     return ::djinterp::DContentResolver(
-        [borrowed](const ::djinterp::DLayoutAtom& _ref)
+        [_borrowed](const ::djinterp::DLayoutAtom& _ref)
             -> ::djinterp::maybe< ::djinterp::DRenderAction>
         {
-            const std::string key = _ref.key;
+            const std::string _key = _ref.key;
 
-            // a key this report does not bind is a graceful hole, by the
-            // interpreter's contract, decided by the predicate, so nothing is
-            // rendered twice
-            if (!report_binds_content(*borrowed,
-                                      key))
+            // a key this report does not bind is a graceful hole, per the
+            // interpreter's contract - decided by the predicate, so nothing
+            // is rendered twice
+            if (!report_binds_content(*_borrowed, _key))
             {
                 return ::djinterp::nothing< ::djinterp::DRenderAction>();
             }
 
             return ::djinterp::just(::djinterp::DRenderAction(
-                [borrowed, key](::djinterp::DDocumentRenderer& _r)
+                [_borrowed, _key](::djinterp::DDocumentRenderer& _r)
                 {
-                    (void)resolve_report_content(*borrowed,
-                                                 key,
-                                                 _r);
+                    (void)resolve_report_content(*_borrowed, _key, _r);
                 }));
         });
 }
 
 
 //==============================================================================
-// 4.  RENDERING
+// 4.  render_test_report
 //==============================================================================
 
-/**
- * @brief layout_interpret.hpp's render_document for a DReportOp term: number
- *        it, gather its outline, emit it, and run the emission against
- *        `_renderer` between begin_document and end_document.
- *
- * @warning Allocates.
- *
- * @param[in]     _doc        the term.
- * @param[in]     _signature  the dialect's signature.
- * @param[in]     _body       the content's resolver.
- * @param[in]     _metadata   the bag meta_ref leaves resolve against.
- * @param[in,out] _renderer   the renderer.
- *
- * The template arguments are named, as an annotated term's atom type is never
- * deduced: DLayoutDoc is an alias whose atom sits in a nested name specifier.
- */
+// render_report_layout
+//   function: layout_interpret.hpp's render_document for a DReportOp term -
+// number it, collect its outline, emit it, and run the emission against
+// _renderer between begin_document and end_document. The template arguments
+// are named because an annotated term's atom type is never deduced: DLayoutDoc
+// is an alias whose atom sits in a nested-name-specifier. (This spelled the
+// pipeline out while render_document could not be instantiated - R1; lane 2's
+// round 3 named its passes' arguments, and this became a call.)
 inline
-void
-render_report_layout(
+void render_report_layout(
     const ::djinterp::DLayoutDoc< ::djinterp::DReportOp>&       _doc,
     const ::djinterp::DLayoutSignature< ::djinterp::DReportOp>& _signature,
     const ::djinterp::DContentResolver&                         _body,
@@ -327,19 +285,12 @@ render_report_layout(
     return;
 }
 
-/**
- * @brief The whole pipeline for one report: fold it to a term, bind its
- *        content, and drive `_renderer` through the interpreter (number,
- *        outline, emit, run). One walk, any dialect.
- *
- * @warning Allocates.
- *
- * @param[in]     _report    the report.
- * @param[in,out] _renderer  the renderer.
- */
+// render_test_report
+//   function: the whole pipeline for one report - fold to a term, bind its
+// content, and drive _renderer through the interpreter (number -> outline ->
+// emit -> run).  One traversal, any dialect.
 inline
-void
-render_test_report(
+void render_test_report(
     const DTestReport&             _report,
     ::djinterp::DDocumentRenderer& _renderer
 )
@@ -357,6 +308,7 @@ render_test_report(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
+#endif  // floor, for now
+
 
 #endif  // DJINTERP_TEST_OUTPUT_TEST_LAYOUT_HPP

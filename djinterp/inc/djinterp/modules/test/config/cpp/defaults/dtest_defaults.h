@@ -24,14 +24,23 @@
 * path:      /inc/djinterp/modules/test/config/cpp/defaults/dtest_defaults.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.08
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_DEFAULTS_TEST_DTEST_DEFAULTS_H
 #define DJINTERP_CONFIG_CPP_DEFAULTS_TEST_DTEST_DEFAULTS_H 1
 
+// std
+#include <stddef.h>  // unused here
+#include <stdio.h>   // unused here
+#include <stdlib.h>  // unused here
 // djinterp
-#include "../../../../../c/djinterp.h"  // framework root
+#include "../../../../../c/djinterp.h"         // framework root
+#include "../../../../../c/memory/dmemory.h"   // unused here
+#include "../../../../../c/filesys/dfile.h"    // unused here
+#include "../../../../../c/dstring.h"          // unused here
+#include "../../../../../c/dtime.h"            // unused here
+#include "../../../c/test_common.h"            // unused here
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 

@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_text.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
-#include "../../../env/env.h"         // D_ENV_LANG_*
 #include "../c/test_suite.h"          // dj_test_text, the check
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER

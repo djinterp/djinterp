@@ -2,85 +2,67 @@
 * djinterp [cpp][sync]                                        hazard_pointer.hpp
 *
 * Hazard pointer memory reclamation for lock-free data structures.
-*   Provides the foundational building blocks for safe memory reclamation in
-* lock-free containers. A hazard pointer "protects" a node pointer so that
-* concurrent threads know not to reclaim it:
+*   Provides the foundational building blocks for safe memory reclamation
+* in lock-free containers. A hazard pointer "protects" a node pointer so
+* that concurrent threads know not to reclaim it.
 *
-*   DHazardRecord        a single atomic slot for one protected pointer
-*   DHazardDomain        a collection of records, and retired-node tracking
-*   DScopedHazard        RAII protect and clear
-*   DTypedHazardPtr<T>   a type-safe scoped hazard with re-read validation
-*   DRetiredList<T>      nodes awaiting reclamation
-*   DMultiHazardDomain   a domain with N slots per thread, for algorithms
-*                        that protect several pointers (a lock-free list
-*                        needs 2)
-*   DScopedMultiHazard   RAII for a group of slots
+* PROTOCOL:
+*   1. Reader loads a shared pointer (e.g. head of a list).
+*   2. Reader publishes it in a hazard record (protect).
+*   3. Reader re-reads the shared pointer to confirm it hasn't changed.
+*   4. If unchanged, the pointer is safe to dereference.
+*   5. On scope exit, the hazard record is cleared.
 *
-*   The header is empty below C++11, since it needs <atomic>. From C++23,
-* where the standard library has <hazard_pointer>, the names delegate to it.
+*   Writers retire (logically delete) nodes, then periodically scan all
+*   active hazard records. A retired node is reclaimed only when no
+*   hazard record protects it.
 *
-* HOW TO USE
-* ----------
-*   A reader:
+* TYPES:
+*   hazard_record          - single atomic slot for one protected pointer
+*   hazard_domain          - collection of records + retired node tracking
+*   scoped_hazard          - RAII protect / clear
+*   DTypedHazardPtr<T>    - type-safe scoped hazard with re-read validation
+*   DMultiHazardDomain    - domain with N slots per thread for multi-pointer
+*                            algorithms (e.g. lock-free lists need 2 hazards)
 *
-*   1. loads a shared pointer (the head of a list, say);
-*   2. publishes it in a hazard record (protect);
-*   3. loads the shared pointer again, to confirm it has not changed;
-*   4. if it has not, dereferences it safely;
-*   5. clears the record on scope exit.
-*
-*   A writer retires (logically deletes) nodes, then now and then scans every
-* active hazard record. A retired node is reclaimed only when no record
-* protects it.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   None: no D_CFG_* knob reaches this header.
+* VERSIONING:
+*   C++98/03:  unavailable (requires <atomic>)
+*   C++11:     all custom types available
+*   C++23:     thin wrappers around <hazard_pointer> when available
 *
 *
 * path:      /inc/djinterp/cpp/sync/hazard_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.10.02
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  STANDARD LIBRARY DELEGATION
-    ---------------------------
-2.  THE HAZARD RECORD
-    -----------------
-3.  THE HAZARD DOMAIN
-    -----------------
-    1.  Types
-    2.  Construction
-    3.  Records
-    4.  Scanning
-    5.  The retired count
-    6.  Observers
-4.  THE SCOPED HAZARD
-    -----------------
-5.  THE TYPED HAZARD POINTER
-    ------------------------
-6.  THE RETIRED LIST
-    ----------------
-    1.  Retiring and scanning
-    2.  Observers
-7.  THE MULTI-SLOT HAZARD DOMAIN
-    ----------------------------
-    1.  Types
-    2.  Construction
-    3.  Slot groups
-    4.  Scanning
-    5.  The retired count
-    6.  Observers
-8.  THE SCOPED MULTI-HAZARD
-    -----------------------
+I.    STANDARD LIBRARY DELEGATION (C++23)
+      -----------------------------------
+
+II.   HAZARD RECORD
+      -------------
+
+III.  HAZARD DOMAIN
+      -------------
+
+IV.   SCOPED HAZARD
+      -------------
+
+V.    TYPED HAZARD POINTER
+      --------------------
+
+VI.   RETIRED LIST
+      ------------
+
+VII.  MULTI-SLOT HAZARD DOMAIN
+      ------------------------
+
+VIII. SCOPED MULTI-HAZARD
+      -------------------
 */
 
 #ifndef DJINTERP_SYNC_HAZARD_POINTER_HPP
@@ -94,13 +76,11 @@ TABLE OF CONTENTS
     #error "hazard_pointer.hpp can only be used in C++ compilation mode"
 #endif
 
-// D_HAS_STD_HAZARD_POINTER
-//   feature: 1 where the standard library has <hazard_pointer> (C++23),
-// which the names below then delegate to; a build may set it.
+// C++23 standard hazard pointers
 #if D_ENV_LANG_IS_CPP23_OR_HIGHER
     #if __has_include(<hazard_pointer>)
         // std
-        #include <hazard_pointer>  // std::hazard_pointer
+        #include <hazard_pointer>
         #ifndef D_HAS_STD_HAZARD_POINTER
             #define D_HAS_STD_HAZARD_POINTER 1
         #endif
@@ -119,49 +99,36 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <atomic>   // std::atomic
-#include <cstddef>  // std::size_t
-#include <new>      // std::nothrow, placement new
-#include <utility>  // std::move
-#include <vector>   // std::vector
+#include <atomic>
+#include <cstddef>
+#include <functional>
+#include <new>
+#include <vector>
 // djinterp
-#include "./concurrency_strategy_tags.hpp"  // DHazardStrategyTag
-#include "./reclamation_common.hpp"         // DReclaimList, DEntry
-#include "./sync_common.hpp"                // D_NONMOVABLE
+#include "./concurrency_strategy_tags.hpp"
+#include "./reclamation_common.hpp"
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
+#include "./sync_common.hpp"
 NS_DJINTERP
 
-
-//==============================================================================
-// 1.  STANDARD LIBRARY DELEGATION
-//==============================================================================
-
-
+// I.    Standard library delegation (C++23)
 #if D_HAS_STD_HAZARD_POINTER
 
     // delegate to <hazard_pointer>
-    // DHazardPointerDomain
-    //   type: the standard library's default hazard-pointer domain.
-    using DHazardPointerDomain =
+    using hazard_pointer_domain =
         std::hazard_pointer_default_domain;
 
-    // DHazardPointer
-    //   type: the standard library's hazard pointer.
     template<typename Type>
-    using DHazardPointer = std::hazard_pointer<Type>;
+    using hazard_pointer = std::hazard_pointer<Type>;
 
 #else
 
 
-//==============================================================================
-// 2.  THE HAZARD RECORD
-//==============================================================================
-
-
-// a single hazard pointer slot. Each active thread
+// II.   Hazard record
+// A single hazard pointer slot. Each active thread
 // claims one record from the domain and stores the
 // pointer it needs to protect.
 //
@@ -170,30 +137,20 @@ NS_DJINTERP
 // routine to determine whether a retired node is safe
 // to reclaim.
 
-// DHazardRecord
-//   struct: one hazard pointer slot: the pointer it protects, and whether a
-// thread holds it.
-struct DHazardRecord
+struct hazard_record
 {
     std::atomic<void*> protected_ptr;
     std::atomic<bool>  active;
 
-    /**
-     * @brief Constructs a free record, protecting nothing.
-     */
-    DHazardRecord() noexcept
-        : protected_ptr(nullptr),
-          active(false)
+    hazard_record() noexcept
+        : protected_ptr(nullptr)
+        , active(false)
     {}
 };
 
 
-//==============================================================================
-// 3.  THE HAZARD DOMAIN
-//==============================================================================
-
-
-// a collection of hazard records and retired-node tracking.
+// III.  Hazard domain
+// Collection of hazard records and retired-node tracking.
 // One domain per instance (or shared across
 // instances of the same type).
 //
@@ -201,77 +158,60 @@ struct DHazardRecord
 // The fast path (acquire / protect / clear / release)
 // is allocation-free.
 
-// DHazardDomain
-//   class: hazard records and the count of nodes retired against them.
-class DHazardDomain
+class hazard_domain
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the DNonmovable base because these types
+    // rather than the nonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(DHazardDomain)
+    D_NONMOVABLE(hazard_domain)
 
-    // 3.1    Types
-    //--------------------------------------------------------------------------
+    // --- type aliases ---
+
     // hazard_domain_type
     //   alias: self-marker so that
-    // `has_hazard_domain_type<DHazardDomain>`
-    // reports true. Containers built on DHazardDomain
+    // `has_hazard_domain_type<hazard_domain>`
+    // reports true. Containers built on hazard_domain
     // typically forward this alias to identify themselves
     // as hazard-pointer-strategy.
-    using hazard_domain_type = DHazardDomain;
+    using hazard_domain_type = hazard_domain;
 
     // concurrency_strategy_tag
     //   alias: declares this type as hazard-pointer
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = DHazardStrategyTag;
+    using concurrency_strategy_tag = hazard_strategy_tag;
 
-    // 3.2    Construction
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Constructs a domain with a record for each of a number of threads.
-     *
-     * @warning Allocates the records, with `new (std::nothrow)`; where that
-     *          fails, the domain has none and acquire() always fails.
-     *
-     * @param[in] _max_threads  the most threads that may hold a record at once;
-     *                          64 unless given.
-     *
-     * The number is fixed here, so the fast path (acquire, protect, clear,
-     * release) never allocates.
-     */
-    explicit
-    DHazardDomain(
-        std::size_t _max_threads = 64
-    ) noexcept
-        : m_records(nullptr),
-          m_capacity(_max_threads),
-          m_retired_count(0)
+    // max_threads
+    //   the maximum number of concurrent threads.
+    // Fixed at construction to avoid allocation on the
+    // fast path.
+    explicit hazard_domain(
+        std::size_t _max_threads = 64) noexcept
+        : m_records(nullptr)
+        , m_capacity(_max_threads)
+        , m_retired_count(0)
     {
         m_records = new (std::nothrow)
-            DHazardRecord[_max_threads];
+            hazard_record[_max_threads];
     }
 
-    /**
-     * @brief Frees the records.
-     */
-    ~DHazardDomain()
+    ~hazard_domain()
     {
         delete[] m_records;
     }
 
-    // 3.3    Records
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Claims a hazard record for the calling thread.
-     *
-     * @return the record, or `NULL` when every record is in use.
-     */
-    DHazardRecord* acquire() noexcept
+
+    // --- record management ---
+
+    // acquire
+    //   claims a hazard record for the calling thread.
+    // Returns a pointer to the record, or nullptr if
+    // all records are in use.
+    hazard_record* acquire() noexcept
     {
         if (!m_records)
         {
@@ -285,8 +225,7 @@ public:
 
             if (m_records[i].active
                     .compare_exchange_strong(
-                        expected,
-                        true,
+                        expected, true,
                         std::memory_order_acq_rel))
             {
                 return &m_records[i];
@@ -296,13 +235,10 @@ public:
         return nullptr;
     }
 
-    /**
-     * @brief Returns a hazard record to the pool.
-     *
-     * @param[in,out] _rec  the record; cleared and freed.
-     */
+    // release
+    //   returns a hazard record to the pool.
     void release(
-        DHazardRecord* _rec
+        hazard_record* _rec
     ) noexcept
     {
         if (_rec)
@@ -315,18 +251,13 @@ public:
                 false,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    // 3.4    Scanning
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Says whether any active hazard record protects a pointer.
-     *
-     * @param[in] _ptr  the pointer.
-     * @return true when one does.
-     */
+    // --- scanning ---
+
+    // is_protected
+    //   returns true if any active hazard record
+    // currently protects _ptr.
     bool is_protected(
         void* _ptr
     ) const noexcept
@@ -353,16 +284,11 @@ public:
         return false;
     }
 
-    /**
-     * @brief Gathers every pointer protected now.
-     *
-     * @warning Allocates.
-     *
-     * @param[out] _out  receives the pointers, appended.
-     *
-     * Bulk scans use it to check many retired nodes at once, which costs less
-     * than asking is_protected() for each.
-     */
+    // collect_protected
+    //   gathers all currently protected pointers into
+    // _out. Used by bulk scan routines that need to
+    // check many retired nodes at once (more efficient
+    // than calling is_protected per node).
     void collect_protected(
         std::vector<void*>& _out
     ) const
@@ -390,70 +316,41 @@ public:
                 }
             }
         }
-
-        return;
     }
 
-    // 3.5    The retired count
-    //--------------------------------------------------------------------------
-    /**
-     * @brief The number of nodes retired against the domain and not yet
-     *        reclaimed.
-     *
-     * @return the count.
-     */
+    // --- retired count tracking ---
+
     std::size_t retired_count() const noexcept
     {
         return m_retired_count.load(
             std::memory_order_relaxed);
     }
 
-    /**
-     * @brief Counts one more retired node.
-     */
     void increment_retired() noexcept
     {
         m_retired_count.fetch_add(
-            1,
-            std::memory_order_relaxed);
-
-        return;
+            1, std::memory_order_relaxed);
     }
 
-    /**
-     * @brief Counts reclaimed nodes off.
-     *
-     * @param[in] _n  how many; 1 unless given.
-     */
     void decrement_retired(
         std::size_t _n = 1
     ) noexcept
     {
         m_retired_count.fetch_sub(
-            _n,
-            std::memory_order_relaxed);
-
-        return;
+            _n, std::memory_order_relaxed);
     }
 
-    // 3.6    Observers
-    //--------------------------------------------------------------------------
-    /**
-     * @brief The number of records.
-     *
-     * @return the count.
-     */
+    // --- queries ---
+
     std::size_t capacity() const noexcept
     {
         return m_capacity;
     }
 
-    /**
-     * @brief Says whether a scan is due: the retired count is past twice the
-     *        records.
-     *
-     * @return true when it is.
-     */
+    // should_scan
+    //   heuristic: returns true when the retired count
+    // exceeds a threshold proportional to the number
+    // of hazard slots. Typical threshold is 2× capacity.
     bool should_scan() const noexcept
     {
         return (m_retired_count.load(
@@ -462,58 +359,42 @@ public:
     }
 
 private:
-    DHazardRecord*         m_records;
+    hazard_record*         m_records;
     std::size_t            m_capacity;
     std::atomic<std::size_t> m_retired_count;
 };
 
 
-//==============================================================================
-// 4.  THE SCOPED HAZARD
-//==============================================================================
-
-
-// an RAII hazard pointer protector. Acquires a record from
+// IV.   Scoped hazard
+// RAII hazard pointer protector. Acquires a record from
 // the domain on construction, releases on destruction.
 //
 // Usage:
-//   DScopedHazard guard(domain);
+//   scoped_hazard guard(domain);
 //   Node* node = head.load();
 //   guard.protect(node);
 //   if (head.load() == node) {
 //       // node is safe to dereference
 //   }
 
-// DScopedHazard
-//   class: holds a hazard record for its lifetime.
-class DScopedHazard
+class scoped_hazard
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the DNonmovable base because these types
+    // rather than the nonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(DScopedHazard)
+    D_NONMOVABLE(scoped_hazard)
 
-    /**
-     * @brief Acquires a record from a domain.
-     *
-     * @param[in,out] _domain  the domain; it must outlive the guard.
-     */
-    explicit
-    DScopedHazard(
-        DHazardDomain& _domain
-    ) noexcept
-        : m_domain(_domain),
-          m_record(_domain.acquire())
+    explicit scoped_hazard(
+        hazard_domain& _domain) noexcept
+        : m_domain(_domain)
+        , m_record(_domain.acquire())
     {}
 
-    /**
-     * @brief Clears the record and returns it to the domain.
-     */
-    ~DScopedHazard()
+    ~scoped_hazard()
     {
         if (m_record)
         {
@@ -522,14 +403,10 @@ public:
     }
 
 
-    /**
-     * @brief Marks a pointer as protected.
-     *
-     * @warning It must be followed by a re-read of the pointer's source, to
-     *          confirm it has not changed: the hazard pointer protocol.
-     *
-     * @param[in] _ptr  the pointer.
-     */
+    // protect
+    //   marks _ptr as protected. Must be followed by
+    // a re-read of the source pointer to confirm it
+    // hasn't changed (standard hazard pointer protocol).
     void protect(
         void* _ptr
     ) noexcept
@@ -540,13 +417,10 @@ public:
                 _ptr,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    /**
-     * @brief Removes the protection.
-     */
+    // clear
+    //   removes protection.
     void clear() noexcept
     {
         if (m_record)
@@ -555,32 +429,24 @@ public:
                 nullptr,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    /**
-     * @brief Says whether a hazard record was acquired.
-     *
-     * @return true when it was.
-     */
+    // valid
+    //   true if a hazard record was successfully
+    // acquired.
     bool valid() const noexcept
     {
         return (m_record != nullptr);
     }
 
 private:
-    DHazardDomain& m_domain;
-    DHazardRecord* m_record;
+    hazard_domain& m_domain;
+    hazard_record* m_record;
 };
 
 
-//==============================================================================
-// 5.  THE TYPED HAZARD POINTER
-//==============================================================================
-
-
-// a type-safe scoped hazard with built-in re-read
+// V.    Typed hazard pointer
+// Type-safe scoped hazard with built-in re-read
 // validation. Encapsulates the protect-then-verify
 // loop that every hazard pointer user must perform.
 //
@@ -591,42 +457,30 @@ private:
 //       // safe to dereference 'safe'
 //   }
 
-// DTypedHazardPtr
-//   class: a type-safe scoped hazard that re-reads its source to validate.
 template<typename Type>
 class DTypedHazardPtr
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the DNonmovable base because these types
+    // rather than the nonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
     D_NONMOVABLE(DTypedHazardPtr)
 
-    /**
-     * @brief Acquires a record from a domain.
-     *
-     * @param[in,out] _domain  the domain; it must outlive the guard.
-     */
-    explicit
-    DTypedHazardPtr(
-        DHazardDomain& _domain
-    ) noexcept
+    explicit DTypedHazardPtr(
+        hazard_domain& _domain) noexcept
         : m_guard(_domain)
     {}
 
 
-    /**
-     * @brief Loads a pointer from its source, protects it, and re-reads the
-     *        source to confirm it has not changed, a number of times at most.
-     *
-     * @param[in] _source       the source.
-     * @param[in] _max_retries  the most tries; 4 unless given.
-     * @return the protected pointer, or `NULL` when validation failed every
-     *         time.
-     */
+    // protect_and_validate
+    //   loads the pointer from _source, protects it,
+    // then re-reads _source to confirm it hasn't changed.
+    // Retries up to _max_retries times.
+    // Returns the protected pointer, or nullptr if
+    // validation fails.
     Type* protect_and_validate(
         const std::atomic<Type*>& _source,
         unsigned                  _max_retries = 4
@@ -657,52 +511,38 @@ public:
         return nullptr;
     }
 
-    /**
-     * @brief Protects a known pointer; validating it is the caller's.
-     *
-     * @param[in] _ptr  the pointer.
-     */
+    // protect
+    //   directly protects a known pointer (caller is
+    // responsible for validation).
     void protect(
         Type* _ptr
     ) noexcept
     {
         m_guard.protect(
             static_cast<void*>(_ptr));
-
-        return;
     }
 
-    /**
-     * @brief Removes the protection.
-     */
+    // clear
+    //   removes protection.
     void clear() noexcept
     {
         m_guard.clear();
-
-        return;
     }
 
-    /**
-     * @brief Says whether the underlying record was acquired.
-     *
-     * @return true when it was.
-     */
+    // valid
+    //   true if the underlying record was acquired.
     bool valid() const noexcept
     {
         return m_guard.valid();
     }
 
 private:
-    DScopedHazard m_guard;
+    scoped_hazard m_guard;
 };
 
 
-//==============================================================================
-// 6.  THE RETIRED LIST
-//==============================================================================
-
-
-// a per-thread list of nodes awaiting reclamation. Each
+// VI.   Retired list
+// Per-thread list of nodes awaiting reclamation. Each
 // entry records the node pointer, the deleter function,
 // and optionally the epoch at which it was retired.
 //
@@ -732,9 +572,6 @@ private:
 //       a latent double-free. Moving still works, so a
 //       list may be relocated or returned.
 
-// DRetiredList
-//   class: nodes retired and awaiting reclamation, scanned against a hazard
-// domain or an epoch.
 template<typename Type>
 class DRetiredList
 {
@@ -746,41 +583,22 @@ public:
         typename DReclaimList<Type>::deleter_fn;
 
     using entry =
-        typename DReclaimList<Type>::DEntry;
+        typename DReclaimList<Type>::entry;
 
     DRetiredList() = default;
 
-    // 6.1    Retiring and scanning
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Adds a node to the list, to be deleted when it is safe.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _ptr    the node; owned by the list from here on.
-     * @param[in] _epoch  the retire epoch, for scan_by_epoch(); 0 unless given.
-     */
+    // retire
+    //   adds a node to the retired list.
     void retire(
         Type*            _ptr,
         re_std::uint64_t _epoch = 0
     )
     {
-        m_entries.retire(_ptr,
-                         _epoch);
-
-        return;
+        m_entries.retire(_ptr, _epoch);
     }
 
-    /**
-     * @brief Adds a node to the list with a deleter of the caller's.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _ptr      the node; owned by the list from here on.
-     * @param[in] _deleter  how to free it.
-     * @param[in] _epoch    the retire epoch, for scan_by_epoch(); 0 unless
-     *                      given.
-     */
+    // retire (custom deleter)
+    //   adds a node with a custom deleter.
     void retire(
         Type*            _ptr,
         deleter_fn       _deleter,
@@ -788,23 +606,15 @@ public:
     )
     {
         m_entries.retire(
-            _ptr,
-            std::move(_deleter),
-            _epoch);
-
-        return;
+            _ptr, std::move(_deleter), _epoch);
     }
 
-    /**
-     * @brief Reclaims every node no active hazard record in a domain protects.
-     *
-     * @warning Allocates, to gather the protected pointers.
-     *
-     * @param[in] _domain  the domain.
-     * @return the number of nodes reclaimed.
-     */
+    // scan
+    //   reclaims all entries that are not protected by
+    // any active hazard record in _domain.
+    // Returns the number of nodes reclaimed.
     std::size_t scan(
-        const DHazardDomain& _domain
+        const hazard_domain& _domain
     )
     {
         std::vector<void*> protected_ptrs;
@@ -828,15 +638,11 @@ public:
             });
     }
 
-    /**
-     * @brief Reclaims every node retired before an epoch, whatever the hazard
-     *        records say.
-     *
-     * @param[in] _safe_epoch  the epoch.
-     * @return the number of nodes reclaimed.
-     *
-     * It is for use with epoch-based reclamation.
-     */
+    // scan_by_epoch
+    //   reclaims all entries whose retire epoch is
+    // older than _safe_epoch (regardless of hazard
+    // records). Used with epoch-based reclamation.
+    // Returns the number of nodes reclaimed.
     std::size_t scan_by_epoch(
         re_std::uint64_t _safe_epoch
     )
@@ -848,10 +654,8 @@ public:
             });
     }
 
-    // 6.2    Observers
-    //--------------------------------------------------------------------------
-    // the nodes pending, whether there are none, and clear(), which reclaims
-    // them all at once: only safe when no reader can reach them
+    // --- queries ---
+
     std::size_t pending() const noexcept
     {
         return m_entries.pending();
@@ -865,8 +669,6 @@ public:
     void clear()
     {
         m_entries.force_reclaim();
-
-        return;
     }
 
 private:
@@ -874,34 +676,27 @@ private:
 };
 
 
-//==============================================================================
-// 7.  THE MULTI-SLOT HAZARD DOMAIN
-//==============================================================================
-
-
-// a variant of DHazardDomain where each thread can protect
+// VII.  Multi-slot hazard domain
+// Variant of hazard_domain where each thread can protect
 // up to SlotsPerThread pointers simultaneously.
 // Required for algorithms like lock-free linked lists
 // where a thread must protect both the current and next
 // node pointers during traversal.
 
-// DMultiHazardDomain
-//   class: a hazard domain in which each thread holds a group of SlotsPerThread
-// records.
 template<std::size_t SlotsPerThread = 2>
 class DMultiHazardDomain
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the DNonmovable base because these types
+    // rather than the nonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
     D_NONMOVABLE(DMultiHazardDomain)
 
-    // 7.1    Types
-    //--------------------------------------------------------------------------
+    // --- type aliases ---
+
     // hazard_domain_type
     //   alias: self-marker so that
     // `has_hazard_domain_type<DMultiHazardDomain<N>>`
@@ -912,56 +707,36 @@ public:
     //   alias: declares this type as hazard-pointer
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = DHazardStrategyTag;
+    using concurrency_strategy_tag = hazard_strategy_tag;
 
     static constexpr std::size_t slots_per_thread =
         SlotsPerThread;
 
-    // 7.2    Construction
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Constructs a domain with a group of records for each of a number
-     *        of threads.
-     *
-     * @warning Allocates the records, with `new (std::nothrow)`; where that
-     *          fails, the domain has none and acquire_slot_group() always
-     *          fails.
-     *
-     * @param[in] _max_threads  the most threads that may hold a group at once;
-     *                          64 unless given.
-     */
-    explicit
-    DMultiHazardDomain(
-        std::size_t _max_threads = 64
-    ) noexcept
-        : m_records(nullptr),
-          m_capacity(_max_threads),
-          m_total_slots(
-              _max_threads * SlotsPerThread),
-          m_retired_count(0)
+    explicit DMultiHazardDomain(
+        std::size_t _max_threads = 64) noexcept
+        : m_records(nullptr)
+        , m_capacity(_max_threads)
+        , m_total_slots(
+              _max_threads * SlotsPerThread)
+        , m_retired_count(0)
     {
         m_records = new (std::nothrow)
-            DHazardRecord[m_total_slots];
+            hazard_record[m_total_slots];
     }
 
-    /**
-     * @brief Frees the records.
-     */
     ~DMultiHazardDomain()
     {
         delete[] m_records;
     }
 
-    // 7.3    Slot groups
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Claims SlotsPerThread consecutive records.
-     *
-     * @return the group's first record, or `NULL` when every group is in use.
-     *
-     * The caller can then index [0, SlotsPerThread) from the record returned.
-     */
-    DHazardRecord* acquire_slot_group() noexcept
+
+    // acquire_slot_group
+    //   claims SlotsPerThread consecutive records.
+    // Returns a pointer to the first record in the
+    // group, or nullptr if all groups are in use.
+    // The caller can then index [0..SlotsPerThread-1]
+    // from the returned pointer.
+    hazard_record* acquire_slot_group() noexcept
     {
         if (!m_records)
         {
@@ -978,8 +753,7 @@ public:
 
             if (m_records[base].active
                     .compare_exchange_strong(
-                        expected,
-                        true,
+                        expected, true,
                         std::memory_order_acq_rel))
             {
                 // mark remaining slots active
@@ -998,15 +772,10 @@ public:
         return nullptr;
     }
 
-    /**
-     * @brief Returns a group of records to the pool.
-     *
-     * @param[in,out] _group  the group's first record; its records are cleared
-     *                        and freed.
-     */
+    // release_slot_group
+    //   returns a group of SlotsPerThread records.
     void release_slot_group(
-        DHazardRecord* _group
-    ) noexcept
+        hazard_record* _group) noexcept
     {
         if (!_group)
         {
@@ -1024,21 +793,11 @@ public:
                 false,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    // 7.4    Scanning
-    //--------------------------------------------------------------------------
-    /**
-     * @brief Says whether any active slot, in any group, protects a pointer.
-     *
-     * @param[in] _ptr  the pointer.
-     * @return true when one does.
-     */
-    bool is_protected(
-        void* _ptr
-    ) const noexcept
+    // is_protected
+    //   checks all active slots across all groups.
+    bool is_protected(void* _ptr) const noexcept
     {
         if ( (!m_records) ||
              (!_ptr) )
@@ -1062,16 +821,10 @@ public:
         return false;
     }
 
-    /**
-     * @brief Gathers every pointer protected now.
-     *
-     * @warning Allocates.
-     *
-     * @param[out] _out  receives the pointers, appended.
-     */
+    // collect_protected
+    //   gathers all currently protected pointers.
     void collect_protected(
-        std::vector<void*>& _out
-    ) const
+        std::vector<void*>& _out) const
     {
         _out.clear();
 
@@ -1096,56 +849,31 @@ public:
                 }
             }
         }
-
-        return;
     }
 
-    // 7.5    The retired count
-    //--------------------------------------------------------------------------
-    /**
-     * @brief The number of nodes retired against the domain and not yet
-     *        reclaimed.
-     *
-     * @return the count.
-     */
+    // --- retired count ---
+
     std::size_t retired_count() const noexcept
     {
         return m_retired_count.load(
             std::memory_order_relaxed);
     }
 
-    /**
-     * @brief Counts one more retired node.
-     */
     void increment_retired() noexcept
     {
         m_retired_count.fetch_add(
-            1,
-            std::memory_order_relaxed);
-
-        return;
+            1, std::memory_order_relaxed);
     }
 
-    /**
-     * @brief Counts reclaimed nodes off.
-     *
-     * @param[in] _n  how many; 1 unless given.
-     */
     void decrement_retired(
-        std::size_t _n = 1
-    ) noexcept
+        std::size_t _n = 1) noexcept
     {
         m_retired_count.fetch_sub(
-            _n,
-            std::memory_order_relaxed);
-
-        return;
+            _n, std::memory_order_relaxed);
     }
 
-    // 7.6    Observers
-    //--------------------------------------------------------------------------
-    // the threads, the slots, and whether a scan is due: the retired count
-    // past twice the slots
+    // --- queries ---
+
     std::size_t capacity() const noexcept
     {
         return m_capacity;
@@ -1164,29 +892,23 @@ public:
     }
 
 private:
-    DHazardRecord*           m_records;
+    hazard_record*           m_records;
     std::size_t              m_capacity;
     std::size_t              m_total_slots;
     std::atomic<std::size_t> m_retired_count;
 };
 
 
-//==============================================================================
-// 8.  THE SCOPED MULTI-HAZARD
-//==============================================================================
+// VIII. Scoped multi-hazard
+// RAII guard for a multi-slot hazard group.
 
-
-// an RAII guard for a multi-slot hazard group.
-
-// DScopedMultiHazard
-//   class: holds a group of hazard records for its lifetime.
 template<std::size_t SlotsPerThread>
 class DScopedMultiHazard
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the DNonmovable base because these types
+    // rather than the nonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
@@ -1195,22 +917,12 @@ public:
     using domain_type =
         DMultiHazardDomain<SlotsPerThread>;
 
-    /**
-     * @brief Acquires a group of records from a domain.
-     *
-     * @param[in,out] _domain  the domain; it must outlive the guard.
-     */
-    explicit
-    DScopedMultiHazard(
-        domain_type& _domain
-    ) noexcept
-        : m_domain(_domain),
-          m_group(_domain.acquire_slot_group())
+    explicit DScopedMultiHazard(
+        domain_type& _domain) noexcept
+        : m_domain(_domain)
+        , m_group(_domain.acquire_slot_group())
     {}
 
-    /**
-     * @brief Clears the group and returns it to the domain.
-     */
     ~DScopedMultiHazard()
     {
         if (m_group)
@@ -1220,12 +932,8 @@ public:
     }
 
 
-    /**
-     * @brief Marks a pointer as protected in one slot of the group.
-     *
-     * @param[in] _slot  the slot, below SlotsPerThread.
-     * @param[in] _ptr   the pointer.
-     */
+    // protect
+    //   marks _ptr as protected in slot _slot.
     void protect(
         std::size_t _slot,
         void*       _ptr
@@ -1238,15 +946,10 @@ public:
                 _ptr,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    /**
-     * @brief Removes the protection from one slot of the group.
-     *
-     * @param[in] _slot  the slot, below SlotsPerThread.
-     */
+    // clear
+    //   removes protection from slot _slot.
     void clear(
         std::size_t _slot
     ) noexcept
@@ -1258,13 +961,10 @@ public:
                 nullptr,
                 std::memory_order_release);
         }
-
-        return;
     }
 
-    /**
-     * @brief Removes the protection from every slot of the group.
-     */
+    // clear_all
+    //   removes protection from all slots.
     void clear_all() noexcept
     {
         if (m_group)
@@ -1277,15 +977,8 @@ public:
                     std::memory_order_release);
             }
         }
-
-        return;
     }
 
-    /**
-     * @brief Says whether a group was acquired.
-     *
-     * @return true when it was.
-     */
     bool valid() const noexcept
     {
         return (m_group != nullptr);
@@ -1293,7 +986,7 @@ public:
 
 private:
     domain_type&   m_domain;
-    DHazardRecord* m_group;
+    hazard_record* m_group;
 };
 
 

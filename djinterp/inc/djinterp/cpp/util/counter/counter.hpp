@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -624,14 +624,12 @@ public:
     /**
      * @brief Adds a counter this one observes but does not own.
      *
-     * @warning Allocates.
-     *
      * @param[in] _target  the counter observed.
      * @pre `_target` outlives this counter; the caller sees to it.
      */
     void observe(
         self_type& _target
-    )
+    ) D_NOEXCEPT
     {
         m_observed.push_back(&_target);
 

@@ -28,13 +28,13 @@ bool tests_kinds_constant_values()
 {
     bool ok = true;
 
-    ok = D_TD_CHECK(dt::test_kind_assert      == 0) && ok;
-    ok = D_TD_CHECK(dt::test_kind_test_fn     == 1) && ok;
-    ok = D_TD_CHECK(dt::test_kind_unit_test   == 2) && ok;
-    ok = D_TD_CHECK(dt::test_kind_test_block  == 3) && ok;
-    ok = D_TD_CHECK(dt::test_kind_test_module == 4) && ok;
-    ok = D_TD_CHECK(dt::test_kind_test_suite  == 5) && ok;
-    ok = D_TD_CHECK(dt::test_kind_count == static_cast<std::size_t>(6)) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_ASSERT      == 0) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST_FN     == 1) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_UNIT_TEST   == 2) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST_BLOCK  == 3) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST_MODULE == 4) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST_SUITE  == 5) && ok;
+    ok = D_TD_CHECK(dt::D_TEST_KIND_COUNT == static_cast<std::size_t>(6)) && ok;
 
     return ok;
 }
@@ -45,9 +45,9 @@ bool tests_kinds_aliases()
 {
     bool ok = true;
 
-    ok = D_TD_CHECK(dt::test_kind_test   == dt::test_kind_unit_test)
+    ok = D_TD_CHECK(dt::D_TEST_KIND_TEST   == dt::D_TEST_KIND_UNIT_TEST)
          && ok;
-    ok = D_TD_CHECK(dt::test_kind_module == dt::test_kind_test_module)
+    ok = D_TD_CHECK(dt::D_TEST_KIND_MODULE == dt::D_TEST_KIND_TEST_MODULE)
          && ok;
 
     return ok;
@@ -60,7 +60,7 @@ bool tests_kinds_default_set_size()
     bool ok = true;
     std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK(k.size() == static_cast<std::size_t>(dt::test_kind_count))
+    ok = D_TD_CHECK(k.size() == static_cast<std::size_t>(dt::D_TEST_KIND_COUNT))
          && ok;
 
     return ok;
@@ -73,12 +73,12 @@ bool tests_kinds_default_ranks()
     bool ok = true;
     std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_assert)      == 0) && ok;
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_test_fn)     == 1) && ok;
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_unit_test)   == 2) && ok;
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_test_block)  == 3) && ok;
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_test_module) == 4) && ok;
-    ok = D_TD_CHECK(dt::rank_of(k, dt::test_kind_test_suite)  == 5) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_ASSERT)      == 0) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_TEST_FN)     == 1) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_UNIT_TEST)   == 2) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_TEST_BLOCK)  == 3) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_TEST_MODULE) == 4) && ok;
+    ok = D_TD_CHECK(dt::rank_of(k, dt::D_TEST_KIND_TEST_SUITE)  == 5) && ok;
 
     return ok;
 }
@@ -90,12 +90,12 @@ bool tests_kinds_default_leaf_flags()
     bool ok = true;
     std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK( dt::is_leaf(k, dt::test_kind_assert))      && ok;
-    ok = D_TD_CHECK( dt::is_leaf(k, dt::test_kind_test_fn))     && ok;
-    ok = D_TD_CHECK(!dt::is_leaf(k, dt::test_kind_unit_test))   && ok;
-    ok = D_TD_CHECK(!dt::is_leaf(k, dt::test_kind_test_block))  && ok;
-    ok = D_TD_CHECK(!dt::is_leaf(k, dt::test_kind_test_module)) && ok;
-    ok = D_TD_CHECK(!dt::is_leaf(k, dt::test_kind_test_suite))  && ok;
+    ok = D_TD_CHECK( dt::is_leaf(k, dt::D_TEST_KIND_ASSERT))      && ok;
+    ok = D_TD_CHECK( dt::is_leaf(k, dt::D_TEST_KIND_TEST_FN))     && ok;
+    ok = D_TD_CHECK(!dt::is_leaf(k, dt::D_TEST_KIND_UNIT_TEST))   && ok;
+    ok = D_TD_CHECK(!dt::is_leaf(k, dt::D_TEST_KIND_TEST_BLOCK))  && ok;
+    ok = D_TD_CHECK(!dt::is_leaf(k, dt::D_TEST_KIND_TEST_MODULE)) && ok;
+    ok = D_TD_CHECK(!dt::is_leaf(k, dt::D_TEST_KIND_TEST_SUITE))  && ok;
 
     return ok;
 }
@@ -107,17 +107,17 @@ bool tests_kinds_default_names()
     bool ok = true;
     std::vector<dt::DTestKind> k = dt::default_test_kinds();
 
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_assert))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_ASSERT))
                     == "assert")      && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_test_fn))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_FN))
                     == "test_fn")     && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_unit_test))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_UNIT_TEST))
                     == "unit_test")   && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_test_block))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_BLOCK))
                     == "test_block")  && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_test_module))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_MODULE))
                     == "test_module") && ok;
-    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::test_kind_test_suite))
+    ok = D_TD_CHECK(std::string(dt::name_of(k, dt::D_TEST_KIND_TEST_SUITE))
                     == "test_suite")  && ok;
 
     return ok;

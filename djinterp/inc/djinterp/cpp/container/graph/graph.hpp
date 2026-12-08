@@ -312,7 +312,7 @@ NS_CONTAINER
              DLoopPolicy       LoopPolicy                          = DLoopPolicy::disallow,
              template<typename, typename> class AdjacencyContainer = std::vector,
              template<typename, typename> class VertexContainer     = std::vector,
-             typename LockPolicy                                   = djinterp::DNullLockPolicy,
+             typename LockPolicy                                   = djinterp::null_lock_policy,
              typename Allocator                                    = std::allocator<DAdjacencyEntry<VertexId, EdgeProperty>>>
     class DGraph
     {
@@ -1069,7 +1069,7 @@ NS_CONTAINER
              DLoopPolicy       LoopPolicy                          = DLoopPolicy::disallow,
              template<typename, typename> class AdjacencyContainer = std::vector,
              template<typename, typename> class VertexContainer     = std::vector,
-             typename LockPolicy                                   = djinterp::DNullLockPolicy,
+             typename LockPolicy                                   = djinterp::null_lock_policy,
              typename Allocator                                    = std::allocator<DAdjacencyEntry<VertexId, EdgeProperty>>>
     using graph = DGraph<VertexProperty, EdgeProperty, GraphProperty, VertexId, Direction, Multiplicity, LoopPolicy, AdjacencyContainer, VertexContainer, LockPolicy, Allocator>;
 

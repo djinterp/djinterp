@@ -49,7 +49,7 @@ void tests_fs_error(
     _suite.test("a default-constructed error is success")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (ec.value() == 0) &&
                        (!ec.failed()) );
@@ -58,7 +58,7 @@ void tests_fs_error(
     _suite.test("an error built from a code carries it and reads as failed")
           .assert_([]() -> bool
           {
-              DError ec(EACCES);
+              error ec(EACCES);
 
               return ( (ec.value() == EACCES) &&
                        (ec.failed()) );
@@ -67,7 +67,7 @@ void tests_fs_error(
     _suite.test("an error built from zero is still success")
           .assert_([]() -> bool
           {
-              DError ec(0);
+              error ec(0);
 
               return (!ec.failed());
           });
@@ -81,7 +81,7 @@ void tests_fs_error(
     _suite.test("assign replaces the code")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               ec.assign(ENOENT);
 
@@ -92,7 +92,7 @@ void tests_fs_error(
     _suite.test("clear returns it to success")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
+              error ec(EIO);
 
               ec.clear();
 
@@ -103,10 +103,10 @@ void tests_fs_error(
     _suite.test("from_errno captures the live errno")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               errno = EPERM;
-              ec    = DError::from_errno();
+              ec    = error::from_errno();
 
               return (ec.value() == EPERM);
           });
@@ -120,7 +120,7 @@ void tests_fs_error(
     _suite.test("a known code has a non-empty message")
           .assert_([]() -> bool
           {
-              DError ec(ENOENT);
+              error ec(ENOENT);
 
               return ( (ec.message() != 0) &&
                        (ec.message()[0] != '\0') );
@@ -129,7 +129,7 @@ void tests_fs_error(
     _suite.test("success has a message too, and it is never NULL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return (ec.message() != 0);
           });
@@ -139,7 +139,7 @@ void tests_fs_error(
           {
               // strerror is documented to describe unknown codes rather than
               // fail, and message() promises to pass that promise on
-              DError ec(999999);
+              error ec(999999);
 
               return (ec.message() != 0);
           });
@@ -153,23 +153,23 @@ void tests_fs_error(
     _suite.test("two errors with the same code are equal")
           .assert_([]() -> bool
           {
-              return (DError(EINVAL) == DError(EINVAL));
+              return (error(EINVAL) == error(EINVAL));
           });
 
     _suite.test("errors with different codes are unequal")
           .assert_([]() -> bool
           {
-              return (DError(EINVAL) != DError(ENOENT));
+              return (error(EINVAL) != error(ENOENT));
           });
 
     _suite.test("comparing against a default error is the success test")
           .assert_([]() -> bool
           {
-              DError ok;
-              DError bad(EIO);
+              error ok;
+              error bad(EIO);
 
-              return ( (ok == DError()) &&
-                       (bad != DError()) );
+              return ( (ok == error()) &&
+                       (bad != error()) );
           });
 
     // -----------------------------------------------------------------
@@ -183,21 +183,21 @@ void tests_fs_error(
           {
               // the whole reason failed() exists: `if (ec)` would be
               // ambiguous to a reader, so the conversion must stay absent
-              return (!::std::is_convertible<DError, bool>::value);
+              return (!::std::is_convertible<error, bool>::value);
           });
 
     _suite.test("error is copyable, being a value")
           .assert_([]() -> bool
           {
-              return ( (::std::is_copy_constructible<DError>::value) &&
-                       (::std::is_copy_assignable<DError>::value) );
+              return ( (::std::is_copy_constructible<error>::value) &&
+                       (::std::is_copy_assignable<error>::value) );
           });
 
     _suite.test("a copy carries the same code")
           .assert_([]() -> bool
           {
-              DError original(EBADF);
-              DError copy(original);
+              error original(EBADF);
+              error copy(original);
 
               return ( (copy == original) &&
                        (copy.value() == EBADF) );

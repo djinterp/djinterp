@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_callable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -72,6 +72,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>     // std::size_t
 #include <functional>  // std::function
+#include <utility>     // unused here
 #include <vector>      // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
@@ -348,8 +349,7 @@ private:
             m_thunks[m_index_of(_id)] =
                 [existing, _clause]() -> bool
                 {
-                    return ( existing() &&
-                             _clause() );
+                    return ( existing() && _clause() );
                 };
         }
         else
@@ -357,8 +357,7 @@ private:
             m_thunks[m_index_of(_id)] =
                 [existing, _clause]() -> bool
                 {
-                    return ( existing() ||
-                             _clause() );
+                    return ( existing() || _clause() );
                 };
         }
 

@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -107,14 +107,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>  // std::string
+#include <cstddef>  // unused here
+#include <string>   // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"                // framework root
 #include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::
 #include "../../../cpp/util/compress/compress.hpp"  // byte_blob, codecs::
-#include "../../../cpp/util/archive/archive_options.hpp"  // archive_options
-#include "../../../cpp/util/compress/compress_options.hpp"  // compress_options
-#include "../../../cpp/util/document/document_format.hpp"  // format_extension
 #include "./test_options.hpp"                       // DTestOptionSet
 
 

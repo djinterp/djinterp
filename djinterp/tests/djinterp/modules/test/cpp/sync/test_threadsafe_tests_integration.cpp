@@ -137,7 +137,7 @@ bool tests_uintegration_race_over_concurrent()
     const std::size_t iters   = 50;
     const std::size_t runs    = 3;
 
-    dt::DAtomicSize shared;
+    dt::atomic_size shared;
 
     dt::DRaceProbe probe;
     probe.set_thread_count(threads);

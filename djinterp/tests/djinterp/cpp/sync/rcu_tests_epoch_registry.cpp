@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                 rcu_tests_epoch_registry.cpp
-// Section IV: DEpochRegistry - the fixed pool of per-thread epoch slots.  A
+// Section IV: epoch_registry - the fixed pool of per-thread epoch slots.  A
 // thread claims a slot with a lock-free CAS on its active flag; the writer
 // scans active slots for the minimum epoch, which is the reclamation frontier
 // (a node retired at an epoch strictly below the minimum is safe to free).  The
@@ -33,12 +33,12 @@ NS_TESTING
 tests_registry_default_capacity_is_64
   the default registry holds 64 slots.
   Tests the following:
-  - a default-constructed DEpochRegistry reports capacity() == 64
+  - a default-constructed epoch_registry reports capacity() == 64
   This is the documented default thread count.
 */
 bool tests_registry_default_capacity_is_64()
 {
-    DEpochRegistry registry;
+    epoch_registry registry;
 
     return (registry.capacity() == 64);
 }
@@ -47,11 +47,11 @@ bool tests_registry_default_capacity_is_64()
 tests_registry_custom_capacity
   the registry honors a requested capacity.
   Tests the following:
-  - DEpochRegistry(7) reports capacity() == 7
+  - epoch_registry(7) reports capacity() == 7
 */
 bool tests_registry_custom_capacity()
 {
-    DEpochRegistry registry(7);
+    epoch_registry registry(7);
 
     return (registry.capacity() == 7);
 }
@@ -61,11 +61,11 @@ tests_registry_register_returns_a_slot
   claiming a slot yields a usable pointer.
   Tests the following:
   - register_thread() on a fresh registry returns a non-null slot pointer
-  The returned pointer is what a reader hands to an DEpochGuard.
+  The returned pointer is what a reader hands to an epoch_guard.
 */
 bool tests_registry_register_returns_a_slot()
 {
-    DEpochRegistry registry(4);
+    epoch_registry registry(4);
 
     std::atomic<std::uint64_t>* slot = registry.register_thread();
 
@@ -76,13 +76,13 @@ bool tests_registry_register_returns_a_slot()
 tests_registry_fresh_slot_is_inactive
   a just-claimed slot starts outside any critical section.
   Tests the following:
-  - the local_epoch of a freshly registered slot reads DEpochCounter::inactive
+  - the local_epoch of a freshly registered slot reads epoch_counter::inactive
   A reader that has registered but not yet entered a critical section must not
   hold back reclamation.
 */
 bool tests_registry_fresh_slot_is_inactive()
 {
-    DEpochRegistry registry(4);
+    epoch_registry registry(4);
 
     std::atomic<std::uint64_t>* slot = registry.register_thread();
     if (!slot)
@@ -90,7 +90,7 @@ bool tests_registry_fresh_slot_is_inactive()
         return false;
     }
 
-    return (slot->load() == DEpochCounter::inactive);
+    return (slot->load() == epoch_counter::inactive);
 }
 
 /*
@@ -106,7 +106,7 @@ tests_registry_grows_when_full
 */
 bool tests_registry_grows_when_full()
 {
-    DEpochRegistry registry(3);
+    epoch_registry registry(3);
 
     std::atomic<std::uint64_t>* a = registry.register_thread();
     std::atomic<std::uint64_t>* b = registry.register_thread();
@@ -136,7 +136,7 @@ tests_registry_unregister_frees_the_slot
 */
 bool tests_registry_unregister_frees_the_slot()
 {
-    DEpochRegistry registry(1);
+    epoch_registry registry(1);
 
     std::atomic<std::uint64_t>* first = registry.register_thread();
 
@@ -164,7 +164,7 @@ tests_registry_unregister_null_is_safe
 */
 bool tests_registry_unregister_null_is_safe()
 {
-    DEpochRegistry registry(2);
+    epoch_registry registry(2);
 
     registry.unregister_thread(NULL);
 
@@ -178,15 +178,15 @@ tests_registry_min_active_epoch_with_no_readers
   with nobody reading, everything is reclaimable.
   Tests the following:
   - min_active_epoch() on a registry with no active slots returns
-    DEpochCounter::inactive
+    epoch_counter::inactive
   inactive is the maximum epoch, so `retire_epoch < inactive` is true for every
   real retirement - the frontier is wide open.
 */
 bool tests_registry_min_active_epoch_with_no_readers()
 {
-    DEpochRegistry registry(4);
+    epoch_registry registry(4);
 
-    return (registry.min_active_epoch() == DEpochCounter::inactive);
+    return (registry.min_active_epoch() == epoch_counter::inactive);
 }
 
 /*
@@ -198,7 +198,7 @@ tests_registry_min_active_epoch_is_the_minimum
 */
 bool tests_registry_min_active_epoch_is_the_minimum()
 {
-    DEpochRegistry registry(4);
+    epoch_registry registry(4);
 
     std::atomic<std::uint64_t>* a = registry.register_thread();
     std::atomic<std::uint64_t>* b = registry.register_thread();
@@ -227,7 +227,7 @@ tests_registry_idle_slot_does_not_lower_the_minimum
 */
 bool tests_registry_idle_slot_does_not_lower_the_minimum()
 {
-    DEpochRegistry registry(4);
+    epoch_registry registry(4);
 
     std::atomic<std::uint64_t>* busy = registry.register_thread();
     std::atomic<std::uint64_t>* idle = registry.register_thread();
@@ -240,9 +240,9 @@ bool tests_registry_idle_slot_does_not_lower_the_minimum()
     // idle keeps its fresh value, inactive
     const bool busy_wins = (registry.min_active_epoch() == 4);
 
-    busy->store(DEpochCounter::inactive);          // now both idle
+    busy->store(epoch_counter::inactive);          // now both idle
     const bool all_idle_is_inactive =
-        (registry.min_active_epoch() == DEpochCounter::inactive);
+        (registry.min_active_epoch() == epoch_counter::inactive);
 
     return (busy_wins && all_idle_is_inactive);
 }
@@ -258,12 +258,12 @@ tests_registry_capacity_zero_is_handled
 */
 bool tests_registry_capacity_zero_is_handled()
 {
-    DEpochRegistry registry(0);
+    epoch_registry registry(0);
 
     const bool cap_one    = (registry.capacity() == 1);
     const bool a_slot     = (registry.register_thread() != NULL);
     const bool min_is_inf =
-        (registry.min_active_epoch() == DEpochCounter::inactive);
+        (registry.min_active_epoch() == epoch_counter::inactive);
 
     return (cap_one && a_slot && min_is_inf);
 }
@@ -272,21 +272,21 @@ bool tests_registry_capacity_zero_is_handled()
 tests_registry_is_not_copyable_or_movable
   the registry owns its slot array outright.
   Tests the following:
-  - DEpochRegistry is not copy-constructible or copy-assignable
-  - DEpochRegistry is not move-constructible or move-assignable
+  - epoch_registry is not copy-constructible or copy-assignable
+  - epoch_registry is not move-constructible or move-assignable
   It holds a raw owning pointer and a destructor that deletes it; copying would
   double-free, and no move is offered, so the type is pinned in place.
 */
 bool tests_registry_is_not_copyable_or_movable()
 {
     D_CONSTEXPR bool pinned =
-        ( !std::is_copy_constructible<DEpochRegistry>::value &&
-          !std::is_copy_assignable<DEpochRegistry>::value    &&
-          !std::is_move_constructible<DEpochRegistry>::value &&
-          !std::is_move_assignable<DEpochRegistry>::value );
+        ( !std::is_copy_constructible<epoch_registry>::value &&
+          !std::is_copy_assignable<epoch_registry>::value    &&
+          !std::is_move_constructible<epoch_registry>::value &&
+          !std::is_move_assignable<epoch_registry>::value );
 
     static_assert(pinned,
-                  "DEpochRegistry must be neither copyable nor movable");
+                  "epoch_registry must be neither copyable nor movable");
 
     return pinned;
 }

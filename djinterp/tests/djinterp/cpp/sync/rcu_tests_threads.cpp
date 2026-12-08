@@ -278,7 +278,7 @@ bool tests_threads_overflow_reads_hold_back_reclamation()
         });
 
     threads_wait_(first_reading);
-    DEpochRegistry::fail_next_chunks_for_testing(1000);
+    epoch_registry::fail_next_chunks_for_testing(1000);
 
     std::thread second(
         [&]()
@@ -304,7 +304,7 @@ bool tests_threads_overflow_reads_hold_back_reclamation()
     release.store(true);
     first.join();
     second.join();
-    DEpochRegistry::fail_next_chunks_for_testing(0);
+    epoch_registry::fail_next_chunks_for_testing(0);
 
     value.update(threads_node_(7));
 
@@ -344,13 +344,13 @@ bool tests_threads_a_read_after_overflow_takes_a_slot_again()
     std::thread second(
         [&]()
         {
-            DEpochRegistry::fail_next_chunks_for_testing(1000);
+            epoch_registry::fail_next_chunks_for_testing(1000);
             {
                 threads_value_::DRcuReadGuard guard = value.read_lock();
                 before = guard.overflowed();
             }
 
-            DEpochRegistry::fail_next_chunks_for_testing(0);
+            epoch_registry::fail_next_chunks_for_testing(0);
             {
                 threads_value_::DRcuReadGuard guard = value.read_lock();
                 after = guard.overflowed();

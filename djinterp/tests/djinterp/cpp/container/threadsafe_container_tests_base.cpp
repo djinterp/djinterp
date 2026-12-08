@@ -25,7 +25,7 @@ NS_TESTING
 //   Verifies the base forwards the policy's types and self-tags as locked.
 //   Tests the following:
 //   - lock_policy_type / mutex_type / read_guard / write_guard alias policy
-//   - concurrency_strategy_tag is DLockedStrategyTag
+//   - concurrency_strategy_tag is locked_strategy_tag
 bool tests_base_types_and_tag()
 {
     using base_e = DThreadsafeContainerBase<DTcVec<DTcExcl>, DTcExcl>;
@@ -37,7 +37,7 @@ bool tests_base_types_and_tag()
     D_TC_CHECK((std::is_same<base_e::write_guard,
                              DTcExcl::write_lock_type>::value));
     D_TC_CHECK((std::is_same<base_e::concurrency_strategy_tag,
-                             DLockedStrategyTag>::value));
+                             locked_strategy_tag>::value));
     return true;
 }
 
@@ -91,7 +91,7 @@ bool tests_base_try_write_lock()
 bool tests_base_policy_queries_null()
 {
     D_TC_CHECK(DTcVec<DTcNull>::safety_level() ==
-               DThreadSafetyLevel::none);
+               thread_safety_level::none);
     D_TC_CHECK(!DTcVec<DTcNull>::is_threadsafe());
     D_TC_CHECK(!DTcVec<DTcNull>::supports_shared());
     D_TC_CHECK(!DTcVec<DTcNull>::supports_timed());
@@ -109,13 +109,13 @@ bool tests_base_policy_queries_locking()
     D_TC_CHECK(!DTcVec<DTcExcl>::supports_shared());
     D_TC_CHECK(!DTcVec<DTcExcl>::supports_timed());
     D_TC_CHECK(DTcVec<DTcExcl>::safety_level() ==
-               DThreadSafetyLevel::exclusive);
+               thread_safety_level::exclusive);
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_TC_CHECK(DTcVec<DTcShared>::is_threadsafe());
     D_TC_CHECK(DTcVec<DTcShared>::supports_shared());
     D_TC_CHECK(DTcVec<DTcShared>::safety_level() ==
-               DThreadSafetyLevel::shared);
+               thread_safety_level::shared);
 #endif
     return true;
 }
@@ -152,7 +152,7 @@ bool tests_base_monograph_queries()
 // tests_base_copy_move
 //   Verifies the copy/move contract.  A mutex-holding base is never copyable.
 //   It is movable only when the mutex itself is movable (the null policy's
-//   DNoOpMutex); with a real std::mutex the `= default` move constructor is
+//   no_op_mutex); with a real std::mutex the `= default` move constructor is
 //   deleted, so the container is NOT movable - pinned here as it stands.
 //   Tests the following:
 //   - never copy-constructible or copy-assignable

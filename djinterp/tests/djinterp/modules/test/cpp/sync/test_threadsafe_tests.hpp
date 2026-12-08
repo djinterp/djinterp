@@ -245,15 +245,15 @@ dt::DModuleSpec threadsafe_spec()
                 "arrive with the umbrella.",
                 {
                     { "tests_uprod_atomic_size",
-                      "DAtomicSize is reachable and its load/store/fetch_add "
+                      "atomic_size is reachable and its load/store/fetch_add "
                       "interface works.",
                       &tests_uprod_atomic_size },
                     { "tests_uprod_exclusive_lock_policy",
-                      "DExclusiveLockPolicy exposes its mutex and lock types "
+                      "exclusive_lock_policy exposes its mutex and lock types "
                       "and its policy flags.",
                       &tests_uprod_exclusive_lock_policy },
                     { "tests_uprod_condvar_and_once",
-                      "DPortableCondvar and DPortableOnce are reachable and "
+                      "portable_condvar and portable_once are reachable and "
                       "usable.",
                       &tests_uprod_condvar_and_once },
                     { "tests_uprod_thread_helpers",

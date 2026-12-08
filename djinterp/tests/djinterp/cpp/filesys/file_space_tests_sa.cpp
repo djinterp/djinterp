@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                file_space_tests_sa.cpp
 *
-*   Unit tests for djinterp::space / DSpaceInfo (inc/djinterp/cpp/filesys/file_space.hpp).
+*   Unit tests for djinterp::space / space_info (inc/djinterp/cpp/filesys/file_space.hpp).
 * One file for the facility, sibling to the other suites, same harness and same
 * three rules. A free query over a value type - flat tier ladder.
 *
@@ -146,8 +146,8 @@ struct dj_test_object* d_tests_space_query(void)
     idx = 0;
 
     {
-        djinterp::DError     ec;
-        djinterp::DSpaceInfo s = djinterp::space(djinterp::DPath("."), ec);
+        djinterp::error      ec;
+        djinterp::space_info s = djinterp::space(djinterp::path("."), ec);
 
         no_error   = !ec.failed();
         cap_pos    = (s.capacity > 0);
@@ -184,13 +184,13 @@ struct dj_test_object* d_tests_space_failure(void)
     idx = 0;
 
     {
-        djinterp::DError ec;
-        (void)djinterp::space(djinterp::DPath((const char*)0), ec);
+        djinterp::error ec;
+        (void)djinterp::space(djinterp::path((const char*)0), ec);
         einval = (ec.value() == EINVAL);
     }
     {
-        djinterp::DError ec;
-        (void)djinterp::space(djinterp::DPath("/no/such/djinterp/path/here"), ec);
+        djinterp::error ec;
+        (void)djinterp::space(djinterp::path("/no/such/djinterp/path/here"), ec);
         enoent = (ec.value() == ENOENT);
     }
 

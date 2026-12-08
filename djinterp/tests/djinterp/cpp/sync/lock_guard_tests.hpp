@@ -21,8 +21,8 @@
 * THE SHARP EDGES THE SUITE PINS
 * ------------------------------
 *     - DScopedReadLock and DScopedWriteLock declare `= default` move members,
-*       but for DNullLockPolicy those moves are implicitly deleted: the guard
-*       holds a DNoOpGuard, and DNoOpGuard is non-movable (deleted copy plus a
+*       but for null_lock_policy those moves are implicitly deleted: the guard
+*       holds a no_op_guard, and no_op_guard is non-movable (deleted copy plus a
 *       user-declared destructor).  So a guard that moves fine for every real
 *       policy will not compile if moved under the null policy - a portability
 *       trap for generic code (tests_read_lock_is_not_movable_for_the_null_
@@ -32,8 +32,8 @@
 *       and the deleted copy suppresses the implicit one.  A move on
 *       construction transfers ownership; the moved-from guard does not unlock
 *       (tests_try_move_transfers_ownership).
-*     - the null policy provides no real exclusion: DNoOpMutex::try_lock()
-*       always returns true, so DScopedTryLock<DNullLockPolicy> always owns
+*     - the null policy provides no real exclusion: no_op_mutex::try_lock()
+*       always returns true, so DScopedTryLock<null_lock_policy> always owns
 * the
 *       lock, even a second one over the same mutex.  Single-threaded null-mode
 *       code proceeds unconditionally (tests_try_under_the_null_policy_always_
@@ -60,9 +60,9 @@
 * -----------
 *   The suite floors at C++11 (its concurrency section needs std::thread),
 * matching the sibling suites.  lock_guard.hpp itself reaches lower - the
-* blocking guards work in C++98 with DNullLockPolicy - but that path is out of
+* blocking guards work in C++98 with null_lock_policy - but that path is out of
 * this harness's scope.  Within the suite, DScopedTimedLock is exercised from
-* C++11, and DUpgradeLock and the DSharedLockPolicy paths are gated to C++17
+* C++11, and DUpgradeLock and the shared_lock_policy paths are gated to C++17
 * (shared_timed to C++14), because that is where the standard library types they
 * need first appear.
 *

@@ -21,13 +21,12 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
-#include <errno.h>   // errno, and the codes EACCES, EEXIST, EINVAL, EIO,
-                     // ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW and
-                     // ERANGE
+#include <errno.h>   // errno, EACCES, EEXIST, EINVAL, EIO, ENAMETOOLONG,
+                     // ENOENT, ENOMEM, ENOTDIR, EOVERFLOW, ERANGE
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // free, realpath
@@ -55,7 +54,7 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// the Win32 calls, in the form the build's path text takes: the W functions
+// The Win32 calls, in the form the build's path text takes: the W functions
 // and the CRT's _w calls where the build hands Windows UTF-16
 // (D_INTERNAL_FILE_WIDE), the A functions and the plain calls otherwise.
 
@@ -134,25 +133,26 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 struct dj_dir_t
 {
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
-    HANDLE               handle;        // FindFirstFile handle
-    HANDLE               pin;           // the directory, held (d_dir_open_at)
-    D_INTERNAL_DIR_FIND  find_data;     // the entry Win32 hands back
-    int                  pending;       // 1 when find_data is unread
-    int                  empty;         // 1 when nothing matched
-    char*                pattern;       // for rewind: the path and "\\*"
-    size_t               pattern_room;  // pattern's bytes
+    HANDLE              handle;        // FindFirstFile handle
+    HANDLE              pin;           // the directory, held (d_dir_open_at)
+    D_INTERNAL_DIR_FIND find_data;     // the entry Win32 hands back
+    int                 pending;       // 1 when find_data is unread
+    int                 empty;         // 1 when nothing matched
+    char*               pattern;       // for rewind: the path and "\\*"
+    size_t              pattern_room;  // pattern's bytes
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
-    DIR*                 handle;        // the platform's stream
-    int                  fd;            // handle's descriptor, for *at calls
+    DIR*                handle;
+    int                 fd;            // handle's descriptor, for the *at calls                    // the platform's stream
 #else
-    void*                handle;        // none: no directory API
+    void*               handle;                    // none: no directory API
 #endif
     struct dj_dirent64_t entry;         // what d_dir_read64 returns
     struct dj_dirent32_t entry32;       // what d_dir_read32 returns
-    char*                path;          // for stat and the search
-    char                 text[];        // path, then the pattern: as long as
-                                        // they are, not D_FILE_PATH_MAX
+    char*               path;          // for stat and the search
+    char                text[];        // path, then the pattern: as long as
+                                       // they are, not D_FILE_PATH_MAX
 };
+
 
 /**
  * @brief A handle for a directory at `_path`, its text sized to the path.
@@ -163,8 +163,7 @@ struct dj_dir_t
  *         room and an empty hold), or `NULL` with errno set.
  */
 static
-struct dj_dir_t*
-d_internal_dir_new(
+struct dj_dir_t* d_internal_dir_new(
     const char* _path,
     size_t      _length
 )
@@ -200,19 +199,15 @@ d_internal_dir_new(
     return dir;
 }
 
-/**
- * @brief Says whether a byte is a separator as the running kernel reads one.
- *
- * @param[in] _c  the byte.
- * @return nonzero for a separator, or 0.
- *
- * That is D_FILE_PATH_SEP, or the alternate that Windows accepts as well.
- * file_path answers the same question for the configured grammar, which on a
- * POSIX build reading Windows paths is a different question.
- */
+/*
+d_internal_dir_is_sep
+  A separator as the running kernel reads one: D_FILE_PATH_SEP, or the
+alternate that Windows accepts as well. file_path answers the same question
+for the configured grammar, which on a POSIX build reading Windows paths is
+a different question.
+*/
 static
-int
-d_internal_dir_is_sep(
+int d_internal_dir_is_sep(
     char _c
 )
 {
@@ -222,18 +217,13 @@ d_internal_dir_is_sep(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief The length of a path's root as the kernel reads it.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return the root's length in bytes; 0 for a relative path.
- *
- * The root of a path as the kernel reads it. On Windows that is file_path's
- * answer, since cfg_file_path insists on Windows syntax there.
- */
+/*
+d_internal_dir_root_len
+  The root of a path as the kernel reads it. On Windows that is file_path's
+answer, since cfg_file_path insists on Windows syntax there.
+*/
 static
-size_t
-d_internal_dir_root_len(
+size_t d_internal_dir_root_len(
     const char* _path
 )
 {
@@ -242,20 +232,15 @@ d_internal_dir_root_len(
 
 #else
 
-/**
- * @brief The length of a path's root as the kernel reads it.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return the root's length in bytes; 0 for a relative path.
- *
- * The root of a path as the kernel reads it: its leading slashes, however many
- * there are. file_path answers for the configured grammar instead, and a POSIX
- * build told to read Windows syntax would take "//srv/share" for a share where
- * the kernel sees the root and two directories.
- */
+/*
+d_internal_dir_root_len
+  The root of a path as the kernel reads it: its leading slashes, however many
+there are. file_path answers for the configured grammar instead, and a POSIX
+build told to read Windows syntax would take "//srv/share" for a share where
+the kernel sees the root and two directories.
+*/
 static
-size_t
-d_internal_dir_root_len(
+size_t d_internal_dir_root_len(
     const char* _path
 )
 {
@@ -272,20 +257,15 @@ d_internal_dir_root_len(
 
 #endif  // D_CFG_FILE_HAS_WIN32
 
-/**
- * @brief Says whether a separator goes between a directory and an entry's name.
- *
- * @param[in] _dir     the directory's path; must not be `NULL`.
- * @param[in] _length  the directory's length in bytes.
- * @return nonzero if one goes there, or 0.
- *
- * Not after an empty directory or one that ends in a separator already, and -
- * on Windows - not after a bare drive, since "C:" names drive C's current
- * directory and "C:x" is x inside it.
- */
+/*
+d_internal_dir_needs_sep
+  Whether a separator goes between a directory and an entry's name: not after
+an empty directory or one that ends in a separator already, and - on Windows
+-- not after a bare drive, since "C:" names drive C's current directory and
+"C:x" is x inside it.
+*/
 static
-int
-d_internal_dir_needs_sep(
+int d_internal_dir_needs_sep(
     const char* _dir,
     size_t      _length
 )
@@ -303,21 +283,13 @@ d_internal_dir_needs_sep(
               (_dir[1] == ':') );
 }
 
-/**
- * @brief Joins a directory and an entry's name: d_dir_entry_path's work,
- *        without its validation.
- *
- * @param[out] _buf      receives the path, NUL-terminated.
- * @param[in]  _bufsize  `_buf`'s bytes.
- * @param[in]  _dir      the directory's path, NUL-terminated; must not be
- *                       `NULL`.
- * @param[in]  _name     the entry's name, NUL-terminated; must not be `NULL`.
- * @return `_buf`, or `NULL` with `errno` `ERANGE` and the failure reported when
- *         the path does not fit.
- */
+/*
+d_internal_dir_join
+  d_dir_entry_path's work, without its validation: the directory, a separator
+where one is needed, then the name - or ERANGE when they do not fit.
+*/
 static
-char*
-d_internal_dir_join(
+char* d_internal_dir_join(
     char*       _buf,
     size_t      _bufsize,
     const char* _dir,
@@ -358,28 +330,22 @@ d_internal_dir_join(
 
 #if (D_INTERNAL_FILE_DIR_TYPE_BY_STAT == 1)
 
-/**
- * @brief An entry's type, by one stat: the expensive path, taken only when the
- *        kernel would not say.
- *
- * @param[in,out] _dir   the handle; must not be `NULL`.
- * @param[in]     _name  the entry's name, NUL-terminated; must not be `NULL`.
- * @return the entry's DT_* type; DT_UNKNOWN for an entry that cannot be
- *         described.
- *
- * On a network filesystem that is one round trip per entry (see
- * D_CFG_FILE_DIR_FILL_TYPE). fstatat on the handle's descriptor, so the entry
- * is the one in the directory read; AT_SYMLINK_NOFOLLOW, so a dangling symlink
- * reports DT_LNK instead of vanishing.
- */
+/*
+d_internal_dir_type_by_stat
+  The expensive path, taken only when the kernel would not say: one stat per
+entry, which on a network filesystem is one round trip per entry (see
+D_CFG_FILE_DIR_FILL_TYPE). fstatat on the handle's descriptor, so the entry is
+the one in the directory read; AT_SYMLINK_NOFOLLOW, so a dangling symlink
+reports DT_LNK instead of vanishing. An entry that cannot be described is
+DT_UNKNOWN.
+*/
 static
-uint8_t
-d_internal_dir_type_by_stat(
+uint8_t d_internal_dir_type_by_stat(
     struct dj_dir_t* _dir,
     const char*      _name
 )
 {
-    struct stat st;  // filled by fstatat
+    struct stat st;
 
     // the entry looked up in the directory read, not along a path built
     // afresh: nothing renamed meanwhile can answer for it, and no path is
@@ -438,23 +404,15 @@ d_internal_dir_type_by_stat(
         (D_INTERNAL_FILE_WIDE != 1) )                                      ||  \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
 
-/**
- * @brief Copies an entry's name whole, refusing one that does not fit rather
- *        than truncating it.
- *
- * @param[out] _dst      receives the name, NUL-terminated.
- * @param[in]  _dstsize  `_dst`'s bytes.
- * @param[in]  _src      the name, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` `ENAMETOOLONG` for a name that does not fit.
- *
- * Local rather than d_strcpy_s from the string module: this is five lines, and
- * the alternative is that every consumer of file_dir links dstring for one
- * call. The filesys subframework's only dependencies should be the ones it
- * genuinely needs.
- */
+/*
+d_internal_dir_copy_name
+  Local rather than d_strcpy_s from the string module: this is five lines, and
+the alternative is that every consumer of file_dir links dstring for one call.
+The filesys subframework's only dependencies should be the ones it genuinely
+needs. A name that does not fit is refused rather than truncated.
+*/
 static
-int
-d_internal_dir_copy_name(
+int d_internal_dir_copy_name(
     char*       _dst,
     size_t      _dstsize,
     const char* _src
@@ -477,15 +435,13 @@ d_internal_dir_copy_name(
 
 #endif  // narrow D_CFG_FILE_HAS_WIN32 || D_CFG_FILE_HAS_POSIX
 
-/**
- * @brief Says whether a name is exactly "." or "..", by its bytes.
- *
- * @param[in] _name  the name, NUL-terminated; must not be `NULL`.
- * @return 1 for "." or "..", or 0.
- */
+/*
+d_internal_dir_is_dots
+  Recognises exactly "." and "..", by their bytes rather than by string
+comparison.
+*/
 static
-int
-d_internal_dir_is_dots(
+int d_internal_dir_is_dots(
     const char* _name
 )
 {
@@ -513,22 +469,15 @@ d_internal_dir_is_dots(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief Makes one directory with the platform's call, raising no notice.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits, reduced by the umask where there are
- *                   any.
- * @return 0, or -1 with `errno` set.
- *
- * The CRT's _mkdir, which takes no mode: Windows has no permission bits for
- * directories. It raises no notice - d_dir_create reports its own failures, and
- * d_dir_create_parents expects EEXIST and reports only the failures that are
- * failures.
- */
+/*
+d_internal_dir_mkdir
+  The CRT's _mkdir, which takes no mode: Windows has no permission bits for
+directories. It raises no notice - d_dir_create reports its own failures,
+and d_dir_create_parents expects EEXIST and reports only the failures that
+are failures.
+*/
 static
-int
-d_internal_dir_mkdir(
+int d_internal_dir_mkdir(
     const char* _path,
     uint32_t    _mode
 )
@@ -554,15 +503,12 @@ d_internal_dir_mkdir(
     return result;
 }
 
-/**
- * @brief Removes one empty directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_rmdir
+  The CRT's _rmdir.
+*/
 static
-int
-d_internal_dir_rmdir(
+int d_internal_dir_rmdir(
     const char* _path
 )
 {
@@ -586,20 +532,13 @@ d_internal_dir_rmdir(
 
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
 
-/**
- * @brief Makes one directory with the platform's call, raising no notice.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits, reduced by the umask where there are
- *                   any.
- * @return 0, or -1 with `errno` set.
- *
- * mkdir, with the mode the process umask then reduces. It raises no notice, for
- * the reason the Windows definition gives.
- */
+/*
+d_internal_dir_mkdir
+  mkdir, with the mode the process umask then reduces. It raises no notice,
+for the reason the Windows definition gives.
+*/
 static
-int
-d_internal_dir_mkdir(
+int d_internal_dir_mkdir(
     const char* _path,
     uint32_t    _mode
 )
@@ -608,15 +547,12 @@ d_internal_dir_mkdir(
                  (mode_t)_mode);
 }
 
-/**
- * @brief Removes one empty directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_rmdir
+  rmdir.
+*/
 static
-int
-d_internal_dir_rmdir(
+int d_internal_dir_rmdir(
     const char* _path
 )
 {
@@ -625,20 +561,13 @@ d_internal_dir_rmdir(
 
 #else
 
-/**
- * @brief Makes one directory with the platform's call, raising no notice.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @param[in] _mode  the permission bits, reduced by the umask where there are
- *                   any.
- * @return 0, or -1 with `errno` set.
- *
- * Neither POSIX nor Windows is here, and ISO C makes no directories, so this
- * reports ENOSYS, as every directory operation of such a build does.
- */
+/*
+d_internal_dir_mkdir
+  Neither POSIX nor Windows is here, and ISO C makes no directories, so this
+reports ENOSYS, as every directory operation of such a build does.
+*/
 static
-int
-d_internal_dir_mkdir(
+int d_internal_dir_mkdir(
     const char* _path,
     uint32_t    _mode
 )
@@ -651,15 +580,12 @@ d_internal_dir_mkdir(
     return -1;
 }
 
-/**
- * @brief Removes one empty directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_rmdir
+  ENOSYS, as d_internal_dir_mkdir.
+*/
 static
-int
-d_internal_dir_rmdir(
+int d_internal_dir_rmdir(
     const char* _path
 )
 {
@@ -672,24 +598,16 @@ d_internal_dir_rmdir(
 
 #endif  // D_CFG_FILE_HAS_WIN32, D_CFG_FILE_HAS_POSIX
 
-/**
- * @brief Makes the directory a path names, or accepts one already there: one
- *        step of d_dir_create_parents.
- *
- * @param[in] _path   the prefix to make, NUL-terminated; must not be `NULL`.
- * @param[in] _mode   the permission bits for a directory made.
- * @param[in] _leaf   nonzero for the last component.
- * @param[in] _whole  the path the caller asked for, which failures are reported
- *                    against.
- * @return 0, or -1 with `errno` set and the failure reported.
- *
- * One already there is the normal case, since another process building the same
- * tree is expected. What exists must be a directory, and for the leaf it must
- * not have existed at all when D_CFG_FILE_DIR_MKDIR_P_EXISTING_OK is 0.
- */
+/*
+d_internal_dir_ensure
+  One step of d_dir_create_parents: makes the directory _path names, or
+accepts one already there - the normal case, since another process building
+the same tree is expected. What exists must be a directory, and for the leaf
+it must not have existed at all when D_CFG_FILE_DIR_MKDIR_P_EXISTING_OK is 0.
+Failures are reported against _whole, the path the caller asked for.
+*/
 static
-int
-d_internal_dir_ensure(
+int d_internal_dir_ensure(
     const char* _path,
     uint32_t    _mode,
     int         _leaf,
@@ -743,22 +661,15 @@ d_internal_dir_ensure(
     return 0;
 }
 
-/**
- * @brief d_dir_create_parents for a path that is nothing but a root, which is
- *        never made.
- *
- * @param[in] _root   the root, NUL-terminated; must not be `NULL`.
- * @param[in] _whole  the path the caller asked for, which failures are reported
- *                    against.
- * @return 0, or -1 with `errno` set and the failure reported.
- *
- * It is there or it is not - a drive that is not mounted, a share that is not
- * reachable. Being there satisfies the request unless
- * D_CFG_FILE_DIR_MKDIR_P_EXISTING_OK is 0.
- */
+/*
+d_internal_dir_ensure_root
+  d_dir_create_parents for a path that is nothing but a root, which is never
+made: it is there or it is not - a drive that is not mounted, a share that
+is not reachable. Being there satisfies the request unless
+D_CFG_FILE_DIR_MKDIR_P_EXISTING_OK is 0.
+*/
 static
-int
-d_internal_dir_ensure_root(
+int d_internal_dir_ensure_root(
     const char* _root,
     const char* _whole
 )
@@ -805,17 +716,14 @@ d_internal_dir_ensure_root(
 #if ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) ||                                   \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
 
-/**
- * @brief Passes over an entry whose name is longer than D_FILE_NAME_MAX.
- *
- * @return D_INTERNAL_DIR_SKIPPED.
- *
- * It cannot be reported, and a truncated name would name another file - so the
- * caller is told, and the next entry is read.
- */
+/*
+d_internal_dir_skip_long
+  Passes over an entry whose name is longer than D_FILE_NAME_MAX: it cannot be
+reported, and a truncated name would name another file - so the caller is
+told, and the next entry is read.
+*/
 static
-int
-d_internal_dir_skip_long(void)
+int d_internal_dir_skip_long(void)
 {
     D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_WARN,
                            ENAMETOOLONG,
@@ -830,23 +738,18 @@ d_internal_dir_skip_long(void)
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief Starts the handle's search, or starts it again.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * FindFirstFile both opens AND reads the first entry, so that entry is marked
- * pending for the next read to hand out - skipping it is the classic bug in
- * every hand-rolled Win32 dirent shim. A search that matches nothing is no
- * failure when the directory is there: a drive's root or a share lists no "."
- * or "..", so an empty one matches nothing at all, and the handle then reads as
- * empty. A failed search asks what the path names, so that a file fails with
- * ENOTDIR, as POSIX opendir fails it.
- */
+/*
+d_internal_dir_search
+  Starts the handle's search, or starts it again. FindFirstFile both opens AND
+reads the first entry, so that entry is marked pending for the next read to
+hand out - skipping it is the classic bug in every hand-rolled Win32 dirent
+shim. A search that matches nothing is no failure when the directory is
+there: a drive's root or a share lists no "." or "..", so an empty one matches
+nothing at all, and the handle then reads as empty. A failed search asks what
+the path names, so that a file fails with ENOTDIR, as POSIX opendir fails it.
+*/
 static
-int
-d_internal_dir_search(
+int d_internal_dir_search(
     struct dj_dir_t* _dir
 )
 {
@@ -915,18 +818,13 @@ d_internal_dir_search(
     return -1;
 }
 
-/**
- * @brief Opens the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle, its path set; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Win32 has no opendir: the handle's view of the directory is a search over
- * every entry of it (d_internal_dir_search), its pattern built for the kernel.
- */
+/*
+d_internal_dir_start
+  Win32 has no opendir: the handle's view of the directory is a search over
+every entry of it (d_internal_dir_search), its pattern built for the kernel.
+*/
 static
-int
-d_internal_dir_start(
+int d_internal_dir_start(
     struct dj_dir_t* _dir
 )
 {
@@ -942,18 +840,13 @@ d_internal_dir_start(
     return d_internal_dir_search(_dir);
 }
 
-/**
- * @brief Rewinds the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Win32 has no rewind either: the search is closed and started again, and that
- * can fail.
- */
+/*
+d_internal_dir_restart
+  Win32 has no rewind either: the search is closed and started again, and
+that can fail.
+*/
 static
-int
-d_internal_dir_restart(
+int d_internal_dir_restart(
     struct dj_dir_t* _dir
 )
 {
@@ -966,19 +859,15 @@ d_internal_dir_restart(
     return d_internal_dir_search(_dir);
 }
 
-/**
- * @brief An entry's type, from its find data, when the build fills types.
- *
- * @param[in] _data  the find data; must not be `NULL`.
- * @return the entry's DT_* type; DT_UNKNOWN where the build fills none.
- *
- * Only a symbolic link or a junction is a link - every other reparse point is
- * the file or directory it appears to be, except one without a tag to tell,
- * which is taken for a link, as d_internal_file_is_link_win32 takes it.
- */
+/*
+d_internal_dir_win32_type
+  An entry's type from its find data, when the build fills types: only a
+symbolic link or a junction is a link - every other reparse point is the file
+or directory it appears to be, except one without a tag to tell, which is taken
+for a link, as d_internal_file_is_link_win32 takes it.
+*/
 static
-uint8_t
-d_internal_dir_win32_type(
+uint8_t d_internal_dir_win32_type(
     const D_INTERNAL_DIR_FIND* _data
 )
 {
@@ -1018,8 +907,7 @@ d_internal_dir_win32_type(
  * read, which goes on to the next entry.
  */
 static
-int
-d_internal_dir_take_name(
+int d_internal_dir_take_name(
     char*        _dst,
     size_t       _dstsize,
     const WCHAR* _src
@@ -1066,8 +954,7 @@ d_internal_dir_take_name(
  *         a name longer than D_FILE_NAME_MAX.
  */
 static
-int
-d_internal_dir_take_name(
+int d_internal_dir_take_name(
     char*       _dst,
     size_t      _dstsize,
     const char* _src
@@ -1086,23 +973,16 @@ d_internal_dir_take_name(
 
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/**
- * @brief Reads the next entry into the handle's own.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return D_INTERNAL_DIR_TAKEN for an entry; D_INTERNAL_DIR_SKIPPED for one
- *         passed over; D_INTERNAL_DIR_DONE at the end, or on a failure with
- *         `errno` set.
- *
- * The next entry of the search. The one FindFirstFile produced is handed out
- * before FindNextFile is asked for another - skipping it is the classic bug in
- * every hand-rolled Win32 dirent shim. FindNextFile failing other than at the
- * end sets EIO, since a caller who cleared errno would read an untouched one as
- * the end.
- */
+/*
+d_internal_dir_next
+  The next entry of the search. The one FindFirstFile produced is handed out
+before FindNextFile is asked for another - skipping it is the classic bug in
+every hand-rolled Win32 dirent shim. FindNextFile failing other than at the
+end sets EIO, since a caller who cleared errno would read an untouched one as
+the end.
+*/
 static
-int
-d_internal_dir_next(
+int d_internal_dir_next(
     struct dj_dir_t* _dir
 )
 {
@@ -1145,18 +1025,13 @@ d_internal_dir_next(
     return D_INTERNAL_DIR_TAKEN;
 }
 
-/**
- * @brief Ends the handle's view of the directory, where one started.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Ends the handle's search, where one started. FindClose sets no errno, so its
- * failure is recorded as EBADF.
- */
+/*
+d_internal_dir_release
+  Ends the handle's search, where one started. FindClose sets no errno, so its
+failure is recorded as EBADF.
+*/
 static
-int
-d_internal_dir_release(
+int d_internal_dir_release(
     struct dj_dir_t* _dir
 )
 {
@@ -1189,8 +1064,7 @@ d_internal_dir_release(
  *         EILSEQ for one UTF-8 cannot carry.
  */
 static
-char*
-d_internal_dir_getcwd(
+char* d_internal_dir_getcwd(
     char*  _buf,
     size_t _size
 )
@@ -1218,19 +1092,13 @@ d_internal_dir_getcwd(
 
 #else
 
-/**
- * @brief The current directory, from the platform's call.
- *
- * @param[out] _buf   receives the path, NUL-terminated.
- * @param[in]  _size  `_buf`'s bytes.
- * @return `_buf`, or `NULL` with `errno` set.
- *
- * The CRT's _getcwd, which takes an int: a larger buffer is offered as INT_MAX
- * bytes.
- */
+/*
+d_internal_dir_getcwd
+  The CRT's _getcwd, which takes an int: a larger buffer is offered as INT_MAX
+bytes.
+*/
 static
-char*
-d_internal_dir_getcwd(
+char* d_internal_dir_getcwd(
     char*  _buf,
     size_t _size
 )
@@ -1242,15 +1110,12 @@ d_internal_dir_getcwd(
 
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/**
- * @brief Changes the current directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_chdir
+  The CRT's _chdir.
+*/
 static
-int
-d_internal_dir_chdir(
+int d_internal_dir_chdir(
     const char* _path
 )
 {
@@ -1274,17 +1139,12 @@ d_internal_dir_chdir(
 
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
 
-/**
- * @brief Opens the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle, its path set; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * The handle's view of the directory: the platform's DIR stream.
- */
+/*
+d_internal_dir_start
+  The handle's view of the directory: the platform's DIR stream.
+*/
 static
-int
-d_internal_dir_start(
+int d_internal_dir_start(
     struct dj_dir_t* _dir
 )
 {
@@ -1316,17 +1176,12 @@ d_internal_dir_start(
     return 0;
 }
 
-/**
- * @brief Rewinds the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * rewinddir, which cannot fail.
- */
+/*
+d_internal_dir_restart
+  rewinddir, which cannot fail.
+*/
 static
-int
-d_internal_dir_restart(
+int d_internal_dir_restart(
     struct dj_dir_t* _dir
 )
 {
@@ -1337,15 +1192,12 @@ d_internal_dir_restart(
 
 #if (D_INTERNAL_FILE_DIR_TYPE_FROM_KERNEL == 1)
 
-/**
- * @brief The type the kernel put in an entry, which may be DT_UNKNOWN.
- *
- * @param[in] _native  the platform's entry; must not be `NULL`.
- * @return the entry's DT_* type.
- */
+/*
+d_internal_dir_kernel_type
+  The type the kernel put in the entry, which may be DT_UNKNOWN.
+*/
 static
-uint8_t
-d_internal_dir_kernel_type(
+uint8_t d_internal_dir_kernel_type(
     const struct dirent* _native
 )
 {
@@ -1354,15 +1206,12 @@ d_internal_dir_kernel_type(
 
 #else
 
-/**
- * @brief The type the kernel put in an entry, which may be DT_UNKNOWN.
- *
- * @param[in] _native  the platform's entry; must not be `NULL`.
- * @return the entry's DT_* type.
- */
+/*
+d_internal_dir_kernel_type
+  This build's dirent carries no type, or it fills none: DT_UNKNOWN.
+*/
 static
-uint8_t
-d_internal_dir_kernel_type(
+uint8_t d_internal_dir_kernel_type(
     const struct dirent* _native
 )
 {
@@ -1375,22 +1224,15 @@ d_internal_dir_kernel_type(
 
 #if (D_INTERNAL_FILE_DIR_TYPE_BY_STAT == 1)
 
-/**
- * @brief An entry's type: the kernel's answer, and where that is DT_UNKNOWN and
- *        the build asks, one lstat.
- *
- * @param[in,out] _dir     the handle; must not be `NULL`.
- * @param[in]     _native  the platform's entry; must not be `NULL`.
- * @return the entry's DT_* type.
- *
- * The kernel's answer, and where it is DT_UNKNOWN - XFS without ftype, most
- * network filesystems - one lstat (d_internal_dir_type_by_stat), though never
- * for "." and "..", which are directories by definition. See
- * D_CFG_FILE_DIR_FILL_TYPE for what that costs.
- */
+/*
+d_internal_dir_posix_type
+  The kernel's answer, and where it is DT_UNKNOWN - XFS without ftype, most
+network filesystems - one lstat (d_internal_dir_type_by_stat), though never
+for "." and "..", which are directories by definition. See
+D_CFG_FILE_DIR_FILL_TYPE for what that costs.
+*/
 static
-uint8_t
-d_internal_dir_posix_type(
+uint8_t d_internal_dir_posix_type(
     struct dj_dir_t*     _dir,
     const struct dirent* _native
 )
@@ -1411,19 +1253,12 @@ d_internal_dir_posix_type(
 
 #else
 
-/**
- * @brief An entry's type: the kernel's answer, and where that is DT_UNKNOWN and
- *        the build asks, one lstat.
- *
- * @param[in,out] _dir     the handle; must not be `NULL`.
- * @param[in]     _native  the platform's entry; must not be `NULL`.
- * @return the entry's DT_* type.
- *
- * The kernel's answer alone: this build asks no more.
- */
+/*
+d_internal_dir_posix_type
+  The kernel's answer alone: this build asks no more.
+*/
 static
-uint8_t
-d_internal_dir_posix_type(
+uint8_t d_internal_dir_posix_type(
     struct dj_dir_t*     _dir,
     const struct dirent* _native
 )
@@ -1435,23 +1270,16 @@ d_internal_dir_posix_type(
 
 #endif  // D_INTERNAL_FILE_DIR_TYPE_BY_STAT == 1
 
-/**
- * @brief Reads the next entry into the handle's own.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return D_INTERNAL_DIR_TAKEN for an entry; D_INTERNAL_DIR_SKIPPED for one
- *         passed over; D_INTERNAL_DIR_DONE at the end, or on a failure with
- *         `errno` set.
- *
- * The next entry of the stream. readdir returns NULL for BOTH the end and an
- * error, and errno is the only way to tell, so it is cleared first: a stale
- * value from some earlier call cannot then pass for this one's failure. The
- * name is copied out of the platform's storage into the handle's, so the
- * entry's lifetime is the handle's.
- */
+/*
+d_internal_dir_next
+  The next entry of the stream. readdir returns NULL for BOTH the end and an
+error, and errno is the only way to tell, so it is cleared first: a stale
+value from some earlier call cannot then pass for this one's failure. The name
+is copied out of the platform's storage into the handle's, so the entry's
+lifetime is the handle's.
+*/
 static
-int
-d_internal_dir_next(
+int d_internal_dir_next(
     struct dj_dir_t* _dir
 )
 {
@@ -1490,17 +1318,12 @@ d_internal_dir_next(
     return D_INTERNAL_DIR_TAKEN;
 }
 
-/**
- * @brief Ends the handle's view of the directory, where one started.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * closedir, where the stream opened.
- */
+/*
+d_internal_dir_release
+  closedir, where the stream opened.
+*/
 static
-int
-d_internal_dir_release(
+int d_internal_dir_release(
     struct dj_dir_t* _dir
 )
 {
@@ -1508,18 +1331,12 @@ d_internal_dir_release(
                                   : 0;
 }
 
-/**
- * @brief The current directory, from the platform's call.
- *
- * @param[out] _buf   receives the path, NUL-terminated.
- * @param[in]  _size  `_buf`'s bytes.
- * @return `_buf`, or `NULL` with `errno` set.
- *
- * getcwd.
- */
+/*
+d_internal_dir_getcwd
+  getcwd.
+*/
 static
-char*
-d_internal_dir_getcwd(
+char* d_internal_dir_getcwd(
     char*  _buf,
     size_t _size
 )
@@ -1528,15 +1345,12 @@ d_internal_dir_getcwd(
                   _size);
 }
 
-/**
- * @brief Changes the current directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_chdir
+  chdir.
+*/
 static
-int
-d_internal_dir_chdir(
+int d_internal_dir_chdir(
     const char* _path
 )
 {
@@ -1545,17 +1359,12 @@ d_internal_dir_chdir(
 
 #else
 
-/**
- * @brief Opens the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle, its path set; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * No directory API to open one with: ENOSYS, as d_internal_dir_mkdir.
- */
+/*
+d_internal_dir_start
+  No directory API to open one with: ENOSYS, as d_internal_dir_mkdir.
+*/
 static
-int
-d_internal_dir_start(
+int d_internal_dir_start(
     struct dj_dir_t* _dir
 )
 {
@@ -1566,17 +1375,12 @@ d_internal_dir_start(
     return -1;
 }
 
-/**
- * @brief Rewinds the handle's view of the directory.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * ENOSYS: no handle could have opened.
- */
+/*
+d_internal_dir_restart
+  ENOSYS: no handle could have opened.
+*/
 static
-int
-d_internal_dir_restart(
+int d_internal_dir_restart(
     struct dj_dir_t* _dir
 )
 {
@@ -1587,19 +1391,12 @@ d_internal_dir_restart(
     return -1;
 }
 
-/**
- * @brief Reads the next entry into the handle's own.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return D_INTERNAL_DIR_TAKEN for an entry; D_INTERNAL_DIR_SKIPPED for one
- *         passed over; D_INTERNAL_DIR_DONE at the end, or on a failure with
- *         `errno` set.
- *
- * ENOSYS: no handle could have opened, so there is nothing to read.
- */
+/*
+d_internal_dir_next
+  ENOSYS: no handle could have opened, so there is nothing to read.
+*/
 static
-int
-d_internal_dir_next(
+int d_internal_dir_next(
     struct dj_dir_t* _dir
 )
 {
@@ -1610,17 +1407,12 @@ d_internal_dir_next(
     return D_INTERNAL_DIR_DONE;
 }
 
-/**
- * @brief Ends the handle's view of the directory, where one started.
- *
- * @param[in,out] _dir  the handle; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- *
- * Nothing opened, so nothing to close.
- */
+/*
+d_internal_dir_release
+  Nothing opened, so nothing to close.
+*/
 static
-int
-d_internal_dir_release(
+int d_internal_dir_release(
     struct dj_dir_t* _dir
 )
 {
@@ -1629,18 +1421,12 @@ d_internal_dir_release(
     return 0;
 }
 
-/**
- * @brief The current directory, from the platform's call.
- *
- * @param[out] _buf   receives the path, NUL-terminated.
- * @param[in]  _size  `_buf`'s bytes.
- * @return `_buf`, or `NULL` with `errno` set.
- *
- * ISO C has no current directory to ask after: ENOSYS.
- */
+/*
+d_internal_dir_getcwd
+  ISO C has no current directory to ask after: ENOSYS.
+*/
 static
-char*
-d_internal_dir_getcwd(
+char* d_internal_dir_getcwd(
     char*  _buf,
     size_t _size
 )
@@ -1653,15 +1439,12 @@ d_internal_dir_getcwd(
     return NULL;
 }
 
-/**
- * @brief Changes the current directory with the platform's call.
- *
- * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
- * @return 0, or -1 with `errno` set.
- */
+/*
+d_internal_dir_chdir
+  ISO C has no current directory to change: ENOSYS.
+*/
 static
-int
-d_internal_dir_chdir(
+int d_internal_dir_chdir(
     const char* _path
 )
 {
@@ -1676,25 +1459,16 @@ d_internal_dir_chdir(
 
 #if (D_INTERNAL_FILE_HAS_REALPATH == 1)
 
-/**
- * @brief Resolves a path with the platform's resolver, into a buffer of
- *        D_FILE_PATH_MAX bytes.
- *
- * @param[in]  _path   the path, NUL-terminated; must not be `NULL`.
- * @param[out] _found  receives the resolved path, of D_FILE_PATH_MAX bytes.
- * @return 0, or -1 with `errno` set (`ENAMETOOLONG` for an answer that does not
- *         fit).
- *
- * realpath, into _found's D_FILE_PATH_MAX bytes. Handed a buffer, realpath
- * writes up to PATH_MAX bytes into it, and overruns one when
- * D_CFG_FILE_PATH_MAX is set lower - so it is asked to allocate instead, as
- * POSIX.1-2008 lets it, and its answer is copied over only when it fits: a
- * longer one fails with ENAMETOOLONG. The C library's allocation goes back to
- * the C library's free.
- */
+/*
+d_internal_dir_resolve
+  realpath, into _found's D_FILE_PATH_MAX bytes. Handed a buffer, realpath
+writes up to PATH_MAX bytes into it, and overruns one when D_CFG_FILE_PATH_MAX
+is set lower - so it is asked to allocate instead, as POSIX.1-2008 lets it,
+and its answer is copied over only when it fits: a longer one fails with
+ENAMETOOLONG. The C library's allocation goes back to the C library's free.
+*/
 static
-int
-d_internal_dir_resolve(
+int d_internal_dir_resolve(
     const char* _path,
     char*       _found
 )
@@ -1745,8 +1519,7 @@ d_internal_dir_resolve(
  * As the narrow form: lexical, so its answer is checked for existence.
  */
 static
-int
-d_internal_dir_resolve(
+int d_internal_dir_resolve(
     const char* _path,
     char*       _found
 )
@@ -1811,16 +1584,10 @@ d_internal_dir_resolve(
 
     // the long-path prefix this build gave a path it was not given is its
     // own, and the caller gets the path back as it would have written it
-    if ( (strncmp(_path,
-                  "\\\\?\\",
-                  4) != 0) &&
-         (strncmp(_found,
-                  "\\\\?\\",
-                  4) == 0) )
+    if ( (strncmp(_path, "\\\\?\\", 4) != 0) &&
+         (strncmp(_found, "\\\\?\\", 4) == 0) )
     {
-        const int    unc  = (strncmp(_found + 4,
-                                     "UNC\\",
-                                     4) == 0);
+        const int    unc  = (strncmp(_found + 4, "UNC\\", 4) == 0);
         const size_t drop = (unc) ? 7 : 4;  // the UNC form keeps one
 
         // a share's first backslash stays where it is, and the prefix's last
@@ -1843,27 +1610,18 @@ d_internal_dir_resolve(
 
 #else
 
-/**
- * @brief Resolves a path with the platform's resolver, into a buffer of
- *        D_FILE_PATH_MAX bytes.
- *
- * @param[in]  _path   the path, NUL-terminated; must not be `NULL`.
- * @param[out] _found  receives the resolved path, of D_FILE_PATH_MAX bytes.
- * @return 0, or -1 with `errno` set (`ENAMETOOLONG` for an answer that does not
- *         fit).
- *
- * GetFullPathNameA, into _found's D_FILE_PATH_MAX bytes; an answer past them is
- * ENAMETOOLONG, as realpath's is. It is called directly rather than through the
- * CRT's _fullpath, which reports a buffer too small as ERANGE in one runtime
- * and leaves errno alone in another, where GetFullPathNameA answers with the
- * size it needs everywhere. It is lexical and does NOT verify existence, unlike
- * realpath, so its answer is checked: reporting a canonical path for something
- * that is not there would make the two platforms disagree about what
- * d_path_resolve means.
- */
+/*
+d_internal_dir_resolve
+  GetFullPathNameA, into _found's D_FILE_PATH_MAX bytes; an answer past them is
+ENAMETOOLONG, as realpath's is. It is called directly rather than through the
+CRT's _fullpath, which reports a buffer too small as ERANGE in one runtime and
+leaves errno alone in another, where GetFullPathNameA answers with the size it
+needs everywhere. It is lexical and does NOT verify existence, unlike realpath,
+so its answer is checked: reporting a canonical path for something that is not
+there would make the two platforms disagree about what d_path_resolve means.
+*/
 static
-int
-d_internal_dir_resolve(
+int d_internal_dir_resolve(
     const char* _path,
     char*       _found
 )
@@ -1908,21 +1666,13 @@ d_internal_dir_resolve(
 
 #else
 
-/**
- * @brief Resolves a path with the platform's resolver, into a buffer of
- *        D_FILE_PATH_MAX bytes.
- *
- * @param[in]  _path   the path, NUL-terminated; must not be `NULL`.
- * @param[out] _found  receives the resolved path, of D_FILE_PATH_MAX bytes.
- * @return 0, or -1 with `errno` set (`ENAMETOOLONG` for an answer that does not
- *         fit).
- *
- * No resolver here: refuse with ENOSYS, rather than return a lexical answer
- * that silently differs from what the kernel would do with symlinks.
- */
+/*
+d_internal_dir_resolve
+  No resolver here: refuse with ENOSYS, rather than return a lexical answer
+that silently differs from what the kernel would do with symlinks.
+*/
 static
-int
-d_internal_dir_resolve(
+int d_internal_dir_resolve(
     const char* _path,
     char*       _found
 )
@@ -1937,24 +1687,16 @@ d_internal_dir_resolve(
 
 #endif  // D_INTERNAL_FILE_HAS_REALPATH == 1, D_CFG_FILE_HAS_WIN32
 
-/**
- * @brief Hands a resolved path back in the caller's buffer, or in one allocated
- *        to fit it.
- *
- * @param[in]  _found     the resolved path, NUL-terminated; must not be `NULL`.
- * @param[out] _resolved  receives the path, NUL-terminated; `NULL` to allocate.
- * @param[in]  _size      `_resolved`'s bytes.
- * @return `_resolved`, or the allocation, which the caller frees; or `NULL`
- *         with `errno` set and the failure reported.
- *
- * A path that does not fit the caller's buffer is ERANGE, never a truncated
- * path. The allocation, made only with no buffer where the build allows that,
- * goes through the filesys allocator, so D_CFG_FILE_MALLOC still owns every
- * byte this subframework hands out.
- */
+/*
+d_internal_dir_hand_back
+  The resolved path in the caller's buffer - ERANGE when it does not fit,
+never a truncated path - or, with no buffer where the build allows that, in
+one allocated to fit it exactly. The allocation goes through the filesys
+allocator, so D_CFG_FILE_MALLOC still owns every byte this subframework
+hands out.
+*/
 static
-char*
-d_internal_dir_hand_back(
+char* d_internal_dir_hand_back(
     const char* _found,
     char*       _resolved,
     size_t      _size
@@ -2005,8 +1747,7 @@ d_dir_create
   mkdir, through d_internal_dir_mkdir. A missing parent is a failure here -
 creating parents is d_dir_create_parents' job.
 */
-int
-d_dir_create(
+int d_dir_create(
     const char* _path,
     uint32_t    _mode
 )
@@ -2035,27 +1776,19 @@ d_dir_create(
     return 0;
 }
 
-/**
- * @brief Makes every directory on a path that is not there yet.
- *
- * @param[in]  _path       the path, NUL-terminated; must not be `NULL`.
- * @param[in]  _mode       the permission bits for the leaf.
- * @param[out] _work_room  room for the working copy, of
- *                         `D_INTERNAL_FILE_PATH_ROOM` bytes.
- * @return 0, or -1 with `errno` set and the failure reported.
- *
- * The request is "ensure this path exists", so an existing path satisfies it.
- * The path is copied into a working buffer and each component boundary is
- * briefly overwritten with a terminator, so every prefix can be made in turn
- * (d_internal_dir_ensure). The root, as the kernel reads it, is never made: "/"
- * and "C:\\" exist by definition, and mkdir on them fails in platform-specific
- * ways - a path that is nothing but a root is only checked. Trailing separators
- * are dropped first, so the last real component is the leaf and gets the
- * caller's mode, and an empty component ("a//b") is passed over.
- */
+/*
+d_dir_create_parents
+  The request is "ensure this path exists", so an existing path satisfies it.
+The path is copied into a working buffer and each component boundary is
+briefly overwritten with a terminator, so every prefix can be made in turn
+(d_internal_dir_ensure). The root, as the kernel reads it, is never made: "/"
+and "C:\\" exist by definition, and mkdir on them fails in platform-specific
+ways - a path that is nothing but a root is only checked. Trailing
+separators are dropped first, so the last real component is the leaf and gets
+the caller's mode, and an empty component ("a//b") is passed over.
+*/
 static
-int
-d_internal_dir_create_parents_in(
+int d_internal_dir_create_parents_in(
     const char* _path,
     uint32_t    _mode,
     char*       _work_room
@@ -2158,8 +1891,7 @@ d_dir_create_parents
 the room it builds a path in, on the heap where that is 32 KiB
 (dj_internal_file_path).
 */
-int
-d_dir_create_parents(
+int d_dir_create_parents(
     const char* _path,
     uint32_t    _mode
 )
@@ -2190,8 +1922,7 @@ d_dir_remove
 is deliberately no recursive form, because deleting a tree is a policy
 decision with a symlink-traversal hazard attached.
 */
-int
-d_dir_remove(
+int d_dir_remove(
     const char* _path
 )
 {
@@ -2227,8 +1958,7 @@ either platform sees it - POSIX would refuse it too, but Win32 would search
 the current directory. Any failure releases the handle before reporting,
 keeping the platform's errno.
 */
-struct dj_dir_t*
-d_dir_open(
+struct dj_dir_t* d_dir_open(
     const char* _path
 )
 {
@@ -2263,7 +1993,8 @@ d_dir_open(
     }
 
     struct dj_dir_t* const dir = d_internal_dir_new(_path,
-                                                    length);
+                                                   length);
+
 
     // d_internal_dir_new has reported the failure
     if (!dir)
@@ -2291,16 +2022,13 @@ d_dir_open(
     return dir;
 }
 
-/**
- * @brief Says whether the caller asked not to see an entry: "." and "..", when
- *        the build skips them.
- *
- * @param[in] _name  the entry's name, NUL-terminated; must not be `NULL`.
- * @return nonzero to skip it, or 0.
- */
+/*
+d_internal_dir_skipped
+  Whether the caller asked not to see an entry: "." and "..", when the build
+skips them.
+*/
 static
-int
-d_internal_dir_skipped(
+int d_internal_dir_skipped(
     const char* _name
 )
 {
@@ -2317,8 +2045,7 @@ reports d_type, and by one lstat per entry where it answers DT_UNKNOWN. A name
 longer than D_FILE_NAME_MAX is skipped with a warning rather than truncated,
 and "." and ".." are skipped when the build asks.
 */
-struct dj_dirent64_t*
-d_dir_read64(
+struct dj_dirent64_t* d_dir_read64(
     struct dj_dir_t* _dir
 )
 {
@@ -2359,8 +2086,7 @@ only field that can fail to fit is the inode number; such an entry fails on
 its own - NULL with EOVERFLOW, as a 32-bit readdir fails it - and, since
 d_dir_read64 has already moved past it, the next call reads on.
 */
-struct dj_dirent32_t*
-d_dir_read32(
+struct dj_dirent32_t* d_dir_read32(
     struct dj_dir_t* _dir
 )
 {
@@ -2406,8 +2132,7 @@ inode number in the answer there is nothing to narrow, so this is the reader
 a 32-bit build - or one below the 64-bit floor, which cannot name
 dj_dirent64_t - walks with when the inode number does not matter.
 */
-const char*
-d_dir_read_name(
+const char* d_dir_read_name(
     struct dj_dir_t* _dir,
     uint8_t*         _type
 )
@@ -2447,8 +2172,7 @@ is one entry of the directory, appended after D_FILE_PATH_SEP where one is
 needed (d_internal_dir_needs_sep). The directory may share _buf, as when a
 caller extends its own buffer; the name may not.
 */
-char*
-d_dir_entry_path(
+char* d_dir_entry_path(
     char*       _buf,
     size_t      _bufsize,
     const char* _dir,
@@ -2494,8 +2218,7 @@ POSIX, where the call cannot fail - but Win32 has no rewind at all, so the
 search is closed and restarted, and THAT can fail. A void return would hide
 it and leave the caller iterating a dead handle.
 */
-int
-d_dir_rewind(
+int d_dir_rewind(
     struct dj_dir_t* _dir
 )
 {
@@ -2528,8 +2251,7 @@ d_dir_close
 (d_internal_dir_release): it is not usable either way, and leaking it would
 be the worse failure.
 */
-int
-d_dir_close(
+int d_dir_close(
     struct dj_dir_t* _dir
 )
 {
@@ -2577,8 +2299,7 @@ d_dir_get_current
 convenient and is also a second ownership contract for one function - so this
 one does not offer it.
 */
-char*
-d_dir_get_current(
+char* d_dir_get_current(
     char*  _buf,
     size_t _size
 )
@@ -2618,8 +2339,7 @@ d_dir_set_current
   chdir, or the CRT's _chdir (d_internal_dir_chdir). Process-wide by nature,
 which is why the declaration steers callers toward absolute paths instead.
 */
-int
-d_dir_set_current(
+int d_dir_set_current(
     const char* _path
 )
 {
@@ -2646,28 +2366,17 @@ d_dir_set_current(
     return 0;
 }
 
-/**
- * @brief Resolves a path into the caller's buffer, or into one allocated to
- *        fit.
- *
- * @param[in]  _path        the path, NUL-terminated; must not be `NULL`.
- * @param[out] _resolved    receives the path, NUL-terminated; `NULL` to
- *                          allocate.
- * @param[in]  _size        `_resolved`'s bytes.
- * @param[out] _found_room  room for the resolver's answer, of
- *                          `D_INTERNAL_FILE_PATH_ROOM` bytes.
- * @return `_resolved`, or the allocation, which the caller frees; or `NULL`
- *         with `errno` set.
- *
- * The platform's resolver writes into a buffer of D_FILE_PATH_MAX bytes
- * (d_internal_dir_resolve), then the answer is handed back
- * (d_internal_dir_hand_back). Resolving into a buffer of our own first is what
- * lets the caller's be any size: the resolvers want room for the longest path
- * before they start, and the answer's length is only known once they are done.
- */
+/*
+d_path_resolve
+  The platform's resolver into a buffer of D_FILE_PATH_MAX bytes
+(d_internal_dir_resolve), then the answer handed back in the caller's buffer
+or one allocated to fit (d_internal_dir_hand_back). Resolving into a buffer
+of our own first is what lets the caller's be any size: the resolvers want
+room for the longest path before they start, and the answer's length is only
+known once they are done.
+*/
 static
-char*
-d_internal_path_resolve_in(
+char* d_internal_path_resolve_in(
     const char* _path,
     char*       _resolved,
     size_t      _size,
@@ -2721,8 +2430,7 @@ d_path_resolve
   d_path_resolve's work is d_internal_path_resolve_in; this keeps the room it
 builds a path in, on the heap where that is 32 KiB (dj_internal_file_path).
 */
-char*
-d_path_resolve(
+char* d_path_resolve(
     const char* _path,
     char*       _resolved,
     size_t      _size
@@ -2749,6 +2457,7 @@ d_path_resolve(
     return result;
 }
 
+
 //==============================================================================
 // directory-relative operations
 //==============================================================================
@@ -2771,8 +2480,7 @@ d_path_resolve(
  * @return 1 for a name, 0 otherwise.
  */
 static
-int
-d_internal_dir_is_name(
+int d_internal_dir_is_name(
     const char* _name
 )
 {
@@ -2808,8 +2516,7 @@ d_internal_dir_is_name(
  * @return the path, or `NULL` with errno set.
  */
 static
-char*
-d_internal_dir_compose(
+char* d_internal_dir_compose(
     const struct dj_dir_t* _dir,
     const char*            _name,
     size_t*                _length
@@ -2854,8 +2561,7 @@ d_internal_dir_compose(
  * @return the handle, or `NULL` with errno set.
  */
 static
-struct dj_dir_t*
-d_internal_dir_adopt(
+struct dj_dir_t* d_internal_dir_adopt(
     int         _fd,
     const char* _path,
     size_t      _length
@@ -2875,7 +2581,7 @@ d_internal_dir_adopt(
     }
 
     struct dj_dir_t* const dir = d_internal_dir_new(_path,
-                                                    _length);
+                                                   _length);
 
     // d_internal_dir_new has reported the failure
     if (!dir)
@@ -2907,8 +2613,7 @@ d_internal_dir_adopt(
  *         is no directory.
  */
 static
-struct dj_dir_t*
-d_internal_dir_open_held(
+struct dj_dir_t* d_internal_dir_open_held(
     int         _at,
     const char* _name,
     const char* _path,
@@ -2923,7 +2628,7 @@ d_internal_dir_open_held(
     // no O_NOFOLLOW at this level (Darwin hides it at a strict POSIX one):
     // the entry is looked at without following it, and what opens must be
     // the very directory looked at, or it was swapped in between
-    struct stat seen;  // filled by fstatat
+    struct stat seen;
 
     if (fstatat(_at,
                 _name,
@@ -2946,7 +2651,7 @@ d_internal_dir_open_held(
 
     if (fd >= 0)
     {
-        struct stat opened;  // filled by fstat
+        struct stat opened;
 
         if ( (fstat(fd,
                     &opened) != 0)            ||
@@ -2966,7 +2671,7 @@ d_internal_dir_open_held(
     // refusal is looked at once more - only to name it, ELOOP for a link
     if (fd < 0)
     {
-        struct stat st;  // filled by fstatat
+        struct stat st;
         const int   code = errno;
 
         if ( ( (code == ENOTDIR) ||
@@ -3006,8 +2711,7 @@ d_internal_dir_open_held(
  *         junction, ENOTDIR for anything else that is no directory.
  */
 static
-struct dj_dir_t*
-d_internal_dir_open_held(
+struct dj_dir_t* d_internal_dir_open_held(
     const char* _path,
     size_t      _length
 )
@@ -3066,7 +2770,7 @@ d_internal_dir_open_held(
     }
 
     struct dj_dir_t* const dir = (code == 0) ? d_internal_dir_new(_path,
-                                                                  _length)
+                                                                 _length)
                                             : NULL;
 
     // a link, no directory, or no handle to make
@@ -3108,19 +2812,18 @@ so the name is looked up in the directory already open, whatever has been
 renamed since. Windows has no such call in Win32; the parent's hold keeps its
 path naming it, and the child is held in turn and examined through the hold.
 */
-struct dj_dir_t*
-d_dir_open_at(
+struct dj_dir_t* d_dir_open_at(
     struct dj_dir_t* _parent,
     const char*      _name
 )
 {
     D_INTERNAL_FILE_REQUIRE( ( (_parent != NULL) &&
                                (_name != NULL) ),
-                             EINVAL,
-                             "d_dir_open_at",
-                             NULL,
-                             "handle or name is NULL",
-                             NULL);
+                            EINVAL,
+                            "d_dir_open_at",
+                            NULL,
+                            "handle or name is NULL",
+                            NULL);
 
     // a name, not a path
     if (!d_internal_dir_is_name(_name))
@@ -3147,12 +2850,12 @@ d_dir_open_at(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     struct dj_dir_t* const dir = d_internal_dir_open_held(_parent->fd,
-                                                          _name,
-                                                          path,
-                                                          length);
+                                                         _name,
+                                                         path,
+                                                         length);
 #else
     struct dj_dir_t* const dir = d_internal_dir_open_held(path,
-                                                          length);
+                                                         length);
 #endif
     const int saved = errno;
 
@@ -3174,8 +2877,7 @@ d_dir_remove_at
   unlinkat relative to the open directory on POSIX; on Windows, the entry's
 path under the directory's hold.
 */
-int
-d_dir_remove_at(
+int d_dir_remove_at(
     struct dj_dir_t* _dir,
     const char*      _name,
     int              _flags
@@ -3183,11 +2885,11 @@ d_dir_remove_at(
 {
     D_INTERNAL_FILE_REQUIRE( ( (_dir != NULL) &&
                                (_name != NULL) ),
-                             EINVAL,
-                             "d_dir_remove_at",
-                             NULL,
-                             "handle or name is NULL",
-                             -1);
+                            EINVAL,
+                            "d_dir_remove_at",
+                            NULL,
+                            "handle or name is NULL",
+                            -1);
 
     // a name, not a path
     if (!d_internal_dir_is_name(_name))
@@ -3257,8 +2959,7 @@ struct dj_internal_dir_frame
  * @param[in] _depth  how many are open.
  */
 static
-void
-d_internal_dir_unwind(
+void d_internal_dir_unwind(
     struct dj_internal_dir_frame* _stack,
     size_t                        _depth
 )
@@ -3289,8 +2990,7 @@ d_internal_dir_unwind(
  * @return 0, or -1 with errno set.
  */
 static
-int
-d_internal_dir_take_entry(
+int d_internal_dir_take_entry(
     struct dj_internal_dir_frame** _stack,
     size_t*                        _depth,
     size_t*                        _room,
@@ -3305,7 +3005,7 @@ d_internal_dir_take_entry(
          (_type == DT_UNKNOWN) )
     {
         struct dj_dir_t* const child = d_dir_open_at(top,
-                                                     _name);
+                                                    _name);
 
         if (child)
         {
@@ -3379,181 +3079,6 @@ d_internal_dir_take_entry(
 
 #endif  // D_CFG_FILE_HAS_POSIX || D_CFG_FILE_HAS_WIN32
 
-#if ( D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX) ||                                     \
-      D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32) )
-
-/**
- * @brief Removes a root d_dir_remove_all could not open as a directory: as
- *        itself, never what a link names.
- *
- * @param[in] _path  the root.
- * @return 0 when it is gone, or was never there; -1 with errno set otherwise.
- * @pre the open failed, with errno set.
- *
- * Only a root that is no directory (ENOTDIR), or a link the open refused to
- * follow (ELOOP), is unlinked; any other failure is the caller's.
- */
-static
-int
-d_internal_dir_remove_nondir(
-    const char* _path
-)
-{
-    // nothing there
-    if (errno == ENOENT)
-    {
-        return 0;
-    }
-
-    // a failure other than a file or a link where a directory was asked for
-    if ( (errno != ELOOP) &&
-         (errno != ENOTDIR) )
-    {
-        return -1;
-    }
-
-    return ( (d_file_unlink(_path) == 0) ||
-             (errno == ENOENT) ) ? 0
-                                 : -1;
-}
-
-/**
- * @brief Closes the deepest directory of a walk, read to its end, and
- *        removes it from its parent, or the root by its path.
- *
- * @param[in,out] _stack  the walk's frames.
- * @param[in,out] _depth  the frames open; one fewer afterwards.
- * @param[in]     _path   the root's path.
- * @return 0, or -1 with errno set; a directory already gone counts as
- *         removed.
- */
-static
-int
-d_internal_dir_remove_level(
-    struct dj_internal_dir_frame* _stack,
-    size_t*                       _depth,
-    const char*                   _path
-)
-{
-    char* const frame_name = _stack[*_depth - 1].name;
-    int         result     = d_dir_close(_stack[*_depth - 1].dir);
-
-    --*_depth;
-
-    // closed: removed from its parent, or the root by its path
-    if (result == 0)
-    {
-        result = (*_depth > 0) ? d_dir_remove_at(_stack[*_depth - 1].dir,
-                                                 frame_name,
-                                                 D_DIR_REMOVE_DIRECTORY)
-                               : d_internal_dir_rmdir(_path);
-
-        // gone already
-        if ( (result != 0) &&
-             (errno == ENOENT) )
-        {
-            result = 0;
-        }
-    }
-
-    d_internal_file_free(frame_name);
-
-    return result;
-}
-
-/**
- * @brief Removes everything under an open root, then the root.
- *
- * @param[in]     _path  the root's path.
- * @param[in,out] _root  the root, open; closed afterwards, whatever happens.
- * @return 0, or -1 with errno set.
- *
- * A stack of the directories open from the root down, each opened with
- * d_dir_open_at, which refuses to follow a link; an entry is removed relative
- * to the directory it was read from. A failure closes every frame still open.
- */
-static
-int
-d_internal_dir_remove_tree(
-    const char*      _path,
-    struct dj_dir_t* _root
-)
-{
-    size_t                        room  = 16;
-    size_t                        depth = 1;
-    struct dj_internal_dir_frame* stack =
-        (struct dj_internal_dir_frame*)d_internal_file_alloc(room *
-                                                             sizeof(*stack));
-
-    // d_internal_file_alloc has reported the failure
-    if (!stack)
-    {
-        const int saved = errno;
-
-        (void)d_dir_close(_root);
-        errno = saved;
-
-        return -1;
-    }
-
-    stack[0].dir  = _root;
-    stack[0].name = NULL;
-
-    while (depth > 0)
-    {
-        uint8_t type = DT_UNKNOWN;
-
-        errno = 0;
-
-        const char* const name = d_dir_read_name(stack[depth - 1].dir,
-                                                 &type);
-
-        // an entry: taken, unless it is "." or ".."
-        if (name)
-        {
-            if ( (!d_internal_dir_is_dots(name)) &&
-                 (d_internal_dir_take_entry(&stack,
-                                            &depth,
-                                            &room,
-                                            name,
-                                            type) != 0) )
-            {
-                break;
-            }
-
-            continue;
-        }
-
-        // a failed read, or the end and a failed removal: what is still open
-        // is closed below
-        if ( (errno != 0) ||
-             (d_internal_dir_remove_level(stack,
-                                          &depth,
-                                          _path) != 0) )
-        {
-            break;
-        }
-    }
-
-    // a failure leaves frames open
-    if (depth > 0)
-    {
-        const int saved = (errno != 0) ? errno : EIO;
-
-        d_internal_dir_unwind(stack,
-                              depth);
-        errno = saved;
-
-        return -1;
-    }
-
-    d_internal_file_free(stack);
-
-    return 0;
-}
-
-#endif  // D_CFG_FILE_HAS_POSIX || D_CFG_FILE_HAS_WIN32
-
 /*
 d_dir_remove_all
   Iterative, so that depth costs heap rather than stack: a stack of the
@@ -3564,8 +3089,7 @@ in between can send the removal elsewhere - the race std::filesystem's own
 remove_all had (CVE-2022-21658). A directory is removed once read to its end,
 after its handle is closed. One handle is open per level of depth.
 */
-int
-d_dir_remove_all(
+int d_dir_remove_all(
     const char* _path
 )
 {
@@ -3592,22 +3116,129 @@ d_dir_remove_all(
       D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32) )
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     struct dj_dir_t* const root = d_internal_dir_open_held(AT_FDCWD,
-                                                           _path,
-                                                           _path,
-                                                           length);
+                                                          _path,
+                                                          _path,
+                                                          length);
 #else
     struct dj_dir_t* const root = d_internal_dir_open_held(_path,
-                                                           length);
+                                                          length);
 #endif
 
     // the root is no directory: removed as itself, never what a link names
     if (!root)
     {
-        return d_internal_dir_remove_nondir(_path);
+        if (errno == ENOENT)
+        {
+            return 0;
+        }
+
+        if ( (errno != ELOOP) &&
+             (errno != ENOTDIR) )
+        {
+            return -1;
+        }
+
+        return ( (d_file_unlink(_path) == 0) ||
+                 (errno == ENOENT) ) ? 0
+                                     : -1;
     }
 
-    return d_internal_dir_remove_tree(_path,
-                                      root);
+    size_t                       room  = 16;
+    size_t                       depth = 1;
+    struct dj_internal_dir_frame* stack =
+        (struct dj_internal_dir_frame*)d_internal_file_alloc(room *
+                                                            sizeof(*stack));
+
+    // d_internal_file_alloc has reported the failure
+    if (!stack)
+    {
+        const int saved = errno;
+
+        (void)d_dir_close(root);
+        errno = saved;
+
+        return -1;
+    }
+
+    stack[0].dir  = root;
+    stack[0].name = NULL;
+
+    while (depth > 0)
+    {
+        struct dj_dir_t* const top  = stack[depth - 1].dir;
+        uint8_t               type = DT_UNKNOWN;
+
+        errno = 0;
+
+        const char* const name = d_dir_read_name(top,
+                                                 &type);
+
+        // an entry: taken, unless it is "." or ".."
+        if (name)
+        {
+            if ( (!d_internal_dir_is_dots(name)) &&
+                 (d_internal_dir_take_entry(&stack,
+                                            &depth,
+                                            &room,
+                                            name,
+                                            type) != 0) )
+            {
+                break;
+            }
+
+            continue;
+        }
+
+        // a failed read
+        if (errno != 0)
+        {
+            break;
+        }
+
+        // the end: the directory is closed, then removed from its parent
+        char* const frame_name = stack[depth - 1].name;
+        int         result     = d_dir_close(top);
+
+        --depth;
+
+        if (result == 0)
+        {
+            result = (depth > 0) ? d_dir_remove_at(stack[depth - 1].dir,
+                                                   frame_name,
+                                                   D_DIR_REMOVE_DIRECTORY)
+                                 : d_internal_dir_rmdir(_path);
+
+            if ( (result != 0) &&
+                 (errno == ENOENT) )
+            {
+                result = 0;
+            }
+        }
+
+        d_internal_file_free(frame_name);
+
+        // the removal failed: what is still open is closed below
+        if (result != 0)
+        {
+            break;
+        }
+    }
+
+    // a failure leaves frames open
+    if (depth > 0)
+    {
+        const int saved = (errno != 0) ? errno : EIO;
+
+        d_internal_dir_unwind(stack,
+                              depth);
+        errno = saved;
+
+        return -1;
+    }
+
+    d_internal_file_free(stack);
+
+    return 0;
 #else
     D_INTERNAL_FILE_FAIL(ENOSYS,
                          "d_dir_remove_all",

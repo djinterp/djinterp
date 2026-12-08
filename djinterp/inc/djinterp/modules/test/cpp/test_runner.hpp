@@ -1,57 +1,66 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_runner.hpp
 *
-* DTestRunner, DTest's run facade: running a suite is one call.
-*   A DTestRunner owns a DTestHandler (the tree walker and event dispatcher), a
-* DTestOptionSet (the resolved configuration), and reporters driven by the
-* options, bound to the event alphabet (test_event.hpp). Hand it a tree, call
-* run(), and read the verdict.
+*   The top-level run facade for DTest - the single object that composes the
+* pieces so running a suite is one call.  A DTestRunner owns a DTestHandler
+* (the tree walker + event dispatcher), a DTestOptionSet (the resolved
+* configuration), and an option-driven reporter bundle bound to the event
+* alphabet (test_event.hpp).  Hand it a tree, call run(), read the verdict.
 *
-*   What it joins. The DTestHandler walks the tree, fires the lifecycle events
-* and counts. The options hold the knobs and the routes for nodes; the runner
-* resolves each node against them and routes its line so. The events
-* (DOnTestEnd, DOnModuleStart, DOnSessionStart and DOnSessionEnd) are what the
-* reporter binds to. The reporter is a listener through and through: the
-* runner installs, on the handler's dispatcher, listeners whose bodies render
-* and route report lines. As the reporter reads the options when an event
-* fires, not when it is bound, the options may change up to the moment run()
-* is called.
+* WHAT IT COMPOSES
+* ----------------
+*     - DTestHandler   : walks the tree, fires lifecycle events, tallies.
+*     - test_options   : the knobs + per-node routes; the runner resolves each
+*                        node against them and routes its line accordingly.
+*     - DTestEvent     : the tags the reporter binds to (DOnTestEnd,
+*                        DOnModuleStart, DOnSessionStart / DOnSessionEnd).
+*   The reporter is "a listener through and through": the runner installs a
+* bundle on the handler's dispatcher whose bodies render and route report
+* lines.  Because the reporter reads the option set at fire time (not bind
+* time), options may be changed up to the moment run() is called.
 *
-*   Where options meet events. For every leaf, the reporter builds a
-* DMatchContext from the node (its name, type id and status, and the tags of a
-* "tags" metadata key when there is one) and calls the free resolve(). What it
-* resolves to decides whether the line shows (the show policy), how it is
-* formatted (the format, which a route may override), and which sinks it
-* reaches (the console, the file, or both, a route adding or replacing). It is
-* the resolution the option subframework defines, applied one node at a time
-* as the walk dispatches.
+* WHERE OPTIONS MEET EVENTS
+* -------------------------
+*   For every leaf, the reporter builds a DMatchContext from the node (name /
+* type id / status, and tags parsed from a "tags" metadata key when present)
+* and calls the free resolve(...).  The resolved verdict decides
+* whether the line is shown (the show policy), how it is formatted (the
+* possibly route-overridden format template), and which sink(s) it reaches
+* (console and/or file, with per-node add/replace routing).  This is the same
+* resolution the option subframework defines, applied one node at a time as
+* the walk dispatches.
 *
-*   What it reports. An event carries only its node, not the node's depth, so
-* the built-in reporter numbers leaves in order and writes a line for each
-* leaf and a closing summary. Numbering by level and indenting by depth would
-* need an event that carries the depth, and are left to a richer reporter;
-* handler() lets one be bound beside this one. A line is held to its width
-* here by cutting it; aligning and wrapping under line_width belong to a
-* richer reporter, which this runner does not build.
+* THE CINCH
+* ---------
+*     // runtime options
+*     djinterp::test::run_tests(my_tree);                       // -> exit code
+*     djinterp::test::run_tests(my_tree, my_options);
 *
-*   C++11 or later; below it this header is empty. It drives the run-time
-* DTestOptionSet and the option subframework's free resolve().
+*     // or hold a runner for finer control
+*     djinterp::test::DTestRunner runner;
+*     runner.handler().on<DOnTestFailed>( ... );   // extra listeners
+*     auto result = runner.run(my_tree);
+*     return runner.exit_code();
+*
+* WHAT IT REPORTS
+* ---------------
+*   The event payloads carry the node only (no tree depth), so the built-in
+* reporter numbers leaves ordinally and emits one line per leaf plus a closing
+* summary.  Hierarchical numbering / depth indentation would need a
+* depth-carrying event and are intentionally left to a richer reporter; the
+* runner exposes handler() so such a reporter can be bound alongside.  Line
+* width is clamped here, by truncation; alignment and word-wrap under
+* line_width belong to a richer reporter, which this runner does not build.
+*
+* PORTABILITY
+* -----------
+*   The runner is C++11 throughout - it drives the runtime DTestOptionSet and
+* the free resolve() the option subframework defines.
 *
 * HOW TO USE
 * ----------
-*     const int code = djinterp::test::run_tests(my_tree);
-*
-*     djinterp::test::DTestRunner runner;
-*
-*     runner.handler().on<DOnTestFailed>(on_failed);
-*     runner.run(my_tree);
-*
-*     return runner.exit_code();
-*
-*   run_tests runs a tree to an exit code, with the default options or the
-* options given; a runner held lets a caller bind more listeners first. Hand
-* a DTestRunner the nodes to run, call run(), and read the DSessionResult it
-* returns.
+*   Hand a DTestRunner the nodes to run, call run(), and read the DSessionResult
+* it returns.
 *
 * OPTIONS
 * -------
@@ -67,55 +76,48 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE REPORTER'S HELPERS
-    ----------------------
-    1.  runner_status_of_helper
-    2.  runner_status_str_helper
-    3.  runner_shown_helper
-    4.  runner_subst_helper
-    5.  runner_split_tags_helper
-2.  THE RUNNER
-    ----------
-    1.  DTestRunner
-3.  RUNNING IN ONE CALL
-    -------------------
-    1.  run_tests
+1.  REPORTER HELPERS         (status / context / interpolation - internal)
+    ----------------------------------------------------------------------
+2.  TEST RUNNER              (the facade)
+    -------------------------------------
+3.  FREE-FUNCTION RUNNERS    (run_tests overloads + schema convenience)
+    -------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_RUNNER_HPP
 #define DJINTERP_TEST_RUNNER_HPP 1
 
-// the floor, for now: below C++11 this file is empty rather than an error
-// (README rule 5). Every level compiles first; a port down to C++98 waits
-// until something needs it.
+// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
+// rule 5). The owner's ruling: compile at every level first; port to C++98
+// only where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
 #include <cstddef>   // std::size_t
-#include <cstdio>    // stdout, stderr
 #include <fstream>   // std::ofstream
 #include <iostream>  // std::cout
 #include <ostream>   // std::ostream
 #include <string>    // std::string
+#include <utility>   // unused here
 #include <vector>    // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"  // framework root
-#include "../../../cpp/event/event_handler.hpp"  // DHandlerId
-#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, status
-#include "./test_common.hpp"          // DTestStatus
-#include "./test_event.hpp"           // the lifecycle tags
-#include "./test_object.hpp"          // DBasicTest
-#include "./test_options.hpp"         // DTestOptionSet, resolve
-#include "./test_handler.hpp"         // DTestHandler, DSessionResult
-#include "./test_pack.hpp"            // pack_report, pack_enabled
-#include "../c/test_suite.h"          // d_test_suite_color_on
+#include "../../../cpp/djinterp.hpp" // framework root
+#include "./test_common.hpp"     // DTestStatus
+#include "./test_event.hpp"      // alphabet
+#include "./test_object.hpp"     // DBasicTest
+#include "./test_options.hpp"    // DTestOptionSet, DTestResolved,
+                                 // DMatchContext, resolve
+#include "./test_handler.hpp"    // DTestHandler, DSessionResult,
+                                 // DSessionVerdict, DHandlerId
+#include "./test_pack.hpp"       // pack_report, pack_enabled (report packaging)
+#include "../c/test_suite.h"                     // d_test_suite_color_on
 
 
 NS_DJINTERP
@@ -123,91 +125,54 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  THE REPORTER'S HELPERS
+// 1.  REPORTER HELPERS
 //==============================================================================
 
-
-// 1.1    runner_status_of_helper
-//------------------------------------------------------------------------------
 NS_INTERNAL
 
-    /**
-     * @brief Gives the DTestStatus of a node's numeric status code, as the
-     *        handler maps it.
-     *
-     * @param[in] _raw  the status code.
-     * @return the status; pending for a code out of range.
-     */
+    // runner_status_of_helper
+    //   helper: map a node's numeric status_type onto the framework
+    // DTestStatus enum (the same mapping the handler uses).
     D_INLINE
-    DTestStatus
-    runner_status_of_helper(
+    DTestStatus runner_status_of_helper(
         DBasicTest::status_type _raw
     )
     {
         switch (_raw)
         {
-            case DBasicTest::status_passed:
-                return DTestStatus::passed;
-            case DBasicTest::status_failed:
-                return DTestStatus::failed;
-            case DBasicTest::status_skipped:
-                return DTestStatus::skipped;
-            case DBasicTest::status_pending:
-                return DTestStatus::pending;
-            case DBasicTest::status_error:
-                return DTestStatus::error;
-            default:
-                return DTestStatus::pending;
+            case DBasicTest::status_passed:  return DTestStatus::passed;
+            case DBasicTest::status_failed:  return DTestStatus::failed;
+            case DBasicTest::status_skipped: return DTestStatus::skipped;
+            case DBasicTest::status_pending: return DTestStatus::pending;
+            case DBasicTest::status_error:   return DTestStatus::error;
+            default:                         return DTestStatus::pending;
         }
     }
 
-// 1.2    runner_status_str_helper
-//------------------------------------------------------------------------------
-
-    /**
-     * @brief Gives a status's word for display, four characters wide.
-     *
-     * @param[in] _status  the status.
-     * @return "PASS", "FAIL", "SKIP", "PEND" or "ERR "; "?" for a value out of
-     *         range.
-     */
+    // runner_status_str_helper
+    //   helper: a fixed-width display token for a status.
     D_INLINE
-    const char*
-    runner_status_str_helper(
+    const char* runner_status_str_helper(
         DTestStatus _status
     )
     {
         switch (_status)
         {
-            case DTestStatus::passed:
-                return "PASS";
-            case DTestStatus::failed:
-                return "FAIL";
-            case DTestStatus::skipped:
-                return "SKIP";
-            case DTestStatus::pending:
-                return "PEND";
-            case DTestStatus::error:
-                return "ERR ";
+            case DTestStatus::passed:  return "PASS";
+            case DTestStatus::failed:  return "FAIL";
+            case DTestStatus::skipped: return "SKIP";
+            case DTestStatus::pending: return "PEND";
+            case DTestStatus::error:   return "ERR ";
         }
 
         return "?";
     }
 
-// 1.3    runner_shown_helper
-//------------------------------------------------------------------------------
-
-    /**
-     * @brief Says whether a leaf of status `_status` is written under the show
-     *        policy `_show`; an error shows as a failure does.
-     *
-     * @param[in] _show    the show policy.
-     * @param[in] _status  the leaf's status.
-     * @return `true` when it is written.
-     */
+    // runner_shown_helper
+    //   helper: whether a leaf of the given status is emitted under the show
+    // policy (errors count as failures for display).
     D_INLINE
-    bool
-    runner_shown_helper(
+    bool runner_shown_helper(
         DTestShow   _show,
         DTestStatus _status
     )
@@ -242,98 +207,59 @@ NS_INTERNAL
         return true;
     }
 
-// 1.4    runner_subst_helper
-//------------------------------------------------------------------------------
-
-    /**
-     * @brief Replaces every `_key` in `_text` with `_value`.
-     *
-     * @param[in,out] _text   the text.
-     * @param[in]     _key    the token to replace; an empty one replaces
-     *                        nothing.
-     * @param[in]     _value  what replaces it.
-     */
+    // runner_subst_helper
+    //   helper: replace every occurrence of _key in _text with _value.
     D_INLINE
-    void
-    runner_subst_helper(
+    void runner_subst_helper(
         std::string&       _text,
         const char*        _key,
         const std::string& _value
     )
     {
-        const std::string key(_key);
+        std::string            key(_key);
+        std::string::size_type p = 0;
 
-        // an empty key would match everywhere
         if (key.empty())
         {
             return;
         }
 
-        std::string::size_type p = 0;
-
-        // each occurrence, from after the last replacement
-        while ((p = _text.find(key,
-                               p)) != std::string::npos)
+        while ((p = _text.find(key, p)) != std::string::npos)
         {
-            _text.replace(p,
-                          key.size(),
-                          _value);
+            _text.replace(p, key.size(), _value);
             p += _value.size();
         }
 
         return;
     }
 
-// 1.5    runner_split_tags_helper
-//------------------------------------------------------------------------------
-
-    /**
-     * @brief Splits a string of tags separated by commas, trimming spaces
-     *        around each.
-     *
-     * @param[in] _csv  the tags.
-     * @return the tags, without empty ones.
-     *
-     * It lets a node give its tags through a "tags" metadata entry, so routes
-     * that match tags resolve on the event path.
-     */
+    // runner_split_tags_helper
+    //   helper: split a comma-separated tag string into a vector, trimming
+    // surrounding spaces.  Lets a node expose tags through a "tags" metadata
+    // entry so tag-matching routes resolve through the event path.
     D_INLINE
-    std::vector<std::string>
-    runner_split_tags_helper(
+    std::vector<std::string> runner_split_tags_helper(
         const std::string& _csv
     )
     {
         std::vector<std::string> out;
         std::string              cur;
+        std::size_t              i = 0;
 
-        // each character, and one past the end to close the last tag
-        for (std::size_t i = 0; i <= _csv.size(); ++i)
+        for (i = 0; i <= _csv.size(); ++i)
         {
-            // a comma, or the end, closes a tag
-            if ( (i == _csv.size()) ||
-                 (_csv[i] == ',') )
+            if (i == _csv.size() || _csv[i] == ',')
             {
+                // trim
                 std::size_t b = 0;
                 std::size_t e = cur.size();
 
-                // trim the spaces before and after
-                while ( (b < e) &&
-                        (cur[b] == ' ') )
-                {
-                    ++b;
-                }
+                while (b < e && cur[b] == ' ')     { ++b; }
+                while (e > b && cur[e - 1] == ' ') { --e; }
 
-                while ( (e > b) &&
-                        (cur[e - 1] == ' ') )
-                {
-                    --e;
-                }
-
-                // keep a tag with something in it
                 if (e > b)
                 {
-                    out.push_back(cur.substr(b,
-                                             e - b));
+                    out.push_back(cur.substr(b, e - b));
                 }
 
                 cur.clear();
@@ -351,30 +277,22 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  THE RUNNER
+// 2.  TEST RUNNER
 //==============================================================================
 
-
-// 2.1    DTestRunner
-//------------------------------------------------------------------------------
 // DTestRunner
-//   class: the run facade. It owns a DTestHandler and a DTestOptionSet,
-// installs a reporter driven by the options on the handler's dispatcher, and
-// runs a tree to a DSessionResult in one call. Made by default, it has the
-// framework's defaults and writes to std::cout; a DTestOptionSet given changes
-// that.
+//   class: the top-level run facade.  Owns a DTestHandler and a
+// DTestOptionSet, installs an option-driven reporter on the handler's event
+// dispatcher, and runs a tree to a DSessionResult with one call.  Default
+// construction yields the framework defaults writing to std::cout; supply a
+// DTestOptionSet to
+// change behavior.
 class DTestRunner
 {
 public:
-    // 2.1.1
-    // Construction
-
-    /**
-     * @brief Makes a runner with the framework's default options, writing to
-     *        std::cout, its reporter installed.
-     *
-     * @warning Allocates.
-     */
+    // DTestRunner
+    //   constructor: framework-default options, console output, reporter
+    // installed.
     DTestRunner()
         : m_handler(),
           m_options(default_test_options()),
@@ -388,19 +306,12 @@ public:
           m_installed(false),
           m_color(false)
     {
-        m_install_reporters();
+        install_reporters();
     }
 
-    /**
-     * @brief Makes a runner with the options `_options`, writing to std::cout,
-     *        its reporter installed.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _options  the options; moved in.
-     */
-    explicit
-    DTestRunner(
+    // DTestRunner
+    //   constructor: explicit options.
+    explicit DTestRunner(
         DTestOptionSet _options
     )
         : m_handler(),
@@ -415,45 +326,23 @@ public:
           m_installed(false),
           m_color(false)
     {
-        m_install_reporters();
+        install_reporters();
     }
 
-    /**
-     * @brief Unbinds the reporter.
-     */
     ~DTestRunner()
     {
-        m_uninstall_reporters();
+        uninstall_reporters();
     }
 
-    // 2.1.2
-    // Configuration
+    // ---- configuration ----
 
-    /**
-     * @brief Gives the run-time options.
-     *
-     * @return the options.
-     */
-    DTestOptionSet& options() D_NOEXCEPT
-    {
-        return m_options;
-    }
+    // options
+    //   returns the runtime option set (mutable / const).
+    DTestOptionSet&        options()       D_NOEXCEPT { return m_options; }
+    const DTestOptionSet& options() const D_NOEXCEPT { return m_options; }
 
-    /**
-     * @brief Gives the run-time options, read-only.
-     *
-     * @return the options.
-     */
-    const DTestOptionSet& options() const D_NOEXCEPT
-    {
-        return m_options;
-    }
-
-    /**
-     * @brief Replaces the options.
-     *
-     * @param[in] _options  the options; moved in.
-     */
+    // set_options
+    //   replaces the option set.
     void set_options(
         DTestOptionSet _options
     )
@@ -463,12 +352,9 @@ public:
         return;
     }
 
-    /**
-     * @brief Sends the console sink's output to `_os` (std::cout by
-     *        default); an ostream set on the options wins over it.
-     *
-     * @param[in] _os  the stream; it must outlive the runner's runs.
-     */
+    // set_console
+    //   redirects console-sink output to _os (default std::cout).  An ostream
+    // set on the options wins over it.
     void set_console(
         std::ostream& _os
     ) D_NOEXCEPT
@@ -478,24 +364,19 @@ public:
         return;
     }
 
-    // 2.1.3
-    // Running
+    // ---- run ----
 
-    /**
-     * @brief Walks `_nodes`, dispatching the lifecycle events (the reporter
-     *        renders and routes each), and gives the result.
-     *
-     * @param[in] _nodes  any range of elements keeping the DTestObject
-     *                    protocol; the handler brackets the walk with the
-     *                    session's events.
-     * @return the session's result.
-     */
+    // run
+    //   walks _nodes, dispatching lifecycle events (the reporter renders and
+    // routes each one), and returns the DSessionResult.  _nodes is any
+    // iterable of DTestObject-protocol elements; the handler brackets the walk
+    // with the session events.
     template<typename Iterable>
     DSessionResult run(
         Iterable& _nodes
     )
     {
-        m_open_file_if_needed();
+        open_file_if_needed();
 
         // colour, as the options ask and where the console goes
         m_color = d_test_suite_color_on(
@@ -510,161 +391,76 @@ public:
         // the console's bytes reach it: the options' ostream, or the stream
         internal::flush_report(m_options);
 
-        // the console stream, when there is one
         if (m_console != nullptr)
         {
             m_console->flush();
         }
 
         // flush the streamed file, or pack the buffered report and write it
-        m_finalize_file();
+        finalize_file();
 
         return m_handler.result();
     }
 
-    // 2.1.4
-    // Results
+    // ---- results ----
 
-    /**
-     * @brief Gives the session's result as it stands.
-     *
-     * @return the result.
-     */
+    // result
+    //   the current DSessionResult snapshot.
     DSessionResult result() const D_NOEXCEPT
     {
         return m_handler.result();
     }
 
-    /**
-     * @brief Gives the session's verdict.
-     *
-     * @return empty, passed, pending or failed.
-     */
+    // verdict
+    //   the three-way session classification (empty / passed / pending /
+    // failed).
     DSessionVerdict verdict() const D_NOEXCEPT
     {
         return m_handler.result().verdict();
     }
 
-    /**
-     * @brief Gives a process exit code for the run.
-     *
-     * @return 0 when at least one leaf was seen and every leaf passed; 1
-     *         otherwise.
-     *
-     * It follows DSessionResult::all_passed, which does not count a pending
-     * (half-written) suite as green, on purpose.
-     */
+    // exit_code
+    //   a process exit code: 0 only when at least one leaf was observed and
+    // every leaf passed; 1 otherwise.  Mirrors DSessionResult::all_passed,
+    // which deliberately does NOT treat a pending (half-implemented) suite as
+    // green.
     int exit_code() const D_NOEXCEPT
     {
         return m_handler.result().all_passed() ? 0 : 1;
     }
 
-    /**
-     * @brief Gives the count passed so far.
-     *
-     * @return the count.
-     */
-    std::size_t passed() const D_NOEXCEPT
-    {
-        return m_handler.passed();
-    }
+    // passed / failed / skipped / errors / pending / total
+    //   running session counters.
+    std::size_t passed()  const D_NOEXCEPT { return m_handler.passed();  }
+    std::size_t failed()  const D_NOEXCEPT { return m_handler.failed();  }
+    std::size_t skipped() const D_NOEXCEPT { return m_handler.skipped(); }
+    std::size_t errors()  const D_NOEXCEPT { return m_handler.errors();  }
+    std::size_t pending() const D_NOEXCEPT { return m_handler.pending(); }
+    std::size_t total()   const D_NOEXCEPT { return m_handler.total();   }
 
-    /**
-     * @brief Gives the count failed so far.
-     *
-     * @return the count.
-     */
-    std::size_t failed() const D_NOEXCEPT
-    {
-        return m_handler.failed();
-    }
+    // ---- advanced access ----
 
-    /**
-     * @brief Gives the count skipped so far.
-     *
-     * @return the count.
-     */
-    std::size_t skipped() const D_NOEXCEPT
-    {
-        return m_handler.skipped();
-    }
-
-    /**
-     * @brief Gives the count in error so far.
-     *
-     * @return the count.
-     */
-    std::size_t errors() const D_NOEXCEPT
-    {
-        return m_handler.errors();
-    }
-
-    /**
-     * @brief Gives the count pending so far.
-     *
-     * @return the count.
-     */
-    std::size_t pending() const D_NOEXCEPT
-    {
-        return m_handler.pending();
-    }
-
-    /**
-     * @brief Gives the count of every node seen.
-     *
-     * @return the count.
-     */
-    std::size_t total() const D_NOEXCEPT
-    {
-        return m_handler.total();
-    }
-
-    // 2.1.5
-    // The handler
-
-    /**
-     * @brief Gives the handler, to bind more listeners (events of a user's
-     *        own, hooks on a status, instrumentation) beside the reporter.
-     *
-     * @return the handler.
-     */
-    DTestHandler& handler() D_NOEXCEPT
-    {
-        return m_handler;
-    }
-
-    /**
-     * @brief Gives the handler, read-only.
-     *
-     * @return the handler.
-     */
-    const DTestHandler& handler() const D_NOEXCEPT
-    {
-        return m_handler;
-    }
+    // handler
+    //   the underlying DTestHandler, for binding additional listeners (custom
+    // events, status-specific hooks, instrumentation) alongside the reporter.
+    DTestHandler&       handler()       D_NOEXCEPT { return m_handler; }
+    const DTestHandler& handler() const D_NOEXCEPT { return m_handler; }
 
 private:
-    // 2.1.6
-    // Installing the reporter
+    // ---- reporter installation ----
 
-    /**
-     * @brief Binds the reporter on the handler's dispatcher: a reset at the
-     *        session's start, a header for each module, a line for each leaf,
-     *        and a closing summary.
-     *
-     * @warning Allocates.
-     *
-     * A second call does nothing.
-     */
-    void m_install_reporters()
+    // install_reporters
+    //   binds the option-driven reporter bundle on the handler's dispatcher:
+    // a session-start reset, a per-module header, a per-leaf line, and a
+    // closing summary.  Idempotent.
+    void install_reporters()
     {
-        // installed already
         if (m_installed)
         {
             return;
         }
 
-        // the session's start: the leaves count from 0 again
+        // session start: reset the ordinal counter
         m_reporter_ids.push_back(
             m_handler.template on<DOnSessionStart>(
                 [this]()
@@ -672,30 +468,30 @@ private:
                     this->m_index = 0;
                 }));
 
-        // an interior node: a header line
+        // interior node: a header line
         m_reporter_ids.push_back(
             m_handler.template on<DOnModuleStart>(
                 [this](const DBasicTest* _node)
                 {
-                    this->m_report_module(_node);
+                    this->report_module(_node);
                 }));
 
-        // a leaf: one line, fired once a leaf, after its status's event
+        // leaf node: one report line (fired once per leaf, after its status
+        // event)
         m_reporter_ids.push_back(
             m_handler.template on<DOnTestEnd>(
                 [this](const DBasicTest* _node)
                 {
-                    this->m_report_test(_node);
+                    this->report_test(_node);
                 }));
 
-        // the session's end: the summary line
+        // session end: the summary line
         m_reporter_ids.push_back(
             m_handler.template on<DOnSessionEnd>(
                 [this](std::size_t _passed,
                        std::size_t _failed)
                 {
-                    this->m_report_summary(_passed,
-                                           _failed);
+                    this->report_summary(_passed, _failed);
                 }));
 
         m_installed = true;
@@ -703,13 +499,13 @@ private:
         return;
     }
 
-    /**
-     * @brief Unbinds the reporter.
-     */
-    void m_uninstall_reporters() D_NOEXCEPT
+    // uninstall_reporters
+    //   unbinds the reporter bundle.
+    void uninstall_reporters() D_NOEXCEPT
     {
-        // every listener the install bound
-        for (std::size_t i = 0; i < m_reporter_ids.size(); ++i)
+        std::size_t i = 0;
+
+        for (i = 0; i < m_reporter_ids.size(); ++i)
         {
             m_handler.off(m_reporter_ids[i]);
         }
@@ -720,20 +516,15 @@ private:
         return;
     }
 
-    // 2.1.7
-    // The reporter's bodies
+    // ---- reporter bodies ----
 
-    /**
-     * @brief Writes an interior node's header with format_module, to the
-     *        base sinks; summary_only and silent write none.
-     *
-     * @param[in] _node  the node.
-     */
-    void m_report_module(
+    // report_module
+    //   renders an interior-node header using format_module, routed to the
+    // base sink(s).  Suppressed under summary-only / silent.
+    void report_module(
         const DBasicTest* _node
     )
     {
-        // no headers under summary_only or silent
         if ( (show(m_options) == DTestShow::summary_only) ||
              (show(m_options) == DTestShow::silent) )
         {
@@ -741,60 +532,43 @@ private:
         }
 
         std::string line = format_module(m_options);
+        internal::runner_subst_helper(line, "{name}",
+            _node->metadata().get("name"));
 
-        internal::runner_subst_helper(line,
-                                      "{name}",
-                                      _node->metadata().get("name"));
-
-        m_route(line,
-                sinks(m_options));
+        route(line, sinks(m_options));
 
         return;
     }
 
-    /**
-     * @brief Resolves a leaf against the options and, when the show policy
-     *        keeps it, writes its line in the resolved format to the resolved
-     *        sinks.
-     *
-     * @param[in] _node  the leaf.
-     */
-    void m_report_test(
+    // report_test
+    //   resolves the leaf against the option set and, if the show policy keeps
+    // it, renders its line with the resolved format and routes it to the
+    // resolved sink(s).
+    void report_test(
         const DBasicTest* _node
     )
     {
-        const DMatchContext ctx = m_context_of(_node);
-        const DTestResolved r   = resolve(m_options,
-                                          ctx);
+        DMatchContext ctx = context_of(_node);
+        DTestResolved r   = resolve(m_options, ctx);
 
         ++m_index;
 
-        // the show policy hides it
-        if (!internal::runner_shown_helper(r.show,
-                                           ctx.status))
+        if (!internal::runner_shown_helper(r.show, ctx.status))
         {
             return;
         }
 
-        const std::string line = m_render_test(_node,
-                                               ctx,
-                                               r);
+        std::string line = render_test(_node, ctx, r);
 
-        m_route(line,
-                r.sinks);
+        route(line, r.sinks);
 
         return;
     }
 
-    /**
-     * @brief Writes the closing summary with format_summary, to the base
-     *        sinks; silent writes none.
-     *
-     * @param[in] _passed  the count passed, from the event; unused, as the
-     *                     handler's result has every count.
-     * @param[in] _failed  the count failed, from the event; unused.
-     */
-    void m_report_summary(
+    // report_summary
+    //   renders the closing summary using format_summary, routed to the base
+    // sink(s).  Suppressed under silent.
+    void report_summary(
         std::size_t _passed,
         std::size_t _failed
     )
@@ -802,57 +576,39 @@ private:
         (void) _passed;
         (void) _failed;
 
-        // no summary under silent
         if (show(m_options) == DTestShow::silent)
         {
             return;
         }
 
-        const DSessionResult res  = m_handler.result();
-        std::string          line = format_summary(m_options);
+        DSessionResult res = m_handler.result();
+        std::string    line = format_summary(m_options);
 
-        internal::runner_subst_helper(line,
-                                      "{passed}",
-                                      m_to_string(res.passed));
-        internal::runner_subst_helper(line,
-                                      "{failed}",
-                                      m_to_string(res.failed));
-        internal::runner_subst_helper(line,
-                                      "{skipped}",
-                                      m_to_string(res.skipped));
-        internal::runner_subst_helper(line,
-                                      "{errors}",
-                                      m_to_string(res.errors));
-        internal::runner_subst_helper(line,
-                                      "{pending}",
-                                      m_to_string(res.pending));
-        internal::runner_subst_helper(line,
-                                      "{total}",
-                                      m_to_string(res.total));
+        internal::runner_subst_helper(line, "{passed}",  to_string(res.passed));
+        internal::runner_subst_helper(line, "{failed}",  to_string(res.failed));
+        internal::runner_subst_helper(line, "{skipped}",
+                                      to_string(res.skipped));
+        internal::runner_subst_helper(line, "{errors}",  to_string(res.errors));
+        internal::runner_subst_helper(line, "{pending}",
+                                      to_string(res.pending));
+        internal::runner_subst_helper(line, "{total}",   to_string(res.total));
 
-        m_route(line,
-                sinks(m_options));
+        route(line, sinks(m_options));
 
         return;
     }
 
-    // 2.1.8
-    // Rendering and routing
+    // ---- rendering / routing helpers ----
 
-    /**
-     * @brief Builds the DMatchContext a route's predicate resolves against,
-     *        from a node.
-     *
-     * @param[in] _node  the node.
-     * @return its name, type id and status, and the tags of its "tags"
-     *         metadata entry, when it has one.
-     */
-    DMatchContext m_context_of(
+    // context_of
+    //   builds the DMatchContext a route predicate resolves against from a
+    // node: name / type id / status, plus tags parsed from a "tags" metadata
+    // entry when present.
+    DMatchContext context_of(
         const DBasicTest* _node
     ) const
     {
         DMatchContext c;
-
         c.name    = _node->metadata().get("name");
         c.type_id = _node->type_id();
         c.status  = internal::runner_status_of_helper(_node->status());
@@ -862,83 +618,53 @@ private:
         return c;
     }
 
-    /**
-     * @brief Fills a leaf's line from the resolved format, then holds it to
-     *        the resolved width.
-     *
-     * @param[in] _node  the leaf.
-     * @param[in] _ctx   its context.
-     * @param[in] _r     what it resolved to.
-     * @return the line.
-     *
-     * The tokens are {index} and {number} (its place in order), {name},
-     * {status} and {message}. {status} is in its colour when the node
-     * resolves to colour and the console shows it. {duration} and {timing}
-     * resolve empty: the walk reports nodes already run, so it has no test's
-     * time to give (run_module and run_suite time the tests they run).
-     */
-    std::string m_render_test(
+    // render_test
+    //   interpolates a leaf's line from the resolved format, then clamps it to
+    // the resolved width.  Supported tokens: {index} / {number} (ordinal),
+    // {name}, {status}, {message}.  {status} is in its colour when the node
+    // resolves to colour and the console shows it.  {duration} / {timing}
+    // resolve empty: the walk reports nodes already run, so it has no test's
+    // time to give (run_module and run_suite time the tests they run).
+    std::string render_test(
         const DBasicTest*    _node,
         const DMatchContext& _ctx,
         const DTestResolved& _r
     )
     {
-        std::string       line   = _r.format;
-        const std::string number = _r.number_tests
-                                   ? m_to_string(m_index) : std::string();
+        std::string line   = _r.format;
+        std::string number = _r.number_tests
+                             ? to_string(m_index) : std::string();
 
-        internal::runner_subst_helper(line,
-                                      "{index}",
-                                      m_to_string(m_index));
-        internal::runner_subst_helper(line,
-                                      "{number}",
-                                      number);
-        internal::runner_subst_helper(line,
-                                      "{name}",
-                                      _ctx.name);
-        internal::runner_subst_helper(line,
-                                      "{status}",
-                                      m_paint_status(_ctx.status,
-                                                     _r.color));
-        internal::runner_subst_helper(line,
-                                      "{message}",
-                                      _node->metadata().get("message"));
-        internal::runner_subst_helper(line,
-                                      "{duration}",
-                                      std::string());
-        internal::runner_subst_helper(line,
-                                      "{timing}",
-                                      std::string());
+        internal::runner_subst_helper(line, "{index}",    to_string(m_index));
+        internal::runner_subst_helper(line, "{number}",   number);
+        internal::runner_subst_helper(line, "{name}",     _ctx.name);
+        internal::runner_subst_helper(line, "{status}",
+            paint_status(_ctx.status, _r.color));
+        internal::runner_subst_helper(line, "{message}",
+            _node->metadata().get("message"));
+        internal::runner_subst_helper(line, "{duration}", std::string());
+        internal::runner_subst_helper(line, "{timing}",   std::string());
 
-        // held to the resolved width by cutting it (aligning and wrapping
-        // belong to a richer reporter)
-        if ( (_r.line_width > 0) &&
-             (line.size() > _r.line_width) )
+        // bound to the resolved width, by truncation (alignment and
+        // word-wrap belong to a richer reporter)
+        if ( (_r.line_width > 0) && (line.size() > _r.line_width) )
         {
-            line = line.substr(0,
-                               _r.line_width);
+            line = line.substr(0, _r.line_width);
         }
 
         return line;
     }
 
-    /**
-     * @brief Gives a status's word, in its colour (the C face's
-     *        D_TEST_SUITE_SGR_*) when `_wanted` and the run's console shows
-     *        colour.
-     *
-     * @param[in] _status  the status.
-     * @param[in] _wanted  whether the node resolved to colour.
-     * @return the word.
-     */
-    std::string m_paint_status(
+    // paint_status
+    //   a status's token, in its colour (the C face's D_TEST_SUITE_SGR_*)
+    // when _wanted and the run's console shows colour.
+    std::string paint_status(
         DTestStatus _status,
         bool        _wanted
     ) const
     {
         const char* const word = internal::runner_status_str_helper(_status);
 
-        // plain, unless both want colour
         if ( (!_wanted) ||
              (!m_color) )
         {
@@ -954,28 +680,18 @@ private:
                word + D_TEST_SUITE_SGR_RESET;
     }
 
-    /**
-     * @brief Writes `_line` and a newline to the console: the options'
-     *        ostream when one is set, which wins, and the console stream
-     *        otherwise.
-     *
-     * @param[in] _line  the line.
-     */
-    void m_console_line(
+    // console_line
+    //   writes _line and a newline to the console: the options' ostream when
+    // one is set, which wins, else the console stream.
+    void console_line(
         const std::string& _line
     )
     {
-        // the options' ostream, or the console stream
         if (m_options.ostream != nullptr)
         {
-            internal::write_report(m_options,
-                                   nullptr,
-                                   _line.data(),
-                                   _line.size());
-            internal::write_report(m_options,
-                                   nullptr,
-                                   "\n",
-                                   1);
+            internal::write_report(m_options, nullptr,
+                                   _line.data(), _line.size());
+            internal::write_report(m_options, nullptr, "\n", 1);
         }
         else if (m_console != nullptr)
         {
@@ -985,29 +701,21 @@ private:
         return;
     }
 
-    /**
-     * @brief Writes `_line` to each sink in `_sinks`.
-     *
-     * @param[in] _line   the line.
-     * @param[in] _sinks  the sinks.
-     */
-    void m_route(
+    // route
+    //   writes _line to each destination present in _sinks.
+    void route(
         const std::string& _line,
         DTestSink          _sinks
     )
     {
-        // the console
-        if (test_sink_has(_sinks,
-                          DTestSink::console))
+        if (test_sink_has(_sinks, DTestSink::console))
         {
-            m_console_line(_line);
+            console_line(_line);
         }
 
-        // the file
-        if (test_sink_has(_sinks,
-                          DTestSink::file))
+        if ( test_sink_has(_sinks, DTestSink::file) )
         {
-            // packing: gather for a pack at the end; otherwise stream
+            // packing: accumulate for an end-of-run pack; otherwise stream
             if (m_pack_buffering)
             {
                 m_file_buffer += _line;
@@ -1022,30 +730,23 @@ private:
         return;
     }
 
-    // 2.1.9
-    // The file
-
-    /**
-     * @brief Readies the file sink for a run.
-     *
-     * @warning Allocates; opens a file.
-     *
-     * With packing on, the report is gathered in m_file_buffer and packed when
-     * the run ends; otherwise the file at output_path is opened to stream to.
-     * Either needs an output_path.
-     */
-    void m_open_file_if_needed()
+    // open_file_if_needed
+    //   prepares the file sink for this run.  With packing on, the report is
+    // collected in memory (m_file_buffer) and packed on finalize; otherwise the
+    // file at output_path is opened for streaming.  Either path requires a
+    // non-empty output_path.
+    void open_file_if_needed()
     {
         m_pack_buffering = false;
 
-        // no path: the file sink is idle either way
+        // no path: the file sink is inactive either way
         if (output_path(m_options).empty())
         {
             return;
         }
 
-        // packing: gather the file's report in memory and pack it at the end
-        // (one codec or archive write), rather than streaming it raw
+        // packing: collect the file-destined report in memory and pack it on
+        // finalize (one codec / archive write), rather than streaming raw
         if (pack_enabled(m_options))
         {
             m_file_buffer.clear();
@@ -1054,7 +755,7 @@ private:
             return;
         }
 
-        // not packing: stream to the file, opened once
+        // not packing: stream straight to the open file (idempotent open)
         if (m_file_open)
         {
             return;
@@ -1067,24 +768,18 @@ private:
         return;
     }
 
-    /**
-     * @brief Ends the run's file output: with packing on, packs the gathered
-     *        report and writes it to output_path; otherwise flushes the
-     *        streamed file.
-     *
-     * @warning Allocates when packing.
-     */
-    void m_finalize_file()
+    // finalize_file
+    //   ends the run's file output: with packing on, pack the buffered report
+    // and write the result to output_path; otherwise flush the streamed file.
+    void finalize_file()
     {
-        // packing: pack and write
         if (m_pack_buffering)
         {
-            m_pack_and_write_file();
+            pack_and_write_file();
 
             return;
         }
 
-        // streaming: flush
         if (m_file_open)
         {
             m_file.flush();
@@ -1093,33 +788,24 @@ private:
         return;
     }
 
-    /**
-     * @brief Packs m_file_buffer as the options say and writes the result to
-     *        output_path, in binary.
-     *
-     * @warning Allocates; writes a file.
-     *
-     * If packing fails (the codec or the format is not built into this
-     * binary, say), the report is written unpacked so it is never lost, with a
-     * line saying so on the console sink.
-     */
-    void m_pack_and_write_file()
+    // pack_and_write_file
+    //   packs m_file_buffer per the option set and writes the result to
+    // output_path (binary).  If packing fails (e.g. the codec / format is not
+    // built into this binary), the report is written UNPACKED so it is never
+    // lost, with a one-line note on the console sink.
+    void pack_and_write_file()
     {
-        byte_blob    packed;  // filled by pack_report
-        const status s = pack_report(m_options,
-                                     m_file_buffer,
-                                     packed);
+        byte_blob packed;
+        status      s = pack_report(m_options, m_file_buffer, packed);
 
         std::ofstream out(output_path(m_options).c_str(),
                           std::ios::out | std::ios::binary | std::ios::trunc);
 
-        // nowhere to write
         if (!out.is_open())
         {
-            return;
+            return;  // nowhere to write
         }
 
-        // the packed bytes, or the raw report rather than none
         if (s == status_ok)
         {
             out.write(packed.data(),
@@ -1127,12 +813,13 @@ private:
         }
         else
         {
+            // fall back to the raw report rather than losing it
             out.write(m_file_buffer.data(),
                       static_cast<std::streamsize>(m_file_buffer.size()));
 
-            m_console_line(std::string("[dtest] report packing failed (") +
-                           status_message(s) +
-                           "); wrote the report unpacked.");
+            console_line(std::string("[dtest] report packing failed (") +
+                         status_message(s) +
+                         "); wrote the report unpacked.");
         }
 
         out.flush();
@@ -1140,97 +827,72 @@ private:
         return;
     }
 
-    /**
-     * @brief Gives `_n` in decimal, as C++11 allows without std::to_string's
-     *        locale.
-     *
-     * @param[in] _n  the number.
-     * @return its digits.
-     */
+    // to_string
+    //   helper: std::size_t -> decimal string (C++11-clean).
     static
-    std::string m_to_string(
+    std::string to_string(
         std::size_t _n
     )
     {
-        // 0 has a digit of its own
         if (_n == 0)
         {
             return std::string("0");
         }
 
-        char        buf[24];  // filled from its end, digit by digit
+        char        buf[24];
         std::size_t i = sizeof(buf);
 
-        // the digits, from the last
         while (_n > 0)
         {
             buf[--i] = static_cast<char>('0' + (_n % 10));
             _n /= 10;
         }
 
-        return std::string(buf + i,
-                           sizeof(buf) - i);
+        return std::string(buf + i, sizeof(buf) - i);
     }
 
-    DTestHandler            m_handler;         // the walk and the dispatch
-    DTestOptionSet          m_options;         // the run-time options
-    std::ostream*           m_console;         // the console stream
-    std::ofstream           m_file;            // the file, when streaming
-    bool                    m_file_open;       // whether m_file is open
-    std::string             m_file_buffer;     // the report, when packing
-    bool                    m_pack_buffering;  // packing this run
-    std::size_t             m_index;           // the leaves so far
-    std::vector<DHandlerId> m_reporter_ids;    // the reporter's listeners
-    bool                    m_installed;       // whether they are bound
-    bool                    m_color;           // the console shows colour
+
+    DTestHandler            m_handler;
+    DTestOptionSet          m_options;
+    std::ostream*           m_console;
+    std::ofstream           m_file;
+    bool                    m_file_open;
+    std::string             m_file_buffer;     // buffered report (packing)
+    bool                    m_pack_buffering;  // packing active this run
+    std::size_t             m_index;
+    std::vector<DHandlerId> m_reporter_ids;
+    bool                    m_installed;
+    bool                    m_color;      // the console shows colour
 };
 
 
 //==============================================================================
-// 3.  RUNNING IN ONE CALL
+// 3.  FREE-FUNCTION RUNNERS
 //==============================================================================
 
-
-// 3.1    run_tests
-//------------------------------------------------------------------------------
-
-/**
- * @brief Runs `_nodes` with a default runner: the one-call entry.
- *
- * @param[in] _nodes  the nodes.
- * @return the run's exit code.
- */
+// run_tests
+//   function: construct a default runner, run _nodes, return the exit code.
+// The one-call entry point.
 template<typename Iterable>
-D_NODISCARD
-int
-run_tests(
+D_NODISCARD int run_tests(
     Iterable& _nodes
 )
 {
-    DTestRunner runner{};
-
+    DTestRunner runner;
     runner.run(_nodes);
 
     return runner.exit_code();
 }
 
-/**
- * @brief Runs `_nodes` with the options `_options`.
- *
- * @param[in] _nodes    the nodes.
- * @param[in] _options  the options; moved in.
- * @return the run's exit code.
- */
+// run_tests
+//   function: run _nodes under an explicit option set; return the exit code.
 template<typename Iterable>
-D_NODISCARD
-int
-run_tests(
-    Iterable&      _nodes,
+D_NODISCARD int run_tests(
+    Iterable&       _nodes,
     DTestOptionSet _options
 )
 {
     DTestRunner runner(static_cast<DTestOptionSet&&>(_options));
-
     runner.run(_nodes);
 
     return runner.exit_code();
@@ -1240,6 +902,7 @@ run_tests(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // floor, for now
+
 
 #endif  // DJINTERP_TEST_RUNNER_HPP

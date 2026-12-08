@@ -11,27 +11,11 @@
 *   The whole API is compiled out when D_INTERNAL_FILE_HAS_PIPES is 0 - guard
 * with D_FILE_PIPE_IS_AVAILABLE.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h, and guard each use with D_FILE_PIPE_IS_AVAILABLE.
-* d_pipe_open runs a command through the shell, d_pipe_close waits for it and
-* d_pipe_exit_code reads what it returned; never hand it untrusted text.
-*
-* OPTIONS
-* -------
-*   The mode d_pipe_open takes: "r" to read the child's output, "w" to write its
-* input.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_pipe.h: binary mode on Windows (D_CFG_FILE_PIPE_BINARY); and
-* close-on-exec, from cfg_file_common.h (D_CFG_FILE_CLOEXEC_DEFAULT).
-*
 *
 * path:      /inc/djinterp/c/filesys/file_pipe.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.18
 *******************************************************************************/
 
 /*
@@ -93,12 +77,10 @@ D_EXTERN_C_BEGIN
  * @post Close the stream with d_pipe_close - never fclose, which does not
  *       reap the child.
  */
-FILE*
-d_pipe_open(
+FILE* d_pipe_open(
     const char* _command,
     const char* _mode
 );
-
 /**
  * @brief Closes a pipe and waits for the child to finish.
  *
@@ -111,11 +93,9 @@ d_pipe_open(
  *         on Windows - or -1 if the wait failed.
  * @post `_stream` is closed and must not be used again.
  */
-int
-d_pipe_close(
+int d_pipe_close(
     FILE* _stream
 );
-
 /**
  * @brief Decodes what d_pipe_close returned into the command's exit code, in
  *        the shell's vocabulary.
@@ -125,8 +105,7 @@ d_pipe_close(
  *         `_status` reports a failed wait, and any other status unchanged;
  *         on Windows the exit code itself, whatever its sign.
  */
-int
-d_pipe_exit_code(
+int d_pipe_exit_code(
     int _status
 );
 

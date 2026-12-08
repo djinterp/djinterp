@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                          file_pipe.hpp
 *
-* djinterp::DProcess - a child process run through the shell, its standard
+* djinterp::process - a child process run through the shell, its standard
 * input or output connected to this handle by a pipe (the popen model,
 * roadmap Phase 8).
 *   It is the RAII owner of that pipe: reading or writing talks to the
@@ -27,29 +27,14 @@
 * exited() is true. A missing command, a command that dies - these surface as
 * an exit status (127, 128+signal), not as a close failure.
 *   AVAILABILITY. The whole facility is compiled out where the platform has no
-* pipes (D_FILE_PIPE_IS_AVAILABLE == 0); on such a build djinterp::DProcess does
+* pipes (D_FILE_PIPE_IS_AVAILABLE == 0); on such a build djinterp::process does
 * not exist, and naming it is a compile error rather than a link-time surprise.
-*
-* HOW TO USE
-* ----------
-*   Include it, or dfile.hpp, and guard each use with D_FILE_PIPE_IS_AVAILABLE.
-* A DProcess runs a command through the shell and owns the pipe; never hand it
-* untrusted text.
-*
-* OPTIONS
-* -------
-*   The direction a DProcess opens: reading the child's output or writing its
-* input.
-*
-* CONFIGURATION
-* -------------
-*   None of its own: cfg_file_pipe.h's knob shapes the calls it makes.
 *
 *
 * path:      /inc/djinterp/cpp/filesys/file_pipe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.10.20
 *******************************************************************************/
 
 /*
@@ -71,7 +56,7 @@ TABLE OF CONTENTS
 #include <cstdio>  // FILE, std::fread, std::fwrite, std::fflush, std::ferror,
                    // std::clearerr
 // djinterp
-#include "file_common.hpp"              // DError, the D_* kit
+#include "file_common.hpp"              // error, the D_* kit
 #include "../../c/filesys/file_pipe.h"  // d_pipe_open, d_pipe_close,
                                         // d_pipe_exit_code
 #include "../../env/env.h"              // D_ENV_LANG_*
@@ -87,11 +72,11 @@ NS_DJINTERP
 //==============================================================================
 
 
-// DProcess
+// process
 //   class: owns a pipe to a shell-run child process. Non-copyable on every
 // tier; movable on C++11+. Read or write it like a file; close() reaps the
 // child and exit_status() then reports how it ended.
-class DProcess
+class process
 {
 public:
     // 1.1    Construction and destruction
@@ -99,7 +84,7 @@ public:
     /**
      * @brief Constructs a handle that owns nothing; is_open() is false.
      */
-    DProcess(void)
+    process(void)
         : m_stream(0),
           m_exit_status(0),
           m_exited(false)
@@ -119,8 +104,7 @@ public:
      *       constructor cannot say why not; when the reason matters,
      *       default-construct and call open(_command, _mode, ec).
      */
-    explicit
-    DProcess(
+    explicit process(
         const char* _command,
         const char* _mode
     )
@@ -136,7 +120,7 @@ public:
      * @note A destructor cannot report the exit status, so it is discarded:
      *       call close() first when the command's result matters.
      */
-    ~DProcess(void)
+    ~process(void)
     {
         // nothing to reap once close() has run
         if (m_stream)
@@ -152,8 +136,8 @@ public:
      * @param[in,out] _other  the handle to move from; it owns nothing
      *                        afterwards.
      */
-    DProcess(
-        DProcess&& _other
+    process(
+        process&& _other
     ) D_NOEXCEPT
         : m_stream(_other.m_stream),
           m_exit_status(_other.m_exit_status),
@@ -170,9 +154,7 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    DProcess& operator=(
-        DProcess&& _other
-    ) D_NOEXCEPT
+    process& operator=(process&& _other) D_NOEXCEPT
     {
         // a self-move leaves the handle as it was
         if (this != &_other)
@@ -217,7 +199,7 @@ public:
     bool open(
         const char* _command,
         const char* _mode,
-        DError&     _ec
+        error&      _ec
     )
     {
         // reap the child this handle held before starting another
@@ -236,13 +218,11 @@ public:
         // c/filesys reports why the command could not start through errno
         if (!m_stream)
         {
-            _ec = (errno != 0) ? DError::from_errno() : DError(EINVAL);
-
+            _ec = (errno != 0) ? error::from_errno() : error(EINVAL);
             return false;
         }
 
         _ec.clear();
-
         return true;
     }
 
@@ -265,7 +245,7 @@ public:
     size_t read(
         void*  _buf,
         size_t _n,
-        DError& _ec
+        error& _ec
     )
     {
         // a closed handle has nothing to read
@@ -281,7 +261,6 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
-
             return 0;
         }
 
@@ -296,7 +275,7 @@ public:
         if ( (got < _n) &&
              (std::ferror(m_stream)) )
         {
-            _ec = (errno != 0) ? DError::from_errno() : DError(EIO);
+            _ec = (errno != 0) ? error::from_errno() : error(EIO);
             std::clearerr(m_stream);
         }
         else
@@ -323,7 +302,7 @@ public:
     size_t write(
         const void* _buf,
         size_t      _n,
-        DError&     _ec
+        error&      _ec
     )
     {
         // a closed handle cannot be written
@@ -339,7 +318,6 @@ public:
              (_n > 0) )
         {
             _ec.assign(EINVAL);
-
             return 0;
         }
 
@@ -353,7 +331,7 @@ public:
         // anything short of the whole buffer is a failure
         if (put < _n)
         {
-            _ec = (errno != 0) ? DError::from_errno() : DError(EIO);
+            _ec = (errno != 0) ? error::from_errno() : error(EIO);
             std::clearerr(m_stream);
         }
         else
@@ -372,7 +350,7 @@ public:
      * @return true on success.
      */
     bool flush(
-        DError& _ec
+        error& _ec
     )
     {
         // a closed handle has nothing to flush
@@ -386,7 +364,7 @@ public:
         // stdio reports its own failure through errno
         if (std::fflush(m_stream) != 0)
         {
-            _ec = DError::from_errno();
+            _ec = error::from_errno();
 
             return false;
         }
@@ -411,7 +389,7 @@ public:
      *       command's exit code. The pipe is released either way.
      */
     bool close(
-        DError& _ec
+        error& _ec
     )
     {
         // closing twice is not an error
@@ -429,7 +407,7 @@ public:
         // only the reap itself can fail here
         if (status < 0)
         {
-            _ec = DError::from_errno();
+            _ec = error::from_errno();
 
             return false;
         }
@@ -501,8 +479,8 @@ public:
 
 private:
     // never copyable - two owners would each reap the one child
-    D_DELETED_FN(DProcess(const DProcess& _other))
-    D_DELETED_FN(DProcess& operator=(const DProcess& _other))
+    D_DELETED_FN(process(const process& _other))
+    D_DELETED_FN(process& operator=(const process& _other))
 
     FILE* m_stream;
     int   m_exit_status;

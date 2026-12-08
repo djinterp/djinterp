@@ -40,15 +40,8 @@
 * path:      /inc/djinterp/modules/test/cpp/test_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  THE TIMER
-    ---------
-*/
 
 #ifndef DJINTERP_TEST_TIMER_HPP
 #define DJINTERP_TEST_TIMER_HPP 1
@@ -70,10 +63,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
-//==============================================================================
-// 1.  THE TIMER
-//==============================================================================
 
 // DTestTimer
 //   class: the generic timer, as DTest's, reporting in milliseconds. For

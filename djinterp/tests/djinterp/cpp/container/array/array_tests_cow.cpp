@@ -30,17 +30,17 @@ NS_TESTING
 using cow4_array = cow4::underlying_type;
 
 // cow4_exclusive / cow4_single
-//   alias: DCowArrays naming DExclusiveLockPolicy, and DNullLockPolicy
+//   alias: DCowArrays naming exclusive_lock_policy, and null_lock_policy
 // (single-threaded use).
 using cow4_exclusive = DCowArray<
     DArrayOptType<int>,
     DArrayOptExtent<4>,
-    DContainerOptLockPolicy<DExclusiveLockPolicy>>;
+    DContainerOptLockPolicy<exclusive_lock_policy>>;
 
 using cow4_single = DCowArray<
     DArrayOptType<int>,
     DArrayOptExtent<4>,
-    DContainerOptLockPolicy<DNullLockPolicy>>;
+    DContainerOptLockPolicy<null_lock_policy>>;
 
 /*
 tests_cow_construction
@@ -204,23 +204,23 @@ bool tests_cow_modify_and_replace()
 tests_cow_lock_policy
   The lock policy option.
   Tests the following:
-  - the default is DDefaultLockPolicy, a real lock (before 2026.11.14 it
-    was DNullLockPolicy, and two threads corrupted the heap)
-  - DContainerOptLockPolicy<DExclusiveLockPolicy> selects it, with its
+  - the default is default_lock_policy, a real lock (before 2026.11.14 it
+    was null_lock_policy, and two threads corrupted the heap)
+  - DContainerOptLockPolicy<exclusive_lock_policy> selects it, with its
     mutex type
-  - DContainerOptLockPolicy<DNullLockPolicy> selects no locking
+  - DContainerOptLockPolicy<null_lock_policy> selects no locking
   - each works the same on one thread
 */
 bool tests_cow_lock_policy()
 {
     D_AY_CHECK((std::is_same<cow4::lock_policy_type,
-                             DDefaultLockPolicy>::value));
+                             default_lock_policy>::value));
     D_AY_CHECK((std::is_same<cow4_exclusive::lock_policy_type,
-                             DExclusiveLockPolicy>::value));
+                             exclusive_lock_policy>::value));
     D_AY_CHECK((std::is_same<cow4_exclusive::mutex_type,
-                             DExclusiveLockPolicy::mutex_type>::value));
+                             exclusive_lock_policy::mutex_type>::value));
     D_AY_CHECK((std::is_same<cow4_single::lock_policy_type,
-                             DNullLockPolicy>::value));
+                             null_lock_policy>::value));
 
     cow4_exclusive e(cow4_exclusive::underlying_type(1, 2, 3, 4));
     auto           se = e.snapshot();

@@ -37,12 +37,12 @@ void tests_fs_space(
 {
     _suite.test_module("IX. capacity");
 
-    _suite.test_block("DSpaceInfo");
+    _suite.test_block("space_info");
 
-    _suite.test("a default DSpaceInfo is all zeroes")
+    _suite.test("a default space_info is all zeroes")
           .assert_([]() -> bool
           {
-              DSpaceInfo s;
+              space_info s;
 
               return ( (s.capacity == 0) &&
                        (s.free == 0)     &&
@@ -54,8 +54,8 @@ void tests_fs_space(
     _suite.test("an existing path reports a real capacity")
           .assert_([]() -> bool
           {
-              DError     ec(EIO);
-              DSpaceInfo s = space(fs_test_root(), ec);
+              error      ec(EIO);
+              space_info s = space(fs_test_root(), ec);
 
               return ( (!ec.failed()) &&
                        (s.capacity > 0) );
@@ -64,8 +64,8 @@ void tests_fs_space(
     _suite.test("available <= free <= capacity")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DSpaceInfo s = space(fs_test_root(), ec);
+              error      ec;
+              space_info s = space(fs_test_root(), ec);
 
               // the ordering that makes `available` the one to spend against:
               // it can only ever be the smallest of the three
@@ -77,10 +77,10 @@ void tests_fs_space(
     _suite.test("a file and its directory sit on the same filesystem")
           .assert_([]() -> bool
           {
-              DError     ec_file;
-              DError     ec_dir;
-              DSpaceInfo from_file = space(fs_test_path(D_CF_TEST_FILE), ec_file);
-              DSpaceInfo from_dir  = space(fs_test_root(), ec_dir);
+              error      ec_file;
+              error      ec_dir;
+              space_info from_file = space(fs_test_path(D_CF_TEST_FILE), ec_file);
+              space_info from_dir  = space(fs_test_root(), ec_dir);
 
               // the query is about the FILESYSTEM holding the path, not the
               // path, so both must describe the same volume
@@ -92,7 +92,7 @@ void tests_fs_space(
     _suite.test("a missing path fails")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               space(fs_test_path("no_such_space_path"), ec);
 
@@ -102,8 +102,8 @@ void tests_fs_space(
     _suite.test("a failure leaves the result zeroed, not stale")
           .assert_([]() -> bool
           {
-              DError     ec;
-              DSpaceInfo s = space(fs_test_path("no_such_space_zero"), ec);
+              error      ec;
+              space_info s = space(fs_test_path("no_such_space_zero"), ec);
 
               // a caller who forgets to test _ec must not read a plausible
               // capacity off a failed call
@@ -116,7 +116,7 @@ void tests_fs_space(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               space(fs_test_invalid_path(), ec);
 

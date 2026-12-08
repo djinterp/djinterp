@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_seek.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_seek.h"  // corresponding header
 // std
@@ -40,20 +40,12 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief Moves a stream's position with the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @param[in]     _offset  the offset, counted from `_whence`.
- * @param[in]     _whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
- * @return 0 on success, or nonzero with `errno` set (`EOVERFLOW` for an offset
- *         the platform's call cannot take).
- *
- * The CRT's _fseeki64, 64-bit on every Windows target.
- */
+/*
+d_internal_seek_raw
+  The CRT's _fseeki64, 64-bit on every Windows target.
+*/
 static
-int
-d_internal_seek_raw(
+int d_internal_seek_raw(
     FILE*      _stream,
     dj_off64_t _offset,
     int        _whence
@@ -64,17 +56,12 @@ d_internal_seek_raw(
                      _whence);
 }
 
-/**
- * @brief A stream's position, from the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the position, or -1 with `errno` set.
- *
- * The CRT's _ftelli64, 64-bit on every Windows target.
- */
+/*
+d_internal_tell_raw
+  The CRT's _ftelli64, 64-bit on every Windows target.
+*/
 static
-dj_off64_t
-d_internal_tell_raw(
+dj_off64_t d_internal_tell_raw(
     FILE* _stream
 )
 {
@@ -83,20 +70,12 @@ d_internal_tell_raw(
 
 #elif (D_INTERNAL_FILE_HAS_FSEEKO == 1)
 
-/**
- * @brief Moves a stream's position with the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @param[in]     _offset  the offset, counted from `_whence`.
- * @param[in]     _whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
- * @return 0 on success, or nonzero with `errno` set (`EOVERFLOW` for an offset
- *         the platform's call cannot take).
- *
- * POSIX fseeko, whose off_t the large-file interface makes 64 bits wide.
- */
+/*
+d_internal_seek_raw
+  POSIX fseeko, whose off_t the large-file interface makes 64 bits wide.
+*/
 static
-int
-d_internal_seek_raw(
+int d_internal_seek_raw(
     FILE*      _stream,
     dj_off64_t _offset,
     int        _whence
@@ -107,17 +86,12 @@ d_internal_seek_raw(
                   _whence);
 }
 
-/**
- * @brief A stream's position, from the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the position, or -1 with `errno` set.
- *
- * POSIX ftello.
- */
+/*
+d_internal_tell_raw
+  POSIX ftello.
+*/
 static
-dj_off64_t
-d_internal_tell_raw(
+dj_off64_t d_internal_tell_raw(
     FILE* _stream
 )
 {
@@ -126,22 +100,14 @@ d_internal_tell_raw(
 
 #else
 
-/**
- * @brief Moves a stream's position with the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @param[in]     _offset  the offset, counted from `_whence`.
- * @param[in]     _whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
- * @return 0 on success, or nonzero with `errno` set (`EOVERFLOW` for an offset
- *         the platform's call cannot take).
- *
- * ISO C's fseek, which takes a long: an offset that does not fit one is refused
- * with EOVERFLOW rather than wrapped to a plausible wrong place that the caller
- * finds out about later.
- */
+/*
+d_internal_seek_raw
+  ISO C's fseek, which takes a long: an offset that does not fit one is
+refused with EOVERFLOW rather than wrapped to a plausible wrong place that
+the caller finds out about later.
+*/
 static
-int
-d_internal_seek_raw(
+int d_internal_seek_raw(
     FILE*      _stream,
     dj_off64_t _offset,
     int        _whence
@@ -161,17 +127,12 @@ d_internal_seek_raw(
                  _whence);
 }
 
-/**
- * @brief A stream's position, from the widest call the platform has.
- *
- * @param[in,out] _stream  the stream; must not be `NULL`.
- * @return the position, or -1 with `errno` set.
- *
- * ISO C's ftell, which fails rather than wraps past what a long holds.
- */
+/*
+d_internal_tell_raw
+  ISO C's ftell, which fails rather than wraps past what a long holds.
+*/
 static
-dj_off64_t
-d_internal_tell_raw(
+dj_off64_t d_internal_tell_raw(
     FILE* _stream
 )
 {
@@ -184,19 +145,13 @@ d_internal_tell_raw(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/**
- * @brief Sets the length of the file under a descriptor.
- *
- * @param[in] _fd      the descriptor, open for writing.
- * @param[in] _length  the new length; the file is cut or zero-extended to it.
- * @return 0 on success, or -1 with `errno` set.
- *
- * The CRT's _chsize_s, whose error is its return value; it is put in errno,
- * where every other call here leaves its error.
- */
+/*
+d_internal_truncate_raw
+  The CRT's _chsize_s, whose error is its return value; it is put in errno,
+where every other call here leaves its error.
+*/
 static
-int
-d_internal_truncate_raw(
+int d_internal_truncate_raw(
     int        _fd,
     dj_off64_t _length
 )
@@ -217,18 +172,12 @@ d_internal_truncate_raw(
 
 #else
 
-/**
- * @brief Sets the length of the file under a descriptor.
- *
- * @param[in] _fd      the descriptor, open for writing.
- * @param[in] _length  the new length; the file is cut or zero-extended to it.
- * @return 0 on success, or -1 with `errno` set.
- *
- * POSIX ftruncate, retried across interruptions like any other call.
- */
+/*
+d_internal_truncate_raw
+  POSIX ftruncate, retried across interruptions like any other call.
+*/
 static
-int
-d_internal_truncate_raw(
+int d_internal_truncate_raw(
     int        _fd,
     dj_off64_t _length
 )
@@ -258,8 +207,7 @@ This routes to _fseeki64 or fseeko, which do not, and a build with neither
 refuses an offset that does not fit a long instead of wrapping it
 (d_internal_seek_raw).
 */
-int
-d_file_seek_stream64(
+int d_file_seek_stream64(
     FILE*      _stream,
     dj_off64_t _offset,
     int        _whence
@@ -303,8 +251,7 @@ d_file_tell_stream64
   The same routing as d_file_seek_stream64, for the same reason: ftell's long
 wraps at 2 GiB on a 32-bit build and reports a plausible wrong answer.
 */
-dj_off64_t
-d_file_tell_stream64(
+dj_off64_t d_file_tell_stream64(
     FILE* _stream
 )
 {
@@ -340,8 +287,7 @@ that refused - and a stream that refused is usually a pipe, which is exactly
 the case worth knowing about. So this seeks, and clears the error flag only
 once the seek has succeeded.
 */
-int
-d_file_rewind_stream(
+int d_file_rewind_stream(
     FILE* _stream
 )
 {
@@ -373,8 +319,7 @@ d_file_truncate_fd64
   The ISO C backend has no descriptors and no truncation primitive, so this
 only reports ENOSYS.
 */
-int
-d_file_truncate_fd64(
+int d_file_truncate_fd64(
     int        _fd,
     dj_off64_t _length
 )
@@ -393,8 +338,7 @@ d_file_truncate_fd64(
 d_file_truncate_stream64
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_truncate_stream64(
+int d_file_truncate_stream64(
     FILE*      _stream,
     dj_off64_t _length
 )
@@ -416,8 +360,7 @@ d_file_truncate_fd64
   One call to the platform (d_internal_truncate_raw), with its error in
 errno on every platform.
 */
-int
-d_file_truncate_fd64(
+int d_file_truncate_fd64(
     int        _fd,
     dj_off64_t _length
 )
@@ -461,8 +404,7 @@ pending and stdio writes them out afterwards: the file ends up 200 bytes long,
 the truncation appears to have silently done nothing, and the bug reproduces
 only when the buffer happens to be dirty.
 */
-int
-d_file_truncate_stream64(
+int d_file_truncate_stream64(
     FILE*      _stream,
     dj_off64_t _length
 )
@@ -523,8 +465,7 @@ d_file_seek_stream32
 SEEK_CUR and SEEK_END may land past 2 GiB, where d_file_tell_stream32 will
 report EOVERFLOW but reading and writing carry on.
 */
-int
-d_file_seek_stream32(
+int d_file_seek_stream32(
     FILE*      _stream,
     dj_off32_t _offset,
     int        _whence
@@ -540,8 +481,7 @@ d_file_tell_stream32
   The one positioning call with something to narrow: a position past
 INT32_MAX fails with EOVERFLOW rather than wrap into a plausible wrong one.
 */
-dj_off32_t
-d_file_tell_stream32(
+dj_off32_t d_file_tell_stream32(
     FILE* _stream
 )
 {
@@ -570,8 +510,7 @@ d_file_tell_stream32(
 d_file_truncate_fd32
   Widens the length and truncates.
 */
-int
-d_file_truncate_fd32(
+int d_file_truncate_fd32(
     int        _fd,
     dj_off32_t _length
 )
@@ -584,8 +523,7 @@ d_file_truncate_fd32(
 d_file_truncate_stream32
   Widens the length and truncates, flushing first as the 64-bit twin does.
 */
-int
-d_file_truncate_stream32(
+int d_file_truncate_stream32(
     FILE*      _stream,
     dj_off32_t _length
 )

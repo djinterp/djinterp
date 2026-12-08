@@ -65,7 +65,7 @@ bool tests_atomic_size_concurrent_increment()
     const int kThreads = 8;
     const int kPer     = 20000;
 
-    DAtomicSize counter;   // 0
+    atomic_size counter;   // 0
 
     std::vector<std::thread> ts;
     ts.reserve(static_cast<std::size_t>(kThreads));
@@ -96,7 +96,7 @@ bool tests_atomic_size_concurrent_inc_dec()
     const int         kPer   = 20000;
     const std::size_t kStart = 1000000;    // high enough to never underflow
 
-    DAtomicSize counter(kStart);
+    atomic_size counter(kStart);
 
     std::vector<std::thread> ts;
     ts.reserve(static_cast<std::size_t>(kPairs) * 2);
@@ -126,7 +126,7 @@ bool tests_atomic_version_concurrent_bump()
     const int kThreads = 8;
     const int kPer     = 20000;
 
-    DAtomicVersion gen;   // 0
+    atomic_version gen;   // 0
 
     std::vector<std::thread> ts;
     ts.reserve(static_cast<std::size_t>(kThreads));
@@ -153,7 +153,7 @@ bool tests_atomic_size_concurrent_cas()
     const int kThreads = 8;
     const int kPer     = 10000;
 
-    DAtomicSize counter;   // 0
+    atomic_size counter;   // 0
 
     std::vector<std::thread> ts;
     ts.reserve(static_cast<std::size_t>(kThreads));

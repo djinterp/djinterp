@@ -195,7 +195,7 @@ struct epoch_is_safe
     {}
 
     bool operator()(
-        const DReclaimList<int>::DEntry& _entry
+        const DReclaimList<int>::entry& _entry
     ) const
     {
         return (_entry.tag < safe_epoch);
@@ -214,7 +214,7 @@ struct pointer_is_unprotected
     {}
 
     bool operator()(
-        const DReclaimList<int>::DEntry& _entry
+        const DReclaimList<int>::entry& _entry
     ) const
     {
         for (std::size_t i = 0; i < protected_ptrs->size(); ++i)

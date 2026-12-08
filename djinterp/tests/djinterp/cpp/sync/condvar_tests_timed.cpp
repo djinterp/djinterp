@@ -28,7 +28,7 @@
 //
 //   The last test in the file is not about behaviour but about SURFACE:
 // std::condition_variable offers wait_until(lock, deadline, predicate), and
-// DPortableCondvar does not forward it.
+// portable_condvar does not forward it.
 
 // djinterp
 #include "condvar_tests.hpp"
@@ -39,11 +39,11 @@ NS_TESTING
 
 namespace
 {
-    typedef channel<DExclusiveLockPolicy>        exclusive_channel;
-    typedef channel<DTimedLockPolicy>            any_channel;
+    typedef channel<exclusive_lock_policy>       exclusive_channel;
+    typedef channel<timed_lock_policy>           any_channel;
     typedef std::unique_lock<std::mutex>         exclusive_lock;
     typedef std::unique_lock<std::timed_mutex>   any_lock;
-    typedef DPortableCondvar<DExclusiveLockPolicy> exclusive_cv;
+    typedef portable_condvar<exclusive_lock_policy> exclusive_cv;
 
     // k_long_wait_ms
     //   constant: a wait long enough that an early return is unmistakable.
@@ -414,7 +414,7 @@ tests_wait_until_has_no_predicate_overload
   - std::condition_variable and std::condition_variable_any BOTH offer
     wait_until(lock, deadline, predicate) - the form that absorbs spurious
     wakeups up to a deadline
-  - DPortableCondvar does NOT forward it.  Its wait_until takes two arguments
+  - portable_condvar does NOT forward it.  Its wait_until takes two arguments
     only, so `cv.wait_until(lock, deadline, pred)` does not compile
   - the workaround is either the duration form (wait_for(lock, d, pred), which
   IS

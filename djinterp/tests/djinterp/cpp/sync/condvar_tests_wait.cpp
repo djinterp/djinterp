@@ -41,8 +41,8 @@ NS_TESTING
 
 namespace
 {
-    typedef channel<DExclusiveLockPolicy> exclusive_channel;
-    typedef std::unique_lock<std::mutex>  exclusive_lock;
+    typedef channel<exclusive_lock_policy> exclusive_channel;
+    typedef std::unique_lock<std::mutex>   exclusive_lock;
 
     // bare_wait_worker
     //   function: the canonical loop AROUND a predicate-less wait - the form
@@ -221,7 +221,7 @@ bool tests_wait_with_a_predicate_returns_when_it_holds()
 {
     exclusive_channel ch;
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -261,7 +261,7 @@ bool tests_wait_with_a_true_predicate_never_blocks()
     // publish first; nobody will ever notify this condvar
     ch.publish();
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &ch);
 
     const bool woke = spin_until(ch.woke, k_deadline_ms);
 
@@ -290,7 +290,7 @@ bool tests_wait_ignores_a_notification_while_the_predicate_is_false()
 {
     exclusive_channel ch;
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -326,7 +326,7 @@ bool tests_notify_one_wakes_a_waiter()
 {
     exclusive_channel ch;
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -361,7 +361,7 @@ bool tests_notify_all_wakes_every_waiter()
     for (i = 0; i < k_waiters; ++i)
     {
         waiters.push_back(
-            std::thread(&wait_worker<DExclusiveLockPolicy>, &ch));
+            std::thread(&wait_worker<exclusive_lock_policy>, &ch));
     }
 
     // every waiter must have reached the wait before the single notify lands
@@ -407,7 +407,7 @@ bool tests_notify_one_wakes_at_least_one_of_many()
     for (i = 0; i < k_waiters; ++i)
     {
         waiters.push_back(
-            std::thread(&wait_worker<DExclusiveLockPolicy>, &ch));
+            std::thread(&wait_worker<exclusive_lock_policy>, &ch));
     }
 
     const bool all_waiting =

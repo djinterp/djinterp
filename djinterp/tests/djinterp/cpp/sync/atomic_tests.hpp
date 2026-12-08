@@ -7,8 +7,8 @@
 * section translation units, one per like-group semantic section of the
 * header under test:
 *
-*     atomic_tests_size.cpp        - I.   DAtomicSize
-*     atomic_tests_version.cpp     - II.  DAtomicVersion
+*     atomic_tests_size.cpp        - I.   atomic_size
+*     atomic_tests_version.cpp     - II.  atomic_version
 *     atomic_tests_flag_guard.cpp  - III. DAtomicFlagGuard
 *     atomic_tests_stamped_ptr.cpp - IV.  DAtomicStampedPtr<T>
 *     atomic_tests_traits.cpp      -      the compile-time type/trait surface

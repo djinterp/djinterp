@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                    lock_policy_tests_default.cpp
-//   Section VIII: DDefaultLockPolicy - the project's default choice.
+//   Section VIII: default_lock_policy - the project's default choice.
 //
 //   The header picks a project-wide default that tracks the standard: shared
 // locking when it is available (C++17+), exclusive otherwise (C++11-16), and
@@ -31,8 +31,8 @@ NS_TESTING
 tests_default_policy_for_this_standard
   the default is the best policy the standard allows.
   Tests the following:
-  - at C++17 and above, DDefaultLockPolicy is DSharedLockPolicy
-  - at C++11 through C++14, it is DExclusiveLockPolicy (shared locking is not
+  - at C++17 and above, default_lock_policy is shared_lock_policy
+  - at C++11 through C++14, it is exclusive_lock_policy (shared locking is not
     yet available)
   - the suite asserts whichever is correct for the build
   The higher policy name is mentioned only inside the C++17 guard, since below
@@ -42,18 +42,18 @@ bool tests_default_policy_for_this_standard()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool is_shared =
-        std::is_same<DDefaultLockPolicy, DSharedLockPolicy>::value;
+        std::is_same<default_lock_policy, shared_lock_policy>::value;
 
     static_assert(is_shared,
-                  "at C++17 the default policy is DSharedLockPolicy");
+                  "at C++17 the default policy is shared_lock_policy");
 
     return is_shared;
 #else
     D_CONSTEXPR bool is_exclusive =
-        std::is_same<DDefaultLockPolicy, DExclusiveLockPolicy>::value;
+        std::is_same<default_lock_policy, exclusive_lock_policy>::value;
 
     static_assert(is_exclusive,
-                  "below C++17 the default policy is DExclusiveLockPolicy");
+                  "below C++17 the default policy is exclusive_lock_policy");
 
     return is_exclusive;
 #endif
@@ -63,7 +63,7 @@ bool tests_default_policy_for_this_standard()
 tests_default_is_a_real_policy
   whatever the default is, it is a genuine thread-safe policy.
   Tests the following:
-  - DDefaultLockPolicy is thread-safe (is_threadsafe is true)
+  - default_lock_policy is thread-safe (is_threadsafe is true)
   - it carries a level and the standard lock-type aliases (mutex_type,
     read_lock_type, write_lock_type all name types)
   So the default is always a usable policy, never the null one at the suite's
@@ -71,16 +71,16 @@ tests_default_is_a_real_policy
 */
 bool tests_default_is_a_real_policy()
 {
-    const bool threadsafe = DDefaultLockPolicy::is_threadsafe;
+    const bool threadsafe = default_lock_policy::is_threadsafe;
 
     const bool has_the_aliases =
-        ( (sizeof(DDefaultLockPolicy::mutex_type) > 0)      &&
-          (sizeof(DDefaultLockPolicy::read_lock_type) > 0)  &&
-          (sizeof(DDefaultLockPolicy::write_lock_type) > 0) );
+        ( (sizeof(default_lock_policy::mutex_type) > 0)      &&
+          (sizeof(default_lock_policy::read_lock_type) > 0)  &&
+          (sizeof(default_lock_policy::write_lock_type) > 0) );
 
     // and it is not the null policy at these standards
     D_CONSTEXPR bool not_null =
-        !std::is_same<DDefaultLockPolicy, DNullLockPolicy>::value;
+        !std::is_same<default_lock_policy, null_lock_policy>::value;
 
     return (threadsafe && has_the_aliases && not_null);
 }
@@ -89,7 +89,7 @@ bool tests_default_is_a_real_policy()
 tests_default_matches_the_selector
   the invariant: the default equals the selector's answer for its own level.
   Tests the following:
-  - DSelectLockPolicy<DDefaultLockPolicy::level> is DDefaultLockPolicy itself
+  - DSelectLockPolicy<default_lock_policy::level> is default_lock_policy itself
   - so the default is internally consistent with the selector: choosing the
     default by name and choosing it by its level give the same policy
   This is the durable check.  It does not care WHICH policy the default is -
@@ -102,8 +102,8 @@ bool tests_default_matches_the_selector()
 {
     D_CONSTEXPR bool consistent =
         std::is_same<
-            DSelectLockPolicy<DDefaultLockPolicy::level>,
-            DDefaultLockPolicy>::value;
+            DSelectLockPolicy<default_lock_policy::level>,
+            default_lock_policy>::value;
 
     static_assert(consistent,
                   "the default must equal select_lock_policy<its own level>");

@@ -31,12 +31,12 @@ bool tests_factory_set_identity()
 {
     bool ok = true;
 
-    dt::DBasicTest n(dt::test_kind_unit_test);
+    dt::DBasicTest n(dt::D_TEST_KIND_UNIT_TEST);
     dt::set_identity(n, "the_name", "the_desc");
     ok = D_TD_CHECK(dt::node_name(n)       == "the_name") && ok;
     ok = D_TD_CHECK(dt::node_descriptor(n) == "the_desc") && ok;
 
-    dt::DBasicTest m(dt::test_kind_unit_test);
+    dt::DBasicTest m(dt::D_TEST_KIND_UNIT_TEST);
     dt::set_identity(m, "only_name");                 // descriptor null
     ok = D_TD_CHECK(dt::node_name(m)       == "only_name") && ok;
     ok = D_TD_CHECK(dt::node_descriptor(m) == "")          && ok;
@@ -49,7 +49,7 @@ bool tests_factory_set_identity()
 bool tests_factory_node_readers()
 {
     bool ok = true;
-    dt::DBasicTest n(dt::test_kind_assert);
+    dt::DBasicTest n(dt::D_TEST_KIND_ASSERT);
 
     ok = D_TD_CHECK(dt::node_name(n)       == "") && ok;
     ok = D_TD_CHECK(dt::node_descriptor(n) == "") && ok;
@@ -65,7 +65,7 @@ bool tests_factory_make_assert()
     bool ok = true;
 
     dt::DBasicTest a = dt::make_assert(true, "a_name", "a_desc");
-    ok = D_TD_CHECK(a.type_id() == dt::test_kind_assert)          && ok;
+    ok = D_TD_CHECK(a.type_id() == dt::D_TEST_KIND_ASSERT)          && ok;
     ok = D_TD_CHECK(a.status()  == dt::DBasicTest::status_passed)   && ok;
     ok = D_TD_CHECK(dt::node_name(a)       == "a_name")             && ok;
     ok = D_TD_CHECK(dt::node_descriptor(a) == "a_desc")            && ok;
@@ -103,7 +103,7 @@ bool tests_factory_make_test_fn()
     bool ok = true;
 
     dt::DBasicTest t = dt::make_test_fn(true, "t_name", "t_desc");
-    ok = D_TD_CHECK(t.type_id() == dt::test_kind_test_fn)       && ok;
+    ok = D_TD_CHECK(t.type_id() == dt::D_TEST_KIND_TEST_FN)       && ok;
     ok = D_TD_CHECK(t.status()  == dt::DBasicTest::status_passed) && ok;
     ok = D_TD_CHECK(dt::node_name(t)       == "t_name")           && ok;
     ok = D_TD_CHECK(dt::node_descriptor(t) == "t_desc")          && ok;
@@ -122,20 +122,20 @@ bool tests_factory_interior_nodes()
     bool ok = true;
 
     dt::DBasicTest u = dt::make_unit_test("u", "ud");
-    ok = D_TD_CHECK(u.type_id() == dt::test_kind_unit_test)   && ok;
+    ok = D_TD_CHECK(u.type_id() == dt::D_TEST_KIND_UNIT_TEST)   && ok;
     ok = D_TD_CHECK(u.status()  == dt::DBasicTest::status_pending) && ok;
     ok = D_TD_CHECK(dt::node_name(u) == "u" && dt::node_descriptor(u) == "ud")
          && ok;
 
     dt::DBasicTest b = dt::make_test_block("b", "bd");
-    ok = D_TD_CHECK(b.type_id() == dt::test_kind_test_block)  && ok;
+    ok = D_TD_CHECK(b.type_id() == dt::D_TEST_KIND_TEST_BLOCK)  && ok;
     ok = D_TD_CHECK(b.status()  == dt::DBasicTest::status_pending) && ok;
 
     dt::DBasicTest m = dt::make_test_module("m", "md");
-    ok = D_TD_CHECK(m.type_id() == dt::test_kind_test_module) && ok;
+    ok = D_TD_CHECK(m.type_id() == dt::D_TEST_KIND_TEST_MODULE) && ok;
 
     dt::DBasicTest s = dt::make_test_suite("s", "sd");
-    ok = D_TD_CHECK(s.type_id() == dt::test_kind_test_suite)  && ok;
+    ok = D_TD_CHECK(s.type_id() == dt::D_TEST_KIND_TEST_SUITE)  && ok;
     ok = D_TD_CHECK(dt::node_name(s) == "s" && dt::node_descriptor(s) == "sd")
          && ok;
 

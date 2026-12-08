@@ -12,10 +12,10 @@
 //
 //   The timed guard tries to acquire the lock within a caller-supplied duration
 // via the mutex's try_lock_for; if it cannot, it gives up and owns nothing.  It
-// is only valid for policies whose mutex is timed (DTimedLockPolicy,
-// DSharedTimedLockPolicy) - a std::mutex has no try_lock_for, so
-// DScopedTimedLock<DExclusiveLockPolicy> would not compile.  The suite uses
-// DTimedLockPolicy throughout.  Its structure mirrors the try-lock section:
+// is only valid for policies whose mutex is timed (timed_lock_policy,
+// shared_timed_lock_policy) - a std::mutex has no try_lock_for, so
+// DScopedTimedLock<exclusive_lock_policy> would not compile.  The suite uses
+// timed_lock_policy throughout.  Its structure mirrors the try-lock section:
 // the
 // single-threaded tests pin acquisition of a free mutex, release and its
 // idempotence, and the move behaviour; the actual TIMEOUT under contention is a
@@ -39,14 +39,14 @@ NS_TESTING
 tests_timed_exposes_its_mutex_alias
   the guard republishes the policy's mutex type.
   Tests the following:
-  - DScopedTimedLock<DTimedLockPolicy>::mutex_type is std::timed_mutex
+  - DScopedTimedLock<timed_lock_policy>::mutex_type is std::timed_mutex
 */
 bool tests_timed_exposes_its_mutex_alias()
 {
     D_CONSTEXPR bool alias_ok =
-        ( std::is_same<DScopedTimedLock<DTimedLockPolicy>::mutex_type,
-                       DTimedLockPolicy::mutex_type>::value &&
-          std::is_same<DScopedTimedLock<DTimedLockPolicy>::mutex_type,
+        ( std::is_same<DScopedTimedLock<timed_lock_policy>::mutex_type,
+                       timed_lock_policy::mutex_type>::value &&
+          std::is_same<DScopedTimedLock<timed_lock_policy>::mutex_type,
                        std::timed_mutex>::value );
 
     static_assert(alias_ok,
@@ -69,12 +69,12 @@ bool tests_timed_acquires_a_free_mutex()
 {
     std::timed_mutex mutex;
 
-    DScopedTimedLock<DTimedLockPolicy> guard(
+    DScopedTimedLock<timed_lock_policy> guard(
         mutex, std::chrono::milliseconds(200));
 
     D_CONSTEXPR bool is_noexcept =
         noexcept(std::declval<
-                     const DScopedTimedLock<DTimedLockPolicy>&>()
+                     const DScopedTimedLock<timed_lock_policy>&>()
                          .owns_lock());
 
     static_assert(is_noexcept, "owns_lock() must be noexcept");
@@ -96,7 +96,7 @@ bool tests_timed_releases_on_destruction()
     std::timed_mutex mutex;
 
     {
-        DScopedTimedLock<DTimedLockPolicy> guard(
+        DScopedTimedLock<timed_lock_policy> guard(
             mutex, std::chrono::milliseconds(200));
 
         if (!guard.owns_lock())
@@ -125,7 +125,7 @@ bool tests_timed_release_unlocks_early()
 {
     std::timed_mutex mutex;
 
-    DScopedTimedLock<DTimedLockPolicy> guard(
+    DScopedTimedLock<timed_lock_policy> guard(
         mutex, std::chrono::milliseconds(200));
 
     const bool owned_before = guard.owns_lock();
@@ -156,7 +156,7 @@ bool tests_timed_release_is_idempotent()
     std::timed_mutex mutex;
 
     {
-        DScopedTimedLock<DTimedLockPolicy> guard(
+        DScopedTimedLock<timed_lock_policy> guard(
             mutex, std::chrono::milliseconds(200));
 
         guard.release();
@@ -188,9 +188,9 @@ bool tests_timed_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DScopedTimedLock<DTimedLockPolicy> >::value &&
+              DScopedTimedLock<timed_lock_policy> >::value &&
           !std::is_copy_assignable<
-              DScopedTimedLock<DTimedLockPolicy> >::value );
+              DScopedTimedLock<timed_lock_policy> >::value );
 
     static_assert(no_copy, "scoped_timed_lock must not be copyable");
 
@@ -209,11 +209,11 @@ bool tests_timed_is_move_constructible_only()
 {
     D_CONSTEXPR bool move_ctor =
         std::is_move_constructible<
-            DScopedTimedLock<DTimedLockPolicy> >::value;
+            DScopedTimedLock<timed_lock_policy> >::value;
 
     D_CONSTEXPR bool no_move_assign =
         !std::is_move_assignable<
-            DScopedTimedLock<DTimedLockPolicy> >::value;
+            DScopedTimedLock<timed_lock_policy> >::value;
 
     static_assert(move_ctor && no_move_assign,
                   "scoped_timed_lock must be move-constructible but not "
@@ -235,12 +235,12 @@ bool tests_timed_move_transfers_ownership()
     std::timed_mutex mutex;
 
     {
-        DScopedTimedLock<DTimedLockPolicy> source(
+        DScopedTimedLock<timed_lock_policy> source(
             mutex, std::chrono::milliseconds(200));
 
         const bool source_owned = source.owns_lock();
 
-        DScopedTimedLock<DTimedLockPolicy> dest(std::move(source));
+        DScopedTimedLock<timed_lock_policy> dest(std::move(source));
 
         const bool transferred =
             ( (!source.owns_lock()) && dest.owns_lock() );

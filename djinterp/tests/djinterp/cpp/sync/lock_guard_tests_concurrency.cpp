@@ -53,7 +53,7 @@ tests_write_lock_serializes_writers
   a write guard gives mutual exclusion: no lost updates.
   Tests the following:
   - k_agents threads each increment a shared plain long k_iterations times, each
-    increment under a DScopedWriteLock<DExclusiveLockPolicy>
+    increment under a DScopedWriteLock<exclusive_lock_policy>
   - the final total is EXACTLY k_agents * k_iterations
   A single missed exclusion would let two increments race on the non-atomic
   counter and lose one, so an exact total across tens of thousands of contended
@@ -86,7 +86,7 @@ bool tests_write_lock_serializes_writers()
 
                 for (n = 0; n < k_iterations; ++n)
                 {
-                    DScopedWriteLock<DExclusiveLockPolicy> guard(mutex);
+                    DScopedWriteLock<exclusive_lock_policy> guard(mutex);
                     ++counter;
                 }
             }));
@@ -111,7 +111,7 @@ bool tests_write_lock_serializes_writers()
 tests_read_lock_admits_concurrent_readers
   under a shared policy, two read guards overlap.
   Tests the following:
-  - two threads each take a DScopedReadLock<DSharedLockPolicy> over one
+  - two threads each take a DScopedReadLock<shared_lock_policy> over one
     shared_mutex and announce that they are inside
   - both are observed inside AT THE SAME TIME (the count of readers currently
     holding reaches 2)
@@ -146,7 +146,7 @@ bool tests_read_lock_admits_concurrent_readers()
                     std::this_thread::yield();
                 }
 
-                DScopedReadLock<DSharedLockPolicy> guard(mutex);
+                DScopedReadLock<shared_lock_policy> guard(mutex);
 
                 inside.fetch_add(1);
 
@@ -183,7 +183,7 @@ bool tests_read_lock_admits_concurrent_readers()
 tests_try_lock_excludes_a_contending_thread
   a try guard fails against a lock another thread holds.
   Tests the following:
-  - a holder thread takes a DScopedTryLock<DExclusiveLockPolicy> and keeps it,
+  - a holder thread takes a DScopedTryLock<exclusive_lock_policy> and keeps it,
     announcing that it holds it
   - the main thread, once the holder is confirmed in, constructs its own
     DScopedTryLock over the same mutex and gets owns_lock() == false
@@ -202,7 +202,7 @@ bool tests_try_lock_excludes_a_contending_thread()
     std::thread holder(
         [&mutex, &holder_has_it, &release, &holder_owned]()
         {
-            DScopedTryLock<DExclusiveLockPolicy> guard(mutex);
+            DScopedTryLock<exclusive_lock_policy> guard(mutex);
 
             holder_owned.store(guard.owns_lock());
             holder_has_it.store(true);
@@ -218,7 +218,7 @@ bool tests_try_lock_excludes_a_contending_thread()
     // the holder has the lock; our try must fail
     bool contender_excluded = false;
     {
-        DScopedTryLock<DExclusiveLockPolicy> guard(mutex);
+        DScopedTryLock<exclusive_lock_policy> guard(mutex);
         contender_excluded = (!guard.owns_lock());
     }
 
@@ -234,7 +234,7 @@ bool tests_try_lock_excludes_a_contending_thread()
 tests_timed_lock_times_out_under_contention
   a timed guard gives up after its deadline when the lock is held elsewhere.
   Tests the following:
-  - a holder thread takes a DScopedTimedLock<DTimedLockPolicy> and keeps it
+  - a holder thread takes a DScopedTimedLock<timed_lock_policy> and keeps it
   - the main thread then tries a DScopedTimedLock with a SHORT timeout and gets
     owns_lock() == false - it timed out rather than blocking forever
   - the attempt took at least roughly the timeout (a loose lower bound, to avoid
@@ -281,7 +281,7 @@ bool tests_timed_lock_times_out_under_contention()
 
     bool timed_out = false;
     {
-        DScopedTimedLock<DTimedLockPolicy> guard(
+        DScopedTimedLock<timed_lock_policy> guard(
             mutex, std::chrono::milliseconds(40));
 
         timed_out = (!guard.owns_lock());
@@ -321,7 +321,7 @@ bool tests_upgrade_holds_the_write_lock_exclusively()
 
     std::shared_lock<std::shared_mutex> read(mutex);
 
-    DUpgradeLock<DSharedLockPolicy> upgraded(std::move(read), mutex);
+    DUpgradeLock<shared_lock_policy> upgraded(std::move(read), mutex);
 
     // another thread must find the mutex fully exclusive
     std::atomic<int> reader_result(-1);

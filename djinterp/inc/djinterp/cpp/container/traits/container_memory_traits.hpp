@@ -66,13 +66,13 @@
 *   RELATION TO THE EXISTING container memory binding: this header is the
 * discipline-classifying view; the strategy-RESOLVING view (which materialises
 * a
-* strategy object and reports the memory core's DStorageKind) is its
+* strategy object and reports the memory core's storage_kind) is its
 * companion.
 * This module reads strategy contracts through the new D_TYPE_TRAIT_*
 * detection
 * family and the formal discipline vocabulary, and deliberately does NOT pull
 * in
-* the memory core's DStorageKind, so it composes without the redefinition
+* the memory core's storage_kind, so it composes without the redefinition
 * clash;
 * folding the two container-memory views together, and upgrading the strategy
 * core onto these detectors, is the remaining memory-reconciliation step.

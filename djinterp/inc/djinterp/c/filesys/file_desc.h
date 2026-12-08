@@ -11,28 +11,11 @@
 * d_file_dup_fd returns, which POSIX and the Windows CRT would otherwise hand
 * back with that silently undone.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h, to get, copy and give back descriptors: d_file_open,
-* d_file_dup_fd, d_file_dup2_fd, d_file_close_fd; d_file_is_terminal asks what
-* one is. Bytes through a descriptor are file_io.h's.
-*
-* OPTIONS
-* -------
-*   The flags d_file_open takes (O_RDONLY, O_WRONLY or O_RDWR, with O_CREAT and
-* the rest) and the creation mode that follows O_CREAT.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_desc.h: close-on-exec (D_CFG_FILE_DESC_CLOEXEC and
-* D_CFG_FILE_DESC_DUP_CLOEXEC), binary mode on Windows (D_CFG_FILE_DESC_BINARY)
-* and the default creation mode (D_CFG_FILE_DESC_CREATE_MODE).
-*
 *
 * path:      /inc/djinterp/c/filesys/file_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.26
 *******************************************************************************/
 
 /*
@@ -62,7 +45,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  DESCRIPTORS
 //==============================================================================
-// every function here reports failure as -1 with errno set. The ISO C backend
+// Every function here reports failure as -1 with errno set. The ISO C backend
 // has no descriptors, so on it every one of them fails with ENOSYS.
 
 
@@ -88,13 +71,11 @@ D_EXTERN_C_BEGIN
  * @return a descriptor, or -1 on failure with errno set.
  * @post The caller owns the descriptor and releases it with d_file_close_fd.
  */
-int
-d_file_open(
+int d_file_open(
     const char* _path,
     int         _flags,
     ...
 );
-
 /**
  * @brief Returns the descriptor a stream is built on.
  *
@@ -106,8 +87,7 @@ d_file_open(
  * @return the descriptor, or -1 on failure with errno set: EBADF for a stream
  *         with no descriptor, on Windows as elsewhere.
  */
-int
-d_file_descriptor_stream(
+int d_file_descriptor_stream(
     FILE* _stream
 );
 
@@ -126,11 +106,9 @@ d_file_descriptor_stream(
  * @post The caller owns the new descriptor and releases it with
  *       d_file_close_fd.
  */
-int
-d_file_dup_fd(
+int d_file_dup_fd(
     int _fd
 );
-
 /**
  * @brief Duplicates a descriptor onto a chosen number, closing whatever was
  *        open there.
@@ -143,8 +121,7 @@ d_file_dup_fd(
  * @param[in] _fd2  the descriptor number to install it onto.
  * @return `_fd2`, or -1 on failure with errno set.
  */
-int
-d_file_dup2_fd(
+int d_file_dup2_fd(
     int _fd,
     int _fd2
 );
@@ -162,8 +139,7 @@ d_file_dup2_fd(
  * @return 0, or -1 on failure with errno set.
  * @post `_fd` is released whatever the result, and must not be used again.
  */
-int
-d_file_close_fd(
+int d_file_close_fd(
     int _fd
 );
 
@@ -180,11 +156,9 @@ d_file_close_fd(
  * @return 1 when it is a terminal, 0 when it is not, or -1 on failure with
  *         errno set: EBADF for a descriptor that is not open.
  */
-int
-d_file_is_terminal(
+int d_file_is_terminal(
     int _fd
 );
-
 /**
  * @brief Says whether a stream is a terminal.
  *
@@ -192,8 +166,7 @@ d_file_is_terminal(
  * @return as d_file_is_terminal() for the stream's descriptor; -1 with EINVAL
  *         for a NULL stream, and with EBADF for a stream with no descriptor.
  */
-int
-d_file_is_terminal_stream(
+int d_file_is_terminal_stream(
     FILE* _stream
 );
 

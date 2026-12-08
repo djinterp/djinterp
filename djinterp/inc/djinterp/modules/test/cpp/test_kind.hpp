@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -105,11 +105,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <cstddef>      // unused here
 #include <type_traits>  // std::false_type
 #include <utility>      // std::declval, std::move
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
 #include "../../../cpp/meta/type_utility.hpp"  // void_t, clean_t
+#include "../../../cpp/meta/type_traits.hpp"   // void_t
 #include "../../../cpp/container/set/set.hpp"  // is_set_like
 #include "./test_common.hpp"                   // DTestTypeId
 #include "./test_options.hpp"                  // DTestOptionSet
@@ -217,7 +219,7 @@ NS_END  // internal
 //
 //     DTestKindSet<djinterp::container::set<re_std::int32_t>> kinds;
 //
-//     kinds.insert(test_kind_assert);
+//     kinds.insert(D_TEST_KIND_ASSERT);
 template<typename SetContainer>
 class DTestKindSet
 {

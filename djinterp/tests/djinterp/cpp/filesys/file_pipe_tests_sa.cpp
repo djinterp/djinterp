@@ -226,10 +226,10 @@ struct dj_test_object* d_tests_proc_read(void)
     idx = 0;
 
     {
-        djinterp::DProcess p("echo djinterp", "r");
-        djinterp::DError   ec;
-        char               buf[32];
-        size_t             n;
+        djinterp::process p("echo djinterp", "r");
+        djinterp::error   ec;
+        char              buf[32];
+        size_t            n;
 
         is_open   = p.is_open();
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -276,16 +276,16 @@ struct dj_test_object* d_tests_proc_exit(void)
     idx = 0;
 
     {
-        djinterp::DProcess p("exit 0", "r");
-        djinterp::DError   ec;
+        djinterp::process p("exit 0", "r");
+        djinterp::error   ec;
 
         bool closed = p.close(ec) && !ec.failed();
         zero_ok = closed && (p.exit_status() == 0);
         exited  = p.exited();
     }
     {
-        djinterp::DProcess p("exit 7", "r");
-        djinterp::DError   ec;
+        djinterp::process p("exit 7", "r");
+        djinterp::error   ec;
 
         p.close(ec);
         seven = (p.exit_status() == 7);
@@ -319,11 +319,11 @@ struct dj_test_object* d_tests_proc_write(void)
     idx = 0;
 
     {
-        const char*        out = "djinterp_ptest_out.txt";
-        djinterp::DError   ec;
+        const char*       out = "djinterp_ptest_out.txt";
+        djinterp::error   ec;
 
         {
-            djinterp::DProcess p(T_COPY_TO("djinterp_ptest_out.txt"), "w");
+            djinterp::process p(T_COPY_TO("djinterp_ptest_out.txt"), "w");
             wrote_ok = (p.write("piped payload", 13, ec) == (size_t)13) && !ec.failed();
             p.close(ec);
         }
@@ -377,15 +377,15 @@ struct dj_test_object* d_tests_proc_failure(void)
     idx = 0;
 
     {
-        djinterp::DProcess p(T_FALSE, "r");
-        djinterp::DError   ec;
+        djinterp::process p(T_FALSE, "r");
+        djinterp::error   ec;
 
         close_clean = p.close(ec) && !ec.failed();   // the reap itself succeeds
         false_one   = (p.exit_status() == 1);
     }
     {
-        djinterp::DProcess p("this_command_does_not_exist_xyz", "r");
-        djinterp::DError   ec;
+        djinterp::process p("this_command_does_not_exist_xyz", "r");
+        djinterp::error   ec;
 
         p.close(ec);
         notfound = T_MISSING_STATUS_OK(p.exit_status());
@@ -419,8 +419,8 @@ struct dj_test_object* d_tests_proc_lifecycle(void)
     idx = 0;
 
     {
-        djinterp::DProcess p("echo x", "r");
-        djinterp::DError   ec;
+        djinterp::process p("echo x", "r");
+        djinterp::error   ec;
 
         p.close(ec);
         closed_after = !p.is_open();
@@ -453,11 +453,11 @@ struct dj_test_object* d_tests_proc_ownership(void)
 
 #if (D_MOVE_ENABLED == 1)
     {
-        djinterp::DError ec;
-        djinterp::DProcess a("echo moved", "r");
-        FILE*              raw = a.native_handle();
-        djinterp::DProcess b(static_cast<djinterp::DProcess&&>(a));
-        char               buf[16];
+        djinterp::error ec;
+        djinterp::process a("echo moved", "r");
+        FILE*             raw = a.native_handle();
+        djinterp::process b(static_cast<djinterp::process&&>(a));
+        char              buf[16];
 
         items[idx++] = D_ASSERT_TRUE("move_ctor_target",
                                      b.is_open() && b.native_handle() == raw,
@@ -473,11 +473,11 @@ struct dj_test_object* d_tests_proc_ownership(void)
         b.close(ec);
     }
     {
-        djinterp::DError   ec;
-        djinterp::DProcess a("echo again", "r");
-        djinterp::DProcess b;
+        djinterp::error   ec;
+        djinterp::process a("echo again", "r");
+        djinterp::process b;
 
-        b = static_cast<djinterp::DProcess&&>(a);
+        b = static_cast<djinterp::process&&>(a);
         items[idx++] = D_ASSERT_TRUE("move_assign_target",
                                      b.is_open(),
                                      "move-assign gives the pipe to the target");

@@ -23,7 +23,7 @@
 * THE SNAPSHOT PROPERTY
 * ---------------------
 *   The header's whole argument for this type is that is_regular_file() and
-* size() on one DFileStatus cannot race, because there is no second syscall
+* size() on one file_status cannot race, because there is no second syscall
 * between them. The consistency case below reads every question off a single
 * snapshot and checks they agree - which is the property the type exists to
 * provide.
@@ -51,36 +51,36 @@ void tests_fs_status(
     suite_type& _suite
 )
 {
-    _suite.test_module("III. DFileStatus");
+    _suite.test_module("III. file_status");
 
     // -----------------------------------------------------------------
     //  the value type
     // -----------------------------------------------------------------
 
-    _suite.test_block("DFileStatus :: construction");
+    _suite.test_block("file_status :: construction");
 
     _suite.test("a default status is type_none and does not exist")
           .assert_([]() -> bool
           {
-              DFileStatus s;
+              file_status s;
 
-              return ( (s.type() == DFileStatus::type_none) &&
+              return ( (s.type() == file_status::type_none) &&
                        (!s.exists()) );
           });
 
     _suite.test("type_not_found does not exist either")
           .assert_([]() -> bool
           {
-              DFileStatus s(DFileStatus::type_not_found);
+              file_status s(file_status::type_not_found);
 
-              return ( (s.type() == DFileStatus::type_not_found) &&
+              return ( (s.type() == file_status::type_not_found) &&
                        (!s.exists()) );
           });
 
     _suite.test("a regular-file status exists and knows its type")
           .assert_([]() -> bool
           {
-              DFileStatus s(DFileStatus::type_regular);
+              file_status s(file_status::type_regular);
 
               return ( (s.exists()) &&
                        (s.is_regular_file()) &&
@@ -91,7 +91,7 @@ void tests_fs_status(
     _suite.test("the type predicates are mutually exclusive")
           .assert_([]() -> bool
           {
-              DFileStatus dir(DFileStatus::type_directory);
+              file_status dir(file_status::type_directory);
 
               return ( (dir.is_directory()) &&
                        (!dir.is_regular_file()) &&
@@ -105,8 +105,8 @@ void tests_fs_status(
     _suite.test("is_other is exactly type_unknown")
           .assert_([]() -> bool
           {
-              return ( (DFileStatus(DFileStatus::type_unknown).is_other()) &&
-                       (!DFileStatus(DFileStatus::type_regular).is_other()) );
+              return ( (file_status(file_status::type_unknown).is_other()) &&
+                       (!file_status(file_status::type_regular).is_other()) );
           });
 
     // -----------------------------------------------------------------
@@ -118,8 +118,8 @@ void tests_fs_status(
     _suite.test("a regular file is described exactly")
           .assert_([]() -> bool
           {
-              DError      ec(EIO);
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec(EIO);
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               return ( (!ec.failed()) &&
                        (s.exists()) &&
@@ -130,8 +130,8 @@ void tests_fs_status(
     _suite.test("a directory is reported as a directory")
           .assert_([]() -> bool
           {
-              DError      ec(EIO);
-              DFileStatus s = status(fs_test_root(), ec);
+              error       ec(EIO);
+              file_status s = status(fs_test_root(), ec);
 
               return ( (!ec.failed()) &&
                        (s.is_directory()) &&
@@ -141,38 +141,38 @@ void tests_fs_status(
     _suite.test("an ABSENT path is type_not_found with the error CLEAR")
           .assert_([]() -> bool
           {
-              DError      ec(EIO);
-              DFileStatus s = status(fs_test_path("no_such_status_file"), ec);
+              error       ec(EIO);
+              file_status s = status(fs_test_path("no_such_status_file"), ec);
 
               // the point of the case: nothing failed. A caller testing
               // ec.failed() to detect absence would be wrong every time.
               return ( (!ec.failed()) &&
-                       (s.type() == DFileStatus::type_not_found) &&
+                       (s.type() == file_status::type_not_found) &&
                        (!s.exists()) );
           });
 
     _suite.test("an invalid path is EINVAL and type_none")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_invalid_path(), ec);
+              error       ec;
+              file_status s = status(fs_test_invalid_path(), ec);
 
               return ( (ec.value() == EINVAL) &&
-                       (s.type() == DFileStatus::type_none) );
+                       (s.type() == file_status::type_none) );
           });
 
     _suite.test("one snapshot answers every question consistently")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec;
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               // every answer below comes from the SAME stat - this is the
               // property the type exists to provide
               return ( (s.exists()) &&
                        (s.is_regular_file()) &&
                        (!s.is_directory()) &&
-                       (s.type() == DFileStatus::type_regular) &&
+                       (s.type() == file_status::type_regular) &&
                        (s.size() == s.native().st_size) &&
                        (s.mode() == s.native().st_mode) );
           });
@@ -180,8 +180,8 @@ void tests_fs_status(
     _suite.test("a just-written file has a plausible modification time")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec;
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               return ( (!ec.failed()) &&
                        (s.modified_time() > 0) );
@@ -190,8 +190,8 @@ void tests_fs_status(
     _suite.test("every timestamp accessor reads its own native field")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec;
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               // asserted against native() rather than against "> 0": creation
               // time is genuinely unavailable on some platforms and legitimately
@@ -207,8 +207,8 @@ void tests_fs_status(
     _suite.test("a regular file reports at least one hard link")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec;
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               return ( (!ec.failed()) &&
                        (s.hard_links() >= 1) );
@@ -217,8 +217,8 @@ void tests_fs_status(
     _suite.test("permissions are the mode's permission bits")
           .assert_([]() -> bool
           {
-              DError      ec;
-              DFileStatus s = status(fs_test_path(D_CF_TEST_FILE), ec);
+              error       ec;
+              file_status s = status(fs_test_path(D_CF_TEST_FILE), ec);
 
               return ( (!ec.failed()) &&
                        (s.permissions() == (s.mode() & 0777)) );
@@ -233,10 +233,10 @@ void tests_fs_status(
     _suite.test("on a regular file it agrees with status")
           .assert_([]() -> bool
           {
-              DError      ec_a;
-              DError      ec_b;
-              DFileStatus followed = status(fs_test_path(D_CF_TEST_FILE), ec_a);
-              DFileStatus direct   = symlink_status(fs_test_path(D_CF_TEST_FILE), ec_b);
+              error       ec_a;
+              error       ec_b;
+              file_status followed = status(fs_test_path(D_CF_TEST_FILE), ec_a);
+              file_status direct   = symlink_status(fs_test_path(D_CF_TEST_FILE), ec_b);
 
               return ( (!ec_a.failed()) &&
                        (!ec_b.failed()) &&
@@ -247,7 +247,7 @@ void tests_fs_status(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               symlink_status(fs_test_invalid_path(), ec);
 
@@ -261,11 +261,11 @@ void tests_fs_status(
                       _b.test("the two DISAGREE over a symlink, which is the point")
                         .assert_([]() -> bool
                         {
-                            DError ec;
-                            DPath  target = fs_test_path(D_CF_TEST_FILE);
-                            DPath  link   = fs_test_path("status_link.symlink");
-                            bool   made;
-                            bool   ok;
+                            error ec;
+                            path  target = fs_test_path(D_CF_TEST_FILE);
+                            path  link   = fs_test_path("status_link.symlink");
+                            bool  made;
+                            bool  ok;
 
                             remove(link, ec);
                             made = create_symlink(target, link, ec);
@@ -276,10 +276,10 @@ void tests_fs_status(
                             }
 
                             {
-                                DError      ec_follow;
-                                DError      ec_direct;
-                                DFileStatus followed = status(link, ec_follow);
-                                DFileStatus direct   = symlink_status(link, ec_direct);
+                                error       ec_follow;
+                                error       ec_direct;
+                                file_status followed = status(link, ec_follow);
+                                file_status direct   = symlink_status(link, ec_direct);
 
                                 // status follows the link and sees the FILE;
                                 // symlink_status stops at the LINK itself
@@ -304,7 +304,7 @@ void tests_fs_status(
     _suite.test("exists is true for a file and a directory, false for neither")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (exists(fs_test_path(D_CF_TEST_FILE), ec)) &&
                        (exists(fs_test_root(), ec))               &&
@@ -314,7 +314,7 @@ void tests_fs_status(
     _suite.test("is_regular_file distinguishes a file from a directory")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (is_regular_file(fs_test_path(D_CF_TEST_FILE), ec)) &&
                        (!is_regular_file(fs_test_root(), ec)) );
@@ -323,7 +323,7 @@ void tests_fs_status(
     _suite.test("is_directory distinguishes a directory from a file")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (is_directory(fs_test_root(), ec)) &&
                        (!is_directory(fs_test_path(D_CF_TEST_FILE), ec)) );
@@ -332,8 +332,8 @@ void tests_fs_status(
     _suite.test("an absent path is simply not any of them, without failing")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  missing = fs_test_path("no_such_predicate");
+              error ec(EIO);
+              path  missing = fs_test_path("no_such_predicate");
 
               return ( (!exists(missing, ec))          &&
                        (!ec.failed())                  &&
@@ -352,7 +352,7 @@ void tests_fs_status(
     _suite.test("reports the exact byte count")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
+              error ec(EIO);
 
               return ( (file_size(fs_test_path(D_CF_TEST_FILE), ec)
                             == std::strlen(D_CF_TEST_CONTENT)) &&
@@ -362,9 +362,9 @@ void tests_fs_status(
     _suite.test("an empty file is zero bytes and NOT an error")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = fs_test_path("size_empty.txt");
-              bool   ok;
+              error ec(EIO);
+              path  p = fs_test_path("size_empty.txt");
+              bool  ok;
 
               if (!fs_test_write(p, "", 0))
               {
@@ -382,7 +382,7 @@ void tests_fs_status(
     _suite.test("an ABSENT file IS an error here -- ENOENT")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               // deliberately unlike status(): being asked the size of a file
               // that is not there is a question that cannot be answered
@@ -393,7 +393,7 @@ void tests_fs_status(
     _suite.test("a directory has no file size -- EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (file_size(fs_test_root(), ec) == 0) &&
                        (ec.value() == EINVAL) );
@@ -402,7 +402,7 @@ void tests_fs_status(
     _suite.test("an invalid path is EINVAL")
           .assert_([]() -> bool
           {
-              DError ec;
+              error ec;
 
               return ( (file_size(fs_test_invalid_path(), ec) == 0) &&
                        (ec.value() == EINVAL) );

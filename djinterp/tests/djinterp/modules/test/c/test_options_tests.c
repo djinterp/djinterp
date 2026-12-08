@@ -20,8 +20,8 @@ d_tests_options_run_all
   - Flag manipulation macros (SETTINGS_SHIFT, SETTINGS_TO_FLAGS,
     FLAGS_TO_SETTINGS)
   - Mask definitions (MESSAGE, SETTINGS, COUNTER, PRINT, STACK)
-  - Enum values (dj_test_message_flag, dj_test_settings_flag,
-    dj_test_config_key, dj_test_metadata_flag, dj_test_lifecycle_event)
+  - Enum values (DTestMessageFlag, DTestSettingsFlag, DTestConfigKey,
+    DTestMetadataFlag, DTestEvent)
   - Message flag combinations (COUNT_*, PRINT_*, MSG_ALL, category combos)
   - Mode definitions and presets (SILENT, MINIMAL, NORMAL, VERBOSE)
   - Utility macros (HAS_FLAG, HAS_ANY_FLAG, GET_*, IS_SILENT, IS_VERBOSE,

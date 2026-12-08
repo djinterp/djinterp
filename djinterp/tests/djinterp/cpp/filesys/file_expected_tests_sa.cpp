@@ -167,18 +167,18 @@ struct dj_test_object* d_tests_exp_errorcode(void)
     idx = 0;
 
     {
-        djinterp::DError      ec;
-        djinterp::DFileStatus s = djinterp::status(djinterp::DPath("."), ec);
+        djinterp::error       ec;
+        djinterp::file_status s = djinterp::status(djinterp::path("."), ec);
         dir_ok = s.is_directory() && !ec.failed();
     }
     {
-        djinterp::DError ec;
-        (void)djinterp::file_size(djinterp::DPath("/no/such/djinterp/f"), ec);
+        djinterp::error ec;
+        (void)djinterp::file_size(djinterp::path("/no/such/djinterp/f"), ec);
         missing_err = (ec.value() == ENOENT);
     }
     {
-        djinterp::DError ec;
-        (void)djinterp::file_size(djinterp::DPath("."), ec);   // a directory
+        djinterp::error ec;
+        (void)djinterp::file_size(djinterp::path("."), ec);   // a directory
         dir_einval = (ec.value() == EINVAL);
     }
 
@@ -210,24 +210,24 @@ struct dj_test_object* d_tests_exp_expected(void)
     idx = 0;
 
     {
-        re_std::expected<djinterp::DFileStatus, djinterp::DError> r =
-            djinterp::status(djinterp::DPath("."));
+        re_std::expected<djinterp::file_status, djinterp::error> r =
+            djinterp::status(djinterp::path("."));
 
         items[idx++] = D_ASSERT_TRUE("status_value",
                                      r.has_value() && r->is_directory(),
                                      "status(p) returns a value for a directory");
     }
     {
-        re_std::expected<djinterp::DSpaceInfo, djinterp::DError> r =
-            djinterp::space(djinterp::DPath("."));
+        re_std::expected<djinterp::space_info, djinterp::error> r =
+            djinterp::space(djinterp::path("."));
 
         items[idx++] = D_ASSERT_TRUE("space_value",
                                      r.has_value() && (r->capacity > 0),
                                      "space(p) returns a value with capacity");
     }
     {
-        re_std::expected<uint64_t, djinterp::DError> r =
-            djinterp::file_size(djinterp::DPath("/no/such/djinterp/f"));
+        re_std::expected<uint64_t, djinterp::error> r =
+            djinterp::file_size(djinterp::path("/no/such/djinterp/f"));
 
         items[idx++] = D_ASSERT_TRUE("missing_unexpected",
                                      !r.has_value() && (r.error().value() == ENOENT),
@@ -235,7 +235,7 @@ struct dj_test_object* d_tests_exp_expected(void)
     }
     {
         // composition: value_or supplies a default without an if/else
-        uint64_t n = djinterp::file_size(djinterp::DPath("/no/such/djinterp/f")).value_or(99u);
+        uint64_t n = djinterp::file_size(djinterp::path("/no/such/djinterp/f")).value_or(99u);
 
         items[idx++] = D_ASSERT_TRUE("value_or",
                                      n == (uint64_t)99,
@@ -244,8 +244,8 @@ struct dj_test_object* d_tests_exp_expected(void)
     {
         // absence is an ANSWER, not a failure: a path that is simply not there
         // resolves to a VALUE whose exists() is false, not to an unexpected.
-        re_std::expected<djinterp::DFileStatus, djinterp::DError> r =
-            djinterp::status(djinterp::DPath("no_such_djinterp_entry"));
+        re_std::expected<djinterp::file_status, djinterp::error> r =
+            djinterp::status(djinterp::path("no_such_djinterp_entry"));
 
         items[idx++] = D_ASSERT_TRUE("absence_is_value",
                                      r.has_value() && !r->exists(),

@@ -67,9 +67,9 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
-          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
-          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0) );
+        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
+          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) &&
+          (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0) );
 
     return intact;
 }
@@ -114,7 +114,7 @@ tests_header_pulls_its_dependencies
   - ../djinterp.hpp (the environment) and ./lock_policy.hpp are both present, by
     their guards
   - and the policy types they carry are nameable here: a null policy, an
-    exclusive policy, the DNoOpMutex
+    exclusive policy, the no_op_mutex
   - so a consumer of lock_guard.hpp needs no further djinterp include to name a
     policy and construct a guard over it
 */
@@ -127,9 +127,9 @@ bool tests_header_pulls_its_dependencies()
 #endif
 
     const bool policies_are_nameable =
-        ( (sizeof(DNullLockPolicy) > 0)      &&
-          (sizeof(DExclusiveLockPolicy) > 0) &&
-          (sizeof(DNoOpMutex) > 0) );
+        ( (sizeof(null_lock_policy) > 0)      &&
+          (sizeof(exclusive_lock_policy) > 0) &&
+          (sizeof(no_op_mutex) > 0) );
 
     return (has_lock_policy && policies_are_nameable);
 }
@@ -190,7 +190,7 @@ bool tests_header_precondition_guards_are_commented_out()
     // the guards being inert is not directly observable at run time; what IS
     // observable is that the header compiled and its types are whole
     const bool header_is_whole =
-        (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0);
+        (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0);
 
     return (environment_present && header_is_whole);
 }
@@ -209,15 +209,15 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool flat =
-        ( std::is_same<DScopedReadLock<DExclusiveLockPolicy>,
+        ( std::is_same<DScopedReadLock<exclusive_lock_policy>,
                        ::djinterp::DScopedReadLock<
-                           DExclusiveLockPolicy> >::value        &&
-          std::is_same<DScopedWriteLock<DExclusiveLockPolicy>,
+                           exclusive_lock_policy> >::value        &&
+          std::is_same<DScopedWriteLock<exclusive_lock_policy>,
                        ::djinterp::DScopedWriteLock<
-                           DExclusiveLockPolicy> >::value        &&
-          std::is_same<DScopedTryLock<DExclusiveLockPolicy>,
+                           exclusive_lock_policy> >::value        &&
+          std::is_same<DScopedTryLock<exclusive_lock_policy>,
                        ::djinterp::DScopedTryLock<
-                           DExclusiveLockPolicy> >::value );
+                           exclusive_lock_policy> >::value );
 
     static_assert(flat,
                   "the lock guards must live directly in namespace djinterp");
@@ -269,15 +269,15 @@ bool tests_the_guards_are_gated_by_standard()
 {
     // always at the floor
     const bool blocking_present =
-        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
-          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) &&
-          (sizeof(DScopedTryLock<DExclusiveLockPolicy>) > 0)   &&
-          (sizeof(DScopedTimedLock<DTimedLockPolicy>) > 0) );
+        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
+          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) &&
+          (sizeof(DScopedTryLock<exclusive_lock_policy>) > 0)   &&
+          (sizeof(DScopedTimedLock<timed_lock_policy>) > 0) );
 
     // DUpgradeLock exactly tracks C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     const bool upgrade_matches_cpp17 =
-        (sizeof(DUpgradeLock<DSharedLockPolicy>) > 0);
+        (sizeof(DUpgradeLock<shared_lock_policy>) > 0);
 #else
     // below C++17 the type is not defined; the correspondence still holds
     const bool upgrade_matches_cpp17 = true;

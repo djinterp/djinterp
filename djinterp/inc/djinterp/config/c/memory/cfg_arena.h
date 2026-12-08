@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/config/c/memory/cfg_arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -364,7 +364,7 @@ TABLE OF CONTENTS
 
 // 6.1    Ranges
 //------------------------------------------------------------------------------
-// each knob is checked once it holds its value: a flag is 0 or 1, the
+//   Each knob is checked once it holds its value: a flag is 0 or 1, the
 // policy names one of its three values, and the geometry is consistent.
 #if ( (!D_CFG_IS_ON(D_CFG_ARENA_CHAIN)) &&                                    \
       (!D_CFG_IS_OFF(D_CFG_ARENA_CHAIN)) )
@@ -439,7 +439,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  DERIVED VALUES
 //==============================================================================
-// what arena.h and arena.c read: each knob normalized, the geometry as
+//   What arena.h and arena.c read: each knob normalized, the geometry as
 // dj_mem_size values, and the two knobs that depend on others forced off with
 // them, so that arena.c never tests two knobs at once.
 

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/memory/arena.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -752,7 +752,7 @@ d_arena_as_source(
 
 // 7.1    The headers' budget
 //------------------------------------------------------------------------------
-// the region header is the arena's only per-region cost, so its size is
+//   The region header is the arena's only per-region cost, so its size is
 // asserted rather than assumed: a field added to it is paid by every region
 // of every arena of a program, and this is what makes adding one deliberate.
 D_STATIC_ASSERT(offsetof(struct dj_arena, source) == 0,

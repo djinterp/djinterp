@@ -64,7 +64,7 @@ bool tests_multi_reports_its_geometry()
 tests_multi_declares_the_hazard_strategy_tag
   the multi domain is hazard-strategy too.
   Tests the following:
-  - DMultiHazardDomain<2>::concurrency_strategy_tag IS DHazardStrategyTag
+  - DMultiHazardDomain<2>::concurrency_strategy_tag IS hazard_strategy_tag
   - the alias is public
   So a container built on the multi domain classifies the same way as one built
   on the single domain.
@@ -74,7 +74,7 @@ bool tests_multi_declares_the_hazard_strategy_tag()
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool tagged_hazard =
         std::is_same<DMultiHazardDomain<2>::concurrency_strategy_tag,
-                     DHazardStrategyTag>::value;
+                     hazard_strategy_tag>::value;
 
     static_assert(tagged_hazard,
                   "multi_hazard_domain must declare the hazard strategy tag");
@@ -145,7 +145,7 @@ bool tests_acquire_group_hands_out_a_group()
 #if D_HAS_CUSTOM_HAZARD
     DMultiHazardDomain<2> domain(2);
 
-    DHazardRecord* group = domain.acquire_slot_group();
+    hazard_record* group = domain.acquire_slot_group();
 
     const bool handed_out =
         ( (group != nullptr) &&
@@ -179,8 +179,8 @@ bool tests_group_is_contiguous_and_fully_active()
 #if D_HAS_CUSTOM_HAZARD
     DMultiHazardDomain<3> domain(2);
 
-    DHazardRecord* first  = domain.acquire_slot_group();
-    DHazardRecord* second = domain.acquire_slot_group();
+    hazard_record* first  = domain.acquire_slot_group();
+    hazard_record* second = domain.acquire_slot_group();
 
     const bool all_three_active =
         ( first[0].active.load() &&
@@ -214,10 +214,10 @@ bool tests_acquire_group_fills_then_returns_null()
 #if D_HAS_CUSTOM_HAZARD
     DMultiHazardDomain<2> domain(3);
 
-    DHazardRecord* a = domain.acquire_slot_group();
-    DHazardRecord* b = domain.acquire_slot_group();
-    DHazardRecord* c = domain.acquire_slot_group();
-    DHazardRecord* overflow = domain.acquire_slot_group();
+    hazard_record* a = domain.acquire_slot_group();
+    hazard_record* b = domain.acquire_slot_group();
+    hazard_record* c = domain.acquire_slot_group();
+    hazard_record* overflow = domain.acquire_slot_group();
 
     const bool filled_then_failed =
         ( (a != nullptr) &&
@@ -227,7 +227,7 @@ bool tests_acquire_group_fills_then_returns_null()
 
     domain.release_slot_group(b);
 
-    DHazardRecord* reused = domain.acquire_slot_group();
+    hazard_record* reused = domain.acquire_slot_group();
 
     const bool reuse_works = (reused != nullptr);
 
@@ -258,7 +258,7 @@ bool tests_release_group_clears_every_slot()
     int                    first_object  = 0;
     int                    second_object = 0;
 
-    DHazardRecord* group = domain.acquire_slot_group();
+    hazard_record* group = domain.acquire_slot_group();
 
     group[0].protected_ptr.store(&first_object);
     group[1].protected_ptr.store(&second_object);
@@ -274,7 +274,7 @@ bool tests_release_group_clears_every_slot()
           (!domain.is_protected(&second_object)) );
 
     // and the slots are idle: a re-acquire yields a group whose slots are null
-    DHazardRecord* reacquired = domain.acquire_slot_group();
+    hazard_record* reacquired = domain.acquire_slot_group();
 
     const bool slots_reset =
         ( (reacquired[0].protected_ptr.load() == nullptr) &&
@@ -303,7 +303,7 @@ bool tests_multi_is_protected_scans_every_slot()
     int                    in_second_slot = 0;
     int                    nowhere        = 0;
 
-    DHazardRecord* group = domain.acquire_slot_group();
+    hazard_record* group = domain.acquire_slot_group();
 
     group[1].protected_ptr.store(&in_second_slot);   // the non-first slot
 
@@ -335,8 +335,8 @@ bool tests_multi_collect_gathers_across_groups()
     int                    first_object  = 0;
     int                    second_object = 0;
 
-    DHazardRecord* group_one = domain.acquire_slot_group();
-    DHazardRecord* group_two = domain.acquire_slot_group();
+    hazard_record* group_one = domain.acquire_slot_group();
+    hazard_record* group_two = domain.acquire_slot_group();
 
     group_one[0].protected_ptr.store(&first_object);
     group_two[1].protected_ptr.store(&second_object);

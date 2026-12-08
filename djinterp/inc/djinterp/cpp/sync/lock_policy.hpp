@@ -3,70 +3,69 @@
 *
 * Lock policy definitions for the thread-safe framework.
 *   Provides a hierarchy of lock policies that wrap different mutex types,
-* each exposing a uniform interface for RAII guard construction. Policies are
-* selected at compile time through template parameters; DNullLockPolicy
-* compiles to zero instructions, so the same code serves single-threaded and
-* multi-threaded use. The levels of guarantee, weakest first:
+* each exposing a uniform interface for RAII guard construction. Policies
+* are selected at compile time via template parameters; the null_lock_policy
+* compiles to zero instructions, enabling the same code to be
+* used in both single-threaded and multi-threaded contexts.
 *
-*   none            no synchronization (single-threaded)
-*   atomic_only     lock-free atomics only (no mutex)
-*   exclusive       std::mutex (C++11) or a platform mutex
-*   timed           std::timed_mutex (C++11)
-*   shared          std::shared_mutex (C++17)
-*   shared_timed    std::shared_timed_mutex (C++14)
+* THREAD SAFETY LEVEL HIERARCHY:
+*   none            - no synchronization (single-threaded)
+*   atomic_only     - lock-free atomics only (no mutex)
+*   exclusive       - std::mutex (C++11) or platform mutex
+*   timed           - std::timed_mutex (C++11)
+*   shared          - std::shared_mutex (C++17)
+*   shared_timed    - std::shared_timed_mutex (C++14/17)
 *
-* The policies, and what picks one:
+* POLICY STRUCTS:
+*   null_lock_policy         - no-op (all lock/unlock inlined away)
+*   exclusive_lock_policy    - std::mutex-backed exclusive locking
+*   timed_lock_policy        - std::timed_mutex-backed timed locking
+*   shared_lock_policy       - std::shared_mutex reader/writer locking
+*   shared_timed_lock_policy - std::shared_timed_mutex
 *
-*   DNullLockPolicy           no-op (every lock and unlock inlined away)
-*   DExclusiveLockPolicy      std::mutex-backed exclusive locking (C++11)
-*   DTimedLockPolicy          std::timed_mutex-backed timed locking (C++11)
-*   DSharedLockPolicy         std::shared_mutex reader/writer locking (C++17)
-*   DSharedTimedLockPolicy    std::shared_timed_mutex (C++14)
-*   DSelectLockPolicy<Level>  maps a DThreadSafetyLevel to a policy type
-*   DDefaultLockPolicy        the project default
+* SELECTORS:
+*   DSelectLockPolicy<Level> - maps thread_safety_level to a policy type
+*   default_lock_policy       - alias for the project default
 *
-*   Below C++11 only DNullLockPolicy is there, since there is no <mutex>.
-*
-* HOW TO USE
-* ----------
-*   Include it, or threadsafe.hpp, and give a container a policy as its lock
-* parameter: DExclusiveLockPolicy, DSharedLockPolicy, DSharedTimedLockPolicy,
-* DTimedLockPolicy, or DNullLockPolicy for none.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   None: no D_CFG_* knob reaches this header.
+* VERSIONING:
+*   C++98/03:  null_lock_policy only (no <mutex>)
+*   C++11:     + exclusive_lock_policy, timed_lock_policy
+*   C++14:     + shared_timed_lock_policy
+*   C++17:     + shared_lock_policy
 *
 *
 * path:      /inc/djinterp/cpp/sync/lock_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.10.03
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE THREAD-SAFETY LEVELS
-    ------------------------
-2.  THE NULL POLICY
-    ---------------
-3.  THE EXCLUSIVE POLICY
-    --------------------
-4.  THE TIMED POLICY
-    ----------------
-5.  THE SHARED POLICY
-    -----------------
-6.  THE SHARED TIMED POLICY
-    -----------------------
-7.  THE POLICY SELECTOR
-    -------------------
-8.  THE DEFAULT POLICY
-    ------------------
+I.    THREAD SAFETY LEVEL ENUM
+      ------------------------
+
+II.   NULL LOCK POLICY
+      ----------------
+
+III.  EXCLUSIVE LOCK POLICY (C++11+)
+      ------------------------------
+
+IV.   TIMED LOCK POLICY (C++11+)
+      --------------------------
+
+V.    SHARED LOCK POLICY (C++17+)
+      ---------------------------
+
+VI.   SHARED TIMED LOCK POLICY (C++14+)
+      ---------------------------------
+
+VII.  POLICY SELECTOR
+      ---------------
+
+VIII. DEFAULT LOCK POLICY
+      -------------------
 */
 
 #ifndef DJINTERP_SYNC_LOCK_POLICY_HPP
@@ -81,38 +80,36 @@ TABLE OF CONTENTS
     #error "lock_policy.hpp can only be used in C++ compilation mode"
 #endif
 
+// std
+#include <cstddef>
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <mutex>  // std::mutex, std::timed_mutex, std::unique_lock
+    #include <mutex>
 #endif
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     // std
-    #include <shared_mutex>  // std::shared_timed_mutex, std::shared_mutex
+    #include <shared_mutex>
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <shared_mutex>  // std::shared_timed_mutex, std::shared_mutex
+    #include <shared_mutex>
 #endif
 
 
 NS_DJINTERP
 
-
-//==============================================================================
-// 1.  THE THREAD-SAFETY LEVELS
-//==============================================================================
-
-
-// DThreadSafetyLevel
+// I.    Thread safety level enum
+// thread_safety_level
 //   enum: ordered hierarchy of thread-safety guarantees.
 // Used by the trait system to classify types and by
 // DSelectLockPolicy to map levels to concrete policy types.
 //
 // The ordering is significant: each level is a strict
 // superset of the one below it.
-struct DThreadSafetyLevel
+struct thread_safety_level
 {
     enum value
     {
@@ -130,315 +127,241 @@ struct DThreadSafetyLevel
 // code written against it still builds; like the struct, it names the
 // struct, not the enum, so `DThreadSafetyLeavel::exclusive` still spells a
 // value at every level.
-typedef DThreadSafetyLevel DThreadSafetyLeavel;
+typedef thread_safety_level DThreadSafetyLeavel;
 
 
-//==============================================================================
-// 2.  THE NULL POLICY
-//==============================================================================
-
-
-// DNoOpMutex
+// II.   Null lock policy
+// no_op_mutex
 //   struct: zero-cost mutex substitute. Every operation
 // is a no-op, compiled to nothing. Used by
-// DNullLockPolicy for single-threaded use.
-struct DNoOpMutex
+// null_lock_policy for single-threaded use.
+struct no_op_mutex
 {
-    // each does nothing, and try_lock() always succeeds
-    void lock()
-    {
-        return;
-    }
-
-    void unlock()
-    {
-        return;
-    }
-
-    bool try_lock()
-    {
-        return true;
-    }
+    void lock()           {}
+    void unlock()         {}
+    bool try_lock()       { return true; }
 
     // shared interface (no-ops)
-    void lock_shared()
-    {
-        return;
-    }
-
-    void unlock_shared()
-    {
-        return;
-    }
+    void lock_shared()    {}
+    void unlock_shared()  {}
 };
 
-// DNoOpGuard
+// no_op_guard
 //   struct: zero-cost RAII guard substitute. Holds a
 // reference to the no-op mutex for interface consistency.
-struct DNoOpGuard
+struct no_op_guard
 {
-    /**
-     * @brief Takes nothing: the mutex is a no-op.
-     *
-     * @param[in] _mutex  the no-op mutex; unused.
-     */
-    explicit
-    DNoOpGuard(
-        DNoOpMutex& _mutex
-    )
-    {
-        (void)_mutex;
-    }
+    explicit no_op_guard(no_op_mutex& /*unused*/) {}
+    ~no_op_guard() {}
 
-    /**
-     * @brief Gives nothing back.
-     */
-    ~DNoOpGuard()
-    {}
-
-    DNoOpGuard(
-        const DNoOpGuard&
+    no_op_guard(
+        const no_op_guard&
     ) D_DELETE;
-    DNoOpGuard& operator=(
-        const DNoOpGuard&
+    no_op_guard& operator=(
+        const no_op_guard&
     ) D_DELETE;
 };
 
-// DNullLockPolicy
+// null_lock_policy
 //   struct: lock policy that provides no synchronization.
 // All operations compile to nothing. This is the default
 // for single-threaded use and allows the same
 // implementation to be used without locking
 // overhead.
-struct DNullLockPolicy
+struct null_lock_policy
 {
-    // the mutex and the locks the guards take
-    typedef DNoOpMutex mutex_type;
-    typedef DNoOpGuard read_lock_type;
-    typedef DNoOpGuard write_lock_type;
+    // --- type aliases ---
+    typedef no_op_mutex mutex_type;
+    typedef no_op_guard read_lock_type;
+    typedef no_op_guard write_lock_type;
 
-    // what the policy guarantees
+    // --- policy descriptors ---
     static const bool is_threadsafe = false;
     static const bool is_shared     = false;
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr DThreadSafetyLevel::value level =
-        DThreadSafetyLevel::none;
+    static constexpr thread_safety_level::value level =
+        thread_safety_level::none;
 #endif
 };
 
 
+// III.  Exclusive lock policy (C++11+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
-//==============================================================================
-// 3.  THE EXCLUSIVE POLICY
-//==============================================================================
-
-
-// DExclusiveLockPolicy
+// exclusive_lock_policy
 //   struct: wraps std::mutex for exclusive (writer-only)
 // locking. Both read and write operations acquire the
 // same exclusive lock - no reader concurrency.
-struct DExclusiveLockPolicy
+struct exclusive_lock_policy
 {
-    // the mutex and the locks the guards take
+    // --- type aliases ---
     using mutex_type      = std::mutex;
     using read_lock_type  = std::unique_lock<std::mutex>;
     using write_lock_type = std::unique_lock<std::mutex>;
 
-    // what the policy guarantees
+    // --- policy descriptors ---
     static constexpr bool is_threadsafe = true;
     static constexpr bool is_shared     = false;
     static constexpr bool is_timed      = false;
 
-    static constexpr DThreadSafetyLevel::value level =
-        DThreadSafetyLevel::exclusive;
+    static constexpr thread_safety_level::value level =
+        thread_safety_level::exclusive;
 };
 
 
-//==============================================================================
-// 4.  THE TIMED POLICY
-//==============================================================================
-
-
-// DTimedLockPolicy
+// IV.   Timed lock policy (C++11+)
+// timed_lock_policy
 //   struct: wraps std::timed_mutex for exclusive locking
 // with timeout support. Enables try_lock_for /
 // try_lock_until on the underlying mutex.
-struct DTimedLockPolicy
+struct timed_lock_policy
 {
-    // the mutex and the locks the guards take
+    // --- type aliases ---
     using mutex_type      = std::timed_mutex;
     using read_lock_type  = std::unique_lock<std::timed_mutex>;
     using write_lock_type = std::unique_lock<std::timed_mutex>;
 
-    // what the policy guarantees
+    // --- policy descriptors ---
     static constexpr bool is_threadsafe = true;
     static constexpr bool is_shared     = false;
     static constexpr bool is_timed      = true;
 
-    static constexpr DThreadSafetyLevel::value level =
-        DThreadSafetyLevel::timed;
+    static constexpr thread_safety_level::value level =
+        thread_safety_level::timed;
 };
 
 #endif  // C++11
 
 
+// V.    Shared lock policy (C++17+)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-//==============================================================================
-// 5.  THE SHARED POLICY
-//==============================================================================
-
-
-// DSharedLockPolicy
+// shared_lock_policy
 //   struct: wraps std::shared_mutex for reader/writer
 // locking. Multiple readers can hold the lock
 // concurrently; writers are exclusive.
-struct DSharedLockPolicy
+struct shared_lock_policy
 {
-    // the mutex and the locks the guards take
+    // --- type aliases ---
     using mutex_type      = std::shared_mutex;
     using read_lock_type  = std::shared_lock<std::shared_mutex>;
     using write_lock_type = std::unique_lock<std::shared_mutex>;
 
-    // what the policy guarantees
+    // --- policy descriptors ---
     static constexpr bool is_threadsafe = true;
     static constexpr bool is_shared     = true;
     static constexpr bool is_timed      = false;
 
-    static constexpr DThreadSafetyLevel::value level =
-        DThreadSafetyLevel::shared;
+    static constexpr thread_safety_level::value level =
+        thread_safety_level::shared;
 };
 
 #endif  // C++17
 
 
+// VI.   Shared timed lock policy (C++14+)
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-
-//==============================================================================
-// 6.  THE SHARED TIMED POLICY
-//==============================================================================
-
-
-// DSharedTimedLockPolicy
+// shared_timed_lock_policy
 //   struct: wraps std::shared_timed_mutex for reader/writer
 // locking with timeout support. The most capable policy -
 // supports concurrent readers, exclusive writers, and
 // timed lock acquisition.
-struct DSharedTimedLockPolicy
+struct shared_timed_lock_policy
 {
-    // the mutex and the locks the guards take
+    // --- type aliases ---
     using mutex_type      = std::shared_timed_mutex;
     using read_lock_type  = std::shared_lock<std::shared_timed_mutex>;
     using write_lock_type = std::unique_lock<std::shared_timed_mutex>;
 
-    // what the policy guarantees
+    // --- policy descriptors ---
     static constexpr bool is_threadsafe = true;
     static constexpr bool is_shared     = true;
     static constexpr bool is_timed      = true;
 
-    static constexpr DThreadSafetyLevel::value level =
-        DThreadSafetyLevel::shared_timed;
+    static constexpr thread_safety_level::value level =
+        thread_safety_level::shared_timed;
 };
 
 #endif  // C++14
 
 
-//==============================================================================
-// 7.  THE POLICY SELECTOR
-//==============================================================================
-
-
+// VII.  Policy selector
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 NS_INTERNAL
 
     // select_lock_policy_impl
-    //   trait: the policy for a level; declared, and defined only by its
-    // specializations.
-    template<DThreadSafetyLevel::value Level>
+    //   trait: primary template (unspecialized).
+    template<thread_safety_level::value Level>
     struct select_lock_policy_impl;
 
-    // select_lock_policy_impl
-    //   trait (specialization): none selects DNullLockPolicy.
+    // none
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::none>
+    struct select_lock_policy_impl<thread_safety_level::none>
     {
-        using type = DNullLockPolicy;
+        using type = null_lock_policy;
     };
 
-    // select_lock_policy_impl
-    //   trait (specialization): atomic_only selects DNullLockPolicy: it has
-    // no mutex.
+    // atomic_only - no mutex, use null_lock_policy
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::atomic_only>
+    struct select_lock_policy_impl<thread_safety_level::atomic_only>
     {
-        using type = DNullLockPolicy;
+        using type = null_lock_policy;
     };
 
-    // select_lock_policy_impl
-    //   trait (specialization): exclusive selects DExclusiveLockPolicy.
+    // exclusive
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::exclusive>
+    struct select_lock_policy_impl<thread_safety_level::exclusive>
     {
-        using type = DExclusiveLockPolicy;
+        using type = exclusive_lock_policy;
     };
 
-    // select_lock_policy_impl
-    //   trait (specialization): timed selects DTimedLockPolicy.
+    // timed
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::timed>
+    struct select_lock_policy_impl<thread_safety_level::timed>
     {
-        using type = DTimedLockPolicy;
+        using type = timed_lock_policy;
     };
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    // select_lock_policy_impl
-    //   trait (specialization): shared selects DSharedLockPolicy.
+    // shared
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::shared>
+    struct select_lock_policy_impl<thread_safety_level::shared>
     {
-        using type = DSharedLockPolicy;
+        using type = shared_lock_policy;
     };
 
 #else
 
-    // select_lock_policy_impl
-    //   trait (specialization): shared selects DExclusiveLockPolicy before
-    // C++17.
+    // shared falls back to exclusive pre-C++17
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::shared>
+    struct select_lock_policy_impl<thread_safety_level::shared>
     {
-        using type = DExclusiveLockPolicy;
+        using type = exclusive_lock_policy;
     };
 
 #endif  // C++17
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-    // select_lock_policy_impl
-    //   trait (specialization): shared_timed selects DSharedTimedLockPolicy.
+    // shared_timed
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::shared_timed>
+    struct select_lock_policy_impl<thread_safety_level::shared_timed>
     {
-        using type = DSharedTimedLockPolicy;
+        using type = shared_timed_lock_policy;
     };
 
 #else
 
-    // select_lock_policy_impl
-    //   trait (specialization): shared_timed selects DTimedLockPolicy before
-    // C++14.
+    // shared_timed falls back to timed pre-C++14
     template<>
-    struct select_lock_policy_impl<DThreadSafetyLevel::shared_timed>
+    struct select_lock_policy_impl<thread_safety_level::shared_timed>
     {
-        using type = DTimedLockPolicy;
+        using type = timed_lock_policy;
     };
 
 #endif  // C++14
@@ -446,31 +369,27 @@ NS_INTERNAL
 NS_END  // internal
 
 // DSelectLockPolicy
-//   type: maps a DThreadSafetyLevel to the corresponding
+//   type: maps a thread_safety_level to the corresponding
 // lock policy struct. Falls back to the highest available
 // policy when the requested level is not supported by the
 // current C++ standard.
-template<DThreadSafetyLevel::value Level>
+template<thread_safety_level::value Level>
 using DSelectLockPolicy =
     typename internal::select_lock_policy_impl<Level>::type;
 
 #endif  // C++11
 
 
-//==============================================================================
-// 8.  THE DEFAULT POLICY
-//==============================================================================
+// VIII. Default lock policy
+// The project default is shared locking when available
+// (C++17+), exclusive otherwise, null pre-C++11.
 
-
-// DDefaultLockPolicy
-//   type: the project's default policy: shared locking where it is
-// available (C++17), exclusive otherwise, and null before C++11.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    using DDefaultLockPolicy = DSharedLockPolicy;
+    using default_lock_policy = shared_lock_policy;
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
-    using DDefaultLockPolicy = DExclusiveLockPolicy;
+    using default_lock_policy = exclusive_lock_policy;
 #else
-    typedef DNullLockPolicy DDefaultLockPolicy;
+    typedef null_lock_policy default_lock_policy;
 #endif
 
 

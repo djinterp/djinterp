@@ -39,8 +39,8 @@ void tests_fs_temp(
     _suite.test("yields a valid path with the error clear")
           .assert_([]() -> bool
           {
-              DError ec(EIO);
-              DPath  p = temp_directory_path(ec);
+              error ec(EIO);
+              path  p = temp_directory_path(ec);
 
               return ( (!ec.failed()) &&
                        (p.valid())    &&
@@ -50,8 +50,8 @@ void tests_fs_temp(
     _suite.test("the path names a directory that actually exists")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  p = temp_directory_path(ec);
+              error ec;
+              path  p = temp_directory_path(ec);
 
               if (ec.failed())
               {
@@ -65,8 +65,8 @@ void tests_fs_temp(
     _suite.test("it is absolute, so it resolves from anywhere")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  p = temp_directory_path(ec);
+              error ec;
+              path  p = temp_directory_path(ec);
 
               return ( (!ec.failed()) &&
                        (p.is_absolute()) );
@@ -75,8 +75,8 @@ void tests_fs_temp(
     _suite.test("repeated calls agree")
           .assert_([]() -> bool
           {
-              DError ec_a;
-              DError ec_b;
+              error ec_a;
+              error ec_b;
 
               // a pure query of the environment: nothing about it should
               // change between two calls in one process
@@ -86,17 +86,17 @@ void tests_fs_temp(
     _suite.test("a temporary file can actually be created there")
           .assert_([]() -> bool
           {
-              DError ec;
-              DPath  dir = temp_directory_path(ec);
-              DPath  probe;
-              bool   ok;
+              error ec;
+              path  dir = temp_directory_path(ec);
+              path  probe;
+              bool  ok;
 
               if (ec.failed())
               {
                   return false;
               }
 
-              probe = dir / DPath("djinterp_core_fs_temp_probe.txt");
+              probe = dir / path("djinterp_core_fs_temp_probe.txt");
 
               // the query is only useful if the answer is writable, which is
               // the claim worth checking

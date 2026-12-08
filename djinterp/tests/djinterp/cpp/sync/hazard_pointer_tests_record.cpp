@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                    hazard_pointer_tests_record.cpp
-//   Section II: DHazardRecord - one atomic slot for one protected pointer.
+//   Section II: hazard_record - one atomic slot for one protected pointer.
 //
 //   The record is the atom of the whole scheme: a void* that a reader publishes
 // and a scanner reads, plus an active flag that says whether the slot is
@@ -19,7 +19,7 @@
 //
 //   Everything in this section is gated on D_HAS_CUSTOM_HAZARD: under C++23
 // with
-// <hazard_pointer> present, DHazardRecord does not exist, and these tests state
+// <hazard_pointer> present, hazard_record does not exist, and these tests state
 // that and pass.
 
 // djinterp
@@ -41,13 +41,13 @@ tests_record_default_is_inactive_and_null
 bool tests_record_default_is_inactive_and_null()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardRecord record;
+    hazard_record record;
 
     D_CONSTEXPR bool ctor_is_noexcept =
-        std::is_nothrow_default_constructible<DHazardRecord>::value;
+        std::is_nothrow_default_constructible<hazard_record>::value;
 
     static_assert(ctor_is_noexcept,
-                  "DHazardRecord's default constructor must be noexcept");
+                  "hazard_record's default constructor must be noexcept");
 
     return ( (record.protected_ptr.load() == nullptr) &&
              (record.active.load() == false)          &&
@@ -69,20 +69,20 @@ bool tests_record_holds_two_atomics()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool members_are_atomic =
-        ( std::is_same<decltype(DHazardRecord::protected_ptr),
+        ( std::is_same<decltype(hazard_record::protected_ptr),
                        std::atomic<void*> >::value &&
-          std::is_same<decltype(DHazardRecord::active),
+          std::is_same<decltype(hazard_record::active),
                        std::atomic<bool> >::value );
 
     const bool big_enough =
-        (sizeof(DHazardRecord) >=
+        (sizeof(hazard_record) >=
          (sizeof(std::atomic<void*>) + sizeof(std::atomic<bool>)));
 
     D_CONSTEXPR bool no_vtable =
-        !std::is_polymorphic<DHazardRecord>::value;
+        !std::is_polymorphic<hazard_record>::value;
 
     static_assert(members_are_atomic && no_vtable,
-                  "DHazardRecord must be two atomics and no vtable");
+                  "hazard_record must be two atomics and no vtable");
 
     return (members_are_atomic && big_enough && no_vtable);
 #else
@@ -102,7 +102,7 @@ tests_record_pointer_is_a_void_pointer
 bool tests_record_pointer_is_a_void_pointer()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardRecord record;
+    hazard_record record;
 
     int          object = 0;
     void* const  address = static_cast<void*>(&object);
@@ -126,7 +126,7 @@ bool tests_record_pointer_is_a_void_pointer()
 tests_record_is_not_copyable
   a record cannot be copied.
   Tests the following:
-  - DHazardRecord is not copy-constructible - std::atomic deletes its own copy,
+  - hazard_record is not copy-constructible - std::atomic deletes its own copy,
     and that propagates to the aggregate
   - which is right: a record is shared BY ADDRESS between a reader and a
     scanner, and a copy would be a second slot nobody is looking at
@@ -135,9 +135,9 @@ bool tests_record_is_not_copyable()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool no_copy =
-        !std::is_copy_constructible<DHazardRecord>::value;
+        !std::is_copy_constructible<hazard_record>::value;
 
-    static_assert(no_copy, "DHazardRecord must not be copyable");
+    static_assert(no_copy, "hazard_record must not be copyable");
 
     return no_copy;
 #else

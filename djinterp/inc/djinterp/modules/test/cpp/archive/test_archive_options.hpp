@@ -1,53 +1,70 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                  test_archive_options.hpp
 *
-* The archive options' comparisons, under DTest's namespace.
-*   The comparison, pristine and diff surfaces this header once defined live on
-* the vocabulary they describe, cpp/util/archive/archive_options.hpp, built on
-* the kernel's knob table rather than a walk written block by block. What
-* remains here is a set of using-declarations, so every `dt::` call site goes
-* on compiling unchanged.
+* RE-EXPORT SHIM
+* --------------
+*   The comparison, pristine and diff surfaces this header used to define now
+* live on the vocabulary they describe - core/util/archive/archive_options.hpp
+* - implemented over the kernel's knob table rather than as a hand-written
+* block-by-block walk.  What remains here is a set of using-declarations, so
+* that every existing `dt::` call site keeps compiling unchanged.
 *
-*   Why they moved. archive_options grew d_archive_options_equal,
-* _are_default, _codec_is_default and _diff in the C kernel, backed by a dense
-* knob table carrying each knob's name and owning format. This header's chain
-* of fields was a second copy of that table, edited by hand each time a knob
-* was added; archive_common.h is the one walk now.
+* WHY THE MOVE
+* ------------
+*   archive_options grew d_archive_options_equal, _are_default,
+* _codec_is_default and _diff in the C kernel, backed by a dense knob table
+* carrying each knob's name and owning format.  This header's field chain was
+* a second implementation of that table - one that had to be edited by hand
+* every time a knob was added.  archive_common.h is the single walk now.
 *
-*   Measured, not assumed. A differential harness ran both over 28 option sets
-* (784 ordered pairs, 8498 checks). They agree on every predicate and every
-* comparator, the text knobs included: "unset" and "set to empty" compare
-* equal under both, as archive_options::span says. The one difference is the
-* order of fields in describe_option_diff: the kernel writes them in the knob
-* table's order, where the chain wrote some text knobs ahead of numeric
-* siblings of lower number ("comment, preserve_permissions" against
-* "preserve_permissions, comment"). The set of fields is the same in every
-* case, and all seven exact-string assertions in the suites still hold, as
-* none spans two knobs whose order changed.
+* MEASURED, NOT ASSUMED
+* ---------------------
+*   A differential harness ran both implementations over 28 option sets (784
+* ordered pairs, 8498 checks).  They agree on every predicate and every
+* comparator, including the text knobs - "unset" and "set to empty" compare
+* equal under both, which is what archive_options::span documents.  The only
+* divergence is field order in describe_option_diff: the kernel emits in
+* knob-table declaration order, where the hand-written chain emitted some text
+* knobs ahead of lower-numbered numeric siblings ("comment,
+* preserve_permissions" vs "preserve_permissions, comment").  The field set is
+* identical in every case.  All seven exact-string assertions in the existing
+* suites still hold, since none of them spans two knobs whose relative order
+* changed.
 *
-*   The codec stays coarse. describe_option_diff still names the archive's
-* knobs and each format's one by one, and the embedded codec as a block
-* ("codec.zstd"), with codec.level named. That is now derived from
-* d_compress_knob_codec and the knobs' names (d_compress_knob_name), not kept
-* by hand, so it cannot drift from the codec set: a block that moved is named
-* by its knobs' prefix, a knob's name up to its dot, so the coarse name is the
-* prefix of every fine one ("codec.lzma" for the lzma.* knobs, though the
-* container that codec writes is xz). This header still gives both surfaces,
-* as archive_options.hpp includes compress_options.hpp and this header
+* THE COARSE CODEC GRANULARITY IS PRESERVED
+* -----------------------------------------
+*   describe_option_diff still names archive-level and per-format knobs
+* individually and reports the embedded codec at block granularity
+* ("codec.zstd"), with codec.level called out by name.  That contract is now
+* derived from d_compress_knob_codec and the knob names (d_compress_knob_name)
+* rather than hand-maintained, so it cannot drift from the codec set: a moved
+* block is named by its knobs' prefix, the knob name up to its dot, so the
+* coarse name is the prefix of every fine one ("codec.lzma" for the lzma.*
+* knobs, though the container that codec writes is xz).
+*
+*   Layering (unchanged): this header still gives you both surfaces, because
+* archive_options.hpp includes compress_options.hpp and this includes
 * test_compress_options.hpp.
 *
-*   New code includes cpp/util/archive/archive_options.hpp and drops the
-* `dt::`; the names resolve in ::djinterp. This header can go once no call site
-* names it. Its floor is C++11, djinterp.hpp's. It is not free of links: the
-* kernel's walk lives in archive_common.c and compress_common.c, so a unit
-* using these comparators links both, as it already did, archive_options.hpp's
-* operator== having called d_archive_options_equal since the kernel's
-* refactor.
+* MIGRATION
+* ---------
+*   New code should include core/util/archive/archive_options.hpp and drop the
+* `dt::` qualification; the names resolve in ::djinterp.  This header can go
+* once no call site names it.
+*
+* PORTABILITY
+* -----------
+*   Target floor C++98, effective floor C++11 - djinterp.hpp gates below it,
+* so no includer compiles at C++98 today.  Verified at C++11/17/20.  The
+* surface is no longer link-free: the kernel walk lives in archive_common.c
+* and compress_common.c, so a TU using these comparators links both.  It
+* already did in practice, since archive_options.hpp's operator== has
+* forwarded to d_archive_options_equal since the kernel refactor.
 *
 * HOW TO USE
 * ----------
-*   Nothing new: it keeps the dt:: call sites compiling. New code includes
-* cpp/util/archive/archive_options.hpp.
+*   Nothing new: it keeps existing dt:: call sites compiling. New code includes
+* core/util/archive/archive_options.hpp.
 *
 * OPTIONS
 * -------
@@ -61,7 +78,7 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive_options.hpp
 * link(s):   archive_common.c, compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.11.12
 *******************************************************************************/
 
 /*
@@ -69,26 +86,22 @@ TABLE OF CONTENTS
 =================
 1.  RE-EXPORTS
     ----------
-    1.  Comparing a format's block
-    2.  Comparing the whole
-    3.  The pristine defaults
-    4.  Describing a difference
-    5.  The builders
 */
 
 #ifndef DJINTERP_TEST_ARCHIVE_OPTIONS_HPP
 #define DJINTERP_TEST_ARCHIVE_OPTIONS_HPP 1
 
-// the floor, for now: below C++11 this file is empty rather than an error
-// (README rule 5). Every level compiles first; a port down to C++98 waits
-// until something needs it.
-#include "../../../../env/env.h"  // D_ENV_LANG_*
+// djinterp
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 // djinterp
-#include "../../../../cpp/djinterp.hpp"                       // framework root
-#include "../../../../cpp/util/archive/archive_options.hpp"  // the surface
-#include "../compress/test_compress_options.hpp"           // the codec's
+#include "../../../../cpp/djinterp.hpp"                      // framework root
+#include "../../../../cpp/util/archive/archive_options.hpp" // the real surface
+#include "../compress/test_compress_options.hpp"          // the codec surface
 
 
 NS_DJINTERP
@@ -98,37 +111,31 @@ NS_TEST
 //==============================================================================
 // 1.  RE-EXPORTS
 //==============================================================================
-//   lookup in the enclosing namespace would find these from inside
-// djinterp::test already, but the call sites spell them dt::, which needs the
-// name to be a member of djinterp::test. These declarations make it one
-// without making a second definition.
+//   Ordinary enclosing-namespace lookup would already find these from inside
+// djinterp::test, but the call sites spell them dt::, which requires the name
+// to be a member of djinterp::test.  These declarations make it one without
+// making it a second definition.
 
-
-// 1.1    Comparing a format's block
-//------------------------------------------------------------------------------
+// - per-format block comparison ---------------------------------------------
 using ::djinterp::zip_options_equal;
 using ::djinterp::tar_options_equal;
 using ::djinterp::gz_options_equal;
 using ::djinterp::sevenzip_options_equal;
 using ::djinterp::rar_options_equal;
 
-// 1.2    Comparing the whole
-//------------------------------------------------------------------------------
+// - aggregate comparison ----------------------------------------------------
 using ::djinterp::archive_options_equal;
 
-// 1.3    The pristine defaults
-//------------------------------------------------------------------------------
+// - pristine-default predicates ---------------------------------------------
 using ::djinterp::default_archive_options;
 using ::djinterp::options_are_default;
 using ::djinterp::codec_is_default;
 
-// 1.4    Describing a difference
-//------------------------------------------------------------------------------
+// - diff description --------------------------------------------------------
 using ::djinterp::describe_option_diff;
 using ::djinterp::describe_diff_from_default;
 
-// 1.5    The builders
-//------------------------------------------------------------------------------
+// - option builders ---------------------------------------------------------
 using ::djinterp::store_only_options;
 using ::djinterp::level_options;
 using ::djinterp::codec_level_options;

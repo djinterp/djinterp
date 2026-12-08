@@ -27,13 +27,13 @@ int main()
     rb.set_author("teer");
     rb.set_description(
         "sync_common.hpp holds the foundations the rest of the sync module was "
-        "hand-rolling: the ownership bases (DNoncopyable, DNonmovable) and their "
+        "hand-rolling: the ownership bases (noncopyable, nonmovable) and their "
         "in-class macro forms, an adaptive spin backoff, and a scope guard. "
         "Every one of them is about a CONTRACT rather than a computation, so "
         "most of the suite is trait- and effect-based across four sections: the "
         "header contract, the ownership bases and macros, the spin backoff, and "
         "the scope guard. The sharp edges are pinned deliberately. The bases and "
-        "the macros must MATCH: DNoncopyable keeps move, and since a bare deleted "
+        "the macros must MATCH: noncopyable keeps move, and since a bare deleted "
         "copy constructor would SUPPRESS the implicit move, the D_NONCOPYABLE "
         "macro defaults the move members explicitly -- the suite holds base and "
         "macro against each other in both directions, because a silent "
@@ -75,12 +75,11 @@ int main()
 
     // - I. ownership bases and macros -------------------------------------
     rb.module("I. ownership bases and macros",
-              "DNoncopyable keeps move, DNonmovable pins; the macros must "
-              "agree");
-    rb.run("DNoncopyable blocks copying",                &tests_noncopyable_blocks_copying);
-    rb.run("DNoncopyable PRESERVES moving",              &tests_noncopyable_preserves_moving);
-    rb.run("DNonmovable blocks copying",                 &tests_nonmovable_blocks_copying);
-    rb.run("DNonmovable blocks moving too",              &tests_nonmovable_blocks_moving);
+              "noncopyable keeps move, nonmovable pins; the macros must agree");
+    rb.run("noncopyable blocks copying",                 &tests_noncopyable_blocks_copying);
+    rb.run("noncopyable PRESERVES moving",               &tests_noncopyable_preserves_moving);
+    rb.run("nonmovable blocks copying",                  &tests_nonmovable_blocks_copying);
+    rb.run("nonmovable blocks moving too",               &tests_nonmovable_blocks_moving);
     rb.run("D_NONCOPYABLE matches the base exactly",     &tests_macro_noncopyable_matches_the_base);
     rb.run("D_NONMOVABLE matches the base exactly",      &tests_macro_nonmovable_matches_the_base);
     rb.run("the bases are empty and cost nothing",       &tests_bases_are_empty_and_cost_nothing);

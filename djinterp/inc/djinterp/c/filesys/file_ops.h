@@ -6,26 +6,11 @@
 * is the module's main hazard and is documented per function rather than
 * assumed.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h. d_file_remove and d_file_unlink remove,
-* d_file_rename renames (atomically) and d_file_copy copies (not atomically).
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_ops.h: whether a copy overwrites and keeps the mode bits, its
-* buffer size and native path, and whether a rename across devices falls back to
-* a copy (D_CFG_FILE_OPS_RENAME_CROSS_DEVICE).
-*
 *
 * path:      /inc/djinterp/c/filesys/file_ops.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.17
 *******************************************************************************/
 
 /*
@@ -67,11 +52,9 @@ D_EXTERN_C_BEGIN
  * @param[in] _path  the path to remove.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_file_remove(
+int d_file_remove(
     const char* _path
 );
-
 /**
  * @brief Removes a name from the filesystem, refusing directories.
  *
@@ -86,8 +69,7 @@ d_file_remove(
  * @param[in] _path  the path to unlink.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_file_unlink(
+int d_file_unlink(
     const char* _path
 );
 
@@ -114,8 +96,7 @@ d_file_unlink(
  *                        does, so every caller must say which it wants.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_file_rename(
+int d_file_rename(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -147,8 +128,7 @@ d_file_rename(
  *         a regular file or is the destination itself under another name,
  *         which is left untouched; ENOSYS on the ISO C backend.
  */
-int
-d_file_copy(
+int d_file_copy(
     const char* _src,
     const char* _dst
 );

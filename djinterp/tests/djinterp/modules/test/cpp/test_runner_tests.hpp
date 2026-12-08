@@ -436,7 +436,7 @@ dt::DModuleSpec runner_spec()
                       "{duration} and {timing} resolve empty in the pure walk",
                       &tests_render_duration_timing_empty },
                     { "render_tags_metadata_path",
-                      "a node's tags metadata flows through m_context_of "
+                      "a node's tags metadata flows through context_of "
                       "without error",
                       &tests_render_tags_metadata_path },
                 }

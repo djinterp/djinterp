@@ -400,7 +400,7 @@ bool tests_state_modify_releases_the_lock_when_the_callable_throws()
     struct rejected
     {};
 
-    DCowState<int, DExclusiveLockPolicy> state(1);
+    DCowState<int, exclusive_lock_policy> state(1);
 
     try
     {

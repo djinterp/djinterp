@@ -60,7 +60,7 @@ static_assert(follows_rule_of_five<fs>::value == true,
 static_assert(follows_rule_of_five<tt>::value == true,
               "follows_rule_of_five<trivial_t> -> true (defaults are OK)");
 
-// negative: DNoncopyable - copy ctor deleted -> probe fails
+// negative: noncopyable - copy ctor deleted -> probe fails
 static_assert(follows_rule_of_five<nc>::value == false,
               "follows_rule_of_five<noncopyable_t> -> false (copy deleted)");
 
@@ -102,7 +102,7 @@ static_assert(follows_rule_of_three<fs>::value == true,
 static_assert(follows_rule_of_three<tt>::value == true,
               "follows_rule_of_three<trivial_t> -> true");
 
-// negative: DNoncopyable
+// negative: noncopyable
 static_assert(follows_rule_of_three<nc>::value == false,
               "follows_rule_of_three<noncopyable_t> -> false");
 

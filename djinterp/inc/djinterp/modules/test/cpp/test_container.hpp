@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -90,12 +90,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <utility>  // std::declval
+#include <cstddef>      // unused here
+#include <type_traits>  // unused here
+#include <utility>      // std::declval
 // djinterp
-#include "../../../cpp/djinterp.hpp"           // framework root
-#include "../../../cpp/meta/type_utility.hpp"  // clean_t
-#include "../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_TYPE
-#include "./test_object.hpp"                   // is_test_evaluable
+#include "../../../cpp/djinterp.hpp"            // framework root
+#include "../../../cpp/meta/type_utility.hpp"   // clean_t
+#include "../../../cpp/meta/type_traits.hpp"    // unused here
+#include "../../../cpp/meta/trait_detect.hpp"   // D_TYPE_TRAIT_HAS_TYPE
+#include "./test_common.hpp"                    // unused here
+#include "./test_object.hpp"                    // is_test_evaluable
 
 
 NS_DJINTERP

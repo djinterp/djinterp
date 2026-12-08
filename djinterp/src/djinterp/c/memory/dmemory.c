@@ -1,28 +1,30 @@
 /*******************************************************************************
 * djinterp [c][memory]                                                 dmemory.c
 *
-* The memory operations of dmemory.h. The plain ones check their pointers and
-* call the C library. The bounded ones check as Annex K asks, then copy with the
-* platform's memcpy_s where there is one. d_memset_s fills through volatile on
-* every platform, since most C libraries, Microsoft's UCRT among them, have no
-* memset_s.
+* TBA
 *
 *
 * path:      /src/djinterp/c/memory/dmemory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.03
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.11.07
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/memory/dmemory.h"  // corresponding header
+#include "../../../../inc/djinterp/c/memory/dmemory.h"
 
 
 /*
 d_memcpy
-  memcpy with its pointers checked first: memcpy's behaviour on a NULL pointer
-is undefined even for an amount of 0, so the check comes before the call.
+  Copies _amount bytes from _source to _destination after validating both
+pointers.
+
+Parameter(s):
+  _destination: pointer to the destination buffer.
+  _source:      pointer to the source buffer.
+  _amount:      number of bytes to copy.
+Return:
+  _destination on success; NULL if _destination or _source is NULL.
 */
-void*
-d_memcpy(
+void* d_memcpy(
     void*       _destination,
     const void* _source,
     size_t      _amount
@@ -36,21 +38,27 @@ d_memcpy(
         return NULL;
     }
 
-    return memcpy(_destination,
-                  _source,
-                  _amount);
+    return memcpy(_destination, _source, _amount);
 }
 
 /*
 d_memcpy_s
-  The checks come in Annex K's order, and each failure that has a destination
-of an admissible size clears it, so a caller never reads part of a copy. The
-overlap check runs before the platform's memcpy_s is chosen, since MSVC's does
-not make it. Where the platform has memcpy_s, the copy is its; elsewhere it is
-d_memcpy, which the checks above have made safe.
+  Copies _amount bytes from _source to _destination with destination-bound
+validation.
+  When the platform provides a compatible bounds-checked memcpy, this function
+adapts that implementation. Otherwise it performs the required validation and
+uses the djinterp memcpy primitive.
+
+Parameter(s):
+  _destination:      pointer to the destination buffer.
+  _destination_size: size of the destination buffer in bytes.
+  _source:           pointer to the source buffer.
+  _amount:           number of bytes to copy.
+Return:
+  0 on success; EINVAL for an invalid pointer; ERANGE when _amount exceeds
+_destination_size.
 */
-int
-d_memcpy_s(
+int d_memcpy_s(
     void*       _destination,
     size_t      _destination_size,
     const void* _source,
@@ -76,9 +84,7 @@ d_memcpy_s(
     // reject a null source and clear the destination on failure
     if (_source == NULL)
     {
-        d_memset(_destination,
-                 0,
-                 _destination_size);
+        d_memset(_destination, 0, _destination_size);
 
         return EINVAL;
     }
@@ -86,9 +92,7 @@ d_memcpy_s(
     // reject an oversized copy and clear the destination on failure
     if (_destination_size < _amount)
     {
-        d_memset(_destination,
-                 0,
-                 _destination_size);
+        d_memset(_destination, 0, _destination_size);
 
         return ERANGE;
     }
@@ -100,9 +104,7 @@ d_memcpy_s(
          ((uintptr_t)_destination < (uintptr_t)_source + _amount) &&
          ((uintptr_t)_source < (uintptr_t)_destination + _amount) )
     {
-        d_memset(_destination,
-                 0,
-                 _destination_size);
+        d_memset(_destination, 0, _destination_size);
 
         return EINVAL;
     }
@@ -133,15 +135,22 @@ d_memcpy_s(
 
 /*
 d_memdup
-  malloc, then d_memcpy; a refused copy frees the allocation again, so a
-failure leaks nothing.
+  Memory duplication function; allocates _size bytes and copies the source
+bytes into the new allocation.
+
+Parameter(s):
+  _source: pointer to the source data.
+  _size:   number of bytes to duplicate.
+Return:
+  A pointer to the new allocation on success; NULL if _source is NULL or the
+allocation fails.
 */
-void*
-d_memdup(
+void* d_memdup(
     const void* _source,
     size_t      _size
 )
 {
+    void* result;
 
     // validate the source pointer
     if (_source == NULL)
@@ -150,7 +159,7 @@ d_memdup(
         return NULL;
     }
 
-    void* result = malloc(_size);
+    result = malloc(_size);
 
     // reject allocation failure
     if (result == NULL)
@@ -174,20 +183,26 @@ d_memdup(
 
 /*
 d_memdup_s
-  The size is judged before anything is allocated, against the bound every
-bounded function uses (D_MEMORY_RSIZE_MAX), so a negative length converted to
-size_t allocates nothing. The copy goes through d_memcpy_s, and a refused copy
-frees the allocation.
+  Secure memory duplication function; allocates _size bytes and duplicates
+the source using the bounds-checked djinterp memory-copy primitive.
+
+Parameter(s):
+  _source: pointer to the source data.
+  _size:   number of bytes to duplicate.
+Return:
+  A pointer to the new allocation on success; NULL if _source is NULL, _size is
+0 or above D_MEMORY_RSIZE_MAX (refused before anything is allocated), the
+allocation fails, or the copy operation fails.
 */
-void*
-d_memdup_s(
+void* d_memdup_s(
     const void* _source,
     size_t      _size
 )
 {
+    void* destination;
 
     // validate the source and requested allocation size: D_MEMORY_RSIZE_MAX
-    // bounds every bounded function's sizes (dmemory.h, section 1)
+    // bounds every bounded function's sizes (dmemory.h, I)
     if ( (_source == NULL) ||
          (_size == 0)      ||
          (_size > D_MEMORY_RSIZE_MAX) )
@@ -196,7 +211,7 @@ d_memdup_s(
         return NULL;
     }
 
-    void* destination = malloc(_size);
+    destination = malloc(_size);
 
     // reject allocation failure
     if (destination == NULL)
@@ -221,10 +236,17 @@ d_memdup_s(
 
 /*
 d_memset
-  memset with its pointer checked first, as d_memcpy checks its own.
+  Fills _amount bytes beginning at _ptr with the byte value represented by
+_value.
+
+Parameter(s):
+  _ptr:    pointer to the memory region to fill.
+  _value:  byte value to write, converted as by memset.
+  _amount: number of bytes to fill.
+Return:
+  _ptr on success; NULL if _ptr is NULL.
 */
-void*
-d_memset(
+void* d_memset(
     void*  _ptr,
     int    _value,
     size_t _amount
@@ -237,31 +259,36 @@ d_memset(
         return NULL;
     }
 
-    return memset(_ptr,
-                  _value,
-                  _amount);
+    return memset(_ptr, _value, _amount);
 }
 
 /*
 d_memset_s
-  Writes one byte at a time through a volatile pointer: a store through
-volatile is an effect the compiler must keep, where a memset of a buffer that
-is never read again may be removed as a dead store. When _count exceeds the
-destination, the whole destination is filled before ERANGE is returned, as
-Annex K asks, so a request that is too large still clears what it can.
+  Fills up to _destination_size bytes through volatile writes, which the
+compiler may not remove even when the buffer is never read again, after
+validating the request as Annex K's memset_s does.
+
+Parameter(s):
+  _destination:      pointer to the destination buffer.
+  _destination_size: size of the destination buffer in bytes.
+  _ch:               byte value to write.
+  _count:            number of bytes requested.
+Return:
+  0 on success; EINVAL for a null destination or a size above
+D_MEMORY_RSIZE_MAX; ERANGE when _count exceeds _destination_size, after the
+whole destination is filled.
 */
-int
-d_memset_s(
+int d_memset_s(
     void*  _destination,
     size_t _destination_size,
     int    _ch,
     size_t _count
 )
 {
-    volatile unsigned char* destination = (volatile unsigned char*)_destination;
-    unsigned char           value       = (unsigned char)_ch;
-    size_t                  amount      = 0;
-    size_t                  index       = 0;
+    volatile unsigned char* destination;
+    unsigned char           value;
+    size_t                  amount;
+    size_t                  index;
 
     // validate the destination pointer
     if (_destination == NULL)
@@ -276,7 +303,9 @@ d_memset_s(
         return EINVAL;
     }
 
-    amount = (_count < _destination_size)
+    value       = (unsigned char)_ch;
+    destination = (volatile unsigned char*)_destination;
+    amount      = (_count < _destination_size)
         ? _count
         : _destination_size;
 

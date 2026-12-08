@@ -37,26 +37,11 @@
 *             D_INTERNAL_POOL_MACHINE
 *   requires: cfg_mem_common.h (vocabulary knobs, presets); cfg_mem_source.h
 *
-* HOW TO USE
-* ----------
-*   Set a knob with -D, or in cfg_custom.h, before any djinterp header; pool.h
-* includes this one. Each knob holds its default where it is not set, or the one
-* cfg_mem_common.h's presets give it.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
-* them and are not set from outside.
-*
 *
 * path:      /inc/djinterp/config/c/memory/cfg_pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.11.23
 *******************************************************************************/
 
 /*
@@ -83,10 +68,11 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONFIG_C_MEMORY_CFG_POOL_H
 #define DJINTERP_CONFIG_C_MEMORY_CFG_POOL_H 1
 
-// (0) cfg_common.h first, as every config; then the subframework root, whose
-//     presets this file's defaults read.
+// (0) cfg_common.h first, as every config; then the subframework root, then
+//     the dependency whose defaults this file's own defaults read.
 #include "../../cfg_common.h"  // D_CFG_* helpers, user overrides
-#include "./cfg_mem_common.h"  // D_CFG_MEM_PRESET_MINIMAL, D_CFG_MEM_ALL
+#include "./cfg_mem_common.h"
+#include "./cfg_mem_source.h"
 
 
 // ---------------------------------------------------------------------------
@@ -121,7 +107,7 @@ TABLE OF CONTENTS
 // callers mean by "a pool", so it defaults ON everywhere including MINIMAL.
 #ifndef D_CFG_POOL_FREE_LIST
 #   define D_CFG_POOL_FREE_LIST 1
-#endif  // D_CFG_POOL_FREE_LIST
+#endif
 
 // D_CFG_POOL_GENERATIONAL
 //   brief: 1 compiles the generational release policy - each slot carries a
@@ -138,7 +124,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_POOL_GENERATIONAL 1
 #   endif
-#endif  // D_CFG_POOL_GENERATIONAL
+#endif
 
 
 //==============================================================================
@@ -155,7 +141,7 @@ TABLE OF CONTENTS
 // more slots than a 32-bit index can name.
 #ifndef D_CFG_POOL_INDEX_BITS
 #   define D_CFG_POOL_INDEX_BITS 32
-#endif  // D_CFG_POOL_INDEX_BITS
+#endif
 
 // D_CFG_POOL_GENERATION_BITS
 //   brief: the width of a slot's generation counter, in bits: 8, 16, 32 or
@@ -169,7 +155,7 @@ TABLE OF CONTENTS
 // persisted.
 #ifndef D_CFG_POOL_GENERATION_BITS
 #   define D_CFG_POOL_GENERATION_BITS 16
-#endif  // D_CFG_POOL_GENERATION_BITS
+#endif
 
 
 //==============================================================================
@@ -187,7 +173,7 @@ TABLE OF CONTENTS
 // the program.
 #ifndef D_CFG_POOL_INDEXED_LINKS
 #   define D_CFG_POOL_INDEXED_LINKS 1
-#endif  // D_CFG_POOL_INDEXED_LINKS
+#endif
 
 
 //==============================================================================
@@ -202,7 +188,7 @@ TABLE OF CONTENTS
 // enough that a pool created for a handful of objects does not reserve a page.
 #ifndef D_CFG_POOL_SLOTS_PER_BLOCK
 #   define D_CFG_POOL_SLOTS_PER_BLOCK 256
-#endif  // D_CFG_POOL_SLOTS_PER_BLOCK
+#endif
 
 // D_CFG_POOL_BLOCK_TABLE
 //   brief: 1 maintains an array of block pointers alongside the block chain,
@@ -219,8 +205,8 @@ TABLE OF CONTENTS
 #       define D_CFG_POOL_BLOCK_TABLE D_CFG_MEM_ALL
 #   else
 #       define D_CFG_POOL_BLOCK_TABLE 1
-#   endif  // D_CFG_MEM_ALL
-#endif  // D_CFG_POOL_BLOCK_TABLE
+#   endif
+#endif
 
 
 //==============================================================================
@@ -243,7 +229,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_POOL_DOUBLE_FREE_CHECK 0
 #   endif
-#endif  // D_CFG_POOL_DOUBLE_FREE_CHECK
+#endif
 
 // D_CFG_POOL_OWNS
 //   brief: 1 compiles d_pool_owns, which answers whether a pointer names a
@@ -255,8 +241,8 @@ TABLE OF CONTENTS
 #       define D_CFG_POOL_OWNS D_CFG_MEM_ALL
 #   else
 #       define D_CFG_POOL_OWNS 1
-#   endif  // D_CFG_MEM_ALL
-#endif  // D_CFG_POOL_OWNS
+#   endif
+#endif
 
 // D_CFG_POOL_ITERATE
 //   brief: 1 compiles the slot walk (d_pool_first / d_pool_next), which
@@ -271,8 +257,8 @@ TABLE OF CONTENTS
 #       define D_CFG_POOL_ITERATE D_CFG_MEM_ALL
 #   else
 #       define D_CFG_POOL_ITERATE 1
-#   endif  // D_CFG_MEM_ALL
-#endif  // D_CFG_POOL_ITERATE
+#   endif
+#endif
 
 
 //==============================================================================
@@ -283,31 +269,28 @@ TABLE OF CONTENTS
 // free-list walk (D_CFG_POOL_DOUBLE_FREE_CHECK), or by both. Which one
 // speaks first decides the status, so it is a setting, at every layer: this
 // knob, a pool's own dj_pool_config.double_release, and, with
-// D_CFG_POOL_MACHINE, an option_env schema row (pool.h, section 9).
+// D_CFG_POOL_MACHINE, an option_env schema row (pool.h, section VIII).
 //   Ownership is checked first under every reading, so none reads outside
 // the pool.
 
-// D_POOL_DOUBLE_RELEASE_DEFAULT
-//   constant: dj_pool_config.double_release's 0, which means the knob's
-// reading. The readings are macros so a #if can read them; they are also the
-// values of that field.
+// D_POOL_DOUBLE_RELEASE_BANDS_FIRST / _FREE_LIST_FIRST / _EXACT
+//   brief: the readings, as macros so a #if can read them; they are also the
+// values of dj_pool_config.double_release, whose 0,
+// D_POOL_DOUBLE_RELEASE_DEFAULT, means the knob's.
+//     BANDS_FIRST      the bands are checked first: a second release, whose
+//                      link broke the leading band, is D_MEM_ERR_CORRUPT.
+//                      Needs the bands.
+//     FREE_LIST_FIRST  the free list is walked first: a slot on it is
+//                      D_MEM_ERR_RELEASED, whatever its bands hold. Needs the
+//                      walk.
+//     EXACT            the free list is walked first; a slot on it is
+//                      D_MEM_ERR_RELEASED if every band byte the link doesn't
+//                      occupy is intact, and D_MEM_ERR_CORRUPT if any is
+//                      not. A slot not on it has its bands checked whole.
+//                      Needs both.
 #define D_POOL_DOUBLE_RELEASE_DEFAULT          0
-
-// D_POOL_DOUBLE_RELEASE_BANDS_FIRST
-//   constant: the bands are checked first, so a second release, whose link
-// broke the leading band, is D_MEM_ERR_CORRUPT. Needs the bands.
 #define D_POOL_DOUBLE_RELEASE_BANDS_FIRST      1
-
-// D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST
-//   constant: the free list is walked first, so a slot on it is
-// D_MEM_ERR_RELEASED, whatever its bands hold. Needs the walk.
 #define D_POOL_DOUBLE_RELEASE_FREE_LIST_FIRST  2
-
-// D_POOL_DOUBLE_RELEASE_EXACT
-//   constant: the free list is walked first; a slot on it is
-// D_MEM_ERR_RELEASED if every band byte the link does not occupy is intact,
-// and D_MEM_ERR_CORRUPT if any is not. A slot not on it has its bands checked
-// whole. Needs both.
 #define D_POOL_DOUBLE_RELEASE_EXACT            3
 
 // D_CFG_POOL_DOUBLE_RELEASE
@@ -332,7 +315,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_POOL_DOUBLE_RELEASE 0
 #   endif
-#endif  // D_CFG_POOL_DOUBLE_RELEASE
+#endif
 
 // D_CFG_POOL_MACHINE
 //   brief: 1 compiles the pool's option_env schema, whose row double_release
@@ -343,7 +326,7 @@ TABLE OF CONTENTS
 // reading. Off by default, so a pool links nothing of option_env.
 #ifndef D_CFG_POOL_MACHINE
 #   define D_CFG_POOL_MACHINE 0
-#endif  // D_CFG_POOL_MACHINE
+#endif
 
 
 //==============================================================================
@@ -432,13 +415,10 @@ TABLE OF CONTENTS
 //   brief: 1 when the generational release policy is compiled.
 #define D_INTERNAL_POOL_GENERATIONAL  D_CFG_NORM(D_CFG_POOL_GENERATIONAL)
 
-// D_INTERNAL_POOL_INDEX_BITS
-//   brief: the resolved index width, read by pool.h to pick dj_pool_index.
-#define D_INTERNAL_POOL_INDEX_BITS    D_CFG_NORM(D_CFG_POOL_INDEX_BITS)
-
-// D_INTERNAL_POOL_GENERATION_BITS
-//   brief: the resolved generation width, read by pool.h to pick
+// D_INTERNAL_POOL_INDEX_BITS / _GENERATION_BITS
+//   brief: the resolved widths, read by pool.h to pick dj_pool_index and
 // dj_pool_generation.
+#define D_INTERNAL_POOL_INDEX_BITS    D_CFG_NORM(D_CFG_POOL_INDEX_BITS)
 #define D_INTERNAL_POOL_GENERATION_BITS                                       \
     D_CFG_NORM(D_CFG_POOL_GENERATION_BITS)
 
@@ -470,12 +450,9 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_POOL_DOUBLE_FREE_CHECK 0
 #endif
 
-// D_INTERNAL_POOL_OWNS
-//   brief: 1 when d_pool_owns is compiled.
+// D_INTERNAL_POOL_OWNS / _ITERATE
+//   brief: 1 when the corresponding optional capability is compiled.
 #define D_INTERNAL_POOL_OWNS          D_CFG_NORM(D_CFG_POOL_OWNS)
-
-// D_INTERNAL_POOL_ITERATE
-//   brief: 1 when the cursors are compiled.
 #define D_INTERNAL_POOL_ITERATE       D_CFG_NORM(D_CFG_POOL_ITERATE)
 
 // D_INTERNAL_POOL_DOUBLE_RELEASE

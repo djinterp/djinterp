@@ -390,7 +390,7 @@ struct dj_test_object* d_tests_file_construct(void)
     idx = 0;
 
     {
-        djinterp::DFile f;
+        djinterp::file f;
 
         items[idx++] = D_ASSERT_FALSE("default_not_open",
                                       f.is_open(),
@@ -441,22 +441,22 @@ struct dj_test_object* d_tests_file_lifetime(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
+        djinterp::file  f;
+        djinterp::error ec;
 
-        open_ok    = f.open(djinterp::DPath(scratch), "wb", ec) && !ec.failed();
+        open_ok    = f.open(djinterp::path(scratch), "wb", ec) && !ec.failed();
         is_open    = f.is_open();
         close_ok   = f.close(ec) && !ec.failed();
         now_closed = !f.is_open();
         dbl_ok     = f.close(ec) && !ec.failed();   // closing a closed file: fine
 
         {
-            djinterp::DError ec2;
-            bool             first;
+            djinterp::error ec2;
+            bool            first;
 
-            f.open(djinterp::DPath(scratch), "wb", ec2);
+            f.open(djinterp::path(scratch), "wb", ec2);
             first = f.is_open();
-            f.open(djinterp::DPath(scratch), "rb", ec2);   // re-open drops the old
+            f.open(djinterp::path(scratch), "rb", ec2);   // re-open drops the old
             reopen_ok = first && f.is_open() && !ec2.failed();
         }
     }
@@ -505,16 +505,16 @@ struct dj_test_object* d_tests_file_io(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "wb");
+        djinterp::error ec;
 
         write_ok = (f.write(msg, 14, ec) == (size_t)14) && !ec.failed();
         f.close(ec);
     }
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
-        char             buf[32];
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
+        char            buf[32];
 
         std::memset(buf, 0, sizeof(buf));
         read_ok = (f.read(buf, 14, ec) == (size_t)14) && !ec.failed();
@@ -528,8 +528,8 @@ struct dj_test_object* d_tests_file_io(void)
         }
     }
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
 
         write_ro = (f.write("x", 1, ec) < (size_t)1) && ec.failed();
     }
@@ -575,16 +575,16 @@ struct dj_test_object* d_tests_file_position(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "wb");
+        djinterp::error ec;
 
         f.write(body, 13, ec);
         f.close(ec);
     }
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
-        char             buf[16];
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
+        char            buf[16];
 
         f.read(buf, 5, ec);                              // consume "hello"
         tell_read = (f.tell(ec) == (dj_off_t)5) && !ec.failed();
@@ -592,17 +592,17 @@ struct dj_test_object* d_tests_file_position(void)
         tell_seek = (f.tell(ec) == (dj_off_t)0);
     }
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "r+b");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "r+b");
+        djinterp::error ec;
 
         trunc_ok = f.truncate(5, ec) && !ec.failed();
         f.close(ec);
     }
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
-        char             buf[32];
-        size_t           got = f.read(buf, sizeof(buf), ec);
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
+        char            buf[32];
+        size_t          got = f.read(buf, sizeof(buf), ec);
 
         trunc_len = (got == (size_t)5) &&
                     (std::memcmp(buf, "hello", 5) == 0) &&
@@ -645,8 +645,8 @@ struct dj_test_object* d_tests_file_durability(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "wb");
+        djinterp::error ec;
 
         f.write("data", 4, ec);
         flush_ok = f.flush(ec) && !ec.failed();
@@ -686,7 +686,7 @@ struct dj_test_object* d_tests_file_error_type(void)
     idx = 0;
 
     {
-        djinterp::DError ok;
+        djinterp::error ok;
 
         items[idx++] = D_ASSERT_FALSE("default_ok",
                                       ok.failed(),
@@ -696,7 +696,7 @@ struct dj_test_object* d_tests_file_error_type(void)
                                       "...its value is 0");
     }
     {
-        djinterp::DError e(EACCES);
+        djinterp::error e(EACCES);
 
         items[idx++] = D_ASSERT_TRUE("from_code_failed",
                                      e.failed(),
@@ -709,7 +709,7 @@ struct dj_test_object* d_tests_file_error_type(void)
                                      "message() is never empty");
     }
     {
-        djinterp::DError e(EINVAL);
+        djinterp::error e(EINVAL);
 
         e.clear();
         items[idx++] = D_ASSERT_FALSE("clear_resets",
@@ -717,7 +717,7 @@ struct dj_test_object* d_tests_file_error_type(void)
                                       "clear() returns to success");
     }
     {
-        djinterp::DError e;
+        djinterp::error e;
 
         e.assign(ENOENT);
         items[idx++] = D_ASSERT_EQUAL("assign_sets",
@@ -726,13 +726,13 @@ struct dj_test_object* d_tests_file_error_type(void)
     }
     {
         items[idx++] = D_ASSERT_TRUE("equal_same_code",
-                                     djinterp::DError(EIO) == djinterp::DError(EIO),
+                                     djinterp::error(EIO) == djinterp::error(EIO),
                                      "same code compares equal");
         items[idx++] = D_ASSERT_TRUE("equal_success",
-                                     djinterp::DError() == djinterp::DError(),
+                                     djinterp::error() == djinterp::error(),
                                      "two successes are equal");
         items[idx++] = D_ASSERT_TRUE("unequal_diff_code",
-                                     djinterp::DError(EIO) != djinterp::DError(EACCES),
+                                     djinterp::error(EIO) != djinterp::error(EACCES),
                                      "different codes are unequal");
     }
 
@@ -763,9 +763,9 @@ struct dj_test_object* d_tests_file_failure(void)
     idx = 0;
 
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
-        bool             ok = f.open(djinterp::DPath("/no/such/dir/nope.bin"), "rb", ec);
+        djinterp::file  f;
+        djinterp::error ec;
+        bool            ok = f.open(djinterp::path("/no/such/dir/nope.bin"), "rb", ec);
 
         items[idx++] = D_ASSERT_FALSE("open_missing",
                                       ok,
@@ -778,9 +778,9 @@ struct dj_test_object* d_tests_file_failure(void)
                                       "...and nothing is opened");
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
-        bool             ok = f.open(djinterp::DPath((const char*)0), "rb", ec);
+        djinterp::file  f;
+        djinterp::error ec;
+        bool            ok = f.open(djinterp::path((const char*)0), "rb", ec);
 
         items[idx++] = D_ASSERT_FALSE("open_invalid_path",
                                       ok,
@@ -790,27 +790,27 @@ struct dj_test_object* d_tests_file_failure(void)
                                       "...as EINVAL, not passed to fopen as \"\"");
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
-        char             b[4];
-        size_t           n = f.read(b, sizeof(b), ec);
+        djinterp::file  f;
+        djinterp::error ec;
+        char            b[4];
+        size_t          n = f.read(b, sizeof(b), ec);
 
         items[idx++] = D_ASSERT_TRUE("read_closed_ebadf",
                                      n == (size_t)0 && ec.value() == EBADF,
                                      "reading a closed handle is EBADF");
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
-        bool             ok = f.seek(0, SEEK_SET, ec);
+        djinterp::file  f;
+        djinterp::error ec;
+        bool            ok = f.seek(0, SEEK_SET, ec);
 
         items[idx++] = D_ASSERT_TRUE("seek_closed_ebadf",
                                      !ok && ec.value() == EBADF,
                                      "seeking a closed handle is EBADF");
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
+        djinterp::file  f;
+        djinterp::error ec;
         dj_off_t         pos = f.tell(ec);
 
         items[idx++] = D_ASSERT_TRUE("tell_closed_ebadf",
@@ -851,18 +851,18 @@ struct dj_test_object* d_tests_file_ownership(void)
         const char* scratch = d_tests_file_scratch();
 
         {
-            djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-            djinterp::DError ec;
+            djinterp::file  f(djinterp::path(scratch), "wb");
+            djinterp::error ec;
 
             f.write("hello", 5, ec);
             f.close(ec);
         }
         {
-            djinterp::DError ec;
-            djinterp::DFile  a(djinterp::DPath(scratch), "rb");
-            FILE*            raw = a.native_handle();
-            djinterp::DFile  b(static_cast<djinterp::DFile&&>(a));
-            char             buf[8];
+            djinterp::error ec;
+            djinterp::file  a(djinterp::path(scratch), "rb");
+            FILE*           raw = a.native_handle();
+            djinterp::file  b(static_cast<djinterp::file&&>(a));
+            char            buf[8];
 
             items[idx++] = D_ASSERT_TRUE("move_ctor_target",
                                          b.is_open() && b.native_handle() == raw,
@@ -875,10 +875,10 @@ struct dj_test_object* d_tests_file_ownership(void)
                                          "...the moved-to file works");
         }
         {
-            djinterp::DFile a(djinterp::DPath(scratch), "rb");
-            djinterp::DFile b;
+            djinterp::file a(djinterp::path(scratch), "rb");
+            djinterp::file b;
 
-            b = static_cast<djinterp::DFile&&>(a);
+            b = static_cast<djinterp::file&&>(a);
             items[idx++] = D_ASSERT_TRUE("move_assign_target",
                                          b.is_open(),
                                          "move-assign gives the stream to the target");
@@ -934,31 +934,31 @@ struct dj_test_object* d_tests_file_desc_lock(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "wb");
+        djinterp::error ec;
 
         f.write("x", 1, ec);
         f.close(ec);
     }
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
-        int              fd = f.descriptor(ec);
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
+        int             fd = f.descriptor(ec);
 
         fd_open = (fd >= 0) && !ec.failed();
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
-        int              fd = f.descriptor(ec);
+        djinterp::file  f;
+        djinterp::error ec;
+        int             fd = f.descriptor(ec);
 
         fd_closed = (fd == -1) && (ec.value() == EBADF);
     }
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "rb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "rb");
+        djinterp::error ec;
 
         lock_ok    = f.lock_exclusive(ec) && !ec.failed();
         unlock_ok  = f.unlock(ec) && !ec.failed();
@@ -966,8 +966,8 @@ struct dj_test_object* d_tests_file_desc_lock(void)
         f.unlock(ec);
     }
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
+        djinterp::file  f;
+        djinterp::error ec;
 
         lock_closed = !f.lock_exclusive(ec) && (ec.value() == EBADF);
     }
@@ -975,12 +975,12 @@ struct dj_test_object* d_tests_file_desc_lock(void)
     // the lock is real: two independent open descriptions of the same file
     // contend even inside one process (flock binds the open file description).
     {
-        djinterp::DFile  a(djinterp::DPath(scratch), "rb");
-        djinterp::DFile  b(djinterp::DPath(scratch), "rb");
-        djinterp::DError ea;
-        djinterp::DError eb;
-        bool             got_a = a.lock_exclusive(ea);
-        bool             got_b = b.try_lock_exclusive(eb);        // must fail: a holds it
+        djinterp::file  a(djinterp::path(scratch), "rb");
+        djinterp::file  b(djinterp::path(scratch), "rb");
+        djinterp::error ea;
+        djinterp::error eb;
+        bool            got_a = a.lock_exclusive(ea);
+        bool            got_b = b.try_lock_exclusive(eb);        // must fail: a holds it
 
         contended = got_a && !got_b &&
                     (eb.value() == EWOULDBLOCK || eb.value() == EAGAIN);
@@ -1031,28 +1031,28 @@ struct dj_test_object* d_tests_file_status(void)
     scratch = d_tests_file_scratch();
 
     {
-        djinterp::DFile  f(djinterp::DPath(scratch), "wb");
-        djinterp::DError ec;
+        djinterp::file  f(djinterp::path(scratch), "wb");
+        djinterp::error ec;
 
         f.write("0123456789", 10, ec);   // 10 bytes
         f.close(ec);
     }
     {
-        djinterp::DFile       f(djinterp::DPath(scratch), "rb");
-        djinterp::DError      ec;
-        djinterp::DFileStatus s = f.status(ec);
+        djinterp::file        f(djinterp::path(scratch), "rb");
+        djinterp::error       ec;
+        djinterp::file_status s = f.status(ec);
 
         st_regular = s.is_regular_file() && !ec.failed();
         st_size    = (s.size() == (uint64_t)10);
         st_exists  = s.exists();
     }
     {
-        djinterp::DFile       f;
-        djinterp::DError      ec;
-        djinterp::DFileStatus s = f.status(ec);
+        djinterp::file        f;
+        djinterp::error       ec;
+        djinterp::file_status s = f.status(ec);
 
         st_closed = (ec.value() == EBADF) &&
-                    (s.type() == djinterp::DFileStatus::type_none);
+                    (s.type() == djinterp::file_status::type_none);
     }
 
     items[idx++] = D_ASSERT_TRUE("fstat_regular", st_regular, "status() of an open file is type_regular");
@@ -1092,8 +1092,8 @@ struct dj_test_object* d_tests_file_temp(void)
     idx = 0;
 
     {
-        djinterp::DFile  f;
-        djinterp::DError ec;
+        djinterp::file  f;
+        djinterp::error ec;
 
         temp_opens = f.open_temp(ec) && f.is_open() && !ec.failed();
 
@@ -1108,8 +1108,8 @@ struct dj_test_object* d_tests_file_temp(void)
         }
     }
     {
-        djinterp::DError ec;
-        djinterp::DPath  d = djinterp::temp_directory_path(ec);
+        djinterp::error ec;
+        djinterp::path  d = djinterp::temp_directory_path(ec);
 
         dir_ok = !ec.failed() && d.valid() && (d.size() > 0);
     }

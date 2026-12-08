@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -586,12 +586,10 @@ private:
         return *found;
     }
 
-    // DEntry
-    //   struct: one key's counter, with the key's id and name.
     struct DEntry
     {
         std::size_t  key;      // internal::test_key<Key>()
-        const char*  name;     // its name: Key::name(), or ""
+        const char*  name;     // Key::name(), or ""
         counter_type counter;  // the count
     };
 

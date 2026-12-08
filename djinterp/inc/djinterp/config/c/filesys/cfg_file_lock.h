@@ -12,26 +12,11 @@
 *             D_INTERNAL_FILE_LOCK_BACKEND
 *   requires: cfg_file_common.h
 *
-* HOW TO USE
-* ----------
-*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
-* file_lock.h includes this one. Each knob holds its default where it is not
-* set.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
-* them and are not set from outside.
-*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_lock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.01
 *******************************************************************************/
 
 /*
@@ -73,7 +58,7 @@ TABLE OF CONTENTS
 
 // 1.1    Backend selection
 //------------------------------------------------------------------------------
-// a selection, and it decides semantics, not just which symbol gets
+//   Selection model, and it decides SEMANTICS, not just which symbol gets
 // called. The two POSIX locking APIs are not two spellings of one idea; they
 // disagree about what a lock is attached to, and code written for one is
 // silently wrong on the other.

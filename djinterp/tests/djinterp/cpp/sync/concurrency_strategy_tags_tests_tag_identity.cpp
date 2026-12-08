@@ -15,7 +15,7 @@
 // exactly what the trait system dispatches on.  This section pins that down:
 // no two tags are the same type, none derives from or converts to another,
 // each selects its own overload, and each keys its own specialization.  It
-// also draws the line the header's DHybridStrategyTag comment implies: a type
+// also draws the line the header's hybrid_strategy_tag comment implies: a type
 // that INHERITS two tags is not a tag, which is precisely why `hybrid` is a
 // first-class seventh tag rather than a composition of the other six.
 
@@ -73,44 +73,44 @@ namespace
     D_CONSTEXPR
     bool every_distinct_pair()
     {
-        return ( both_ways<_Rel, DNoneStrategyTag, DLockedStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DCowStrategyTag>()      &&
-                 both_ways<_Rel, DNoneStrategyTag, DRcuStrategyTag>()      &&
-                 both_ways<_Rel, DNoneStrategyTag, DAtomicStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DHazardStrategyTag>()   &&
-                 both_ways<_Rel, DNoneStrategyTag, DHybridStrategyTag>()   &&
+        return ( both_ways<_Rel, none_strategy_tag, locked_strategy_tag>()   &&
+                 both_ways<_Rel, none_strategy_tag, cow_strategy_tag>()      &&
+                 both_ways<_Rel, none_strategy_tag, rcu_strategy_tag>()      &&
+                 both_ways<_Rel, none_strategy_tag, atomic_strategy_tag>()   &&
+                 both_ways<_Rel, none_strategy_tag, hazard_strategy_tag>()   &&
+                 both_ways<_Rel, none_strategy_tag, hybrid_strategy_tag>()   &&
 
-                 both_ways<_Rel, DLockedStrategyTag, DCowStrategyTag>()    &&
-                 both_ways<_Rel, DLockedStrategyTag, DRcuStrategyTag>()    &&
-                 both_ways<_Rel, DLockedStrategyTag, DAtomicStrategyTag>() &&
-                 both_ways<_Rel, DLockedStrategyTag, DHazardStrategyTag>() &&
-                 both_ways<_Rel, DLockedStrategyTag, DHybridStrategyTag>() &&
+                 both_ways<_Rel, locked_strategy_tag, cow_strategy_tag>()    &&
+                 both_ways<_Rel, locked_strategy_tag, rcu_strategy_tag>()    &&
+                 both_ways<_Rel, locked_strategy_tag, atomic_strategy_tag>() &&
+                 both_ways<_Rel, locked_strategy_tag, hazard_strategy_tag>() &&
+                 both_ways<_Rel, locked_strategy_tag, hybrid_strategy_tag>() &&
 
-                 both_ways<_Rel, DCowStrategyTag, DRcuStrategyTag>()       &&
-                 both_ways<_Rel, DCowStrategyTag, DAtomicStrategyTag>()    &&
-                 both_ways<_Rel, DCowStrategyTag, DHazardStrategyTag>()    &&
-                 both_ways<_Rel, DCowStrategyTag, DHybridStrategyTag>()    &&
+                 both_ways<_Rel, cow_strategy_tag, rcu_strategy_tag>()       &&
+                 both_ways<_Rel, cow_strategy_tag, atomic_strategy_tag>()    &&
+                 both_ways<_Rel, cow_strategy_tag, hazard_strategy_tag>()    &&
+                 both_ways<_Rel, cow_strategy_tag, hybrid_strategy_tag>()    &&
 
-                 both_ways<_Rel, DRcuStrategyTag, DAtomicStrategyTag>()    &&
-                 both_ways<_Rel, DRcuStrategyTag, DHazardStrategyTag>()    &&
-                 both_ways<_Rel, DRcuStrategyTag, DHybridStrategyTag>()    &&
+                 both_ways<_Rel, rcu_strategy_tag, atomic_strategy_tag>()    &&
+                 both_ways<_Rel, rcu_strategy_tag, hazard_strategy_tag>()    &&
+                 both_ways<_Rel, rcu_strategy_tag, hybrid_strategy_tag>()    &&
 
-                 both_ways<_Rel, DAtomicStrategyTag, DHazardStrategyTag>() &&
-                 both_ways<_Rel, DAtomicStrategyTag, DHybridStrategyTag>() &&
+                 both_ways<_Rel, atomic_strategy_tag, hazard_strategy_tag>() &&
+                 both_ways<_Rel, atomic_strategy_tag, hybrid_strategy_tag>() &&
 
-                 both_ways<_Rel, DHazardStrategyTag, DHybridStrategyTag>() );
+                 both_ways<_Rel, hazard_strategy_tag, hybrid_strategy_tag>() );
     }
 
     // derived_cow
     //   type: a type that IS-A cow strategy.  The alternative to the alias
     // protocol: inherit the tag instead of naming it.
-    struct derived_cow : DCowStrategyTag
+    struct derived_cow : cow_strategy_tag
     {};
 
     // locked_holder
     //   type: a type carrying the locked tag as a base and one data member -
     // the empty-base-optimization case the container layer depends on.
-    struct locked_holder : DLockedStrategyTag
+    struct locked_holder : locked_strategy_tag
     {
         int value;
     };
@@ -119,10 +119,10 @@ namespace
     //   type: "locked metadata around a cow payload", spelled STRUCTURALLY -
     // by inheriting both tags.  It is empty, and it derives from both; but it
     // is not itself a tag, and it cannot be dispatched on (either base is an
-    // equally good match).  DHybridStrategyTag exists so that this shape is
+    // equally good match).  hybrid_strategy_tag exists so that this shape is
     // never needed.
-    struct locked_and_cow : DLockedStrategyTag,
-                            DCowStrategyTag
+    struct locked_and_cow : locked_strategy_tag,
+                            cow_strategy_tag
     {};
 }
 
@@ -153,15 +153,15 @@ tests_tags_are_identical_to_themselves
 bool tests_tags_are_identical_to_themselves()
 {
     D_CONSTEXPR bool reflexive =
-        ( std::is_same<DNoneStrategyTag, DNoneStrategyTag>::value          &&
-          std::is_same<DLockedStrategyTag, DLockedStrategyTag>::value      &&
-          std::is_same<DCowStrategyTag, DCowStrategyTag>::value            &&
-          std::is_same<DRcuStrategyTag, DRcuStrategyTag>::value            &&
-          std::is_same<DAtomicStrategyTag, DAtomicStrategyTag>::value      &&
-          std::is_same<DHazardStrategyTag, DHazardStrategyTag>::value      &&
-          std::is_same<DHybridStrategyTag, DHybridStrategyTag>::value      &&
-          std::is_convertible<DCowStrategyTag, DCowStrategyTag>::value     &&
-          std::is_base_of<DHybridStrategyTag, DHybridStrategyTag>::value );
+        ( std::is_same<none_strategy_tag, none_strategy_tag>::value          &&
+          std::is_same<locked_strategy_tag, locked_strategy_tag>::value      &&
+          std::is_same<cow_strategy_tag, cow_strategy_tag>::value            &&
+          std::is_same<rcu_strategy_tag, rcu_strategy_tag>::value            &&
+          std::is_same<atomic_strategy_tag, atomic_strategy_tag>::value      &&
+          std::is_same<hazard_strategy_tag, hazard_strategy_tag>::value      &&
+          std::is_same<hybrid_strategy_tag, hybrid_strategy_tag>::value      &&
+          std::is_convertible<cow_strategy_tag, cow_strategy_tag>::value     &&
+          std::is_base_of<hybrid_strategy_tag, hybrid_strategy_tag>::value );
 
     static_assert(reflexive, "a tag must be identical to itself");
 
@@ -212,13 +212,13 @@ tests_tag_dispatch_selects_the_matching_overload
 bool tests_tag_dispatch_selects_the_matching_overload()
 {
     const bool selected =
-        ( (dispatch_on(DNoneStrategyTag())   == 0) &&
-          (dispatch_on(DLockedStrategyTag()) == 1) &&
-          (dispatch_on(DCowStrategyTag())    == 2) &&
-          (dispatch_on(DRcuStrategyTag())    == 3) &&
-          (dispatch_on(DAtomicStrategyTag()) == 4) &&
-          (dispatch_on(DHazardStrategyTag()) == 5) &&
-          (dispatch_on(DHybridStrategyTag()) == 6) );
+        ( (dispatch_on(none_strategy_tag())   == 0) &&
+          (dispatch_on(locked_strategy_tag()) == 1) &&
+          (dispatch_on(cow_strategy_tag())    == 2) &&
+          (dispatch_on(rcu_strategy_tag())    == 3) &&
+          (dispatch_on(atomic_strategy_tag()) == 4) &&
+          (dispatch_on(hazard_strategy_tag()) == 5) &&
+          (dispatch_on(hybrid_strategy_tag()) == 6) );
 
     return selected;
 }
@@ -227,9 +227,9 @@ bool tests_tag_dispatch_selects_the_matching_overload()
 tests_tag_dispatch_accepts_a_derived_tag
   a type that INHERITS a tag dispatches as that tag.
   Tests the following:
-  - derived_cow, which derives from DCowStrategyTag, selects the cow overload
+  - derived_cow, which derives from cow_strategy_tag, selects the cow overload
     through the derived-to-base conversion
-  - the conversion is one-way: DCowStrategyTag is not a derived_cow
+  - the conversion is one-way: cow_strategy_tag is not a derived_cow
   - so a container may carry its strategy by inheritance as well as by alias
 */
 bool tests_tag_dispatch_accepts_a_derived_tag()
@@ -237,9 +237,9 @@ bool tests_tag_dispatch_accepts_a_derived_tag()
     const bool dispatches_as_cow = (dispatch_on(derived_cow()) == 2);
 
     D_CONSTEXPR bool one_way =
-        ( std::is_base_of<DCowStrategyTag, derived_cow>::value      &&
-          std::is_convertible<derived_cow, DCowStrategyTag>::value  &&
-          !std::is_convertible<DCowStrategyTag, derived_cow>::value );
+        ( std::is_base_of<cow_strategy_tag, derived_cow>::value      &&
+          std::is_convertible<derived_cow, cow_strategy_tag>::value  &&
+          !std::is_convertible<cow_strategy_tag, derived_cow>::value );
 
     static_assert(one_way, "the derived-to-base conversion must be one-way");
 
@@ -258,13 +258,13 @@ tests_tags_key_template_specializations
 bool tests_tags_key_template_specializations()
 {
     D_CONSTEXPR bool keyed =
-        ( (strategy_tag_index<DNoneStrategyTag>::value   == 0) &&
-          (strategy_tag_index<DLockedStrategyTag>::value == 1) &&
-          (strategy_tag_index<DCowStrategyTag>::value    == 2) &&
-          (strategy_tag_index<DRcuStrategyTag>::value    == 3) &&
-          (strategy_tag_index<DAtomicStrategyTag>::value == 4) &&
-          (strategy_tag_index<DHazardStrategyTag>::value == 5) &&
-          (strategy_tag_index<DHybridStrategyTag>::value == 6) );
+        ( (strategy_tag_index<none_strategy_tag>::value   == 0) &&
+          (strategy_tag_index<locked_strategy_tag>::value == 1) &&
+          (strategy_tag_index<cow_strategy_tag>::value    == 2) &&
+          (strategy_tag_index<rcu_strategy_tag>::value    == 3) &&
+          (strategy_tag_index<atomic_strategy_tag>::value == 4) &&
+          (strategy_tag_index<hazard_strategy_tag>::value == 5) &&
+          (strategy_tag_index<hybrid_strategy_tag>::value == 6) );
 
     D_CONSTEXPR bool primary_answers =
         ( (strategy_tag_index<int>::value           == k_not_a_tag) &&
@@ -290,25 +290,25 @@ tests_the_header_declares_exactly_seven_tags
 bool tests_the_header_declares_exactly_seven_tags()
 {
     D_CONSTEXPR bool all_are_tags =
-        ( is_strategy_tag<DNoneStrategyTag>::value   &&
-          is_strategy_tag<DLockedStrategyTag>::value &&
-          is_strategy_tag<DCowStrategyTag>::value    &&
-          is_strategy_tag<DRcuStrategyTag>::value    &&
-          is_strategy_tag<DAtomicStrategyTag>::value &&
-          is_strategy_tag<DHazardStrategyTag>::value &&
-          is_strategy_tag<DHybridStrategyTag>::value );
+        ( is_strategy_tag<none_strategy_tag>::value   &&
+          is_strategy_tag<locked_strategy_tag>::value &&
+          is_strategy_tag<cow_strategy_tag>::value    &&
+          is_strategy_tag<rcu_strategy_tag>::value    &&
+          is_strategy_tag<atomic_strategy_tag>::value &&
+          is_strategy_tag<hazard_strategy_tag>::value &&
+          is_strategy_tag<hybrid_strategy_tag>::value );
 
     // the seven indices, summed: 0+1+2+3+4+5+6 == 21 only if each slot is hit
     // exactly once (they are already known to be in 0..6 and pairwise
     // distinct by the specialization test above)
     D_CONSTEXPR int index_sum =
-        ( strategy_tag_index<DNoneStrategyTag>::value   +
-          strategy_tag_index<DLockedStrategyTag>::value +
-          strategy_tag_index<DCowStrategyTag>::value    +
-          strategy_tag_index<DRcuStrategyTag>::value    +
-          strategy_tag_index<DAtomicStrategyTag>::value +
-          strategy_tag_index<DHazardStrategyTag>::value +
-          strategy_tag_index<DHybridStrategyTag>::value );
+        ( strategy_tag_index<none_strategy_tag>::value   +
+          strategy_tag_index<locked_strategy_tag>::value +
+          strategy_tag_index<cow_strategy_tag>::value    +
+          strategy_tag_index<rcu_strategy_tag>::value    +
+          strategy_tag_index<atomic_strategy_tag>::value +
+          strategy_tag_index<hazard_strategy_tag>::value +
+          strategy_tag_index<hybrid_strategy_tag>::value );
 
     D_CONSTEXPR bool closed =
         ( all_are_tags               &&
@@ -324,7 +324,7 @@ bool tests_the_header_declares_exactly_seven_tags()
 tests_tags_support_empty_base_optimization
   inheriting a tag costs nothing.
   Tests the following:
-  - a class deriving from DLockedStrategyTag and holding one int is the size
+  - a class deriving from locked_strategy_tag and holding one int is the size
     of that int - the empty base was optimized away
   - the base is still there for is_base_of and for dispatch
   Not a static_assert: the empty-base optimization is an ABI guarantee rather
@@ -336,8 +336,8 @@ bool tests_tags_support_empty_base_optimization()
     const bool costs_nothing = (sizeof(locked_holder) == sizeof(int));
 
     D_CONSTEXPR bool base_survives =
-        ( std::is_base_of<DLockedStrategyTag, locked_holder>::value &&
-          std::is_empty<DLockedStrategyTag>::value );
+        ( std::is_base_of<locked_strategy_tag, locked_holder>::value &&
+          std::is_empty<locked_strategy_tag>::value );
 
     const bool still_dispatches = (dispatch_on(locked_holder()) == 1);
 
@@ -350,9 +350,9 @@ bool tests_tags_support_empty_base_optimization()
 tests_tags_compose_by_multiple_inheritance
   two tags CAN be inherited at once - and the result is not a tag.
   Tests the following:
-  - locked_and_cow derives from both DLockedStrategyTag and DCowStrategyTag
+  - locked_and_cow derives from both locked_strategy_tag and cow_strategy_tag
   - it is still an empty type (empty bases, no members)
-  - it is NOT one of the seven, and it is NOT DHybridStrategyTag
+  - it is NOT one of the seven, and it is NOT hybrid_strategy_tag
   - dispatch_on(locked_and_cow()) is deliberately NOT called: both base
     conversions are equally good, so the call would be ambiguous.  That
     ambiguity is the reason the header gives `hybrid` a tag of its own.
@@ -360,14 +360,14 @@ tests_tags_compose_by_multiple_inheritance
 bool tests_tags_compose_by_multiple_inheritance()
 {
     D_CONSTEXPR bool derives_from_both =
-        ( std::is_base_of<DLockedStrategyTag, locked_and_cow>::value &&
-          std::is_base_of<DCowStrategyTag, locked_and_cow>::value );
+        ( std::is_base_of<locked_strategy_tag, locked_and_cow>::value &&
+          std::is_base_of<cow_strategy_tag, locked_and_cow>::value );
 
     D_CONSTEXPR bool still_empty = std::is_empty<locked_and_cow>::value;
 
     D_CONSTEXPR bool not_itself_a_tag =
         ( !is_strategy_tag<locked_and_cow>::value &&
-          !std::is_same<locked_and_cow, DHybridStrategyTag>::value );
+          !std::is_same<locked_and_cow, hybrid_strategy_tag>::value );
 
     static_assert(derives_from_both && still_empty,
                   "two empty tags must compose into an empty type");
@@ -379,7 +379,7 @@ bool tests_tags_compose_by_multiple_inheritance()
 
 /*
 tests_hybrid_is_a_peer_not_a_composite
-  DHybridStrategyTag is a seventh NAME, not a structural union of the others.
+  hybrid_strategy_tag is a seventh NAME, not a structural union of the others.
   Tests the following:
   - it derives from no other tag (nor any other tag from it)
   - it is empty and one byte, exactly like its six peers
@@ -390,19 +390,19 @@ tests_hybrid_is_a_peer_not_a_composite
 bool tests_hybrid_is_a_peer_not_a_composite()
 {
     D_CONSTEXPR bool no_base =
-        ( !std::is_base_of<DNoneStrategyTag, DHybridStrategyTag>::value   &&
-          !std::is_base_of<DLockedStrategyTag, DHybridStrategyTag>::value &&
-          !std::is_base_of<DCowStrategyTag, DHybridStrategyTag>::value    &&
-          !std::is_base_of<DRcuStrategyTag, DHybridStrategyTag>::value    &&
-          !std::is_base_of<DAtomicStrategyTag, DHybridStrategyTag>::value &&
-          !std::is_base_of<DHazardStrategyTag, DHybridStrategyTag>::value );
+        ( !std::is_base_of<none_strategy_tag, hybrid_strategy_tag>::value   &&
+          !std::is_base_of<locked_strategy_tag, hybrid_strategy_tag>::value &&
+          !std::is_base_of<cow_strategy_tag, hybrid_strategy_tag>::value    &&
+          !std::is_base_of<rcu_strategy_tag, hybrid_strategy_tag>::value    &&
+          !std::is_base_of<atomic_strategy_tag, hybrid_strategy_tag>::value &&
+          !std::is_base_of<hazard_strategy_tag, hybrid_strategy_tag>::value );
 
     D_CONSTEXPR bool shaped_like_its_peers =
-        ( std::is_empty<DHybridStrategyTag>::value &&
-          (sizeof(DHybridStrategyTag) == 1) );
+        ( std::is_empty<hybrid_strategy_tag>::value &&
+          (sizeof(hybrid_strategy_tag) == 1) );
 
     const bool dispatches_unambiguously =
-        (dispatch_on(DHybridStrategyTag()) == 6);
+        (dispatch_on(hybrid_strategy_tag()) == 6);
 
     static_assert(no_base, "hybrid must not derive from another tag");
 
@@ -424,12 +424,12 @@ tests_the_tag_predicate_rejects_non_tags
 bool tests_the_tag_predicate_rejects_non_tags()
 {
     D_CONSTEXPR bool rejected =
-        ( !is_strategy_tag<int>::value                &&
-          !is_strategy_tag<void>::value               &&
-          !is_strategy_tag<std::size_t>::value        &&
-          !is_strategy_tag<DNoneStrategyTag*>::value  &&
-          !is_strategy_tag<DCowStrategyTag&>::value   &&
-          !is_strategy_tag<const DRcuStrategyTag>::value &&
+        ( !is_strategy_tag<int>::value                 &&
+          !is_strategy_tag<void>::value                &&
+          !is_strategy_tag<std::size_t>::value         &&
+          !is_strategy_tag<none_strategy_tag*>::value  &&
+          !is_strategy_tag<cow_strategy_tag&>::value   &&
+          !is_strategy_tag<const rcu_strategy_tag>::value &&
           !is_strategy_tag<mock_untagged>::value       &&
           !is_strategy_tag<locked_and_cow>::value      &&
           !is_strategy_tag<derived_cow>::value );

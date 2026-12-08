@@ -16,18 +16,18 @@
 // DSelectLockPolicy alias.  Two things make it worth careful testing.  First,
 // two DISTINCT levels collapse to the same policy: none and atomic_only both
 // map
-// to DNullLockPolicy, because lock-free-atomic code needs no mutex.  Second,
+// to null_lock_policy, because lock-free-atomic code needs no mutex.  Second,
 // and most important, the selector FALLS BACK by standard - it always resolves
 // to SOME policy, but which one depends on the build:
 // DSelectLockPolicy<shared>
-// is DSharedLockPolicy at C++17 and DExclusiveLockPolicy below it, and
-// DSelectLockPolicy<shared_timed> is DSharedTimedLockPolicy from C++14 and
-// DTimedLockPolicy below it.
+// is shared_lock_policy at C++17 and exclusive_lock_policy below it, and
+// DSelectLockPolicy<shared_timed> is shared_timed_lock_policy from C++14 and
+// timed_lock_policy below it.
 //
 //   So the two fallback tests check the mapping THAT HOLDS FOR THIS BUILD, not
 // the C++17 answer.  The selector itself always yields a valid type, so
 // DSelectLockPolicy<L> can be named unconditionally; only the higher POLICY
-// names (DSharedLockPolicy, DSharedTimedLockPolicy) are gated, since below
+// names (shared_lock_policy, shared_timed_lock_policy) are gated, since below
 // their standards those names do not exist.
 
 // djinterp
@@ -41,16 +41,16 @@ NS_TESTING
 tests_selector_none_maps_to_null
   the bottom level selects the null policy.
   Tests the following:
-  - DSelectLockPolicy<none> is DNullLockPolicy
+  - DSelectLockPolicy<none> is null_lock_policy
   So single-threaded code, classified at level none, gets the zero-cost policy.
 */
 bool tests_selector_none_maps_to_null()
 {
     D_CONSTEXPR bool maps =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::none>,
-                     DNullLockPolicy>::value;
+                     null_lock_policy>::value;
 
-    static_assert(maps, "select_lock_policy<none> must be DNullLockPolicy");
+    static_assert(maps, "select_lock_policy<none> must be null_lock_policy");
 
     return maps;
 }
@@ -59,7 +59,7 @@ bool tests_selector_none_maps_to_null()
 tests_selector_atomic_only_also_maps_to_null
   the subtle one: atomic_only ALSO selects the null policy.
   Tests the following:
-  - DSelectLockPolicy<atomic_only> is DNullLockPolicy - the SAME policy that
+  - DSelectLockPolicy<atomic_only> is null_lock_policy - the SAME policy that
     none maps to
   - so two distinct levels share one policy
   The reasoning is that atomic_only means "lock-free atomics, no mutex", so the
@@ -71,7 +71,7 @@ bool tests_selector_atomic_only_also_maps_to_null()
 {
     D_CONSTEXPR bool maps_to_null =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::atomic_only>,
-                     DNullLockPolicy>::value;
+                     null_lock_policy>::value;
 
     // and it is genuinely the same policy that `none` selects
     D_CONSTEXPR bool same_as_none =
@@ -80,7 +80,7 @@ bool tests_selector_atomic_only_also_maps_to_null()
             DSelectLockPolicy<DThreadSafetyLeavel::none> >::value;
 
     static_assert(maps_to_null && same_as_none,
-                  "atomic_only must select DNullLockPolicy, as none does");
+                  "atomic_only must select null_lock_policy, as none does");
 
     return (maps_to_null && same_as_none);
 }
@@ -89,16 +89,16 @@ bool tests_selector_atomic_only_also_maps_to_null()
 tests_selector_exclusive_maps_to_exclusive
   the exclusive level selects the exclusive policy.
   Tests the following:
-  - DSelectLockPolicy<exclusive> is DExclusiveLockPolicy
+  - DSelectLockPolicy<exclusive> is exclusive_lock_policy
 */
 bool tests_selector_exclusive_maps_to_exclusive()
 {
     D_CONSTEXPR bool maps =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::exclusive>,
-                     DExclusiveLockPolicy>::value;
+                     exclusive_lock_policy>::value;
 
     static_assert(maps,
-                  "select<exclusive> must be DExclusiveLockPolicy");
+                  "select<exclusive> must be exclusive_lock_policy");
 
     return maps;
 }
@@ -107,27 +107,27 @@ bool tests_selector_exclusive_maps_to_exclusive()
 tests_selector_timed_maps_to_timed
   the timed level selects the timed policy.
   Tests the following:
-  - DSelectLockPolicy<timed> is DTimedLockPolicy
+  - DSelectLockPolicy<timed> is timed_lock_policy
 */
 bool tests_selector_timed_maps_to_timed()
 {
     D_CONSTEXPR bool maps =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::timed>,
-                     DTimedLockPolicy>::value;
+                     timed_lock_policy>::value;
 
     static_assert(maps,
-                  "select_lock_policy<timed> must be DTimedLockPolicy");
+                  "select_lock_policy<timed> must be timed_lock_policy");
 
     return maps;
 }
 
 /*
 tests_selector_shared_maps_correctly_for_this_standard
-  the shared level maps to DSharedLockPolicy - or falls back to exclusive.
+  the shared level maps to shared_lock_policy - or falls back to exclusive.
   Tests the following:
-  - at C++17 and above, DSelectLockPolicy<shared> is DSharedLockPolicy
-  - below C++17, where DSharedLockPolicy does not exist, it FALLS BACK to
-    DExclusiveLockPolicy
+  - at C++17 and above, DSelectLockPolicy<shared> is shared_lock_policy
+  - below C++17, where shared_lock_policy does not exist, it FALLS BACK to
+    exclusive_lock_policy
   - the suite asserts whichever mapping is correct for the build's standard
   This is the fallback's whole purpose: code can ask for `shared` on any
   standard
@@ -140,20 +140,20 @@ bool tests_selector_shared_maps_correctly_for_this_standard()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool maps =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::shared>,
-                     DSharedLockPolicy>::value;
+                     shared_lock_policy>::value;
 
     static_assert(maps,
-                  "at C++17 select_lock_policy<shared> is DSharedLockPolicy");
+                  "at C++17 select_lock_policy<shared> is shared_lock_policy");
 
     return maps;
 #else
     D_CONSTEXPR bool falls_back =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::shared>,
-                     DExclusiveLockPolicy>::value;
+                     exclusive_lock_policy>::value;
 
     static_assert(falls_back,
                   "below C++17 select_lock_policy<shared> falls back to "
-                  "DExclusiveLockPolicy");
+                  "exclusive_lock_policy");
 
     return falls_back;
 #endif
@@ -161,13 +161,13 @@ bool tests_selector_shared_maps_correctly_for_this_standard()
 
 /*
 tests_selector_shared_timed_maps_correctly_for_this_standard
-  the shared_timed level maps to DSharedTimedLockPolicy - or falls back to
+  the shared_timed level maps to shared_timed_lock_policy - or falls back to
   timed.
   Tests the following:
   - at C++14 and above, DSelectLockPolicy<shared_timed> is
-    DSharedTimedLockPolicy
+    shared_timed_lock_policy
   - below C++14, where that policy does not exist, it FALLS BACK to
-    DTimedLockPolicy
+    timed_lock_policy
   - the suite asserts whichever mapping is correct for the build's standard
   Note the boundary is C++14, not C++17: std::shared_timed_mutex predates
   std::shared_mutex by a standard, so this fallback resolves to the real policy
@@ -178,21 +178,21 @@ bool tests_selector_shared_timed_maps_correctly_for_this_standard()
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     D_CONSTEXPR bool maps =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::shared_timed>,
-                     DSharedTimedLockPolicy>::value;
+                     shared_timed_lock_policy>::value;
 
     static_assert(maps,
                   "at C++14 select_lock_policy<shared_timed> is "
-                  "DSharedTimedLockPolicy");
+                  "shared_timed_lock_policy");
 
     return maps;
 #else
     D_CONSTEXPR bool falls_back =
         std::is_same<DSelectLockPolicy<DThreadSafetyLeavel::shared_timed>,
-                     DTimedLockPolicy>::value;
+                     timed_lock_policy>::value;
 
     static_assert(falls_back,
                   "below C++14 select_lock_policy<shared_timed> falls back to "
-                  "DTimedLockPolicy");
+                  "timed_lock_policy");
 
     return falls_back;
 #endif

@@ -42,7 +42,7 @@ tests_registry_concurrent_registration_is_distinct
 */
 bool tests_registry_concurrent_registration_is_distinct()
 {
-    DEpochRegistry registry(k_agents);
+    epoch_registry registry(k_agents);
 
     std::atomic<std::uint64_t>* slots[k_agents];
     for (int i = 0; i < k_agents; ++i)
@@ -107,7 +107,7 @@ bool tests_registry_concurrent_registration_grows_to_fit()
 {
     const int agents = k_agents * 2;
 
-    DEpochRegistry registry(2);
+    epoch_registry registry(2);
 
     std::vector<std::atomic<std::uint64_t>*> slots(agents, NULL);
     std::atomic<bool>        go(false);
@@ -192,7 +192,7 @@ bool tests_concurrent_readers_never_observe_reclaimed_data()
 
                 while (!writer_done.load())
                 {
-                    DEpochGuard guard(reclaimer.epoch(), *slot);
+                    epoch_guard guard(reclaimer.epoch(), *slot);
 
                     rc_node* node =
                         data.load(std::memory_order_acquire);
@@ -284,7 +284,7 @@ bool tests_concurrent_retire_and_scan_make_progress()
 
                 while (!writer_done.load())
                 {
-                    DEpochGuard guard(reclaimer.epoch(), *slot);
+                    epoch_guard guard(reclaimer.epoch(), *slot);
                     (void)guard;
                 }
 

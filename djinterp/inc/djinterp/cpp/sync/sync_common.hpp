@@ -5,154 +5,139 @@
 *   Container-agnostic utilities that several sync submodules were each
 * hand-rolling: ownership base classes, an adaptive spin backoff, and a
 * scope-exit guard. Extracting them here removes the duplication and gives
-* the whole module one spelling of each idiom:
+* the whole module one spelling of each idiom.
 *
-*   DNoncopyable       a base that deletes copy and keeps move
-*   DNonmovable        a base that deletes copy AND move (pinned in place)
-*   D_NONCOPYABLE(T)   the in-class macro form of DNoncopyable
-*   D_NONMOVABLE(T)    the in-class macro form of DNonmovable
-*   cpu_relax()        a single CPU pause hint for spin loops
-*   DBackoff           an adaptive exponential spin, escalating to a yield
-*   DScopeGuard<Fn>    runs a callable on scope exit unless dismissed
-*   make_scope_guard   deduces DScopeGuard<Fn> from a callable (pre-C++17)
+* TYPES / UTILITIES:
+*   noncopyable       - base that deletes copy, keeps move
+*   nonmovable        - base that deletes copy AND move (pinned in place)
+*   D_NONCOPYABLE(T)  - in-class macro form of the above (copy)
+*   D_NONMOVABLE(T)   - in-class macro form (copy + move)
+*   cpu_relax()       - single CPU pause hint for spin loops
+*   backoff           - adaptive exponential spin, escalating to yield
+*   DScopeGuard<Fn>   - runs a callable on scope exit unless dismissed
+*   make_scope_guard  - deduces DScopeGuard<Fn> from a callable (pre-C++17)
 *
-*   The synchronization-guarantee enum lives twice - as DThreadSafetyLevel in
-* lock_policy.hpp (C++) and as dj_thread_safety_levels in
-* threadsafe_common.h (C). Unifying those onto one definition is a separate
-* change that touches both of those files, so it is deliberately NOT
-* redefined here: a third copy would only make the drift worse.
-*   The header is empty below C++11, since it needs deleted members and
-* <thread>.
+* NOTE (thread_safety_level): the synchronization-guarantee enum currently
+*   lives twice - as thread_safety_level in lock_policy.hpp (C++) and as
+*   dj_thread_safety_levels in threadsafe_common.h (C). Unifying those onto
+*   one definition is a separate change that touches both of those files, so
+*   it is deliberately NOT redefined here - a third copy would only make the
+*   drift worse.
 *
-* HOW TO USE
-* ----------
-*   Include it, or threadsafe.hpp. Derive from DNoncopyable or DNonmovable, spin
-* with DBackoff, and run cleanup at a scope's end with DScopeGuard.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   None: no D_CFG_* knob reaches this header.
+* VERSIONING:
+*   C++98/03:  unavailable (requires deleted members / <thread>)
+*   C++11:     all utilities available
 *
 *
 * path:      /inc/djinterp/cpp/sync/sync_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.10.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OWNERSHIP BASES
-    ---------------
-2.  SPIN BACKOFF
-    ------------
-3.  SCOPE GUARD
-    -----------
+I.    OWNERSHIP BASES
+      ---------------
+
+II.   SPIN BACKOFF
+      ------------
+
+III.  SCOPE GUARD
+      -----------
 */
 
-#ifndef DJINTERP_SYNC_COMMON_HPP
-#define DJINTERP_SYNC_COMMON_HPP 1
+#ifndef DJINTERP_SYNC_SYNC_COMMON_HPP
+#define DJINTERP_SYNC_SYNC_COMMON_HPP 1
 
-// floor, for now: below C++11 this file is empty, rather than an error (README
+// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <thread>   // std::this_thread
-#include <utility>  // std::move
+#include <thread>
+#include <utility>
 #if defined(_MSC_VER)
     // msvc
-    #include <intrin.h>  // _mm_pause
+    #include <intrin.h>
 #endif
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"
 
 
 NS_DJINTERP
 
-
-//==============================================================================
-// 1.  OWNERSHIP BASES
-//==============================================================================
-
-
-// two tiny bases that state, once, what a type's copy/move story is - so the
+// I.    Ownership bases
+// Two tiny bases that state, once, what a type's copy/move story is - so the
 // sync types stop hand-writing four deleted/defaulted members apiece. Both
 // have protected special members, so they are usable only as a base.
 
-// DNoncopyable
+// noncopyable
 //   base: deletes the copy operations while leaving move intact. A type
 // that owns a unique resource but may still be relocated (moved into a
 // container, returned from a factory) inherits this privately to say so.
-class DNoncopyable
+class noncopyable
 {
 protected:
-    DNoncopyable() noexcept = default;
-    ~DNoncopyable() = default;
+    noncopyable() noexcept = default;
+    ~noncopyable() = default;
 
-    DNoncopyable(
-        DNoncopyable&&
+    noncopyable(
+        noncopyable&&
     ) noexcept = default;
-    DNoncopyable& operator=(
-        DNoncopyable&&
+    noncopyable& operator=(
+        noncopyable&&
     ) noexcept = default;
 
-    DNoncopyable(
-        const DNoncopyable&
+    noncopyable(
+        const noncopyable&
     ) = delete;
-    DNoncopyable& operator=(
-        const DNoncopyable&
+    noncopyable& operator=(
+        const noncopyable&
     ) = delete;
 };
 
-// DNonmovable
+// nonmovable
 //   base: deletes copy AND move - the type is pinned at its address for its
 // whole lifetime. The right choice for anything others hold a pointer or
 // reference INTO (mutexes, epoch slots, registries): relocating it would
 // leave those aliases dangling.
-class DNonmovable
+class nonmovable
 {
 protected:
-    DNonmovable() noexcept = default;
-    ~DNonmovable() = default;
+    nonmovable() noexcept = default;
+    ~nonmovable() = default;
 
-    DNonmovable(
-        const DNonmovable&
+    nonmovable(
+        const nonmovable&
     ) = delete;
-    DNonmovable& operator=(
-        const DNonmovable&
+    nonmovable& operator=(
+        const nonmovable&
     ) = delete;
-    DNonmovable(
-        DNonmovable&&
+    nonmovable(
+        nonmovable&&
     ) = delete;
-    DNonmovable& operator=(
-        DNonmovable&&
+    nonmovable& operator=(
+        nonmovable&&
     ) = delete;
 };
 
-// D_NONCOPYABLE
-//   macro: DNoncopyable's intent placed directly in a class body, for a type
-// that already has a base or would rather not inherit. Use inside the class:
-//     class DWidget { D_NONCOPYABLE(DWidget) public: ... };
-//   It deletes copy but keeps move, by defaulting the move members
-// explicitly (a bare deleted copy ctor would otherwise SUPPRESS the implicit
-// move and leave the type immovable).
+// D_NONCOPYABLE / D_NONMOVABLE
+//   macro: the same intent placed directly in a class body, for a type that
+// already has a base or would rather not inherit. Use inside the class:
+//     class widget { D_NONCOPYABLE(widget) public: ... };
+//   D_NONCOPYABLE mirrors the noncopyable base - it deletes copy but keeps
+// move, by defaulting the move members explicitly (a bare deleted copy ctor
+// would otherwise SUPPRESS the implicit move and leave the type immovable).
 #define D_NONCOPYABLE(_Type)                    \
     _Type(const _Type&)            = delete;    \
     _Type& operator=(const _Type&) = delete;    \
     _Type(_Type&&)                 = default;   \
     _Type& operator=(_Type&&)      = default;
 
-// D_NONMOVABLE
-//   macro: DNonmovable's intent placed directly in a class body: it deletes
-// copy and move.
 #define D_NONMOVABLE(_Type)                     \
     _Type(const _Type&)            = delete;    \
     _Type& operator=(const _Type&) = delete;    \
@@ -160,26 +145,19 @@ protected:
     _Type& operator=(_Type&&)      = delete;
 
 
-//==============================================================================
-// 2.  SPIN BACKOFF
-//==============================================================================
-
-
-// the module has spin loops in several places (the C spinlock, the hazard
+// II.   Spin backoff
+// The module has spin loops in several places (the C spinlock, the hazard
 // scan, RCU) and none of them backed off - they either burned the core or
 // (the C spinlock) spun raw. These two pieces give them one shared, gentle
 // wait: a hardware pause hint, and an adaptive escalation to a yield.
 
-/**
- * @brief Gives the CPU one hardware "pause" or "yield" hint: it is
- *        spin-waiting.
- *
- * It can then save power and dodge the memory-order pipeline flush a tight read
- * loop otherwise causes. Not a scheduling yield: just one relax of the spin.
- */
+// cpu_relax
+//   function: a single hardware "pause"/"yield" hint that tells the CPU it
+// is spin-waiting, so it can save power and dodge the memory-order pipeline
+// flush a tight read loop otherwise causes. Not a scheduling yield - just
+// one relax of the spin.
 inline
-void
-cpu_relax() noexcept
+void cpu_relax() noexcept
 {
 #if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
     __builtin_ia32_pause();
@@ -190,31 +168,25 @@ cpu_relax() noexcept
 #else
     // no hardware hint on this target; backoff still escalates to a yield
 #endif
-
-    return;
 }
 
-// DBackoff
-//   class: adaptive spin-wait. Early pause() calls relax the CPU an
+// backoff
+//   type: adaptive spin-wait. Early pause() calls relax the CPU an
 // exponentially growing number of times; past a cap they hand the core to
 // the scheduler with std::this_thread::yield(). A spin loop keeps one
 // backoff, calls pause() each failed turn, and reset()s on progress.
 //   This bridges the two layers the module already has - the atomic pause
 // (datomic) and the thread yield (dmutex / condvar) - which no spin site
 // had combined.
-class DBackoff
+class backoff
 {
 public:
-    /**
-     * @brief Constructs a backoff at its shortest spin.
-     */
-    DBackoff() noexcept
+    backoff() noexcept
         : m_step(0)
     {}
 
-    /**
-     * @brief Spins with cpu_relax() while the step is small, then yields.
-     */
+    // pause
+    //   spins with cpu_relax() while the step is small, then yields.
     void pause() noexcept
     {
         if (m_step < k_spin_cap)
@@ -232,18 +204,13 @@ public:
         {
             std::this_thread::yield();
         }
-
-        return;
     }
 
-    /**
-     * @brief Returns to the shortest spin: call it after making progress.
-     */
+    // reset
+    //   returns to the shortest spin - call after making progress.
     void reset() noexcept
     {
         m_step = 0;
-
-        return;
     }
 
 private:
@@ -253,47 +220,27 @@ private:
 };
 
 
-//==============================================================================
-// 3.  SCOPE GUARD
-//==============================================================================
-
-
-// the general form of "release in the destructor" that the lock / hazard /
+// III.  Scope guard
+// The general form of "release in the destructor" that the lock / hazard /
 // epoch guards each special-case. Use it for ad hoc cleanup - unregister a
 // slot, restore a flag - without writing a bespoke guard class.
 
 // DScopeGuard
-//   class: runs a stored callable when it leaves scope, unless dismiss() was
+//   type: runs a stored callable when it leaves scope, unless dismiss() was
 // called first. Non-copyable; movable so it can be returned from a factory
 // (the moved-from guard is disarmed).
 template<typename Fn>
 class DScopeGuard
 {
 public:
-    /**
-     * @brief Arms a guard with a callable.
-     *
-     * @param[in] _fn  the callable, run at scope exit unless dismissed; moved
-     *                 in.
-     */
-    explicit
-    DScopeGuard(
-        Fn _fn
-    )
-        : m_fn(std::move(_fn)),
-          m_armed(true)
+    explicit DScopeGuard(Fn _fn)
+        : m_fn(std::move(_fn))
+        , m_armed(true)
     {}
 
-    /**
-     * @brief Takes over another guard's action, disarming it.
-     *
-     * @param[in,out] _other  the guard to move from; disarmed afterwards.
-     */
-    DScopeGuard(
-        DScopeGuard&& _other
-    )
-        : m_fn(std::move(_other.m_fn)),
-          m_armed(_other.m_armed)
+    DScopeGuard(DScopeGuard&& _other)
+        : m_fn(std::move(_other.m_fn))
+        , m_armed(_other.m_armed)
     {
         _other.m_armed = false;
     }
@@ -308,9 +255,6 @@ public:
         DScopeGuard&&
     ) = delete;
 
-    /**
-     * @brief Runs the action, unless it was dismissed.
-     */
     ~DScopeGuard()
     {
         if (m_armed)
@@ -319,34 +263,24 @@ public:
         }
     }
 
-    /**
-     * @brief Cancels the pending action: the callable will NOT run.
-     */
+    // dismiss
+    //   cancels the pending action - the callable will NOT run.
     void dismiss() noexcept
     {
         m_armed = false;
-
-        return;
     }
 
 private:
-    Fn   m_fn;
+    Fn  m_fn;
     bool m_armed;
 };
 
-/**
- * @brief Makes a DScopeGuard, deducing its type from a callable.
- *
- * @tparam Fn  the callable's type.
- * @param[in] _fn  the callable; moved in.
- * @return the armed guard.
- *
- * It stands in for class template argument deduction on pre-C++17 compilers:
- * `auto guard = make_scope_guard([&]{ cleanup(); });`.
- */
+// make_scope_guard
+//   function: deduces DScopeGuard<Fn> from a callable, standing in for class
+// template argument deduction on pre-C++17 compilers.
+//     auto g = make_scope_guard([&]{ cleanup(); });
 template<typename Fn>
-DScopeGuard<Fn>
-make_scope_guard(
+DScopeGuard<Fn> make_scope_guard(
     Fn _fn
 )
 {
@@ -359,4 +293,4 @@ NS_END  // djinterp
 #endif  // floor, for now
 
 
-#endif  // DJINTERP_SYNC_COMMON_HPP
+#endif  // DJINTERP_SYNC_SYNC_COMMON_HPP

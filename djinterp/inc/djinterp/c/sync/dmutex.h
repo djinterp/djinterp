@@ -1,95 +1,90 @@
 /*******************************************************************************
 * djinterp [c][sync]                                                    dmutex.h
 *
-* Mutexes, threads and the rest of C11's <threads.h>, the same on every
-* platform: plain and recursive mutexes, threads, condition variables, values
-* each thread holds its own copy of, once-only initialization, and read-write
-* locks, which C11 lacks.
-*   Three backends stand behind the one face, chosen once, here: C11's
-* <threads.h> where the C library has it, POSIX threads, and the Windows API.
-* The types alias the backend's own; every operation returns a
-* dj_mutex_result_t, 0 on success and negative on failure, whichever backend
-* answered.
+* Cross-platform mutex and threading interface.
+*   This header provides a unified interface for mutex operations and basic
+* threading across platforms, wrapping C11 threads.h on supported platforms,
+* pthreads on POSIX systems, and Windows threading APIs on Windows.
+*   The interface supports recursive mutexes, timed operations, condition
+* variables, and thread-local storage. Native implementations are used
+* whenever available, with fallback support for older systems.
 *   Where the C library hides POSIX in a strict ISO mode, every file that
 * includes this header builds with -D_XOPEN_SOURCE=700 (the C guide's rule):
 * glibc declares pthread_rwlock_t only then.
-*   The header is C99, C11, C17 and C23, and C++98 through C++26.
-*
-* HOW TO USE
-* ----------
-*   Include it, and build its translation units with -D_XOPEN_SOURCE=700 where
-* the C library hides POSIX. Prepare each object with its _init function, use
-* it, and give it back with its _destroy; a thread starts with d_thread_create
-* and ends with d_thread_join or d_thread_detach.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   D_MUTEX_HAS_C11_THREADS, D_MUTEX_HAS_PTHREAD and D_MUTEX_HAS_WINDOWS_THREADS
-* pick the backend; each is detected unless defined first.
 *
 *
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.11.28
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  BACKEND
-    -------
-    1.  Selection
-    2.  Includes
-2.  TYPES
-    -----
-    1.  Mutexes
-    2.  Threads
-    3.  Condition variables
-    4.  Thread-local storage
-    5.  Once-only initialization
-    6.  Read-write locks
-    7.  Results
-3.  MUTEXES
-    -------
-    1.  Plain
-    2.  Recursive
-4.  THREADS
-    -------
-    1.  Lifetime
-    2.  Identity and scheduling
-    3.  Thread-local storage
-5.  CONDITION VARIABLES
-    -------------------
-6.  READ-WRITE LOCKS
-    ----------------
-7.  ONCE-ONLY INITIALIZATION
-    ------------------------
-8.  PROCESSORS
-    ----------
+I.    PLATFORM DETECTION AND INCLUDES
+      -------------------------------
+      1.    Standard headers
+      2.    Feature detection macros
+      3.    Platform-specific headers
+
+II.   TYPE DEFINITIONS
+      ----------------
+      1.    Mutex types            (dj_mutex_t, dj_recursive_mutex_t)
+      2.    Thread types           (dj_thread_t, dj_thread_func_t)
+      3.    Condition variable     (dj_cond_t)
+      4.    Thread-local storage   (dj_tss_t, dj_tss_dtor_t)
+      5.    Once flag              (dj_once_flag_t, D_ONCE_FLAG_INIT)
+      6.    Read-write lock        (dj_rwlock_t)
+      7.    Result types           (dj_mutex_result_t, dj_thread_result_t)
+
+III.  MUTEX OPERATIONS
+      ----------------
+      1.    Basic mutex operations
+      2.    Timed mutex operations
+      3.    Recursive mutex operations
+
+IV.   THREAD OPERATIONS
+      -----------------
+      1.    Thread creation and management
+      2.    Thread identification
+      3.    Thread yielding and sleeping
+      4.    Thread-local storage
+
+V.    CONDITION VARIABLES
+      -------------------
+      1.    Signal and broadcast
+      2.    Wait and timed wait
+
+VI.   READ-WRITE LOCKS
+      ----------------
+      1.    Read-write lock operations
+      2.    Timed read-write operations
+
+VII.  SYNCHRONIZATION PRIMITIVES
+      --------------------------
+      1.    Once-only initialization
+
+VIII. UTILITY FUNCTIONS
+      -----------------
+      1.    Hardware concurrency
 */
 
 #ifndef DJINTERP_C_SYNC_DMUTEX_H
 #define DJINTERP_C_SYNC_DMUTEX_H 1
 
+
+// I.    Platform detection and includes
+
 // std
-#include <stddef.h>  // size_t
+#include <stddef.h>      // for size_t
 // djinterp
-#include "../djinterp.h"  // framework root
-#include "../dtime.h"     // struct timespec
+#include "../djinterp.h"
+#include "../dtime.h"
+
+D_EXTERN_C_BEGIN
 
 
-//==============================================================================
-// 1.  BACKEND
-//==============================================================================
-
-
-// 1.1    Selection
-//------------------------------------------------------------------------------
 // D_MUTEX_HAS_C11_THREADS
 //   feature: 1 when C11's <threads.h> is used: at C11 or later, where
 // __STDC_NO_THREADS__ is not defined and, where __has_include can say, the
@@ -112,7 +107,7 @@ TABLE OF CONTENTS
     #else
         #define D_MUTEX_HAS_C11_THREADS 0
     #endif
-#endif  // D_MUTEX_HAS_C11_THREADS
+#endif
 
 // D_MUTEX_HAS_PTHREAD
 //   feature: 1 when POSIX threads are available.
@@ -125,7 +120,7 @@ TABLE OF CONTENTS
     #else
         #define D_MUTEX_HAS_PTHREAD 0
     #endif
-#endif  // D_MUTEX_HAS_PTHREAD
+#endif
 
 // D_MUTEX_HAS_WINDOWS_THREADS
 //   feature: 1 when the Windows threading API is available.
@@ -135,66 +130,46 @@ TABLE OF CONTENTS
     #else
         #define D_MUTEX_HAS_WINDOWS_THREADS 0
     #endif
-#endif  // D_MUTEX_HAS_WINDOWS_THREADS
+#endif
 
 
-// 1.2    Includes
-//------------------------------------------------------------------------------
-// the backend's own headers
+// platform headers, selected by the detection above
 #if D_MUTEX_HAS_C11_THREADS
     // std
-    #include <threads.h>  // mtx_t, thrd_t, cnd_t, tss_t, once_flag
-#endif  // D_MUTEX_HAS_C11_THREADS
+    #include <threads.h>
+#endif
+
 #if D_MUTEX_HAS_PTHREAD
-    // posix
-    #include <pthread.h>   // pthread_*
-    #include <errno.h>     // the error codes: EBUSY, ETIMEDOUT
-    #include <unistd.h>    // sysconf, _POSIX_TIMEOUTS
-    #include <sys/time.h>  // gettimeofday
-#endif  // D_MUTEX_HAS_PTHREAD
+    #include <pthread.h>
+    #include <errno.h>
+    #include <unistd.h>
+    #include <sys/time.h>
+#endif
+
 #if D_MUTEX_HAS_WINDOWS_THREADS
-    // WIN32_LEAN_AND_MEAN
-    //   macro: keeps <windows.h> to its core, unless the user chose first.
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
-    #endif  // WIN32_LEAN_AND_MEAN
+    #endif
     // windows
-    #include <windows.h>  // the synchronization API
-    #include <process.h>  // _beginthreadex
-#endif  // D_MUTEX_HAS_WINDOWS_THREADS
+    #include <windows.h>
+    #include <process.h>
 
-// D_MUTEX_HAS_WINDOWS_SRWLOCK
-//   feature: 1 when Windows' slim read-write locks are there (Vista and
-// later).
-#if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
-    (_WIN32_WINNT >= 0x0600)
-    #define D_MUTEX_HAS_WINDOWS_SRWLOCK 1
-#else
-    #define D_MUTEX_HAS_WINDOWS_SRWLOCK 0
-#endif
-
-// D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE
-//   feature: 1 when Windows' condition variables are there (Vista and later).
-#if D_MUTEX_HAS_WINDOWS_THREADS && defined(_WIN32_WINNT) &&                  \
-    (_WIN32_WINNT >= 0x0600)
-    #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 1
-#else
-    #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 0
+    // D_MUTEX_HAS_WINDOWS_SRWLOCK / _CONDITION_VARIABLE
+    //   feature: 1 when the Vista+ synchronization API is present.
+    #if defined(_WIN32_WINNT) && (_WIN32_WINNT >= 0x0600)
+        #define D_MUTEX_HAS_WINDOWS_SRWLOCK 1
+        #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 1
+    #else
+        #define D_MUTEX_HAS_WINDOWS_SRWLOCK 0
+        #define D_MUTEX_HAS_WINDOWS_CONDITION_VARIABLE 0
+    #endif
 #endif
 
 
-D_EXTERN_C_BEGIN
+// II.   Type definitions
 
-
-//==============================================================================
-// 2.  TYPES
-//==============================================================================
-
-
-// 2.1    Mutexes
-//------------------------------------------------------------------------------
 // dj_mutex_t
-//   type: a mutex, which one thread holds at a time.
+//   type: basic mutex type
 #if D_MUTEX_HAS_C11_THREADS
     typedef mtx_t dj_mutex_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -210,7 +185,7 @@ D_EXTERN_C_BEGIN
 #endif
 
 // dj_recursive_mutex_t
-//   type: a recursive mutex, which the thread holding it may lock again.
+//   type: recursive mutex type (can be locked multiple times by same thread)
 #if D_MUTEX_HAS_C11_THREADS
     typedef mtx_t dj_recursive_mutex_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -221,10 +196,8 @@ D_EXTERN_C_BEGIN
     typedef dj_mutex_t dj_recursive_mutex_t;
 #endif
 
-// 2.2    Threads
-//------------------------------------------------------------------------------
 // dj_thread_t
-//   type: a thread, as the backend identifies it.
+//   type: thread identifier
 #if D_MUTEX_HAS_C11_THREADS
     typedef thrd_t dj_thread_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -240,19 +213,15 @@ D_EXTERN_C_BEGIN
 #endif
 
 // dj_thread_func_t
-//   type: the function a thread runs: it returns int on the C11 backend and
-// void* on the others, as dj_thread_result_t does.
+//   type: thread start function signature
 #if D_MUTEX_HAS_C11_THREADS
     typedef int (*dj_thread_func_t)(void*);
 #else
     typedef void* (*dj_thread_func_t)(void*);
 #endif
 
-// 2.3    Condition variables
-//------------------------------------------------------------------------------
 // dj_cond_t
-//   type: a condition variable. Before Vista, Windows has none, and an event
-// stands in for one.
+//   type: condition variable
 #if D_MUTEX_HAS_C11_THREADS
     typedef cnd_t dj_cond_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -273,10 +242,8 @@ D_EXTERN_C_BEGIN
     } dj_cond_t;
 #endif
 
-// 2.4    Thread-local storage
-//------------------------------------------------------------------------------
 // dj_tss_t
-//   type: a key for a value each thread holds its own copy of.
+//   type: thread-specific storage key
 #if D_MUTEX_HAS_C11_THREADS
     typedef tss_t dj_tss_t;
 #elif D_MUTEX_HAS_PTHREAD
@@ -288,700 +255,234 @@ D_EXTERN_C_BEGIN
 #endif
 
 // dj_tss_dtor_t
-//   type: the function that destroys a thread's value when the thread ends.
+//   type: thread-specific storage destructor function
 typedef void (*dj_tss_dtor_t)(void*);
 
-// 2.5    Once-only initialization
-//------------------------------------------------------------------------------
 // dj_once_flag_t
-//   type: the flag d_call_once runs a function once for.
+//   type: one-time initialization flag
 #if D_MUTEX_HAS_C11_THREADS
     typedef once_flag dj_once_flag_t;
+
+    #define D_ONCE_FLAG_INIT ONCE_FLAG_INIT
 #elif D_MUTEX_HAS_PTHREAD
     typedef pthread_once_t dj_once_flag_t;
+
+    #define D_ONCE_FLAG_INIT PTHREAD_ONCE_INIT
 #elif D_MUTEX_HAS_WINDOWS_THREADS
     typedef INIT_ONCE dj_once_flag_t;
+
+    #define D_ONCE_FLAG_INIT INIT_ONCE_STATIC_INIT
 #else
     typedef struct dj_once_flag_t
     {
         volatile int done;
     } dj_once_flag_t;
-#endif  // D_MUTEX_HAS_C11_THREADS
 
-// dj_once_func_t
-//   type: the function d_call_once runs.
-typedef void (*dj_once_func_t)(void);
-
-// D_ONCE_FLAG_INIT
-//   macro: a dj_once_flag_t's initializer: not yet run.
-#if D_MUTEX_HAS_C11_THREADS
-    #define D_ONCE_FLAG_INIT ONCE_FLAG_INIT
-#elif D_MUTEX_HAS_PTHREAD
-    #define D_ONCE_FLAG_INIT PTHREAD_ONCE_INIT
-#elif D_MUTEX_HAS_WINDOWS_THREADS
-    #define D_ONCE_FLAG_INIT INIT_ONCE_STATIC_INIT
-#else
     #define D_ONCE_FLAG_INIT {0}
-#endif  // D_MUTEX_HAS_C11_THREADS
+#endif
 
-// 2.6    Read-write locks
-//------------------------------------------------------------------------------
 // dj_rwlock_t
-//   type: a read-write lock, which many readers or one writer hold. The
-// operations take `struct dj_rwlock_t*`, so the tag is part of the face. A
-// backend without one builds it from a mutex and two condition variables.
+//   type: read-write lock. Many readers or one writer.
+//   Note: the operations below take `struct dj_rwlock_t*` rather than the
+// typedef, so the tag name is part of the public surface here.
+// D_RWLOCK_INIT
+//   macro: static initializer for a dj_rwlock_t.
+//   Note: only the Windows SRWLOCK backend can be statically initialized.
+// On the other two, d_rwlock_init must be called, so D_RWLOCK_INIT is
+// deliberately NOT defined there - a portable caller uses d_rwlock_init.
 #if D_MUTEX_HAS_PTHREAD
     typedef struct dj_rwlock_t
     {
         pthread_rwlock_t rwlock;
     } dj_rwlock_t;
+
 #elif D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_SRWLOCK
     typedef struct dj_rwlock_t
     {
         SRWLOCK srwlock;
     } dj_rwlock_t;
+
+    #define D_RWLOCK_INIT { SRWLOCK_INIT }
 #else
     typedef struct dj_rwlock_t
     {
         dj_mutex_t mutex;
         dj_cond_t  readers_cond;
         dj_cond_t  writers_cond;
-        int        readers;
-        int        writers;
-        int        waiting_writers;
+        int       readers;
+        int       writers;
+        int       waiting_writers;
     } dj_rwlock_t;
-#endif  // D_MUTEX_HAS_PTHREAD
+#endif
 
-// D_RWLOCK_INIT
-//   macro: a dj_rwlock_t's static initializer, on the Windows backend alone:
-// the others must call d_rwlock_init, so it is left undefined there, and a
-// portable caller calls d_rwlock_init.
-#if D_MUTEX_HAS_WINDOWS_THREADS && D_MUTEX_HAS_WINDOWS_SRWLOCK &&            \
-    !D_MUTEX_HAS_PTHREAD
-    #define D_RWLOCK_INIT { SRWLOCK_INIT }
-#endif  // D_RWLOCK_INIT
-
-// 2.7    Results
-//------------------------------------------------------------------------------
 // dj_mutex_result_t
-//   type: what every operation of the mutexes, the condition variables, the
-// read-write locks and the threads returns: 0 on success, and a negative
-// value for each failure, so `< 0` tests for any of them.
-typedef enum
-{
-    D_MUTEX_SUCCESS  = 0,
-    D_MUTEX_ERROR    = -1,
-    D_MUTEX_BUSY     = -2,
-    D_MUTEX_TIMEDOUT = -3,
-    D_MUTEX_NOMEM    = -4
+//   type: the return code shared by the mutex, rwlock and spinlock calls.
+// 0 is success; every failure is negative, so `< 0` is a valid error test.
+typedef enum {
+    D_MUTEX_SUCCESS      = 0,
+    D_MUTEX_ERROR        = -1,
+    D_MUTEX_BUSY         = -2,
+    D_MUTEX_TIMEDOUT     = -3,
+    D_MUTEX_NOMEM        = -4
 } dj_mutex_result_t;
 
 // dj_thread_result_t
-//   type: what a thread's function returns, and what d_thread_join writes
-// back: int on the C11 backend, void* on the others, one of the few places
-// the backend shows in a signature.
+//   type: what a thread function returns and what d_thread_join writes back.
+// C11 threads use int; pthreads and the Windows shim use void*, so this is
+// one of the few places where the backend is visible in a signature.
+
+// D_THREAD_SUCCESS / D_THREAD_ERROR
+//   constant: the two portable values for a dj_thread_result_t, spelled so a
+// caller never has to know which backend is in play.
 #if D_MUTEX_HAS_C11_THREADS
     typedef int dj_thread_result_t;
-#else
-    typedef void* dj_thread_result_t;
-#endif  // D_MUTEX_HAS_C11_THREADS
 
-// D_THREAD_SUCCESS
-//   constant: the dj_thread_result_t of a thread that succeeded, so a caller
-// never needs to know the backend.
-#if D_MUTEX_HAS_C11_THREADS
     #define D_THREAD_SUCCESS 0
-#else
-    #define D_THREAD_SUCCESS ((void*)0)
-#endif  // D_MUTEX_HAS_C11_THREADS
-
-// D_THREAD_ERROR
-//   constant: the dj_thread_result_t of a thread that failed.
-#if D_MUTEX_HAS_C11_THREADS
     #define D_THREAD_ERROR   -1
 #else
+    typedef void* dj_thread_result_t;
+
+    #define D_THREAD_SUCCESS ((void*)0)
     #define D_THREAD_ERROR   ((void*)-1)
-#endif  // D_MUTEX_HAS_C11_THREADS
+#endif
 
 
-//==============================================================================
-// 3.  MUTEXES
-//==============================================================================
-
-
-// 3.1    Plain
-//------------------------------------------------------------------------------
-/**
- * @brief Prepares a mutex.
- *
- * @param[out] _mutex  the mutex.
- * @post on success, the mutex is unlocked and may be used until
- *       d_mutex_destroy.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_mutex_init(
+// III.  Mutex operations
+int d_mutex_init(
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Releases what a mutex holds.
- *
- * @param[in,out] _mutex  the mutex.
- * @pre no thread holds or waits for it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_mutex_destroy(
+int d_mutex_destroy(
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Locks a mutex, waiting for it as long as it takes.
- *
- * @param[in,out] _mutex  the mutex.
- * @pre the calling thread does not hold it: the mutex is not recursive.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_mutex_lock(
+int d_mutex_lock(
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Locks a mutex if no thread holds it, without waiting.
- *
- * @param[in,out] _mutex  the mutex.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_BUSY` when another thread holds it; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_mutex_trylock(
+int d_mutex_trylock(
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Unlocks a mutex the calling thread holds.
- *
- * @param[in,out] _mutex  the mutex.
- * @pre the calling thread holds it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_mutex_unlock(
+int d_mutex_unlock(
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Locks a mutex, waiting for it until a time.
- *
- * @warning On Windows the backend reads `_timeout` as a duration from now, not
- *          as an absolute time: a difference from the other backends, reported
- *          to be fixed.
- *
- * @param[in,out] _mutex    the mutex.
- * @param[in]     _timeout  the time to give up at: an absolute time by the
- *                          realtime clock (TIME_UTC, CLOCK_REALTIME).
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT` when the time passes first; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_mutex_timedlock(
+int d_mutex_timedlock(
     dj_mutex_t*            _mutex,
     const struct timespec* _timeout
 );
-
-// 3.2    Recursive
-//------------------------------------------------------------------------------
-/**
- * @brief Prepares a recursive mutex, which the thread holding it may lock
- *        again.
- *
- * @param[out] _mutex  the mutex.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_recursive_mutex_init(
+int d_recursive_mutex_init(
+    dj_recursive_mutex_t* _mutex
+);
+int d_recursive_mutex_destroy(
+    dj_recursive_mutex_t* _mutex
+);
+int d_recursive_mutex_lock(
+    dj_recursive_mutex_t* _mutex
+);
+int d_recursive_mutex_trylock(
+    dj_recursive_mutex_t* _mutex
+);
+int d_recursive_mutex_unlock(
     dj_recursive_mutex_t* _mutex
 );
 
-/**
- * @brief Releases what a recursive mutex holds.
- *
- * @param[in,out] _mutex  the mutex.
- * @pre no thread holds or waits for it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_recursive_mutex_destroy(
-    dj_recursive_mutex_t* _mutex
-);
-
-/**
- * @brief Locks a recursive mutex, waiting for it as long as it takes, or once
- *        more when the calling thread holds it.
- *
- * @param[in,out] _mutex  the mutex.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_recursive_mutex_lock(
-    dj_recursive_mutex_t* _mutex
-);
-
-/**
- * @brief Locks a recursive mutex if no other thread holds it, without waiting.
- *
- * @param[in,out] _mutex  the mutex.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_BUSY` when another thread holds it; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_recursive_mutex_trylock(
-    dj_recursive_mutex_t* _mutex
-);
-
-/**
- * @brief Undoes one lock of a recursive mutex; the last one frees it.
- *
- * @param[in,out] _mutex  the mutex.
- * @pre the calling thread holds it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_recursive_mutex_unlock(
-    dj_recursive_mutex_t* _mutex
-);
-
-
-//==============================================================================
-// 4.  THREADS
-//==============================================================================
-
-
-// 4.1    Lifetime
-//------------------------------------------------------------------------------
-/**
- * @brief Starts a thread running a function.
- *
- * @warning Allocates, on the POSIX and Windows backends: a small record that
- *          carries `_func` and `_arg` to the new thread, which frees it.
- *
- * @param[out] _thread  receives the new thread.
- * @param[in]  _func    the function the thread runs.
- * @param[in]  _arg     what `_func` is given.
- * @post on success, the thread must be joined or detached, once.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_NOMEM` when the start-up record cannot be
- *         allocated; or `D_MUTEX_ERROR`.
- */
-int
-d_thread_create(
+// IV.   Thread operations
+int d_thread_create(
     dj_thread_t*     _thread,
     dj_thread_func_t _func,
     void*            _arg
 );
-
-/**
- * @brief Waits for a thread to finish, and takes its result.
- *
- * @param[in]  _thread  the thread; not detached, not joined before.
- * @param[out] _result  receives what the thread returned; may be `NULL`.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_thread_join(
+int d_thread_join(
     dj_thread_t         _thread,
     dj_thread_result_t* _result
 );
-
-/**
- * @brief Lets a thread finish without being joined.
- *
- * @param[in] _thread  the thread; not joined, not detached before.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_thread_detach(
+int d_thread_detach(
     dj_thread_t _thread
 );
-
-/**
- * @brief Ends the calling thread, with a result for whoever joins it.
- *
- * @param[in] _result  the result.
- */
-void
-d_thread_exit(
+void d_thread_exit(
     dj_thread_result_t _result
 );
-
-// 4.2    Identity and scheduling
-//------------------------------------------------------------------------------
-/**
- * @brief Offers the rest of the calling thread's time slice to another thread.
- */
-void
-d_thread_yield(void);
-
-/**
- * @brief Suspends the calling thread for a duration.
- *
- * @param[in]  _duration   how long.
- * @param[out] _remaining  receives what was left when a signal woke it early;
- *                         may be `NULL`.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_thread_sleep(
+void d_thread_yield(void);
+int d_thread_sleep(
     const struct timespec* _duration,
     struct timespec*       _remaining
 );
-
-/**
- * @brief Gives the calling thread's identifier.
- *
- * @return the identifier.
- */
-dj_thread_t
-d_thread_current(void);
-
-/**
- * @brief Says whether two identifiers name one thread.
- *
- * @param[in] _t1  the first.
- * @param[in] _t2  the second.
- * @return non-zero when they name one thread; 0 otherwise.
- */
-int
-d_thread_equal(
+dj_thread_t d_thread_current(void);
+int d_thread_equal(
     dj_thread_t _t1,
     dj_thread_t _t2
 );
-
-// 4.3    Thread-local storage
-//------------------------------------------------------------------------------
-/**
- * @brief Creates a key for a value each thread holds its own copy of.
- *
- * @warning On Windows the backend ignores `_dtor`: no destructor runs when a
- *          thread ends, so what a thread's value owns leaks there; reported
- *          to be fixed.
- *
- * @param[out] _key   receives the key.
- * @param[in]  _dtor  called with a thread's non-`NULL` value when that thread
- *                    ends; may be `NULL`.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_tss_create(
+int d_tss_create(
     dj_tss_t*     _key,
     dj_tss_dtor_t _dtor
 );
-
-/**
- * @brief Deletes a key; no destructor runs for the values it held.
- *
- * @param[in] _key  the key.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_tss_delete(
+int d_tss_delete(
     dj_tss_t _key
 );
-
-/**
- * @brief Gives the calling thread's value for a key.
- *
- * @param[in] _key  the key.
- * @return the value, or `NULL` when the thread set none.
- */
-void*
-d_tss_get(
+void* d_tss_get(
     dj_tss_t _key
 );
-
-/**
- * @brief Sets the calling thread's value for a key.
- *
- * @param[in] _key    the key.
- * @param[in] _value  the value.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_tss_set(
+int d_tss_set(
     dj_tss_t _key,
     void*    _value
 );
-
-
-//==============================================================================
-// 5.  CONDITION VARIABLES
-//==============================================================================
-
-
-/**
- * @brief Prepares a condition variable.
- *
- * @param[out] _cond  the condition variable.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_cond_init(
+// V.    Condition variables
+int d_cond_init(
     dj_cond_t* _cond
 );
-
-/**
- * @brief Releases what a condition variable holds.
- *
- * @param[in,out] _cond  the condition variable.
- * @pre no thread waits on it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_cond_destroy(
+int d_cond_destroy(
     dj_cond_t* _cond
 );
-
-/**
- * @brief Wakes one thread waiting on a condition variable, if any waits.
- *
- * @param[in,out] _cond  the condition variable.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_cond_signal(
+int d_cond_signal(
     dj_cond_t* _cond
 );
-
-/**
- * @brief Wakes every thread waiting on a condition variable.
- *
- * @warning On the Windows backend without condition variables (before Vista) a
- *          broadcast wakes one thread, as d_cond_signal does.
- *
- * @param[in,out] _cond  the condition variable.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_cond_broadcast(
+int d_cond_broadcast(
     dj_cond_t* _cond
 );
-
-/**
- * @brief Unlocks a mutex and waits on a condition variable, then locks the
- *        mutex again.
- *
- * @warning On Windows with condition variables (Vista and later, so every
- *          current toolchain) the backend hands SleepConditionVariableCS the
- *          mutex as though it were a critical section, which it is not: the
- *          wait fails or corrupts memory there; reported to be fixed.
- *          Before Vista the backend's condition variable is an event that
- *          nothing resets, so after the first signal every wait returns at
- *          once.
- * @note A wait may end without a signal: test the condition again, in a loop.
- *
- * @param[in,out] _cond   the condition variable.
- * @param[in,out] _mutex  the mutex the waiter holds.
- * @pre the calling thread holds `_mutex`.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_cond_wait(
+int d_cond_wait(
     dj_cond_t*  _cond,
     dj_mutex_t* _mutex
 );
-
-/**
- * @brief Waits on a condition variable as d_cond_wait does, until a time.
- *
- * @warning On Windows the backend reads `_timeout` as a duration from now, not
- *          as an absolute time: a difference from the other backends, reported
- *          to be fixed. It also has d_cond_wait's fault there.
- *
- * @param[in,out] _cond     the condition variable.
- * @param[in,out] _mutex    the mutex the waiter holds.
- * @param[in]     _timeout  the time to give up at: an absolute time by the
- *                          realtime clock (TIME_UTC, CLOCK_REALTIME).
- * @pre the calling thread holds `_mutex`.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT` when the time passes first; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_cond_timedwait(
+int d_cond_timedwait(
     dj_cond_t*             _cond,
     dj_mutex_t*            _mutex,
     const struct timespec* _timeout
 );
-
-
-//==============================================================================
-// 6.  READ-WRITE LOCKS
-//==============================================================================
-
-
-/**
- * @brief Prepares a read-write lock.
- *
- * @param[out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_init(
+// VI.   Read-write locks
+int d_rwlock_init(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Releases what a read-write lock holds.
- *
- * @param[in,out] _rwlock  the lock.
- * @pre no thread holds or waits for it.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_destroy(
+int d_rwlock_destroy(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Takes a read-write lock for reading, waiting while a writer holds it.
- *
- * @param[in,out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_rdlock(
+int d_rwlock_rdlock(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Takes a read-write lock for reading if no writer holds it, without
- *        waiting.
- *
- * @param[in,out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_BUSY` when a writer holds it; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_tryrdlock(
+int d_rwlock_tryrdlock(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Takes a read-write lock for writing, waiting while anyone holds it.
- *
- * @param[in,out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_wrlock(
+int d_rwlock_wrlock(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Takes a read-write lock for writing if no one holds it, without
- *        waiting.
- *
- * @param[in,out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_BUSY` when anyone holds it; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_trywrlock(
+int d_rwlock_trywrlock(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Gives back a read-write lock the calling thread holds, for reading or
- *        for writing.
- *
- * @warning On Windows the backend always releases the lock as its writer
- *          would; giving back a lock held for reading is undefined there;
- *          reported to be fixed.
- *
- * @param[in,out] _rwlock  the lock.
- * @return `D_MUTEX_SUCCESS`, or `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_unlock(
+int d_rwlock_unlock(
     struct dj_rwlock_t* _rwlock
 );
-
-/**
- * @brief Takes a read-write lock for reading, waiting until a time.
- *
- * @warning Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) honours the
- *          time; the others wait as d_rwlock_rdlock does.
- *
- * @param[in,out] _rwlock   the lock.
- * @param[in]     _timeout  the time to give up at: an absolute time by the
- *                          realtime clock (TIME_UTC, CLOCK_REALTIME).
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT` when the time passes first; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_timedrdlock(
+int d_rwlock_timedrdlock(
     struct dj_rwlock_t*    _rwlock,
     const struct timespec* _timeout
 );
-
-/**
- * @brief Takes a read-write lock for writing, waiting until a time.
- *
- * @warning Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) honours the
- *          time; the others wait as d_rwlock_wrlock does.
- *
- * @param[in,out] _rwlock   the lock.
- * @param[in]     _timeout  the time to give up at: an absolute time by the
- *                          realtime clock (TIME_UTC, CLOCK_REALTIME).
- * @return `D_MUTEX_SUCCESS`; `D_MUTEX_TIMEDOUT` when the time passes first; or
- *         `D_MUTEX_ERROR`.
- */
-int
-d_rwlock_timedwrlock(
+int d_rwlock_timedwrlock(
     struct dj_rwlock_t*    _rwlock,
     const struct timespec* _timeout
 );
-
-
-//==============================================================================
-// 7.  ONCE-ONLY INITIALIZATION
-//==============================================================================
-
-
-/**
- * @brief Runs a function exactly once for a flag, however many threads call.
- *
- * @warning On Windows the backend calls InitOnceExecuteOnce, which came with
- *          Vista, so a build for an earlier Windows (_WIN32_WINNT below
- *          0x0600, which no current toolchain sets unless asked) stops here;
- *          reported to be fixed.
- * @note Where the build finds no thread API (neither C11, POSIX nor Windows),
- *       the flag is a plain one, which only one thread may use.
- *
- * @param[in,out] _flag  the flag, initialized with D_ONCE_FLAG_INIT.
- * @param[in]     _func  the function.
- * @post `_func` has returned, in this call or an earlier one.
- */
-void
-d_call_once(
+// VII.  Synchronization primitives
+void d_call_once(
     dj_once_flag_t* _flag,
-    dj_once_func_t  _func
+    void (*_func)(void)
 );
 
-
-//==============================================================================
-// 8.  PROCESSORS
-//==============================================================================
-
-
-/**
- * @brief Gives the number of processors the system reports.
- *
- * @return the number, at least 1.
- */
-int
-d_thread_hardware_concurrency(void);
-
+// VIII. Utility functions
+int d_thread_hardware_concurrency(void);
 
 D_EXTERN_C_END
 

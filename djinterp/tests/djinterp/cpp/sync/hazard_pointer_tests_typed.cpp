@@ -10,7 +10,7 @@
 // djinterp [test]                     hazard_pointer_tests_typed.cpp
 //   Section V: DTypedHazardPtr - the protect-then-verify loop, packaged.
 //
-//   This is the type a reader actually uses.  It wraps a DScopedHazard and adds
+//   This is the type a reader actually uses.  It wraps a scoped_hazard and adds
 // protect_and_validate(), which encapsulates the one dance every hazard-pointer
 // reader must perform: load the source, publish what you loaded, then RE-READ
 // the source and check it did not change underneath you.  If it changed, the
@@ -45,7 +45,7 @@ tests_typed_acquires_a_record
 bool tests_typed_acquires_a_record()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(1);
+    hazard_domain domain(1);
 
     DTypedHazardPtr<int> hazard(domain);
 
@@ -89,7 +89,7 @@ tests_validate_on_a_stable_source_succeeds
 bool tests_validate_on_a_stable_source_succeeds()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain      domain(2);
+    hazard_domain      domain(2);
     int                node = 7;
     std::atomic<int*>  source(&node);
 
@@ -117,7 +117,7 @@ tests_validate_publishes_the_validated_pointer
 bool tests_validate_publishes_the_validated_pointer()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain      domain(2);
+    hazard_domain      domain(2);
     int                node = 7;
     std::atomic<int*>  source(&node);
 
@@ -149,7 +149,7 @@ tests_validate_on_a_null_source_returns_null
 bool tests_validate_on_a_null_source_returns_null()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain      domain(2);
+    hazard_domain      domain(2);
     std::atomic<int*>  source(nullptr);
 
     DTypedHazardPtr<int> hazard(domain);
@@ -182,7 +182,7 @@ tests_validate_with_zero_retries_does_nothing
 bool tests_validate_with_zero_retries_does_nothing()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain      domain(2);
+    hazard_domain      domain(2);
     int                node = 7;
     std::atomic<int*>  source(&node);
 
@@ -213,7 +213,7 @@ tests_validate_clears_protection_when_it_gives_up
 bool tests_validate_clears_protection_when_it_gives_up()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain      domain(2);
+    hazard_domain      domain(2);
     int                first_node  = 1;
     int                second_node = 2;
     std::atomic<int*>  source(&second_node);
@@ -249,7 +249,7 @@ tests_typed_protect_publishes_directly
 bool tests_typed_protect_publishes_directly()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
     int           node = 5;
 
     DTypedHazardPtr<int> hazard(domain);
@@ -272,7 +272,7 @@ tests_typed_clear_unpublishes
 bool tests_typed_clear_unpublishes()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(2);
+    hazard_domain domain(2);
     int           node = 5;
 
     DTypedHazardPtr<int> hazard(domain);
@@ -301,13 +301,13 @@ tests_typed_on_an_exhausted_domain_is_invalid
   - protect_and_validate on it still returns - it publishes into a no-op guard,
     re-reads, and hands back the pointer, but nothing is actually protected
   - protect() and clear() on it are safe no-ops
-  So the typed layer inherits DScopedHazard's exhaustion behaviour: no record,
+  So the typed layer inherits scoped_hazard's exhaustion behaviour: no record,
   no protection, no crash.
 */
 bool tests_typed_on_an_exhausted_domain_is_invalid()
 {
 #if D_HAS_CUSTOM_HAZARD
-    DHazardDomain domain(1);
+    hazard_domain domain(1);
 
     DTypedHazardPtr<int> holder(domain);    // takes the only record
     DTypedHazardPtr<int> starved(domain);   // gets none

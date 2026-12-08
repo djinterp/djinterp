@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/test/c/test_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -87,6 +87,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_TEST_COMMON_H
 #define DJINTERP_C_TEST_COMMON_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../c/djinterp.h"          // framework root
 #include "../config/c/cfg_test_object.h"  // D_CFG_TEST_*

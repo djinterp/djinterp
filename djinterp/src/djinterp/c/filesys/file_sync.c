@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.18
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -53,23 +53,16 @@
     #define D_INTERNAL_SYNC_EDQUOT (-1)
 #endif  // EDQUOT
 
-/**
- * @brief Says whether a failed F_FULLFSYNC spoke about the data rather than
- *        about the command.
- *
- * @param[in] _code  the `errno` F_FULLFSYNC left.
- * @return nonzero for an I/O error, a full disk or a quota (the data is lost
- *         and the failure stands), or 0 if fsync may be asked instead.
- *
- * Whether a failed F_FULLFSYNC said something about the data rather than about
- * the command: an I/O error, or a full disk or quota. Those are reported as
- * they are. Asked next, fsync could report success for the same data - an
- * error, once reported, need not be reported again - and the data would be
- * called durable just after the device had said it could not keep it.
- */
+/*
+d_internal_sync_lost
+  Whether a failed F_FULLFSYNC said something about the data rather than about
+the command: an I/O error, or a full disk or quota. Those are reported as they
+are. Asked next, fsync could report success for the same data - an error,
+once reported, need not be reported again - and the data would be called
+durable just after the device had said it could not keep it.
+*/
 static
-int
-d_internal_sync_lost(
+int d_internal_sync_lost(
     int _code
 )
 {
@@ -90,8 +83,7 @@ d_internal_sync_lost(
 d_file_sync_fd
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_file_sync_fd(
+int d_file_sync_fd(
     int _fd
 )
 {
@@ -108,8 +100,7 @@ d_file_sync_fd(
 d_file_sync_stream
   The ISO C backend has no descriptors to sync, so this only reports ENOSYS.
 */
-int
-d_file_sync_stream(
+int d_file_sync_stream(
     FILE* _stream
 )
 {
@@ -133,8 +124,7 @@ explicitly does NOT ask the drive to flush its own write cache - it returns,
 the power fails, and the data is gone from the one call whose purpose was to
 prevent that - so D_CFG_FILE_SYNC_FULL routes there to fcntl(F_FULLFSYNC).
 */
-int
-d_file_sync_fd(
+int d_file_sync_fd(
     int _fd
 )
 {
@@ -169,8 +159,7 @@ device. Calling either alone is the classic way to believe you have durability
 and not have it - fflush leaves the data in the page cache, and fsync cannot
 see what stdio has not handed over.
 */
-int
-d_file_sync_stream(
+int d_file_sync_stream(
     FILE* _stream
 )
 {
@@ -217,8 +206,7 @@ d_file_flush_stream
   A NULL stream flushes every output stream, per ISO C, so there is nothing to
 validate: NULL here is a meaningful argument, not a mistake.
 */
-int
-d_file_flush_stream(
+int d_file_flush_stream(
     FILE* _stream
 )
 {
@@ -247,8 +235,7 @@ d_file_flush_stream(
 d_internal_file_sync_raw
   The ISO C backend has no descriptors, so this only reports ENOSYS.
 */
-int
-d_internal_file_sync_raw(
+int d_internal_file_sync_raw(
     int _fd
 )
 {
@@ -271,8 +258,7 @@ with EINVAL, as Linux refuses one, where FlushFileBuffers would wait on a pipe
 until its reader had drained it. A descriptor without write access, which
 FlushFileBuffers needs, gives EBADF, as a write through one does on POSIX.
 */
-int
-d_internal_file_sync_raw(
+int d_internal_file_sync_raw(
     int _fd
 )
 {
@@ -321,8 +307,7 @@ call. A filesystem that refuses the command, as most network ones do, gets
 plain fsync with a warning rather than a failure fsync can spare it; a failure
 that is about the data (d_internal_sync_lost) is reported, not retried.
 */
-int
-d_internal_file_sync_raw(
+int d_internal_file_sync_raw(
     int _fd
 )
 {
@@ -362,8 +347,7 @@ for a new entry to reach the device, and the entry is what a directory is
 synced for - which is why SQLite and PostgreSQL sync directories with fsync.
 A descriptor fstat cannot describe gets fdatasync, which will say why.
 */
-int
-d_internal_file_sync_raw(
+int d_internal_file_sync_raw(
     int _fd
 )
 {
@@ -394,8 +378,7 @@ d_internal_file_sync_raw
   fsync, which on Linux and the other POSIX systems here reaches the device,
 retried across interruptions.
 */
-int
-d_internal_file_sync_raw(
+int d_internal_file_sync_raw(
     int _fd
 )
 {

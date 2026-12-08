@@ -13,26 +13,11 @@
 *   d_file_temp_name exists for compatibility and is gated behind
 * D_CFG_FILE_TEMP_ALLOW_TMPNAM so a codebase can prove it has no uses left.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h. d_file_temp_stream_s and d_file_temp_create make a
-* file safely, in one step; d_file_temp_name only names one, and is unsafe
-* unless asked for (D_CFG_FILE_TEMP_ALLOW_TMPNAM).
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_temp.h: whether the TMPDIR family is honoured, the fallback
-* directory, the creation mode, and whether d_file_temp_name is built.
-*
 *
 * path:      /inc/djinterp/c/filesys/file_temp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.19
 *******************************************************************************/
 
 /*
@@ -56,7 +41,7 @@ TABLE OF CONTENTS
 #include <stdio.h>   // FILE
 // djinterp
 #include "./file_common.h"                         // foundation, D_EXTERN_C_*
-#include "../../config/c/filesys/cfg_file_temp.h"  // the tmpnam knob
+#include "../../config/c/filesys/cfg_file_temp.h"  // D_INTERNAL_FILE_TEMP_TMPNAM
 
 
 D_EXTERN_C_BEGIN
@@ -77,9 +62,7 @@ D_EXTERN_C_BEGIN
  *         ENOSYS where the C library has no tmpfile, as WASI's does not.
  * @post The caller owns the stream; closing it removes the file.
  */
-FILE*
-d_file_temp_stream(void);
-
+FILE* d_file_temp_stream(void);
 /**
  * @brief Creates an anonymous temporary file, reporting through the return
  *        value (C11 Annex K shape).
@@ -88,11 +71,9 @@ d_file_temp_stream(void);
  *                      before anything else happens.
  * @return 0, or a non-zero error code - EINVAL for a `NULL` out-parameter.
  */
-int
-d_file_temp_stream_s(
+int d_file_temp_stream_s(
     FILE** _stream
 );
-
 /**
  * @brief Creates and opens a uniquely named temporary file from a template,
  *        in one step, so no other process can claim the name first.
@@ -115,8 +96,7 @@ d_file_temp_stream_s(
  *         backend.
  * @post The caller owns the descriptor and the file.
  */
-int
-d_file_temp_create(
+int d_file_temp_create(
     char* _template
 );
 
@@ -137,8 +117,7 @@ d_file_temp_create(
  *         the name does not fit, EEXIST when no free name was found, and EIO
  *         when the temporary directory is unavailable.
  */
-int
-d_file_temp_name(
+int d_file_temp_name(
     char*  _s,
     size_t _maxsize
 );
@@ -160,8 +139,7 @@ d_file_temp_name(
  * @return `_buf`, or `NULL` on failure with errno set: ERANGE when the path
  *         does not fit.
  */
-char*
-d_dir_temp(
+char* d_dir_temp(
     char*  _buf,
     size_t _bufsize
 );
@@ -187,8 +165,7 @@ d_dir_temp(
  * @return as for d_file_temp_create.
  * @post The caller owns the descriptor and the file.
  */
-int
-d_internal_file_temp_create(
+int d_internal_file_temp_create(
     char* _template,
     int   _mode
 );

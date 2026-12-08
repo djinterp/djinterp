@@ -78,7 +78,7 @@ d_tests_cvar_row_struct_flag(
     result = D_TEST_CHECK_MSG(_suite,
                               "row_struct_flag_accessible",
                               row.flag == D_TEST_OPTIONS_ENABLED,
-                              "flag member should store a dj_test_config_key")
+                              "flag member should store DTestConfigKey value")
              && result;
 
     // test 2: flag member stores metadata flag
@@ -88,7 +88,7 @@ d_tests_cvar_row_struct_flag(
                               "row_struct_flag_metadata",
                               row.flag == D_TEST_METADATA_AUTHORS,
                               "flag member should store "
-                              "dj_test_metadata_flag value") && result;
+                              "DTestMetadataFlag value") && result;
 
     return result;
 }
@@ -98,7 +98,7 @@ d_tests_cvar_row_struct_command_flags
   Tests the command_flags member of dj_test_registry_row.
   Tests the following:
   - command_flags member is accessible
-  - command_flags stores dj_test_registry_row_flag values
+  - command_flags stores DTestRegistryRowFlag values
 */
 bool
 d_tests_cvar_row_struct_command_flags(

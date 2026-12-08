@@ -12,26 +12,11 @@
 *   On Windows a junction counts as a link too: it names another path, and
 * following it unawares does the same damage.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h, and guard each use with D_FILE_LINK_IS_AVAILABLE:
-* where the platform has no symbolic links the header declares nothing.
-* d_file_symlink makes one, d_file_readlink reads it, d_file_is_symlink asks.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_link.h: whether Windows creates links without the privilege
-* (D_CFG_FILE_LINK_WIN32_UNPRIVILEGED).
-*
 *
 * path:      /inc/djinterp/c/filesys/file_link.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.20
 *******************************************************************************/
 
 /*
@@ -82,12 +67,10 @@ D_EXTERN_C_BEGIN
  * @return 0, or -1 on failure with errno set - EEXIST when `_linkpath` is
  *         taken, EPERM where the filesystem holds no links.
  */
-int
-d_file_symlink(
+int d_file_symlink(
     const char* _target,
     const char* _linkpath
 );
-
 /**
  * @brief Reads the text a symbolic link contains, without resolving it.
  *
@@ -103,13 +86,11 @@ d_file_symlink(
  * @return the number of bytes written, or -1 on failure with errno set -
  *         EINVAL when `_path` is not a symbolic link.
  */
-ssize_t
-d_file_readlink(
+ssize_t d_file_readlink(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
 );
-
 /**
  * @brief Reports whether a path is itself a symbolic link, without following
  *        it - on Windows a junction too.
@@ -118,8 +99,7 @@ d_file_readlink(
  * @return non-zero for a symbolic link; 0 otherwise, for `NULL`, or when the
  *         path cannot be examined.
  */
-int
-d_file_is_symlink(
+int d_file_is_symlink(
     const char* _path
 );
 

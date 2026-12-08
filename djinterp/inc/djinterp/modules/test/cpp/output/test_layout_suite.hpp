@@ -1,30 +1,36 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                     test_layout_suite.hpp
 *
-* The layout subframework's own test module.
-*   The layout subframework's own tests, and the new home of the two demos
-* that once shipped inside the library's headers.
+*   The layout subframework's own test module - and the new home of the two
+* demos that used to ship inside the library headers.
 *
-*   Why they moved. report_dialect.hpp carried a demo section, and
-* report_surfaces.hpp a demo of equivalence. Both asserted something true and
-* worth asserting, but a library header cannot be run by the harness: the code
-* was compiled and never run, so a regression in the interpreter would have
-* shipped unseen. Here the same code is a module the runner runs, and a
-* failure is reported rather than only compiled. report_surfaces.hpp kept its
-* first sections: the surfaces themselves are library; only the assertions
-* about them were tests.
+* WHY THEY MOVED
+* --------------
+*   report_dialect.hpp carried a demo section and report_surfaces.hpp an
+* Equivalence demo.  Both asserted something true and worth asserting, but a
+* library header cannot be exercised by the harness: the code was compiled and
+* never run, so a regression in the interpreter would have shipped silently.
+* Here the same code is a module the runner executes, and a failure is reported
+* rather than merely compiled.  Sections I-III of report_surfaces.hpp stayed put
+* - the surfaces themselves are library; only the assertions about them were
+* tests.
 *
-*   What it covers. Four surfaces, one term: the combinator, the cursor, the
-* aggregate spec and the block DSL each build the same document, and all four
-* render alike; this is the subframework's central claim, and the one that
-* breaks quietly when a builder drifts. The four passes: demo_render runs
-* number, outline, emit and run end to end, so the numbering, the generated
-* table of contents, the sections' depths and a rendered table must all be
-* right for its output to match. Depth: a nested section numbers 1.1, which
-* the flat layout literals of each level this stack replaced could not say.
+*   What it covers.
+*     1. Four surfaces, one term.  The combinator, cursor, aggregate-spec and
+*        block-DSL front ends each build the same document; all four render
+*        identically.  This is the subframework's central claim, and it is the
+*        one that silently breaks when a builder drifts.
+*     2. The four passes.  demo_render exercises number -> outline -> emit ->
+*        run end to end: the numbering, the generated table of contents, the
+*        section depths and a rendered table all have to be right for its output
+*        to match.
+*     3. Depth.  A nested section numbers 1.1, which is precisely what the flat
+*        per-level layout literals this stack replaced could not express.
 *
-*   Its floor is C++17: layout.hpp's is C++14, and test_report_runner.hpp's
-* buffer needs C++17. Below it the header is empty.
+* PORTABILITY
+* -----------
+*   C++17: layout.hpp's floor is C++14, and test_report_runner.hpp's buffer
+* needs C++17.  Empty below it.
 *
 * HOW TO USE
 * ----------
@@ -44,50 +50,43 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.10.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  FIXTURES
-    --------
-    1.  The checks' helpers
-    2.  One document, four ways
-    3.  surfaces_equivalent
-2.  THE WORKED EXAMPLE
-    ------------------
-3.  THE MODULE
-    ----------
+1.  FIXTURES                    (build the same document four ways)
+    ---------------------------------------------------------------
+2.  demo_render                 (assemble + render, the worked example)
+    -------------------------------------------------------------------
+3.  register_layout_tests       (the module the runner executes)
+    ------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_OUTPUT_TEST_LAYOUT_SUITE_HPP
 #define DJINTERP_TEST_OUTPUT_TEST_LAYOUT_SUITE_HPP 1
 
-// the floor, for now: below C++17 this file is empty rather than an error
-// (README rule 5). Its module's floor is C++11, but the buffer.hpp it reaches
-// needs C++17. Every level compiles first; a port down waits until something
-// needs it.
+// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
+// rule 5); its module's floor is C++11, but core/container/buffer/buffer.hpp,
+// which it reaches, needs C++17. The owner's ruling: compile at every level
+// first; port down only where something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
 #include <string>   // std::string
 #include <utility>  // std::pair
+#include <vector>   // unused here
 // djinterp
-#include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../../../../cpp/util/document/report_surfaces.hpp"  // the surfaces
-#include "../../../../cpp/util/document/report_dialect.hpp"   // DReportOp
-#include "../../../../cpp/util/document/layout/layout_parse.hpp"  // the DSL
-#include "../../../../cpp/functional/maybe.hpp"  // maybe, just, nothing
-#include "../../../../cpp/util/document/layout/layout.hpp"  // DLayoutDoc, DLayoutAtom
-#include "../../../../cpp/util/document/layout/layout_interpret.hpp"  // DRenderAction
-#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
-#include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DPlainDocumentRenderer
-#include "../../../parse/cpp/parse.hpp"  // parse_result
-#include "./test_report_runner.hpp"      // DReportBuilder, D_CHECK_EQ
-#include "./test_layout.hpp"             // render_report_layout
+#include "../../../../cpp/djinterp.hpp"                 // framework root
+#include "../../../../cpp/util/document/report_surfaces.hpp" // the three surfaces
+#include "../../../../cpp/util/document/report_dialect.hpp" // DReportOp +
+                                                        // combinators
+#include "../../../../cpp/util/document/layout/layout_parse.hpp" // the block-DSL surface
+#include "./test_report_runner.hpp"                     // DReportBuilder,
+                                                        // D_CHECK_EQ
+#include "./test_layout.hpp"                            // render_report_layout
 
 
 NS_DJINTERP
@@ -97,25 +96,15 @@ NS_TEST
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-//   moved as they were from report_surfaces.hpp. Each builds the same document
-// through another front end; the module below renders all four and compares.
+//   Moved verbatim from report_surfaces.hpp's section IV.  Each builds the SAME
+// document through a different front end; the module below renders all four and
+// compares.
 
 
-// 1.1    The checks' helpers
-//------------------------------------------------------------------------------
-
-/**
- * @brief Says whether `_haystack` holds `_needle`, so a check reads as a
- *        comparison, not a search.
- *
- * @param[in] _haystack  the text.
- * @param[in] _needle    what to find.
- * @return `true` when it is there.
- */
-D_NODISCARD
-inline
-bool
-contains_helper(
+// contains_helper / count_helper
+//   helpers: substring presence and character frequency, so a check reads as a
+// comparison rather than as a search expression.
+D_NODISCARD inline bool contains_helper(
     const std::string& _haystack,
     const std::string& _needle
 )
@@ -123,49 +112,28 @@ contains_helper(
     return (_haystack.find(_needle) != std::string::npos);
 }
 
-/**
- * @brief Counts `_c` in `_text`, so a check reads as a comparison.
- *
- * @param[in] _text  the text.
- * @param[in] _c     the character.
- * @return how many times it is there.
- */
-D_NODISCARD
-inline
-std::size_t
-count_helper(
+D_NODISCARD inline std::size_t count_helper(
     const std::string& _text,
     char               _c
 )
 {
-    std::size_t n = 0;
+    std::size_t _n = 0;
 
-    // each character that is `_c`
-    for (std::size_t i = 0; i < _text.size(); ++i)
+    for (std::size_t _i = 0; _i < _text.size(); ++_i)
     {
-        if (_text[i] == _c)
+        if (_text[_i] == _c)
         {
-            ++n;
+            ++_n;
         }
     }
 
-    return n;
+    return _n;
 }
 
-// 1.2    One document, four ways
-//------------------------------------------------------------------------------
 
-/**
- * @brief Gives the document as the block DSL's source.
- *
- * @warning Allocates.
- *
- * @return the source.
- */
-D_NODISCARD
-inline
-std::string
-report_dsl_source()
+// report_dsl_source
+//   the same document as a block-DSL string.
+D_NODISCARD inline std::string report_dsl_source()
 {
     return std::string(
         "cover subtitle=\"nightly build\" author=\"teer\"\n"
@@ -179,87 +147,57 @@ report_dsl_source()
         "section \"Results\" { table \"results.table\" }\n");
 }
 
-/**
- * @brief Builds the document on the functional surface, as
- *        report_dialect.hpp's combinators do.
- *
- * @warning Allocates.
- *
- * @return the term.
- */
-D_NODISCARD
-inline
-DLayoutDoc<DReportOp>
-build_via_combinator()
+// build_via_combinator
+//   the functional surface (mirrors report_dialect.hpp).
+D_NODISCARD inline DLayoutDoc<DReportOp> build_via_combinator()
 {
     return body({
-        cover({ std::pair<std::string, std::string>("subtitle",
-                                                    "nightly build"),
-                std::pair<std::string, std::string>("author",
-                                                    "teer") }),
+        cover(
+            { std::pair<std::string, std::string>("subtitle", "nightly build"),
+                std::pair<std::string, std::string>("author",   "teer") }),
         clearpage(),
         toc(),
         clearpage(),
-        section("Introduction",
-                { content("intro.body"),
-                  section("Motivation",
-                          { content("intro.motivation") }) }),
-        section("Results",
-                { table("results.table") }) });
+        section("Introduction", {
+            content("intro.body"),
+            section("Motivation", {
+                content("intro.motivation") }) }),
+        section("Results", {
+            table("results.table") }) });
 }
 
-/**
- * @brief Builds the document on the procedural surface, with the cursor.
- *
- * @warning Allocates.
- *
- * @return the term.
- */
-D_NODISCARD
-inline
-DLayoutDoc<DReportOp>
-build_via_cursor()
+// build_via_cursor
+//   the procedural surface.
+D_NODISCARD inline DLayoutDoc<DReportOp> build_via_cursor()
 {
-    DReportDocument doc{};
+    DReportDocument _doc;
 
-    doc.cover({ std::pair<std::string, std::string>("subtitle",
-                                                    "nightly build"),
-                std::pair<std::string, std::string>("author",
-                                                    "teer") })
+    _doc.cover(
+        { std::pair<std::string, std::string>("subtitle", "nightly build"),
+                 std::pair<std::string, std::string>("author",   "teer") })
         .clearpage()
         .toc()
         .clearpage();
 
-    // the section Introduction, holding Motivation
-    doc.open_section("Introduction");
-    doc.content("intro.body");
-    doc.open_section("Motivation")
-        .content("intro.motivation")
-        .close_section();
-    doc.close_section();
+    _doc.open_section("Introduction");
+        _doc.content("intro.body");
+        _doc.open_section("Motivation")
+                .content("intro.motivation")
+            .close_section();
+    _doc.close_section();
 
-    // the section Results
-    doc.open_section("Results")
-        .table("results.table")
+    _doc.open_section("Results")
+            .table("results.table")
         .close_section();
 
-    return doc.build();
+    return _doc.build();
 }
 
-/**
- * @brief Builds the document on the declarative surface, as an aggregate
- *        spec.
- *
- * @warning Allocates.
- *
- * @return the term.
- */
-D_NODISCARD
-inline
-DLayoutDoc<DReportOp>
-build_via_spec()
+// build_via_spec
+//   the declarative surface.
+D_NODISCARD inline DLayoutDoc<DReportOp> build_via_spec()
 {
-    DDocumentSpec doc = {
+    DDocumentSpec _doc = {
         {
             DCoverSpec{ { std::pair<std::string, std::string>("subtitle",
                                                               "nightly build"),
@@ -277,172 +215,114 @@ build_via_spec()
         }
     };
 
-    return to_layout(doc);
+    return to_layout(_doc);
 }
 
-// 1.3    surfaces_equivalent
-//------------------------------------------------------------------------------
-NS_INTERNAL
-
-    /**
-     * @brief Renders a term to plain text through the report's pipeline,
-     *        with "djinterp" as its title.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _doc   the term.
-     * @param[in] _sig   the dialect's signature.
-     * @param[in] _body  the content's resolver.
-     * @return the text.
-     */
-    D_NODISCARD
-    inline
-    std::string
-    render_plain_helper(
-        const DLayoutDoc<DReportOp>&       _doc,
-        const DLayoutSignature<DReportOp>& _sig,
-        const DContentResolver&            _body
-    )
-    {
-        DDocAttributes         meta{};
-        DPlainDocumentRenderer renderer{};
-
-        meta.set(std::string("title"),
-                 std::string("djinterp"));
-
-        render_report_layout(_doc,
-                             _sig,
-                             _body,
-                             meta,
-                             renderer);
-
-        return renderer.str();
-    }
-
-    /**
-     * @brief Gives the content resolver the four surfaces share, so only
-     *        their building differs.
-     *
-     * @warning Allocates.
-     *
-     * @return the resolver: a paragraph for each of the three keys.
-     */
-    D_NODISCARD
-    inline
-    DContentResolver
-    shared_resolver_helper()
-    {
-        return [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
+// surfaces_equivalent
+//   function: build the document four ways, render each through the same
+// pipeline, and report whether all four agree.  The proof that the surfaces are
+// front-ends over one term.
+D_NODISCARD inline bool surfaces_equivalent()
+{
+    // a shared content resolver + metadata, so only the CONSTRUCTION differs
+    DContentResolver _body =
+        [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
         {
-            // the introduction's prose
             if (_ref.key == "intro.body")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    {
-                        _r.paragraph(std::string("intro prose"),
-                                     DDocAttributes());
-                    }));
+                    { _r.paragraph(std::string("intro prose"),
+                                   DDocAttributes()); }));
             }
-
-            // the motivation's prose
             if (_ref.key == "intro.motivation")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    {
-                        _r.paragraph(std::string("motivation prose"),
-                                     DDocAttributes());
-                    }));
+                    { _r.paragraph(std::string("motivation prose"),
+                                   DDocAttributes()); }));
             }
-
-            // the results, as a stand-in line
             if (_ref.key == "results.table")
             {
                 return just(DRenderAction([](DDocumentRenderer& _r)
-                    {
-                        _r.paragraph(std::string("<table>"),
-                                     DDocAttributes());
+                    { _r.paragraph(std::string("<table>"), DDocAttributes());
                     }));
             }
-
             return nothing<DRenderAction>();
         };
-    }
 
-NS_END  // internal
+    DLayoutSignature<DReportOp> _sig = make_report_signature();
 
-/**
- * @brief Builds the document four ways, renders each through the same
- *        pipeline, and says whether all four agree: the proof that the
- *        surfaces are front ends over one term.
- *
- * @warning Allocates.
- *
- * @return `true` when they agree, and the DSL's source parsed.
- */
-D_NODISCARD
-inline
-bool
-surfaces_equivalent()
-{
-    const DContentResolver            body = internal::shared_resolver_helper();
-    const DLayoutSignature<DReportOp> sig  = make_report_signature();
-    const std::string                 a    =
-        internal::render_plain_helper(build_via_combinator(),
-                                      sig,
-                                      body);
-    const std::string                 b    =
-        internal::render_plain_helper(build_via_cursor(),
-                                      sig,
-                                      body);
-    const std::string                 c    =
-        internal::render_plain_helper(build_via_spec(),
-                                      sig,
-                                      body);
+    // render helper
+    struct local
+    {
+        static std::string
+        run(const DLayoutDoc<DReportOp>&  _doc,
+            const DLayoutSignature<DReportOp>& _sig,
+            DContentResolver              _body)
+        {
+            DDocAttributes _meta;
+            _meta.set(std::string("title"), std::string("djinterp"));
 
-    parse::parse_result<DLayoutDoc<DReportOp> > parsed =
-        parse_document(report_dsl_source(),
-                       report_grammar());
+            DPlainDocumentRenderer _renderer;
+            render_report_layout(_doc, _sig, _body, _meta, _renderer);
 
-    // the DSL's source did not parse
-    if (!parsed.ok())
+            return _renderer.str();
+        }
+    };
+
+    const std::string _a = local::run(build_via_combinator(), _sig, _body);
+    const std::string _b = local::run(build_via_cursor(),     _sig, _body);
+    const std::string _c = local::run(build_via_spec(),       _sig, _body);
+
+    parse::parse_result<DLayoutDoc<DReportOp> > _parsed =
+        parse_document(report_dsl_source(), report_grammar());
+
+    if (!_parsed.ok())
     {
         return false;
     }
 
-    const std::string d = internal::render_plain_helper(parsed.value(),
-                                                        sig,
-                                                        body);
+    const std::string _d = local::run(_parsed.value(), _sig, _body);
 
-    return ( (a == b) &&
-             (a == c) &&
-             (a == d) );
+    return ( (_a == _b) &&
+             (_a == _c) &&
+             (_a == _d) );
 }
 
 
+
+
 //==============================================================================
-// 2.  THE WORKED EXAMPLE
+// 2.  demo_render
 //==============================================================================
 
-NS_INTERNAL
+// demo_render
+//   function: assemble a document with the combinator surface, resolve its
+// content by name, and render it to plain text.  A self-contained illustration
+// of the whole pipeline (build -> number -> outline -> emit -> run).
+D_NODISCARD inline std::string demo_render()
+{
+    // structure (combinator surface) - nests by value
+    DLayoutDoc<DReportOp> _doc = body({
+        cover(
+            { std::pair<std::string, std::string>("subtitle", "nightly build"),
+                std::pair<std::string, std::string>("author",   "teer") }),
+        clearpage(),
+        toc(),
+        clearpage(),
+        section("Introduction", {
+            content("intro.body"),
+            section("Motivation", {
+                content("intro.motivation") }) }),
+        section("Results", {
+            table("results.table") }) });
 
-    /**
-     * @brief Gives the worked example's content resolver: two paragraphs and
-     *        a table, resolved late, by name (a map, a file or a live
-     *        computation lives wherever such a closure closes over; here,
-     *        inline).
-     *
-     * @warning Allocates.
-     *
-     * @return the resolver.
-     */
-    D_NODISCARD
-    inline
-    DContentResolver
-    demo_resolver_helper()
-    {
-        return [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
+    DLayoutSignature<DReportOp> _sig = make_report_signature();
+
+    // content - resolved late, by name (a map / file / live computation lives
+    // wherever this closure closes over; here, inline)
+    DContentResolver _body =
+        [](const DLayoutAtom& _ref) -> maybe<DRenderAction>
         {
-            // the introduction's prose
             if (_ref.key == "intro.body")
             {
                 return just(DRenderAction(
@@ -455,7 +335,6 @@ NS_INTERNAL
                     }));
             }
 
-            // the motivation's prose
             if (_ref.key == "intro.motivation")
             {
                 return just(DRenderAction(
@@ -468,7 +347,6 @@ NS_INTERNAL
                     }));
             }
 
-            // the results' table
             if (_ref.key == "results.table")
             {
                 return just(DRenderAction(
@@ -480,10 +358,8 @@ NS_INTERNAL
                         _r.table_column(std::string("Value"),
                                         DDocAttributes());
                         _r.begin_row(DDocAttributes());
-                        _r.cell(std::string("Assertions"),
-                                DDocAttributes());
-                        _r.cell(std::string("412/412"),
-                                DDocAttributes());
+                        _r.cell(std::string("Assertions"), DDocAttributes());
+                        _r.cell(std::string("412/412"),    DDocAttributes());
                         _r.end_row();
                         _r.end_table();
                     }));
@@ -491,113 +367,70 @@ NS_INTERNAL
 
             return nothing<DRenderAction>();
         };
-    }
 
-NS_END  // internal
+    // metadata - answers meta_ref leaves and seeds constructs (the cover title)
+    DDocAttributes _meta;
+    _meta.set(std::string("title"), std::string("djinterp"));
 
-/**
- * @brief Builds a document on the combinator surface, resolves its content by
- *        name, and renders it to plain text: the whole pipeline (build,
- *        number, outline, emit, run) in one example that stands alone.
- *
- * @warning Allocates.
- *
- * @return the text.
- */
-D_NODISCARD
-inline
-std::string
-demo_render()
-{
-    // the structure, nested by value on the combinator surface
-    const DLayoutDoc<DReportOp>       doc  = build_via_combinator();
-    const DLayoutSignature<DReportOp> sig  = make_report_signature();
-    const DContentResolver            body = internal::demo_resolver_helper();
+    DPlainDocumentRenderer _renderer;
+    render_report_layout(_doc, _sig, _body, _meta, _renderer);
 
-    // the metadata answers meta_ref leaves and seeds constructs (the cover's
-    // title)
-    return internal::render_plain_helper(doc,
-                                         sig,
-                                         body);
+    return _renderer.str();
 }
 
 
+
+
 //==============================================================================
-// 3.  THE MODULE
+// 3.  register_layout_tests
 //==============================================================================
 
-/**
- * @brief Records the layout subframework's checks on `_rb`, beside a
- *        runner's other modules.
- *
- * @warning Allocates.
- *
- * @param[in,out] _rb  the builder.
- *
- *     DReportBuilder rb;
- *     register_layout_tests(rb);
- *     rb.finish();
- */
+// register_layout_tests
+//   function: record the layout subframework's checks against _rb.  Call it
+// from a runner alongside the other modules.
+//
+//   DReportBuilder rb;
+//   register_layout_tests(rb);
+//   rb.finish();
 inline
-void
-register_layout_tests(
+void register_layout_tests(
     DReportBuilder& _rb
 )
 {
     _rb.module("layout");
 
-    // the central claim
+    // - the central claim ---------------------------------------------------
+
     _rb.open_unit("surfaces",
                   "the four declaration front ends build one term");
 
-    D_CHECK_EQ(_rb,
-               surfaces_equivalent(),
-               true);
+    D_CHECK_EQ(_rb, surfaces_equivalent(), true);
 
     _rb.close_unit();
 
-    // the interpreter's four passes
+    // - the interpreter's four passes ---------------------------------------
+
     _rb.open_unit("interpreter",
                   "number -> outline -> emit -> run, end to end");
 
-    const std::string rendered = demo_render();
+    const std::string _rendered = demo_render();
 
     // the generated table of contents, and the depth the flat layouts could
-    // not say
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "Contents"),
-               true);
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "1  Introduction"),
-               true);
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "1.1  Motivation"),
-               true);
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "2  Results"),
-               true);
+    // not express
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "Contents"),        true);
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "1  Introduction"), true);
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "1.1  Motivation"), true);
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "2  Results"),      true);
 
     // the cover's metadata and a rendered table reached the output
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "nightly build"),
-               true);
-    D_CHECK_EQ(_rb,
-               contains_helper(rendered,
-                               "Assertions"),
-               true);
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "nightly build"),   true);
+    D_CHECK_EQ(_rb, contains_helper(_rendered, "Assertions"),      true);
 
-    // a page break between the cover, the contents and the body
-    D_CHECK_EQ(_rb,
-               count_helper(rendered,
-                            '\f'),
-               std::size_t(2));
+    // a page break separates cover, contents and body
+    D_CHECK_EQ(_rb, count_helper(_rendered, '\f'), std::size_t(2));
 
     _rb.close_unit();
+
 
     return;
 }
@@ -606,6 +439,7 @@ register_layout_tests(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
+#endif  // floor, for now
+
 
 #endif  // DJINTERP_TEST_OUTPUT_TEST_LAYOUT_SUITE_HPP

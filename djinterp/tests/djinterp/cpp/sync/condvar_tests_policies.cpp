@@ -10,12 +10,12 @@
 // djinterp [test]                         condvar_tests_policies.cpp
 //   Section IV (f): every lock policy, end to end - and the C++20 stop_token.
 //
-//   The previous sections took DPortableCondvar apart against ONE policy.  This
+//   The previous sections took portable_condvar apart against ONE policy.  This
 // one runs the whole protocol - block, publish, notify, wake - once per policy,
 // with that policy's OWN lock type, because that is the pairing the selector
 // exists to get right and the only pairing a consumer will ever write:
 //
-//     null          DNoOpGuard                       -> DNoOpCondvar
+//     null          no_op_guard                       -> no_op_condvar
 //     exclusive     unique_lock<mutex>                -> condition_variable
 //     timed         unique_lock<timed_mutex>          -> condition_variable_any
 //     shared        shared_lock<shared_mutex>         -> condition_variable_any
@@ -29,12 +29,12 @@
 // needs, and it works only because of that one line in the selector.
 //
 // The C++20 tests close the file, and they run on the TIMED policy rather than
-// the exclusive one - deliberately.  DPortableCondvar's stop_token wait
+// the exclusive one - deliberately.  portable_condvar's stop_token wait
 // forwards
 // to condition_variable_any::wait(lock, stoken, pred), and
 // std::condition_variable
 // has no such overload, so the same three tests written against
-// DExclusiveLockPolicy would not compile.  See
+// exclusive_lock_policy would not compile.  See
 // tests_only_condition_variable_any_takes_a_stop_token.
 
 // djinterp
@@ -46,32 +46,32 @@ NS_TESTING
 
 namespace
 {
-    typedef channel<DNullLockPolicy>          null_channel;
-    typedef channel<DExclusiveLockPolicy>       exclusive_channel;
-    typedef channel<DTimedLockPolicy>           timed_channel;
-    typedef channel<DDefaultLockPolicy>         default_channel;
+    typedef channel<null_lock_policy>          null_channel;
+    typedef channel<exclusive_lock_policy>      exclusive_channel;
+    typedef channel<timed_lock_policy>          timed_channel;
+    typedef channel<default_lock_policy>        default_channel;
     typedef std::unique_lock<std::timed_mutex>  timed_lock;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    typedef channel<DSharedLockPolicy>         shared_channel;
+    typedef channel<shared_lock_policy>         shared_channel;
 #endif
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-    typedef channel<DSharedTimedLockPolicy>   shared_timed_channel;
+    typedef channel<shared_timed_lock_policy>   shared_timed_channel;
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
     // shared_reader_worker
-    //   function: a READER that waits.  It holds DSharedLockPolicy's own
+    //   function: a READER that waits.  It holds shared_lock_policy's own
     // read_lock_type - a std::shared_lock - which std::condition_variable could
     // not have waited on at all.  condition_variable_any can, because it needs
     // only lock() and unlock().
     void shared_reader_worker(
-        channel<DSharedLockPolicy>* _channel
+        channel<shared_lock_policy>* _channel
     )
     {
-        channel<DSharedLockPolicy>::read_lock_type lock(_channel->mutex);
+        channel<shared_lock_policy>::read_lock_type lock(_channel->mutex);
 
         _channel->waiting.store(true);
 
@@ -91,11 +91,11 @@ namespace
     //   function: the same reader, on the shared_timed policy, giving up after
     // a bounded wait.
     void shared_timed_reader_worker(
-        channel<DSharedTimedLockPolicy>* _channel,
-        std::atomic<bool>*               _satisfied
+        channel<shared_timed_lock_policy>* _channel,
+        std::atomic<bool>*                 _satisfied
     )
     {
-        channel<DSharedTimedLockPolicy>::read_lock_type lock(_channel->mutex);
+        channel<shared_timed_lock_policy>::read_lock_type lock(_channel->mutex);
 
         _channel->waiting.store(true);
 
@@ -149,8 +149,8 @@ tests_the_null_policy_never_blocks
   the single-threaded policy runs the whole protocol on ONE thread, and cannot
   deadlock.
   Tests the following:
-  - a wait on DPortableCondvar<DNullLockPolicy>, with the policy's own
-    DNoOpGuard as the lock, returns on the calling thread - no second thread
+  - a wait on portable_condvar<null_lock_policy>, with the policy's own
+    no_op_guard as the lock, returns on the calling thread - no second thread
     exists, and none is needed
   - it returns at once
   - and the predicate is NEVER evaluated (pred_calls stays zero) - the caveat
@@ -166,7 +166,7 @@ bool tests_the_null_policy_never_blocks()
     const test_clock::time_point start = test_clock::now();
 
     // no thread: the null policy cannot block, so the runner may do this itself
-    wait_worker<DNullLockPolicy>(&ch);
+    wait_worker<null_lock_policy>(&ch);
 
     const long long elapsed = elapsed_ms(start);
 
@@ -191,7 +191,7 @@ bool tests_the_exclusive_policy_handshake()
         std::is_same<exclusive_channel::condvar_type,
                      std::condition_variable>::value;
 
-    std::thread waiter(&wait_worker<DExclusiveLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<exclusive_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -223,7 +223,7 @@ bool tests_the_timed_policy_handshake()
         std::is_same<timed_channel::condvar_type,
                      std::condition_variable_any>::value;
 
-    std::thread waiter(&wait_worker<DTimedLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<timed_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -243,7 +243,7 @@ bool tests_the_timed_policy_handshake()
 tests_the_shared_policy_wakes_a_reader
   a READER, holding a shared lock, waits - and a writer wakes it.
   Tests the following:
-  - the waiter holds DSharedLockPolicy's read_lock_type: a
+  - the waiter holds shared_lock_policy's read_lock_type: a
     std::shared_lock<std::shared_mutex>
   - the publisher takes the write_lock_type - a unique_lock - to publish, which
     it could not have done had the reader's shared lock not been released by the
@@ -288,7 +288,7 @@ bool tests_the_shared_policy_wakes_a_reader()
              reached_the_wait               &&
              woke );
 #else
-    // std::shared_mutex is C++17; there is no DSharedLockPolicy to exercise
+    // std::shared_mutex is C++17; there is no shared_lock_policy to exercise
     return true;
 #endif
 }
@@ -337,16 +337,16 @@ bool tests_the_shared_timed_policy_handshake()
 tests_the_default_policy_works
   whatever the project default IS this standard, it works.
   Tests the following:
-  - the handshake runs on DDefaultLockPolicy without the test knowing which
-    policy that is: DSharedLockPolicy at C++17 and above, exclusive below
-  - which is the point of the alias - a consumer writes DDefaultLockPolicy and
+  - the handshake runs on default_lock_policy without the test knowing which
+    policy that is: shared_lock_policy at C++17 and above, exclusive below
+  - which is the point of the alias - a consumer writes default_lock_policy and
     gets the most capable thing the standard allows
 */
 bool tests_the_default_policy_works()
 {
     default_channel ch;
 
-    std::thread waiter(&wait_worker<DDefaultLockPolicy>, &ch);
+    std::thread waiter(&wait_worker<default_lock_policy>, &ch);
 
     const bool reached_the_wait = spin_until(ch.waiting, k_deadline_ms);
 
@@ -364,7 +364,7 @@ bool tests_the_default_policy_works()
 tests_every_policy_yields_a_usable_condvar
   the sweep: every policy the build has produces a condvar with the same shape.
   Tests the following:
-  - DPortableCondvar<P> is default-constructible, non-copyable and non-movable
+  - portable_condvar<P> is default-constructible, non-copyable and non-movable
     for every P
   - its condvar_type is a complete type in every case
   - so nothing in the policy set produces a condvar that only half exists
@@ -373,36 +373,36 @@ bool tests_every_policy_yields_a_usable_condvar()
 {
     D_CONSTEXPR bool core_policies =
         ( std::is_default_constructible<
-              DPortableCondvar<DNullLockPolicy>>::value          &&
+              portable_condvar<null_lock_policy>>::value          &&
           std::is_default_constructible<
-              DPortableCondvar<DExclusiveLockPolicy>>::value     &&
+              portable_condvar<exclusive_lock_policy>>::value     &&
           std::is_default_constructible<
-              DPortableCondvar<DTimedLockPolicy>>::value         &&
+              portable_condvar<timed_lock_policy>>::value         &&
           std::is_default_constructible<
-              DPortableCondvar<DDefaultLockPolicy>>::value       &&
+              portable_condvar<default_lock_policy>>::value       &&
           !std::is_copy_constructible<
-              DPortableCondvar<DNullLockPolicy>>::value          &&
+              portable_condvar<null_lock_policy>>::value          &&
           !std::is_copy_constructible<
-              DPortableCondvar<DExclusiveLockPolicy>>::value     &&
+              portable_condvar<exclusive_lock_policy>>::value     &&
           !std::is_move_constructible<
-              DPortableCondvar<DTimedLockPolicy>>::value );
+              portable_condvar<timed_lock_policy>>::value );
 
     const bool condvars_are_complete =
-        ( (sizeof(DPortableCondvar<DNullLockPolicy>::condvar_type) > 0)      &&
-          (sizeof(DPortableCondvar<DExclusiveLockPolicy>::condvar_type) > 0) &&
-          (sizeof(DPortableCondvar<DTimedLockPolicy>::condvar_type) > 0) );
+        ( (sizeof(portable_condvar<null_lock_policy>::condvar_type) > 0)      &&
+          (sizeof(portable_condvar<exclusive_lock_policy>::condvar_type) > 0) &&
+          (sizeof(portable_condvar<timed_lock_policy>::condvar_type) > 0) );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     const bool shared_policies_too =
         ( std::is_default_constructible<
-              DPortableCondvar<DSharedLockPolicy>>::value                  &&
-          (sizeof(DPortableCondvar<DSharedLockPolicy>::condvar_type) > 0) );
+              portable_condvar<shared_lock_policy>>::value                  &&
+          (sizeof(portable_condvar<shared_lock_policy>::condvar_type) > 0) );
 #elif D_ENV_LANG_IS_CPP14_OR_HIGHER
     const bool shared_policies_too =
         ( std::is_default_constructible<
-              DPortableCondvar<DSharedTimedLockPolicy>>::value            &&
-          (sizeof(DPortableCondvar<
-                      DSharedTimedLockPolicy>::condvar_type) > 0) );
+              portable_condvar<shared_timed_lock_policy>>::value            &&
+          (sizeof(portable_condvar<
+                      shared_timed_lock_policy>::condvar_type) > 0) );
 #else
     // there is no shared policy at all below C++14
     const bool shared_policies_too = true;
@@ -454,7 +454,7 @@ bool tests_the_stop_token_wait_returns_the_predicate()
              woke             &&
              (!result.load()) );
 #else
-    // std::stop_token is C++20; DPortableCondvar's overload is gated with it
+    // std::stop_token is C++20; portable_condvar's overload is gated with it
     return true;
 #endif
 }

@@ -152,7 +152,7 @@ public:
     using snapshot_type      = DImmutableSnapshot<array_type>;
 
     // strategy tag - read by concurrency_strategy_traits
-    using concurrency_strategy_tag = DRcuStrategyTag;
+    using concurrency_strategy_tag = rcu_strategy_tag;
 
     // axis re-export
     D_STATIC_CONSTEXPR size_type extent = array_type::extent;
@@ -202,7 +202,7 @@ public:
     // -------------------------------------------------------------
 
     // read
-    //   invokes _fn(const array&) under an DEpochGuard. _fn must NOT retain
+    //   invokes _fn(const array&) under an epoch_guard. _fn must NOT retain
     // the reference past return - the data may be retired once the epoch
     // closes. For long-lived reads, use snapshot() instead.
     template<typename Fn>

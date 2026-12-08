@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [cpp][sync]                                  atomic_tests_version.cpp
 *
-*   Section II - DAtomicVersion.  The generation-counter wrapper mirrors
-* DAtomicSize but exposes fetch_add plus the documented bump() mutation
+*   Section II - atomic_version.  The generation-counter wrapper mirrors
+* atomic_size but exposes fetch_add plus the documented bump() mutation
 * primitive (no fetch_sub / decrement).  This pass covers construction,
 * load/store, fetch_add (with the 64-bit wrap edge), bump (returns the prior
 * generation), both compare-exchanges, the implicit uint64_t conversion, a
@@ -56,7 +56,7 @@ NS_TESTING
 
 bool tests_atomic_version_default_ctor()
 {
-    DAtomicVersion v;
+    atomic_version v;
 
     D_AT_CHECK(v.load() == 0);
     D_AT_CHECK(static_cast<std::uint64_t>(v) == 0);
@@ -67,14 +67,14 @@ bool tests_atomic_version_default_ctor()
 
 bool tests_atomic_version_explicit_ctor()
 {
-    DAtomicVersion a(7);
+    atomic_version a(7);
     D_AT_CHECK(a.load() == 7);
 
-    DAtomicVersion z(0);
+    atomic_version z(0);
     D_AT_CHECK(z.load() == 0);
 
     // edge: maximum 64-bit generation
-    DAtomicVersion big(std::numeric_limits<std::uint64_t>::max());
+    atomic_version big(std::numeric_limits<std::uint64_t>::max());
     D_AT_CHECK(big.load() == std::numeric_limits<std::uint64_t>::max());
 
     return true;
@@ -87,7 +87,7 @@ bool tests_atomic_version_explicit_ctor()
 
 bool tests_atomic_version_load_store()
 {
-    DAtomicVersion v;
+    atomic_version v;
 
     v.store(42);
     D_AT_CHECK(v.load() == 42);
@@ -108,7 +108,7 @@ bool tests_atomic_version_load_store()
 
 bool tests_atomic_version_fetch_add()
 {
-    DAtomicVersion v(10);
+    atomic_version v(10);
 
     D_AT_CHECK(v.fetch_add(5) == 10);   // returns previous
     D_AT_CHECK(v.load() == 15);
@@ -131,7 +131,7 @@ bool tests_atomic_version_fetch_add()
 
 bool tests_atomic_version_bump()
 {
-    DAtomicVersion v;   // generation 0
+    atomic_version v;   // generation 0
 
     // bump returns the PRIOR generation - the snapshot a reader compares
     // against - and advances by one
@@ -154,7 +154,7 @@ bool tests_atomic_version_bump()
 
 bool tests_atomic_version_cas_strong()
 {
-    DAtomicVersion v(5);
+    atomic_version v(5);
 
     std::uint64_t expected = 5;
     D_AT_CHECK(v.compare_exchange_strong(expected, 9));
@@ -177,7 +177,7 @@ bool tests_atomic_version_cas_strong()
 
 bool tests_atomic_version_cas_weak()
 {
-    DAtomicVersion v(5);
+    atomic_version v(5);
 
     std::uint64_t expected = 5;
     bool          ok       = false;
@@ -203,7 +203,7 @@ bool tests_atomic_version_cas_weak()
 
 bool tests_atomic_version_conversion()
 {
-    DAtomicVersion v(77);
+    atomic_version v(77);
 
     const std::uint64_t x = v;   // implicit operator std::uint64_t()
     D_AT_CHECK(x == 77);
@@ -229,7 +229,7 @@ bool tests_atomic_version_large_values()
     const std::uint64_t forty_bits = static_cast<std::uint64_t>(1) << 40;
     const std::uint64_t high       = static_cast<std::uint64_t>(0xF00DCAFEBABE1234ULL);
 
-    DAtomicVersion v(forty_bits);
+    atomic_version v(forty_bits);
     D_AT_CHECK(v.load() == forty_bits);
 
     v.store(high);
@@ -254,7 +254,7 @@ bool tests_atomic_version_large_values()
 
 bool tests_atomic_version_wait_returns_on_change()
 {
-    DAtomicVersion v(1);
+    atomic_version v(1);
 
     v.wait(0);   // current (1) != old (0) -> returns immediately
     D_AT_CHECK(v.load() == 1);
@@ -265,7 +265,7 @@ bool tests_atomic_version_wait_returns_on_change()
 
 bool tests_atomic_version_notify()
 {
-    DAtomicVersion   v(0);
+    atomic_version   v(0);
     std::atomic<int> woke(0);
 
     std::thread waiter([&]

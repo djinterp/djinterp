@@ -39,7 +39,7 @@ namespace
     class private_tagged
     {
     private:
-        using concurrency_strategy_tag = DLockedStrategyTag;
+        using concurrency_strategy_tag = locked_strategy_tag;
     };
 
     // typedef_tagged
@@ -47,14 +47,14 @@ namespace
     // C++98-shaped, so the protocol that reads them must be too.
     struct typedef_tagged
     {
-        typedef DRcuStrategyTag concurrency_strategy_tag;
+        typedef rcu_strategy_tag concurrency_strategy_tag;
     };
 
     // DCowBase
     //   type: a self-tagging base - DCowState, in miniature.
     struct DCowBase
     {
-        using concurrency_strategy_tag = DCowStrategyTag;
+        using concurrency_strategy_tag = cow_strategy_tag;
     };
 
     // inheriting_container
@@ -70,17 +70,17 @@ namespace
     // purpose.
     struct shadowing_container : DCowBase
     {
-        using concurrency_strategy_tag = DHybridStrategyTag;
+        using concurrency_strategy_tag = hybrid_strategy_tag;
     };
 
     // template_tagged
-    //   type: a TEMPLATE that self-tags, the way DAtomicSize / DCowState<T> /
+    //   type: a TEMPLATE that self-tags, the way atomic_size / DCowState<T> /
     // DRcuProtected<T> do.  The tag does not depend on the parameter.
     template<typename _Type>
     struct template_tagged
     {
         using value_type               = _Type;
-        using concurrency_strategy_tag = DAtomicStrategyTag;
+        using concurrency_strategy_tag = atomic_strategy_tag;
     };
 
     // computed_tagged
@@ -92,8 +92,8 @@ namespace
     {
         using concurrency_strategy_tag =
             typename std::conditional<(sizeof(_Type) <= sizeof(void*)),
-                                      DAtomicStrategyTag,
-                                      DLockedStrategyTag>::type;
+                                      atomic_strategy_tag,
+                                      locked_strategy_tag>::type;
     };
 
     // alien_tagged
@@ -150,19 +150,19 @@ bool tests_the_declared_tag_is_recovered()
 {
     D_CONSTEXPR bool recovered =
         ( std::is_same<strategy_tag_of_t<mock_none>,
-                       DNoneStrategyTag>::value   &&
+                       none_strategy_tag>::value   &&
           std::is_same<strategy_tag_of_t<mock_locked>,
-                       DLockedStrategyTag>::value &&
+                       locked_strategy_tag>::value &&
           std::is_same<strategy_tag_of_t<mock_cow>,
-                       DCowStrategyTag>::value    &&
+                       cow_strategy_tag>::value    &&
           std::is_same<strategy_tag_of_t<mock_rcu>,
-                       DRcuStrategyTag>::value    &&
+                       rcu_strategy_tag>::value    &&
           std::is_same<strategy_tag_of_t<mock_atomic>,
-                       DAtomicStrategyTag>::value &&
+                       atomic_strategy_tag>::value &&
           std::is_same<strategy_tag_of_t<mock_hazard>,
-                       DHazardStrategyTag>::value &&
+                       hazard_strategy_tag>::value &&
           std::is_same<strategy_tag_of_t<mock_hybrid>,
-                       DHybridStrategyTag>::value );
+                       hybrid_strategy_tag>::value );
 
     static_assert(recovered, "the alias must read back as the tag declared");
 
@@ -213,9 +213,9 @@ tests_untagged_types_are_not_detected
 bool tests_untagged_types_are_not_detected()
 {
     D_CONSTEXPR bool not_detected =
-        ( !has_strategy_tag<mock_untagged>::value      &&
-          !has_strategy_tag<DCowStrategyTag>::value    &&
-          !has_strategy_tag<DHybridStrategyTag>::value );
+        ( !has_strategy_tag<mock_untagged>::value       &&
+          !has_strategy_tag<cow_strategy_tag>::value    &&
+          !has_strategy_tag<hybrid_strategy_tag>::value );
 
     static_assert(not_detected,
                   "a type with no alias must not be seen to have one");
@@ -243,8 +243,8 @@ bool tests_detection_is_sfinae_safe()
           !has_strategy_tag<double>::value );
 
     D_CONSTEXPR bool enums_safe =
-        ( !has_strategy_tag<DConcurrencyProgress>::value &&
-          !has_strategy_tag<DReclamationObligation>::value );
+        ( !has_strategy_tag<concurrency_progress>::value &&
+          !has_strategy_tag<reclamation_obligation>::value );
 
     static_assert(safe, "the probe must be SFINAE-safe for any type");
 
@@ -274,7 +274,7 @@ bool tests_a_private_alias_is_not_detected()
 tests_the_typedef_form_is_equivalent
   the C++98 spelling of the declaration works identically.
   Tests the following:
-  - `typedef DRcuStrategyTag concurrency_strategy_tag;` is detected
+  - `typedef rcu_strategy_tag concurrency_strategy_tag;` is detected
   - and resolves to the same tag the `using` form would
   - so a C++98 translation unit can still self-tag, as section I promises
 */
@@ -284,7 +284,7 @@ bool tests_the_typedef_form_is_equivalent()
 
     D_CONSTEXPR bool same_tag =
         std::is_same<strategy_tag_of_t<typedef_tagged>,
-                     DRcuStrategyTag>::value;
+                     rcu_strategy_tag>::value;
 
     static_assert(detected && same_tag,
                   "the typedef spelling must be equivalent to the using one");
@@ -308,7 +308,7 @@ bool tests_an_inherited_alias_is_detected()
 
     D_CONSTEXPR bool reports_the_base_tag =
         std::is_same<strategy_tag_of_t<inheriting_container>,
-                     DCowStrategyTag>::value;
+                     cow_strategy_tag>::value;
 
     static_assert(detected && reports_the_base_tag,
                   "an inherited alias must be found, and must be the base's");
@@ -329,11 +329,11 @@ bool tests_a_shadowing_alias_wins()
 {
     D_CONSTEXPR bool derived_wins =
         std::is_same<strategy_tag_of_t<shadowing_container>,
-                     DHybridStrategyTag>::value;
+                     hybrid_strategy_tag>::value;
 
     D_CONSTEXPR bool base_unchanged =
         std::is_same<strategy_tag_of_t<DCowBase>,
-                     DCowStrategyTag>::value;
+                     cow_strategy_tag>::value;
 
     static_assert(derived_wins && base_unchanged,
                   "a redeclared alias must hide the inherited one");
@@ -358,15 +358,15 @@ bool tests_a_template_can_self_tag()
         ( has_strategy_tag<template_tagged<int>>::value    &&
           has_strategy_tag<template_tagged<double>>::value &&
           std::is_same<strategy_tag_of_t<template_tagged<int>>,
-                       DAtomicStrategyTag>::value         &&
+                       atomic_strategy_tag>::value         &&
           std::is_same<strategy_tag_of_t<template_tagged<double>>,
-                       DAtomicStrategyTag>::value );
+                       atomic_strategy_tag>::value );
 
     D_CONSTEXPR bool computed_alias_is_read =
         ( std::is_same<strategy_tag_of_t<computed_tagged<char>>,
-                       DAtomicStrategyTag>::value         &&
+                       atomic_strategy_tag>::value         &&
           std::is_same<strategy_tag_of_t<computed_tagged<wide_payload>>,
-                       DLockedStrategyTag>::value );
+                       locked_strategy_tag>::value );
 
     static_assert(instantiations_detected && computed_alias_is_read,
                   "a template must be able to declare (and compute) its tag");
@@ -422,7 +422,7 @@ bool tests_detection_after_decay()
 
     D_CONSTEXPR bool decay_recovers =
         ( has_strategy_tag<decayed>::value &&
-          std::is_same<strategy_tag_of_t<decayed>, DCowStrategyTag>::value );
+          std::is_same<strategy_tag_of_t<decayed>, cow_strategy_tag>::value );
 
     static_assert(decay_recovers,
                   "std::decay must recover the tagged class from a reference");

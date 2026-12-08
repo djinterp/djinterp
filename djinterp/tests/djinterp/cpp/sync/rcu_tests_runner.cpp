@@ -34,7 +34,7 @@ int main()
         "old copy, which is reclaimed only once every reader from the retiring "
         "epoch has exited. The suite tests the pieces in isolation and the "
         "reclamation PROTOCOL they combine into, across eight sections: the "
-        "header contract, the DEpochCounter, the DEpochGuard, the DEpochRegistry, "
+        "header contract, the epoch_counter, the epoch_guard, the epoch_registry, "
         "the deferred_reclaimer, the rcu_protected value, a concurrency section "
         "that puts real threads on the safety and liveness invariants, and the "
         "per-thread slots rcu_protected's readers hold. The reclamation-safety "
@@ -71,7 +71,7 @@ int main()
     rb.run("read_lock is available from C++11",            &tests_read_lock_is_available_from_cpp11);
 
     // - II. the epoch counter ---------------------------------------------
-    rb.module("II. DEpochCounter",
+    rb.module("II. epoch_counter",
               "the monotonic global epoch; advance() returns the PREVIOUS value");
     rb.run("a fresh counter starts at epoch 0",            &tests_epoch_counter_starts_at_zero);
     rb.run("advance() returns the previous epoch",         &tests_epoch_counter_advance_returns_previous);
@@ -83,7 +83,7 @@ int main()
     rb.run("its operations are noexcept",                  &tests_epoch_counter_operations_are_noexcept);
 
     // - III. the epoch guard ----------------------------------------------
-    rb.module("III. DEpochGuard",
+    rb.module("III. epoch_guard",
               "the RAII reader marker; records on entry, resets to inactive on exit");
     rb.run("it records the epoch on construction",         &tests_epoch_guard_records_epoch_on_construction);
     rb.run("it resets to inactive on destruction",         &tests_epoch_guard_resets_to_inactive_on_destruction);
@@ -94,7 +94,7 @@ int main()
     rb.run("two slots are independent",                    &tests_epoch_guard_two_slots_are_independent);
 
     // - IV. the epoch registry --------------------------------------------
-    rb.module("IV. DEpochRegistry",
+    rb.module("IV. epoch_registry",
               "the per-thread slot pool; lock-free claim, min-active-epoch scan");
     rb.run("the default capacity is 64",                   &tests_registry_default_capacity_is_64);
     rb.run("a custom capacity is honored",                 &tests_registry_custom_capacity);

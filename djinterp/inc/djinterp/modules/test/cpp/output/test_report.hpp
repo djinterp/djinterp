@@ -1,53 +1,61 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_report.hpp
 *
-* The data model of a DTest run as it is reported.
-*   Where DTestTree and DTestSession model running (a forest of nodes a
-* handler walks), this header models the result as it is reported: a flat
-* aggregate, ready to render, in the shape of the output document. A run is a
-* sequence of modules, a module a sequence of unit tests, and a unit test a
-* sequence of assertions (checks). Nothing here evaluates anything; a runner
-* builds a report (or walks a tree into one) and hands it to a renderer
-* (DTestPrinter for text, test_report_pdf.hpp for PDF).
+*   The presentation-side data model for a DTest run.  Where DTestTree /
+* DTestSession model execution (a forest of evaluable nodes walked by a
+* handler), this header models the result as it is reported: a flat,
+* render-ready aggregate that mirrors the shape of the output document -
+* a run is a sequence of modules, a module is a sequence of unit tests,
+* and a unit test is a sequence of assertions (checks).  Nothing here
+* evaluates anything; a report is built by a runner (or by walking a tree)
+* and then handed to a renderer (DTestPrinter for text, test_pdf_report
+* for PDF).
 *
-*   Why a model of its own. The tree of nodes is anonymous and ordered by
-* rank; it is the wrong shape to drive a report (no module's description, no
-* roll-up of a unit's assertions, no tally across modules). Rather than load
-* the tree with presentation, the report is its own small vocabulary that any
-* producer can fill and any renderer read: the same separation the rest of
-* the framework keeps between a value (the tree) and its rendered face (the
-* printer).
+* WHY A SEPARATE MODEL
+* --------------------
+*   The execution tree is anonymous and rank-ordered; it is the wrong shape
+* to drive a report (no module description, no per-unit assertion roll-up,
+* no cross-module comprehensive tally).  Rather than overload the tree with
+* presentation concerns, the report model is its own small vocabulary that
+* any producer can populate and any renderer can consume.  This is the same
+* separation the rest of the framework keeps between a value (the tree) and
+* its rendered face (the printer).
 *
-*   The shape mirrors the rendered document:
-*
+* THE SHAPE (mirrors the rendered document)
+* -----------------------------------------
 *       DTestReport   = { title / subtitle / author / description ;
 *                         <modules> ; notes }
 *       DReportModule = { name ; description ; <units> }
 *       DReportUnit   = { name ; <checks> ; verdict ; elapsed }
 *       DReportCheck  = { description ; status }
+*   A check is one assertion line ("[PASS] ... succeeded").  A unit's verdict
+* is failed iff any of its checks failed or errored (or it was explicitly
+* marked failed), so a unit with a single check is the natural model for a
+* runner whose tests are themselves the leaves.
 *
-* A check is one line of assertion ("[PASS] ... succeeded"). A unit's verdict
-* is failed when any of its checks failed or errored (or it was marked
-* failed), so a unit of one check is the natural model for a runner whose
-* tests are themselves the leaves.
+* TALLIES
+* -------
+*   Every figure in the rendered report is derived here, not in the renderer:
+* per-module assertion and unit-test counts, the cross-module comprehensive
+* totals, and the pass-rate strings.  This keeps the text and PDF faces in
+* perfect agreement - they read the same numbers.
 *
-*   Tallies. Every figure in the rendered report is derived here, not in the
-* renderer: each module's counts of assertions and of unit tests, the totals
-* across modules, and the pass rates. So the text and PDF faces agree
-* exactly: they read the same numbers.
+* FILE NAMING
+* -----------
+*   expand_report_file_name folds a small placeholder vocabulary ({module},
+* {index}, {date}, {time}, {title}, {ext}) into a concrete output filename,
+* sanitizing the substituted components so a module name is safe on disk.
+* This is the mechanism behind the file_name_pattern option in
+* test_options.hpp and the document_per_module layout.
 *
-*   File names. expand_report_file_name folds a small vocabulary of
-* placeholders ({module}, {index}, {date}, {time}, {title}, {ext}) into a
-* concrete file name, cleaning what it substitutes so a module's name is safe
-* on disk. It is the mechanism behind DReportBuilder's pattern for file names
-* (test_report_runner.hpp) and the per_module split.
-*
-*   Its floor is C++11. It depends on no third party, and needs <ctime> only
-* for {date} and {time}.
+* PORTABILITY
+* -----------
+*   C++11 minimum.  No third-party dependency; only <ctime> for the {date} /
+* {time} placeholders.
 *
 * HOW TO USE
 * ----------
-*   A runner builds a DTestReport (modules, units, checks) and hands it to a
+*   A runner builds a DTestReport - modules, units, checks - and hands it to a
 * renderer; expand_report_file_name names the files.
 *
 * OPTIONS
@@ -62,46 +70,48 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.02
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE VERDICT
-    -----------
-2.  THE CHECK
-    ---------
-3.  THE UNIT
-    --------
-4.  THE MODULE
-    ----------
-5.  THE REPORT
-    ----------
-6.  PASS RATES
-    ----------
-7.  FILE NAMES
-    ----------
+1.  REPORT VERDICT
+    --------------
+2.  REPORT CHECK        (one assertion)
+    -----------------------------------
+3.  REPORT UNIT         (one unit test)
+    -----------------------------------
+4.  REPORT MODULE       (one module)
+    --------------------------------
+5.  TEST REPORT         (the whole run)
+    -----------------------------------
+6.  PASS-RATE HELPERS
+    -----------------
+7.  FILE-NAME EXPANSION
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_OUTPUT_TEST_REPORT_HPP
 #define DJINTERP_TEST_OUTPUT_TEST_REPORT_HPP 1
 
-// the floor, for now: below C++11 this file is empty rather than an error
-// (README rule 5). Every level compiles first; a port down to C++98 waits
-// until something needs it.
-#include "../../../../env/env.h"  // D_ENV_LANG_*
+// djinterp
+#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
+                                  // header's floor
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::snprintf
 #include <ctime>    // std::time_t, std::time, std::tm, std::strftime
 #include <string>   // std::string
+#include <utility>  // unused here
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../test_common.hpp"            // DTestStatus
+#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../test_common.hpp"   // DTestStatus
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
@@ -111,95 +121,55 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  THE VERDICT
+// 1.  REPORT VERDICT
 //==============================================================================
 
 // DReportVerdict
-//   enum: the conclusion of a unit, a module or a whole report. `empty` is
-// "nothing observed"; the rest follow the order the session decides in: any
-// failure or error is `failed`, else any unfinished work is `pending`, else
-// `passed`.
+//   enum: the overall conclusion of a unit, module, or whole report.
+// `empty` is "nothing observed"; the rest follow the same decision order
+// the session uses - any failure or error is `failed`, otherwise any
+// unfinished work is `pending`, otherwise `passed`.
 enum class DReportVerdict
 {
-    empty   = 0,  // nothing observed
-    passed  = 1,  // all passed
-    failed  = 2,  // something failed or errored
-    pending = 3   // nothing failed, but something is unfinished
+    empty   = 0,
+    passed  = 1,
+    failed  = 2,
+    pending = 3
 };
 
-/**
- * @brief Gives a verdict's word for a line of status.
- *
- * @param[in] _verdict  the verdict.
- * @return "PASS", "FAIL", "PENDING" or "EMPTY": `pending` and `empty` both
- *         read as no pass, so a banner never claims success for an unfinished
- *         run.
- */
-D_NODISCARD
-D_INLINE
-const char*
-report_verdict_word(
-    DReportVerdict _verdict
+// report_verdict_word
+//   function: the uppercase PASS / FAIL word for a verdict, suited to a
+// status line.  `pending` and `empty` both read as a non-pass so a banner
+// never claims success on an unfinished run.
+D_NODISCARD D_INLINE const char* report_verdict_word(
+    DReportVerdict _v
 ) D_NOEXCEPT
 {
-    switch (_verdict)
+    switch (_v)
     {
-        case DReportVerdict::passed:
-        {
-            return "PASS";
-        }
-
-        case DReportVerdict::failed:
-        {
-            return "FAIL";
-        }
-
-        case DReportVerdict::pending:
-        {
-            return "PENDING";
-        }
-
-        default:
-        {
-            return "EMPTY";
-        }
+        case DReportVerdict::passed:  { return "PASS"; }
+        case DReportVerdict::failed:  { return "FAIL"; }
+        case DReportVerdict::pending: { return "PENDING"; }
+        default:                      { return "EMPTY"; }
     }
 }
 
-/**
- * @brief Says whether `_verdict` is a clean pass.
- *
- * @param[in] _verdict  the verdict.
- * @return `true` when it is `passed`.
- */
-D_NODISCARD
-D_INLINE
-bool
-report_verdict_is_pass(
-    DReportVerdict _verdict
+// report_verdict_is_pass
+//   function: true iff _v is the clean-pass verdict.
+D_NODISCARD D_INLINE bool report_verdict_is_pass(
+    DReportVerdict _v
 ) D_NOEXCEPT
 {
-    return (_verdict == DReportVerdict::passed);
+    return (_v == DReportVerdict::passed);
 }
 
 
 NS_INTERNAL
 
-    /**
-     * @brief Folds counts of each status into a verdict, in the canonical
-     *        order: empty, then failed, then pending, then passed.
-     *
-     * @param[in] _passed   how many passed.
-     * @param[in] _failed   how many failed.
-     * @param[in] _skipped  how many were skipped.
-     * @param[in] _pending  how many are pending.
-     * @param[in] _errors   how many errored.
-     * @return the verdict.
-     */
-    D_NODISCARD
-    D_INLINE
-    DReportVerdict
-    verdict_from_counts_helper(
+    // verdict_from_counts_helper
+    //   helper: fold per-status counts into a DReportVerdict using the
+    // canonical order (empty -> failed -> pending -> passed).
+    D_NODISCARD D_INLINE DReportVerdict verdict_from_counts_helper(
         std::size_t _passed,
         std::size_t _failed,
         std::size_t _skipped,
@@ -210,20 +180,17 @@ NS_INTERNAL
         const std::size_t total =
             _passed + _failed + _skipped + _pending + _errors;
 
-        // nothing observed
         if (total == 0)
         {
             return DReportVerdict::empty;
         }
 
-        // any failure or error
         if ( (_failed > 0) ||
              (_errors > 0) )
         {
             return DReportVerdict::failed;
         }
 
-        // any unfinished work
         if (_pending > 0)
         {
             return DReportVerdict::pending;
@@ -236,18 +203,47 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  THE CHECK
+// 2.  REPORT CHECK
 //==============================================================================
 
 // DReportCheck
-//   struct: one assertion of a unit test: a description that reads well,
-// paired with the status it resolved to. It is the rendered report's
-// "[PASS] ... succeeded" line.
+//   struct: one assertion within a unit test - a human-readable
+// description paired with the status it resolved to.  This is the
+// "[PASS] ... succeeded" line of the rendered report.
 struct DReportCheck
 {
-    /**
-     * @brief Makes an empty, pending check.
-     */
+    std::string description;
+    DTestStatus status;
+
+    // Assertion detail, for the per-assertion report table (RESULT / # /
+    // ASSERTION / EXPECTED / ACTUAL).  A check may carry only a description
+    // (a bare pass/fail leaf); when it also records the asserted expression
+    // and the expected / actual values, the report shows them column-wise.
+    // Empty by default, so existing checks render exactly as before.
+    std::string expression;   // the asserted expression   (ASSERTION column)
+    std::string expected;     // rendered expected value    (EXPECTED column)
+    std::string actual;       // rendered actual value      (ACTUAL column)
+
+    // Counted checks, for a row that stands for a whole test function, as
+    // run_module's rows do (test_defaults.hpp): whether its checks were
+    // counted, how many it made, how many of those failed, and what it said,
+    // in order (each failed check as "FAIL file:line: text", a skip's reason,
+    // its notes). A row whose checks were not counted is one check, of its own
+    // status; every constructor makes one.
+    bool                     counted;
+    std::size_t              count;
+    std::size_t              count_failed;
+    std::vector<std::string> said;
+
+    // A row's run, for a run that was timed or stopped early: whether it was
+    // timed and its time in nanoseconds, and whether the run stopped before
+    // it, which leaves it pending and reads NOT RUN.
+    bool                     timed;
+    double                   elapsed_ns;
+    bool                     not_run;
+
+    // DReportCheck
+    //   constructor: an empty, pending check.
     DReportCheck()
         : description(),
           status(DTestStatus::pending),
@@ -263,14 +259,8 @@ struct DReportCheck
           not_run(false)
     {}
 
-    /**
-     * @brief Makes a check with a description and the status it resolved to.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what it checked.
-     * @param[in] _status       what it resolved to.
-     */
+    // DReportCheck
+    //   constructor: a check with a description and resolved status.
     DReportCheck(
         std::string _description,
         DTestStatus _status
@@ -289,18 +279,9 @@ struct DReportCheck
           not_run(false)
     {}
 
-    /**
-     * @brief Makes a check that also carries its assertion's detail: the
-     *        expression asserted and the expected and actual values, as text.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what it checked.
-     * @param[in] _status       what it resolved to.
-     * @param[in] _expression   the expression asserted.
-     * @param[in] _expected     the value expected, as text.
-     * @param[in] _actual       the value found, as text.
-     */
+    // DReportCheck
+    //   constructor: a check that also carries per-assertion detail - the
+    // asserted expression and its expected / actual rendered values.
     DReportCheck(
         std::string _description,
         DTestStatus _status,
@@ -322,39 +303,24 @@ struct DReportCheck
           not_run(false)
     {}
 
-    /**
-     * @brief Says whether this check resolved to passed.
-     *
-     * @return `true` when it did.
-     */
-    D_NODISCARD
-    bool passed() const D_NOEXCEPT
+    // passed
+    //   true iff this check resolved to passed.
+    D_NODISCARD bool passed() const D_NOEXCEPT
     {
         return (status == DTestStatus::passed);
     }
 
-    /**
-     * @brief Gives how many checks the row stands for: its counted ones, or
-     *        itself.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t checks_made() const D_NOEXCEPT
+    // checks_made / checks_passed / checks_failed
+    //   how many checks the row stands for: its counted ones, or itself. An
+    // uncounted row that is skipped or pending is made but neither passed nor
+    // failed; failed takes in errored.
+    D_NODISCARD std::size_t checks_made() const D_NOEXCEPT
     {
         return counted ? count : std::size_t(1);
     }
 
-    /**
-     * @brief Gives how many of the row's checks passed. An uncounted row
-     *        that is skipped or pending is made but neither passed nor failed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t checks_passed() const D_NOEXCEPT
+    D_NODISCARD std::size_t checks_passed() const D_NOEXCEPT
     {
-        // a counted row: the ones that did not fail
         if (counted)
         {
             return (count >= count_failed) ? (count - count_failed) : 0;
@@ -363,16 +329,8 @@ struct DReportCheck
         return (status == DTestStatus::passed) ? std::size_t(1) : 0;
     }
 
-    /**
-     * @brief Gives how many of the row's checks failed; failed takes in
-     *        errored.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t checks_failed() const D_NOEXCEPT
+    D_NODISCARD std::size_t checks_failed() const D_NOEXCEPT
     {
-        // a counted row: the ones it counted as failed
         if (counted)
         {
             return count_failed;
@@ -381,54 +339,29 @@ struct DReportCheck
         return ( (status == DTestStatus::failed) ||
                  (status == DTestStatus::error) ) ? std::size_t(1) : 0;
     }
-
-    std::string description;  // what it checked
-    DTestStatus status;       // what it resolved to
-
-    // the assertion's detail, for the report's table of assertions (RESULT,
-    // #, ASSERTION, EXPECTED, ACTUAL). A check may carry only a description
-    // (a bare pass or fail leaf); when it also records these, the report
-    // shows them in columns. Empty by default, so a check without them
-    // renders as it always did.
-    std::string expression;  // the expression asserted (ASSERTION)
-    std::string expected;    // the value expected, as text (EXPECTED)
-    std::string actual;      // the value found, as text (ACTUAL)
-
-    // counted checks, for a row that stands for a whole test function, as
-    // run_module's rows do (test_defaults.hpp). A row whose checks were not
-    // counted is one check, of its own status; every constructor makes one.
-    bool                     counted;       // whether its checks were counted
-    std::size_t              count;         // how many it made
-    std::size_t              count_failed;  // how many of those failed
-    std::vector<std::string> said;          // what it said, in order: each
-                                            // failed check as "FAIL
-                                            // file:line: text", a skip's
-                                            // reason, its notes
-
-    // a row's run, for a run that was timed or stopped early
-    bool                     timed;       // whether it was timed
-    double                   elapsed_ns;  // its time, in nanoseconds
-    bool                     not_run;     // whether the run stopped before
-                                          // it, which leaves it pending and
-                                          // reads NOT RUN
 };
 
 
 //==============================================================================
-// 3.  THE UNIT
+// 3.  REPORT UNIT
 //==============================================================================
 
 // DReportUnit
-//   struct: one unit test: a named group of checks, with the unit's own
-// verdict and its time on the wall clock, if it was timed. The verdict is
-// derived from the checks (failed when any check failed or errored) until a
-// caller pins it with set_verdict; a runner whose tests are themselves leaves
-// models each as a unit of one check.
+//   struct: one unit test - a named group of checks plus the unit's own
+// verdict and an optional wall-clock duration.  The verdict is DERIVED
+// from the checks (failed iff any check failed or errored) until a caller
+// sets it explicitly with set_verdict(); a runner whose tests are
+// themselves leaves models each as a unit carrying a single check.
 struct DReportUnit
 {
-    /**
-     * @brief Makes an empty, unnamed unit.
-     */
+    std::string               name;
+    std::string               description;
+    std::vector<DReportCheck> checks;
+    DReportVerdict            verdict;
+    re_std::int64_t              elapsed_ns;
+
+    // DReportUnit
+    //   constructor: an empty, pending unit.
     DReportUnit()
         : name(),
           description(),
@@ -438,15 +371,9 @@ struct DReportUnit
           m_verdict_explicit(false)
     {}
 
-    /**
-     * @brief Makes a named, empty unit.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _name  its name.
-     */
-    explicit
-    DReportUnit(
+    // DReportUnit
+    //   constructor: a named, empty unit.
+    explicit DReportUnit(
         std::string _name
     )
         : name(static_cast<std::string&&>(_name)),
@@ -457,16 +384,9 @@ struct DReportUnit
           m_verdict_explicit(false)
     {}
 
-    /**
-     * @brief Makes a named unit that carries a descriptor (a spec block's
-     *        "descriptor", say), rendered as the test card's line of
-     *        description.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _name         its name.
-     * @param[in] _description  its descriptor.
-     */
+    // DReportUnit
+    //   constructor: a named unit carrying a descriptor (e.g. a spec block's
+    // "descriptor"), rendered as the test card's description line.
     DReportUnit(
         std::string _name,
         std::string _description
@@ -479,72 +399,61 @@ struct DReportUnit
           m_verdict_explicit(false)
     {}
 
-    /**
-     * @brief Adds a check.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what it checked.
-     * @param[in] _status       what it resolved to.
-     * @post Unless the verdict was pinned, it is derived again from the
-     *       checks.
-     */
+    // add_check
+    //   appends a check and, unless the verdict was pinned explicitly,
+    // re-derives the unit verdict from the accumulated checks.
     void add_check(
         std::string _description,
         DTestStatus _status
     )
     {
         checks.push_back(
-            DReportCheck(static_cast<std::string&&>(_description),
-                         _status));
+            DReportCheck(static_cast<std::string&&>(_description), _status));
 
-        // the verdict follows the checks unless it was pinned
         if (!m_verdict_explicit)
         {
-            verdict = m_derive_verdict();
+            verdict = derive_verdict();
         }
 
         return;
     }
 
-    /**
-     * @brief Adds a check built whole, such as a counted row.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _check  the check.
-     * @post Unless the verdict was pinned, it is derived again from the
-     *       checks.
-     */
+    // add_check (whole row)
+    //   appends a check built whole, such as a counted row, re-deriving the
+    // unit verdict unless it was pinned explicitly.
     void add_check(
         DReportCheck _check
     )
     {
         checks.push_back(static_cast<DReportCheck&&>(_check));
 
-        // the verdict follows the checks unless it was pinned
         if (!m_verdict_explicit)
         {
-            verdict = m_derive_verdict();
+            verdict = derive_verdict();
         }
 
         return;
     }
 
-    /**
-     * @brief Adds a check carrying its assertion's detail: the expression
-     *        asserted and the expected and actual values, as text.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what it checked.
-     * @param[in] _status       what it resolved to.
-     * @param[in] _expression   the expression asserted.
-     * @param[in] _expected     the value expected, as text.
-     * @param[in] _actual       the value found, as text.
-     * @post Unless the verdict was pinned, it is derived again from the
-     *       checks.
-     */
+    // add_result
+    //   convenience: appends a check whose status is `passed` or `failed`
+    // per _ok.  The natural call for a runner recording a boolean leaf.
+    void add_result(
+        std::string _description,
+        bool        _ok
+    )
+    {
+        add_check(
+            static_cast<std::string&&>(_description),
+            _ok ? DTestStatus::passed : DTestStatus::failed);
+
+        return;
+    }
+
+    // add_check
+    //   overload: appends a check carrying per-assertion detail (the asserted
+    // expression and its expected / actual rendered values), re-deriving the
+    // unit verdict unless it was pinned explicitly.
     void add_check(
         std::string _description,
         DTestStatus _status,
@@ -553,56 +462,26 @@ struct DReportUnit
         std::string _actual
     )
     {
-        checks.push_back(
-            DReportCheck(static_cast<std::string&&>(_description),
-                         _status,
-                         static_cast<std::string&&>(_expression),
-                         static_cast<std::string&&>(_expected),
-                         static_cast<std::string&&>(_actual)));
+        checks.push_back(DReportCheck(
+            static_cast<std::string&&>(_description),
+            _status,
+            static_cast<std::string&&>(_expression),
+            static_cast<std::string&&>(_expected),
+            static_cast<std::string&&>(_actual)));
 
-        // the verdict follows the checks unless it was pinned
         if (!m_verdict_explicit)
         {
-            verdict = m_derive_verdict();
+            verdict = derive_verdict();
         }
 
         return;
     }
 
-    /**
-     * @brief Adds a check that passed or failed as `_ok` says: the natural
-     *        call for a runner that records a boolean leaf.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what it checked.
-     * @param[in] _ok           whether it passed.
-     */
-    void add_result(
-        std::string _description,
-        bool        _ok
-    )
-    {
-        add_check(static_cast<std::string&&>(_description),
-                  _ok ? DTestStatus::passed : DTestStatus::failed);
-
-        return;
-    }
-
-    /**
-     * @brief Adds a check that passed or failed as `_ok` says, with its
-     *        assertion's detail. The expression doubles as the check's
-     *        description (so the live console line reads it), and the
-     *        expected and actual values fill the report's EXPECTED and
-     *        ACTUAL columns.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _expression  the expression asserted.
-     * @param[in] _expected    the value expected, as text.
-     * @param[in] _actual      the value found, as text.
-     * @param[in] _ok          whether it passed.
-     */
+    // add_result
+    //   overload: appends a `passed`/`failed` check with per-assertion detail.
+    // The asserted expression doubles as the check's description (so the live
+    // console line reads it), and the expected / actual values populate the
+    // report's EXPECTED / ACTUAL columns.
     void add_result(
         std::string _expression,
         std::string _expected,
@@ -610,60 +489,51 @@ struct DReportUnit
         bool        _ok
     )
     {
-        std::string text = _expression;
+        std::string _desc = _expression;
 
-        add_check(static_cast<std::string&&>(text),
-                  _ok ? DTestStatus::passed : DTestStatus::failed,
-                  static_cast<std::string&&>(_expression),
-                  static_cast<std::string&&>(_expected),
-                  static_cast<std::string&&>(_actual));
+        add_check(
+            static_cast<std::string&&>(_desc),
+            _ok ? DTestStatus::passed : DTestStatus::failed,
+            static_cast<std::string&&>(_expression),
+            static_cast<std::string&&>(_expected),
+            static_cast<std::string&&>(_actual));
 
         return;
     }
 
-    /**
-     * @brief Pins the unit's verdict, so later checks no longer derive it:
-     *        for a unit whose conclusion is decided by something other than
-     *        its recorded checks.
-     *
-     * @param[in] _verdict  the verdict.
-     */
+    // set_verdict
+    //   pins the unit verdict explicitly, so later add_check calls no
+    // longer re-derive it.  Use when the unit's conclusion is decided by
+    // something other than its recorded checks.
     void set_verdict(
-        DReportVerdict _verdict
+        DReportVerdict _v
     ) D_NOEXCEPT
     {
-        verdict            = _verdict;
+        verdict            = _v;
         m_verdict_explicit = true;
 
         return;
     }
 
-    /**
-     * @brief Says whether the unit's verdict is a clean pass.
-     *
-     * @return `true` when it is.
-     */
-    D_NODISCARD
-    bool passed() const D_NOEXCEPT
+    // passed
+    //   true iff the unit verdict is a clean pass.
+    D_NODISCARD bool passed() const D_NOEXCEPT
     {
         return report_verdict_is_pass(verdict);
     }
 
-    /**
-     * @brief Gives the unit's count of assertions: a counted row adds the
-     *        checks it counted, any other row one (DReportCheck's
-     *        checks_made), so a unit whose rows are all uncounted tallies a
-     *        check a row.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_checks() const D_NOEXCEPT
+    // total_checks / passed_checks / failed_checks
+    //   the per-unit assertion tally: a counted row adds the checks it
+    // counted, any other row one (DReportCheck's checks_made and kin), so a
+    // unit whose rows are all uncounted tallies a check a row.  failed_checks
+    // counts both failed and errored checks (the two non-pass terminal
+    // states).
+    D_NODISCARD std::size_t total_checks() const D_NOEXCEPT
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each row's share
-        for (std::size_t i = 0; i < checks.size(); ++i)
+        for (i = 0; i < checks.size(); ++i)
         {
             n += checks[i].checks_made();
         }
@@ -671,18 +541,12 @@ struct DReportUnit
         return n;
     }
 
-    /**
-     * @brief Gives how many of the unit's assertions passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_checks() const
+    D_NODISCARD std::size_t passed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each row's share
-        for (std::size_t i = 0; i < checks.size(); ++i)
+        for (i = 0; i < checks.size(); ++i)
         {
             n += checks[i].checks_passed();
         }
@@ -690,19 +554,12 @@ struct DReportUnit
         return n;
     }
 
-    /**
-     * @brief Gives how many of the unit's assertions failed or errored (the
-     *        two terminal states that are not a pass).
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_checks() const
+    D_NODISCARD std::size_t failed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each row's share
-        for (std::size_t i = 0; i < checks.size(); ++i)
+        for (i = 0; i < checks.size(); ++i)
         {
             n += checks[i].checks_failed();
         }
@@ -711,111 +568,63 @@ struct DReportUnit
     }
 
 private:
-    /**
-     * @brief Folds the unit's checks into a verdict: an empty unit is
-     *        `empty`; otherwise the canonical order applies over the checks'
-     *        statuses.
-     *
-     * @return the verdict.
-     */
-    D_NODISCARD
-    DReportVerdict m_derive_verdict() const
+    // derive_verdict
+    //   folds the unit's checks into a verdict.  An empty unit is `empty`;
+    // otherwise the canonical order applies over the checks' statuses.
+    D_NODISCARD DReportVerdict derive_verdict() const
     {
         std::size_t passed_n  = 0;
         std::size_t failed_n  = 0;
         std::size_t skipped_n = 0;
         std::size_t pending_n = 0;
         std::size_t errors_n  = 0;
+        std::size_t i         = 0;
 
-        // each check, counted by its status
-        for (std::size_t i = 0; i < checks.size(); ++i)
+        for (i = 0; i < checks.size(); ++i)
         {
             switch (checks[i].status)
             {
-                case DTestStatus::passed:
-                {
-                    ++passed_n;
-
-                    break;
-                }
-
-                case DTestStatus::failed:
-                {
-                    ++failed_n;
-
-                    break;
-                }
-
-                case DTestStatus::skipped:
-                {
-                    ++skipped_n;
-
-                    break;
-                }
-
-                case DTestStatus::pending:
-                {
-                    ++pending_n;
-
-                    break;
-                }
-
-                default:
-                {
-                    ++errors_n;
-
-                    break;
-                }
+                case DTestStatus::passed:  { ++passed_n;  break; }
+                case DTestStatus::failed:  { ++failed_n;  break; }
+                case DTestStatus::skipped: { ++skipped_n; break; }
+                case DTestStatus::pending: { ++pending_n; break; }
+                default:                   { ++errors_n;  break; }
             }
         }
 
-        return internal::verdict_from_counts_helper(passed_n,
-                                                    failed_n,
-                                                    skipped_n,
-                                                    pending_n,
-                                                    errors_n);
+        return internal::verdict_from_counts_helper(
+            passed_n, failed_n, skipped_n, pending_n, errors_n);
     }
 
-public:
-    std::string               name;         // its name
-    std::string               description;  // its descriptor, if any
-    std::vector<DReportCheck> checks;       // its checks, in order
-    DReportVerdict            verdict;      // derived, or pinned
-    re_std::int64_t           elapsed_ns;   // its time, in nanoseconds
-
-private:
-    bool m_verdict_explicit;  // whether set_verdict pinned the verdict
+    bool m_verdict_explicit;
 };
 
 
 //==============================================================================
-// 4.  THE MODULE
+// 4.  REPORT MODULE
 //==============================================================================
 
 // DReportModule
-//   struct: one module: a named, described group of unit tests. It derives
-// both the tally of unit tests (over the units' verdicts) and that of
-// assertions (over every check of every unit), so a renderer reads "X/Y unit
-// tests" and "X/Y assertions" straight off the module.
+//   struct: one module - a named, described group of unit tests.  Carries
+// the unit list and derives both the unit-test tally (over unit verdicts)
+// and the assertion tally (over every check in every unit), so a renderer
+// reads "X/Y unit tests" and "X/Y assertions" straight off the module.
 struct DReportModule
 {
-    /**
-     * @brief Makes an empty, unnamed module.
-     */
+    std::string              name;
+    std::string              description;
+    std::vector<DReportUnit> units;
+
+    // DReportModule
+    //   constructor: an empty, unnamed module.
     DReportModule()
         : name(),
           description(),
           units()
     {}
 
-    /**
-     * @brief Makes a named, described module.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _name         its name.
-     * @param[in] _description  its description.
-     */
+    // DReportModule
+    //   constructor: a named, described module.
     DReportModule(
         std::string _name,
         std::string _description
@@ -825,14 +634,9 @@ struct DReportModule
           units()
     {}
 
-    /**
-     * @brief Adds `_unit`.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _unit  the unit, moved in.
-     * @return the stored unit, so the caller may go on adding checks to it.
-     */
+    // add_unit
+    //   appends _unit (move) and returns a reference to the stored copy
+    // so the caller may keep adding checks to it.
     DReportUnit& add_unit(
         DReportUnit _unit
     )
@@ -842,55 +646,38 @@ struct DReportModule
         return units.back();
     }
 
-    /**
-     * @brief Adds a unit named `_name` of one check that passed or failed as
-     *        `_ok` says: the natural shape for a runner whose tests are
-     *        leaves.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _name  the unit's name, and its check's.
-     * @param[in] _ok    whether it passed.
-     * @return the stored unit.
-     */
+    // add_result_unit
+    //   convenience: appends a unit named _name carrying a single check
+    // whose status is `passed`/`failed` per _ok - the natural shape for a
+    // runner whose tests are leaves.  Returns the stored unit.
     DReportUnit& add_result_unit(
         const std::string& _name,
         bool               _ok
     )
     {
-        DReportUnit unit{_name};
+        DReportUnit u(_name);
+        u.add_result(_name, _ok);
 
-        unit.add_result(_name,
-                        _ok);
-
-        units.push_back(static_cast<DReportUnit&&>(unit));
+        units.push_back(static_cast<DReportUnit&&>(u));
 
         return units.back();
     }
 
-    /**
-     * @brief Gives how many unit tests the module has.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_units() const D_NOEXCEPT
+    // -----------------------------------------------------------------
+    //  unit-test tally (over unit verdicts)
+    // -----------------------------------------------------------------
+
+    D_NODISCARD std::size_t total_units() const D_NOEXCEPT
     {
         return units.size();
     }
 
-    /**
-     * @brief Gives how many of its unit tests passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_units() const
+    D_NODISCARD std::size_t passed_units() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each unit that passed
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             if (units[i].passed())
             {
@@ -901,23 +688,16 @@ struct DReportModule
         return n;
     }
 
-    /**
-     * @brief Gives how many of its unit tests did not pass: those that
-     *        failed, and those neither passed nor empty.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_units() const
+    D_NODISCARD std::size_t failed_units() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each unit that failed, or that is neither passed nor empty
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             if ( (units[i].verdict == DReportVerdict::failed) ||
-                 ( (!units[i].passed()) &&
-                   (units[i].verdict != DReportVerdict::empty) ) )
+                 (!units[i].passed() &&
+                  (units[i].verdict != DReportVerdict::empty)) )
             {
                 ++n;
             }
@@ -926,18 +706,16 @@ struct DReportModule
         return n;
     }
 
-    /**
-     * @brief Gives the module's count of assertions, over every check.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_checks() const
+    // -----------------------------------------------------------------
+    //  assertion tally (over every check)
+    // -----------------------------------------------------------------
+
+    D_NODISCARD std::size_t total_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each unit's share
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             n += units[i].total_checks();
         }
@@ -945,18 +723,12 @@ struct DReportModule
         return n;
     }
 
-    /**
-     * @brief Gives how many of the module's assertions passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_checks() const
+    D_NODISCARD std::size_t passed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each unit's share
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             n += units[i].passed_checks();
         }
@@ -964,18 +736,12 @@ struct DReportModule
         return n;
     }
 
-    /**
-     * @brief Gives how many of the module's assertions failed or errored.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_checks() const
+    D_NODISCARD std::size_t failed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each unit's share
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             n += units[i].failed_checks();
         }
@@ -983,92 +749,65 @@ struct DReportModule
         return n;
     }
 
-    /**
-     * @brief Gives the module's conclusion, folded over its units' verdicts;
-     *        an empty unit is ignored.
-     *
-     * @return the verdict.
-     */
-    D_NODISCARD
-    DReportVerdict verdict() const
+    // -----------------------------------------------------------------
+    //  verdict
+    // -----------------------------------------------------------------
+
+    // verdict
+    //   the module conclusion, folded over its unit verdicts.
+    D_NODISCARD DReportVerdict verdict() const
     {
         std::size_t passed_n  = 0;
         std::size_t failed_n  = 0;
         std::size_t pending_n = 0;
+        std::size_t i         = 0;
 
-        // each unit, counted by its verdict
-        for (std::size_t i = 0; i < units.size(); ++i)
+        for (i = 0; i < units.size(); ++i)
         {
             switch (units[i].verdict)
             {
-                case DReportVerdict::passed:
-                {
-                    ++passed_n;
-
-                    break;
-                }
-
-                case DReportVerdict::failed:
-                {
-                    ++failed_n;
-
-                    break;
-                }
-
-                case DReportVerdict::pending:
-                {
-                    ++pending_n;
-
-                    break;
-                }
-
-                // an empty unit is ignored
-                default:
-                {
-                    break;
-                }
+                case DReportVerdict::passed:  { ++passed_n;  break; }
+                case DReportVerdict::failed:  { ++failed_n;  break; }
+                case DReportVerdict::pending: { ++pending_n; break; }
+                default:                      { break; }  // empty: ignored
             }
         }
 
-        return internal::verdict_from_counts_helper(passed_n,
-                                                    failed_n,
-                                                    0,
-                                                    pending_n,
-                                                    0);
+        return internal::verdict_from_counts_helper(
+            passed_n, failed_n, 0, pending_n, 0);
     }
 
-    /**
-     * @brief Says whether the module's verdict is a clean pass.
-     *
-     * @return `true` when it is.
-     */
-    D_NODISCARD
-    bool passed() const
+    // passed
+    //   true iff the module verdict is a clean pass.
+    D_NODISCARD bool passed() const
     {
         return report_verdict_is_pass(verdict());
     }
-
-    std::string              name;         // its name
-    std::string              description;  // its description
-    std::vector<DReportUnit> units;        // its unit tests, in order
 };
 
 
 //==============================================================================
-// 5.  THE REPORT
+// 5.  TEST REPORT
 //==============================================================================
 
 // DTestReport
-//   struct: the whole run as it is reported: the document's metadata, the
-// modules in order, and a block of notes in free form (the "implementation
-// notes & recommendations" section). Its tallies roll each module's figures
-// up across the run for the summary of the whole; its verdict folds the
-// modules' verdicts.
+//   struct: the whole run as it is reported - document metadata, the
+// ordered module list, and an optional free-form notes block (the
+// "implementation notes & recommendations" section).  Aggregate tallies
+// roll the per-module figures up across the run for the comprehensive
+// summary; the report verdict folds the module verdicts.
 struct DTestReport
 {
-    /**
-     * @brief Makes an empty, untitled report.
-     */
+    std::string title;
+    std::string subtitle;
+    std::string author;
+    std::string description;
+    std::string notes;
+
+    std::vector<DReportModule> modules;
+
+    // DTestReport
+    //   constructor: an empty, untitled report.
     DTestReport()
         : title(),
           subtitle(),
@@ -1078,14 +817,8 @@ struct DTestReport
           modules()
     {}
 
-    /**
-     * @brief Adds `_module`.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _module  the module, moved in.
-     * @return the stored module.
-     */
+    // add_module
+    //   appends _module (move) and returns a reference to the stored copy.
     DReportModule& add_module(
         DReportModule _module
     )
@@ -1095,47 +828,32 @@ struct DTestReport
         return modules.back();
     }
 
-    /**
-     * @brief Adds a new module with a name and description, to fill.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _name         its name.
-     * @param[in] _description  its description; none by default.
-     * @return the stored module.
-     */
+    // module
+    //   convenience: appends a fresh module with the given name and
+    // description, returning it for population.
     DReportModule& module(
         const std::string& _name,
         const std::string& _description = std::string()
     )
     {
-        return add_module(DReportModule(_name,
-                                        _description));
+        return add_module(DReportModule(_name, _description));
     }
 
-    /**
-     * @brief Gives how many modules the run has.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_modules() const D_NOEXCEPT
+    // -----------------------------------------------------------------
+    //  module tally
+    // -----------------------------------------------------------------
+
+    D_NODISCARD std::size_t total_modules() const D_NOEXCEPT
     {
         return modules.size();
     }
 
-    /**
-     * @brief Gives how many of its modules passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_modules() const
+    D_NODISCARD std::size_t passed_modules() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module that passed
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             if (modules[i].passed())
             {
@@ -1146,18 +864,12 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives how many of its modules did not pass.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_modules() const
+    D_NODISCARD std::size_t failed_modules() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module that did not pass
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             if (!modules[i].passed())
             {
@@ -1168,18 +880,16 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives the run's count of unit tests, across modules.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_units() const
+    // -----------------------------------------------------------------
+    //  cross-module unit-test tally
+    // -----------------------------------------------------------------
+
+    D_NODISCARD std::size_t total_units() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].total_units();
         }
@@ -1187,18 +897,12 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives how many of the run's unit tests passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_units() const
+    D_NODISCARD std::size_t passed_units() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].passed_units();
         }
@@ -1206,18 +910,12 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives how many of the run's unit tests did not pass.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_units() const
+    D_NODISCARD std::size_t failed_units() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].failed_units();
         }
@@ -1225,18 +923,16 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives the run's count of assertions, across modules.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t total_checks() const
+    // -----------------------------------------------------------------
+    //  cross-module assertion tally
+    // -----------------------------------------------------------------
+
+    D_NODISCARD std::size_t total_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].total_checks();
         }
@@ -1244,18 +940,12 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives how many of the run's assertions passed.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t passed_checks() const
+    D_NODISCARD std::size_t passed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].passed_checks();
         }
@@ -1263,18 +953,12 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives how many of the run's assertions failed or errored.
-     *
-     * @return the count.
-     */
-    D_NODISCARD
-    std::size_t failed_checks() const
+    D_NODISCARD std::size_t failed_checks() const
     {
         std::size_t n = 0;
+        std::size_t i = 0;
 
-        // each module's share
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             n += modules[i].failed_checks();
         }
@@ -1282,117 +966,66 @@ struct DTestReport
         return n;
     }
 
-    /**
-     * @brief Gives the run's conclusion, folded over its modules' verdicts;
-     *        an empty module is ignored.
-     *
-     * @return the verdict.
-     */
-    D_NODISCARD
-    DReportVerdict verdict() const
+    // -----------------------------------------------------------------
+    //  verdict
+    // -----------------------------------------------------------------
+
+    // verdict
+    //   the run conclusion, folded over the module verdicts.
+    D_NODISCARD DReportVerdict verdict() const
     {
         std::size_t passed_n  = 0;
         std::size_t failed_n  = 0;
         std::size_t pending_n = 0;
+        std::size_t i         = 0;
 
-        // each module, counted by its verdict
-        for (std::size_t i = 0; i < modules.size(); ++i)
+        for (i = 0; i < modules.size(); ++i)
         {
             switch (modules[i].verdict())
             {
-                case DReportVerdict::passed:
-                {
-                    ++passed_n;
-
-                    break;
-                }
-
-                case DReportVerdict::failed:
-                {
-                    ++failed_n;
-
-                    break;
-                }
-
-                case DReportVerdict::pending:
-                {
-                    ++pending_n;
-
-                    break;
-                }
-
-                // an empty module is ignored
-                default:
-                {
-                    break;
-                }
+                case DReportVerdict::passed:  { ++passed_n;  break; }
+                case DReportVerdict::failed:  { ++failed_n;  break; }
+                case DReportVerdict::pending: { ++pending_n; break; }
+                default:                      { break; }
             }
         }
 
-        return internal::verdict_from_counts_helper(passed_n,
-                                                    failed_n,
-                                                    0,
-                                                    pending_n,
-                                                    0);
+        return internal::verdict_from_counts_helper(
+            passed_n, failed_n, 0, pending_n, 0);
     }
 
-    /**
-     * @brief Says whether the run is clean: every module passed.
-     *
-     * @return `true` when it is.
-     */
-    D_NODISCARD
-    bool passed() const
+    // passed
+    //   true iff every module passed (a clean run).
+    D_NODISCARD bool passed() const
     {
         return report_verdict_is_pass(verdict());
     }
 
-    /**
-     * @brief Gives the process's conventional result for a test executable.
-     *
-     * @return 0 when the run passed, 1 otherwise.
-     */
-    D_NODISCARD
-    int exit_code() const
+    // exit_code
+    //   0 when the run passed, 1 otherwise - the conventional process
+    // result for a test executable.
+    D_NODISCARD int exit_code() const
     {
         return passed() ? 0 : 1;
     }
-
-    std::string                title;        // the document's title
-    std::string                subtitle;     // its subtitle
-    std::string                author;       // its author
-    std::string                description;  // the run's description
-    std::string                notes;        // notes in free form
-    std::vector<DReportModule> modules;      // the modules, in order
 };
 
 
 //==============================================================================
-// 6.  PASS RATES
+// 6.  PASS-RATE HELPERS
 //==============================================================================
 
-/**
- * @brief Gives `_passed` of `_total` as a percentage, "NN.NN%", to two
- *        places, as the rendered summaries show it.
- *
- * @warning Allocates.
- *
- * @param[in] _passed  how many passed.
- * @param[in] _total   how many in all.
- * @return the percentage; a total of zero gives "0.00%", never a division by
- *         zero.
- */
-D_NODISCARD
-D_INLINE
-std::string
-report_pass_rate(
+// report_pass_rate
+//   function: the percentage string "NN.NN%" for _passed of _total, with
+// a zero total reported as "0.00%" (never a divide-by-zero).  Two decimal
+// places, matching the rendered summaries.
+D_NODISCARD D_INLINE std::string report_pass_rate(
     std::size_t _passed,
     std::size_t _total
 )
 {
-    char buf[16]{};
+    char buf[16];
 
-    // nothing to divide by
     if (_total == 0)
     {
         return std::string("0.00%");
@@ -1407,24 +1040,14 @@ report_pass_rate(
     return std::string(buf);
 }
 
-/**
- * @brief Gives the fraction "passed/total" (such as "80/93").
- *
- * @warning Allocates.
- *
- * @param[in] _passed  how many passed.
- * @param[in] _total   how many in all.
- * @return the fraction.
- */
-D_NODISCARD
-D_INLINE
-std::string
-report_ratio(
+// report_ratio
+//   function: the "passed/total" fraction string (e.g. "80/93").
+D_NODISCARD D_INLINE std::string report_ratio(
     std::size_t _passed,
     std::size_t _total
 )
 {
-    char buf[48]{};
+    char buf[48];
 
     std::snprintf(buf,
                   sizeof(buf),
@@ -1437,49 +1060,36 @@ report_ratio(
 
 
 //==============================================================================
-// 7.  FILE NAMES
+// 7.  FILE-NAME EXPANSION
 //==============================================================================
 
 NS_INTERNAL
 
-    /**
-     * @brief Gives `_raw` with each character hostile to a file name (path
-     *        separators, wildcards, reserved punctuation, control characters,
-     *        whitespace) replaced by '_', so the result is always one usable
-     *        component of a path.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _raw  the text.
-     * @return the cleaned text, of the same length.
-     */
-    D_NODISCARD
-    D_INLINE
-    std::string
-    sanitize_file_component_helper(
+    // sanitize_file_component_helper
+    //   helper: returns _raw with every character that is hostile to a
+    // filename (path separators, wildcards, reserved punctuation, control
+    // characters, whitespace) replaced by '_'.  A leading/trailing run is
+    // left in place save for trimming surrounding spaces, so the result is
+    // always a usable single path component.
+    D_NODISCARD D_INLINE std::string sanitize_file_component_helper(
         const std::string& _raw
     )
     {
-        std::string out{};
+        std::string out;
+        std::size_t i = 0;
 
         out.reserve(_raw.size());
 
-        // each character, kept or replaced
-        for (std::size_t i = 0; i < _raw.size(); ++i)
+        for (i = 0; i < _raw.size(); ++i)
         {
-            const char c       = _raw[i];
-            const bool hostile = ( (c == '/')  ||
-                                   (c == '\\') ||
-                                   (c == ':')  ||
-                                   (c == '*')  ||
-                                   (c == '?')  ||
-                                   (c == '"')  ||
-                                   (c == '<')  ||
-                                   (c == '>')  ||
-                                   (c == '|')  ||
-                                   (c == ' ')  ||
-                                   (c == '\t') ||
-                                   (static_cast<unsigned char>(c) < 0x20) );
+            const char c = _raw[i];
+
+            const bool hostile =
+                ( (c == '/')  || (c == '\\') || (c == ':') ||
+                  (c == '*')  || (c == '?')  || (c == '"') ||
+                  (c == '<')  || (c == '>')  || (c == '|') ||
+                  (c == ' ')  || (c == '\t') ||
+                  (static_cast<unsigned char>(c) < 0x20) );
 
             out.push_back(hostile ? '_' : c);
         }
@@ -1487,60 +1097,42 @@ NS_INTERNAL
         return out;
     }
 
-    /**
-     * @brief Fills `_date` (YYYYMMDD) and `_time` (HHMMSS) from the local
-     *        wall clock, for the {date} and {time} placeholders.
-     *
-     * @warning Allocates.
-     *
-     * @param[out] _date  the date; empty when local time is unavailable.
-     * @param[out] _time  the time; empty when local time is unavailable.
-     */
+    // report_timestamp_helper
+    //   helper: fills _date (YYYYMMDD) and _time (HHMMSS) from the local
+    // wall clock.  Used by the {date} / {time} filename placeholders.  On a
+    // platform where localtime is unavailable both come back empty.
     D_INLINE
-    void
-    report_timestamp_helper(
+    void report_timestamp_helper(
         std::string& _date,
         std::string& _time
     )
     {
-        const std::time_t now = std::time(nullptr);
-        std::tm           tmv{};
-        char              dbuf[16]{};
-        char              tbuf[16]{};
+        std::time_t now = std::time(nullptr);
+        std::tm     tmv;
+        char        dbuf[16];
+        char        tbuf[16];
 
         _date.clear();
         _time.clear();
 
 #if defined(_WIN32) || defined(_MSC_VER)
-        // local time is unavailable
-        if (::localtime_s(&tmv,
-                          &now) != 0)
+        if (::localtime_s(&tmv, &now) != 0)
         {
             return;
         }
 #else
-        // local time is unavailable
-        if (::localtime_r(&now,
-                          &tmv) == nullptr)
+        if (::localtime_r(&now, &tmv) == nullptr)
         {
             return;
         }
 #endif
 
-        // the date
-        if (std::strftime(dbuf,
-                          sizeof(dbuf),
-                          "%Y%m%d",
-                          &tmv) > 0)
+        if (std::strftime(dbuf, sizeof(dbuf), "%Y%m%d", &tmv) > 0)
         {
             _date = dbuf;
         }
 
-        // the time
-        if (std::strftime(tbuf,
-                          sizeof(tbuf),
-                          "%H%M%S",
-                          &tmv) > 0)
+        if (std::strftime(tbuf, sizeof(tbuf), "%H%M%S", &tmv) > 0)
         {
             _time = tbuf;
         }
@@ -1548,51 +1140,33 @@ NS_INTERNAL
         return;
     }
 
-    /**
-     * @brief Gives `_s` with each `_token` in it replaced by `_value`, once:
-     *        a value that holds `_token` is not scanned again.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _s      the text.
-     * @param[in] _token  what to replace.
-     * @param[in] _value  what to put in its place.
-     * @return the rewritten text; `_s` itself when `_token` is empty.
-     */
-    D_NODISCARD
-    D_INLINE
-    std::string
-    replace_all_helper(
+    // replace_all_helper
+    //   helper: replaces every occurrence of _token in _s with _value,
+    // returning the rewritten string.  Non-recursive (a value containing
+    // _token is not re-scanned).
+    D_NODISCARD D_INLINE std::string replace_all_helper(
         const std::string& _s,
         const std::string& _token,
         const std::string& _value
     )
     {
-        std::string out{};
-        std::size_t pos  = 0;
-        std::size_t next = 0;
-
-        // nothing to find
         if (_token.empty())
         {
             return _s;
         }
 
-        // each place the token is, from `pos` on
-        while ((next = _s.find(_token,
-                               pos)) != std::string::npos)
-        {
-            out.append(_s,
-                       pos,
-                       next - pos);
-            out.append(_value);
+        std::string out;
+        std::size_t pos  = 0;
+        std::size_t next = 0;
 
+        while ((next = _s.find(_token, pos)) != std::string::npos)
+        {
+            out.append(_s, pos, next - pos);
+            out.append(_value);
             pos = next + _token.size();
         }
 
-        out.append(_s,
-                   pos,
-                   _s.size() - pos);
+        out.append(_s, pos, _s.size() - pos);
 
         return out;
     }
@@ -1600,37 +1174,31 @@ NS_INTERNAL
 NS_END  // internal
 
 
-/**
- * @brief Lowers a file name's pattern into a concrete path, folding in the
- *        run's facts.
- *
- * @warning Allocates.
- *
- * @param[in] _pattern  the pattern, which may be empty.
- * @param[in] _module   the module's name, for {module}.
- * @param[in] _index    the module's place, for {index}.
- * @param[in] _title    the report's title, for {title}.
- * @param[in] _ext      the document's extension, without its dot.
- * @return the expanded file name.
- *
- * The placeholders are:
- *
- *     {module}  the module's name     (cleaned for the file system)
- *     {index}   the module's place    (decimal, from zero)
- *     {title}   the report's title    (cleaned; empty if unset)
- *     {date}    the run's date        (YYYYMMDD, local clock)
- *     {time}    the run's time        (HHMMSS, local clock)
- *     {ext}     the document's extension (such as "pdf"), without its dot
- *
- * An empty pattern falls back to "{module}.{ext}", so a caller that sets no
- * pattern still gets a sensible file for each module. The module's name and
- * the title are cleaned; the pattern's literal parts (with any directory the
- * caller puts first) are kept as they are.
- */
-D_NODISCARD
-D_INLINE
-std::string
-expand_report_file_name(
+// expand_report_file_name
+//   function: lowers a filename PATTERN into a concrete path by folding in
+// the run's facts.  The placeholder vocabulary is:
+//
+//     {module}  the module name        (sanitized for the filesystem)
+//     {index}   the module's position  (decimal, zero-based)
+//     {title}   the report title       (sanitized; empty if unset)
+//     {date}    the run date           (YYYYMMDD, local clock)
+//     {time}    the run time           (HHMMSS, local clock)
+//     {ext}     the document extension  (e.g. "pdf"), no dot
+//
+//   An empty pattern falls back to "{module}.{ext}" so a caller that sets
+// no pattern still gets a sensible per-module filename.  The module and
+// title substitutions are sanitized; the literal portions of the pattern
+// (including any directory prefix the caller supplies) are emitted as-is.
+//
+// Parameter(s):
+//   _pattern: the filename pattern, possibly empty.
+//   _module:  the module name to substitute for {module}.
+//   _index:   the module index to substitute for {index}.
+//   _title:   the report title to substitute for {title}.
+//   _ext:     the document extension (without a leading dot).
+// Return:
+//   the expanded filename.
+D_NODISCARD D_INLINE std::string expand_report_file_name(
     const std::string& _pattern,
     const std::string& _module,
     std::size_t        _index,
@@ -1638,40 +1206,30 @@ expand_report_file_name(
     const std::string& _ext
 )
 {
-    std::string out  = _pattern.empty() ? std::string("{module}.{ext}")
-                                        : _pattern;
-    std::string date{};
-    std::string time_of_day{};
-    char        ibuf[32]{};
+    std::string pattern = _pattern.empty()
+                              ? std::string("{module}.{ext}")
+                              : _pattern;
 
-    internal::report_timestamp_helper(date,
-                                      time_of_day);
+    std::string date;
+    std::string time;
+    char        ibuf[32];
 
-    std::snprintf(ibuf,
-                  sizeof(ibuf),
-                  "%zu",
-                  _index);
+    internal::report_timestamp_helper(date, time);
+
+    std::snprintf(ibuf, sizeof(ibuf), "%zu", _index);
+
+    std::string out = pattern;
 
     out = internal::replace_all_helper(
-        out,
-        "{module}",
+        out, "{module}",
         internal::sanitize_file_component_helper(_module));
     out = internal::replace_all_helper(
-        out,
-        "{title}",
+        out, "{title}",
         internal::sanitize_file_component_helper(_title));
-    out = internal::replace_all_helper(out,
-                                       "{index}",
-                                       std::string(ibuf));
-    out = internal::replace_all_helper(out,
-                                       "{date}",
-                                       date);
-    out = internal::replace_all_helper(out,
-                                       "{time}",
-                                       time_of_day);
-    out = internal::replace_all_helper(out,
-                                       "{ext}",
-                                       _ext);
+    out = internal::replace_all_helper(out, "{index}", std::string(ibuf));
+    out = internal::replace_all_helper(out, "{date}",  date);
+    out = internal::replace_all_helper(out, "{time}",  time);
+    out = internal::replace_all_helper(out, "{ext}",   _ext);
 
     return out;
 }

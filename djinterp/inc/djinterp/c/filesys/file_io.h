@@ -17,28 +17,11 @@
 * has the rules). The offset is the only thing that differs, and a 32-bit one
 * is widened, never refused.
 *
-* HOW TO USE
-* ----------
-*   Include it, or dfile.h. d_file_read_all and d_file_write_all move a whole
-* file; d_file_read_fd and d_file_write_fd, and their _full forms, move bytes
-* through a descriptor; the pread and pwrite twins move them at an offset.
-*
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   cfg_file_io.h: the read and write chunk sizes, the read ceiling
-* (D_CFG_FILE_READ_MAX_SIZE), how an unsized read grows, whether a whole-file
-* read is NUL-terminated, whether a whole-file write is atomic or synced, and
-* the creation mode.
-*
 *
 * path:      /inc/djinterp/c/filesys/file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.10.18
 *******************************************************************************/
 
 /*
@@ -75,7 +58,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TRANSFER
 //==============================================================================
-// the descriptor functions fail with ENOSYS on the ISO C backend, which has
+// The descriptor functions fail with ENOSYS on the ISO C backend, which has
 // no descriptors; the whole-file functions work on every backend. A
 // descriptor call moves at most one chunk (D_CFG_FILE_READ_CHUNK_SIZE,
 // D_CFG_FILE_WRITE_CHUNK_SIZE), and never more than one platform call can
@@ -97,13 +80,11 @@ D_EXTERN_C_BEGIN
  * @return the number of bytes read, 0 at end of file, or -1 on failure with
  *         errno set.
  */
-ssize_t
-d_file_read_fd(
+ssize_t d_file_read_fd(
     int    _fd,
     void*  _buf,
     size_t _count
 );
-
 /**
  * @brief Reads until `_count` bytes have arrived or the source ends.
  *
@@ -117,8 +98,7 @@ d_file_read_fd(
  * @return `_count`, fewer if end of file came first, or -1 on failure with
  *         errno set.
  */
-ssize_t
-d_file_read_full_fd(
+ssize_t d_file_read_full_fd(
     int    _fd,
     void*  _buf,
     size_t _count
@@ -140,8 +120,7 @@ d_file_read_full_fd(
  * @return the number of bytes read, 0 at end of file, or -1 on failure with
  *         errno set.
  */
-ssize_t
-d_file_pread_fd64(
+ssize_t d_file_pread_fd64(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -158,8 +137,7 @@ d_file_pread_fd64(
  * @return the number of bytes read, 0 at end of file, or -1 on failure with
  *         errno set.
  */
-ssize_t
-d_file_pread_fd32(
+ssize_t d_file_pread_fd32(
     int        _fd,
     void*      _buf,
     size_t     _count,
@@ -180,13 +158,11 @@ d_file_pread_fd32(
  * @param[in] _count  the number of bytes to offer.
  * @return the number of bytes written, or -1 on failure with errno set.
  */
-ssize_t
-d_file_write_fd(
+ssize_t d_file_write_fd(
     int         _fd,
     const void* _buf,
     size_t      _count
 );
-
 /**
  * @brief Writes until every byte has been accepted.
  *
@@ -200,8 +176,7 @@ d_file_write_fd(
  * @param[in] _count  the number of bytes to write.
  * @return `_count`, or -1 on failure with errno set.
  */
-ssize_t
-d_file_write_full_fd(
+ssize_t d_file_write_full_fd(
     int         _fd,
     const void* _buf,
     size_t      _count
@@ -222,8 +197,7 @@ d_file_write_full_fd(
  * @param[in] _offset  the absolute offset to write at; not negative.
  * @return the number of bytes written, or -1 on failure with errno set.
  */
-ssize_t
-d_file_pwrite_fd64(
+ssize_t d_file_pwrite_fd64(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -239,8 +213,7 @@ d_file_pwrite_fd64(
  * @param[in] _offset  the absolute offset to write at; not negative.
  * @return the number of bytes written, or -1 on failure with errno set.
  */
-ssize_t
-d_file_pwrite_fd32(
+ssize_t d_file_pwrite_fd32(
     int         _fd,
     const void* _buf,
     size_t      _count,
@@ -266,12 +239,10 @@ d_file_pwrite_fd32(
  * @post The caller owns the buffer and releases it with the configured
  *       deallocator (D_CFG_FILE_FREE).
  */
-void*
-d_file_read_all(
+void* d_file_read_all(
     const char* _path,
     size_t*     _size
 );
-
 /**
  * @brief Reads an open stream from its current position to its end, into one
  *        fresh allocation.
@@ -292,12 +263,10 @@ d_file_read_all(
  * @post The caller owns the buffer and releases it with the configured
  *       deallocator (D_CFG_FILE_FREE).
  */
-void*
-d_file_read_all_stream(
+void* d_file_read_all_stream(
     FILE*   _stream,
     size_t* _size
 );
-
 /**
  * @brief Reads an entire file into a buffer the caller already owns, without
  *        allocating.
@@ -315,8 +284,7 @@ d_file_read_all_stream(
  * @return 0, or a non-zero errno-style code - ERANGE when the file does not
  *         fit.
  */
-int
-d_file_read_all_into(
+int d_file_read_all_into(
     const char* _path,
     void*       _buf,
     size_t      _bufsize,
@@ -346,13 +314,11 @@ d_file_read_all_into(
  * @param[in] _size  the number of bytes to write.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_file_write_all(
+int d_file_write_all(
     const char* _path,
     const void* _data,
     size_t      _size
 );
-
 /**
  * @brief Appends a buffer to a file, creating it if it does not exist.
  *
@@ -368,8 +334,7 @@ d_file_write_all(
  * @param[in] _size  the number of bytes to append.
  * @return 0, or -1 on failure with errno set.
  */
-int
-d_file_append_all(
+int d_file_append_all(
     const char* _path,
     const void* _data,
     size_t      _size
@@ -384,9 +349,9 @@ d_file_append_all(
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_pread_fd
-// d_file_pwrite_fd
-//   alias: each call's twin at D_FILE_WIDTH, so it takes a dj_off_t
-// (file_common.h, 3.2).
+//   alias: the call's twin at D_FILE_WIDTH, so it takes a dj_off_t
+// (file_common.h, 3.2); d_file_pwrite_fd after it is the same alias for its
+// call.
 #if (D_FILE_WIDTH == 64)
     #define d_file_pread_fd  d_file_pread_fd64
     #define d_file_pwrite_fd d_file_pwrite_fd64

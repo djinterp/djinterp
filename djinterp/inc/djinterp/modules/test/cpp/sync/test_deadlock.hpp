@@ -1,28 +1,40 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                         test_deadlock.hpp
 *
-* Finding deadlocks, and watchdogs for timeouts, for DTest's threads.
-*   It gives two mechanisms that complement each other. A deadlock watchdog:
-* a guard on a timer that fails fast. Arm it with a timeout, and if disarm is
-* not called by the deadline it fires its callback (by default, it records a
-* violation and raises a stop flag); it suits any join, lock or wait on a
-* condition variable that must never block for ever. A lock order tracker:
-* it records the order each thread takes its locks in (kept by the lock's
-* id), builds a graph of that order, and finds the cycles that point to AB-BA
-* deadlocks. Each acquire checks for the edge back, and analyze, called once
-* the test is done, searches the whole graph for longer cycles.
+*   Deadlock detection and timeout watchdog primitives for the DTest
+* multithreading harness.  Provides two complementary mechanisms:
 *
-*   Both make a DDeadlockReport that to_test_object turns into a DBasicTest
-* for DTest's tree.
+*     1. Deadlock watchdog
+*        A timer-based fail-fast guard.  Arm the watchdog with a
+*        timeout; if disarm() is not called within the deadline the
+*        watchdog fires its on-fire callback (default: records a
+*        violation and sets a stop flag).  Useful for wrapping any
+*        join, lock, or condition-variable wait that should never
+*        block indefinitely.
 *
-*   Use with care. A watchdog that fires does not abort the program by
-* default: it records the event and asks the system under test to stop,
-* through an atomic flag the system cooperates with. A fatal mode calls
-* std::abort when a deadlock is found, but it is not the default, as tests
-* should fail gracefully.
+*     2. Lock order tracker
+*        Records the order in which locks are acquired by each
+*        thread (using thread-local-storage keyed by lock id),
+*        builds an acquisition order graph, and detects cycles
+*        indicative of potential AB-BA deadlocks.  Detection is
+*        offline - call analyze() after the test completes and
+*        the tracker reports any cycles in the global ordering.
 *
-*   It needs C++11. Below it come degenerate stubs on one thread: the
-* watchdog never fires, and the tracker does nothing.
+*   Both mechanisms produce a DDeadlockReport convertible to a
+* DBasicTest for the DTest tree via to_test_object().
+*
+* USE WITH CARE
+* -------------
+*   Watchdog firing does not abort the program by default - it
+* records the event and signals the SUT to stop cooperatively
+* via an atomic stop flag.  An optional fatal mode can be enabled
+* to call std::abort() when a deadlock is detected, but this is
+* not the default because tests should fail gracefully.
+*
+* PORTABILITY
+* -----------
+*   Requires C++11 or later.  C++98 builds receive degenerate
+* stubs (single-threaded; watchdog never fires; tracker is a no-op).
 *
 * HOW TO USE
 * ----------
@@ -42,55 +54,60 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.10.02
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE REPORT
-    ----------
-2.  THE WATCHDOG
-    ------------
-3.  THE LOCK ORDER TRACKER
+1.  DEADLOCK REPORT
+    ---------------
+2.  DEADLOCK WATCHDOG
+    -----------------
+3.  LOCK ORDER TRACKER
+    ------------------
+4.  SCOPED WATCHDOG (RAII)
     ----------------------
-4.  THE SCOPED WATCHDOG
-    -------------------
-5.  THE FACTORY
-    -----------
-6.  BELOW C++11
-    -----------
+5.  FACTORY HELPERS
+    ---------------
 */
 
 #ifndef DJINTERP_TEST_SYNC_TEST_DEADLOCK_HPP
 #define DJINTERP_TEST_SYNC_TEST_DEADLOCK_HPP 1
 
-// the floor, for now: below C++11 this file is empty rather than an error
-// (README rule 5). Every level compiles first; a port down to C++98 waits
-// until something needs it.
+// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
+// rule 5). The owner's ruling: compile at every level first; port to C++98
+// only where something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
-#include <vector>   // std::vector
+// re_std
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+// djinterp core first: defines the D_ENV_LANG_* gates the std block needs
+#include "../../../../cpp/djinterp.hpp" // framework root
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <atomic>      // std::atomic
-    #include <chrono>      // std::chrono::steady_clock
-    #include <cstdlib>     // std::abort
-    #include <functional>  // std::function
-    #include <memory>      // std::unique_ptr
-    #include <mutex>       // std::mutex, std::unique_lock
-    #include <thread>      // std::thread
-    #include <utility>     // std::move
+    // std
+    #include <atomic>              // std::atomic
+    #include <chrono>              // std::chrono::steady_clock
+    #include <condition_variable>  // unused here
+    #include <functional>          // std::function
+    #include <memory>              // std::unique_ptr
+    #include <mutex>               // std::unique_lock, std::mutex
+    #include <thread>              // std::thread
+    #include <utility>             // std::move
+    #include <vector>              // std::vector
+#else
+    // std
+    #include <vector>  // std::vector
 #endif
-// djinterp
-#include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../../../cpp/sync/condvar.hpp"  // DPortableCondvar
-#include "../../../../cpp/sync/lock_policy.hpp"  // DExclusiveLockPolicy
-#include "../test_common.hpp"                // DTestTypeId
-#include "../test_object.hpp"                // DBasicTest
+#include "../../../../cpp/sync/atomic.hpp" // unused here
+#include "../../../../cpp/sync/condvar.hpp" // portable_condvar
+#include "../test_common.hpp"         // DTestTypeId
+#include "../test_object.hpp"         // DBasicTest
 
 
 NS_DJINTERP
@@ -99,33 +116,35 @@ NS_TEST
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// the foundation's primitives this module waits with, named in this
-// namespace
-using djinterp::DPortableCondvar;
-using djinterp::DExclusiveLockPolicy;
-
+// --- threadsafe foundation wrappers used by this module ---
+using djinterp::portable_condvar;
+using djinterp::exclusive_lock_policy;
 
 //==============================================================================
-// 1.  THE REPORT
+// 1.  DEADLOCK REPORT
 //==============================================================================
 
 // DDeadlockEventKind
-//   enum: what kind of deadlock event was recorded.
+//   enum: classification of a recorded deadlock event.
 enum class DDeadlockEventKind
 {
-    timeout       = 0,  // a watchdog fired
-    cycle         = 1,  // a cycle in the order of locks was found
-    abandoned     = 2,  // a join timed out
-    user_reported = 3   // the caller reported it
+    timeout       = 0,   // watchdog fired
+    cycle         = 1,   // lock-order cycle detected
+    abandoned     = 2,   // join failed with timeout
+    user_reported = 3    // explicit report() call
 };
 
 // DDeadlockEvent
-//   struct: one occurrence to do with a deadlock, recorded.
+//   struct: a single recorded deadlock-related occurrence.
 struct DDeadlockEvent
 {
-    /**
-     * @brief Makes an event the caller reported, now, of no thread or lock.
-     */
+    DDeadlockEventKind                                    kind;
+    std::string                                            description;
+    std::chrono::steady_clock::time_point                  when;
+    std::size_t                                            thread_id;
+    std::size_t                                            lock_id_a;
+    std::size_t                                            lock_id_b;
+
     DDeadlockEvent()
         : kind(DDeadlockEventKind::user_reported),
           description(),
@@ -134,22 +153,19 @@ struct DDeadlockEvent
           lock_id_a(0),
           lock_id_b(0)
     {}
-
-    DDeadlockEventKind                    kind;         // what it was
-    std::string                           description;  // what was said
-    std::chrono::steady_clock::time_point when;         // when it was
-    std::size_t                           thread_id;    // the thread's id
-    std::size_t                           lock_id_a;    // a lock's id
-    std::size_t                           lock_id_b;    // the other's
 };
 
 // DDeadlockReport
-//   struct: what a DDeadlockWatchdog or a DLockOrderTracker found.
+//   struct: aggregate result from a DDeadlockWatchdog or
+// DLockOrderTracker run.
 struct DDeadlockReport
 {
-    /**
-     * @brief Makes a report of nothing found.
-     */
+    bool                          fired;
+    std::size_t                   timeout_count;
+    std::size_t                   cycle_count;
+    std::vector<DDeadlockEvent>   events;
+    std::chrono::nanoseconds      configured_timeout;
+
     DDeadlockReport()
         : fired(false),
           timeout_count(0),
@@ -158,91 +174,74 @@ struct DDeadlockReport
           configured_timeout(std::chrono::nanoseconds(0))
     {}
 
-    /**
-     * @brief Says whether no deadlock was found.
-     *
-     * @return `true` when none was.
-     */
+    // ok
+    //   returns true if no deadlock condition was detected.
     bool ok() const D_NOEXCEPT
     {
-        return ( (!fired) &&
+        return ( (!fired)            &&
                  (timeout_count == 0) &&
-                 (cycle_count == 0) );
+                 (cycle_count   == 0) );
     }
 
-    /**
-     * @brief Gives how many events were recorded.
-     *
-     * @return the count.
-     */
+    // event_count
+    //   returns the total number of recorded events.
     std::size_t event_count() const D_NOEXCEPT
     {
         return events.size();
     }
 
-    /**
-     * @brief Turns the report into a DBasicTest, which passes when no
-     *        deadlock was found.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _kind  the test's kind; 0 by default.
-     * @param[in] _name  its name; "deadlock_test" by default.
-     * @return the test.
-     */
+    // to_test_object
+    //   converts this report into a DBasicTest instance.
+    // The test passes iff no deadlock condition was detected.
     DBasicTest to_test_object(
         DTestTypeId _kind = 0,
         const char* _name = "deadlock_test"
     ) const
     {
-        DBasicTest test(_kind,
-                        ok());
+        DBasicTest t(_kind, ok());
+        t.metadata().set("name", _name);
 
-        test.metadata().set("name",
-                            _name);
-
-        return test;
+        return t;
     }
-
-    bool                        fired;               // whether any was found
-    std::size_t                 timeout_count;       // the timeouts
-    std::size_t                 cycle_count;         // the cycles
-    std::vector<DDeadlockEvent> events;              // each event
-    std::chrono::nanoseconds    configured_timeout;  // the watchdog's
 };
 
 
 //==============================================================================
-// 2.  THE WATCHDOG
+// 2.  DEADLOCK WATCHDOG
 //==============================================================================
 
 // DDeadlockWatchdog
-//   class: a timer of one shot that fires unless disarmed in time. arm makes a
-// watching thread, which waits out the timeout and then checks whether it
-// was disarmed; if not, it records a timeout, raises the stop flag, and calls
-// the callback, if there is one.
+//   class: a one-shot timer that fires if not disarmed in
+// time.  Spawns a watcher thread on arm(); the watcher
+// sleeps for the configured timeout and then checks the
+// disarm flag.  If still armed, it records a timeout
+// event, sets the stop flag, and invokes the on-fire
+// callback if one is set.
 //
-//     DDeadlockWatchdog wd;
-//     wd.set_timeout(std::chrono::seconds(5));
-//     wd.set_description("waiting for lock acquisition");
-//     wd.arm();
-//     // ... what must finish within 5 s ...
-//     wd.disarm();
-//     auto report = wd.report();
-//     suite.add_root(report.to_test_object(0, "lock acquisition"));
+// Usage:
+//   DDeadlockWatchdog wd;
+//   wd.set_timeout(std::chrono::seconds(5));
+//   wd.set_description("waiting for lock acquisition");
+//   wd.arm();
+//   // ... operation that should complete within 5s ...
+//   wd.disarm();
+//   auto report = wd.report();
+//   suite.add_root(report.to_test_object(0, "lock acquisition"));
 //
-//   A watchdog may be used again: arm it after disarm to start a new count;
-// each firing is added to its report.
+// Re-arming:
+//   A watchdog may be reused.  Call arm() again after disarm()
+// to start a new countdown.  Each fire is appended to the
+// internal report.
 class DDeadlockWatchdog
 {
 public:
     using duration_type    = std::chrono::nanoseconds;
     using on_fire_callback = std::function<void()>;
 
-    /**
-     * @brief Makes a disarmed watchdog of 30 seconds, with no callback, that
-     *        does not abort.
-     */
+    // -----------------------------------------------------------------
+    //  construction
+    // -----------------------------------------------------------------
+
     DDeadlockWatchdog()
         : m_timeout(std::chrono::seconds(30)),
           m_description(),
@@ -251,7 +250,6 @@ public:
           m_armed(),
           m_disarmed(),
           m_stop_requested(),
-          m_fired(),
           m_mutex(),
           m_cv(),
           m_report(),
@@ -260,20 +258,15 @@ public:
         m_armed.store(false);
         m_disarmed.store(false);
         m_stop_requested.store(false);
-        m_fired.store(false);
 
         m_report.configured_timeout = m_timeout;
 
         return;
     }
 
-    /**
-     * @brief Disarms the watchdog, when armed, and joins its thread: a best
-     *        effort at cleaning up.
-     */
     ~DDeadlockWatchdog()
     {
-        // still armed
+        // best-effort cleanup: signal disarm and join
         if (m_armed.load())
         {
             disarm();
@@ -282,6 +275,7 @@ public:
         return;
     }
 
+    // disable copy
     DDeadlockWatchdog(
         const DDeadlockWatchdog&
     ) D_DELETE;
@@ -289,35 +283,31 @@ public:
         const DDeadlockWatchdog&
     ) D_DELETE;
 
-    /**
-     * @brief Sets the deadline. Set it before arm: a change while armed waits
-     *        for the next arming.
-     *
-     * @tparam    Rep       the duration's representation.
-     * @tparam    Period    its period.
-     * @param[in] _timeout  the timeout.
-     */
+    // -----------------------------------------------------------------
+    //  configuration
+    // -----------------------------------------------------------------
+
+    // set_timeout
+    //   sets the watchdog deadline.  Must be called before
+    // arm() - changes after arming are ignored until the
+    // next arm cycle.
     template<typename Rep,
              typename Period>
     void set_timeout(
         const std::chrono::duration<Rep, Period>& _timeout
     )
     {
-        m_timeout = std::chrono::duration_cast<duration_type>(_timeout);
+        m_timeout = std::chrono::duration_cast<duration_type>(
+                        _timeout);
 
         m_report.configured_timeout = m_timeout;
 
         return;
     }
 
-    /**
-     * @brief Sets the description, readable by people, of the events this
-     *        watchdog records.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  the description.
-     */
+    // set_description
+    //   sets an optional human-readable description for
+    // events recorded by this watchdog.
     void set_description(
         std::string _description
     )
@@ -327,14 +317,9 @@ public:
         return;
     }
 
-    /**
-     * @brief Sets what runs, on the watching thread, when the watchdog
-     *        fires.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _callback  the callback.
-     */
+    // set_on_fire
+    //   installs a callback to invoke when the watchdog
+    // fires.  The callback runs on the watcher thread.
     void set_on_fire(
         on_fire_callback _callback
     )
@@ -344,12 +329,9 @@ public:
         return;
     }
 
-    /**
-     * @brief Sets whether firing calls std::abort; by default it does not, so
-     *        the test fails gracefully.
-     *
-     * @param[in] _fatal  whether it aborts.
-     */
+    // set_fatal_on_fire
+    //   if true, std::abort() is called when the watchdog
+    // fires.  Default: false (graceful failure).
     void set_fatal_on_fire(
         bool _fatal
     ) D_NOEXCEPT
@@ -359,14 +341,16 @@ public:
         return;
     }
 
-    /**
-     * @brief Starts the watchdog: a watching thread that fires after the
-     *        timeout unless disarm comes first. It does nothing when already
-     *        armed.
-     */
+    // -----------------------------------------------------------------
+    //  arm / disarm
+    // -----------------------------------------------------------------
+
+    // arm
+    //   starts the watchdog.  Spawns a watcher thread that
+    // will fire after the configured timeout unless disarm()
+    // is called first.  No-op if already armed.
     void arm()
     {
-        // already armed
         if (m_armed.load())
         {
             return;
@@ -375,25 +359,23 @@ public:
         m_disarmed.store(false);
         m_armed.store(true);
 
-        m_watcher = std::thread(&DDeadlockWatchdog::m_watcher_loop,
+        m_watcher = std::thread(&DDeadlockWatchdog::watcher_loop,
                                 this);
 
         return;
     }
 
-    /**
-     * @brief Cancels the watchdog: a watching thread still waiting wakes and
-     *        leaves without firing. It joins the thread before returning.
-     */
+    // disarm
+    //   cancels the watchdog.  If the watcher is still
+    // sleeping, it wakes up and exits without firing.
+    // Joins the watcher thread before returning.
     void disarm()
     {
-        // not armed
         if (!m_armed.load())
         {
             return;
         }
 
-        // disarmed under the lock, and the watcher woken
         {
             std::unique_lock<std::mutex> lock(m_mutex);
 
@@ -402,7 +384,6 @@ public:
             m_cv.notify_all();
         }
 
-        // the watcher is there to join
         if (m_watcher.joinable())
         {
             m_watcher.join();
@@ -413,126 +394,116 @@ public:
         return;
     }
 
-    /**
-     * @brief Says whether the watchdog is counting down.
-     *
-     * @return `true` when it is.
-     */
+    // -----------------------------------------------------------------
+    //  status
+    // -----------------------------------------------------------------
+
+    // armed
+    //   returns true if the watchdog is currently counting
+    // down.
     bool armed() const D_NOEXCEPT
     {
         return m_armed.load();
     }
 
-    /**
-     * @brief Says whether the watchdog has fired since it was made, or since
-     *        reset; safe from any thread, while armed too.
-     *
-     * @return `true` when it has; once it is, the report the firing wrote
-     *         may be read on the calling thread.
-     */
+    // fired
+    //   returns true if the watchdog has fired at least once
+    // since construction.
     bool fired() const D_NOEXCEPT
     {
-        return m_fired.load(std::memory_order_acquire);
+        return m_report.fired;
     }
 
-    /**
-     * @brief Says whether the watchdog has asked the system under test to
-     *        stop; threads under test should poll it and leave of their own
-     *        accord.
-     *
-     * @return `true` when it has.
-     */
+    // stop_requested
+    //   returns true if the watchdog has signalled the SUT
+    // to stop.  Threads under test should poll this flag
+    // periodically and exit cooperatively.
     bool stop_requested() const D_NOEXCEPT
     {
         return m_stop_requested.load();
     }
 
-    /**
-     * @brief Gives the report gathered; safe after disarm, and, while
-     *        armed, once fired is `true`: the watcher writes nothing after
-     *        it fires.
-     *
-     * @return the report.
-     */
+    // -----------------------------------------------------------------
+    //  reporting
+    // -----------------------------------------------------------------
+
+    // report
+    //   returns the accumulated DDeadlockReport.  Safe to
+    // call after disarm().
     const DDeadlockReport& report() const D_NOEXCEPT
     {
         return m_report;
     }
 
-    /**
-     * @brief Clears the report and the stop flag. It does nothing while
-     *        armed.
-     */
+    // reset
+    //   clears the report and stop flag.  Watchdog must be
+    // disarmed before calling.
     void reset()
     {
-        // still armed
         if (m_armed.load())
         {
             return;
         }
 
-        m_report                    = DDeadlockReport();
+        m_report = DDeadlockReport();
         m_report.configured_timeout = m_timeout;
-
         m_stop_requested.store(false);
-        m_fired.store(false);
 
         return;
     }
 
 private:
-    /**
-     * @brief Runs on the watching thread: waits until disarmed or until the
-     *        timeout; on the timeout it records a firing, raises the stop
-     *        flag, calls the callback and, when fatal, aborts.
-     *
-     * @warning Allocates.
-     *
-     * The lock is let go before the callback, so a callback that disarms or
-     * queries the watchdog does not deadlock.
-     */
-    void m_watcher_loop()
+    // -----------------------------------------------------------------
+    //  watcher loop
+    // -----------------------------------------------------------------
+
+    // watcher_loop
+    //   runs on the watcher thread.  Sleeps until either
+    // disarmed or the timeout expires.  On timeout, records
+    // a fire event, sets the stop flag, invokes the
+    // callback, and (if fatal) aborts.
+    void watcher_loop()
     {
         std::unique_lock<std::mutex> lock(m_mutex);
-        const bool                   disarmed_in_time =
-            m_cv.wait_for(lock,
-                          m_timeout,
-                          [this]()
-                          {
-                              return m_disarmed.load();
-                          });
-        DDeadlockEvent               event{};
 
-        // disarmed in time: leave quietly
+        bool disarmed_in_time = m_cv.wait_for(
+            lock,
+            m_timeout,
+            [this]()
+            {
+                return m_disarmed.load();
+            });
+
+        // exit cleanly if disarmed
         if (disarmed_in_time)
         {
             return;
         }
 
-        event.kind        = DDeadlockEventKind::timeout;
-        event.description = m_description.empty()
-                                ? std::string("watchdog timeout")
-                                : m_description;
-        event.when        = std::chrono::steady_clock::now();
+        // fire path
+        DDeadlockEvent ev;
+        ev.kind        = DDeadlockEventKind::timeout;
+        ev.description = m_description.empty()
+                       ? std::string("watchdog timeout")
+                       : m_description;
+        ev.when        = std::chrono::steady_clock::now();
 
-        m_report.events.push_back(std::move(event));
+        m_report.events.push_back(std::move(ev));
         m_report.timeout_count += 1;
-        m_report.fired          = true;
+        m_report.fired = true;
 
-        // the report is written: fired publishes it to other threads
-        m_fired.store(true,
-                      std::memory_order_release);
         m_stop_requested.store(true);
 
+        // unlock before invoking the callback to avoid
+        // deadlocking the user's code if it tries to
+        // disarm or query us.
         lock.unlock();
 
-        // the callback, when there is one
         if (m_on_fire)
         {
             m_on_fire();
         }
 
-        // a fatal watchdog aborts
         if (m_fatal_on_fire)
         {
             std::abort();
@@ -541,52 +512,61 @@ private:
         return;
     }
 
-    duration_type     m_timeout;         // the deadline
-    std::string       m_description;     // what its events say
-    on_fire_callback  m_on_fire;         // what runs when it fires
-    bool              m_fatal_on_fire;   // whether firing aborts
-    std::atomic<bool> m_armed;           // whether it counts down
-    std::atomic<bool> m_disarmed;        // raised to stop the count
-    std::atomic<bool> m_stop_requested;  // raised when it fired
-    std::atomic<bool> m_fired;           // raised once the report is written
-    std::mutex        m_mutex;           // guards the wait
-    DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the watcher waits here
-    DDeadlockReport   m_report;          // what it found
-    std::thread       m_watcher;         // the watching thread
+    // -----------------------------------------------------------------
+    //  storage
+    // -----------------------------------------------------------------
+
+    duration_type           m_timeout;
+    std::string             m_description;
+    on_fire_callback        m_on_fire;
+    bool                    m_fatal_on_fire;
+    std::atomic<bool>       m_armed;
+    std::atomic<bool>       m_disarmed;
+    std::atomic<bool>       m_stop_requested;
+    std::mutex              m_mutex;
+    portable_condvar<exclusive_lock_policy>
+                            m_cv;
+    DDeadlockReport         m_report;
+    std::thread             m_watcher;
 };
 
 
 //==============================================================================
-// 3.  THE LOCK ORDER TRACKER
+// 3.  LOCK ORDER TRACKER
 //==============================================================================
 
 // DLockOrderTracker
-//   class: records the order each thread takes its locks in, and finds the
-// cycles in the graph of that order across threads. When a thread takes lock
-// A and then lock B (still holding A), an edge A -> B joins the graph; when
-// the edge back, B -> A, is there too (added by another thread), a possible
-// AB-BA deadlock is reported.
+//   class: records per-thread lock acquisition orders and
+// detects cycles in the global lock-acquisition order graph.
 //
-//     DLockOrderTracker tracker;
-//     // ... in each thread, around each lock taken:
-//     tracker.on_acquire(thread_id, lock_id_a);
-//     // ... the critical section ...
-//     tracker.on_acquire(thread_id, lock_id_b);
-//     // ... the critical section ...
-//     tracker.on_release(thread_id, lock_id_b);
-//     tracker.on_release(thread_id, lock_id_a);
+//   When a thread acquires lock A then lock B (without
+// having released A), an edge A -> B is added to the graph.
+// If at any point the reverse edge B -> A also exists in
+// the graph (added by another thread), a potential AB-BA
+// deadlock is reported.
 //
-//     auto report = tracker.analyze();
-//     if (!report.ok()) { /* a deadlock is possible */ }
+// Usage:
+//   DLockOrderTracker tracker;
+//   // ... in each thread, around each lock acquisition:
+//   tracker.on_acquire(thread_id, lock_id_a);
+//   // ... critical section ...
+//   tracker.on_acquire(thread_id, lock_id_b);
+//   // ... critical section ...
+//   tracker.on_release(thread_id, lock_id_b);
+//   tracker.on_release(thread_id, lock_id_a);
+//
+//   auto report = tracker.analyze();
+//   if (!report.ok()) { /* deadlock potential detected */ }
 class DLockOrderTracker
 {
 public:
     using lock_id_type   = std::size_t;
     using thread_id_type = std::size_t;
 
-    /**
-     * @brief Makes a tracker with nothing recorded.
-     */
+    // -----------------------------------------------------------------
+    //  construction
+    // -----------------------------------------------------------------
+
     DLockOrderTracker()
         : m_mutex(),
           m_thread_stacks(),
@@ -594,6 +574,7 @@ public:
           m_report()
     {}
 
+    // disable copy
     DLockOrderTracker(
         const DLockOrderTracker&
     ) D_DELETE;
@@ -601,78 +582,82 @@ public:
         const DLockOrderTracker&
     ) D_DELETE;
 
-    /**
-     * @brief Records that `_thread` took `_lock`: an edge from each lock it
-     *        holds to `_lock` and, where the edge back is there already, a
-     *        cycle at once.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _thread  the thread.
-     * @param[in] _lock    the lock.
-     */
+    // -----------------------------------------------------------------
+    //  recording
+    // -----------------------------------------------------------------
+
+    // on_acquire
+    //   records that _thread acquired _lock.  If the thread
+    // already holds locks, edges are added from each held
+    // lock to _lock.  If a reverse edge already exists, a
+    // cycle event is recorded immediately.
     void on_acquire(
         thread_id_type _thread,
         lock_id_type   _lock
     )
     {
         std::lock_guard<std::mutex> guard(m_mutex);
-        DThreadStack* const         stack = m_ensure_stack_unlocked(_thread);
 
-        // each lock it holds, an edge to this one
+        // ensure this thread has a stack entry
+        DThreadStack* stack = ensure_stack_unlocked(_thread);
+
+        // for every currently-held lock, record an edge
         for (std::size_t i = 0; i < stack->held.size(); ++i)
         {
-            const lock_id_type held = stack->held[i];
+            lock_id_type held = stack->held[i];
 
-            m_add_edge_unlocked(held,
-                                _lock);
+            add_edge_unlocked(held, _lock);
 
-            // the edge back is there: a cycle at once
-            if (m_has_edge_unlocked(_lock,
-                                    held))
+            // detect immediate cycle: reverse edge present
+            if (has_edge_unlocked(_lock, held))
             {
-                m_record_cycle_unlocked("AB-BA cycle: edge in both directions",
-                                        _thread,
-                                        held,
-                                        _lock);
+                DDeadlockEvent ev;
+                ev.kind        = DDeadlockEventKind::cycle;
+                ev.description = std::string(
+                    "AB-BA cycle: edge in both directions");
+                ev.when        = std::chrono::steady_clock::now();
+                ev.thread_id   = _thread;
+                ev.lock_id_a   = held;
+                ev.lock_id_b   = _lock;
+
+                m_report.events.push_back(std::move(ev));
+                m_report.cycle_count += 1;
+                m_report.fired        = true;
             }
         }
 
+        // push the new lock
         stack->held.push_back(_lock);
 
         return;
     }
 
-    /**
-     * @brief Records that `_thread` let go of `_lock`, taking it from the
-     *        locks the thread holds. No edge is taken away: the graph only
-     *        grows.
-     *
-     * @param[in] _thread  the thread.
-     * @param[in] _lock    the lock.
-     */
+    // on_release
+    //   records that _thread released _lock.  Removes the
+    // lock from the thread's held stack.  No edges are
+    // removed - the order graph is monotonic.
     void on_release(
         thread_id_type _thread,
         lock_id_type   _lock
     )
     {
         std::lock_guard<std::mutex> guard(m_mutex);
-        DThreadStack* const         stack = m_find_stack_unlocked(_thread);
 
-        // the thread took nothing
+        DThreadStack* stack = find_stack_unlocked(_thread);
+
         if (stack == nullptr)
         {
             return;
         }
 
-        // the lock, from the most recent back
+        // remove the lock from the held stack (most-recent first)
         for (std::size_t i = stack->held.size(); i > 0; --i)
         {
-            // found: taken away
-            if (stack->held[i - 1] == _lock)
+            std::size_t idx = i - 1;
+
+            if (stack->held[idx] == _lock)
             {
-                stack->held.erase(stack->held.begin() +
-                                  static_cast<std::ptrdiff_t>(i - 1));
+                stack->held.erase(stack->held.begin() + idx);
 
                 break;
             }
@@ -681,72 +666,72 @@ public:
         return;
     }
 
-    /**
-     * @brief Searches the whole graph for cycles, and reports. Cycles that
-     *        on_acquire found stay; this finds longer ones too.
-     *
-     * @warning Allocates.
-     *
-     * @return the report, updated.
-     */
+    // -----------------------------------------------------------------
+    //  analysis
+    // -----------------------------------------------------------------
+
+    // analyze
+    //   performs a full cycle search on the order graph and
+    // returns an updated report.  Cycles already detected
+    // by on_acquire are preserved; analyze() additionally
+    // walks the graph to find longer cycles.
     DDeadlockReport analyze()
     {
         std::lock_guard<std::mutex> guard(m_mutex);
-        std::vector<lock_id_type>   nodes{};
 
-        // each lock an edge touches, once
+        // collect all unique nodes
+        std::vector<lock_id_type> nodes;
+
         for (std::size_t i = 0; i < m_edges.size(); ++i)
         {
-            m_push_unique_unlocked(nodes,
-                                   m_edges[i].from);
-            m_push_unique_unlocked(nodes,
-                                   m_edges[i].to);
+            push_unique_unlocked(nodes, m_edges[i].from);
+            push_unique_unlocked(nodes, m_edges[i].to);
         }
 
-        // each node's colour in the search: 0 white, 1 grey (on the path),
-        // 2 black (done)
-        std::vector<int> color(nodes.size(),
-                               0);
+        // DFS-based cycle detection
+        std::vector<int> color(nodes.size(), 0);
+            // 0 = white, 1 = gray (on stack), 2 = black (done)
 
-        // a search from each node not yet reached
         for (std::size_t i = 0; i < nodes.size(); ++i)
         {
-            std::vector<lock_id_type> path{};
-
-            // reached already, or no cycle from it
-            if ( (color[i] != 0) ||
-                 (!m_dfs_cycle_unlocked(i,
-                                        nodes,
-                                        color,
-                                        path)) )
+            if (color[i] == 0)
             {
-                continue;
-            }
+                std::vector<lock_id_type> path;
 
-            m_record_cycle_unlocked("graph cycle detected during analysis",
-                                    0,
-                                    path.empty() ? 0 : path.front(),
-                                    path.empty() ? 0 : path.back());
+                if (dfs_cycle_unlocked(i, nodes, color, path))
+                {
+                    DDeadlockEvent ev;
+                    ev.kind        = DDeadlockEventKind::cycle;
+                    ev.description = std::string(
+                        "graph cycle detected during analysis");
+                    ev.when        = std::chrono::steady_clock::now();
+
+                    if (!path.empty())
+                    {
+                        ev.lock_id_a = path.front();
+                        ev.lock_id_b = path.back();
+                    }
+
+                    m_report.events.push_back(std::move(ev));
+                    m_report.cycle_count += 1;
+                    m_report.fired        = true;
+                }
+            }
         }
 
         return m_report;
     }
 
-    /**
-     * @brief Gives the latest report, without analysing again.
-     *
-     * @return the report.
-     */
+    // report
+    //   returns the most recent report without re-analyzing.
     const DDeadlockReport& report() const D_NOEXCEPT
     {
         return m_report;
     }
 
-    /**
-     * @brief Gives how many distinct edges of order were recorded.
-     *
-     * @return the count.
-     */
+    // edge_count
+    //   returns the number of unique acquisition-order edges
+    // recorded.
     std::size_t edge_count() const
     {
         std::lock_guard<std::mutex> guard(m_mutex);
@@ -754,51 +739,45 @@ public:
         return m_edges.size();
     }
 
-    /**
-     * @brief Clears every edge, every thread's locks and the report.
-     */
+    // reset
+    //   clears all recorded edges, thread stacks, and the
+    // report.
     void reset()
     {
         std::lock_guard<std::mutex> guard(m_mutex);
 
         m_thread_stacks.clear();
         m_edges.clear();
-
         m_report = DDeadlockReport();
 
         return;
     }
 
 private:
-    // DThreadStack
-    //   struct: the locks one thread holds, in the order it took them.
+    // -----------------------------------------------------------------
+    //  internal types
+    // -----------------------------------------------------------------
+
     struct DThreadStack
     {
-        thread_id_type            id;    // the thread
-        std::vector<lock_id_type> held;  // its locks
+        thread_id_type             id;
+        std::vector<lock_id_type>  held;
     };
 
-    // DEdge
-    //   struct: one edge of order: a lock taken while holding another.
-    struct DEdge
+    struct edge
     {
-        lock_id_type from;  // the lock held
-        lock_id_type to;    // the lock taken
+        lock_id_type from;
+        lock_id_type to;
     };
 
-    // the helpers below run with m_mutex held by the caller
+    // -----------------------------------------------------------------
+    //  internal helpers (caller holds m_mutex)
+    // -----------------------------------------------------------------
 
-    /**
-     * @brief Gives `_thread`'s stack of locks.
-     *
-     * @param[in] _thread  the thread.
-     * @return the stack; null when the thread has none.
-     */
-    DThreadStack* m_find_stack_unlocked(
+    DThreadStack* find_stack_unlocked(
         thread_id_type _thread
     )
     {
-        // each thread's stack
         for (std::size_t i = 0; i < m_thread_stacks.size(); ++i)
         {
             if (m_thread_stacks[i].id == _thread)
@@ -810,28 +789,18 @@ private:
         return nullptr;
     }
 
-    /**
-     * @brief Gives `_thread`'s stack of locks, making an empty one when it
-     *        has none.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _thread  the thread.
-     * @return the stack.
-     */
-    DThreadStack* m_ensure_stack_unlocked(
+    DThreadStack* ensure_stack_unlocked(
         thread_id_type _thread
     )
     {
-        DThreadStack* const existing = m_find_stack_unlocked(_thread);
-        DThreadStack        fresh{};
+        DThreadStack* existing = find_stack_unlocked(_thread);
 
-        // it has one
         if (existing != nullptr)
         {
             return existing;
         }
 
+        DThreadStack fresh;
         fresh.id = _thread;
 
         m_thread_stacks.push_back(std::move(fresh));
@@ -839,23 +808,15 @@ private:
         return &m_thread_stacks.back();
     }
 
-    /**
-     * @brief Says whether the edge `_from` -> `_to` was recorded.
-     *
-     * @param[in] _from  the lock held.
-     * @param[in] _to    the lock taken.
-     * @return `true` when it was.
-     */
-    bool m_has_edge_unlocked(
+    bool has_edge_unlocked(
         lock_id_type _from,
         lock_id_type _to
     ) const
     {
-        // each edge
         for (std::size_t i = 0; i < m_edges.size(); ++i)
         {
             if ( (m_edges[i].from == _from) &&
-                 (m_edges[i].to == _to) )
+                 (m_edges[i].to   == _to) )
             {
                 return true;
             }
@@ -864,84 +825,31 @@ private:
         return false;
     }
 
-    /**
-     * @brief Records the edge `_from` -> `_to`, once.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _from  the lock held.
-     * @param[in] _to    the lock taken.
-     */
-    void m_add_edge_unlocked(
+    void add_edge_unlocked(
         lock_id_type _from,
         lock_id_type _to
     )
     {
-        DEdge edge{};
-
-        // recorded already
-        if (m_has_edge_unlocked(_from,
-                                _to))
+        if (has_edge_unlocked(_from, _to))
         {
             return;
         }
 
-        edge.from = _from;
-        edge.to   = _to;
+        edge e;
+        e.from = _from;
+        e.to   = _to;
 
-        m_edges.push_back(edge);
-
-        return;
-    }
-
-    /**
-     * @brief Records a cycle in the report.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _description  what to say of it.
-     * @param[in] _thread       the thread that closed it, or 0.
-     * @param[in] _lock_a       a lock in it.
-     * @param[in] _lock_b       another.
-     */
-    void m_record_cycle_unlocked(
-        const char*    _description,
-        thread_id_type _thread,
-        lock_id_type   _lock_a,
-        lock_id_type   _lock_b
-    )
-    {
-        DDeadlockEvent event{};
-
-        event.kind        = DDeadlockEventKind::cycle;
-        event.description = std::string(_description);
-        event.when        = std::chrono::steady_clock::now();
-        event.thread_id   = _thread;
-        event.lock_id_a   = _lock_a;
-        event.lock_id_b   = _lock_b;
-
-        m_report.events.push_back(std::move(event));
-        m_report.cycle_count += 1;
-        m_report.fired        = true;
+        m_edges.push_back(e);
 
         return;
     }
 
-    /**
-     * @brief Adds `_id` to `_nodes`, once.
-     *
-     * @warning Allocates.
-     *
-     * @param[in,out] _nodes  the nodes.
-     * @param[in]     _id     the lock.
-     */
     static
-    void m_push_unique_unlocked(
+    void push_unique_unlocked(
         std::vector<lock_id_type>& _nodes,
         lock_id_type               _id
     )
     {
-        // there already
         for (std::size_t i = 0; i < _nodes.size(); ++i)
         {
             if (_nodes[i] == _id)
@@ -955,20 +863,12 @@ private:
         return;
     }
 
-    /**
-     * @brief Gives `_id`'s place in `_nodes`.
-     *
-     * @param[in] _nodes  the nodes.
-     * @param[in] _id     the lock.
-     * @return its place; the count of nodes when it is not there.
-     */
     static
-    std::size_t m_index_of_unlocked(
+    std::size_t index_of_unlocked(
         const std::vector<lock_id_type>& _nodes,
         lock_id_type                     _id
     )
     {
-        // each node
         for (std::size_t i = 0; i < _nodes.size(); ++i)
         {
             if (_nodes[i] == _id)
@@ -980,61 +880,48 @@ private:
         return _nodes.size();
     }
 
-    /**
-     * @brief Searches depth first from node `_node_index` for a cycle.
-     *
-     * @warning Allocates.
-     *
-     * @param[in]     _node_index  where to search from.
-     * @param[in]     _nodes       the nodes.
-     * @param[in,out] _color       each node's colour: 0 white, 1 grey, 2
-     *                             black.
-     * @param[in,out] _path        the path so far; on a cycle, it ends with
-     *                             the node that closes it.
-     * @return `true` when a cycle was found.
-     */
-    bool m_dfs_cycle_unlocked(
+    bool dfs_cycle_unlocked(
         std::size_t                      _node_index,
         const std::vector<lock_id_type>& _nodes,
         std::vector<int>&                _color,
         std::vector<lock_id_type>&       _path
     )
     {
-        const lock_id_type from = _nodes[_node_index];
-
         _color[_node_index] = 1;
-        _path.push_back(from);
+        _path.push_back(_nodes[_node_index]);
 
-        // each edge out of the node
+        lock_id_type from = _nodes[_node_index];
+
         for (std::size_t i = 0; i < m_edges.size(); ++i)
         {
-            // not out of this node
             if (m_edges[i].from != from)
             {
                 continue;
             }
 
-            const std::size_t to_index = m_index_of_unlocked(_nodes,
-                                                             m_edges[i].to);
+            std::size_t to_idx = index_of_unlocked(_nodes,
+                                                    m_edges[i].to);
 
-            // an edge back to a grey node: a cycle
-            if ( (to_index < _nodes.size()) &&
-                 (_color[to_index] == 1) )
+            if (to_idx >= _nodes.size())
             {
-                _path.push_back(_nodes[to_index]);
+                continue;
+            }
+
+            // back-edge to a gray node => cycle
+            if (_color[to_idx] == 1)
+            {
+                _path.push_back(_nodes[to_idx]);
 
                 return true;
             }
 
-            // a white node: search on from it
-            if ( (to_index < _nodes.size()) &&
-                 (_color[to_index] == 0) &&
-                 (m_dfs_cycle_unlocked(to_index,
-                                       _nodes,
-                                       _color,
-                                       _path)) )
+            if (_color[to_idx] == 0)
             {
-                return true;
+                if (dfs_cycle_unlocked(to_idx, _nodes,
+                                        _color, _path))
+                {
+                    return true;
+                }
             }
         }
 
@@ -1044,40 +931,37 @@ private:
         return false;
     }
 
-    mutable std::mutex        m_mutex;          // guards the rest
-    std::vector<DThreadStack> m_thread_stacks;  // each thread's locks
-    std::vector<DEdge>        m_edges;          // the graph of order
-    DDeadlockReport           m_report;         // what was found
+    // -----------------------------------------------------------------
+    //  storage
+    // -----------------------------------------------------------------
+
+    mutable std::mutex          m_mutex;
+    std::vector<DThreadStack>   m_thread_stacks;
+    std::vector<edge>           m_edges;
+    DDeadlockReport             m_report;
 };
 
 
 //==============================================================================
-// 4.  THE SCOPED WATCHDOG
+// 4.  SCOPED WATCHDOG (RAII)
 //==============================================================================
 
 // DScopedDeadlockWatchdog
-//   class: arms a DDeadlockWatchdog when made and disarms it when destroyed
-// (RAII), to guard a critical region:
+//   class: RAII wrapper that arms a DDeadlockWatchdog on
+// construction and disarms it on destruction.  Convenient
+// for guarding a critical region:
 //
-//     {
-//         DScopedDeadlockWatchdog guard(wd, std::chrono::seconds(2));
-//         // ... what must finish in 2 s ...
-//     }  // wd disarmed
+//   {
+//       DScopedDeadlockWatchdog guard(wd, std::chrono::seconds(2));
+//       // ... operation that should complete in 2s ...
+//   }   // wd disarmed automatically
 class DScopedDeadlockWatchdog
 {
 public:
-    /**
-     * @brief Sets `_wd`'s timeout and arms it.
-     *
-     * @tparam        Rep       the duration's representation.
-     * @tparam        Period    its period.
-     * @param[in,out] _wd       the watchdog; it must outlive the guard.
-     * @param[in]     _timeout  the timeout.
-     */
     template<typename Rep,
              typename Period>
     DScopedDeadlockWatchdog(
-        DDeadlockWatchdog&                        _wd,
+        DDeadlockWatchdog&                          _wd,
         const std::chrono::duration<Rep, Period>& _timeout
     )
         : m_wd(_wd)
@@ -1088,9 +972,6 @@ public:
         return;
     }
 
-    /**
-     * @brief Disarms the watchdog.
-     */
     ~DScopedDeadlockWatchdog()
     {
         m_wd.disarm();
@@ -1106,35 +987,24 @@ public:
     ) D_DELETE;
 
 private:
-    DDeadlockWatchdog& m_wd;  // the watchdog it arms
+    DDeadlockWatchdog& m_wd;
 };
 
 
 //==============================================================================
-// 5.  THE FACTORY
+// 5.  FACTORY HELPERS
 //==============================================================================
 
-/**
- * @brief Makes a DDeadlockWatchdog with its timeout and description set, not
- *        yet armed.
- *
- * @warning Allocates.
- *
- * @tparam    Rep           the duration's representation.
- * @tparam    Period        its period.
- * @param[in] _timeout      the timeout.
- * @param[in] _description  the description; none by default.
- * @return the watchdog, owned.
- *
- * It gives an owning pointer: a watchdog owns a thread, a mutex and a
- * condition variable, so it can be neither copied nor moved, and a factory
- * that gave one by value could never compile.
- */
+// make_deadlock_watchdog
+//   function: convenience constructor for a configured
+// DDeadlockWatchdog, with the given timeout and description set; not
+// yet armed.  It returns an owning pointer: a watchdog owns a thread, a
+// mutex and a condition variable, so it can be neither copied nor moved,
+// and a factory returning one by value could never compile.
 template<typename Rep,
          typename Period>
 D_INLINE
-std::unique_ptr<DDeadlockWatchdog>
-make_deadlock_watchdog(
+std::unique_ptr<DDeadlockWatchdog> make_deadlock_watchdog(
     const std::chrono::duration<Rep, Period>& _timeout,
     std::string                               _description = std::string()
 )
@@ -1147,33 +1017,30 @@ make_deadlock_watchdog(
     return wd;
 }
 
-
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+///////////////////////////////////////////////////////////////////////////////
+///                C++98 DEGENERATE STUBS                                   ///
+///////////////////////////////////////////////////////////////////////////////
+//   Single-threaded execution: the watchdog never fires
+// and the lock-order tracker is a no-op.
 
-//==============================================================================
-// 6.  BELOW C++11
-//==============================================================================
-//   degenerate stubs, on one thread: the watchdog never fires, and the
-// tracker does nothing.
-
-// DDeadlockEventKind
-//   enum: what kind of deadlock event was recorded.
 enum DDeadlockEventKind
 {
-    DEADLOCK_EVENT_TIMEOUT       = 0,  // a watchdog fired
-    DEADLOCK_EVENT_CYCLE         = 1,  // a cycle was found
-    DEADLOCK_EVENT_ABANDONED     = 2,  // a join timed out
-    DEADLOCK_EVENT_USER_REPORTED = 3   // the caller reported it
+    DEADLOCK_EVENT_TIMEOUT       = 0,
+    DEADLOCK_EVENT_CYCLE         = 1,
+    DEADLOCK_EVENT_ABANDONED     = 2,
+    DEADLOCK_EVENT_USER_REPORTED = 3
 };
 
-// DDeadlockEvent
-//   struct: one occurrence to do with a deadlock, recorded.
 struct DDeadlockEvent
 {
-    /**
-     * @brief Makes an event the caller reported, of no thread or lock.
-     */
+    DDeadlockEventKind kind;
+    const char*           description;
+    std::size_t           thread_id;
+    std::size_t           lock_id_a;
+    std::size_t           lock_id_b;
+
     DDeadlockEvent()
         : kind(DEADLOCK_EVENT_USER_REPORTED),
           description(""),
@@ -1181,184 +1048,73 @@ struct DDeadlockEvent
           lock_id_a(0),
           lock_id_b(0)
     {}
-
-    DDeadlockEventKind kind;         // what it was
-    const char*        description;  // what was said
-    std::size_t        thread_id;    // the thread's id
-    std::size_t        lock_id_a;    // a lock's id
-    std::size_t        lock_id_b;    // the other's
 };
 
-// DDeadlockReport
-//   struct: what was found: nothing, below C++11.
 struct DDeadlockReport
 {
-    /**
-     * @brief Makes a report of nothing found.
-     */
+    bool        fired;
+    std::size_t timeout_count;
+    std::size_t cycle_count;
+
     DDeadlockReport()
         : fired(false),
           timeout_count(0),
           cycle_count(0)
     {}
 
-    /**
-     * @brief Says whether no deadlock was found.
-     *
-     * @return `true` when none was.
-     */
     bool ok() const
     {
         return !fired;
     }
 
-    /**
-     * @brief Turns the report into a DBasicTest.
-     *
-     * @param[in] _kind  the test's kind; 0 by default.
-     * @param[in] _name  its name; "deadlock_test" by default.
-     * @return the test.
-     */
     DBasicTest to_test_object(
         DTestTypeId _kind = 0,
         const char* _name = "deadlock_test"
     ) const
     {
-        DBasicTest test(_kind,
-                        ok());
+        DBasicTest t(_kind, ok());
+        t.metadata().set("name", _name);
 
-        test.metadata().set("name",
-                            _name);
-
-        return test;
+        return t;
     }
-
-    bool        fired;          // whether any was found
-    std::size_t timeout_count;  // the timeouts
-    std::size_t cycle_count;    // the cycles
 };
 
-// DDeadlockWatchdog
-//   class: the watchdog, which never fires on one thread.
 class DDeadlockWatchdog
 {
 public:
-    /**
-     * @brief Makes a watchdog.
-     */
-    DDeadlockWatchdog()
-        : m_report()
-    {}
+    DDeadlockWatchdog() : m_report() {}
 
-    /**
-     * @brief Does nothing.
-     */
-    void arm()
-    {
-        return;
-    }
+    void arm()    {}
+    void disarm() {}
 
-    /**
-     * @brief Does nothing.
-     */
-    void disarm()
-    {
-        return;
-    }
+    bool fired()          const { return false; }
+    bool stop_requested() const { return false; }
 
-    /**
-     * @brief Says it never fired.
-     *
-     * @return `false`.
-     */
-    bool fired() const
-    {
-        return false;
-    }
-
-    /**
-     * @brief Says it never asked for a stop.
-     *
-     * @return `false`.
-     */
-    bool stop_requested() const
-    {
-        return false;
-    }
-
-    /**
-     * @brief Gives the empty report.
-     *
-     * @return the report.
-     */
-    const DDeadlockReport& report() const
-    {
-        return m_report;
-    }
+    const DDeadlockReport&
+    report() const { return m_report; }
 
 private:
-    DDeadlockReport m_report;  // always empty
+    DDeadlockReport m_report;
 };
 
-// DLockOrderTracker
-//   class: the tracker, which records nothing on one thread.
 class DLockOrderTracker
 {
 public:
     typedef std::size_t lock_id_type;
     typedef std::size_t thread_id_type;
 
-    /**
-     * @brief Makes a tracker.
-     */
-    DLockOrderTracker()
-        : m_report()
-    {}
+    DLockOrderTracker() : m_report() {}
 
-    /**
-     * @brief Does nothing.
-     */
-    void on_acquire(
-        thread_id_type,
-        lock_id_type
-    )
-    {
-        return;
-    }
+    void on_acquire(thread_id_type, lock_id_type) {}
+    void on_release(thread_id_type, lock_id_type) {}
 
-    /**
-     * @brief Does nothing.
-     */
-    void on_release(
-        thread_id_type,
-        lock_id_type
-    )
-    {
-        return;
-    }
+    DDeadlockReport analyze() { return m_report; }
 
-    /**
-     * @brief Gives the empty report.
-     *
-     * @return the report.
-     */
-    DDeadlockReport analyze()
-    {
-        return m_report;
-    }
-
-    /**
-     * @brief Gives the empty report.
-     *
-     * @return the report.
-     */
-    const DDeadlockReport& report() const
-    {
-        return m_report;
-    }
+    const DDeadlockReport&
+    report() const { return m_report; }
 
 private:
-    DDeadlockReport m_report;  // always empty
+    DDeadlockReport m_report;
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1367,6 +1123,7 @@ private:
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // floor, for now
+
 
 #endif  // DJINTERP_TEST_SYNC_TEST_DEADLOCK_HPP

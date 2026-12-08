@@ -7,6 +7,7 @@
 * std::allocator, or an inline buffer without knowing which. It publishes two
 * things: an allocate/deallocate pair, and a set of DESCRIPTIVE CONSTANTS the
 * container reads to decide what it is allowed to do.
+*
 *   THIS TIER HAS NO C COUNTERPART, AND CORRECTLY SO. It is structural
 * detection over a duck-typed surface, resolved entirely at translation time,
 * and C has no notion of any of that - so per the framework's phase rule
@@ -21,97 +22,90 @@
 *
 * That is what "derived from the C" means at this tier: the C config is the
 * single source of truth, and the constants are a projection of it.
+*
 *   WHY THIS IS A _common.hpp: DArenaMemoryStrategy, DPoolMemoryStrategy,
-* DBufferMemoryStrategy and DAllocatorMemoryStrategy all need DStorageKind,
+* DBufferMemoryStrategy and DAllocatorMemoryStrategy all need storage_kind,
 * the detection traits, and the classification. Four modules, so the suffix is
 * earned rather than decorative.
-*   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
 *
-* HOW TO USE
-* ----------
-*   A type is a strategy when it has the whole contract:
+* THE CONTRACT, in full:
 *
 *   using value_type                              // element or byte
-*   static constexpr DStorageKind strategy_storage_kind
+*   static constexpr storage_kind strategy_storage_kind
 *   static constexpr bool         pointer_stable
 *   static constexpr bool         supports_individual_release
 *   value_type* allocate(size_type _count)
 *   void        deallocate(value_type* _ptr, size_type _count)
 *
-* and, if it has them:
-*
+*   optional:
 *   static constexpr bool        supports_generational_sweep
 *   static constexpr std::size_t extent            // static storage only
 *   void reset()
 *
-* OPTIONS
-* -------
-*   None: nothing in this header is chosen at run time.
-*
-* CONFIGURATION
-* -------------
-*   None: no D_CFG_* knob reaches this header.
+* PORTABLE ACROSS:
+*   C++11, C++14, C++17, C++20, C++23, C++26
 *
 *
 * path:      /inc/djinterp/cpp/memory/memory_strategy_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.10.03
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE STORAGE KINDS
-    -----------------
-2.  STRUCTURAL DETECTION
-    --------------------
-    1.  The operations
-    2.  The descriptive constants
-3.  CLASSIFICATION
-    --------------
-    1.  The contract and the element
-    2.  The descriptive accessors
-    3.  The disciplines
-4.  CONCEPTS
-    --------
+I.    storage_kind vocabulary
+      -----------------------
+II.   structural detection
+      --------------------
+      a. has_strategy_allocate / _deallocate / _reset
+      b. has_storage_kind / has_pointer_stable / has_individual_release
+III.  classification
+      --------------
+      a. is_memory_strategy / is_byte_strategy / is_element_strategy
+      b. is_stable_strategy / is_releasing_strategy / is_static_strategy
+IV.   descriptive accessors
+      ---------------------
+      a. strategy_storage_kind_of / strategy_extent_of
+V.    CONCEPTS  (C++20, gated)
+      -----------------------
 */
 
-#ifndef DJINTERP_MEMORY_STRATEGY_COMMON_HPP
-#define DJINTERP_MEMORY_STRATEGY_COMMON_HPP 1
+#ifndef DJINTERP_MEMORY_MEMORY_STRATEGY_COMMON_HPP
+#define DJINTERP_MEMORY_MEMORY_STRATEGY_COMMON_HPP 1
 
-// floor, for now: below C++11 this file is empty, rather than an error (round
+// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::true_type, std::false_type
-#include <utility>      // std::declval
+#include <cstddef>
+#include <type_traits>
+#include <utility>
 // djinterp
-#include "../djinterp.hpp"                // framework root
-#include "./mem_common.hpp"               // D_INTERNAL_MEM_USE_CONCEPTS
-#include "../meta/member_types.hpp"       // has_value_type
+#include "../djinterp.hpp"
+#include "./mem_common.hpp"
+#include "../meta/member_types.hpp"  // has_value_type
 #include "../meta/memory_discipline.hpp"  // read_pointer_stable and kin
 
 
 NS_DJINTERP
 
 
-//==============================================================================
-// 1.  THE STORAGE KINDS
-//==============================================================================
+///////////////////////////////////////////////////////////////////////////////
+///                 I.   storage_kind vocabulary                            ///
+///////////////////////////////////////////////////////////////////////////////
 
-
-// DStorageKind
+// storage_kind
 //   enum: the storage discipline a strategy declares.
 //   A container reads this to decide what it may do - whether it can grow,
 // whether it must bound itself, whether it can be constructed without
 // touching an allocator at all. The values are ordered from least to most
 // capable, which lets a container compare rather than switch.
-enum class DStorageKind
+enum class storage_kind
 {
     // compile-time fixed capacity, living inside the object. Never allocates
     static_storage,
@@ -130,22 +124,20 @@ enum class DStorageKind
 
 NS_INTERNAL
 
-    // strategy_make_void
-    //   trait: void, whatever its arguments; strategy_void_t's machinery.
+    // void_t
+    //   type: the detection-idiom sink. Spelled locally because std::void_t
+    // is C++17 and this tier's floor is C++11.
     template<typename...>
     struct strategy_make_void
     {
         using type = void;
     };
 
-    // strategy_void_t
-    //   type: the detection-idiom sink. Spelled locally because std::void_t is
-    // C++17 and this tier's floor is C++11.
     template<typename... Args>
     using strategy_void_t = typename strategy_make_void<Args...>::type;
 
     // strategy_clean
-    //   trait: the strategy type with references and cv-qualifiers stripped,
+    //   type: the strategy type with references and cv-qualifiers stripped,
     // so a trait applied to `const S&` answers about S.
     template<typename Type>
     struct strategy_clean
@@ -154,25 +146,21 @@ NS_INTERNAL
             typename std::remove_reference<Type>::type>::type;
     };
 
-    // strategy_clean_t
-    //   type: strategy_clean's answer.
     template<typename Type>
     using strategy_clean_t = typename strategy_clean<Type>::type;
 
 NS_END  // internal
 
 
-//==============================================================================
-// 2.  STRUCTURAL DETECTION
-//==============================================================================
-//   every trait below duck-types: it asks whether an EXPRESSION compiles, not
+///////////////////////////////////////////////////////////////////////////////
+///                   II.   STRUCTURAL DETECTION                            ///
+///////////////////////////////////////////////////////////////////////////////
+//   Every trait below duck-types: it asks whether an EXPRESSION compiles, not
 // whether a tag is present or a base is inherited. A caller's own strategy
 // therefore satisfies these without including anything from here and without
 // naming djinterp at all, which is the property that makes the contract a
 // contract rather than a class hierarchy.
 
-// 2.1    The operations
-//------------------------------------------------------------------------------
 // has_strategy_allocate
 //   trait: detects allocate(size_type).
 template<typename Type,
@@ -180,8 +168,6 @@ template<typename Type,
 struct has_strategy_allocate : std::false_type
 {};
 
-// has_strategy_allocate
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_strategy_allocate<
     Type,
@@ -197,8 +183,6 @@ template<typename Type,
 struct has_strategy_deallocate : std::false_type
 {};
 
-// has_strategy_deallocate
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_strategy_deallocate<
     Type,
@@ -217,8 +201,6 @@ template<typename Type,
 struct has_strategy_reset : std::false_type
 {};
 
-// has_strategy_reset
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_strategy_reset<
     Type,
@@ -227,8 +209,6 @@ struct has_strategy_reset<
     : std::true_type
 {};
 
-// 2.2    The descriptive constants
-//------------------------------------------------------------------------------
 // has_storage_kind
 //   trait: detects the strategy_storage_kind constant.
 template<typename Type,
@@ -236,8 +216,6 @@ template<typename Type,
 struct has_storage_kind : std::false_type
 {};
 
-// has_storage_kind
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_storage_kind<
     Type,
@@ -253,8 +231,6 @@ template<typename Type,
 struct has_pointer_stable : std::false_type
 {};
 
-// has_pointer_stable
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_pointer_stable<
     Type,
@@ -269,8 +245,6 @@ template<typename Type,
 struct has_individual_release : std::false_type
 {};
 
-// has_individual_release
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_individual_release<
     Type,
@@ -287,8 +261,6 @@ template<typename Type,
 struct has_generational_sweep : std::false_type
 {};
 
-// has_generational_sweep
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_generational_sweep<
     Type,
@@ -304,8 +276,6 @@ template<typename Type,
 struct has_extent : std::false_type
 {};
 
-// has_extent
-//   trait (specialization): the true case, where Type has it.
 template<typename Type>
 struct has_extent<
     Type,
@@ -314,13 +284,10 @@ struct has_extent<
 {};
 
 
-//==============================================================================
-// 3.  CLASSIFICATION
-//==============================================================================
+///////////////////////////////////////////////////////////////////////////////
+///                    III.   CLASSIFICATION                                ///
+///////////////////////////////////////////////////////////////////////////////
 
-
-// 3.1    The contract and the element
-//------------------------------------------------------------------------------
 // is_memory_strategy
 //   trait: true when a type satisfies the whole contract - the operational
 // pair AND the three mandatory descriptive constants.
@@ -357,7 +324,7 @@ NS_INTERNAL
     };
 
     // strategy_value_type_or_void
-    //   trait: a strategy's value_type, or void when it has none, so the
+    //   type: a strategy's value_type, or void when it has none, so the
     // classifications below can be written without a second specialization
     // for the non-strategy case.
     template<typename Type,
@@ -368,8 +335,6 @@ NS_INTERNAL
         using type = typename strategy_clean_t<Type>::value_type;
     };
 
-    // strategy_value_type_or_void
-    //   trait (specialization): void, for a type with no value_type.
     template<typename Type>
     struct strategy_value_type_or_void<Type, false>
     {
@@ -416,9 +381,6 @@ NS_INTERNAL
     //   helper: read a descriptive constant, or a stated default when the
     // type does not declare it. Written as a specialization pair rather than
     // a ternary because the ternary would still require the member to name.
-    // read_generational_sweep
-    //   trait: supports_generational_sweep, or false where the type does not
-    // declare it.
     template<typename Type,
              bool Has = has_generational_sweep<Type>::value>
     struct read_generational_sweep
@@ -427,35 +389,26 @@ NS_INTERNAL
             strategy_clean_t<Type>::supports_generational_sweep;
     };
 
-    // read_generational_sweep
-    //   trait (specialization): false, for a type that does not declare it.
     template<typename Type>
     struct read_generational_sweep<Type, false>
     {
         static D_CONSTEXPR const bool value = false;
     };
 
-    // read_storage_kind
-    //   trait: strategy_storage_kind, or unknown where the type does not
-    // declare it.
     template<typename Type,
              bool Has = has_storage_kind<Type>::value>
     struct read_storage_kind
     {
-        static D_CONSTEXPR const DStorageKind value =
+        static D_CONSTEXPR const storage_kind value =
             strategy_clean_t<Type>::strategy_storage_kind;
     };
 
-    // read_storage_kind
-    //   trait (specialization): unknown, for a type that does not declare it.
     template<typename Type>
     struct read_storage_kind<Type, false>
     {
-        static D_CONSTEXPR const DStorageKind value = DStorageKind::unknown;
+        static D_CONSTEXPR const storage_kind value = storage_kind::unknown;
     };
 
-    // read_extent
-    //   trait: extent, or 0 where the type does not declare it.
     template<typename Type,
              bool Has = has_extent<Type>::value>
     struct read_extent
@@ -464,8 +417,6 @@ NS_INTERNAL
             strategy_clean_t<Type>::extent;
     };
 
-    // read_extent
-    //   trait (specialization): 0, for a type that does not declare it.
     template<typename Type>
     struct read_extent<Type, false>
     {
@@ -474,14 +425,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.2    The descriptive accessors
-//------------------------------------------------------------------------------
 // strategy_storage_kind_of
 //   trait: a strategy's declared storage discipline, or unknown.
 template<typename Type>
 struct strategy_storage_kind_of
 {
-    static D_CONSTEXPR const DStorageKind value =
+    static D_CONSTEXPR const storage_kind value =
         internal::read_storage_kind<Type>::value;
 };
 
@@ -494,8 +443,6 @@ struct strategy_extent_of
         internal::read_extent<Type>::value;
 };
 
-// 3.3    The disciplines
-//------------------------------------------------------------------------------
 // is_stable_strategy
 //   trait: true when storage the strategy has vended never moves. A container
 // reads this to decide whether it may hand out interior pointers, or must
@@ -534,26 +481,22 @@ template<typename Type>
 struct is_static_strategy
 {
     static D_CONSTEXPR const bool value =
-        (strategy_storage_kind_of<Type>::value == DStorageKind::static_storage);
+        (strategy_storage_kind_of<Type>::value == storage_kind::static_storage);
 };
 
-// is_fixed_strategy
-//   trait: true for a strategy of fixed_storage.
 template<typename Type>
 struct is_fixed_strategy
 {
     static D_CONSTEXPR const bool value =
-        (strategy_storage_kind_of<Type>::value == DStorageKind::fixed_storage);
+        (strategy_storage_kind_of<Type>::value == storage_kind::fixed_storage);
 };
 
-// is_dynamic_strategy
-//   trait: true for a strategy of dynamic_storage.
 template<typename Type>
 struct is_dynamic_strategy
 {
     static D_CONSTEXPR const bool value =
         (strategy_storage_kind_of<Type>::value ==
-         DStorageKind::dynamic_storage);
+         storage_kind::dynamic_storage);
 };
 
 // is_growable_strategy
@@ -568,9 +511,9 @@ struct is_growable_strategy
 };
 
 
-//==============================================================================
-// 4.  CONCEPTS
-//==============================================================================
+///////////////////////////////////////////////////////////////////////////////
+///                       V.   CONCEPTS                                     ///
+///////////////////////////////////////////////////////////////////////////////
 //   A face over the traits above and nothing else. Turning them off changes
 // what is CHECKED, never what is computed.
 
@@ -611,4 +554,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_MEMORY_STRATEGY_COMMON_HPP
+#endif  // DJINTERP_MEMORY_MEMORY_STRATEGY_COMMON_HPP
