@@ -177,9 +177,6 @@ inc/djinterp/c/option/option_override.h	H	1
 inc/djinterp/c/option/option_override_common.h	H	1
 inc/djinterp/c/option/option_set.h	H	1
 inc/djinterp/c/option/option_set_common.h	H	1
-inc/djinterp/c/sync/datomic.h	H	1
-inc/djinterp/c/sync/dmutex.h	H	1
-inc/djinterp/c/sync/threadsafe_common.h	H	1
 inc/djinterp/c/text/number_to_string_en.h	H	1
 inc/djinterp/c/text/number_to_string_es.h	H	1
 inc/djinterp/c/text/number_to_string_fr.h	H	1
@@ -1875,7 +1872,6 @@ src/djinterp/c/functional/result.c	B	1
 src/djinterp/c/functional/semigroup.c	B	1
 src/djinterp/c/functional/sequence.c	B	1
 src/djinterp/c/functional/transducer.c	B	1
-src/djinterp/c/sync/datomic.c	B	1
 src/djinterp/c/util/swap.c	B	1
 src/djinterp/cpp/container/array/array.cpp	B	1
 src/djinterp/cpp/container/array/array_iterator.cpp	B	1
