@@ -1,50 +1,59 @@
 /*******************************************************************************
 * djinterp [cpp][sync]                             concurrency_strategy_tags.hpp
 *
-*   Concurrency-strategy tag types AND the concurrency-signature
-* vocabulary for the trait classification system.
-*   The tag aliases (section I) are consulted by the "fast path" of
-* concurrency_strategy_traits.hpp. A type that wishes to declare
-* its synchronization strategy exposes
-*     using concurrency_strategy_tag = locked_strategy_tag;
+* The concurrency-strategy tag types, and the concurrency-signature vocabulary
+* of the trait classification system.
+*   The tag aliases (section 1) are consulted by the "fast path" of
+* concurrency_strategy_traits.hpp. A type that wishes to declare its
+* synchronization strategy exposes
+*
+*     using concurrency_strategy_tag = DLockedStrategyTag;
+*
 * and the trait system reads it directly - no structural probing.
-*   The signature enums (section II) name the monograph's concurrency
-* coordinates - progress grade, arity, iteration overlap-semantics,
-* and reclamation obligation. They live here, not in the trait
-* header, so the lower mechanism layer (threadsafe_container_traits)
-* can name a progress grade without a cycle back to the strategy
-* layer that consumes them.
-*
-*   This header is intentionally lightweight: it has NO dependencies
-* beyond djinterp.hpp itself. Production-side primitives in
-* /sync (atomic, cow, rcu, hazard_pointer) and /container
-* (DThreadsafeContainerBase) include this header to declare their
-* tag without taking a transitive dependency on
-* concurrency_strategy_traits.hpp (which would create a cycle, since
-* the trait header consumes the strategies).
-*
+*   The signature enums (section 2) name the monograph's concurrency
+* coordinates - progress grade, arity, iteration overlap-semantics, and
+* reclamation obligation. They live here, not in the trait header, so the
+* lower mechanism layer (threadsafe_container_traits) can name a progress
+* grade without a cycle back to the strategy layer that consumes them.
+*   This header is intentionally lightweight: it has NO dependencies beyond
+* djinterp.hpp itself. Production-side primitives in /sync (atomic, cow, rcu,
+* hazard_pointer) and /container (DThreadsafeContainerBase) include this
+* header to declare their tag without taking a transitive dependency on
+* concurrency_strategy_traits.hpp (which would create a cycle, since the trait
+* header consumes the strategies).
 *   The tag definitions previously lived inside
-* concurrency_strategy_traits.hpp. They have been factored out so
-* that the foundation primitives can self-tag without depending on
-* the trait header.  concurrency_strategy_traits.hpp now includes
-* this file and the tag names remain visible in traits
-* from the trait header for all existing call sites.
+* concurrency_strategy_traits.hpp. They have been factored out so that the
+* foundation primitives can self-tag without depending on the trait header.
+* concurrency_strategy_traits.hpp now includes this file, and the tag names
+* remain visible from the trait header for all existing call sites.
+*
+* HOW TO USE
+* ----------
+*   Include it, or threadsafe.hpp, to tag a container with its strategy, or to
+* read one's concurrency signature through the traits.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    STRATEGY TAG TYPES
-      ------------------
-
-II.   CONCURRENCY SIGNATURE VOCABULARY  (MONOGRAPH "CONCURRENCY")
-      -----------------------------------------------------------
+1.  STRATEGY TAG TYPES
+    ------------------
+2.  THE CONCURRENCY SIGNATURE VOCABULARY
+    ------------------------------------
 */
 
 #ifndef DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP
@@ -55,59 +64,64 @@ II.   CONCURRENCY SIGNATURE VOCABULARY  (MONOGRAPH "CONCURRENCY")
 #endif
 
 // djinterp
-#include "../djinterp.hpp"
+#include "../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
 
-// I.    Strategy tag types
-//   Empty tag types used by the trait system to classify
+
+//==============================================================================
+// 1.  STRATEGY TAG TYPES
+//==============================================================================
+//   empty tag types used by the trait system to classify
 // synchronization strategies. Foundation primitives expose
 // `using concurrency_strategy_tag = <name>;` to declare
 // their strategy.
 
-// none_strategy_tag
+// DNoneStrategyTag
 //   tag: type uses no synchronization (single-threaded
 // or external).
-struct none_strategy_tag   {};
+struct DNoneStrategyTag   {};
 
-// locked_strategy_tag
+// DLockedStrategyTag
 //   tag: type uses mutex / rwlock synchronization under a
 // lock policy.
-struct locked_strategy_tag {};
+struct DLockedStrategyTag {};
 
-// cow_strategy_tag
+// DCowStrategyTag
 //   tag: type uses copy-on-write with snapshot handles.
-struct cow_strategy_tag    {};
+struct DCowStrategyTag    {};
 
-// rcu_strategy_tag
+// DRcuStrategyTag
 //   tag: type uses read-copy-update / epoch-based
 // reclamation.
-struct rcu_strategy_tag    {};
+struct DRcuStrategyTag    {};
 
-// atomic_strategy_tag
+// DAtomicStrategyTag
 //   tag: type is lock-free using std::atomic<T> for the
 // underlying state.
-struct atomic_strategy_tag {};
+struct DAtomicStrategyTag {};
 
-// hazard_strategy_tag
+// DHazardStrategyTag
 //   tag: type uses hazard-pointer-protected lock-free
 // pointer chasing.
-struct hazard_strategy_tag {};
+struct DHazardStrategyTag {};
 
-// hybrid_strategy_tag
+// DHybridStrategyTag
 //   tag: type combines two or more strategies (e.g.
 // locked metadata around a cow payload).
-struct hybrid_strategy_tag {};
+struct DHybridStrategyTag {};
 
 
-// II.   Concurrency Signature Vocabulary  (monograph "Concurrency")
-//   The monograph fixes a container's place on the concurrency (access)
+//==============================================================================
+// 2.  THE CONCURRENCY SIGNATURE VOCABULARY
+//==============================================================================
+//   the monograph fixes a container's place on the concurrency (access)
 // axis as a PAIR (progress grade, arity), together with the ITERATION
 // overlap-semantics it offers and the RECLAMATION discipline it owes. The
 // four enums below name those coordinates.
 //
-//   They live HERE, beside the strategy tags, for a layering reason: BOTH
+//   they live HERE, beside the strategy tags, for a layering reason: BOTH
 // the mechanism layer (threadsafe_container_traits.hpp, which maps a lock
 // policy to a progress grade) and the strategy layer
 // (concurrency_strategy_traits.hpp, which maps a strategy to a full
@@ -115,18 +129,18 @@ struct hybrid_strategy_tag {};
 // strategy layer without a cycle. This lightweight, dependency-free header
 // is the common ancestor both already reach.
 //
-//   Only the VOCABULARY is here. The strategy -> signature MAPPING, and the
+//   only the VOCABULARY is here. The strategy -> signature MAPPING, and the
 // `DConcurrencySignature` aggregate that bundles these four, belong with the
 // strategy classification and live in concurrency_strategy_traits.hpp.
 //
-//   Every level: the four are scoped by structs (decision 3.4), as usable
+//   at every level the four are scoped by structs (decision 3.4), as usable
 // in C++98 as the tag structs above.
 
-// concurrency_progress
+// DConcurrencyProgress
 //   enum: the progress grade - whether agents are guaranteed to make
 // headway. A total order:
 //     sequential < blocking < lock_free < wait_free
-struct concurrency_progress
+struct DConcurrencyProgress
 {
     enum value
     {
@@ -137,11 +151,11 @@ struct concurrency_progress
     };
 };
 
-// concurrency_arity
+// DConcurrencyArity
 //   enum: how many agents may act at once on each side. A total order:
 //     swmr < mwmr
 // - the concurrent reading of Mutability's own reader/writer split.
-struct concurrency_arity
+struct DConcurrencyArity
 {
     enum value
     {
@@ -150,11 +164,11 @@ struct concurrency_arity
     };
 };
 
-// iteration_consistency
+// DIterationConsistency
 //   enum: the overlap-semantics of a traversal that runs concurrently with
 // another agent's mutation - the third dimension the monograph adds to the
 // Iterability grid of {const,non-const} x {compile-time,runtime}.
-struct iteration_consistency
+struct DIterationConsistency
 {
     enum value
     {
@@ -166,13 +180,13 @@ struct iteration_consistency
     };
 };
 
-// reclamation_obligation
+// DReclamationObligation
 //   enum: the safe-reclamation discipline a concurrent container owes when
 // its cells are freed during execution. Under concurrency "unreachable from
 // the roots" no longer implies "unreachable by every agent", so a cell may
 // be returned only when NO agent can still reach it - not merely when it is
 // unlinked.
-struct reclamation_obligation
+struct DReclamationObligation
 {
     enum value
     {

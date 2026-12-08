@@ -22,11 +22,27 @@
 * describe a file - so there every query fails with ENOSYS and every
 * predicate answers no.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. d_file_stat64 (or its twin) reads a path's whole
+* record in one call; d_file_exists, d_file_is_regular and the other predicates
+* each make a call of their own.
+*
+* OPTIONS
+* -------
+*   The mode d_file_access tests: F_OK, or R_OK, W_OK and X_OK together.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_stat.h: whether a query follows symbolic links
+* (D_CFG_FILE_STAT_FOLLOW_SYMLINKS), and whether nanoseconds, birth times and
+* statx are used where the platform has them.
+*
 *
 * path:      /inc/djinterp/c/filesys/file_stat.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -63,7 +79,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  METADATA
 //==============================================================================
-// The queries report failure as -1 with errno set. The predicates fold every
+// the queries report failure as -1 with errno set. The predicates fold every
 // failure into "no". A path that is not there - ENOENT, or ENOTDIR for a
 // component on the way that is not a directory - is an answer to the
 // predicates and to d_file_mode, so they raise no notice for it; every other
@@ -87,10 +103,12 @@ D_EXTERN_C_BEGIN
  *                    this platform cannot answer set to 0.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_stat64(
+int
+d_file_stat64(
     const char*         _path,
     struct dj_stat64_t* _buf
 );
+
 /**
  * @brief Retrieves the status of a path without following a symbolic link,
  *        so the result describes the link itself.
@@ -104,10 +122,12 @@ int d_file_stat64(
  * @param[out] _buf   receives the status.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_stat_nofollow64(
+int
+d_file_stat_nofollow64(
     const char*         _path,
     struct dj_stat64_t* _buf
 );
+
 /**
  * @brief Retrieves the status of an open descriptor.
  *
@@ -121,7 +141,8 @@ int d_file_stat_nofollow64(
  * @param[out] _buf  receives the status.
  * @return 0, or -1 on failure with errno set; ENOSYS on the ISO C backend.
  */
-int d_file_stat_fd64(
+int
+d_file_stat_fd64(
     int                 _fd,
     struct dj_stat64_t* _buf
 );
@@ -134,10 +155,12 @@ int d_file_stat_fd64(
  * @return 0, or -1 on failure with errno set; EOVERFLOW when a size, time,
  *         device or inode number does not fit dj_stat32_t.
  */
-int d_file_stat32(
+int
+d_file_stat32(
     const char*         _path,
     struct dj_stat32_t* _buf
 );
+
 /**
  * @brief d_file_stat_nofollow64, into the 32-bit layout.
  *
@@ -146,10 +169,12 @@ int d_file_stat32(
  * @return 0, or -1 on failure with errno set; EOVERFLOW when a value does
  *         not fit dj_stat32_t.
  */
-int d_file_stat_nofollow32(
+int
+d_file_stat_nofollow32(
     const char*         _path,
     struct dj_stat32_t* _buf
 );
+
 /**
  * @brief d_file_stat_fd64, into the 32-bit layout.
  *
@@ -158,7 +183,8 @@ int d_file_stat_nofollow32(
  * @return 0, or -1 on failure with errno set; EOVERFLOW when a value does
  *         not fit dj_stat32_t, ENOSYS on the ISO C backend.
  */
-int d_file_stat_fd32(
+int
+d_file_stat_fd32(
     int                 _fd,
     struct dj_stat32_t* _buf
 );
@@ -182,10 +208,12 @@ int d_file_stat_fd32(
  * @param[out] _mode  receives the mode, for S_ISREG and its kin.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_mode(
+int
+d_file_mode(
     const char* _path,
     uint32_t*   _mode
 );
+
 /**
  * @brief d_file_mode without following a final symbolic link, so that a link
  *        reports as a link - on Windows a junction too, as
@@ -195,7 +223,8 @@ int d_file_mode(
  * @param[out] _mode  receives the mode.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_mode_nofollow(
+int
+d_file_mode_nofollow(
     const char* _path,
     uint32_t*   _mode
 );
@@ -217,10 +246,12 @@ int d_file_mode_nofollow(
  * @return 0 when the access is permitted, or -1 otherwise with errno set:
  *         EINVAL for a mode with any other bit.
  */
-int d_file_access(
+int
+d_file_access(
     const char* _path,
     int         _mode
 );
+
 /**
  * @brief Sets the permission bits of a path.
  *
@@ -232,7 +263,8 @@ int d_file_access(
  * @param[in] _mode  permission bits (S_IRUSR, S_IWUSR, ...).
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_chmod(
+int
+d_file_chmod(
     const char* _path,
     uint32_t    _mode
 );
@@ -249,9 +281,11 @@ int d_file_chmod(
  * @param[in] _path  the path to measure.
  * @return the size in bytes, or -1 on failure with errno set.
  */
-int64_t d_file_size64(
+int64_t
+d_file_size64(
     const char* _path
 );
+
 /**
  * @brief Reports the size of the file behind a stream, without moving the
  *        stream's position.
@@ -263,7 +297,8 @@ int64_t d_file_size64(
  * @return the size in bytes, or -1 on failure with errno set; ENOSYS on the
  *         ISO C backend.
  */
-int64_t d_file_size_stream64(
+int64_t
+d_file_size_stream64(
     FILE* _stream
 );
 #endif  // D_FILE_64_IS_AVAILABLE
@@ -274,9 +309,11 @@ int64_t d_file_size_stream64(
  * @return the size in bytes, or -1 on failure with errno set; EOVERFLOW past
  *         2 GiB - 1.
  */
-int32_t d_file_size32(
+int32_t
+d_file_size32(
     const char* _path
 );
+
 /**
  * @brief d_file_size_stream64, as a 32-bit count.
  *
@@ -284,7 +321,8 @@ int32_t d_file_size32(
  * @return the size in bytes, or -1 on failure with errno set; EOVERFLOW past
  *         2 GiB - 1, ENOSYS on the ISO C backend.
  */
-int32_t d_file_size_stream32(
+int32_t
+d_file_size_stream32(
     FILE* _stream
 );
 
@@ -294,13 +332,36 @@ int32_t d_file_size_stream32(
 // they follow symbolic links as it does and no file is too large to exist;
 // the answer is already stale when it returns. Each answers non-zero for yes
 // and 0 for no, for a NULL path, or for any failure.
-int d_file_exists(
+/**
+ * @brief Says whether something exists at a path.
+ *
+ * @param[in] _path  the path; may be `NULL`.
+ * @return non-zero when it exists; 0 otherwise, or on any failure.
+ */
+int
+d_file_exists(
     const char* _path
 );
-int d_file_is_regular(
+
+/**
+ * @brief Says whether a path names a regular file.
+ *
+ * @param[in] _path  the path; may be `NULL`.
+ * @return non-zero for a regular file; 0 otherwise, or on any failure.
+ */
+int
+d_file_is_regular(
     const char* _path
 );
-int d_dir_exists(
+
+/**
+ * @brief Says whether a path names a directory.
+ *
+ * @param[in] _path  the path; may be `NULL`.
+ * @return non-zero for a directory; 0 otherwise, or on any failure.
+ */
+int
+d_dir_exists(
     const char* _path
 );
 
@@ -313,10 +374,12 @@ int d_dir_exists(
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_stat
-//   alias: the call's twin at D_FILE_WIDTH, so it fills a dj_stat_t
-// (file_common.h, 3.2); d_file_stat_nofollow, d_file_stat_fd, d_file_size and
-// d_file_size_stream after it are the same alias for their calls, the sizes
-// returning the matching type.
+// d_file_stat_nofollow
+// d_file_stat_fd
+// d_file_size
+// d_file_size_stream
+//   alias: each call's twin at D_FILE_WIDTH, so the stats fill a dj_stat_t
+// (file_common.h, 3.2) and the sizes return the matching type.
 #if (D_FILE_WIDTH == 64)
     #define d_file_stat          d_file_stat64
     #define d_file_stat_nofollow d_file_stat_nofollow64

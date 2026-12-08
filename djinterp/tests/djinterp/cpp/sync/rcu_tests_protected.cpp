@@ -180,7 +180,7 @@ tests_protected_type_aliases_identify_the_strategy
   Tests the following:
   - rcu_protected_type is DRcuProtected<T> itself (the self-marker containers
     forward so has_rcu_protected_type reports true)
-  - concurrency_strategy_tag is rcu_strategy_tag (the tag-alias fast path read
+  - concurrency_strategy_tag is DRcuStrategyTag (the tag-alias fast path read
     by the strategy traits)
 */
 bool tests_protected_type_aliases_identify_the_strategy()
@@ -191,7 +191,7 @@ bool tests_protected_type_aliases_identify_the_strategy()
 
     D_CONSTEXPR bool tagged =
         std::is_same<DRcuProtected<int>::concurrency_strategy_tag,
-                     rcu_strategy_tag>::value;
+                     DRcuStrategyTag>::value;
 
     static_assert(self_marker && tagged,
                   "rcu_protected must identify itself as RCU strategy");

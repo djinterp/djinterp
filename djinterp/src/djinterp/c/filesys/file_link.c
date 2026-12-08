@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/filesys/file_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_link.h"  // corresponding header
 // std
@@ -47,13 +47,19 @@
 //   constant: where a junction's names begin: a junction has no flags word.
 #define D_INTERNAL_LINK_JUNCTION_NAMES 16
 
-/*
-d_internal_link_word
-  The little-endian 16-bit field at _offset of reparse data, read byte by
-byte: the data carries no alignment promise for its fields.
-*/
+/**
+ * @brief Reads a little-endian 16-bit field of reparse data.
+ *
+ * @param[in] _data    the reparse data; must not be `NULL`.
+ * @param[in] _offset  the field's byte offset, with two bytes there.
+ * @return the field's value.
+ *
+ * The little-endian 16-bit field at _offset of reparse data, read byte by byte:
+ * the data carries no alignment promise for its fields.
+ */
 static
-size_t d_internal_link_word(
+size_t
+d_internal_link_word(
     const BYTE* _data,
     size_t      _offset
 )
@@ -62,12 +68,17 @@ size_t d_internal_link_word(
              ((size_t)_data[_offset + 1] << 8) );
 }
 
-/*
-d_internal_link_tag
-  The reparse tag that opens the data, little-endian as the fields are.
-*/
+/**
+ * @brief Reads the reparse tag that opens reparse data.
+ *
+ * @param[in] _data  the reparse data, at least four bytes; must not be `NULL`.
+ * @return the tag.
+ *
+ * The reparse tag that opens the data, little-endian as the fields are.
+ */
 static
-DWORD d_internal_link_tag(
+DWORD
+d_internal_link_tag(
     const BYTE* _data
 )
 {
@@ -77,18 +88,26 @@ DWORD d_internal_link_tag(
              ((DWORD)_data[3] << 24) );
 }
 
-/*
-d_internal_link_name
-  The text a link's reparse data holds: its print name - the target as its
-creator wrote it - or, where that is empty (a volume mount point leaves it
-so), its substitute name, the kernel's \??\ path, respelled as the Win32
-verbatim path \\?\ it is. Every offset is checked against the bytes there
-are, so damaged data is refused rather than read past. Returns 0 with the
-name's extent in UTF-16 units, or -1 with EINVAL for anything but a symbolic
-link or a junction.
-*/
+/**
+ * @brief Finds the text a link's reparse data holds.
+ *
+ * @param[in,out] _data    the reparse data; a substitute name is respelled in
+ *                         place.
+ * @param[in]     _got     the bytes of reparse data there are.
+ * @param[out]    _name    receives the name's first unit, inside `_data`.
+ * @param[out]    _length  receives the name's length in UTF-16 units.
+ * @return 0, or -1 with `errno` `EINVAL` for anything but a symbolic link or a
+ *         junction, or for damaged data.
+ *
+ * The print name - the target as its creator wrote it - or, where that is empty
+ * (a volume mount point leaves it so), the substitute name, the kernel's \??\
+ * path, respelled as the Win32 verbatim path \\?\ it is. Every offset is
+ * checked against the bytes there are, so damaged data is refused rather than
+ * read past.
+ */
 static
-int d_internal_link_name(
+int
+d_internal_link_name(
     BYTE*         _data,
     size_t        _got,
     const WCHAR** _name,
@@ -110,13 +129,17 @@ int d_internal_link_name(
     }
 
     // the print name, or the substitute where there is none
-    size_t offset = d_internal_link_word(_data, 12);
-    size_t length = d_internal_link_word(_data, 14);
+    size_t offset = d_internal_link_word(_data,
+                                         12);
+    size_t length = d_internal_link_word(_data,
+                                         14);
 
     if (length == 0)
     {
-        offset = d_internal_link_word(_data, 8);
-        length = d_internal_link_word(_data, 10);
+        offset = d_internal_link_word(_data,
+                                      8);
+        length = d_internal_link_word(_data,
+                                      10);
     }
 
     // a name outside the data, or not of whole units, is damage
@@ -164,26 +187,39 @@ int d_internal_link_name(
     #define D_INTERNAL_LINK_MAKE CreateSymbolicLinkA
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-// D_INTERNAL_LINK_CODEPAGE, D_INTERNAL_LINK_CP_FLAGS, D_INTERNAL_LINK_CP_ERROR
-//   macros: how a build that speaks the code page gives a link's UTF-16 name
-// back: in the ANSI code page the A calls speak, with no refusal to ask for,
-// and EIO for a name outside it, whose text would not be the link's. A build
-// that hands Windows UTF-16 spells the name in WTF-8 instead, which has a
-// spelling for every name (d_internal_file_utf16_to_wtf8).
+// D_INTERNAL_LINK_CODEPAGE
+//   macro (internal): the code page a build that speaks one gives a link's
+// UTF-16 name back in: the ANSI code page the A calls speak. A build that
+// hands Windows UTF-16 spells the name in WTF-8 instead, which has a spelling
+// for every name (d_internal_file_utf16_to_wtf8).
 #define D_INTERNAL_LINK_CODEPAGE CP_ACP
+
+// D_INTERNAL_LINK_CP_FLAGS
+//   macro (internal): the conversion's flags: none, so it asks for no
+// refusal.
 #define D_INTERNAL_LINK_CP_FLAGS 0
+
+// D_INTERNAL_LINK_CP_ERROR
+//   macro (internal): the error for a name outside the code page, whose text
+// would not be the link's.
 #define D_INTERNAL_LINK_CP_ERROR EIO
 
-/*
-d_internal_link_convert
-  A link's UTF-16 name in the text this build's paths are: UTF-8 where it
-hands Windows UTF-16, the ANSI code page the -A calls speak otherwise
-(D_INTERNAL_LINK_CODEPAGE), in a block the caller frees, its length in _made.
-UTF-8 here is WTF-8, which spells a lone surrogate too, so only the code page
-refuses a name: EIO for one outside it, whose text would not be the link's.
-*/
+/**
+ * @brief A link's UTF-16 name, in the text this build's paths are.
+ *
+ * @param[in]  _name    the name; must not be `NULL`.
+ * @param[in]  _length  the name's length in UTF-16 units.
+ * @param[out] _made    receives the converted text's length in bytes.
+ * @return the text, NUL-terminated, in a block the caller frees; or `NULL` with
+ *         `errno` set, `EIO` for a name outside the code page.
+ *
+ * UTF-8 where the build hands Windows UTF-16, the ANSI code page the -A calls
+ * speak otherwise (D_INTERNAL_LINK_CODEPAGE). UTF-8 here is WTF-8, which spells
+ * a lone surrogate too, so only the code page refuses a name.
+ */
 static
-char* d_internal_link_convert(
+char*
+d_internal_link_convert(
     const WCHAR* _name,
     size_t       _length,
     int*         _made
@@ -263,13 +299,22 @@ char* d_internal_link_convert(
 #endif  // D_INTERNAL_FILE_WIDE == 1
 }
 
-/*
-d_internal_link_narrow
-  A link's name as the caller reads it (d_internal_link_convert), truncated to
-_bufsize as readlink truncates, and unterminated as readlink leaves it.
-*/
+/**
+ * @brief A link's name as the caller reads it, truncated and unterminated as
+ *        readlink leaves it.
+ *
+ * @param[in]  _name     the name; must not be `NULL`.
+ * @param[in]  _length   the name's length in UTF-16 units.
+ * @param[out] _buf      receives the name, not terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @return the bytes placed, or -1 with `errno` set.
+ *
+ * The name is converted (d_internal_link_convert), then truncated to
+ * `_bufsize`.
+ */
 static
-ssize_t d_internal_link_narrow(
+ssize_t
+d_internal_link_narrow(
     const WCHAR* _name,
     size_t       _length,
     char*        _buf,
@@ -304,16 +349,21 @@ ssize_t d_internal_link_narrow(
     return (ssize_t)keep;
 }
 
-/*
-d_internal_link_fetch
-  A link's reparse data, from the link itself - opened without following it,
-so a dangling link reads as well as any - into _data, which holds
-MAXIMUM_REPARSE_DATA_BUFFER_SIZE bytes. Returns the bytes read, or 0 with
-errno set: a path that is no reparse point at all is EINVAL, as readlink(2)
-reports a file that is no link.
-*/
+/**
+ * @brief Reads a link's reparse data from the link itself.
+ *
+ * @param[in]  _path  the link's path, NUL-terminated; must not be `NULL`.
+ * @param[out] _data  receives the data; holds MAXIMUM_REPARSE_DATA_BUFFER_SIZE
+ *                    bytes.
+ * @return the bytes read, or 0 with `errno` set: `EINVAL` for a path that is no
+ *         reparse point, as readlink reports a file that is no link.
+ *
+ * The link is opened without following it, so a dangling link reads as well as
+ * any.
+ */
 static
-DWORD d_internal_link_fetch(
+DWORD
+d_internal_link_fetch(
     const char* _path,
     BYTE*       _data
 )
@@ -377,14 +427,21 @@ DWORD d_internal_link_fetch(
     return got;
 }
 
-/*
-d_internal_link_read
-  readlink for Windows: the reparse data (d_internal_link_fetch), the name it
-holds (d_internal_link_name), and that name narrowed for the caller
-(d_internal_link_narrow).
-*/
+/**
+ * @brief Reads a symbolic link's target, as readlink does.
+ *
+ * @param[in]  _path     the link's path, NUL-terminated; must not be `NULL`.
+ * @param[out] _buf      receives the target, not terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @return the bytes placed, or -1 with `errno` set.
+ *
+ * readlink for Windows: the reparse data (d_internal_link_fetch), the name it
+ * holds (d_internal_link_name), and that name narrowed for the caller
+ * (d_internal_link_narrow).
+ */
 static
-ssize_t d_internal_link_read(
+ssize_t
+d_internal_link_read(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -426,14 +483,20 @@ ssize_t d_internal_link_read(
     return result;
 }
 
-/*
-d_internal_link_target
-  A target as Windows must store it: with backslashes, since a relative
-target written with forward slashes is stored as written and then not
-followed. Returns 0, or -1 with ENAMETOOLONG when it does not fit _bufsize.
-*/
+/**
+ * @brief Copies a target in the form Windows must store it: with backslashes.
+ *
+ * @param[in]  _target   the target, NUL-terminated; must not be `NULL`.
+ * @param[out] _buf      receives the target, NUL-terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @return 0, or -1 with `errno` `ENAMETOOLONG` when it does not fit.
+ *
+ * A relative target written with forward slashes is stored as written and then
+ * not followed.
+ */
 static
-int d_internal_link_target(
+int
+d_internal_link_target(
     const char* _target,
     char*       _buf,
     size_t      _bufsize
@@ -459,15 +522,24 @@ int d_internal_link_target(
     return 0;
 }
 
-/*
-d_internal_link_is_dir
-  Whether a target is a directory, as Windows must know when it makes the
-link - judged where the link will resolve it: a relative target from the
-link's own directory, not from the working directory. A target that cannot be
-judged is no directory, as a dangling one is not.
-*/
+/**
+ * @brief Says whether a target is a directory, judged where the link will
+ *        resolve it.
+ *
+ * @param[in]  _target     the target, NUL-terminated; must not be `NULL`.
+ * @param[in]  _linkpath   the link's path, NUL-terminated; must not be `NULL`.
+ * @param[out] _dir_room   room for the link's directory, of
+ *                         `D_INTERNAL_FILE_PATH_ROOM` bytes.
+ * @param[out] _full_room  room for the target's full path, of the same size.
+ * @return 1 for a directory, or 0.
+ *
+ * A relative target is judged from the link's own directory, not from the
+ * working directory. A target that cannot be judged is no directory, as a
+ * dangling one is not.
+ */
 static
-int d_internal_link_is_dir_in(
+int
+d_internal_link_is_dir_in(
     const char* _target,
     const char* _linkpath,
     char*       _dir_room,
@@ -498,14 +570,22 @@ int d_internal_link_is_dir_in(
     return d_dir_exists(full);
 }
 
-/*
-d_internal_link_is_dir
-  d_internal_link_is_dir's work is d_internal_link_is_dir_in; this keeps the
-room it builds a path in, on the heap where that is 32 KiB
-(dj_internal_file_path).
-*/
+/**
+ * @brief Says whether a target is a directory, judged where the link will
+ *        resolve it.
+ *
+ * @param[in] _target    the target, NUL-terminated; must not be `NULL`.
+ * @param[in] _linkpath  the link's path, NUL-terminated; must not be `NULL`.
+ * @return 1 for a directory, 0 for anything else, or -1 with `errno` `ENOMEM`
+ *         where the room could not be had.
+ *
+ * d_internal_link_is_dir's work is d_internal_link_is_dir_in; this keeps the
+ * room it builds a path in, on the heap where that is 32 KiB
+ * (dj_internal_file_path).
+ */
 static
-int d_internal_link_is_dir(
+int
+d_internal_link_is_dir(
     const char* _target,
     const char* _linkpath
 )
@@ -536,16 +616,23 @@ int d_internal_link_is_dir(
     return result;
 }
 
-/*
-d_internal_link_make
-  CreateSymbolicLink, given the platform's text, with the unprivileged-create
-flag where the build asks
-for it - and again without it when the system rejects the flag itself, as
-Windows 10 before 1703 rejects the whole call rather than ignore it. Returns
-the call's answer; GetLastError says why it failed.
-*/
+/**
+ * @brief Calls CreateSymbolicLink, with the unprivileged-create flag where the
+ *        build asks for it.
+ *
+ * @param[in] _linkpath  the link's path, in the platform's text; must not be
+ *                       `NULL`.
+ * @param[in] _target    the target, in the platform's text; must not be `NULL`.
+ * @param[in] _flags     SYMBOLIC_LINK_FLAG_DIRECTORY or 0.
+ * @return the call's answer; GetLastError says why it failed.
+ *
+ * The call is made again without the flag when the system rejects the flag
+ * itself, as Windows 10 before 1703 rejects the whole call rather than ignore
+ * it.
+ */
 static
-BOOL d_internal_link_make(
+BOOL
+d_internal_link_make(
     const dj_internal_file_nchar_t* _linkpath,
     const dj_internal_file_nchar_t* _target,
     DWORD                           _flags
@@ -559,7 +646,7 @@ BOOL d_internal_link_make(
                                     _flags);
     }
 
-    // Developer Mode lets an ordinary account create links
+    // Windows' Developer Mode lets an ordinary account create links
     if (D_INTERNAL_LINK_MAKE(_linkpath,
                              _target,
                              _flags |
@@ -587,16 +674,25 @@ BOOL d_internal_link_make(
                                 _flags);
 }
 
-/*
-d_internal_link_create
-  symlink for Windows. Win32 bakes file-versus-directory into the link at
-creation and cannot revise it, so the target is examined first, where the
-link will resolve it (d_internal_link_is_dir); a dangling target makes a file
-link. A failure is the reason Win32 gives - EPERM for the missing privilege,
-EEXIST for a name already taken, and so on.
-*/
+/**
+ * @brief Makes a symbolic link, as symlink does.
+ *
+ * @param[in]  _target       the target, NUL-terminated; must not be `NULL`.
+ * @param[in]  _linkpath     the link's path, NUL-terminated; must not be
+ *                           `NULL`.
+ * @param[out] _target_room  room for the target as Windows stores it, of
+ *                           `D_INTERNAL_FILE_PATH_ROOM` bytes.
+ * @return 0, or -1 with `errno` set.
+ *
+ * Win32 bakes file-versus-directory into the link at creation and cannot revise
+ * it, so the target is examined first, where the link will resolve it
+ * (d_internal_link_is_dir); a dangling target makes a file link. A failure is
+ * the reason Win32 gives: EPERM for the missing privilege, EEXIST for a name
+ * already taken, and so on.
+ */
 static
-int d_internal_link_create_in(
+int
+d_internal_link_create_in(
     const char* _target,
     const char* _linkpath,
     char*       _target_room
@@ -670,14 +766,20 @@ int d_internal_link_create_in(
     return -1;
 }
 
-/*
-d_internal_link_create
-  d_internal_link_create's work is d_internal_link_create_in; this keeps the
-room it builds a path in, on the heap where that is 32 KiB
-(dj_internal_file_path).
-*/
+/**
+ * @brief Makes a symbolic link, as symlink does.
+ *
+ * @param[in] _target    the target, NUL-terminated; must not be `NULL`.
+ * @param[in] _linkpath  the link's path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set.
+ *
+ * d_internal_link_create's work is d_internal_link_create_in; this keeps the
+ * room it builds a path in, on the heap where that is 32 KiB
+ * (dj_internal_file_path).
+ */
 static
-int d_internal_link_create(
+int
+d_internal_link_create(
     const char* _target,
     const char* _linkpath
 )
@@ -704,13 +806,19 @@ int d_internal_link_create(
 
 #else
 
-/*
-d_internal_link_create
-  symlink(2): a link is text, and its kind is a question for read time, so
-nothing about the target is asked.
-*/
+/**
+ * @brief Makes a symbolic link, as symlink does.
+ *
+ * @param[in] _target    the target, NUL-terminated; must not be `NULL`.
+ * @param[in] _linkpath  the link's path, NUL-terminated; must not be `NULL`.
+ * @return 0, or -1 with `errno` set.
+ *
+ * symlink(2): a link is text, and its kind is a question for read time, so
+ * nothing about the target is asked.
+ */
 static
-int d_internal_link_create(
+int
+d_internal_link_create(
     const char* _target,
     const char* _linkpath
 )
@@ -719,12 +827,19 @@ int d_internal_link_create(
                    _linkpath);
 }
 
-/*
-d_internal_link_read
-  readlink(2), as it is.
-*/
+/**
+ * @brief Reads a symbolic link's target, as readlink does.
+ *
+ * @param[in]  _path     the link's path, NUL-terminated; must not be `NULL`.
+ * @param[out] _buf      receives the target, not terminated.
+ * @param[in]  _bufsize  `_buf`'s bytes.
+ * @return the bytes placed, or -1 with `errno` set.
+ *
+ * readlink(2), as it is.
+ */
 static
-ssize_t d_internal_link_read(
+ssize_t
+d_internal_link_read(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -745,7 +860,8 @@ ssize_t d_internal_link_read(
 d_file_symlink
   The platform's creation (d_internal_link_create), and the failure's notice.
 */
-int d_file_symlink(
+int
+d_file_symlink(
     const char* _target,
     const char* _linkpath
 )
@@ -784,7 +900,8 @@ int d_file_symlink(
 d_file_readlink
   The platform's reading (d_internal_link_read), and the failure's notice.
 */
-ssize_t d_file_readlink(
+ssize_t
+d_file_readlink(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -836,7 +953,8 @@ so it could never report a link at all. It describes a link as one on every
 platform - on Windows a junction too - needs no width, and raises no notice
 for a path that is not there.
 */
-int d_file_is_symlink(
+int
+d_file_is_symlink(
     const char* _path
 )
 {

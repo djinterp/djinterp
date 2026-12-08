@@ -66,24 +66,24 @@ void tests_fs_pipe(
     _suite.test("process is NOT copyable")
           .assert_([]() -> bool
           {
-              return ( (!::std::is_copy_constructible<process>::value) &&
-                       (!::std::is_copy_assignable<process>::value) );
+              return ( (!::std::is_copy_constructible<DProcess>::value) &&
+                       (!::std::is_copy_assignable<DProcess>::value) );
           });
 
     _suite.test("process IS movable")
           .assert_([]() -> bool
           {
-              return ( (::std::is_move_constructible<process>::value) &&
-                       (::std::is_move_assignable<process>::value) );
+              return ( (::std::is_move_constructible<DProcess>::value) &&
+                       (::std::is_move_assignable<DProcess>::value) );
           });
 
     _suite.test("a move transfers the pipe and closes the source")
           .assert_([]() -> bool
           {
-              error   ec;
-              process source(T_PRINT("moved"), "r");
-              process sink(static_cast<process&&>(source));
-              bool    ok;
+              DError   ec;
+              DProcess source(T_PRINT("moved"), "r");
+              DProcess sink(static_cast<DProcess&&>(source));
+              bool     ok;
 
               ok = sink.is_open() && (!source.is_open());
 
@@ -101,10 +101,10 @@ void tests_fs_pipe(
     _suite.test("a command's output is read back")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p(T_PRINT("hello"), "r");
-              char    buf[16];
-              bool    ok;
+              DError   ec;
+              DProcess p(T_PRINT("hello"), "r");
+              char     buf[16];
+              bool     ok;
 
               if (!p.is_open())
               {
@@ -124,9 +124,9 @@ void tests_fs_pipe(
     _suite.test("bytes are streamed into a command's input")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p(T_SINK, "w");
-              bool    ok;
+              DError   ec;
+              DProcess p(T_SINK, "w");
+              bool     ok;
 
               if (!p.is_open())
               {
@@ -144,10 +144,10 @@ void tests_fs_pipe(
     _suite.test("reading past the end returns 0 without failing")
           .assert_([]() -> bool
           {
-              error   ec(EIO);
-              process p(T_PRINT("hi"), "r");
-              char    buf[32];
-              bool    ok;
+              DError   ec(EIO);
+              DProcess p(T_PRINT("hi"), "r");
+              char     buf[32];
+              bool     ok;
 
               if (!p.is_open())
               {
@@ -167,9 +167,9 @@ void tests_fs_pipe(
     _suite.test("reading a CLOSED process is EBADF")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p;
-              char    buf[8];
+              DError   ec;
+              DProcess p;
+              char     buf[8];
 
               return ( (p.read(buf, sizeof(buf), ec) == 0) &&
                        (ec.value() == EBADF) );
@@ -178,8 +178,8 @@ void tests_fs_pipe(
     _suite.test("writing a CLOSED process is EBADF")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p;
+              DError   ec;
+              DProcess p;
 
               return ( (p.write("x", 1, ec) == 0) &&
                        (ec.value() == EBADF) );
@@ -194,7 +194,7 @@ void tests_fs_pipe(
     _suite.test("a default-constructed process has not exited")
           .assert_([]() -> bool
           {
-              process p;
+              DProcess p;
 
               return ( (!p.is_open()) &&
                        (!p.exited()) );
@@ -203,8 +203,8 @@ void tests_fs_pipe(
     _suite.test("closing reaps the child and marks it exited")
           .assert_([]() -> bool
           {
-              error   ec(EIO);
-              process p(T_PRINT("done"), "r");
+              DError   ec(EIO);
+              DProcess p(T_PRINT("done"), "r");
 
               if (!p.is_open())
               {
@@ -219,8 +219,8 @@ void tests_fs_pipe(
     _suite.test("a successful command reports a zero exit status")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p("exit 0", "r");
+              DError   ec;
+              DProcess p("exit 0", "r");
 
               if (!p.is_open())
               {
@@ -235,8 +235,8 @@ void tests_fs_pipe(
     _suite.test("a FAILING command still CLOSES cleanly -- the exit is data")
           .assert_([]() -> bool
           {
-              error   ec(EIO);
-              process p("exit 3", "r");
+              DError   ec(EIO);
+              DProcess p("exit 3", "r");
 
               if (!p.is_open())
               {
@@ -255,8 +255,8 @@ void tests_fs_pipe(
     _suite.test("a missing command surfaces as an exit status, not a close error")
           .assert_([]() -> bool
           {
-              error   ec(EIO);
-              process p("this_command_does_not_exist_djinterp", "r");
+              DError   ec(EIO);
+              DProcess p("this_command_does_not_exist_djinterp", "r");
 
               if (!p.is_open())
               {
@@ -279,8 +279,8 @@ void tests_fs_pipe(
     _suite.test("closing twice is idempotent success")
           .assert_([]() -> bool
           {
-              error   ec;
-              process p(T_PRINT("x"), "r");
+              DError   ec;
+              DProcess p(T_PRINT("x"), "r");
 
               p.close(ec);
 
@@ -291,8 +291,8 @@ void tests_fs_pipe(
     _suite.test("closing a never-opened process succeeds")
           .assert_([]() -> bool
           {
-              error   ec(EIO);
-              process p;
+              DError   ec(EIO);
+              DProcess p;
 
               return ( (p.close(ec)) &&
                        (!ec.failed()) );
@@ -302,7 +302,7 @@ void tests_fs_pipe(
           .assert_([]() -> bool
           {
               {
-                  process p(T_PRINT("destructed"), "r");
+                  DProcess p(T_PRINT("destructed"), "r");
 
                   if (!p.is_open())
                   {
@@ -319,7 +319,7 @@ void tests_fs_pipe(
     _suite.test("a bad mode fails to open")
           .assert_([]() -> bool
           {
-              process p(T_PRINT("hi"), "q");
+              DProcess p(T_PRINT("hi"), "q");
 
               return (!p.is_open());
           });
@@ -327,7 +327,7 @@ void tests_fs_pipe(
     _suite.test("a NULL command fails to open")
           .assert_([]() -> bool
           {
-              process p(0, "r");
+              DProcess p(0, "r");
 
               return (!p.is_open());
           });

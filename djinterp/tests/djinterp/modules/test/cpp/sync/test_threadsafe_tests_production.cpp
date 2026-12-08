@@ -8,8 +8,8 @@
 * --------------
 *   The production entities live in djinterp, not djinterp::test.  The test
 * subframework re-exports exactly three of them into djinterp::test with
-* using-declarations - atomic_size (test_stress, test_race, test_invariant), and
-* portable_condvar + exclusive_lock_policy (test_sync, test_deadlock).
+* using-declarations - DAtomicSize (test_stress, test_race, test_invariant), and
+* DPortableCondvar + DExclusiveLockPolicy (test_sync, test_deadlock).
 * Everything else must be named through djinterp directly, and this TU spells
 * that out deliberately: if a re-export is ever added or removed, the mismatch
 * shows up here rather than in downstream code.
@@ -40,9 +40,9 @@ bool tests_uprod_atomic_size()
 {
     // re-exported into djinterp::test, so both spellings must resolve to the
     // same type
-    D_HU_CHECK((std::is_same<dt::atomic_size, dp::atomic_size>::value));
+    D_HU_CHECK((std::is_same<dt::DAtomicSize, dp::DAtomicSize>::value));
 
-    dt::atomic_size counter;
+    dt::DAtomicSize counter;
     D_HU_CHECK(counter.load() == 0u);
 
     counter.store(7);
@@ -53,7 +53,7 @@ bool tests_uprod_atomic_size()
     D_HU_CHECK(counter.load() == 10u);
 
     // the seeded ctor is reachable too
-    dt::atomic_size seeded(42);
+    dt::DAtomicSize seeded(42);
     D_HU_CHECK(seeded.load() == 42u);
 
     return true;
@@ -61,9 +61,9 @@ bool tests_uprod_atomic_size()
 
 bool tests_uprod_exclusive_lock_policy()
 {
-    typedef dt::exclusive_lock_policy policy;
+    typedef dt::DExclusiveLockPolicy policy;
 
-    D_HU_CHECK((std::is_same<policy, dp::exclusive_lock_policy>::value));
+    D_HU_CHECK((std::is_same<policy, dp::DExclusiveLockPolicy>::value));
 
     // the policy's nested vocabulary types resolve
     D_HU_CHECK((std::is_same<policy::mutex_type, std::mutex>::value));
@@ -83,9 +83,9 @@ bool tests_uprod_exclusive_lock_policy()
 
 bool tests_uprod_condvar_and_once()
 {
-    // portable_condvar is a POLICY TEMPLATE, not a plain class
-    typedef dt::portable_condvar<dt::exclusive_lock_policy> condvar;
-    typedef dt::exclusive_lock_policy                       policy;
+    // DPortableCondvar is a POLICY TEMPLATE, not a plain class
+    typedef dt::DPortableCondvar<dt::DExclusiveLockPolicy> condvar;
+    typedef dt::DExclusiveLockPolicy                       policy;
 
     condvar            cv;
     policy::mutex_type mx;
@@ -106,8 +106,8 @@ bool tests_uprod_condvar_and_once()
     cv.notify_one();
     cv.notify_all();
 
-    // portable_once is NOT re-exported, so it is named through djinterp
-    dp::portable_once once;
+    // DPortableOnce is NOT re-exported, so it is named through djinterp
+    dp::DPortableOnce once;
 
     int runs = 0;
     once.call([&runs]() { ++runs; });

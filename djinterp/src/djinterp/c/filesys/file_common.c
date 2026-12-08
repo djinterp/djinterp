@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -107,7 +107,8 @@ d_file_notify_set_handler
   A plain store into two file-scope pointers. Nothing synchronizes it, which
 is why the contract is set-once-at-startup.
 */
-void d_file_notify_set_handler(
+void
+d_file_notify_set_handler(
     fn_file_notify _handler,
     void*          _context
 )
@@ -123,7 +124,8 @@ d_file_notify_get_handler
   With notifications compiled out, nothing installed will ever run, so the
 answer is "none installed": NULL, and the cookie cleared.
 */
-fn_file_notify d_file_notify_get_handler(
+fn_file_notify
+d_file_notify_get_handler(
     void** _context
 )
 {
@@ -149,7 +151,8 @@ it to write to corrupts somebody's stdout. The line reads "function: message:
 'path' (errno=N)", each part present only when the notice carries it; the
 quotes keep a path apart from the message even when it holds spaces.
 */
-void d_file_notify_default_handler(
+void
+d_file_notify_default_handler(
     const struct dj_file_notice* _notice,
     void*                        _context
 )
@@ -191,7 +194,8 @@ d_file_notify_level_name
   A switch over the enum; any other value falls through to "unknown", so the
 result is never NULL and can go straight to printf.
 */
-const char* d_file_notify_level_name(
+const char*
+d_file_notify_level_name(
     int _level
 )
 {
@@ -233,7 +237,8 @@ d_file_backend_name
 build has exactly one answer. It exists for diagnostics, and for a test suite
 that has to skip what the build cannot do.
 */
-const char* d_file_backend_name(void)
+const char*
+d_file_backend_name(void)
 {
     return D_INTERNAL_COMMON_BACKEND_NAME;
 }
@@ -250,7 +255,8 @@ branch. D_INTERNAL_FILE_NOTIFY has already applied the severity ceiling, and
 with notifications compiled out it never calls this; a call that comes anyway
 finds no handler to run.
 */
-void d_internal_file_notify_emit(
+void
+d_internal_file_notify_emit(
     int         _level,
     int         _error,
     const char* _function,
@@ -280,13 +286,20 @@ void d_internal_file_notify_emit(
     return;
 }
 
-/*
-d_internal_file_alloc_short
-  An allocation that came back empty or was refused: ENOMEM, and a notice
-naming the function and why.
-*/
+/**
+ * @brief Reports an allocation that came back empty or was refused.
+ *
+ * @param[in] _function  the public function the allocation was for, for the
+ *                       notice.
+ * @param[in] _message   why it failed, for the notice.
+ * @post `errno` is `ENOMEM`, where this build keeps it.
+ *
+ * An allocation that came back empty or was refused: ENOMEM, and a notice
+ * naming the function and why.
+ */
 static
-void d_internal_file_alloc_short(
+void
+d_internal_file_alloc_short(
     const char* _function,
     const char* _message
 )
@@ -304,13 +317,22 @@ void d_internal_file_alloc_short(
     return;
 }
 
-/*
-d_internal_file_alloc_refused
-  Whether a request is past D_INTERNAL_COMMON_ALLOC_CEILING. One that is gets
-reported as a shortfall, and the allocator never sees it.
-*/
+/**
+ * @brief Says whether a request is past D_INTERNAL_COMMON_ALLOC_CEILING, and
+ *        reports it as a shortfall if it is.
+ *
+ * @param[in] _size      the bytes asked for.
+ * @param[in] _function  the public function the allocation is for, for the
+ *                       notice.
+ * @return 1 if the request is refused (reported, with `errno` `ENOMEM`), or 0
+ *         if the allocator may see it.
+ *
+ * Whether a request is past D_INTERNAL_COMMON_ALLOC_CEILING. One that is gets
+ * reported as a shortfall, and the allocator never sees it.
+ */
 static
-int d_internal_file_alloc_refused(
+int
+d_internal_file_alloc_refused(
     size_t      _size,
     const char* _function
 )
@@ -337,7 +359,8 @@ size usually came from a file's own metadata: without it, d_file_read_all on a
 sparse 40 GiB file is an out-of-memory event in a process that only wanted to
 read a config file.
 */
-void* d_internal_file_alloc(
+void*
+d_internal_file_alloc(
     size_t _size
 )
 {
@@ -366,7 +389,8 @@ d_internal_file_realloc
 original block is untouched and still the caller's. The ceiling is the same
 one d_internal_file_alloc applies, for the same reason.
 */
-void* d_internal_file_realloc(
+void*
+d_internal_file_realloc(
     void*  _ptr,
     size_t _size
 )
@@ -396,7 +420,8 @@ d_internal_file_free
   NULL is filtered here rather than handed on, because a configured
 D_CFG_FILE_FREE need not tolerate it the way free does.
 */
-void d_internal_file_free(
+void
+d_internal_file_free(
     void* _ptr
 )
 {
@@ -465,7 +490,8 @@ reasons a caller can act on get a name of their own
 (d_internal_file_errno_pairs); the rest are I/O failures. A failure is no hot
 path, so the table is searched in order.
 */
-int d_internal_file_errno_win32(
+int
+d_internal_file_errno_win32(
     DWORD _error
 )
 {
@@ -490,7 +516,8 @@ d_internal_file_tag_is_link_win32
 IO_REPARSE_TAG_SYMLINK and IO_REPARSE_TAG_MOUNT_POINT, a junction. Following
 anything else is the filesystem's business, not a link's.
 */
-int d_internal_file_tag_is_link_win32(
+int
+d_internal_file_tag_is_link_win32(
     DWORD _tag
 )
 {
@@ -498,15 +525,22 @@ int d_internal_file_tag_is_link_win32(
              (_tag == IO_REPARSE_TAG_MOUNT_POINT) );
 }
 
-/*
-d_internal_file_handle_is_link_win32
-  Whether an open reparse point is a link, by its tag. A reparse point whose
-tag cannot be read - the query fails, or answers as though there were no
-reparse point - is taken for one: mistaking a link for the directory it
-names is the error that costs data.
-*/
+/**
+ * @brief Says whether an open reparse point is a link, by its tag.
+ *
+ * @param[in] _handle  the reparse point, opened with
+ *                     FILE_FLAG_OPEN_REPARSE_POINT.
+ * @return 1 if it is a link or its tag cannot be read, or 0 if it is some other
+ *         reparse point.
+ *
+ * Whether an open reparse point is a link, by its tag. A reparse point whose
+ * tag cannot be read - the query fails, or answers as though there were no
+ * reparse point - is taken for one: mistaking a link for the directory it names
+ * is the error that costs data.
+ */
 static
-int d_internal_file_handle_is_link_win32(
+int
+d_internal_file_handle_is_link_win32(
     HANDLE _handle
 )
 {
@@ -525,14 +559,20 @@ int d_internal_file_handle_is_link_win32(
     return d_internal_file_tag_is_link_win32(tag.ReparseTag);
 }
 
-/*
-d_internal_file_open_reparse_win32
-  The reparse point itself, opened without following it
-(FILE_FLAG_OPEN_REPARSE_POINT): enough access to read its attributes and tag,
-shared with every other opener.
-*/
+/**
+ * @brief Opens a reparse point itself, without following it.
+ *
+ * @param[in] _path  the path, in the build's native text; must not be `NULL`.
+ * @return the handle, which the caller closes, or `INVALID_HANDLE_VALUE` with
+ *         the reason in GetLastError.
+ *
+ * The reparse point itself, opened without following it
+ * (FILE_FLAG_OPEN_REPARSE_POINT): enough access to read its attributes and tag,
+ * shared with every other opener.
+ */
 static
-HANDLE d_internal_file_open_reparse_win32(
+HANDLE
+d_internal_file_open_reparse_win32(
     const dj_internal_file_nchar_t* _path
 )
 {
@@ -557,7 +597,8 @@ convert to the platform's text, is not reported as a link: the caller's own
 call then meets the reason and reports it. A link whose information cannot be
 read is still a link, with that information zeroed.
 */
-int d_internal_file_is_link_win32(
+int
+d_internal_file_is_link_win32(
     const char*                 _path,
     BY_HANDLE_FILE_INFORMATION* _info
 )
@@ -617,7 +658,8 @@ d_internal_file_to_native_text
 neither take a lone surrogate's three bytes nor be told to: a name read from
 Windows must go back to it unchanged.
 */
-const dj_internal_file_nchar_t* d_internal_file_to_native_text(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native_text(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
@@ -666,7 +708,8 @@ const dj_internal_file_nchar_t* d_internal_file_to_native_text(
  * built, on the heap, only for a path that takes it.
  */
 static
-const dj_internal_file_nchar_t* d_internal_file_long_form(
+const dj_internal_file_nchar_t*
+d_internal_file_long_form(
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
 )
@@ -781,7 +824,8 @@ const dj_internal_file_nchar_t* d_internal_file_long_form(
  * @return `_buf`.
  */
 static
-const dj_internal_file_nchar_t* d_internal_file_long_form(
+const dj_internal_file_nchar_t*
+d_internal_file_long_form(
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
 )
@@ -798,7 +842,8 @@ d_internal_file_to_native
   A path: its text (d_internal_file_to_native_text), then the long form where
 the build takes long paths (d_internal_file_long_form).
 */
-const dj_internal_file_nchar_t* d_internal_file_to_native(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
@@ -822,7 +867,8 @@ d_internal_file_from_native
 units, so that the only failure left is room. A failure puts an empty string
 over whatever part of the text was written.
 */
-int d_internal_file_from_native(
+int
+d_internal_file_from_native(
     const dj_internal_file_nchar_t* _native,
     char*                           _out,
     size_t                          _size
@@ -855,7 +901,8 @@ int d_internal_file_from_native(
 d_internal_file_to_native_text
   The platform takes the text as it is.
 */
-const dj_internal_file_nchar_t* d_internal_file_to_native_text(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native_text(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
@@ -871,7 +918,8 @@ const dj_internal_file_nchar_t* d_internal_file_to_native_text(
 d_internal_file_to_native
   The platform takes a path as it is, too.
 */
-const dj_internal_file_nchar_t* d_internal_file_to_native(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
@@ -887,7 +935,8 @@ d_internal_file_from_native
   A copy of the platform's text, refused with ERANGE rather than truncated
 when it does not fit.
 */
-int d_internal_file_from_native(
+int
+d_internal_file_from_native(
     const dj_internal_file_nchar_t* _native,
     char*                           _out,
     size_t                          _size
@@ -924,7 +973,8 @@ int d_internal_file_from_native(
 d_internal_file_native_room
   Allocated on first asking, so a holder that never converts costs nothing.
 */
-dj_internal_file_nchar_t* d_internal_file_native_room(
+dj_internal_file_nchar_t*
+d_internal_file_native_room(
     struct dj_internal_file_native* _native
 )
 {
@@ -944,7 +994,8 @@ d_internal_file_native_release
   errno and the last error are saved around the free: a caller releases the
 room between a call and the reading of why it failed.
 */
-void d_internal_file_native_release(
+void
+d_internal_file_native_release(
     struct dj_internal_file_native* _native
 )
 {
@@ -965,7 +1016,8 @@ void d_internal_file_native_release(
 d_internal_file_native_room
   The holder's own array.
 */
-dj_internal_file_nchar_t* d_internal_file_native_room(
+dj_internal_file_nchar_t*
+d_internal_file_native_room(
     struct dj_internal_file_native* _native
 )
 {
@@ -976,7 +1028,8 @@ dj_internal_file_nchar_t* d_internal_file_native_room(
 d_internal_file_native_release
   The array goes with the holder: nothing to return.
 */
-void d_internal_file_native_release(
+void
+d_internal_file_native_release(
     struct dj_internal_file_native* _native
 )
 {
@@ -993,7 +1046,8 @@ void d_internal_file_native_release(
 d_internal_file_path_room
   Allocated on first asking and cleared, as the array it stands in for was.
 */
-char* d_internal_file_path_room(
+char*
+d_internal_file_path_room(
     struct dj_internal_file_path* _path
 )
 {
@@ -1024,7 +1078,8 @@ d_internal_file_path_release
   errno and the last error are saved around the free, as the native
 holder's are (d_internal_file_native_release).
 */
-void d_internal_file_path_release(
+void
+d_internal_file_path_release(
     struct dj_internal_file_path* _path
 )
 {
@@ -1045,7 +1100,8 @@ void d_internal_file_path_release(
 d_internal_file_path_room
   The holder's own array.
 */
-char* d_internal_file_path_room(
+char*
+d_internal_file_path_room(
     struct dj_internal_file_path* _path
 )
 {
@@ -1056,7 +1112,8 @@ char* d_internal_file_path_room(
 d_internal_file_path_release
   The array goes with the holder: nothing to return.
 */
-void d_internal_file_path_release(
+void
+d_internal_file_path_release(
     struct dj_internal_file_path* _path
 )
 {
@@ -1072,7 +1129,8 @@ d_internal_file_native_of
   A failed conversion releases the room it was given, so the caller has
 nothing to release on that path.
 */
-const dj_internal_file_nchar_t* d_internal_file_native_of(
+const dj_internal_file_nchar_t*
+d_internal_file_native_of(
     struct dj_internal_file_native* _native,
     const char*                     _path
 )
@@ -1099,6 +1157,91 @@ const dj_internal_file_nchar_t* d_internal_file_native_of(
     return path;
 }
 
+/**
+ * @brief Decodes the code point that starts at one byte of WTF-8 text.
+ *
+ * @param[in]  _in       the text.
+ * @param[in]  _at       the offset of the code point's lead byte.
+ * @param[in]  _in_size  the text's length in bytes.
+ * @param[out] _point    receives the code point.
+ * @param[out] _size     receives its length in bytes, one to four.
+ * @return 0, or -1 for a byte sequence that is no code point: a byte that
+ *         never leads, a continuation byte missing or out of the text, an
+ *         overlong form, or a value past U+10FFFF.
+ *
+ * C0, C1 and F5 up never lead. A three-byte surrogate passes: WTF-8 keeps a
+ * lone one, and the caller refuses a pair spelled as two.
+ */
+static
+int
+d_internal_file_wtf8_decode(
+    const unsigned char* _in,
+    size_t               _at,
+    size_t               _in_size,
+    unsigned long*       _point,
+    size_t*              _size
+)
+{
+    const unsigned char lead  = _in[_at];
+    unsigned long       point = 0;
+    size_t              size  = 0;
+
+    // the lead byte: one to four bytes
+    if (lead < 0x80)
+    {
+        point = lead;
+        size  = 1;
+    }
+    else if ( (lead >= 0xC2) &&
+              (lead <= 0xDF) )
+    {
+        point = (unsigned long)(lead & 0x1F);
+        size  = 2;
+    }
+    else if ( (lead >= 0xE0) &&
+              (lead <= 0xEF) )
+    {
+        point = (unsigned long)(lead & 0x0F);
+        size  = 3;
+    }
+    else if ( (lead >= 0xF0) &&
+              (lead <= 0xF4) )
+    {
+        point = (unsigned long)(lead & 0x07);
+        size  = 4;
+    }
+    else
+    {
+        return -1;
+    }
+
+    // the continuation bytes, inside the text and each 10xxxxxx
+    for (size_t next = 1; next < size; ++next)
+    {
+        if ( ((_at + next) >= _in_size) ||
+             ((_in[_at + next] & 0xC0) != 0x80) )
+        {
+            return -1;
+        }
+
+        point = (point << 6) | (unsigned long)(_in[_at + next] & 0x3F);
+    }
+
+    // the shortest form only, and nothing past U+10FFFF
+    if ( ( (size == 3) &&
+           (point < 0x800UL) )         ||
+         ( (size == 4) &&
+           ( (point < 0x10000UL) ||
+             (point > 0x10FFFFUL) ) ) )
+    {
+        return -1;
+    }
+
+    *_point = point;
+    *_size  = size;
+
+    return 0;
+}
 
 /*
 d_internal_file_wtf8_to_utf16
@@ -1110,7 +1253,8 @@ one is a pair in the wrong spelling, and refused, so that no two spellings
 reach the same name. Compiled on every platform, so the tests can run where
 Windows is not.
 */
-int d_internal_file_wtf8_to_utf16(
+int
+d_internal_file_wtf8_to_utf16(
     const char*             _in,
     size_t                  _in_size,
     dj_internal_file_u16_t* _out,
@@ -1126,57 +1270,15 @@ int d_internal_file_wtf8_to_utf16(
     while ( (at < _in_size) &&
             (in[at] != 0) )
     {
-        const unsigned char lead  = in[at];
-        unsigned long       point = 0;
-        size_t              size  = 0;
+        unsigned long point = 0;
+        size_t        size  = 0;
 
-        // the lead byte: one to four bytes, C0, C1 and F5 up never lead
-        if (lead < 0x80)
-        {
-            point = lead;
-            size  = 1;
-        }
-        else if ( (lead >= 0xC2) &&
-                  (lead <= 0xDF) )
-        {
-            point = (unsigned long)(lead & 0x1F);
-            size  = 2;
-        }
-        else if ( (lead >= 0xE0) &&
-                  (lead <= 0xEF) )
-        {
-            point = (unsigned long)(lead & 0x0F);
-            size  = 3;
-        }
-        else if ( (lead >= 0xF0) &&
-                  (lead <= 0xF4) )
-        {
-            point = (unsigned long)(lead & 0x07);
-            size  = 4;
-        }
-        else
-        {
-            return -1;
-        }
-
-        // the continuation bytes, inside the text and each 10xxxxxx
-        for (size_t next = 1; next < size; ++next)
-        {
-            if ( ((at + next) >= _in_size) ||
-                 ((in[at + next] & 0xC0) != 0x80) )
-            {
-                return -1;
-            }
-
-            point = (point << 6) | (unsigned long)(in[at + next] & 0x3F);
-        }
-
-        // the shortest form only, and nothing past U+10FFFF
-        if ( ( (size == 3) &&
-               (point < 0x800UL) )         ||
-             ( (size == 4) &&
-               ( (point < 0x10000UL) ||
-                 (point > 0x10FFFFUL) ) ) )
+        // a byte sequence that is no code point
+        if (d_internal_file_wtf8_decode(in,
+                                        at,
+                                        _in_size,
+                                        &point,
+                                        &size) != 0)
         {
             return -1;
         }
@@ -1210,8 +1312,10 @@ int d_internal_file_wtf8_to_utf16(
             {
                 const unsigned long rest = point - 0x10000UL;
 
-                _out[made]     = (dj_internal_file_u16_t)(0xD800UL | (rest >> 10));
-                _out[made + 1] = (dj_internal_file_u16_t)(0xDC00UL | (rest & 0x3FFUL));
+                _out[made]     = (dj_internal_file_u16_t)
+                                 (0xD800UL | (rest >> 10));
+                _out[made + 1] = (dj_internal_file_u16_t)
+                                 (0xDC00UL | (rest & 0x3FFUL));
             }
         }
 
@@ -1244,7 +1348,8 @@ d_internal_file_utf16_to_wtf8
 bytes; any other unit, a lone surrogate included, is its own code point in one
 to three. Nothing is refused, so the result is 1 only for want of room.
 */
-int d_internal_file_utf16_to_wtf8(
+int
+d_internal_file_utf16_to_wtf8(
     const dj_internal_file_u16_t* _in,
     size_t                        _in_count,
     char*                         _out,

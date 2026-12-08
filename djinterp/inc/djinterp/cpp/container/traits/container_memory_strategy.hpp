@@ -15,7 +15,7 @@
 *     3. compile-time extent / tuple_size -> DStaticExtentStrategy
 *     4. unknown
 *
-*   A resolved strategy's DECLARED storage_kind wins; otherwise the
+*   A resolved strategy's DECLARED DStorageKind wins; otherwise the
 * container's
 * own shape (extent / tuple_size / capacity+reserve) is inferred locally into
 * the core storage_kind.  This SUBSUMES the static/dynamic predicates of
@@ -23,12 +23,12 @@
 *
 *   Shape inference is reproduced here (a dozen lines) rather than taken from
 * container_storage_traits.hpp ON PURPOSE: that header declares its own
-* storage_kind enum, and including it alongside the core would be a
+* DStorageKind enum, and including it alongside the core would be a
 * redefinition
 * clash until the two enums are unified.
 *
 * DEPENDENCIES (the C-backed strategy layer, canonical since 2026.10.01):
-*   memory_strategy_common.hpp - storage_kind and the traits read here
+*   memory_strategy_common.hpp - DStorageKind and the traits read here
 *   memory_strategy.hpp        - DAllocatorMemoryStrategy (precedence step 2)
 *   DStaticExtentStrategy, the descriptive strategy of precedence step 3,
 * is defined below.
@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"
 #include "../../meta/type_traits.hpp"
-#include "../../memory/memory_strategy_common.hpp"  // storage_kind, has_storage_kind,
+#include "../../memory/memory_strategy_common.hpp"  // DStorageKind, has_storage_kind,
                                                    // strategy_storage_kind_of,
                                                    // is_stable_strategy
 #include "../../memory/memory_strategy.hpp"         // DAllocatorMemoryStrategy
@@ -148,14 +148,14 @@ NS_INTERNAL
     struct DCmsInferKind
     {
         using c = clean_t<Type>;
-        static constexpr storage_kind value =
+        static constexpr DStorageKind value =
             ( cms_has_extent<c>::value || cms_has_tuple_size<c>::value )
-                ? storage_kind::static_storage
+                ? DStorageKind::static_storage
           : ( cms_has_capacity<c>::value && cms_has_reserve<c>::value )
-                ? storage_kind::dynamic_storage
+                ? DStorageKind::dynamic_storage
           : ( cms_has_capacity<c>::value && !cms_has_reserve<c>::value )
-                ? storage_kind::fixed_storage
-          : storage_kind::unknown;
+                ? DStorageKind::fixed_storage
+          : DStorageKind::unknown;
     };
 
     // cms_value_type_alias
@@ -180,8 +180,8 @@ struct DStaticExtentStrategy
 {
     using value_type = Type;
 
-    static D_CONSTEXPR const storage_kind strategy_storage_kind =
-        storage_kind::static_storage;
+    static D_CONSTEXPR const DStorageKind strategy_storage_kind =
+        DStorageKind::static_storage;
     static D_CONSTEXPR const bool         pointer_stable = true;
     static D_CONSTEXPR const std::size_t  extent         = Count;
 };
@@ -193,7 +193,7 @@ static_assert(has_storage_kind<DStaticExtentStrategy<int, 0> >::value,
               "static_extent_strategy must declare strategy_storage_kind, "
               "the member the strategy layer's traits read");
 static_assert( (strategy_storage_kind_of<DStaticExtentStrategy<int, 0> >::value ==
-                storage_kind::static_storage),
+                DStorageKind::static_storage),
               "static_extent_strategy must describe static storage");
 static_assert(is_stable_strategy<DStaticExtentStrategy<int, 0> >::value,
               "static_extent_strategy must describe pointer-stable storage");
@@ -260,15 +260,15 @@ public:
         typename internal::DStrategyResolver<clean_type>::type;
 
     // declared strategy kind wins; else local shape inference.
-    static constexpr storage_kind kind =
+    static constexpr DStorageKind kind =
         ( !std::is_void<type>::value
           && has_storage_kind<clean_t<type>>::value )
             ? strategy_storage_kind_of<clean_t<type>>::value
             : internal::DCmsInferKind<clean_type>::value;
 
-    static constexpr bool is_static  = ( kind == storage_kind::static_storage );
-    static constexpr bool is_fixed   = ( kind == storage_kind::fixed_storage );
-    static constexpr bool is_dynamic = ( kind == storage_kind::dynamic_storage );
+    static constexpr bool is_static  = ( kind == DStorageKind::static_storage );
+    static constexpr bool is_fixed   = ( kind == DStorageKind::fixed_storage );
+    static constexpr bool is_dynamic = ( kind == DStorageKind::dynamic_storage );
 
     static constexpr bool pointer_stable =
         ( !std::is_void<type>::value

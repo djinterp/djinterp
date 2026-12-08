@@ -35,11 +35,24 @@
 * entry named "C:x" for a drive and drop the directory in front of it, and
 * remove_all would then delete whatever "C:x" names in the working directory.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. The free functions walk a whole tree below a path,
+* or remove one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PATH_THROW (cfg_file_path.h), as DPath reads it.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_recursive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -55,13 +68,14 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_RECURSIVE_HPP 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cerrno>   // errno, EINVAL, ELOOP, ENOENT, ENOTDIR
-#include <vector>   // std::vector, the walk's open directories
+#include <cerrno>  // errno, EINVAL, ELOOP, ENOENT, ENOTDIR
+#include <vector>  // std::vector, the walk's open directories
 // djinterp
-#include "file_path.hpp"    // path
-#include "file_common.hpp"  // error, the D_* kit
+#include "file_path.hpp"    // DPath
+#include "file_common.hpp"  // DError, the D_* kit
 #include "file_dir.hpp"     // d_dir_open_at, d_dir_remove_all, the C layer's
+// re_std
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
 
 
 NS_DJINTERP
@@ -93,10 +107,11 @@ NS_INTERNAL
      *         cannot be allocated.
      */
     inline
-    path entry_path(
-        const path& _dir,
-        const path& _name,
-        error&      _ec
+    DPath
+    entry_path(
+        const DPath& _dir,
+        const DPath& _name,
+        DError&      _ec
     )
     {
         DPathScratch scratch;
@@ -107,7 +122,7 @@ NS_INTERNAL
         {
             _ec.assign(EINVAL);
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
         // +2 is the separator and the terminator
@@ -115,7 +130,7 @@ NS_INTERNAL
         {
             _ec.assign(ENOMEM);
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
         // the buffer fits by construction; what is left is the platform's
@@ -125,12 +140,12 @@ NS_INTERNAL
                               _dir.c_str(),
                               _name.c_str()))
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
-        return path(scratch.data());
+        return DPath(scratch.data());
     }
 
     /**
@@ -140,7 +155,8 @@ NS_INTERNAL
      * @return true for either.
      */
     inline
-    bool is_dots(
+    bool
+    is_dots(
         const char* _name
     )
     {
@@ -156,7 +172,7 @@ NS_INTERNAL
     struct DWalkFrame
     {
         struct dj_dir_t* m_dir;
-        path            m_path;
+        DPath           m_path;
         unsigned        m_depth;
     };
 
@@ -166,10 +182,16 @@ NS_INTERNAL
     class DWalkStack
     {
     public:
+        /**
+         * @brief Constructs an empty stack.
+         */
         DWalkStack(void)
             : m_frames()
         {}
 
+        /**
+         * @brief Closes every directory still open on the stack.
+         */
         ~DWalkStack(void)
         {
             while (!m_frames.empty())
@@ -178,9 +200,20 @@ NS_INTERNAL
             }
         }
 
+        /**
+         * @brief Pushes a directory open on the way down; the stack then owns
+         *        its handle.
+         *
+         * @warning Allocates. Where exceptions are on and the allocation
+         *          throws, the handle is closed before the exception leaves.
+         *
+         * @param[in] _dir    the open handle; owned from here on.
+         * @param[in] _path   the directory's path; copied.
+         * @param[in] _depth  the depth its entries are visited at.
+         */
         void push(
             struct dj_dir_t* _dir,
-            const path&      _path,
+            const DPath&     _path,
             unsigned         _depth
         )
         {
@@ -214,6 +247,11 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Closes the innermost directory and drops it.
+         *
+         * @pre the stack is not empty.
+         */
         void pop(void)
         {
             (void)d_dir_close(m_frames.back().m_dir);
@@ -222,11 +260,22 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief The innermost directory.
+         *
+         * @pre the stack is not empty.
+         * @return its frame, valid until the next push or pop.
+         */
         DWalkFrame& back(void)
         {
             return m_frames.back();
         }
 
+        /**
+         * @brief Reports whether no directory is open.
+         *
+         * @return true when the stack is empty.
+         */
         bool empty(void) const
         {
             return m_frames.empty();
@@ -253,10 +302,11 @@ NS_INTERNAL
      */
     template<typename Visitor>
     inline
-    bool walk_tree(
-        const path& _root,
-        Visitor&    _visit,
-        error&      _ec
+    bool
+    walk_tree(
+        const DPath& _root,
+        Visitor&     _visit,
+        DError&      _ec
     )
     {
         // an invalid root names nothing to walk
@@ -272,7 +322,7 @@ NS_INTERNAL
 
         if (!root)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -301,7 +351,7 @@ NS_INTERNAL
             {
                 if (errno != 0)
                 {
-                    _ec = error::from_errno();
+                    _ec = DError::from_errno();
 
                     return false;
                 }
@@ -317,9 +367,9 @@ NS_INTERNAL
                 continue;
             }
 
-            const path child = entry_path(top.m_path,
-                                          path(name),
-                                          _ec);
+            const DPath child = entry_path(top.m_path,
+                                           DPath(name),
+                                           _ec);
 
             // an entry whose path cannot be made stops the walk, with why
             if (_ec.failed())
@@ -342,7 +392,7 @@ NS_INTERNAL
                      (errno != ENOTDIR)  &&
                      (errno != ENOENT) )
                 {
-                    _ec = error::from_errno();
+                    _ec = DError::from_errno();
 
                     return false;
                 }
@@ -381,7 +431,7 @@ NS_END  // internal
  *       accumulates across the walk.
  *
  * @tparam Visitor  any callable as
- *                  `void(const path& full_path, unsigned depth,
+ *                  `void(const DPath& full_path, unsigned depth,
  *                  bool is_directory)`.
  *
  * @param[in]  _root   the directory to walk.
@@ -391,10 +441,11 @@ NS_END  // internal
  * @return true when the whole tree was walked; false at the first failure.
  */
 template<typename Visitor>
-bool walk(
-    const path& _root,
-    Visitor     _visit,
-    error&      _ec
+bool
+walk(
+    const DPath& _root,
+    Visitor      _visit,
+    DError&      _ec
 )
 {
     return internal::walk_tree(_root,
@@ -422,9 +473,10 @@ bool walk(
  * @return true when `_p` is gone, whether or not this call did the removing.
  */
 inline
-bool remove_all(
-    const path& _p,
-    error&      _ec
+bool
+remove_all(
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -439,7 +491,7 @@ bool remove_all(
     // themselves, nothing there already a success
     if (d_dir_remove_all(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }

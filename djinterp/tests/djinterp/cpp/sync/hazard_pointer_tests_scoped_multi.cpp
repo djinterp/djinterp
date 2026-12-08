@@ -10,7 +10,7 @@
 // djinterp [test]               hazard_pointer_tests_scoped_multi.cpp
 //   Section VIII: DScopedMultiHazard - RAII around a multi-slot group.
 //
-//   The multi-domain analogue of scoped_hazard: it claims a group on
+//   The multi-domain analogue of DScopedHazard: it claims a group on
 // construction and releases it on destruction, and offers per-slot protect()
 // and
 // clear() plus a clear_all().  Same exhaustion story - an empty pool yields an
@@ -72,7 +72,7 @@ bool tests_scoped_multi_releases_on_destruction()
         }
     }
 
-    hazard_record* reclaimed = domain.acquire_slot_group();
+    DHazardRecord* reclaimed = domain.acquire_slot_group();
 
     const bool released = (reclaimed != nullptr);
 

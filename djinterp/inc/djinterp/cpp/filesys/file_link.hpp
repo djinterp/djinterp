@@ -23,11 +23,25 @@
 * creation may need a privilege) is the C layer's to report through errno;
 * there is no platform branch here.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp, and guard each use with D_FILE_LINK_IS_AVAILABLE:
+* the free functions make a symbolic link, read one and ask whether a path is
+* one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_link.h's knob shapes the calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_link.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -44,11 +58,11 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_LINK_HPP 1
 
 // std
-#include <cerrno>   // EINVAL, ENAMETOOLONG, ENOMEM
+#include <cerrno>   // the codes EINVAL, ENAMETOOLONG and ENOMEM
 #include <cstddef>  // std::size_t
 // djinterp
-#include "file_path.hpp"                // path
-#include "file_common.hpp"              // error, the D_* kit
+#include "file_path.hpp"                // DPath
+#include "file_common.hpp"              // DError, the D_* kit
 #include "file_stat.hpp"                // internal::type_query, DFileKind
 #include "../../c/filesys/file_link.h"  // d_file_symlink, d_file_readlink,
                                         // d_file_is_symlink
@@ -80,10 +94,11 @@ NS_DJINTERP
  * @return true on success.
  */
 inline
-bool create_symlink(
-    const path& _target,
-    const path& _link_path,
-    error&      _ec
+bool
+create_symlink(
+    const DPath& _target,
+    const DPath& _link_path,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to link
@@ -99,7 +114,7 @@ bool create_symlink(
     if (d_file_symlink(_target.c_str(),
                        _link_path.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -129,8 +144,9 @@ NS_INTERNAL
      * @return the text's length, or -1 with errno set.
      */
     inline
-    ssize_t read_link_text(
-        const path&   _path,
+    ssize_t
+    read_link_text(
+        const DPath&  _path,
         DPathScratch& _scratch
     )
     {
@@ -185,9 +201,10 @@ NS_END  // internal
  * @return the target, or an invalid path on failure.
  */
 inline
-path read_symlink(
-    const path& _path,
-    error&      _ec
+DPath
+read_symlink(
+    const DPath& _path,
+    DError&      _ec
 )
 {
     // an invalid path names no link
@@ -195,7 +212,7 @@ path read_symlink(
     {
         _ec.assign(EINVAL);
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     internal::DPathScratch scratch;
@@ -205,16 +222,16 @@ path read_symlink(
     // a failed read reports the platform's reason
     if (n < 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     // readlink writes no terminator; place it by the count
     scratch.data()[n] = '\0';
     _ec.clear();
 
-    return path(scratch.data());
+    return DPath(scratch.data());
 }
 
 // 1.3    Inspection
@@ -235,9 +252,10 @@ path read_symlink(
  * @return true for a symbolic link.
  */
 inline
-bool is_symlink(
-    const path& _path,
-    error&      _ec
+bool
+is_symlink(
+    const DPath& _path,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to test

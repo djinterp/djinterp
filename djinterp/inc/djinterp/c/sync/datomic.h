@@ -1,83 +1,102 @@
 /*******************************************************************************
 * djinterp [c][sync]                                                   datomic.h
 *
-* Cross-platform atomic operations interface.
-*   This header provides a unified interface for atomic operations across
-* platforms, wrapping C11 stdatomic.h on supported platforms. Without it, GCC
-* and Clang use their __atomic_* builtins, in any language mode; Windows
-* compilers use Interlocked* functions; and GCC's __sync_* builtins are the
-* fallback for compilers older than __atomic_*.
-*   Integer-type functions are generated via the D_ATOMIC_INTEGER_TYPES
-* X-macro to eliminate per-type code duplication. Pointer atomics (which
-* lack arithmetic/bitwise operations) are declared separately.
+* Atomic operations, the same on every platform and in both languages: a
+* type for each integer width, a pointer and a flag, and the operations C11
+* gives them (load, store, exchange, compare-and-exchange, fetch-and-modify),
+* each in a plain form, which is sequentially consistent, and an _explicit
+* form, which takes an order.
+*   Four backends stand behind the one face, chosen once, here. Where C11's
+* <stdatomic.h> or C++11's <atomic> is available, the types alias the
+* standard's and the functions call it. Elsewhere GCC and Clang use their
+* __atomic_* builtins, in any language mode; Windows compilers use the
+* Interlocked* functions; and GCC's __sync_* builtins serve compilers older
+* than __atomic_*. On the three fallbacks an atomic type is a volatile scalar,
+* and the atomicity is the functions', not the type's: such an object is
+* touched only through this header's functions.
+*   The integer widths' functions are declared, and defined in datomic.c, by
+* stamping one macro over D_ATOMIC_INTEGER_TYPES, a table of the widths, so
+* every width has the same set and no width's copy can drift. The pointer's
+* functions are written out, since a pointer has no arithmetic or bitwise
+* operations.
+*   The header is C99, C11, C17 and C23, and C++98 through C++26.
+*
+* HOW TO USE
+* ----------
+*   Include it. Declare a dj_atomic_* object, give it a value with its
+* d_atomic_init_* function, then use the load, store, exchange,
+* compare-and-exchange and fetch functions; the _explicit forms take a memory
+* order.
+*
+* OPTIONS
+* -------
+*   The memory order each _explicit call takes (D_MEMORY_ORDER_RELAXED to
+* D_MEMORY_ORDER_SEQ_CST); the plain forms use sequential consistency.
+*
+* CONFIGURATION
+* -------------
+*   D_ATOMIC_USE_STDATOMIC, D_ATOMIC_USE_GNU, D_ATOMIC_USE_WINDOWS and
+* D_ATOMIC_USE_SYNC pick the backend; each is detected unless defined first.
+* Define one to 1 and the ones before it to 0 to force a backend.
 *
 *
 * path:      /inc/djinterp/c/sync/datomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    PLATFORM DETECTION AND INCLUDES
-      -------------------------------
-
-II.   TYPE DEFINITIONS
-      ----------------
-      1.    Atomic integer types      (dj_atomic_int .. dj_atomic_size_t)
-      2.    Atomic pointer and flag   (dj_atomic_ptr, dj_atomic_flag)
-      3.    Memory order              (dj_memory_order, D_MEMORY_ORDER_*)
-      4.    Initializers              (D_ATOMIC_VAR_INIT, D_ATOMIC_FLAG_INIT)
-
-III.  TYPE REGISTRY AND DECLARATION STAMPS
-      ------------------------------------
-
-IV.   ATOMIC FLAG OPERATIONS
-      ----------------------
-
-V.    ATOMIC INITIALIZATION
-      ---------------------
-
-VI.   ATOMIC LOAD OPERATIONS
-      ----------------------
-
-VII.  ATOMIC STORE OPERATIONS
-      -----------------------
-
-VIII. ATOMIC EXCHANGE OPERATIONS
-      --------------------------
-
-IX.   ATOMIC COMPARE-AND-EXCHANGE
-      ---------------------------
-
-X.    ATOMIC FETCH-AND-MODIFY OPERATIONS
-      ----------------------------------
-
-XI.   MEMORY ORDERING AND FENCES
-      --------------------------
+1.  BACKEND
+    -------
+    1.  Selection
+    2.  Includes
+2.  TYPES
+    -----
+    1.  Integer widths
+    2.  Pointer and flag
+    3.  Memory order
+    4.  Initializers
+3.  THE INTEGER WIDTHS
+    ------------------
+    1.  The table
+    2.  Declaration stamps
+4.  OPERATIONS
+    ----------
+    1.  Flag
+    2.  Initialization
+    3.  Load
+    4.  Store
+    5.  Exchange
+    6.  Compare and exchange
+    7.  Fetch and modify
+    8.  Fences and lock-freedom
 */
 
 #ifndef DJINTERP_C_SYNC_DATOMIC_H
 #define DJINTERP_C_SYNC_DATOMIC_H 1
 
-
-// I.    Platform detection and includes
-
 // std
-#include <stdbool.h>     // for bool
-#include <stddef.h>      // for size_t
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
 // djinterp
-#include "../djinterp.h"
+#include "../djinterp.h"  // framework root
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t to uint64_t
 
 
+//==============================================================================
+// 1.  BACKEND
+//==============================================================================
 
+
+// 1.1    Selection
+//------------------------------------------------------------------------------
 // D_ATOMIC_USE_STDATOMIC
-//   feature: true when C11/C++11 atomics are available.
-// Prefers env_c_lib.h detection; falls back to local checks for C++.
+//   feature: true when C11's or C++11's atomics are available. Reads
+// env_c_lib.h's detection first, and checks the language itself for C++.
 #ifndef D_ATOMIC_USE_STDATOMIC
     #if defined(D_ENV_C_HAS_STDATOMIC) && D_ENV_C_HAS_STDATOMIC
         #define D_ATOMIC_USE_STDATOMIC 1
@@ -89,7 +108,7 @@ XI.   MEMORY ORDERING AND FENCES
     #else
         #define D_ATOMIC_USE_STDATOMIC 0
     #endif
-#endif
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 // D_ATOMIC_USE_GNU
 //   feature: true when GCC's or Clang's __atomic_* builtins stand in for C11
@@ -103,10 +122,11 @@ XI.   MEMORY ORDERING AND FENCES
     #else
         #define D_ATOMIC_USE_GNU 0
     #endif
-#endif
+#endif  // D_ATOMIC_USE_GNU
 
 // D_ATOMIC_USE_WINDOWS
-//   feature: true when we must use Interlocked* functions.
+//   feature: true when Windows' Interlocked* functions stand in for C11
+// atomics.
 #ifndef D_ATOMIC_USE_WINDOWS
     #if ( (!D_ATOMIC_USE_STDATOMIC) && (!D_ATOMIC_USE_GNU) &&  \
           (defined(_WIN32) || defined(_WIN64)) )
@@ -114,11 +134,11 @@ XI.   MEMORY ORDERING AND FENCES
     #else
         #define D_ATOMIC_USE_WINDOWS 0
     #endif
-#endif
+#endif  // D_ATOMIC_USE_WINDOWS
 
 // D_ATOMIC_USE_SYNC
-//   feature: true when we fall back to GCC __sync_* builtins: compilers older
-// than the __atomic_* builtins.
+//   feature: true when GCC's __sync_* builtins stand in for C11 atomics: the
+// compilers older than the __atomic_* builtins.
 #ifndef D_ATOMIC_USE_SYNC
     #if ( (!D_ATOMIC_USE_STDATOMIC) && (!D_ATOMIC_USE_GNU) &&  \
           (!D_ATOMIC_USE_WINDOWS) )
@@ -126,14 +146,17 @@ XI.   MEMORY ORDERING AND FENCES
     #else
         #define D_ATOMIC_USE_SYNC 0
     #endif
-#endif
+#endif  // D_ATOMIC_USE_SYNC
 
 
-// conditional includes
+// 1.2    Includes
+//------------------------------------------------------------------------------
+// the backend's own header; C++'s names are brought in, so one spelling
+// serves both languages
 #if D_ATOMIC_USE_STDATOMIC
     #ifdef __cplusplus
         // std
-        #include <atomic>
+        #include <atomic>  // std::atomic, std::memory_order
         using std::atomic_int;
         using std::atomic_uint;
         using std::atomic_long;
@@ -151,16 +174,18 @@ XI.   MEMORY ORDERING AND FENCES
         using std::memory_order_seq_cst;
     #else
         // std
-        #include <stdatomic.h>
-    #endif
+        #include <stdatomic.h>  // _Atomic, atomic_*, memory_order
+    #endif  // __cplusplus
 #elif D_ATOMIC_USE_WINDOWS
+    // WIN32_LEAN_AND_MEAN
+    //   macro: keeps <windows.h> to its core, unless the user chose first.
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
-    #endif
+    #endif  // WIN32_LEAN_AND_MEAN
     // windows
-    #include <windows.h>
-    #include <intrin.h>
-#endif
+    #include <windows.h>  // the Interlocked* functions
+    #include <intrin.h>   // their intrinsics
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 
 // C linkage from here: the backend selection above is macros only, and the
@@ -169,147 +194,223 @@ XI.   MEMORY ORDERING AND FENCES
 D_EXTERN_C_BEGIN
 
 
-// II.   Type definitions
+//==============================================================================
+// 2.  TYPES
+//==============================================================================
 
-// dj_atomic_int / _uint / _long / _ulong / _llong / _ullong / _size_t
-//   type: the atomic counterpart of each integer width. On a C11/C++11
-// backend these alias the standard atomic_* types; on the __atomic_*,
-// Windows and __sync_* fallbacks they are `volatile` scalars whose atomicity
-// is supplied by the operation functions rather than the type.
 
-// dj_atomic_uint8 / _uint16 / _uint32 / _uint64
-//   type: the atomic counterpart of re_std's uint8_t to uint64_t, for a width
-// that is stated rather than inferred. dj_atomic_uint64 exists wherever `long
-// long` does, as dj_atomic_ullong does. The 8- and 16-bit widths serve the
-// atomic counters of those widths (util/counter/counter_atomic.h).
-
-// dj_atomic_ptr
-//   type: an atomic pointer. Declared apart from the integer widths because
-// it supports no arithmetic or bitwise operations.
-
-// dj_atomic_flag
-//   type: the one type guaranteed lock-free on every backend. Test-and-set
-// and clear are its only operations.
-
-// dj_memory_order
-//   type: the ordering argument taken by every _explicit function. Aliases
-// the standard memory_order on a C11/C++11 backend; elsewhere it is an enum
-// with the same six enumerators in the same order.
+// 2.1    Integer widths
+//------------------------------------------------------------------------------
+// dj_atomic_int
+//   type: the atomic int. On a C11 or C++11 backend it aliases atomic_int; on
+// the three fallbacks it is a volatile scalar whose atomicity the operation
+// functions supply, as every type below is.
 #if D_ATOMIC_USE_STDATOMIC
-    typedef atomic_int     dj_atomic_int;
-    typedef atomic_uint    dj_atomic_uint;
-    typedef atomic_long    dj_atomic_long;
-    typedef atomic_ulong   dj_atomic_ulong;
-    typedef atomic_llong   dj_atomic_llong;
-    typedef atomic_ullong  dj_atomic_ullong;
-    typedef atomic_size_t  dj_atomic_size_t;
-    typedef atomic_flag    dj_atomic_flag;
-    #ifdef __cplusplus
-        typedef std::atomic<uint8_t>  dj_atomic_uint8;
-        typedef std::atomic<uint16_t> dj_atomic_uint16;
-        typedef std::atomic<uint32_t> dj_atomic_uint32;
-        #if D_ENV_HAS_LONG_LONG
-            typedef std::atomic<uint64_t> dj_atomic_uint64;
-        #endif
-    #else
-        typedef _Atomic(uint8_t)  dj_atomic_uint8;
-        typedef _Atomic(uint16_t) dj_atomic_uint16;
-        typedef _Atomic(uint32_t) dj_atomic_uint32;
-        #if D_ENV_HAS_LONG_LONG
-            typedef _Atomic(uint64_t) dj_atomic_uint64;
-        #endif
-    #endif
-
-    // D_ATOMIC_PTR_TYPE
-    //   macro: spells the atomic form of a pointer to T. Only meaningful on
-    // the stdatomic backend; the fallbacks use dj_atomic_ptr directly.
-    #ifdef __cplusplus
-        #define D_ATOMIC_PTR_TYPE(T) std::atomic<T*>
-    #else
-        #define D_ATOMIC_PTR_TYPE(T) _Atomic(T*)
-    #endif
-    typedef D_ATOMIC_PTR_TYPE(void) dj_atomic_ptr;
-
-    typedef memory_order dj_memory_order;
-
-    // D_MEMORY_ORDER_*
-    //   macro: the six orderings, spelled so callers never name the
-    // backend's own enumerators.
-    #define D_MEMORY_ORDER_RELAXED memory_order_relaxed
-    #define D_MEMORY_ORDER_CONSUME memory_order_consume
-    #define D_MEMORY_ORDER_ACQUIRE memory_order_acquire
-    #define D_MEMORY_ORDER_RELEASE memory_order_release
-    #define D_MEMORY_ORDER_ACQ_REL memory_order_acq_rel
-    #define D_MEMORY_ORDER_SEQ_CST memory_order_seq_cst
-
+    typedef atomic_int dj_atomic_int;
 #elif D_ATOMIC_USE_WINDOWS
-    typedef volatile long               dj_atomic_int;
-    typedef volatile unsigned long      dj_atomic_uint;
-    typedef volatile long               dj_atomic_long;
-    typedef volatile unsigned long      dj_atomic_ulong;
-    #if D_ENV_HAS_LONG_LONG
-        D_LONG_LONG_DIAG_PUSH
-        typedef volatile long long          dj_atomic_llong;
-        typedef volatile unsigned long long dj_atomic_ullong;
-        D_LONG_LONG_DIAG_POP
-    #endif  // `long long`: absent under ISO strict C++98
-    typedef volatile size_t             dj_atomic_size_t;
-    typedef volatile void*              dj_atomic_ptr;
-    typedef volatile uint8_t            dj_atomic_uint8;
-    typedef volatile uint16_t           dj_atomic_uint16;
-    typedef volatile uint32_t           dj_atomic_uint32;
-    #if D_ENV_HAS_LONG_LONG
-        typedef volatile uint64_t       dj_atomic_uint64;
-    #endif
-
-    typedef struct { volatile long value; } dj_atomic_flag;
-
-    typedef enum {
-        D_MEMORY_ORDER_RELAXED = 0,
-        D_MEMORY_ORDER_CONSUME = 1,
-        D_MEMORY_ORDER_ACQUIRE = 2,
-        D_MEMORY_ORDER_RELEASE = 3,
-        D_MEMORY_ORDER_ACQ_REL = 4,
-        D_MEMORY_ORDER_SEQ_CST = 5
-    } dj_memory_order;
-
+    typedef volatile long dj_atomic_int;
 #else
-    typedef volatile int                dj_atomic_int;
-    typedef volatile unsigned int       dj_atomic_uint;
-    typedef volatile long               dj_atomic_long;
-    typedef volatile unsigned long      dj_atomic_ulong;
-    #if D_ENV_HAS_LONG_LONG
-        D_LONG_LONG_DIAG_PUSH
-        typedef volatile long long          dj_atomic_llong;
-        typedef volatile unsigned long long dj_atomic_ullong;
-        D_LONG_LONG_DIAG_POP
-    #endif  // `long long`: absent under ISO strict C++98
-    typedef volatile size_t             dj_atomic_size_t;
-    typedef volatile void*              dj_atomic_ptr;
-    typedef volatile uint8_t            dj_atomic_uint8;
-    typedef volatile uint16_t           dj_atomic_uint16;
-    typedef volatile uint32_t           dj_atomic_uint32;
-    #if D_ENV_HAS_LONG_LONG
-        typedef volatile uint64_t       dj_atomic_uint64;
-    #endif
-
-    typedef struct { volatile int value; } dj_atomic_flag;
-
-    typedef enum {
-        D_MEMORY_ORDER_RELAXED = 0,
-        D_MEMORY_ORDER_CONSUME = 1,
-        D_MEMORY_ORDER_ACQUIRE = 2,
-        D_MEMORY_ORDER_RELEASE = 3,
-        D_MEMORY_ORDER_ACQ_REL = 4,
-        D_MEMORY_ORDER_SEQ_CST = 5
-    } dj_memory_order;
-
+    typedef volatile int dj_atomic_int;
 #endif  // D_ATOMIC_USE_STDATOMIC
 
+// dj_atomic_uint
+//   type: the atomic unsigned int.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_uint dj_atomic_uint;
+#elif D_ATOMIC_USE_WINDOWS
+    typedef volatile unsigned long dj_atomic_uint;
+#else
+    typedef volatile unsigned int dj_atomic_uint;
+#endif  // D_ATOMIC_USE_STDATOMIC
 
+// dj_atomic_long
+//   type: the atomic long.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_long dj_atomic_long;
+#else
+    typedef volatile long dj_atomic_long;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_ulong
+//   type: the atomic unsigned long.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_ulong dj_atomic_ulong;
+#else
+    typedef volatile unsigned long dj_atomic_ulong;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_llong
+//   type: the atomic long long, wherever `long long` exists
+// (D_ENV_HAS_LONG_LONG): not under ISO strict C++98.
+#if D_ENV_HAS_LONG_LONG
+D_LONG_LONG_DIAG_PUSH
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_llong dj_atomic_llong;
+#else
+    typedef volatile long long dj_atomic_llong;
+#endif  // D_ATOMIC_USE_STDATOMIC
+D_LONG_LONG_DIAG_POP
+#endif  // D_ENV_HAS_LONG_LONG
+
+// dj_atomic_ullong
+//   type: the atomic unsigned long long, where dj_atomic_llong exists.
+#if D_ENV_HAS_LONG_LONG
+D_LONG_LONG_DIAG_PUSH
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_ullong dj_atomic_ullong;
+#else
+    typedef volatile unsigned long long dj_atomic_ullong;
+#endif  // D_ATOMIC_USE_STDATOMIC
+D_LONG_LONG_DIAG_POP
+#endif  // D_ENV_HAS_LONG_LONG
+
+// dj_atomic_size_t
+//   type: the atomic size_t.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_size_t dj_atomic_size_t;
+#else
+    typedef volatile size_t dj_atomic_size_t;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_uint8
+//   type: the atomic uint8_t, for a width that is stated rather than inferred.
+// The 8- and 16-bit widths serve the atomic counters of those widths
+// (util/counter/counter_atomic.h).
+#if D_ATOMIC_USE_STDATOMIC
+#   ifdef __cplusplus
+        typedef std::atomic<uint8_t> dj_atomic_uint8;
+#   else
+        typedef _Atomic(uint8_t) dj_atomic_uint8;
+#   endif  // __cplusplus
+#else
+    typedef volatile uint8_t dj_atomic_uint8;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_uint16
+//   type: the atomic uint16_t.
+#if D_ATOMIC_USE_STDATOMIC
+#   ifdef __cplusplus
+        typedef std::atomic<uint16_t> dj_atomic_uint16;
+#   else
+        typedef _Atomic(uint16_t) dj_atomic_uint16;
+#   endif  // __cplusplus
+#else
+    typedef volatile uint16_t dj_atomic_uint16;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_uint32
+//   type: the atomic uint32_t.
+#if D_ATOMIC_USE_STDATOMIC
+#   ifdef __cplusplus
+        typedef std::atomic<uint32_t> dj_atomic_uint32;
+#   else
+        typedef _Atomic(uint32_t) dj_atomic_uint32;
+#   endif  // __cplusplus
+#else
+    typedef volatile uint32_t dj_atomic_uint32;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_uint64
+//   type: the atomic uint64_t, wherever `long long` exists, as dj_atomic_ullong
+// does.
+#if D_ENV_HAS_LONG_LONG
+#if D_ATOMIC_USE_STDATOMIC
+#   ifdef __cplusplus
+        typedef std::atomic<uint64_t> dj_atomic_uint64;
+#   else
+        typedef _Atomic(uint64_t) dj_atomic_uint64;
+#   endif  // __cplusplus
+#else
+    typedef volatile uint64_t dj_atomic_uint64;
+#endif  // D_ATOMIC_USE_STDATOMIC
+#endif  // D_ENV_HAS_LONG_LONG
+
+// 2.2    Pointer and flag
+//------------------------------------------------------------------------------
+// D_ATOMIC_PTR_TYPE
+//   macro: the atomic form of a pointer to T, on the standard backend alone;
+// the fallbacks use dj_atomic_ptr.
+#if D_ATOMIC_USE_STDATOMIC
+#   ifdef __cplusplus
+#       define D_ATOMIC_PTR_TYPE(T) std::atomic<T*>
+#   else
+#       define D_ATOMIC_PTR_TYPE(T) _Atomic(T*)
+#   endif  // __cplusplus
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_ptr
+//   type: an atomic pointer. Declared apart from the integer widths, since it
+// has no arithmetic or bitwise operations.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef D_ATOMIC_PTR_TYPE(void) dj_atomic_ptr;
+#else
+    typedef volatile void* dj_atomic_ptr;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// dj_atomic_flag
+//   type: the one type lock-free on every backend. Test-and-set and clear are
+// its only operations.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef atomic_flag dj_atomic_flag;
+#elif D_ATOMIC_USE_WINDOWS
+    typedef struct { volatile long value; } dj_atomic_flag;
+#else
+    typedef struct { volatile int value; } dj_atomic_flag;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// 2.3    Memory order
+//------------------------------------------------------------------------------
+// dj_memory_order
+//   type: the order every _explicit function takes. It aliases the standard
+// memory_order on a C11 or C++11 backend; elsewhere it is an enum of the same
+// six orders, in the same order.
+#if D_ATOMIC_USE_STDATOMIC
+    typedef memory_order dj_memory_order;
+#else
+    typedef enum
+    {
+        D_MEMORY_ORDER_RELAXED = 0,
+        D_MEMORY_ORDER_CONSUME = 1,
+        D_MEMORY_ORDER_ACQUIRE = 2,
+        D_MEMORY_ORDER_RELEASE = 3,
+        D_MEMORY_ORDER_ACQ_REL = 4,
+        D_MEMORY_ORDER_SEQ_CST = 5
+    } dj_memory_order;
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+#if D_ATOMIC_USE_STDATOMIC
+// D_MEMORY_ORDER_RELAXED
+//   constant: no ordering: the operation alone is atomic. Spelled here, so no
+// caller names the backend's own enumerator.
+#   define D_MEMORY_ORDER_RELAXED memory_order_relaxed
+
+// D_MEMORY_ORDER_CONSUME
+//   constant: a load whose dependent reads see what the releasing store
+// published.
+#   define D_MEMORY_ORDER_CONSUME memory_order_consume
+
+// D_MEMORY_ORDER_ACQUIRE
+//   constant: a load after which no read or write moves before it.
+#   define D_MEMORY_ORDER_ACQUIRE memory_order_acquire
+
+// D_MEMORY_ORDER_RELEASE
+//   constant: a store before which no read or write moves after it.
+#   define D_MEMORY_ORDER_RELEASE memory_order_release
+
+// D_MEMORY_ORDER_ACQ_REL
+//   constant: a read-modify-write that acquires and releases.
+#   define D_MEMORY_ORDER_ACQ_REL memory_order_acq_rel
+
+// D_MEMORY_ORDER_SEQ_CST
+//   constant: acquire and release, in one total order of every such operation.
+#   define D_MEMORY_ORDER_SEQ_CST memory_order_seq_cst
+#endif  // D_ATOMIC_USE_STDATOMIC
+
+// 2.4    Initializers
+//------------------------------------------------------------------------------
 // D_ATOMIC_VAR_INIT
-//   macro: initialize atomic variable at declaration.
-//   ATOMIC_VAR_INIT is used only below C17: C17 deprecated it (a plain
+//   macro: an atomic variable's initializer, at its declaration.
+// ATOMIC_VAR_INIT is used only below C17: C17 deprecated it (a plain
 // initializer is valid since DR 485, and Clang refuses the macro under
 // -Werror), and C23 removed it.
 #if D_ATOMIC_USE_STDATOMIC && !defined(__cplusplus) && \
@@ -318,22 +419,27 @@ D_EXTERN_C_BEGIN
         #define D_ATOMIC_VAR_INIT(value) ATOMIC_VAR_INIT(value)
     #else
         #define D_ATOMIC_VAR_INIT(value) (value)
-    #endif
+    #endif  // ATOMIC_VAR_INIT
 #else
     #define D_ATOMIC_VAR_INIT(value) (value)
-#endif
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 // D_ATOMIC_FLAG_INIT
-//   macro: initialize atomic flag to clear state.
+//   macro: an atomic flag's initializer, clear.
 #if D_ATOMIC_USE_STDATOMIC
     #define D_ATOMIC_FLAG_INIT ATOMIC_FLAG_INIT
 #else
     #define D_ATOMIC_FLAG_INIT {0}
-#endif
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 
-// III.  Type registry and declaration stamps
+//==============================================================================
+// 3.  THE INTEGER WIDTHS
+//==============================================================================
 
+
+// 3.1    The table
+//------------------------------------------------------------------------------
 // D_INTERNAL_ATOMIC_LONG_LONG_TYPES
 //   X-macro (internal): D_ATOMIC_INTEGER_TYPES's `long long` rows, and the
 // uint64 row, whose type is 64 bits wide on every target. They exist
@@ -364,32 +470,47 @@ D_EXTERN_C_BEGIN
     X(uint16, uint16_t,           dj_atomic_uint16, (uint16_t)0)           \
     X(uint32, uint32_t,           dj_atomic_uint32, (uint32_t)0)
 
-
-// D_INTERNAL_ATOMIC_DECL_*
-//   macro: declaration stamps, expanded once per integer width by
-// D_ATOMIC_INTEGER_TYPES above. Internal to this header - they are #undef'd
-// nowhere only because the header is include-guarded and self-contained.
-
+// 3.2    Declaration stamps
+//------------------------------------------------------------------------------
+// D_INTERNAL_ATOMIC_DECL_INIT
+//   macro (internal): declares d_atomic_init_<sfx>, which stores _value into an
+// atomic object that is not yet shared, with no ordering. Stamped once per
+// width by D_ATOMIC_INTEGER_TYPES, in sections 4.2 to 4.7.
 #define D_INTERNAL_ATOMIC_DECL_INIT(sfx, vtype, atype, zero)           \
     void  d_atomic_init_##sfx(atype* _obj, vtype _value);
 
+// D_INTERNAL_ATOMIC_DECL_LOAD
+//   macro (internal): declares d_atomic_load_<sfx> and its _explicit form,
+// which read the object atomically and return its value.
 #define D_INTERNAL_ATOMIC_DECL_LOAD(sfx, vtype, atype, zero)           \
     vtype d_atomic_load_##sfx(const atype* _obj);                      \
     vtype d_atomic_load_##sfx##_explicit(const atype* _obj,            \
                                          dj_memory_order _order);
 
+// D_INTERNAL_ATOMIC_DECL_STORE
+//   macro (internal): declares d_atomic_store_<sfx> and its _explicit form,
+// which write _value atomically.
 #define D_INTERNAL_ATOMIC_DECL_STORE(sfx, vtype, atype, zero)          \
     void  d_atomic_store_##sfx(atype* _obj, vtype _value);             \
     void  d_atomic_store_##sfx##_explicit(atype* _obj,                 \
                                           vtype _value,                \
                                           dj_memory_order _order);
 
+// D_INTERNAL_ATOMIC_DECL_EXCHANGE
+//   macro (internal): declares d_atomic_exchange_<sfx> and its _explicit form,
+// which write _value and return the value it replaced, in one atomic step.
 #define D_INTERNAL_ATOMIC_DECL_EXCHANGE(sfx, vtype, atype, zero)       \
     vtype d_atomic_exchange_##sfx(atype* _obj, vtype _value);          \
     vtype d_atomic_exchange_##sfx##_explicit(atype* _obj,              \
                                              vtype _value,             \
                                              dj_memory_order _order);
 
+// D_INTERNAL_ATOMIC_DECL_CAS
+//   macro (internal): declares the four compare-and-exchange functions: when
+// the object holds *_expected, they write _desired and return true; otherwise
+// they copy the object's value into *_expected and return false. The weak forms
+// may fail spuriously, so they belong in a loop; the _explicit forms take an
+// order for success and one for failure.
 #define D_INTERNAL_ATOMIC_DECL_CAS(sfx, vtype, atype, zero)            \
     bool  d_atomic_compare_exchange_strong_##sfx(                       \
               atype* _obj, vtype* _expected, vtype _desired);           \
@@ -402,6 +523,10 @@ D_EXTERN_C_BEGIN
               atype* _obj, vtype* _expected, vtype _desired,            \
               dj_memory_order _success, dj_memory_order _failure);
 
+// D_INTERNAL_ATOMIC_DECL_FETCH
+//   macro (internal): declares the five fetch-and-modify functions (add, sub,
+// or, xor, and) and their _explicit forms: each applies the operation with _arg
+// and returns the value before it, in one atomic step.
 #define D_INTERNAL_ATOMIC_DECL_FETCH(sfx, vtype, atype, zero)          \
     vtype d_atomic_fetch_add_##sfx(atype* _obj, vtype _arg);           \
     vtype d_atomic_fetch_sub_##sfx(atype* _obj, vtype _arg);           \
@@ -420,102 +545,300 @@ D_EXTERN_C_BEGIN
               vtype _arg, dj_memory_order _order);
 
 
-// IV.   Atomic flag operations
+//==============================================================================
+// 4.  OPERATIONS
+//==============================================================================
 
-bool d_atomic_flag_test_and_set(
+
+// 4.1    Flag
+//------------------------------------------------------------------------------
+/**
+ * @brief Atomically sets the flag (sequential consistency).
+ *
+ * @param[in,out] _flag  the atomic flag.
+ * @return the previous value of the flag.
+ */
+bool
+d_atomic_flag_test_and_set(
     dj_atomic_flag* _flag
 );
-bool d_atomic_flag_test_and_set_explicit(
+
+/**
+ * @brief Atomically sets the flag and returns the previous value.
+ *
+ * @param[in,out] _flag   the atomic flag.
+ * @param[in]     _order  the memory ordering constraint.
+ * @return the previous value of the flag.
+ */
+bool
+d_atomic_flag_test_and_set_explicit(
     dj_atomic_flag* _flag,
     dj_memory_order _order
 );
-void d_atomic_flag_clear(
+
+/**
+ * @brief Atomically clears the flag (sequential consistency).
+ *
+ * @param[in,out] _flag  the atomic flag.
+ */
+void
+d_atomic_flag_clear(
     dj_atomic_flag* _flag
 );
-void d_atomic_flag_clear_explicit(
+
+/**
+ * @brief Atomically clears the flag.
+ *
+ * @param[in,out] _flag   the atomic flag.
+ * @param[in]     _order  the memory ordering constraint.
+ */
+void
+d_atomic_flag_clear_explicit(
     dj_atomic_flag* _flag,
     dj_memory_order _order
 );
+
 // the stamps below spell `long long` for the llong rows
 D_LONG_LONG_DIAG_PUSH
 
-// V.    Atomic initialization
-
+// 4.2    Initialization
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_INIT)
-void               d_atomic_init_ptr(dj_atomic_ptr* _obj,
-                                     void*         _value);
-// VI.   Atomic load operations
 
+/**
+ * @brief Initializes an atomic pointer (non-atomic - call before sharing).
+ *
+ * @param[out] _obj    the atomic pointer to initialize.
+ * @param[in]  _value  the initial value.
+ */
+void
+d_atomic_init_ptr(
+    dj_atomic_ptr* _obj,
+    void*          _value
+);
+
+// 4.3    Load
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_LOAD)
-void*              d_atomic_load_ptr(const dj_atomic_ptr* _obj);
-void* d_atomic_load_ptr_explicit(
+
+/**
+ * @brief Atomically loads a pointer value with sequential consistency.
+ *
+ * @param[in] _obj  the atomic pointer to read.
+ * @return the current value, or `NULL` if `_obj` is `NULL`.
+ */
+void*
+d_atomic_load_ptr(
+    const dj_atomic_ptr* _obj
+);
+
+/**
+ * @brief Atomically loads a pointer value with the specified memory order.
+ *
+ * @param[in] _obj    the atomic pointer to read.
+ * @param[in] _order  the memory ordering constraint.
+ * @return the current value, or `NULL` if `_obj` is `NULL`.
+ */
+void*
+d_atomic_load_ptr_explicit(
     const dj_atomic_ptr* _obj,
     dj_memory_order      _order
 );
-// VII.  Atomic store operations
 
+// 4.4    Store
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_STORE)
-void               d_atomic_store_ptr(dj_atomic_ptr* _obj,
-                                      void*         _value);
-void d_atomic_store_ptr_explicit(
+
+/**
+ * @brief Atomically stores a pointer with sequential consistency.
+ *
+ * @param[out] _obj    the atomic pointer to write.
+ * @param[in]  _value  the value to store.
+ */
+void
+d_atomic_store_ptr(
+    dj_atomic_ptr* _obj,
+    void*          _value
+);
+
+/**
+ * @brief Atomically stores a pointer value with the specified memory order.
+ *
+ * @param[out] _obj    the atomic pointer to write.
+ * @param[in]  _value  the value to store.
+ * @param[in]  _order  the memory ordering constraint.
+ */
+void
+d_atomic_store_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void*           _value,
     dj_memory_order _order
 );
-// VIII. Atomic exchange operations
 
+// 4.5    Exchange
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_EXCHANGE)
-void*              d_atomic_exchange_ptr(dj_atomic_ptr* _obj,
-                                         void*         _value);
-void* d_atomic_exchange_ptr_explicit(
+
+/**
+ * @brief Atomically exchanges a pointer with sequential consistency.
+ *
+ * @param[in,out] _obj    the atomic pointer to modify.
+ * @param[in]     _value  the new value.
+ * @return the previous value, or `NULL` if `_obj` is `NULL`.
+ */
+void*
+d_atomic_exchange_ptr(
+    dj_atomic_ptr* _obj,
+    void*          _value
+);
+
+/**
+ * @brief Atomically exchanges a pointer value.
+ *
+ * @param[in,out] _obj    the atomic pointer to modify.
+ * @param[in]     _value  the new value.
+ * @param[in]     _order  the memory ordering constraint.
+ * @return the previous value, or `NULL` if `_obj` is `NULL`.
+ */
+void*
+d_atomic_exchange_ptr_explicit(
     dj_atomic_ptr*  _obj,
     void*           _value,
     dj_memory_order _order
 );
-// IX.   Atomic compare-and-exchange
 
+// 4.6    Compare and exchange
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_CAS)
-bool               d_atomic_compare_exchange_strong_ptr(dj_atomic_ptr* _obj,
-                                                        void**        _expected,
-                                                        void*         _desired);
-bool d_atomic_compare_exchange_weak_ptr(
+
+/**
+ * @brief Strong compare-and-exchange on a pointer (sequential consistency).
+ *
+ * @param[in,out] _obj       the atomic pointer to modify.
+ * @param[in,out] _expected  pointer to the expected value; updated on failure.
+ * @param[in]     _desired   the value to store on match.
+ * @return `true` if the exchange occurred, `false` otherwise.
+ */
+bool
+d_atomic_compare_exchange_strong_ptr(
     dj_atomic_ptr* _obj,
     void**         _expected,
     void*          _desired
 );
-bool d_atomic_compare_exchange_strong_ptr_explicit(
-    dj_atomic_ptr*  _obj,
-    void**          _expected,
-    void*           _desired,
-    dj_memory_order _success,
-    dj_memory_order _failure
-);
-bool d_atomic_compare_exchange_weak_ptr_explicit(
-    dj_atomic_ptr*  _obj,
-    void**          _expected,
-    void*           _desired,
-    dj_memory_order _success,
-    dj_memory_order _failure
-);
-// X.    Atomic fetch-and-modify operations
 
+/**
+ * @brief Weak compare-and-exchange on a pointer (sequential consistency).
+ *
+ * @param[in,out] _obj       the atomic pointer to modify.
+ * @param[in,out] _expected  pointer to the expected value; updated on failure.
+ * @param[in]     _desired   the value to store on match.
+ * @return `true` if the exchange occurred, `false` otherwise.
+ */
+bool
+d_atomic_compare_exchange_weak_ptr(
+    dj_atomic_ptr* _obj,
+    void**         _expected,
+    void*          _desired
+);
+
+/**
+ * @brief Atomically performs a strong compare-and-exchange on a pointer.
+ *
+ * @param[in,out] _obj       the atomic pointer to modify.
+ * @param[in,out] _expected  pointer to the expected value; updated on failure.
+ * @param[in]     _desired   the value to store on match.
+ * @param[in]     _success   memory order on success.
+ * @param[in]     _failure   memory order on failure.
+ * @return `true` if the exchange occurred, `false` otherwise.
+ */
+bool
+d_atomic_compare_exchange_strong_ptr_explicit(
+    dj_atomic_ptr*  _obj,
+    void**          _expected,
+    void*           _desired,
+    dj_memory_order _success,
+    dj_memory_order _failure
+);
+
+/**
+ * @brief Weak compare-and-exchange on a pointer (may spuriously fail on C11;
+ *        identical to strong on Windows/__sync_*).
+ *
+ * @param[in,out] _obj       the atomic pointer to modify.
+ * @param[in,out] _expected  pointer to the expected value; updated on failure.
+ * @param[in]     _desired   the value to store on match.
+ * @param[in]     _success   memory order on success.
+ * @param[in]     _failure   memory order on failure.
+ * @return `true` if the exchange occurred, `false` otherwise.
+ */
+bool
+d_atomic_compare_exchange_weak_ptr_explicit(
+    dj_atomic_ptr*  _obj,
+    void**          _expected,
+    void*           _desired,
+    dj_memory_order _success,
+    dj_memory_order _failure
+);
+
+// 4.7    Fetch and modify
+//------------------------------------------------------------------------------
 D_ATOMIC_INTEGER_TYPES(D_INTERNAL_ATOMIC_DECL_FETCH)
 
 D_LONG_LONG_DIAG_POP
 
-
-// XI.   Memory ordering and fences
-
-void d_atomic_thread_fence(
+// 4.8    Fences and lock-freedom
+//------------------------------------------------------------------------------
+/**
+ * @brief Issues a thread fence with the specified memory order.
+ *
+ * @param[in] _order  the memory ordering constraint.
+ */
+void
+d_atomic_thread_fence(
     dj_memory_order _order
 );
-void d_atomic_signal_fence(
+
+/**
+ * @brief Issues a signal fence with the specified memory order.
+ *
+ * @param[in] _order  the memory ordering constraint.
+ */
+void
+d_atomic_signal_fence(
     dj_memory_order _order
 );
-bool d_atomic_is_lock_free_1(void);
-bool d_atomic_is_lock_free_2(void);
-bool d_atomic_is_lock_free_4(void);
-bool d_atomic_is_lock_free_8(void);
+
+/**
+ * @brief Reports whether 1-byte atomics are lock-free.
+ *
+ * @return `true` if 1-byte atomics are lock-free on this platform.
+ */
+bool
+d_atomic_is_lock_free_1(void);
+
+/**
+ * @brief Reports whether 2-byte atomics are lock-free.
+ *
+ * @return `true` if 2-byte atomics are lock-free on this platform.
+ */
+bool
+d_atomic_is_lock_free_2(void);
+
+/**
+ * @brief Reports whether 4-byte atomics are lock-free.
+ *
+ * @return `true` if 4-byte atomics are lock-free on this platform.
+ */
+bool
+d_atomic_is_lock_free_4(void);
+
+/**
+ * @brief Reports whether 8-byte atomics are lock-free.
+ *
+ * @return `true` if 8-byte atomics are lock-free on this platform.
+ */
+bool
+d_atomic_is_lock_free_8(void);
 
 
 D_EXTERN_C_END

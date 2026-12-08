@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/memory/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -674,13 +674,13 @@ private:
 
 // 3.1    Layout
 //------------------------------------------------------------------------------
-//   The face adds nothing to the kernel's struct and is laid out as it is, so
+//   the face adds nothing to the kernel's struct and is laid out as it is, so
 // a DArena is a dj_arena wherever the C API takes one.
 D_STATIC_ASSERT(sizeof(DArena) == sizeof(::dj_arena),
-                "arena must add nothing to dj_arena");
+                "DArena must add nothing to dj_arena");
 
 D_STATIC_ASSERT((std::is_base_of< ::dj_arena, DArena>::value),
-                "arena must derive from the C kernel, not mirror it");
+                "DArena must derive from the C kernel, not mirror it");
 
 D_STATIC_ASSERT(std::is_standard_layout< ::dj_arena>::value,
                 "dj_arena must remain standard-layout for the wrapper to be "

@@ -1,96 +1,112 @@
 /*******************************************************************************
 * djinterp [c][memory]                                              mem_source.h
 *
-* Upstream byte sources - the shared C core (tier 0):
-*   The protocol every allocator in this subframework obtains its backing
-* storage through, and the built-in implementations of it. A source is two
-* pointers - a vtable and a context - and answers exactly one question: give
-* me N bytes aligned to A, and take them back later.
+* The byte sources of the memory subframework: the protocol every allocator
+* obtains its backing storage through, and the built-in sources. A source is
+* two pointers, an operation table and a context, and answers one question:
+* give me N bytes aligned to A, and take them back later.
+*   It is the control point. An arena and a pool differ in how they divide
+* memory, never in where it comes from, because each takes a dj_mem_source. A
+* caller that wants every byte from a static array passes the buffer source;
+* one that wants to prove a subsystem allocates nothing passes the null
+* source; one that wants to know what a subsystem costs wraps its real source
+* in the counting source and reads the numbers afterwards. No allocator needs
+* to know which of these happened.
+*   Every source keeps four rules, and each one matters:
+*   1. A release is sized and aligned: the caller hands back the byte count
+*      and the alignment it was given. The system source chooses between
+*      malloc and its over-aligned path by the alignment, and the buffer
+*      source recognizes its most recent block by the size, so a source may
+*      corrupt itself when the caller lies.
+*   2. Allocating 0 bytes returns NULL and is not an error: 0 bytes is a
+*      degenerate request, not a malformed one, and every caller tests the
+*      result.
+*   3. An alignment is a power of two within [D_MEM_ALIGN_MIN,
+*      D_MEM_ALIGN_MAX], or 0 for the configured default. Anything else is
+*      refused rather than rounded, since an alignment rounded without a word
+*      is a corruption the caller will be blamed for.
+*   4. A source is stateless or owns its state. The operation table is shared
+*      and the context is the instance, so copying a dj_mem_source copies a
+*      reference to the context, never the context: two copies of a buffer
+*      source share one buffer, which is the intent.
+*   The header is C99, C11, C17 and C23, and C++11 through C++26.
 *
-*   THIS IS THE CONTROL POINT. An arena, a pool and a slab all differ in how
-* they SUBDIVIDE memory; none of them differs in where memory comes from,
-* because all three take a dj_mem_source. A caller that wants every byte to
-* come from a static array passes the buffer source; one that wants to prove a
-* subsystem allocates nothing passes the null source; one that wants to know
-* what a subsystem costs wraps its real source in the counting source and
-* reads the numbers off afterwards. No allocator in the subframework needs to
-* know which of those happened.
+* HOW TO USE
+* ----------
+*   Include it, or memory.h. Give an allocator a source: d_mem_source_system()
+* for the C library's heap, a buffer source over memory of your own, or a
+* counting source over another; d_mem_source_allocate and its kin draw from it.
 *
-* THE CONTRACT (all four clauses are load-bearing):
-*   1. release() is SIZED AND ALIGNED. The caller must hand back the same
-*      byte count and the same alignment it was given. This is not politeness:
-*      the system source decides between malloc and an over-aligned path by
-*      looking at the alignment, and the buffer source recognises the most
-*      recent allocation by looking at the size. A source is entitled to
-*      corrupt itself if the caller lies.
-*   2. allocate(0) returns NULL and is not an error. Zero bytes is a
-*      degenerate request, not a malformed one, and every caller in this
-*      subframework already tests the result.
-*   3. alignment is a POWER OF TWO within [D_MEM_ALIGN_MIN, D_MEM_ALIGN_MAX].
-*      Zero means "the configured default". Anything else is refused rather
-*      than rounded, because a silently rounded alignment is a corruption the
-*      caller will be blamed for.
-*   4. a source is STATELESS OR OWNS ITS STATE. The vtable is shared; the
-*      context is the instance. Copying a dj_mem_source copies a reference to
-*      the context, never the context - so two copies of a buffer source
-*      share one buffer, which is the intent.
+* OPTIONS
+* -------
+*   The source itself: an allocator draws from whichever source it is given when
+* it is prepared.
 *
-* PORTABLE ACROSS:
-*   C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23, C++26
+* CONFIGURATION
+* -------------
+*   cfg_mem_source.h: the built-in sources that exist (D_CFG_MEM_SOURCE_SYSTEM,
+* D_CFG_MEM_SOURCE_NULL, D_CFG_MEM_SOURCE_BUFFER and D_CFG_MEM_SOURCE_COUNTER),
+* the default source (D_CFG_MEM_SOURCE_DEFAULT), the operation table's optional
+* slots (D_CFG_MEM_SOURCE_REALLOC, D_CFG_MEM_SOURCE_MAX_SIZE and
+* D_CFG_MEM_SOURCE_NAMED), and whether the system source uses the platform's
+* aligned allocation (D_CFG_MEM_SOURCE_ALIGNED_API).
 *
 *
 * path:      /inc/djinterp/c/memory/mem_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    PROTOCOL
-      --------
-      a. struct dj_mem_source_vtable
-      b. struct dj_mem_source
-II.   BUILT-IN SOURCE STATE
-      ---------------------
-      a. struct dj_mem_buffer_source
-      b. struct dj_mem_counting_source
-III.  SOURCE CONSTRUCTION
-      -------------------
-      a. d_mem_source_none / _default / _system / _null
-      b. d_mem_source_buffer_init / _buffer
-      c. d_mem_source_counting_init / _counting
-IV.   SOURCE OPERATIONS
-      -----------------
-      a. d_mem_source_is_valid / _resolve / _name
-      b. d_mem_source_allocate / _allocate_ex
-      c. d_mem_source_release
-      d. d_mem_source_reallocate / _reallocate_ex
-      e. d_mem_source_max_size
-V.    BUFFER SOURCE QUERIES
-      ---------------------
-      a. d_mem_buffer_source_used / _remaining / _reset
-VI.   COUNTING SOURCE QUERIES
-      -----------------------
-      a. d_mem_counting_source_stats
+1.  PROTOCOL
+    --------
+    1.  The operation table
+    2.  The source
+2.  BUILT-IN SOURCE STATE
+    ---------------------
+    1.  The buffer source
+    2.  The counting source
+3.  SOURCE CONSTRUCTION
+    -------------------
+    1.  The built-in sources
+4.  SOURCE OPERATIONS
+    -----------------
+    1.  Validity and names
+    2.  Allocation
+    3.  Release
+    4.  Reallocation
+    5.  Limits
+5.  BUFFER SOURCE QUERIES
+    ---------------------
+    1.  The buffer's fill
+6.  COUNTING SOURCE QUERIES
+    -----------------------
+    1.  The counts
+7.  LAYOUT ASSERTIONS
+    -----------------
 */
 
 #ifndef DJINTERP_C_MEMORY_MEM_SOURCE_H
 #define DJINTERP_C_MEMORY_MEM_SOURCE_H 1
 
 // djinterp
-#include "./mem_common.h"
-#include "../../config/c/memory/cfg_mem_source.h"
+#include "./mem_common.h"                          // the vocabulary
+#include "../../config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
 
 
 D_EXTERN_C_BEGIN
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                        I.   PROTOCOL                                    ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  PROTOCOL
+//==============================================================================
 
+
+// 1.1    The operation table
+//------------------------------------------------------------------------------
 // dj_mem_source_vtable
 //   struct: the operation table of a byte source. One instance per source
 // KIND, shared by every source of that kind; the per-instance state lives in
@@ -147,6 +163,8 @@ struct dj_mem_source_vtable
 #endif
 };
 
+// 1.2    The source
+//------------------------------------------------------------------------------
 // dj_mem_source
 //   struct: a byte source - an operation table plus the instance state it
 // operates on. Two pointers, copied by value, referring to shared state.
@@ -161,10 +179,13 @@ struct dj_mem_source
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                  II.   BUILT-IN SOURCE STATE                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  BUILT-IN SOURCE STATE
+//==============================================================================
 
+
+// 2.1    The buffer source
+//------------------------------------------------------------------------------
 #if (D_INTERNAL_MEM_SOURCE_BUFFER == 1)
 
 // dj_mem_buffer_source
@@ -188,6 +209,8 @@ struct dj_mem_buffer_source
 
 #endif  // D_INTERNAL_MEM_SOURCE_BUFFER
 
+// 2.2    The counting source
+//------------------------------------------------------------------------------
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
 
 // dj_mem_counting_source
@@ -206,109 +229,373 @@ struct dj_mem_counting_source
 #endif  // D_INTERNAL_MEM_SOURCE_COUNTER
 
 
-// I.    source construction
-struct dj_mem_source d_mem_source_none(void);
-struct dj_mem_source d_mem_source_default(void);
+
+//==============================================================================
+// 3.  SOURCE CONSTRUCTION
+//==============================================================================
+
+
+// 3.1    The built-in sources
+//------------------------------------------------------------------------------
+/**
+ * @brief Builds the unset source.
+ *
+ * @return a source with a null vtable and a null context.
+ */
+struct dj_mem_source
+d_mem_source_none(void);
+
+/**
+ * @brief Builds the source an allocator takes when its configuration names
+ *        none.
+ *
+ * @return the configured default source.
+ */
+struct dj_mem_source
+d_mem_source_default(void);
+
 #if (D_INTERNAL_MEM_SOURCE_SYSTEM == 1)
-struct dj_mem_source d_mem_source_system(void);
+/**
+ * @brief Builds the malloc-backed source.
+ *
+ * @return a source that draws from the C library heap. Stateless, so every copy
+ *         is interchangeable and none of them owns anything.
+ */
+struct dj_mem_source
+d_mem_source_system(void);
 #endif
+
 #if (D_INTERNAL_MEM_SOURCE_NULL == 1)
-struct dj_mem_source d_mem_source_null(void);
+/**
+ * @brief Builds the source that refuses every request.
+ *
+ * @return a source whose allocate always fails. Pointing an allocator at it
+ *         turns "this subsystem does not allocate" from a claim into a test.
+ */
+struct dj_mem_source
+d_mem_source_null(void);
 #endif
+
 #if (D_INTERNAL_MEM_SOURCE_BUFFER == 1)
-enum dj_mem_status d_mem_buffer_source_init(
+/**
+ * @brief Prepares a buffer source over memory the caller owns.
+ *
+ * @param[out] _state   the state block to prepare; must not be `NULL`.
+ * @param[in]  _buffer  the caller's memory; must not be `NULL`.
+ * @param[in]  _bytes   its length; must be non-zero.
+ * @return `D_MEM_OK` on success, `D_MEM_ERR_NULL` when a pointer argument is
+ *         `NULL`, or `D_MEM_ERR_INVALID` when the length is zero.
+ */
+enum dj_mem_status
+d_mem_buffer_source_init(
     struct dj_mem_buffer_source* _state,
     void*                        _buffer,
     dj_mem_size                  _bytes
 );
-struct dj_mem_source d_mem_source_buffer(
+
+/**
+ * @brief Builds a source over a prepared buffer state.
+ *
+ * @param[in,out] _state  a state block prepared by d_mem_buffer_source_init;
+ *                        may be `NULL`, in which case the unset source is
+ *                        returned rather than a source that would fault on
+ *                        first use.
+ * @return a source that vends from the caller's buffer.
+ */
+struct dj_mem_source
+d_mem_source_buffer(
     struct dj_mem_buffer_source* _state
 );
 #endif
+
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
-enum dj_mem_status d_mem_counting_source_init(
+/**
+ * @brief Prepares a counting decorator over another source.
+ *
+ * @param[out] _state     the state block to prepare; must not be `NULL`.
+ * @param[in]  _upstream  the source to wrap. An unset source is resolved to
+ *                        the configured default here, so wrapping "whatever
+ *                        the default is" needs no special spelling at the
+ *                        call site.
+ * @return `D_MEM_OK` on success, or `D_MEM_ERR_NULL` when `_state` is `NULL`.
+ */
+enum dj_mem_status
+d_mem_counting_source_init(
     struct dj_mem_counting_source* _state,
     struct dj_mem_source           _upstream
 );
-struct dj_mem_source d_mem_source_counting(
+
+/**
+ * @brief Builds a source over a prepared counting state.
+ *
+ * @param[in,out] _state  a state block prepared by d_mem_counting_source_init;
+ *                        may be `NULL`, in which case the unset source is
+ *                        returned.
+ * @return a source that forwards to the wrapped one and accounts for what
+ *         passes.
+ */
+struct dj_mem_source
+d_mem_source_counting(
     struct dj_mem_counting_source* _state
 );
 #endif
 
-// II.   source operations
-bool d_mem_source_is_valid(
+
+//==============================================================================
+// 4.  SOURCE OPERATIONS
+//==============================================================================
+
+
+// 4.1    Validity and names
+//------------------------------------------------------------------------------
+/**
+ * @brief Reports whether a source can be used.
+ *
+ * @param[in] _source  the source to test; may be `NULL`.
+ * @return `true` if the source has a vtable with both mandatory slots filled;
+ *         `false` otherwise.
+ */
+bool
+d_mem_source_is_valid(
     const struct dj_mem_source* _source
 );
-struct dj_mem_source d_mem_source_resolve(
+
+/**
+ * @brief Turns an unset source into the configured default and leaves any other
+ *        source alone.
+ *
+ * @param[in] _source  the source to resolve; may be `NULL`, which is treated as
+ *                     unset.
+ * @return `_source` when it is usable, or the configured default when it is
+ *         not.
+ */
+struct dj_mem_source
+d_mem_source_resolve(
     const struct dj_mem_source* _source
 );
-const char* d_mem_source_name(
+
+/**
+ * @brief Names a source, for diagnostics.
+ *
+ * @param[in] _source  the source to name; may be `NULL`.
+ * @return a pointer to a static, null-terminated name. Never `NULL`: an unnamed
+ *         or invalid source yields "unknown", so the result may be printed
+ *         unchecked. When D_CFG_MEM_SOURCE_NAMED is off, every source reports
+ *         "unnamed" - the slot is absent, not the function.
+ */
+const char*
+d_mem_source_name(
     const struct dj_mem_source* _source
 );
-void* d_mem_source_allocate(
+
+// 4.2    Allocation
+//------------------------------------------------------------------------------
+/**
+ * @brief Requests bytes from a source.
+ *
+ * @param[in] _source  the source to draw from; must be valid.
+ * @param[in] _bytes   the request size. Zero returns `NULL` and is not an
+ *                     error.
+ * @param[in] _align   the required alignment; 0 means the configured default.
+ * @return a pointer to `_bytes` bytes aligned to the normalized alignment, or
+ *         `NULL`.
+ */
+void*
+d_mem_source_allocate(
     const struct dj_mem_source* _source,
     dj_mem_size                 _bytes,
     dj_mem_size                 _align
 );
-enum dj_mem_status d_mem_source_allocate_ex(
+
+/**
+ * @brief Requests bytes from a source, reporting why a failure failed.
+ *
+ * @param[in]  _source  the source to draw from; must be valid.
+ * @param[in]  _bytes   the request size; must be non-zero for this form, since
+ *                      a caller asking for a status wants a zero request called
+ *                      out rather than silently answered with an empty block.
+ * @param[in]  _align   the required alignment; 0 means the configured default.
+ * @param[out] _out     receives the block on success, or the empty block on
+ *                      failure; must not be `NULL`.
+ * @return `D_MEM_OK`, `D_MEM_ERR_NULL`, `D_MEM_ERR_INVALID` when the size is
+ *         zero or the alignment inadmissible, or `D_MEM_ERR_EXHAUSTED` when the
+ *         source refused.
+ */
+enum dj_mem_status
+d_mem_source_allocate_ex(
     const struct dj_mem_source* _source,
     dj_mem_size                 _bytes,
     dj_mem_size                 _align,
     struct dj_mem_block*        _out
 );
-void d_mem_source_release(
+
+// 4.3    Release
+//------------------------------------------------------------------------------
+/**
+ * @brief Returns bytes to the source that vended them.
+ *
+ * @param[in] _source  the source that vended the block; must be valid.
+ * @param[in] _ptr     the block; may be `NULL`, in which case nothing
+ *                     happens.
+ * @param[in] _bytes   the size the block was allocated with.
+ * @param[in] _align   the alignment the block was allocated with.
+ */
+void
+d_mem_source_release(
     const struct dj_mem_source* _source,
     void*                       _ptr,
     dj_mem_size                 _bytes,
     dj_mem_size                 _align
 );
-void d_mem_source_release_block(
+
+/**
+ * @brief Returns a block view to the source that vended it, and empties the
+ *        view.
+ *
+ * @param[in]     _source  the source that vended the block; must be valid.
+ * @param[in,out] _block   the view to release and empty; may be `NULL`.
+ * @param[in]     _align   the alignment the block was allocated with.
+ */
+void
+d_mem_source_release_block(
     const struct dj_mem_source* _source,
     struct dj_mem_block*        _block,
     dj_mem_size                 _align
 );
-void* d_mem_source_reallocate(
+
+// 4.4    Reallocation
+//------------------------------------------------------------------------------
+/**
+ * @brief Resizes a block, in place where the source can and by copying where it
+ *        cannot.
+ *
+ * @param[in] _source     the source that vended the block; must be valid.
+ * @param[in] _ptr        the block to resize; `NULL` means allocate.
+ * @param[in] _old_bytes  its current size.
+ * @param[in] _new_bytes  the requested size; zero releases and returns
+ *                        `NULL`.
+ * @param[in] _align      the alignment the block was allocated with.
+ * @return a pointer to the resized block, or `NULL` on failure. ON FAILURE THE
+ *         ORIGINAL BLOCK IS UNTOUCHED and remains the caller's to release.
+ */
+void*
+d_mem_source_reallocate(
     const struct dj_mem_source* _source,
     void*                       _ptr,
     dj_mem_size                 _old_bytes,
     dj_mem_size                 _new_bytes,
     dj_mem_size                 _align
 );
-enum dj_mem_status d_mem_source_reallocate_ex(
+
+/**
+ * @brief Resizes a block view in place, reporting why a failure failed and
+ *        leaving the view untouched when it does.
+ *
+ * @param[in]     _source     the source that vended the block; must be valid.
+ * @param[in]     _new_bytes  the requested size; zero releases the block and
+ *                            empties the view.
+ * @param[in]     _align      the alignment the block was allocated with.
+ * @param[in,out] _block      the view to resize; must not be `NULL`. Updated
+ *                            only on success.
+ * @return `D_MEM_OK`, `D_MEM_ERR_NULL`, `D_MEM_ERR_INVALID`, or
+ *         `D_MEM_ERR_EXHAUSTED`.
+ */
+enum dj_mem_status
+d_mem_source_reallocate_ex(
     const struct dj_mem_source* _source,
     dj_mem_size                 _new_bytes,
     dj_mem_size                 _align,
     struct dj_mem_block*        _block
 );
-dj_mem_size d_mem_source_max_size(
+
+// 4.5    Limits
+//------------------------------------------------------------------------------
+/**
+ * @brief Reports the largest single request a source could satisfy.
+ *
+ * @param[in] _source  the source to ask; may be `NULL`.
+ * @return the source's ceiling, or `D_MEM_SIZE_MAX` when it declares none. An
+ *         invalid source reports 0, which is honest: it can satisfy nothing.
+ */
+dj_mem_size
+d_mem_source_max_size(
     const struct dj_mem_source* _source
 );
 
-// III.  buffer source queries
+
+//==============================================================================
+// 5.  BUFFER SOURCE QUERIES
+//==============================================================================
+
+
+// 5.1    The buffer's fill
+//------------------------------------------------------------------------------
 #if (D_INTERNAL_MEM_SOURCE_BUFFER == 1)
-dj_mem_size d_mem_buffer_source_used(
+/**
+ * @brief Reports how many bytes of a buffer source have been handed out.
+ *
+ * @param[in] _state  the state block to read; may be `NULL`.
+ * @return the bytes consumed, including alignment padding, or 0 when `_state`
+ *         is `NULL`.
+ */
+dj_mem_size
+d_mem_buffer_source_used(
     const struct dj_mem_buffer_source* _state
 );
-dj_mem_size d_mem_buffer_source_remaining(
+
+/**
+ * @brief Reports how many bytes of a buffer source are still unclaimed.
+ *
+ * @param[in] _state  the state block to read; may be `NULL`.
+ * @return the bytes remaining, ignoring the alignment padding a future request
+ *         may need, or 0 when `_state` is `NULL`.
+ */
+dj_mem_size
+d_mem_buffer_source_remaining(
     const struct dj_mem_buffer_source* _state
 );
-void d_mem_buffer_source_reset(
+
+/**
+ * @brief Reclaims every byte of a buffer source at once.
+ *
+ * @param[in,out] _state  the state block to reset; may be `NULL`.
+ */
+void
+d_mem_buffer_source_reset(
     struct dj_mem_buffer_source* _state
 );
 #endif
 
-// IV.   counting source queries
+
+//==============================================================================
+// 6.  COUNTING SOURCE QUERIES
+//==============================================================================
+
+
+// 6.1    The counts
+//------------------------------------------------------------------------------
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
-enum dj_mem_status d_mem_counting_source_stats(
+/**
+ * @brief Copies out a counting source's accounting block.
+ *
+ * @param[in]  _state  the state block to read; must not be `NULL`.
+ * @param[out] _out    receives a copy of the accounting block; must not be
+ *                     `NULL`.
+ * @return `D_MEM_OK` on success, or `D_MEM_ERR_NULL` when either pointer is
+ *         `NULL`.
+ */
+enum dj_mem_status
+d_mem_counting_source_stats(
     const struct dj_mem_counting_source* _state,
     struct dj_mem_stats*                 _out
 );
 #endif
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                     V.   LAYOUT ASSERTIONS                              ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 7.  LAYOUT ASSERTIONS
+//==============================================================================
+
 
 #if (D_INTERNAL_MEM_ASSERT_LAYOUT == 1)
 

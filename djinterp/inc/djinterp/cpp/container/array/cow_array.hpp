@@ -14,10 +14,10 @@
 * contract: a single template parameter pack consumed by the wrapped
 * `DArray<>`, with the lock policy that protects the DCowState read
 * from the same pack's lock-policy option (default:
-* `default_lock_policy`).  The lock covers the moment a snapshot
+* `DDefaultLockPolicy`).  The lock covers the moment a snapshot
 * shares the storage and the moment a writer decides whether to
 * clone it; without it a snapshot can share a block that a writer is
-* still writing.  Name `DContainerOptLockPolicy<null_lock_policy>`
+* still writing.  Name `DContainerOptLockPolicy<DNullLockPolicy>`
 * for an array that one thread uses.
 *
 *
@@ -90,14 +90,14 @@ private:
 
 public:
     // lock_policy_type
-    //   the pack's lock policy, or default_lock_policy.  A writer's clone
+    //   the pack's lock policy, or DDefaultLockPolicy.  A writer's clone
     // decision (is the block shared?) and a snapshot's share must not
-    // interleave, so a concurrent array needs a real lock; null_lock_policy
+    // interleave, so a concurrent array needs a real lock; DNullLockPolicy
     // is for single-threaded use, by name.
     using lock_policy_type = container_axis_type_t<
         options_type,
         DContainerAxis::lock_policy,
-        default_lock_policy>;
+        DDefaultLockPolicy>;
 
 private:
     using state_type = DCowState<array_type, lock_policy_type>;
@@ -127,7 +127,7 @@ public:
     using snapshot_type          = DImmutableSnapshot<array_type>;
 
     // strategy tag - read by concurrency_strategy_traits
-    using concurrency_strategy_tag = cow_strategy_tag;
+    using concurrency_strategy_tag = DCowStrategyTag;
 
     // axis re-export
     D_STATIC_CONSTEXPR size_type         extent      = array_type::extent;

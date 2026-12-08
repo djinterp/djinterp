@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -51,13 +51,17 @@ D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/*
-d_internal_temp_entropy
-  What the platform adds to a name's seed: the process, the thread, and the
-high-resolution counter, where the machine has one.
-*/
+/**
+ * @brief What the platform adds to a name's seed.
+ *
+ * @return the bits to mix in; 0 where the platform adds nothing.
+ *
+ * The process, the thread, and the high-resolution counter, where the machine
+ * has one.
+ */
 static
-uint64_t d_internal_temp_entropy(void)
+uint64_t
+d_internal_temp_entropy(void)
 {
     LARGE_INTEGER ticks;
     uint64_t      bits = ((uint64_t)GetCurrentProcessId() << 32) ^
@@ -74,24 +78,32 @@ uint64_t d_internal_temp_entropy(void)
 
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
 
-/*
-d_internal_temp_entropy
-  What the platform adds to a name's seed: the process.
-*/
+/**
+ * @brief What the platform adds to a name's seed.
+ *
+ * @return the bits to mix in; 0 where the platform adds nothing.
+ *
+ * The process.
+ */
 static
-uint64_t d_internal_temp_entropy(void)
+uint64_t
+d_internal_temp_entropy(void)
 {
     return ((uint64_t)getpid() << 32);
 }
 
 #else
 
-/*
-d_internal_temp_entropy
-  What the platform adds to a name's seed: nothing, on ISO C alone.
-*/
+/**
+ * @brief What the platform adds to a name's seed.
+ *
+ * @return the bits to mix in; 0 where the platform adds nothing.
+ *
+ * Nothing, on ISO C alone.
+ */
 static
-uint64_t d_internal_temp_entropy(void)
+uint64_t
+d_internal_temp_entropy(void)
 {
     return 0;
 }
@@ -100,42 +112,52 @@ uint64_t d_internal_temp_entropy(void)
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_CLOCK)
 
-/*
-d_internal_temp_clock
-  What the processor clock adds to a name's seed.
-*/
+/**
+ * @brief What the processor clock adds to a name's seed.
+ *
+ * @return the bits to mix in; 0 where there is no processor clock.
+ */
 static
-uint64_t d_internal_temp_clock(void)
+uint64_t
+d_internal_temp_clock(void)
 {
     return (uint64_t)clock();
 }
 
 #else
 
-/*
-d_internal_temp_clock
-  What the processor clock adds to a name's seed: nothing, where there is no
-processor clock to read (cfg_file_common.h, 1.9.19).
-*/
+/**
+ * @brief What the processor clock adds to a name's seed.
+ *
+ * @return the bits to mix in; 0 where there is no processor clock.
+ *
+ * Nothing, where there is no processor clock to read (cfg_file_common.h,
+ * 1.9.19).
+ */
 static
-uint64_t d_internal_temp_clock(void)
+uint64_t
+d_internal_temp_clock(void)
 {
     return 0;
 }
 
 #endif  // D_CFG_FILE_HAS_CLOCK
 
-/*
-d_internal_temp_seed
-  Where a run of names starts: the time, the processor clock
-(d_internal_temp_clock), the platform's own values (d_internal_temp_entropy),
-and the address of a local, which differs on every thread's stack and is
-moved by address randomization. Nothing here is secret, and nothing needs to
-be: the exclusive create is what makes a temporary safe, and the seed only
-makes two callers unlikely to choose the same names.
-*/
+/**
+ * @brief Where a run of names starts.
+ *
+ * @return the seed.
+ *
+ * The time, the processor clock (d_internal_temp_clock), the platform's own
+ * values (d_internal_temp_entropy), and the address of a local, which differs
+ * on every thread's stack and is moved by address randomization. Nothing here
+ * is secret, and nothing needs to be: the exclusive create is what makes a
+ * temporary safe, and the seed only makes two callers unlikely to choose the
+ * same names.
+ */
 static
-uint64_t d_internal_temp_seed(void)
+uint64_t
+d_internal_temp_seed(void)
 {
     uint64_t seed = (uint64_t)time(NULL);
 
@@ -146,15 +168,19 @@ uint64_t d_internal_temp_seed(void)
     return seed;
 }
 
-/*
-d_internal_temp_fill
-  Writes the next name's D_INTERNAL_FILE_TEMP_SUFFIX_LEN characters at
-_suffix, from a SplitMix64 step on _state. They are digits and lower-case
-letters only, so a filesystem that folds case cannot fold two names into one:
-36^6 names, from one 64-bit step.
-*/
+/**
+ * @brief Writes the next name's D_INTERNAL_FILE_TEMP_SUFFIX_LEN characters,
+ *        from a SplitMix64 step.
+ *
+ * @param[out]    _suffix  receives the characters, not terminated.
+ * @param[in,out] _state   the generator's state; stepped once.
+ *
+ * They are digits and lower-case letters only, so a filesystem that folds case
+ * cannot fold two names into one: 36^6 names, from one 64-bit step.
+ */
 static
-void d_internal_temp_fill(
+void
+d_internal_temp_fill(
     char*     _suffix,
     uint64_t* _state
 )
@@ -183,16 +209,22 @@ void d_internal_temp_fill(
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_temp_suffix
-  Checks a template here rather than leaving it to the platform - an
-implementation handed a bad one may fail with EINVAL or may quietly do
-something else, and the caller cannot tell which - and finds the
-placeholder the names are written into. The result is NULL, reported, for a
-template that is not one.
-*/
+/**
+ * @brief Checks a template and finds the placeholder the names are written
+ *        into.
+ *
+ * @param[in,out] _template  the template, NUL-terminated; must not be `NULL`.
+ * @return the placeholder's first character, inside `_template`; or `NULL`,
+ *         with `errno` `EINVAL` and the failure reported, for a template that
+ *         is not one.
+ *
+ * The template is checked here rather than left to the platform: an
+ * implementation handed a bad one may fail with EINVAL or may quietly do
+ * something else, and the caller cannot tell which.
+ */
 static
-char* d_internal_temp_suffix(
+char*
+d_internal_temp_suffix(
     char* _template
 )
 {
@@ -240,14 +272,19 @@ char* d_internal_temp_suffix(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_TMPFILE)
 
-/*
-d_internal_temp_anonymous
-  tmpfile; errno is the platform's. Microsoft's runtime makes the same file
-through tmpfile_s, since it deprecates tmpfile (C4996), which /sdl makes an
-error.
-*/
+/**
+ * @brief Opens an anonymous temporary file, as tmpfile does.
+ *
+ * @return the stream, or `NULL` with `errno` set (`ENOSYS` where the platform
+ *         has no tmpfile).
+ *
+ * tmpfile; errno is the platform's. Microsoft's runtime makes the same file
+ * through tmpfile_s, since it deprecates tmpfile (C4996), which /sdl makes an
+ * error.
+ */
 static
-FILE* d_internal_temp_anonymous(void)
+FILE*
+d_internal_temp_anonymous(void)
 {
 #if D_ENV_COMPILER_MSVC_FAMILY
     FILE*         stream = NULL;
@@ -269,12 +306,17 @@ FILE* d_internal_temp_anonymous(void)
 
 #else
 
-/*
-d_internal_temp_anonymous
-  No tmpfile here (cfg_file_common.h, 1.9.18): ENOSYS.
-*/
+/**
+ * @brief Opens an anonymous temporary file, as tmpfile does.
+ *
+ * @return the stream, or `NULL` with `errno` set (`ENOSYS` where the platform
+ *         has no tmpfile).
+ *
+ * No tmpfile here (cfg_file_common.h, 1.9.18): ENOSYS.
+ */
 static
-FILE* d_internal_temp_anonymous(void)
+FILE*
+d_internal_temp_anonymous(void)
 {
     D_INTERNAL_FILE_SET_ERR(ENOSYS);
 
@@ -283,15 +325,20 @@ FILE* d_internal_temp_anonymous(void)
 
 #endif  // D_CFG_FILE_HAS_TMPFILE
 
-/*
-d_internal_temp_root_len
-  The part of a temporary directory's path that keeps its separators: on
-Windows file_path's root, since cfg_file_path insists on Windows syntax
-there, so "C:\\" keeps its separator and does not become "C:", drive C's
-current directory; on POSIX the leading slash.
-*/
+/**
+ * @brief The length of the part of a temporary directory's path that keeps its
+ *        separators.
+ *
+ * @param[in] _dir  the directory's path, NUL-terminated; must not be `NULL`.
+ * @return the root's length in bytes.
+ *
+ * On Windows that is file_path's root, since cfg_file_path insists on Windows
+ * syntax there, so "C:\\" keeps its separator and does not become "C:", drive
+ * C's current directory; on POSIX it is the leading slash.
+ */
 static
-size_t d_internal_temp_root_len(
+size_t
+d_internal_temp_root_len(
     const char* _dir
 )
 {
@@ -301,14 +348,21 @@ size_t d_internal_temp_root_len(
                : (size_t)(_dir[0] == '/');
 }
 
-/*
-d_internal_temp_trim
-  Drops a temporary directory's trailing separators - the kernel's, both of
-them on Windows - but never into its root, and never to nothing, and reports
-the length left.
-*/
+/**
+ * @brief Drops a temporary directory's trailing separators, never into its root
+ *        and never to nothing.
+ *
+ * @param[in,out] _dir     the directory's path, NUL-terminated; cut in place.
+ * @param[in]     _length  `_dir`'s length in bytes.
+ * @return the length left.
+ *
+ * Drops a temporary directory's trailing separators - the kernel's, both of
+ * them on Windows - but never into its root, and never to nothing, and reports
+ * the length left.
+ */
 static
-size_t d_internal_temp_trim(
+size_t
+d_internal_temp_trim(
     char*  _dir,
     size_t _length
 )
@@ -338,7 +392,8 @@ cleanup for anyone to forget, which is why this is the preferred form. The
 wrapper adds only the failure notice, and ENOSYS where there is no tmpfile
 (d_internal_temp_anonymous).
 */
-FILE* d_file_temp_stream(void)
+FILE*
+d_file_temp_stream(void)
 {
     FILE* const result = d_internal_temp_anonymous();
 
@@ -361,7 +416,8 @@ d_file_temp_stream_s
 failure it holds NULL rather than an indeterminate pointer. A failure that
 left errno clear is reported as EIO rather than as success.
 */
-int d_file_temp_stream_s(
+int
+d_file_temp_stream_s(
     FILE** _stream
 )
 {
@@ -389,7 +445,8 @@ d_file_temp_create
   The search is d_internal_file_temp_create's, which d_file_write_all shares;
 this call gives it the mode this build makes temporaries with.
 */
-int d_file_temp_create(
+int
+d_file_temp_create(
     char* _template
 )
 {
@@ -399,17 +456,27 @@ int d_file_temp_create(
 
 #if (D_INTERNAL_FILE_TEMP_TMPNAM == 1)
 
-/*
-d_file_temp_name
-  "Does not currently exist" is a statement about the past by the time this
-returns, and nothing inside it can change that: the flaw is the interface,
-which separates naming from opening. Names are d_file_temp_create's, in the
-temporary directory (d_dir_entry_path), and each is tested for existence -
-the answer already stale - for a bounded number of tries. No state is shared
-between calls, so concurrent callers race only for names, never in memory.
-*/
+/**
+ * @brief Writes a name for a temporary file that does not exist when it is
+ *        tested.
+ *
+ * @param[out] _s         receives the name, NUL-terminated.
+ * @param[in]  _maxsize   `_s`'s bytes.
+ * @param[out] _dir_room  room for the temporary directory, of
+ *                        `D_INTERNAL_FILE_PATH_ROOM` bytes.
+ * @return 0, or an `errno` value: `ERANGE` for a name that does not fit,
+ *         `EEXIST` when every try was taken, `EIO` for no temporary directory.
+ *
+ * "Does not currently exist" is a statement about the past by the time this
+ * returns, and nothing inside it can change that: the flaw is the interface,
+ * which separates naming from opening. Names are d_file_temp_create's, in the
+ * temporary directory (d_dir_entry_path), and each is tested for existence -
+ * the answer already stale - for a bounded number of tries. No state is shared
+ * between calls, so concurrent callers race only for names, never in memory.
+ */
 static
-int d_internal_file_temp_name_in(
+int
+d_internal_file_temp_name_in(
     char*  _s,
     size_t _maxsize,
     char*  _dir_room
@@ -480,7 +547,8 @@ d_file_temp_name
   d_file_temp_name's work is d_internal_file_temp_name_in; this keeps the room
 it builds a path in, on the heap where that is 32 KiB (dj_internal_file_path).
 */
-int d_file_temp_name(
+int
+d_file_temp_name(
     char*  _s,
     size_t _maxsize
 )
@@ -525,7 +593,8 @@ int d_file_temp_name(
  * fit, and which this build no longer reads as text.
  */
 static
-char* d_internal_temp_dir_find(
+char*
+d_internal_temp_dir_find(
     char*  _buf,
     size_t _bufsize
 )
@@ -537,7 +606,10 @@ char* d_internal_temp_dir_find(
     const size_t                count   = sizeof(names) / sizeof(names[0]);
 
     // TMPDIR is the POSIX spelling; TMP and TEMP are what Windows sets
-    for (size_t i = 0; ( (!found) && (i < count) ); ++i)
+    for (size_t i = 0;
+         ( (!found) &&
+           (i < count) );
+         ++i)
     {
         const wchar_t* const value = _wgetenv(names[i]);
 
@@ -623,6 +695,97 @@ char* d_internal_temp_dir_find(
 
 #else
 
+#if D_CFG_IS_ON(D_CFG_FILE_TEMP_HONOUR_ENV)
+#if !D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+
+/**
+ * @brief The temp directory the environment names, if any.
+ *
+ * @return TMPDIR's value, or TMP's, or TEMP's: the first set and not empty;
+ *         or `NULL`.
+ *
+ * TMPDIR is the POSIX spelling; TMP and TEMP are what Windows sets.
+ */
+static
+const char*
+d_internal_temp_dir_from_env(void)
+{
+    const char* found = getenv("TMPDIR");
+
+    // fall back through the Windows spellings
+    if ( (!found) ||
+         (found[0] == '\0') )
+    {
+        found = getenv("TMP");
+    }
+
+    if ( (!found) ||
+         (found[0] == '\0') )
+    {
+        found = getenv("TEMP");
+    }
+
+    return found;
+}
+
+#endif  // !D_CFG_FILE_HAS_WIN32
+#endif  // D_CFG_FILE_TEMP_HONOUR_ENV
+
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+
+/**
+ * @brief The temp directory GetTempPathA gives, without its trailing
+ *        separator.
+ *
+ * @param[out] _buf      receives the directory.
+ * @param[in]  _bufsize  capacity of `_buf`, in bytes; more than one.
+ * @return `_buf`, or `NULL` with errno set: ERANGE when the directory does
+ *         not fit, EIO when GetTempPathA fails.
+ *
+ * The API is asked rather than a guess made: there is no /tmp here, and the
+ * real answer is per-user. A buffer past a DWORD is offered as MAXDWORD.
+ */
+static
+char*
+d_internal_temp_dir_from_api(
+    char*  _buf,
+    size_t _bufsize
+)
+{
+    const DWORD size = (_bufsize > (size_t)MAXDWORD) ? MAXDWORD
+                                                     : (DWORD)_bufsize;
+    const DWORD n    = GetTempPathA(size,
+                                    _buf);
+
+    // zero is a failure of the call itself
+    if (n == 0)
+    {
+        D_INTERNAL_FILE_FAIL(EIO,
+                             "d_dir_temp",
+                             NULL,
+                             "GetTempPath failed",
+                             NULL);
+    }
+
+    // a value past the buffer is the size it needed
+    if (n >= size)
+    {
+        D_INTERNAL_FILE_FAIL(ERANGE,
+                             "d_dir_temp",
+                             NULL,
+                             "temp directory does not fit the buffer",
+                             NULL);
+    }
+
+    // GetTempPath appends a separator; drop it, as from every answer
+    (void)d_internal_temp_trim(_buf,
+                               (size_t)n);
+
+    return _buf;
+}
+
+#endif  // D_CFG_FILE_HAS_WIN32
+
 /**
  * @brief d_dir_temp's search where a path is handed on as it is: the
  *        environment, then GetTempPathA on Windows and the configured
@@ -634,7 +797,8 @@ char* d_internal_temp_dir_find(
  *         not fit, EIO when GetTempPathA fails.
  */
 static
-char* d_internal_temp_dir_find(
+char*
+d_internal_temp_dir_find(
     char*  _buf,
     size_t _bufsize
 )
@@ -684,21 +848,7 @@ char* d_internal_temp_dir_find(
         }
     }
 #else
-    // TMPDIR is the POSIX spelling; TMP and TEMP are what Windows sets
-    found = getenv("TMPDIR");
-
-    // fall back through the Windows spellings
-    if ( (!found) ||
-         (found[0] == '\0') )
-    {
-        found = getenv("TMP");
-    }
-
-    if ( (!found) ||
-         (found[0] == '\0') )
-    {
-        found = getenv("TEMP");
-    }
+    found = d_internal_temp_dir_from_env();
 #endif  // D_CFG_FILE_HAS_WIN32
 #endif  // D_CFG_FILE_TEMP_HONOUR_ENV
 
@@ -707,38 +857,8 @@ char* d_internal_temp_dir_find(
          (found[0] == '\0') )
     {
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
-        // ask the API rather than guess: there is no /tmp here, and the real
-        // answer is per-user; a buffer past a DWORD is offered as MAXDWORD
-        const DWORD size = (_bufsize > (size_t)MAXDWORD) ? MAXDWORD
-                                                         : (DWORD)_bufsize;
-        const DWORD n    = GetTempPathA(size,
-                                        _buf);
-
-        // zero is a failure of the call itself
-        if (n == 0)
-        {
-            D_INTERNAL_FILE_FAIL(EIO,
-                                 "d_dir_temp",
-                                 NULL,
-                                 "GetTempPath failed",
-                                 NULL);
-        }
-
-        // a value past the buffer is the size it needed
-        if (n >= size)
-        {
-            D_INTERNAL_FILE_FAIL(ERANGE,
-                                 "d_dir_temp",
-                                 NULL,
-                                 "temp directory does not fit the buffer",
-                                 NULL);
-        }
-
-        // GetTempPath appends a separator; drop it, as from every answer
-        (void)d_internal_temp_trim(_buf,
-                                   (size_t)n);
-
-        return _buf;
+        return d_internal_temp_dir_from_api(_buf,
+                                            _bufsize);
 #else
         found = D_CFG_FILE_TEMP_DIR_FALLBACK;
 #endif
@@ -780,7 +900,8 @@ d_dir_entry_path and exactly one separator. Where the build hands Windows
 UTF-16, every answer is asked for in UTF-16 and given back as UTF-8
 (d_internal_temp_dir_find).
 */
-char* d_dir_temp(
+char*
+d_dir_temp(
     char*  _buf,
     size_t _bufsize
 )
@@ -813,7 +934,8 @@ char* d_dir_temp(
 d_internal_file_temp_create
   The ISO C backend has no descriptors to return, so this only reports ENOSYS.
 */
-int d_internal_file_temp_create(
+int
+d_internal_file_temp_create(
     char* _template,
     int   _mode
 )
@@ -839,7 +961,8 @@ mode is _mode under the umask, which is never moved. A name another process
 holds already is passed over; any other failure ends the search. A template
 that found no file is put back as it was.
 */
-int d_internal_file_temp_create(
+int
+d_internal_file_temp_create(
     char* _template,
     int   _mode
 )

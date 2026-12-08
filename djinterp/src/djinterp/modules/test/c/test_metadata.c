@@ -8,11 +8,15 @@
 * path:      /src/djinterp/modules/test/c/test_metadata.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_metadata.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/modules/test/c/test_object.h"  // dj_test_object_result
+#include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_metadata.h"  // the knobs
 
 
 //   nothing to compile when the module is off. The translation unit stays in

@@ -11,11 +11,27 @@
 *   The counterpart - the operations that must ask the filesystem - are
 * d_dir_get_current / d_dir_set_current / d_path_resolve in file_dir.h.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. d_path_join, d_path_normalize, d_path_dirname,
+* d_path_basename, d_path_stem and d_path_extension take a path and a buffer and
+* write their answer into the buffer; nothing here touches the disk.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_path.h: the path syntax (D_CFG_FILE_PATH_SYNTAX), the separator
+* written and the one accepted, and how join, normalization and trailing
+* separators behave.
+*
 *
 * path:      /inc/djinterp/c/filesys/file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -45,7 +61,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PATHS
 //==============================================================================
-// Every function writing into a caller's buffer returns that buffer, or NULL
+// every function writing into a caller's buffer returns that buffer, or NULL
 // with errno set: EINVAL for a bad argument, ERANGE when the result does not
 // fit. A path is never truncated to fit - a prefix of a path is how a program
 // deletes the wrong directory.
@@ -67,11 +83,13 @@ D_EXTERN_C_BEGIN
  * @param[in]  _bufsize  size of `_buf`, in bytes.
  * @return `_buf`, or `NULL` on failure with errno set.
  */
-char* d_path_dirname(
+char*
+d_path_dirname(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
 );
+
 /**
  * @brief Extracts the final component of a path.
  *
@@ -83,11 +101,13 @@ char* d_path_dirname(
  * @param[in]  _bufsize  size of `_buf`, in bytes.
  * @return `_buf`, or `NULL` on failure with errno set.
  */
-char* d_path_basename(
+char*
+d_path_basename(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
 );
+
 /**
  * @brief Finds the extension of a path's final component, dot included.
  *
@@ -103,9 +123,11 @@ char* d_path_basename(
  * @return a pointer INTO `_path` at the dot, living exactly as long as `_path`
  *         does, or `NULL` when there is no extension.
  */
-const char* d_path_extension(
+const char*
+d_path_extension(
     const char* _path
 );
+
 /**
  * @brief Extracts the final component of a path with its extension removed.
  *
@@ -119,7 +141,8 @@ const char* d_path_extension(
  * @param[in]  _bufsize  size of `_buf`, in bytes.
  * @return `_buf`, or `NULL` on failure with errno set.
  */
-char* d_path_stem(
+char*
+d_path_stem(
     const char* _path,
     char*       _buf,
     size_t      _bufsize
@@ -155,7 +178,8 @@ char* d_path_stem(
  *      not overlap `_path2`.
  * @return `_buf`, or `NULL` on failure with errno set.
  */
-char* d_path_join(
+char*
+d_path_join(
     char*       _buf,
     size_t      _bufsize,
     const char* _path1,
@@ -173,10 +197,27 @@ char* d_path_join(
 // and "C:", 3 for "C:\\", the whole of "\\\\server\\share". Behind the
 // long-path prefix the root is the prefix and what it opens: 7 for
 // "\\\\?\\C:\\", the whole of "\\\\?\\UNC\\server\\share".
-int d_path_is_absolute(
+/**
+ * @brief Says whether a path is anchored: a root of its own, not relative to
+ *        a current directory or a current drive.
+ *
+ * @param[in] _path  the path; may be `NULL`, a relative path.
+ * @return non-zero when it is absolute; 0 otherwise.
+ */
+int
+d_path_is_absolute(
     const char* _path
 );
-size_t d_path_root_length(
+
+/**
+ * @brief Measures a path's root: what ".." never climbs above and a join
+ *        never splits.
+ *
+ * @param[in] _path  the path; may be `NULL`, which has no root.
+ * @return the root's length in bytes, 0 when there is none.
+ */
+size_t
+d_path_root_length(
     const char* _path
 );
 
@@ -212,7 +253,8 @@ size_t d_path_root_length(
  *                       refused with ERANGE.
  * @return `_buf`, or `NULL` on failure with errno set.
  */
-char* d_path_normalize(
+char*
+d_path_normalize(
     const char* _path,
     char*       _buf,
     size_t      _bufsize

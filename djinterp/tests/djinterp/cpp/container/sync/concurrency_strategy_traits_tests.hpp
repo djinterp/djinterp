@@ -37,7 +37,7 @@
 *     - container_traits.hpp must provide is_immutable_container / _v (used by
 *       is_vacuously_concurrent).
 *     - threadsafe_container_traits.hpp must provide has_lock_policy_type / _v,
-*       thread_safety_level, container_thread_safety_level / _v, and
+*       DThreadSafetyLevel, container_thread_safety_level / _v, and
 *       DSupportsConcurrentReads / _v.
 *
 *   No edit is made to the module under test. The vacuous-concurrency tests are
@@ -122,13 +122,13 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // - tag fixtures : one per strategy tag (drive the tag fast-path) ----------
-struct DTagNone   { using concurrency_strategy_tag = none_strategy_tag;   };
-struct DTagLocked { using concurrency_strategy_tag = locked_strategy_tag; };
-struct DTagCow    { using concurrency_strategy_tag = cow_strategy_tag;    };
-struct DTagRcu    { using concurrency_strategy_tag = rcu_strategy_tag;    };
-struct DTagAtomic { using concurrency_strategy_tag = atomic_strategy_tag; };
-struct DTagHazard { using concurrency_strategy_tag = hazard_strategy_tag; };
-struct DTagHybrid { using concurrency_strategy_tag = hybrid_strategy_tag; };
+struct DTagNone   { using concurrency_strategy_tag = DNoneStrategyTag;   };
+struct DTagLocked { using concurrency_strategy_tag = DLockedStrategyTag; };
+struct DTagCow    { using concurrency_strategy_tag = DCowStrategyTag;    };
+struct DTagRcu    { using concurrency_strategy_tag = DRcuStrategyTag;    };
+struct DTagAtomic { using concurrency_strategy_tag = DAtomicStrategyTag; };
+struct DTagHazard { using concurrency_strategy_tag = DHazardStrategyTag; };
+struct DTagHybrid { using concurrency_strategy_tag = DHybridStrategyTag; };
 
 // - stand-in nested types the structural detectors look for ----------------
 struct DFixtureLockPolicy {};
@@ -181,7 +181,7 @@ struct st_atomic_value  { using value_type = std::atomic<int>; };
 struct DStAtomicLoadat { int load(std::size_t) const;         };
 struct st_value_plain   { using value_type = int; };  // value_type, NOT atomic
 
-// - structural HAZARD fixture : hazard_domain alias ------------------------
+// - structural HAZARD fixture : DHazardDomain alias ------------------------
 struct DStHazard { using hazard_domain_type = DFixtureHazardBody; };
 
 // - the empty container : no tag, no structure -> strategy none ------------
@@ -201,7 +201,7 @@ struct DImmutableProbe
 // specifically NOT locked and NOT hybrid).
 struct DPrCowtagLockstruct
 {
-    using concurrency_strategy_tag = cow_strategy_tag;
+    using concurrency_strategy_tag = DCowStrategyTag;
     using lock_policy_type         = DFixtureLockPolicy;
     void read_lock() const;
     void write_lock();
@@ -210,7 +210,7 @@ struct DPrCowtagLockstruct
 // carries the locked tag AND cow structure: the tag must win (locked).
 struct DPrLocktagCowstruct
 {
-    using concurrency_strategy_tag = locked_strategy_tag;
+    using concurrency_strategy_tag = DLockedStrategyTag;
     using cow_state_type           = DFixtureCowBody;
 };
 
@@ -218,7 +218,7 @@ struct DPrLocktagCowstruct
 // structural read (strategy none; NOT cow).
 struct DPrNonetagCowstruct
 {
-    using concurrency_strategy_tag = none_strategy_tag;
+    using concurrency_strategy_tag = DNoneStrategyTag;
     using cow_state_type           = DFixtureCowBody;
 };
 
@@ -245,12 +245,12 @@ struct DHyTriple                    // locked + cow + rcu -> hybrid
 };
 
 // - real /core/sync/ primitives under test (integration) -------------------
-using real_cow_t    = DCowState<int>;            // cow_strategy_tag
-using real_rcu_t    = DRcuProtected<int>;        // rcu_strategy_tag
-using real_asize_t  = atomic_size;               // atomic_strategy_tag
-using real_aver_t   = atomic_version;            // atomic_strategy_tag
-using real_haz_t    = hazard_domain;             // hazard_strategy_tag
-using real_mhaz_t   = DMultiHazardDomain<2>;    // hazard_strategy_tag
+using real_cow_t    = DCowState<int>;            // DCowStrategyTag
+using real_rcu_t    = DRcuProtected<int>;        // DRcuStrategyTag
+using real_asize_t  = DAtomicSize;               // DAtomicStrategyTag
+using real_aver_t   = DAtomicVersion;            // DAtomicStrategyTag
+using real_haz_t    = DHazardDomain;             // DHazardStrategyTag
+using real_mhaz_t   = DMultiHazardDomain<2>;    // DHazardStrategyTag
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
@@ -388,7 +388,7 @@ dt::DModuleSpec concurrency_strategy_traits_spec()
                       "arms (atomic value_type, indexed load)",
                       &tests_predicates_atomic },
                     { "tests_predicates_hazard",
-                      "is_hazard_container_v: tag path and the hazard_domain "
+                      "is_hazard_container_v: tag path and the DHazardDomain "
                       "structural arm",
                       &tests_predicates_hazard },
                     { "tests_predicates_tag_precedence",
@@ -512,11 +512,11 @@ dt::DModuleSpec concurrency_strategy_traits_spec()
                       "signature",
                       &tests_real_rcu_protected },
                     { "tests_real_atomic_types",
-                      "atomic_size and atomic_version are atomic with the "
+                      "DAtomicSize and DAtomicVersion are atomic with the "
                       "atomic signature",
                       &tests_real_atomic_types },
                     { "tests_real_hazard_domains",
-                      "hazard_domain and multi_hazard_domain are hazard with "
+                      "DHazardDomain and multi_hazard_domain are hazard with "
                       "the hazard signature",
                       &tests_real_hazard_domains },
                     { "tests_real_tag_over_structure",

@@ -35,11 +35,29 @@
 *       that interface stays capped at 2 GiB by the kernel, whichever twin it
 *       is handed to.
 *
+* HOW TO USE
+* ----------
+*   Include a module's header (file_open.h, file_io.h, ...): each includes this
+* one. Include it alone only for the portable types, D_FILE_WIDTH and the
+* notification hook.
+*
+* OPTIONS
+* -------
+*   The notification handler: d_file_notify_set_handler installs one, with a
+* context it is handed back, for the whole subframework; NULL removes it.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_common.h: the backend (D_CFG_FILE_BACKEND), the default width
+* (D_CFG_FILE_WIDTH), EINTR retries, the allocation ceiling
+* (D_CFG_FILE_MAX_ALLOC), wide and long paths, and the notification level,
+* stream and default handler (D_CFG_FILE_NOTIFY_*).
+*
 *
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -120,7 +138,7 @@ TABLE OF CONTENTS
 #include <errno.h>   // errno, EINTR
 #include <stdarg.h>  // va_list, for file_desc's variadic open
 #include <stddef.h>  // size_t, NULL
-#include <stdio.h>   // FILE, SEEK_SET / SEEK_CUR / SEEK_END
+#include <stdio.h>   // FILE, and the whences SEEK_SET, SEEK_CUR, SEEK_END
 #include <stdlib.h>  // malloc, realloc, free: the allocator defaults
 #include <string.h>  // memcpy, memset, strlen, for the filesys sources
 // djinterp
@@ -135,19 +153,21 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  PLATFORM SUPPORT
 //==============================================================================
-// The operating-system headers the filesys modules call into, included once
+// the operating-system headers the filesys modules call into, included once
 // here behind the detected backend so that no module repeats the platform gate.
 
 
 // 1.1    Windows headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // WIN32_LEAN_AND_MEAN
+    //   macro: keeps <windows.h> to its core, unless the user chose first.
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN
     #endif  // WIN32_LEAN_AND_MEAN
 
     // windows
-    #include <windows.h>    // HANDLE, DWORD, CreateFileA, LockFileEx
+    #include <windows.h>    // the Win32 API: HANDLE, DWORD, CreateFileA
     #include <winioctl.h>   // FSCTL_GET_REPARSE_POINT
     #include <io.h>         // _open, _read, _write, _close, _commit, _dup
     #include <fcntl.h>      // O_* open flags
@@ -213,7 +233,7 @@ TABLE OF CONTENTS
 
 // 2.1    Linkage
 //------------------------------------------------------------------------------
-//   Linkage comes from the framework - djinterp.h defines the D_EXTERN_C
+// linkage comes from the framework: djinterp.h defines the D_EXTERN_C
 // family, config/cfg_qualifiers.h gates it. A filesys-local `extern "C"` block
 // would be a second answer to a question the framework already answers, and
 // the two would drift apart the first time one of them changed.
@@ -256,20 +276,21 @@ D_EXTERN_C_BEGIN
 // 3.1    Portable types
 //------------------------------------------------------------------------------
 // 3.1.1
-// dj_off32_t / dj_off64_t
-//   type: a file offset - signed, since a seek may count back from the end -
-// at a fixed width whatever the platform's off_t is.
+// dj_off32_t
+//   type: a 32-bit file offset: signed, since a seek may count back from the
+// end, and at a fixed width whatever the platform's off_t is.
 typedef int32_t dj_off32_t;
+
+// dj_off64_t
+//   type: the 64-bit file offset, where the platform has 64-bit integers.
 #if D_FILE_64_IS_AVAILABLE
     typedef int64_t dj_off64_t;
 #endif  // D_FILE_64_IS_AVAILABLE
 
 // 3.1.2
-// dj_stat64_t / dj_stat32_t
-//   struct: portable file status, in two fixed layouts. dj_stat64_t holds every
-// field at full width; dj_stat32_t is the same structure with each 64-bit
-// field narrowed to 32 bits of the same signedness - a size to 4 GiB, a time
-// to 2038 - and is filled only when every value fits.
+// dj_stat64_t
+//   struct: portable file status, every field at full width; dj_stat32_t
+// below is its narrow twin.
 //   The timestamps are deliberately NOT called st_mtime / st_atime /
 // st_ctime. Those are not member names on a modern POSIX host, they are
 // MACROS - glibc has `#define st_mtime st_mtim.tv_sec`, macOS has
@@ -308,6 +329,10 @@ struct dj_stat64_t
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
+// dj_stat32_t
+//   struct: dj_stat64_t with each 64-bit field narrowed to 32 bits of the same
+// signedness: a size to 4 GiB, a time to 2038. It is filled only when every
+// value fits.
 struct dj_stat32_t
 {
     uint32_t st_size;           // file size in bytes, to 4 GiB
@@ -327,9 +352,9 @@ struct dj_stat32_t
 };
 
 // 3.1.3
-// dj_dirent64_t / dj_dirent32_t
-//   struct: portable directory entry, in two fixed layouts that differ only in
-// the inode number's width. d_name is sized from the resolved
+// dj_dirent64_t
+//   struct: a portable directory entry, with a 64-bit inode number;
+// dj_dirent32_t below differs only there. d_name is sized from the resolved
 // D_CFG_FILE_NAME_MAX, so a target with longer names is a rebuild rather
 // than a patch - but note it is an ABI break for anything that embeds one.
 #if D_FILE_64_IS_AVAILABLE
@@ -341,6 +366,8 @@ struct dj_dirent64_t
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
+// dj_dirent32_t
+//   struct: dj_dirent64_t with a 32-bit inode number.
 struct dj_dirent32_t
 {
     char     d_name[D_INTERNAL_FILE_NAME_MAX + 1];  // filename, NUL-terminated
@@ -356,7 +383,7 @@ struct dj_dir_t;
 
 // 3.2    Default width
 //------------------------------------------------------------------------------
-//   The unsuffixed names, each the twin at D_FILE_WIDTH. A struct tag can be
+// the unsuffixed names, each the twin at D_FILE_WIDTH. A struct tag can be
 // renamed only by a macro, and a typedef would hide that the type is a struct,
 // so dj_stat_t and dj_dirent_t are macros; each module's calls follow suit, in
 // its own section 2, because a forwarding function would be a second symbol
@@ -388,7 +415,8 @@ struct dj_dir_t;
 // 3.2.3
 // dj_dirent_t
 //   alias: the struct tag of the directory-entry twin at D_FILE_WIDTH, so
-// that `struct dj_dirent_t` is `struct dj_dirent64_t` or `struct dj_dirent32_t`.
+// that `struct dj_dirent_t` is `struct dj_dirent64_t` or
+// `struct dj_dirent32_t`.
 #if (D_FILE_WIDTH == 64)
     #define dj_dirent_t dj_dirent64_t
 #else
@@ -416,7 +444,9 @@ struct dj_dir_t;
 #define D_FILE_NAME_MAX D_INTERNAL_FILE_NAME_MAX
 
 // 4.1.3
-// D_FILE_PATH_SEP / D_FILE_PATH_SEP_STR / D_FILE_PATH_SEP_ALT
+// D_FILE_PATH_SEP
+// D_FILE_PATH_SEP_STR
+// D_FILE_PATH_SEP_ALT
 //   constant: the target's path separator, its string form, and the
 // alternate form the target also accepts on input.
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
@@ -429,7 +459,7 @@ struct dj_dir_t;
     #define D_FILE_PATH_SEP      '/'
     #define D_FILE_PATH_SEP_STR  "/"
     #define D_FILE_PATH_SEP_ALT  '/'
-#endif
+#endif  // D_CFG_FILE_HAS_WIN32
 
 // 4.2    POSIX compatibility constants
 //------------------------------------------------------------------------------
@@ -440,26 +470,47 @@ struct dj_dir_t;
 #ifndef DT_UNKNOWN
     #define DT_UNKNOWN  0
 #endif  // DT_UNKNOWN
+
+// DT_FIFO
+//   constant: the d_type of a named pipe (FIFO).
 #ifndef DT_FIFO
-    #define DT_FIFO     1   // named pipe (FIFO)
+    #define DT_FIFO     1
 #endif  // DT_FIFO
+
+// DT_CHR
+//   constant: the d_type of a character device.
 #ifndef DT_CHR
-    #define DT_CHR      2   // character device
+    #define DT_CHR      2
 #endif  // DT_CHR
+
+// DT_DIR
+//   constant: the d_type of a directory.
 #ifndef DT_DIR
-    #define DT_DIR      4   // directory
+    #define DT_DIR      4
 #endif  // DT_DIR
+
+// DT_BLK
+//   constant: the d_type of a block device.
 #ifndef DT_BLK
-    #define DT_BLK      6   // block device
+    #define DT_BLK      6
 #endif  // DT_BLK
+
+// DT_REG
+//   constant: the d_type of a regular file.
 #ifndef DT_REG
-    #define DT_REG      8   // regular file
+    #define DT_REG      8
 #endif  // DT_REG
+
+// DT_LNK
+//   constant: the d_type of a symbolic link.
 #ifndef DT_LNK
-    #define DT_LNK      10  // symbolic link
+    #define DT_LNK      10
 #endif  // DT_LNK
+
+// DT_SOCK
+//   constant: the d_type of a socket.
 #ifndef DT_SOCK
-    #define DT_SOCK     12  // socket
+    #define DT_SOCK     12
 #endif  // DT_SOCK
 
 // 4.2.2
@@ -468,14 +519,23 @@ struct dj_dir_t;
 #ifndef F_OK
     #define F_OK        0   // existence
 #endif  // F_OK
+
+// X_OK
+//   constant: d_file_access's test for execute permission.
 #ifndef X_OK
-    #define X_OK        1   // execute permission
+    #define X_OK        1
 #endif  // X_OK
+
+// W_OK
+//   constant: d_file_access's test for write permission.
 #ifndef W_OK
-    #define W_OK        2   // write permission
+    #define W_OK        2
 #endif  // W_OK
+
+// R_OK
+//   constant: d_file_access's test for read permission.
 #ifndef R_OK
-    #define R_OK        4   // read permission
+    #define R_OK        4
 #endif  // R_OK
 
 // 4.2.3
@@ -485,29 +545,53 @@ struct dj_dir_t;
 #ifndef S_IRUSR
     #define S_IRUSR 0400    // owner read
 #endif  // S_IRUSR
+
+// S_IWUSR
+//   constant: the permission bit for owner write.
 #ifndef S_IWUSR
-    #define S_IWUSR 0200    // owner write
+    #define S_IWUSR 0200
 #endif  // S_IWUSR
+
+// S_IXUSR
+//   constant: the permission bit for owner execute.
 #ifndef S_IXUSR
-    #define S_IXUSR 0100    // owner execute
+    #define S_IXUSR 0100
 #endif  // S_IXUSR
+
+// S_IRGRP
+//   constant: the permission bit for group read.
 #ifndef S_IRGRP
-    #define S_IRGRP 0040    // group read
+    #define S_IRGRP 0040
 #endif  // S_IRGRP
+
+// S_IWGRP
+//   constant: the permission bit for group write.
 #ifndef S_IWGRP
-    #define S_IWGRP 0020    // group write
+    #define S_IWGRP 0020
 #endif  // S_IWGRP
+
+// S_IXGRP
+//   constant: the permission bit for group execute.
 #ifndef S_IXGRP
-    #define S_IXGRP 0010    // group execute
+    #define S_IXGRP 0010
 #endif  // S_IXGRP
+
+// S_IROTH
+//   constant: the permission bit for others read.
 #ifndef S_IROTH
-    #define S_IROTH 0004    // others read
+    #define S_IROTH 0004
 #endif  // S_IROTH
+
+// S_IWOTH
+//   constant: the permission bit for others write.
 #ifndef S_IWOTH
-    #define S_IWOTH 0002    // others write
+    #define S_IWOTH 0002
 #endif  // S_IWOTH
+
+// S_IXOTH
+//   constant: the permission bit for others execute.
 #ifndef S_IXOTH
-    #define S_IXOTH 0001    // others execute
+    #define S_IXOTH 0001
 #endif  // S_IXOTH
 
 // 4.2.4
@@ -518,11 +602,17 @@ struct dj_dir_t;
                      S_IWUSR |                                                 \
                      S_IXUSR)
 #endif  // S_IRWXU
+
+// S_IRWXG
+//   constant: the group's read, write and execute bits.
 #ifndef S_IRWXG
     #define S_IRWXG (S_IRGRP |                                                 \
                      S_IWGRP |                                                 \
                      S_IXGRP)
 #endif  // S_IRWXG
+
+// S_IRWXO
+//   constant: others' read, write and execute bits.
 #ifndef S_IRWXO
     #define S_IRWXO (S_IROTH |                                                 \
                      S_IWOTH |                                                 \
@@ -535,21 +625,39 @@ struct dj_dir_t;
 #ifndef S_ISREG
     #define S_ISREG(m)  (((m) & 0170000) == 0100000)
 #endif  // S_ISREG
+
+// S_ISDIR
+//   macro: true when a mode is a directory's.
 #ifndef S_ISDIR
     #define S_ISDIR(m)  (((m) & 0170000) == 0040000)
 #endif  // S_ISDIR
+
+// S_ISLNK
+//   macro: true when a mode is a symbolic link's.
 #ifndef S_ISLNK
     #define S_ISLNK(m)  (((m) & 0170000) == 0120000)
 #endif  // S_ISLNK
+
+// S_ISCHR
+//   macro: true when a mode is a character device's.
 #ifndef S_ISCHR
     #define S_ISCHR(m)  (((m) & 0170000) == 0020000)
 #endif  // S_ISCHR
+
+// S_ISBLK
+//   macro: true when a mode is a block device's.
 #ifndef S_ISBLK
     #define S_ISBLK(m)  (((m) & 0170000) == 0060000)
 #endif  // S_ISBLK
+
+// S_ISFIFO
+//   macro: true when a mode is a named pipe's.
 #ifndef S_ISFIFO
     #define S_ISFIFO(m) (((m) & 0170000) == 0010000)
 #endif  // S_ISFIFO
+
+// S_ISSOCK
+//   macro: true when a mode is a socket's.
 #ifndef S_ISSOCK
     #define S_ISSOCK(m) (((m) & 0170000) == 0140000)
 #endif  // S_ISSOCK
@@ -565,13 +673,23 @@ struct dj_dir_t;
 // 4.3    Lock operations
 //------------------------------------------------------------------------------
 // 4.3.1
-// D_LOCK_SH / D_LOCK_EX / D_LOCK_NB / D_LOCK_UN
-//   constant: d_file_lock_fd operations. Deliberately djinterp's own numbering
-// rather than LOCK_*, which is absent on Windows and differs on Solaris.
-#define D_LOCK_SH   1   // shared lock
-#define D_LOCK_EX   2   // exclusive lock
-#define D_LOCK_NB   4   // non-blocking
-#define D_LOCK_UN   8   // unlock
+// D_LOCK_SH
+//   constant: a d_file_lock_fd operation: shared lock. The operations are
+// djinterp's own numbering rather than LOCK_*, which is absent on Windows and
+// differs on Solaris.
+#define D_LOCK_SH 1
+
+// D_LOCK_EX
+//   constant: a d_file_lock_fd operation: exclusive lock.
+#define D_LOCK_EX 2
+
+// D_LOCK_NB
+//   constant: a d_file_lock_fd operation: non-blocking.
+#define D_LOCK_NB 4
+
+// D_LOCK_UN
+//   constant: a d_file_lock_fd operation: unlock.
+#define D_LOCK_UN 8
 
 // 4.4    Seek origins
 //------------------------------------------------------------------------------
@@ -581,9 +699,15 @@ struct dj_dir_t;
 #ifndef SEEK_SET
     #define SEEK_SET 0
 #endif  // SEEK_SET
+
+// SEEK_CUR
+//   constant: seek from the current position.
 #ifndef SEEK_CUR
     #define SEEK_CUR 1
 #endif  // SEEK_CUR
+
+// SEEK_END
+//   constant: seek from the end.
 #ifndef SEEK_END
     #define SEEK_END 2
 #endif  // SEEK_END
@@ -592,7 +716,7 @@ struct dj_dir_t;
 //==============================================================================
 // 5.  NOTIFICATIONS
 //==============================================================================
-// An optional, process-wide hook through which every filesys module reports
+// an optional, process-wide hook through which every filesys module reports
 // failures and notable decisions. The severities compiled in are fixed by
 // D_CFG_FILE_NOTIFY_LEVEL; a notice filtered out at build time costs nothing.
 
@@ -651,10 +775,12 @@ typedef void (*fn_file_notify)(const struct dj_file_notice* _notice,
  *                      notice; stored, not copied, so it must outlive the
  *                      handler.
  */
-void d_file_notify_set_handler(
+void
+d_file_notify_set_handler(
     fn_file_notify _handler,
     void*          _context
 );
+
 /**
  * @brief Retrieves the active notification handler, so a caller can chain
  *        onto it rather than displace it.
@@ -664,9 +790,11 @@ void d_file_notify_set_handler(
  * @return the active handler, or `NULL` when none is installed or this build
  *         compiled notifications out.
  */
-fn_file_notify d_file_notify_get_handler(
+fn_file_notify
+d_file_notify_get_handler(
     void** _context
 );
+
 /**
  * @brief djinterp's built-in handler: writes one line per notice to the
  *        stream named by D_CFG_FILE_NOTIFY_STREAM, preserving errno.
@@ -681,26 +809,40 @@ fn_file_notify d_file_notify_get_handler(
  * @param[in] _notice   the record to report; `NULL` is ignored.
  * @param[in] _context  unused.
  */
-void d_file_notify_default_handler(
+void
+d_file_notify_default_handler(
     const struct dj_file_notice* _notice,
     void*                        _context
 );
 
 // 5.3    Diagnostic names
 //------------------------------------------------------------------------------
-// display names - static, NUL-terminated and never NULL: "unknown" for a
-// level outside enum dj_file_notify_level, and "native", "posix" or "stdc" for
-// the backend this build resolved to
-const char* d_file_notify_level_name(
+/**
+ * @brief Names a notification level, for display.
+ *
+ * @param[in] _level  a value of enum dj_file_notify_level.
+ * @return the name: static, NUL-terminated and never `NULL`; "unknown" for a
+ *         level outside the enum.
+ */
+const char*
+d_file_notify_level_name(
     int _level
 );
-const char* d_file_backend_name(void);
+
+/**
+ * @brief Names the backend this build resolved to, for display.
+ *
+ * @return "native", "posix" or "stdc": static, NUL-terminated and never
+ *         `NULL`.
+ */
+const char*
+d_file_backend_name(void);
 
 
 //==============================================================================
 // 6.  INTERNAL SUPPORT
 //==============================================================================
-// Shared by the filesys modules and not API. They live in the header because
+// shared by the filesys modules and not API. They live in the header because
 // every module needs them, and because the macros must expand at the call site
 // to disappear when the corresponding knob is off.
 
@@ -716,9 +858,11 @@ const char* d_file_backend_name(void);
  *         ENOMEM when this build reports through errno.
  * @post A non-`NULL` result is released with d_internal_file_free.
  */
-void* d_internal_file_alloc(
+void*
+d_internal_file_alloc(
     size_t _size
 );
+
 /**
  * @brief Resizes a block through the configured allocator, under the same
  *        ceiling as d_internal_file_alloc.
@@ -732,10 +876,12 @@ void* d_internal_file_alloc(
  * @return the resized block, or `NULL` on failure or refusal with the
  *         original block untouched.
  */
-void* d_internal_file_realloc(
+void*
+d_internal_file_realloc(
     void*  _ptr,
     size_t _size
 );
+
 /**
  * @brief Releases a block obtained from d_internal_file_alloc or
  *        d_internal_file_realloc.
@@ -743,9 +889,11 @@ void* d_internal_file_realloc(
  * @param[in] _ptr  the block to release; may be `NULL`.
  * @post `_ptr` is invalid.
  */
-void d_internal_file_free(
+void
+d_internal_file_free(
     void* _ptr
 );
+
 /**
  * @brief Dispatches one notice to the active handler: the out-of-line half of
  *        D_INTERNAL_FILE_NOTIFY, declared here so the macro has something to
@@ -757,7 +905,8 @@ void d_internal_file_free(
  * @param[in] _path      path involved, or `NULL`.
  * @param[in] _message   short description; a static literal.
  */
-void d_internal_file_notify_emit(
+void
+d_internal_file_notify_emit(
     int         _level,
     int         _error,
     const char* _function,
@@ -925,9 +1074,11 @@ void d_internal_file_notify_emit(
  * @param[in] _error  a GetLastError() value.
  * @return the matching errno code; EIO for a reason POSIX has no name for.
  */
-int d_internal_file_errno_win32(
+int
+d_internal_file_errno_win32(
     DWORD _error
 );
+
 /**
  * @brief Reports whether a reparse tag makes a link: a symbolic link or a
  *        junction, the two kinds that name another path.
@@ -940,9 +1091,11 @@ int d_internal_file_errno_win32(
  *                  record's dwReserved0 reports it.
  * @return non-zero for a link's tag.
  */
-int d_internal_file_tag_is_link_win32(
+int
+d_internal_file_tag_is_link_win32(
     DWORD _tag
 );
+
 /**
  * @brief Reports whether a path is itself a link (a symbolic link or a
  *        junction), without following it.
@@ -956,7 +1109,8 @@ int d_internal_file_tag_is_link_win32(
  * @return non-zero for a link; 0 for anything else, and when the path cannot
  *         be opened.
  */
-int d_internal_file_is_link_win32(
+int
+d_internal_file_is_link_win32(
     const char*                 _path,
     BY_HANDLE_FILE_INFORMATION* _info
 );
@@ -1008,11 +1162,13 @@ int d_internal_file_is_link_win32(
  *         for text that is not UTF-8, ENAMETOOLONG for text that does not
  *         fit `_count` characters with its terminator.
  */
-const dj_internal_file_nchar_t* d_internal_file_to_native_text(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native_text(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
 );
+
 /**
  * @brief Gives a path the form the platform's calls take: the text as
  *        d_internal_file_to_native_text gives it, and where the build takes
@@ -1029,11 +1185,13 @@ const dj_internal_file_nchar_t* d_internal_file_to_native_text(
  *         fit `_count` characters with its terminator and any prefix, ENOMEM,
  *         or the reason Windows gives for a path it cannot make absolute.
  */
-const dj_internal_file_nchar_t* d_internal_file_to_native(
+const dj_internal_file_nchar_t*
+d_internal_file_to_native(
     const char*               _text,
     dj_internal_file_nchar_t* _buf,
     size_t                    _count
 );
+
 // D_INTERNAL_FILE_NATIVE_ON_HEAP
 //   constant: 1 where a path's room in the platform's text is on the heap -
 // a build that hands Windows UTF-16 with long paths, where the room is 32767
@@ -1078,9 +1236,11 @@ struct dj_internal_file_native
  *         its block could not be allocated, the failure reported.
  * @post In a long-path build the room is the holder's to release.
  */
-dj_internal_file_nchar_t* d_internal_file_native_room(
+dj_internal_file_nchar_t*
+d_internal_file_native_room(
     struct dj_internal_file_native* _native
 );
+
 /**
  * @brief A path in the platform's text (d_internal_file_to_native), written
  *        into a holder's room.
@@ -1091,10 +1251,12 @@ dj_internal_file_nchar_t* d_internal_file_native_room(
  *         d_internal_file_to_native sets it, or ENOMEM.
  * @post On success the holder has room to release; on failure it has none.
  */
-const dj_internal_file_nchar_t* d_internal_file_native_of(
+const dj_internal_file_nchar_t*
+d_internal_file_native_of(
     struct dj_internal_file_native* _native,
     const char*                     _path
 );
+
 /**
  * @brief Returns a holder's room, where it was allocated. errno, and on
  *        Windows the last error, are what they were: a call made with the
@@ -1102,9 +1264,11 @@ const dj_internal_file_nchar_t* d_internal_file_native_of(
  *
  * @param[in,out] _native  the holder; releasing it twice is releasing it once.
  */
-void d_internal_file_native_release(
+void
+d_internal_file_native_release(
     struct dj_internal_file_native* _native
 );
+
 // D_INTERNAL_FILE_PATH_ON_HEAP
 //   constant: 1 where a buffer that builds a path in UTF-8 is kept on the
 // heap - a long-path Windows build, where D_FILE_PATH_MAX is 32767 - and 0
@@ -1142,18 +1306,22 @@ struct dj_internal_file_path
  *         where the block could not be allocated, the failure reported.
  * @post In a long-path build the room is the holder's to release.
  */
-char* d_internal_file_path_room(
+char*
+d_internal_file_path_room(
     struct dj_internal_file_path* _path
 );
+
 /**
  * @brief Returns a holder's room, where it was allocated, leaving errno - and
  *        on Windows the last error - as they were.
  *
  * @param[in,out] _path  the holder; releasing it twice is releasing it once.
  */
-void d_internal_file_path_release(
+void
+d_internal_file_path_release(
     struct dj_internal_file_path* _path
 );
+
 // dj_internal_file_u16_t
 //   type (internal): a UTF-16 code unit: wchar_t on Windows, where it is one
 // and the wide API takes it, uint16_t elsewhere, where the converters below
@@ -1189,7 +1357,8 @@ void d_internal_file_path_release(
  *         form longer than needed, a code point past U+10FFFF, or a pair
  *         written as two three-byte forms.
  */
-int d_internal_file_wtf8_to_utf16(
+int
+d_internal_file_wtf8_to_utf16(
     const char*             _in,
     size_t                  _in_size,
     dj_internal_file_u16_t* _out,
@@ -1210,7 +1379,8 @@ int d_internal_file_wtf8_to_utf16(
  *                        aside; may be `NULL`.
  * @return 0, or 1 when `_out` has no room for the text and its terminator.
  */
-int d_internal_file_utf16_to_wtf8(
+int
+d_internal_file_utf16_to_wtf8(
     const dj_internal_file_u16_t* _in,
     size_t                        _in_count,
     char*                         _out,
@@ -1232,7 +1402,8 @@ int d_internal_file_utf16_to_wtf8(
  * @return 0, or -1 with errno set: ERANGE when the text does not fit `_size`
  *         bytes.
  */
-int d_internal_file_from_native(
+int
+d_internal_file_from_native(
     const dj_internal_file_nchar_t* _native,
     char*                           _out,
     size_t                          _size

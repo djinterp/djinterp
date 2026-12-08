@@ -16,11 +16,25 @@
 *   targets:  c/filesys/file_io.h, c/filesys/file_io.c -> D_INTERNAL_FILE_*
 *   requires: cfg_file_common.h
 *
+* HOW TO USE
+* ----------
+*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
+* file_io.h includes this one. Each knob holds its default where it is not set.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
+* them and are not set from outside.
+*
 *
 * path:      /inc/djinterp/config/c/filesys/cfg_file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*

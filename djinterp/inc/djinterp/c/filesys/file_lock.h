@@ -17,11 +17,28 @@
 * description, fcntl's lives on the process and is dropped when ANY descriptor
 * to the file closes. Query with D_FILE_LOCK_IS_PER_DESCRIPTION.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.h. d_file_lock_fd takes or releases a lock on a
+* descriptor, d_file_lock_stream on a stream; every program that touches the
+* file must ask, since the locks are advisory.
+*
+* OPTIONS
+* -------
+*   The operation each call takes: D_LOCK_SH or D_LOCK_EX to take a lock, with
+* D_LOCK_NB not to wait, or D_LOCK_UN to release it.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_lock.h: the POSIX backend, flock or fcntl
+* (D_CFG_FILE_LOCK_BACKEND), which decides whether a lock belongs to the
+* descriptor or the process (D_FILE_LOCK_IS_PER_DESCRIPTION).
+*
 *
 * path:      /inc/djinterp/c/filesys/file_lock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 
 /*
@@ -48,7 +65,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  LOCKING
 //==============================================================================
-// Operations come from file_common.h: D_LOCK_SH, D_LOCK_EX or D_LOCK_UN,
+// operations come from file_common.h: D_LOCK_SH, D_LOCK_EX or D_LOCK_UN,
 // optionally OR'd with D_LOCK_NB to fail rather than block. On the ISO C
 // backend, which has no descriptors, both functions fail with ENOSYS.
 
@@ -79,10 +96,12 @@ D_EXTERN_C_BEGIN
  *         returns -1 with errno EWOULDBLOCK, EAGAIN or EACCES - an answer,
  *         not a fault. A filesystem that cannot lock at all is ENOLCK.
  */
-int d_file_lock_fd(
+int
+d_file_lock_fd(
     int _fd,
     int _operation
 );
+
 /**
  * @brief Takes or releases an advisory lock through the stream that owns the
  *        file.
@@ -94,7 +113,8 @@ int d_file_lock_fd(
  * @param[in] _operation  as for d_file_lock_fd.
  * @return 0, or -1 on failure with errno set.
  */
-int d_file_lock_stream(
+int
+d_file_lock_stream(
     FILE* _stream,
     int   _operation
 );

@@ -9,14 +9,12 @@
 *   The SOURCE wrappers live in mem_source.hpp, mirroring the C tier one for
 * one: mem_common.h owns the vocabulary and mem_source.h owns the supply, so
 * their C++ faces divide the same way.
-*
 *   WHY THIS IS A _common.hpp: mem_source.hpp, arena.hpp, pool.hpp,
 * pool_allocator.hpp and the whole strategy tier need the status type, the
 * block view and the alignment kernels. Two of them would otherwise each grow
 * a private copy, which is the condition the framework reserves the _common
 * suffix for.
-*
-* THE COST LAW (AGENT_README.md section 6, and it is a TEST here, not a
+*   THE COST LAW (AGENT_README.md section 6, and it is a TEST here, not a
 * convention): every wrapper in this subframework satisfies
 *
 *     sizeof(wrapper) == sizeof(wrapped)
@@ -25,62 +23,81 @@
 * production wrapper was once silently replaced by a standalone struct that
 * did not derive from its kernel, and nothing caught it. A static_assert
 * catches it.
+*   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
 *
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* HOW TO USE
+* ----------
+*   Include memory.hpp, or a C++ allocator's header: each includes this one.
+* Include it alone for the C vocabulary's djinterp names and the traits and
+* concepts over them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_mem_common.h's knobs, as mem_common.h reads them; and whether the trait
+* detectors and concepts are built (D_CFG_MEM_TRAIT_DETECTORS,
+* D_CFG_MEM_USE_CONCEPTS).
 *
 *
 * path:      /inc/djinterp/cpp/memory/mem_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    VOCABULARY ALIASES
-      ------------------
-      a. DMemSize / DMemStatus / DMemBlock / DMemStats
-      b. status_is_ok / status_name
-II.   ALIGNMENT KERNELS
-      -----------------
-      a. is_pow2 / align_up / align_padding / is_aligned
-      b. align_of_v
-III.  TRAITS
-      ------
-      a. has_allocate / has_release / has_reset
-      b. is_memory_resource
-IV.   CONCEPTS  (C++20, gated)
-      -----------------------
-      a. memory_resource_c / releasing_resource / resettable_resource
+1.  VOCABULARY ALIASES
+    ------------------
+    1.  DMemSize, DMemStatus, DMemBlock and DMemStats
+    2.  status_is_ok and status_name
+2.  ALIGNMENT KERNELS
+    -----------------
+    1.  is_pow2, align_up, align_padding and is_aligned
+    2.  align_of and size_of
+3.  TRAITS
+    ------
+    1.  has_allocate, has_release and has_reset
+    2.  is_memory_resource
+4.  CONCEPTS
+    --------
+    1.  memory_resource_c, releasing_resource and resettable_resource
+5.  THE COST LAW
+    ------------
 */
 
 #ifndef DJINTERP_MEMORY_MEM_COMMON_HPP
 #define DJINTERP_MEMORY_MEM_COMMON_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
+// floor, for now: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../../c/memory/mem_common.h"
-#include "../../c/memory/mem_source.h"
+#include "../djinterp.hpp"              // framework root
+#include "../../c/memory/mem_common.h"  // dj_mem_block, dj_mem_stats
+#include "../../c/memory/mem_source.h"  // dj_mem_stats, dj_mem_block
 
 
 NS_DJINTERP
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                   I.   VOCABULARY ALIASES                               ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  VOCABULARY ALIASES
+//==============================================================================
 
+
+// 1.1    DMemSize, DMemStatus, DMemBlock and DMemStats
+//------------------------------------------------------------------------------
 // DMemSize
 //   type: the counter every allocator in this subframework counts in. Whose
 // width is D_CFG_MEM_SIZE_BITS - the SAME type the C core uses, not a
@@ -101,20 +118,36 @@ using DMemBlock = ::dj_mem_block;
 //   type: byte and call accounting for one allocator.
 using DMemStats = ::dj_mem_stats;
 
-// status_is_ok
-//   function: true when a status names success.
+// 1.2    status_is_ok and status_name
+//------------------------------------------------------------------------------
+/**
+ * @brief Says whether a status names success.
+ *
+ * @param[in] _status  the status.
+ * @return true for D_MEM_OK, false for any failure.
+ *
+ * True when a status names success.
+ */
 D_CONSTEXPR_INLINE
-bool status_is_ok(
+bool
+status_is_ok(
     DMemStatus _status
 )
 {
     return (_status == D_MEM_OK);
 }
 
-// status_name
-//   function: a stable, static name for a status. Never null.
+/**
+ * @brief A stable, static name for a status.
+ *
+ * @param[in] _status  the status.
+ * @return the name; never `NULL`, and never to be freed.
+ *
+ * Never null.
+ */
 D_INLINE
-const char* status_name(
+const char*
+status_name(
     DMemStatus _status
 )
 {
@@ -122,60 +155,91 @@ const char* status_name(
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                   II.   ALIGNMENT KERNELS                               ///
-///////////////////////////////////////////////////////////////////////////////
-//   These forward to the C kernels rather than reimplementing them. That is
+//==============================================================================
+// 2.  ALIGNMENT KERNELS
+//==============================================================================
+//   these forward to the C kernels rather than reimplementing them. That is
 // the point of the exercise: the same function, evaluated EARLIER in C++ than
 // in C, never differently. Each is constexpr because the C kernel is declared
 // D_MEM_FN, which resolves to constexpr under a C++ compiler.
 
-// is_pow2
-//   function: true when the value is a power of two. Zero is not.
+// 2.1    is_pow2, align_up, align_padding and is_aligned
+//------------------------------------------------------------------------------
+/**
+ * @brief Says whether a value is a power of two.
+ *
+ * @param[in] _value  the value.
+ * @return true for a power of two.
+ *
+ * Zero is not.
+ */
 D_CONSTEXPR_INLINE
-bool is_pow2(
+bool
+is_pow2(
     DMemSize _value
 )
 {
     return ::d_mem_is_pow2(_value);
 }
 
-// align_up
-//   function: the value rounded up to the next multiple of a power-of-two
-// alignment.
+/**
+ * @brief Rounds a value up to the next multiple of a power-of-two alignment.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _align  the alignment; a power of two.
+ * @return the rounded value.
+ */
 D_CONSTEXPR_INLINE
-DMemSize align_up(
+DMemSize
+align_up(
     DMemSize _value,
     DMemSize _align
 )
 {
-    return ::d_mem_align_up(_value, _align);
+    return ::d_mem_align_up(_value,
+                            _align);
 }
 
-// align_padding
-//   function: the bytes to skip from a value to reach the next multiple of an
-// alignment.
+/**
+ * @brief The bytes to skip from a value to reach the next multiple of an
+ *        alignment.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _align  the alignment; a power of two.
+ * @return the bytes, less than `_align`.
+ */
 D_CONSTEXPR_INLINE
-DMemSize align_padding(
+DMemSize
+align_padding(
     DMemSize _value,
     DMemSize _align
 )
 {
-    return ::d_mem_align_padding(_value, _align);
+    return ::d_mem_align_padding(_value,
+                                 _align);
 }
 
-// is_aligned
-//   function: true when an address is a multiple of an alignment.
+/**
+ * @brief Says whether an address is a multiple of an alignment.
+ *
+ * @param[in] _ptr    the address.
+ * @param[in] _align  the alignment; a power of two.
+ * @return true when it is.
+ */
 D_INLINE
-bool is_aligned(
+bool
+is_aligned(
     const void* _ptr,
     DMemSize    _align
 )
 {
-    return ::d_mem_is_aligned(_ptr, _align);
+    return ::d_mem_is_aligned(_ptr,
+                              _align);
 }
 
-// align_of_v
+// 2.2    align_of and size_of
+//------------------------------------------------------------------------------
+// align_of
 //   trait: alignof(Type) as a DMemSize, so a caller may hand a type's
 // alignment straight to a C entry point without a cast at every call site.
 template<typename Type>
@@ -185,7 +249,7 @@ struct align_of
         static_cast<DMemSize>(alignof(Type));
 };
 
-// size_of_v
+// size_of
 //   trait: sizeof(Type) as a DMemSize, for the same reason.
 template<typename Type>
 struct size_of
@@ -195,10 +259,10 @@ struct size_of
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                       III.   TRAITS                                     ///
-///////////////////////////////////////////////////////////////////////////////
-//   Purely structural: they duck-type the protocol rather than looking for a
+//==============================================================================
+// 3.  TRAITS
+//==============================================================================
+//   purely structural: they duck-type the protocol rather than looking for a
 // tag or a base class, so a caller's own resource satisfies them without
 // including anything from here. Compiled only when D_CFG_MEM_TRAIT_DETECTORS
 // is on, since a build that never substitutes a resource pays nothing for the
@@ -208,21 +272,25 @@ struct size_of
 
 NS_INTERNAL
 
-    // void_t
-    //   type: the detection-idiom sink. Spelled here rather than taken from
-    // <type_traits> because std::void_t is C++17 and this face's floor is
-    // C++11.
+    // make_void
+    //   trait: void, whatever its arguments; void_t's machinery.
     template<typename...>
     struct make_void
     {
         using type = void;
     };
 
+    // void_t
+    //   type: the detection-idiom sink. Spelled here rather than taken from
+    // <type_traits> because std::void_t is C++17 and this face's floor is
+    // C++11.
     template<typename... Args>
     using void_t = typename make_void<Args...>::type;
 
 NS_END  // internal
 
+// 3.1    has_allocate, has_release and has_reset
+//------------------------------------------------------------------------------
 // has_allocate
 //   trait: detects a resource exposing allocate(DMemSize, DMemSize).
 template<typename Type,
@@ -230,6 +298,8 @@ template<typename Type,
 struct has_allocate : std::false_type
 {};
 
+// has_allocate
+//   trait (specialization): true where Type has that allocate.
 template<typename Type>
 struct has_allocate<
     Type,
@@ -245,6 +315,8 @@ template<typename Type,
 struct has_release : std::false_type
 {};
 
+// has_release
+//   trait (specialization): true where Type has that release.
 template<typename Type>
 struct has_release<
     Type,
@@ -261,6 +333,8 @@ template<typename Type,
 struct has_reset : std::false_type
 {};
 
+// has_reset
+//   trait (specialization): true where Type has that reset.
 template<typename Type>
 struct has_reset<
     Type,
@@ -268,6 +342,8 @@ struct has_reset<
     : std::true_type
 {};
 
+// 3.2    is_memory_resource
+//------------------------------------------------------------------------------
 // is_memory_resource
 //   trait: detects the minimum resource protocol - something that can vend
 // bytes at an alignment.
@@ -280,9 +356,9 @@ struct is_memory_resource
 #endif  // D_INTERNAL_MEM_TRAIT_DETECTORS
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                      IV.   CONCEPTS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  CONCEPTS
+//==============================================================================
 //   A thin face over the traits above, and nothing more. Dropping them where
 // concepts are unavailable changes what is CHECKED, never what is computed -
 // which is why D_CFG_MEM_USE_CONCEPTS can be turned off on a tier that has
@@ -292,6 +368,8 @@ struct is_memory_resource
     (D_INTERNAL_MEM_TRAIT_DETECTORS == 1) &&                                  \
     defined(__cpp_concepts) && (__cpp_concepts >= 201907L)
 
+// 4.1    memory_resource_c, releasing_resource and resettable_resource
+//------------------------------------------------------------------------------
 // memory_resource_c
 //   concept: constrains types satisfying the minimum resource protocol.
 template<typename Type>
@@ -310,10 +388,10 @@ concept resettable_resource = has_reset<Type>::value;
 #endif  // concepts
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                      V.   THE COST LAW                                  ///
-///////////////////////////////////////////////////////////////////////////////
-//   Asserted rather than asserted-to-be-true-in-a-comment. See the header
+//==============================================================================
+// 5.  THE COST LAW
+//==============================================================================
+//   asserted rather than asserted-to-be-true-in-a-comment. See the header
 // banner for why this is a test.
 
 D_STATIC_ASSERT(sizeof(DMemBlock) == sizeof(::dj_mem_block),

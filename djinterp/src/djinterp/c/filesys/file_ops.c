@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/filesys/file_ops.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.16
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"  // corresponding header
 // std
@@ -31,8 +31,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open, d_file_close_fd
 #include "../../../../inc/djinterp/c/filesys/file_io.h"      // d_file_read_fd, d_file_write_full_fd
 #include "../../../../inc/djinterp/c/filesys/file_seek.h"    // d_file_truncate_fd64
-#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_fd64, d_file_chmod,
-                                                                // d_file_exists, d_dir_exists
+#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_fd64, d_file_chmod, d_file_exists, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_ops.h"  // D_INTERNAL_FILE_OPS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -49,19 +48,25 @@
 
 #if !D_FILE_BACKEND_IS_STDC
 
-/*
-d_internal_ops_copy_portable
-  Copies by moving bytes through a buffer: the fallback that always works,
-with no kernel offload and no filesystem cooperation, identical on every
-target. The native engines are faster; this one is the definition of correct.
-It runs from both descriptors' current offsets, so it can finish what an
-engine started. The buffer comes from the filesys allocator rather than the
-stack, since D_CFG_FILE_OPS_COPY_BUF_SIZE is the caller's to choose and a
-thread's stack may be smaller. Only the non-ISO backends define it, because
-only they have a d_file_copy that calls it.
-*/
+/**
+ * @brief Copies by moving bytes through a buffer: the fallback that always
+ *        works.
+ *
+ * @param[in] _in   the source's descriptor, open for reading.
+ * @param[in] _out  the destination's descriptor, open for writing.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * The native engines are faster; this one is the definition of correct, with no
+ * kernel offload and no filesystem cooperation, identical on every target. It
+ * runs from both descriptors' current offsets, so it can finish what an engine
+ * started. The buffer comes from the filesys allocator rather than the stack,
+ * since D_CFG_FILE_OPS_COPY_BUF_SIZE is the caller's to choose and a thread's
+ * stack may be smaller. Only the non-ISO backends define it, because only they
+ * have a d_file_copy that calls it.
+ */
 static
-int d_internal_ops_copy_portable(
+int
+d_internal_ops_copy_portable(
     int _in,
     int _out
 )
@@ -122,19 +127,26 @@ int d_internal_ops_copy_portable(
 // are not empty.
 #define D_INTERNAL_OPS_CHUNK ((size_t)1 << 30)
 
-/*
-d_internal_ops_copy_native
-  Linux copy_file_range(2): the bytes never leave the kernel, and the
-filesystem may service the request directly - on btrfs or XFS as a reflink,
-instant and consuming no space until one side is written. EXDEV (across
-filesystems), EINVAL, ENOSYS, EOPNOTSUPP and EPERM mean "use the other path",
-not "the copy failed", and return 1 so the caller falls back - as does a
-first call that moves nothing, since a file whose size the kernel cannot see
-reads as empty here and not to read(). The fallback resumes where the kernel
-stopped, from the descriptors' shared offsets. EINTR is retried.
-*/
+/**
+ * @brief Copies with the platform's engine, or declines.
+ *
+ * @param[in] _in   the source's descriptor, open for reading.
+ * @param[in] _out  the destination's descriptor, open for writing.
+ * @return 0 on success; 1 to decline, the portable loop to finish from the
+ *         descriptors' offsets; -1 with `errno` set for a real failure.
+ *
+ * Linux copy_file_range(2): the bytes never leave the kernel, and the
+ * filesystem may service the request directly - on btrfs or XFS as a reflink,
+ * instant and consuming no space until one side is written. EXDEV (across
+ * filesystems), EINVAL, ENOSYS, EOPNOTSUPP and EPERM mean "use the other path",
+ * not "the copy failed", and return 1 so the caller falls back - as does a
+ * first call that moves nothing, since a file whose size the kernel cannot see
+ * reads as empty here and not to read(). The fallback resumes where the kernel
+ * stopped, from the descriptors' shared offsets. EINTR is retried.
+ */
 static
-int d_internal_ops_copy_native(
+int
+d_internal_ops_copy_native(
     int _in,
     int _out
 )
@@ -196,14 +208,21 @@ int d_internal_ops_copy_native(
 #elif ( (D_INTERNAL_FILE_OPS_COPY_NATIVE == 1) &&                              \
         (D_CFG_IS_ON(D_CFG_FILE_HAS_FCOPYFILE)) )
 
-/*
-d_internal_ops_copy_native
-  macOS fcopyfile(3) with COPYFILE_ALL, which brings extended attributes and
-resource forks along - metadata the portable path silently drops. It never
-declines; any failure is a real one.
-*/
+/**
+ * @brief Copies with the platform's engine, or declines.
+ *
+ * @param[in] _in   the source's descriptor, open for reading.
+ * @param[in] _out  the destination's descriptor, open for writing.
+ * @return 0 on success; 1 to decline, the portable loop to finish from the
+ *         descriptors' offsets; -1 with `errno` set for a real failure.
+ *
+ * macOS fcopyfile(3) with COPYFILE_ALL, which brings extended attributes and
+ * resource forks along - metadata the portable path silently drops. It never
+ * declines; any failure is a real one.
+ */
 static
-int d_internal_ops_copy_native(
+int
+d_internal_ops_copy_native(
     int _in,
     int _out
 )
@@ -222,14 +241,21 @@ int d_internal_ops_copy_native(
 
 #else
 
-/*
-d_internal_ops_copy_native
-  No engine in this build - D_CFG_FILE_OPS_COPY_NATIVE is off, or the
-platform has none here, as Windows has not - so this always declines and the
-portable loop does the copy.
-*/
+/**
+ * @brief Copies with the platform's engine, or declines.
+ *
+ * @param[in] _in   the source's descriptor, open for reading.
+ * @param[in] _out  the destination's descriptor, open for writing.
+ * @return 0 on success; 1 to decline, the portable loop to finish from the
+ *         descriptors' offsets; -1 with `errno` set for a real failure.
+ *
+ * No engine in this build - D_CFG_FILE_OPS_COPY_NATIVE is off, or the platform
+ * has none here, as Windows has not - so this always declines and the portable
+ * loop does the copy.
+ */
 static
-int d_internal_ops_copy_native(
+int
+d_internal_ops_copy_native(
     int _in,
     int _out
 )
@@ -252,21 +278,28 @@ int d_internal_ops_copy_native(
 // (d_internal_ops_restore).
 #define D_INTERNAL_OPS_CREATE_BITS 0200
 
-/*
-d_internal_ops_same_file
-  Whether two open descriptors are one file. The CRT reports no inode number,
-so the handles are asked for their volume and file index instead. A file
-that cannot be described is taken to be a different one.
-*/
+/**
+ * @brief Says whether two open descriptors are one file.
+ *
+ * @param[in] _in       the source's descriptor.
+ * @param[in] _in_stat  the source's description; must not be `NULL`.
+ * @param[in] _out      the destination's descriptor.
+ * @return nonzero for one file, or 0, also for a file that cannot be described.
+ *
+ * Whether two open descriptors are one file. The CRT reports no inode number,
+ * so the handles are asked for their volume and file index instead. A file that
+ * cannot be described is taken to be a different one.
+ */
 static
-int d_internal_ops_same_file(
+int
+d_internal_ops_same_file(
     int                       _in,
     const struct dj_stat64_t* _in_stat,
     int                       _out
 )
 {
-    BY_HANDLE_FILE_INFORMATION a;
-    BY_HANDLE_FILE_INFORMATION b;
+    BY_HANDLE_FILE_INFORMATION a;  // filled by GetFileInformationByHandle
+    BY_HANDLE_FILE_INFORMATION b;  // filled by GetFileInformationByHandle
 
     // Windows' identity is in the handle, not in the CRT's stat
     (void)_in_stat;
@@ -285,15 +318,20 @@ int d_internal_ops_same_file(
              (a.nFileIndexLow == b.nFileIndexLow) );
 }
 
-/*
-d_internal_ops_restrict
-  The bits a destination takes before any data reaches it: none on Windows.
-Its one bit is read-only, which keeps nothing private - who may read the file
-is its ACL's business - and set early it would keep a failed copy from
-removing what it wrote. d_internal_ops_finish sets it once the data is in.
-*/
+/**
+ * @brief Gives a destination the bits it takes before any data reaches it.
+ *
+ * @param[in] _out   the destination's descriptor.
+ * @param[in] _mode  the source's permission bits.
+ *
+ * The bits a destination takes before any data reaches it: none on Windows. Its
+ * one bit is read-only, which keeps nothing private - who may read the file is
+ * its ACL's business - and set early it would keep a failed copy from removing
+ * what it wrote. d_internal_ops_finish sets it once the data is in.
+ */
 static
-void d_internal_ops_restrict(
+void
+d_internal_ops_restrict(
     int      _out,
     uint32_t _mode
 )
@@ -304,13 +342,18 @@ void d_internal_ops_restrict(
     return;
 }
 
-/*
-d_internal_ops_restore
-  The source's bits, once the data is in: the read-only attribute, by path,
-since the CRT has no fchmod.
-*/
+/**
+ * @brief Gives a destination the bits it takes once the data is in.
+ *
+ * @param[in] _dst   the destination's path, NUL-terminated; must not be `NULL`.
+ * @param[in] _mode  the source's permission bits.
+ *
+ * The source's bits, once the data is in: the read-only attribute, by path,
+ * since the CRT has no fchmod.
+ */
 static
-void d_internal_ops_restore(
+void
+d_internal_ops_restore(
     const char* _dst,
     uint32_t    _mode
 )
@@ -337,13 +380,20 @@ void d_internal_ops_restore(
 // source's: none on POSIX, where any file can be unlinked.
 #define D_INTERNAL_OPS_CREATE_BITS 0
 
-/*
-d_internal_ops_same_file
-  Whether two open descriptors are one file: the same device and inode
-number. A destination that cannot be described is taken to be another file.
-*/
+/**
+ * @brief Says whether two open descriptors are one file.
+ *
+ * @param[in] _in       the source's descriptor.
+ * @param[in] _in_stat  the source's description; must not be `NULL`.
+ * @param[in] _out      the destination's descriptor.
+ * @return nonzero for one file, or 0, also for a file that cannot be described.
+ *
+ * Whether two open descriptors are one file: the same device and inode number.
+ * A destination that cannot be described is taken to be another file.
+ */
 static
-int d_internal_ops_same_file(
+int
+d_internal_ops_same_file(
     int                       _in,
     const struct dj_stat64_t* _in_stat,
     int                       _out
@@ -365,15 +415,20 @@ int d_internal_ops_same_file(
              (st.st_ino == _in_stat->st_ino) );
 }
 
-/*
-d_internal_ops_restrict
-  The source's bits, on the descriptor, before any data reaches it. An
-existing destination keeps its own bits through open, so without this a 0600
-private key would be written into a 0644 file and only then made private -
-readable by anyone for as long as the copy took.
-*/
+/**
+ * @brief Gives a destination the bits it takes before any data reaches it.
+ *
+ * @param[in] _out   the destination's descriptor.
+ * @param[in] _mode  the source's permission bits.
+ *
+ * The source's bits, on the descriptor, before any data reaches it. An existing
+ * destination keeps its own bits through open, so without this a 0600 private
+ * key would be written into a 0644 file and only then made private - readable
+ * by anyone for as long as the copy took.
+ */
 static
-void d_internal_ops_restrict(
+void
+d_internal_ops_restrict(
     int      _out,
     uint32_t _mode
 )
@@ -393,13 +448,18 @@ void d_internal_ops_restrict(
     return;
 }
 
-/*
-d_internal_ops_restore
-  Nothing left to do on POSIX: d_internal_ops_restrict set the bits before
-the data.
-*/
+/**
+ * @brief Gives a destination the bits it takes once the data is in.
+ *
+ * @param[in] _dst   the destination's path, NUL-terminated; must not be `NULL`.
+ * @param[in] _mode  the source's permission bits.
+ *
+ * Nothing left to do on POSIX: d_internal_ops_restrict set the bits before the
+ * data.
+ */
 static
-void d_internal_ops_restore(
+void
+d_internal_ops_restore(
     const char* _dst,
     uint32_t    _mode
 )
@@ -412,20 +472,30 @@ void d_internal_ops_restore(
 
 #endif  // D_CFG_FILE_HAS_WIN32
 
-/*
-d_internal_ops_open_dst
-  Opens the destination for a copy of the file open on _in, and readies it:
-created with the source's bits where it is new (and writable on Windows,
-D_INTERNAL_OPS_CREATE_BITS), and refused when it exists and _overwrite is 0
-(O_EXCL, the atomic form of "fail if it exists"). It is opened without
-O_TRUNC and compared with the source first - the same file under another
-name, a hard link or a symlink, would otherwise be emptied before a byte of
-it was read - and only then given the source's bits and truncated. Nothing
-on any failure path here has touched an existing file's data, so none of
-them removes the destination.
-*/
+/**
+ * @brief Opens and readies the destination for a copy of the file open on
+ *        `_in`.
+ *
+ * @param[in] _dst        the destination's path, NUL-terminated; must not be
+ *                        `NULL`.
+ * @param[in] _in         the source's descriptor.
+ * @param[in] _in_stat    the source's description; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return the destination's descriptor, or -1 with `errno` set and the failure
+ *         reported.
+ *
+ * It is created with the source's bits where it is new (and writable on
+ * Windows, D_INTERNAL_OPS_CREATE_BITS), and refused when it exists and
+ * _overwrite is 0 (O_EXCL, the atomic form of "fail if it exists"). It is
+ * opened without O_TRUNC and compared with the source first - the same file
+ * under another name, a hard link or a symlink, would otherwise be emptied
+ * before a byte of it was read - and only then given the source's bits and
+ * truncated. Nothing on any failure path here has touched an existing file's
+ * data, so none of them removes the destination.
+ */
 static
-int d_internal_ops_open_dst(
+int
+d_internal_ops_open_dst(
     const char*               _dst,
     int                       _in,
     const struct dj_stat64_t* _in_stat,
@@ -480,15 +550,21 @@ int d_internal_ops_open_dst(
     return out;
 }
 
-/*
-d_internal_ops_check_src
-  Describes the source through its open descriptor, not its path - the file
-is already open, so this cannot describe something other than what is about
-to be copied - and refuses anything but a regular file, whose contents are
-all a copy can carry.
-*/
+/**
+ * @brief Describes the source through its descriptor, refusing anything but a
+ *        regular file.
+ *
+ * @param[in]  _in   the source's descriptor.
+ * @param[out] _st   receives the source's description; must not be `NULL`.
+ * @param[in]  _src  the source's path, for the notice.
+ * @return 0, or -1 with `errno` set and the failure reported.
+ *
+ * The file is already open, so this cannot describe something other than what
+ * is about to be copied; a regular file's contents are all a copy can carry.
+ */
 static
-int d_internal_ops_check_src(
+int
+d_internal_ops_check_src(
     int                 _in,
     struct dj_stat64_t* _st,
     const char*         _src
@@ -517,16 +593,26 @@ int d_internal_ops_check_src(
     return 0;
 }
 
-/*
-d_internal_ops_finish
-  The end of a copy, whichever way it went: the source's bits where the
-platform sets them only after the data (d_internal_ops_restore), then both
-descriptors closed - a failed close of the destination fails the copy, since
-buffered data never reached the file - and on failure the partial
-destination removed, keeping the errno that caused it.
-*/
+/**
+ * @brief Ends a copy, whichever way it went.
+ *
+ * @param[in] _dst     the destination's path, NUL-terminated; must not be
+ *                     `NULL`.
+ * @param[in] _in      the source's descriptor; closed here.
+ * @param[in] _out     the destination's descriptor; closed here.
+ * @param[in] _result  the copy's result so far: 0 for success.
+ * @param[in] _mode    the source's permission bits.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * The source's bits are set where the platform sets them only after the data
+ * (d_internal_ops_restore), then both descriptors are closed - a failed close
+ * of the destination fails the copy, since buffered data never reached the file
+ * - and on failure the partial destination is removed, keeping the errno that
+ * caused it.
+ */
 static
-int d_internal_ops_finish(
+int
+d_internal_ops_finish(
     const char* _dst,
     int         _in,
     int         _out,
@@ -575,17 +661,26 @@ int d_internal_ops_finish(
     return 0;
 }
 
-/*
-d_internal_ops_copy
-  d_file_copy, with whether to replace an existing destination as an argument,
-so that d_file_rename's cross-device fallback can honour its own caller. The
-source is checked through its descriptor (d_internal_ops_check_src) and the
-destination readied (d_internal_ops_open_dst); the native engine is tried
-where configured, and its decline (1) hands over to the portable loop, which
-finishes from wherever the engine stopped.
-*/
+/**
+ * @brief Copies a file, as d_file_copy does, with whether to replace an
+ *        existing destination as an argument.
+ *
+ * @param[in] _src        the source's path, NUL-terminated; must not be `NULL`.
+ * @param[in] _dst        the destination's path, NUL-terminated; must not be
+ *                        `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * The argument lets d_file_rename's cross-device fallback honour its own
+ * caller. The source is checked through its descriptor
+ * (d_internal_ops_check_src) and the destination readied
+ * (d_internal_ops_open_dst); the native engine is tried where configured, and
+ * its decline (1) hands over to the portable loop, which finishes from wherever
+ * the engine stopped.
+ */
 static
-int d_internal_ops_copy(
+int
+d_internal_ops_copy(
     const char* _src,
     const char* _dst,
     int         _overwrite
@@ -695,16 +790,25 @@ int d_internal_ops_copy(
     #define D_INTERNAL_OPS_UNLINK _unlink
 #endif  // D_INTERNAL_FILE_WIDE == 1
 
-/*
-d_internal_ops_move
-  MoveFileEx, for both answers to _overwrite. Asked not to replace, it
-refuses an existing destination by itself - atomically, which POSIX cannot
-do - and with no MOVEFILE_COPY_ALLOWED it refuses another volume with EXDEV,
-where the CRT's rename would copy behind the caller's back. Its error is
-GetLastError's, translated.
-*/
+/**
+ * @brief Renames a path, replacing an existing destination only where asked.
+ *
+ * @param[in] _old        the path to rename, NUL-terminated; must not be
+ *                        `NULL`.
+ * @param[in] _new        the new path, NUL-terminated; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set (`EEXIST` for a destination
+ *         kept, `EXDEV` for another volume).
+ *
+ * MoveFileEx, for both answers to _overwrite. Asked not to replace, it refuses
+ * an existing destination by itself - atomically, which POSIX cannot do - and
+ * with no MOVEFILE_COPY_ALLOWED it refuses another volume with EXDEV, where the
+ * CRT's rename would copy behind the caller's back. Its error is
+ * GetLastError's, translated.
+ */
 static
-int d_internal_ops_move(
+int
+d_internal_ops_move(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -749,13 +853,18 @@ int d_internal_ops_move(
     return -1;
 }
 
-/*
-d_internal_ops_rmdir
-  RemoveDirectory, with its error translated. On a symbolic link or a
-junction it removes the link itself and leaves the target alone.
-*/
+/**
+ * @brief Removes a directory with RemoveDirectory.
+ *
+ * @param[in] _path  the directory's path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * On a symbolic link or a junction it removes the link itself and leaves the
+ * target alone.
+ */
 static
-int d_internal_ops_rmdir(
+int
+d_internal_ops_rmdir(
     const char* _path
 )
 {
@@ -788,12 +897,16 @@ int d_internal_ops_rmdir(
     return -1;
 }
 
-/*
-d_internal_ops_names_dir
-  Whether a path names a directory, or a link to one, by its attributes.
-*/
+/**
+ * @brief Says whether a path names a directory, or a link to one, by its
+ *        attributes.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return nonzero for a directory or a link to one, or 0.
+ */
 static
-int d_internal_ops_names_dir(
+int
+d_internal_ops_names_dir(
     const char* _path
 )
 {
@@ -816,14 +929,19 @@ int d_internal_ops_names_dir(
              ((attrs & FILE_ATTRIBUTE_DIRECTORY) != 0) );
 }
 
-/*
-d_internal_ops_remove
-  remove() for Windows, whose C runtime's remove takes files only: a
-directory - or a link to one, which goes without its target - is removed as
-rmdir removes one, as POSIX remove() would.
-*/
+/**
+ * @brief Removes a file or a directory, as POSIX remove does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * remove() for Windows, whose C runtime's remove takes files only: a directory
+ * - or a link to one, which goes without its target - is removed as rmdir
+ * removes one, as POSIX remove() would.
+ */
 static
-int d_internal_ops_remove(
+int
+d_internal_ops_remove(
     const char* _path
 )
 {
@@ -851,14 +969,19 @@ int d_internal_ops_remove(
     return result;
 }
 
-/*
-d_internal_ops_unlink
-  The CRT's _unlink, which refuses a directory as unlink(2) does - except a
-symbolic link or a junction to one, which _unlink refuses too but unlink(2)
-would remove as it removes any link: the link goes, and its target stays.
-*/
+/**
+ * @brief Removes a file or a link, refusing a directory, as unlink does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * The CRT's _unlink, which refuses a directory as unlink(2) does - except a
+ * symbolic link or a junction to one, which _unlink refuses too but unlink(2)
+ * would remove as it removes any link: the link goes, and its target stays.
+ */
 static
-int d_internal_ops_unlink(
+int
+d_internal_ops_unlink(
     const char* _path
 )
 {
@@ -890,17 +1013,26 @@ int d_internal_ops_unlink(
 
 #elif D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
 
-/*
-d_internal_ops_move
-  rename, which replaces silently, so refusing is done here: a name that
-exists - a dangling symlink included, which a following stat would miss -
-is refused. lstat is called directly, as a missing destination is the normal
-case and no failure worth a notice. The check is NOT atomic with the rename:
-another process can create _new in between, and there is no portable
-rename-if-absent.
-*/
+/**
+ * @brief Renames a path, replacing an existing destination only where asked.
+ *
+ * @param[in] _old        the path to rename, NUL-terminated; must not be
+ *                        `NULL`.
+ * @param[in] _new        the new path, NUL-terminated; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set (`EEXIST` for a destination
+ *         kept, `EXDEV` for another volume).
+ *
+ * rename, which replaces silently, so refusing is done here: a name that exists
+ * - a dangling symlink included, which a following stat would miss - is
+ * refused. lstat is called directly, as a missing destination is the normal
+ * case and no failure worth a notice. The check is NOT atomic with the rename:
+ * another process can create _new in between, and there is no portable
+ * rename-if-absent.
+ */
 static
-int d_internal_ops_move(
+int
+d_internal_ops_move(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -925,25 +1057,35 @@ int d_internal_ops_move(
                   _new);
 }
 
-/*
-d_internal_ops_remove
-  ISO C remove(), which POSIX makes take both kinds: rmdir() for a directory,
-unlink() otherwise.
-*/
+/**
+ * @brief Removes a file or a directory, as POSIX remove does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * ISO C remove(), which POSIX makes take both kinds: rmdir() for a directory,
+ * unlink() otherwise.
+ */
 static
-int d_internal_ops_remove(
+int
+d_internal_ops_remove(
     const char* _path
 )
 {
     return remove(_path);
 }
 
-/*
-d_internal_ops_unlink
-  unlink(2), which refuses a directory and removes a link itself.
-*/
+/**
+ * @brief Removes a file or a link, refusing a directory, as unlink does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * unlink(2), which refuses a directory and removes a link itself.
+ */
 static
-int d_internal_ops_unlink(
+int
+d_internal_ops_unlink(
     const char* _path
 )
 {
@@ -952,14 +1094,23 @@ int d_internal_ops_unlink(
 
 #else
 
-/*
-d_internal_ops_move
-  ISO C rename, which leaves an existing destination to the implementation, so
-refusing is done here with the only existence test ISO C has - not atomic
-with the rename, as on POSIX.
-*/
+/**
+ * @brief Renames a path, replacing an existing destination only where asked.
+ *
+ * @param[in] _old        the path to rename, NUL-terminated; must not be
+ *                        `NULL`.
+ * @param[in] _new        the new path, NUL-terminated; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set (`EEXIST` for a destination
+ *         kept, `EXDEV` for another volume).
+ *
+ * ISO C rename, which leaves an existing destination to the implementation, so
+ * refusing is done here with the only existence test ISO C has - not atomic
+ * with the rename, as on POSIX.
+ */
 static
-int d_internal_ops_move(
+int
+d_internal_ops_move(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -981,25 +1132,35 @@ int d_internal_ops_move(
                   _new);
 }
 
-/*
-d_internal_ops_remove
-  ISO C remove(), which leaves directories to the implementation.
-*/
+/**
+ * @brief Removes a file or a directory, as POSIX remove does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * ISO C remove(), which leaves directories to the implementation.
+ */
 static
-int d_internal_ops_remove(
+int
+d_internal_ops_remove(
     const char* _path
 )
 {
     return remove(_path);
 }
 
-/*
-d_internal_ops_unlink
-  ISO C has only remove(), which also takes directories - so on this backend
-d_file_unlink cannot keep its promise to refuse them.
-*/
+/**
+ * @brief Removes a file or a link, refusing a directory, as unlink does.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return 0 on success, or -1 with `errno` set.
+ *
+ * ISO C has only remove(), which also takes directories - so on this backend
+ * d_file_unlink cannot keep its promise to refuse them.
+ */
 static
-int d_internal_ops_unlink(
+int
+d_internal_ops_unlink(
     const char* _path
 )
 {
@@ -1013,13 +1174,19 @@ int d_internal_ops_unlink(
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
 
-/*
-d_internal_ops_is_plain
-  Whether a path names a regular file in itself: not a directory, and not a
-reparse point - the CRT's stat follows those, so the attribute is asked.
-*/
+/**
+ * @brief Says whether a path names a regular file in itself, not through a
+ *        link.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return nonzero for a regular file, or 0.
+ *
+ * Whether a path names a regular file in itself: not a directory, and not a
+ * reparse point - the CRT's stat follows those, so the attribute is asked.
+ */
 static
-int d_internal_ops_is_plain(
+int
+d_internal_ops_is_plain(
     const char* _path
 )
 {
@@ -1045,12 +1212,18 @@ int d_internal_ops_is_plain(
 
 #else
 
-/*
-d_internal_ops_is_plain
-  Whether a path names a regular file in itself, not through a link.
-*/
+/**
+ * @brief Says whether a path names a regular file in itself, not through a
+ *        link.
+ *
+ * @param[in] _path  the path, NUL-terminated; must not be `NULL`.
+ * @return nonzero for a regular file, or 0.
+ *
+ * Whether a path names a regular file in itself, not through a link.
+ */
 static
-int d_internal_ops_is_plain(
+int
+d_internal_ops_is_plain(
     const char* _path
 )
 {
@@ -1063,19 +1236,26 @@ int d_internal_ops_is_plain(
 
 #endif  // D_CFG_FILE_HAS_WIN32
 
-/*
-d_internal_ops_move_across
-  d_file_rename's fallback across filesystems, which the build has accepted
-for what it is: a copy, then a delete, neither atomic nor instant. Only a
-regular file is moved this way (d_internal_ops_is_plain). A copy of anything
-else is not the same thing - a symlink's copy would be its target's data,
-and a directory has no copy here at all - so those keep the EXDEV that
-brought them here, and everything stays where it was. The copy honours the
-caller's _overwrite, and goes first, so a failure leaves the original in
-place.
-*/
+/**
+ * @brief Moves a path across filesystems, where the build accepts that.
+ *
+ * @param[in] _old        the path to move, NUL-terminated; must not be `NULL`.
+ * @param[in] _new        the new path, NUL-terminated; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set (`EXDEV` where the move is not
+ *         made).
+ *
+ * d_file_rename's fallback across filesystems, which the build has accepted for
+ * what it is: a copy, then a delete, neither atomic nor instant. Only a regular
+ * file is moved this way (d_internal_ops_is_plain). A copy of anything else is
+ * not the same thing - a symlink's copy would be its target's data, and a
+ * directory has no copy here at all - so those keep the EXDEV that brought them
+ * here, and everything stays where it was. The copy honours the caller's
+ * _overwrite, and goes first, so a failure leaves the original in place.
+ */
 static
-int d_internal_ops_move_across(
+int
+d_internal_ops_move_across(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -1111,14 +1291,22 @@ int d_internal_ops_move_across(
 
 #else
 
-/*
-d_internal_ops_move_across
-  d_file_rename's fallback across filesystems where the build has accepted
-none - D_CFG_FILE_OPS_RENAME_CROSS_DEVICE is off, or the ISO C backend has no
-copy to fall back on - so the EXDEV that brought the call here stands.
-*/
+/**
+ * @brief Moves a path across filesystems, where the build accepts that.
+ *
+ * @param[in] _old        the path to move, NUL-terminated; must not be `NULL`.
+ * @param[in] _new        the new path, NUL-terminated; must not be `NULL`.
+ * @param[in] _overwrite  nonzero to replace an existing destination.
+ * @return 0 on success, or -1 with `errno` set (`EXDEV` where the move is not
+ *         made).
+ *
+ * d_file_rename's fallback across filesystems where the build has accepted none
+ * - D_CFG_FILE_OPS_RENAME_CROSS_DEVICE is off, or the ISO C backend has no copy
+ * to fall back on - so the EXDEV that brought the call here stands.
+ */
 static
-int d_internal_ops_move_across(
+int
+d_internal_ops_move_across(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -1143,7 +1331,8 @@ d_file_remove
 calls rmdir() for a directory and unlink() otherwise, and on Windows, whose
 remove() takes files only, d_internal_ops_remove does the same.
 */
-int d_file_remove(
+int
+d_file_remove(
     const char* _path
 )
 {
@@ -1179,7 +1368,8 @@ file is a legitimate way to make a temporary that disappears on exit even if
 the process is killed. The ISO C fallback is remove(), which cannot refuse a
 directory.
 */
-int d_file_unlink(
+int
+d_file_unlink(
     const char* _path
 )
 {
@@ -1216,7 +1406,8 @@ POSIX by an existence check that is not. A cross-device failure is reported
 as EXDEV on both, unless the build has explicitly accepted a non-atomic copy
 and delete in its place (d_internal_ops_move_across).
 */
-int d_file_rename(
+int
+d_file_rename(
     const char* _old,
     const char* _new,
     int         _overwrite
@@ -1272,7 +1463,8 @@ d_file_copy
   The copy is built on descriptors, which the ISO C backend does not have, so
 this only reports ENOSYS.
 */
-int d_file_copy(
+int
+d_file_copy(
     const char* _src,
     const char* _dst
 )
@@ -1294,7 +1486,8 @@ d_file_copy
   d_internal_ops_copy, replacing an existing destination as
 D_CFG_FILE_OPS_COPY_OVERWRITE says.
 */
-int d_file_copy(
+int
+d_file_copy(
     const char* _src,
     const char* _dst
 )

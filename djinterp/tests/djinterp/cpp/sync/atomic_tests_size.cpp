@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][sync]                                     atomic_tests_size.cpp
 *
-*   Section I - atomic_size.  A single-threaded, exhaustive pass over the
+*   Section I - DAtomicSize.  A single-threaded, exhaustive pass over the
 * semantic element-count wrapper: construction, load/store (default and
 * explicit memory orders), fetch_add / fetch_sub (including the well-defined
 * unsigned wrap edge), the increment / decrement conveniences, both flavours
@@ -61,7 +61,7 @@ NS_TESTING
 
 bool tests_atomic_size_default_ctor()
 {
-    atomic_size s;
+    DAtomicSize s;
 
     D_AT_CHECK(s.load() == 0);
     D_AT_CHECK(static_cast<std::size_t>(s) == 0);   // conversion agrees
@@ -72,14 +72,14 @@ bool tests_atomic_size_default_ctor()
 
 bool tests_atomic_size_explicit_ctor()
 {
-    atomic_size a(7);
+    DAtomicSize a(7);
     D_AT_CHECK(a.load() == 7);
 
-    atomic_size z(0);
+    DAtomicSize z(0);
     D_AT_CHECK(z.load() == 0);
 
     // edge: the maximum representable count
-    atomic_size big(std::numeric_limits<std::size_t>::max());
+    DAtomicSize big(std::numeric_limits<std::size_t>::max());
     D_AT_CHECK(big.load() == std::numeric_limits<std::size_t>::max());
 
     return true;
@@ -92,7 +92,7 @@ bool tests_atomic_size_explicit_ctor()
 
 bool tests_atomic_size_load_store()
 {
-    atomic_size s;
+    DAtomicSize s;
 
     s.store(42);
     D_AT_CHECK(s.load() == 42);
@@ -114,7 +114,7 @@ bool tests_atomic_size_load_store()
 
 bool tests_atomic_size_fetch_add()
 {
-    atomic_size s(10);
+    DAtomicSize s(10);
 
     D_AT_CHECK(s.fetch_add(5) == 10);   // returns the PREVIOUS value
     D_AT_CHECK(s.load() == 15);         // and applies the delta
@@ -133,7 +133,7 @@ bool tests_atomic_size_fetch_add()
 
 bool tests_atomic_size_fetch_sub()
 {
-    atomic_size s(10);
+    DAtomicSize s(10);
 
     D_AT_CHECK(s.fetch_sub(4) == 10);
     D_AT_CHECK(s.load() == 6);
@@ -156,7 +156,7 @@ bool tests_atomic_size_fetch_sub()
 
 bool tests_atomic_size_increment()
 {
-    atomic_size s;   // 0
+    DAtomicSize s;   // 0
 
     D_AT_CHECK(s.increment() == 0);   // returns previous, then +1
     D_AT_CHECK(s.load() == 1);
@@ -173,7 +173,7 @@ bool tests_atomic_size_increment()
 
 bool tests_atomic_size_decrement()
 {
-    atomic_size s(2);
+    DAtomicSize s(2);
 
     D_AT_CHECK(s.decrement() == 2);
     D_AT_CHECK(s.load() == 1);
@@ -194,7 +194,7 @@ bool tests_atomic_size_decrement()
 
 bool tests_atomic_size_cas_strong()
 {
-    atomic_size s(5);
+    DAtomicSize s(5);
 
     // success: expected matches -> swaps, returns true, expected untouched
     std::size_t expected = 5;
@@ -221,7 +221,7 @@ bool tests_atomic_size_cas_strong()
 
 bool tests_atomic_size_cas_weak()
 {
-    atomic_size s(5);
+    DAtomicSize s(5);
 
     // success path: weak may fail spuriously, so retry.  Single-threaded, so a
     // spurious failure reloads 'expected' to the still-current 5 and the loop
@@ -252,7 +252,7 @@ bool tests_atomic_size_cas_weak()
 
 bool tests_atomic_size_conversion()
 {
-    atomic_size s(77);
+    DAtomicSize s(77);
 
     const std::size_t v = s;   // implicit operator std::size_t()
     D_AT_CHECK(v == 77);
@@ -276,7 +276,7 @@ bool tests_atomic_size_conversion()
 
 bool tests_atomic_size_wait_returns_on_change()
 {
-    atomic_size s(1);
+    DAtomicSize s(1);
 
     // current (1) != old (0), so wait must return immediately - never block
     s.wait(0);
@@ -288,7 +288,7 @@ bool tests_atomic_size_wait_returns_on_change()
 
 bool tests_atomic_size_notify()
 {
-    atomic_size      s(0);
+    DAtomicSize      s(0);
     std::atomic<int> woke(0);
 
     std::thread waiter([&]

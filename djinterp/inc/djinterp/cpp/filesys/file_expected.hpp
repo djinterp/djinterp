@@ -2,9 +2,9 @@
 * djinterp [cpp][filesys]                                      file_expected.hpp
 *
 * The C++ return surface by value (roadmap Phase 10).
-*   re_re_std::expected<T, error> carries either a value or the error that
+*   re_std::expected<T, DError> carries either a value or the error that
 * stopped it, in the return type - no out-parameter, and it composes
-* (.and_then / .transform / .value_or) the way an error& out-parameter
+* (.and_then / .transform / .value_or) the way a DError& out-parameter
 * cannot. It is re_std's, as the C++ guide has every fallible C++ function
 * report: one type at every level from C++11, where the standard's is C++23's
 * alone, and a symbol's type may not change between levels.
@@ -20,11 +20,24 @@
 * forms do at D_FILE_WIDTH, and exist where those do: wherever the width is
 * not narrowed (D_FILE_WIDTH_IS_NARROWED).
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp, for the forms that return their value or their
+* error in one expected<T, DError>, in place of an out-parameter.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_expected.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -42,10 +55,10 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_EXPECTED_HPP 1
 
 // djinterp
-#include "file_path.hpp"    // path
-#include "file_common.hpp"  // error, the D_* kit
-#include "file_stat.hpp"    // status, file_size, file_status
-#include "file_space.hpp"   // space, space_info
+#include "file_path.hpp"    // DPath
+#include "file_common.hpp"  // DError, the D_* kit
+#include "file_stat.hpp"    // status, file_size, DFileStatus
+#include "file_space.hpp"   // space, DSpaceInfo
 #include "file_link.hpp"    // read_symlink, D_FILE_LINK_IS_AVAILABLE
 
 
@@ -54,6 +67,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
 #include "../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+
 
 // D_INTERNAL_HAVE_EXPECTED
 //   macro: 1 when this header defines the expected overloads.
@@ -66,7 +80,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  EXPECTED OVERLOADS
 //==============================================================================
-// Each returns the value on success and re_std::unexpected(error) on
+// each returns the value on success and re_std::unexpected(DError) on
 // failure.
 
 
@@ -75,7 +89,7 @@ NS_DJINTERP
 #if !D_FILE_WIDTH_IS_NARROWED
 /**
  * @brief Retrieves the metadata for a path, or the error that prevented it;
- *        the one-argument overload of status(path, error&).
+ *        the one-argument overload of status(DPath, DError&).
  *
  * @note "Not there" is a value whose exists() is false, NOT an unexpected:
  *       absence is an answer, not a failure. The error-code form reports it
@@ -85,18 +99,19 @@ NS_DJINTERP
  * @return the status, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<file_status, error> status(
-    const path& _p
+re_std::expected<DFileStatus, DError>
+status(
+    const DPath& _p
 )
 {
-    error       ec;
-    file_status s = status(_p,
+    DError      ec;
+    DFileStatus s = status(_p,
                            ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return s;
@@ -108,24 +123,25 @@ re_std::expected<file_status, error> status(
 #if !D_FILE_WIDTH_IS_NARROWED
 /**
  * @brief Retrieves the capacity of the filesystem holding a path, or the
- *        error; the one-argument overload of space(path, error&).
+ *        error; the one-argument overload of space(DPath, DError&).
  *
  * @param[in] _p  a path on the filesystem of interest.
  * @return the capacity, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<space_info, error> space(
-    const path& _p
+re_std::expected<DSpaceInfo, DError>
+space(
+    const DPath& _p
 )
 {
-    error      ec;
-    space_info s = space(_p,
+    DError     ec;
+    DSpaceInfo s = space(_p,
                          ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return s;
@@ -137,7 +153,7 @@ re_std::expected<space_info, error> space(
 #if !D_FILE_WIDTH_IS_NARROWED
 /**
  * @brief Retrieves the byte size of a regular file, or the error; the
- *        one-argument overload of file_size(path, error&).
+ *        one-argument overload of file_size(DPath, DError&).
  *
  * @param[in] _p  the file to measure.
  * @return the size, or re_std::unexpected with the error - EINVAL for a
@@ -145,18 +161,19 @@ re_std::expected<space_info, error> space(
  *         reports them.
  */
 inline
-re_std::expected<file_status::size_type, error> file_size(
-    const path& _p
+re_std::expected<DFileStatus::size_type, DError>
+file_size(
+    const DPath& _p
 )
 {
-    error                  ec;
-    file_status::size_type n = file_size(_p,
+    DError                 ec;
+    DFileStatus::size_type n = file_size(_p,
                                          ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return n;
@@ -168,24 +185,25 @@ re_std::expected<file_status::size_type, error> file_size(
 #if D_FILE_LINK_IS_AVAILABLE
 /**
  * @brief Retrieves a symbolic link's target text, or the error; the
- *        one-argument overload of read_symlink(path, error&).
+ *        one-argument overload of read_symlink(DPath, DError&).
  *
  * @param[in] _p  the symbolic link to read.
  * @return the target, unresolved, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<path, error> read_symlink(
-    const path& _p
+re_std::expected<DPath, DError>
+read_symlink(
+    const DPath& _p
 )
 {
-    error ec;
-    path  target = read_symlink(_p,
-                                ec);
+    DError ec;
+    DPath  target = read_symlink(_p,
+                                 ec);
 
     // a failed read carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return target;
@@ -197,6 +215,8 @@ NS_END  // djinterp
 
 
 #else
+    // D_INTERNAL_HAVE_EXPECTED
+    //   macro: 0 below C++11, where this header defines nothing.
     #define D_INTERNAL_HAVE_EXPECTED 0
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

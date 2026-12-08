@@ -25,7 +25,7 @@
 *
 *   LAYERING (monograph "Concurrency").  This is the MECHANISM layer: it
 * answers HOW a container synchronizes and distils that into a
-* thread_safety_level (a lock-policy taxonomy).  The formal concurrency
+* DThreadSafetyLevel (a lock-policy taxonomy).  The formal concurrency
 * AXIS - is a container linearizable, and with what (progress, arity,
 * iteration, reclamation) signature - is the SEMANTICS layer's remit and
 * lives in concurrency_strategy_traits.hpp, which is built ON TOP of this
@@ -36,8 +36,8 @@
 *
 * DEPENDENCIES:
 *   container_traits.hpp            - container classification
-*   threadsafe.hpp                  - lock policies, thread_safety_level
-*   concurrency_strategy_tags.hpp   - concurrency_progress (bridge, VI.b)
+*   threadsafe.hpp                  - lock policies, DThreadSafetyLevel
+*   concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, VI.b)
 *
 *
 *                threadsafe_container_traits.hpp
@@ -99,7 +99,7 @@ VIII. combined classification
 #include "../../djinterp.hpp"
 #include "../../meta/type_traits.hpp"
 #include "../../sync/threadsafe.hpp"
-#include "../../sync/concurrency_strategy_tags.hpp"  // concurrency_progress (monograph bridge)
+#include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress (monograph bridge)
 #include "./container_traits.hpp"
 
 
@@ -248,11 +248,11 @@ NS_INTERNAL
 
     // safe_lock_policy
     //   helper: extracts lock_policy_type from a container if present,
-    // otherwise yields null_lock_policy.
+    // otherwise yields DNullLockPolicy.
     template<typename Type, typename = void>
     struct safe_lock_policy
     {
-        using type = null_lock_policy;
+        using type = DNullLockPolicy;
     };
 
     // safe_lock_policy<Type, void_t<typename Type::lock_policy_type>>
@@ -674,7 +674,7 @@ using container_mutex_type_t =
 
 // lock_policy_of
 //   type trait: extracts the lock policy from a container, yielding
-// null_lock_policy if none is declared.
+// DNullLockPolicy if none is declared.
 template<typename Type>
 struct lock_policy_of
 {
@@ -693,7 +693,7 @@ using lock_policy_of_t =
 // ===========================================================================
 // VI.  Thread Safety Level Deduction
 // ===========================================================================
-// Determines the effective thread_safety_level for a
+// Determines the effective DThreadSafetyLevel for a
 // container based on its detected capabilities.
 
 NS_INTERNAL
@@ -706,14 +706,14 @@ NS_INTERNAL
              bool     HasLevel = policy_has_level<Policy>::value>
     struct DPolicyLevelOrNone
     {
-        static constexpr thread_safety_level::value value =
-            thread_safety_level::none;
+        static constexpr DThreadSafetyLevel::value value =
+            DThreadSafetyLevel::none;
     };
 
     template<typename Policy>
     struct DPolicyLevelOrNone<Policy, true>
     {
-        static constexpr thread_safety_level::value value = Policy::level;
+        static constexpr DThreadSafetyLevel::value value = Policy::level;
     };
 
     template<typename Type>
@@ -722,7 +722,7 @@ NS_INTERNAL
         using clean_type = clean_t<Type>;
         using policy = safe_lock_policy_t<clean_type>;
 
-        static constexpr thread_safety_level::value value =
+        static constexpr DThreadSafetyLevel::value value =
 
             // policy with explicit level
             ( has_valid_lock_policy_v<clean_type> &&
@@ -734,26 +734,26 @@ NS_INTERNAL
                     clean_type> &&
                 is_directly_timed_lockable_v<
                     clean_type> )
-                ? thread_safety_level::shared_timed
+                ? DThreadSafetyLevel::shared_timed
 
             // directly shared lockable
             : is_directly_shared_lockable_v<clean_type>
-                ? thread_safety_level::shared
+                ? DThreadSafetyLevel::shared
 
             // directly timed lockable
             : is_directly_timed_lockable_v<clean_type>
-                ? thread_safety_level::timed
+                ? DThreadSafetyLevel::timed
 
             // directly exclusively lockable
             : is_directly_lockable_v<clean_type>
-                ? thread_safety_level::exclusive
+                ? DThreadSafetyLevel::exclusive
 
             // has atomic state only
             : ( has_atomic_size_type_v<clean_type> ||
                 has_atomic_version_type_v<clean_type> )
-                ? thread_safety_level::atomic_only
+                ? DThreadSafetyLevel::atomic_only
 
-            : thread_safety_level::none;
+            : DThreadSafetyLevel::none;
     };
 
 NS_END  // internal
@@ -763,13 +763,13 @@ NS_END  // internal
 template<typename Type>
 struct container_thread_safety_level
 {
-    static constexpr thread_safety_level::value value =
+    static constexpr DThreadSafetyLevel::value value =
         internal::DThreadSafetyLevelImpl<
             Type>::value;
 };
 
 template<typename Type>
-inline constexpr thread_safety_level::value
+inline constexpr DThreadSafetyLevel::value
     container_thread_safety_level_v =
         container_thread_safety_level<Type>::value;
 
@@ -779,7 +779,7 @@ inline constexpr thread_safety_level::value
 // ===========================================================================
 //   This file is the MECHANISM layer: it detects HOW a container
 // synchronizes (lock policy, lockable requirements, mutex, atomic state) and
-// distils it into thread_safety_level.  That level is a lock-policy taxonomy,
+// distils it into DThreadSafetyLevel.  That level is a lock-policy taxonomy,
 // not one of the monograph's concurrency coordinates.  The single bridge to
 // the formal vocabulary that the mechanism alone can supply is the PROGRESS
 // grade of the lock discipline:
@@ -808,20 +808,20 @@ inline constexpr thread_safety_level::value
 NS_INTERNAL
 
     // lock_progress_impl
-    //   helper: maps a container's deduced thread_safety_level to the progress
+    //   helper: maps a container's deduced DThreadSafetyLevel to the progress
     // grade of its lock discipline.
     template<typename Type>
     struct lock_progress_impl
     {
-        static constexpr thread_safety_level::value lvl =
+        static constexpr DThreadSafetyLevel::value lvl =
             container_thread_safety_level_v<clean_t<Type>>;
 
-        static constexpr concurrency_progress::value value =
-            ( lvl == thread_safety_level::none )
-                ? concurrency_progress::sequential
-            : ( lvl == thread_safety_level::atomic_only )
-                ? concurrency_progress::lock_free
-                : concurrency_progress::blocking;
+        static constexpr DConcurrencyProgress::value value =
+            ( lvl == DThreadSafetyLevel::none )
+                ? DConcurrencyProgress::sequential
+            : ( lvl == DThreadSafetyLevel::atomic_only )
+                ? DConcurrencyProgress::lock_free
+                : DConcurrencyProgress::blocking;
     };
 
 NS_END  // internal
@@ -834,12 +834,12 @@ NS_END  // internal
 template<typename Type>
 struct lock_progress_of
 {
-    static constexpr concurrency_progress::value value =
+    static constexpr DConcurrencyProgress::value value =
         internal::lock_progress_impl<Type>::value;
 };
 
 template<typename Type>
-inline constexpr concurrency_progress::value lock_progress_of_v =
+inline constexpr DConcurrencyProgress::value lock_progress_of_v =
     lock_progress_of<Type>::value;
 
 #endif  // C++11
@@ -857,7 +857,7 @@ struct is_threadsafe_container
 {
     static constexpr bool value =
         ( container_thread_safety_level_v<Type> !=
-          thread_safety_level::none );
+          DThreadSafetyLevel::none );
 };
 
 template<typename Type>
@@ -871,7 +871,7 @@ struct is_non_threadsafe_container
 {
     static constexpr bool value =
         ( container_thread_safety_level_v<Type> ==
-          thread_safety_level::none );
+          DThreadSafetyLevel::none );
 };
 
 template<typename Type>
@@ -891,7 +891,7 @@ struct DSupportsConcurrentReads
           is_directly_shared_lockable_v<clean_type>   ||
           ( container_thread_safety_level_v<
                 clean_type> ==
-            thread_safety_level::atomic_only ) );
+            DThreadSafetyLevel::atomic_only ) );
 };
 
 template<typename Type>
@@ -972,13 +972,13 @@ struct DContainerThreadsafeClass
         has_version_tracking_v<Type>;
 
     // deduced level
-    static constexpr thread_safety_level::value level =
+    static constexpr DThreadSafetyLevel::value level =
         container_thread_safety_level_v<Type>;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // monograph progress bridge (the lock discipline's progress grade; arity /
     // iteration / reclamation are the strategy layer's remit)
-    static constexpr concurrency_progress::value lock_progress =
+    static constexpr DConcurrencyProgress::value lock_progress =
         lock_progress_of_v<Type>;
 #endif  // C++11
 

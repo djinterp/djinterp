@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                          file_path.hpp
 *
-* djinterp::path - a lexical path.
+* djinterp::DPath - a lexical path.
 *   Header-only, C++98 through C++26, and a value type: copyable, comparable,
 * and movable where the language has moves. It owns a dj_string and calls
 * c/filesys/file_path for every decision, so C and C++ cannot disagree about
@@ -23,11 +23,26 @@
 * the bool conversion. D_CFG_PATH_THROW ADDS throwing on top; it never
 * replaces this.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Construct a DPath from a string, then join,
+* normalize and take it apart; it is a value, copied and compared like one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_path.h (C++): whether a failed allocation throws (D_CFG_PATH_THROW)
+* and the stack a lexical operation borrows (D_CFG_PATH_STACK_BUF); and the C
+* path knobs, as file_path.h reads them.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -66,7 +81,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../c/filesys/file_path.h"                // d_path_* operations
 #include "../../c/dstring.h"                          // dj_string, owned text
-#include "file_common.hpp"                            // error, the D_* kit
+#include "file_common.hpp"                            // DError, the D_* kit
 #include "../../config/cpp/filesys/cfg_file_path.h"  // D_INTERNAL_PATH_*
 #include "../../env/env.h"                            // D_ENV_LANG_*
 // std
@@ -83,7 +98,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  LANGUAGE SUPPORT
 //==============================================================================
-// The move/noexcept/explicit spellings come from djinterp.hpp (D_MOVE_ENABLED,
+// the move/noexcept/explicit spellings come from djinterp.hpp (D_MOVE_ENABLED,
 // D_NOEXCEPT, D_EXPLICIT_BOOL), shared by every C++ module. path was one of
 // the three headers that carried a private copy of that kit (D_PATH_*), and
 // the promoted, single-source version keeps the tier rule it encoded: moves
@@ -100,7 +115,7 @@ TABLE OF CONTENTS
 //   macro: the namespace layer, from the root (djinterp.hpp, through
 // file_common.hpp); this header kept a private copy until the root defined
 // the kit (4.2). Everything public is FLAT in djinterp -
-// djinterp::path, not djinterp::filesys::path - because the filesys grouping
+// djinterp::DPath, not djinterp::filesys::DPath - because the filesys grouping
 // is a property of the C modules' link granularity, and a C++ caller has no
 // use for it. Implementation details go in djinterp::internal, which is the
 // only nesting there is.
@@ -217,27 +232,27 @@ NS_END  // internal
 //==============================================================================
 
 
-// path
+// DPath
 //   class: a lexical path. Copyable, comparable, movable on C++11+. Every
 // operation delegates to c/filesys/file_path, so this type adds ownership and
 // type safety and no logic of its own. If parent() ever disagrees with
 // d_path_dirname, one of them is a bug.
-class path
+class DPath
 {
 private:
     // 3.1    Private types
     //--------------------------------------------------------------------------
-    // d_internal_invalid_tag
+    // DInvalidTag
     //   type: selects the constructor that makes an invalid path without
     // asking whether this build wants to throw about it. It exists because the
     // two failure models collide otherwise: with D_CFG_PATH_THROW on,
-    // `path((const char*)0)` - which is how the lexical helpers below
+    // `DPath((const char*)0)` - which is how the lexical helpers below
     // reported failure - would THROW bad_alloc out of a function that never
     // allocated, from a d_path_dirname that merely did not fit. The first
     // build with throwing enabled aborted on exactly that. A failed lexical
     // operation is not an allocation failure, so it must not be reported as
     // one; it yields an invalid path and propagates.
-    struct d_internal_invalid_tag
+    struct DInvalidTag
     {};
 
     // fn_lex
@@ -253,7 +268,7 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and the
      *         allocation fails; otherwise that leaves the path invalid.
      */
-    path(void)
+    DPath(void)
         : m_str(d_string_new())
     {
         d_internal_check();
@@ -274,7 +289,7 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and the copy
      *         cannot be allocated.
      */
-    path(
+    DPath(
         const char* _cstr
     )
         : m_str(_cstr ? d_string_new_from_cstr(_cstr) : 0)
@@ -297,12 +312,12 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and a valid
      *         source cannot be copied.
      */
-    path(
-        const path& _other
+    DPath(
+        const DPath& _other
     )
         : m_str(_other.m_str ? d_string_new_copy(_other.m_str) : 0)
     {
-        // The check guards on whether there was anything to copy, exactly as
+        // the check guards on whether there was anything to copy, exactly as
         // the const char* constructor guards on whether there was anything to
         // parse. Without it, every operator/ onto an invalid path - which
         // copies its left operand - would abort a throwing build.
@@ -319,11 +334,13 @@ public:
      * @return `*this`; invalid if the copy could not be allocated.
      * @throws std::bad_alloc as for the copy constructor.
      */
-    path& operator=(const path& _other)
+    DPath& operator=(
+        const DPath& _other
+    )
     {
         // copy-and-swap: self-assignment and allocation failure are both
         // handled by construction rather than by a branch here
-        path tmp(_other);
+        DPath tmp(_other);
         swap(tmp);
 
         return *this;
@@ -338,8 +355,8 @@ public:
      *
      * @param[in,out] _other  the path to move from; invalid afterwards.
      */
-    path(
-        path&& _other
+    DPath(
+        DPath&& _other
     ) D_NOEXCEPT
         : m_str(_other.m_str)
     {
@@ -352,7 +369,9 @@ public:
      * @param[in,out] _other  the path to move from; invalid afterwards.
      * @return `*this`.
      */
-    path& operator=(path&& _other) D_NOEXCEPT
+    DPath& operator=(
+        DPath&& _other
+    ) D_NOEXCEPT
     {
         // a self-move leaves the path as it was
         if (this != &_other)
@@ -376,7 +395,7 @@ public:
      *
      * @post Every pointer obtained from c_str() or extension() is invalid.
      */
-    ~path(void)
+    ~DPath(void)
     {
         // an invalid path owns nothing
         if (m_str)
@@ -391,7 +410,7 @@ public:
      * @param[in,out] _other  the path to exchange with.
      */
     void swap(
-        path& _other
+        DPath& _other
     ) D_NOEXCEPT
     {
         struct dj_string* const tmp = m_str;
@@ -484,9 +503,9 @@ public:
      * @return the parent, or an invalid path when this one is invalid or the
      *         operation fails.
      */
-    path parent(void) const
+    DPath parent(void) const
     {
-        return d_internal_lex(&path::d_internal_dirname);
+        return d_internal_lex(&DPath::d_internal_dirname);
     }
 
     /**
@@ -494,9 +513,9 @@ public:
      *
      * @return the final component, or an invalid path on failure.
      */
-    path filename(void) const
+    DPath filename(void) const
     {
-        return d_internal_lex(&path::d_internal_basename);
+        return d_internal_lex(&DPath::d_internal_basename);
     }
 
     /**
@@ -504,9 +523,9 @@ public:
      *
      * @return the stem, or an invalid path on failure.
      */
-    path stem(void) const
+    DPath stem(void) const
     {
-        return d_internal_lex(&path::d_internal_stem);
+        return d_internal_lex(&DPath::d_internal_stem);
     }
 
     /**
@@ -547,8 +566,8 @@ public:
      * @param[in] _other  the component to append.
      * @return `*this`, invalid if either path was invalid or the join failed.
      */
-    path& append(
-        const path& _other
+    DPath& append(
+        const DPath& _other
     )
     {
         // an invalid operand makes the result invalid
@@ -599,8 +618,8 @@ public:
      * @param[in] _other  the component to append.
      * @return `*this`.
      */
-    path& operator/=(
-        const path& _other
+    DPath& operator/=(
+        const DPath& _other
     )
     {
         return append(_other);
@@ -660,9 +679,9 @@ public:
      *
      * @return the normalized path, or an invalid path on failure.
      */
-    path normalized(void) const
+    DPath normalized(void) const
     {
-        return d_internal_lex(&path::d_internal_norm);
+        return d_internal_lex(&DPath::d_internal_norm);
     }
 
     // 3.8    Comparison
@@ -681,7 +700,7 @@ public:
      *         path equals nothing else, including an empty one.
      */
     bool operator==(
-        const path& _other
+        const DPath& _other
     ) const
     {
         // an invalid path equals only another invalid path
@@ -703,7 +722,7 @@ public:
      * @return true when the text differs.
      */
     bool operator!=(
-        const path& _other
+        const DPath& _other
     ) const
     {
         return !(*this == _other);
@@ -725,7 +744,7 @@ public:
      * @return the ordering of the two texts.
      */
     std::strong_ordering operator<=>(
-        const path& _other
+        const DPath& _other
     ) const
     {
         const bool this_valid  = (m_str != 0);
@@ -760,7 +779,9 @@ private:
     /**
      * @brief Constructs an invalid path, unconditionally and without throwing.
      */
-    path(d_internal_invalid_tag)
+    DPath(
+        DInvalidTag
+    )
         : m_str(0)
     {}
 
@@ -793,9 +814,9 @@ private:
      * @return an invalid path.
      */
     static
-    path d_internal_invalid(void)
+    DPath d_internal_invalid(void)
     {
-        return path(d_internal_invalid_tag());
+        return DPath(DInvalidTag());
     }
 
     /**
@@ -878,7 +899,7 @@ private:
      * @return the result, or an invalid path when this path is invalid or the
      *         operation fails.
      */
-    path d_internal_lex(
+    DPath d_internal_lex(
         fn_lex _fn
     ) const
     {
@@ -906,7 +927,7 @@ private:
             return d_internal_invalid();
         }
 
-        return path(scratch.data());
+        return DPath(scratch.data());
     }
 
     struct dj_string* m_str;
@@ -928,12 +949,13 @@ private:
  * @return the joined path, invalid when either operand is or the join fails.
  */
 inline
-path operator/(
-    const path& _lhs,
-    const path& _rhs
+DPath
+operator/(
+    const DPath& _lhs,
+    const DPath& _rhs
 )
 {
-    path result(_lhs);
+    DPath result(_lhs);
 
     result.append(_rhs);
 
@@ -950,9 +972,10 @@ path operator/(
  * @param[in,out] _b  the second path.
  */
 inline
-void swap(
-    path& _a,
-    path& _b
+void
+swap(
+    DPath& _a,
+    DPath& _b
 ) D_NOEXCEPT
 {
     _a.swap(_b);

@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]             concurrency_strategy_tags_tests_arity.cpp
-//   Section II (b): concurrency_arity - how many agents may act at once.
+//   Section II (b): DConcurrencyArity - how many agents may act at once.
 //
 //   Two values, one order: swmr < mwmr.  A two-valued enum is the one most
 // likely to be "simplified" into a bool by a later hand, so the tests below
@@ -30,10 +30,10 @@ namespace
 {
     // arity
     //   type: the arity, spelled short.  The tests that are ABOUT
-    // the type still name it in full (concurrency_arity); the shorthand
+    // the type still name it in full (DConcurrencyArity); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using arity = concurrency_arity;
+    using arity = DConcurrencyArity;
 
     // admits_concurrent_writers
     //   trait: a policy keyed on the ARITY as a non-type template parameter.
@@ -73,16 +73,16 @@ tests_arity_is_scoped
 bool tests_arity_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<concurrency_arity>::type;
+        typename std::underlying_type<DConcurrencyArity>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<concurrency_arity>::value                &&
-          std::is_enum<concurrency_arity>::value                         &&
-          !std::is_convertible<concurrency_arity, int>::value            &&
-          !std::is_convertible<concurrency_arity, underlying_type>::value &&
-          !std::is_convertible<int, concurrency_arity>::value );
+        ( is_scoped_enumeration<DConcurrencyArity>::value                &&
+          std::is_enum<DConcurrencyArity>::value                         &&
+          !std::is_convertible<DConcurrencyArity, int>::value            &&
+          !std::is_convertible<DConcurrencyArity, underlying_type>::value &&
+          !std::is_convertible<int, DConcurrencyArity>::value );
 
-    static_assert(scoped, "concurrency_arity must be a scoped enum");
+    static_assert(scoped, "DConcurrencyArity must be a scoped enum");
 
     return scoped;
 }
@@ -99,11 +99,11 @@ tests_arity_underlying_type
 bool tests_arity_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<concurrency_arity>::type;
+        typename std::underlying_type<DConcurrencyArity>::type;
 
     D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
 
-    static_assert(is_int, "concurrency_arity must be backed by int");
+    static_assert(is_int, "DConcurrencyArity must be backed by int");
 
     return is_int;
 }
@@ -118,8 +118,8 @@ tests_arity_size_and_alignment
 bool tests_arity_size_and_alignment()
 {
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(concurrency_arity)  == sizeof(int)) &&
-          (alignof(concurrency_arity) == alignof(int)) );
+        ( (sizeof(DConcurrencyArity)  == sizeof(int)) &&
+          (alignof(DConcurrencyArity) == alignof(int)) );
 
     static_assert(same_as_int, "an arity must cost one int");
 
@@ -164,10 +164,10 @@ tests_arity_is_not_a_boolean
 bool tests_arity_is_not_a_boolean()
 {
     D_CONSTEXPR bool not_a_bool =
-        ( !std::is_convertible<concurrency_arity, bool>::value  &&
-          !std::is_same<concurrency_arity, bool>::value         &&
-          !std::is_integral<concurrency_arity>::value           &&
-          !std::is_convertible<bool, concurrency_arity>::value );
+        ( !std::is_convertible<DConcurrencyArity, bool>::value  &&
+          !std::is_same<DConcurrencyArity, bool>::value         &&
+          !std::is_integral<DConcurrencyArity>::value           &&
+          !std::is_convertible<bool, DConcurrencyArity>::value );
 
     static_assert(not_a_bool, "an arity is a coordinate, not a flag");
 

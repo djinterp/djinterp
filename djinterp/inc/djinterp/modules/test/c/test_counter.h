@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/test/c/test_counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -125,7 +125,7 @@ TABLE OF CONTENTS
 
 // the abstract machine, only when a build opts in (section 4)
 #if D_INTERNAL_TEST_COUNTER_MACHINE
-    #include "../../../c/option/option_env.h" // dj_option_env
+    #include "../../../c/option/option_env.h"  // dj_option_env
 #endif  // D_INTERNAL_TEST_COUNTER_MACHINE
 
 

@@ -119,7 +119,7 @@ tests_header_pulls_its_dependencies
     concurrency_strategy_tags.hpp
     are all present, by their guards
   - and the types they carry are nameable from here: a policy, an
-    atomic_version, a strategy tag
+    DAtomicVersion, a strategy tag
   - so a consumer of cow.hpp needs no further djinterp include to name a policy
     or to read DCowState's strategy tag
 */
@@ -139,10 +139,10 @@ bool tests_header_pulls_its_dependencies()
 
     // the types those headers carry, named through cow.hpp alone
     const bool types_are_nameable =
-        ( (sizeof(null_lock_policy) > 0)      &&
-          (sizeof(exclusive_lock_policy) > 0) &&
-          (sizeof(atomic_version) > 0)        &&
-          (sizeof(cow_strategy_tag) > 0) );
+        ( (sizeof(DNullLockPolicy) > 0)      &&
+          (sizeof(DExclusiveLockPolicy) > 0) &&
+          (sizeof(DAtomicVersion) > 0)       &&
+          (sizeof(DCowStrategyTag) > 0) );
 
     return ( has_lock_policy    &&
              has_tags           &&
@@ -172,8 +172,8 @@ bool tests_header_takes_lock_guard_but_never_uses_it()
 
     // the guards it carries are nameable here - the include is real
     const bool guards_are_nameable =
-        ( (sizeof(DScopedReadLock<exclusive_lock_policy>) > 0)  &&
-          (sizeof(DScopedWriteLock<exclusive_lock_policy>) > 0) );
+        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
+          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) );
 
     return (lock_guard_is_in && guards_are_nameable);
 }

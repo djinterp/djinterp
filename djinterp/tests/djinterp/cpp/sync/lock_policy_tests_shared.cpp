@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                     lock_policy_tests_shared.cpp
-//   Section V: shared_lock_policy - std::shared_mutex, reader/writer locking
+//   Section V: DSharedLockPolicy - std::shared_mutex, reader/writer locking
 // (C++17+).
 //
 //   The first policy where reading and writing DIFFER: read_lock_type is a
@@ -19,7 +19,7 @@
 // the descriptors, and the level.
 //
 //   The whole section is gated to C++17, because below that std::shared_mutex
-// does not exist and NEITHER DOES shared_lock_policy - naming it would be a
+// does not exist and NEITHER DOES DSharedLockPolicy - naming it would be a
 // hard
 // compile error, so every reference is inside the guard, and below C++17 each
 // test degrades to a stated no-op.
@@ -50,15 +50,15 @@ bool tests_shared_aliases()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool aliases_ok =
-        ( std::is_same<shared_lock_policy::mutex_type,
+        ( std::is_same<DSharedLockPolicy::mutex_type,
                        std::shared_mutex>::value                       &&
-          std::is_same<shared_lock_policy::read_lock_type,
+          std::is_same<DSharedLockPolicy::read_lock_type,
                        std::shared_lock<std::shared_mutex> >::value    &&
-          std::is_same<shared_lock_policy::write_lock_type,
+          std::is_same<DSharedLockPolicy::write_lock_type,
                        std::unique_lock<std::shared_mutex> >::value );
 
     static_assert(aliases_ok,
-                  "shared_lock_policy must name shared_mutex, shared/unique");
+                  "DSharedLockPolicy must name shared_mutex, shared/unique");
 
     return aliases_ok;
 #else
@@ -79,8 +79,8 @@ bool tests_shared_read_and_write_differ()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool differ =
-        !std::is_same<shared_lock_policy::read_lock_type,
-                      shared_lock_policy::write_lock_type>::value;
+        !std::is_same<DSharedLockPolicy::read_lock_type,
+                      DSharedLockPolicy::write_lock_type>::value;
 
     static_assert(differ,
                   "shared policy read and write locks must differ");
@@ -103,16 +103,16 @@ tests_shared_descriptors
 bool tests_shared_descriptors()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(shared_lock_policy::is_threadsafe,
+    static_assert(DSharedLockPolicy::is_threadsafe,
                   "shared policy is thread-safe");
-    static_assert(shared_lock_policy::is_shared,
+    static_assert(DSharedLockPolicy::is_shared,
                   "shared policy IS shared");
-    static_assert(!shared_lock_policy::is_timed,
+    static_assert(!DSharedLockPolicy::is_timed,
                   "shared policy is not timed");
 
-    return ( shared_lock_policy::is_threadsafe &&
-             shared_lock_policy::is_shared     &&
-             (!shared_lock_policy::is_timed) );
+    return ( DSharedLockPolicy::is_threadsafe &&
+             DSharedLockPolicy::is_shared     &&
+             (!DSharedLockPolicy::is_timed) );
 #else
     return true;
 #endif
@@ -122,21 +122,21 @@ bool tests_shared_descriptors()
 tests_shared_level_is_shared
   the policy sits at the `shared` level.
   Tests the following:
-  - shared_lock_policy::level is DThreadSafetyLeavel::shared
+  - DSharedLockPolicy::level is DThreadSafetyLeavel::shared
   - which outranks timed in the hierarchy
   Below C++17 this is a stated no-op.
 */
 bool tests_shared_level_is_shared()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(shared_lock_policy::level == DThreadSafetyLeavel::shared,
+    static_assert(DSharedLockPolicy::level == DThreadSafetyLeavel::shared,
                   "shared policy's level must be shared");
 
     const bool above_timed =
-        ( static_cast<int>(shared_lock_policy::level) >
-          static_cast<int>(timed_lock_policy::level) );
+        ( static_cast<int>(DSharedLockPolicy::level) >
+          static_cast<int>(DTimedLockPolicy::level) );
 
-    return ( (shared_lock_policy::level == DThreadSafetyLeavel::shared) &&
+    return ( (DSharedLockPolicy::level == DThreadSafetyLeavel::shared) &&
              above_timed );
 #else
     return true;
@@ -157,7 +157,7 @@ bool tests_shared_read_lock_is_a_shared_lock()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_CONSTEXPR bool is_shared_lock =
-        std::is_same<shared_lock_policy::read_lock_type,
+        std::is_same<DSharedLockPolicy::read_lock_type,
                      std::shared_lock<std::shared_mutex> >::value;
 
     static_assert(is_shared_lock,

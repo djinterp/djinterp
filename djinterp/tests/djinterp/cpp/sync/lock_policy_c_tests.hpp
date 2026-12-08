@@ -20,11 +20,11 @@
 *
 * PORTABILITY OF THE TESTS THEMSELVES
 * -----------------------------------
-*   The concrete primitive classes are named per platform (c_mutex_posix vs
-* DCMutexWin32), but the policy structs (c_exclusive, c_shared, c_recursive,
-* c_spinlock) exist on every platform and expose the platform's type through
+*   The concrete primitive classes are named per platform (DCMutexPosix vs
+* DCMutexWin32), but the policy structs (DCExclusive, DCShared, DCRecursive,
+* DCSpinlock) exist on every platform and expose the platform's type through
 * mutex_type.  So the suite drives almost everything through the policy typedefs
-* - c_exclusive::mutex_type, and so on - which keeps it building on any
+* - DCExclusive::mutex_type, and so on - which keeps it building on any
 * platform; only a single identity test names the concrete POSIX/Win32 classes,
 * and it is guarded accordingly.
 *
@@ -32,28 +32,28 @@
 * ------------------------------
 *     - the guards are non-movable.  DCLockGuard and DCSharedGuard delete
 *       their copy operations and declare a destructor, so no implicit move is
-*       generated - the same trap no_op_guard springs in the base header.
+*       generated - the same trap DNoOpGuard springs in the base header.
 *     - the C mutex classes are non-copyable the old way: a private, undeclared
 *       copy constructor and assignment (the C++98 idiom), not `= delete`.  The
 *       effect is the same; the suite checks the effect.
-*     - c_recursive is genuinely reentrant: a thread may lock (or even try_lock)
+*     - DCRecursive is genuinely reentrant: a thread may lock (or even try_lock)
 *       its mutex while already holding it, which would deadlock a plain
-*       c_exclusive.  This is the one behaviour that distinguishes the two
+*       DCExclusive.  This is the one behaviour that distinguishes the two
 *       otherwise identical exclusive policies.
 *     - the spinlock is not reentrant: try_lock on a spinlock you already hold
 *       returns false (it does not deadlock, but it does not re-enter either).
-*     - three distinct policies - c_exclusive, c_recursive and c_spinlock - all
+*     - three distinct policies - DCExclusive, DCRecursive and DCSpinlock - all
 *       report level `exclusive`.  There is no `recursive` or `spin` level, so
 *       the level does not distinguish them; only their behaviour does.
-*     - c_shared is the one policy whose read and write locks differ: its reader
+*     - DCShared is the one policy whose read and write locks differ: its reader
 *       is a DCSharedGuard (a shared lock) and its writer a DCLockGuard (an
 *       exclusive lock), so readers may overlap while writers do not.
 *
 *   A banner-vs-code discrepancy, recorded rather than judged: the file's
-* versioning banner lists c_shared as arriving at "C++17: + c_shared on all
-* platforms", but the code gates c_shared only by platform, not by standard - on
+* versioning banner lists DCShared as arriving at "C++17: + DCShared on all
+* platforms", but the code gates DCShared only by platform, not by standard - on
 * POSIX it is defined for every C++ version (its pthread_rwlock backing is
-* C++98-clean).  The suite verifies that c_shared is in fact present at the
+* C++98-clean).  The suite verifies that DCShared is in fact present at the
 * floor it runs on, C++11, which the banner would not lead you to expect.  (The
 * spinlock, by contrast, really is C++11+, matching its banner line.)
 *
@@ -61,7 +61,7 @@
 * -----------
 *   The suite floors at C++11 - the spinlock, the concurrency section's
 * std::thread, and this header's helpers all need it - matching the sibling
-* suites.  In the suite, every mention of c_spinlock / spinlock_mutex is gated
+* suites.  In the suite, every mention of DCSpinlock / DSpinlockMutex is gated
 * to C++11 (they do not exist below it), and the sole concrete-class identity
 * test is guarded by platform.
 *

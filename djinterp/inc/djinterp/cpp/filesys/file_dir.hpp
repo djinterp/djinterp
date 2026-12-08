@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][filesys]                                           file_dir.hpp
 *
-* djinterp::directory - an open directory you can walk with a range-for
+* djinterp::DDirectory - an open directory you can walk with a range-for
 * (roadmap Phase 6).
 *   This is the first C++ piece with iterator machinery rather than a flat set
 * of methods, and it makes the same D4 ownership decision file does, for the
@@ -31,11 +31,24 @@
 * which has no width either, and so reads every entry on every build, below
 * the 64-bit floor included.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. Open a DDirectory on a path and walk it with a
+* range-for; each DDirectoryEntry names an entry and its type.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_file_dir.h's knobs shape the calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -72,19 +85,18 @@ TABLE OF CONTENTS
 #define DJINTERP_FILESYS_FILE_DIR_HPP 1
 
 // std
-#include <cerrno>   // errno, EBADF, EINVAL
-#include <cstring>  // unused: is_dot compares bytes directly
+#include <cerrno>  // errno, EBADF, EINVAL
 // djinterp
 #include "../djinterp.hpp"          // framework root
-#include "file_path.hpp"               // path
-#include "file_common.hpp"             // error, the D_* kit
+#include "file_path.hpp"               // DPath
+#include "file_common.hpp"             // DError, the D_* kit
 #include "file_stat.hpp"               // DFileKind
 #include "../../c/filesys/file_dir.h"  // d_dir_open, d_dir_read_name,
                                        // d_dir_rewind, d_dir_close,
                                        // d_dir_create, d_dir_remove
 #include "../../env/env.h"             // D_ENV_LANG_*
 // re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t, uint32_t
 
 
 NS_DJINTERP
@@ -121,7 +133,7 @@ public:
      *
      * @return the name, owned by this entry.
      */
-    const path& name(void) const
+    const DPath& name(void) const
     {
         return m_name;
     }
@@ -176,7 +188,7 @@ public:
     }
 
     /**
-     * @brief Reports the type in DFileKind's vocabulary - file_status's too -
+     * @brief Reports the type in DFileKind's vocabulary - DFileStatus's too -
      *        for callers already speaking it.
      *
      * @note An unreported d_type maps to type_none, meaning "readdir did not
@@ -240,12 +252,14 @@ public:
         uint8_t     _type
     )
     {
-        m_name = path(_name);
+        m_name = DPath(_name);
         m_type = _type;
+
+        return;
     }
 
 private:
-    path    m_name;
+    DPath   m_name;
     uint8_t m_type;
 };
 
@@ -255,10 +269,10 @@ private:
 //==============================================================================
 
 
-// directory
+// DDirectory
 //   class: forward declaration; defined in section 3. The iterator points at
 // one.
-class directory;
+class DDirectory;
 
 // DDirectoryIterator
 //   class: a single-pass input cursor over a directory. NON-OWNING - it holds
@@ -285,8 +299,9 @@ public:
      *
      * @param[in] _dir  the directory to walk; borrowed, not owned.
      */
-    explicit DDirectoryIterator(
-        directory* _dir
+    explicit
+    DDirectoryIterator(
+        DDirectory* _dir
     )
         : m_dir(_dir)
     {}
@@ -318,7 +333,7 @@ public:
     }
 
 private:
-    directory* m_dir;
+    DDirectory* m_dir;
 };
 
 
@@ -327,11 +342,11 @@ private:
 //==============================================================================
 
 
-// directory
+// DDirectory
 //   class: an open directory. Owns the dj_dir_t*; non-copyable on every tier,
 // movable on C++11+ (the same D4 rule as file). Walk it with read() or
 // range-for.
-class directory
+class DDirectory
 {
     friend class DDirectoryIterator;
 
@@ -342,7 +357,7 @@ public:
      * @brief Constructs a directory that has nothing open; is_open() is
      *        false.
      */
-    directory(void)
+    DDirectory(void)
         : m_dir(0),
           m_at_end(false)
     {}
@@ -355,9 +370,10 @@ public:
      *                    otherwise the platform's code.
      * @post is_open() reports whether the directory opened.
      */
-    explicit directory(
-        const path& _path,
-        error&      _ec
+    explicit
+    DDirectory(
+        const DPath& _path,
+        DError&      _ec
     )
         : m_dir(0),
           m_at_end(false)
@@ -375,7 +391,7 @@ public:
         // c/filesys reports why the open failed through errno
         if (!m_dir)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return;
         }
@@ -390,7 +406,7 @@ public:
      *
      * @post Every entry reference obtained through an iterator is invalid.
      */
-    ~directory(void)
+    ~DDirectory(void)
     {
         // nothing to close for a directory that never opened
         if (m_dir)
@@ -407,8 +423,8 @@ public:
      * @param[in,out] _other  the directory to move from; it owns nothing
      *                        afterwards.
      */
-    directory(
-        directory&& _other
+    DDirectory(
+        DDirectory&& _other
     ) D_NOEXCEPT
         : m_dir(_other.m_dir),
           m_current(static_cast<DDirectoryEntry&&>(_other.m_current)),
@@ -426,7 +442,9 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    directory& operator=(directory&& _other) D_NOEXCEPT
+    DDirectory& operator=(
+        DDirectory&& _other
+    ) D_NOEXCEPT
     {
         // a self-move leaves the directory as it was
         if (this != &_other)
@@ -464,7 +482,7 @@ public:
      */
     bool read(
         DDirectoryEntry& _out,
-        error&           _ec
+        DError&          _ec
     )
     {
         // a closed directory has nothing to read
@@ -500,7 +518,7 @@ public:
      * @post The error a previous walk stashed is cleared.
      */
     bool rewind(
-        error& _ec
+        DError& _ec
     )
     {
         // a closed directory has nothing to rewind
@@ -514,7 +532,7 @@ public:
         // c/filesys reports a failed rewind through errno
         if (d_dir_rewind(m_dir) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -564,15 +582,26 @@ public:
 
     // 3.4    Observers
     //--------------------------------------------------------------------------
-    // whether a directory is open for walking
+    /**
+     * @brief Reports whether a directory is open for walking.
+     *
+     * @return true when one is open.
+     */
     bool is_open(void) const
     {
         return m_dir != 0;
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // from C++11, as an explicit conversion; below, is_open() is the
-    // spelling (decision 3.2)
+    /**
+     * @brief Reports whether a directory is open for walking, as is_open()
+     *        does.
+     *
+     * @note From C++11, as an explicit conversion; below, is_open() is the
+     *       spelling (decision 3.2).
+     *
+     * @return true when one is open.
+     */
     D_EXPLICIT_BOOL
     operator bool(void) const
     {
@@ -582,7 +611,7 @@ public:
 
     // after a range-for: the error the walk ended on, and whether there was
     // one - a clean walk leaves both clear
-    const error& last_error(void) const
+    const DError& last_error(void) const
     {
         return m_error;
     }
@@ -625,7 +654,7 @@ private:
                 // a set errno means the read failed rather than ran out
                 if (errno != 0)
                 {
-                    m_error = error::from_errno();
+                    m_error = DError::from_errno();
                 }
 
                 return;
@@ -648,6 +677,8 @@ private:
             m_at_end = true;
             m_error.assign(ENOMEM);
         }
+
+        return;
     }
 
     /**
@@ -669,13 +700,13 @@ private:
     }
 
     // never copyable - two owners would double-close the handle
-    D_DELETED_FN(directory(const directory& _other))
-    D_DELETED_FN(directory& operator=(const directory& _other))
+    D_DELETED_FN(DDirectory(const DDirectory& _other))
+    D_DELETED_FN(DDirectory& operator=(const DDirectory& _other))
 
     struct dj_dir_t* m_dir;
     DDirectoryEntry m_current;
     bool            m_at_end;
-    error           m_error;
+    DError          m_error;
 };
 
 
@@ -695,7 +726,8 @@ private:
  * @post The reference is valid until the next advance.
  */
 inline
-const DDirectoryEntry& DDirectoryIterator::operator*(void) const
+const DDirectoryEntry&
+DDirectoryIterator::operator*(void) const
 {
     return m_dir->m_current;
 }
@@ -707,7 +739,8 @@ const DDirectoryEntry& DDirectoryIterator::operator*(void) const
  * @return the entry, owned by the directory.
  */
 inline
-const DDirectoryEntry* DDirectoryIterator::operator->(void) const
+const DDirectoryEntry*
+DDirectoryIterator::operator->(void) const
 {
     return &m_dir->m_current;
 }
@@ -720,7 +753,8 @@ const DDirectoryEntry* DDirectoryIterator::operator->(void) const
  * @return `*this`.
  */
 inline
-DDirectoryIterator& DDirectoryIterator::operator++(void)
+DDirectoryIterator&
+DDirectoryIterator::operator++(void)
 {
     m_dir->read_next();
 
@@ -754,9 +788,10 @@ DDirectoryIterator& DDirectoryIterator::operator++(void)
  * @return true on success.
  */
 inline
-bool create_directory(
-    const path& _p,
-    error&      _ec
+bool
+create_directory(
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to create
@@ -771,7 +806,7 @@ bool create_directory(
     if (d_dir_create(_p.c_str(),
                      (uint32_t)0777) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -796,9 +831,10 @@ bool create_directory(
  * @return true on success.
  */
 inline
-bool remove_directory(
-    const path& _p,
-    error&      _ec
+bool
+remove_directory(
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -812,7 +848,7 @@ bool remove_directory(
     // c/filesys removes the directory, or reports through errno
     if (d_dir_remove(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }

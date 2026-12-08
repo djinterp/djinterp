@@ -1,41 +1,35 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                       test_report_pdf.hpp
 *
-*   The PDF entry points for a finished report - the drop-in replacement for
+* A finished report, as a PDF.
+*   The PDF entry points for a finished report: what replaced
 * test_render_pdf_table.hpp's `render_report_pdf_bytes_table`, and the reason
 * that file could be deleted.
 *
-* WHY IT IS ITS OWN HEADER
-* ------------------------
-*   test_report_document.hpp describes the document and deliberately carries no
-* PDF dependency, so a text-only build includes it freely.  This header is the
-* pairing of that description with the canvas-backed renderer, and it is the
-* only place in the DTest output layer that pulls in pdf.hpp.  Same opt-in split
-* the document layer keeps between document_renderer.hpp and
+*   Why a header of its own. test_report_document.hpp describes the document
+* and carries no PDF dependency on purpose, so a text-only build includes it
+* freely. This header pairs that description with the canvas renderer, and is
+* the one place in DTest's output layer that reaches pdf.hpp: the same opt-in
+* split the document layer keeps between document_renderer.hpp and
 * pdf_document_renderer.hpp.
 *
-* WHAT REPLACED WHAT
-* ------------------
-*   The old entry point painted every cell directly on DPdfDocument: filled
-* rectangles for backgrounds, stroked rectangles for rules, metric-placed
-* glyphs, 882 lines of it, because the foundation's table helper could not
-* express per-cell fills.  It can now (DPdfCanvas's DCellFormat), and the page
-* design is a template (test_report_document.hpp), so this is the whole of what
-* remains: register the verdict palette, set the stripe, compose, and ask for
+*   What replaced what. The old entry point painted every cell on DPdfDocument
+* itself (filled rectangles for backgrounds, stroked ones for rules, glyphs
+* placed by their metrics: 882 lines), as the foundation's table helper could
+* not fill a cell of its own. It can now (DPdfCanvas's DCellFormat), and the
+* page's design is a template (test_report_document.hpp), so this is all that
+* is left: register the verdicts' palette, set the stripe, compose, and ask for
 * the bytes.
 *
-* THE SAME DOCUMENT, NOT THE SAME MILLIMETRES
-* -------------------------------------------
-*   The painter hard-coded the design reference's margins and card metrics; the
-* template delegates geometry to the renderer.  Output is recognisably the same
-* report - banded suites, ruled and shaded assertion tables, coloured verdicts,
-* repeating headers across page breaks - but it will not diff byte-for-byte
-* against the old painter, and the status chips fill their cell rather than
-* sitting inset within it.
+*   The same document, not the same millimetres. The painter fixed the design
+* reference's margins and card metrics; the template leaves geometry to the
+* renderer. The output is plainly the same report (banded suites, ruled and
+* shaded tables of assertions, coloured verdicts, headers repeated across page
+* breaks), but it does not match the old painter's to the byte, and the status
+* chips fill their cell rather than sitting inset in it.
 *
-* PORTABILITY
-* -----------
-*   C++11 baseline (the renderer's floor).
+*   Its floor is the renderer's, C++11, but the font.hpp it reaches needs
+* C++17, so the header is empty below that.
 *
 * HOW TO USE
 * ----------
@@ -54,132 +48,183 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_pdf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    report_pdf_palette          (the verdict styles + stripe, as defaults)
-      ----------------------------------------------------------------------
-
-II.   render_report_pdf_bytes_table (the entry point the runner calls)
-      ----------------------------------------------------------------
+1.  THE PALETTE
+    -----------
+2.  THE ENTRY POINTS
+    ----------------
 */
 
 #ifndef DJINTERP_TEST_OUTPUT_TEST_REPORT_PDF_HPP
 #define DJINTERP_TEST_OUTPUT_TEST_REPORT_PDF_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but core/text/font.hpp, which it
-// reaches, needs C++17. The owner's ruling: compile at every level first; port
-// down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but the font.hpp it reaches
+// needs C++17. Every level compiles first; a port down waits until something
+// needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp"     // framework root
-#include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp" // DPdfCanvasDocumentRenderer
-#include "./test_report_document.hpp"       // render_report_document
-#include "./test_report.hpp"                // DTestReport
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp"  // renderer
+#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
+#include "../../../../cpp/util/pdf/pdf_canvas.hpp"  // canvas_style
+#include "../../../../cpp/util/pdf/pdf_primitives.hpp"  // pdf_color, DPdfTextAlign
+#include "./test_report_document.hpp"    // render_report_document
+#include "./test_report.hpp"             // DTestReport
 
 
 NS_DJINTERP
 NS_TEST
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   report_pdf_palette                                  ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE PALETTE
+//==============================================================================
 
-// apply_report_pdf_palette
-//   function: register the verdict styles the content emitters name
-// (`verdict.pass` and friends, set as a `style` hint on each RESULT cell) and
-// the row stripe.  Split out so a caller may restyle by calling
-// register_style itself afterwards rather than forking the entry point.
+/**
+ * @brief Registers the verdicts' styles the content's emitters name
+ *        (`verdict.pass` and the rest, a `style` hint on each RESULT cell) and
+ *        the rows' stripe.
+ *
+ * @warning Allocates.
+ *
+ * @param[in,out] _renderer  the renderer.
+ *
+ * It stands apart, so a caller may restyle by calling register_style itself
+ * after it, rather than forking the entry point.
+ */
 inline
-void apply_report_pdf_palette(
+void
+apply_report_pdf_palette(
     DPdfCanvasDocumentRenderer& _renderer
 )
 {
-    canvas_style _pass;
-    canvas_style _fail;
-    canvas_style _skip;
-    canvas_style _pend;
-    canvas_style _error;
+    canvas_style pass{};
+    canvas_style fail{};
+    canvas_style skip{};
+    canvas_style pend{};
+    canvas_style error{};
 
-    _pass.color  = pdf_color(0.00, 0.50, 0.15);
-    _fail.color  = pdf_color(0.80, 0.05, 0.05);
-    _skip.color  = pdf_color(0.45, 0.45, 0.45);
-    _pend.color  = pdf_color(0.35, 0.35, 0.55);
-    _error.color = pdf_color(0.60, 0.30, 0.00);
+    pass.color  = pdf_color(0.00,
+                            0.50,
+                            0.15);
+    fail.color  = pdf_color(0.80,
+                            0.05,
+                            0.05);
+    skip.color  = pdf_color(0.45,
+                            0.45,
+                            0.45);
+    pend.color  = pdf_color(0.35,
+                            0.35,
+                            0.55);
+    error.color = pdf_color(0.60,
+                            0.30,
+                            0.00);
 
     // a verdict reads as a chip: centred in its cell
-    _pass.align = _fail.align = _skip.align = DPdfTextAlign::center;
-    _pend.align = _error.align                = DPdfTextAlign::center;
+    pass.align  = DPdfTextAlign::center;
+    fail.align  = DPdfTextAlign::center;
+    skip.align  = DPdfTextAlign::center;
+    pend.align  = DPdfTextAlign::center;
+    error.align = DPdfTextAlign::center;
 
-    _renderer.register_style(std::string("verdict.pass"),  _pass);
-    _renderer.register_style(std::string("verdict.fail"),  _fail);
-    _renderer.register_style(std::string("verdict.skip"),  _skip);
-    _renderer.register_style(std::string("verdict.pend"),  _pend);
-    _renderer.register_style(std::string("verdict.error"), _error);
+    _renderer.register_style(std::string("verdict.pass"),
+                             pass);
+    _renderer.register_style(std::string("verdict.fail"),
+                             fail);
+    _renderer.register_style(std::string("verdict.skip"),
+                             skip);
+    _renderer.register_style(std::string("verdict.pend"),
+                             pend);
+    _renderer.register_style(std::string("verdict.error"),
+                             error);
 
-    _renderer.set_zebra(pdf_color::from_rgb255(244, 245, 248));
+    _renderer.set_zebra(pdf_color::from_rgb255(244,
+                                               245,
+                                               248));
 
     return;
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  render_report_pdf_bytes_table                       ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  THE ENTRY POINTS
+//==============================================================================
 
-// render_report_pdf_bytes_table
-//   function: the serialized PDF for _report - banded suites, a card per
-// test, and a ruled, shaded, paginating assertion table per card.  Signature
-// preserved from the header it replaces, so the runner's call sites are
-// unchanged.
-D_NODISCARD inline std::string render_report_pdf_bytes_table(
+/**
+ * @brief Gives `_report` as a PDF: banded suites, a card for each test, and a
+ *        ruled, shaded table of assertions for each card, across pages.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _report  the report.
+ * @param[in] _opts    the document's options.
+ * @return the PDF's bytes.
+ *
+ * Its signature is that of the header it replaced, so the runner's calls are
+ * unchanged.
+ */
+D_NODISCARD
+inline
+std::string
+render_report_pdf_bytes_table(
     const DTestReport&            _report,
     const DReportDocumentOptions& _opts = DReportDocumentOptions()
 )
 {
-    DPdfCanvasDocumentRenderer _renderer;
+    DPdfCanvasDocumentRenderer renderer{};
 
-    apply_report_pdf_palette(_renderer);
+    apply_report_pdf_palette(renderer);
 
-    _renderer.begin_document(DDocAttributes());
+    renderer.begin_document(DDocAttributes());
 
-    render_report_document(_report, _renderer, _opts);
+    render_report_document(_report,
+                           renderer,
+                           _opts);
 
-    _renderer.end_document();
+    renderer.end_document();
 
-    return _renderer.to_bytes();
+    return renderer.to_bytes();
 }
 
-
-// render_report_pdf_bytes
-//   function: the same document with page-per-suite pagination - what the old
-// test_render_pdf.hpp entry point produced, expressed as an option rather than
-// as a second renderer and a second traversal.
-D_NODISCARD inline std::string render_report_pdf_bytes(
+/**
+ * @brief Gives `_report` as a PDF with a page for each suite: what the old
+ *        test_render_pdf.hpp entry point made, now an option rather than a
+ *        second renderer and a second walk.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _report  the report.
+ * @return the PDF's bytes.
+ */
+D_NODISCARD
+inline
+std::string
+render_report_pdf_bytes(
     const DTestReport& _report
 )
 {
-    DReportDocumentOptions _opts;
+    DReportDocumentOptions opts{};
 
-    _opts.page_break_per_module = true;
+    opts.page_break_per_module = true;
 
-    return render_report_pdf_bytes_table(_report, _opts);
+    return render_report_pdf_bytes_table(_report,
+                                         opts);
 }
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_OUTPUT_TEST_REPORT_PDF_HPP

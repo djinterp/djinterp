@@ -24,11 +24,25 @@
 *   NO OS. Every decision was made in c/filesys; these are three-line
 * wrappers - validate the path, call the C function, translate errno.
 *
+* HOW TO USE
+* ----------
+*   Include it, or dfile.hpp. The free functions remove, rename and copy a file
+* by path, and report through a DError.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_file_ops.h's knobs, D_CFG_FILE_OPS_COPY_OVERWRITE among them, shape the
+* calls it makes.
+*
 *
 * path:      /inc/djinterp/cpp/filesys/file_ops.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
@@ -47,8 +61,8 @@ TABLE OF CONTENTS
 // std
 #include <cerrno>  // EINVAL
 // djinterp
-#include "file_path.hpp"               // path
-#include "file_common.hpp"             // error, the D_* kit
+#include "file_path.hpp"               // DPath
+#include "file_common.hpp"             // DError, the D_* kit
 #include "../../c/filesys/file_ops.h"  // d_file_remove, d_file_unlink,
                                        // d_file_rename, d_file_copy
 
@@ -59,7 +73,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  OPERATIONS
 //==============================================================================
-// Each validates its paths, calls the c/filesys operation, and translates
+// each validates its paths, calls the c/filesys operation, and translates
 // errno: true on success with the error cleared, false with it set.
 
 
@@ -78,9 +92,10 @@ NS_DJINTERP
  * @return true when this call removed `_p`.
  */
 inline
-bool remove(
-    const path& _p,
-    error&      _ec
+bool
+remove(
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -94,7 +109,7 @@ bool remove(
     // c/filesys removes the path, or reports through errno
     if (d_file_remove(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -118,9 +133,10 @@ bool remove(
  * @return true when this call removed `_p`.
  */
 inline
-bool remove_file(
-    const path& _p,
-    error&      _ec
+bool
+remove_file(
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -134,7 +150,7 @@ bool remove_file(
     // c/filesys unlinks the file, or reports through errno
     if (d_file_unlink(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -164,10 +180,11 @@ bool remove_file(
  * @return true on success.
  */
 inline
-bool rename(
-    const path& _from,
-    const path& _to,
-    error&      _ec
+bool
+rename(
+    const DPath& _from,
+    const DPath& _to,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to move
@@ -184,7 +201,7 @@ bool rename(
                       _to.c_str(),
                       1) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -212,10 +229,11 @@ bool rename(
  * @return true on success.
  */
 inline
-bool copy_file(
-    const path& _src,
-    const path& _dst,
-    error&      _ec
+bool
+copy_file(
+    const DPath& _src,
+    const DPath& _dst,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to copy
@@ -231,7 +249,7 @@ bool copy_file(
     if (d_file_copy(_src.c_str(),
                     _dst.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
