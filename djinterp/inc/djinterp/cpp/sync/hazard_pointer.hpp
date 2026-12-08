@@ -18,9 +18,9 @@
 *   hazard record protects it.
 *
 * TYPES:
-*   hazard_record          - single atomic slot for one protected pointer
-*   hazard_domain          - collection of records + retired node tracking
-*   scoped_hazard          - RAII protect / clear
+*   DHazardRecord          - single atomic slot for one protected pointer
+*   DHazardDomain          - collection of records + retired node tracking
+*   DScopedHazard          - RAII protect / clear
 *   DTypedHazardPtr<T>    - type-safe scoped hazard with re-read validation
 *   DMultiHazardDomain    - domain with N slots per thread for multi-pointer
 *                            algorithms (e.g. lock-free lists need 2 hazards)
@@ -118,11 +118,11 @@ NS_DJINTERP
 #if D_HAS_STD_HAZARD_POINTER
 
     // delegate to <hazard_pointer>
-    using hazard_pointer_domain =
+    using DHazardPointerDomain =
         std::hazard_pointer_default_domain;
 
     template<typename Type>
-    using hazard_pointer = std::hazard_pointer<Type>;
+    using DHazardPointer = std::hazard_pointer<Type>;
 
 #else
 
@@ -137,12 +137,12 @@ NS_DJINTERP
 // routine to determine whether a retired node is safe
 // to reclaim.
 
-struct hazard_record
+struct DHazardRecord
 {
     std::atomic<void*> protected_ptr;
     std::atomic<bool>  active;
 
-    hazard_record() noexcept
+    DHazardRecord() noexcept
         : protected_ptr(nullptr)
         , active(false)
     {}
@@ -158,48 +158,48 @@ struct hazard_record
 // The fast path (acquire / protect / clear / release)
 // is allocation-free.
 
-class hazard_domain
+class DHazardDomain
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(hazard_domain)
+    D_NONMOVABLE(DHazardDomain)
 
     // --- type aliases ---
 
     // hazard_domain_type
     //   alias: self-marker so that
-    // `has_hazard_domain_type<hazard_domain>`
-    // reports true. Containers built on hazard_domain
+    // `has_hazard_domain_type<DHazardDomain>`
+    // reports true. Containers built on DHazardDomain
     // typically forward this alias to identify themselves
     // as hazard-pointer-strategy.
-    using hazard_domain_type = hazard_domain;
+    using hazard_domain_type = DHazardDomain;
 
     // concurrency_strategy_tag
     //   alias: declares this type as hazard-pointer
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = hazard_strategy_tag;
+    using concurrency_strategy_tag = DHazardStrategyTag;
 
     // max_threads
     //   the maximum number of concurrent threads.
     // Fixed at construction to avoid allocation on the
     // fast path.
-    explicit hazard_domain(
+    explicit DHazardDomain(
         std::size_t _max_threads = 64) noexcept
         : m_records(nullptr)
         , m_capacity(_max_threads)
         , m_retired_count(0)
     {
         m_records = new (std::nothrow)
-            hazard_record[_max_threads];
+            DHazardRecord[_max_threads];
     }
 
-    ~hazard_domain()
+    ~DHazardDomain()
     {
         delete[] m_records;
     }
@@ -211,7 +211,7 @@ public:
     //   claims a hazard record for the calling thread.
     // Returns a pointer to the record, or nullptr if
     // all records are in use.
-    hazard_record* acquire() noexcept
+    DHazardRecord* acquire() noexcept
     {
         if (!m_records)
         {
@@ -238,7 +238,7 @@ public:
     // release
     //   returns a hazard record to the pool.
     void release(
-        hazard_record* _rec
+        DHazardRecord* _rec
     ) noexcept
     {
         if (_rec)
@@ -359,7 +359,7 @@ public:
     }
 
 private:
-    hazard_record*         m_records;
+    DHazardRecord*         m_records;
     std::size_t            m_capacity;
     std::atomic<std::size_t> m_retired_count;
 };
@@ -370,31 +370,31 @@ private:
 // the domain on construction, releases on destruction.
 //
 // Usage:
-//   scoped_hazard guard(domain);
+//   DScopedHazard guard(domain);
 //   Node* node = head.load();
 //   guard.protect(node);
 //   if (head.load() == node) {
 //       // node is safe to dereference
 //   }
 
-class scoped_hazard
+class DScopedHazard
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(scoped_hazard)
+    D_NONMOVABLE(DScopedHazard)
 
-    explicit scoped_hazard(
-        hazard_domain& _domain) noexcept
+    explicit DScopedHazard(
+        DHazardDomain& _domain) noexcept
         : m_domain(_domain)
         , m_record(_domain.acquire())
     {}
 
-    ~scoped_hazard()
+    ~DScopedHazard()
     {
         if (m_record)
         {
@@ -440,8 +440,8 @@ public:
     }
 
 private:
-    hazard_domain& m_domain;
-    hazard_record* m_record;
+    DHazardDomain& m_domain;
+    DHazardRecord* m_record;
 };
 
 
@@ -463,14 +463,14 @@ class DTypedHazardPtr
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
     D_NONMOVABLE(DTypedHazardPtr)
 
     explicit DTypedHazardPtr(
-        hazard_domain& _domain) noexcept
+        DHazardDomain& _domain) noexcept
         : m_guard(_domain)
     {}
 
@@ -537,7 +537,7 @@ public:
     }
 
 private:
-    scoped_hazard m_guard;
+    DScopedHazard m_guard;
 };
 
 
@@ -614,7 +614,7 @@ public:
     // any active hazard record in _domain.
     // Returns the number of nodes reclaimed.
     std::size_t scan(
-        const hazard_domain& _domain
+        const DHazardDomain& _domain
     )
     {
         std::vector<void*> protected_ptrs;
@@ -677,7 +677,7 @@ private:
 
 
 // VII.  Multi-slot hazard domain
-// Variant of hazard_domain where each thread can protect
+// Variant of DHazardDomain where each thread can protect
 // up to SlotsPerThread pointers simultaneously.
 // Required for algorithms like lock-free linked lists
 // where a thread must protect both the current and next
@@ -689,7 +689,7 @@ class DMultiHazardDomain
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
@@ -707,7 +707,7 @@ public:
     //   alias: declares this type as hazard-pointer
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = hazard_strategy_tag;
+    using concurrency_strategy_tag = DHazardStrategyTag;
 
     static constexpr std::size_t slots_per_thread =
         SlotsPerThread;
@@ -721,7 +721,7 @@ public:
         , m_retired_count(0)
     {
         m_records = new (std::nothrow)
-            hazard_record[m_total_slots];
+            DHazardRecord[m_total_slots];
     }
 
     ~DMultiHazardDomain()
@@ -736,7 +736,7 @@ public:
     // group, or nullptr if all groups are in use.
     // The caller can then index [0..SlotsPerThread-1]
     // from the returned pointer.
-    hazard_record* acquire_slot_group() noexcept
+    DHazardRecord* acquire_slot_group() noexcept
     {
         if (!m_records)
         {
@@ -775,7 +775,7 @@ public:
     // release_slot_group
     //   returns a group of SlotsPerThread records.
     void release_slot_group(
-        hazard_record* _group) noexcept
+        DHazardRecord* _group) noexcept
     {
         if (!_group)
         {
@@ -892,7 +892,7 @@ public:
     }
 
 private:
-    hazard_record*           m_records;
+    DHazardRecord*           m_records;
     std::size_t              m_capacity;
     std::size_t              m_total_slots;
     std::atomic<std::size_t> m_retired_count;
@@ -908,7 +908,7 @@ class DScopedMultiHazard
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
@@ -986,7 +986,7 @@ public:
 
 private:
     domain_type&   m_domain;
-    hazard_record* m_group;
+    DHazardRecord* m_group;
 };
 
 

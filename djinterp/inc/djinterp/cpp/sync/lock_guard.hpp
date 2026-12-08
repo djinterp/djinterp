@@ -15,10 +15,10 @@
 *   DScopedTryLock<Policy>    - non-blocking; exposes owns_lock() to
 *                                test whether acquisition succeeded
 * VERSIONING:
-*   C++98/03:  all guards work (null_lock_policy only)
-*   C++11:     + exclusive_lock_policy, timed_lock_policy
-*   C++14:     + shared_timed_lock_policy
-*   C++17:     + shared_lock_policy, if constexpr dispatch
+*   C++98/03:  all guards work (DNullLockPolicy only)
+*   C++11:     + DExclusiveLockPolicy, DTimedLockPolicy
+*   C++14:     + DSharedTimedLockPolicy
+*   C++17:     + DSharedLockPolicy, if constexpr dispatch
 *   C++20:     + concepts-guarded overloads
 *
 *
@@ -155,7 +155,7 @@ private:
 // check owns_lock() before accessing the protected
 // resource.
 //
-// On null_lock_policy, try-lock always succeeds.
+// On DNullLockPolicy, try-lock always succeeds.
 
 template<typename Policy>
 class DScopedTryLock

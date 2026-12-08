@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // atomic_size
+#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
 #include "../test_common.hpp"               // DTestTypeId
 #include "../test_object.hpp"               // DBasicTest
 #include "./test_thread.hpp"                // DTestThread
@@ -106,7 +106,7 @@ NS_TEST
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's counter this module counts with, named in this namespace
-using djinterp::atomic_size;
+using djinterp::DAtomicSize;
 
 
 //==============================================================================
@@ -219,7 +219,7 @@ NS_INTERNAL
     inline
     void
     stress_zero_helper(
-        std::vector<atomic_size>& _counters
+        std::vector<DAtomicSize>& _counters
     )
     {
         // each counter
@@ -244,7 +244,7 @@ NS_INTERNAL
     inline
     void
     stress_tally_helper(
-        std::vector<atomic_size>& _per_thread,
+        std::vector<DAtomicSize>& _per_thread,
         DStressReport&            _report
     )
     {
@@ -274,7 +274,7 @@ NS_END  // internal
 //   class: drives one callable a fixed number of times on each of N threads.
 // The callable takes the thread's id and the iteration's index.
 //
-//     threadsafe_counter<int, exclusive_lock_policy> counter;
+//     threadsafe_counter<int, DExclusiveLockPolicy> counter;
 //     DStressRunner stress;
 //     stress.set_thread_count(8);
 //     stress.set_iterations(10000);
@@ -436,7 +436,7 @@ public:
 
         // each thread's count, atomic so a worker can add to it; the
         // contention is outside the code under test
-        std::vector<atomic_size> per_thread(m_thread_count);
+        std::vector<DAtomicSize> per_thread(m_thread_count);
 
         internal::stress_zero_helper(per_thread);
 
@@ -614,7 +614,7 @@ public:
 
         const operation_fn       op       = m_operation;
         const duration_type      duration = m_duration;
-        std::vector<atomic_size> per_thread(m_thread_count);
+        std::vector<DAtomicSize> per_thread(m_thread_count);
         std::atomic<bool>        stop_flag(false);
         DConcurrentRunner        runner(m_thread_count);
 
@@ -913,8 +913,8 @@ public:
 
         // each thread's count and each operation's, the latter shared, as the
         // threads draw apart but the totals are one
-        std::vector<atomic_size> per_thread(m_thread_count);
-        std::vector<atomic_size> per_op(ops.size());
+        std::vector<DAtomicSize> per_thread(m_thread_count);
+        std::vector<DAtomicSize> per_op(ops.size());
 
         internal::stress_zero_helper(per_thread);
         internal::stress_zero_helper(per_op);

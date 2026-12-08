@@ -476,13 +476,13 @@ private:
 //                  read lock.
 
 template<typename Type,
-         typename Policy = default_lock_policy>
+         typename Policy = DDefaultLockPolicy>
 class DCowState
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
@@ -504,7 +504,7 @@ public:
     //   alias: declares this type as copy-on-write strategy.
     // Read by concurrency_strategy_traits.hpp tag-alias
     // fast path.
-    using concurrency_strategy_tag = cow_strategy_tag;
+    using concurrency_strategy_tag = DCowStrategyTag;
 
     // --- constructors ---
 
@@ -632,7 +632,7 @@ public:
 
 private:
     DCowPtr<Type>     m_data;
-    atomic_version     m_version;
+    DAtomicVersion     m_version;
     mutable mutex_type m_mutex;
 };
 

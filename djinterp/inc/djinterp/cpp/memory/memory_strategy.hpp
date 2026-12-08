@@ -107,8 +107,8 @@ public:
     // --- descriptive constants, read off the C configuration ---
 
     // an arena grows by taking another region from its source
-    static D_CONSTEXPR const storage_kind strategy_storage_kind =
-        storage_kind::dynamic_storage;
+    static D_CONSTEXPR const DStorageKind strategy_storage_kind =
+        DStorageKind::dynamic_storage;
 
     // POINTER STABILITY IS A CONFIG FACT, not a claim. A chained arena never
     // moves a byte it has handed out; an unchained one cannot grow at all, so
@@ -217,8 +217,8 @@ public:
     // --- descriptive constants, projected from the pool's policy ---
 
     // a pool grows by taking another block from its source
-    static D_CONSTEXPR const storage_kind strategy_storage_kind =
-        storage_kind::dynamic_storage;
+    static D_CONSTEXPR const DStorageKind strategy_storage_kind =
+        DStorageKind::dynamic_storage;
 
     // a pool NEVER moves a slot it has handed out: growth adds a block, it
     // does not reallocate one. This is a property of the kernel's algorithm
@@ -341,8 +341,8 @@ public:
     // --- descriptive constants ---
 
     // compile-time fixed capacity, living inside the object
-    static D_CONSTEXPR const storage_kind strategy_storage_kind =
-        storage_kind::static_storage;
+    static D_CONSTEXPR const DStorageKind strategy_storage_kind =
+        DStorageKind::static_storage;
 
     // nothing ever moves: the array is a member and is never reallocated
     static D_CONSTEXPR const bool pointer_stable = true;
@@ -483,8 +483,8 @@ public:
 
     // --- descriptive constants ---
 
-    static D_CONSTEXPR const storage_kind strategy_storage_kind =
-        storage_kind::dynamic_storage;
+    static D_CONSTEXPR const DStorageKind strategy_storage_kind =
+        DStorageKind::dynamic_storage;
 
     // a general allocator promises nothing about where a later allocation
     // lands relative to an earlier one

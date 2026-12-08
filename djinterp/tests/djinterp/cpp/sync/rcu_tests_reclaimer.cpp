@@ -8,8 +8,8 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]                    rcu_tests_reclaimer.cpp
-// Section V: DDeferredReclaimer<T> - the engine that ties an epoch_counter, an
-// epoch_registry and a retired list together and decides WHEN a retired node is
+// Section V: DDeferredReclaimer<T> - the engine that ties an DEpochCounter, an
+// DEpochRegistry and a retired list together and decides WHEN a retired node is
 // safe to free.  retire() advances the epoch and records the node with the
 // PREVIOUS epoch; scan() frees every retired node whose epoch is strictly below
 // the registry's minimum active epoch, compacting the survivors;
@@ -134,7 +134,7 @@ bool tests_reclaimer_active_reader_blocks_reclamation()
     int  deleted = 0;
     bool ok      = false;
     {
-        epoch_guard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
+        DEpochGuard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
 
         reclaimer.retire(new int(7),
                          [&deleted](int* p){ ++deleted; delete p; });
@@ -176,7 +176,7 @@ bool tests_reclaimer_reclaims_after_reader_exits()
     int deleted = 0;
 
     {
-        epoch_guard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
+        DEpochGuard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
         reclaimer.retire(new int(7),
                          [&deleted](int* p){ ++deleted; delete p; });
 
@@ -272,7 +272,7 @@ bool tests_reclaimer_force_reclaim_ignores_readers()
     int  deleted = 0;
     bool ok      = false;
     {
-        epoch_guard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
+        DEpochGuard guard(reclaimer.epoch(), *slot);   // reader in epoch 0
 
         for (int i = 0; i < 3; ++i)
         {
@@ -378,7 +378,7 @@ bool tests_reclaimer_scan_compacts_and_keeps_survivors()
 
     bool first_ok = false;
     {
-        epoch_guard guard(reclaimer.epoch(), *slot);   // reader enters epoch 2
+        DEpochGuard guard(reclaimer.epoch(), *slot);   // reader enters epoch 2
 
         reclaimer.retire(new int(2), rec);   // retire_epoch 2
         reclaimer.retire(new int(3), rec);   // retire_epoch 3
@@ -409,7 +409,7 @@ tests_reclaimer_is_not_copyable_or_movable
   Tests the following:
   - DDeferredReclaimer<int> is not copy-constructible or copy-assignable
   - DDeferredReclaimer<int> is not move-constructible or move-assignable
-  It aggregates an epoch_counter and an epoch_registry (both pinned) and owns a
+  It aggregates an DEpochCounter and an DEpochRegistry (both pinned) and owns a
   retired list of raw pointers; duplicating or relocating it would break both
   the reader slots and the pending frees.
 */

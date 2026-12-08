@@ -21,9 +21,9 @@
 d_tests_cvar_get_default_value
   Tests that registry values have expected defaults after reset_all.
   NOTE: The flag-based API (d_test_registry_get) is ambiguous for flags that
-  collide between DTestConfigKey and DTestMetadataFlag (both enums start at 0).
-  Use key-based macros for unambiguous access; flag-based access is tested only
-  for flags whose numeric values are unique in the row array.
+  collide between dj_test_config_key and dj_test_metadata_flag (both enums start
+  at 0). Use key-based macros for unambiguous access; flag-based access is
+  tested only for flags whose numeric values are unique in the row array.
   Tests the following:
   - config-enabled default is true (bool)
   - skip default is false (bool)

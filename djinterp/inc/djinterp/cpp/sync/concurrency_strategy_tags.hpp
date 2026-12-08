@@ -6,7 +6,7 @@
 *   The tag aliases (section I) are consulted by the "fast path" of
 * concurrency_strategy_traits.hpp. A type that wishes to declare
 * its synchronization strategy exposes
-*     using concurrency_strategy_tag = locked_strategy_tag;
+*     using concurrency_strategy_tag = DLockedStrategyTag;
 * and the trait system reads it directly - no structural probing.
 *   The signature enums (section II) name the monograph's concurrency
 * coordinates - progress grade, arity, iteration overlap-semantics,
@@ -66,39 +66,39 @@ NS_DJINTERP
 // `using concurrency_strategy_tag = <name>;` to declare
 // their strategy.
 
-// none_strategy_tag
+// DNoneStrategyTag
 //   tag: type uses no synchronization (single-threaded
 // or external).
-struct none_strategy_tag   {};
+struct DNoneStrategyTag   {};
 
-// locked_strategy_tag
+// DLockedStrategyTag
 //   tag: type uses mutex / rwlock synchronization under a
 // lock policy.
-struct locked_strategy_tag {};
+struct DLockedStrategyTag {};
 
-// cow_strategy_tag
+// DCowStrategyTag
 //   tag: type uses copy-on-write with snapshot handles.
-struct cow_strategy_tag    {};
+struct DCowStrategyTag    {};
 
-// rcu_strategy_tag
+// DRcuStrategyTag
 //   tag: type uses read-copy-update / epoch-based
 // reclamation.
-struct rcu_strategy_tag    {};
+struct DRcuStrategyTag    {};
 
-// atomic_strategy_tag
+// DAtomicStrategyTag
 //   tag: type is lock-free using std::atomic<T> for the
 // underlying state.
-struct atomic_strategy_tag {};
+struct DAtomicStrategyTag {};
 
-// hazard_strategy_tag
+// DHazardStrategyTag
 //   tag: type uses hazard-pointer-protected lock-free
 // pointer chasing.
-struct hazard_strategy_tag {};
+struct DHazardStrategyTag {};
 
-// hybrid_strategy_tag
+// DHybridStrategyTag
 //   tag: type combines two or more strategies (e.g.
 // locked metadata around a cow payload).
-struct hybrid_strategy_tag {};
+struct DHybridStrategyTag {};
 
 
 // II.   Concurrency Signature Vocabulary  (monograph "Concurrency")
@@ -122,11 +122,11 @@ struct hybrid_strategy_tag {};
 //   Every level: the four are scoped by structs (decision 3.4), as usable
 // in C++98 as the tag structs above.
 
-// concurrency_progress
+// DConcurrencyProgress
 //   enum: the progress grade - whether agents are guaranteed to make
 // headway. A total order:
 //     sequential < blocking < lock_free < wait_free
-struct concurrency_progress
+struct DConcurrencyProgress
 {
     enum value
     {
@@ -137,11 +137,11 @@ struct concurrency_progress
     };
 };
 
-// concurrency_arity
+// DConcurrencyArity
 //   enum: how many agents may act at once on each side. A total order:
 //     swmr < mwmr
 // - the concurrent reading of Mutability's own reader/writer split.
-struct concurrency_arity
+struct DConcurrencyArity
 {
     enum value
     {
@@ -150,11 +150,11 @@ struct concurrency_arity
     };
 };
 
-// iteration_consistency
+// DIterationConsistency
 //   enum: the overlap-semantics of a traversal that runs concurrently with
 // another agent's mutation - the third dimension the monograph adds to the
 // Iterability grid of {const,non-const} x {compile-time,runtime}.
-struct iteration_consistency
+struct DIterationConsistency
 {
     enum value
     {
@@ -166,13 +166,13 @@ struct iteration_consistency
     };
 };
 
-// reclamation_obligation
+// DReclamationObligation
 //   enum: the safe-reclamation discipline a concurrent container owes when
 // its cells are freed during execution. Under concurrency "unreachable from
 // the roots" no longer implies "unreachable by every agent", so a cell may
 // be returned only when NO agent can still reach it - not merely when it is
 // unlinked.
-struct reclamation_obligation
+struct DReclamationObligation
 {
     enum value
     {

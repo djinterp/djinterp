@@ -39,7 +39,7 @@
 * real-mutex policy: std::mutex is non-movable, and the base's
 * `= default` move constructor is therefore defined as DELETED rather than
 * fresh-constructing the mutex, so a container is move-constructible only under
-* null_lock_policy (no_op_mutex is movable) and NOT under exclusive/shared
+* DNullLockPolicy (DNoOpMutex is movable) and NOT under exclusive/shared
 * policies.  tests_base_copy_move pins this as it stands; the atomic-state
 * container tests_base_copy_move assertion for exclusive is expected to INVERT
 * if the base is given a user-defined move constructor that value-initialises a
@@ -110,10 +110,10 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // - policy shorthands ------------------------------------------------------
-using DTcNull = null_lock_policy;        // no-op mutex (single agent)
-using DTcExcl = exclusive_lock_policy;   // std::mutex
+using DTcNull = DNullLockPolicy;        // no-op mutex (single agent)
+using DTcExcl = DExclusiveLockPolicy;   // std::mutex
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-using DTcShared = shared_lock_policy;    // std::shared_mutex (reader/writer)
+using DTcShared = DSharedLockPolicy;    // std::shared_mutex (reader/writer)
 #endif
 
 // - DTcVec ----------------------------------------------------------------
@@ -246,7 +246,7 @@ dt::DModuleSpec threadsafe_container_spec()
                       "null and the exclusive policy",
                       &tests_base_try_write_lock },
                     { "tests_base_policy_queries_null",
-                      "under null_lock_policy the container is not "
+                      "under DNullLockPolicy the container is not "
                       "threadsafe, not shared, not timed, level none",
                       &tests_base_policy_queries_null },
                     { "tests_base_policy_queries_locking",

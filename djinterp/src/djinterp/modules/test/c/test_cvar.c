@@ -355,7 +355,7 @@ d_internal_test_registry_init_once(void)
 /**
  * @brief Finds a row by its flag, and its index.
  *
- * @param[in]  _flag       a DTestConfigKey or a DTestMetadataFlag.
+ * @param[in]  _flag       a dj_test_config_key or a dj_test_metadata_flag.
  * @param[out] _out_index  the row's index, 0 when there is none; may be
  *                         `NULL`.
  * @return the row, or `NULL` if no row has `_flag`.

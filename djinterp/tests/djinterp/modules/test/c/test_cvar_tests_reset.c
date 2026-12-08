@@ -20,8 +20,8 @@
 /*
 d_tests_cvar_reset_single
   Tests d_test_registry_reset restores a single value to default.
-  NOTE: Uses key-based macros for unambiguous access since DTestConfigKey
-  and DTestMetadataFlag enum values overlap.
+  NOTE: Uses key-based macros for unambiguous access since dj_test_config_key
+  and dj_test_metadata_flag enum values overlap.
   Tests the following:
   - Modify config-enabled to false via key, then reset restores default
   - Modify timeout to 9999 via key, then reset restores D_TEST_DEFAULT_TIMEOUT

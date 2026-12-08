@@ -23,7 +23,7 @@
 // djinterp
 #include "hazard_pointer_tests.hpp"
 // ... and the header under test a SECOND time, directly.  Two definitions of
-// hazard_domain would collide here if the guard did not hold; the successful
+// DHazardDomain would collide here if the guard did not hold; the successful
 // build IS tests_header_is_idempotent's assertion.  It needs no core include
 // this time - the first inclusion already brought djinterp.hpp in behind it.
 #include "../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
@@ -62,18 +62,18 @@ tests_header_is_idempotent
   - the second #include above redefined nothing
   - after both inclusions the module's surface is still intact
   The check is written so that it holds under EITHER implementation: with the
-  custom types, hazard_domain is a complete type; under std delegation, the
-  hazard_pointer_domain alias is nameable.  Something from the header is present
+  custom types, DHazardDomain is a complete type; under std delegation, the
+  DHazardPointerDomain alias is nameable.  Something from the header is present
   either way.
 */
 bool tests_header_is_idempotent()
 {
 #if D_HAS_CUSTOM_HAZARD
-    const bool intact = (sizeof(hazard_domain) > 0);
+    const bool intact = (sizeof(DHazardDomain) > 0);
 #else
     // std delegation path: the alias must at least name a type
     const bool intact =
-        std::is_same<hazard_pointer_domain, hazard_pointer_domain>::value;
+        std::is_same<DHazardPointerDomain, DHazardPointerDomain>::value;
 #endif
 
     return intact;
@@ -109,7 +109,7 @@ tests_header_pulls_its_dependency
   the one djinterp header hazard_pointer.hpp names.
   Tests the following:
   - concurrency_strategy_tags.hpp is present, by its guard
-  - and the tag it supplies, hazard_strategy_tag, is nameable here
+  - and the tag it supplies, DHazardStrategyTag, is nameable here
   - so a consumer of hazard_pointer.hpp needs no further djinterp include to
     read a domain's strategy tag
   The strategy tag is only referenced on the custom path (the domains declare
@@ -124,7 +124,7 @@ bool tests_header_pulls_its_dependency()
     const bool has_tags = false;
 #endif
 
-    const bool tag_is_nameable = (sizeof(hazard_strategy_tag) > 0);
+    const bool tag_is_nameable = (sizeof(DHazardStrategyTag) > 0);
 
     return (has_tags && tag_is_nameable);
 }
@@ -171,10 +171,10 @@ bool tests_header_is_gated_to_cpp11()
     const bool gate_is_on = (D_ENV_LANG_IS_CPP11_OR_HIGHER) ? true : false;
 
 #if D_HAS_CUSTOM_HAZARD
-    const bool surface_present = (sizeof(hazard_record) > 0);
+    const bool surface_present = (sizeof(DHazardRecord) > 0);
 #else
     const bool surface_present =
-        std::is_same<hazard_pointer_domain, hazard_pointer_domain>::value;
+        std::is_same<DHazardPointerDomain, DHazardPointerDomain>::value;
 #endif
 
     return (gate_is_on && surface_present);
@@ -212,21 +212,21 @@ bool tests_which_implementation_is_in_play()
 tests_entities_live_in_the_djinterp_namespace
   the module's types sit FLAT in djinterp - there is no sub-namespace here.
   Tests the following:
-  - on the custom path, hazard_record / hazard_domain / scoped_hazard /
+  - on the custom path, DHazardRecord / DHazardDomain / DScopedHazard /
     DTypedHazardPtr / DRetiredList / DMultiHazardDomain / DScopedMultiHazard,
     found by unqualified lookup from djinterp::testing, ARE ::djinterp's
   - on the std path, the two aliases are ::djinterp's
   Unlike cow.hpp and atomic.hpp, this header keeps nothing in a nested
-  `internal` namespace - the hazard_record is public, because the domains hand
+  `internal` namespace - the DHazardRecord is public, because the domains hand
   raw records back to callers by design.
 */
 bool tests_entities_live_in_the_djinterp_namespace()
 {
 #if D_HAS_CUSTOM_HAZARD
     D_CONSTEXPR bool flat =
-        ( std::is_same<hazard_record, ::djinterp::hazard_record>::value &&
-          std::is_same<hazard_domain, ::djinterp::hazard_domain>::value &&
-          std::is_same<scoped_hazard, ::djinterp::scoped_hazard>::value &&
+        ( std::is_same<DHazardRecord, ::djinterp::DHazardRecord>::value &&
+          std::is_same<DHazardDomain, ::djinterp::DHazardDomain>::value &&
+          std::is_same<DScopedHazard, ::djinterp::DScopedHazard>::value &&
           std::is_same<DTypedHazardPtr<int>,
                        ::djinterp::DTypedHazardPtr<int> >::value        &&
           std::is_same<DRetiredList<int>,
@@ -240,8 +240,8 @@ bool tests_entities_live_in_the_djinterp_namespace()
                   "the hazard types must live directly in namespace djinterp");
 #else
     D_CONSTEXPR bool flat =
-        std::is_same<hazard_pointer_domain,
-                     ::djinterp::hazard_pointer_domain>::value;
+        std::is_same<DHazardPointerDomain,
+                     ::djinterp::DHazardPointerDomain>::value;
 #endif
 
     return flat;
@@ -259,9 +259,9 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(hazard_record)      || \
-      defined(hazard_domain)      || \
-      defined(scoped_hazard)      || \
+#if ( defined(DHazardRecord)      || \
+      defined(DHazardDomain)      || \
+      defined(DScopedHazard)      || \
       defined(typed_hazard_ptr)   || \
       defined(retired_list)       || \
       defined(multi_hazard_domain) )
@@ -284,7 +284,7 @@ tests_the_std_delegation_aliases_exist_when_selected
   when the standard path is taken, the two delegation aliases are what a
   consumer gets.
   Tests the following:
-  - under std delegation, hazard_pointer_domain and hazard_pointer<int> are
+  - under std delegation, DHazardPointerDomain and DHazardPointer<int> are
     nameable, and NONE of the custom types are
   - under the custom path, this test is a stated no-op (there is nothing to
     check - the custom types are what the other tests exercise)
@@ -296,9 +296,9 @@ bool tests_the_std_delegation_aliases_exist_when_selected()
 {
 #if D_HAS_STD_HAZARD_POINTER
     const bool aliases_present =
-        ( std::is_same<hazard_pointer_domain,
-                       hazard_pointer_domain>::value &&
-          (sizeof(hazard_pointer<int>) > 0) );
+        ( std::is_same<DHazardPointerDomain,
+                       DHazardPointerDomain>::value &&
+          (sizeof(DHazardPointer<int>) > 0) );
 
     return aliases_present;
 #else

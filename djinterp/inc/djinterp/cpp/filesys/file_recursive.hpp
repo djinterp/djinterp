@@ -93,10 +93,10 @@ NS_INTERNAL
      *         cannot be allocated.
      */
     inline
-    path entry_path(
-        const path& _dir,
-        const path& _name,
-        error&      _ec
+    DPath entry_path(
+        const DPath& _dir,
+        const DPath& _name,
+        DError&      _ec
     )
     {
         DPathScratch scratch;
@@ -107,7 +107,7 @@ NS_INTERNAL
         {
             _ec.assign(EINVAL);
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
         // +2 is the separator and the terminator
@@ -115,7 +115,7 @@ NS_INTERNAL
         {
             _ec.assign(ENOMEM);
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
         // the buffer fits by construction; what is left is the platform's
@@ -125,12 +125,12 @@ NS_INTERNAL
                               _dir.c_str(),
                               _name.c_str()))
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
-            return path(static_cast<const char*>(0));
+            return DPath(static_cast<const char*>(0));
         }
 
-        return path(scratch.data());
+        return DPath(scratch.data());
     }
 
     /**
@@ -156,7 +156,7 @@ NS_INTERNAL
     struct DWalkFrame
     {
         struct dj_dir_t* m_dir;
-        path            m_path;
+        DPath           m_path;
         unsigned        m_depth;
     };
 
@@ -180,7 +180,7 @@ NS_INTERNAL
 
         void push(
             struct dj_dir_t* _dir,
-            const path&      _path,
+            const DPath&     _path,
             unsigned         _depth
         )
         {
@@ -254,9 +254,9 @@ NS_INTERNAL
     template<typename Visitor>
     inline
     bool walk_tree(
-        const path& _root,
-        Visitor&    _visit,
-        error&      _ec
+        const DPath& _root,
+        Visitor&     _visit,
+        DError&      _ec
     )
     {
         // an invalid root names nothing to walk
@@ -272,7 +272,7 @@ NS_INTERNAL
 
         if (!root)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -301,7 +301,7 @@ NS_INTERNAL
             {
                 if (errno != 0)
                 {
-                    _ec = error::from_errno();
+                    _ec = DError::from_errno();
 
                     return false;
                 }
@@ -317,9 +317,9 @@ NS_INTERNAL
                 continue;
             }
 
-            const path child = entry_path(top.m_path,
-                                          path(name),
-                                          _ec);
+            const DPath child = entry_path(top.m_path,
+                                           DPath(name),
+                                           _ec);
 
             // an entry whose path cannot be made stops the walk, with why
             if (_ec.failed())
@@ -342,7 +342,7 @@ NS_INTERNAL
                      (errno != ENOTDIR)  &&
                      (errno != ENOENT) )
                 {
-                    _ec = error::from_errno();
+                    _ec = DError::from_errno();
 
                     return false;
                 }
@@ -392,9 +392,9 @@ NS_END  // internal
  */
 template<typename Visitor>
 bool walk(
-    const path& _root,
-    Visitor     _visit,
-    error&      _ec
+    const DPath& _root,
+    Visitor      _visit,
+    DError&      _ec
 )
 {
     return internal::walk_tree(_root,
@@ -423,8 +423,8 @@ bool walk(
  */
 inline
 bool remove_all(
-    const path& _p,
-    error&      _ec
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -439,7 +439,7 @@ bool remove_all(
     // themselves, nothing there already a success
     if (d_dir_remove_all(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }

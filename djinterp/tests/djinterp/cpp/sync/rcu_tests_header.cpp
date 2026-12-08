@@ -61,8 +61,8 @@ tests_header_is_idempotent
 bool tests_header_is_idempotent()
 {
     const bool intact =
-        ( (sizeof(epoch_counter) > 0)             &&
-          (sizeof(epoch_registry) > 0)            &&
+        ( (sizeof(DEpochCounter) > 0)             &&
+          (sizeof(DEpochRegistry) > 0)            &&
           (sizeof(DDeferredReclaimer<int>) > 0)   &&
           (sizeof(DRcuProtected<int>) > 0) );
 
@@ -96,7 +96,7 @@ bool tests_header_requires_environment_first()
 tests_header_pulls_in_dependencies
   rcu.hpp brings in the headers it is layered on.
   Tests the following:
-  - concurrency_strategy_tags.hpp is in: rcu_strategy_tag is nameable, and
+  - concurrency_strategy_tags.hpp is in: DRcuStrategyTag is nameable, and
     DRcuProtected's concurrency_strategy_tag alias IS that tag
   - so the strategy-tag vocabulary the containers key on really did come along
     with rcu.hpp (it includes ./concurrency_strategy_tags.hpp and ./atomic.hpp)
@@ -106,10 +106,10 @@ bool tests_header_pulls_in_dependencies()
     D_CONSTEXPR bool tag_ok =
         std::is_same<
             DRcuProtected<int>::concurrency_strategy_tag,
-            rcu_strategy_tag>::value;
+            DRcuStrategyTag>::value;
 
     static_assert(tag_ok,
-                  "rcu_protected must be tagged with rcu_strategy_tag");
+                  "rcu_protected must be tagged with DRcuStrategyTag");
 
     return tag_ok;
 }
@@ -118,7 +118,7 @@ bool tests_header_pulls_in_dependencies()
 tests_entities_live_in_the_djinterp_namespace
   the RCU types sit directly in djinterp.
   Tests the following:
-  - epoch_counter, epoch_registry, DDeferredReclaimer<int> and
+  - DEpochCounter, DEpochRegistry, DDeferredReclaimer<int> and
     DRcuProtected<int>, found by unqualified lookup from djinterp::testing, ARE
     ::djinterp's
   These are the public surface consumers name directly.
@@ -126,8 +126,8 @@ tests_entities_live_in_the_djinterp_namespace
 bool tests_entities_live_in_the_djinterp_namespace()
 {
     D_CONSTEXPR bool public_surface =
-        ( std::is_same<epoch_counter, ::djinterp::epoch_counter>::value   &&
-          std::is_same<epoch_registry, ::djinterp::epoch_registry>::value &&
+        ( std::is_same<DEpochCounter, ::djinterp::DEpochCounter>::value   &&
+          std::is_same<DEpochRegistry, ::djinterp::DEpochRegistry>::value &&
           std::is_same<DDeferredReclaimer<int>,
                        ::djinterp::DDeferredReclaimer<int> >::value       &&
           std::is_same<DRcuProtected<int>,
@@ -143,7 +143,7 @@ bool tests_entities_live_in_the_djinterp_namespace()
 tests_header_defines_no_stray_macros
   the header publishes types, not macros - for its public vocabulary.
   Tests the following:
-  - none of epoch_counter / epoch_guard / epoch_registry / DDeferredReclaimer /
+  - none of DEpochCounter / DEpochGuard / DEpochRegistry / DDeferredReclaimer /
     DRcuProtected is a macro
   - (D_HAS_STD_RCU, by contrast, IS a macro the header defines on purpose, as a
     standard-library-availability switch; it is not a public type and is checked
@@ -151,9 +151,9 @@ tests_header_defines_no_stray_macros
 */
 bool tests_header_defines_no_stray_macros()
 {
-#if ( defined(epoch_counter)       || \
-      defined(epoch_guard)         || \
-      defined(epoch_registry)      || \
+#if ( defined(DEpochCounter)       || \
+      defined(DEpochGuard)         || \
+      defined(DEpochRegistry)      || \
       defined(deferred_reclaimer)  || \
       defined(rcu_protected) )
     const bool names_are_types = false;
@@ -178,9 +178,9 @@ bool tests_header_is_gated_to_cpp11()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     const bool present =
-        ( (sizeof(epoch_counter) > 0)   &&
-          (sizeof(epoch_guard) > 0)     &&
-          (sizeof(epoch_registry) > 0) );
+        ( (sizeof(DEpochCounter) > 0)   &&
+          (sizeof(DEpochGuard) > 0)     &&
+          (sizeof(DEpochRegistry) > 0) );
 
     return present;
 #else

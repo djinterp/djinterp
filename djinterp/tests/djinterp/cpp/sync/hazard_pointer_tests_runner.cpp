@@ -74,16 +74,16 @@ int main()
     rb.run("no stray macros (one intended)",             &tests_header_defines_no_stray_macros);
     rb.run("the std delegation aliases exist when picked", &tests_the_std_delegation_aliases_exist_when_selected);
 
-    // - II. hazard_record -------------------------------------------------
-    rb.module("II. hazard_record",
+    // - II. DHazardRecord -------------------------------------------------
+    rb.module("II. DHazardRecord",
               "one atomic slot for one protected pointer");
     rb.run("a fresh record is inactive and null",        &tests_record_default_is_inactive_and_null);
     rb.run("it is exactly two atomics",                  &tests_record_holds_two_atomics);
     rb.run("the protected slot is a void*",              &tests_record_pointer_is_a_void_pointer);
     rb.run("a record is not copyable",                   &tests_record_is_not_copyable);
 
-    // - III. hazard_domain - records -------------------------------------
-    rb.module("III. hazard_domain -- records",
+    // - III. DHazardDomain - records -------------------------------------
+    rb.module("III. DHazardDomain -- records",
               "claiming and returning slots; the strategy aliases");
     rb.run("it reports its capacity (default 64)",       &tests_domain_reports_its_capacity);
     rb.run("a domain is not copyable",                   &tests_domain_is_not_copyable);
@@ -98,8 +98,8 @@ int main()
     rb.run("a reacquired record carries no stale pin",  &tests_a_reacquired_record_is_clean);
     rb.run("a zero-capacity domain acquires nothing",    &tests_a_zero_capacity_domain_acquires_nothing);
 
-    // - III. hazard_domain - scanning ------------------------------------
-    rb.module("III. hazard_domain -- scanning and the retire counter",
+    // - III. DHazardDomain - scanning ------------------------------------
+    rb.module("III. DHazardDomain -- scanning and the retire counter",
               "is_protected / collect_protected, and the should_scan heuristic");
     rb.run("is_protected sees a published pointer",      &tests_is_protected_sees_a_published_pointer);
     rb.run("is_protected is false when unprotected",     &tests_is_protected_is_false_for_an_unprotected_pointer);
@@ -114,8 +114,8 @@ int main()
     rb.run("should_scan crosses at 2x capacity",         &tests_should_scan_crosses_at_twice_capacity);
     rb.run("a zero-cap domain ALWAYS wants to scan",     &tests_a_zero_capacity_domain_always_wants_to_scan);
 
-    // - IV. scoped_hazard -------------------------------------------------
-    rb.module("IV. scoped_hazard",
+    // - IV. DScopedHazard -------------------------------------------------
+    rb.module("IV. DScopedHazard",
               "RAII around a record; and the exhaustion no-op path");
     rb.run("it acquires on construction",                &tests_scoped_acquires_on_construction);
     rb.run("it releases on destruction",                 &tests_scoped_releases_on_destruction);

@@ -24,14 +24,14 @@
 * single source of truth, and the constants are a projection of it.
 *
 *   WHY THIS IS A _common.hpp: DArenaMemoryStrategy, DPoolMemoryStrategy,
-* DBufferMemoryStrategy and DAllocatorMemoryStrategy all need storage_kind,
+* DBufferMemoryStrategy and DAllocatorMemoryStrategy all need DStorageKind,
 * the detection traits, and the classification. Four modules, so the suffix is
 * earned rather than decorative.
 *
 * THE CONTRACT, in full:
 *
 *   using value_type                              // element or byte
-*   static constexpr storage_kind strategy_storage_kind
+*   static constexpr DStorageKind strategy_storage_kind
 *   static constexpr bool         pointer_stable
 *   static constexpr bool         supports_individual_release
 *   value_type* allocate(size_type _count)
@@ -55,7 +55,7 @@
 /*
 TABLE OF CONTENTS
 =================
-I.    storage_kind vocabulary
+I.    DStorageKind vocabulary
       -----------------------
 II.   structural detection
       --------------------
@@ -96,16 +96,16 @@ NS_DJINTERP
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                 I.   storage_kind vocabulary                            ///
+///                 I.   DStorageKind vocabulary                            ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// storage_kind
+// DStorageKind
 //   enum: the storage discipline a strategy declares.
 //   A container reads this to decide what it may do - whether it can grow,
 // whether it must bound itself, whether it can be constructed without
 // touching an allocator at all. The values are ordered from least to most
 // capable, which lets a container compare rather than switch.
-enum class storage_kind
+enum class DStorageKind
 {
     // compile-time fixed capacity, living inside the object. Never allocates
     static_storage,
@@ -399,14 +399,14 @@ NS_INTERNAL
              bool Has = has_storage_kind<Type>::value>
     struct read_storage_kind
     {
-        static D_CONSTEXPR const storage_kind value =
+        static D_CONSTEXPR const DStorageKind value =
             strategy_clean_t<Type>::strategy_storage_kind;
     };
 
     template<typename Type>
     struct read_storage_kind<Type, false>
     {
-        static D_CONSTEXPR const storage_kind value = storage_kind::unknown;
+        static D_CONSTEXPR const DStorageKind value = DStorageKind::unknown;
     };
 
     template<typename Type,
@@ -430,7 +430,7 @@ NS_END  // internal
 template<typename Type>
 struct strategy_storage_kind_of
 {
-    static D_CONSTEXPR const storage_kind value =
+    static D_CONSTEXPR const DStorageKind value =
         internal::read_storage_kind<Type>::value;
 };
 
@@ -481,14 +481,14 @@ template<typename Type>
 struct is_static_strategy
 {
     static D_CONSTEXPR const bool value =
-        (strategy_storage_kind_of<Type>::value == storage_kind::static_storage);
+        (strategy_storage_kind_of<Type>::value == DStorageKind::static_storage);
 };
 
 template<typename Type>
 struct is_fixed_strategy
 {
     static D_CONSTEXPR const bool value =
-        (strategy_storage_kind_of<Type>::value == storage_kind::fixed_storage);
+        (strategy_storage_kind_of<Type>::value == DStorageKind::fixed_storage);
 };
 
 template<typename Type>
@@ -496,7 +496,7 @@ struct is_dynamic_strategy
 {
     static D_CONSTEXPR const bool value =
         (strategy_storage_kind_of<Type>::value ==
-         storage_kind::dynamic_storage);
+         DStorageKind::dynamic_storage);
 };
 
 // is_growable_strategy

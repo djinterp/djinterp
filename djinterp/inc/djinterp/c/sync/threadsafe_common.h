@@ -12,7 +12,7 @@
 * overhead beyond the atomic instruction itself.
 *
 *   Also provides the thread safety level enumeration in C, mirroring
-* the C++ thread_safety_level enum class so that C containers can
+* the C++ DThreadSafetyLevel enum class so that C containers can
 * report their synchronization guarantees through the same vocabulary.
 *
 * ZERO-OVERHEAD GUARANTEE:
@@ -68,13 +68,13 @@ D_EXTERN_C_BEGIN
 
 
 // I     Thread safety level (c enum)
-// Mirrors the C++ thread_safety_level enum class so that C
+// Mirrors the C++ DThreadSafetyLevel enum class so that C
 // containers can classify their synchronization guarantee
 // through the same vocabulary as the C++ trait system.
 
 // dj_thread_safety_levels
 //   enum: synchronization guarantee classification. Mirrors the C++
-// thread_safety_level enum class in lock_policy.hpp.
+// DThreadSafetyLevel enum class in lock_policy.hpp.
 enum dj_thread_safety_levels
 {
     D_THREAD_SAFETY_NONE         = 0,

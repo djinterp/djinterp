@@ -115,8 +115,8 @@ int main()
     rb.run("the alias need not name a KNOWN tag",     &tests_the_alias_need_not_name_a_known_tag);
     rb.run("decay first: a reference is not a class", &tests_detection_after_decay);
 
-    // - II. concurrency_progress ------------------------------------------
-    rb.module("II. concurrency_progress",
+    // - II. DConcurrencyProgress ------------------------------------------
+    rb.module("II. DConcurrencyProgress",
               "the progress grade: sequential < blocking < lock_free < wait_free");
     rb.run("the four grades are 0, 1, 2, 3",          &tests_progress_enumerator_values);
     rb.run("an enum -- not an integer",               &tests_progress_is_an_enum_not_an_integer);
@@ -131,8 +131,8 @@ int main()
     rb.run("exactly four grades",                     &tests_progress_has_exactly_four_grades);
     rb.run("an out-of-range cast falls through",      &tests_progress_out_of_range_value_falls_through);
 
-    // - II. concurrency_arity ---------------------------------------------
-    rb.module("II. concurrency_arity",
+    // - II. DConcurrencyArity ---------------------------------------------
+    rb.module("II. DConcurrencyArity",
               "how many agents may act at once: swmr < mwmr");
     rb.run("swmr is 0, mwmr is 1",                    &tests_arity_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_arity_is_scoped);
@@ -146,8 +146,8 @@ int main()
     rb.run("exactly two arities",                     &tests_arity_has_exactly_two_arities);
     rb.run("an out-of-range cast falls through",      &tests_arity_out_of_range_value_falls_through);
 
-    // - II. iteration_consistency -----------------------------------------
-    rb.module("II. iteration_consistency",
+    // - II. DIterationConsistency -----------------------------------------
+    rb.module("II. DIterationConsistency",
               "overlap-semantics: inconsistent < weakly_consistent < snapshot");
     rb.run("the three semantics are 0, 1, 2",         &tests_iteration_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_iteration_is_scoped);
@@ -160,8 +160,8 @@ int main()
     rb.run("exactly three semantics",                 &tests_iteration_has_exactly_three_semantics);
     rb.run("an out-of-range cast falls through",      &tests_iteration_out_of_range_value_falls_through);
 
-    // - II. reclamation_obligation ----------------------------------------
-    rb.module("II. reclamation_obligation",
+    // - II. DReclamationObligation ----------------------------------------
+    rb.module("II. DReclamationObligation",
               "what a container owes when a cell is freed while agents run");
     rb.run("the six obligations are 0 through 5",     &tests_reclamation_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_reclamation_is_scoped);

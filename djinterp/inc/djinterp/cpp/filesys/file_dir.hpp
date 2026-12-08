@@ -121,7 +121,7 @@ public:
      *
      * @return the name, owned by this entry.
      */
-    const path& name(void) const
+    const DPath& name(void) const
     {
         return m_name;
     }
@@ -176,7 +176,7 @@ public:
     }
 
     /**
-     * @brief Reports the type in DFileKind's vocabulary - file_status's too -
+     * @brief Reports the type in DFileKind's vocabulary - DFileStatus's too -
      *        for callers already speaking it.
      *
      * @note An unreported d_type maps to type_none, meaning "readdir did not
@@ -240,12 +240,12 @@ public:
         uint8_t     _type
     )
     {
-        m_name = path(_name);
+        m_name = DPath(_name);
         m_type = _type;
     }
 
 private:
-    path    m_name;
+    DPath   m_name;
     uint8_t m_type;
 };
 
@@ -258,7 +258,7 @@ private:
 // directory
 //   class: forward declaration; defined in section 3. The iterator points at
 // one.
-class directory;
+class DDirectory;
 
 // DDirectoryIterator
 //   class: a single-pass input cursor over a directory. NON-OWNING - it holds
@@ -286,7 +286,7 @@ public:
      * @param[in] _dir  the directory to walk; borrowed, not owned.
      */
     explicit DDirectoryIterator(
-        directory* _dir
+        DDirectory* _dir
     )
         : m_dir(_dir)
     {}
@@ -318,7 +318,7 @@ public:
     }
 
 private:
-    directory* m_dir;
+    DDirectory* m_dir;
 };
 
 
@@ -331,7 +331,7 @@ private:
 //   class: an open directory. Owns the dj_dir_t*; non-copyable on every tier,
 // movable on C++11+ (the same D4 rule as file). Walk it with read() or
 // range-for.
-class directory
+class DDirectory
 {
     friend class DDirectoryIterator;
 
@@ -342,7 +342,7 @@ public:
      * @brief Constructs a directory that has nothing open; is_open() is
      *        false.
      */
-    directory(void)
+    DDirectory(void)
         : m_dir(0),
           m_at_end(false)
     {}
@@ -355,9 +355,9 @@ public:
      *                    otherwise the platform's code.
      * @post is_open() reports whether the directory opened.
      */
-    explicit directory(
-        const path& _path,
-        error&      _ec
+    explicit DDirectory(
+        const DPath& _path,
+        DError&      _ec
     )
         : m_dir(0),
           m_at_end(false)
@@ -375,7 +375,7 @@ public:
         // c/filesys reports why the open failed through errno
         if (!m_dir)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return;
         }
@@ -390,7 +390,7 @@ public:
      *
      * @post Every entry reference obtained through an iterator is invalid.
      */
-    ~directory(void)
+    ~DDirectory(void)
     {
         // nothing to close for a directory that never opened
         if (m_dir)
@@ -407,8 +407,8 @@ public:
      * @param[in,out] _other  the directory to move from; it owns nothing
      *                        afterwards.
      */
-    directory(
-        directory&& _other
+    DDirectory(
+        DDirectory&& _other
     ) D_NOEXCEPT
         : m_dir(_other.m_dir),
           m_current(static_cast<DDirectoryEntry&&>(_other.m_current)),
@@ -426,7 +426,7 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    directory& operator=(directory&& _other) D_NOEXCEPT
+    DDirectory& operator=(DDirectory&& _other) D_NOEXCEPT
     {
         // a self-move leaves the directory as it was
         if (this != &_other)
@@ -464,7 +464,7 @@ public:
      */
     bool read(
         DDirectoryEntry& _out,
-        error&           _ec
+        DError&          _ec
     )
     {
         // a closed directory has nothing to read
@@ -500,7 +500,7 @@ public:
      * @post The error a previous walk stashed is cleared.
      */
     bool rewind(
-        error& _ec
+        DError& _ec
     )
     {
         // a closed directory has nothing to rewind
@@ -514,7 +514,7 @@ public:
         // c/filesys reports a failed rewind through errno
         if (d_dir_rewind(m_dir) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -582,7 +582,7 @@ public:
 
     // after a range-for: the error the walk ended on, and whether there was
     // one - a clean walk leaves both clear
-    const error& last_error(void) const
+    const DError& last_error(void) const
     {
         return m_error;
     }
@@ -625,7 +625,7 @@ private:
                 // a set errno means the read failed rather than ran out
                 if (errno != 0)
                 {
-                    m_error = error::from_errno();
+                    m_error = DError::from_errno();
                 }
 
                 return;
@@ -669,13 +669,13 @@ private:
     }
 
     // never copyable - two owners would double-close the handle
-    D_DELETED_FN(directory(const directory& _other))
-    D_DELETED_FN(directory& operator=(const directory& _other))
+    D_DELETED_FN(DDirectory(const DDirectory& _other))
+    D_DELETED_FN(DDirectory& operator=(const DDirectory& _other))
 
     struct dj_dir_t* m_dir;
     DDirectoryEntry m_current;
     bool            m_at_end;
-    error           m_error;
+    DError          m_error;
 };
 
 
@@ -755,8 +755,8 @@ DDirectoryIterator& DDirectoryIterator::operator++(void)
  */
 inline
 bool create_directory(
-    const path& _p,
-    error&      _ec
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to create
@@ -771,7 +771,7 @@ bool create_directory(
     if (d_dir_create(_p.c_str(),
                      (uint32_t)0777) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -797,8 +797,8 @@ bool create_directory(
  */
 inline
 bool remove_directory(
-    const path& _p,
-    error&      _ec
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -812,7 +812,7 @@ bool remove_directory(
     // c/filesys removes the directory, or reports through errno
     if (d_dir_remove(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }

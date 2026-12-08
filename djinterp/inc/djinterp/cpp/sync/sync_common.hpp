@@ -8,8 +8,8 @@
 * the whole module one spelling of each idiom.
 *
 * TYPES / UTILITIES:
-*   noncopyable       - base that deletes copy, keeps move
-*   nonmovable        - base that deletes copy AND move (pinned in place)
+*   DNoncopyable       - base that deletes copy, keeps move
+*   DNonmovable        - base that deletes copy AND move (pinned in place)
 *   D_NONCOPYABLE(T)  - in-class macro form of the above (copy)
 *   D_NONMOVABLE(T)   - in-class macro form (copy + move)
 *   cpu_relax()       - single CPU pause hint for spin loops
@@ -17,8 +17,8 @@
 *   DScopeGuard<Fn>   - runs a callable on scope exit unless dismissed
 *   make_scope_guard  - deduces DScopeGuard<Fn> from a callable (pre-C++17)
 *
-* NOTE (thread_safety_level): the synchronization-guarantee enum currently
-*   lives twice - as thread_safety_level in lock_policy.hpp (C++) and as
+* NOTE (DThreadSafetyLevel): the synchronization-guarantee enum currently
+*   lives twice - as DThreadSafetyLevel in lock_policy.hpp (C++) and as
 *   dj_thread_safety_levels in threadsafe_common.h (C). Unifying those onto
 *   one definition is a separate change that touches both of those files, so
 *   it is deliberately NOT redefined here - a third copy would only make the
@@ -75,53 +75,53 @@ NS_DJINTERP
 // sync types stop hand-writing four deleted/defaulted members apiece. Both
 // have protected special members, so they are usable only as a base.
 
-// noncopyable
+// DNoncopyable
 //   base: deletes the copy operations while leaving move intact. A type
 // that owns a unique resource but may still be relocated (moved into a
 // container, returned from a factory) inherits this privately to say so.
-class noncopyable
+class DNoncopyable
 {
 protected:
-    noncopyable() noexcept = default;
-    ~noncopyable() = default;
+    DNoncopyable() noexcept = default;
+    ~DNoncopyable() = default;
 
-    noncopyable(
-        noncopyable&&
+    DNoncopyable(
+        DNoncopyable&&
     ) noexcept = default;
-    noncopyable& operator=(
-        noncopyable&&
+    DNoncopyable& operator=(
+        DNoncopyable&&
     ) noexcept = default;
 
-    noncopyable(
-        const noncopyable&
+    DNoncopyable(
+        const DNoncopyable&
     ) = delete;
-    noncopyable& operator=(
-        const noncopyable&
+    DNoncopyable& operator=(
+        const DNoncopyable&
     ) = delete;
 };
 
-// nonmovable
+// DNonmovable
 //   base: deletes copy AND move - the type is pinned at its address for its
 // whole lifetime. The right choice for anything others hold a pointer or
 // reference INTO (mutexes, epoch slots, registries): relocating it would
 // leave those aliases dangling.
-class nonmovable
+class DNonmovable
 {
 protected:
-    nonmovable() noexcept = default;
-    ~nonmovable() = default;
+    DNonmovable() noexcept = default;
+    ~DNonmovable() = default;
 
-    nonmovable(
-        const nonmovable&
+    DNonmovable(
+        const DNonmovable&
     ) = delete;
-    nonmovable& operator=(
-        const nonmovable&
+    DNonmovable& operator=(
+        const DNonmovable&
     ) = delete;
-    nonmovable(
-        nonmovable&&
+    DNonmovable(
+        DNonmovable&&
     ) = delete;
-    nonmovable& operator=(
-        nonmovable&&
+    DNonmovable& operator=(
+        DNonmovable&&
     ) = delete;
 };
 
@@ -129,7 +129,7 @@ protected:
 //   macro: the same intent placed directly in a class body, for a type that
 // already has a base or would rather not inherit. Use inside the class:
 //     class widget { D_NONCOPYABLE(widget) public: ... };
-//   D_NONCOPYABLE mirrors the noncopyable base - it deletes copy but keeps
+//   D_NONCOPYABLE mirrors the DNoncopyable base - it deletes copy but keeps
 // move, by defaulting the move members explicitly (a bare deleted copy ctor
 // would otherwise SUPPRESS the implicit move and leave the type immovable).
 #define D_NONCOPYABLE(_Type)                    \
@@ -178,10 +178,10 @@ void cpu_relax() noexcept
 //   This bridges the two layers the module already has - the atomic pause
 // (datomic) and the thread yield (dmutex / condvar) - which no spin site
 // had combined.
-class backoff
+class DBackoff
 {
 public:
-    backoff() noexcept
+    DBackoff() noexcept
         : m_step(0)
     {}
 

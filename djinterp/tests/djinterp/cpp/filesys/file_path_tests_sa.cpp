@@ -399,17 +399,17 @@ struct dj_test_object* d_tests_path_construct(void)
     idx = 0;
 
     items[idx++] = D_ASSERT_TRUE("empty_valid",
-                                 djinterp::path().valid(),
+                                 djinterp::DPath().valid(),
                                  "an empty path is valid");
     items[idx++] = D_ASSERT_TRUE("empty_is_empty",
-                                 djinterp::path().empty(),
+                                 djinterp::DPath().empty(),
                                  "...and empty");
     items[idx++] = D_TEST_PATH_STR_EQUAL("from_cstr",
-                                         djinterp::path("/usr/bin").c_str(),
+                                         djinterp::DPath("/usr/bin").c_str(),
                                          "/usr/bin",
                                          "a path carries the text it was built from");
     items[idx++] = D_ASSERT_EQUAL("size",
-                                  djinterp::path("hello").size(),
+                                  djinterp::DPath("hello").size(),
                                   (size_t)5,
                                   "size is the byte count, excluding the terminator");
 
@@ -417,7 +417,7 @@ struct dj_test_object* d_tests_path_construct(void)
     // failed"; empty() reads true for both, and conflating them is how a
     // caller ends up operating on "" believing it has something.
     {
-        djinterp::path bad((const char*)0);
+        djinterp::DPath bad((const char*)0);
 
         items[idx++] = D_ASSERT_FALSE("null_invalid",
                                       bad.valid(),
@@ -439,7 +439,7 @@ struct dj_test_object* d_tests_path_construct(void)
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     items[idx++] = D_ASSERT_TRUE("bool_valid",
-                                 (bool)djinterp::path("x"),
+                                 (bool)djinterp::DPath("x"),
                                  "...and true for a valid one");
 #endif
 
@@ -468,54 +468,54 @@ struct dj_test_object* d_tests_path_decompose(void)
     idx = 0;
 
     items[idx++] = D_ASSERT_TRUE("parent_nested",
-                                 djinterp::path("/path/to/file.txt").parent()
-                                     == djinterp::path("/path/to"),
+                                 djinterp::DPath("/path/to/file.txt").parent()
+                                     == djinterp::DPath("/path/to"),
                                  "parent() is the directory component");
     items[idx++] = D_ASSERT_TRUE("parent_bare",
-                                 djinterp::path("file.txt").parent()
-                                     == djinterp::path("."),
+                                 djinterp::DPath("file.txt").parent()
+                                     == djinterp::DPath("."),
                                  "a bare filename's parent is .");
     items[idx++] = D_ASSERT_TRUE("filename_trailing_sep",
-                                 djinterp::path("a/b/").filename()
-                                     == djinterp::path("b"),
+                                 djinterp::DPath("a/b/").filename()
+                                     == djinterp::DPath("b"),
                                  "trailing separators are ignored");
     items[idx++] = D_ASSERT_TRUE("filename_root",
-                                 djinterp::path("/").filename()
-                                     == djinterp::path("/"),
+                                 djinterp::DPath("/").filename()
+                                     == djinterp::DPath("/"),
                                  "the root names itself");
     items[idx++] = D_ASSERT_TRUE("stem_double",
-                                 djinterp::path("archive.tar.gz").stem()
-                                     == djinterp::path("archive.tar"),
+                                 djinterp::DPath("archive.tar.gz").stem()
+                                     == djinterp::DPath("archive.tar"),
                                  "stem drops only the last extension");
     items[idx++] = D_ASSERT_TRUE("stem_hidden",
-                                 djinterp::path(".bashrc").stem()
-                                     == djinterp::path(".bashrc"),
+                                 djinterp::DPath(".bashrc").stem()
+                                     == djinterp::DPath(".bashrc"),
                                  "a hidden file's stem is its whole name");
 
     items[idx++] = D_TEST_PATH_STR_EQUAL("ext_simple",
-                                         djinterp::path("file.txt").extension(),
+                                         djinterp::DPath("file.txt").extension(),
                                          ".txt",
                                          "extension() includes the dot");
     items[idx++] = D_TEST_PATH_STR_EQUAL("ext_double",
-                                         djinterp::path("archive.tar.gz").extension(),
+                                         djinterp::DPath("archive.tar.gz").extension(),
                                          ".gz",
                                          "only the last extension is returned");
 
     // path maps d_path_extension's NULL to "" - a caller comparing to ".txt"
     // should not have to null-check first
     items[idx++] = D_TEST_PATH_STR_EQUAL("ext_none",
-                                         djinterp::path("filename").extension(),
+                                         djinterp::DPath("filename").extension(),
                                          "",
                                          "no extension reads as \"\", not NULL");
     items[idx++] = D_TEST_PATH_STR_EQUAL("ext_hidden",
-                                         djinterp::path(".bashrc").extension(),
+                                         djinterp::DPath(".bashrc").extension(),
                                          "",
                                          "a leading dot hides a file, it does not type it");
 
     // every decomposition of an invalid path is invalid - the failure
     // propagates rather than being dropped
     {
-        djinterp::path bad((const char*)0);
+        djinterp::DPath bad((const char*)0);
 
         items[idx++] = D_ASSERT_FALSE("of_invalid",
                                       bad.parent().valid(),
@@ -549,20 +549,20 @@ struct dj_test_object* d_tests_path_compose(void)
     idx = 0;
 
     items[idx++] = D_ASSERT_TRUE("join_simple",
-                                 (djinterp::path("path/to") / djinterp::path("file.txt"))
-                                     == djinterp::path("path/to" D_TEST_PATH_SEP "file.txt"),
+                                 (djinterp::DPath("path/to") / djinterp::DPath("file.txt"))
+                                     == djinterp::DPath("path/to" D_TEST_PATH_SEP "file.txt"),
                                  "operator/ inserts one separator");
     items[idx++] = D_ASSERT_TRUE("join_dedup_sep",
-                                 (djinterp::path("a/") / djinterp::path("b"))
-                                     == djinterp::path("a" D_TEST_PATH_SEP "b"),
+                                 (djinterp::DPath("a/") / djinterp::DPath("b"))
+                                     == djinterp::DPath("a" D_TEST_PATH_SEP "b"),
                                  "one separator, however many were given");
 
     {
-        djinterp::path p("a");
+        djinterp::DPath p("a");
 
-        p /= djinterp::path("b");
+        p /= djinterp::DPath("b");
         items[idx++] = D_ASSERT_TRUE("append_mutates",
-                                     p == djinterp::path("a" D_TEST_PATH_SEP "b"),
+                                     p == djinterp::DPath("a" D_TEST_PATH_SEP "b"),
                                      "operator/= appends in place");
     }
 
@@ -570,25 +570,25 @@ struct dj_test_object* d_tests_path_compose(void)
     // ABSOLUTE_WINS's, resolved in the C layer, and NOT re-decided here
 #if D_CFG_IS_ON(D_CFG_FILE_PATH_JOIN_ABSOLUTE_WINS)
     items[idx++] = D_ASSERT_TRUE("absolute_wins",
-                                 (djinterp::path("/base") / djinterp::path("/etc/passwd"))
-                                     == djinterp::path("/etc/passwd"),
+                                 (djinterp::DPath("/base") / djinterp::DPath("/etc/passwd"))
+                                     == djinterp::DPath("/etc/passwd"),
                                  "an absolute second component replaces the first");
 #else
     items[idx++] = D_ASSERT_TRUE("absolute_concat",
-                                 (djinterp::path("/base") / djinterp::path("/etc/passwd"))
-                                     == djinterp::path("/base/etc/passwd"),
+                                 (djinterp::DPath("/base") / djinterp::DPath("/etc/passwd"))
+                                     == djinterp::DPath("/base/etc/passwd"),
                                  "JOIN_ABSOLUTE_WINS=0 concatenates textually");
 #endif
 
     // an invalid operand on either side poisons the result
     {
-        djinterp::path bad((const char*)0);
+        djinterp::DPath bad((const char*)0);
 
         items[idx++] = D_ASSERT_FALSE("onto_invalid",
-                                      (bad / djinterp::path("x")).valid(),
+                                      (bad / djinterp::DPath("x")).valid(),
                                       "appending onto an invalid path is invalid");
         items[idx++] = D_ASSERT_FALSE("with_invalid",
-                                      (djinterp::path("a") / bad).valid(),
+                                      (djinterp::DPath("a") / bad).valid(),
                                       "appending an invalid path is invalid");
     }
 
@@ -618,55 +618,55 @@ struct dj_test_object* d_tests_path_inspect(void)
 
 #if D_FILE_PATH_UNDERSTANDS_WINDOWS
     items[idx++] = D_ASSERT_TRUE("win_drive",
-                                 djinterp::path("C:\\path\\to\\file").is_absolute(),
+                                 djinterp::DPath("C:\\path\\to\\file").is_absolute(),
                                  "a drive-anchored path is absolute");
     items[idx++] = D_ASSERT_TRUE("win_fwdslash",
-                                 djinterp::path("C:/path").is_absolute(),
+                                 djinterp::DPath("C:/path").is_absolute(),
                                  "Win32 accepts / too, so this build must");
 
     // the one every hand-rolled parser gets wrong: "C:x" is relative to the
     // per-drive cursor, only "C:\x" is anchored
     items[idx++] = D_ASSERT_FALSE("win_drive_relative",
-                                  djinterp::path("C:x").is_absolute(),
+                                  djinterp::DPath("C:x").is_absolute(),
                                   "C:x is drive-RELATIVE, not absolute");
     items[idx++] = D_ASSERT_EQUAL("win_drive_rel_root",
-                                  djinterp::path("C:x").root_length(), (size_t)2,
+                                  djinterp::DPath("C:x").root_length(), (size_t)2,
                                   "C: is a root to climb from, but not absolute");
     items[idx++] = D_ASSERT_EQUAL("win_drive_abs_root",
-                                  djinterp::path("C:\\x").root_length(), (size_t)3,
+                                  djinterp::DPath("C:\\x").root_length(), (size_t)3,
                                   "C:\\ includes the separator");
     items[idx++] = D_ASSERT_TRUE("win_unc",
-                                 djinterp::path("\\\\server\\share\\f").is_absolute(),
+                                 djinterp::DPath("\\\\server\\share\\f").is_absolute(),
                                  "a UNC path is absolute");
 #else
     items[idx++] = D_ASSERT_TRUE("posix_root",
-                                 djinterp::path("/path/to/file").is_absolute(),
+                                 djinterp::DPath("/path/to/file").is_absolute(),
                                  "a leading / is absolute");
     items[idx++] = D_ASSERT_FALSE("posix_relative",
-                                  djinterp::path("path/to/file").is_absolute(),
+                                  djinterp::DPath("path/to/file").is_absolute(),
                                   "no leading / is relative");
     items[idx++] = D_ASSERT_TRUE("is_relative",
-                                 djinterp::path("path").is_relative(),
+                                 djinterp::DPath("path").is_relative(),
                                  "is_relative is the complement of is_absolute");
     items[idx++] = D_ASSERT_EQUAL("posix_double_slash",
-                                  djinterp::path("//net/share").root_length(), (size_t)2,
+                                  djinterp::DPath("//net/share").root_length(), (size_t)2,
                                   "// is a root POSIX reserves");
     items[idx++] = D_ASSERT_EQUAL("posix_triple_slash",
-                                  djinterp::path("///x").root_length(), (size_t)1,
+                                  djinterp::DPath("///x").root_length(), (size_t)1,
                                   "/// is just the root");
 
     // under POSIX syntax a backslash is an ordinary filename byte
     items[idx++] = D_ASSERT_FALSE("posix_backslash_is_data",
-                                  djinterp::path("C:\\path").is_absolute(),
+                                  djinterp::DPath("C:\\path").is_absolute(),
                                   "under POSIX syntax, C:\\path is one relative name");
 #endif
 
     // an invalid path is not absolute - true on either grammar
     items[idx++] = D_ASSERT_FALSE("invalid_not_absolute",
-                                  djinterp::path((const char*)0).is_absolute(),
+                                  djinterp::DPath((const char*)0).is_absolute(),
                                   "an invalid path is not absolute");
     items[idx++] = D_ASSERT_FALSE("invalid_not_relative",
-                                  djinterp::path((const char*)0).is_relative(),
+                                  djinterp::DPath((const char*)0).is_relative(),
                                   "...nor relative -- is_relative needs a valid path");
 
     return d_tests_path_group(
@@ -702,64 +702,64 @@ struct dj_test_object* d_tests_path_normalize(void)
 
 #if D_CFG_IS_ON(D_CFG_FILE_PATH_COLLAPSE_SEPARATORS)
     items[idx++] = D_ASSERT_TRUE("collapse",
-                                 djinterp::path("a//b").normalized()
-                                     == djinterp::path("a" D_TEST_PATH_SEP "b"),
+                                 djinterp::DPath("a//b").normalized()
+                                     == djinterp::DPath("a" D_TEST_PATH_SEP "b"),
                                  "separator runs collapse");
 #endif
 
     items[idx++] = D_ASSERT_TRUE("dot",
-                                 djinterp::path("./a/./b").normalized()
-                                     == djinterp::path("a" D_TEST_PATH_SEP "b"),
+                                 djinterp::DPath("./a/./b").normalized()
+                                     == djinterp::DPath("a" D_TEST_PATH_SEP "b"),
                                  ". means stay here, so it drops out");
 
 #if D_CFG_IS_ON(D_CFG_FILE_PATH_NORMALIZE_DOTDOT)
     items[idx++] = D_ASSERT_TRUE("dotdot_mid",
-                                 djinterp::path("/a/b/../c").normalized()
-                                     == djinterp::path(D_TEST_PATH_SEP "a" D_TEST_PATH_SEP "c"),
+                                 djinterp::DPath("/a/b/../c").normalized()
+                                     == djinterp::DPath(D_TEST_PATH_SEP "a" D_TEST_PATH_SEP "c"),
                                  ".. cancels the component before it");
     // a .. with nothing above it to cancel must be KEPT: "../b" is a real path
     // and dropping the .. would silently change which file it names
     items[idx++] = D_ASSERT_TRUE("dotdot_leading",
-                                 djinterp::path("../../a").normalized()
-                                     == djinterp::path(".." D_TEST_PATH_SEP ".." D_TEST_PATH_SEP "a"),
+                                 djinterp::DPath("../../a").normalized()
+                                     == djinterp::DPath(".." D_TEST_PATH_SEP ".." D_TEST_PATH_SEP "a"),
                                  "a .. with nothing to cancel is kept");
     items[idx++] = D_ASSERT_TRUE("cancels_out",
-                                 djinterp::path("a/b/../..").normalized()
-                                     == djinterp::path("."),
+                                 djinterp::DPath("a/b/../..").normalized()
+                                     == djinterp::DPath("."),
                                  "a path that fully cancels is .");
     items[idx++] = D_ASSERT_TRUE("dotdot_at_root",
-                                 djinterp::path("/../a").normalized()
-                                     == djinterp::path(D_TEST_PATH_SEP "a"),
+                                 djinterp::DPath("/../a").normalized()
+                                     == djinterp::DPath(D_TEST_PATH_SEP "a"),
                                  "the root has no parent to climb to");
 
     // LEXICAL: given /x/link -> elsewhere, this resolves the TEXT ("/x"), not
     // what the kernel would (the link target). That is the distinction the
     // group name names, and it is why d_path_resolve exists in file_dir.
     items[idx++] = D_ASSERT_TRUE("lexical_not_filesystem",
-                                 djinterp::path("/x/link/..").normalized()
-                                     == djinterp::path(D_TEST_PATH_SEP "x"),
+                                 djinterp::DPath("/x/link/..").normalized()
+                                     == djinterp::DPath(D_TEST_PATH_SEP "x"),
                                  "normalized() is textual -- it cannot see a symlink");
 #endif
 
 #if D_CFG_IS_ON(D_CFG_FILE_PATH_STRIP_TRAILING_SEP)
     items[idx++] = D_ASSERT_TRUE("strip_trailing",
-                                 djinterp::path("a/b/").normalized()
-                                     == djinterp::path("a" D_TEST_PATH_SEP "b"),
+                                 djinterp::DPath("a/b/").normalized()
+                                     == djinterp::DPath("a" D_TEST_PATH_SEP "b"),
                                  "a trailing separator is punctuation, and drops");
     items[idx++] = D_ASSERT_TRUE("keep_root",
-                                 djinterp::path("/").normalized()
-                                     == djinterp::path(D_TEST_PATH_SEP),
+                                 djinterp::DPath("/").normalized()
+                                     == djinterp::DPath(D_TEST_PATH_SEP),
                                  "...but the root's separator IS the path");
 #endif
 
     items[idx++] = D_ASSERT_TRUE("empty",
-                                 djinterp::path("").normalized()
-                                     == djinterp::path("."),
+                                 djinterp::DPath("").normalized()
+                                     == djinterp::DPath("."),
                                  "an empty path normalizes to .");
 
     // an invalid path normalizes to an invalid path
     items[idx++] = D_ASSERT_FALSE("of_invalid",
-                                  djinterp::path((const char*)0).normalized().valid(),
+                                  djinterp::DPath((const char*)0).normalized().valid(),
                                   "normalizing an invalid path is invalid");
 
     return d_tests_path_group("canonicalization (lexical)", items, idx);
@@ -787,30 +787,30 @@ struct dj_test_object* d_tests_path_compare(void)
     idx = 0;
 
     items[idx++] = D_ASSERT_TRUE("equal_text",
-                                 djinterp::path("a/b") == djinterp::path("a/b"),
+                                 djinterp::DPath("a/b") == djinterp::DPath("a/b"),
                                  "equal text compares equal");
     items[idx++] = D_ASSERT_FALSE("unequal_text",
-                                  djinterp::path("a/b") == djinterp::path("a//b"),
+                                  djinterp::DPath("a/b") == djinterp::DPath("a//b"),
                                   "same file, different text -> unequal (textual)");
     items[idx++] = D_ASSERT_TRUE("equal_when_normalized",
-                                 djinterp::path("a/b").normalized()
-                                     == djinterp::path("a//b").normalized(),
+                                 djinterp::DPath("a/b").normalized()
+                                     == djinterp::DPath("a//b").normalized(),
                                  "...and equal once you normalize, if that is what you meant");
     items[idx++] = D_ASSERT_TRUE("not_equal_op",
-                                 djinterp::path("a") != djinterp::path("b"),
+                                 djinterp::DPath("a") != djinterp::DPath("b"),
                                  "operator!= is the negation");
 
     // two invalid paths are equal; an invalid path equals nothing else,
     // including an empty one
     {
-        djinterp::path a((const char*)0);
-        djinterp::path b((const char*)0);
+        djinterp::DPath a((const char*)0);
+        djinterp::DPath b((const char*)0);
 
         items[idx++] = D_ASSERT_TRUE("two_invalids_equal",
                                      a == b,
                                      "two invalid paths are equal");
         items[idx++] = D_ASSERT_FALSE("invalid_ne_empty",
-                                      a == djinterp::path(),
+                                      a == djinterp::DPath(),
                                       "an invalid path does not equal an empty one");
     }
 
@@ -841,44 +841,44 @@ struct dj_test_object* d_tests_path_value(void)
 
     // a copy is deep: mutating one must not touch the other
     {
-        djinterp::path a("orig");
-        djinterp::path b(a);
+        djinterp::DPath a("orig");
+        djinterp::DPath b(a);
 
-        b /= djinterp::path("x");
+        b /= djinterp::DPath("x");
         items[idx++] = D_ASSERT_TRUE("copy_independent",
-                                     (a == djinterp::path("orig")) &&
-                                     (b == djinterp::path("orig" D_TEST_PATH_SEP "x")),
+                                     (a == djinterp::DPath("orig")) &&
+                                     (b == djinterp::DPath("orig" D_TEST_PATH_SEP "x")),
                                      "a copy is deep -- two paths never share a buffer");
     }
 
     // copy-assign, then self-assign: copy-and-swap makes both safe
     {
-        djinterp::path a("dst");
-        djinterp::path b("src");
+        djinterp::DPath a("dst");
+        djinterp::DPath b("src");
 
         a = b;
         items[idx++] = D_ASSERT_TRUE("copy_assign",
-                                     a == djinterp::path("src"),
+                                     a == djinterp::DPath("src"),
                                      "copy-assign replaces the contents");
     }
     {
-        djinterp::path a("keep");
+        djinterp::DPath a("keep");
 
         a = a;
         items[idx++] = D_ASSERT_TRUE("self_assign",
-                                     a == djinterp::path("keep"),
+                                     a == djinterp::DPath("keep"),
                                      "self-assignment is a no-op, not a free");
     }
 
     // swap exchanges without allocating
     {
-        djinterp::path a("A");
-        djinterp::path b("B");
+        djinterp::DPath a("A");
+        djinterp::DPath b("B");
 
         swap(a, b);
         items[idx++] = D_ASSERT_TRUE("swap",
-                                     (a == djinterp::path("B")) &&
-                                     (b == djinterp::path("A")),
+                                     (a == djinterp::DPath("B")) &&
+                                     (b == djinterp::DPath("A")),
                                      "swap exchanges two paths");
     }
 
@@ -887,23 +887,23 @@ struct dj_test_object* d_tests_path_value(void)
     // takes the value; the moved-from is left INVALID (its buffer was handed
     // over), not dangling - which is the only safe post-move state.
     {
-        djinterp::path a("moveme");
-        djinterp::path b(static_cast<djinterp::path&&>(a));
+        djinterp::DPath a("moveme");
+        djinterp::DPath b(static_cast<djinterp::DPath&&>(a));
 
         items[idx++] = D_ASSERT_TRUE("move_ctor",
-                                     b == djinterp::path("moveme"),
+                                     b == djinterp::DPath("moveme"),
                                      "the move constructor takes the value");
         items[idx++] = D_ASSERT_FALSE("move_ctor_source",
                                       a.valid(),
                                       "a moved-from path is left invalid, not dangling");
     }
     {
-        djinterp::path a("src");
-        djinterp::path b("dst");
+        djinterp::DPath a("src");
+        djinterp::DPath b("dst");
 
-        b = static_cast<djinterp::path&&>(a);
+        b = static_cast<djinterp::DPath&&>(a);
         items[idx++] = D_ASSERT_TRUE("move_assign",
-                                     b == djinterp::path("src"),
+                                     b == djinterp::DPath("src"),
                                      "move-assign takes the value");
         items[idx++] = D_ASSERT_FALSE("move_assign_source",
                                       a.valid(),
@@ -943,7 +943,7 @@ struct dj_test_object* d_tests_path_failure(void)
     // contagion, end to end: a chain of operations on an invalid path stays
     // invalid, so the failure arrives wherever the caller finally checks
     {
-        djinterp::path bad((const char*)0);
+        djinterp::DPath bad((const char*)0);
 
         items[idx++] = D_ASSERT_FALSE("contagious",
                                       bad.parent().filename().normalized().valid(),
@@ -961,7 +961,7 @@ struct dj_test_object* d_tests_path_failure(void)
 
         try
         {
-            djinterp::path bad((const char*)0);
+            djinterp::DPath bad((const char*)0);
             (void)bad;
         }
         catch (...)
@@ -983,8 +983,8 @@ struct dj_test_object* d_tests_path_failure(void)
 
         try
         {
-            djinterp::path bad((const char*)0);
-            djinterp::path copy(bad);
+            djinterp::DPath bad((const char*)0);
+            djinterp::DPath copy(bad);
 
             (void)copy;
         }
@@ -1029,25 +1029,25 @@ struct dj_test_object* d_tests_path_ordering(void)
     idx = 0;
 
     items[idx++] = D_ASSERT_TRUE("less",
-                                 djinterp::path("a") < djinterp::path("b"),
+                                 djinterp::DPath("a") < djinterp::DPath("b"),
                                  "byte-lexicographic <");
     items[idx++] = D_ASSERT_TRUE("greater",
-                                 djinterp::path("b") > djinterp::path("a"),
+                                 djinterp::DPath("b") > djinterp::DPath("a"),
                                  "...and >");
     items[idx++] = D_ASSERT_TRUE("ge_on_equal",
-                                 djinterp::path("a") >= djinterp::path("a"),
+                                 djinterp::DPath("a") >= djinterp::DPath("a"),
                                  ">= holds on equal paths");
     items[idx++] = D_ASSERT_TRUE("spaceship_equal",
-                                 (djinterp::path("x") <=> djinterp::path("x"))
+                                 (djinterp::DPath("x") <=> djinterp::DPath("x"))
                                      == std::strong_ordering::equal,
                                  "equal paths are <=> equivalent");
     items[idx++] = D_ASSERT_TRUE("consistent_with_eq",
-                                 (djinterp::path("x") == djinterp::path("x")) ==
-                                 ((djinterp::path("x") <=> djinterp::path("x"))
+                                 (djinterp::DPath("x") == djinterp::DPath("x")) ==
+                                 ((djinterp::DPath("x") <=> djinterp::DPath("x"))
                                      == std::strong_ordering::equal),
                                  "a <=> b is equal exactly when a == b");
     items[idx++] = D_ASSERT_TRUE("invalid_orders_first",
-                                 djinterp::path((const char*)0) < djinterp::path("a"),
+                                 djinterp::DPath((const char*)0) < djinterp::DPath("a"),
                                  "an invalid path orders before any valid one");
 
     return d_tests_path_group("ordering (C++20 <=>)", items, idx);

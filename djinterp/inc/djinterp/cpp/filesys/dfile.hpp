@@ -12,8 +12,8 @@
 * Everything public is flat in djinterp:: (never djinterp::filesys::), the
 * only nesting being djinterp::internal for implementation helpers.
 *   WIDTH. The layer follows the C layer's D_FILE_WIDTH: file's offsets,
-* file_status's size and time types, file_size and space_info are 64-bit where
-* it is 64 and 32-bit where it is 32 (space_info then counting KiB), failing
+* DFileStatus's size and time types, file_size and DSpaceInfo are 64-bit where
+* it is 64 and 32-bit where it is 32 (DSpaceInfo then counting KiB), failing
 * with EOVERFLOW where C does. What only asks a type - DFileKind, exists,
 * is_directory, the directory walk, remove_all - has no width and exists on
 * every build. Unlike the C twins, the classes that carry a width have one
@@ -26,13 +26,13 @@
 * modules it builds on:
 *     file_common.hpp    common to all (prelude + C common + error)
 *     file_path.hpp      path            - lexical path value
-*     file_stat.hpp      file_status     - metadata + status queries
+*     file_stat.hpp      DFileStatus     - metadata + status queries
 *     file_stream.hpp    file            - RAII FILE* handle (open/io/seek/...)
 *     file_dir.hpp       directory       - directory handle + range-for
 *     file_ops.hpp                       - remove / rename / copy_file
 *     file_link.hpp                      - symlinks
 *     file_temp.hpp                      - temp_directory_path
-*     file_space.hpp     space_info      - filesystem capacity
+*     file_space.hpp     DSpaceInfo      - filesystem capacity
 *     file_recursive.hpp                 - walk / remove_all (on dir+stat+ops)
 *     file_pipe.hpp      process         - popen-model command pipe
 *     file_expected.hpp                  - re_std::expected return surface
@@ -50,7 +50,7 @@
 // djinterp
 #include "file_common.hpp"     // common base: prelude, C common, error
 #include "file_path.hpp"       // path
-#include "file_stat.hpp"       // file_status, status, symlink_status,
+#include "file_stat.hpp"       // DFileStatus, status, symlink_status,
                                // file_size, exists, is_*
 #include "file_stream.hpp"     // file, the RAII FILE* handle
 #include "file_dir.hpp"        // directory and its iterator,
@@ -58,7 +58,7 @@
 #include "file_ops.hpp"        // remove, remove_file, rename, copy_file
 #include "file_link.hpp"       // create_symlink, read_symlink, is_symlink
 #include "file_temp.hpp"       // temp_directory_path
-#include "file_space.hpp"      // space_info, space
+#include "file_space.hpp"      // DSpaceInfo, space
 #include "file_recursive.hpp"  // walk, remove_all
 #include "file_pipe.hpp"       // process
 #include "file_expected.hpp"   // re_std::expected overloads; inert below

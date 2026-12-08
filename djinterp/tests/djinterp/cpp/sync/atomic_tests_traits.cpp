@@ -6,8 +6,8 @@
 * trait system) relies on, so each is enforced with a static_assert and
 * mirrored into a runtime bool the report records:
 *
-*     - value_type aliases          (atomic_size -> size_t, version -> uint64_t)
-*     - concurrency_strategy_tag     (both -> atomic_strategy_tag: the tag-alias
+*     - value_type aliases          (DAtomicSize -> size_t, version -> uint64_t)
+*     - concurrency_strategy_tag     (both -> DAtomicStrategyTag: the tag-alias
 *                                     fast path read by the trait system)
 *     - copy and move deletion       (a user-declared deleted copy ctor also
 *                                     suppresses the move members, so these
@@ -56,11 +56,11 @@ NS_TESTING
 
 bool tests_atomic_size_value_type()
 {
-    static_assert(std::is_same<atomic_size::value_type, std::size_t>::value,
-                  "atomic_size::value_type must be std::size_t");
+    static_assert(std::is_same<DAtomicSize::value_type, std::size_t>::value,
+                  "DAtomicSize::value_type must be std::size_t");
 
     const bool ok =
-        std::is_same<atomic_size::value_type, std::size_t>::value;
+        std::is_same<DAtomicSize::value_type, std::size_t>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -69,11 +69,11 @@ bool tests_atomic_size_value_type()
 
 bool tests_atomic_version_value_type()
 {
-    static_assert(std::is_same<atomic_version::value_type, std::uint64_t>::value,
-                  "atomic_version::value_type must be std::uint64_t");
+    static_assert(std::is_same<DAtomicVersion::value_type, std::uint64_t>::value,
+                  "DAtomicVersion::value_type must be std::uint64_t");
 
     const bool ok =
-        std::is_same<atomic_version::value_type, std::uint64_t>::value;
+        std::is_same<DAtomicVersion::value_type, std::uint64_t>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -87,13 +87,13 @@ bool tests_atomic_version_value_type()
 bool tests_atomic_size_strategy_tag()
 {
     static_assert(
-        std::is_same<atomic_size::concurrency_strategy_tag,
-                     atomic_strategy_tag>::value,
-        "atomic_size must self-tag as atomic_strategy_tag");
+        std::is_same<DAtomicSize::concurrency_strategy_tag,
+                     DAtomicStrategyTag>::value,
+        "DAtomicSize must self-tag as DAtomicStrategyTag");
 
     const bool ok =
-        std::is_same<atomic_size::concurrency_strategy_tag,
-                     atomic_strategy_tag>::value;
+        std::is_same<DAtomicSize::concurrency_strategy_tag,
+                     DAtomicStrategyTag>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -103,13 +103,13 @@ bool tests_atomic_size_strategy_tag()
 bool tests_atomic_version_strategy_tag()
 {
     static_assert(
-        std::is_same<atomic_version::concurrency_strategy_tag,
-                     atomic_strategy_tag>::value,
-        "atomic_version must self-tag as atomic_strategy_tag");
+        std::is_same<DAtomicVersion::concurrency_strategy_tag,
+                     DAtomicStrategyTag>::value,
+        "DAtomicVersion must self-tag as DAtomicStrategyTag");
 
     const bool ok =
-        std::is_same<atomic_version::concurrency_strategy_tag,
-                     atomic_strategy_tag>::value;
+        std::is_same<DAtomicVersion::concurrency_strategy_tag,
+                     DAtomicStrategyTag>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -122,20 +122,20 @@ bool tests_atomic_version_strategy_tag()
 
 bool tests_atomic_size_noncopyable()
 {
-    static_assert(!std::is_copy_constructible<atomic_size>::value,
-                  "atomic_size must not be copy-constructible");
-    static_assert(!std::is_copy_assignable<atomic_size>::value,
-                  "atomic_size must not be copy-assignable");
-    static_assert(!std::is_move_constructible<atomic_size>::value,
-                  "atomic_size must not be move-constructible");
-    static_assert(!std::is_move_assignable<atomic_size>::value,
-                  "atomic_size must not be move-assignable");
+    static_assert(!std::is_copy_constructible<DAtomicSize>::value,
+                  "DAtomicSize must not be copy-constructible");
+    static_assert(!std::is_copy_assignable<DAtomicSize>::value,
+                  "DAtomicSize must not be copy-assignable");
+    static_assert(!std::is_move_constructible<DAtomicSize>::value,
+                  "DAtomicSize must not be move-constructible");
+    static_assert(!std::is_move_assignable<DAtomicSize>::value,
+                  "DAtomicSize must not be move-assignable");
 
     const bool ok =
-        !std::is_copy_constructible<atomic_size>::value &&
-        !std::is_copy_assignable<atomic_size>::value    &&
-        !std::is_move_constructible<atomic_size>::value &&
-        !std::is_move_assignable<atomic_size>::value;
+        !std::is_copy_constructible<DAtomicSize>::value &&
+        !std::is_copy_assignable<DAtomicSize>::value    &&
+        !std::is_move_constructible<DAtomicSize>::value &&
+        !std::is_move_assignable<DAtomicSize>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -144,16 +144,16 @@ bool tests_atomic_size_noncopyable()
 
 bool tests_atomic_version_noncopyable()
 {
-    static_assert(!std::is_copy_constructible<atomic_version>::value, "");
-    static_assert(!std::is_copy_assignable<atomic_version>::value,    "");
-    static_assert(!std::is_move_constructible<atomic_version>::value, "");
-    static_assert(!std::is_move_assignable<atomic_version>::value,    "");
+    static_assert(!std::is_copy_constructible<DAtomicVersion>::value, "");
+    static_assert(!std::is_copy_assignable<DAtomicVersion>::value,    "");
+    static_assert(!std::is_move_constructible<DAtomicVersion>::value, "");
+    static_assert(!std::is_move_assignable<DAtomicVersion>::value,    "");
 
     const bool ok =
-        !std::is_copy_constructible<atomic_version>::value &&
-        !std::is_copy_assignable<atomic_version>::value    &&
-        !std::is_move_constructible<atomic_version>::value &&
-        !std::is_move_assignable<atomic_version>::value;
+        !std::is_copy_constructible<DAtomicVersion>::value &&
+        !std::is_copy_assignable<DAtomicVersion>::value    &&
+        !std::is_move_constructible<DAtomicVersion>::value &&
+        !std::is_move_assignable<DAtomicVersion>::value;
     D_AT_CHECK(ok);
 
     return true;
@@ -224,11 +224,11 @@ bool tests_stamped_stamp_type()
 
 bool tests_atomic_size_noexcept()
 {
-    atomic_size s;
+    DAtomicSize s;
     std::size_t e = 0;
 
-    static_assert(noexcept(atomic_size()),                     "");
-    static_assert(noexcept(atomic_size(std::size_t(1))),       "");
+    static_assert(noexcept(DAtomicSize()),                     "");
+    static_assert(noexcept(DAtomicSize(std::size_t(1))),       "");
     static_assert(noexcept(s.load()),                          "");
     static_assert(noexcept(s.store(1)),                        "");
     static_assert(noexcept(s.fetch_add(1)),                    "");
@@ -257,11 +257,11 @@ bool tests_atomic_size_noexcept()
 
 bool tests_atomic_version_noexcept()
 {
-    atomic_version v;
+    DAtomicVersion v;
     std::uint64_t  e = 0;
 
-    static_assert(noexcept(atomic_version()),                   "");
-    static_assert(noexcept(atomic_version(std::uint64_t(1))),   "");
+    static_assert(noexcept(DAtomicVersion()),                   "");
+    static_assert(noexcept(DAtomicVersion(std::uint64_t(1))),   "");
     static_assert(noexcept(v.load()),                           "");
     static_assert(noexcept(v.store(1)),                         "");
     static_assert(noexcept(v.fetch_add(1)),                     "");

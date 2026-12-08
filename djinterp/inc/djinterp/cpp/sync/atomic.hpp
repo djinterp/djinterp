@@ -8,8 +8,8 @@
 * and prevent mixing up unrelated atomic variables.
 *
 * TYPES:
-*   atomic_size       - atomic std::size_t for lock-free element counts
-*   atomic_version    - atomic re_std::uint64_t for version/generation stamps
+*   DAtomicSize       - atomic std::size_t for lock-free element counts
+*   DAtomicVersion    - atomic re_std::uint64_t for version/generation stamps
 *   DAtomicFlagGuard - RAII guard for std::atomic_flag (set on construct,
 *                       clear on destruct)
 *
@@ -70,16 +70,16 @@ NS_DJINTERP
 // the standard atomic interface plus convenience methods
 // for increment / decrement.
 
-class atomic_size
+class DAtomicSize
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(atomic_size)
+    D_NONMOVABLE(DAtomicSize)
 
     // --- type aliases ---
 
@@ -94,13 +94,13 @@ public:
     //   alias: declares this type as lock-free atomic
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = atomic_strategy_tag;
+    using concurrency_strategy_tag = DAtomicStrategyTag;
 
-    atomic_size() noexcept
+    DAtomicSize() noexcept
         : m_value(0)
     {}
 
-    explicit atomic_size(std::size_t _initial) noexcept
+    explicit DAtomicSize(std::size_t _initial) noexcept
         : m_value(_initial)
     {}
 
@@ -222,16 +222,16 @@ private:
 // counter. Used for optimistic concurrency control and
 // ABA prevention.
 
-class atomic_version
+class DAtomicVersion
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(atomic_version)
+    D_NONMOVABLE(DAtomicVersion)
 
     // --- type aliases ---
 
@@ -246,13 +246,13 @@ public:
     //   alias: declares this type as lock-free atomic
     // strategy. Read by concurrency_strategy_traits.hpp
     // tag-alias fast path.
-    using concurrency_strategy_tag = atomic_strategy_tag;
+    using concurrency_strategy_tag = DAtomicStrategyTag;
 
-    atomic_version() noexcept
+    DAtomicVersion() noexcept
         : m_value(0)
     {}
 
-    explicit atomic_version(re_std::uint64_t _initial) noexcept
+    explicit DAtomicVersion(re_std::uint64_t _initial) noexcept
         : m_value(_initial)
     {}
 
@@ -372,7 +372,7 @@ class DAtomicFlagGuard
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
@@ -425,7 +425,7 @@ class DAtomicStampedPtr
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.

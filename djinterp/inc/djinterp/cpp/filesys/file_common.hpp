@@ -59,13 +59,13 @@ NS_DJINTERP
 // 1.1.1
 // error
 //   class: a typed carrier for an errno-style code; value() == 0 is success.
-class error
+class DError
 {
 public:
     /**
      * @brief Constructs the success value - no error.
      */
-    error(void)
+    DError(void)
         : m_code(0)
     {}
 
@@ -74,7 +74,7 @@ public:
      *
      * @param[in] _code  the code; 0 means success.
      */
-    explicit error(
+    explicit DError(
         int _code
     )
         : m_code(_code)
@@ -164,9 +164,9 @@ public:
      * @return an error carrying the current errno.
      */
     static
-    error from_errno(void)
+    DError from_errno(void)
     {
-        return error(errno);
+        return DError(errno);
     }
 
 private:
@@ -185,8 +185,8 @@ private:
  */
 inline
 bool operator==(
-    const error& _a,
-    const error& _b
+    const DError& _a,
+    const DError& _b
 )
 {
     return _a.value() == _b.value();
@@ -201,8 +201,8 @@ bool operator==(
  */
 inline
 bool operator!=(
-    const error& _a,
-    const error& _b
+    const DError& _a,
+    const DError& _b
 )
 {
     return !(_a == _b);

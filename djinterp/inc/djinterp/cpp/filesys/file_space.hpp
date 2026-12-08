@@ -13,7 +13,7 @@
 * fails at write time. Unless you are root, read `available`.
 *   A VALUE, not a resource, and a free query over it - so no ownership, no
 * D_*_ kit, and a FLAT tier ladder.
-*   WIDTH. space_info follows the C layer's D_FILE_WIDTH, as dj_space_t does:
+*   WIDTH. DSpaceInfo follows the C layer's D_FILE_WIDTH, as dj_space_t does:
 * at 64 it counts bytes under std::filesystem's names; at 32 it counts KiB,
 * rounded down, as capacity_kib, free_kib and available_kib, because 32 bits
 * of bytes stop at 4 GiB where 32 bits of KiB reach 4 TiB. Code written for
@@ -36,7 +36,7 @@ TABLE OF CONTENTS
 1.  CAPACITY
     --------
     1.  Snapshot
-         1.  space_info
+         1.  DSpaceInfo
     2.  Query
 */
 
@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
-// space_info carries a width; where this level has had to narrow it, it is
+// DSpaceInfo carries a width; where this level has had to narrow it, it is
 // absent rather than a different type (see the banner)
 #if !D_FILE_WIDTH_IS_NARROWED
 
@@ -68,14 +68,14 @@ NS_DJINTERP
 // 1.1    Snapshot
 //------------------------------------------------------------------------------
 // 1.1.1
-// space_info
+// DSpaceInfo
 //   struct: a filesystem capacity snapshot - in bytes at D_FILE_WIDTH 64, in
 // KiB at 32 (see the banner). Public members, mirroring
 // std::filesystem::space_info - a plain value with nothing to hide. See the
 // banner on why `available`, not `free`, is the number to size a write
 // against.
 #if (D_FILE_WIDTH == 64)
-struct space_info
+struct DSpaceInfo
 {
     uint64_t capacity;    // total bytes on the filesystem
     uint64_t free;        // unallocated, INCLUDING the root-only reserve
@@ -84,7 +84,7 @@ struct space_info
     /**
      * @brief Constructs an all-zero snapshot.
      */
-    space_info(void)
+    DSpaceInfo(void)
         : capacity(0),
           free(0),
           available(0)
@@ -95,7 +95,7 @@ struct space_info
      *
      * @param[in] _s  the filled capacity; copied.
      */
-    explicit space_info(
+    explicit DSpaceInfo(
         const struct dj_space_t& _s
     )
         : capacity(_s.capacity),
@@ -104,7 +104,7 @@ struct space_info
     {}
 };
 #else
-struct space_info
+struct DSpaceInfo
 {
     uint32_t capacity_kib;    // total KiB on the filesystem
     uint32_t free_kib;        // unallocated, INCLUDING the root-only reserve
@@ -113,7 +113,7 @@ struct space_info
     /**
      * @brief Constructs an all-zero snapshot.
      */
-    space_info(void)
+    DSpaceInfo(void)
         : capacity_kib(0),
           free_kib(0),
           available_kib(0)
@@ -124,7 +124,7 @@ struct space_info
      *
      * @param[in] _s  the filled capacity; copied.
      */
-    explicit space_info(
+    explicit DSpaceInfo(
         const struct dj_space_t& _s
     )
         : capacity_kib(_s.capacity_kib),
@@ -147,15 +147,15 @@ struct space_info
  *                  one that does not exist, EOVERFLOW at D_FILE_WIDTH 32 for
  *                  a filesystem of 4 TiB or more, otherwise the platform's
  *                  code.
- * @return the capacity, or a zeroed space_info on failure.
+ * @return the capacity, or a zeroed DSpaceInfo on failure.
  */
 inline
-space_info space(
-    const path& _p,
-    error&      _ec
+DSpaceInfo space(
+    const DPath& _p,
+    DError&      _ec
 )
 {
-    space_info out;
+    DSpaceInfo out;
 
     // an invalid path names nothing to measure
     if (!_p.valid())
@@ -171,14 +171,14 @@ space_info space(
     if (d_file_space(_p.c_str(),
                      &s) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return out;
     }
 
     _ec.clear();
 
-    return space_info(s);
+    return DSpaceInfo(s);
 }
 
 

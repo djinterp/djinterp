@@ -8,7 +8,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]         concurrency_strategy_tags_tests_iteration.cpp
-//   Section II (c): iteration_consistency - the overlap-semantics of a
+//   Section II (c): DIterationConsistency - the overlap-semantics of a
 // traversal that runs while another agent mutates.
 //
 //   Three points, and the header is careful about what it claims for them: it
@@ -32,10 +32,10 @@ namespace
 {
     // consistency
     //   type: the overlap semantics, spelled short.  The tests that are ABOUT
-    // the type still name it in full (iteration_consistency); the shorthand
+    // the type still name it in full (DIterationConsistency); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using consistency = iteration_consistency;
+    using consistency = DIterationConsistency;
 
     // survives_overlap
     //   trait: a policy keyed on the ITERATION semantics as a non-type
@@ -78,17 +78,17 @@ tests_iteration_is_scoped
 bool tests_iteration_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<iteration_consistency>::type;
+        typename std::underlying_type<DIterationConsistency>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<iteration_consistency>::value                &&
-          std::is_enum<iteration_consistency>::value                         &&
-          !std::is_convertible<iteration_consistency, int>::value            &&
-          !std::is_convertible<iteration_consistency, underlying_type>::value &&
-          !std::is_convertible<iteration_consistency, bool>::value           &&
-          !std::is_convertible<int, iteration_consistency>::value );
+        ( is_scoped_enumeration<DIterationConsistency>::value                &&
+          std::is_enum<DIterationConsistency>::value                         &&
+          !std::is_convertible<DIterationConsistency, int>::value            &&
+          !std::is_convertible<DIterationConsistency, underlying_type>::value &&
+          !std::is_convertible<DIterationConsistency, bool>::value           &&
+          !std::is_convertible<int, DIterationConsistency>::value );
 
-    static_assert(scoped, "iteration_consistency must be a scoped enum");
+    static_assert(scoped, "DIterationConsistency must be a scoped enum");
 
     return scoped;
 }
@@ -102,15 +102,15 @@ tests_iteration_underlying_type
 bool tests_iteration_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<iteration_consistency>::type;
+        typename std::underlying_type<DIterationConsistency>::type;
 
     D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
 
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(iteration_consistency)  == sizeof(int)) &&
-          (alignof(iteration_consistency) == alignof(int)) );
+        ( (sizeof(DIterationConsistency)  == sizeof(int)) &&
+          (alignof(DIterationConsistency) == alignof(int)) );
 
-    static_assert(is_int, "iteration_consistency must be backed by int");
+    static_assert(is_int, "DIterationConsistency must be backed by int");
 
     return (is_int && same_as_int);
 }

@@ -241,7 +241,7 @@ struct DConcurrentRunReport
 //
 //   One workload on every thread:
 //
-//     threadsafe_counter<int, exclusive_lock_policy> ctr;
+//     threadsafe_counter<int, DExclusiveLockPolicy> ctr;
 //     DConcurrentRunner runner;
 //     runner.set_thread_count(8);
 //     runner.set_worker(

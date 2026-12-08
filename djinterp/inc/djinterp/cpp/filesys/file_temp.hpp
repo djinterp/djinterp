@@ -63,8 +63,8 @@ NS_DJINTERP
  * @return the directory, or an invalid path on failure.
  */
 inline
-path temp_directory_path(
-    error& _ec
+DPath temp_directory_path(
+    DError& _ec
 )
 {
     internal::DPathScratch scratch;
@@ -75,7 +75,7 @@ path temp_directory_path(
     {
         _ec.assign(ENOMEM);
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     // c/filesys decides where the directory is, and reports through errno;
@@ -84,14 +84,14 @@ path temp_directory_path(
     if (!d_dir_temp(scratch.data(),
                     scratch.size()))
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     _ec.clear();
 
-    return path(scratch.data());
+    return DPath(scratch.data());
 }
 
 

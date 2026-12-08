@@ -14,7 +14,7 @@
 * right for most producer-consumer patterns; a caller may pass relaxed orders
 * for plain counting, or sequentially consistent ones for a fence.
 *
-*   Beside atomic_size. sync/atomic.hpp's atomic_size wraps a std::size_t with
+*   Beside DAtomicSize. sync/atomic.hpp's DAtomicSize wraps a std::size_t with
 * no bounds; DAtomicCounter adds clamping at its bounds, a reset to its initial
 * value, and signed types. counter.hpp holds the unsynchronized DCounter.
 *

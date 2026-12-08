@@ -81,10 +81,10 @@ I.    HELPERS
 II.   TEST DECLARATIONS
       -----------------
       a. the header contract
-      b. II.   hazard_record
-      c.    III.  hazard_domain - records
-            d. III.  hazard_domain - scanning and retire count
-            e. IV.   scoped_hazard
+      b. II.   DHazardRecord
+      c.    III.  DHazardDomain - records
+            d. III.  DHazardDomain - scanning and retire count
+            e. IV.   DScopedHazard
             f. V.    DTypedHazardPtr
             g. VI.   DRetiredList
             h. VII.  DMultiHazardDomain
@@ -123,7 +123,7 @@ II.   TEST DECLARATIONS
 // D_HAS_CUSTOM_HAZARD
 //   Whether the CUSTOM hazard types (sections II-VIII) are defined.  They are,
 // except under C++23 with <hazard_pointer> present, where the header delegates
-// to the standard and defines only hazard_pointer_domain / hazard_pointer<T>.
+// to the standard and defines only DHazardPointerDomain / DHazardPointer<T>.
 // Every section-body test is written to degrade to a stated no-op when this is
 // 0, so the suite stays green whichever implementation the standard selects.
 #if D_HAS_STD_HAZARD_POINTER
@@ -334,7 +334,7 @@ bool tests_header_defines_no_stray_macros();
 
 bool tests_the_std_delegation_aliases_exist_when_selected();
 
-// b.   II.  hazard_record
+// b.   II.  DHazardRecord
 //////////////////////////////////////////
 bool tests_record_default_is_inactive_and_null();
 
@@ -344,7 +344,7 @@ bool tests_record_pointer_is_a_void_pointer();
 
 bool tests_record_is_not_copyable();
 
-// c.   III. hazard_domain - records
+// c.   III. DHazardDomain - records
 //////////////////////////////////////////
 bool tests_domain_reports_its_capacity();
 
@@ -370,7 +370,7 @@ bool tests_a_reacquired_record_is_clean();
 
 bool tests_a_zero_capacity_domain_acquires_nothing();
 
-// d.   III. hazard_domain - scanning and retire count
+// d.   III. DHazardDomain - scanning and retire count
 //////////////////////////////////////////
 bool tests_is_protected_sees_a_published_pointer();
 
@@ -396,7 +396,7 @@ bool tests_should_scan_crosses_at_twice_capacity();
 
 bool tests_a_zero_capacity_domain_always_wants_to_scan();
 
-// e.   IV.  scoped_hazard
+// e.   IV.  DScopedHazard
 //////////////////////////////////////////
 bool tests_scoped_acquires_on_construction();
 

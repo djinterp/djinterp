@@ -98,12 +98,12 @@ namespace
     // double-frees, which the outer test confirms by returning the state to a
     // known value.
     void snapshot_reader(
-        DCowState<int, exclusive_lock_policy>* _state,
-        const std::atomic<bool>*               _go,
-        const std::atomic<bool>*               _stop,
-        std::atomic<int>*                      _ready,
-        std::atomic<long>*                     _reads,
-        std::atomic<int>*                      _bad
+        DCowState<int, DExclusiveLockPolicy>* _state,
+        const std::atomic<bool>*              _go,
+        const std::atomic<bool>*              _stop,
+        std::atomic<int>*                     _ready,
+        std::atomic<long>*                    _reads,
+        std::atomic<int>*                     _bad
     )
     {
         _ready->fetch_add(1);
@@ -168,10 +168,10 @@ namespace
     // through modify().  Run from several threads, the total is deterministic
     // ONLY if the write lock actually serializes them - which is the point.
     void counting_writer(
-        DCowState<int, exclusive_lock_policy>* _state,
-        const std::atomic<bool>*               _go,
-        std::atomic<int>*                      _ready,
-        int                                    _increments
+        DCowState<int, DExclusiveLockPolicy>* _state,
+        const std::atomic<bool>*              _go,
+        std::atomic<int>*                     _ready,
+        int                                   _increments
     )
     {
         _ready->fetch_add(1);
@@ -198,12 +198,12 @@ namespace
     // for a moment, recording that it got in.  Two of these must overlap -
     // which
     // they can only do if reads take a shared lock.  Gated to C++17, where
-    // shared_lock_policy first exists.
+    // DSharedLockPolicy first exists.
     void shared_read_holder(
-        DCowState<int, shared_lock_policy>* _state,
-        const std::atomic<bool>*            _go,
-        std::atomic<int>*                   _inside,
-        const std::atomic<bool>*            _release
+        DCowState<int, DSharedLockPolicy>* _state,
+        const std::atomic<bool>*           _go,
+        std::atomic<int>*                  _inside,
+        const std::atomic<bool>*           _release
     )
     {
         while (!_go->load())
@@ -211,7 +211,7 @@ namespace
             std::this_thread::yield();
         }
 
-        typename shared_lock_policy::read_lock_type guard(_state->mutex());
+        typename DSharedLockPolicy::read_lock_type guard(_state->mutex());
 
         // announce arrival, and stay until everyone has arrived
         _inside->fetch_add(1);
@@ -301,7 +301,7 @@ tests_concurrent_snapshots_never_see_a_torn_value
 */
 bool tests_concurrent_snapshots_never_see_a_torn_value()
 {
-    DCowState<int, exclusive_lock_policy> state(0);
+    DCowState<int, DExclusiveLockPolicy> state(0);
     // NOTE: the readers observe the value through modify() (write-locked), the
     // only synchronized read DCowState offers - so this exercises concurrent
     // snapshotting and block accounting without the unlocked-get() data race.
@@ -410,7 +410,7 @@ tests_concurrent_writers_serialize
 */
 bool tests_concurrent_writers_serialize()
 {
-    DCowState<int, exclusive_lock_policy> state(0);
+    DCowState<int, DExclusiveLockPolicy> state(0);
 
     const int                increments = 500;
     std::atomic<bool>        go(false);
@@ -546,9 +546,9 @@ tests_the_shared_policy_admits_concurrent_readers
   - two threads each take the shared-policy state's read lock and hold it
   - BOTH get in: the second does not wait for the first to leave
   - so read_lock_type really is a shared lock, and readers do not exclude one
-    another - which is the entire reason to choose shared_lock_policy over
+    another - which is the entire reason to choose DSharedLockPolicy over
     exclusive
-  Under exclusive_lock_policy this same test would deadlock the two readers
+  Under DExclusiveLockPolicy this same test would deadlock the two readers
   against each other (its read lock is a unique_lock), which is exactly the
   difference the policy exists to express.  Below C++17 there is no shared_mutex
   and nothing to test.
@@ -556,7 +556,7 @@ tests_the_shared_policy_admits_concurrent_readers
 bool tests_the_shared_policy_admits_concurrent_readers()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    DCowState<int, shared_lock_policy> state(0);
+    DCowState<int, DSharedLockPolicy> state(0);
 
     std::atomic<bool> go(false);
     std::atomic<int>  inside(0);
@@ -578,7 +578,7 @@ bool tests_the_shared_policy_admits_concurrent_readers()
 
     return both_inside;
 #else
-    // std::shared_mutex is C++17; there is no shared_lock_policy to exercise
+    // std::shared_mutex is C++17; there is no DSharedLockPolicy to exercise
     return true;
 #endif
 }
@@ -596,7 +596,7 @@ tests_shared_policy_read_after_snapshot_is_unlocked
   - DImmutableSnapshot::get() is a plain const accessor: it takes no lock, and
     there is nowhere for it to take one, because the snapshot does not hold the
     state's mutex
-  - so under shared_lock_policy the sequence "auto s = state.snapshot(); int v =
+  - so under DSharedLockPolicy the sequence "auto s = state.snapshot(); int v =
     s.get();" reads the payload unlocked, concurrently with a writer that, on a
     still-unique block, mutates that same payload IN PLACE under the write lock.
     A shared read lock and a unique write lock exclude the snapshot COPY from
@@ -616,7 +616,7 @@ tests_shared_policy_read_after_snapshot_is_unlocked
 */
 bool tests_shared_policy_read_after_snapshot_is_unlocked()
 {
-    typedef DCowState<int, exclusive_lock_policy> state_type;
+    typedef DCowState<int, DExclusiveLockPolicy> state_type;
 
     // snapshot() hands back an owning value, not a locked proxy
     D_CONSTEXPR bool snapshot_returns_by_value =

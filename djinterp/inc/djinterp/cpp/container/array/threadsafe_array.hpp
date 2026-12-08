@@ -16,7 +16,7 @@
 * same option_list that drives the wrapped `DArray<>`.  The lock
 * policy is read from the pack's lock-policy option
 * (`DContainerOptLockPolicy<P>`); when absent, the default is
-* `default_lock_policy`.
+* `DDefaultLockPolicy`.
 *
 * THREE ACCESS TIERS:
 *   Lock-free     - size_lockfree(), empty_lockfree(), version()
@@ -32,9 +32,9 @@
 *                   iterates without holding any lock.
 *
 * CONVENIENCE ALIASES:
-*   DMutexArray<Options...>     - exclusive_lock_policy
-*   DSharedArray<Options...>    - shared_lock_policy (C++17)
-*   DTimedArray<Options...>     - timed_lock_policy
+*   DMutexArray<Options...>     - DExclusiveLockPolicy
+*   DSharedArray<Options...>    - DSharedLockPolicy (C++17)
+*   DTimedArray<Options...>     - DTimedLockPolicy
 *
 * DEPENDENCIES:
 *   array.hpp                       - wrapped container
@@ -118,7 +118,7 @@ NS_INTERNAL
 
     // resolve_lock_policy
     //   helper: looks up a lock policy class in an option_set under
-    // `DContainerAxis::lock_policy`, falling back to `default_lock_policy`
+    // `DContainerAxis::lock_policy`, falling back to `DDefaultLockPolicy`
     // when absent. Used by every wrapper that consumes a lock policy via the
     // options-pack form.
     template<typename Set>
@@ -127,7 +127,7 @@ NS_INTERNAL
         using type = container_axis_type_t<
             Set,
             DContainerAxis::lock_policy,
-            default_lock_policy>;
+            DDefaultLockPolicy>;
     };
 
     template<typename Set>
@@ -272,7 +272,7 @@ public:
     using write_lock_type        = typename lock_policy_type::write_lock_type;
 
     // strategy tag - read by concurrency_strategy_traits
-    using concurrency_strategy_tag = locked_strategy_tag;
+    using concurrency_strategy_tag = DLockedStrategyTag;
 
     // axis re-export (inherited verbatim from the wrapped array)
     D_STATIC_CONSTEXPR size_type         extent      = array_type::extent;
@@ -547,29 +547,29 @@ private:
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DMutexArray
-//   alias: DThreadsafeArray with exclusive_lock_policy.
+//   alias: DThreadsafeArray with DExclusiveLockPolicy.
 template<typename... Options>
 using DMutexArray = DThreadsafeArray<
     Options...,
-    DContainerOptLockPolicy<exclusive_lock_policy>>;
+    DContainerOptLockPolicy<DExclusiveLockPolicy>>;
 
 // DTimedArray
-//   alias: DThreadsafeArray with timed_lock_policy.
+//   alias: DThreadsafeArray with DTimedLockPolicy.
 template<typename... Options>
 using DTimedArray = DThreadsafeArray<
     Options...,
-    DContainerOptLockPolicy<timed_lock_policy>>;
+    DContainerOptLockPolicy<DTimedLockPolicy>>;
 
 #endif  // C++11
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // DSharedArray
-//   alias: DThreadsafeArray with shared_lock_policy.
+//   alias: DThreadsafeArray with DSharedLockPolicy.
 template<typename... Options>
 using DSharedArray = DThreadsafeArray<
     Options...,
-    DContainerOptLockPolicy<shared_lock_policy>>;
+    DContainerOptLockPolicy<DSharedLockPolicy>>;
 
 #endif  // C++17
 

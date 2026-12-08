@@ -34,15 +34,15 @@ NS_TESTING
 tests_lock_guard_acquires_on_construction
   building a DCLockGuard takes the underlying lock.
   Tests the following:
-  - while a DCLockGuard over a c_exclusive mutex is alive, a try_lock directly
+  - while a DCLockGuard over a DCExclusive mutex is alive, a try_lock directly
     on that mutex FAILS - the guard is holding it
   - the guard held the lock for the whole scope
 */
 bool tests_lock_guard_acquires_on_construction()
 {
-    c_exclusive::mutex_type mutex;
+    DCExclusive::mutex_type mutex;
 
-    DCLockGuard<c_exclusive::mutex_type> guard(mutex);
+    DCLockGuard<DCExclusive::mutex_type> guard(mutex);
 
     // the guard holds it, so a direct try fails
     const bool held = (!mutex.try_lock());
@@ -59,10 +59,10 @@ tests_lock_guard_releases_on_destruction
 */
 bool tests_lock_guard_releases_on_destruction()
 {
-    c_exclusive::mutex_type mutex;
+    DCExclusive::mutex_type mutex;
 
     {
-        DCLockGuard<c_exclusive::mutex_type> guard(mutex);
+        DCLockGuard<DCExclusive::mutex_type> guard(mutex);
 
         if (mutex.try_lock())
         {
@@ -91,9 +91,9 @@ bool tests_lock_guard_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DCLockGuard<c_exclusive::mutex_type> >::value &&
+              DCLockGuard<DCExclusive::mutex_type> >::value &&
           !std::is_copy_assignable<
-              DCLockGuard<c_exclusive::mutex_type> >::value );
+              DCLockGuard<DCExclusive::mutex_type> >::value );
 
     static_assert(no_copy, "c_lock_guard must not be copyable");
 
@@ -107,7 +107,7 @@ tests_lock_guard_is_not_movable
   - DCLockGuard is neither move-constructible nor move-assignable
   - because it deletes its copy operations AND declares a destructor, so no
     implicit move is generated
-  This is the same shape as no_op_guard and the std lock guards: a guard that
+  This is the same shape as DNoOpGuard and the std lock guards: a guard that
   looks like it should move does not.  Generic code that tries to move one will
   not compile - worth knowing.
 */
@@ -115,9 +115,9 @@ bool tests_lock_guard_is_not_movable()
 {
     D_CONSTEXPR bool no_move =
         ( !std::is_move_constructible<
-              DCLockGuard<c_exclusive::mutex_type> >::value &&
+              DCLockGuard<DCExclusive::mutex_type> >::value &&
           !std::is_move_assignable<
-              DCLockGuard<c_exclusive::mutex_type> >::value );
+              DCLockGuard<DCExclusive::mutex_type> >::value );
 
     static_assert(no_move, "c_lock_guard must not be movable");
 
@@ -128,7 +128,7 @@ bool tests_lock_guard_is_not_movable()
 tests_shared_guard_acquires_shared_on_construction
   building a DCSharedGuard takes a SHARED lock.
   Tests the following:
-  - while a DCSharedGuard over a c_shared rwlock is alive, a WRITE try_lock on
+  - while a DCSharedGuard over a DCShared rwlock is alive, a WRITE try_lock on
     the rwlock FAILS (a writer cannot join a held read lock)...
   - ...but the read lock is genuinely shared, which the concurrency section
     confirms by overlapping two readers
@@ -136,9 +136,9 @@ tests_shared_guard_acquires_shared_on_construction
 */
 bool tests_shared_guard_acquires_shared_on_construction()
 {
-    c_shared::mutex_type rwlock;
+    DCShared::mutex_type rwlock;
 
-    DCSharedGuard<c_shared::mutex_type> guard(rwlock);
+    DCSharedGuard<DCShared::mutex_type> guard(rwlock);
 
     // a writer cannot acquire while a reader holds the shared lock
     const bool writer_blocked = (!rwlock.try_lock());
@@ -160,10 +160,10 @@ tests_shared_guard_releases_on_destruction
 */
 bool tests_shared_guard_releases_on_destruction()
 {
-    c_shared::mutex_type rwlock;
+    DCShared::mutex_type rwlock;
 
     {
-        DCSharedGuard<c_shared::mutex_type> guard(rwlock);
+        DCSharedGuard<DCShared::mutex_type> guard(rwlock);
         (void)guard;
     }
 
@@ -187,9 +187,9 @@ bool tests_shared_guard_is_not_copyable()
 {
     D_CONSTEXPR bool no_copy =
         ( !std::is_copy_constructible<
-              DCSharedGuard<c_shared::mutex_type> >::value &&
+              DCSharedGuard<DCShared::mutex_type> >::value &&
           !std::is_copy_assignable<
-              DCSharedGuard<c_shared::mutex_type> >::value );
+              DCSharedGuard<DCShared::mutex_type> >::value );
 
     static_assert(no_copy, "c_shared_guard must not be copyable");
 
@@ -208,9 +208,9 @@ bool tests_shared_guard_is_not_movable()
 {
     D_CONSTEXPR bool no_move =
         ( !std::is_move_constructible<
-              DCSharedGuard<c_shared::mutex_type> >::value &&
+              DCSharedGuard<DCShared::mutex_type> >::value &&
           !std::is_move_assignable<
-              DCSharedGuard<c_shared::mutex_type> >::value );
+              DCSharedGuard<DCShared::mutex_type> >::value );
 
     static_assert(no_move, "c_shared_guard must not be movable");
 
@@ -221,8 +221,8 @@ bool tests_shared_guard_is_not_movable()
 tests_the_guards_are_templates_over_any_c_mutex
   DCLockGuard works over every C mutex type, not just one.
   Tests the following:
-  - DCLockGuard can be instantiated and used over c_exclusive's, c_recursive's
-    AND (at C++11+) c_spinlock's mutex types, acquiring and releasing each
+  - DCLockGuard can be instantiated and used over DCExclusive's, DCRecursive's
+    AND (at C++11+) DCSpinlock's mutex types, acquiring and releasing each
   - so the guard is genuinely generic scaffolding, matching how the policies
     reuse it as their read/write lock type
   Each instantiation is exercised by taking and dropping the lock; the recursive
@@ -233,18 +233,18 @@ bool tests_the_guards_are_templates_over_any_c_mutex()
 {
     bool exclusive_ok = false;
     {
-        c_exclusive::mutex_type mutex;
+        DCExclusive::mutex_type mutex;
         {
-            DCLockGuard<c_exclusive::mutex_type> guard(mutex);
+            DCLockGuard<DCExclusive::mutex_type> guard(mutex);
             exclusive_ok = (!mutex.try_lock());
         }
     }
 
     bool recursive_ok = false;
     {
-        c_recursive::mutex_type mutex;
+        DCRecursive::mutex_type mutex;
         {
-            DCLockGuard<c_recursive::mutex_type> guard(mutex);
+            DCLockGuard<DCRecursive::mutex_type> guard(mutex);
             (void)guard;
             recursive_ok = true;   // constructed and will destruct cleanly
         }
@@ -254,9 +254,9 @@ bool tests_the_guards_are_templates_over_any_c_mutex()
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     spin_ok = false;
     {
-        c_spinlock::mutex_type mutex;
+        DCSpinlock::mutex_type mutex;
         {
-            DCLockGuard<c_spinlock::mutex_type> guard(mutex);
+            DCLockGuard<DCSpinlock::mutex_type> guard(mutex);
             spin_ok = (!mutex.try_lock());   // guard holds the spinlock
         }
     }

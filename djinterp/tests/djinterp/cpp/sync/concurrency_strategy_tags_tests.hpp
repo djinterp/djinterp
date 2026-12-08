@@ -59,10 +59,10 @@ II.   TEST DECLARATIONS
       b. the seven strategy tags
       c.    tag identity + composition
             d. the self-tagging protocol
-            e. concurrency_progress
-            f. concurrency_arity
-            g. iteration_consistency
-            h. reclamation_obligation
+            e. DConcurrencyProgress
+            f. DConcurrencyArity
+            g. DIterationConsistency
+            h. DReclamationObligation
       i.    the signature vocabulary
 */
 
@@ -138,13 +138,13 @@ template<typename _Type>
 struct is_strategy_tag
 {
     static D_CONSTEXPR bool value =
-        ( std::is_same<_Type, none_strategy_tag>::value   ||
-          std::is_same<_Type, locked_strategy_tag>::value ||
-          std::is_same<_Type, cow_strategy_tag>::value    ||
-          std::is_same<_Type, rcu_strategy_tag>::value    ||
-          std::is_same<_Type, atomic_strategy_tag>::value ||
-          std::is_same<_Type, hazard_strategy_tag>::value ||
-          std::is_same<_Type, hybrid_strategy_tag>::value );
+        ( std::is_same<_Type, DNoneStrategyTag>::value   ||
+          std::is_same<_Type, DLockedStrategyTag>::value ||
+          std::is_same<_Type, DCowStrategyTag>::value    ||
+          std::is_same<_Type, DRcuStrategyTag>::value    ||
+          std::is_same<_Type, DAtomicStrategyTag>::value ||
+          std::is_same<_Type, DHazardStrategyTag>::value ||
+          std::is_same<_Type, DHybridStrategyTag>::value );
 };
 
 // k_not_a_tag
@@ -168,43 +168,43 @@ struct strategy_tag_index
 // strategy_tag_index<...>
 //   trait: one specialization per tag, in declaration order.
 template<>
-struct strategy_tag_index<none_strategy_tag>
+struct strategy_tag_index<DNoneStrategyTag>
 {
     static D_CONSTEXPR int value = 0;
 };
 
 template<>
-struct strategy_tag_index<locked_strategy_tag>
+struct strategy_tag_index<DLockedStrategyTag>
 {
     static D_CONSTEXPR int value = 1;
 };
 
 template<>
-struct strategy_tag_index<cow_strategy_tag>
+struct strategy_tag_index<DCowStrategyTag>
 {
     static D_CONSTEXPR int value = 2;
 };
 
 template<>
-struct strategy_tag_index<rcu_strategy_tag>
+struct strategy_tag_index<DRcuStrategyTag>
 {
     static D_CONSTEXPR int value = 3;
 };
 
 template<>
-struct strategy_tag_index<atomic_strategy_tag>
+struct strategy_tag_index<DAtomicStrategyTag>
 {
     static D_CONSTEXPR int value = 4;
 };
 
 template<>
-struct strategy_tag_index<hazard_strategy_tag>
+struct strategy_tag_index<DHazardStrategyTag>
 {
     static D_CONSTEXPR int value = 5;
 };
 
 template<>
-struct strategy_tag_index<hybrid_strategy_tag>
+struct strategy_tag_index<DHybridStrategyTag>
 {
     static D_CONSTEXPR int value = 6;
 };
@@ -221,42 +221,42 @@ struct strategy_tag_index<hybrid_strategy_tag>
 //   type: a type declaring the `none` strategy.
 struct mock_none
 {
-    using concurrency_strategy_tag = none_strategy_tag;
+    using concurrency_strategy_tag = DNoneStrategyTag;
 };
 
 // mock_locked
 //   type: a type declaring the `locked` strategy (the header's own example).
 struct mock_locked
 {
-    using concurrency_strategy_tag = locked_strategy_tag;
+    using concurrency_strategy_tag = DLockedStrategyTag;
 };
 
 // mock_cow
 //   type: a type declaring the `cow` strategy (cf. DCowState).
 struct mock_cow
 {
-    using concurrency_strategy_tag = cow_strategy_tag;
+    using concurrency_strategy_tag = DCowStrategyTag;
 };
 
 // mock_rcu
 //   type: a type declaring the `rcu` strategy (cf. DRcuProtected).
 struct mock_rcu
 {
-    using concurrency_strategy_tag = rcu_strategy_tag;
+    using concurrency_strategy_tag = DRcuStrategyTag;
 };
 
 // mock_atomic
-//   type: a type declaring the `atomic` strategy (cf. atomic_size).
+//   type: a type declaring the `atomic` strategy (cf. DAtomicSize).
 struct mock_atomic
 {
-    using concurrency_strategy_tag = atomic_strategy_tag;
+    using concurrency_strategy_tag = DAtomicStrategyTag;
 };
 
 // mock_hazard
-//   type: a type declaring the `hazard` strategy (cf. hazard_domain).
+//   type: a type declaring the `hazard` strategy (cf. DHazardDomain).
 struct mock_hazard
 {
-    using concurrency_strategy_tag = hazard_strategy_tag;
+    using concurrency_strategy_tag = DHazardStrategyTag;
 };
 
 // mock_hybrid
@@ -264,7 +264,7 @@ struct mock_hazard
 // cow payload, say).
 struct mock_hybrid
 {
-    using concurrency_strategy_tag = hybrid_strategy_tag;
+    using concurrency_strategy_tag = DHybridStrategyTag;
 };
 
 // mock_untagged
@@ -283,13 +283,13 @@ struct mock_untagged
 // specialization - see strategy_tag_index).  Each returns its tag's index so a
 // test can observe which arm ran.
 
-D_INLINE int dispatch_on(none_strategy_tag)   { return 0; }
-D_INLINE int dispatch_on(locked_strategy_tag) { return 1; }
-D_INLINE int dispatch_on(cow_strategy_tag)    { return 2; }
-D_INLINE int dispatch_on(rcu_strategy_tag)    { return 3; }
-D_INLINE int dispatch_on(atomic_strategy_tag) { return 4; }
-D_INLINE int dispatch_on(hazard_strategy_tag) { return 5; }
-D_INLINE int dispatch_on(hybrid_strategy_tag) { return 6; }
+D_INLINE int dispatch_on(DNoneStrategyTag)   { return 0; }
+D_INLINE int dispatch_on(DLockedStrategyTag) { return 1; }
+D_INLINE int dispatch_on(DCowStrategyTag)    { return 2; }
+D_INLINE int dispatch_on(DRcuStrategyTag)    { return 3; }
+D_INLINE int dispatch_on(DAtomicStrategyTag) { return 4; }
+D_INLINE int dispatch_on(DHazardStrategyTag) { return 5; }
+D_INLINE int dispatch_on(DHybridStrategyTag) { return 6; }
 
 
 // d.   the signature vocabulary
@@ -327,15 +327,15 @@ struct is_scoped_enumeration
 // type, not the set of its enumerators.
 D_INLINE
 const char* progress_name(
-    concurrency_progress _p
+    DConcurrencyProgress _p
 ) D_NOEXCEPT
 {
     switch (_p)
     {
-        case concurrency_progress::sequential: { return "sequential"; }
-        case concurrency_progress::blocking:   { return "blocking";   }
-        case concurrency_progress::lock_free:  { return "lock_free";  }
-        case concurrency_progress::wait_free:  { return "wait_free";  }
+        case DConcurrencyProgress::sequential: { return "sequential"; }
+        case DConcurrencyProgress::blocking:   { return "blocking";   }
+        case DConcurrencyProgress::lock_free:  { return "lock_free";  }
+        case DConcurrencyProgress::wait_free:  { return "wait_free";  }
         default:                               { return nullptr;      }
     }
 }
@@ -344,13 +344,13 @@ const char* progress_name(
 //   function: as progress_name, for the arity coordinate.
 D_INLINE
 const char* arity_name(
-    concurrency_arity _a
+    DConcurrencyArity _a
 ) D_NOEXCEPT
 {
     switch (_a)
     {
-        case concurrency_arity::swmr: { return "swmr";  }
-        case concurrency_arity::mwmr: { return "mwmr";  }
+        case DConcurrencyArity::swmr: { return "swmr";  }
+        case DConcurrencyArity::mwmr: { return "mwmr";  }
         default:                      { return nullptr; }
     }
 }
@@ -359,20 +359,20 @@ const char* arity_name(
 //   function: as progress_name, for the iteration coordinate.
 D_INLINE
 const char* iteration_name(
-    iteration_consistency _i
+    DIterationConsistency _i
 ) D_NOEXCEPT
 {
     switch (_i)
     {
-        case iteration_consistency::inconsistent:
+        case DIterationConsistency::inconsistent:
         {
             return "inconsistent";
         }
-        case iteration_consistency::weakly_consistent:
+        case DIterationConsistency::weakly_consistent:
         {
             return "weakly_consistent";
         }
-        case iteration_consistency::snapshot:
+        case DIterationConsistency::snapshot:
         {
             return "snapshot";
         }
@@ -387,17 +387,17 @@ const char* iteration_name(
 //   function: as progress_name, for the reclamation coordinate.
 D_INLINE
 const char* reclamation_name(
-    reclamation_obligation _r
+    DReclamationObligation _r
 ) D_NOEXCEPT
 {
     switch (_r)
     {
-        case reclamation_obligation::none:            { return "none";       }
-        case reclamation_obligation::individual:      { return "individual"; }
-        case reclamation_obligation::reference_count: { return "refcount";   }
-        case reclamation_obligation::grace_period:    { return "grace";      }
-        case reclamation_obligation::hazard:          { return "hazard";     }
-        case reclamation_obligation::collector:       { return "collector";  }
+        case DReclamationObligation::none:            { return "none";       }
+        case DReclamationObligation::individual:      { return "individual"; }
+        case DReclamationObligation::reference_count: { return "refcount";   }
+        case DReclamationObligation::grace_period:    { return "grace";      }
+        case DReclamationObligation::hazard:          { return "hazard";     }
+        case DReclamationObligation::collector:       { return "collector";  }
         default:                                      { return nullptr;      }
     }
 }
@@ -411,10 +411,10 @@ const char* reclamation_name(
 // observes it.
 struct mock_signature
 {
-    concurrency_progress   progress;
-    concurrency_arity      arity;
-    iteration_consistency  iteration;
-    reclamation_obligation reclamation;
+    DConcurrencyProgress   progress;
+    DConcurrencyArity      arity;
+    DIterationConsistency  iteration;
+    DReclamationObligation reclamation;
 };
 
 // mock_signature_of
@@ -429,93 +429,93 @@ struct mock_signature_of;
 // mock_signature_of<...>
 //   trait: one specialization per tag.
 template<>
-struct mock_signature_of<none_strategy_tag>
+struct mock_signature_of<DNoneStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::sequential,
-                               concurrency_arity::swmr,
-                               iteration_consistency::inconsistent,
-                               reclamation_obligation::none };
+        return mock_signature{ DConcurrencyProgress::sequential,
+                               DConcurrencyArity::swmr,
+                               DIterationConsistency::inconsistent,
+                               DReclamationObligation::none };
     }
 };
 
 template<>
-struct mock_signature_of<locked_strategy_tag>
+struct mock_signature_of<DLockedStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::blocking,
-                               concurrency_arity::mwmr,
-                               iteration_consistency::snapshot,
-                               reclamation_obligation::individual };
+        return mock_signature{ DConcurrencyProgress::blocking,
+                               DConcurrencyArity::mwmr,
+                               DIterationConsistency::snapshot,
+                               DReclamationObligation::individual };
     }
 };
 
 template<>
-struct mock_signature_of<cow_strategy_tag>
+struct mock_signature_of<DCowStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::blocking,
-                               concurrency_arity::mwmr,
-                               iteration_consistency::snapshot,
-                               reclamation_obligation::reference_count };
+        return mock_signature{ DConcurrencyProgress::blocking,
+                               DConcurrencyArity::mwmr,
+                               DIterationConsistency::snapshot,
+                               DReclamationObligation::reference_count };
     }
 };
 
 template<>
-struct mock_signature_of<rcu_strategy_tag>
+struct mock_signature_of<DRcuStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::lock_free,
-                               concurrency_arity::swmr,
-                               iteration_consistency::snapshot,
-                               reclamation_obligation::grace_period };
+        return mock_signature{ DConcurrencyProgress::lock_free,
+                               DConcurrencyArity::swmr,
+                               DIterationConsistency::snapshot,
+                               DReclamationObligation::grace_period };
     }
 };
 
 template<>
-struct mock_signature_of<atomic_strategy_tag>
+struct mock_signature_of<DAtomicStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::lock_free,
-                               concurrency_arity::mwmr,
-                               iteration_consistency::inconsistent,
-                               reclamation_obligation::none };
+        return mock_signature{ DConcurrencyProgress::lock_free,
+                               DConcurrencyArity::mwmr,
+                               DIterationConsistency::inconsistent,
+                               DReclamationObligation::none };
     }
 };
 
 template<>
-struct mock_signature_of<hazard_strategy_tag>
+struct mock_signature_of<DHazardStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::lock_free,
-                               concurrency_arity::mwmr,
-                               iteration_consistency::weakly_consistent,
-                               reclamation_obligation::hazard };
+        return mock_signature{ DConcurrencyProgress::lock_free,
+                               DConcurrencyArity::mwmr,
+                               DIterationConsistency::weakly_consistent,
+                               DReclamationObligation::hazard };
     }
 };
 
 template<>
-struct mock_signature_of<hybrid_strategy_tag>
+struct mock_signature_of<DHybridStrategyTag>
 {
     static D_CONSTEXPR
     mock_signature value()
     {
-        return mock_signature{ concurrency_progress::blocking,
-                               concurrency_arity::mwmr,
-                               iteration_consistency::snapshot,
-                               reclamation_obligation::reference_count };
+        return mock_signature{ DConcurrencyProgress::blocking,
+                               DConcurrencyArity::mwmr,
+                               DIterationConsistency::snapshot,
+                               DReclamationObligation::reference_count };
     }
 };
 
@@ -620,7 +620,7 @@ bool tests_the_alias_need_not_name_a_known_tag();
 
 bool tests_detection_after_decay();
 
-// e.   concurrency_progress
+// e.   DConcurrencyProgress
 //////////////////////////////////////////
 bool tests_progress_enumerator_values();
 
@@ -646,7 +646,7 @@ bool tests_progress_has_exactly_four_grades();
 
 bool tests_progress_out_of_range_value_falls_through();
 
-// f.   concurrency_arity
+// f.   DConcurrencyArity
 //////////////////////////////////////////
 bool tests_arity_enumerator_values();
 
@@ -670,7 +670,7 @@ bool tests_arity_has_exactly_two_arities();
 
 bool tests_arity_out_of_range_value_falls_through();
 
-// g.   iteration_consistency
+// g.   DIterationConsistency
 //////////////////////////////////////////
 bool tests_iteration_enumerator_values();
 
@@ -692,7 +692,7 @@ bool tests_iteration_has_exactly_three_semantics();
 
 bool tests_iteration_out_of_range_value_falls_through();
 
-// h.   reclamation_obligation
+// h.   DReclamationObligation
 //////////////////////////////////////////
 bool tests_reclamation_enumerator_values();
 

@@ -44,8 +44,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "file_path.hpp"    // path
 #include "file_common.hpp"  // error, the D_* kit
-#include "file_stat.hpp"    // status, file_size, file_status
-#include "file_space.hpp"   // space, space_info
+#include "file_stat.hpp"    // status, file_size, DFileStatus
+#include "file_space.hpp"   // space, DSpaceInfo
 #include "file_link.hpp"    // read_symlink, D_FILE_LINK_IS_AVAILABLE
 
 
@@ -85,18 +85,18 @@ NS_DJINTERP
  * @return the status, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<file_status, error> status(
-    const path& _p
+re_std::expected<DFileStatus, DError> status(
+    const DPath& _p
 )
 {
-    error       ec;
-    file_status s = status(_p,
+    DError      ec;
+    DFileStatus s = status(_p,
                            ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return s;
@@ -114,18 +114,18 @@ re_std::expected<file_status, error> status(
  * @return the capacity, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<space_info, error> space(
-    const path& _p
+re_std::expected<DSpaceInfo, DError> space(
+    const DPath& _p
 )
 {
-    error      ec;
-    space_info s = space(_p,
+    DError     ec;
+    DSpaceInfo s = space(_p,
                          ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return s;
@@ -145,18 +145,18 @@ re_std::expected<space_info, error> space(
  *         reports them.
  */
 inline
-re_std::expected<file_status::size_type, error> file_size(
-    const path& _p
+re_std::expected<DFileStatus::size_type, DError> file_size(
+    const DPath& _p
 )
 {
-    error                  ec;
-    file_status::size_type n = file_size(_p,
+    DError                 ec;
+    DFileStatus::size_type n = file_size(_p,
                                          ec);
 
     // a failed query carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return n;
@@ -174,18 +174,18 @@ re_std::expected<file_status::size_type, error> file_size(
  * @return the target, unresolved, or re_std::unexpected with the error.
  */
 inline
-re_std::expected<path, error> read_symlink(
-    const path& _p
+re_std::expected<DPath, DError> read_symlink(
+    const DPath& _p
 )
 {
-    error ec;
-    path  target = read_symlink(_p,
-                                ec);
+    DError ec;
+    DPath  target = read_symlink(_p,
+                                 ec);
 
     // a failed read carries its error in the return
     if (ec.failed())
     {
-        return re_std::unexpected<error>(ec);
+        return re_std::unexpected<DError>(ec);
     }
 
     return target;

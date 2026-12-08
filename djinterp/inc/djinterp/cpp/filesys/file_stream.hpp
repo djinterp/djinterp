@@ -31,7 +31,7 @@
 * platform decision was already made, once, in c/filesys. Each method is the
 * same three steps: reject a bad handle, call the C function, translate errno.
 *   WIDTH. tell, seek and truncate take dj_off_t, and status() returns a
-* file_status built on dj_stat_t: both the C layer's types at D_FILE_WIDTH,
+* DFileStatus built on dj_stat_t: both the C layer's types at D_FILE_WIDTH,
 * 32-bit on a 32-bit build unless it asks for large files. At 32 tell fails
 * with EOVERFLOW past 2 GiB - 1, and status with it where the snapshot cannot
 * hold a value. Where a language level has had to narrow the width the rest
@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "file_path.hpp"                // path
 #include "file_common.hpp"              // error, the D_* kit
-#include "file_stat.hpp"                // file_status
+#include "file_stat.hpp"                // DFileStatus
 #include "../../c/filesys/file_open.h"  // d_file_open_stream,
                                         // d_file_close_stream
 #include "../../env/env.h"              // D_ENV_LANG_*
@@ -101,7 +101,7 @@ NS_DJINTERP
 
 // file
 //   class: owns an open file. Non-copyable on every tier; movable on C++11+.
-class file
+class DFile
 {
 public:
     // 1.1    Construction and destruction
@@ -110,7 +110,7 @@ public:
      * @brief Constructs a file that owns nothing; is_open() is false until
      *        open().
      */
-    file(void)
+    DFile(void)
         : m_stream(0)
     {}
 
@@ -128,8 +128,8 @@ public:
      * @param[in] _mode  an fopen mode.
      * @post is_open() reports whether the open succeeded.
      */
-    explicit file(
-        const path& _p,
+    explicit DFile(
+        const DPath& _p,
         const char* _mode
     )
         : m_stream(_p.valid() ? d_file_open_stream(_p.c_str(),
@@ -145,7 +145,7 @@ public:
      *       before the object dies - the whole reason close() is also a named
      *       method.
      */
-    ~file(void)
+    ~DFile(void)
     {
         // nothing to close once close() has run
         if (m_stream)
@@ -162,8 +162,8 @@ public:
      * @param[in,out] _other  the file to move from; it owns nothing
      *                        afterwards.
      */
-    file(
-        file&& _other
+    DFile(
+        DFile&& _other
     ) D_NOEXCEPT
         : m_stream(_other.m_stream)
     {
@@ -178,7 +178,7 @@ public:
      *                        afterwards.
      * @return `*this`.
      */
-    file& operator=(file&& _other) D_NOEXCEPT
+    DFile& operator=(DFile&& _other) D_NOEXCEPT
     {
         // a self-move leaves the file as it was
         if (this != &_other)
@@ -218,7 +218,7 @@ public:
     size_t read(
         void*  _buf,
         size_t _n,
-        error& _ec
+        DError& _ec
     )
     {
         // a closed file has nothing to read
@@ -248,7 +248,7 @@ public:
         if ( (got < _n) &&
              (std::ferror(m_stream)) )
         {
-            _ec = (errno != 0) ? error::from_errno() : error(EIO);
+            _ec = (errno != 0) ? DError::from_errno() : DError(EIO);
             std::clearerr(m_stream);
         }
         else
@@ -276,7 +276,7 @@ public:
     size_t write(
         const void* _buf,
         size_t      _n,
-        error&      _ec
+        DError&     _ec
     )
     {
         // a closed file cannot be written
@@ -305,7 +305,7 @@ public:
         // anything short of the whole buffer is a failure
         if (put < _n)
         {
-            _ec = (errno != 0) ? error::from_errno() : error(EIO);
+            _ec = (errno != 0) ? DError::from_errno() : DError(EIO);
             std::clearerr(m_stream);
         }
         else
@@ -327,7 +327,7 @@ public:
      * @return the offset, or -1 on failure.
      */
     dj_off_t tell(
-        error& _ec
+        DError& _ec
     ) const
     {
         // a closed file has no position
@@ -343,7 +343,7 @@ public:
         // c/filesys reports a failed tell through errno
         if (pos < 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
         }
         else
         {
@@ -365,7 +365,7 @@ public:
     bool seek(
         dj_off_t _off,
         int      _whence,
-        error&   _ec
+        DError&  _ec
     )
     {
         // a closed file cannot move
@@ -381,7 +381,7 @@ public:
                                _off,
                                _whence) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -401,7 +401,7 @@ public:
      */
     bool truncate(
         dj_off_t _length,
-        error&   _ec
+        DError&  _ec
     )
     {
         // a closed file cannot be truncated
@@ -416,7 +416,7 @@ public:
         if (d_file_truncate_stream(m_stream,
                                    _length) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -440,7 +440,7 @@ public:
      * @return true on success.
      */
     bool sync(
-        error& _ec
+        DError& _ec
     )
     {
         // a closed file has nothing to sync
@@ -454,7 +454,7 @@ public:
         // c/filesys reports a failed sync through errno
         if (d_file_sync_stream(m_stream) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -473,7 +473,7 @@ public:
      * @return true on success.
      */
     bool flush(
-        error& _ec
+        DError& _ec
     )
     {
         // a closed file has nothing to flush
@@ -487,7 +487,7 @@ public:
         // c/filesys reports a failed flush through errno
         if (d_file_flush_stream(m_stream) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -518,7 +518,7 @@ public:
      * @return true on success.
      */
     bool lock_shared(
-        error& _ec
+        DError& _ec
     )
     {
         return lock_op(D_LOCK_SH,
@@ -533,7 +533,7 @@ public:
      * @return true on success.
      */
     bool lock_exclusive(
-        error& _ec
+        DError& _ec
     )
     {
         return lock_op(D_LOCK_EX,
@@ -548,7 +548,7 @@ public:
      * @return true on success.
      */
     bool try_lock_shared(
-        error& _ec
+        DError& _ec
     )
     {
         return lock_op(D_LOCK_SH | D_LOCK_NB,
@@ -563,7 +563,7 @@ public:
      * @return true on success.
      */
     bool try_lock_exclusive(
-        error& _ec
+        DError& _ec
     )
     {
         return lock_op(D_LOCK_EX | D_LOCK_NB,
@@ -577,7 +577,7 @@ public:
      * @return true on success.
      */
     bool unlock(
-        error& _ec
+        DError& _ec
     )
     {
         return lock_op(D_LOCK_UN,
@@ -602,9 +602,9 @@ public:
      * @post Any stream this file held before is closed, whatever the result.
      */
     bool open(
-        const path& _p,
+        const DPath& _p,
         const char* _mode,
-        error&      _ec
+        DError&     _ec
     )
     {
         // an invalid path names nothing to open
@@ -628,7 +628,7 @@ public:
         // c/filesys reports why the open failed through errno
         if (!m_stream)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -652,7 +652,7 @@ public:
      * @return true on success.
      */
     bool open_temp(
-        error& _ec
+        DError& _ec
     )
     {
         FILE* const stream = d_file_temp_stream();
@@ -660,7 +660,7 @@ public:
         // c/filesys reports why no temporary could be made through errno
         if (!stream)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -690,7 +690,7 @@ public:
      *       because the stream is gone either way.
      */
     bool close(
-        error& _ec
+        DError& _ec
     )
     {
         // closing twice is not an error
@@ -708,7 +708,7 @@ public:
         // the close is where a buffered write finally reports failure
         if (rc != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -774,7 +774,7 @@ public:
      * @return the descriptor, or -1 on failure.
      */
     int descriptor(
-        error& _ec
+        DError& _ec
     ) const
     {
         // a closed file has no descriptor
@@ -790,7 +790,7 @@ public:
         // c/filesys reports a failed lookup through errno
         if (fd < 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
         }
         else
         {
@@ -816,8 +816,8 @@ public:
      *                  otherwise the platform's code.
      * @return the snapshot, or an empty (type_none) status on failure.
      */
-    file_status status(
-        error& _ec
+    DFileStatus status(
+        DError& _ec
     ) const
     {
         // a closed file has nothing to describe
@@ -825,7 +825,7 @@ public:
         {
             _ec.assign(EBADF);
 
-            return file_status();
+            return DFileStatus();
         }
 
         struct dj_stat_t buf = dj_stat_t();
@@ -834,14 +834,14 @@ public:
         if (d_file_stat_fd(d_file_descriptor_stream(m_stream),
                            &buf) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
-            return file_status();
+            return DFileStatus();
         }
 
         _ec.clear();
 
-        return file_status(buf);
+        return DFileStatus(buf);
     }
 #endif  // !D_FILE_WIDTH_IS_NARROWED
 
@@ -859,8 +859,8 @@ private:
      * @return true on success.
      */
     bool lock_op(
-        int    _operation,
-        error& _ec
+        int     _operation,
+        DError& _ec
     )
     {
         // a closed file cannot be locked
@@ -875,7 +875,7 @@ private:
         if (d_file_lock_stream(m_stream,
                                _operation) != 0)
         {
-            _ec = error::from_errno();
+            _ec = DError::from_errno();
 
             return false;
         }
@@ -886,8 +886,8 @@ private:
     }
 
     // never copyable - two owners would double-close; see D_DELETED_FN
-    D_DELETED_FN(file(const file& _other))
-    D_DELETED_FN(file& operator=(const file& _other))
+    D_DELETED_FN(DFile(const DFile& _other))
+    D_DELETED_FN(DFile& operator=(const DFile& _other))
 
     FILE* m_stream;
 };

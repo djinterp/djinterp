@@ -3,25 +3,25 @@
 *
 * Umbrella header for the thread-safe foundation module.
 * Includes all container-agnostic threadsafe submodules:
-*   lock_policy.hpp     - thread_safety_level, all policy structs,
-*                         DSelectLockPolicy, default_lock_policy
+*   lock_policy.hpp     - DThreadSafetyLevel, all policy structs,
+*                         DSelectLockPolicy, DDefaultLockPolicy
 *   lock_guard.hpp      - DScopedReadLock, DScopedWriteLock,
 *                         DScopedTryLock, DScopedTimedLock,
 *                         DUpgradeLock
 *   lock_policy_c.hpp   - C-backed RAII guards and lock policies
-*                         (c_exclusive, c_shared, c_recursive,
-*                         c_spinlock)
-*   atomic.hpp          - atomic_size, atomic_version,
+*                         (DCExclusive, DCShared, DCRecursive,
+*                         DCSpinlock)
+*   atomic.hpp          - DAtomicSize, DAtomicVersion,
 *                         DAtomicFlagGuard, DAtomicStampedPtr
-*   condvar.hpp         - portable_condvar, portable_once,
+*   condvar.hpp         - DPortableCondvar, DPortableOnce,
 *                         hardware_concurrency(), d_thread_yield()
 *   cow.hpp             - DCowPtr, DImmutableSnapshot, DCowState
 *                         (copy-on-write and snapshot primitives)
-*   hazard_pointer.hpp  - hazard_record, hazard_domain,
-*                         scoped_hazard, DTypedHazardPtr,
+*   hazard_pointer.hpp  - DHazardRecord, DHazardDomain,
+*                         DScopedHazard, DTypedHazardPtr,
 *                         DMultiHazardDomain, DRetiredList
-*   rcu.hpp             - epoch_counter, epoch_guard,
-*                         epoch_registry, DDeferredReclaimer,
+*   rcu.hpp             - DEpochCounter, DEpochGuard,
+*                         DEpochRegistry, DDeferredReclaimer,
 *                         DRcuProtected
 *
 *   All types live in namespace threadsafe.

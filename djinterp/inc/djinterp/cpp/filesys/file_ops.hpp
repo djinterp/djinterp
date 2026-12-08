@@ -79,8 +79,8 @@ NS_DJINTERP
  */
 inline
 bool remove(
-    const path& _p,
-    error&      _ec
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -94,7 +94,7 @@ bool remove(
     // c/filesys removes the path, or reports through errno
     if (d_file_remove(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -119,8 +119,8 @@ bool remove(
  */
 inline
 bool remove_file(
-    const path& _p,
-    error&      _ec
+    const DPath& _p,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to remove
@@ -134,7 +134,7 @@ bool remove_file(
     // c/filesys unlinks the file, or reports through errno
     if (d_file_unlink(_p.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -165,9 +165,9 @@ bool remove_file(
  */
 inline
 bool rename(
-    const path& _from,
-    const path& _to,
-    error&      _ec
+    const DPath& _from,
+    const DPath& _to,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to move
@@ -184,7 +184,7 @@ bool rename(
                       _to.c_str(),
                       1) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -213,9 +213,9 @@ bool rename(
  */
 inline
 bool copy_file(
-    const path& _src,
-    const path& _dst,
-    error&      _ec
+    const DPath& _src,
+    const DPath& _dst,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to copy
@@ -231,7 +231,7 @@ bool copy_file(
     if (d_file_copy(_src.c_str(),
                     _dst.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }

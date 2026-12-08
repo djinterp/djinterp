@@ -7,7 +7,7 @@
 * taken the registry links in another chunk, twice the size of the last, so
 * the first chunk's size sets only where growth begins, never a limit.
 *
-*   targets:  cpp/sync/rcu.hpp -> epoch_registry, DDeferredReclaimer and
+*   targets:  cpp/sync/rcu.hpp -> DEpochRegistry, DDeferredReclaimer and
 *             DRcuProtected, whose constructors take the size as their
 *             default
 *   requires: cfg_common.h

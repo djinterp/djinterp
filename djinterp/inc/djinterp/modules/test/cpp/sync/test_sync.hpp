@@ -17,7 +17,7 @@
 *     DTestRendezvous     where two threads meet, and pass a payload
 *     DSimultaneousStart  a gate for "every thread goes on my mark"
 *
-*   They need C++11, and are built on portable_condvar (condvar.hpp). Below
+*   They need C++11, and are built on DPortableCondvar (condvar.hpp). Below
 * C++11, DTestLatch, DTestBarrier and DTestGate shrink to stubs on one
 * thread: the counters still advance, but nothing blocks, as there is no
 * other thread to wait for.
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../../../cpp/sync/condvar.hpp"  // portable_condvar
+#include "../../../../cpp/sync/condvar.hpp"  // DPortableCondvar
 
 
 NS_DJINTERP
@@ -88,8 +88,8 @@ NS_TEST
 
 // the foundation's primitives this module waits with, named in this
 // namespace
-using djinterp::portable_condvar;
-using djinterp::exclusive_lock_policy;
+using djinterp::DPortableCondvar;
+using djinterp::DExclusiveLockPolicy;
 
 
 //==============================================================================
@@ -305,7 +305,7 @@ private:
     size_type          m_remaining;      // what is left to count down
     size_type          m_arrival_count;  // what has been counted down
     mutable std::mutex m_mutex;          // guards the counts
-    mutable portable_condvar<exclusive_lock_policy> m_cv;  // the waiters
+    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
 };
 
 
@@ -495,7 +495,7 @@ private:
     size_type          m_phase;       // the current phase
     completion_fn      m_completion;  // run by the last to arrive
     mutable std::mutex m_mutex;       // guards the counts
-    mutable portable_condvar<exclusive_lock_policy> m_cv;  // the waiters
+    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
 };
 
 
@@ -645,7 +645,7 @@ private:
     bool               m_open;        // whether it is open
     std::size_t        m_pass_count;  // the threads that passed
     mutable std::mutex m_mutex;       // guards the state
-    mutable portable_condvar<exclusive_lock_policy> m_cv;  // the waiters
+    mutable DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the waiters
 };
 
 
@@ -782,8 +782,8 @@ private:
     bool               m_has_value;       // whether one is in hand
     bool               m_value_consumed;  // whether it was taken
     mutable std::mutex m_mutex;           // guards the state
-    portable_condvar<exclusive_lock_policy> m_cv_send;  // senders wait here
-    portable_condvar<exclusive_lock_policy> m_cv_recv;  // receivers here
+    DPortableCondvar<DExclusiveLockPolicy> m_cv_send;  // senders wait here
+    DPortableCondvar<DExclusiveLockPolicy> m_cv_recv;  // receivers here
 };
 
 
@@ -996,8 +996,8 @@ private:
     size_type          m_ready_count;  // those at the line
     bool               m_signaled;     // whether it fired
     mutable std::mutex m_mutex;        // guards the state
-    portable_condvar<exclusive_lock_policy> m_cv_ready;  // the coordinator
-    portable_condvar<exclusive_lock_policy> m_cv_go;     // the workers
+    DPortableCondvar<DExclusiveLockPolicy> m_cv_ready;  // the coordinator
+    DPortableCondvar<DExclusiveLockPolicy> m_cv_go;     // the workers
 };
 
 

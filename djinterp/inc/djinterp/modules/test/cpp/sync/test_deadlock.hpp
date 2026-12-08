@@ -87,7 +87,7 @@ TABLE OF CONTENTS
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
-#include "../../../../cpp/sync/condvar.hpp"  // portable_condvar
+#include "../../../../cpp/sync/condvar.hpp"  // DPortableCondvar
 #include "../test_common.hpp"                // DTestTypeId
 #include "../test_object.hpp"                // DBasicTest
 
@@ -100,8 +100,8 @@ NS_TEST
 
 // the foundation's primitives this module waits with, named in this
 // namespace
-using djinterp::portable_condvar;
-using djinterp::exclusive_lock_policy;
+using djinterp::DPortableCondvar;
+using djinterp::DExclusiveLockPolicy;
 
 
 //==============================================================================
@@ -549,7 +549,7 @@ private:
     std::atomic<bool> m_stop_requested;  // raised when it fired
     std::atomic<bool> m_fired;           // raised once the report is written
     std::mutex        m_mutex;           // guards the wait
-    portable_condvar<exclusive_lock_policy> m_cv;  // the watcher waits here
+    DPortableCondvar<DExclusiveLockPolicy> m_cv;  // the watcher waits here
     DDeadlockReport   m_report;          // what it found
     std::thread       m_watcher;         // the watching thread
 };

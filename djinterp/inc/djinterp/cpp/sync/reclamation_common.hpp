@@ -80,7 +80,7 @@ NS_DJINTERP
 // reclaimer are this list plus a predicate.
 
 template<typename Type>
-class DReclaimList : private noncopyable
+class DReclaimList : private DNoncopyable
 {
 public:
     // deleter_fn
@@ -250,7 +250,7 @@ private:
 // out from the reclamation policy above; pair it with a DReclaimList.
 
 template<typename Type>
-class DPublishedPtr : private noncopyable
+class DPublishedPtr : private DNoncopyable
 {
 public:
     DPublishedPtr() noexcept

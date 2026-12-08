@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 //==============================================================================
 
 
-// DTestRegistryRowFlag: IS_REQUIRED, IS_CONFIG and IS_METADATA's bits,
+// dj_test_registry_row_flag: IS_REQUIRED, IS_CONFIG and IS_METADATA's bits,
 // each a distinct power of two, no two overlapping
 bool d_tests_cvar_row_flag_is_required(struct dj_test_suite* _suite);
 

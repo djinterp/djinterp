@@ -81,9 +81,9 @@ NS_DJINTERP
  */
 inline
 bool create_symlink(
-    const path& _target,
-    const path& _link_path,
-    error&      _ec
+    const DPath& _target,
+    const DPath& _link_path,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to link
@@ -99,7 +99,7 @@ bool create_symlink(
     if (d_file_symlink(_target.c_str(),
                        _link_path.c_str()) != 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
         return false;
     }
@@ -130,7 +130,7 @@ NS_INTERNAL
      */
     inline
     ssize_t read_link_text(
-        const path&   _path,
+        const DPath&  _path,
         DPathScratch& _scratch
     )
     {
@@ -185,9 +185,9 @@ NS_END  // internal
  * @return the target, or an invalid path on failure.
  */
 inline
-path read_symlink(
-    const path& _path,
-    error&      _ec
+DPath read_symlink(
+    const DPath& _path,
+    DError&      _ec
 )
 {
     // an invalid path names no link
@@ -195,7 +195,7 @@ path read_symlink(
     {
         _ec.assign(EINVAL);
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     internal::DPathScratch scratch;
@@ -205,16 +205,16 @@ path read_symlink(
     // a failed read reports the platform's reason
     if (n < 0)
     {
-        _ec = error::from_errno();
+        _ec = DError::from_errno();
 
-        return path(static_cast<const char*>(0));
+        return DPath(static_cast<const char*>(0));
     }
 
     // readlink writes no terminator; place it by the count
     scratch.data()[n] = '\0';
     _ec.clear();
 
-    return path(scratch.data());
+    return DPath(scratch.data());
 }
 
 // 1.3    Inspection
@@ -236,8 +236,8 @@ path read_symlink(
  */
 inline
 bool is_symlink(
-    const path& _path,
-    error&      _ec
+    const DPath& _path,
+    DError&      _ec
 )
 {
     // an invalid path names nothing to test

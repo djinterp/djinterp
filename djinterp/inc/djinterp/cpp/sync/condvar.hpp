@@ -5,8 +5,8 @@
 * for the thread-safe module.
 *
 * TYPES:
-*   portable_condvar     - policy-aware condition variable wrapper
-*   portable_once        - call_once wrapper (C++11 std::call_once or
+*   DPortableCondvar     - policy-aware condition variable wrapper
+*   DPortableOnce        - call_once wrapper (C++11 std::call_once or
 *                          platform fallback)
 *   hardware_concurrency - portable query for available CPU cores
 *   d_thread_yield       - portable thread yield hint
@@ -14,7 +14,7 @@
 * VERSIONING:
 *   C++98/03:  `d_thread_yield` (platform fallback),
 *              hardware_concurrency (platform API)
-*   C++11:     + portable_condvar, portable_once
+*   C++11:     + DPortableCondvar, DPortableOnce
 *   C++20:     + jthread-compatible condvar wait
 *
 *
@@ -135,21 +135,21 @@ unsigned hardware_concurrency()
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// portable_once
+// DPortableOnce
 //   class: ensures a callable is executed exactly once,
 // even under concurrent invocation from multiple threads.
-class portable_once
+class DPortableOnce
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(portable_once)
+    D_NONMOVABLE(DPortableOnce)
 
-    portable_once() = default;
+    DPortableOnce() = default;
 
 
     // call
@@ -182,7 +182,7 @@ private:
 // or non-standard mutexes, it uses
 // std::condition_variable_any.
 //
-// On null_lock_policy, the condvar is a no-op (no threads
+// On DNullLockPolicy, the condvar is a no-op (no threads
 // to notify).
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -210,8 +210,8 @@ NS_INTERNAL
         using type = std::condition_variable;
     };
 
-    // specialization: no_op_mutex gets a no-op condvar
-    struct no_op_condvar
+    // specialization: DNoOpMutex gets a no-op condvar
+    struct DNoOpCondvar
     {
         void notify_one() noexcept {}
         void notify_all() noexcept {}
@@ -257,35 +257,35 @@ NS_INTERNAL
     };
 
     template<>
-    struct condvar_selector<no_op_mutex>
+    struct condvar_selector<DNoOpMutex>
     {
-        using type = no_op_condvar;
+        using type = DNoOpCondvar;
     };
 
 NS_END  // internal
 
 
-// portable_condvar
+// DPortableCondvar
 //   class: policy-aware condition variable. Selects the
 // most efficient condvar implementation for the policy's
 // mutex type.
 template<typename Policy>
-class portable_condvar
+class DPortableCondvar
 {
 public:
     // non-copyable, non-movable: others hold references
     // or pointers INTO this object. The MACRO form is used
-    // rather than the nonmovable base because these types
+    // rather than the DNonmovable base because these types
     // nest one another - two empty bases in one object need
     // distinct addresses, which defeats the empty base
     // optimization and would grow every one of them.
-    D_NONMOVABLE(portable_condvar)
+    D_NONMOVABLE(DPortableCondvar)
 
     using condvar_type =
         typename internal::condvar_selector<
             typename Policy::mutex_type>::type;
 
-    portable_condvar() = default;
+    DPortableCondvar() = default;
 
 
     // --- notify ---

@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // atomic_size
+#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
 #include "../test_common.hpp"               // DTestTypeId
 #include "../test_object.hpp"               // DBasicTest
 #include "./test_thread.hpp"                // DTestThread
@@ -102,7 +102,7 @@ NS_TEST
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's counter this module counts with, named in this namespace
-using djinterp::atomic_size;
+using djinterp::DAtomicSize;
 
 
 //==============================================================================
@@ -668,9 +668,9 @@ public:
             return report;
         }
 
-        atomic_size       total(0);
-        atomic_size       allowed(0);
-        atomic_size       forbidden(0);
+        DAtomicSize       total(0);
+        DAtomicSize       allowed(0);
+        DAtomicSize       forbidden(0);
         const size_type   observations = m_observations;
         const reader_fn   reader       = m_reader;
         const allowed_fn  is_allowed   = m_allowed;

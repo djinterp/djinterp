@@ -261,7 +261,7 @@ tests_list_is_move_only
     holding the same raw pointers would double-free
   - it IS move-constructible, so a container can hold one by value and still
     be moved
-  This is the noncopyable base's contract, inherited rather than hand-written.
+  This is the DNoncopyable base's contract, inherited rather than hand-written.
 */
 bool tests_list_is_move_only()
 {

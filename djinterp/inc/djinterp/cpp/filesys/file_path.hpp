@@ -222,7 +222,7 @@ NS_END  // internal
 // operation delegates to c/filesys/file_path, so this type adds ownership and
 // type safety and no logic of its own. If parent() ever disagrees with
 // d_path_dirname, one of them is a bug.
-class path
+class DPath
 {
 private:
     // 3.1    Private types
@@ -253,7 +253,7 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and the
      *         allocation fails; otherwise that leaves the path invalid.
      */
-    path(void)
+    DPath(void)
         : m_str(d_string_new())
     {
         d_internal_check();
@@ -274,7 +274,7 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and the copy
      *         cannot be allocated.
      */
-    path(
+    DPath(
         const char* _cstr
     )
         : m_str(_cstr ? d_string_new_from_cstr(_cstr) : 0)
@@ -297,8 +297,8 @@ public:
      * @throws std::bad_alloc only when D_CFG_PATH_THROW is 1 and a valid
      *         source cannot be copied.
      */
-    path(
-        const path& _other
+    DPath(
+        const DPath& _other
     )
         : m_str(_other.m_str ? d_string_new_copy(_other.m_str) : 0)
     {
@@ -319,11 +319,11 @@ public:
      * @return `*this`; invalid if the copy could not be allocated.
      * @throws std::bad_alloc as for the copy constructor.
      */
-    path& operator=(const path& _other)
+    DPath& operator=(const DPath& _other)
     {
         // copy-and-swap: self-assignment and allocation failure are both
         // handled by construction rather than by a branch here
-        path tmp(_other);
+        DPath tmp(_other);
         swap(tmp);
 
         return *this;
@@ -338,8 +338,8 @@ public:
      *
      * @param[in,out] _other  the path to move from; invalid afterwards.
      */
-    path(
-        path&& _other
+    DPath(
+        DPath&& _other
     ) D_NOEXCEPT
         : m_str(_other.m_str)
     {
@@ -352,7 +352,7 @@ public:
      * @param[in,out] _other  the path to move from; invalid afterwards.
      * @return `*this`.
      */
-    path& operator=(path&& _other) D_NOEXCEPT
+    DPath& operator=(DPath&& _other) D_NOEXCEPT
     {
         // a self-move leaves the path as it was
         if (this != &_other)
@@ -376,7 +376,7 @@ public:
      *
      * @post Every pointer obtained from c_str() or extension() is invalid.
      */
-    ~path(void)
+    ~DPath(void)
     {
         // an invalid path owns nothing
         if (m_str)
@@ -391,7 +391,7 @@ public:
      * @param[in,out] _other  the path to exchange with.
      */
     void swap(
-        path& _other
+        DPath& _other
     ) D_NOEXCEPT
     {
         struct dj_string* const tmp = m_str;
@@ -484,9 +484,9 @@ public:
      * @return the parent, or an invalid path when this one is invalid or the
      *         operation fails.
      */
-    path parent(void) const
+    DPath parent(void) const
     {
-        return d_internal_lex(&path::d_internal_dirname);
+        return d_internal_lex(&DPath::d_internal_dirname);
     }
 
     /**
@@ -494,9 +494,9 @@ public:
      *
      * @return the final component, or an invalid path on failure.
      */
-    path filename(void) const
+    DPath filename(void) const
     {
-        return d_internal_lex(&path::d_internal_basename);
+        return d_internal_lex(&DPath::d_internal_basename);
     }
 
     /**
@@ -504,9 +504,9 @@ public:
      *
      * @return the stem, or an invalid path on failure.
      */
-    path stem(void) const
+    DPath stem(void) const
     {
-        return d_internal_lex(&path::d_internal_stem);
+        return d_internal_lex(&DPath::d_internal_stem);
     }
 
     /**
@@ -547,8 +547,8 @@ public:
      * @param[in] _other  the component to append.
      * @return `*this`, invalid if either path was invalid or the join failed.
      */
-    path& append(
-        const path& _other
+    DPath& append(
+        const DPath& _other
     )
     {
         // an invalid operand makes the result invalid
@@ -599,8 +599,8 @@ public:
      * @param[in] _other  the component to append.
      * @return `*this`.
      */
-    path& operator/=(
-        const path& _other
+    DPath& operator/=(
+        const DPath& _other
     )
     {
         return append(_other);
@@ -660,9 +660,9 @@ public:
      *
      * @return the normalized path, or an invalid path on failure.
      */
-    path normalized(void) const
+    DPath normalized(void) const
     {
-        return d_internal_lex(&path::d_internal_norm);
+        return d_internal_lex(&DPath::d_internal_norm);
     }
 
     // 3.8    Comparison
@@ -681,7 +681,7 @@ public:
      *         path equals nothing else, including an empty one.
      */
     bool operator==(
-        const path& _other
+        const DPath& _other
     ) const
     {
         // an invalid path equals only another invalid path
@@ -703,7 +703,7 @@ public:
      * @return true when the text differs.
      */
     bool operator!=(
-        const path& _other
+        const DPath& _other
     ) const
     {
         return !(*this == _other);
@@ -725,7 +725,7 @@ public:
      * @return the ordering of the two texts.
      */
     std::strong_ordering operator<=>(
-        const path& _other
+        const DPath& _other
     ) const
     {
         const bool this_valid  = (m_str != 0);
@@ -760,7 +760,7 @@ private:
     /**
      * @brief Constructs an invalid path, unconditionally and without throwing.
      */
-    path(d_internal_invalid_tag)
+    DPath(d_internal_invalid_tag)
         : m_str(0)
     {}
 
@@ -793,9 +793,9 @@ private:
      * @return an invalid path.
      */
     static
-    path d_internal_invalid(void)
+    DPath d_internal_invalid(void)
     {
-        return path(d_internal_invalid_tag());
+        return DPath(d_internal_invalid_tag());
     }
 
     /**
@@ -878,7 +878,7 @@ private:
      * @return the result, or an invalid path when this path is invalid or the
      *         operation fails.
      */
-    path d_internal_lex(
+    DPath d_internal_lex(
         fn_lex _fn
     ) const
     {
@@ -906,7 +906,7 @@ private:
             return d_internal_invalid();
         }
 
-        return path(scratch.data());
+        return DPath(scratch.data());
     }
 
     struct dj_string* m_str;
@@ -928,12 +928,12 @@ private:
  * @return the joined path, invalid when either operand is or the join fails.
  */
 inline
-path operator/(
-    const path& _lhs,
-    const path& _rhs
+DPath operator/(
+    const DPath& _lhs,
+    const DPath& _rhs
 )
 {
-    path result(_lhs);
+    DPath result(_lhs);
 
     result.append(_rhs);
 
@@ -951,8 +951,8 @@ path operator/(
  */
 inline
 void swap(
-    path& _a,
-    path& _b
+    DPath& _a,
+    DPath& _b
 ) D_NOEXCEPT
 {
     _a.swap(_b);

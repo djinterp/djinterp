@@ -21,7 +21,7 @@
 *   It needs C++11, for <thread> and <chrono>. Below it, the class compiles
 * to a stub on one thread: each operation runs at once on the calling
 * thread, and start and join do nothing. The stub is on purpose: it lets the
-* same test code build against null_lock_policy, the path on one thread,
+* same test code build against DNullLockPolicy, the path on one thread,
 * with no branching of the preprocessor where it is called.
 *
 *   The traits and the concepts. The surface of SFINAE traits (once

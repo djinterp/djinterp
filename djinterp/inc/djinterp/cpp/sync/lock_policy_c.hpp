@@ -11,15 +11,15 @@
 *     the standard C++ policies
 *
 * POLICY STRUCTS:
-*   c_exclusive    - platform exclusive mutex (pthread_mutex / CRITICAL_SECTION)
-*   c_shared       - platform read-write lock (pthread_rwlock / SRWLOCK)
-*   c_recursive    - platform recursive mutex
-*   c_spinlock     - test-and-set spinlock (atomic_flag)
+*   DCExclusive    - platform exclusive mutex (pthread_mutex / CRITICAL_SECTION)
+*   DCShared       - platform read-write lock (pthread_rwlock / SRWLOCK)
+*   DCRecursive    - platform recursive mutex
+*   DCSpinlock     - test-and-set spinlock (atomic_flag)
 *
 * VERSIONING:
-*   C++98/03:  c_exclusive, c_recursive (pthreads / Win32)
-*   C++11:     + c_spinlock (requires std::atomic_flag)
-*   C++17:     + c_shared on all platforms
+*   C++98/03:  DCExclusive, DCRecursive (pthreads / Win32)
+*   C++11:     + DCSpinlock (requires std::atomic_flag)
+*   C++17:     + DCShared on all platforms
 *
 *
 * path:      /inc/djinterp/cpp/sync/lock_policy_c.hpp
@@ -182,17 +182,17 @@ private:
 
 #elif D_HAS_PTHREADS
 
-// c_mutex_posix
+// DCMutexPosix
 //   class: wraps pthread_mutex_t.
-class c_mutex_posix
+class DCMutexPosix
 {
 public:
-    c_mutex_posix()
+    DCMutexPosix()
     {
         pthread_mutex_init(&m_mutex, NULL);
     }
 
-    ~c_mutex_posix()
+    ~DCMutexPosix()
     {
         pthread_mutex_destroy(&m_mutex);
     }
@@ -213,22 +213,22 @@ public:
     }
 
 private:
-    c_mutex_posix(
-        const c_mutex_posix&
+    DCMutexPosix(
+        const DCMutexPosix&
     );
-    c_mutex_posix& operator=(
-        const c_mutex_posix&
+    DCMutexPosix& operator=(
+        const DCMutexPosix&
     );
 
     pthread_mutex_t m_mutex;
 };
 
-// c_recursive_mutex_posix
+// DCRecursiveMutexPosix
 //   class: wraps pthread_mutex_t with PTHREAD_MUTEX_RECURSIVE.
-class c_recursive_mutex_posix
+class DCRecursiveMutexPosix
 {
 public:
-    c_recursive_mutex_posix()
+    DCRecursiveMutexPosix()
     {
         pthread_mutexattr_t attr;
         pthread_mutexattr_init(&attr);
@@ -238,7 +238,7 @@ public:
         pthread_mutexattr_destroy(&attr);
     }
 
-    ~c_recursive_mutex_posix()
+    ~DCRecursiveMutexPosix()
     {
         pthread_mutex_destroy(&m_mutex);
     }
@@ -259,27 +259,27 @@ public:
     }
 
 private:
-    c_recursive_mutex_posix(
-        const c_recursive_mutex_posix&
+    DCRecursiveMutexPosix(
+        const DCRecursiveMutexPosix&
     );
-    c_recursive_mutex_posix& operator=(
-        const c_recursive_mutex_posix&
+    DCRecursiveMutexPosix& operator=(
+        const DCRecursiveMutexPosix&
     );
 
     pthread_mutex_t m_mutex;
 };
 
-// c_rwlock_posix
+// DCRwlockPosix
 //   class: wraps pthread_rwlock_t.
-class c_rwlock_posix
+class DCRwlockPosix
 {
 public:
-    c_rwlock_posix()
+    DCRwlockPosix()
     {
         pthread_rwlock_init(&m_rwlock, NULL);
     }
 
-    ~c_rwlock_posix()
+    ~DCRwlockPosix()
     {
         pthread_rwlock_destroy(&m_rwlock);
     }
@@ -311,11 +311,11 @@ public:
     }
 
 private:
-    c_rwlock_posix(
-        const c_rwlock_posix&
+    DCRwlockPosix(
+        const DCRwlockPosix&
     );
-    c_rwlock_posix& operator=(
-        const c_rwlock_posix&
+    DCRwlockPosix& operator=(
+        const DCRwlockPosix&
     );
 
     pthread_rwlock_t m_rwlock;
@@ -386,9 +386,9 @@ private:
 // III.  C-backed lock policy structs
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
-// c_exclusive
+// DCExclusive
 //   struct: lock policy using Win32 CRITICAL_SECTION.
-struct c_exclusive
+struct DCExclusive
 {
     typedef DCMutexWin32                    mutex_type;
     typedef DCLockGuard<DCMutexWin32>      read_lock_type;
@@ -399,14 +399,14 @@ struct c_exclusive
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::exclusive;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::exclusive;
 #endif
 };
 
-// c_shared
+// DCShared
 //   struct: lock policy using Win32 SRWLOCK.
-struct c_shared
+struct DCShared
 {
     typedef DCRwlockWin32                       mutex_type;
     typedef DCSharedGuard<DCRwlockWin32>       read_lock_type;
@@ -417,16 +417,16 @@ struct c_shared
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::shared;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::shared;
 #endif
 };
 
-// c_recursive
+// DCRecursive
 //   struct: lock policy using Win32 recursive
 // CRITICAL_SECTION (CRITICAL_SECTION is recursive by
 // default on Windows).
-struct c_recursive
+struct DCRecursive
 {
     typedef DCMutexWin32                    mutex_type;
     typedef DCLockGuard<DCMutexWin32>      read_lock_type;
@@ -437,64 +437,64 @@ struct c_recursive
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::exclusive;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::exclusive;
 #endif
 };
 
 #elif D_HAS_PTHREADS
 
-// c_exclusive
+// DCExclusive
 //   struct: lock policy using pthread_mutex_t.
-struct c_exclusive
+struct DCExclusive
 {
-    typedef c_mutex_posix                    mutex_type;
-    typedef DCLockGuard<c_mutex_posix>      read_lock_type;
-    typedef DCLockGuard<c_mutex_posix>      write_lock_type;
+    typedef DCMutexPosix                    mutex_type;
+    typedef DCLockGuard<DCMutexPosix>      read_lock_type;
+    typedef DCLockGuard<DCMutexPosix>      write_lock_type;
 
     static const bool is_threadsafe = true;
     static const bool is_shared     = false;
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::exclusive;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::exclusive;
 #endif
 };
 
-// c_shared
+// DCShared
 //   struct: lock policy using pthread_rwlock_t.
-struct c_shared
+struct DCShared
 {
-    typedef c_rwlock_posix                       mutex_type;
-    typedef DCSharedGuard<c_rwlock_posix>       read_lock_type;
-    typedef DCLockGuard<c_rwlock_posix>          write_lock_type;
+    typedef DCRwlockPosix                       mutex_type;
+    typedef DCSharedGuard<DCRwlockPosix>       read_lock_type;
+    typedef DCLockGuard<DCRwlockPosix>          write_lock_type;
 
     static const bool is_threadsafe = true;
     static const bool is_shared     = true;
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::shared;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::shared;
 #endif
 };
 
-// c_recursive
+// DCRecursive
 //   struct: lock policy using recursive pthread_mutex_t.
-struct c_recursive
+struct DCRecursive
 {
-    typedef c_recursive_mutex_posix                    mutex_type;
-    typedef DCLockGuard<c_recursive_mutex_posix>      read_lock_type;
-    typedef DCLockGuard<c_recursive_mutex_posix>      write_lock_type;
+    typedef DCRecursiveMutexPosix                    mutex_type;
+    typedef DCLockGuard<DCRecursiveMutexPosix>      read_lock_type;
+    typedef DCLockGuard<DCRecursiveMutexPosix>      write_lock_type;
 
     static const bool is_threadsafe = true;
     static const bool is_shared     = false;
     static const bool is_timed      = false;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::exclusive;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::exclusive;
 #endif
 };
 
@@ -504,19 +504,19 @@ struct c_recursive
 // IV.   Spinlock policy (C++11+)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// spinlock_mutex
+// DSpinlockMutex
 //   class: test-and-set spinlock using std::atomic_flag.
 // Suitable for very short critical sections where context
 // switching overhead exceeds the expected wait time.
 //
 // WARNING: spinlocks are NOT fair and can cause
 // priority inversion. Do not use for long-held locks.
-class spinlock_mutex
+class DSpinlockMutex
 {
 public:
     // works for C++11-26
     // TO DO: make compatible with C++98
-    spinlock_mutex() noexcept
+    DSpinlockMutex() noexcept
     {
         m_flag.clear(std::memory_order_relaxed);
     }
@@ -530,7 +530,7 @@ public:
         // spinlock that ONLY pauses can livelock on an
         // oversubscribed core, since the thread holding the
         // flag may be the one waiting for a timeslice.
-        backoff bo;
+        DBackoff bo;
 
         while (m_flag.test_and_set(
             std::memory_order_acquire))
@@ -554,20 +554,20 @@ private:
     std::atomic_flag m_flag;
 };
 
-// c_spinlock
-//   struct: lock policy using the spinlock_mutex.
-struct c_spinlock
+// DCSpinlock
+//   struct: lock policy using the DSpinlockMutex.
+struct DCSpinlock
 {
-    using mutex_type      = spinlock_mutex;
-    using read_lock_type  = DCLockGuard<spinlock_mutex>;
-    using write_lock_type = DCLockGuard<spinlock_mutex>;
+    using mutex_type      = DSpinlockMutex;
+    using read_lock_type  = DCLockGuard<DSpinlockMutex>;
+    using write_lock_type = DCLockGuard<DSpinlockMutex>;
 
     static constexpr bool is_threadsafe = true;
     static constexpr bool is_shared     = false;
     static constexpr bool is_timed      = false;
 
-    static constexpr thread_safety_level::value level =
-        thread_safety_level::exclusive;
+    static constexpr DThreadSafetyLevel::value level =
+        DThreadSafetyLevel::exclusive;
 };
 
 #endif  // C++11

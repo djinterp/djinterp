@@ -89,7 +89,7 @@ tests_header_pulls_in_sync_common
   - sync_common.hpp's include guard is defined here, so `#include
     "../../../../inc/djinterp/cpp/sync/sync_common.hpp"` really fired
   - DReclaimList is non-copyable, which is the OBSERVABLE consequence: it
-    inherits the noncopyable base that sync_common.hpp provides
+    inherits the DNoncopyable base that sync_common.hpp provides
   A consumer that includes only reclamation_common.hpp must not have to know
   about the layering underneath it.
 */

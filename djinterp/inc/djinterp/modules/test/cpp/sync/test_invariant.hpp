@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // atomic_size
+#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
 #include "../test_common.hpp"               // DTestTypeId
 #include "../test_object.hpp"               // DBasicTest
 #include "./test_thread.hpp"                // DTestThread
@@ -98,7 +98,7 @@ NS_TEST
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's counter this module counts with, named in this namespace
-using djinterp::atomic_size;
+using djinterp::DAtomicSize;
 
 
 //==============================================================================
@@ -737,8 +737,8 @@ public:
 
 private:
     std::atomic<value_type> m_max_seen;      // the highest seen
-    atomic_size             m_violations;    // the falls seen
-    atomic_size             m_observations;  // the values seen
+    DAtomicSize             m_violations;    // the falls seen
+    DAtomicSize             m_observations;  // the values seen
 };
 
 
@@ -923,8 +923,8 @@ private:
     std::atomic<value_type> m_value;         // the value now
     value_type              m_low;           // the lowest it may be
     value_type              m_high;          // the highest it may be
-    atomic_size             m_violations;    // the values out of bounds
-    atomic_size             m_observations;  // the values seen
+    DAtomicSize             m_violations;    // the values out of bounds
+    DAtomicSize             m_observations;  // the values seen
 };
 
 
