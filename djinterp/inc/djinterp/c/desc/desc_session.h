@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -97,6 +97,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./desc_term.h"        // terms
 #include "./desc_calc.h"        // sums, and their values
+#include "./desc_pack.h"        // packs
 #include "./desc_lexicon.h"     // lexicons
 #include "./desc_language.h"    // packs
 #include "./desc_style.h"       // styles, evidence
@@ -247,12 +248,17 @@ typedef int (*fn_desc_accept)(void*                          _context,
 
 // 2.3
 // dj_desc_receiver
-//   struct: a receiver: its name, its context and its operation.
+//   struct: a receiver: its name, its context and its operation, and the
+// domain whose senses it takes (L21 A): a word the session's lexicons give
+// senses in more than one domain reaches it in this domain's sense, or the
+// core's when this domain gives the word none ("container.stack"; NULL for
+// the core's alone).
 struct dj_desc_receiver
 {
     const char*      name;
     void*            context;
     fn_desc_accept   accept;
+    const char*      domain;
 };
 
 
@@ -280,6 +286,13 @@ const struct dj_desc_language* d_desc_language(
 // many layers).
 int d_desc_use(struct dj_desc*                   _session,
                const struct dj_desc_lexicon*     _lexicon);
+
+// d_desc_unuse
+//   function: no longer reads through a lexicon it used (d_desc_use), so that
+// the lexicon may be freed before the session. Returns 0, or
+// D_DESC_BAD_ARGUMENT for one it does not use.
+int d_desc_unuse(struct dj_desc*                 _session,
+                 const struct dj_desc_lexicon*   _lexicon);
 
 // d_desc_words
 //   function: the session's own lexicon, the top layer: the words its
@@ -418,6 +431,19 @@ int d_desc_offer(struct dj_desc*                    _session,
                  const struct dj_desc_receiver*     _receiver,
                  struct dj_desc_report*             _report,
                  struct dj_desc_reply*              _reply);
+
+// d_desc_scope_meaning
+//   function: a meaning as a receiver of a domain takes it (L21 A): each
+// word with senses in other domains (D_DESC_TERM_FLAG_SENSES) in the sense
+// of the nearest domain the receiver's is within - "container.stack" is
+// within "container" - or in its own sense where none is; the rest as it
+// is. d_desc_offer gives each receiver its meaning so, by its domain (NULL:
+// the core's). The meaning itself when it holds no senses; NULL when the
+// scratch is spent.
+const struct dj_desc_term* d_desc_scope_meaning(
+                               struct dj_desc*                _session,
+                               const struct dj_desc_term*     _meaning,
+                               const char*                    _domain);
 
 // 3.5    Writing
 //------------------------------------------------------------------------------

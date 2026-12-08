@@ -2,8 +2,8 @@ check_desc_abnf.py --selftest reads these cases. Each is a line
     === SPEC ok|no: what it shows
 and the lines after it, up to the next such line: a text that matches the
 spec's first rule whole (ok), or does not (no). SPEC is the spec's short
-name: term, gram, lex, dims, language, rules, lists, msg. Lines before the
-first case, these, are not read.
+name: term, gram, lex, dims, language, rules, lists, msg, pack, corpus.
+Lines before the first case, these, are not read.
     A "no" that the reader takes even so is marked [reader takes it]: the
 spec is stricter there on purpose, and the spec's banner says so. An "ok"
 that the reader refuses for a limit it counts, which ABNF does not, is
@@ -388,3 +388,92 @@ unknown-word x
 said = "a" b
 === msg no: a quote in an unquoted sentence [reader takes it]
 said = she said "no"
+=== gram ok: the core's open line, the categories a pack may extend
+open S Q IMP CL NP ITEM ARG
+=== gram no: an open line that names no category
+open
+=== gram no: an open line's category in lower case
+open s
+=== pack ok: the least a pack says
+pack test.lamp
+version 1
+language en
+ir 0
+=== pack ok: every field, comments, blank lines, and every part
+# a lamp, named as it is dubbed
+pack test.lamp   # its name
+
+version 2
+language en-GB
+ir 0
+receiver test.lamp
+extends S CL
+defines DUBBED
+checked 0123456789abcdef
+== lexicon
+noun lamp
+
+== grammar
+DUBBED dubbed : {name.new} => $1
+== messages
+dub-what = Dub it what?
+== corpus
+dim the lamp
+=== pack no: no pack line first
+version 1
+language en
+ir 0
+=== pack no: a name with a capital
+pack Test.lamp
+version 1
+language en
+ir 0
+=== pack no: a field the header does not know
+pack test.lamp
+version 1
+language en
+ir 0
+colour blue
+=== pack no: a part the pack does not know
+pack test.lamp
+version 1
+language en
+ir 0
+== pictures
+=== pack no: a version with a leading zero
+pack test.lamp
+version 01
+language en
+ir 0
+=== pack no: a checked digest of 15 digits
+pack test.lamp
+version 1
+language en
+ir 0
+checked 0123456789abcde
+=== pack no: a checked digest in capitals
+pack test.lamp
+version 1
+language en
+ir 0
+checked 0123456789ABCDEF
+=== corpus ok: sentences, one written back otherwise, headings and comments
+## commands
+push 5 onto the stack
+pop 2 numbers => pop two numbers
+# a comment
+
+describe the stack
+=== corpus ok: a sentence read two ways, and one that is not English
+~ I saw the man with the telescope
+x stack the push on
+=== corpus ok: a sentence that begins with x, but not x and a space
+xylophones are loud
+=== corpus no: a sentence with a tab in it
+push	5
+=== corpus no: a sentence that begins with a space
+ push 5
+=== corpus no: an arrow with no sentence after it
+pop 2 numbers =>
+=== corpus no: an "=" inside a sentence
+push 5 = 5

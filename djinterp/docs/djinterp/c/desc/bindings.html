@@ -632,8 +632,10 @@ files</h2>
 <td>F5</td>
 <td><code>src/djinterp/c/{dir}/{what}_desc_data.c/.h</code></td>
 <td>generator</td>
-<td><code>{prefix}_tongues[]</code>: each language's lexicon lines,
-grammar lines and messages; <code>{SAYS}_*</code> constants</td>
+<td><code>{prefix}_tongues[]</code>: each language's pack, made as a
+session loads it (F15, with each part it names in its place);
+<code>{SAYS}_*</code> constants, and <code>{prefix}_keys[]</code>, their
+messages' keys</td>
 </tr>
 <tr class="even">
 <td>F6</td>
@@ -641,7 +643,8 @@ grammar lines and messages; <code>{SAYS}_*</code> constants</td>
 <td>generator</td>
 <td><code>namespace en::{ns}</code>: one
 <code>DConstruction&lt;lang::english&gt;</code> per construction, for
-style preferences</td>
+style preferences, named as the session knows it,
+<code>{domain}:{name}</code></td>
 </tr>
 <tr class="odd">
 <td>F7</td>
@@ -696,6 +699,24 @@ section</td>
 <td>hand</td>
 <td>at least one sentence per new construction (T3)</td>
 </tr>
+<tr class="odd">
+<td>F15</td>
+<td><code>res/desc/{tag}/{domain}.pack</code></td>
+<td>hand, and <code>desc_pack --stamp</code></td>
+<td>the module's pack (<code>desc_pack.abnf</code>): its name, version,
+language, the meaning's version, its receiver, the core's categories it
+extends and those it defines, and its parts, F1, F2, F3 and F16, by
+file; its <code>checked</code> line, the digest of the set it was
+checked in, is written by <code>desc_pack --stamp</code></td>
+</tr>
+<tr class="even">
+<td>F16</td>
+<td><code>res/desc/{tag}/{domain}.corpus</code></td>
+<td>hand</td>
+<td>sentences in the module's words that must read as their lines say,
+which <code>desc_pack</code> and <code>d_desc_check</code> read
+(<code>desc_corpus.abnf</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>Generated names follow from <code>MODULES</code>:</p>
@@ -703,8 +724,10 @@ section</td>
 <li>constants: <code>{SAYS}_{KEY}</code>, with the key upper-cased and
 <code>-</code> turned to <code>_</code>, then <code>{SAYS}S</code> for
 the count;</li>
-<li>the struct:
-<code>dj_internal_{what}_tongue {tag, lexicon, grammar, says[]}</code>;</li>
+<li>the struct: <code>dj_internal_{what}_tongue {tag, pack}</code>,
+the pack's text a line at a time; and
+<code>{prefix}_keys[]</code>, the messages' keys in the constants'
+order, which the receiver gives <code>d_desc_pack_say</code>;</li>
 <li>the C++ constants: each construction's name with <code>.</code> and
 <code>-</code> turned to <code>_</code>, and a trailing <code>_</code>
 after any C++ keyword.</li>
@@ -713,8 +736,9 @@ after any C++ keyword.</li>
 <h2 id="6-file-formats">6. File formats</h2>
 <p>The formats are specified in ABNF, in <code>res/abnf/</code>:
 <code>desc_lex.abnf</code>, <code>desc_gram.abnf</code> and
-<code>desc_msg.abnf</code> for a binding's files, and
-<code>desc_term.abnf</code> for a meaning. Those specs are normative.
+<code>desc_msg.abnf</code> for a binding's files,
+<code>desc_pack.abnf</code> and <code>desc_corpus.abnf</code> for its pack
+and corpus, and <code>desc_term.abnf</code> for a meaning. Those specs are normative.
 The sketches below are a quick guide, and where they differ, the spec
 wins. <code>python3 -I scripts/ci/check_desc_abnf.py</code> checks every
 file under <code>res/desc/</code> against its spec.</p>
@@ -748,9 +772,12 @@ consonant-vowel-consonant doubles without the flag.</li>
 <li><strong>L4.</strong> <code>function</code>: a closed-class word. The
 grammar names it as a word, and it is never read as a new noun.</li>
 <li><strong>L5.</strong> A module's entry with the same lemma and
-category as a core entry <em>hides</em> the core's, but only within the
-module's sense. Do that only to narrow a sense (see R9). A word that is
-a name source SHOULD use <code>sense=</code>.</li>
+category as a core entry MUST read as the core's does: the same forms,
+features and flags. A session refuses a pack whose entry does not. It
+may give the word a <code>sense=</code> of its own (L21 A): a receiver
+of the module's domain takes that sense, and every other receiver the
+core's. Do that only to narrow a sense (see R9). A word that is a name
+source SHOULD use <code>sense=</code>.</li>
 <li><strong>L6.</strong> Avoid adjectives that are participles
 ("closed", "sorted", "used"). "the file is closed" would then read as
 both a complement and a passive. Say the passive instead.</li>
@@ -996,11 +1023,14 @@ files to write</td>
 </tr>
 <tr class="odd">
 <td>S5</td>
-<td>Write F2 for the gaps the core cannot read (G1–G8), and F3 for every
-refusal the receiver will give.</td>
-<td><code>.gram</code>, <code>.msg</code></td>
+<td>Write F2 for the gaps the core cannot read (G1–G8), F3 for every
+refusal the receiver will give, F15, the pack that names them, and F16,
+its corpus.</td>
+<td><code>.gram</code>, <code>.msg</code>, <code>.pack</code>,
+<code>.corpus</code></td>
 <td><code>gen_desc.py</code> runs clean; <code>--selftest</code>
-passes</td>
+passes; <code>desc_pack --stamp res/desc/{tag}/{domain}.pack</code>
+passes and stamps it</td>
 </tr>
 <tr class="even">
 <td>S6</td>
@@ -1079,22 +1109,32 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a hr
 <code>{prefix}_tongues</code>, exactly or else by its primary subtag
 (<code>en-GB</code> speaks as <code>en</code>). With none, return
 <code>NULL</code>.</li>
-<li><strong>Make the module's object and its words.</strong> Call
-<code>d_desc_lexicon_new(language, "{domain}")</code>, then
-<code>d_desc_lexicon_load_lines(words, tongue-&gt;lexicon, ...)</code>.</li>
-<li><strong>Add the constructions:</strong>
-<code>d_desc_grammar_lines(session, tongue-&gt;grammar, ...)</code>. It
-is idempotent for a given lines pointer.</li>
-<li><strong>Layer the words over the core's:</strong>
-<code>d_desc_use(session, words)</code>.</li>
-<li><strong>Optionally, give it live words.</strong> Fill a
+<li><strong>Load its pack:</strong>
+<code>d_desc_pack_load(session, text, size, D_DESC_PACK_TRUSTED, NULL,
+&amp;pack, why, ...)</code>, the tongue's lines joined. Trusted: the
+program carries it, and the gates have held its files to the specs; its
+limits and checks are any pack's. A second binding in the session loads
+the same pack and holds it once more. Its words and constructions come
+with it, its constructions known by its name,
+<code>{domain}:{name}</code>.</li>
+<li><strong>Find what it says:</strong> each
+<code>d_desc_pack_say(pack, {prefix}_keys[i])</code>, kept by its
+<code>{SAYS}_*</code> constant. A key the pack lacks is a fault of the
+pack: unload it and return <code>NULL</code>.</li>
+<li><strong>Optionally, give it live words.</strong> Make a lexicon of
+its own, <code>d_desc_lexicon_new(language, "{domain}")</code>; fill a
 <code>struct dj_desc_source {context, entry}</code> and call
 <code>d_desc_lexicon_source(words, &amp;source)</code>, so that names
-are read from the module as it stands.</li>
+are read from the module as it stands; and
+<code>d_desc_use(session, words)</code>.</li>
 <li><strong>Fill the receiver:</strong>
-<code>{ .name = "{domain-short}", .context = x, .accept = {prefix}_accept }</code>.</li>
+<code>{ .name = "{domain-short}", .context = x, .accept = {prefix}_accept,
+.domain = "{domain}" }</code>. Its domain says which of a word's senses
+it takes (L21 A).</li>
 <li><strong>On any failure</strong>, free what was made and return
-<code>NULL</code>. The session MUST outlive the binding.</li>
+<code>NULL</code>. The session MUST outlive the binding. Freeing it
+undoes each step: <code>d_desc_unuse</code> its own words, then
+<code>d_desc_pack_unload</code> its pack.</li>
 </ol>
 <h3 id="83-the-receiver-contract-m">8.3 The receiver contract (M)</h3>
 <div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">{</span>prefix<span class="op">}</span>_accept<span class="op">(</span><span class="dt">void</span><span class="op">*</span> ctx<span class="op">,</span> <span class="kw">struct</span> dj_desc<span class="op">*</span> session<span class="op">,</span></span>
@@ -1158,7 +1198,7 @@ which is 8). The session writes them in its style. Build terms with
 <td><strong>Refuse with a reason.</strong> Set
 <code>reply-&gt;about</code> to the part refused, set
 <code>reply-&gt;why</code> to an optional written term followed by
-<code>tongue-&gt;says[{SAYS}_KEY]</code>, and return
+what it says, <code>says[{SAYS}_KEY]</code>, and return
 <code>D_DESC_REFUSED</code>. The stack's
 <code>d_internal_min_stack_no</code> is the pattern.</td>
 </tr>
@@ -1412,8 +1452,15 @@ else</td>
 </tr>
 <tr class="odd">
 <td>F3</td>
-<td><code>container.stack.msg</code>: 20 keys, push-what …
+<td><code>container.stack.msg</code>: 23 keys, push-what …
 at-most-do</td>
+</tr>
+<tr class="odd">
+<td>F15, F16</td>
+<td><code>container.stack.pack</code>: extends S, CL and ITEM, defines
+NAMED, stamped; <code>container.stack.corpus</code>: its commands,
+questions and statements (naming, a live word, is the conversation
+test's)</td>
 </tr>
 <tr class="even">
 <td>F8</td>
@@ -1482,7 +1529,8 @@ order, or none (L28 A, built);</li>
 place it (L31 B, frames with step 8);</li>
 <li>an en-GB layer for British spelling (L34 B, not built yet);</li>
 <li>senses are scoped: each receiver takes the sense of its own domain
-(L21 A, with packs);</li>
+(L21 A; built 2026-12-08 with packs: a receiver's <code>domain</code>,
+and <code>d_desc_scope_meaning</code>);</li>
 <li>contractions are read, not written: the tokenizer splits each by a
 list in the language's data, and an ambiguous one ("it's": it is or it
 has) reads both ways for the grammar to choose (L30 B, built: 48 in

@@ -27,7 +27,9 @@
 #       and desc's frontend to parsegen (desc_lr.c), with the units of parse
 #       and parsegen they use, which the session reads with (DS8 A); and
 #       sums in sentences (desc_calc.c, step 6), with parse's expression
-#       core.
+#       core; and packs (desc_pack.c, step 7), read by readers parsegen
+#       makes from desc's specs (desc_specs_data.c), with parsegen's ABNF
+#       units.
 #       tests/djinterp/c/desc/probe/units.sh lists the same units for the
 #       builds outside CMake.
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
@@ -38,7 +40,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.07
+#                                                            revised: 2026.12.08
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -80,8 +82,9 @@ set(_stack     "${DJINTERP_SRC_ROOT}/djinterp/c/container/stack")
 # step 5's parser, desc's frontend to parsegen, the sums of step 6, and the
 # units of parse and parsegen they use: grammars, lowering, LR tables and
 # counterexamples, the generalized parser, its forest and k-best, parse's
-# expression core (its parser, signatures and terms), and the pool, sink and
-# sets they stand on (in every list units.sh gives)
+# expression core (its parser, signatures and terms), the pool, sink and
+# sets they stand on, and ABNF, its checker, reader and analysis, which the
+# packs' readers are made with (in every list units.sh gives)
 set(_parse     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c")
 set(_parsegen  "${DJINTERP_SRC_ROOT}/djinterp/modules/parsegen/c")
 set(_lr
@@ -108,7 +111,12 @@ set(_lr
     "${_parsegen}/termset.c"
     "${_parsegen}/glr.c"
     "${_parsegen}/forest.c"
-    "${_parsegen}/kbest.c")
+    "${_parsegen}/kbest.c"
+    "${_parsegen}/abnf.c"
+    "${_parsegen}/abnf_check.c"
+    "${_parsegen}/abnf_reader.c"
+    "${_parsegen}/abnf_utf8.c"
+    "${_parsegen}/analysis.c")
 
 # desc's units, the English pack and its data, the stack and its data, and
 # the djinterp units desc uses (units.sh's "stack")
@@ -122,6 +130,8 @@ set(_session
     "${_desc}/desc_session.c"
     "${_desc}/desc_ties.c"
     "${_desc}/desc_rules.c"
+    "${_desc}/desc_pack.c"
+    "${_desc}/desc_specs_data.c"
     "${_desc}/desc_en.c"
     "${_desc}/desc_en_data.c"
     "${_stack}/min_stack.c"
@@ -143,6 +153,7 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests_lr.c"
         "${_tests_dir}/desc_session_tests_glr.c"
         "${_tests_dir}/desc_session_tests_calc.c"
+        "${_tests_dir}/desc_session_tests_pack.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
         ${_session}
         ${_lr}

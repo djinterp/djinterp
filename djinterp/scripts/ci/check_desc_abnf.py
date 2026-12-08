@@ -42,7 +42,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = "res/abnf/desc"
 SPEC_NAMES = ["term", "gram", "lex", "dims", "language", "rules", "lists",
-              "msg"]
+              "msg", "pack", "corpus"]
 CASES = "scripts/ci/check_desc_abnf_cases.txt"
 
 
@@ -594,7 +594,7 @@ def kind_of(path):
         return "rules"
     ext = os.path.splitext(base)[1]
     return {".def": "lists", ".lex": "lex", ".gram": "gram",
-            ".msg": "msg"}.get(ext)
+            ".msg": "msg", ".pack": "pack", ".corpus": "corpus"}.get(ext)
 
 
 def where(text, pos):

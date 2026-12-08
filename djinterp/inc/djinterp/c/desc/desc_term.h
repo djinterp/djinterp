@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/desc/desc_term.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -83,6 +83,11 @@ D_EXTERN_C_BEGIN
 #define D_DESC_TERM_FLAG_SPLICE    0x01u  // a slot written $n...: its items
 #define D_DESC_TERM_FLAG_NEW       0x02u  // a word no lexicon had: written
                                           // with a trailing *, keeper*
+#define D_DESC_TERM_FLAG_SENSES    0x04u  // a word with senses in other
+                                          // domains: its items, in pairs,
+                                          // each domain and its sense, as
+                                          // symbols; a receiver is given
+                                          // its own (d_desc_scope_meaning)
 
 // 1.3
 // dj_desc_number

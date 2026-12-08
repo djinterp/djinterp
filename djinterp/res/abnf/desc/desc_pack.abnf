@@ -1,0 +1,83 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                           desc_pack.abnf
+;
+; A pack: a module's words, constructions, sentences and corpus, which a
+; session loads while it runs and may unload (desc_pack.h,
+; d_desc_pack_load), under a header that says what it is. desc's parser
+; plan, section 6, says what a pack is for; this says what one MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   The header. "pack NAME" first: the pack's name, which is the domain of
+; its words and the name its constructions are known by in a session
+; ("container.stack:cmd.call"). Then, each once, in any order: "version N",
+; its own version; "language TAG", the language it is for; "ir N", the
+; version of the meaning it writes and reads (desc_session.h); "receiver
+; NAME", the native receiver it is made for, if one; "extends CAT ...",
+; the categories of the core it adds constructions to, each one the core
+; grammar opens; "defines CAT ...", the categories its grammar makes; and
+; "checked DIGEST", written by desc_pack: the digest of the set of grammars
+; it was checked in, which a session that holds that set trusts
+; (desc_pack.h).
+;   The parts. Each "== lexicon", "== grammar", "== messages" or "==
+; corpus", once, then that part's lines, up to the next part's line or the
+; end: a part is a file of its own, which MUST match its own spec, read on
+; its own: desc_lex.abnf, desc_gram.abnf, desc_msg.abnf or
+; desc_corpus.abnf. So no line of a part begins with "==".
+;   Two forms. A pack a session loads holds its parts (pack-file). A pack
+; kept in desc's tree, res/desc/<tag>/<name>.pack, may name a part's file
+; instead, beside it, "lexicon container.stack.lex" (pack-source); the pack
+; a module loads is made from it by putting each named file in its place
+; (scripts/gen_desc.py), and the session refuses a part named and not held.
+;   What ABNF does not say: each field and each part comes once; version,
+; language and ir are there; a version is at least 1; a named file is in
+; the pack's folder; the lexicon's @domain, if it has one, is the pack's
+; name.
+;
+;
+; path:      /res/abnf/desc/desc_pack.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
+;                                                            revised: 2026.12.07
+;*******************************************************************************
+
+pack-source  = pack-file
+             / *skip-line pack-head 1*( pack-named *skip-line ) *pack-part
+pack-file    = *skip-line pack-head *pack-part
+
+; ---- the header ----------------------------------------------------------------
+
+pack-head    = %s"pack" 1*WSP pack-name line-end *( pack-field / skip-line )
+pack-field   = ( %s"version" 1*WSP pack-count
+               / %s"language" 1*WSP lang-tag
+               / %s"ir" 1*WSP pack-count
+               / %s"receiver" 1*WSP pack-name
+               / %s"extends" 1*( 1*WSP pack-cat )
+               / %s"defines" 1*( 1*WSP pack-cat )
+               / %s"checked" 1*WSP 16pack-hex ) line-end
+pack-name    = pack-word *( "." pack-word )
+pack-word    = LCALPHA *( LCALPHA / DIGIT / "-" )
+pack-count   = "0" / %x31-39 *8DIGIT
+pack-cat     = UCALPHA *( UCALPHA / DIGIT )
+pack-hex     = DIGIT / %x61-66
+lang-tag     = 2*3LCALPHA *( "-" 1*8( ALPHA / DIGIT ) )
+
+; ---- the parts -----------------------------------------------------------------
+
+pack-part    = %s"==" 1*WSP pack-what line-end *pack-line
+pack-named   = pack-what 1*WSP pack-name "." pack-kind line-end
+pack-what    = %s"lexicon" / %s"grammar" / %s"messages" / %s"corpus"
+pack-kind    = %s"lex" / %s"gram" / %s"msg" / %s"corpus"
+
+; a line of a part: any line that does not begin with "=="
+pack-line    = eol / pack-first *char eol / "=" [ pack-first *char ] eol
+pack-first   = HTAB / %x20-3C / %x3E-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- lines, as desc's other formats read them --------------------------------
+
+line-end     = ( 1*WSP comment / *WSP ) eol
+skip-line    = *WSP [ comment ] eol
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A
+UCALPHA      = %x41-5A

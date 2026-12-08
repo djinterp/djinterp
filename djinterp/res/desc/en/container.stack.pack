@@ -1,0 +1,19 @@
+# min_stack's pack in English, which min_stack_desc.c loads: what it is, and
+# its parts, each a file beside this one, which scripts/gen_desc.py puts in
+# its place in the pack the stack loads. The stack adds commands and
+# clauses that name it, and a name as an item; NAMED is its own category,
+# what follows "call the stack". Its "checked" line is written by desc_pack
+# (tests/djinterp/c/desc/probe/desc_pack.c), which checks the pack with the
+# core and stamps the set it checked.
+pack container.stack
+version 1
+language en
+ir 0
+checked bbfd6c1e0f142c81
+receiver container.stack
+extends S CL ITEM
+defines NAMED
+lexicon container.stack.lex
+grammar container.stack.gram
+messages container.stack.msg
+corpus container.stack.corpus

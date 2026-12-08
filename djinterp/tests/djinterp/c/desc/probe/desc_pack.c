@@ -1,0 +1,352 @@
+/*******************************************************************************
+* djinterp [c][desc]                                                 desc_pack.c
+*
+*   Step 7's gate (desc's parser plan): each pack kept in desc's tree,
+* res/desc/<tag>/<name>.pack, made as a session loads it - each part it
+* names put in its place - and loaded, untrusted, into a session of its
+* language alone, so that the specs' readers hold it to its specs; then the
+* set checked as d_desc_check checks it: every conflict declared, every
+* expect line's word on a conflict, every construction usable, and every
+* line of its corpus read as it says. Its "checked" line must name the set it
+* made (d_desc_digest); with --stamp, desc_pack writes that line, after the
+* pack's "ir" line, once the pack passes.
+*   usage:   desc_pack [--stamp] PACK...
+*   exit:    0 when every pack passes; 1 when one does not; 2 when one
+*            cannot be read.
+*
+*
+* path:      /tests/djinterp/c/desc/probe/desc_pack.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
+*                                                            revised: 2026.12.07
+*******************************************************************************/
+// std
+#include <stdio.h>   // printf, fopen, fread, fwrite
+#include <stdlib.h>  // malloc, realloc, free
+#include <string.h>  // memcpy, strlen, strncmp, strrchr, strstr
+// djinterp
+#include "djinterp/c/desc/desc_session.h"   // sessions, packs
+#include "djinterp/c/desc/desc_en.h"        // English
+
+// a file's bytes, NUL-ended, in malloc's memory; NULL when unreadable
+static char*
+read_file(
+    const char*   _path,
+    size_t*       _size
+)
+{
+    FILE*  f = fopen(_path, "rb");
+    char*  text;
+    long   n;
+
+    if (f == NULL)
+    {
+        return NULL;
+    }
+
+    (void)fseek(f, 0L, SEEK_END);
+    n = ftell(f);
+    (void)fseek(f, 0L, SEEK_SET);
+    text = (n >= 0L) ? (char*)malloc((size_t)n + 1u) : NULL;
+
+    if ( (text != NULL) && (fread(text, 1u, (size_t)n, f) != (size_t)n) )
+    {
+        free(text);
+        text = NULL;
+    }
+
+    fclose(f);
+
+    if (text != NULL)
+    {
+        text[n] = '\0';
+        *_size  = (size_t)n;
+    }
+
+    return text;
+}
+
+// text added to a growing buffer; 0, or -1 with no memory
+static int
+add(
+    char**        _buffer,
+    size_t*       _size,
+    const char*   _text,
+    size_t        _n
+)
+{
+    char* grown = (char*)realloc(*_buffer, *_size + _n + 1u);
+
+    if (grown == NULL)
+    {
+        return -1;
+    }
+
+    memcpy(grown + *_size, _text, _n);
+    *_size         += _n;
+    grown[*_size]   = '\0';
+    *_buffer        = grown;
+
+    return 0;
+}
+
+/*
+carried
+  A pack as a session loads it, from the pack kept in the tree: each line
+"lexicon|grammar|messages|corpus FILE" made "== what" and the file's lines,
+the file read from the pack's folder. NULL when a file cannot be read.
+*/
+static char*
+carried(
+    const char*   _path,
+    const char*   _source,
+    size_t*       _size
+)
+{
+    static const char* const parts[] =
+    {
+        "lexicon ", "grammar ", "messages ", "corpus ", NULL
+    };
+    const char*   at = _source;
+    const char*   end;
+    const char*   slash = strrchr(_path, '/');
+    char          path[1024];
+    char*         out = NULL;
+    char*         part;
+    size_t        n;
+    size_t        k;
+    int           i;
+
+    *_size = 0;
+
+    while (*at != '\0')
+    {
+        end = strchr(at, '\n');
+        end = (end != NULL) ? end + 1 : at + strlen(at);
+
+        for (i = 0; (parts[i] != NULL) &&
+                    (strncmp(at, parts[i], strlen(parts[i])) != 0); ++i)
+        {
+        }
+
+        if (parts[i] == NULL)
+        {
+            if (add(&out, _size, at, (size_t)(end - at)) != 0)
+            {
+                return NULL;
+            }
+
+            at = end;
+            continue;
+        }
+
+        k = strlen(parts[i]);
+        n = (size_t)(end - at) - k;
+
+        while ( (n != 0u) && ( (at[k + n - 1] == '\n') ||
+                               (at[k + n - 1] == ' ') ) )
+        {
+            --n;
+        }
+
+        snprintf(path, sizeof(path), "%.*s%.*s",
+                 (slash != NULL) ? (int)(slash - _path + 1) : 0, _path,
+                 (int)n, at + k);
+        part = read_file(path, &n);
+
+        if ( (part == NULL) || (add(&out, _size, "== ", 3u) != 0) ||
+             (add(&out, _size, parts[i], k - 1u) != 0) ||
+             (add(&out, _size, "\n", 1u) != 0) ||
+             (add(&out, _size, part, n) != 0) )
+        {
+            printf("  cannot read %s\n", path);
+            free(part);
+            free(out);
+
+            return NULL;
+        }
+
+        free(part);
+        at = end;
+    }
+
+    return out;
+}
+
+/*
+stamp
+  The pack kept in the tree written again with "checked DIGEST": in the
+place of its checked line, or after its ir line. 0, or -1 when it cannot be
+written.
+*/
+static int
+stamp(
+    const char*   _path,
+    const char*   _source,
+    uint64_t      _digest
+)
+{
+    char          line[40];
+    const char*   old = strstr(_source, "\nchecked ");
+    const char*   ir  = strstr(_source, "\nir ");
+    const char*   cut;
+    const char*   rest;
+    FILE*         f;
+
+    snprintf(line, sizeof(line), "checked %016llx\n",
+             (unsigned long long)_digest);
+
+    if (old != NULL)
+    {
+        cut  = old + 1;
+        rest = strchr(cut, '\n');
+        rest = (rest != NULL) ? rest + 1 : cut + strlen(cut);
+    }
+    else if (ir != NULL)
+    {
+        cut  = strchr(ir + 1, '\n');
+        cut  = (cut != NULL) ? cut + 1 : ir + strlen(ir);
+        rest = cut;
+    }
+    else
+    {
+        return -1;
+    }
+
+    f = fopen(_path, "wb");
+
+    if (f == NULL)
+    {
+        return -1;
+    }
+
+    (void)fwrite(_source, 1u, (size_t)(cut - _source), f);
+    (void)fwrite(line, 1u, strlen(line), f);
+    (void)fwrite(rest, 1u, strlen(rest), f);
+    fclose(f);
+
+    return 0;
+}
+
+// the digest a pack's checked line names, or 0 for none
+static uint64_t
+checked_of(
+    const char* _source
+)
+{
+    const char*   at = strstr(_source, "\nchecked ");
+    uint64_t      digest = 0;
+
+    if (at == NULL)
+    {
+        return 0;
+    }
+
+    for (at += 9; ( (*at >= '0') && (*at <= '9') ) ||
+                  ( (*at >= 'a') && (*at <= 'f') ); ++at)
+    {
+        digest = (digest << 4) |
+                 (uint64_t)( (*at <= '9') ? (*at - '0') : (*at - 'a' + 10) );
+    }
+
+    return digest;
+}
+
+// one pack checked, and stamped if asked: 0 passes, 1 fails, 2 unreadable
+static int
+one(
+    const char*   _path,
+    int           _stamp
+)
+{
+    struct dj_desc*        session;
+    struct dj_desc_pack*   pack = NULL;
+    char                   why[1024];
+    char*                  source;
+    char*                  text;
+    size_t                 size = 0;
+    uint64_t               digest;
+    int                    status;
+
+    source = read_file(_path, &size);
+    text   = (source != NULL) ? carried(_path, source, &size) : NULL;
+
+    if (text == NULL)
+    {
+        printf("%s: cannot be read\n", _path);
+        free(source);
+
+        return 2;
+    }
+
+    session = d_desc_new(&d_desc_en);
+    status  = (session != NULL)
+                  ? d_desc_pack_load(session, text, size, 0u, NULL, &pack,
+                                     why, sizeof(why))
+                  : D_DESC_NO_MEMORY;
+
+    if (status == D_DESC_OK)
+    {
+        status = d_desc_check(session, why, sizeof(why));
+    }
+
+    digest = (status == D_DESC_OK) ? d_desc_digest(session) : 0u;
+
+    if (status != D_DESC_OK)
+    {
+        printf("%s: FAIL (%d): %s\n", _path, status, why);
+    }
+    else if (_stamp && (digest != checked_of(source)))
+    {
+        status = (stamp(_path, source, digest) == 0) ? D_DESC_OK : -1;
+        printf("%s: %s %016llx\n", _path, (status == D_DESC_OK)
+                                              ? "pass; stamped"
+                                              : "pass; NOT stamped",
+               (unsigned long long)digest);
+    }
+    else if (digest != checked_of(source))
+    {
+        printf("%s: FAIL: its checked line names %016llx; the set it makes "
+               "is %016llx (desc_pack --stamp)\n", _path,
+               (unsigned long long)checked_of(source),
+               (unsigned long long)digest);
+        status = D_DESC_REFUSED;
+    }
+    else
+    {
+        printf("%s: pass, %s %016llx\n", _path, d_desc_pack_name(pack),
+               (unsigned long long)digest);
+    }
+
+    d_desc_free(session);
+    free(text);
+    free(source);
+
+    return (status == D_DESC_OK) ? 0 : 1;
+}
+
+int
+main(
+    int     argc,
+    char**  argv
+)
+{
+    int   do_stamp = 0;
+    int   worst    = 0;
+    int   r;
+    int   i;
+
+    for (i = 1; i < argc; ++i)
+    {
+        if (strcmp(argv[i], "--stamp") == 0)
+        {
+            do_stamp = 1;
+            continue;
+        }
+
+        r     = one(argv[i], do_stamp);
+        worst = (r > worst) ? r : worst;
+    }
+
+    return worst;
+}

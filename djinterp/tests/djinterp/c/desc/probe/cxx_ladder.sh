@@ -1,6 +1,7 @@
 #!/bin/sh
 # cxx_ladder.sh ROOT: desc's C++ tests at each standard, with g++ and
-# clang++, the C units built once; one line per rung.
+# clang++, the C units built once; one line per rung, FAIL on a rung whose
+# tests exit otherwise than 0.
 R=${1:?usage: cxx_ladder.sh ROOT}
 O=$(mktemp -d)
 H=$(cd "$(dirname "$0")" && pwd)
@@ -22,8 +23,10 @@ for cxx in g++ clang++; do
         if $cxx -std=$std -pedantic -Wall -Wextra $X -O1 -DD_TESTING=1 -I"$R/inc" -I"$T" \
                "$RUN" $(ls $T/*.cpp) "$O"/*.o -o "$O/t" 2>"$O/err"; then
             w=$(grep -c "warning" "$O/err")
-            r=$("$O/t" 2>&1 | grep -E "checks:" | tr -s ' ')
-            echo "$cxx $std: warnings $w;$r"
+            "$O/t" > "$O/out" 2>&1; s=$?
+            r=$(grep -E "checks:" "$O/out" | tr -s ' ')
+            [ $s -eq 0 ] || r="$r FAIL (exit $s)"
+            echo "$cxx $std: warnings $w;${r:- no count}"
         else
             echo "$cxx $std: BUILD FAILED"; grep -m3 "error" "$O/err"
         fi

@@ -22,7 +22,8 @@
 #include <string.h>  // memcpy, memset, strcmp, strlen, strncmp, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/container/node/linked_node.h"  // dj_linked_node
-#include "./min_stack_desc_data.h"  // its words, constructions and sentences
+#include "../../../../../inc/djinterp/c/desc/desc_pack.h"  // its pack
+#include "./min_stack_desc_data.h"  // its pack in each language, its sentences
 
 
 //==============================================================================
@@ -35,8 +36,12 @@
 struct dj_min_stack_desc
 {
     struct dj_desc*                            session;
-    const struct dj_internal_min_stack_tongue* tongue;
+    // its pack in the session's language (desc_pack.h), which a second stack
+    // in the session shares, and what it says, by its sentences' constants
+    struct dj_desc_pack*                       pack;
+    const char*                                says[D_INTERNAL_MIN_STACK_SAYS];
     struct dj_min_stack*                       stack;
+    // its live words, its name while it has one, a lexicon of its own
     struct dj_desc_lexicon*                    words;
     struct dj_desc_receiver                    receiver;
     size_t                                     count;
@@ -138,24 +143,96 @@ d_internal_min_stack_tongue(
     return NULL;
 }
 
+// lines joined, each ended by a newline, in malloc's memory: the pack's
+// text; NULL with no memory
+static char*
+d_internal_min_stack_join(
+    const char* const*   _lines,
+    size_t*              _size
+)
+{
+    char*  text;
+    size_t total = 0;
+    size_t n;
+    size_t i;
+
+    for (i = 0; _lines[i] != NULL; ++i)
+    {
+        total += strlen(_lines[i]) + 1u;
+    }
+
+    text = (char*)malloc(total + 1u);
+
+    if (text == NULL)
+    {
+        return NULL;
+    }
+
+    for (total = 0, i = 0; _lines[i] != NULL; ++i)
+    {
+        n = strlen(_lines[i]);
+        memcpy(text + total, _lines[i], n);
+        total          += n;
+        text[total++]   = '\n';
+    }
+
+    text[total] = '\0';
+    *_size      = total;
+
+    return text;
+}
+
+/*
+d_internal_min_stack_load
+  The stack's pack in its session's language, loaded as the program's own
+(it is compiled in, made by scripts/gen_desc.py from the files desc's gates
+hold to their specs), or shared with a stack loaded before; and each of its
+sentences found by its key. 0, or -1 when its language has no pack, the
+pack does not load, or it lacks a sentence.
+*/
+static int
+d_internal_min_stack_load(
+    struct dj_min_stack_desc* _s
+)
+{
+    const struct dj_internal_min_stack_tongue*   tongue;
+    char*                                        text;
+    size_t                                       size = 0;
+    size_t                                       i;
+    int                                          status;
+
+    // the session's language, or no words to speak with: its tag, else its
+    // primary subtag's ("en-GB" speaks as "en"), as BCP 47's lookup goes
+    tongue = d_internal_min_stack_tongue(d_desc_language(_s->session)->tag);
+    text   = (tongue != NULL) ? d_internal_min_stack_join(tongue->pack, &size)
+                              : NULL;
+
+    if (text == NULL)
+    {
+        return -1;
+    }
+
+    status = d_desc_pack_load(_s->session, text, size, D_DESC_PACK_TRUSTED,
+                              NULL, &_s->pack, NULL, 0u);
+    free(text);
+
+    for (i = 0; (status == D_DESC_OK) && (i < D_INTERNAL_MIN_STACK_SAYS); ++i)
+    {
+        _s->says[i] = d_desc_pack_say(_s->pack, d_internal_min_stack_keys[i]);
+        status      = (_s->says[i] != NULL) ? D_DESC_OK : D_DESC_BAD_TEXT;
+    }
+
+    return (status == D_DESC_OK) ? 0 : -1;
+}
+
 struct dj_min_stack_desc*
 d_min_stack_desc_new(
     struct dj_desc* _session
 )
 {
-    struct dj_min_stack_desc*                  s;
-    const struct dj_internal_min_stack_tongue* tongue;
+    struct dj_min_stack_desc* s;
 
-    if (_session == NULL)
-    {
-        return NULL;
-    }
-
-    // the session's language, or no words to speak with: its tag, else its
-    // primary subtag's ("en-GB" speaks as "en"), as BCP 47's lookup goes
-    tongue = d_internal_min_stack_tongue(d_desc_language(_session)->tag);
-
-    if (tongue == NULL)
+    if ( (_session == NULL) || (d_desc_language(_session) == NULL) )
     {
         return NULL;
     }
@@ -169,7 +246,6 @@ d_min_stack_desc_new(
 
     memset(s, 0, sizeof(*s));
     s->session = _session;
-    s->tongue  = tongue;
     s->stack   = NULL;
 
     if (d_container_failed(d_min_stack_new(&s->stack)))
@@ -177,8 +253,8 @@ d_min_stack_desc_new(
         s->stack = NULL;
     }
 
-    s->words   = d_desc_lexicon_new(d_desc_language(_session),
-                                    "container.stack");
+    s->words = d_desc_lexicon_new(d_desc_language(_session),
+                                  "container.stack");
 
     s->named.lemma    = s->name;
     s->named.sense    = "stack";
@@ -188,9 +264,7 @@ d_min_stack_desc_new(
     s->source.entry   = d_internal_min_stack_source_entry;
 
     if ( (s->stack == NULL) || (s->words == NULL) ||
-         (d_desc_lexicon_load_lines(s->words, tongue->lexicon, NULL, 0) !=
-          0) ||
-         (d_desc_grammar_lines(_session, tongue->grammar, NULL, 0) != 0) ||
+         (d_internal_min_stack_load(s) != 0) ||
          (d_desc_use(_session, s->words) != D_DESC_OK) )
     {
         d_min_stack_desc_free(s);
@@ -202,6 +276,7 @@ d_min_stack_desc_new(
     s->receiver.name    = "stack";
     s->receiver.context = s;
     s->receiver.accept  = d_internal_min_stack_accept;
+    s->receiver.domain  = "container.stack";
 
     return s;
 }
@@ -222,6 +297,14 @@ d_min_stack_desc_free(
          value = d_internal_min_stack_take(_stack->stack))
     {
         free(value);
+    }
+
+    // its words out of the session, then its hold on the pack
+    (void)d_desc_unuse(_stack->session, _stack->words);
+
+    if (_stack->pack != NULL)
+    {
+        (void)d_desc_pack_unload(_stack->session, _stack->pack);
     }
 
     d_min_stack_free(_stack->stack);
@@ -518,7 +601,7 @@ d_internal_min_stack_no(
 )
 {
     return d_internal_min_stack_refuse(_s->session, _reply, _about, _said,
-                                       _s->tongue->says[_says]);
+                                       _s->says[_says]);
 }
 
 static void
@@ -766,7 +849,7 @@ d_internal_min_stack_as_said(
     }
 
     d_internal_min_stack_fill(
-        _s->tongue->says[D_INTERNAL_MIN_STACK_SAY_ONCE_NOW], word, why,
+        _s->says[D_INTERNAL_MIN_STACK_SAY_ONCE_NOW], word, why,
         sizeof(why));
 
     return d_internal_min_stack_refuse(_s->session, _reply, other, NULL, why);
@@ -1235,7 +1318,7 @@ d_internal_min_stack_call(
         if (d_desc_known(session, written, n))
         {
             d_internal_min_stack_fill(
-                _s->tongue->says[D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD], written,
+                _s->says[D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD], written,
                 why, sizeof(why));
 
             return d_internal_min_stack_refuse(session, _reply, word, NULL,
@@ -1369,7 +1452,7 @@ d_internal_min_stack_none(
     *_reply = *_trial;
     snprintf(_reply->why + n, sizeof(_reply->why) - n, "%s%s",
              (n != 0u) ? " " : "",
-             _s->tongue->says[D_INTERNAL_MIN_STACK_SAY_NONE_DONE]);
+             _s->says[D_INTERNAL_MIN_STACK_SAY_NONE_DONE]);
 
     return D_DESC_REFUSED;
 }
@@ -1479,7 +1562,7 @@ d_internal_min_stack_sequence(
     {
         snprintf(most, sizeof(most), "%u", (unsigned)D_DESC_REPLY_TERMS);
         d_internal_min_stack_fill(
-            _s->tongue->says[D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO], most, why,
+            _s->says[D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO], most, why,
             sizeof(why));
 
         return d_internal_min_stack_refuse(_s->session, _reply, _and, NULL,

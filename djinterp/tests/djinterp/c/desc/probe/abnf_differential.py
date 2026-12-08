@@ -5,8 +5,10 @@ reads its kind of file, beside the spec's verdict.
   python3 -I tests/djinterp/c/desc/probe/abnf_differential.py ROOT [--all]
 
 ROOT is a djinterp tree with desc in it (overlay.sh, beside this, makes one).
-The engine reads terms, grammars and lexicons (abnf_readers.c, built
-here); scripts/gen_desc.py reads the rest. A case agrees when the spec and
+The engine reads terms, grammars, lexicons, packs and their corpora
+(abnf_readers.c, built here: a pack's parts by the readers parsegen makes
+from the specs, which this holds to the self-test's own ABNF checker);
+scripts/gen_desc.py reads the rest. A case agrees when the spec and
 the reader give the same verdict; or the case is a "no" marked [reader takes
 it] and the reader takes it, where the spec is stricter on purpose; or it is
 an "ok" marked [a limit] and the reader refuses it, for a limit it counts
@@ -104,7 +106,7 @@ def main(argv):
     wrong = stricter = limits = 0
     for number, kind, verdict, what, text in cases:
         spec_ok = check.check_text(specs, kind, text) is None
-        if kind in ("term", "gram", "lex"):
+        if kind in ("term", "gram", "lex", "pack", "corpus"):
             reader_ok, said = c_reader(binary, kind, text)
         else:
             reader_ok, said = py_reader(gen, root, kind, text)

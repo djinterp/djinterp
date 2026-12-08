@@ -4,16 +4,19 @@
 *   Hands a text to the engine's own reader for its kind, to see whether the
 * reader takes it. term: d_desc_term_read, with an English session; gram:
 * d_desc_grammar, into an English session beside the core grammar; lex:
-* d_desc_lexicon_load, into a new English lexicon. Prints "taken" and exits
-* 0, or "refused: why" and exits 1. abnf_differential.py, beside it, runs it
-* over the ABNF self-test's cases.
-*   usage:   abnf_readers term|gram|lex < TEXT
+* d_desc_lexicon_load, into a new English lexicon; pack: d_desc_pack_load,
+* untrusted, into an English session, whose readers made from the specs read
+* it - taken unless its text is not a pack, whether or not the session would
+* hold it; corpus: the same, as a pack's corpus. Prints "taken" and exits 0,
+* or "refused: why" and exits 1. abnf_differential.py, beside it, runs it over
+* the ABNF self-test's cases.
+*   usage:   abnf_readers term|gram|lex|pack|corpus < TEXT
 *
 *
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
@@ -25,6 +28,24 @@
 #include "djinterp/c/desc/desc_term.h"  // terms
 
 static char text[1 << 16];
+static char whole[(1 << 16) + 64];
+
+// a pack's text read by the session's spec-made readers: 0 when it is a
+// pack, whether or not the session holds it; 1 when its text is not
+static int
+d_internal_probe_pack(
+    struct dj_desc*   _session,
+    const char*       _text,
+    size_t            _size,
+    char*             _why,
+    size_t            _capacity
+)
+{
+    struct dj_desc_pack* pack = NULL;
+
+    return (d_desc_pack_load(_session, _text, _size, 0u, NULL, &pack, _why,
+                             _capacity) == D_DESC_BAD_TEXT) ? 1 : 0;
+}
 
 int
 main(int argc, char** argv)
@@ -37,7 +58,8 @@ main(int argc, char** argv)
 
     if (argc != 2)
     {
-        fprintf(stderr, "usage: abnf_readers term|gram|lex < TEXT\n");
+        fprintf(stderr, "usage: abnf_readers term|gram|lex|pack|corpus < "
+                        "TEXT\n");
 
         return 2;
     }
@@ -69,6 +91,17 @@ main(int argc, char** argv)
         line  = (words == NULL) ? -1 : d_desc_lexicon_load(words, text, size,
                                                            why, sizeof(why));
         d_desc_lexicon_free(words);
+    }
+    else if (strcmp(argv[1], "pack") == 0)
+    {
+        line = d_internal_probe_pack(session, text, size, why, sizeof(why));
+    }
+    else if (strcmp(argv[1], "corpus") == 0)
+    {
+        size = (size_t)snprintf(whole, sizeof(whole), "pack probe.corpus\n"
+                                "version 1\nlanguage en\nir 0\n"
+                                "== corpus\n%s", text);
+        line = d_internal_probe_pack(session, whole, size, why, sizeof(why));
     }
     else
     {

@@ -13,7 +13,9 @@
 * session reads a sentence into a DReport of its readings, offers them to a
 * receiver, and writes what the receiver says back (a DReply) in words, in a
 * DStyle; run does all of that for every sentence of a text and puts each line
-* of the reply. Every operation forwards to desc_session.h.
+* of the reply. A DPack is a pack the session holds while it lives
+* (desc_pack.h), and a receiver's domain says which of a word's senses it
+* takes. Every operation forwards to desc_session.h.
 *
 *   A receiver is either C's - a dj_desc_receiver, such as the one
 * DMinStackDesc gives - or a C++ class derived from DReceiver, whose accept is
@@ -52,7 +54,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -71,6 +73,7 @@ TABLE OF CONTENTS
     --------
     1.  DSessionView
     2.  DSession
+    3.  DPack
 4.  LAMBDAS (C++11)
     ---------------
     1.  DReceiverFn
@@ -471,24 +474,28 @@ NS_END  // internal
 //   class: a receiver written in C++. A derived class implements accept;
 // the session calls it through a C receiver this object holds (core()),
 // first to ask whether it would accept a reading (_dry true), then to have
-// it act. Its name is copied, so a temporary will do. Not copyable, since
-// its C receiver points at it; from C++11 it moves, and the C receiver
-// follows it.
+// it act. Its name is copied, so a temporary will do, and so is its domain,
+// whose senses it takes (L21 A; "" for the core's alone). Not copyable,
+// since its C receiver points at it; from C++11 it moves, and the C
+// receiver follows it.
 class DReceiver : public DObject
 {
     D_DESC_OBJECT(DReceiver, DObject)
 
 public:
     explicit DReceiver(
-        const std::string& _name
+        const std::string& _name,
+        const std::string& _domain = std::string()
     )
         : DObject(),
           m_name(_name),
+          m_domain(_domain),
           m_receiver()
     {
         m_receiver.name    = m_name.c_str();
         m_receiver.context = this;
         m_receiver.accept  = &internal::d_internal_desc_cpp_accept;
+        m_receiver.domain  = m_domain.empty() ? D_NULLPTR : m_domain.c_str();
     }
 
     virtual ~DReceiver() {}
@@ -499,10 +506,12 @@ public:
     )
         : DObject(),
           m_name(std::move(_other.m_name)),
+          m_domain(std::move(_other.m_domain)),
           m_receiver(_other.m_receiver)
     {
         m_receiver.name    = m_name.c_str();
         m_receiver.context = this;
+        m_receiver.domain  = m_domain.empty() ? D_NULLPTR : m_domain.c_str();
     }
 #endif  // D_MOVE_ENABLED
 
@@ -520,6 +529,7 @@ public:
     }
 
     const std::string&          name() const D_NOEXCEPT { return m_name; }
+    const std::string&          domain() const D_NOEXCEPT { return m_domain; }
     const ::dj_desc_receiver&   core() const D_NOEXCEPT { return m_receiver; }
 
     std::string
@@ -544,6 +554,7 @@ private:
     D_DELETED_FN(DReceiver& operator=(const DReceiver&))
 
     std::string          m_name;
+    std::string          m_domain;
     ::dj_desc_receiver   m_receiver;
 };
 
@@ -597,6 +608,17 @@ public:
         return ::d_desc_use(m_session, _lexicon);
     }
 
+    // unuse
+    //   function: stops reading through a lexicon it used. 0, or
+    // DStatus::bad_argument for one it does not use.
+    int
+    unuse(
+        const DLexicon& _lexicon
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_unuse(m_session, _lexicon.core());
+    }
+
     // define
     //   function: adds .lex words to the session's own lexicon, its top
     // layer. 0, or the first bad line's number, with why.
@@ -644,6 +666,38 @@ public:
         }
 
         return line;
+    }
+
+    // digest
+    //   function: the digest of the set of grammars the session holds - the
+    // core's, the program's, its packs' - which a pack's "checked" names
+    // (d_desc_digest).
+    uint64_t
+    digest() D_NOEXCEPT
+    {
+        return ::d_desc_digest(m_session);
+    }
+
+    // check
+    //   function: checks the set the session holds, and reads each pack's
+    // corpus (d_desc_check): DStatus::ok, or DStatus::refused with why.
+    DStatus::value
+    check(
+        std::string* _why = D_NULLPTR
+    )
+    {
+        char why[D_DESC_REPORT_TEXT];
+        int  status;
+
+        why[0] = '\0';
+        status = ::d_desc_check(m_session, why, sizeof(why));
+
+        if (_why != D_NULLPTR)
+        {
+            *_why = why;
+        }
+
+        return static_cast<DStatus::value>(status);
     }
 
     // 3.1.2  Reading
@@ -953,6 +1007,23 @@ public:
                                                    _term.core()));
     }
 
+    // scope
+    //   function: a meaning as a receiver of a domain takes it (L21 A,
+    // d_desc_scope_meaning): each word with senses in other domains in its
+    // domain's; "" for the core's.
+    DTerm
+    scope(
+        const DTerm&       _meaning,
+        const std::string& _domain
+    ) D_NOEXCEPT
+    {
+        return DTerm(m_session,
+                     ::d_desc_scope_meaning(m_session, _meaning.core(),
+                                            _domain.empty()
+                                                ? D_NULLPTR
+                                                : _domain.c_str()));
+    }
+
     // symbol_name
     //   function: a symbol's name ("" for none).
     std::string
@@ -1060,6 +1131,150 @@ public:
 private:
     D_DELETED_FN(DSession(const DSession&))
     D_DELETED_FN(DSession& operator=(const DSession&))
+};
+
+
+// 3.3
+// DPack
+//   class: a pack a session holds while this lives (desc_pack.h): loaded
+// from its text when made, and unloaded when destroyed. One the session
+// would not hold is not loaded, and says why: its status, and why. It must
+// not outlive its session. The same text made into two DPacks is one pack,
+// held twice. Not copyable; movable from C++11.
+class DPack : public DObject
+{
+    D_DESC_OBJECT(DPack, DObject)
+
+public:
+    DPack(
+        DSessionView&                       _session,
+        const std::string&                  _text,
+        unsigned                            _flags  = 0u,
+        const ::dj_desc_pack_limits*        _limits = D_NULLPTR
+    )
+        : DObject(),
+          m_session(_session.core()),
+          m_pack(D_NULLPTR),
+          m_status(DStatus::bad_argument),
+          m_why()
+    {
+        char why[D_DESC_REPORT_TEXT];
+
+        why[0]   = '\0';
+        m_status = static_cast<DStatus::value>(
+                       ::d_desc_pack_load(m_session, _text.data(),
+                                          _text.size(), _flags, _limits,
+                                          &m_pack, why, sizeof(why)));
+        m_why    = why;
+    }
+
+    ~DPack()
+    {
+        if (m_pack != D_NULLPTR)
+        {
+            (void)::d_desc_pack_unload(m_session, m_pack);
+        }
+    }
+
+    bool is_loaded() const D_NOEXCEPT { return (m_pack != D_NULLPTR); }
+    DStatus::value status() const D_NOEXCEPT { return m_status; }
+    const std::string& why() const D_NOEXCEPT { return m_why; }
+
+    // name, version, receiver, trusted
+    //   functions: what its header says ("" and 0 when not loaded); and
+    // whether the session trusted its stamp.
+    std::string
+    name() const
+    {
+        return is_loaded() ? std::string(::d_desc_pack_name(m_pack))
+                           : std::string();
+    }
+
+    unsigned long
+    version() const D_NOEXCEPT
+    {
+        return ::d_desc_pack_version(m_pack);
+    }
+
+    std::string
+    receiver() const
+    {
+        const char* name = ::d_desc_pack_receiver(m_pack);
+
+        return (name != D_NULLPTR) ? std::string(name) : std::string();
+    }
+
+    bool
+    trusted() const D_NOEXCEPT
+    {
+        return (::d_desc_pack_trusted(m_pack) != 0);
+    }
+
+    // say
+    //   function: a message by its key, or "" for a key it has not.
+    std::string
+    say(
+        const std::string& _key
+    ) const
+    {
+        const char* message = ::d_desc_pack_say(m_pack, _key.c_str());
+
+        return (message != D_NULLPTR) ? std::string(message) : std::string();
+    }
+
+    ::dj_desc_pack* core() const D_NOEXCEPT { return m_pack; }
+
+    std::string
+    summary() const D_OVERRIDE
+    {
+        return std::string(class_name()) + " " +
+               ( is_loaded() ? name() : std::string("(not loaded)") );
+    }
+
+#if (D_MOVE_ENABLED == 1)
+    DPack(
+        DPack&& _other
+    ) D_NOEXCEPT
+        : DObject(),
+          m_session(_other.m_session),
+          m_pack(_other.m_pack),
+          m_status(_other.m_status),
+          m_why(std::move(_other.m_why))
+    {
+        _other.m_pack = D_NULLPTR;
+    }
+
+    DPack&
+    operator=(
+        DPack&& _other
+    ) D_NOEXCEPT
+    {
+        if (this != &_other)
+        {
+            if (m_pack != D_NULLPTR)
+            {
+                (void)::d_desc_pack_unload(m_session, m_pack);
+            }
+
+            m_session     = _other.m_session;
+            m_pack        = _other.m_pack;
+            m_status      = _other.m_status;
+            m_why         = std::move(_other.m_why);
+            _other.m_pack = D_NULLPTR;
+        }
+
+        return *this;
+    }
+#endif  // D_MOVE_ENABLED
+
+private:
+    D_DELETED_FN(DPack(const DPack&))
+    D_DELETED_FN(DPack& operator=(const DPack&))
+
+    ::dj_desc*        m_session;
+    ::dj_desc_pack*   m_pack;
+    DStatus::value    m_status;
+    std::string       m_why;
 };
 
 

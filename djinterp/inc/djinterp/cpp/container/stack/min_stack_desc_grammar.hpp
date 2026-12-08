@@ -43,17 +43,17 @@ namespace en {
 namespace stack {
 
     // S cmd.call : {=call.base} {OBJ} {NAMED} => (command (clause call (obj $...
-    static const DConstruction<lang::english> cmd_call = { "cmd.call", "S" };
+    static const DConstruction<lang::english> cmd_call = { "container.stack:cmd.call", "S" };
     // S cmd.name : {=name.base} {OBJ} {NAMED} => (command (clause call (obj $...
-    static const DConstruction<lang::english> cmd_name = { "cmd.name", "S" };
+    static const DConstruction<lang::english> cmd_name = { "container.stack:cmd.name", "S" };
     // CL cl.called : {SUBJ} {=call.past} {OBJ} {NAMED} => (clause call (subj ...
-    static const DConstruction<lang::english> cl_called = { "cl.called", "CL" };
+    static const DConstruction<lang::english> cl_called = { "container.stack:cl.called", "CL" };
     // CL cl.named : {SUBJ} {=name.past} {OBJ} {NAMED} => (clause call (subj $...
-    static const DConstruction<lang::english> cl_named = { "cl.named", "CL" };
+    static const DConstruction<lang::english> cl_named = { "container.stack:cl.named", "CL" };
     // NAMED named : {name.new} => $1
-    static const DConstruction<lang::english> named = { "named", "NAMED" };
+    static const DConstruction<lang::english> named = { "container.stack:named", "NAMED" };
     // ITEM i.name : {name} => $1
-    static const DConstruction<lang::english> i_name = { "i.name", "ITEM" };
+    static const DConstruction<lang::english> i_name = { "container.stack:i.name", "ITEM" };
 
 }  // namespace stack
 }  // namespace en

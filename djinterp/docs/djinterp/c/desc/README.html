@@ -207,7 +207,10 @@ the merge makes them one. Every decision on it is ruled.</p>
 reads every grammar and says why when nothing reads; the chart reader it
 replaced is kept only as its oracle), sums (<code>desc_calc</code>,
 step 6: parse's expression core reads them, desc works out their values
-and says them), writing, the English pack</td>
+and says them), writing, packs (<code>desc_pack</code>, step 7: a
+module's words, constructions, messages and corpus, loaded and unloaded
+while a session runs, each word's sense its receiver's), the English
+pack</td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/cpp/desc/</code></td>
@@ -222,7 +225,8 @@ and says them), writing, the English pack</td>
 <td>the languages as data: <code>features.dims</code>, and per language
 <code>language.def</code>, <code>morphology.rules</code>,
 <code>core.lex</code>, <code>core.gram</code>, <code>messages.msg</code>
-and its lists</td>
+and its lists; and each binding's pack, <code>{domain}.pack</code>, with
+the parts it names</td>
 </tr>
 <tr class="odd">
 <td><code>res/abnf/desc/</code></td>
@@ -268,6 +272,8 @@ $P/build.sh /tmp/desc                           # the talk REPL and both suites
 $P/corpus.sh /tmp/desc --stack --oracle         # every corpus sentence,
                                                 # and step 5's gate
                                                 # (desc_time.c: L19's)
+gcc -std=c99 -I/tmp/desc/inc $P/desc_pack.c $($P/units.sh /tmp/desc) -o desc_pack
+./desc_pack res/desc/*/*.pack                   # each pack, step 7's gate
 scripts/ci/check_desc.sh &quot;$D&quot;                   # every gate</code></pre>
 <h2 id="documents">Documents</h2>
 <ul>

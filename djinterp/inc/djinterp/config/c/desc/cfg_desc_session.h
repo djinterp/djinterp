@@ -38,7 +38,12 @@
 * D_CFG_DESC_LINE (1,024), D_CFG_DESC_EXPECTED (8),
 * D_CFG_DESC_EVIDENCE (16), D_CFG_DESC_REPLY_TERMS (8),
 * D_CFG_DESC_REPORT_TEXT (512), D_CFG_DESC_CONTRACTIONS (4),
-* D_CFG_DESC_TIE_CHAIN (12) and D_CFG_DESC_PARTS (1,024). The width:
+* D_CFG_DESC_TIE_CHAIN (12), D_CFG_DESC_PARTS (1,024), D_CFG_DESC_PACKS (8),
+* D_CFG_DESC_PARSERS (4) and a pack's limits, D_CFG_DESC_PACK_BYTES (1 MiB),
+* D_CFG_DESC_PACK_LINES
+* (16,384), D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS
+* (512), D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES
+* (1,024). The width:
 * D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
 * languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties'
 * defaults: D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and
@@ -49,7 +54,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -80,6 +85,9 @@ TABLE OF CONTENTS
         14.  D_CFG_DESC_CONTRACTIONS
         15.  D_CFG_DESC_TIE_CHAIN
         16.  D_CFG_DESC_PARTS
+        17.  D_CFG_DESC_PACKS
+        18.  D_CFG_DESC_PACK_*
+        19.  D_CFG_DESC_PARSERS
     3.  The width
          1.  D_CFG_DESC_FEATURE_BITS
     4.  The style's defaults
@@ -304,6 +312,54 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_PARTS 1024
 #endif
 
+// 1.2.17
+// D_CFG_DESC_PACKS
+//   configuration: the most packs a session holds at once (desc_pack.h).
+// Each pack's lexicon is a layer, so a session's packs and the lexicons it
+// uses besides, with its own and the core's, fit D_CFG_DESC_LEXICONS. 8 by
+// default.
+#ifndef D_CFG_DESC_PACKS
+    #define D_CFG_DESC_PACKS 8
+#endif
+
+// 1.2.18
+// D_CFG_DESC_PACK_BYTES, _LINES, _ENTRIES, _CONSTRUCTIONS, _MESSAGES,
+// _SENTENCES
+//   configuration: what a pack may hold, when its loader is given no limits
+// of its own (dj_desc_pack_limits): its text's bytes (1 MiB) and lines
+// (16,384), its lexicon's entries (4,096), its grammar's constructions and
+// expect lines (512), its messages (256) and its corpus's sentences
+// (1,024). A pack is untrusted input; these bound what reading one costs.
+#ifndef D_CFG_DESC_PACK_BYTES
+    #define D_CFG_DESC_PACK_BYTES 1048576
+#endif
+#ifndef D_CFG_DESC_PACK_LINES
+    #define D_CFG_DESC_PACK_LINES 16384
+#endif
+#ifndef D_CFG_DESC_PACK_ENTRIES
+    #define D_CFG_DESC_PACK_ENTRIES 4096
+#endif
+#ifndef D_CFG_DESC_PACK_CONSTRUCTIONS
+    #define D_CFG_DESC_PACK_CONSTRUCTIONS 512
+#endif
+#ifndef D_CFG_DESC_PACK_MESSAGES
+    #define D_CFG_DESC_PACK_MESSAGES 256
+#endif
+#ifndef D_CFG_DESC_PACK_SENTENCES
+    #define D_CFG_DESC_PACK_SENTENCES 1024
+#endif
+
+// 1.2.19
+// D_CFG_DESC_PARSERS
+//   configuration: how many parsers a session keeps, each the tables of a
+// set of grammars it has read with, by the set's digest: a pack unloaded
+// and loaded again, or a set read with lately, reads with no new tables.
+// About 0.85 MB each for English's core and the stack's pack; making one
+// takes about 54 ms. 1 to 16; 4 by default.
+#ifndef D_CFG_DESC_PARSERS
+    #define D_CFG_DESC_PARSERS 4
+#endif
+
 
 // 1.3    The width
 //------------------------------------------------------------------------------
@@ -515,6 +571,17 @@ TABLE OF CONTENTS
 #endif
 #if (D_CFG_DESC_PARTS < 16) || (D_CFG_DESC_PARTS > 65535)
     #error "D_CFG_DESC_PARTS must be 16 to 65535"
+#endif
+#if (D_CFG_DESC_PACKS < 1) || (D_CFG_DESC_PACKS > D_CFG_DESC_LEXICONS - 2)
+    #error "D_CFG_DESC_PACKS must be 1 to D_CFG_DESC_LEXICONS - 2"
+#endif
+#if (D_CFG_DESC_PARSERS < 1) || (D_CFG_DESC_PARSERS > 16)
+    #error "D_CFG_DESC_PARSERS must be 1 to 16"
+#endif
+#if (D_CFG_DESC_PACK_BYTES < 1024) || (D_CFG_DESC_PACK_LINES < 16)       \
+    || (D_CFG_DESC_PACK_ENTRIES < 1) || (D_CFG_DESC_PACK_CONSTRUCTIONS < 1) \
+    || (D_CFG_DESC_PACK_MESSAGES < 1) || (D_CFG_DESC_PACK_SENTENCES < 1)
+    #error "D_CFG_DESC_PACK_* must be at least 1 (bytes 1024, lines 16)"
 #endif
 #if defined(D_CFG_DESC_FEATURE_BITS)
     #if (D_CFG_DESC_FEATURE_BITS != 32) && (D_CFG_DESC_FEATURE_BITS != 64)

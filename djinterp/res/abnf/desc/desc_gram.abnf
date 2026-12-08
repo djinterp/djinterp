@@ -36,12 +36,13 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.06
+;                                                            revised: 2026.12.07
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
 
-gram-file    = *( gram-blank / gram-comment / gram-expect / gram-line )
+gram-file    = *( gram-blank / gram-comment / gram-open / gram-expect
+                / gram-line )
 gram-blank   = *WSP eol
 gram-comment = *WSP "#" *char eol
 
@@ -70,6 +71,12 @@ gram-tone    = %s"terse" / %s"plain" / %s"elegant"
 gram-use     = %s"read" / %s"say"
 gram-rank    = %s"rank=" [ "-" ] 1*5DIGIT
 gram-cost    = %s"cost=" 1*3DIGIT
+
+; ---- open lines --------------------------------------------------------------
+
+; open CAT ...: the categories a pack may add constructions to (desc_pack.h),
+; each one a construction before it is of; a pack's own grammar opens none
+gram-open    = %s"open" 1*( gram-sp gram-cat ) gram-end
 
 ; ---- expect lines ------------------------------------------------------------
 

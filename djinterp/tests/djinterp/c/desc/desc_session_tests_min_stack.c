@@ -503,7 +503,8 @@ d_tests_desc_name_kept(
     struct dj_desc_style         style;
     struct dj_tests_desc_heard   heard;
     struct dj_desc_report        report;
-    static const char* const     named[] = { "cl.named", NULL };
+    static const char* const     named[] = { "container.stack:cl.named",
+                                             NULL };
 
     (void)d_test_suite_test(_suite, "the name kept, a construction "
                                     "preferred, the grammar added once");

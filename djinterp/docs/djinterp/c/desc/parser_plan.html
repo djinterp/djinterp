@@ -496,7 +496,10 @@ the open categories it extends, and the categories it defines;</li>
 category open (ARG, ITEM, IMP, CL, NP) or sealed. Pack names are
 namespaced (<code>stack:cmd.call</code>).</li>
 <li><strong>Load order must not matter.</strong> Today the writer breaks
-ties by file order; that must become declared priority, then name.</li>
+ties by file order; that must become declared priority, then name.
+<strong>Built 2026-12-08</strong>: a session's grammar is composed, each
+time a pack comes or goes, of the core's, the program's, then each
+pack's by name, so a set of packs makes one grammar in any order.</li>
 <li><strong>Checking happens when a pack is built, and is stamped with
 the core's digest.</strong> At load time a matching digest is trusted. A
 mismatch means the pack is checked again or refused. Loading rebuilds
@@ -507,7 +510,11 @@ reason.</li>
 tagged by pack.</li>
 <li><strong>Senses should be scoped.</strong> Today a module's sense of
 a word hides the core's for the whole session. Better: every sense
-reaches the receivers, and each receiver takes its own. Decide.</li>
+reaches the receivers, and each receiver takes its own. Decide.
+<strong>Ruled L21 A, built 2026-12-08</strong>: a pack's word that the
+core has carries its sense beside the core's; a receiver's
+<code>domain</code> takes its own, or the core's; a pack's word that
+would read the core's another way is refused at load.</li>
 <li><strong>A pack is untrusted input.</strong> It is parsed with
 limits. Meanings are data and never run code; only a native receiver
 carries code.</li>
@@ -662,14 +669,22 @@ names nothing the parser does not.</td>
 source over desc's chart; the parser and its oracle read the corpus's
 new section of 37 sentences alike, and each writes back and reads back
 the same; desc says a sum without leaning on which operator binds first
-(DS12), works its value out exactly (DS13), and the stack pushes it. The
-open choices are DS11 to DS14.</td>
+(DS12), works its value out exactly (DS13), and the stack pushes it.
+DS11 to DS14 ruled A, 2026-12-08.</td>
 </tr>
 <tr class="odd">
 <td>7</td>
 <td>packs</td>
 <td>the stack binding becomes a pack and still passes its
-conversation</td>
+conversation. <strong>Built 2026-12-08</strong> (§6,
+<code>desc_pack.h</code>): a pack is one text, a header and its parts,
+held to <code>desc_pack.abnf</code> by readers parsegen makes from the
+specs (L48 B, L49 A) and to limits; a session loads and unloads it while
+it runs, refuses one that clashes, and is left as it was; it checks the
+set's conflicts, or trusts a stamp that names the set. The stack loads
+its English pack, stamped, and passes its conversation and every test;
+<code>desc_pack</code> holds each pack in desc's tree to the gate. Senses
+are scoped (L21 A). The open choices are DS15 to DS23.</td>
 </tr>
 <tr class="even">
 <td>8</td>

@@ -7,7 +7,9 @@
 # parser (desc_glr.c), desc's frontend to parsegen (desc_lr.c) and its sums
 # (desc_calc.c) use: grammars, lowering, LR tables and counterexamples, the
 # generalized parser, its forest and k-best, parse's expression core (its
-# parser, signatures and terms), and the pool, sink and sets they stand on.
+# parser, signatures and terms), the pool, sink and sets they stand on, and
+# ABNF, its checker, reader and analysis, which the readers of packs
+# (desc_pack.c) are made with.
 # With "stack", the stack machine's as well: min_stack, its desc binding and
 # its node. "lr" is taken and says nothing more: the frontend is in every list,
 # as the parser is, which reads every session (DS8 A). With "own", only the
@@ -32,7 +34,7 @@ C="$R/src/djinterp/c"
 for u in desc_session.c desc_en.c desc_en_data.c desc_grammar.c \
          desc_lexicon.c desc_read.c desc_rules.c desc_say.c \
          desc_term.c desc_text.c desc_ties.c desc_glr.c desc_lr.c \
-         desc_calc.c; do
+         desc_calc.c desc_pack.c desc_specs_data.c; do
     echo "$C/desc/$u"
 done
 if [ $OWN = 1 ]; then
@@ -58,6 +60,7 @@ for u in charset diagnostic pool storage expr/parse expr/signature \
     echo "$R/src/djinterp/modules/parse/c/$u.c"
 done
 for u in compose grammar identity lower lr_automaton lr_example \
-         lr_grammar lr_ielr lr_io lr_tables termset glr forest kbest; do
+         lr_grammar lr_ielr lr_io lr_tables termset glr forest kbest \
+         abnf abnf_check abnf_reader abnf_utf8 analysis; do
     echo "$R/src/djinterp/modules/parsegen/c/$u.c"
 done

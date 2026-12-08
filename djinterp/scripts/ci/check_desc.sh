@@ -21,6 +21,13 @@ say() { printf '%-28s %s\n' "$1" "$2"; }
 # otherwise than 0, so that no gate passes on its last line alone
 last() { "$@" > "$W/last.txt" 2>&1; s=$?; tail -1 "$W/last.txt";
          [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s"; }
+# a suite's count of checks, " checks: N (0 failed)", or " no count" when it
+# printed none, and FAIL with its status when it exits otherwise than 0: a
+# suite that stops (a sanitizer's report) fails its gate
+checks() { "$@" > "$W/checks.txt" 2>&1; s=$?;
+           c=$(grep checks: "$W/checks.txt" | tr -s ' ');
+           printf '%s' "${c:- no count}";
+           [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s"; }
 
 say "generator up to date" "$(cd "$N" && python3 -I scripts/gen_desc.py --check > /dev/null && echo pass || echo FAIL)"
 say "generator self-test" "$(cd "$N" && last python3 -I scripts/gen_desc.py --selftest)"
@@ -31,13 +38,20 @@ say "ABNF readers" "$(last python3 -I "$H/abnf_differential.py" "$N")"
 for cc in gcc clang; do for std in c99 c11 c17 c2x; do
     rm -f desc_session_tests desc_talk
     w=$("$H/build.sh" "$N" $cc $std g++ c++17 2>&1 | grep -cE "warning|error")
-    r=$(./desc_session_tests 2>&1 | grep -E "checks:" | tr -s ' ')
+    r=$(checks ./desc_session_tests)
     t=$(./desc_talk < "$H/english.txt" | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)
     say "C $cc $std" "warnings $w;$r; transcript $t"
 done; done
 
 # step 4's gate: English's grammars as LR tables, every conflict declared
 say "LR tables (step 4)" "IELR(1) $(./desc_conflicts | grep -cE '^(core|stack): pass') of 2 pass; LALR(1) $(./desc_conflicts --lalr | grep -cE '^(core|stack): pass') of 2 pass"
+
+# step 7's gate: each pack in desc's tree, made as a session loads it, held
+# to its specs, the set it makes checked and its corpus read, its stamp the
+# set's (desc_pack)
+gcc -std=c99 -O2 -I"$N/inc" "$H/desc_pack.c" $("$H/units.sh" "$N") -o desc_pack > /dev/null 2>&1
+k=$(ls "$N"/res/desc/*/*.pack | wc -l)
+say "packs (step 7)" "$(./desc_pack "$N"/res/desc/*/*.pack > packs.txt 2>&1; s=$?; echo "$(grep -c ': pass' packs.txt) of $k pass"; [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s")"
 
 # step 5's gate: the corpus, read by step 5's parser, and again by the chart
 # reader it replaced, kept as its oracle, every sentence to the same meanings
@@ -62,7 +76,7 @@ mkdir -p asan && cd asan
 S="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
 w=$("$H/build.sh" "$N" gcc c99 g++ c++17 "$S" 2>&1 | grep -cE "warning|error")
 gcc -std=c99 -O1 -g $S -I"$N/inc" "$H/corpus.c" $("$H/units.sh" "$N" stack) -o corpus > /dev/null 2>&1
-say "ASan+UBSan" "warnings $w; C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL); corpus $(./corpus --stack < "$H/corpus.txt" > corpus.txt 2>&1 && echo pass || echo FAIL)"
+say "ASan+UBSan" "warnings $w; C$(checks ./desc_session_tests); C++$(checks ./desc_session_tests_cpp); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS); LR $(./desc_conflicts --declared > lr.txt 2>&1 && echo pass || echo FAIL); corpus $(./corpus --stack < "$H/corpus.txt" > corpus.txt 2>&1 && echo pass || echo FAIL)"
 cd ..
 
 # the feature word 64 bits wide (L10 A): a build and its tests; and the knob
@@ -70,7 +84,7 @@ cd ..
 mkdir -p w64 && cd w64
 w=$("$H/build.sh" "$N" gcc c99 g++ c++98 "-DD_CFG_DESC_FEATURE_BITS=64" 2>&1 | grep -cE "warning|error")
 w2=$("$H/build.sh" "$N" clang c99 clang++ c++98 "-DD_CFG_DESC_FEATURE_BITS=64" 2>&1 | grep -cE "warning|error")
-say "feature word 64 bits" "warnings $w and $w2 (gcc, clang); C$(./desc_session_tests 2>&1 | grep checks: | tr -s ' '); C++$(./desc_session_tests_cpp 2>&1 | grep checks: | tr -s ' '); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
+say "feature word 64 bits" "warnings $w and $w2 (gcc, clang); C$(checks ./desc_session_tests); C++$(checks ./desc_session_tests_cpp); talk $(./desc_talk < "$H/english.txt" 2>&1 | cmp -s - "$H/english.expected" && echo same || echo DIFFERS)"
 cd ..
 printf '#include "djinterp/c/desc/desc_session.h"\nint main(void) { return (int)sizeof(dj_desc_features); }\n' > width.c
 k=""; for b in 32 64 16 48; do gcc -std=c99 -fsyntax-only -I"$N/inc" -DD_CFG_DESC_FEATURE_BITS=$b width.c 2>/dev/null && k="$k $b:builds" || k="$k $b:refused"; done

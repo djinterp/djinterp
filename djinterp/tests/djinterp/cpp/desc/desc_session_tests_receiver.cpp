@@ -5,13 +5,14 @@
 * total, offered readings through the C core as any receiver is. It checks that
 * a dry run changes nothing, that refusals and words no lexicon had come back as
 * the C receivers' do, that an exception stops at the C boundary, and, from
-* C++11, receivers and puts as lambdas.
+* C++11, receivers and puts as lambdas; and a DPack, held while it lives, whose
+* sense a receiver of its domain takes.
 *
 *
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -216,6 +217,73 @@ private:
     int     m_acted;
 };
 
+// DTaker
+//   class: a receiver of a domain that takes every reading and keeps the
+// meaning it was given, written.
+class DTaker : public DReceiver
+{
+public:
+    explicit DTaker(
+        const std::string& _domain
+    )
+        : DReceiver("taker", _domain),
+          m_seen()
+    {}
+
+    const std::string& seen() const { return m_seen; }
+
+protected:
+    DStatus::value
+    accept(
+        DSessionView& _session,
+        const DTerm&  _meaning,
+        bool          _dry,
+        DReply&       _reply
+    ) D_OVERRIDE
+    {
+        (void)_session;
+        (void)_dry;
+        (void)_reply;
+        m_seen = _meaning.write();
+
+        return DStatus::ok;
+    }
+
+private:
+    std::string m_seen;
+};
+
+const char* const SLED_PACK =
+    "pack test.sled\n"
+    "version 1\n"
+    "language en\n"
+    "ir 0\n"
+    "receiver test.sled\n"
+    "== lexicon\n"
+    "verb push sense=shove\n"
+    "noun sled\n"
+    "== messages\n"
+    "whoa = The sled is heavy.\n";
+
+// offered
+//   function: a sentence read and offered to a receiver; the offer's status.
+DStatus::value
+offered(
+    DSession&          _session,
+    const std::string& _sentence,
+    DReceiver&         _receiver
+)
+{
+    DReport report = _session.read(_sentence);
+
+    if (report.ok())
+    {
+        (void)_session.offer(report, _receiver);
+    }
+
+    return report.status();
+}
+
 void
 check_text(
     struct dj_test_suite* _suite,
@@ -410,7 +478,71 @@ d_tests_desc_receiver_lambdas(
 
 
 //==============================================================================
-// 3.  THE SECTION
+// 3.  PACKS AND DOMAINS
+//==============================================================================
+
+static void
+d_tests_desc_receiver_pack(
+    struct dj_test_suite* _suite
+)
+{
+    DSession    session(english());
+    DTaker      sled("test.sled");
+    DTaker      core("");
+    std::string why;
+
+    (void)d_test_suite_test(_suite, "a DPack is held while it lives, and a "
+                            "receiver of its domain takes its sense");
+
+    {
+        DPack pack(session, SLED_PACK);
+        DPack again(session, SLED_PACK);
+        DPack bad(session, "pack test.sled\nversion 1\nlanguage fr\nir 0\n");
+
+        D_TEST_CHECK(_suite, pack.is_loaded() && again.is_loaded() &&
+                             (pack.core() == again.core()) &&
+                             (pack.status() == DStatus::ok));
+        check_text(_suite, "its name", pack.name(), "test.sled");
+        check_text(_suite, "its receiver", pack.receiver(), "test.sled");
+        check_text(_suite, "a message", pack.say("whoa"),
+                   "The sled is heavy.");
+        D_TEST_CHECK(_suite, (pack.version() == 1ul) && !pack.trusted() &&
+                             pack.say("whoa!").empty());
+        D_TEST_CHECK(_suite, !bad.is_loaded() &&
+                             (bad.status() == DStatus::refused) &&
+                             (bad.why().find("a pack for fr") !=
+                              std::string::npos));
+        check_text(_suite, "a refusal's summary", bad.summary(),
+                   "DPack (not loaded)");
+
+        // each receiver's sense
+        D_TEST_CHECK(_suite, (offered(session, "push the sled", sled) ==
+                              DStatus::ok) &&
+                             (offered(session, "push the sled", core) ==
+                              DStatus::ok));
+        check_text(_suite, "the sled's sense", sled.seen(),
+                   "(command (clause shove (obj (np sled (det the)))))");
+        check_text(_suite, "the core's sense", core.seen(),
+                   "(command (clause push (obj (np sled (det the)))))");
+        check_text(_suite, "a meaning scoped",
+                   session.scope(session.read("push 5").reading(0),
+                                 "test.sled").write(),
+                   "(command (clause shove (obj 5)))");
+        D_TEST_CHECK(_suite, session.check(&why) == DStatus::ok);
+    }
+
+    // both gone: the sled's sense and words with them
+    D_TEST_CHECK(_suite, offered(session, "push the sled", sled) ==
+                         DStatus::ok);
+    check_text(_suite, "the sled gone", sled.seen(),
+               "(command (clause push (obj (np sled* (det the)))))");
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  THE SECTION
 //==============================================================================
 
 void
@@ -421,6 +553,7 @@ d_tests_desc_receiver(
     (void)d_test_suite_block(_suite, "DReceiver");
     d_tests_desc_receiver_tally(_suite);
     d_tests_desc_receiver_lambdas(_suite);
+    d_tests_desc_receiver_pack(_suite);
 
     return;
 }

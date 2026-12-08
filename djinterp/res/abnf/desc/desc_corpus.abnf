@@ -1,0 +1,46 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                         desc_corpus.abnf
+;
+; A corpus: sentences a grammar must read as meant, one a line - desc's own,
+; tests/djinterp/c/desc/probe/corpus.txt, which corpus.c reads, and each
+; pack's, res/desc/<tag>/<name>.corpus or its pack's corpus part, which a
+; session reads when it checks the pack (desc_pack.h). This says what a file
+; MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   A line is a sentence, which must read one meaning, write back as itself
+; (its first letter's case and its last mark aside) and read back the same;
+; "TEXT => WRITTEN", a sentence that writes back as WRITTEN instead; "~ TEXT",
+; a sentence English itself reads two ways, which must read two meanings or
+; more; or "x TEXT", a sentence that is not English, which nothing may read
+; without a penalty. A line whose first mark is # is a comment, "## title" a
+; heading; a blank line is skipped.
+;   So a sentence begins with none of #, ~, = or white space, nor with "x"
+; and a space; and holds no "=" and no tab.
+;
+;
+; path:      /res/abnf/desc/desc_corpus.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
+;                                                            revised: 2026.12.07
+;*******************************************************************************
+
+corpus-file  = *( corpus-skip / corpus-line )
+corpus-skip  = *WSP [ "#" *char ] eol
+corpus-line  = ( corpus-said [ SP "=>" SP corpus-said ]
+               / "~" SP corpus-said
+               / "x" SP corpus-said ) *WSP eol
+
+; a sentence: its first mark none of # ~ = x or white space, or x and no
+; space after it; then any marks but = and tab, a space never last
+corpus-said  = ( corpus-first / "x" corpus-next ) *( corpus-next / SP
+                 corpus-next )
+             / "x"
+corpus-first = %x21-22 / %x24-3C / %x3E-77 / %x79-7D / %x80-D7FF
+             / %xE000-10FFFF
+corpus-next  = %x21-3C / %x3E-7E / %x80-D7FF / %xE000-10FFFF
+
+; ---- lines, as desc's other formats read them --------------------------------
+
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF

@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -409,7 +409,7 @@ d_internal_desc_expect(
 // 2.  TERMS READ
 //==============================================================================
 
-static const struct dj_desc_term*
+static struct dj_desc_term*
 d_internal_desc_word_term(
     struct dj_internal_desc_reader*   _r,
     const char*                       _text,
@@ -797,40 +797,238 @@ d_internal_desc_grouped(
     return 0;
 }
 
-/*
-d_desc_spot
-  Every lexeme a token begins, through every layer: keys of one to
-D_DESC_LEMMA_WORDS (six) tokens, joined by a space where the text had one
-("goal box") and by nothing where it had none ("m/s^2"). An entry of a
-higher layer hides one of a lower with its lemma and category.
-*/
-const struct dj_desc_spot*
-d_desc_spot(
-    struct dj_desc*         _session,
-    struct dj_desc_chart*   _chart,
-    size_t                  _at
+// whether a lexeme is a pack's, whose sense is its domain's (L21 A)
+static int
+d_internal_desc_scoped(
+    const struct dj_desc*           _session,
+    const struct dj_desc_lexeme*    _lexeme
 )
 {
-    struct dj_desc_spot*      spot = &_chart->spots[_at];
-    struct dj_desc_lexeme     found[D_INTERNAL_DESC_LEXEMES];
-    struct dj_desc_analysis   some[16];
-    char                      key[128];
-    size_t                    size = 0;
-    size_t                    count = 0;
-    size_t                    k;
-    size_t                    i;
-    size_t                    j;
-    size_t                    n;
-    size_t                    l;
-    int                       hidden;
-    const struct dj_desc_token* t;
+    return ( (_lexeme->layer >= _session->pack_layer) &&
+             (_lexeme->layer < _session->pack_layer +
+                               _session->pack_count) ) ? 1 : 0;
+}
 
-    if ( spot->done || (_at >= _chart->count) )
+// a word's sense: its entry's, or its lemma where it gives none
+static const char*
+d_internal_desc_sense_of(
+    const struct dj_desc_entry* _entry
+)
+{
+    return (_entry->sense != NULL) ? _entry->sense : _entry->lemma;
+}
+
+// whether two analyses read a text as one word in one way: the same
+// category, lemma, form and span, features, class and flags
+static int
+d_internal_desc_same_lexeme(
+    const struct dj_desc_lexeme* _a,
+    const struct dj_desc_lexeme* _b
+)
+{
+    const struct dj_desc_entry* a = _a->analysis.entry;
+    const struct dj_desc_entry* b = _b->analysis.entry;
+
+    return ( (a->category == b->category) &&
+             (_a->analysis.form == _b->analysis.form) &&
+             (_a->analysis.words == _b->analysis.words) &&
+             (a->features == b->features) &&
+             (a->inflection == b->inflection) &&
+             (a->flags == b->flags) &&
+             d_desc_same_word(a->lemma, b->lemma) ) ? 1 : 0;
+}
+
+// a domain's sense given to a lexeme, until the spot's senses are made
+struct dj_internal_desc_attach
+{
+    size_t        lexeme;
+    const char*   domain;
+    const char*   sense;
+};
+
+struct dj_internal_desc_attaching
+{
+    struct dj_internal_desc_attach   at[D_INTERNAL_DESC_LEXEMES];
+    size_t                           count;
+};
+
+// gives a lexeme a domain's sense, unless it has that domain's already or
+// the sense is its own
+static void
+d_internal_desc_attach(
+    struct dj_internal_desc_attaching*   _a,
+    const struct dj_desc_spot*           _spot,
+    size_t                               _lexeme,
+    const struct dj_desc_entry*          _entry
+)
+{
+    const struct dj_desc_entry* own = _spot->lexemes[_lexeme].analysis.entry;
+    size_t                      i;
+
+    if ( (own->domain != NULL) && (strcmp(own->domain, _entry->domain) == 0) )
     {
-        return spot;
+        return;
     }
 
-    spot->done = 1;
+    for (i = 0; i < _a->count; ++i)
+    {
+        if ( (_a->at[i].lexeme == _lexeme) &&
+             (strcmp(_a->at[i].domain, _entry->domain) == 0) )
+        {
+            return;
+        }
+    }
+
+    if ( (strcmp(d_internal_desc_sense_of(own),
+                 d_internal_desc_sense_of(_entry)) != 0) &&
+         (_a->count < D_INTERNAL_DESC_LEXEMES) )
+    {
+        _a->at[_a->count].lexeme = _lexeme;
+        _a->at[_a->count].domain = _entry->domain;
+        _a->at[_a->count].sense  = d_internal_desc_sense_of(_entry);
+        ++_a->count;
+    }
+
+    return;
+}
+
+/*
+d_internal_desc_spot_scope
+  The spot's words of packs (L21 A), each pack's domain its name. A pack's
+word that reads a text as one of the session's own words does - the same
+category, lemma, form, span, features, class and flags - joins that word,
+its domain's sense beside the word's own. One that reads it as none of
+them does is a word of its own, and the same word of another pack joins it
+in that pack's sense. A pack's word hides none: a pack changes no reading
+the session made without it.
+*/
+static void
+d_internal_desc_spot_scope(
+    const struct dj_desc*                _session,
+    struct dj_desc_spot*                 _spot,
+    const struct dj_desc_lexeme*         _found,
+    size_t                               _count,
+    struct dj_internal_desc_attaching*   _a
+)
+{
+    size_t core = _spot->count;
+    size_t i;
+    size_t j;
+    int    taken;
+
+    for (i = 0; i < _count; ++i)
+    {
+        if (!d_internal_desc_scoped(_session, &_found[i]))
+        {
+            continue;
+        }
+
+        taken = 0;
+
+        for (j = 0; j < core; ++j)
+        {
+            if (d_internal_desc_same_lexeme(&_spot->lexemes[j], &_found[i]))
+            {
+                d_internal_desc_attach(_a, _spot, j,
+                                       _found[i].analysis.entry);
+                taken = 1;
+            }
+        }
+
+        // none of the session's own: the same word another pack read first
+        // takes this pack's sense
+        for (j = core; (j < _spot->count) && (taken != 1); ++j)
+        {
+            if ( (_spot->lexemes[j].layer != _found[i].layer) &&
+                 d_internal_desc_same_lexeme(&_spot->lexemes[j],
+                                             &_found[i]) )
+            {
+                d_internal_desc_attach(_a, _spot, j,
+                                       _found[i].analysis.entry);
+                taken = 2;
+            }
+        }
+
+        if (!taken)
+        {
+            _spot->lexemes[_spot->count++] = _found[i];
+        }
+    }
+
+    return;
+}
+
+// each lexeme's senses in other domains, as pairs of symbols; -1 when the
+// scratch is spent
+static int
+d_internal_desc_spot_senses(
+    struct dj_desc*                            _session,
+    struct dj_desc_spot*                       _spot,
+    const struct dj_internal_desc_attaching*   _a
+)
+{
+    uint32_t* pairs;
+    size_t    n;
+    size_t    i;
+    size_t    k;
+
+    for (k = 0; k < _spot->count; ++k)
+    {
+        for (n = 0, i = 0; i < _a->count; ++i)
+        {
+            n += (_a->at[i].lexeme == k) ? 1u : 0u;
+        }
+
+        if (n == 0u)
+        {
+            continue;
+        }
+
+        pairs = (uint32_t*)d_desc_arena_get(_session->scratch,
+                                            sizeof(*pairs) * 2u * n);
+
+        if (pairs == NULL)
+        {
+            return -1;
+        }
+
+        for (n = 0, i = 0; i < _a->count; ++i)
+        {
+            if (_a->at[i].lexeme == k)
+            {
+                pairs[n++] = d_desc_symbol(_session, _a->at[i].domain,
+                                           strlen(_a->at[i].domain));
+                pairs[n++] = d_desc_symbol(_session, _a->at[i].sense,
+                                           strlen(_a->at[i].sense));
+            }
+        }
+
+        _spot->lexemes[k].senses      = pairs;
+        _spot->lexemes[k].sense_count = (uint16_t)(n / 2u);
+    }
+
+    return 0;
+}
+
+// every analysis of the keys a token begins, through every layer, into
+// _found; how many
+static size_t
+d_internal_desc_spot_find(
+    struct dj_desc*                _session,
+    const struct dj_desc_chart*    _chart,
+    size_t                         _at,
+    struct dj_desc_lexeme*         _found
+)
+{
+    struct dj_desc_analysis       some[16];
+    char                          key[128];
+    size_t                        size  = 0;
+    size_t                        count = 0;
+    size_t                        k;
+    size_t                        i;
+    size_t                        n;
+    size_t                        l;
+    const struct dj_desc_token*   t;
 
     for (k = 1; (k <= D_DESC_LEMMA_WORDS) && (_at + k <= _chart->count);
          ++k)
@@ -860,13 +1058,51 @@ d_desc_spot(
             for (i = 0; (i < n) && (i < 16u) &&
                         (count < D_INTERNAL_DESC_LEXEMES); ++i)
             {
-                found[count].analysis       = some[i];
-                found[count].analysis.words = (uint16_t)k;
-                found[count].layer          = (uint16_t)l;
+                memset(&_found[count], 0, sizeof(_found[count]));
+                _found[count].analysis       = some[i];
+                _found[count].analysis.words = (uint16_t)k;
+                _found[count].layer          = (uint16_t)l;
                 ++count;
             }
         }
     }
+
+    return count;
+}
+
+/*
+d_desc_spot
+  Every lexeme a token begins, through every layer: keys of one to
+D_DESC_LEMMA_WORDS (six) tokens, joined by a space where the text had one
+("goal box") and by nothing where it had none ("m/s^2"). An entry of a
+higher layer hides one of a lower with its lemma and category: the
+program's words over the core's. A pack's hides none and is hidden by none:
+it carries its domain's sense (L21 A, d_internal_desc_spot_scope).
+*/
+const struct dj_desc_spot*
+d_desc_spot(
+    struct dj_desc*         _session,
+    struct dj_desc_chart*   _chart,
+    size_t                  _at
+)
+{
+    struct dj_desc_spot*                spot = &_chart->spots[_at];
+    struct dj_desc_lexeme               found[D_INTERNAL_DESC_LEXEMES];
+    struct dj_internal_desc_attaching   attaching;
+    const struct dj_desc_entry*         a;
+    const struct dj_desc_entry*         b;
+    size_t                              count;
+    size_t                              i;
+    size_t                              j;
+    int                                 hidden;
+
+    if ( spot->done || (_at >= _chart->count) )
+    {
+        return spot;
+    }
+
+    spot->done = 1;
+    count      = d_internal_desc_spot_find(_session, _chart, _at, found);
 
     spot->lexemes = (struct dj_desc_lexeme*)d_desc_arena_get(
                         _session->scratch, sizeof(*spot->lexemes) *
@@ -881,22 +1117,30 @@ d_desc_spot(
 
     for (i = 0; i < count; ++i)
     {
-        hidden = 0;
+        a      = found[i].analysis.entry;
+        hidden = d_internal_desc_scoped(_session, &found[i]);
 
         for (j = 0; (j < count) && !hidden; ++j)
         {
+            b      = found[j].analysis.entry;
             hidden = (found[j].layer < found[i].layer) &&
-                     (found[j].analysis.entry->category ==
-                      found[i].analysis.entry->category) &&
-                     d_desc_same_word(
-                         found[j].analysis.entry->lemma,
-                         found[i].analysis.entry->lemma);
+                     !d_internal_desc_scoped(_session, &found[j]) &&
+                     (b->category == a->category) &&
+                     d_desc_same_word(b->lemma, a->lemma);
         }
 
         if (!hidden)
         {
             spot->lexemes[spot->count++] = found[i];
         }
+    }
+
+    attaching.count = 0;
+    d_internal_desc_spot_scope(_session, spot, found, count, &attaching);
+
+    if (d_internal_desc_spot_senses(_session, spot, &attaching) != 0)
+    {
+        _chart->spent = 1;
     }
 
     spot->known = (spot->count != 0u) ? 1u : 0u;
@@ -1348,6 +1592,66 @@ d_internal_desc_plural_form(
 }
 
 /*
+d_internal_desc_sense_term
+  A word's term, in its sense, with its senses in other domains (L21 A):
+its items, in pairs, each domain's name and its sense, as
+d_desc_scope_meaning takes them. NULL when the scratch is spent.
+*/
+static const struct dj_desc_term*
+d_internal_desc_sense_term(
+    struct dj_internal_desc_reader*   _r,
+    const struct dj_desc_lexeme*      _lexeme,
+    size_t                            _at
+)
+{
+    struct dj_desc_term*          term;
+    struct dj_desc_term*          item;
+    const struct dj_desc_term**   items;
+    size_t                        n = 2u * (size_t)_lexeme->sense_count;
+    size_t                        i;
+
+    term = d_internal_desc_word_term(
+               _r, d_internal_desc_sense_of(_lexeme->analysis.entry), 0, _at,
+               _at + _lexeme->analysis.words);
+
+    if ( (term == NULL) || (n == 0u) )
+    {
+        return term;
+    }
+
+    items = (const struct dj_desc_term**)d_desc_arena_get(
+                _r->session->scratch, sizeof(*items) * n);
+
+    for (i = 0; (items != NULL) && (i < n); ++i)
+    {
+        item = d_desc_term_new(_r->session->scratch, D_DESC_TERM_SYMBOL);
+
+        if (item == NULL)
+        {
+            items = NULL;
+
+            break;
+        }
+
+        item->symbol = _lexeme->senses[i];
+        items[i]     = item;
+    }
+
+    if (items == NULL)
+    {
+        _r->chart->spent = 1;
+
+        return NULL;
+    }
+
+    term->flags = (uint8_t)(term->flags | D_DESC_TERM_FLAG_SENSES);
+    term->items = items;
+    term->count = (uint16_t)n;
+
+    return term;
+}
+
+/*
 d_internal_desc_lexical
   What a slot of a word's category reads at a token: each lexeme of that
 category in the form the slot asks for; and, for a slot that takes a word
@@ -1427,10 +1731,8 @@ d_internal_desc_lexical(
 
             items[0] = d_internal_desc_word_term(_r, "name", 0, _at,
                                                  _at + 1u);
-            items[1] = d_internal_desc_word_term(
-                           _r, (entry->sense != NULL) ? entry->sense
-                                                      : entry->lemma,
-                           0, _at, _at + spot->lexemes[i].analysis.words);
+            items[1] = d_internal_desc_sense_term(_r, &spot->lexemes[i],
+                                                  _at);
 
             if ( (items[0] == NULL) || (items[1] == NULL) )
             {
@@ -1441,9 +1743,7 @@ d_internal_desc_lexical(
         }
         else
         {
-            term = d_internal_desc_word_term(
-                       _r, (entry->sense != NULL) ? entry->sense : entry->lemma,
-                       0, _at, _at + spot->lexemes[i].analysis.words);
+            term = d_internal_desc_sense_term(_r, &spot->lexemes[i], _at);
         }
 
         if (category == D_DESC_CATEGORY_VERB)

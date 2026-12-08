@@ -4,15 +4,15 @@
 *   The runner for c/desc's suite: options, then its sections, d_tests_desc
 * over the engine, d_tests_desc_data over its data, d_tests_desc_lr over its
 * frontend to parsegen, d_tests_desc_glr over step 5's parser,
-* d_tests_desc_calc over sums in sentences, and d_tests_desc_min_stack over
-* its first receiver, a min_stack in words, each building desc's module call
-* by call (test_suite.h 3.2).
+* d_tests_desc_calc over sums in sentences, d_tests_desc_packs over packs, and
+* d_tests_desc_min_stack over its first receiver, a min_stack in words, each
+* building desc's module call by call (test_suite.h 3.2).
 *
 *
 * path:      /build/cmake/config/testing/djinterp/c/desc/desc_session_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include <stdio.h>  // fprintf, stderr
 
@@ -56,6 +56,7 @@ main(
     d_tests_desc_lr(suite);
     d_tests_desc_glr(suite);
     d_tests_desc_calc(suite);
+    d_tests_desc_packs(suite);
     d_tests_desc_min_stack(suite);
 
     rc = d_test_suite_run(suite, NULL);

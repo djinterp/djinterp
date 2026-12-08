@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -353,6 +353,9 @@ struct dj_desc_grammar
                                             // for none. Step 5's parser
                                             // reads it; the chart reader,
                                             // the oracle, refuses it
+    uint64_t                       open;    // the categories a pack may
+                                            // add to, a bit each by its
+                                            // index ("open" lines)
 };
 
 // a terminal's name, as step 4's frontend and an expect line give it: a word
@@ -452,11 +455,17 @@ struct dj_desc_result
     uint8_t                       ignored;  // how many fillers left out
 };
 
-// the lexical analyses at one token; analysis.words counts tokens
+// the lexical analyses at one token; analysis.words counts tokens. Where
+// the session's lexicons give the same word, in the same form, more than
+// one sense (L21 A), the lexeme is one, its entry the core's if the core has
+// the word, and senses holds each other domain's sense: pairs of symbols,
+// the domain's name and the sense, sense_count of them
 struct dj_desc_lexeme
 {
     struct dj_desc_analysis   analysis;
+    const uint32_t*           senses;
     uint16_t                  layer;
+    uint16_t                  sense_count;
 };
 
 struct dj_desc_spot
@@ -752,6 +761,22 @@ struct dj_desc_seen
     const char*               ignored;
 };
 
+// dj_desc_text
+//   struct: a grammar the program gave a session: lines it holds
+// (d_desc_grammar_lines), or a text the session copied (d_desc_grammar).
+struct dj_desc_text
+{
+    const char* const*   lines;
+    char*                text;
+    size_t               size;
+};
+
+// the parsers a session keeps, by the digests of their sets
+#define D_DESC_PARSERS ((size_t)D_CFG_DESC_PARSERS)
+
+struct dj_desc_pack;
+struct dj_desc_specs;
+
 struct dj_desc
 {
     const struct dj_desc_language*   language;
@@ -765,8 +790,11 @@ struct dj_desc
     struct dj_arena*                 scratch;
     struct dj_desc_lexicon*          own;
     struct dj_desc_lexicon*          core;
+    // the lexicons it reads through (d_internal_desc_layers), its packs'
+    // from layers[pack_layer] on, pack_count of them
     const struct dj_desc_lexicon*    layers[D_CFG_DESC_LEXICONS];
     size_t                           layer_count;
+    size_t                           pack_layer;
     struct dj_desc_grammar           grammar;
     struct dj_desc_symbols           sym;
     struct dj_desc_token             tokens[D_CFG_DESC_TOKENS + 1];
@@ -780,8 +808,6 @@ struct dj_desc
     const char*                      text;   // the last reading's text,
     size_t                           size;   // which its caller holds
     struct dj_desc_evidence          heard;  // every reading's, folded
-    const char* const*               grammars[D_CFG_DESC_LEXICONS];
-    size_t                           grammar_count;  // the lines added
     struct dj_desc_ties              ties;   // what it does with a tie
     // the reader it reads with (D_DESC_READER_*), the one that read its last
     // sentence, and step 5's parser, made at its first reading
@@ -793,6 +819,27 @@ struct dj_desc
     // a reading's parts, as d_desc_reading_parts finds them, before it
     // copies them to the reading's arena
     struct dj_desc_part              parts[D_CFG_DESC_PARTS];
+    // what its grammar and its layers are made of, made again each time a
+    // pack comes or goes (d_desc_compose): the core's grammar, as it was
+    // loaded; the program's own texts (d_desc_grammar, d_desc_grammar_lines)
+    // and lexicons (d_desc_use), in the order given; and its packs, by name
+    const char*                      core_text;
+    size_t                           core_size;
+    struct dj_desc_text*             texts;
+    size_t                           text_count;
+    size_t                           text_capacity;
+    const struct dj_desc_lexicon*    uses[D_CFG_DESC_LEXICONS];
+    size_t                           use_count;
+    struct dj_desc_pack*             packs[D_CFG_DESC_PACKS];
+    size_t                           pack_count;
+    // the digest of the set as it stands, 0 until made (d_desc_digest); the
+    // parsers of the last sets it read with, by their digests, the one in
+    // glr among them; and the specs' readers, made at the first pack whose
+    // text they read (desc_pack.c)
+    uint64_t                         digest;
+    struct dj_desc_glr*              parsers[D_DESC_PARSERS];
+    uint64_t                         parser_digests[D_DESC_PARSERS];
+    struct dj_desc_specs*            specs;
 };
 
 // lines joined, each ended by a newline; the caller frees the text
@@ -863,6 +910,56 @@ int d_desc_reading_parts(struct dj_desc*                 _session,
 // group by rank, and sets the report's tied and parted
 void d_desc_rank_readings(struct dj_desc*           _session,
                           struct dj_desc_report*    _report);
+
+// the session's grammar and layers made again, of the core's, the
+// program's and the packs': 0; or the first bad line's number with why when
+// a text is refused - a pack's, for a category it may not use or define -
+// or -1 with no memory, the grammar then as far as it got: compose it again
+// without what was refused
+int d_desc_compose(struct dj_desc*   _session,
+                   char*             _why,
+                   size_t            _why_capacity);
+
+// a pack's grammar, as d_desc_compose adds it (desc_grammar.c): its
+// constructions named by the pack, each in a category it may use; 0, or the
+// first bad line's number with why
+struct dj_desc_scope
+{
+    const char*   prefix;         // the pack's name: "container.stack"
+    size_t        base;           // the categories the core's and the
+                                  // program's grammars made
+    uint64_t      extends;        // those it adds to, by index
+    uint32_t      defines[D_DESC_CATEGORIES_MOST];   // its own, by symbol
+    size_t        define_count;
+};
+int d_desc_grammar_scoped(struct dj_desc*                 _session,
+                          const char*                     _text,
+                          size_t                          _size,
+                          const struct dj_desc_scope*     _scope,
+                          char*                           _why,
+                          size_t                          _why_capacity);
+
+// the session's parser for its set, from those it keeps when it has one
+// with the set's digest (desc_glr.c); and every one it keeps freed
+void d_desc_parsers_free(struct dj_desc* _session);
+
+// the digest of what the session's grammar is made of, as composed: what its
+// parsers are kept by (desc_pack.c); never 0
+uint64_t d_desc_grammar_digest(struct dj_desc* _session);
+
+// what a pack is to the session's other halves (desc_pack.c): its lexicon,
+// its grammar part, as a text, and its name; and the specs' readers freed
+struct dj_desc_lexicon* d_desc_pack_lexicon(const struct dj_desc_pack* _pack);
+const char* d_desc_pack_grammar(const struct dj_desc_pack*   _pack,
+                                size_t*                      _size);
+int d_desc_pack_scope(struct dj_desc*               _session,
+                      const struct dj_desc_pack*    _pack,
+                      size_t                        _base,
+                      struct dj_desc_scope*         _scope,
+                      char*                         _why,
+                      size_t                        _why_capacity);
+void d_desc_packs_free(struct dj_desc* _session);
+
 
 // the writer's half
 size_t d_desc_say_in(struct dj_desc*                 _session,
