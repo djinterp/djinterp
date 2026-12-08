@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -122,7 +122,10 @@ d_desc_term_copy(
 
     *copy = *_term;
 
-    if ( (_term->kind == D_DESC_TERM_LIST) && (_term->count != 0u) )
+    // a list's items, or a word's senses in other domains
+    if ( ( (_term->kind == D_DESC_TERM_LIST) ||
+           (_term->flags & D_DESC_TERM_FLAG_SENSES) ) &&
+         (_term->count != 0u) )
     {
         items = (const struct dj_desc_term**)d_desc_arena_get(
                     _arena, sizeof(*items) * _term->count);

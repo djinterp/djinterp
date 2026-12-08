@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -70,6 +70,16 @@ value worked out exactly; said without leaning on which operator binds
 first, or in the written style; and read back as itself.
 */
 void d_tests_desc_calc(
+    struct dj_test_suite* _suite
+);
+
+/*
+d_tests_desc_packs
+  section: packs (desc_pack.h, the parser plan's step 7): one loaded, read,
+held and unloaded; load order; a pack's text held to its spec and limits;
+its refusals; stamps and checks; and scoped senses (L21 A).
+*/
+void d_tests_desc_packs(
     struct dj_test_suite* _suite
 );
 

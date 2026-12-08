@@ -854,7 +854,8 @@ d_tests_desc_tie_reading(
 )
 {
     static const char* const   top = "the top of the stack that is empty is 5";
-    struct dj_desc_receiver    take = { "take", NULL, &d_tests_desc_tie_take };
+    struct dj_desc_receiver    take = { "take", NULL, &d_tests_desc_tie_take,
+                                        NULL };
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties = *d_desc_ties(_session);
@@ -946,7 +947,7 @@ d_tests_desc_tie_rules(
     static const char* const   flat = "(statement (flat 5))";
     static const char* const   core = "(command (clause push (obj 5)))";
     struct dj_desc_receiver    picky = { "picky", &picky,
-                                         &d_tests_desc_tie_take };
+                                         &d_tests_desc_tie_take, NULL };
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties;

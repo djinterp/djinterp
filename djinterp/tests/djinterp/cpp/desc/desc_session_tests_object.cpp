@@ -326,7 +326,8 @@ d_tests_desc_object_constructions(
                          (std::string(en::whnp_how_many.name) ==
                           "whnp.how-many"));
     D_TEST_CHECK(_suite, (named.count() == 1u) &&
-                         (std::string(named.names()[0]) == "cl.named") &&
+                         (std::string(named.names()[0]) ==
+                          "container.stack:cl.named") &&
                          (named.names()[1] == D_NULLPTR));
 
     D_TEST_CHECK(_suite, said(english, call, style) ==

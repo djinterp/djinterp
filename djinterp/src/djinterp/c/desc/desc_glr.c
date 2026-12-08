@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -90,9 +90,8 @@ struct dj_desc_glr
     uint32_t                                  start[2];  // S's and Q's
                                                          // index among the
                                                          // starts, or NONE
-    size_t                                    count;     // the grammar it
-    size_t                                    elems;     // was made of
-    size_t                                    categories;
+    uint64_t                                  digest;    // the set it was
+                                                         // made for
     int                                       status;    // D_DESC_OK, or why
                                                          // no tables were made
 };
@@ -483,9 +482,7 @@ d_internal_desc_glr_make(
         return NULL;
     }
 
-    glr->count      = _session->grammar.count;
-    glr->elems      = _session->grammar.elem_count;
-    glr->categories = _session->grammar.category_count;
+    glr->digest     = d_desc_grammar_digest(_session);
     glr->status     = d_desc_lr_build(_session, D_DESC_LR_LALR, &glr->lr);
     glr->tables     = d_desc_lr_tables(glr->lr);
 
@@ -524,30 +521,92 @@ d_desc_glr_free(
     return;
 }
 
-// the session's parser for its grammar as it is now, made again if the
-// grammar grew; NULL when none can be made
+void
+d_desc_parsers_free(
+    struct dj_desc* _session
+)
+{
+    size_t i;
+
+    for (i = 0; i < D_DESC_PARSERS; ++i)
+    {
+        d_desc_glr_free(_session->parsers[i]);
+        _session->parsers[i] = NULL;
+    }
+
+    _session->glr = NULL;
+
+    return;
+}
+
+// puts a kept parser first, the rest after it in the order they were
+static void
+d_internal_desc_glr_latest(
+    struct dj_desc*        _session,
+    size_t                 _at,
+    struct dj_desc_glr*    _glr,
+    uint64_t               _digest
+)
+{
+    size_t i;
+
+    for (i = _at; i > 0u; --i)
+    {
+        _session->parsers[i]        = _session->parsers[i - 1u];
+        _session->parser_digests[i] = _session->parser_digests[i - 1u];
+    }
+
+    _session->parsers[0]        = _glr;
+    _session->parser_digests[0] = _digest;
+    _session->glr               = _glr;
+
+    return;
+}
+
+/*
+d_internal_desc_glr_ready
+  The session's parser for its set of grammars as it stands: the one it read
+with last, or one it keeps for the set's digest, or one made now. The
+parsers it keeps (D_CFG_DESC_PARSERS) go by when each was last read with,
+the latest first, and a new one takes the place of the one read with
+longest ago; so a pack unloaded and loaded again, or a set read with
+lately, costs no new tables (desc_pack.h). NULL when none can be made.
+*/
 static const struct dj_desc_glr*
 d_internal_desc_glr_ready(
     struct dj_desc* _session
 )
 {
-    struct dj_desc_glr* glr = _session->glr;
+    const uint64_t        digest = d_desc_grammar_digest(_session);
+    struct dj_desc_glr*   glr;
+    size_t                i;
 
-    if ( (glr != NULL) &&
-         ( (glr->count != _session->grammar.count) ||
-           (glr->elems != _session->grammar.elem_count) ||
-           (glr->categories != _session->grammar.category_count) ) )
+    if ( (_session->glr != NULL) && (_session->glr->digest == digest) )
     {
-        d_desc_glr_free(glr);
-        _session->glr = NULL;
-        glr           = NULL;
+        return _session->glr;
     }
+
+    for (i = 0; i < D_DESC_PARSERS; ++i)
+    {
+        if ( (_session->parsers[i] != NULL) &&
+             (_session->parser_digests[i] == digest) )
+        {
+            d_internal_desc_glr_latest(_session, i, _session->parsers[i],
+                                       digest);
+
+            return _session->glr;
+        }
+    }
+
+    glr = d_internal_desc_glr_make(_session);
 
     if (glr == NULL)
     {
-        glr           = d_internal_desc_glr_make(_session);
-        _session->glr = glr;
+        return NULL;
     }
+
+    d_desc_glr_free(_session->parsers[D_DESC_PARSERS - 1u]);
+    d_internal_desc_glr_latest(_session, D_DESC_PARSERS - 1u, glr, digest);
 
     return glr;
 }

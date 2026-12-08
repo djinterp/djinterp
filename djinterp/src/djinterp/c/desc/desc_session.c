@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -287,12 +287,16 @@ d_desc_new(
     text = d_internal_desc_join(&session->keep, _language->grammar, &size);
 
     if ( (text == NULL) ||
-         (d_desc_grammar(session, text, size, why, sizeof(why)) != 0) )
+         (d_desc_grammar_scoped(session, text, size, NULL, why,
+                                sizeof(why)) != 0) )
     {
         d_desc_free(session);
 
         return NULL;
     }
+
+    session->core_text = text;
+    session->core_size = size;
 
     return session;
 }
@@ -307,8 +311,16 @@ d_desc_free(
         return;
     }
 
-    d_desc_glr_free(_session->glr);
+    d_desc_packs_free(_session);
+    d_desc_parsers_free(_session);
     d_desc_calc_free(_session);
+
+    while (_session->text_count != 0u)
+    {
+        free(_session->texts[--_session->text_count].text);
+    }
+
+    free(_session->texts);
     d_desc_lexicon_free(_session->own);
     d_desc_lexicon_free(_session->core);
     free(_session->grammar.elems);
@@ -342,6 +354,118 @@ d_desc_language(
 // 2.  WORDS
 //==============================================================================
 
+/*
+d_internal_desc_layers
+  The lexicons a session reads through, in order: its own words; those it
+uses (d_desc_use), each above those used before it; its packs', by name; and
+its language's core. An entry of a higher layer hides one of a lower with
+its lemma and category, but a pack's hides none and none hides a pack's:
+each pack's sense is its domain's (L21 A, d_desc_spot).
+*/
+static void
+d_internal_desc_layers(
+    struct dj_desc* _session
+)
+{
+    size_t n = 0;
+    size_t i;
+
+    _session->layers[n++] = _session->own;
+
+    for (i = _session->use_count; i > 0u; --i)
+    {
+        _session->layers[n++] = _session->uses[i - 1u];
+    }
+
+    _session->pack_layer = n;
+
+    for (i = 0; i < _session->pack_count; ++i)
+    {
+        _session->layers[n++] = d_desc_pack_lexicon(_session->packs[i]);
+    }
+
+    _session->layers[n++] = _session->core;
+    _session->layer_count = n;
+
+    return;
+}
+
+/*
+d_internal_desc_reset
+  The session's grammar emptied for composing again: its constructions,
+elements, expect lines, categories and open categories gone, S and Q its
+first two categories again, as a new session's are.
+*/
+static void
+d_internal_desc_reset(
+    struct dj_desc* _session
+)
+{
+    struct dj_desc_grammar* g = &_session->grammar;
+
+    g->count             = 0;
+    g->elem_count        = 0;
+    g->expect_count      = 0;
+    g->expect_word_count = 0;
+    g->category_count    = 0;
+    g->texts             = 0;
+    g->left              = 0;
+    g->open              = 0;
+    (void)d_desc_grammar_category(_session, "S", 1);
+    (void)d_desc_grammar_category(_session, "Q", 1);
+
+    return;
+}
+
+int
+d_desc_compose(
+    struct dj_desc*   _session,
+    char*             _why,
+    size_t            _why_capacity
+)
+{
+    struct dj_desc_scope   scope;
+    const char*            text;
+    size_t                 size;
+    size_t                 base;
+    size_t                 i;
+    int                    line;
+
+    d_internal_desc_reset(_session);
+    _session->digest = 0;
+    line = d_desc_grammar_scoped(_session, _session->core_text,
+                                 _session->core_size, NULL, _why,
+                                 _why_capacity);
+
+    for (i = 0; (line == 0) && (i < _session->text_count); ++i)
+    {
+        line = d_desc_grammar_scoped(_session, _session->texts[i].text,
+                                     _session->texts[i].size, NULL, _why,
+                                     _why_capacity);
+    }
+
+    // each pack's, by name, in its own scope: the categories the core's and
+    // the program's grammars made, and its own
+    base = _session->grammar.category_count;
+
+    for (i = 0; (line == 0) && (i < _session->pack_count); ++i)
+    {
+        text = d_desc_pack_grammar(_session->packs[i], &size);
+        line = d_desc_pack_scope(_session, _session->packs[i], base, &scope,
+                                 _why, _why_capacity);
+
+        if ( (line == 0) && (text != NULL) )
+        {
+            line = d_desc_grammar_scoped(_session, text, size, &scope, _why,
+                                         _why_capacity);
+        }
+    }
+
+    d_internal_desc_layers(_session);
+
+    return line;
+}
+
 int
 d_desc_use(
     struct dj_desc*                 _session,
@@ -357,16 +481,48 @@ d_desc_use(
         return D_DESC_BAD_ARGUMENT;
     }
 
-    // below the session's own words, above every layer used before
-    for (i = _session->layer_count; i > 1u; --i)
+    // used once: a module made twice uses its lexicon once
+    for (i = 0; i < _session->use_count; ++i)
     {
-        _session->layers[i] = _session->layers[i - 1u];
+        if (_session->uses[i] == _lexicon)
+        {
+            return D_DESC_OK;
+        }
     }
 
-    _session->layers[1] = _lexicon;
-    ++_session->layer_count;
+    // below the session's own words, above every layer used before
+    _session->uses[_session->use_count++] = _lexicon;
+    d_internal_desc_layers(_session);
 
     return D_DESC_OK;
+}
+
+int
+d_desc_unuse(
+    struct dj_desc*                 _session,
+    const struct dj_desc_lexicon*   _lexicon
+)
+{
+    size_t i;
+    size_t k;
+
+    for (i = 0; (_session != NULL) && (i < _session->use_count); ++i)
+    {
+        if (_session->uses[i] == _lexicon)
+        {
+            for (k = i + 1u; k < _session->use_count; ++k)
+            {
+                _session->uses[k - 1u] = _session->uses[k];
+            }
+
+            --_session->use_count;
+            d_internal_desc_layers(_session);
+
+            return D_DESC_OK;
+        }
+    }
+
+    return D_DESC_BAD_ARGUMENT;
 }
 
 struct dj_desc_lexicon*
@@ -375,6 +531,102 @@ d_desc_words(
 )
 {
     return (_session != NULL) ? _session->own : NULL;
+}
+
+/*
+d_internal_desc_add_text
+  A grammar the program gives, kept to compose again and added where it goes:
+after the core's and the program's before it, before any pack's, so with
+packs held the session's grammar is composed again around it. _text is kept
+as given, a copy the session frees; _lines, if not NULL, names it. 0, the
+first bad line's number with why (the text then not kept), or -1 with no
+memory.
+*/
+static int
+d_internal_desc_add_text(
+    struct dj_desc*      _session,
+    const char* const*   _lines,
+    char*                _text,
+    size_t               _size,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    struct dj_desc_text*   grown;
+    size_t                 capacity;
+    int                    line;
+
+    if (_session->text_count == _session->text_capacity)
+    {
+        capacity = (_session->text_capacity == 0u)
+                       ? 4u : _session->text_capacity * 2u;
+        grown    = (struct dj_desc_text*)realloc(_session->texts,
+                                                 sizeof(*grown) * capacity);
+
+        if (grown == NULL)
+        {
+            free(_text);
+
+            return -1;
+        }
+
+        _session->texts         = grown;
+        _session->text_capacity = capacity;
+    }
+
+    _session->texts[_session->text_count].lines = _lines;
+    _session->texts[_session->text_count].text  = _text;
+    _session->texts[_session->text_count].size  = _size;
+    ++_session->text_count;
+    _session->digest = 0;
+
+    // no pack held: the end of the grammar is where it goes
+    line = (_session->pack_count == 0u)
+               ? d_desc_grammar_scoped(_session, _text, _size, NULL, _why,
+                                       _why_capacity)
+               : d_desc_compose(_session, _why, _why_capacity);
+
+    if (line != 0)
+    {
+        free(_session->texts[--_session->text_count].text);
+
+        if (_session->pack_count != 0u)
+        {
+            (void)d_desc_compose(_session, NULL, 0u);
+        }
+    }
+
+    return line;
+}
+
+int
+d_desc_grammar(
+    struct dj_desc*   _session,
+    const char*       _text,
+    size_t            _size,
+    char*             _why,
+    size_t            _why_capacity
+)
+{
+    char* copy;
+
+    if ( (_session == NULL) || (_text == NULL) )
+    {
+        return -1;
+    }
+
+    copy = (char*)malloc(_size + 1u);
+
+    if (copy == NULL)
+    {
+        return -1;
+    }
+
+    memcpy(copy, _text, _size);
+    copy[_size] = '\0';
+
+    return d_internal_desc_add_text(_session, NULL, copy, _size, _why,
+                                    _why_capacity);
 }
 
 int
@@ -388,7 +640,6 @@ d_desc_grammar_lines(
     char*  text;
     size_t size = 0;
     size_t i;
-    int    line;
 
     if ( (_session == NULL) || (_lines == NULL) )
     {
@@ -396,15 +647,15 @@ d_desc_grammar_lines(
     }
 
     // the same lines once: a module made twice adds its grammar once
-    for (i = 0; i < _session->grammar_count; ++i)
+    for (i = 0; i < _session->text_count; ++i)
     {
-        if (_session->grammars[i] == _lines)
+        if (_session->texts[i].lines == _lines)
         {
             return 0;
         }
     }
 
-    if (_session->grammar_count >= D_CFG_DESC_LEXICONS)
+    if (_session->text_count >= D_CFG_DESC_LEXICONS)
     {
         return -1;
     }
@@ -416,15 +667,8 @@ d_desc_grammar_lines(
         return -1;
     }
 
-    line = d_desc_grammar(_session, text, size, _why, _why_capacity);
-    free(text);
-
-    if (line == 0)
-    {
-        _session->grammars[_session->grammar_count++] = _lines;
-    }
-
-    return line;
+    return d_internal_desc_add_text(_session, _lines, text, size, _why,
+                                    _why_capacity);
 }
 
 int
@@ -1383,6 +1627,242 @@ d_internal_desc_other_ways(
     return _status;
 }
 
+// how much of a receiver's domain a domain names, when the receiver's is
+// within it - the domain itself, or a part of it: "container.stack" is
+// within "container" - and 0 when it is not
+static size_t
+d_internal_desc_within(
+    const char* _receiver,
+    const char* _domain
+)
+{
+    size_t n = strlen(_domain);
+
+    return ( (n != 0u) && (strncmp(_receiver, _domain, n) == 0) &&
+             ( (_receiver[n] == '\0') || (_receiver[n] == '.') ) ) ? n : 0u;
+}
+
+// the sense a word with senses in other domains has in a domain: the
+// nearest domain's that the domain is within, or the word's own
+static uint32_t
+d_internal_desc_sense_in(
+    struct dj_desc*                _session,
+    const struct dj_desc_term*     _word,
+    const char*                    _domain
+)
+{
+    uint32_t sense = _word->symbol;
+    size_t   most  = 0;
+    size_t   n;
+    size_t   i;
+
+    for (i = 0; (_domain != NULL) && (i + 1u < _word->count); i += 2u)
+    {
+        n = d_internal_desc_within(
+                _domain, d_desc_symbol_text(_session,
+                                            _word->items[i]->symbol));
+
+        if (n > most)
+        {
+            most  = n;
+            sense = _word->items[i + 1u]->symbol;
+        }
+    }
+
+    return sense;
+}
+
+// a term as a domain takes it: copied where a word in it has senses, and
+// itself where none does; NULL with *_spent set when the scratch is spent
+static const struct dj_desc_term*
+d_internal_desc_scope_term(
+    struct dj_desc*                _session,
+    const struct dj_desc_term*     _term,
+    const char*                    _domain,
+    int*                           _spent
+)
+{
+    struct dj_desc_term*          copy;
+    const struct dj_desc_term**   items = NULL;
+    const struct dj_desc_term*    item;
+    size_t                        i;
+    size_t                        j;
+
+    if ( (_term == NULL) ||
+         ( !(_term->flags & D_DESC_TERM_FLAG_SENSES) &&
+           (_term->kind != D_DESC_TERM_LIST) ) )
+    {
+        return _term;
+    }
+
+    for (i = 0; (_term->kind == D_DESC_TERM_LIST) && (i < _term->count); ++i)
+    {
+        item = d_internal_desc_scope_term(_session, _term->items[i], _domain,
+                                          _spent);
+
+        if ( (item != _term->items[i]) && (items == NULL) && !*_spent )
+        {
+            items = (const struct dj_desc_term**)d_desc_arena_get(
+                        _session->scratch, sizeof(*items) * _term->count);
+            *_spent = (items == NULL);
+
+            for (j = 0; (items != NULL) && (j < i); ++j)
+            {
+                items[j] = _term->items[j];
+            }
+        }
+
+        if (*_spent)
+        {
+            return NULL;
+        }
+
+        if (items != NULL)
+        {
+            items[i] = item;
+        }
+    }
+
+    if ( (items == NULL) && !(_term->flags & D_DESC_TERM_FLAG_SENSES) )
+    {
+        return _term;
+    }
+
+    copy    = d_desc_term_new(_session->scratch, _term->kind);
+    *_spent = (copy == NULL);
+
+    if (copy == NULL)
+    {
+        return NULL;
+    }
+
+    *copy = *_term;
+
+    if (_term->flags & D_DESC_TERM_FLAG_SENSES)
+    {
+        copy->symbol = d_internal_desc_sense_in(_session, _term, _domain);
+        copy->flags  = (uint8_t)(copy->flags & ~D_DESC_TERM_FLAG_SENSES);
+        copy->items  = NULL;
+        copy->count  = 0;
+    }
+    else
+    {
+        copy->items = items;
+    }
+
+    return copy;
+}
+
+/*
+d_desc_scope_meaning
+  A meaning as a receiver of a domain takes it (L21 A): each word with
+senses in other domains in the sense of the nearest domain the receiver's
+is within, or in its own; the meaning itself when it holds no senses.
+NULL when the scratch is spent.
+*/
+const struct dj_desc_term*
+d_desc_scope_meaning(
+    struct dj_desc*                _session,
+    const struct dj_desc_term*     _meaning,
+    const char*                    _domain
+)
+{
+    const struct dj_desc_term* scoped;
+    int                        spent = 0;
+
+    if (_session == NULL)
+    {
+        return NULL;
+    }
+
+    scoped = d_internal_desc_scope_term(_session, _meaning, _domain, &spent);
+
+    return spent ? NULL : scoped;
+}
+
+// a receiver's operation, given the meaning as its domain takes it
+static int
+d_internal_desc_accept(
+    struct dj_desc*                  _session,
+    const struct dj_desc_receiver*   _receiver,
+    const struct dj_desc_term*       _meaning,
+    int                              _dry,
+    struct dj_desc_reply*            _reply
+)
+{
+    const struct dj_desc_term* meaning;
+
+    meaning = d_desc_scope_meaning(_session, _meaning, _receiver->domain);
+
+    if ( (meaning == NULL) && (_meaning != NULL) )
+    {
+        return D_DESC_NO_MEMORY;
+    }
+
+    return _receiver->accept(_receiver->context, _session, meaning, _dry,
+                             _reply);
+}
+
+/*
+d_internal_desc_dry_runs
+  d_desc_offer's dry runs: the readings, best first, while they are as
+good as the best - of its cost and rank - each as the receiver's domain
+takes it. One the tie's rules set aside is offered only when the session's
+ties say so. Two readings never become one in a domain: a word's senses
+are of one lexeme, and two lexemes of one word differ in more than sense
+(d_desc_spot). Returns how many the receiver would accept, the first of
+them in *_best, and the first it refuses, with its reply, in *_refused and
+*_refusal.
+*/
+static size_t
+d_internal_desc_dry_runs(
+    struct dj_desc*                  _session,
+    const struct dj_desc_receiver*   _receiver,
+    const struct dj_desc_report*     _report,
+    size_t*                          _best,
+    long*                            _refused,
+    struct dj_desc_reply*            _refusal
+)
+{
+    struct dj_desc_reply   trial;
+    size_t                 accepted = 0;
+    size_t                 i;
+    int                    r;
+
+    for (i = 0; i < _report->count; ++i)
+    {
+        if ( (_report->readings[i].rank != 0u) &&
+             (_session->ties.offer == 0u) )
+        {
+            continue;
+        }
+
+        if ( (accepted != 0u) &&
+             ( (D_INTERNAL_DESC_COST(&_report->readings[i]) >
+                D_INTERNAL_DESC_COST(&_report->readings[*_best])) ||
+               (_report->readings[i].rank > _report->readings[*_best].rank) ) )
+        {
+            break;
+        }
+
+        memset(&trial, 0, sizeof(trial));
+        r = d_internal_desc_accept(_session, _receiver,
+                                   _report->readings[i].meaning, 1, &trial);
+
+        if (r == D_DESC_OK)
+        {
+            *_best = (accepted++ == 0u) ? i : *_best;
+        }
+        else if ( (r == D_DESC_REFUSED) && (*_refused < 0) )
+        {
+            *_refused = (long)i;
+            *_refusal = trial;
+        }
+    }
+
+    return accepted;
+}
+
 /*
 d_internal_desc_retry
   Reads a sentence with one span replaced by a word, in a scratch of its
@@ -1443,8 +1923,9 @@ d_internal_desc_retry(
         for (i = 0; (i < report.count) && (ok < 2); ++i)
         {
             memset(&reply, 0, sizeof(reply));
-            status = _receiver->accept(_receiver->context, _session,
-                                       report.readings[i].meaning, 1, &reply);
+            status = d_internal_desc_accept(_session, _receiver,
+                                            report.readings[i].meaning, 1,
+                                            &reply);
 
             if (status == D_DESC_OK)
             {
@@ -1913,7 +2394,6 @@ d_desc_offer(
     struct dj_desc_reply*            _reply
 )
 {
-    struct dj_desc_reply         trial;
     struct dj_desc_reply         refusal;
     const struct dj_desc_term*   unknown;
     const char*                  near[2];
@@ -1950,42 +2430,8 @@ d_desc_offer(
         return _report->status;
     }
 
-    // dry runs, best first, while the readings are as good as the best: of
-    // its cost and rank. One the tie's rules set aside is offered only
-    // when the session's ties say so.
-    for (i = 0; i < _report->count; ++i)
-    {
-        if ( (_report->readings[i].rank != 0u) &&
-             (_session->ties.offer == 0u) )
-        {
-            continue;
-        }
-
-        if ( (accepted != 0u) &&
-             ( (D_INTERNAL_DESC_COST(&_report->readings[i]) >
-                D_INTERNAL_DESC_COST(&_report->readings[best])) ||
-               (_report->readings[i].rank > _report->readings[best].rank) ) )
-        {
-            break;
-        }
-
-        memset(&trial, 0, sizeof(trial));
-        r = _receiver->accept(_receiver->context, _session,
-                              _report->readings[i].meaning, 1, &trial);
-
-        if (r == D_DESC_OK)
-        {
-            if (accepted++ == 0u)
-            {
-                best = i;
-            }
-        }
-        else if ( (r == D_DESC_REFUSED) && (refused < 0) )
-        {
-            refused = (long)i;
-            refusal = trial;
-        }
-    }
+    accepted = d_internal_desc_dry_runs(_session, _receiver, _report, &best,
+                                        &refused, &refusal);
 
     if (accepted == 1u)
     {
@@ -1993,9 +2439,9 @@ d_desc_offer(
         (void)d_desc_read_as(_session, _report, best, _report->read_as,
                              sizeof(_report->read_as));
 
-        _report->status = _receiver->accept(_receiver->context, _session,
-                                            _report->readings[best].meaning, 0,
-                                            _reply);
+        _report->status = d_internal_desc_accept(
+                              _session, _receiver,
+                              _report->readings[best].meaning, 0, _reply);
 
         // a receiver may still refuse as it acts (what it acted on failed):
         // its why is the report's message, as for a refusal in a dry run

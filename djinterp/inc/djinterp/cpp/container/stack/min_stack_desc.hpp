@@ -123,7 +123,8 @@ public:
     receiver() const D_NOEXCEPT
     {
         static const ::dj_desc_receiver NONE = {   "stack", D_NULLPTR,
-                                                   D_NULLPTR };
+                                                   D_NULLPTR,
+                                                   "container.stack" };
         const ::dj_desc_receiver* got =
             ::d_min_stack_desc_receiver(m_stack);
 

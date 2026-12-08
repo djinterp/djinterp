@@ -1,0 +1,21 @@
+# min_stack's corpus in English: sentences in its words that must read one
+# meaning, write back as they were (or as what follows "=>"), and read back
+# the same, which a session reads when it checks the stack's pack
+# (desc_pack.h). Naming the stack is not here: a name is a live word, which
+# only a stack gives, so the conversation tests read it
+# (desc_session_tests_min_stack.c).
+
+## commands
+push 5 onto the stack
+pop 2 numbers => pop two numbers
+clear the stack
+describe the stack
+
+## questions
+what is on top?
+how many numbers are on the stack?
+is the stack empty?
+
+## statements
+the stack holds 5
+I pushed 5 onto the stack

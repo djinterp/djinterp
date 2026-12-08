@@ -54,6 +54,7 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      ".."))
 RES = "res/desc"
+SPECS_DIR = "res/abnf/desc"
 CREATED = "2026.11.25"
 REVISED = "2026.11.25"
 AUTHOR = "Samuel 'teer' Neal-Blim"
@@ -510,7 +511,7 @@ def constructions(lines):
     for step 4's frontend."""
     out = []
     for line in lines:
-        if re.match(r"^expect[ \t]", line):
+        if re.match(r"^(expect|open)[ \t]", line):
             continue
         m = re.match(r"^([A-Z][A-Z0-9]*)\s+([a-z][a-z0-9.\-]*)\b(.*)$", line)
         if m:
@@ -1132,9 +1133,35 @@ def rules_c(p, m):
     return out
 
 
+def pack_lines(folder, domain):
+    """a module's pack as a session loads it (desc_pack.abnf's pack-file):
+    its .pack's lines, each part it names ("lexicon container.stack.lex")
+    put in its place as a part it holds, "== lexicon" and the file's
+    lines."""
+    out = []
+    with open(os.path.join(folder, domain + ".pack"), encoding="utf-8") as f:
+        source = f.read().split("\n")
+    if source and source[-1] == "":
+        source.pop()
+    for line in source:
+        m = re.match(r"^(lexicon|grammar|messages|corpus)[ \t]+"
+                     r"([a-z0-9.\-]+)[ \t]*(#.*)?$", line)
+        if not m:
+            out.append(line)
+            continue
+        out.append("== " + m.group(1))
+        with open(os.path.join(folder, m.group(2)), encoding="utf-8") as f:
+            part = f.read().split("\n")
+        if part and part[-1] == "":
+            part.pop()
+        out += part
+    return out
+
+
 def write_module(mod, langs, dims):
-    """a module's data: its sentences' names (the .h) and, for each
-    language that has its files, its words, constructions and sentences."""
+    """a module's data: its sentences' names and keys (the .h) and, for each
+    language that has its pack, the pack it loads (desc_pack.h), its parts
+    in it."""
     first = mod["first"]
     res = RES + "/%s/%s" % (first, mod["domain"])
     keys = [k for k, _ in read_messages(os.path.join(ROOT, res + ".msg"))]
@@ -1144,44 +1171,51 @@ def write_module(mod, langs, dims):
     base = os.path.basename(mod["c"])
     tongue = "dj_internal_%s_tongue" % mod["what"]
     h = [banner(h_path, [
-        "%s's words, constructions and sentences in each language desc "
-        "has: the names of its sentences, and the tables %s.c reads." % (
+        "%s's pack in each language desc has, and the names of its "
+        "sentences: the tables %s.c reads." % (
             mod["what"], base.replace("_data", "")),
-        generated(RES + "/<tag>/" + mod["domain"] + ".msg")]),
+        generated(RES + "/<tag>/" + mod["domain"] + ".pack and its parts")]),
         "",
         "#ifndef " + guard, "#define " + guard + " 1", "",
         "// std", "#include <stddef.h>  // size_t", "",
         "// %s_*" % mod["says"],
         "//   constants: what the module says besides what desc writes "
         "from terms, in",
-        "// %s's order." % mod["domain"]]
+        "// %s's order: each the index of its key." % mod["domain"]]
     for i, k in enumerate(keys):
         h.append("#define %-44s %2du" % (mod["says"] + "_" +
                                          ident(k).upper(), i))
     h += ["#define %-44s %2du" % (mod["says"] + "S", len(keys)), "",
           "// %s" % tongue,
-          "//   struct: the module's data in one language, found by its "
-          "pack's tag.",
+          "//   struct: the module's pack in one language, found by its "
+          "language's tag:",
+          "// its lines, NULL-ended, each part in it (desc_pack.abnf's "
+          "pack-file).",
           "struct " + tongue, "{",
           "    const char*        tag;",
-          "    const char* const* lexicon;  // .lex lines, NULL-ended",
-          "    const char* const* grammar;  // .gram lines, NULL-ended",
-          "    const char*        says[%sS];" % mod["says"], "};", "",
+          "    const char* const* pack;", "};", "",
           "// %s_tongues" % mod["prefix"],
           "//   constant: every built language's, ended by a NULL tag.",
           "extern const struct %s %s_tongues[];" % (tongue, mod["prefix"]),
+          "",
+          "// %s_keys" % mod["prefix"],
+          "//   constant: each sentence's key in the pack's messages, by its "
+          "constant.",
+          "extern const char* const %s_keys[%sS];" % (mod["prefix"],
+                                                    mod["says"]),
           "", "", "#endif  // " + guard, ""]
     c = [banner(c_path, [
-        "%s's data in each language desc has: its words, its "
-        "constructions and its sentences." % mod["what"],
-        generated(RES + "/<tag>/" + mod["domain"] + ".lex, .gram and .msg")]),
+        "%s's pack in each language desc has, its parts in it, and its "
+        "sentences' keys." % mod["what"],
+        generated(RES + "/<tag>/" + mod["domain"] + ".pack and its parts")]),
         '#include "./%s.h"  // corresponding header' % base,
         '#include "../../../../../inc/djinterp/config/c/desc/cfg_desc_session.h"'
         "  // D_CFG_DESC_*", ""]
     entries = []
     for t in sorted(langs, key=lambda x: (x != first, x)):
-        stem = os.path.join(ROOT, RES, t, mod["domain"])
-        if not os.path.exists(stem + ".msg"):
+        folder = os.path.join(ROOT, RES, t)
+        stem = os.path.join(folder, mod["domain"])
+        if not os.path.exists(stem + ".pack"):
             continue
         msgs = read_messages(stem + ".msg")
         if [k for k, _ in msgs] != keys:
@@ -1189,24 +1223,81 @@ def write_module(mod, langs, dims):
                 os.path.relpath(stem, ROOT), first))
         knob = "D_CFG_DESC_" + langs[t]["name"].upper()
         lp = "%s_%s" % (mod["prefix"], t)
-        c += ["", "#if " + knob, "static const char* const %s_lexicon[] =" %
+        c += ["", "#if " + knob, "static const char* const %s_pack[] =" %
               lp, "{"]
-        c += ["    %s," % c_string(l) for l in text_lines(stem + ".lex")]
-        c += ["    NULL", "};", "", "static const char* const %s_grammar[] ="
-              % lp, "{"]
-        c += ["    %s," % c_string(l) for l in text_lines(stem + ".gram")]
+        c += ["    %s," % c_string(l) for l in pack_lines(folder,
+                                                          mod["domain"])]
         c += ["    NULL", "};", "#endif  // " + knob]
-        entries.append((t, knob, lp, msgs))
+        entries.append((t, knob, lp))
     c += ["", "const struct %s %s_tongues[] =" % (tongue, mod["prefix"]), "{"]
-    for t, knob, lp, msgs in entries:
-        c += ["#if " + knob, "    {", "        %s," % c_string(t),
-              "        %s_lexicon," % lp, "        %s_grammar," % lp,
-              "        {"]
-        for k, text in msgs:
-            c.append("            // %s" % k)
-            c += c_strings([text], indent="            ")
-        c += ["        }", "    },", "#endif  // " + knob]
-    c += ["    { NULL, NULL, NULL, { NULL } }", "};", ""]
+    for t, knob, lp in entries:
+        c += ["#if " + knob, "    { %s, %s_pack }," % (c_string(t), lp),
+              "#endif  // " + knob]
+    c += ["    { NULL, NULL }", "};", "",
+          "const char* const %s_keys[%sS] =" % (mod["prefix"], mod["says"]),
+          "{"]
+    c += c_strings(keys)
+    c += ["};", ""]
+    return [(h_path, "\n".join(h)), (c_path, "\n".join(c))]
+
+
+# the specs whose readers hold a pack to them (L48 B, L49 A), each a format,
+# the rule its file is, and its spec's file: the pack's own first, then its
+# parts'
+PACK_SPECS = [("pack", "pack-file", "desc_pack.abnf"),
+              ("lex", "lex-file", "desc_lex.abnf"),
+              ("gram", "gram-file", "desc_gram.abnf"),
+              ("msg", "msg-file", "desc_msg.abnf"),
+              ("corpus", "corpus-file", "desc_corpus.abnf")]
+
+
+def write_specs():
+    """the specs a session reads a pack by, as lines: each spec's every line
+    but its comment lines (a line whose first mark is ;), which the readers
+    made from them skip anyway."""
+    base = "src/djinterp/c/desc/desc_specs_data"
+    h_path, c_path = base + ".h", base + ".c"
+    guard = "DJINTERP_C_DESC_DESC_SPECS_DATA_H"
+    h = [banner(h_path, [
+        "The ABNF specs a session holds a pack to (desc_pack.h): the pack's "
+        "own and its parts', each as the lines of its text, which desc_pack.c "
+        "makes a reader of when a pack's text is first read (L48 B, L49 A).",
+        generated(SPECS_DIR + "/desc_{pack,lex,gram,msg,corpus}.abnf")]),
+        "", "#ifndef " + guard, "#define " + guard + " 1", "",
+        "// std", "#include <stddef.h>  // NULL", "",
+        "// dj_internal_desc_spec",
+        "//   struct: a spec: the format it is of, the rule a file of it is, "
+        "and its",
+        "// lines, NULL-ended.",
+        "struct dj_internal_desc_spec", "{",
+        "    const char*          format;",
+        "    const char*          start;",
+        "    const char* const*   lines;", "};", "",
+        "// d_internal_desc_specs",
+        "//   constant: every spec a pack is read by, the pack's first, ended "
+        "by a NULL",
+        "// format.",
+        "extern const struct dj_internal_desc_spec d_internal_desc_specs[];",
+        "", "", "#endif  // " + guard, ""]
+    c = [banner(c_path, [
+        "The ABNF specs a session holds a pack to, as lines.",
+        generated(SPECS_DIR + "/desc_{pack,lex,gram,msg,corpus}.abnf")]),
+        '#include "./desc_specs_data.h"  // corresponding header', ""]
+    for fmt, start, name in PACK_SPECS:
+        with open(os.path.join(ROOT, SPECS_DIR, name), encoding="utf-8") as f:
+            lines = [l for l in f.read().split("\n") if not l.startswith(";")]
+        while lines and not lines[-1].strip():
+            lines.pop()
+        c += ["// %s" % name,
+              "static const char* const d_internal_desc_spec_%s[] =" % fmt,
+              "{"]
+        c += ["    %s," % c_string(l) for l in lines]
+        c += ["    NULL", "};", ""]
+    c += ["const struct dj_internal_desc_spec d_internal_desc_specs[] =", "{"]
+    for fmt, start, name in PACK_SPECS:
+        c.append("    { %s, %s, d_internal_desc_spec_%s }," % (
+            c_string(fmt), c_string(start), fmt))
+    c += ["    { NULL, NULL, NULL }", "};", ""]
     return [(h_path, "\n".join(h)), (c_path, "\n".join(c))]
 
 
@@ -1410,8 +1501,8 @@ def write_grammar_hpp(out_path, guard, what, language, namespace, grams,
         lines.append("    // %s" % (line if len(line) <= 74 else
                                      line[:71] + "..."))
         lines.append("    static const DConstruction<lang::%s> %s = { \"%s\", "
-                     "\"%s\" };" % (language, cpp_name(name), name,
-                                    category))
+                     "\"%s\" };" % (language, cpp_name(name.split(":")[-1]),
+                                    name, category))
     lines += [""] + ["}  // namespace %s" % n for n in
                      reversed(namespace.split("::"))] + ["", "NS_END  // desc",
               "NS_END  // djinterp", "", "", "#endif  // " + guard, ""]
@@ -1473,6 +1564,7 @@ def everything():
             ['#include "./desc_layout.hpp"  // lang::%s' % name,
              '#include "./desc_style.hpp"   // DConstruction'],
             RES + "/%s/core.gram" % t))
+    files += write_specs()
     for mod in MODULES:
         files += write_module(mod, langs, dims)
         first = mod["first"]
@@ -1483,7 +1575,8 @@ def everything():
             "%s's %s constructions (%s.gram)" % (
                 mod["what"], langs[first]["name"], mod["domain"]),
             cpp_name(langs[first]["name"]), "%s::%s" % (first, mod["ns"]),
-            constructions(text_lines(stem + ".gram")),
+            [(cat, mod["domain"] + ":" + name, line) for cat, name, line in
+             constructions(text_lines(stem + ".gram"))],
             ['#include "../../desc/desc_layout.hpp"  // lang::%s' %
              cpp_name(langs[first]["name"]),
              '#include "../../desc/desc_style.hpp"   // DConstruction'],

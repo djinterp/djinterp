@@ -67,12 +67,14 @@ d_desc_grammar_category(
 
 struct dj_internal_desc_compile
 {
-    struct dj_desc*   session;
-    char*             why;
-    size_t            why_capacity;
-    unsigned          slots;
-    unsigned          bits;
-    int               failed;
+    struct dj_desc*                 session;
+    char*                           why;
+    size_t                          why_capacity;
+    unsigned                        slots;
+    unsigned                        bits;
+    int                             failed;
+    const struct dj_desc_scope*     scope;   // a pack's; NULL for the
+                                             // core's and the program's
 };
 
 static void
@@ -92,6 +94,97 @@ d_internal_desc_refuse(
     _c->failed = 1;
 
     return;
+}
+
+/*
+d_internal_desc_scope_lets
+  Whether a pack's grammar may use category _id, as a construction's
+(_construction 1) or as a slot's (0), refused with why when not: a
+construction adds to a category of the core's or the program's only where the
+pack extends it, which the core opens (d_desc_pack_scope checks that), and a
+slot may take any of theirs; any later category must be one the pack
+defines, so no pack reads another's. With no scope, any.
+*/
+static int
+d_internal_desc_scope_lets(
+    struct dj_internal_desc_compile*   _c,
+    int                                _id,
+    int                                _construction,
+    const char*                        _text,
+    size_t                             _size
+)
+{
+    const struct dj_desc_scope*   s = _c->scope;
+    uint32_t                      symbol;
+    size_t                        i;
+
+    if ( (s == NULL) || ( ((size_t)_id < s->base) && !_construction ) )
+    {
+        return 1;
+    }
+
+    if ((size_t)_id < s->base)
+    {
+        if (s->extends & ((uint64_t)1u << (unsigned)_id))
+        {
+            return 1;
+        }
+
+        d_internal_desc_refuse(_c, "a category the pack's header does not "
+                               "extend", _text, _size);
+
+        return 0;
+    }
+
+    symbol = _c->session->grammar.categories[_id];
+
+    for (i = 0; i < s->define_count; ++i)
+    {
+        if (s->defines[i] == symbol)
+        {
+            return 1;
+        }
+    }
+
+    d_internal_desc_refuse(_c, "a category the pack's header does not "
+                           "define", _text, _size);
+
+    return 0;
+}
+
+/*
+d_internal_desc_scoped_name
+  A construction's name as a session knows it: as written, or, in a pack's
+grammar, its pack's name, a colon, and the name: "container.stack:cmd.call".
+0 when it does not fit a line.
+*/
+static uint32_t
+d_internal_desc_scoped_name(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _text,
+    size_t                             _size
+)
+{
+    char     name[D_CFG_DESC_LINE];
+    size_t   prefix;
+
+    if (_c->scope == NULL)
+    {
+        return d_desc_symbol(_c->session, _text, _size);
+    }
+
+    prefix = strlen(_c->scope->prefix);
+
+    if (prefix + 1u + _size >= sizeof(name))
+    {
+        return 0;
+    }
+
+    memcpy(name, _c->scope->prefix, prefix);
+    name[prefix] = ':';
+    memcpy(name + prefix + 1u, _text, _size);
+
+    return d_desc_symbol(_c->session, name, prefix + 1u + _size);
 }
 
 static struct dj_desc_elem*
@@ -309,6 +402,11 @@ d_internal_desc_spec(
         {
             d_internal_desc_refuse(_c, "too many categories", _text, _size);
 
+            return -1;
+        }
+
+        if (!d_internal_desc_scope_lets(_c, id, 0, _text, n))
+        {
             return -1;
         }
 
@@ -947,6 +1045,12 @@ d_internal_desc_header(
                 return -1;
             }
 
+            if (!d_internal_desc_scope_lets(_c, category, 1, _line + start,
+                                            end - start))
+            {
+                return -1;
+            }
+
             _x->category = (uint16_t)category;
         }
         else if (field == 1)
@@ -962,8 +1066,16 @@ d_internal_desc_header(
                 return -1;
             }
 
-            _x->name = d_desc_symbol(_c->session, _line + start,
-                                     end - start);
+            _x->name = d_internal_desc_scoped_name(_c, _line + start,
+                                                   end - start);
+
+            if (_x->name == 0u)
+            {
+                d_internal_desc_refuse(_c, "a name too long with its "
+                                       "pack's", _line + start, end - start);
+
+                return -1;
+            }
         }
         else if (d_internal_desc_attribute(_c, _x, _line + start,
                                            end - start) != 0)
@@ -1778,6 +1890,36 @@ d_internal_desc_item(
 }
 
 /*
+d_internal_desc_expect_own
+  An expect line's construction, as a symbol: in a pack's grammar, the
+pack's own of that name if it has one, else the core's or the program's.
+*/
+static uint32_t
+d_internal_desc_expect_own(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _text,
+    size_t                             _size
+)
+{
+    const struct dj_desc_grammar*   g = &_c->session->grammar;
+    uint32_t                        own;
+    size_t                          i;
+
+    own = (_c->scope != NULL) ? d_internal_desc_scoped_name(_c, _text, _size)
+                              : 0u;
+
+    for (i = 0; (own != 0u) && (i < g->count); ++i)
+    {
+        if (g->constructions[i].name == own)
+        {
+            return own;
+        }
+    }
+
+    return d_desc_symbol(_c->session, _text, _size);
+}
+
+/*
 d_internal_desc_expect_name
   An expect line's A or B, as a symbol: a construction's name, or a piece
 ([that], {many PRE}) by its name, one way for every way of writing it
@@ -1819,7 +1961,7 @@ d_internal_desc_expect_name(
             }
         }
 
-        return d_desc_symbol(_c->session, _text, _size);
+        return d_internal_desc_expect_own(_c, _text, _size);
     }
 
     piece.slots = 0;
@@ -2029,6 +2171,64 @@ d_internal_desc_expect(
 }
 
 
+/*
+d_internal_desc_open
+  An open line: "open CAT ...", the categories a pack may add constructions
+to (desc_pack.h), each one the grammar has by now; it opens them for every
+pack. A pack's own grammar opens none.
+*/
+static int
+d_internal_desc_open(
+    struct dj_internal_desc_compile*   _c,
+    const char*                        _line,
+    size_t                             _size
+)
+{
+    struct dj_desc_grammar*   g = &_c->session->grammar;
+    uint32_t                  symbol;
+    size_t                    at = 0;
+    size_t                    start;
+    size_t                    n;
+    size_t                    i;
+
+    if (_c->scope != NULL)
+    {
+        d_internal_desc_refuse(_c, "a pack's grammar opens no category",
+                               _line, _size);
+
+        return -1;
+    }
+
+    (void)d_internal_desc_item(_line, _size, &at, &start);   // "open"
+
+    while ( (n = d_internal_desc_item(_line, _size, &at, &start)) != 0u )
+    {
+        symbol = d_desc_symbol(_c->session, _line + start, n);
+
+        for (i = 0; (i < g->category_count) &&
+                    (g->categories[i] != symbol); ++i)
+        {
+        }
+
+        if ( (i == g->category_count) ||
+             !d_internal_desc_spelled(_line + start, n,
+                                      D_INTERNAL_DESC_CAPITALS,
+                                      D_INTERNAL_DESC_CAPITALS
+                                      "0123456789") )
+        {
+            d_internal_desc_refuse(_c, "open names no category the grammar "
+                                   "has", _line + start, n);
+
+            return -1;
+        }
+
+        g->open |= (uint64_t)1u << (unsigned)i;
+    }
+
+    return 0;
+}
+
+
 //==============================================================================
 // 6.  LOADING A GRAMMAR
 //==============================================================================
@@ -2211,21 +2411,50 @@ d_internal_desc_logical(
     return end + 1u;
 }
 
+// a line's first word, when it is _word followed by white space
+static int
+d_internal_desc_led(
+    const char*   _line,
+    size_t        _size,
+    const char*   _word
+)
+{
+    size_t n = strlen(_word);
+
+    return (_size > n + 1u) && (memcmp(_line, _word, n) == 0) &&
+           ( (_line[n] == ' ') || (_line[n] == '\t') );
+}
+
+// the session's grammar as it was before a text that failed
+static void
+d_internal_desc_grammar_back(
+    struct dj_desc_grammar*         _g,
+    const struct dj_desc_grammar*   _was
+)
+{
+    _g->count             = _was->count;
+    _g->elem_count        = _was->elem_count;
+    _g->expect_count      = _was->expect_count;
+    _g->expect_word_count = _was->expect_word_count;
+    _g->category_count    = _was->category_count;
+    _g->open              = _was->open;
+
+    return;
+}
+
 int
-d_desc_grammar(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size,
-    char*             _why,
-    size_t            _why_capacity
+d_desc_grammar_scoped(
+    struct dj_desc*                 _session,
+    const char*                     _text,
+    size_t                          _size,
+    const struct dj_desc_scope*     _scope,
+    char*                           _why,
+    size_t                          _why_capacity
 )
 {
     struct dj_internal_desc_compile   c;
+    struct dj_desc_grammar            was;
     size_t                            at = 0;
-    size_t                            count;
-    size_t                            elems;
-    size_t                            expects;
-    size_t                            words;
     size_t                            n;
     size_t                            first;
     char                              line[D_CFG_DESC_LINE];
@@ -2243,11 +2472,9 @@ d_desc_grammar(
     c.why          = _why;
     c.why_capacity = _why_capacity;
     c.failed       = 0;
+    c.scope        = _scope;
     ++_session->grammar.texts;
-    count          = _session->grammar.count;
-    elems          = _session->grammar.elem_count;
-    expects        = _session->grammar.expect_count;
-    words          = _session->grammar.expect_word_count;
+    was            = _session->grammar;
 
     if ( (_why != NULL) && (_why_capacity != 0u) )
     {
@@ -2284,11 +2511,12 @@ d_desc_grammar(
                 --n;
             }
 
-            bad = ( (n - first > 7u) &&
-                    (memcmp(line + first, "expect", 6) == 0) &&
-                    ( (line[first + 6] == ' ') || (line[first + 6] == '\t') ) )
+            bad = d_internal_desc_led(line + first, n - first, "expect")
                       ? (d_internal_desc_expect(&c, line + first, n - first,
                                                 number - lines + 1) != 0)
+                  : d_internal_desc_led(line + first, n - first, "open")
+                      ? (d_internal_desc_open(&c, line + first,
+                                              n - first) != 0)
                       : (d_internal_desc_construction(&c, line + first,
                                                       n - first) != 0);
         }
@@ -2298,12 +2526,9 @@ d_desc_grammar(
 
     if ( bad || (d_internal_desc_left(&c) != 0) )
     {
-        _session->grammar.count             = count;
-        _session->grammar.elem_count        = elems;
-        _session->grammar.expect_count      = expects;
-        _session->grammar.expect_word_count = words;
+        d_internal_desc_grammar_back(&_session->grammar, &was);
 
-        return number;
+        return (number != 0) ? number : -1;
     }
 
     return 0;

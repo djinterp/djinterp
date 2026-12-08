@@ -385,6 +385,12 @@ POSTP relp.past.intr : {that|which|who} {verb.past}               => (rel (claus
 POSTP relp.obj      : {that|which|who} {SUBJ} {verb@1}            => (rel (clause $2 (subj $1) (obj (gap))))
 POSTP relp.obj.past : {that|which|who} {SUBJ} {verb.past}         => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
 
+# ---- the categories a pack may add constructions to (desc_pack.h): a
+# sentence, a question, a command, a clause, a thing, an item of a list or a
+# count, and a verb's argument. A pack's header names those it extends;
+# every other category is the core's alone, and a pack's own are its own.
+open S Q IMP CL NP ITEM ARG
+
 # ---- the conflicts this grammar means to have (DS3 A). Its LR tables
 # (desc_lr.h; step 4 of the parser plan) have conflicts: places where the
 # next word does not say which construction goes on. Each is declared here,
