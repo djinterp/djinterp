@@ -22,11 +22,26 @@
 *             D_INTERNAL_MEM_SOURCE_ALIGNED_API, D_INTERNAL_MEM_SOURCE_DEFAULT
 *   requires: cfg_mem_common.h (vocabulary knobs, presets); cfg_common.h
 *
+* HOW TO USE
+* ----------
+*   Set a knob with -D, or in cfg_custom.h, before any djinterp header;
+* mem_source.h includes this one. Each knob holds its default where it is not
+* set, or the one cfg_mem_common.h's presets give it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   The knobs below, in their sections; the D_INTERNAL_ values are derived from
+* them and are not set from outside.
+*
 *
 * path:      /inc/djinterp/config/c/memory/cfg_mem_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -53,7 +68,7 @@ TABLE OF CONTENTS
 //     owns the aggregate, the presets, and the vocabulary knobs whose values
 //     the defaults below read.
 #include "../../cfg_common.h"  // D_CFG_* helpers, user overrides
-#include "./cfg_mem_common.h"
+#include "./cfg_mem_common.h"  // D_CFG_MEM_PRESET_MINIMAL, D_CFG_MEM_ALL
 
 
 // ---------------------------------------------------------------------------
@@ -83,7 +98,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_MEM_SOURCE_SYSTEM 1
 #   endif
-#endif
+#endif  // D_CFG_MEM_SOURCE_SYSTEM
 
 // D_CFG_MEM_SOURCE_BUFFER
 //   brief: 1 compiles the caller-supplied-buffer source, which vends from a
@@ -93,7 +108,7 @@ TABLE OF CONTENTS
 // caller's static array. Defaults ON in every profile, including MINIMAL.
 #ifndef D_CFG_MEM_SOURCE_BUFFER
 #   define D_CFG_MEM_SOURCE_BUFFER 1
-#endif
+#endif  // D_CFG_MEM_SOURCE_BUFFER
 
 // D_CFG_MEM_SOURCE_NULL
 //   brief: 1 compiles the source that always refuses. Its value is negative
@@ -102,7 +117,7 @@ TABLE OF CONTENTS
 // a test rather than a comment.
 #ifndef D_CFG_MEM_SOURCE_NULL
 #   define D_CFG_MEM_SOURCE_NULL 1
-#endif
+#endif  // D_CFG_MEM_SOURCE_NULL
 
 // D_CFG_MEM_SOURCE_COUNTER
 //   brief: 1 compiles the counting decorator - a source that forwards to
@@ -116,8 +131,8 @@ TABLE OF CONTENTS
 #       define D_CFG_MEM_SOURCE_COUNTER 1
 #   else
 #       define D_CFG_MEM_SOURCE_COUNTER 0
-#   endif
-#endif
+#   endif  // D_CFG_MEM_ALL
+#endif  // D_CFG_MEM_SOURCE_COUNTER
 
 
 //==============================================================================
@@ -135,7 +150,7 @@ TABLE OF CONTENTS
 // source over a mapping that cannot grow in place should take that trade.
 #ifndef D_CFG_MEM_SOURCE_REALLOC
 #   define D_CFG_MEM_SOURCE_REALLOC 1
-#endif
+#endif  // D_CFG_MEM_SOURCE_REALLOC
 
 // D_CFG_MEM_SOURCE_MAX_SIZE
 //   brief: 1 gives dj_mem_source_vtable a max_size slot, so an allocator can
@@ -145,7 +160,7 @@ TABLE OF CONTENTS
 // a pointer and its absence costs nothing but the question.
 #ifndef D_CFG_MEM_SOURCE_MAX_SIZE
 #   define D_CFG_MEM_SOURCE_MAX_SIZE 1
-#endif
+#endif  // D_CFG_MEM_SOURCE_MAX_SIZE
 
 // D_CFG_MEM_SOURCE_NAMED
 //   brief: 1 gives dj_mem_source_vtable a name slot, so a diagnostic can say
@@ -158,8 +173,8 @@ TABLE OF CONTENTS
 #       define D_CFG_MEM_SOURCE_NAMED 1
 #   else
 #       define D_CFG_MEM_SOURCE_NAMED 0
-#   endif
-#endif
+#   endif  // D_CFG_MEM_ALL
+#endif  // D_CFG_MEM_SOURCE_NAMED
 
 
 //==============================================================================
@@ -171,20 +186,28 @@ TABLE OF CONTENTS
 // language level - so this resolves by DETECTION and the knob exists to force
 // a path for a bisect, not because a user is expected to choose.
 
-// D_CFG_MEM_SOURCE_ALIGN_AUTO / _C11 / _POSIX / _WIN32 / _MANUAL
-//   brief: the five admissible values of D_CFG_MEM_SOURCE_ALIGNED_API.
-//     AUTO   - detect, preferring C11 aligned_alloc, then posix_memalign,
-//              then _aligned_malloc, then MANUAL
-//     C11    - aligned_alloc / free
-//     POSIX  - posix_memalign / free
-//     WIN32  - _aligned_malloc / _aligned_free
-//     MANUAL - over-allocate and store the raw pointer behind the payload;
-//              works everywhere, costs one pointer plus up to align-1 bytes
-//              per over-aligned block
+// D_CFG_MEM_SOURCE_ALIGN_AUTO
+//   constant: D_CFG_MEM_SOURCE_ALIGNED_API's first value: detect, preferring
+// C11's aligned_alloc, then posix_memalign, then _aligned_malloc, then the
+// manual path.
 #define D_CFG_MEM_SOURCE_ALIGN_AUTO     0
+
+// D_CFG_MEM_SOURCE_ALIGN_C11
+//   constant: aligned_alloc, released with free.
 #define D_CFG_MEM_SOURCE_ALIGN_C11      1
+
+// D_CFG_MEM_SOURCE_ALIGN_POSIX
+//   constant: posix_memalign, released with free.
 #define D_CFG_MEM_SOURCE_ALIGN_POSIX    2
+
+// D_CFG_MEM_SOURCE_ALIGN_WIN32
+//   constant: _aligned_malloc, released with _aligned_free.
 #define D_CFG_MEM_SOURCE_ALIGN_WIN32    3
+
+// D_CFG_MEM_SOURCE_ALIGN_MANUAL
+//   constant: over-allocate and store the raw pointer behind the payload.
+// Works everywhere, and costs one pointer plus up to align - 1 bytes for each
+// over-aligned block.
 #define D_CFG_MEM_SOURCE_ALIGN_MANUAL   4
 
 // D_CFG_MEM_SOURCE_ALIGNED_API
@@ -195,7 +218,7 @@ TABLE OF CONTENTS
 // already answers correctly.
 #ifndef D_CFG_MEM_SOURCE_ALIGNED_API
 #   define D_CFG_MEM_SOURCE_ALIGNED_API D_CFG_MEM_SOURCE_ALIGN_AUTO
-#endif
+#endif  // D_CFG_MEM_SOURCE_ALIGNED_API
 
 #if !D_CFG_IS_INT_LITERAL(D_CFG_MEM_SOURCE_ALIGNED_API)
     #error "D_CFG_MEM_SOURCE_ALIGNED_API must name one of its values; a "      \
@@ -207,9 +230,12 @@ TABLE OF CONTENTS
 // 4.  THE DEFAULT SOURCE
 //==============================================================================
 
-// D_CFG_MEM_SOURCE_DEFAULT_SYSTEM / _NULL
-//   brief: the two admissible values of D_CFG_MEM_SOURCE_DEFAULT.
+// D_CFG_MEM_SOURCE_DEFAULT_SYSTEM
+//   constant: D_CFG_MEM_SOURCE_DEFAULT's value for the system source.
 #define D_CFG_MEM_SOURCE_DEFAULT_SYSTEM 0
+
+// D_CFG_MEM_SOURCE_DEFAULT_NULL
+//   constant: D_CFG_MEM_SOURCE_DEFAULT's value for the null source.
 #define D_CFG_MEM_SOURCE_DEFAULT_NULL   1
 
 // D_CFG_MEM_SOURCE_DEFAULT
@@ -223,7 +249,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_MEM_SOURCE_DEFAULT D_CFG_MEM_SOURCE_DEFAULT_NULL
 #   endif
-#endif
+#endif  // D_CFG_MEM_SOURCE_DEFAULT
 
 #if !D_CFG_IS_INT_LITERAL(D_CFG_MEM_SOURCE_DEFAULT)
     #error "D_CFG_MEM_SOURCE_DEFAULT must name one of its values; a "          \
@@ -285,20 +311,35 @@ TABLE OF CONTENTS
 // 6.  DERIVED VALUES
 //==============================================================================
 
-// D_INTERNAL_MEM_SOURCE_SYSTEM / _BUFFER / _NULL / _COUNTER
-//   brief: 1 when the corresponding built-in source should be compiled. Read
-// by mem_source.h and mem_source.c.
+// D_INTERNAL_MEM_SOURCE_SYSTEM
+//   brief: 1 when the system source is compiled. Read by mem_source.h and
+// mem_source.c, as the three below are.
 #define D_INTERNAL_MEM_SOURCE_SYSTEM   D_CFG_NORM(D_CFG_MEM_SOURCE_SYSTEM)
+
+// D_INTERNAL_MEM_SOURCE_BUFFER
+//   brief: 1 when the buffer source is compiled.
 #define D_INTERNAL_MEM_SOURCE_BUFFER   D_CFG_NORM(D_CFG_MEM_SOURCE_BUFFER)
+
+// D_INTERNAL_MEM_SOURCE_NULL
+//   brief: 1 when the null source is compiled.
 #define D_INTERNAL_MEM_SOURCE_NULL     D_CFG_NORM(D_CFG_MEM_SOURCE_NULL)
+
+// D_INTERNAL_MEM_SOURCE_COUNTER
+//   brief: 1 when the counting source is compiled.
 #define D_INTERNAL_MEM_SOURCE_COUNTER  D_CFG_NORM(D_CFG_MEM_SOURCE_COUNTER)
 
-// D_INTERNAL_MEM_SOURCE_REALLOC / _MAX_SIZE / _NAMED
-//   brief: 1 when dj_mem_source_vtable should carry the corresponding slot.
-// These are the FIELD knobs of this file: they change the protocol's shape,
-// so every source in the process must agree on them.
+// D_INTERNAL_MEM_SOURCE_REALLOC
+//   brief: 1 when dj_mem_source_vtable carries the reallocate slot. It and
+// the two below are this file's field knobs: they change the protocol's
+// shape, so every source in the process must agree on them.
 #define D_INTERNAL_MEM_SOURCE_REALLOC  D_CFG_NORM(D_CFG_MEM_SOURCE_REALLOC)
+
+// D_INTERNAL_MEM_SOURCE_MAX_SIZE
+//   brief: 1 when the table carries the max_size slot.
 #define D_INTERNAL_MEM_SOURCE_MAX_SIZE D_CFG_NORM(D_CFG_MEM_SOURCE_MAX_SIZE)
+
+// D_INTERNAL_MEM_SOURCE_NAMED
+//   brief: 1 when the table carries a name.
 #define D_INTERNAL_MEM_SOURCE_NAMED    D_CFG_NORM(D_CFG_MEM_SOURCE_NAMED)
 
 // D_INTERNAL_MEM_SOURCE_ALIGNED_API
