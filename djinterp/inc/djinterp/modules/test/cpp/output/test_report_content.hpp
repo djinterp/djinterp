@@ -1,52 +1,47 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                   test_report_content.hpp
 *
-*   The content half of the layout-driven report render: what a body_ref leaf
-* named by the report's layout term resolves to.  The layout term
-* (test_layout.hpp) carries only structure - a cover, a toc, a section per
-* module, a section per unit - and names its content by key.  This header binds
-* those keys to render_actions that drive a DDocumentRenderer, and it is the
-* only place in the render path that knows what a DReportCheck looks like.
+* What the report's content keys render.
+*   The content half of the report's layout-driven render: what a body_ref leaf
+* named by the report's layout term resolves to. The term (test_layout.hpp)
+* carries only structure (a cover, a toc, a section for each module and each
+* unit) and names its content by key. This header binds those keys to render
+* actions that drive a DDocumentRenderer, and is the one place in the render
+* path that knows what a DReportCheck looks like.
 *
-* WHY IT IS ITS OWN HEADER
-* ------------------------
-*   Everything here is plain DDocumentRenderer calls over the report model: no
-* expression term, no cofree, no interpreter.  That makes it independently
-* compilable and independently testable, which the structural half is not - and
-* it is where all the DTest-specific detail lives, so it is what a maintainer
-* edits.  Splitting the two along that line keeps the editable part cheap to
-* verify.
+*   Why a header of its own. Everything here is plain DDocumentRenderer calls
+* over the report's model: no expression term, no cofree, no interpreter. So it
+* compiles and is tested on its own, which the structural half is not, and it
+* is where all of DTest's detail lives, so it is what a maintainer edits.
+* Splitting the two on that line keeps the part one edits cheap to verify.
 *
-* WHAT REPLACES WHAT
-* ------------------
-*   test_render.hpp bound each {token} a per-format report_layout literal could
-* name to a projection over the current focus, and walked the report four levels
-* deep emitting those literals into a sink. test_render_pdf.hpp did the same
-* walk again against a styled-op list.  Both traversals disappear: the walk is
-* now the interpreter's single fold over the term, and per-format literals are
-* gone entirely - a renderer decides realisation, so there is nothing left to
-* vary per format.  The projections survive, as the bodies of the actions below;
-* that part was always the useful half.
+*   What replaced what. test_render.hpp bound each {token} a report_layout
+* literal of each format could name to a projection over the current focus,
+* and walked the report four levels deep, writing those literals into a sink;
+* test_render_pdf.hpp did the same walk again over a list of styled ops. Both
+* walks are gone: the walk is now the interpreter's one fold over the term,
+* and the literals of each format are gone too, as a renderer decides the
+* realisation, so nothing is left to vary by format. The projections lived on,
+* as the bodies of the actions below; they were always the useful half.
 *
-*   The key scheme is positional and stable:
-*       "run.summary"        the whole-run figure block
-*       "module.<m>.summary" one module's figures
-*       "unit.<m>.<u>"       one unit's assertion table
-*   test_layout.hpp mints the same keys when it folds the report, so the two
-*   halves agree by construction rather than by convention.  An unbound key is a
-*   graceful hole (the interpreter's contract), not a crash - so a term that
-*   names content this header does not supply still renders.
+*   The keys are positional and stable:
 *
-*   Assertion tables go through the DDocumentRenderer table protocol, so one
-* emission serves monospace, Markdown, XML, HTML and PDF.  The `style` hint each
-* result cell carries is what a PDF or HTML dialect turns into a coloured
-* verdict; a plain one drops it.  This single emission is what replaced both the
-* monospace-block table arm and the hand-painted ruled one.
+*     run.summary         the whole run's figures
+*     module.<m>.summary  one module's figures
+*     unit.<m>.<u>        one unit's table of assertions
 *
-* PORTABILITY
-* -----------
-*   C++11 baseline (DDocumentRenderer's floor); no dependency on the expression
-* or interpreter layers.
+* test_layout.hpp makes the same keys when it folds the report, so the two
+* halves agree by construction, not by convention. A key not bound is a
+* graceful hole (the interpreter's contract), not a crash, so a term naming
+* content this header does not give still renders.
+*
+*   The tables of assertions go through DDocumentRenderer's table protocol, so
+* one emission serves monospace, Markdown, XML, HTML and PDF. The `style` hint
+* each result cell carries is what a PDF or HTML dialect turns into a coloured
+* verdict; a plain one drops it. This one emission replaced both the table of
+* monospace blocks and the ruled one painted by hand. Its floor is
+* DDocumentRenderer's, C++11, and it does not depend on the expression or
+* interpreter layers.
 *
 * HOW TO USE
 * ----------
@@ -65,29 +60,28 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_content.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  KEYS                        (mint / match the content-reference names)
-    ----------------------------------------------------------------------
-2.  FORMATTING                  (status text, figures)
-    --------------------------------------------------
-3.  EMITTERS                    (unit table / module + run summary)
-    ---------------------------------------------------------------
-4.  BINDING                     (report_binds_content /
-    ---------------------------------------------------
-    resolve_report_content)
+1.  THE KEYS
+    --------
+2.  FORMATTING
+    ----------
+3.  THE EMITTERS
+    ------------
+4.  BINDING
+    -------
 */
 
 #ifndef DJINTERP_TEST_OUTPUT_TEST_REPORT_CONTENT_HPP
 #define DJINTERP_TEST_OUTPUT_TEST_REPORT_CONTENT_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
-// rule 5). The owner's ruling: compile at every level first; port to C++98
-// only where something needs it.
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -95,10 +89,10 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string, std::to_string
 // djinterp
-#include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../../../cpp/util/document/templates/document_renderer.hpp" // DDocumentRenderer
-#include "../../../../cpp/util/document/templates/document_attributes.hpp" // DDocAttributes, doc_attr_*
-#include "./test_report.hpp"                      // DTestReport + the model
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DDocumentRenderer
+#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
+#include "./test_report.hpp"             // DTestReport
 
 
 NS_DJINTERP
@@ -106,28 +100,56 @@ NS_TEST
 
 
 //==============================================================================
-// 1.  KEYS
+// 1.  THE KEYS
 //==============================================================================
 
-// content_key_run_summary
-//   function: the key naming the whole-run figure block.
-D_NODISCARD inline std::string content_key_run_summary()
+/**
+ * @brief Gives the key naming the whole run's figures.
+ *
+ * @warning Allocates.
+ *
+ * @return "run.summary".
+ */
+D_NODISCARD
+inline
+std::string
+content_key_run_summary()
 {
     return std::string("run.summary");
 }
 
-// content_key_module_summary
-//   function: the key naming module _m's figure block.
-D_NODISCARD inline std::string content_key_module_summary(
+/**
+ * @brief Gives the key naming module `_m`'s figures.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _m  the module's place.
+ * @return "module.<m>.summary".
+ */
+D_NODISCARD
+inline
+std::string
+content_key_module_summary(
     std::size_t _m
 )
 {
     return std::string("module.") + std::to_string(_m) + ".summary";
 }
 
-// content_key_unit
-//   function: the key naming unit _u of module _m - its assertion table.
-D_NODISCARD inline std::string content_key_unit(
+/**
+ * @brief Gives the key naming unit `_u` of module `_m`: its table of
+ *        assertions.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _m  the module's place.
+ * @param[in] _u  the unit's place in it.
+ * @return "unit.<m>.<u>".
+ */
+D_NODISCARD
+inline
+std::string
+content_key_unit(
     std::size_t _m,
     std::size_t _u
 )
@@ -141,47 +163,110 @@ D_NODISCARD inline std::string content_key_unit(
 // 2.  FORMATTING
 //==============================================================================
 
-// status_text
-//   function: a check's status as a short column token.
-D_NODISCARD inline const char* status_text(
+/**
+ * @brief Gives a check's status as a short column token.
+ *
+ * @param[in] _status  the status.
+ * @return "PASS", "FAIL", "SKIP", "....." for pending, or "ERROR"; "?" for
+ *         none of them.
+ */
+D_NODISCARD
+inline
+const char*
+status_text(
     DTestStatus _status
 ) D_NOEXCEPT
 {
     switch (_status)
     {
-        case DTestStatus::passed:  { return "PASS"; }
-        case DTestStatus::failed:  { return "FAIL"; }
-        case DTestStatus::skipped: { return "SKIP"; }
-        case DTestStatus::pending: { return "....."; }
-        case DTestStatus::error:   { return "ERROR"; }
+        case DTestStatus::passed:
+        {
+            return "PASS";
+        }
+
+        case DTestStatus::failed:
+        {
+            return "FAIL";
+        }
+
+        case DTestStatus::skipped:
+        {
+            return "SKIP";
+        }
+
+        case DTestStatus::pending:
+        {
+            return ".....";
+        }
+
+        case DTestStatus::error:
+        {
+            return "ERROR";
+        }
     }
 
     return "?";
 }
 
-// status_style
-//   function: the style NAME a status carries, for a dialect with a style
-// registry (PDF's register_style, HTML's class).  A dialect without one ignores
-// it, which is the whole of the hint contract.
-D_NODISCARD inline const char* status_style(
+/**
+ * @brief Gives the style's name a status carries, for a dialect with a
+ *        registry of styles (PDF's register_style, HTML's class); a dialect
+ *        without one ignores it, which is the whole of the hints' contract.
+ *
+ * @param[in] _status  the status.
+ * @return "verdict.pass" and the rest; "" for none of them.
+ */
+D_NODISCARD
+inline
+const char*
+status_style(
     DTestStatus _status
 ) D_NOEXCEPT
 {
     switch (_status)
     {
-        case DTestStatus::passed:  { return "verdict.pass";  }
-        case DTestStatus::failed:  { return "verdict.fail";  }
-        case DTestStatus::skipped: { return "verdict.skip";  }
-        case DTestStatus::pending: { return "verdict.pend";  }
-        case DTestStatus::error:   { return "verdict.error"; }
+        case DTestStatus::passed:
+        {
+            return "verdict.pass";
+        }
+
+        case DTestStatus::failed:
+        {
+            return "verdict.fail";
+        }
+
+        case DTestStatus::skipped:
+        {
+            return "verdict.skip";
+        }
+
+        case DTestStatus::pending:
+        {
+            return "verdict.pend";
+        }
+
+        case DTestStatus::error:
+        {
+            return "verdict.error";
+        }
     }
 
     return "";
 }
 
-// tally_text
-//   function: "passed / total" - the figure every summary block repeats.
-D_NODISCARD inline std::string tally_text(
+/**
+ * @brief Gives "passed / total", the figure every summary repeats.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _passed  how many passed.
+ * @param[in] _total   how many in all.
+ * @return the figure.
+ */
+D_NODISCARD
+inline
+std::string
+tally_text(
     std::size_t _passed,
     std::size_t _total
 )
@@ -191,68 +276,89 @@ D_NODISCARD inline std::string tally_text(
 
 
 //==============================================================================
-// 3.  EMITTERS
+// 3.  THE EMITTERS
 //==============================================================================
 
-// emit_unit_table
-//   function: one unit's assertions as a table - RESULT / # / ASSERTION /
-// EXPECTED / ACTUAL.  A check carrying no expression falls back to its
-// description in the ASSERTION column and leaves the value columns blank, so a
-// bare pass/fail leaf degrades cleanly and a value-recording one fills in.
-//
-//   The table goes through the renderer's table protocol, so the SAME call
-// sequence becomes aligned monospace, a GFM pipe table, an XML <table>, real
-// HTML, or a PDF block.  Nothing here is per-format.
+/**
+ * @brief Emits one unit's assertions as a table: RESULT, #, ASSERTION,
+ *        EXPECTED, ACTUAL.
+ *
+ * @warning Allocates.
+ *
+ * @param[in]     _unit      the unit.
+ * @param[in,out] _renderer  the renderer.
+ *
+ * A check with no expression shows its description in the ASSERTION column and
+ * leaves the value columns blank, so a bare pass or fail leaf degrades cleanly
+ * and one that records values fills them in. The table goes through the
+ * renderer's table protocol, so the same calls become aligned monospace, a
+ * GFM pipe table, an XML table, real HTML, or a PDF block; nothing here is of
+ * one format.
+ */
 inline
-void emit_unit_table(
+void
+emit_unit_table(
     const DReportUnit& _unit,
     DDocumentRenderer& _renderer
 )
 {
-    DDocAttributes _centre;
-    DDocAttributes _right;
+    DDocAttributes centre{};
+    DDocAttributes right{};
 
-    _centre.set(doc_attr_align, std::string("center"));
-    _right.set(doc_attr_align, std::string("right"));
+    centre.set(doc_attr_align,
+               std::string("center"));
+    right.set(doc_attr_align,
+              std::string("right"));
 
     // a unit's descriptor is prose above its assertions; the fold gives the
-    // unit no sibling node for it, so it rides here
+    // unit no node beside it for that, so it rides here
     if (!_unit.description.empty())
     {
-        _renderer.paragraph(_unit.description, DDocAttributes());
+        _renderer.paragraph(_unit.description,
+                            DDocAttributes());
     }
 
     _renderer.begin_table(DDocAttributes());
 
-    _renderer.table_column(std::string("RESULT"),    _centre);
-    _renderer.table_column(std::string("#"),         _right);
-    _renderer.table_column(std::string("ASSERTION"), DDocAttributes());
-    _renderer.table_column(std::string("EXPECTED"),  DDocAttributes());
-    _renderer.table_column(std::string("ACTUAL"),    DDocAttributes());
+    _renderer.table_column(std::string("RESULT"),
+                           centre);
+    _renderer.table_column(std::string("#"),
+                           right);
+    _renderer.table_column(std::string("ASSERTION"),
+                           DDocAttributes());
+    _renderer.table_column(std::string("EXPECTED"),
+                           DDocAttributes());
+    _renderer.table_column(std::string("ACTUAL"),
+                           DDocAttributes());
 
-    for (std::size_t _i = 0; _i < _unit.checks.size(); ++_i)
+    // a row for each check
+    for (std::size_t i = 0; i < _unit.checks.size(); ++i)
     {
-        const DReportCheck& _check = _unit.checks[_i];
+        const DReportCheck& check = _unit.checks[i];
+        DDocAttributes      result_attrs{};
 
-        DDocAttributes _result_attrs;
-
-        // the status chip carries its style name; a plain dialect drops it
-        _result_attrs.set(doc_attr_style,
-                          std::string(status_style(_check.status)));
-        _result_attrs.set(doc_attr_align, std::string("center"));
+        // the status chip carries its style's name; a plain dialect drops it
+        result_attrs.set(doc_attr_style,
+                         std::string(status_style(check.status)));
+        result_attrs.set(doc_attr_align,
+                         std::string("center"));
 
         _renderer.begin_row(DDocAttributes());
 
-        _renderer.cell(std::string(status_text(_check.status)), _result_attrs);
-        _renderer.cell(std::to_string(_i + std::size_t(1)), _right);
+        _renderer.cell(std::string(status_text(check.status)),
+                       result_attrs);
+        _renderer.cell(std::to_string(i + std::size_t(1)),
+                       right);
 
-        // an assertion with no recorded expression shows its description
-        _renderer.cell(_check.expression.empty() ? _check.description
-                                                 : _check.expression,
+        // an assertion with no expression recorded shows its description
+        _renderer.cell(check.expression.empty() ? check.description
+                                                : check.expression,
                        DDocAttributes());
 
-        _renderer.cell(_check.expected, DDocAttributes());
-        _renderer.cell(_check.actual,   DDocAttributes());
+        _renderer.cell(check.expected,
+                       DDocAttributes());
+        _renderer.cell(check.actual,
+                       DDocAttributes());
 
         _renderer.end_row();
     }
@@ -262,11 +368,17 @@ void emit_unit_table(
     return;
 }
 
-
-// emit_module_summary
-//   function: one module's figures as labelled values.
+/**
+ * @brief Emits one module's figures as labelled values.
+ *
+ * @warning Allocates.
+ *
+ * @param[in]     _module    the module.
+ * @param[in,out] _renderer  the renderer.
+ */
 inline
-void emit_module_summary(
+void
+emit_module_summary(
     const DReportModule& _module,
     DDocumentRenderer&   _renderer
 )
@@ -274,7 +386,8 @@ void emit_module_summary(
     // a module's description is prose above its figures, when it has one
     if (!_module.description.empty())
     {
-        _renderer.paragraph(_module.description, DDocAttributes());
+        _renderer.paragraph(_module.description,
+                            DDocAttributes());
     }
 
     _renderer.key_value(
@@ -291,24 +404,33 @@ void emit_module_summary(
     return;
 }
 
-
-// emit_run_summary
-//   function: the whole-run figure block - what the console tally and the
-// document have always had to agree on, now emitted once.
+/**
+ * @brief Emits the whole run's figures: what the console's tally and the
+ *        document always had to agree on, now emitted once.
+ *
+ * @warning Allocates.
+ *
+ * @param[in]     _report    the report.
+ * @param[in,out] _renderer  the renderer.
+ */
 inline
-void emit_run_summary(
+void
+emit_run_summary(
     const DTestReport& _report,
     DDocumentRenderer& _renderer
 )
 {
-    const std::size_t _total  =
+    const std::size_t total  =
         static_cast<std::size_t>(_report.total_checks());
-    const std::size_t _passed =
+    const std::size_t passed =
         static_cast<std::size_t>(_report.passed_checks());
+    DDocAttributes    verdict_attrs{};
 
+    // the run's description, when it has one
     if (!_report.description.empty())
     {
-        _renderer.paragraph(_report.description, DDocAttributes());
+        _renderer.paragraph(_report.description,
+                            DDocAttributes());
     }
 
     _renderer.key_value(std::string("Modules"),
@@ -316,25 +438,26 @@ void emit_run_summary(
                         DDocAttributes());
 
     _renderer.key_value(std::string("Assertions"),
-                        tally_text(_passed, _total),
+                        tally_text(passed,
+                                   total),
                         DDocAttributes());
 
-    DDocAttributes _verdict_attrs;
-
-    // the overall verdict wears the same style vocabulary as a check's chip
-    _verdict_attrs.set(
+    // the overall verdict wears the same styles as a check's chip
+    verdict_attrs.set(
         doc_attr_style,
-        std::string((_passed == _total) ? status_style(DTestStatus::passed)
-                                        : status_style(DTestStatus::failed)));
+        std::string((passed == total) ? status_style(DTestStatus::passed)
+                                      : status_style(DTestStatus::failed)));
 
     _renderer.key_value(
         std::string("Verdict"),
-        std::string((_passed == _total) ? "PASSED" : "FAILED"),
-        _verdict_attrs);
+        std::string((passed == total) ? "PASSED" : "FAILED"),
+        verdict_attrs);
 
+    // the run's notes, when it has any
     if (!_report.notes.empty())
     {
-        _renderer.paragraph(_report.notes, DDocAttributes());
+        _renderer.paragraph(_report.notes,
+                            DDocAttributes());
     }
 
     return;
@@ -345,32 +468,45 @@ void emit_run_summary(
 // 4.  BINDING
 //==============================================================================
 
-// report_binds_content
-//   function: whether _report binds _key at all - the cheap predicate the
-// resolver asks before committing to an emission, so bindedness is decided
-// without rendering anything.
-D_NODISCARD inline bool report_binds_content(
+/**
+ * @brief Says whether `_report` binds `_key` at all: the cheap predicate the
+ *        resolver asks before it commits to an emission, so being bound is
+ *        decided without rendering anything.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _report  the report.
+ * @param[in] _key     the key.
+ * @return `true` when it binds it.
+ */
+D_NODISCARD
+inline
+bool
+report_binds_content(
     const DTestReport& _report,
     const std::string& _key
 )
 {
+    // the whole run's figures
     if (_key == content_key_run_summary())
     {
         return true;
     }
 
-    for (std::size_t _m = 0; _m < _report.modules.size(); ++_m)
+    // a module's figures, or one of its units
+    for (std::size_t m = 0; m < _report.modules.size(); ++m)
     {
-        if (_key == content_key_module_summary(_m))
+        // the module's figures
+        if (_key == content_key_module_summary(m))
         {
             return true;
         }
 
-        for (std::size_t _u = 0;
-             _u < _report.modules[_m].units.size();
-             ++_u)
+        // each of its units
+        for (std::size_t u = 0; u < _report.modules[m].units.size(); ++u)
         {
-            if (_key == content_key_unit(_m, _u))
+            if (_key == content_key_unit(m,
+                                         u))
             {
                 return true;
             }
@@ -380,46 +516,59 @@ D_NODISCARD inline bool report_binds_content(
     return false;
 }
 
-
-// resolve_report_content
-//   function: emit the content named by _key against _report, reporting whether
-// the key was bound.  This is the whole body of the content_resolver
-// test_layout.hpp hands the interpreter - kept as a plain function (rather than
-// a closure) so it is callable, and testable, without the interpreter present.
-//
-//   An unknown key returns false and emits nothing; the interpreter turns that
-// into a graceful hole.
-D_NODISCARD inline bool resolve_report_content(
+/**
+ * @brief Emits the content `_key` names, against `_report`.
+ *
+ * @warning Allocates.
+ *
+ * @param[in]     _report    the report.
+ * @param[in]     _key       the key.
+ * @param[in,out] _renderer  the renderer.
+ * @return `true` when the key was bound; an unknown key emits nothing and
+ *         gives `false`, which the interpreter makes a graceful hole.
+ *
+ * It is the whole body of the content resolver test_layout.hpp hands the
+ * interpreter, kept a plain function, not a closure, so it can be called, and
+ * tested, without the interpreter.
+ */
+D_NODISCARD
+inline
+bool
+resolve_report_content(
     const DTestReport& _report,
     const std::string& _key,
     DDocumentRenderer& _renderer
 )
 {
-    // the whole-run block
+    // the whole run's figures
     if (_key == content_key_run_summary())
     {
-        emit_run_summary(_report, _renderer);
+        emit_run_summary(_report,
+                         _renderer);
 
         return true;
     }
 
-    // module / unit keys are positional: walk the model and compare
-    for (std::size_t _m = 0; _m < _report.modules.size(); ++_m)
+    // a module's or a unit's key is positional: the model walked and compared
+    for (std::size_t m = 0; m < _report.modules.size(); ++m)
     {
-        if (_key == content_key_module_summary(_m))
+        // the module's figures
+        if (_key == content_key_module_summary(m))
         {
-            emit_module_summary(_report.modules[_m], _renderer);
+            emit_module_summary(_report.modules[m],
+                                _renderer);
 
             return true;
         }
 
-        for (std::size_t _u = 0;
-             _u < _report.modules[_m].units.size();
-             ++_u)
+        // each of its units
+        for (std::size_t u = 0; u < _report.modules[m].units.size(); ++u)
         {
-            if (_key == content_key_unit(_m, _u))
+            if (_key == content_key_unit(m,
+                                         u))
             {
-                emit_unit_table(_report.modules[_m].units[_u], _renderer);
+                emit_unit_table(_report.modules[m].units[u],
+                                _renderer);
 
                 return true;
             }
@@ -433,7 +582,6 @@ D_NODISCARD inline bool resolve_report_content(
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // DJINTERP_TEST_OUTPUT_TEST_REPORT_CONTENT_HPP

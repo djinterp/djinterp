@@ -1,49 +1,40 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_archive.hpp
 *
-*   Shared, dependency-light verification helpers for the archive facade
-* (core/util/archive/archive.hpp).  It exists so that any test suite whose
-* module produces or consumes an archive - not just archive.hpp's own tests -
-* can assert facts about the bytes without re-deriving container layouts each
-* time: build sample entries, round-trip a set through a format, confirm the
-* payload survived, and sniff a blob's shape (is this really a zip / gzip /
-* ustar, how many members does its directory claim, which method did each entry
-* use).
+* Checks of the archive facade's output, for any suite.
+*   Helpers, light on dependencies, for verifying what the archive facade
+* (cpp/util/archive/archive.hpp) makes: any suite whose module writes or reads
+* an archive, not only archive.hpp's own, can state facts about the bytes
+* without working out the containers' layouts again: make sample entries,
+* round-trip a set through a format, confirm the payload survived, and sniff a
+* blob's shape (is it really a zip, a gzip or a ustar; how many members does
+* its directory claim; which method did each entry use).
 *
-* WHY IT LIVES HERE (not inside a single suite)
-* ---------------------------------------------
-*   Several modules lean on archiving (report packaging, bundle writers, and
-* the archive module itself).  Their tests all need the same handful of
-* checks, so they are collected once, in djinterp::test, alongside the other
-* shared test utilities (e.g. test_zip_store.hpp).  Everything here is built
-* strictly on archive.hpp's public surface (entry / entry_list / byte_blob /
-* the format tags / try_archive / try_extract / format_is_writable), so it adds
-* no dependency a caller of the facade does not already have, and it never
-* reaches into archive.cpp internals.
+*   Why it lives here, not in one suite. Several modules lean on archiving (the
+* report's packaging, the bundle writers, the archive module itself), and
+* their tests all need the same few checks, so they are gathered once in
+* djinterp::test beside the other shared test helpers. Everything here is
+* built on archive.hpp's public surface only (entry, entry_list, byte_blob,
+* the format tags, try_archive, try_extract, format_is_writable), so it adds
+* no dependency a caller of the facade does not have, and never reaches into
+* archive.cpp.
 *
-* WHAT IT IS NOT
-* --------------
-*   Not an assertion framework and not a test itself - it returns plain bool /
-* status / counts that a suite feeds to its own D_xx_CHECK macros.  The sniffers
-* are intentionally lenient structural probes (front signature + trailing
-* end-of-central-directory for zip, magic bytes for gzip, the ustar magic for
-* tar); they confirm "this looks like format X and carries N members", not
-* byte-for-byte bit-exactness, which belongs to a specific suite.
+*   What it is not: an assertion framework, or a test. It gives plain bools,
+* statuses and counts that a suite hands to its own check macros. The
+* sniffers are lenient probes of structure (the front signature and the
+* trailing end-of-central-directory for zip, the magic bytes for gzip, the
+* ustar magic for tar): they confirm "this looks like format X with N
+* members", not exactness to the bit, which belongs to a suite of its own.
 *
-* PORTABILITY
-* -----------
-*   Target floor C++98, effective floor C++11 - djinterp.hpp gates below it,
-* so no includer compiles at C++98 today.  No third-party include.
-*   Availability-aware by
-* construction: the round-trip drivers report whatever status the facade
-* returns, so on a build lacking a codec (gz unavailable, say) a caller sees
-* status_unavailable rather than a spurious failure.
+*   Its floor is C++11, djinterp.hpp's; it includes nothing of a third party.
+* It reports what the facade reports, so on a build without a codec (gz, say)
+* a caller sees status_unavailable, not a false failure.
 *
 * HOW TO USE
 * ----------
-*   Build entries (make_file_entry, make_text_entry, make_dir_entry), round-trip
-* them through a format with roundtrip, and check what came back with has_entry,
-* file_data and files_preserved.
+*   Make entries (make_file_entry, make_text_entry, make_dir_entry), round-trip
+* them through a format with roundtrip, and check what came back with
+* has_entry, file_data and files_preserved.
 *
 * OPTIONS
 * -------
@@ -57,73 +48,71 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.30
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    INTERNAL: LITTLE-ENDIAN READ HELPERS
-      ------------------------------------
-
-II.   ENTRY CONSTRUCTION
-      ------------------
-
-III.  ENTRY-LIST INSPECTION
-      ---------------------
-
-IV.   PAYLOAD COMPARISON
-      ------------------
-
-V.    FORMAT SNIFFERS (zip / gzip / tar shape + member counts)
-      --------------------------------------------------------
-
-VI.   ROUND-TRIP DRIVERS
-      ------------------
+1.  ENTRIES
+    -------
+    1.  Making them
+    2.  Finding them
+    3.  Their payloads
+2.  FORMATS
+    -------
+    1.  The sniffers
+    2.  Round trips
 */
 
 #ifndef DJINTERP_TEST_ARCHIVE_HPP
 #define DJINTERP_TEST_ARCHIVE_HPP 1
 
-// djinterp
-#include "../../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this
-                                  // header's floor
-
+// the floor, for now: below C++11 this file is empty rather than an error
+// (README rule 5). Every level compiles first; a port down to C++98 waits
+// until something needs it.
+#include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
-#include <vector>   // unused here
 // djinterp
-#include "../../../../cpp/djinterp.hpp"               // framework root
-#include "../../../../cpp/util/archive/archive.hpp"   // entry, entry_list,
-                                                      // byte_blob, formats
-#include "../../../../cpp/util/archive/archive_detect.hpp" // the recognition rules
+#include "../../../../cpp/djinterp.hpp"                     // framework root
+#include "../../../../cpp/util/archive/archive.hpp"         // entry, formats
+#include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
 
 
 NS_DJINTERP
 NS_TEST
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  ENTRY CONSTRUCTION                                   ///
-///////////////////////////////////////////////////////////////////////////////
 
-// make_entry
-//   function: build a fully specified archive entry.  A convenience over
-// aggregate-initialising the struct field by field at every call site.
-//
-// Parameter(s):
-//   _name:         path within the archive ('/' separated).
-//   _data:         file contents; ignored when _is_directory is true.
-//   _is_directory: true for a directory member (no data).
-//   _mode:         unix permission bits; 0 lets the writer pick a default.
-//   _mtime:        unix epoch seconds; 0 lets the writer pick "now".
-// Return:
-//   the populated entry.
+//==============================================================================
+// 1.  ENTRIES
+//==============================================================================
+
+
+// 1.1    Making them
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Makes an archive entry with every field given, rather than filling
+ *        the struct field by field at each call site.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _name          its path in the archive ('/' between parts).
+ * @param[in] _data          its contents; not read for a directory.
+ * @param[in] _is_directory  whether it is a directory (no data).
+ * @param[in] _mode          its Unix permission bits; 0 lets the writer
+ *                           choose.
+ * @param[in] _mtime         its time in Unix epoch seconds; 0 lets the writer
+ *                           choose "now".
+ * @return the entry.
+ */
 D_INLINE
-entry make_entry(
+entry
+make_entry(
     const std::string& _name,
     const byte_blob&   _data,
     bool               _is_directory,
@@ -131,7 +120,7 @@ entry make_entry(
     long               _mtime
 )
 {
-    entry e;
+    entry e{};
 
     e.name         = _name;
     e.data         = _data;
@@ -142,102 +131,125 @@ entry make_entry(
     return e;
 }
 
-// make_file_entry
-//   function: build a regular-file entry with default mode / mtime.
-//
-// Parameter(s):
-//   _name: path within the archive.
-//   _data: file contents (may contain embedded NULs).
-// Return:
-//   the populated regular-file entry.
+/**
+ * @brief Makes a regular file's entry, with the default mode and time.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _name  its path in the archive.
+ * @param[in] _data  its contents, which may hold NULs.
+ * @return the entry.
+ */
 D_INLINE
-entry make_file_entry(
+entry
+make_file_entry(
     const std::string& _name,
     const byte_blob&   _data
 )
 {
-    return make_entry(_name, _data, false, 0u, 0L);
+    return make_entry(_name,
+                      _data,
+                      false,
+                      0u,
+                      0L);
 }
 
-// make_text_entry
-//   function: build a regular-file entry whose contents are the given text.
-// A readability alias for make_file_entry with a string payload.
-//
-// Parameter(s):
-//   _name: path within the archive.
-//   _text: file contents as text.
-// Return:
-//   the populated regular-file entry.
+/**
+ * @brief Makes a regular file's entry whose contents are `_text`:
+ *        make_file_entry for a string, for reading's sake.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _name  its path in the archive.
+ * @param[in] _text  its contents.
+ * @return the entry.
+ */
 D_INLINE
-entry make_text_entry(
+entry
+make_text_entry(
     const std::string& _name,
     const std::string& _text
 )
 {
-    return make_entry(_name, _text, false, 0u, 0L);
+    return make_entry(_name,
+                      _text,
+                      false,
+                      0u,
+                      0L);
 }
 
-// make_dir_entry
-//   function: build a directory entry (no data) with default mode / mtime.
-//
-// Parameter(s):
-//   _name: directory path within the archive.
-// Return:
-//   the populated directory entry.
+/**
+ * @brief Makes a directory's entry (no data), with the default mode and time.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _name  its path in the archive.
+ * @return the entry.
+ */
 D_INLINE
-entry make_dir_entry(
+entry
+make_dir_entry(
     const std::string& _name
 )
 {
-    return make_entry(_name, byte_blob(), true, 0u, 0L);
+    return make_entry(_name,
+                      byte_blob(),
+                      true,
+                      0u,
+                      0L);
 }
 
+// 1.2    Finding them
+//------------------------------------------------------------------------------
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. ENTRY-LIST INSPECTION                               ///
-///////////////////////////////////////////////////////////////////////////////
-
-// normalize_name
-//   function: drop a single trailing '/' so a directory name compares equal
-// whether or not a format appended the separator (zip stores "dir/", tar and
-// the source entry may carry "dir").
-//
-// Parameter(s):
-//   _name: a raw entry name.
-// Return:
-//   _name without one trailing '/', if present.
+/**
+ * @brief Drops one trailing '/', so a directory's name compares equal whether
+ *        or not a format added it (zip stores "dir/"; tar, and the entry
+ *        given, may hold "dir").
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _name  an entry's name.
+ * @return the name without one trailing '/'.
+ */
 D_INLINE
-std::string normalize_name(
+std::string
+normalize_name(
     const std::string& _name
 )
 {
+    // one trailing separator, dropped
     if ( (!_name.empty()) &&
          (_name[_name.size() - 1] == '/') )
     {
-        return _name.substr(0, _name.size() - 1);
+        return _name.substr(0,
+                            _name.size() - 1);
     }
 
     return _name;
 }
 
-// find_entry
-//   function: locate the first entry whose name matches _name, comparing with
-// trailing-slash tolerance (see normalize_name).
-//
-// Parameter(s):
-//   _items: the list to search.
-//   _name:  the name to find.
-// Return:
-//   a pointer to the matching entry, or a null pointer when absent.
+/**
+ * @brief Finds the first entry named `_name`, a trailing '/' aside
+ *        (normalize_name).
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _items  the entries.
+ * @param[in] _name   the name.
+ * @return the entry, or `nullptr` when there is none.
+ */
 D_INLINE
-const entry* find_entry(
+const entry*
+find_entry(
     const entry_list&  _items,
     const std::string& _name
 )
 {
     const std::string want = normalize_name(_name);
-    std::size_t       i;
+    std::size_t       i    = 0;
 
+    // the first whose name matches
     for (i = 0; i < _items.size(); ++i)
     {
         if (normalize_name(_items[i].name) == want)
@@ -246,41 +258,45 @@ const entry* find_entry(
         }
     }
 
-    return (const entry*)0;
+    return nullptr;
 }
 
-// has_entry
-//   function: whether an entry named _name is present (slash-tolerant).
-//
-// Parameter(s):
-//   _items: the list to search.
-//   _name:  the name to find.
-// Return:
-//   true when a matching entry exists.
+/**
+ * @brief Says whether an entry named `_name` is there, a trailing '/' aside.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _items  the entries.
+ * @param[in] _name   the name.
+ * @return `true` when one is.
+ */
 D_INLINE
-bool has_entry(
+bool
+has_entry(
     const entry_list&  _items,
     const std::string& _name
 )
 {
-    return find_entry(_items, _name) != (const entry*)0;
+    return (find_entry(_items,
+                       _name) != nullptr);
 }
 
-// count_files
-//   function: number of non-directory members in _items.
-//
-// Parameter(s):
-//   _items: the list to scan.
-// Return:
-//   the count of regular-file entries.
+/**
+ * @brief Counts the regular files among `_items`.
+ *
+ * @param[in] _items  the entries.
+ * @return how many are not directories.
+ */
 D_INLINE
-std::size_t count_files(
+std::size_t
+count_files(
     const entry_list& _items
 )
 {
     std::size_t n = 0;
-    std::size_t i;
+    std::size_t i = 0;
 
+    // each entry that is not a directory
     for (i = 0; i < _items.size(); ++i)
     {
         if (!_items[i].is_directory)
@@ -292,21 +308,22 @@ std::size_t count_files(
     return n;
 }
 
-// count_dirs
-//   function: number of directory members in _items.
-//
-// Parameter(s):
-//   _items: the list to scan.
-// Return:
-//   the count of directory entries.
+/**
+ * @brief Counts the directories among `_items`.
+ *
+ * @param[in] _items  the entries.
+ * @return how many are directories.
+ */
 D_INLINE
-std::size_t count_dirs(
+std::size_t
+count_dirs(
     const entry_list& _items
 )
 {
     std::size_t n = 0;
-    std::size_t i;
+    std::size_t i = 0;
 
+    // each entry that is a directory
     for (i = 0; i < _items.size(); ++i)
     {
         if (_items[i].is_directory)
@@ -318,31 +335,33 @@ std::size_t count_dirs(
     return n;
 }
 
+// 1.3    Their payloads
+//------------------------------------------------------------------------------
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  PAYLOAD COMPARISON                                   ///
-///////////////////////////////////////////////////////////////////////////////
-
-// file_data
-//   function: copy the contents of the non-directory entry named _name into
-// _out (slash-tolerant name match).
-//
-// Parameter(s):
-//   _items: the list to search.
-//   _name:  the file name to fetch.
-//   _out:   receives the file contents on success (untouched on failure).
-// Return:
-//   true when a regular-file entry of that name was found.
+/**
+ * @brief Copies the contents of the regular file named `_name`, a trailing '/'
+ *        aside, into `_out`.
+ *
+ * @warning Allocates.
+ *
+ * @param[in]  _items  the entries.
+ * @param[in]  _name   the file's name.
+ * @param[out] _out    its contents; left alone when there is no such file.
+ * @return `true` when a regular file of that name was found.
+ */
 D_INLINE
-bool file_data(
+bool
+file_data(
     const entry_list&  _items,
     const std::string& _name,
     byte_blob&         _out
 )
 {
-    const entry* e = find_entry(_items, _name);
+    const entry* e = find_entry(_items,
+                                _name);
 
-    if ( (e == (const entry*)0) ||
+    // no such entry, or a directory
+    if ( (e == nullptr) ||
          (e->is_directory) )
     {
         return false;
@@ -353,45 +372,49 @@ bool file_data(
     return true;
 }
 
-// files_preserved
-//   function: confirm every regular file in _original survives in _restored
-// with byte-identical contents, matching by name (slash-tolerant) and ignoring
-// order, mode, and mtime.  This is the round-trip payload check for the
-// name-carrying formats (zip, tar, tar.gz, 7z); gzip carries no name and is
-// checked by comparing data directly instead.
-//
-// Parameter(s):
-//   _original: the entries handed to the writer.
-//   _restored: the entries returned by the reader.
-// Return:
-//   true when each original file has a data-equal counterpart in _restored.
+/**
+ * @brief Says whether every regular file of `_original` is in `_restored`
+ *        with the same bytes, matched by name (a trailing '/' aside), order,
+ *        mode and time aside.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _original  the entries given to the writer.
+ * @param[in] _restored  the entries the reader gave back.
+ * @return `true` when each original file has its equal in `_restored`.
+ *
+ * The round trip's payload check for the formats that carry names (zip, tar,
+ * tar.gz, 7z); gzip carries no name, and is checked by its data alone.
+ */
 D_INLINE
-bool files_preserved(
+bool
+files_preserved(
     const entry_list& _original,
     const entry_list& _restored
 )
 {
-    std::size_t i;
+    std::size_t i = 0;
 
+    // each original file
     for (i = 0; i < _original.size(); ++i)
     {
         const entry& src = _original[i];
 
-        // directories carry no payload; their representation is format-specific
+        // directories carry no payload; how one is written is the format's
         if (src.is_directory)
         {
             continue;
         }
 
-        {
-            const entry* got = find_entry(_restored, src.name);
+        const entry* got = find_entry(_restored,
+                                      src.name);
 
-            if ( (got == (const entry*)0) ||
-                 (got->is_directory)      ||
-                 (got->data != src.data) )
-            {
-                return false;
-            }
+        // missing, a directory now, or other bytes
+        if ( (got == nullptr) ||
+             (got->is_directory) ||
+             (got->data != src.data) )
+        {
+            return false;
         }
     }
 
@@ -399,19 +422,21 @@ bool files_preserved(
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   FORMAT SNIFFERS                                      ///
+//==============================================================================
+// 2.  FORMATS
+//==============================================================================
 
-//   The format sniffers moved to core/util/archive/archive_detect.hpp, where
-// container recognition sits next to the format vocabulary.  Re-exported here
-// so every dt:: call site keeps compiling.
-//
-//   Two of them are NOT pure forwards to the kernel, and the detect header
-// says why: looks_like_zip keeps its end-of-central-directory requirement (the
-// kernel answers on the leading four bytes, so it accepts a truncated zip),
-// and tar_has_ustar_magic keeps asking only about the magic (the kernel wants
-// a full 512-byte record before it will answer for tar).  Both contracts are
-// the ones callers have been asserting against.
+
+// 2.1    The sniffers
+//------------------------------------------------------------------------------
+//   the sniffers moved to cpp/util/archive/archive_detect.hpp, where telling
+// containers apart sits beside the formats; they are re-exported here, so
+// every dt:: call site goes on compiling. Two are not mere forwards to the
+// kernel, as the detect header says: looks_like_zip keeps its demand for an
+// end-of-central-directory (the kernel answers on the first four bytes, so
+// it takes a truncated zip), and tar_has_ustar_magic asks only about the
+// magic (the kernel wants a whole 512-byte record before it answers for tar).
+// Both are the contracts callers have been checking.
 
 using ::djinterp::looks_like_zip;
 using ::djinterp::looks_like_gzip;
@@ -424,70 +449,81 @@ using ::djinterp::format_signature_matches;
 using ::djinterp::format_signature_length;
 using ::djinterp::detect_format;
 
+// 2.2    Round trips
+//------------------------------------------------------------------------------
 
-///////
-///                VI.  ROUND-TRIP DRIVERS                                   ///
-///////////////////////////////////////////////////////////////////////////////
-
-// roundtrip
-//   function: archive _in in format Format and immediately extract it back
-// into _out.  The intermediate container bytes are discarded; callers that
-// need them should drive try_archive / try_extract directly.
-//
-// Parameter(s):
-//   _in:  the entries to archive.
-//   _out: receives the extracted entries (only meaningful on status_ok).
-//   _opt: creation options (defaults to the facade defaults).
-// Return:
-//   status_ok when both halves succeed, otherwise the first failing status
-// (so an unavailable codec surfaces as status_unavailable, not a crash).
+/**
+ * @brief Archives `_in` in `Format` and at once extracts it into `_out`; the
+ *        container's bytes between are dropped.
+ *
+ * @warning Allocates.
+ *
+ * @tparam Format  the format's tag.
+ * @param[in]  _in   the entries to archive.
+ * @param[out] _out  the entries extracted; meaningful only on status_ok.
+ * @param[in]  _opt  the archive's options; the facade's defaults unless
+ *                   given.
+ * @return status_ok when both halves succeed, otherwise the first status that
+ *         failed (so a codec that is not there is status_unavailable, not a
+ *         crash).
+ *
+ * A caller that needs the bytes calls try_archive and try_extract itself.
+ */
 template<typename Format>
-status roundtrip(
+status
+roundtrip(
     const entry_list&      _in,
     entry_list&            _out,
     const archive_options& _opt = archive_options()
 )
 {
-    byte_blob blob;
-    status      s;
+    byte_blob    blob{};
+    const status s = try_archive<Format>(_in,
+                                         blob,
+                                         _opt);
 
-    s = try_archive<Format>(_in, blob, _opt);
-
+    // the archiving failed
     if (s != status_ok)
     {
         return s;
     }
 
-    return try_extract<Format>(blob, _out);
+    return try_extract<Format>(blob,
+                               _out);
 }
 
-// roundtrip_preserves_files
-//   function: round-trip _in through Format and confirm every regular file
-// came back byte-identical (see files_preserved).  For the name-carrying
-// formats; not meaningful for gzip, which drops names.
-//
-// Parameter(s):
-//   _in:  the entries to archive.
-//   _opt: creation options (defaults to the facade defaults).
-// Return:
-//   true when the round-trip succeeded and all file payloads were preserved.
+/**
+ * @brief Round-trips `_in` through `Format` and confirms every regular file
+ *        came back with the same bytes (files_preserved).
+ *
+ * @warning Allocates.
+ *
+ * @tparam Format  the format's tag; one that carries names, so not gzip.
+ * @param[in] _in   the entries.
+ * @param[in] _opt  the archive's options; the facade's defaults unless given.
+ * @return `true` when the round trip succeeded and every file's bytes were
+ *         kept.
+ */
 template<typename Format>
-bool roundtrip_preserves_files(
+bool
+roundtrip_preserves_files(
     const entry_list&      _in,
     const archive_options& _opt = archive_options()
 )
 {
-    entry_list out;
-    status     s;
+    entry_list   out{};
+    const status s = roundtrip<Format>(_in,
+                                       out,
+                                       _opt);
 
-    s = roundtrip<Format>(_in, out, _opt);
-
+    // the round trip failed
     if (s != status_ok)
     {
         return false;
     }
 
-    return files_preserved(_in, out);
+    return files_preserved(_in,
+                           out);
 }
 
 

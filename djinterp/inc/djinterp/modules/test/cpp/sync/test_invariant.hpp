@@ -1,34 +1,25 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                        test_invariant.hpp
 *
-*   Concurrent invariant monitoring for the DTest multithreading
-* harness.  An invariant is a predicate that should hold at every
-* observable instant of the program's execution.  This module
-* spawns a background thread that polls the predicate at a
-* configurable rate and counts violations.
+* Watching invariants under concurrency, for DTest's threads.
+*   An invariant is a predicate that should hold at every instant of a
+* program's run that can be seen. This module makes a thread in the
+* background that polls the predicate at a rate one sets, and counts the
+* violations.
 *
-*   Two complementary models are provided:
+*   It gives two models that complement each other. A polled invariant: a
+* thread in the background evaluates a predicate the caller gives, at a fixed
+* pace, and records each false result with its time; best for an invariant
+* that may be false for a moment and come true again. A guard: a narrower
+* form for "the value never falls" or "the value stays in its bounds", very
+* common assertions about atomic counters, sequence numbers and version
+* stamps; it has no thread in the background, and wraps the value's access.
 *
-*     1. Polling invariant
-*        A background thread evaluates a user-supplied predicate
-*        at a fixed cadence.  Each false result is recorded with
-*        timestamp.  Best for invariants that may briefly be false
-*        and re-true themselves.
+*   The monitor runs beside the system under test for the test's length:
+* start makes the watching thread, and stop joins it; the report it gathered
+* then turns into a DBasicTest for the test tree.
 *
-*     2. Monotonic guard
-*        A specialized form for "value never decreases" or "value
-*        never exceeds bound" - extremely common assertions about
-*        atomic counters, sequence numbers, version stamps.  No
-*        background thread; the guard wraps the value's accessor.
-*
-*   The monitor runs alongside the system under test for the duration
-* of the test.  When start_monitoring() is called it spawns the
-* watcher thread; stop_monitoring() joins.  The accumulated report
-* is then converted to a DBasicTest for the test tree.
-*
-* PORTABILITY
-* -----------
-*   Requires C++11 or later.
+*   It needs C++11.
 *
 * HOW TO USE
 * ----------
@@ -49,62 +40,55 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  INVARIANT REPORT
-    ----------------
-2.  POLLING INVARIANT MONITOR
-    -------------------------
-3.  MONOTONIC GUARD
-    ---------------
-4.  BOUNDED GUARD
-    -------------
-5.  INVARIANT SCOPE (RAII)
-    ----------------------
-6.  FACTORY HELPERS
-    ---------------
+1.  THE REPORT
+    ----------
+2.  THE POLLING MONITOR
+    -------------------
+3.  THE MONOTONIC GUARD
+    -------------------
+4.  THE BOUNDED GUARD
+    -----------------
+5.  THE SCOPE
+    ---------
+6.  THE FACTORY
+    -----------
 */
 
 #ifndef DJINTERP_TEST_SYNC_TEST_INVARIANT_HPP
 #define DJINTERP_TEST_SYNC_TEST_INVARIANT_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but math/interval/closed_interval.hpp,
-// which it reaches, needs C++17. The owner's ruling: compile at every level
-// first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but the closed_interval.hpp it
+// reaches needs C++17. Every level compiles first; a port down waits until
+// something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
-
-// djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-// re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, int64_t
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // std
-    #include <atomic>              // std::memory_order_acquire, std::atomic
-    #include <chrono>              // std::chrono::milliseconds
-    #include <condition_variable>  // unused here
-    #include <functional>          // std::function
-    #include <mutex>               // std::lock_guard, std::mutex
-    #include <thread>              // std::thread, std::this_thread::sleep_for
-    #include <utility>             // unused here
-    #include <vector>              // std::vector
+    #include <atomic>      // std::atomic, std::memory_order_acquire
+    #include <chrono>      // std::chrono::milliseconds
+    #include <functional>  // std::function
+    #include <mutex>       // std::mutex, std::lock_guard
+    #include <thread>      // std::thread, std::this_thread::sleep_for
+    #include <vector>      // std::vector
 #endif
-
 // djinterp
-#include "../../../../cpp/sync/atomic.hpp" // atomic_size
-#include "../test_common.hpp"        // DTestTypeId
-#include "../test_object.hpp"        // DBasicTest
-#include "./test_thread.hpp"         // DTestThread, running
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../../../cpp/sync/atomic.hpp"  // atomic_size
+#include "../test_common.hpp"               // DTestTypeId
+#include "../test_object.hpp"               // DBasicTest
+#include "./test_thread.hpp"                // DTestThread
+// re_std
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP
@@ -113,27 +97,36 @@ NS_TEST
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// --- threadsafe foundation wrappers used by this module ---
+// the foundation's counter this module counts with, named in this namespace
 using djinterp::atomic_size;
 
+
 //==============================================================================
-// 1.  INVARIANT REPORT
+// 1.  THE REPORT
 //==============================================================================
 
 // DInvariantViolation
-//   struct: a single recorded invariant failure.
+//   struct: one failure of an invariant, recorded.
 struct DInvariantViolation
 {
     using time_point = DTestThread::time_point;
 
-    time_point  observed_at;
-    std::string detail;
-
+    /**
+     * @brief Makes an empty violation.
+     */
     DInvariantViolation()
         : observed_at(),
           detail()
     {}
 
+    /**
+     * @brief Makes a violation seen at `_at`.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _at      when it was seen.
+     * @param[in] _detail  what the detail provider said of it.
+     */
     DInvariantViolation(
         time_point  _at,
         std::string _detail
@@ -141,72 +134,93 @@ struct DInvariantViolation
         : observed_at(_at),
           detail(static_cast<std::string&&>(_detail))
     {}
+
+    time_point  observed_at;  // when it was seen
+    std::string detail;       // what was said of it
 };
 
-
 // DInvariantReport
-//   struct: aggregate from a monitoring run.
+//   struct: what a run of monitoring gathered.
 struct DInvariantReport
 {
     using size_type = std::size_t;
 
-    size_type                          checks_performed;
-    size_type                          violation_count;
-    std::vector<DInvariantViolation>   violations;
-
+    /**
+     * @brief Makes a report of no checks.
+     */
     DInvariantReport()
         : checks_performed(0),
           violation_count(0),
           violations()
     {}
 
+    /**
+     * @brief Says whether the invariant never failed.
+     *
+     * @return `true` when it never did.
+     */
     bool success() const D_NOEXCEPT
     {
         return (violation_count == 0);
     }
 
+    /**
+     * @brief Turns the report into a DBasicTest for a test tree.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _type_id  the test's kind.
+     * @param[in] _name     its name; "invariant" by default.
+     * @return the test.
+     */
     DBasicTest to_test_object(
         DTestTypeId _type_id,
         const char* _name = "invariant"
     ) const
     {
         const bool passed = success();
+        DBasicTest test(_type_id,
+                        passed);
 
-        DBasicTest t(_type_id, passed);
-        t.metadata().set("name", _name);
-        t.metadata().set("message", passed
-            ? "invariant held throughout monitored period"
-            : "invariant violation(s) observed");
+        test.metadata().set("name",
+                            _name);
+        test.metadata().set("message",
+                            passed ? "invariant held throughout monitored "
+                                     "period"
+                                   : "invariant violation(s) observed");
 
-        return t;
+        return test;
     }
+
+    size_type                        checks_performed;  // the checks made
+    size_type                        violation_count;   // those that failed
+    std::vector<DInvariantViolation> violations;        // the first of them,
+                                                        // recorded
 };
 
 
 //==============================================================================
-// 2.  POLLING INVARIANT MONITOR
+// 2.  THE POLLING MONITOR
 //==============================================================================
 
 // DInvariantMonitor
-//   class: spawns a background thread that polls a
-// predicate at a fixed cadence.  Each false result is
-// recorded.  Stop the monitor explicitly; the report is
-// available afterward.
+//   class: makes a thread in the background that polls a predicate at a
+// fixed pace, and records each false result. Stop the monitor yourself; the
+// report is there afterwards.
 //
-// Example:
-//   DThreadsafeArray<int, ...> arr;
-//   DInvariantMonitor mon([&arr]() {
-//       auto snap = arr.snapshot();
-//       // size never exceeds capacity
-//       return snap.size() <= snap.capacity();
-//   });
-//   mon.set_poll_interval(std::chrono::microseconds(100));
+//     DThreadsafeArray<int, ...> arr;
+//     DInvariantMonitor mon([&arr]() {
+//         auto snap = arr.snapshot();
+//         // the size never passes the capacity
+//         return snap.size() <= snap.capacity();
+//     });
+//     mon.set_poll_interval(std::chrono::microseconds(100));
 //
-//   mon.start();
-//   // ... run the workload ...
-//   mon.stop();
+//     mon.start();
+//     // ... run the workload ...
+//     mon.stop();
 //
-//   if (!mon.report().success()) { /* fail the test */ }
+//     if (!mon.report().success()) { /* fail the test */ }
 class DInvariantMonitor
 {
 public:
@@ -216,10 +230,10 @@ public:
     using predicate_fn  = std::function<bool()>;
     using detail_fn     = std::function<std::string()>;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes a monitor with no predicate, polling each millisecond and
+     *        recording 64 violations at most.
+     */
     DInvariantMonitor()
         : m_predicate(),
           m_detail(),
@@ -232,7 +246,14 @@ public:
           m_report_mutex()
     {}
 
-    explicit DInvariantMonitor(
+    /**
+     * @brief Makes a monitor of `_predicate`, polling each millisecond and
+     *        recording 64 violations at most.
+     *
+     * @param[in] _predicate  the predicate, moved in.
+     */
+    explicit
+    DInvariantMonitor(
         predicate_fn _predicate
     )
         : m_predicate(static_cast<predicate_fn&&>(_predicate)),
@@ -253,20 +274,25 @@ public:
         const DInvariantMonitor&
     ) = delete;
 
+    /**
+     * @brief Stops the monitor, when it is running.
+     */
     ~DInvariantMonitor()
     {
+        // still running
         if (m_running.load(std::memory_order_acquire))
         {
             stop();
         }
     }
 
-    // -----------------------------------------------------------------
-    //  configuration
-    // -----------------------------------------------------------------
-
-    // set_predicate
-    //   sets the boolean predicate evaluated each tick.
+    /**
+     * @brief Sets the predicate each poll evaluates.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _predicate  the predicate, moved in.
+     */
     void set_predicate(
         predicate_fn _predicate
     )
@@ -276,10 +302,14 @@ public:
         return;
     }
 
-    // set_detail_provider
-    //   optional: when a violation occurs, this callable is
-    // invoked to produce a human-readable detail string for
-    // the report.
+    /**
+     * @brief Sets what, at a violation, gives a line of detail that reads
+     *        well for the report.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _detail  the provider, moved in.
+     */
     void set_detail_provider(
         detail_fn _detail
     )
@@ -289,27 +319,32 @@ public:
         return;
     }
 
-    // set_poll_interval
-    //   sets the cadence at which the predicate is
-    // evaluated.  Smaller intervals catch more transient
-    // violations but contend more with the system under
-    // test.
+    /**
+     * @brief Sets the pace the predicate is evaluated at: a shorter interval
+     *        catches more passing violations but contends more with the
+     *        system under test.
+     *
+     * @tparam    Rep        the duration's representation.
+     * @tparam    Period     its period.
+     * @param[in] _interval  the interval.
+     */
     template<typename Rep,
              typename Period>
     void set_poll_interval(
-        const std::chrono::duration<Rep, Period>& _d
+        const std::chrono::duration<Rep, Period>& _interval
     )
     {
-        m_poll_interval =
-            std::chrono::duration_cast<duration_type>(_d);
+        m_poll_interval = std::chrono::duration_cast<duration_type>(_interval);
 
         return;
     }
 
-    // set_max_violations_recorded
-    //   caps the number of violation records kept in
-    // memory.  The violation count itself is not capped -
-    // only the per-violation detail records.
+    /**
+     * @brief Caps how many violations are recorded in full; the count of
+     *        violations itself has no cap.
+     *
+     * @param[in] _max  the cap.
+     */
     void set_max_violations_recorded(
         std::size_t _max
     ) D_NOEXCEPT
@@ -319,86 +354,93 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  lifecycle
-    // -----------------------------------------------------------------
-
-    // start
-    //   spawns the monitor thread.  Has no effect if
-    // already running or if no predicate is set.
+    /**
+     * @brief Makes the monitoring thread, with a fresh report. It does
+     *        nothing when already running, or with no predicate.
+     */
     void start()
     {
-        if (m_running.load(std::memory_order_acquire))
+        // already running, or nothing to poll
+        if ( (m_running.load(std::memory_order_acquire)) ||
+             (!m_predicate) )
         {
             return;
         }
 
-        if (!m_predicate)
+        // the report starts again
         {
-            return;
-        }
+            std::lock_guard<std::mutex> lock(m_report_mutex);
 
-        // reset state for the new run
-        {
-            std::lock_guard<std::mutex> lk(m_report_mutex);
             m_report = DInvariantReport();
         }
 
-        m_stop_flag.store(false, std::memory_order_release);
-        m_running.store(true, std::memory_order_release);
+        m_stop_flag.store(false,
+                          std::memory_order_release);
+        m_running.store(true,
+                        std::memory_order_release);
 
-        m_thread = std::thread(
-            [this]()
-            {
-                this->monitor_loop_();
-            });
+        m_thread = std::thread([this]()
+        {
+            this->m_monitor_loop();
+        });
 
         return;
     }
 
-    // stop
-    //   signals the monitor to stop and joins the thread.
+    /**
+     * @brief Tells the monitoring thread to stop, and joins it.
+     */
     void stop()
     {
+        // not running
         if (!m_running.load(std::memory_order_acquire))
         {
             return;
         }
 
-        m_stop_flag.store(true, std::memory_order_release);
+        m_stop_flag.store(true,
+                          std::memory_order_release);
 
+        // the thread is there to join
         if (m_thread.joinable())
         {
             m_thread.join();
         }
 
-        m_running.store(false, std::memory_order_release);
+        m_running.store(false,
+                        std::memory_order_release);
 
         return;
     }
 
-    // running
+    /**
+     * @brief Says whether the monitor is running.
+     *
+     * @return `true` when it is.
+     */
     bool running() const D_NOEXCEPT
     {
         return m_running.load(std::memory_order_acquire);
     }
 
-    // -----------------------------------------------------------------
-    //  manual checks
-    // -----------------------------------------------------------------
-
-    // check_now
-    //   evaluates the predicate immediately on the calling
-    // thread.  Records a violation if false.  Returns the
-    // result of the predicate.
+    /**
+     * @brief Evaluates the predicate now, on the calling thread, recording a
+     *        violation when it is false.
+     *
+     * @warning Allocates.
+     *
+     * @return the predicate's result; `true` with no predicate, and `false`
+     *         when it throws.
+     */
     bool check_now()
     {
+        bool ok = false;
+
+        // nothing to evaluate
         if (!m_predicate)
         {
             return true;
         }
-
-        bool ok = false;
 
         try
         {
@@ -409,65 +451,83 @@ public:
             ok = false;
         }
 
-        record_check_(ok);
+        m_record_check(ok);
 
         return ok;
     }
 
-    // -----------------------------------------------------------------
-    //  reporting
-    // -----------------------------------------------------------------
-
-    // report
-    //   returns a snapshot of the accumulated report.  Safe
-    // to call while monitoring is active.
+    /**
+     * @brief Gives a copy of the report gathered; safe while monitoring.
+     *
+     * @warning Allocates.
+     *
+     * @return the report.
+     */
     DInvariantReport report() const
     {
-        std::lock_guard<std::mutex> lk(m_report_mutex);
+        std::lock_guard<std::mutex> lock(m_report_mutex);
 
         return m_report;
     }
 
-    // violation_count
+    /**
+     * @brief Gives how many violations there were.
+     *
+     * @return the count.
+     */
     std::size_t violation_count() const
     {
-        std::lock_guard<std::mutex> lk(m_report_mutex);
+        std::lock_guard<std::mutex> lock(m_report_mutex);
 
         return m_report.violation_count;
     }
 
-    // success
+    /**
+     * @brief Says whether there was no violation.
+     *
+     * @return `true` when there was none.
+     */
     bool success() const
     {
         return (violation_count() == 0);
     }
 
 private:
-    // -----------------------------------------------------------------
-    //  monitoring loop
-    // -----------------------------------------------------------------
-
-    void monitor_loop_()
+    /**
+     * @brief Polls the predicate until told to stop.
+     *
+     * @warning Allocates.
+     */
+    void m_monitor_loop()
     {
+        // until the stop
         while (!m_stop_flag.load(std::memory_order_acquire))
         {
             check_now();
+
             std::this_thread::sleep_for(m_poll_interval);
         }
 
         return;
     }
 
-    // record_check_
-    //   updates the report under lock.
-    void record_check_(
+    /**
+     * @brief Counts a check in the report, under its lock, and records a
+     *        violation in full while there is room.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _ok  whether the predicate held.
+     */
+    void m_record_check(
         bool _ok
     )
     {
-        std::lock_guard<std::mutex> lk(m_report_mutex);
+        std::lock_guard<std::mutex> lock(m_report_mutex);
 
         ++m_report.checks_performed;
 
+        // it held
         if (_ok)
         {
             return;
@@ -475,10 +535,12 @@ private:
 
         ++m_report.violation_count;
 
+        // there is room to record it in full
         if (m_report.violations.size() < m_max_violations_recorded)
         {
-            std::string detail;
+            std::string detail{};
 
+            // the provider says what it was, if it can
             if (m_detail)
             {
                 try
@@ -486,7 +548,9 @@ private:
                     detail = m_detail();
                 }
                 catch (...)
-                {}
+                {
+                    // swallowed: the violation is recorded without detail
+                }
             }
 
             m_report.violations.emplace_back(
@@ -497,45 +561,34 @@ private:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  storage
-    // -----------------------------------------------------------------
-
-    predicate_fn          m_predicate;
-    detail_fn             m_detail;
-    duration_type         m_poll_interval;
-    std::size_t           m_max_violations_recorded;
-    std::thread           m_thread;
-    std::atomic<bool>     m_stop_flag;
-    std::atomic<bool>     m_running;
-    DInvariantReport      m_report;
-    mutable std::mutex    m_report_mutex;
+    predicate_fn       m_predicate;                // what is polled
+    detail_fn          m_detail;                   // what says why it failed
+    duration_type      m_poll_interval;            // the pace
+    std::size_t        m_max_violations_recorded;  // the cap on records
+    std::thread        m_thread;                   // the monitoring thread
+    std::atomic<bool>  m_stop_flag;                // raised to stop it
+    std::atomic<bool>  m_running;                  // whether it runs
+    DInvariantReport   m_report;                   // what it gathered
+    mutable std::mutex m_report_mutex;             // guards the report
 };
 
 
 //==============================================================================
-// 3.  MONOTONIC GUARD
+// 3.  THE MONOTONIC GUARD
 //==============================================================================
 
 // DMonotonicGuard
-//   class template: enforces "value never decreases" over
-// time.  No background thread - the guard wraps a value
-// and exposes update() / observe() that verify monotonicity
-// as the value moves.
+//   class: holds a value to "it never falls" over time. It has no thread in
+// the background: the guard keeps the highest value seen, and observe checks
+// each value against it as it moves. It takes concurrent updates through an
+// atomic compare and exchange, and a value lower than the highest is a
+// violation. Value is an arithmetic type, or any with operator<.
 //
-//   Internally uses atomic CAS to handle concurrent
-// updates.  Returns false (and records a violation) if a
-// decrement is attempted.
+//     DMonotonicGuard<re_std::uint64_t> seq;
 //
-// Template parameter:
-//   Value: an arithmetic or comparable type with operator<.
-//
-// Example:
-//   DMonotonicGuard<re_std::uint64_t> seq;
-//
-//   // worker:
-//   re_std::uint64_t my_seq = next_sequence();
-//   if (!seq.observe(my_seq)) { /* sequence went backward */ }
+//     // in a worker:
+//     re_std::uint64_t my_seq = next_sequence();
+//     if (!seq.observe(my_seq)) { /* the sequence went back */ }
 template<typename Value = re_std::uint64_t>
 class DMonotonicGuard
 {
@@ -543,13 +596,23 @@ public:
     using value_type = Value;
     using size_type  = std::size_t;
 
+    /**
+     * @brief Makes a guard whose highest value so far is the value's
+     *        default.
+     */
     DMonotonicGuard()
         : m_max_seen(value_type{}),
           m_violations(0),
           m_observations(0)
     {}
 
-    explicit DMonotonicGuard(
+    /**
+     * @brief Makes a guard whose highest value so far is `_initial`.
+     *
+     * @param[in] _initial  the starting value.
+     */
+    explicit
+    DMonotonicGuard(
         value_type _initial
     )
         : m_max_seen(_initial),
@@ -557,126 +620,145 @@ public:
           m_observations(0)
     {}
 
-    DMonotonicGuard(const DMonotonicGuard&)            = delete;
-    DMonotonicGuard& operator=(const DMonotonicGuard&) = delete;
+    DMonotonicGuard(
+        const DMonotonicGuard&
+    ) = delete;
+    DMonotonicGuard& operator=(
+        const DMonotonicGuard&
+    ) = delete;
 
-    // -----------------------------------------------------------------
-    //  observation
-    // -----------------------------------------------------------------
-
-    // observe
-    //   records an observation of _v.  Returns true if _v
-    // is greater than or equal to every previously observed
-    // value, false (and increments the violation count)
-    // otherwise.  Updates the running maximum atomically.
-    bool
-    observe(
-        value_type _v
+    /**
+     * @brief Records a sight of `_value`, raising the highest so far
+     *        atomically.
+     *
+     * @param[in] _value  the value.
+     * @return `true` when it is no lower than every value seen before;
+     *         `false`, counting a violation, otherwise.
+     */
+    bool observe(
+        value_type _value
     )
     {
-        m_observations.fetch_add(1, std::memory_order_relaxed);
+        value_type current = m_max_seen.load(std::memory_order_acquire);
 
-        // CAS loop to update the maximum
-        value_type current =
-            m_max_seen.load(std::memory_order_acquire);
+        m_observations.fetch_add(1,
+                                 std::memory_order_relaxed);
 
+        // until the highest is raised, or the value is found too low
         while (true)
         {
-            if (_v < current)
+            // it fell
+            if (_value < current)
             {
-                m_violations.fetch_add(
-                    1, std::memory_order_relaxed);
+                m_violations.fetch_add(1,
+                                       std::memory_order_relaxed);
 
                 return false;
             }
 
-            // _v >= current; try to update
-            if (m_max_seen.compare_exchange_weak(
-                    current,
-                    _v,
-                    std::memory_order_acq_rel,
-                    std::memory_order_acquire))
+            // no lower: raise the highest; on a failure `current` holds
+            // the value there now, and the loop tries again
+            if (m_max_seen.compare_exchange_weak(current,
+                                                 _value,
+                                                 std::memory_order_acq_rel,
+                                                 std::memory_order_acquire))
             {
                 return true;
             }
-
-            // CAS failed: 'current' has been updated to
-            // the actual value; loop again
         }
     }
 
-    // -----------------------------------------------------------------
-    //  inspection
-    // -----------------------------------------------------------------
-
-    value_type
-    max_seen() const D_NOEXCEPT
+    /**
+     * @brief Gives the highest value seen.
+     *
+     * @return the value.
+     */
+    value_type max_seen() const D_NOEXCEPT
     {
         return m_max_seen.load(std::memory_order_acquire);
     }
 
-    size_type
-    violations() const D_NOEXCEPT
+    /**
+     * @brief Gives how many values were lower than the highest before them.
+     *
+     * @return the count.
+     */
+    size_type violations() const D_NOEXCEPT
     {
         return m_violations.load(std::memory_order_relaxed);
     }
 
-    size_type
-    observations() const D_NOEXCEPT
+    /**
+     * @brief Gives how many values were seen.
+     *
+     * @return the count.
+     */
+    size_type observations() const D_NOEXCEPT
     {
         return m_observations.load(std::memory_order_relaxed);
     }
 
-    bool
-    success() const D_NOEXCEPT
+    /**
+     * @brief Says whether the value never fell.
+     *
+     * @return `true` when it never did.
+     */
+    bool success() const D_NOEXCEPT
     {
         return (violations() == 0);
     }
 
-    DBasicTest
-    to_test_object(
+    /**
+     * @brief Turns the guard's findings into a DBasicTest for a test tree.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _type_id  the test's kind.
+     * @param[in] _name     its name; "monotonic" by default.
+     * @return the test.
+     */
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
-        const char*  _name = "monotonic"
+        const char* _name = "monotonic"
     ) const
     {
         const bool passed = success();
+        DBasicTest test(_type_id,
+                        passed);
 
-        DBasicTest t(_type_id, passed);
-        t.metadata().set("name", _name);
-        t.metadata().set("message", passed
-            ? "value remained monotonic"
-            : "value decreased at least once");
+        test.metadata().set("name",
+                            _name);
+        test.metadata().set("message",
+                            passed ? "value remained monotonic"
+                                   : "value decreased at least once");
 
-        return t;
+        return test;
     }
 
 private:
-    std::atomic<value_type> m_max_seen;
-    atomic_size             m_violations;
-    atomic_size             m_observations;
+    std::atomic<value_type> m_max_seen;      // the highest seen
+    atomic_size             m_violations;    // the falls seen
+    atomic_size             m_observations;  // the values seen
 };
 
 
 //==============================================================================
-// 4.  BOUNDED GUARD
+// 4.  THE BOUNDED GUARD
 //==============================================================================
 
 // DBoundedGuard
-//   class template: enforces "value stays within
-// [low, high]" over time.  Like DMonotonicGuard, no
-// background thread is involved - the guard is updated
-// by callers.
+//   class: holds a value to "it stays within [low, high]" over time. Like
+// DMonotonicGuard, it has no thread in the background: callers update it.
 //
-// Example:
-//   DBoundedGuard<int> usage(0, 0, capacity);
+//     DBoundedGuard<int> usage(0, 0, capacity);
 //
-//   // worker (push):
-//   usage.observe(usage.current() + 1);
+//     // in a worker (push):
+//     usage.observe(usage.current() + 1);
 //
-//   // worker (pop):
-//   usage.observe(usage.current() - 1);
+//     // in a worker (pop):
+//     usage.observe(usage.current() - 1);
 //
-//   if (!usage.success()) { /* somebody went out of bounds */ }
+//     if (!usage.success()) { /* something left its bounds */ }
 template<typename Value = re_std::int64_t>
 class DBoundedGuard
 {
@@ -684,6 +766,9 @@ public:
     using value_type = Value;
     using size_type  = std::size_t;
 
+    /**
+     * @brief Makes a guard whose value and bounds are the value's default.
+     */
     DBoundedGuard()
         : m_value(value_type{}),
           m_low(value_type{}),
@@ -692,6 +777,13 @@ public:
           m_observations(0)
     {}
 
+    /**
+     * @brief Makes a guard of `_initial` within [`_low`, `_high`].
+     *
+     * @param[in] _initial  the starting value.
+     * @param[in] _low      the lowest it may be.
+     * @param[in] _high     the highest it may be.
+     */
     DBoundedGuard(
         value_type _initial,
         value_type _low,
@@ -704,119 +796,167 @@ public:
           m_observations(0)
     {}
 
-    DBoundedGuard(const DBoundedGuard&)            = delete;
-    DBoundedGuard& operator=(const DBoundedGuard&) = delete;
+    DBoundedGuard(
+        const DBoundedGuard&
+    ) = delete;
+    DBoundedGuard& operator=(
+        const DBoundedGuard&
+    ) = delete;
 
-    // observe
-    //   stores _v atomically.  Records a violation if _v
-    // is out of [m_low, m_high].
-    bool
-    observe(
-        value_type _v
+    /**
+     * @brief Stores `_value` atomically, counting a violation when it is
+     *        out of bounds.
+     *
+     * @param[in] _value  the value.
+     * @return `true` when it is within them.
+     */
+    bool observe(
+        value_type _value
     )
     {
-        m_value.store(_v, std::memory_order_release);
-        m_observations.fetch_add(1, std::memory_order_relaxed);
+        const bool in_bounds = ( (_value >= m_low) &&
+                                 (_value <= m_high) );
 
-        bool in_bounds = ( (_v >= m_low) &&
-                           (_v <= m_high) );
+        m_value.store(_value,
+                      std::memory_order_release);
+        m_observations.fetch_add(1,
+                                 std::memory_order_relaxed);
 
+        // it left its bounds
         if (!in_bounds)
         {
-            m_violations.fetch_add(1, std::memory_order_relaxed);
+            m_violations.fetch_add(1,
+                                   std::memory_order_relaxed);
         }
 
         return in_bounds;
     }
 
-    value_type
-    current() const D_NOEXCEPT
+    /**
+     * @brief Gives the value now.
+     *
+     * @return the value.
+     */
+    value_type current() const D_NOEXCEPT
     {
         return m_value.load(std::memory_order_acquire);
     }
 
-    value_type
-    low() const D_NOEXCEPT
+    /**
+     * @brief Gives the lowest bound.
+     *
+     * @return the bound.
+     */
+    value_type low() const D_NOEXCEPT
     {
         return m_low;
     }
 
-    value_type
-    high() const D_NOEXCEPT
+    /**
+     * @brief Gives the highest bound.
+     *
+     * @return the bound.
+     */
+    value_type high() const D_NOEXCEPT
     {
         return m_high;
     }
 
-    size_type
-    violations() const D_NOEXCEPT
+    /**
+     * @brief Gives how many values were out of bounds.
+     *
+     * @return the count.
+     */
+    size_type violations() const D_NOEXCEPT
     {
         return m_violations.load(std::memory_order_relaxed);
     }
 
-    size_type
-    observations() const D_NOEXCEPT
+    /**
+     * @brief Gives how many values were seen.
+     *
+     * @return the count.
+     */
+    size_type observations() const D_NOEXCEPT
     {
         return m_observations.load(std::memory_order_relaxed);
     }
 
-    bool
-    success() const D_NOEXCEPT
+    /**
+     * @brief Says whether the value never left its bounds.
+     *
+     * @return `true` when it never did.
+     */
+    bool success() const D_NOEXCEPT
     {
         return (violations() == 0);
     }
 
-    DBasicTest
-    to_test_object(
+    /**
+     * @brief Turns the guard's findings into a DBasicTest for a test tree.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _type_id  the test's kind.
+     * @param[in] _name     its name; "bounded" by default.
+     * @return the test.
+     */
+    DBasicTest to_test_object(
         DTestTypeId _type_id,
-        const char*  _name = "bounded"
+        const char* _name = "bounded"
     ) const
     {
         const bool passed = success();
+        DBasicTest test(_type_id,
+                        passed);
 
-        DBasicTest t(_type_id, passed);
-        t.metadata().set("name", _name);
-        t.metadata().set("message", passed
-            ? "value stayed within bounds"
-            : "value escaped bounds");
+        test.metadata().set("name",
+                            _name);
+        test.metadata().set("message",
+                            passed ? "value stayed within bounds"
+                                   : "value escaped bounds");
 
-        return t;
+        return test;
     }
 
 private:
-    std::atomic<value_type> m_value;
-    value_type              m_low;
-    value_type              m_high;
-    atomic_size             m_violations;
-    atomic_size             m_observations;
+    std::atomic<value_type> m_value;         // the value now
+    value_type              m_low;           // the lowest it may be
+    value_type              m_high;          // the highest it may be
+    atomic_size             m_violations;    // the values out of bounds
+    atomic_size             m_observations;  // the values seen
 };
 
 
 //==============================================================================
-// 5.  INVARIANT SCOPE (RAII)
+// 5.  THE SCOPE
 //==============================================================================
 
 // DInvariantScope
-//   class: RAII helper that starts an DInvariantMonitor on
-// construction and stops it on destruction.  The user
-// retrieves the report after the scope ends.
+//   class: starts a DInvariantMonitor when made and stops it when destroyed
+// (RAII); the caller reads the report once the scope ends.
 //
-// Example:
-//   {
-//       DInvariantScope scope([&q]() {
-//           return q.size() <= q.capacity();
-//       }, std::chrono::microseconds(50));
+//     {
+//         DInvariantScope scope([&q]() {
+//             return q.size() <= q.capacity();
+//         }, std::chrono::microseconds(50));
 //
-//       // ... run the workload ...
+//         // ... run the workload ...
 //
-//   }   // scope destructor stops monitoring
+//     }  // the destructor stops the monitoring
 //
-//   // assert via scope.report()
+//     // assert through scope.report()
 class DInvariantScope
 {
 public:
     using predicate_fn  = DInvariantMonitor::predicate_fn;
     using duration_type = DInvariantMonitor::duration_type;
 
+    /**
+     * @brief Starts monitoring `_predicate` at the monitor's default pace.
+     *
+     * @param[in] _predicate  the predicate, moved in.
+     */
     DInvariantScope(
         predicate_fn _predicate
     )
@@ -825,10 +965,18 @@ public:
         m_monitor.start();
     }
 
+    /**
+     * @brief Starts monitoring `_predicate` every `_interval`.
+     *
+     * @tparam    Rep         the duration's representation.
+     * @tparam    Period      its period.
+     * @param[in] _predicate  the predicate, moved in.
+     * @param[in] _interval   the pace.
+     */
     template<typename Rep,
              typename Period>
     DInvariantScope(
-        predicate_fn                                _predicate,
+        predicate_fn                              _predicate,
         const std::chrono::duration<Rep, Period>& _interval
     )
         : m_monitor(static_cast<predicate_fn&&>(_predicate))
@@ -844,42 +992,60 @@ public:
         const DInvariantScope&
     ) = delete;
 
+    /**
+     * @brief Stops the monitoring.
+     */
     ~DInvariantScope()
     {
         m_monitor.stop();
     }
 
-    // report
-    //   returns the accumulated report.  After the scope's
-    // destructor has run, the report includes every check
-    // performed during the scope's lifetime.
+    /**
+     * @brief Gives the report gathered; once the scope has ended it holds
+     *        every check made in its life.
+     *
+     * @warning Allocates.
+     *
+     * @return the report.
+     */
     DInvariantReport report() const
     {
         return m_monitor.report();
     }
 
-    // monitor
-    //   returns access to the underlying monitor (e.g. to
-    // call check_now() or change cadence).
+    /**
+     * @brief Gives the monitor beneath (to call check_now, or change the
+     *        pace, say).
+     *
+     * @return the monitor.
+     */
     DInvariantMonitor& monitor() D_NOEXCEPT
     {
         return m_monitor;
     }
 
 private:
-    DInvariantMonitor m_monitor;
+    DInvariantMonitor m_monitor;  // the monitor it runs
 };
 
 
 //==============================================================================
-// 6.  FACTORY HELPERS
+// 6.  THE FACTORY
 //==============================================================================
 
-// make_invariant_monitor
-//   factory: returns a configured DInvariantMonitor.
+/**
+ * @brief Makes a DInvariantMonitor of `_predicate`.
+ *
+ * @warning Allocates.
+ *
+ * @tparam    Predicate   the predicate's type.
+ * @param[in] _predicate  the predicate.
+ * @return the monitor, not started.
+ */
 template<typename Predicate>
 inline
-DInvariantMonitor make_invariant_monitor(
+DInvariantMonitor
+make_invariant_monitor(
     Predicate&& _predicate
 )
 {
@@ -888,13 +1054,12 @@ DInvariantMonitor make_invariant_monitor(
             static_cast<Predicate&&>(_predicate)));
 }
 
-#endif  // C++11
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_SYNC_TEST_INVARIANT_HPP

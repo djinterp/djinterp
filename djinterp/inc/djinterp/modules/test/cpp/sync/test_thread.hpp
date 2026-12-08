@@ -1,53 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                           test_thread.hpp
 *
-*   Exception-capturing test thread: a managed thread wrapper for the
-* DTest framework that captures exceptions, records timings, and
-* preserves a thread identity (numeric id, optional name) for use in
-* test reporting.
+* DTest's test thread: a managed thread that captures exceptions.
+*   A thread wrapper for the DTest framework that captures exceptions, records
+* times, and keeps a thread's identity (an id, and a name if wanted) for test
+* reports. It is thin on purpose, and adds three things to a raw std::thread.
+* Capturing exceptions: an exception thrown by the callable the caller gives
+* is caught and kept as a std::exception_ptr, which the harness can throw
+* again on the main thread (rethrow_if_failed) or ask the message of
+* (exception_what). Times: the thread records its start and its stop on a
+* std::chrono::steady_clock, and gives started_at, stopped_at and elapsed.
+* Identity: each thread carries a logical id (size_type) that the runner
+* assigns, and a name, readable by people, if wanted.
 *
-*   The class is intentionally thin - it adds three things to a raw
-* std::thread:
+*   Everything the worker reads or writes lives in a block on the heap that
+* the worker and the object share, so a DTestThread may be moved while it
+* runs, and destroyed after detach; DTestThreadGroup keeps its threads in a
+* deque, so a reference into the group holds across emplace.
 *
-*     1. Exception capture
-*        Any exception thrown by the user-supplied callable is caught
-*        and stored as a std::exception_ptr.  The harness can rethrow
-*        on the main thread (rethrow_if_failed) or query the message
-*        (exception_what).
+*   It needs C++11, for <thread> and <chrono>. Below it, the class compiles
+* to a stub on one thread: each operation runs at once on the calling
+* thread, and start and join do nothing. The stub is on purpose: it lets the
+* same test code build against null_lock_policy, the path on one thread,
+* with no branching of the preprocessor where it is called.
 *
-*     2. Timing
-*        The thread records its start and stop time using a
-*        std::chrono::steady_clock, exposing started_at(),
-*        stopped_at(), and elapsed().
-*
-*     3. Identity
-*        Each thread carries a logical id (size_type) assigned by the
-*        runner and an optional human-readable name.
-*
-*   Everything the worker reads or writes lives in a heap block that the
-* worker and the object share, so a DTestThread may be moved while it runs,
-* and destroyed after detach(); DTestThreadGroup keeps its threads in a deque,
-* so a reference into the group holds across emplace.
-*
-* PORTABILITY
-* -----------
-*   Requires C++11 or later for <thread> and <chrono>.  On C++98/03
-* the class compiles to a single-threaded stub: every operation runs
-* synchronously on the calling thread and start()/join() are no-ops.
-*
-*   This stub mode is intentional: it lets the same test code build
-* against the null_lock_policy / single-threaded path without
-* preprocessor branching at the call site.
-*
-*
-* FOLDED MODULES (2026.07)
-* ------------------------
-*   The SFINAE trait surface (formerly test_thread_traits.hpp) and the
-* C++20 concept layer (formerly test_thread_concepts.hpp) now live in this
-* header under namespace djinterp::test::traits, guarded for C++11+ and
-* C++20+ respectively.  The two standalone headers are retired - include
-* this header instead.  DTestThread itself is unchanged and still degrades
-* to the single-threaded C++98 stub.
+*   The traits and the concepts. The surface of SFINAE traits (once
+* test_thread_traits.hpp) and the layer of C++20 concepts (once
+* test_thread_concepts.hpp) live in this header, in djinterp::test::traits,
+* from C++11 and from C++20; the two headers of their own are retired.
+* DTestThread itself still shrinks to the stub on one thread below C++11.
 *
 * HOW TO USE
 * ----------
@@ -69,38 +50,48 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    THREAD STATE
-      ------------
-
-II.   TEST THREAD
-      -----------
-
-III.  THREAD GROUP
-      ------------
-
-IV.   FACTORY HELPERS
-      ---------------
-
-V.    THREADSAFE-TESTABLE TRAITS      (folded: test_thread_traits.hpp)
-      ----------------------------------------------------------------
-
-VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
-      ------------------------------------------------------------------
+1.  THE STATE
+    ---------
+2.  THE THREAD
+    ----------
+3.  THE GROUP
+    ---------
+4.  THE FACTORIES
+    -------------
+5.  THE TRAITS
+    ----------
+    1.  From concurrency_strategy_traits
+    2.  From threadsafe_container_traits
+    3.  Nested types
+    4.  The lock interface
+    5.  Snapshots and copy on write
+    6.  The atomic interface
+    7.  The strategies
+    8.  The classification
+    9.  The variable templates
+6.  THE CONCEPTS
+    ------------
+    1.  Nested types
+    2.  The lock interface
+    3.  Snapshots and copy on write
+    4.  The atomic interface
+    5.  The strategies
+    6.  The profiles
 */
 
 #ifndef DJINTERP_TEST_SYNC_TEST_THREAD_HPP
 #define DJINTERP_TEST_SYNC_TEST_THREAD_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but math/interval/closed_interval.hpp,
-// which it reaches, needs C++17. The owner's ruling: compile at every level
-// first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but the closed_interval.hpp it
+// reaches needs C++17. Every level compiles first; a port down waits until
+// something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -108,37 +99,24 @@ VI.   THREADSAFE-TESTABLE CONCEPTS    (folded: test_thread_concepts.hpp)
 #include <cstddef>    // std::size_t
 #include <exception>  // std::exception_ptr, std::rethrow_exception
 #include <string>     // std::string
-
-// djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../../../../cpp/meta/type_utility.hpp" // void_t
-// re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // std
-    #include <atomic>       // std::memory_order_acquire, std::atomic
+    #include <atomic>       // std::atomic, std::memory_order_acquire
     #include <chrono>       // std::chrono::steady_clock
     #include <deque>        // std::deque
     #include <functional>   // std::function
-    #include <memory>       // std::make_shared, std::shared_ptr
+    #include <memory>       // std::shared_ptr, std::make_shared
     #include <thread>       // std::thread, std::this_thread::sleep_for
-    #include <type_traits>  // std::false_type
+    #include <type_traits>  // std::false_type, std::true_type
     #include <utility>      // std::declval
-    #include <vector>       // unused here
 #endif
-
 // djinterp
-#include "../../../../cpp/sync/condvar.hpp" // unused here
-#include "../test_common.hpp"         // unused here
-
-// --- folded trait/concept dependencies (C++11+) ---
-//   Pulled in only for the traits/concepts sections below; the C++98
-// stub path needs none of them.
+#include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../../../../cpp/meta/type_utility.hpp"  // void_t
+#include "../../../../cpp/sync/condvar.hpp"       // d_thread_yield
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include "../../../../cpp/meta/type_traits.hpp"                    // void_t
-    #include "../../../../cpp/container/traits/threadsafe_container_traits.hpp" // threadsafe_container_traits
-    #include "../../../../cpp/container/traits/concurrency_strategy_traits.hpp" // atomic
+    #include "../../../../cpp/meta/type_traits.hpp"  // void_t
+    #include "../../../../cpp/container/traits/threadsafe_container_traits.hpp"  // has_lock_policy_type
+    #include "../../../../cpp/container/traits/concurrency_strategy_traits.hpp"  // has_read_lock_method
 #endif
 
 
@@ -146,41 +124,32 @@ NS_DJINTERP
 NS_TEST
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   THREAD STATE                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE STATE
+//==============================================================================
 
 // DTestThreadState
-//   enum: lifecycle state of a DTestThread.
-//
-//   idle      - constructed but not yet started
-//   running   - the worker function is currently executing
-//   completed - the worker function returned normally
-//   failed    - the worker function threw an uncaught exception
-//   detached  - the std::thread was detached (no join possible)
+//   enum: where a DTestThread is in its life.
 enum class DTestThreadState
 {
-    idle      = 0,
-    running   = 1,
-    completed = 2,
-    failed    = 3,
-    detached  = 4
+    idle      = 0,  // made, not yet started
+    running   = 1,  // the worker is running
+    completed = 2,  // the worker returned normally
+    failed    = 3,  // the worker threw, and nothing caught it
+    detached  = 4   // the std::thread was detached; no join is possible
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  TEST THREAD                                         ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  THE THREAD
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DTestThread
-//   class: managed thread wrapper for the DTest framework.
-// Captures exceptions, records timings, and carries a
-// logical id and optional name.
-//
-//   The worker callable receives the thread's logical id
-// as its first argument:
+//   class: a managed thread for the DTest framework. It captures exceptions,
+// records times, and carries a logical id and, if wanted, a name. The worker
+// takes the thread's logical id as its first argument:
 //
 //     DTestThread t(0, "writer", [](std::size_t _id) {
 //         // ... work ...
@@ -199,33 +168,86 @@ public:
     using size_type     = std::size_t;
     using worker_fn     = std::function<void(size_type)>;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
+private:
+    // DSharedState
+    //   struct: the block the worker and the thread object share: all the
+    // worker reads or writes. The worker holds it as long as it runs, so it
+    // outlives a move of the object, or the object itself after detach. The
+    // times are the clock's ticks, atomic so they can be read while the
+    // worker writes them; the exception is written before the failed state
+    // is stored, and read only after it.
+    struct DSharedState
+    {
+        /**
+         * @brief Makes the block of thread `_id`, idle, with no times.
+         *
+         * @param[in] _id      the thread's id.
+         * @param[in] _worker  its worker, moved in.
+         */
+        DSharedState(
+            size_type _id,
+            worker_fn _worker
+        )
+            : id(_id),
+              worker(static_cast<worker_fn&&>(_worker)),
+              state(DTestThreadState::idle),
+              exception(nullptr),
+              started(0),
+              stopped(0)
+        {}
 
-    // default
+        const size_type                 id;         // the thread's id
+        worker_fn                       worker;     // what it runs
+        std::atomic<DTestThreadState>   state;      // where it is
+        std::exception_ptr              exception;  // what it threw
+        std::atomic<duration_type::rep> started;    // when it began
+        std::atomic<duration_type::rep> stopped;    // when it ended
+    };
+
+public:
+    /**
+     * @brief Makes an idle thread of id 0 with no worker.
+     *
+     * @warning Allocates.
+     */
     DTestThread()
         : m_id(0),
           m_name(),
           m_thread(),
-          m_shared(std::make_shared<shared_state>(0, worker_fn()))
+          m_shared(std::make_shared<DSharedState>(0,
+                                                  worker_fn()))
     {}
 
-    // from id, name, and worker
+    /**
+     * @brief Makes an idle, named thread.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _id      its id.
+     * @param[in] _name    its name.
+     * @param[in] _worker  its worker, moved in.
+     */
     DTestThread(
-        size_type    _id,
-        std::string  _name,
-        worker_fn    _worker
+        size_type   _id,
+        std::string _name,
+        worker_fn   _worker
     )
         : m_id(_id),
           m_name(static_cast<std::string&&>(_name)),
           m_thread(),
-          m_shared(std::make_shared<shared_state>(
+          m_shared(std::make_shared<DSharedState>(
               _id,
               static_cast<worker_fn&&>(_worker)))
     {}
 
-    // from id and worker (anonymous)
+    /**
+     * @brief Makes an idle thread with no name.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _id      its id.
+     * @param[in] _worker  its worker, moved in.
+     */
     DTestThread(
         size_type _id,
         worker_fn _worker
@@ -233,12 +255,11 @@ public:
         : m_id(_id),
           m_name(),
           m_thread(),
-          m_shared(std::make_shared<shared_state>(
+          m_shared(std::make_shared<DSharedState>(
               _id,
               static_cast<worker_fn&&>(_worker)))
     {}
 
-    // non-copyable: thread is non-copyable
     DTestThread(
         const DTestThread&
     ) = delete;
@@ -246,20 +267,30 @@ public:
         const DTestThread&
     ) = delete;
 
-    // movable, while running too: the worker writes only the shared
-    // block, which the move hands over whole. The moved-from thread is
-    // empty: idle, with no worker, and start() does nothing.
-    DTestThread(DTestThread&& _other) noexcept
+    /**
+     * @brief Takes `_other` over, while it runs too: the worker writes only
+     *        the shared block, which the move hands over whole.
+     *
+     * @param[in,out] _other  the thread; left empty: idle, with no worker,
+     *                        so its start does nothing.
+     */
+    DTestThread(
+        DTestThread&& _other
+    ) noexcept
         : m_id(_other.m_id),
           m_name(static_cast<std::string&&>(_other.m_name)),
           m_thread(static_cast<std::thread&&>(_other.m_thread)),
-          m_shared(static_cast<std::shared_ptr<shared_state>&&>(
+          m_shared(static_cast<std::shared_ptr<DSharedState>&&>(
               _other.m_shared))
     {}
 
-    // destructor: joins if joinable, ignores exceptions
+    /**
+     * @brief Joins the thread when it is joinable, swallowing what the join
+     *        throws, as a destructor must not throw.
+     */
     ~DTestThread()
     {
+        // still joinable
         if (m_thread.joinable())
         {
             try
@@ -268,30 +299,38 @@ public:
             }
             catch (...)
             {
-                // swallow: destructor must not throw
+                // swallowed: a destructor must not throw
             }
         }
     }
 
-    // -----------------------------------------------------------------
-    //  identity
-    // -----------------------------------------------------------------
-
-    // id
-    //   returns the logical thread id assigned at construction.
+    /**
+     * @brief Gives the logical id it was made with.
+     *
+     * @return the id.
+     */
     size_type id() const D_NOEXCEPT
     {
         return m_id;
     }
 
-    // name
-    //   returns the human-readable thread name (may be empty).
+    /**
+     * @brief Gives its name, readable by people; it may be empty.
+     *
+     * @return the name.
+     */
     const std::string& name() const D_NOEXCEPT
     {
         return m_name;
     }
 
-    // set_name
+    /**
+     * @brief Sets its name.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  the name, moved in.
+     */
     void set_name(
         std::string _name
     )
@@ -301,15 +340,14 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  state
-    // -----------------------------------------------------------------
-
-    // state
-    //   returns the current lifecycle state; idle for a moved-from
-    // thread.
+    /**
+     * @brief Gives where it is in its life.
+     *
+     * @return the state; idle for a thread moved from.
+     */
     DTestThreadState state() const D_NOEXCEPT
     {
+        // moved from
         if (!m_shared)
         {
             return DTestThreadState::idle;
@@ -318,68 +356,95 @@ public:
         return m_shared->state.load(std::memory_order_acquire);
     }
 
+    /**
+     * @brief Says whether it is idle.
+     *
+     * @return `true` when it is.
+     */
     bool is_idle() const D_NOEXCEPT
     {
         return (state() == DTestThreadState::idle);
     }
 
+    /**
+     * @brief Says whether its worker is running.
+     *
+     * @return `true` when it is.
+     */
     bool is_running() const D_NOEXCEPT
     {
         return (state() == DTestThreadState::running);
     }
 
+    /**
+     * @brief Says whether its worker returned normally.
+     *
+     * @return `true` when it did.
+     */
     bool completed() const D_NOEXCEPT
     {
         return (state() == DTestThreadState::completed);
     }
 
+    /**
+     * @brief Says whether its worker threw.
+     *
+     * @return `true` when it did.
+     */
     bool failed() const D_NOEXCEPT
     {
         return (state() == DTestThreadState::failed);
     }
 
+    /**
+     * @brief Says whether it can be joined.
+     *
+     * @return `true` when it can.
+     */
     bool joinable() const D_NOEXCEPT
     {
         return m_thread.joinable();
     }
 
-    // -----------------------------------------------------------------
-    //  lifecycle
-    // -----------------------------------------------------------------
-
-    // start
-    //   spawns the worker thread.  Has no effect once started (even
-    // before the worker has begun), if no worker has been bound, or on
-    // a moved-from thread.  The worker holds the shared block, so the
-    // thread object may be moved, or destroyed after detach(), while it
-    // runs.
+    /**
+     * @brief Makes the worker's thread. It does nothing once started (even
+     *        before the worker begins), with no worker, or on a thread moved
+     *        from.
+     *
+     * @warning Allocates.
+     *
+     * The worker holds the shared block, so the thread object may be moved,
+     * or destroyed after detach, while it runs.
+     */
     void start()
     {
-        if ( (!m_shared)                                          ||
-             (m_thread.joinable())                                ||
+        // moved from, started already, or nothing to run
+        if ( (!m_shared) ||
+             (m_thread.joinable()) ||
              (m_shared->state.load(std::memory_order_acquire) !=
-              DTestThreadState::idle)                             ||
+                  DTestThreadState::idle) ||
              (!m_shared->worker) )
         {
             return;
         }
 
-        std::shared_ptr<shared_state> shared = m_shared;
+        const std::shared_ptr<DSharedState> shared = m_shared;
 
-        m_thread = std::thread(
-            [shared]()
-            {
-                run_worker_(*shared);
-            });
+        m_thread = std::thread([shared]()
+        {
+            m_run_worker(*shared);
+        });
 
         return;
     }
 
-    // join
-    //   blocks until the worker thread completes.  Has no
-    // effect if the thread is not joinable.
+    /**
+     * @brief Waits until the worker's thread finishes; does nothing when it
+     *        cannot be joined.
+     */
     void join()
     {
+        // there is a thread to join
         if (m_thread.joinable())
         {
             m_thread.join();
@@ -388,15 +453,17 @@ public:
         return;
     }
 
-    // detach
-    //   detaches the underlying std::thread.  After detach,
-    // the thread runs to completion independently and cannot
-    // be joined.  State transitions to detached.
+    /**
+     * @brief Detaches the std::thread beneath: it runs to the end on its own
+     *        and cannot be joined. The state becomes detached.
+     */
     void detach()
     {
+        // there is a thread to detach
         if (m_thread.joinable())
         {
             m_thread.detach();
+
             m_shared->state.store(DTestThreadState::detached,
                                   std::memory_order_release);
         }
@@ -404,33 +471,39 @@ public:
         return;
     }
 
-    // try_join_for
-    //   attempts to join the thread within _timeout.  Returns
-    // true if the thread joined, false on timeout.  When false
-    // is returned the thread is still running and must be
-    // joined or detached separately.
+    /**
+     * @brief Tries to join the thread within `_timeout`, polling its state at
+     *        coarse intervals, as std::thread has no timed join of its own.
+     *
+     * @tparam    Rep       the duration's representation.
+     * @tparam    Period    its period.
+     * @param[in] _timeout  the timeout.
+     * @return `true` when it joined (or there was nothing to join); `false`
+     *         on the timeout, the thread still running, to be joined or
+     *         detached apart.
+     */
     template<typename Rep,
              typename Period>
     bool try_join_for(
         const std::chrono::duration<Rep, Period>& _timeout
     )
     {
+        const time_point deadline = clock_type::now() + _timeout;
+
+        // nothing to join
         if (!m_thread.joinable())
         {
             return true;
         }
 
-        // poll the state at coarse intervals; std::thread
-        // lacks a native timed_join, so we approximate.
-        time_point start    = clock_type::now();
-        time_point deadline = start + _timeout;
-
+        // until the deadline
         while (clock_type::now() < deadline)
         {
-            DTestThreadState s = state();
+            const DTestThreadState now_state = state();
 
-            if ( (s == DTestThreadState::completed) ||
-                 (s == DTestThreadState::failed) )
+            // the worker has ended
+            if ( (now_state == DTestThreadState::completed) ||
+                 (now_state == DTestThreadState::failed) )
             {
                 m_thread.join();
 
@@ -438,23 +511,23 @@ public:
             }
 
             d_thread_yield();
-            std::this_thread::sleep_for(
-                std::chrono::microseconds(100));
+
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
 
         return false;
     }
 
-    // -----------------------------------------------------------------
-    //  exception capture
-    // -----------------------------------------------------------------
-
-    // exception
-    //   returns the captured exception_ptr, or nullptr if the worker
-    // has not failed (it is read only once the failed state is seen,
-    // which the worker stores after it).
+    /**
+     * @brief Gives the exception captured.
+     *
+     * @return the exception_ptr; null when the worker has not failed (it is
+     *         read only once the failed state is seen, which the worker
+     *         stores after it).
+     */
     std::exception_ptr exception() const D_NOEXCEPT
     {
+        // it has not failed
         if (!failed())
         {
             return nullptr;
@@ -463,14 +536,19 @@ public:
         return m_shared->exception;
     }
 
-    // exception_what
-    //   returns the message of the captured exception, or
-    // an empty string if none.  Convenience wrapper for
-    // reporting.
+    /**
+     * @brief Gives the message of the exception captured, for reports.
+     *
+     * @warning Allocates.
+     *
+     * @return the message; empty when there is none, and "unknown exception"
+     *         for one that is not a std::exception.
+     */
     std::string exception_what() const
     {
         const std::exception_ptr captured = exception();
 
+        // nothing was captured
         if (!captured)
         {
             return std::string();
@@ -490,14 +568,15 @@ public:
         }
     }
 
-    // rethrow_if_failed
-    //   if the worker threw, rethrows the captured
-    // exception on the calling thread.  No-op if the worker
-    // completed normally.
+    /**
+     * @brief Throws again, on the calling thread, the exception the worker
+     *        threw; does nothing when it returned normally.
+     */
     void rethrow_if_failed() const
     {
         const std::exception_ptr captured = exception();
 
+        // the worker threw
         if (captured)
         {
             std::rethrow_exception(captured);
@@ -506,15 +585,14 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  timing
-    // -----------------------------------------------------------------
-
-    // started_at
-    //   returns the time_point at which the worker began; the clock's
-    // epoch if it has not begun.  Safe to read while it runs.
+    /**
+     * @brief Gives when the worker began; safe to read while it runs.
+     *
+     * @return the time; the clock's epoch when it has not begun.
+     */
     time_point started_at() const D_NOEXCEPT
     {
+        // moved from
         if (!m_shared)
         {
             return time_point();
@@ -524,12 +602,14 @@ public:
             m_shared->started.load(std::memory_order_acquire)));
     }
 
-    // stopped_at
-    //   returns the time_point at which the worker finished; the
-    // clock's epoch if it has not finished.  Safe to read while it
-    // runs.
+    /**
+     * @brief Gives when the worker ended; safe to read while it runs.
+     *
+     * @return the time; the clock's epoch when it has not ended.
+     */
     time_point stopped_at() const D_NOEXCEPT
     {
+        // moved from
         if (!m_shared)
         {
             return time_point();
@@ -539,22 +619,25 @@ public:
             m_shared->stopped.load(std::memory_order_acquire)));
     }
 
-    // elapsed
-    //   returns the total wall-clock duration from start to
-    // stop.  If the thread is still running, returns the
-    // duration so far; zero before the worker begins.
+    /**
+     * @brief Gives the time on the wall clock from the start to the stop.
+     *
+     * @return the time; so far, while it runs; zero before the worker
+     *         begins.
+     */
     duration_type elapsed() const D_NOEXCEPT
     {
-        const DTestThreadState s = state();
+        const DTestThreadState now_state = state();
 
-        if (s == DTestThreadState::idle)
+        // not begun
+        if (now_state == DTestThreadState::idle)
         {
             return duration_type::zero();
         }
 
-        // a detached worker may not have stopped yet
-        if ( (s == DTestThreadState::running) ||
-             ( (s == DTestThreadState::detached) &&
+        // running, or detached and not yet stopped
+        if ( (now_state == DTestThreadState::running) ||
+             ( (now_state == DTestThreadState::detached) &&
                (stopped_at() == time_point()) ) )
         {
             return clock_type::now() - started_at();
@@ -563,19 +646,21 @@ public:
         return stopped_at() - started_at();
     }
 
-    // -----------------------------------------------------------------
-    //  worker assignment
-    // -----------------------------------------------------------------
-
-    // set_worker
-    //   replaces the worker function.  Has no effect once the thread
-    // has started, or on a moved-from thread.
+    /**
+     * @brief Replaces the worker. It does nothing once the thread has
+     *        started, or on a thread moved from.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _worker  the worker, moved in.
+     */
     void set_worker(
         worker_fn _worker
     )
     {
-        if ( (m_shared)              &&
-             (!m_thread.joinable())  &&
+        // idle, and not moved from
+        if ( (m_shared) &&
+             (!m_thread.joinable()) &&
              (is_idle()) )
         {
             m_shared->worker = static_cast<worker_fn&&>(_worker);
@@ -585,48 +670,15 @@ public:
     }
 
 private:
-    // -----------------------------------------------------------------
-    //  shared state
-    // -----------------------------------------------------------------
-
-    // shared_state
-    //   the block the worker and the thread object share: everything
-    // the worker reads or writes. The worker holds it as long as it
-    // runs, so it outlives a move of the object, or the object itself
-    // after detach(). The times are the clock's ticks, atomic so they
-    // can be read while the worker writes them; the exception is
-    // written before the failed state is stored, and read only after.
-    struct shared_state
-    {
-        const size_type                     id;
-        worker_fn                           worker;
-        std::atomic<DTestThreadState>       state;
-        std::exception_ptr                  exception;
-        std::atomic<duration_type::rep>     started;
-        std::atomic<duration_type::rep>     stopped;
-
-        shared_state(
-            size_type _id,
-            worker_fn _worker
-        )
-            : id(_id),
-              worker(static_cast<worker_fn&&>(_worker)),
-              state(DTestThreadState::idle),
-              exception(nullptr),
-              started(0),
-              stopped(0)
-        {}
-    };
-
-    // -----------------------------------------------------------------
-    //  worker entry point
-    // -----------------------------------------------------------------
-
-    // run_worker_
-    //   internal: dispatches the worker callable, capturing
-    // any exception and recording timings, all in the shared block.
-    static void run_worker_(
-        shared_state& _shared
+    /**
+     * @brief Runs the worker, capturing what it throws and recording the
+     *        times, all in the shared block.
+     *
+     * @param[in,out] _shared  the block.
+     */
+    static
+    void m_run_worker(
+        DSharedState& _shared
     )
     {
         _shared.started.store(clock_type::now().time_since_epoch().count(),
@@ -638,67 +690,72 @@ private:
         {
             _shared.worker(_shared.id);
 
-            _shared.stopped.store(
-                clock_type::now().time_since_epoch().count(),
-                std::memory_order_release);
-            finish_(_shared, DTestThreadState::completed);
+            _shared.stopped.store(clock_type::now().time_since_epoch().count(),
+                                  std::memory_order_release);
+
+            m_finish(_shared,
+                     DTestThreadState::completed);
         }
         catch (...)
         {
             _shared.exception = std::current_exception();
-            _shared.stopped.store(
-                clock_type::now().time_since_epoch().count(),
-                std::memory_order_release);
-            finish_(_shared, DTestThreadState::failed);
+
+            _shared.stopped.store(clock_type::now().time_since_epoch().count(),
+                                  std::memory_order_release);
+
+            m_finish(_shared,
+                     DTestThreadState::failed);
         }
 
         return;
     }
 
-    // finish_
-    //   internal: stores the worker's last state, unless the thread was
-    // detached meanwhile, which state stays.
-    static void finish_(
-        shared_state&    _shared,
+    /**
+     * @brief Stores the worker's last state, unless the thread was detached
+     *        meanwhile; that state stays.
+     *
+     * @param[in,out] _shared  the block.
+     * @param[in]     _last    the last state.
+     */
+    static
+    void m_finish(
+        DSharedState&    _shared,
         DTestThreadState _last
     )
     {
         DTestThreadState running = DTestThreadState::running;
 
-        (void)_shared.state.compare_exchange_strong(
-            running,
-            _last,
-            std::memory_order_acq_rel,
-            std::memory_order_acquire);
+        (void)_shared.state.compare_exchange_strong(running,
+                                                    _last,
+                                                    std::memory_order_acq_rel,
+                                                    std::memory_order_acquire);
 
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  storage
-    // -----------------------------------------------------------------
-
-    size_type                     m_id;
-    std::string                   m_name;
-    std::thread                   m_thread;
-    std::shared_ptr<shared_state> m_shared;
+    size_type                     m_id;      // the logical id
+    std::string                   m_name;    // the name
+    std::thread                   m_thread;  // the thread beneath
+    std::shared_ptr<DSharedState> m_shared;  // the shared block
 };
 
 
-#else  // C++98/03 single-threaded stub
+#else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 // DTestThread
-//   class: single-threaded stub.  All operations execute
-// synchronously on the calling thread.  Provided so that
-// test code targeting C++11+ can also build under C++98
-// without preprocessor branches at the call site.
+//   class: the stub on one thread: each operation runs at once on the calling
+// thread, so test code written for C++11 also builds under C++98 with no
+// branching where it is called.
 class DTestThread
 {
 public:
-    typedef std::size_t                            size_type;
-    typedef void                                   (*worker_fn_ptr)(size_type);
+    typedef std::size_t size_type;
+    typedef void        (*worker_fn_ptr)(size_type);
 
+    /**
+     * @brief Makes an idle thread of id 0 with no worker.
+     */
     DTestThread()
         : m_id(0),
           m_worker(0),
@@ -706,25 +763,78 @@ public:
           m_failed(false)
     {}
 
-    DTestThread(size_type     _id,
-                worker_fn_ptr _worker)
+    /**
+     * @brief Makes an idle thread.
+     *
+     * @param[in] _id      its id.
+     * @param[in] _worker  its worker.
+     */
+    DTestThread(
+        size_type     _id,
+        worker_fn_ptr _worker
+    )
         : m_id(_id),
           m_worker(_worker),
           m_state(DTestThreadState::idle),
           m_failed(false)
     {}
 
-    size_type           id()        const { return m_id;    }
-    DTestThreadState   state()     const { return m_state; }
+    /**
+     * @brief Gives its id.
+     *
+     * @return the id.
+     */
+    size_type id() const
+    {
+        return m_id;
+    }
+
+    /**
+     * @brief Gives where it is in its life.
+     *
+     * @return the state.
+     */
+    DTestThreadState state() const
+    {
+        return m_state;
+    }
+
+    /**
+     * @brief Says whether its worker returned.
+     *
+     * @return `true` when it did.
+     */
     bool completed() const
     {
         return (m_state == DTestThreadState::completed);
     }
-    bool                failed()    const { return m_failed; }
-    bool                joinable()  const { return false;    }
 
+    /**
+     * @brief Says whether it failed: never, on one thread.
+     *
+     * @return `false`.
+     */
+    bool failed() const
+    {
+        return m_failed;
+    }
+
+    /**
+     * @brief Says whether it can be joined: never, on one thread.
+     *
+     * @return `false`.
+     */
+    bool joinable() const
+    {
+        return false;
+    }
+
+    /**
+     * @brief Runs the worker at once, on the calling thread.
+     */
     void start()
     {
+        // nothing to run
         if (!m_worker)
         {
             return;
@@ -735,52 +845,59 @@ public:
         m_worker(m_id);
 
         m_state = DTestThreadState::completed;
+
+        return;
     }
 
-    void join() {}
+    /**
+     * @brief Does nothing: the worker ran in start.
+     */
+    void join()
+    {
+        return;
+    }
 
 private:
-    size_type         m_id;
-    worker_fn_ptr     m_worker;
-    DTestThreadState m_state;
-    bool              m_failed;
+    size_type        m_id;      // the logical id
+    worker_fn_ptr    m_worker;  // what it runs
+    DTestThreadState m_state;   // where it is
+    bool             m_failed;  // always false
 };
 
 
-#endif  // C++11
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. THREAD GROUP                                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  THE GROUP
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DTestThreadGroup
-//   class: a group of test_threads launched and joined
-// together.  The group enforces matched start/join calls
-// and aggregates exception state.
+//   class: a group of test threads started and joined together, which
+// gathers their exceptions.
 //
-// Usage:
-//   DTestThreadGroup group;
-//   for (std::size_t i = 0; i < 4; ++i)
-//   {
-//       group.emplace(i, [](std::size_t _id) { ... });
-//   }
-//   group.start_all();
-//   group.join_all();
-//   if (group.any_failed()) { ... }
+//     DTestThreadGroup group;
+//     for (std::size_t i = 0; i < 4; ++i)
+//     {
+//         group.emplace(i, [](std::size_t _id) { ... });
+//     }
+//     group.start_all();
+//     group.join_all();
+//     if (group.any_failed()) { ... }
 class DTestThreadGroup
 {
 public:
-    using size_type     = std::size_t;
-    using worker_fn     = DTestThread::worker_fn;
-    using duration_type = DTestThread::duration_type;
+    using size_type      = std::size_t;
+    using worker_fn      = DTestThread::worker_fn;
+    using duration_type  = DTestThread::duration_type;
+    using iterator       = std::deque<DTestThread>::iterator;
+    using const_iterator = std::deque<DTestThread>::const_iterator;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an empty group.
+     */
     DTestThreadGroup()
         : m_threads()
     {}
@@ -791,7 +908,6 @@ public:
     DTestThreadGroup& operator=(
         const DTestThreadGroup&
     ) = delete;
-
     DTestThreadGroup(
         DTestThreadGroup&&
     ) = default;
@@ -799,27 +915,33 @@ public:
         DTestThreadGroup&&
     ) = default;
 
+    /**
+     * @brief Joins every thread, as best it can.
+     */
     ~DTestThreadGroup()
     {
-        // best-effort join in destructor
         try
         {
             join_all();
         }
         catch (...)
-        {}
+        {
+            // swallowed: a destructor must not throw
+        }
     }
 
-    // -----------------------------------------------------------------
-    //  membership
-    // -----------------------------------------------------------------
-
-    // emplace
-    //   constructs a new DTestThread in place at the back of
-    // the group with the given id, name, and worker.  The group
-    // keeps its threads in a deque, so an emplace never moves the
-    // threads before it: the reference returned, like every
-    // reference into the group, holds until clear().
+    /**
+     * @brief Makes a named thread at the back of the group.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _id      its id.
+     * @param[in] _name    its name.
+     * @param[in] _worker  its worker, moved in.
+     * @return the thread; like every reference into the group, it holds
+     *         until clear, as the group's deque never moves the threads
+     *         before an emplace.
+     */
     DTestThread& emplace(
         size_type   _id,
         std::string _name,
@@ -833,7 +955,15 @@ public:
         return m_threads.back();
     }
 
-    // emplace (anonymous)
+    /**
+     * @brief Makes a thread with no name at the back of the group.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _id      its id.
+     * @param[in] _worker  its worker, moved in.
+     * @return the thread, good until clear.
+     */
     DTestThread& emplace(
         size_type _id,
         worker_fn _worker
@@ -845,13 +975,20 @@ public:
         return m_threads.back();
     }
 
-    // emplace (auto-id)
-    //   convenience: assigns the next sequential id.
+    /**
+     * @brief Makes a thread at the back of the group, with the next id in
+     *        order.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _worker  its worker, moved in.
+     * @return the thread, good until clear.
+     */
     DTestThread& emplace(
         worker_fn _worker
     )
     {
-        size_type next_id = m_threads.size();
+        const size_type next_id = m_threads.size();
 
         m_threads.emplace_back(next_id,
                                static_cast<worker_fn&&>(_worker));
@@ -859,19 +996,32 @@ public:
         return m_threads.back();
     }
 
-    // size
+    /**
+     * @brief Gives how many threads it holds.
+     *
+     * @return the count.
+     */
     size_type size() const D_NOEXCEPT
     {
         return m_threads.size();
     }
 
-    // empty
+    /**
+     * @brief Says whether it holds no thread.
+     *
+     * @return `true` when it holds none.
+     */
     bool empty() const D_NOEXCEPT
     {
         return m_threads.empty();
     }
 
-    // at
+    /**
+     * @brief Gives the thread at `_index`.
+     *
+     * @param[in] _index  its place.
+     * @return the thread; std::out_of_range is thrown past the end.
+     */
     DTestThread& at(
         size_type _index
     )
@@ -879,6 +1029,12 @@ public:
         return m_threads.at(_index);
     }
 
+    /**
+     * @brief Gives the thread at `_index`.
+     *
+     * @param[in] _index  its place.
+     * @return the thread; std::out_of_range is thrown past the end.
+     */
     const DTestThread& at(
         size_type _index
     ) const
@@ -886,49 +1042,57 @@ public:
         return m_threads.at(_index);
     }
 
-    // clear
-    //   joins all threads (if any) and removes them from
-    // the group.
+    /**
+     * @brief Joins every thread and empties the group.
+     */
     void clear()
     {
         join_all();
+
         m_threads.clear();
 
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  bulk lifecycle
-    // -----------------------------------------------------------------
-
-    // start_all
-    //   starts every thread in the group.
+    /**
+     * @brief Starts every thread.
+     *
+     * @warning Allocates.
+     */
     void start_all()
     {
-        for (auto& t : m_threads)
+        // each thread
+        for (DTestThread& thread : m_threads)
         {
-            t.start();
+            thread.start();
         }
 
         return;
     }
 
-    // join_all
-    //   joins every thread in the group.
+    /**
+     * @brief Joins every thread.
+     */
     void join_all()
     {
-        for (auto& t : m_threads)
+        // each thread
+        for (DTestThread& thread : m_threads)
         {
-            t.join();
+            thread.join();
         }
 
         return;
     }
 
-    // try_join_all_for
-    //   attempts to join all threads within _timeout.
-    // Returns true if every thread joined.  Threads that
-    // did not finish are left running.
+    /**
+     * @brief Tries to join every thread, each within `_timeout`.
+     *
+     * @tparam    Rep       the duration's representation.
+     * @tparam    Period    its period.
+     * @param[in] _timeout  the timeout, for each.
+     * @return `true` when every thread joined; those that did not are left
+     *         running.
+     */
     template<typename Rep,
              typename Period>
     bool try_join_all_for(
@@ -937,9 +1101,10 @@ public:
     {
         bool all_joined = true;
 
-        for (auto& t : m_threads)
+        // each thread
+        for (DTestThread& thread : m_threads)
         {
-            if (!t.try_join_for(_timeout))
+            if (!thread.try_join_for(_timeout))
             {
                 all_joined = false;
             }
@@ -948,18 +1113,17 @@ public:
         return all_joined;
     }
 
-    // -----------------------------------------------------------------
-    //  aggregate state queries
-    // -----------------------------------------------------------------
-
-    // any_failed
-    //   returns true if at least one thread captured an
-    // exception.
+    /**
+     * @brief Says whether any thread captured an exception.
+     *
+     * @return `true` when one did.
+     */
     bool any_failed() const D_NOEXCEPT
     {
-        for (const auto& t : m_threads)
+        // each thread
+        for (const DTestThread& thread : m_threads)
         {
-            if (t.failed())
+            if (thread.failed())
             {
                 return true;
             }
@@ -968,14 +1132,17 @@ public:
         return false;
     }
 
-    // all_completed
-    //   returns true if every thread finished without
-    // exception.
+    /**
+     * @brief Says whether every thread finished without an exception.
+     *
+     * @return `true` when every one did, and there is one.
+     */
     bool all_completed() const D_NOEXCEPT
     {
-        for (const auto& t : m_threads)
+        // each thread
+        for (const DTestThread& thread : m_threads)
         {
-            if (!t.completed())
+            if (!thread.completed())
             {
                 return false;
             }
@@ -984,16 +1151,19 @@ public:
         return !m_threads.empty();
     }
 
-    // failure_count
-    //   returns the number of threads that captured
-    // exceptions.
+    /**
+     * @brief Gives how many threads captured an exception.
+     *
+     * @return the count.
+     */
     size_type failure_count() const D_NOEXCEPT
     {
         size_type count = 0;
 
-        for (const auto& t : m_threads)
+        // each thread that failed
+        for (const DTestThread& thread : m_threads)
         {
-            if (t.failed())
+            if (thread.failed())
             {
                 ++count;
             }
@@ -1002,123 +1172,183 @@ public:
         return count;
     }
 
-    // first_exception
-    //   returns the first captured exception_ptr in id
-    // order, or nullptr if none.
+    /**
+     * @brief Gives the first exception captured, in the order of ids.
+     *
+     * @return the exception_ptr; null when there is none.
+     */
     std::exception_ptr first_exception() const D_NOEXCEPT
     {
-        for (const auto& t : m_threads)
+        // each thread, in order
+        for (const DTestThread& thread : m_threads)
         {
-            if (t.exception())
+            if (thread.exception())
             {
-                return t.exception();
+                return thread.exception();
             }
         }
 
         return nullptr;
     }
 
-    // rethrow_first_failure
-    //   rethrows the first captured exception, if any.
+    /**
+     * @brief Throws the first exception captured again, if there is one.
+     */
     void rethrow_first_failure() const
     {
-        std::exception_ptr ep = first_exception();
+        const std::exception_ptr first = first_exception();
 
-        if (ep)
+        // there is one
+        if (first)
         {
-            std::rethrow_exception(ep);
+            std::rethrow_exception(first);
         }
 
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  iteration
-    // -----------------------------------------------------------------
+    /**
+     * @brief Gives an iterator to the first thread.
+     *
+     * @return the iterator.
+     */
+    iterator begin() D_NOEXCEPT
+    {
+        return m_threads.begin();
+    }
 
-    using iterator       = std::deque<DTestThread>::iterator;
-    using const_iterator = std::deque<DTestThread>::const_iterator;
+    /**
+     * @brief Gives an iterator to the first thread.
+     *
+     * @return the iterator.
+     */
+    const_iterator begin() const D_NOEXCEPT
+    {
+        return m_threads.begin();
+    }
 
-    iterator       begin()        D_NOEXCEPT { return m_threads.begin();  }
-    const_iterator begin()  const D_NOEXCEPT { return m_threads.begin();  }
-    iterator       end()          D_NOEXCEPT { return m_threads.end();    }
-    const_iterator end()    const D_NOEXCEPT { return m_threads.end();    }
-    const_iterator cbegin() const D_NOEXCEPT { return m_threads.cbegin(); }
-    const_iterator cend()   const D_NOEXCEPT { return m_threads.cend();   }
+    /**
+     * @brief Gives an iterator past the last thread.
+     *
+     * @return the iterator.
+     */
+    iterator end() D_NOEXCEPT
+    {
+        return m_threads.end();
+    }
+
+    /**
+     * @brief Gives an iterator past the last thread.
+     *
+     * @return the iterator.
+     */
+    const_iterator end() const D_NOEXCEPT
+    {
+        return m_threads.end();
+    }
+
+    /**
+     * @brief Gives a const iterator to the first thread.
+     *
+     * @return the iterator.
+     */
+    const_iterator cbegin() const D_NOEXCEPT
+    {
+        return m_threads.cbegin();
+    }
+
+    /**
+     * @brief Gives a const iterator past the last thread.
+     *
+     * @return the iterator.
+     */
+    const_iterator cend() const D_NOEXCEPT
+    {
+        return m_threads.cend();
+    }
 
 private:
-    std::deque<DTestThread> m_threads;
+    std::deque<DTestThread> m_threads;  // the threads, in order
 };
 
-#endif  // C++11
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  FACTORY HELPERS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  THE FACTORIES
+//==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// make_test_thread
-//   function: convenience constructor for an anonymous
-// DTestThread bound to a worker callable.
+/**
+ * @brief Makes a DTestThread with no name, bound to `_worker`.
+ *
+ * @warning Allocates.
+ *
+ * @tparam    Worker   the worker's type: callable with the thread's id.
+ * @param[in] _id      its id.
+ * @param[in] _worker  its worker.
+ * @return the thread, idle.
+ */
 template<typename Worker>
 inline
-DTestThread make_test_thread(
+DTestThread
+make_test_thread(
     std::size_t _id,
     Worker&&    _worker
 )
 {
-    return DTestThread(_id,
-                       DTestThread::worker_fn(
-                           static_cast<Worker&&>(_worker)));
+    return DTestThread(
+        _id,
+        DTestThread::worker_fn(static_cast<Worker&&>(_worker)));
 }
 
-// make_named_test_thread
-//   function: convenience constructor for a named
-// DTestThread.
+/**
+ * @brief Makes a named DTestThread, bound to `_worker`.
+ *
+ * @warning Allocates.
+ *
+ * @tparam    Worker   the worker's type: callable with the thread's id.
+ * @param[in] _id      its id.
+ * @param[in] _name    its name.
+ * @param[in] _worker  its worker.
+ * @return the thread, idle.
+ */
 template<typename Worker>
 inline
-DTestThread make_named_test_thread(
+DTestThread
+make_named_test_thread(
     std::size_t _id,
     std::string _name,
     Worker&&    _worker
 )
 {
-    return DTestThread(_id,
-                       static_cast<std::string&&>(_name),
-                       DTestThread::worker_fn(
-                           static_cast<Worker&&>(_worker)));
+    return DTestThread(
+        _id,
+        static_cast<std::string&&>(_name),
+        DTestThread::worker_fn(static_cast<Worker&&>(_worker)));
 }
 
-#endif  // C++11
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
-
-///////////////////////////////////////////////////////////////////////////////
-///        V.   THREADSAFE-TESTABLE TRAITS                                   ///
-///             (folded from test_thread_traits.hpp; the internal            ///
-///              I-IX numbering below is that module's own sub-TOC)          ///
-///////////////////////////////////////////////////////////////////////////////
-//   Structural SFINAE classification of threadsafe-testable types.
-// Requires C++11 (void_t / declval / variadic templates); the
-// single-threaded C++98 stub above intentionally carries none of it.
+//==============================================================================
+// 5.  THE TRAITS
+//==============================================================================
+//   how a type that is threadsafe to test is told apart, by its structure,
+// with SFINAE. It needs C++11 (void_t, declval, variadic templates); the stub
+// on one thread above carries none of it on purpose.
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 NS_TRAITS
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   RE-EXPORTED TRAITS FROM traits            ///
-///////////////////////////////////////////////////////////////////////////////
-//   These traits are defined canonically in
-// concurrency_strategy_traits.hpp.  Bringing them into
-// the test::traits namespace lets test-side code spell
-// them with a short qualified name while guaranteeing
-// the test classification stays in lockstep with the
-// container classification.
-
+// 5.1    From concurrency_strategy_traits
+//------------------------------------------------------------------------------
+//   these traits are defined in concurrency_strategy_traits.hpp. Naming them in
+// test::traits lets the test's code spell them with a short qualified name,
+// and keeps the tests' classification in step with the containers'.
 using ::djinterp::has_concurrency_strategy_tag;
 using ::djinterp::has_read_lock_method;
 using ::djinterp::has_write_lock_method;
@@ -1129,75 +1359,66 @@ using ::djinterp::has_epoch_type;
 using ::djinterp::has_hazard_domain_type;
 using ::djinterp::has_atomic_load_at;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                II.  RE-EXPORTED TRAITS FROM djinterp                    ///
-///////////////////////////////////////////////////////////////////////////////
-//   These traits live at namespace djinterp (no
-// `traits` sub-namespace) in threadsafe_container_traits.hpp.
-// They are re-exported here under their canonical names,
-// with one rename: has_mutex_type_alias is exposed as
-// has_mutex_type for symmetry with the rest of this
-// header's nested-alias detection family.
-
+// 5.2    From threadsafe_container_traits
+//------------------------------------------------------------------------------
+//   these traits live in namespace djinterp (with no `traits` namespace of
+// their own), in threadsafe_container_traits.hpp. They keep their names here,
+// but for one: has_mutex_type_alias is has_mutex_type, to match the rest of
+// this header's family of nested aliases.
 using ::djinterp::has_lock_policy_type;
 using ::djinterp::has_atomic_size_type;
 using ::djinterp::has_atomic_version_type;
 
 // has_mutex_type
-//   alias: presence-detection for a `mutex_type` nested
-// alias.  Same predicate as upstream
-// `has_mutex_type_alias`, exposed here under
-// a shorter name.
+//   trait: whether a type has a nested `mutex_type` alias: the same predicate
+// as has_mutex_type_alias, by a shorter name.
 template<typename Type>
 using has_mutex_type = ::djinterp::has_mutex_type_alias<Type>;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                III. TEST-SPECIFIC NESTED TYPE DETECTION                 ///
-///////////////////////////////////////////////////////////////////////////////
-//   These probes have no upstream counterpart.
+// 5.3    Nested types
+//------------------------------------------------------------------------------
+//   these probes have no counterpart upstream.
 
 // has_thread_safety_level
-//   trait: true if Type exposes a `thread_safety_level`
-// nested alias.  Distinct from upstream
-// `container_thread_safety_level<T>` which is a value
-// extractor, not a presence probe.
+//   trait: whether Type has a nested `thread_safety_level` alias. It differs
+// from container_thread_safety_level<T> upstream, which extracts the value
+// rather than probing for it.
 template<typename Type,
          typename = void>
 struct has_thread_safety_level : std::false_type
 {};
 
+// has_thread_safety_level<Type, ...>
+//   trait: the case of a type with the alias.
 template<typename Type>
-struct has_thread_safety_level<Type, void_t<
-    typename Type::thread_safety_level
->> : std::true_type
+struct has_thread_safety_level<Type,
+                               void_t<typename Type::thread_safety_level>>
+    : std::true_type
 {};
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  TEST-SPECIFIC LOCK INTERFACE DETECTION              ///
-///////////////////////////////////////////////////////////////////////////////
-//   read_lock / write_lock are aliased from upstream;
-// these add try_lock and the composite.
+// 5.4    The lock interface
+//------------------------------------------------------------------------------
+//   read_lock and write_lock come from upstream; these add try_lock and the
+// composite.
 
 // has_try_lock_method
-//   trait: true if Type exposes try_lock() returning an
-// optional / pointer guard.
+//   trait: whether Type has try_lock(), giving an optional or a pointer
+// guard.
 template<typename Type,
          typename = void>
 struct has_try_lock_method : std::false_type
 {};
 
+// has_try_lock_method<Type, ...>
+//   trait: the case of a type with try_lock().
 template<typename Type>
-struct has_try_lock_method<Type, void_t<
-    decltype(std::declval<Type&>().try_lock())
->> : std::true_type
+struct has_try_lock_method<Type,
+                           void_t<decltype(std::declval<Type&>().try_lock())>>
+    : std::true_type
 {};
 
 // has_full_lock_interface
-//   trait: composite - both read_lock() and write_lock()
-// are present.
+//   trait: the composite: read_lock() and write_lock() both there.
 template<typename Type>
 struct has_full_lock_interface
 {
@@ -1206,30 +1427,29 @@ struct has_full_lock_interface
           has_write_lock_method<Type>::value );
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                V.   TEST-SPECIFIC SNAPSHOT / COW DETECTION              ///
-///////////////////////////////////////////////////////////////////////////////
-//   snapshot() is aliased from upstream; this adds
-// publish() and the composite.
+// 5.5    Snapshots and copy on write
+//------------------------------------------------------------------------------
+//   snapshot() comes from upstream; this adds publish() and the composite.
 
 // has_publish_method
-//   trait: true if Type exposes publish(...) for COW-style
-// state replacement.
+//   trait: whether Type has publish(...), to replace its state by copy on
+// write.
 template<typename Type,
          typename = void>
 struct has_publish_method : std::false_type
 {};
 
+// has_publish_method<Type, ...>
+//   trait: the case of a type with publish().
 template<typename Type>
-struct has_publish_method<Type, void_t<
-    decltype(std::declval<Type&>().publish())
->> : std::true_type
+struct has_publish_method<Type,
+                          void_t<decltype(std::declval<Type&>().publish())>>
+    : std::true_type
 {};
 
 // has_cow_interface
-//   trait: composite - snapshot() and publish() both
-// present, indicating COW-style lifecycle.
+//   trait: the composite: snapshot() and publish() both there, the life of
+// copy on write.
 template<typename Type>
 struct has_cow_interface
 {
@@ -1238,61 +1458,66 @@ struct has_cow_interface
           has_publish_method<Type>::value );
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  TEST-SPECIFIC ATOMIC INTERFACE DETECTION            ///
-///////////////////////////////////////////////////////////////////////////////
-//   Upstream provides has_atomic_load_at (load by index);
-// these probe the unindexed atomic interface used by
-// scalar atomic wrappers.
+// 5.6    The atomic interface
+//------------------------------------------------------------------------------
+//   upstream gives has_atomic_load_at (a load by index); these probe the
+// atomic interface without an index, as wrappers of one atomic scalar use.
 
 // has_atomic_load_method
-//   trait: true if Type exposes load() as a const member.
+//   trait: whether Type has load() as a const member.
 template<typename Type,
          typename = void>
 struct has_atomic_load_method : std::false_type
 {};
 
+// has_atomic_load_method<Type, ...>
+//   trait: the case of a type with load().
 template<typename Type>
-struct has_atomic_load_method<Type, void_t<
-    decltype(std::declval<const Type&>().load())
->> : std::true_type
+struct has_atomic_load_method<Type,
+                              void_t<decltype(
+                                  std::declval<const Type&>().load())>>
+    : std::true_type
 {};
 
 // has_atomic_store_method
-//   trait: true if Type exposes store(value) as a mutable
-// member.
+//   trait: whether Type has store(value) as a member that is not const.
 template<typename Type,
          typename = void>
 struct has_atomic_store_method : std::false_type
 {};
 
+// has_atomic_store_method<Type, ...>
+//   trait: the case of a type with store(value).
 template<typename Type>
-struct has_atomic_store_method<Type, void_t<
-    decltype(std::declval<Type&>().store(
-        std::declval<typename Type::value_type>()))
->> : std::true_type
+struct has_atomic_store_method<Type,
+                               void_t<decltype(
+                                   std::declval<Type&>().store(
+                                       std::declval<
+                                           typename Type::value_type>()))>>
+    : std::true_type
 {};
 
 // has_atomic_compare_exchange_method
-//   trait: true if Type exposes
-// compare_exchange_weak(expected, desired) as a mutable
-// member.
+//   trait: whether Type has compare_exchange_weak(expected, desired) as a
+// member that is not const.
 template<typename Type,
          typename = void>
 struct has_atomic_compare_exchange_method : std::false_type
 {};
 
+// has_atomic_compare_exchange_method<Type, ...>
+//   trait: the case of a type with compare_exchange_weak.
 template<typename Type>
-struct has_atomic_compare_exchange_method<Type, void_t<
-    decltype(std::declval<Type&>().compare_exchange_weak(
+struct has_atomic_compare_exchange_method<
+    Type,
+    void_t<decltype(std::declval<Type&>().compare_exchange_weak(
         std::declval<typename Type::value_type&>(),
-        std::declval<typename Type::value_type>()))
->> : std::true_type
+        std::declval<typename Type::value_type>()))>>
+    : std::true_type
 {};
 
 // has_atomic_interface
-//   trait: composite - load() and store() both present.
+//   trait: the composite: load() and store() both there.
 template<typename Type>
 struct has_atomic_interface
 {
@@ -1301,38 +1526,35 @@ struct has_atomic_interface
           has_atomic_store_method<Type>::value );
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                VII. STRATEGY-LEVEL COMPOSITES                           ///
-///////////////////////////////////////////////////////////////////////////////
-//   Test-suite-friendly composites built on the aliased
-// upstream probes plus the test-specific atomic probes.
+// 5.7    The strategies
+//------------------------------------------------------------------------------
+//   composites for the test suite, built on the probes from upstream and the
+// tests' own atomic probes.
 
 // is_locked_testable
-//   trait: true if Type appears to use lock-based
-// synchronization (lock_policy_type alias OR full
-// read_lock/write_lock interface).
+//   trait: whether Type looks to synchronize by locks (a lock_policy_type
+// alias, or the full read_lock and write_lock interface).
 template<typename Type>
 struct is_locked_testable
 {
     static D_CONSTEXPR bool value =
-        ( has_lock_policy_type<Type>::value     ||
+        ( has_lock_policy_type<Type>::value ||
           has_full_lock_interface<Type>::value );
 };
 
 // is_cow_testable
-//   trait: true if Type appears to use copy-on-write
-// (cow_state_type alias OR snapshot()/publish() interface).
+//   trait: whether Type looks to use copy on write (a cow_state_type alias,
+// or the snapshot() and publish() interface).
 template<typename Type>
 struct is_cow_testable
 {
     static D_CONSTEXPR bool value =
-        ( has_cow_state_type<Type>::value      ||
+        ( has_cow_state_type<Type>::value ||
           has_cow_interface<Type>::value );
 };
 
 // is_rcu_testable
-//   trait: true if Type exposes RCU markers.
+//   trait: whether Type has the marks of RCU.
 template<typename Type>
 struct is_rcu_testable
 {
@@ -1341,7 +1563,7 @@ struct is_rcu_testable
 };
 
 // is_hazard_testable
-//   trait: true if Type exposes hazard-pointer markers.
+//   trait: whether Type has the marks of hazard pointers.
 template<typename Type>
 struct is_hazard_testable
 {
@@ -1350,42 +1572,39 @@ struct is_hazard_testable
 };
 
 // is_lock_free_testable
-//   trait: true if Type appears to be lock-free (atomic
-// interface OR hazard / RCU strategy).
+//   trait: whether Type looks lock free (the atomic interface, or the
+// strategy of hazard pointers or of RCU).
 template<typename Type>
 struct is_lock_free_testable
 {
     static D_CONSTEXPR bool value =
         ( has_atomic_interface<Type>::value ||
-          is_hazard_testable<Type>::value   ||
+          is_hazard_testable<Type>::value ||
           is_rcu_testable<Type>::value );
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                VIII. COMBINED CLASSIFICATION                            ///
-///////////////////////////////////////////////////////////////////////////////
+// 5.8    The classification
+//------------------------------------------------------------------------------
 
 // is_threadsafe_testable
-//   trait: true if Type is recognized as threadsafe under
-// any supported strategy.
+//   trait: whether Type is recognized as threadsafe under any strategy
+// supported.
 template<typename Type>
 struct is_threadsafe_testable
 {
     static D_CONSTEXPR bool value =
-        ( is_locked_testable<Type>::value          ||
-          is_cow_testable<Type>::value             ||
-          is_rcu_testable<Type>::value             ||
-          is_hazard_testable<Type>::value          ||
-          has_atomic_interface<Type>::value        ||
+        ( is_locked_testable<Type>::value ||
+          is_cow_testable<Type>::value ||
+          is_rcu_testable<Type>::value ||
+          is_hazard_testable<Type>::value ||
+          has_atomic_interface<Type>::value ||
           has_concurrency_strategy_tag<Type>::value ||
           has_thread_safety_level<Type>::value );
 };
 
 // thread_test_class
-//   struct: comprehensive structural classification of a
-// type for the threadsafe testing harness.  Every flag
-// is independent and may be queried in isolation.
+//   trait: the full structural classification of a type for the threadsafe
+// harness. Each flag stands alone, and may be asked of alone.
 template<typename Type>
 struct thread_test_class
 {
@@ -1405,7 +1624,7 @@ struct thread_test_class
     static D_CONSTEXPR bool has_hazard_domain =
         has_hazard_domain_type<Type>::value;
 
-    // lock interface
+    // the lock interface
     static D_CONSTEXPR bool has_read_lock =
         has_read_lock_method<Type>::value;
     static D_CONSTEXPR bool has_write_lock =
@@ -1415,7 +1634,7 @@ struct thread_test_class
     static D_CONSTEXPR bool has_full_lock =
         has_full_lock_interface<Type>::value;
 
-    // cow interface
+    // copy on write
     static D_CONSTEXPR bool has_snapshot =
         has_snapshot_method<Type>::value;
     static D_CONSTEXPR bool has_publish =
@@ -1423,7 +1642,7 @@ struct thread_test_class
     static D_CONSTEXPR bool has_cow =
         has_cow_interface<Type>::value;
 
-    // atomic interface
+    // the atomic interface
     static D_CONSTEXPR bool has_load =
         has_atomic_load_method<Type>::value;
     static D_CONSTEXPR bool has_store =
@@ -1433,7 +1652,7 @@ struct thread_test_class
     static D_CONSTEXPR bool has_atomic =
         has_atomic_interface<Type>::value;
 
-    // strategy classification
+    // the strategies
     static D_CONSTEXPR bool is_locked =
         is_locked_testable<Type>::value;
     static D_CONSTEXPR bool is_cow =
@@ -1448,324 +1667,334 @@ struct thread_test_class
         is_threadsafe_testable<Type>::value;
 };
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                IX.  VARIABLE TEMPLATES                                  ///
-///////////////////////////////////////////////////////////////////////////////
+// 5.9    The variable templates
+//------------------------------------------------------------------------------
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-    // re-exported _v variants from traits
-    using ::djinterp::has_concurrency_strategy_tag_v;
-    using ::djinterp::has_read_lock_method_v;
-    using ::djinterp::has_write_lock_method_v;
-    using ::djinterp::has_snapshot_method_v;
-    using ::djinterp::has_cow_state_type_v;
-    using ::djinterp::has_rcu_protected_type_v;
-    using ::djinterp::has_epoch_type_v;
-    using ::djinterp::has_hazard_domain_type_v;
-    using ::djinterp::has_atomic_load_at_v;
+// the _v forms, from concurrency_strategy_traits
+using ::djinterp::has_concurrency_strategy_tag_v;
+using ::djinterp::has_read_lock_method_v;
+using ::djinterp::has_write_lock_method_v;
+using ::djinterp::has_snapshot_method_v;
+using ::djinterp::has_cow_state_type_v;
+using ::djinterp::has_rcu_protected_type_v;
+using ::djinterp::has_epoch_type_v;
+using ::djinterp::has_hazard_domain_type_v;
+using ::djinterp::has_atomic_load_at_v;
 
-    // re-exported _v variants from djinterp
-    using ::djinterp::has_lock_policy_type_v;
-    using ::djinterp::has_atomic_size_type_v;
-    using ::djinterp::has_atomic_version_type_v;
+// the _v forms, from threadsafe_container_traits
+using ::djinterp::has_lock_policy_type_v;
+using ::djinterp::has_atomic_size_type_v;
+using ::djinterp::has_atomic_version_type_v;
 
-    // has_mutex_type_v: same predicate as upstream
-    // has_mutex_type_alias_v.
-    template<typename Type>
-    D_CONSTEXPR bool has_mutex_type_v =
-        ::djinterp::has_mutex_type_alias_v<Type>;
+// has_mutex_type_v
+//   value: has_mutex_type's value; the same predicate as
+// has_mutex_type_alias_v.
+template<typename Type>
+D_CONSTEXPR bool has_mutex_type_v =
+    ::djinterp::has_mutex_type_alias_v<Type>;
 
-    // test-specific
-    template<typename Type>
-    D_CONSTEXPR bool has_thread_safety_level_v =
-        has_thread_safety_level<Type>::value;
+// has_thread_safety_level_v
+//   value: has_thread_safety_level's value.
+template<typename Type>
+D_CONSTEXPR bool has_thread_safety_level_v =
+    has_thread_safety_level<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_try_lock_method_v =
-        has_try_lock_method<Type>::value;
+// has_try_lock_method_v
+//   value: has_try_lock_method's value.
+template<typename Type>
+D_CONSTEXPR bool has_try_lock_method_v =
+    has_try_lock_method<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_full_lock_interface_v =
-        has_full_lock_interface<Type>::value;
+// has_full_lock_interface_v
+//   value: has_full_lock_interface's value.
+template<typename Type>
+D_CONSTEXPR bool has_full_lock_interface_v =
+    has_full_lock_interface<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_publish_method_v =
-        has_publish_method<Type>::value;
+// has_publish_method_v
+//   value: has_publish_method's value.
+template<typename Type>
+D_CONSTEXPR bool has_publish_method_v =
+    has_publish_method<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_cow_interface_v =
-        has_cow_interface<Type>::value;
+// has_cow_interface_v
+//   value: has_cow_interface's value.
+template<typename Type>
+D_CONSTEXPR bool has_cow_interface_v =
+    has_cow_interface<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_atomic_load_method_v =
-        has_atomic_load_method<Type>::value;
+// has_atomic_load_method_v
+//   value: has_atomic_load_method's value.
+template<typename Type>
+D_CONSTEXPR bool has_atomic_load_method_v =
+    has_atomic_load_method<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_atomic_store_method_v =
-        has_atomic_store_method<Type>::value;
+// has_atomic_store_method_v
+//   value: has_atomic_store_method's value.
+template<typename Type>
+D_CONSTEXPR bool has_atomic_store_method_v =
+    has_atomic_store_method<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_atomic_compare_exchange_method_v =
-        has_atomic_compare_exchange_method<Type>::value;
+// has_atomic_compare_exchange_method_v
+//   value: has_atomic_compare_exchange_method's value.
+template<typename Type>
+D_CONSTEXPR bool has_atomic_compare_exchange_method_v =
+    has_atomic_compare_exchange_method<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool has_atomic_interface_v =
-        has_atomic_interface<Type>::value;
+// has_atomic_interface_v
+//   value: has_atomic_interface's value.
+template<typename Type>
+D_CONSTEXPR bool has_atomic_interface_v =
+    has_atomic_interface<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_locked_testable_v =
-        is_locked_testable<Type>::value;
+// is_locked_testable_v
+//   value: is_locked_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_locked_testable_v =
+    is_locked_testable<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_cow_testable_v =
-        is_cow_testable<Type>::value;
+// is_cow_testable_v
+//   value: is_cow_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_cow_testable_v =
+    is_cow_testable<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_rcu_testable_v =
-        is_rcu_testable<Type>::value;
+// is_rcu_testable_v
+//   value: is_rcu_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_rcu_testable_v =
+    is_rcu_testable<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_hazard_testable_v =
-        is_hazard_testable<Type>::value;
+// is_hazard_testable_v
+//   value: is_hazard_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_hazard_testable_v =
+    is_hazard_testable<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_lock_free_testable_v =
-        is_lock_free_testable<Type>::value;
+// is_lock_free_testable_v
+//   value: is_lock_free_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_lock_free_testable_v =
+    is_lock_free_testable<Type>::value;
 
-    template<typename Type>
-    D_CONSTEXPR bool is_threadsafe_testable_v =
-        is_threadsafe_testable<Type>::value;
+// is_threadsafe_testable_v
+//   value: is_threadsafe_testable's value.
+template<typename Type>
+D_CONSTEXPR bool is_threadsafe_testable_v =
+    is_threadsafe_testable<Type>::value;
 
-#endif  // variable templates
+#endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
+
+
+//==============================================================================
+// 6.  THE CONCEPTS
+//==============================================================================
+//   C++20 concepts laid over the traits above.
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///        VI.  THREADSAFE-TESTABLE CONCEPTS                                 ///
-///             (folded from test_thread_concepts.hpp; C++20 concepts        ///
-///              layered over the traits above)                             ///
-///////////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////////
-///                I.   NESTED TYPE ALIAS CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.1    Nested types
+//------------------------------------------------------------------------------
 
 // safety_level_aware_type
-//   concept: the type exposes a thread_safety_level alias.
+//   concept: has a thread_safety_level alias.
 template<typename Type>
 concept safety_level_aware_type =
     has_thread_safety_level<Type>::value;
 
 // strategy_tagged_type
-//   concept: the type exposes a concurrency_strategy_tag.
+//   concept: has a concurrency_strategy_tag.
 template<typename Type>
 concept strategy_tagged_type =
     has_concurrency_strategy_tag<Type>::value;
 
 // lock_policy_aware_type
-//   concept: the type exposes a lock_policy_type alias.
+//   concept: has a lock_policy_type alias.
 template<typename Type>
 concept lock_policy_aware_type =
     has_lock_policy_type<Type>::value;
 
 // mutex_aware_type
-//   concept: the type exposes a mutex_type alias.
+//   concept: has a mutex_type alias.
 template<typename Type>
 concept mutex_aware_type =
     has_mutex_type<Type>::value;
 
 // cow_state_aware_type
-//   concept: the type exposes a cow_state_type alias.
+//   concept: has a cow_state_type alias.
 template<typename Type>
 concept cow_state_aware_type =
     has_cow_state_type<Type>::value;
 
 // rcu_protected_aware_type
-//   concept: the type exposes an rcu_protected_type alias.
+//   concept: has an rcu_protected_type alias.
 template<typename Type>
 concept rcu_protected_aware_type =
     has_rcu_protected_type<Type>::value;
 
 // hazard_domain_aware_type
-//   concept: the type exposes a hazard_domain_type alias.
+//   concept: has a hazard_domain_type alias.
 template<typename Type>
 concept hazard_domain_aware_type =
     has_hazard_domain_type<Type>::value;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                II.  LOCK INTERFACE CONCEPTS                             ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.2    The lock interface
+//------------------------------------------------------------------------------
 
 // read_lockable_type
-//   concept: the type exposes read_lock() as a const member.
+//   concept: has read_lock() as a const member.
 template<typename Type>
 concept read_lockable_type =
     has_read_lock_method<Type>::value;
 
 // write_lockable_type
-//   concept: the type exposes write_lock() as a mutable member.
+//   concept: has write_lock() as a member that is not const.
 template<typename Type>
 concept write_lockable_type =
     has_write_lock_method<Type>::value;
 
 // try_lockable_type
-//   concept: the type exposes try_lock().
+//   concept: has try_lock().
 template<typename Type>
 concept try_lockable_type =
     has_try_lock_method<Type>::value;
 
 // fully_lockable_type
-//   concept: the type exposes both read_lock() and
-// write_lock() - full reader/writer interface.
+//   concept: has both read_lock() and write_lock(): the full interface of
+// readers and writers.
 template<typename Type>
 concept fully_lockable_type =
     has_full_lock_interface<Type>::value;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                III. SNAPSHOT / COW CONCEPTS                             ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.3    Snapshots and copy on write
+//------------------------------------------------------------------------------
 
 // snapshottable_type
-//   concept: the type exposes snapshot().
+//   concept: has snapshot().
 template<typename Type>
 concept snapshottable_type =
     has_snapshot_method<Type>::value;
 
 // publishable_type
-//   concept: the type exposes publish().
+//   concept: has publish().
 template<typename Type>
 concept publishable_type =
     has_publish_method<Type>::value;
 
 // cow_capable_type
-//   concept: the type exposes the full COW interface.
+//   concept: has the full interface of copy on write.
 template<typename Type>
 concept cow_capable_type =
     has_cow_interface<Type>::value;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  ATOMIC INTERFACE CONCEPTS                           ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.4    The atomic interface
+//------------------------------------------------------------------------------
 
 // atomic_loadable_type
-//   concept: the type exposes load().
+//   concept: has load().
 template<typename Type>
 concept atomic_loadable_type =
     has_atomic_load_method<Type>::value;
 
 // atomic_storable_type
-//   concept: the type exposes store(value).
+//   concept: has store(value).
 template<typename Type>
 concept atomic_storable_type =
     has_atomic_store_method<Type>::value;
 
 // atomic_cas_type
-//   concept: the type exposes compare_exchange_weak.
+//   concept: has compare_exchange_weak.
 template<typename Type>
 concept atomic_cas_type =
     has_atomic_compare_exchange_method<Type>::value;
 
 // atomic_capable_type
-//   concept: the type exposes the full atomic interface
-// (load + store).
+//   concept: has the full atomic interface (load and store).
 template<typename Type>
 concept atomic_capable_type =
     has_atomic_interface<Type>::value;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                V.   STRATEGY CLASSIFICATION CONCEPTS                    ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.5    The strategies
+//------------------------------------------------------------------------------
 
 // locked_testable_type
-//   concept: the type uses lock-based synchronization.
+//   concept: synchronizes by locks.
 template<typename Type>
 concept locked_testable_type =
     is_locked_testable<Type>::value;
 
 // cow_testable_type
-//   concept: the type uses copy-on-write synchronization.
+//   concept: synchronizes by copy on write.
 template<typename Type>
 concept cow_testable_type =
     is_cow_testable<Type>::value;
 
 // rcu_testable_type
-//   concept: the type uses RCU / epoch-based reclamation.
+//   concept: reclaims by RCU, or by epochs.
 template<typename Type>
 concept rcu_testable_type =
     is_rcu_testable<Type>::value;
 
 // hazard_testable_type
-//   concept: the type uses hazard-pointer protection.
+//   concept: protects with hazard pointers.
 template<typename Type>
 concept hazard_testable_type =
     is_hazard_testable<Type>::value;
 
 // lock_free_testable_type
-//   concept: the type appears lock-free (atomic OR hazard
-// OR RCU).
+//   concept: looks lock free (atomic, hazard pointers or RCU).
 template<typename Type>
 concept lock_free_testable_type =
     is_lock_free_testable<Type>::value;
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  AGGREGATE PROFILE CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+// 6.6    The profiles
+//------------------------------------------------------------------------------
 
 // threadsafe_testable_type
-//   concept: shorthand for any type recognized as
-// threadsafe by the trait system.
+//   concept: any type the traits recognize as threadsafe.
 template<typename Type>
 concept threadsafe_testable_type =
     is_threadsafe_testable<Type>::value;
 
 // classified_thread_test_type
-//   concept: shorthand for any type recognized by
-// thread_test_class as threadsafe.
+//   concept: any type thread_test_class recognizes as threadsafe.
 template<typename Type>
 concept classified_thread_test_type =
     thread_test_class<Type>::is_threadsafe;
 
 // fully_described_threadsafe_type
-//   concept: a thread-safe type that exposes both type
-// aliases AND a method-level interface - the richest
-// classification suitable for full-spectrum tests.
+//   concept: a threadsafe type with both type aliases and an interface of
+// members: the richest classification, fit for tests of the whole range.
 template<typename Type>
 concept fully_described_threadsafe_type =
-    threadsafe_testable_type<Type>          &&
-    ( safety_level_aware_type<Type>         ||
-      strategy_tagged_type<Type> )          &&
-    ( fully_lockable_type<Type>             ||
-      cow_capable_type<Type>                ||
-      atomic_capable_type<Type> );
+    ( threadsafe_testable_type<Type> &&
+      ( safety_level_aware_type<Type> ||
+        strategy_tagged_type<Type> ) &&
+      ( fully_lockable_type<Type> ||
+        cow_capable_type<Type> ||
+        atomic_capable_type<Type> ) );
 
 // race_testable_type
-//   concept: a type that can meaningfully be subjected to
-// race-probing - exposes either a reader/writer interface
-// or atomic loads.
+//   concept: a type that race probes can usefully be run against: it has an
+// interface of readers and writers, or atomic loads.
 template<typename Type>
 concept race_testable_type =
-    fully_lockable_type<Type> ||
-    snapshottable_type<Type>  ||
-    atomic_loadable_type<Type>;
+    ( fully_lockable_type<Type> ||
+      snapshottable_type<Type> ||
+      atomic_loadable_type<Type> );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 NS_END  // traits
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER  (folded traits + concepts)
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // floor, for now
-
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_SYNC_TEST_THREAD_HPP
