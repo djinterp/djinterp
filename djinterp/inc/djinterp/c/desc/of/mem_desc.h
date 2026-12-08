@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -51,20 +51,20 @@ TABLE OF CONTENTS
 =================
 1.  DESCRIPTIONS
     ------------
-    1.  d_desc_type_dj_arena
-    2.  d_desc_type_dj_pool
-    3.  d_desc_type_dj_mem_source
-    4.  d_desc_type_dj_mem_block
-    5.  d_desc_type_dj_mem_stats
+    1.  Arenas
+    2.  Pools
+    3.  Sources
+    4.  Blocks
+    5.  Statistics
 2.  RECORDS
     -------
-    1.  fn_mem_desc_any
-    2.  dj_mem_desc_*_record
+    1.  Function pointers
+    2.  The records
 3.  LAYOUT
     ------
-    1.  d_desc_of_mem_layout_here
-    2.  d_desc_of_mem_layout
-    3.  d_desc_of_mem_agrees
+    1.  Rows here
+    2.  Rows as built
+    3.  Agreeing
 */
 
 #ifndef DJINTERP_C_DESC_OF_MEM_DESC_H
@@ -90,41 +90,45 @@ D_EXTERN_C_BEGIN
 // &d_desc_type_dj_arena. Each type's name is the scope of its options:
 // desc.arena.ring, once d_desc_declare has declared it.
 
-// 1.1
+// 1.1    Arenas
+//------------------------------------------------------------------------------
 // d_desc_type_dj_arena
-//   constant: an arena: "an arena with 4096 of 65536 bytes used". Its
-// facts: used, capacity, region_count, max_bytes, align, next_bytes, fixed,
-// caller_buffer, growth and source; its contents, where memory keeps them,
-// the arena's tally, under "stats".
+//   constant: an arena: "an arena with 4096 of 65536 bytes used". Its facts:
+// used, capacity, region_count, max_bytes, align, next_bytes, fixed,
+// caller_buffer, growth and source; its contents, where memory keeps them, the
+// arena's tally, under "stats".
 extern const struct dj_desc_type d_desc_type_dj_arena;
 
-// 1.2
+// 1.2    Pools
+//------------------------------------------------------------------------------
 // d_desc_type_dj_pool
-//   constant: a pool: "a pool of 32-byte slots, with 3 of 64 slots in use".
-// Its facts: live, capacity, slot_size, policy, max_slots, free_count,
-// block_count, slots_per_block, stride, align and source; its contents, as
-// the arena's.
+//   constant: a pool: "a pool of 32-byte slots, with 3 of 64 slots in use". Its
+// facts: live, capacity, slot_size, policy, max_slots, free_count, block_count,
+// slots_per_block, stride, align and source; its contents, as the arena's.
 extern const struct dj_desc_type d_desc_type_dj_pool;
 
-// 1.3
+// 1.3    Sources
+//------------------------------------------------------------------------------
 // d_desc_type_dj_mem_source
 //   constant: a memory source: "a memory source named malloc", or "an unset
-// memory source", for which the configured default stands in. Its facts:
-// set, name and reallocates.
+// memory source", for which the configured default stands in. Its facts: set,
+// name and reallocates.
 extern const struct dj_desc_type d_desc_type_dj_mem_source;
 
-// 1.4
+// 1.4    Blocks
+//------------------------------------------------------------------------------
 // d_desc_type_dj_mem_block
-//   constant: a memory block, a view of bytes: "a memory block with 64
-// bytes". Its fact: size.
+//   constant: a memory block, a view of bytes: "a memory block with 64 bytes".
+// Its fact: size.
 extern const struct dj_desc_type d_desc_type_dj_mem_block;
 
-// 1.5
+// 1.5    Statistics
+//------------------------------------------------------------------------------
 // d_desc_type_dj_mem_stats
-//   constant: an allocation tally: "an allocation tally with 4096 live bytes
-// in 12 allocations". Its facts: bytes_live, live_count, bytes_reserved,
-// bytes_committed, acquire_count, release_count and upstream_count, and,
-// where memory keeps peaks, peak_bytes_live and peak_live_count.
+//   constant: an allocation tally: "an allocation tally with 4096 live bytes in
+// 12 allocations". Its facts: bytes_live, live_count, bytes_reserved,
+// bytes_committed, acquire_count, release_count and upstream_count, and, where
+// memory keeps peaks, peak_bytes_live and peak_live_count.
 extern const struct dj_desc_type d_desc_type_dj_mem_stats;
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
@@ -143,10 +147,16 @@ extern const struct dj_desc_type d_desc_type_dj_mem_stats;
 // describer has not followed defeats the check. They are here, not in the
 // unit, so that a program compiles them with its own knobs (section 3).
 
+// 2.1    Function pointers
+//------------------------------------------------------------------------------
 // fn_mem_desc_any
 //   function pointer: a function pointer's place in a record.
 typedef void (*fn_mem_desc_any)(void);
 
+// 2.2    The records
+//------------------------------------------------------------------------------
+// dj_mem_desc_stats_record
+//   struct: memory statistics, as their describer knows them.
 struct dj_mem_desc_stats_record
 {
     dj_mem_size bytes_reserved;
@@ -161,12 +171,16 @@ struct dj_mem_desc_stats_record
 #endif
 };
 
+// dj_mem_desc_block_record
+//   struct: a block, as its describer knows it.
 struct dj_mem_desc_block_record
 {
     void*       ptr;
     dj_mem_size size;
 };
 
+// dj_mem_desc_vtable_record
+//   struct: a source's operations, as its describer knows them.
 struct dj_mem_desc_vtable_record
 {
     fn_mem_desc_any allocate;
@@ -182,12 +196,16 @@ struct dj_mem_desc_vtable_record
 #endif
 };
 
+// dj_mem_desc_source_record
+//   struct: a source, as its describer knows it.
 struct dj_mem_desc_source_record
 {
     const void* vtable;
     void*       context;
 };
 
+// dj_mem_desc_region_record
+//   struct: an arena's region, as its describer knows it.
 struct dj_mem_desc_region_record
 {
 #if (D_INTERNAL_ARENA_CHAIN == 1)
@@ -197,6 +215,8 @@ struct dj_mem_desc_region_record
     dj_mem_size used;
 };
 
+// dj_mem_desc_arena_record
+//   struct: an arena, as its describer knows it.
 struct dj_mem_desc_arena_record
 {
     struct dj_mem_desc_source_record source;
@@ -223,6 +243,8 @@ struct dj_mem_desc_arena_record
 #endif
 };
 
+// dj_mem_desc_pool_record
+//   struct: a pool, as its describer knows it.
 struct dj_mem_desc_pool_record
 {
     struct dj_mem_desc_source_record source;
@@ -261,6 +283,8 @@ struct dj_mem_desc_pool_record
 // 3.  LAYOUT
 //==============================================================================
 
+// 3.1    Rows here
+//------------------------------------------------------------------------------
 /**
  * @brief Memory's layout rows as the caller is built: each described type's
  *        size, and the offset and width of each field its describer reads,
@@ -375,6 +399,8 @@ d_desc_of_mem_layout_here(
 #endif
 }
 
+// 3.2    Rows as built
+//------------------------------------------------------------------------------
 /**
  * @brief Memory's layout rows as the library was built: the same table,
  *        under the library's knobs. Where they are the caller's, its rows
@@ -383,8 +409,13 @@ d_desc_of_mem_layout_here(
  * @param[out] _rows  as d_desc_of_mem_layout_here.
  * @return as d_desc_of_mem_layout_here.
  */
-size_t d_desc_of_mem_layout(const struct dj_desc_of_layout** _rows);
+size_t
+d_desc_of_mem_layout(
+    const struct dj_desc_of_layout** _rows
+);
 
+// 3.3    Agreeing
+//------------------------------------------------------------------------------
 /**
  * @brief Whether the library lays memory's described types out as the
  *        caller does: built with the same memory knobs, as far as its

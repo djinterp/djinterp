@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/desc/desc_lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -56,23 +56,23 @@ TABLE OF CONTENTS
 =================
 1.  WHAT A BUILD FINDS
     ------------------
-    1.  D_DESC_LR_IELR, D_DESC_LR_LALR, D_DESC_LR_EXAMPLES
-    2.  D_DESC_LR_* (findings)
-    3.  dj_desc_lr_finding
-    4.  dj_desc_lr_counts
+    1.  What a build makes
+    2.  Findings
+    3.  The finding
+    4.  Counts
 2.  BUILDING
     --------
-    1.  d_desc_lr_build
-    2.  d_desc_lr_free
+    1.  Building
+    2.  Freeing
 3.  WHAT IT MADE
     ------------
-    1.  d_desc_lr_findings
-    2.  d_desc_lr_failing
-    3.  d_desc_lr_counts
-    4.  d_desc_lr_report
-    5.  d_desc_lr_bnf
-    6.  d_desc_lr_label
-    7.  d_desc_lr_tables
+    1.  Findings
+    2.  What fails
+    3.  Counts
+    4.  The report
+    5.  The grammar as BNF
+    6.  Labels
+    7.  Tables
 */
 
 #ifndef DJINTERP_C_DESC_LR_H
@@ -94,36 +94,62 @@ struct dj_desc_lr;
 // 1.  WHAT A BUILD FINDS
 //==============================================================================
 
-// 1.1
-// D_DESC_LR_IELR, D_DESC_LR_LALR, D_DESC_LR_EXAMPLES
-//   flags: what a build makes. IELR(1)'s tables, whose conflicts are the
-// grammar's own (L17 A), or LALR(1)'s, which may add some their merged
-// states make, which no expect line answers for. A conflict no line
-// declares always has a sentence; with D_DESC_LR_EXAMPLES a declared one
-// has one too, which a search costs.
+// 1.1    What a build makes
+//------------------------------------------------------------------------------
+//   IELR(1)'s tables, whose conflicts are the grammar's own (L17 A), or
+// LALR(1)'s, which may add some their merged states make, which no expect line
+// answers for. A conflict no line declares always has a sentence; with
+// D_DESC_LR_EXAMPLES a declared one has one too, which a search costs.
+
+// D_DESC_LR_IELR
+//   constant: IELR(1)'s tables.
 #define D_DESC_LR_IELR          0x0000u
+
+// D_DESC_LR_LALR
+//   constant: LALR(1)'s tables.
 #define D_DESC_LR_LALR          0x0001u
+
+// D_DESC_LR_EXAMPLES
+//   constant: a sentence for every conflict, declared or not.
 #define D_DESC_LR_EXAMPLES      0x0002u
 
-// 1.2
-// D_DESC_LR_*
-//   constants: what a finding is. All but D_DESC_LR_DECLARED fail a gate.
-#define D_DESC_LR_UNDECLARED    1u   // a conflict no expect line declares
-#define D_DESC_LR_DECLARED      2u   // a conflict an expect line declares
-#define D_DESC_LR_STALE         3u   // a line's word: no conflict on it
-#define D_DESC_LR_NO_NAME       4u   // a line's name: nothing the grammar
-                                     // reads is called that
-#define D_DESC_LR_NO_TERMINAL   5u   // a line's word: no terminal is
-#define D_DESC_LR_UNREAD        6u   // a construction no reading can use
+// 1.2    Findings
+//------------------------------------------------------------------------------
+//   what a finding is. All but D_DESC_LR_DECLARED fail a gate.
 
-// 1.3
+// D_DESC_LR_UNDECLARED
+//   constant: a conflict no expect line declares.
+#define D_DESC_LR_UNDECLARED    1u
+
+// D_DESC_LR_DECLARED
+//   constant: a conflict an expect line declares.
+#define D_DESC_LR_DECLARED      2u
+
+// D_DESC_LR_STALE
+//   constant: a line's word: no conflict on it.
+#define D_DESC_LR_STALE         3u
+
+// D_DESC_LR_NO_NAME
+//   constant: a line's name: nothing the grammar reads is called that.
+#define D_DESC_LR_NO_NAME       4u
+
+// D_DESC_LR_NO_TERMINAL
+//   constant: a line's word: no terminal is.
+#define D_DESC_LR_NO_TERMINAL   5u
+
+// D_DESC_LR_UNREAD
+//   constant: a construction no reading can use.
+#define D_DESC_LR_UNREAD        6u
+
+// 1.3    The finding
+//------------------------------------------------------------------------------
 // dj_desc_lr_finding
-//   struct: one thing a build found. A conflict is named by what made its
-// two actions, each a construction's name or a piece's ([that]), the second
-// "shift" for a shift, and by its terminals, one space apart; it is one
-// conflict of the tables or more, one for each state and terminal. A line's
-// finding has its text (how many texts the session was given before it,
-// d_desc_grammar) and its line.
+//   struct: one thing a build found. A conflict is named by what made its two
+// actions, each a construction's name or a piece's ([that]), the second "shift"
+// for a shift, and by its terminals, one space apart; it is one conflict of the
+// tables or more, one for each state and terminal. A line's finding has its
+// text (how many texts the session was given before it, d_desc_grammar) and its
+// line.
 struct dj_desc_lr_finding
 {
     unsigned      kind;       // D_DESC_LR_*
@@ -136,7 +162,8 @@ struct dj_desc_lr_finding
     const char*   example;    // a conflict's sentence, or NULL
 };
 
-// 1.4
+// 1.4    Counts
+//------------------------------------------------------------------------------
 // dj_desc_lr_counts
 //   struct: how big what a build made is.
 struct dj_desc_lr_counts
@@ -156,6 +183,8 @@ struct dj_desc_lr_counts
 // 2.  BUILDING
 //==============================================================================
 
+// 2.1    Building
+//------------------------------------------------------------------------------
 /**
  * @brief Builds a session's grammar as parsegen's, lowers it, declares its
  *        expect lines, and makes its tables and findings.
@@ -170,22 +199,32 @@ struct dj_desc_lr_counts
  *         parsegen refused the grammar, with why in the report and no tables;
  *         D_DESC_BAD_ARGUMENT or D_DESC_NO_MEMORY, without a build.
  */
-int d_desc_lr_build(struct dj_desc*        _session,
-                    unsigned               _flags,
-                    struct dj_desc_lr**    _lr);
+int
+d_desc_lr_build(
+    struct dj_desc*     _session,
+    unsigned            _flags,
+    struct dj_desc_lr** _lr
+);
 
+// 2.2    Freeing
+//------------------------------------------------------------------------------
 /**
  * @brief Frees a build: its grammars, its tables and its findings.
  *
  * @param[in] _lr  the build; may be NULL.
  */
-void d_desc_lr_free(struct dj_desc_lr* _lr);
+void
+d_desc_lr_free(
+    struct dj_desc_lr* _lr
+);
 
 
 //==============================================================================
 // 3.  WHAT IT MADE
 //==============================================================================
 
+// 3.1    Findings
+//------------------------------------------------------------------------------
 /**
  * @brief The findings, conflicts first (by their names), then lines' (by
  *        text and line), then constructions'.
@@ -194,9 +233,14 @@ void d_desc_lr_free(struct dj_desc_lr* _lr);
  * @param[out] _findings  receives them; may be NULL.
  * @return How many there are.
  */
-size_t d_desc_lr_findings(const struct dj_desc_lr*               _lr,
-                          const struct dj_desc_lr_finding**      _findings);
+size_t
+d_desc_lr_findings(
+    const struct dj_desc_lr*          _lr,
+    const struct dj_desc_lr_finding** _findings
+);
 
+// 3.2    What fails
+//------------------------------------------------------------------------------
 /**
  * @brief How many findings fail a gate: all but the declared conflicts, and
  *         one more when parsegen refused the grammar.
@@ -204,17 +248,27 @@ size_t d_desc_lr_findings(const struct dj_desc_lr*               _lr,
  * @param[in] _lr  the build; may be NULL.
  * @return The count.
  */
-size_t d_desc_lr_failing(const struct dj_desc_lr* _lr);
+size_t
+d_desc_lr_failing(
+    const struct dj_desc_lr* _lr
+);
 
+// 3.3    Counts
+//------------------------------------------------------------------------------
 /**
  * @brief How big what the build made is.
  *
  * @param[in]  _lr      the build; may be NULL.
  * @param[out] _counts  receives the counts; may not be NULL.
  */
-void d_desc_lr_counts(const struct dj_desc_lr*      _lr,
-                      struct dj_desc_lr_counts*     _counts);
+void
+d_desc_lr_counts(
+    const struct dj_desc_lr*  _lr,
+    struct dj_desc_lr_counts* _counts
+);
 
+// 3.4    The report
+//------------------------------------------------------------------------------
 /**
  * @brief The findings as text, a finding a paragraph: each conflict with its
  *        sentence and the expect line that would declare it, each line's
@@ -229,13 +283,18 @@ void d_desc_lr_counts(const struct dj_desc_lr*      _lr,
  * @param[in]  _capacity    its size.
  * @return The characters the text needs, its NUL left out, as snprintf.
  */
-size_t d_desc_lr_report(const struct dj_desc_lr*   _lr,
-                        const char* const*         _texts,
-                        size_t                     _text_count,
-                        int                        _declared,
-                        char*                      _out,
-                        size_t                     _capacity);
+size_t
+d_desc_lr_report(
+    const struct dj_desc_lr* _lr,
+    const char* const*       _texts,
+    size_t                   _text_count,
+    int                      _declared,
+    char*                    _out,
+    size_t                   _capacity
+);
 
+// 3.5    The grammar as BNF
+//------------------------------------------------------------------------------
 /**
  * @brief The lowered grammar as BNF, a production a line.
  *
@@ -244,10 +303,15 @@ size_t d_desc_lr_report(const struct dj_desc_lr*   _lr,
  * @param[in]  _capacity  its size.
  * @return The characters the text needs, its NUL left out.
  */
-size_t d_desc_lr_bnf(const struct dj_desc_lr*   _lr,
-                     char*                      _out,
-                     size_t                     _capacity);
+size_t
+d_desc_lr_bnf(
+    const struct dj_desc_lr* _lr,
+    char*                    _out,
+    size_t                   _capacity
+);
 
+// 3.6    Labels
+//------------------------------------------------------------------------------
 /**
  * @brief What made a production of the tables: a construction's name, a
  *        piece's, or "" for the start's.
@@ -256,16 +320,22 @@ size_t d_desc_lr_bnf(const struct dj_desc_lr*   _lr,
  * @param[in] _production  the production.
  * @return The name; never NULL.
  */
-const char* d_desc_lr_label(const struct dj_desc_lr*   _lr,
-                            unsigned                   _production);
+const char*
+d_desc_lr_label(
+    const struct dj_desc_lr* _lr,
+    unsigned                 _production
+);
 
+// 3.7    Tables
+//------------------------------------------------------------------------------
 /**
  * @brief The tables, for step 5's parser and for a report.
  *
  * @param[in] _lr  the build; may be NULL.
  * @return The tables, or NULL when none were made.
  */
-const struct dj_parsegen_tables* d_desc_lr_tables(
+const struct dj_parsegen_tables*
+d_desc_lr_tables(
     const struct dj_desc_lr* _lr
 );
 

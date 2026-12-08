@@ -9,10 +9,11 @@
 *   The engine knows no words and no language. It reads a sentence into the
 * intermediate form - what the words say, not what they mean to anyone - and
 * writes the intermediate form back into words, with one grammar for both, so
-* whatever desc can write it can read. A language pack (desc_language.h)
-* gives it a language; lexicons (desc_lexicon.h) give it words, in layers that
-* merge and split; constructions, read from a grammar's text, pair a pattern of
-* words with the term it means.
+* whatever desc can write it can read. A language (desc_language.h) gives it
+* its habits and its forms; lexicons (desc_lexicon.h) give it words, in layers
+* that merge and split; constructions, read from a grammar's text, pair a
+* pattern of words with the term it means; and a module's pack (desc_pack.h)
+* brings words, constructions and messages of its own.
 *
 *   A receiver gives the intermediate form its meaning. The session offers a
 * sentence's readings to a receiver in rank order; the receiver accepts the
@@ -35,9 +36,9 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_new makes a session for a pack, with its core lexicon and grammar;
-* d_desc_use adds a lexicon as a layer; d_desc_read reads one sentence into
-* a report of its readings; d_desc_offer offers them to a receiver;
+*   d_desc_new makes a session for a language, with its core lexicon and
+* grammar; d_desc_use adds a lexicon as a layer; d_desc_read reads one sentence
+* into a report of its readings; d_desc_offer offers them to a receiver;
 * d_desc_say writes a term; d_desc_converse does all of it for every sentence of
 * a text, putting each reply.
 *
@@ -69,15 +70,15 @@ TABLE OF CONTENTS
 =================
 1.  RESULTS
     -------
-    1.  D_DESC_* (status)
-    2.  dj_desc_part
-    3.  dj_desc_reading
-    4.  dj_desc_report
+    1.  Statuses
+    2.  Parts
+    3.  Readings
+    4.  The report
 2.  RECEIVERS
     ---------
-    1.  dj_desc_reply
-    2.  fn_desc_accept
-    3.  dj_desc_receiver
+    1.  Replies
+    2.  Accepting
+    3.  The receiver
 3.  THE SESSION
     -----------
     1.  Making and freeing
@@ -99,7 +100,7 @@ TABLE OF CONTENTS
 #include "./desc_calc.h"        // sums, and their values
 #include "./desc_pack.h"        // packs
 #include "./desc_lexicon.h"     // lexicons
-#include "./desc_language.h"    // packs
+#include "./desc_language.h"    // languages
 #include "./desc_style.h"       // styles, evidence
 #include "./desc.h"             // fn_desc_put
 
@@ -111,30 +112,59 @@ D_EXTERN_C_BEGIN
 // 1.  RESULTS
 //==============================================================================
 
-// 1.1
-// D_DESC_* (status)
-//   constants: what a reading or an offer came to.
-#define D_DESC_OK              0   // read, or accepted
-#define D_DESC_NO_READING      1   // nothing in the grammar reads it
-#define D_DESC_AMBIGUOUS       2   // two meanings, and nothing chose
-#define D_DESC_REFUSED         3   // read, and refused by its receiver
-#define D_DESC_NOT_MINE        4   // a receiver's pass: not for it
-#define D_DESC_BUDGET          5   // the reading's budget was spent
-#define D_DESC_TOO_LONG        6   // more tokens than D_CFG_DESC_TOKENS
-#define D_DESC_BAD_TEXT        7   // a lexicon or grammar not loaded
+// 1.1    Statuses
+//------------------------------------------------------------------------------
+//   what a reading or an offer came to.
+
+// D_DESC_OK
+//   constant: read, or accepted.
+#define D_DESC_OK              0
+
+// D_DESC_NO_READING
+//   constant: nothing in the grammar reads it.
+#define D_DESC_NO_READING      1
+
+// D_DESC_AMBIGUOUS
+//   constant: two meanings, and nothing chose.
+#define D_DESC_AMBIGUOUS       2
+
+// D_DESC_REFUSED
+//   constant: read, and refused by its receiver.
+#define D_DESC_REFUSED         3
+
+// D_DESC_NOT_MINE
+//   constant: a receiver's pass: not for it.
+#define D_DESC_NOT_MINE        4
+
+// D_DESC_BUDGET
+//   constant: the reading's budget was spent.
+#define D_DESC_BUDGET          5
+
+// D_DESC_TOO_LONG
+//   constant: more tokens than D_CFG_DESC_TOKENS.
+#define D_DESC_TOO_LONG        6
+
+// D_DESC_BAD_TEXT
+//   constant: a text not read: a lexicon's, a grammar's or a pack's.
+#define D_DESC_BAD_TEXT        7
+
+// D_DESC_NO_MEMORY
+//   constant: an allocation failed.
 #define D_DESC_NO_MEMORY       8
+
+// D_DESC_BAD_ARGUMENT
+//   constant: an argument missing, or not one the call takes.
 #define D_DESC_BAD_ARGUMENT    9
 
-#define D_DESC_REPORT_TEXT D_CFG_DESC_REPORT_TEXT
-
-// 1.2
+// 1.2    Parts
+//------------------------------------------------------------------------------
 // dj_desc_part
-//   struct: one part of what read a sentence: a construction, or a list
-// ({list X and}, {join X ;}), where it stood - tokens [start, end) of the
-// sentence as it was read, without its mark - and the part it is in, by its
-// index. The whole is part 0, in itself; a part comes after the part it is
-// in, and before the parts after it in the sentence. A run's items ({many
-// X}) are parts of the construction whose run they are.
+//   struct: one part of what read a sentence: a construction, or a list ({list
+// X and}, {join X ;}), where it stood - tokens [start, end) of the sentence as
+// it was read, without its mark - and the part it is in, by its index. The
+// whole is part 0, in itself; a part comes after the part it is in, and before
+// the parts after it in the sentence. A run's items ({many X}) are parts of the
+// construction whose run they are.
 struct dj_desc_part
 {
     uint32_t name;      // the construction's, a symbol; 0 for a list
@@ -144,71 +174,72 @@ struct dj_desc_part
     uint16_t reserved;
 };
 
-// 1.3
+// 1.3    Readings
+//------------------------------------------------------------------------------
 // dj_desc_reading
 //   struct: one reading: its meaning, the construction that read it and its
-// parts, how its sentence was written, its penalty, the filler words it
-// left out, and its rank among the readings as good. A reading's cost, by
-// which readings are ranked, is its penalty and the words it left out, each
-// 1 (DS6 A); the penalty says only what was read.
+// parts, how its sentence was written, its penalty, the filler words it left
+// out, and its rank among the readings as good. A reading's cost, by which
+// readings are ranked, is its penalty and the words it left out, each 1
+// (DS6 A); the penalty says only what was read. Its parts are NULL when it has
+// more than D_CFG_DESC_PARTS; its seen is how its sentence was written, as it
+// reads it (desc_style.h); its rank is its place among the readings of its
+// cost, as the tie's rules place it, 0 first, readings the rules do not part
+// sharing a rank (section 3.7); and its left_out counts the filler words it
+// left out ("please"), which the report's ignored names for the first reading.
 struct dj_desc_reading
 {
-    const struct dj_desc_term*       meaning;
-    const struct dj_desc_part*       parts;   // the whole first; NULL when
-                                              // more than D_CFG_DESC_PARTS
-    const struct dj_desc_evidence*   seen;    // how its sentence was
-                                              // written, as this reading
-                                              // reads it (desc_style.h)
-    uint32_t                         name;    // the construction's, a
-                                              // symbol
-    uint16_t                         penalty; // lower reads better: a
-                                              // word no lexicon had costs 1
-    uint16_t                         part_count;
-    uint8_t                          rank;    // among the readings of its
-                                              // cost, as the tie's rules
-                                              // place it: 0 first; readings
-                                              // the rules do not part share
-                                              // a rank (section 3.7)
-    uint8_t                          left_out;  // filler words it left out
-                                                // ("please"), which the
-                                                // report's ignored names for
-                                                // the first
-    uint8_t                          reserved[2];
+    const struct dj_desc_term*     meaning;     // what it means
+    const struct dj_desc_part*     parts;       // the whole first
+    const struct dj_desc_evidence* seen;        // how it was written
+    uint32_t                       name;        // the construction's, a
+                                                // symbol
+    uint16_t                       penalty;     // lower reads better: a
+                                                // word no lexicon had
+                                                // costs 1
+    uint16_t                       part_count;  // its parts
+    uint8_t                        rank;        // 0 first
+    uint8_t                        left_out;    // filler words left out
+    uint8_t                        reserved[2];
 };
 
-// 1.4
+// 1.4    The report
+//------------------------------------------------------------------------------
+// D_DESC_REPORT_TEXT
+//   constant: the size of each of a report's texts, and of a reply's why
+// (D_CFG_DESC_REPORT_TEXT).
+#define D_DESC_REPORT_TEXT D_CFG_DESC_REPORT_TEXT
+
 // dj_desc_report
 //   struct: what reading one sentence came to: its readings, best first - by
 // cost (penalty and words left out), then rank - and how the first saw the
 // sentence written. Its terms, parts and evidence last until the session's
-// next reading.
+// next reading. Its tied counts the readings kept that mean different things
+// at the best cost, when two or more, else 0, and parted is the rule that
+// left one of them first (D_DESC_TIE_*), or 0. Its stop is where reading
+// stopped, a byte of the text, when nothing read it. Its read_as is how the
+// reading taken would be written, when that reads cheaper than what was said
+// (L22 A): "(I read that as: I am ready.)", or "" (d_desc_read_as).
 struct dj_desc_report
 {
-    int                       status;
-    uint16_t                  count;   // readings kept, best first
-    uint16_t                  found;   // readings found, before the cap
-    uint16_t                  tied;    // readings kept that mean
-                                       // different things at the best
-                                       // cost, when two or more; else 0
-    uint8_t                   parted;  // the rule that left one of them
-                                       // first (D_DESC_TIE_*); 0 if none
-                                       // did
-    uint8_t                   reserved;
-    struct dj_desc_reading    readings[D_CFG_DESC_READINGS];
-    struct dj_desc_evidence   seen;    // the first reading's
-    uint32_t                  start;   // the sentence, in the text given
-    uint32_t                  size;
-    uint32_t                  stop;    // where reading stopped, a byte of
-                                       // the text, when nothing read it
-    char                      message[D_DESC_REPORT_TEXT];
-    char                      suggestion[D_DESC_REPORT_TEXT];
-    char                      ignored[128];  // words left out to read it,
-                                             // the first reading's
-    char                      read_as[D_DESC_REPORT_TEXT];  // how the
-                                // reading taken would be written, when that
-                                // reads cheaper than what was said (L22 A):
-                                // "(I read that as: I am ready.)"; "" if not
-                                // (d_desc_read_as)
+    int                     status;                         // D_DESC_*
+    uint16_t                count;                          // readings kept
+    uint16_t                found;                          // before the cap
+    uint16_t                tied;                           // tied readings
+    uint8_t                 parted;                         // the rule
+    uint8_t                 reserved;
+    struct dj_desc_reading  readings[D_CFG_DESC_READINGS];  // best first
+    struct dj_desc_evidence seen;                           // the first's
+    uint32_t                start;                          // the sentence,
+                                                            // in the text
+    uint32_t                size;                           // its size
+    uint32_t                stop;                           // where it
+                                                            // stopped
+    char                    message[D_DESC_REPORT_TEXT];    // why, said
+    char                    suggestion[D_DESC_REPORT_TEXT]; // "Did you
+                                                            // mean"
+    char                    ignored[128];                   // words left out
+    char                    read_as[D_DESC_REPORT_TEXT];    // said back
 };
 
 
@@ -218,47 +249,54 @@ struct dj_desc_report
 
 struct dj_desc;
 
-// 2.1
+// 2.1    Replies
+//------------------------------------------------------------------------------
+// D_DESC_REPLY_TERMS
+//   constant: the most terms a reply says (D_CFG_DESC_REPLY_TERMS).
+#define D_DESC_REPLY_TERMS ((unsigned)D_CFG_DESC_REPLY_TERMS)
+
 // dj_desc_reply
 //   struct: what a receiver says back: terms to write, in order, and when it
 // refuses, why, and the part of the reading it refused.
-#define D_DESC_REPLY_TERMS ((unsigned)D_CFG_DESC_REPLY_TERMS)
 struct dj_desc_reply
 {
-    const struct dj_desc_term*   say[D_DESC_REPLY_TERMS];
-    uint8_t                      count;
-    uint8_t                      reserved[3];
-    const struct dj_desc_term*   about;   // refused: the part; may be NULL
-    char                         why[D_DESC_REPORT_TEXT];
+    const struct dj_desc_term* say[D_DESC_REPLY_TERMS];  // the terms
+    uint8_t                    count;                    // how many
+    uint8_t                    reserved[3];
+    const struct dj_desc_term* about;                    // refused: the
+                                                         // part, or NULL
+    char                       why[D_DESC_REPORT_TEXT];  // refused: why
 };
 
-// 2.2
+// 2.2    Accepting
+//------------------------------------------------------------------------------
 // fn_desc_accept
-//   function type: a receiver's one operation. Given a reading's meaning,
-// returns D_DESC_OK when it means that (and has acted on it),
-// D_DESC_NOT_MINE when it is not something it reads, or D_DESC_REFUSED
-// with why in _reply. A receiver that acts must act only on the reading it
-// accepts; d_desc_offer asks it whether it would (_dry 1) before telling
-// it to (_dry 0), so an ambiguity is found before anything changes.
+//   function pointer: a receiver's one operation. Given a reading's meaning,
+// returns D_DESC_OK when it means that (and has acted on it), D_DESC_NOT_MINE
+// when it is not something it reads, or D_DESC_REFUSED with why in _reply. A
+// receiver that acts must act only on the reading it accepts; d_desc_offer asks
+// it whether it would (_dry 1) before telling it to (_dry 0), so an ambiguity
+// is found before anything changes.
 typedef int (*fn_desc_accept)(void*                          _context,
                               struct dj_desc*                _session,
                               const struct dj_desc_term*     _meaning,
                               int                            _dry,
                               struct dj_desc_reply*          _reply);
 
-// 2.3
+// 2.3    The receiver
+//------------------------------------------------------------------------------
 // dj_desc_receiver
-//   struct: a receiver: its name, its context and its operation, and the
-// domain whose senses it takes (L21 A): a word the session's lexicons give
-// senses in more than one domain reaches it in this domain's sense, or the
-// core's when this domain gives the word none ("container.stack"; NULL for
-// the core's alone).
+//   struct: a receiver: its name, its context and its operation, and the domain
+// whose senses it takes (L21 A): a word the session's lexicons give senses in
+// more than one domain reaches it in this domain's sense, or the core's when
+// this domain gives the word none ("container.stack"; NULL for the core's
+// alone).
 struct dj_desc_receiver
 {
-    const char*      name;
-    void*            context;
-    fn_desc_accept   accept;
-    const char*      domain;
+    const char*      name;     // what it is called
+    void*            context;  // its own, given to accept
+    fn_desc_accept   accept;   // its operation
+    const char*      domain;   // whose senses it takes
 };
 
 
@@ -268,212 +306,428 @@ struct dj_desc_receiver
 
 // 3.1    Making and freeing
 //------------------------------------------------------------------------------
-// d_desc_new
-//   function: a session for a language, with its core lexicon and grammar
-// loaded; NULL when they do not load (a fault of the pack) or no memory.
-struct dj_desc*   d_desc_new(const struct dj_desc_language* _language);
-void              d_desc_free(struct dj_desc* _session);
-const struct dj_desc_language* d_desc_language(
+/**
+ * @brief Makes a session for a language, with its core lexicon and grammar
+ *        loaded.
+ *
+ * @param[in] _language  the language; it must outlive the session.
+ * @return the session, or `NULL` for no language, a language whose core does
+ *         not load (a fault of the language's data), or no memory.
+ */
+struct dj_desc*
+d_desc_new(
+    const struct dj_desc_language* _language
+);
+
+/**
+ * @brief Frees a session, and the packs it holds.
+ *
+ * @param[in,out] _session  the session; `NULL` does nothing.
+ */
+void
+d_desc_free(
+    struct dj_desc* _session
+);
+
+/**
+ * @brief A session's language.
+ *
+ * @param[in] _session  the session.
+ * @return the language, or `NULL` for no session.
+ */
+const struct dj_desc_language*
+d_desc_language(
     const struct dj_desc* _session
 );
 
 // 3.2    Words and grammar
 //------------------------------------------------------------------------------
-// d_desc_use
-//   function: reads through a lexicon of the session's language, above the
-// lexicons used before it and below the session's own; it must outlive the
-// session. Returns 0, or D_DESC_BAD_ARGUMENT (another language's, or too
-// many layers).
-int d_desc_use(struct dj_desc*                   _session,
-               const struct dj_desc_lexicon*     _lexicon);
+/**
+ * @brief Reads through a lexicon of the session's language, above the lexicons
+ *        used before it and below the session's own.
+ *
+ * @note The lexicon must outlive the session, or be unused (d_desc_unuse)
+ *       before it is freed. A lexicon used already is not used twice.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _lexicon  the lexicon.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session, no lexicon, another
+ *         language's or too many layers.
+ */
+int
+d_desc_use(
+    struct dj_desc*               _session,
+    const struct dj_desc_lexicon* _lexicon
+);
 
-// d_desc_unuse
-//   function: no longer reads through a lexicon it used (d_desc_use), so that
-// the lexicon may be freed before the session. Returns 0, or
-// D_DESC_BAD_ARGUMENT for one it does not use.
-int d_desc_unuse(struct dj_desc*                 _session,
-                 const struct dj_desc_lexicon*   _lexicon);
+/**
+ * @brief No longer reads through a lexicon the session used (d_desc_use), so
+ *        that the lexicon may be freed before the session.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _lexicon  the lexicon.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for one it does not use.
+ */
+int
+d_desc_unuse(
+    struct dj_desc*               _session,
+    const struct dj_desc_lexicon* _lexicon
+);
 
-// d_desc_words
-//   function: the session's own lexicon, the top layer: the words its
-// receivers define.
-struct dj_desc_lexicon* d_desc_words(struct dj_desc* _session);
+/**
+ * @brief A session's own lexicon, the top layer: the words its receivers
+ *        define.
+ *
+ * @param[in,out] _session  the session.
+ * @return the lexicon, or `NULL` for no session.
+ */
+struct dj_desc_lexicon*
+d_desc_words(
+    struct dj_desc* _session
+);
 
-// d_desc_grammar
-//   function: adds a grammar text's constructions (bindings.html has the
-// form). Returns 0, or the first bad line's number with why.
-int d_desc_grammar(struct dj_desc*     _session,
-                   const char*         _text,
-                   size_t              _size,
-                   char*               _why,
-                   size_t              _why_capacity);
+/**
+ * @brief Adds a grammar text's constructions; bindings.html has the form.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _text          the text.
+ * @param[in]     _size          its size, in bytes.
+ * @param[out]    _why           why the first bad line is bad; may be `NULL`.
+ * @param[in]     _why_capacity  _why's size, in bytes.
+ * @return 0; the first bad line's number; or -1 for no session, no text or no
+ *         memory.
+ */
+int
+d_desc_grammar(
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size,
+    char*           _why,
+    size_t          _why_capacity
+);
 
-// d_desc_grammar_lines
-//   function: d_desc_grammar of lines (NULL-ended), a module's grammar
-// compiled in. The same lines given again are added once: a module made
-// twice in one session does not double its constructions. Returns 0, the
-// first bad line's number with why, or -1 (no memory, or more grammars than
-// D_CFG_DESC_LEXICONS).
-int d_desc_grammar_lines(struct dj_desc*      _session,
-                         const char* const*   _lines,
-                         char*                _why,
-                         size_t               _why_capacity);
+/**
+ * @brief d_desc_grammar of lines: a module's grammar compiled in.
+ *
+ * @note The same lines given again are added once: a module made twice in one
+ *       session does not double its constructions.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _lines         the lines, `NULL`-ended.
+ * @param[out]    _why           why the first bad line is bad; may be `NULL`.
+ * @param[in]     _why_capacity  _why's size, in bytes.
+ * @return 0; the first bad line's number; or -1 for no session, no lines, no
+ *         memory or more grammars than D_CFG_DESC_LEXICONS.
+ */
+int
+d_desc_grammar_lines(
+    struct dj_desc*    _session,
+    const char* const* _lines,
+    char*              _why,
+    size_t             _why_capacity
+);
 
-// d_desc_known
-//   function: 1 when the session reads the text as a word of any of its
-// lexicons, in any category and form; 0 when it is a word no lexicon has.
-int d_desc_known(const struct dj_desc*     _session,
-                 const char*               _text,
-                 size_t                    _size);
+/**
+ * @brief Whether a session reads a text as a word of any of its lexicons, in
+ *        any category and form.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _text     the text's bytes.
+ * @param[in] _size     how many bytes.
+ * @return 1 when it is a word a lexicon has; 0 when no lexicon has it.
+ */
+int
+d_desc_known(
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size
+);
 
 // 3.3    Reading
 //------------------------------------------------------------------------------
-// d_desc_read
-//   function: reads one sentence, from a copy of its text the session keeps
-// until its next reading. Returns the report's status: OK with one
-// or more readings (several when they mean different things; a receiver
-// may still choose), and the first's read_as; NO_READING with where reading
-// stopped, what was expected there and a suggestion when a nearby word
-// reads; BUDGET or TOO_LONG.
-int d_desc_read(struct dj_desc*            _session,
-                const char*                _text,
-                size_t                     _size,
-                struct dj_desc_report*     _report);
+/**
+ * @brief Reads one sentence, from a copy of its text the session keeps until
+ *        its next reading.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the sentence's text.
+ * @param[in]     _size     its size, in bytes.
+ * @param[out]    _report   the report: its readings, best first, and what
+ *                          reading came to.
+ * @return the report's status: D_DESC_OK with one reading or more (several when
+ *         they mean different things; a receiver may still choose), and the
+ *         first's read_as; D_DESC_NO_READING with where reading stopped, what
+ *         was expected there, and a suggestion when a nearby word reads;
+ *         D_DESC_BUDGET when the session's scratch is spent; D_DESC_TOO_LONG;
+ *         D_DESC_NO_MEMORY; D_DESC_BAD_ARGUMENT for a missing argument, or the
+ *         chart reader on a grammar it cannot read.
+ */
+int
+d_desc_read(
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report
+);
 
-// d_desc_read_as
-//   function: L22 A: how a reading of the session's last report would be
-// written, said back when it saw past a slip. The reading's meaning is
-// written in the session's style, echoing how the sentence was written, and
-// that text read apart (its terms are not the report's); when it reads to
-// the same meaning as its first, at a lower penalty, the line is the pack's
-// D_DESC_MESSAGE_READ_AS with it - "(I read that as: I am ready.)" for "I is
-// ready" - and its length is returned. A reading whose cost is only a
-// construction's own ("what is on top?") reads no cheaper, and nothing is
-// said: 0, with _out "". d_desc_read fills the report's read_as for the
-// first reading, d_desc_offer for the one it offers, before the receiver
-// acts on it; d_desc_converse puts the line before the reply.
-size_t d_desc_read_as(struct dj_desc*                 _session,
-                      const struct dj_desc_report*    _report,
-                      size_t                          _reading,
-                      char*                           _out,
-                      size_t                          _capacity);
+/**
+ * @brief How a reading of the session's last report would be written, said back
+ *        when it saw past a slip (L22 A).
+ *
+ * @note The reading's meaning is written in the session's style, echoing how
+ *       the sentence was written, and that text read apart (its terms are not
+ *       the report's). When it reads to the same meaning as the reading's own,
+ *       at a lower penalty, the line is the language's D_DESC_MESSAGE_READ_AS
+ *       with it - "(I read that as: I am ready.)" for "I is ready". A reading
+ *       whose cost is only a construction's own ("what is on top?") reads no
+ *       cheaper, and nothing is said. d_desc_read fills the report's read_as
+ *       for the first reading, d_desc_offer for the one it offers, before the
+ *       receiver acts on it; d_desc_converse puts the line before the reply.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _report    the session's last report.
+ * @param[in]     _reading   the reading's index in it.
+ * @param[out]    _out       where to write; "" when nothing is said.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @return the line's length, or 0 when nothing is said.
+ */
+size_t
+d_desc_read_as(
+    struct dj_desc*              _session,
+    const struct dj_desc_report* _report,
+    size_t                       _reading,
+    char*                        _out,
+    size_t                       _capacity
+);
 
-// D_DESC_READER_CHART, D_DESC_READER_GLR
-//   constants: the readers a session reads with. GLR is step 5's parser:
-// parsegen's generalized LR parser on the LALR(1) tables of the session's
-// grammar, reading S and Q in one parse, a filler word left out at a cost of
-// 1 (DS6 A), every grammar desc loads; where nothing reads, it says why
-// itself (DS8 A). CHART is the chart reader it replaced, kept only as the
-// oracle the parser is checked against: it reads S, then Q, leaves out
-// filler words only when nothing reads the sentence with them, at no cost,
-// and reads no grammar whose category can begin with itself.
+// D_DESC_READER_*
+//   constants: the readers a session reads with.
+
+// D_DESC_READER_CHART
+//   constant: the chart reader the parser replaced, kept only as the oracle
+// the parser is checked against: it reads S, then Q, leaves out filler words
+// only when nothing reads the sentence with them, at no cost, and reads no
+// grammar whose category can begin with itself.
 #define D_DESC_READER_CHART   0u
+
+// D_DESC_READER_GLR
+//   constant: step 5's parser: parsegen's generalized LR parser on the LALR(1)
+// tables of the session's grammar, reading S and Q in one parse, a filler
+// word left out at a cost of 1 (DS6 A), every grammar desc loads; where
+// nothing reads, it says why itself (DS8 A).
 #define D_DESC_READER_GLR     1u
 
-// d_desc_set_reader, d_desc_reader
-//   functions: sets the reader a session reads with from its next reading on
-// (a session's first is GLR), returning 0, or D_DESC_BAD_ARGUMENT, the
-// session unchanged, for a reader there is not or the chart reader for a
-// grammar whose category can begin with itself; and the reader that read
-// the session's last sentence, or the one set before any. A session told to
-// read with the chart reader whose grammar later comes to begin a category
-// with itself reads nothing: D_DESC_BAD_ARGUMENT. A build whose parsegen
-// grammars cannot allocate reads nothing either: D_DESC_NO_MEMORY.
-int      d_desc_set_reader(struct dj_desc* _session, unsigned _reader);
-unsigned d_desc_reader(const struct dj_desc* _session);
+/**
+ * @brief Sets the reader a session reads with, from its next reading on.
+ *
+ * @note A session's first reader is D_DESC_READER_GLR. A session told to read
+ *       with the chart reader whose grammar later comes to begin a category
+ *       with itself reads nothing: D_DESC_BAD_ARGUMENT.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _reader   D_DESC_READER_*.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT, the session unchanged, for a
+ *         reader there is not, or the chart reader for a grammar whose category
+ *         can begin with itself.
+ */
+int
+d_desc_set_reader(
+    struct dj_desc* _session,
+    unsigned        _reader
+);
 
-// d_desc_message, d_desc_message_fill
-//   functions: one of the engine's sentences (D_DESC_MESSAGE_*), in the
-// session's language, "" where its pack gives none; and that sentence with
-// its %s or %lu filled by _word, into _out. A receiver says "I don't know
-// the word '%s'." so, in whatever language the session reads.
-const char* d_desc_message(const struct dj_desc*     _session,
-                           unsigned                  _message);
-void        d_desc_message_fill(const struct dj_desc*     _session,
-                                unsigned                  _message,
-                                const char*               _word,
-                                size_t                    _word_size,
-                                char*                     _out,
-                                size_t                    _capacity);
+/**
+ * @brief The reader that read a session's last sentence, or the one set before
+ *        any.
+ *
+ * @param[in] _session  the session.
+ * @return D_DESC_READER_*; D_DESC_READER_CHART for no session.
+ */
+unsigned
+d_desc_reader(
+    const struct dj_desc* _session
+);
 
-// d_desc_heard
-//   function: how the session's sentences have been written, each one that
-// read folded in (d_desc_evidence_fold): the evidence a reply echoes, so
-// that it follows the conversation and not only the sentence it answers.
-const struct dj_desc_evidence* d_desc_heard(
-    const struct dj_desc* _session);
+/**
+ * @brief One of the engine's sentences, in the session's language.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _message  D_DESC_MESSAGE_*.
+ * @return the sentence, or "" where its language gives none.
+ */
+const char*
+d_desc_message(
+    const struct dj_desc* _session,
+    unsigned              _message
+);
 
-// d_desc_source
-//   function: the words a term was read from, as written, out of the
-// session's copy of its last reading's text: what a receiver quotes back
-// ("I don't know the word 'nubmers'"). Returns their length, as
-// d_desc_term_write does; 0 for a term not read.
-size_t d_desc_source(const struct dj_desc*          _session,
-                     const struct dj_desc_term*     _term,
-                     char*                          _out,
-                     size_t                         _capacity);
+/**
+ * @brief One of the engine's sentences, its %s or %lu filled by a word: a
+ *        receiver says "I don't know the word '%s'." so, in whatever language
+ *        the session reads.
+ *
+ * @param[in]  _session    the session.
+ * @param[in]  _message    D_DESC_MESSAGE_*.
+ * @param[in]  _word       the word's bytes.
+ * @param[in]  _word_size  how many bytes.
+ * @param[out] _out        where to write; always terminated when _capacity is
+ *                         not 0.
+ * @param[in]  _capacity   _out's size, in bytes.
+ */
+void
+d_desc_message_fill(
+    const struct dj_desc* _session,
+    unsigned              _message,
+    const char*           _word,
+    size_t                _word_size,
+    char*                 _out,
+    size_t                _capacity
+);
+
+/**
+ * @brief How a session's sentences have been written, each one that read folded
+ *        in (d_desc_evidence_fold): the evidence a reply echoes, so that it
+ *        follows the conversation and not only the sentence it answers.
+ *
+ * @param[in] _session  the session.
+ * @return the evidence, or `NULL` for no session.
+ */
+const struct dj_desc_evidence*
+d_desc_heard(
+    const struct dj_desc* _session
+);
+
+/**
+ * @brief Writes the words a term was read from, as written, out of the
+ *        session's copy of its last reading's text: what a receiver quotes back
+ *        ("I don't know the word 'nubmers'").
+ *
+ * @param[in]  _session   the session.
+ * @param[in]  _term      a term of the last reading.
+ * @param[out] _out       where to write; always terminated.
+ * @param[in]  _capacity  _out's size, in bytes; 0 gives 0.
+ * @return their length, as d_desc_term_write gives it; 0 for a term not read.
+ */
+size_t
+d_desc_source(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity
+);
 
 // 3.4    Offering
 //------------------------------------------------------------------------------
-// d_desc_offer
-//   function: offers a report's readings to a receiver, best first, and
-// tells it the one it accepts. Two readings it would accept, equally good -
-// of one cost and one rank (section 3.7) - are AMBIGUOUS, and it is told
-// neither. A reading the tie's rules set aside is offered only when the
-// session's ties say so, and then only when every reading before it is
-// refused. When it refuses every reading, the
-// first refusal is reported, with a suggestion where the refused part holds
-// a word no lexicon had and a nearby word would be accepted. A receiver that
-// refuses as it acts has its why reported the same way.
-int d_desc_offer(struct dj_desc*                    _session,
-                 const char*                        _text,
-                 size_t                             _size,
-                 const struct dj_desc_receiver*     _receiver,
-                 struct dj_desc_report*             _report,
-                 struct dj_desc_reply*              _reply);
+/**
+ * @brief Offers a report's readings to a receiver, best first, and tells it the
+ *        one it accepts.
+ *
+ * @note Two readings it would accept, equally good - of one cost and one rank
+ *       (section 3.7) - are D_DESC_AMBIGUOUS, and it is told neither. A reading
+ *       the tie's rules set aside is offered only when the session's ties say
+ *       so, and then only when every reading before it is refused. When it
+ *       refuses every reading, the first refusal is reported, with a suggestion
+ *       where the refused part holds a word no lexicon had and a nearby word
+ *       would be accepted. A receiver that refuses as it acts has its why
+ *       reported the same way.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence's text, as read.
+ * @param[in]     _size      its size, in bytes.
+ * @param[in]     _receiver  the receiver.
+ * @param[in,out] _report    the sentence's report, from d_desc_read.
+ * @param[out]    _reply     what the receiver said back.
+ * @return the report's status: D_DESC_OK when one reading was accepted and
+ *         acted on; D_DESC_AMBIGUOUS; D_DESC_REFUSED; D_DESC_NOT_MINE when the
+ *         receiver passed every reading; the report's status as it came, when
+ *         it was not D_DESC_OK; D_DESC_BAD_ARGUMENT for a missing argument.
+ */
+int
+d_desc_offer(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    struct dj_desc_reply*          _reply
+);
 
-// d_desc_scope_meaning
-//   function: a meaning as a receiver of a domain takes it (L21 A): each
-// word with senses in other domains (D_DESC_TERM_FLAG_SENSES) in the sense
-// of the nearest domain the receiver's is within - "container.stack" is
-// within "container" - or in its own sense where none is; the rest as it
-// is. d_desc_offer gives each receiver its meaning so, by its domain (NULL:
-// the core's). The meaning itself when it holds no senses; NULL when the
-// scratch is spent.
-const struct dj_desc_term* d_desc_scope_meaning(
-                               struct dj_desc*                _session,
-                               const struct dj_desc_term*     _meaning,
-                               const char*                    _domain);
+/**
+ * @brief A meaning as a receiver of a domain takes it (L21 A).
+ *
+ * @note Each word with senses in other domains (D_DESC_TERM_FLAG_SENSES) takes
+ *       the sense of the nearest domain the receiver's is within -
+ *       "container.stack" is within "container" - or its own sense where none
+ *       is; the rest is as it is. d_desc_offer gives each receiver its meaning
+ *       so, by its domain.
+ *
+ * @param[in,out] _session  the session, whose scratch holds the scoped meaning.
+ * @param[in]     _meaning  the meaning.
+ * @param[in]     _domain   the receiver's domain, or `NULL` for the core's.
+ * @return the scoped meaning; the meaning itself when it holds no senses;
+ *         `NULL` when the scratch is spent or for no session.
+ */
+const struct dj_desc_term*
+d_desc_scope_meaning(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    const char*                _domain
+);
 
 // 3.5    Writing
 //------------------------------------------------------------------------------
-// d_desc_say
-//   function: writes a term in words, as the style says (NULL: the
-// defaults), by the constructions that can say it. Returns the length, as
-// d_desc_term_write does; 0 when no construction says it.
-size_t d_desc_say(struct dj_desc*                 _session,
-                  const struct dj_desc_term*      _term,
-                  const struct dj_desc_style*     _style,
-                  char*                           _out,
-                  size_t                          _capacity);
+/**
+ * @brief Writes a term in words, by the constructions that can say it, as a
+ *        style says.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _term      the term.
+ * @param[in]     _style     the style, or `NULL` for the defaults.
+ * @param[out]    _out       where to write; may be `NULL` when _capacity is 0.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @return the length, as d_desc_term_write gives it; 0 when no construction
+ *         says it.
+ */
+size_t
+d_desc_say(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_style* _style,
+    char*                       _out,
+    size_t                      _capacity
+);
 
 // 3.6    Running a text
 //------------------------------------------------------------------------------
-// fn_desc_put (desc.h) takes each line of output; nonzero stops the run.
+//   fn_desc_put (desc.h) takes each line of output; nonzero stops the run.
 
-// d_desc_converse
-//   function: reads every sentence of a text (a sentence ends at its mark or
-// its line; a line starting with # is a comment), offers each to the
-// receiver, and puts each reply, refusal and suggestion, written in the
-// style (echoing the conversation, d_desc_heard, where the style says so).
-// Returns the number of sentences not accepted.
-int d_desc_converse(struct dj_desc*                _session,
-                    const char*                    _text,
-                    size_t                         _size,
-                    const struct dj_desc_receiver* _receiver,
-                    const struct dj_desc_style*    _style,
-                    fn_desc_put                    _put,
-                    void*                          _context);
+/**
+ * @brief Reads every sentence of a text, offers each to a receiver, and puts
+ *        each reply, refusal and suggestion, written in a style.
+ *
+ * @note A sentence ends at its mark or its line; a line starting with # is a
+ *       comment. A reply echoes the conversation (d_desc_heard) where the style
+ *       says so. A nonzero put stops the run.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the text.
+ * @param[in]     _size      its size, in bytes.
+ * @param[in]     _receiver  the receiver.
+ * @param[in]     _style     the style, or `NULL` for the defaults.
+ * @param[in]     _put       takes each line of output (desc.h).
+ * @param[in,out] _context   _put's own.
+ * @return how many sentences were not accepted, or -1 for a missing argument.
+ */
+int
+d_desc_converse(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_style*    _style,
+    fn_desc_put                    _put,
+    void*                          _context
+);
 
 // 3.7    Ties
 //------------------------------------------------------------------------------
@@ -494,43 +748,86 @@ int d_desc_converse(struct dj_desc*                _session,
 //   constants: the rules, by the names a chain's text gives them. Each
 // compares the readings still tied and keeps those it likes best; one that
 // cannot compare them keeps them all.
-#define D_DESC_TIE_END        0u   // ends a chain
-#define D_DESC_TIE_NEAR       1u   // near: each phrase, clause and list with
-                                   // the nearest word that can take it: the
-                                   // least sum, over the parts that hold
-                                   // words, of where each starts less where
-                                   // the part it is in starts
-#define D_DESC_TIE_FAR        2u   // far: the greatest such sum
-#define D_DESC_TIE_FEWER      3u   // fewer: the fewest constructions
-#define D_DESC_TIE_MORE       4u   // more: the most constructions
-#define D_DESC_TIE_SHALLOW    5u   // shallow: the meaning least nested
-#define D_DESC_TIE_DEEP       6u   // deep: the meaning most nested
-#define D_DESC_TIE_ORDER      7u   // order: the constructions the grammars
-                                   // give first, compared as they read the
-                                   // sentence, left to right: it hangs on
-                                   // the order grammars were added in
-#define D_DESC_TIE_RANK       8u   // rank: the least sum of the
-                                   // constructions' rank=, the order the
-                                   // writer tries them in
-#define D_DESC_TIE_KNOWN      9u   // known: the fewest words no lexicon had
-#define D_DESC_TIE_HEARD      10u  // heard: the most constructions the
-                                   // session has lately read with (what echo
-                                   // keeps; d_desc_heard)
-#define D_DESC_TIE_MACHINE    11u  // machine: the ties' fn_desc_tie
-#define D_DESC_TIE_FIRST      12u  // first: the first as read; always parts
+
+// D_DESC_TIE_END
+//   constant: ends a chain.
+#define D_DESC_TIE_END        0u
+
+// D_DESC_TIE_NEAR
+//   constant: near: each phrase, clause and list with the nearest word that can
+// take it: the least sum, over the parts that hold words, of where each starts
+// less where the part it is in starts.
+#define D_DESC_TIE_NEAR       1u
+
+// D_DESC_TIE_FAR
+//   constant: far: the greatest such sum.
+#define D_DESC_TIE_FAR        2u
+
+// D_DESC_TIE_FEWER
+//   constant: fewer: the fewest constructions.
+#define D_DESC_TIE_FEWER      3u
+
+// D_DESC_TIE_MORE
+//   constant: more: the most constructions.
+#define D_DESC_TIE_MORE       4u
+
+// D_DESC_TIE_SHALLOW
+//   constant: shallow: the meaning least nested.
+#define D_DESC_TIE_SHALLOW    5u
+
+// D_DESC_TIE_DEEP
+//   constant: deep: the meaning most nested.
+#define D_DESC_TIE_DEEP       6u
+
+// D_DESC_TIE_ORDER
+//   constant: order: the constructions the grammars give first, compared as
+// they read the sentence, left to right: it hangs on the order grammars were
+// added in.
+#define D_DESC_TIE_ORDER      7u
+
+// D_DESC_TIE_RANK
+//   constant: rank: the least sum of the constructions' rank=, the order the
+// writer tries them in.
+#define D_DESC_TIE_RANK       8u
+
+// D_DESC_TIE_KNOWN
+//   constant: known: the fewest words no lexicon had.
+#define D_DESC_TIE_KNOWN      9u
+
+// D_DESC_TIE_HEARD
+//   constant: heard: the most constructions the session has lately read with
+// (what echo keeps; d_desc_heard).
+#define D_DESC_TIE_HEARD      10u
+
+// D_DESC_TIE_MACHINE
+//   constant: machine: the ties' fn_desc_tie.
+#define D_DESC_TIE_MACHINE    11u
+
+// D_DESC_TIE_FIRST
+//   constant: first: the first as read; always parts.
+#define D_DESC_TIE_FIRST      12u
+
+// D_DESC_TIE_RULE_COUNT
+//   constant: how many rules there are, D_DESC_TIE_END among them.
 #define D_DESC_TIE_RULE_COUNT 13u
 
-// D_DESC_TIES_REFUSE, D_DESC_TIES_RESOLVE
+// D_DESC_TIES_*
 //   constants: what a session does with a tie its receiver does not part.
-#define D_DESC_TIES_REFUSE   0u  // refuses it: AMBIGUOUS
-#define D_DESC_TIES_RESOLVE  1u  // parts it by its rules
+
+// D_DESC_TIES_REFUSE
+//   constant: refuses it: AMBIGUOUS.
+#define D_DESC_TIES_REFUSE   0u
+
+// D_DESC_TIES_RESOLVE
+//   constant: parts it by its rules.
+#define D_DESC_TIES_RESOLVE  1u
 
 // D_DESC_TIE_CHAIN
 //   constant: the most rules a chain holds.
 #define D_DESC_TIE_CHAIN ((unsigned)D_CFG_DESC_TIE_CHAIN)
 
 // fn_desc_tie
-//   function type: the machine rule (D_DESC_TIE_MACHINE), a program's own.
+//   function pointer: the machine rule (D_DESC_TIE_MACHINE), a program's own.
 // Given the readings still tied, in the order read, it sets _keep[i] to 1 for
 // each it keeps and to 0 for the rest, and returns 0; or it returns nonzero,
 // and they are all kept (it cannot tell them apart). One that keeps none
@@ -543,67 +840,142 @@ typedef int (*fn_desc_tie)(void*                            _context,
 
 // dj_desc_ties
 //   struct: what a session does with a tie: refuse it or part it, by which
-// rules in which order, and whether d_desc_offer offers a reading the rules
-// set aside.
+// rules in which order, and whether d_desc_offer offers a reading the rules set
+// aside. Its offer is 1 when a reading the rules set aside is offered once
+// every reading before it is refused; 0 when it is never offered, as if it were
+// not read.
 struct dj_desc_ties
 {
-    uint8_t        accept;   // D_DESC_TIES_REFUSE or D_DESC_TIES_RESOLVE
-    uint8_t        offer;    // 1: a reading the rules set aside is offered
-                             // when every reading before it is refused; 0:
-                             // it is never offered, as if it were not read
-    uint8_t        count;    // rules in the chain
-    uint8_t        reserved;
-    uint8_t        rules[D_DESC_TIE_CHAIN];  // D_DESC_TIE_*, in order
-    fn_desc_tie    machine;  // D_DESC_TIE_MACHINE's; NULL keeps all
-    void*          context;  // given to it
+    uint8_t     accept;                   // D_DESC_TIES_*
+    uint8_t     offer;                    // 1 or 0
+    uint8_t     count;                    // rules in the chain
+    uint8_t     reserved;
+    uint8_t     rules[D_DESC_TIE_CHAIN];  // D_DESC_TIE_*, in order
+    fn_desc_tie machine;                  // D_DESC_TIE_MACHINE's; NULL
+                                          // keeps all
+    void*       context;                  // given to it
 };
 
-// d_desc_ties_default
-//   function: the ties the knobs give: D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES
-// and D_CFG_DESC_TIE_OFFER, and no machine. Returns 0, or D_DESC_BAD_ARGUMENT
-// when the rules' text is not a chain (d_desc_ties_parse), and then the chain
-// is near alone.
-int d_desc_ties_default(struct dj_desc_ties* _ties);
+/**
+ * @brief Gives the ties the knobs give: D_CFG_DESC_TIES, D_CFG_DESC_TIE_RULES
+ *        and D_CFG_DESC_TIE_OFFER, and no machine.
+ *
+ * @param[out] _ties  the ties.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no ties, or when the rules'
+ *         text is not a chain (d_desc_ties_parse), and then the chain is near
+ *         alone.
+ */
+int
+d_desc_ties_default(
+    struct dj_desc_ties* _ties
+);
 
-// d_desc_set_ties, d_desc_ties
-//   functions: sets a session's ties for its next reading on, returning 0, or
-// D_DESC_BAD_ARGUMENT, the session unchanged, for an accept or an offer that
-// is not 0 or 1, a chain past D_DESC_TIE_CHAIN or a rule there is not; and a
-// session's ties.
-int d_desc_set_ties(struct dj_desc*                _session,
-                    const struct dj_desc_ties*     _ties);
-const struct dj_desc_ties* d_desc_ties(const struct dj_desc* _session);
+/**
+ * @brief Sets a session's ties, from its next reading on.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _ties     the ties, copied.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT, the session unchanged, for an
+ *         accept or an offer that is not 0 or 1, a chain past D_DESC_TIE_CHAIN,
+ *         or a rule there is not.
+ */
+int
+d_desc_set_ties(
+    struct dj_desc*            _session,
+    const struct dj_desc_ties* _ties
+);
 
-// d_desc_set_ties_text
-//   function: sets a session's ties as desc's djin holds them: whether to
-// part a tie, whether to offer a reading set aside, and the chain as text
-// (d_desc_ties_parse). The session's machine is kept. Returns as
-// d_desc_set_ties.
-int d_desc_set_ties_text(struct dj_desc*     _session,
-                         unsigned            _accept,
-                         unsigned            _offer,
-                         const char*         _rules,
-                         size_t              _size);
+/**
+ * @brief A session's ties.
+ *
+ * @param[in] _session  the session.
+ * @return the ties, or `NULL` for no session.
+ */
+const struct dj_desc_ties*
+d_desc_ties(
+    const struct dj_desc* _session
+);
 
-// d_desc_ties_parse, d_desc_ties_write
-//   functions: reads a chain - rules' names, any case, joined by commas, white
-// space around each skipped; "" is no rule - into _ties's rules and count;
-// and writes a chain as such text, its names joined by commas. Parse returns
-// 0, or D_DESC_BAD_ARGUMENT, _ties unchanged, for a name there is not, an
-// empty name or a chain past D_DESC_TIE_CHAIN. Write returns the text's
-// length, as snprintf does: _capacity or more, it did not fit.
-int    d_desc_ties_parse(struct dj_desc_ties*    _ties,
-                         const char*             _text,
-                         size_t                  _size);
-size_t d_desc_ties_write(const struct dj_desc_ties*   _ties,
-                         char*                        _out,
-                         size_t                       _capacity);
+/**
+ * @brief Sets a session's ties as desc's djin holds them: whether to part a
+ *        tie, whether to offer a reading set aside, and the chain as text
+ *        (d_desc_ties_parse).
+ *
+ * @note The session's machine is kept.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _accept   D_DESC_TIES_REFUSE or D_DESC_TIES_RESOLVE.
+ * @param[in]     _offer    1 to offer a reading the rules set aside, else 0.
+ * @param[in]     _rules    the chain's text.
+ * @param[in]     _size     its size, in bytes.
+ * @return as d_desc_set_ties, or D_DESC_BAD_ARGUMENT for a chain's text that is
+ *         not one.
+ */
+int
+d_desc_set_ties_text(
+    struct dj_desc* _session,
+    unsigned        _accept,
+    unsigned        _offer,
+    const char*     _rules,
+    size_t          _size
+);
 
-// d_desc_tie_name, d_desc_tie_find
-//   functions: a rule's name ("" for none); and the rule a name is, any case
-// (D_DESC_TIE_END for none).
-const char* d_desc_tie_name(unsigned _rule);
-unsigned    d_desc_tie_find(const char* _name, size_t _size);
+/**
+ * @brief Reads a chain into ties' rules and count: rules' names, any case,
+ *        joined by commas, white space around each skipped; "" is no rule.
+ *
+ * @param[in,out] _ties  the ties.
+ * @param[in]     _text  the text.
+ * @param[in]     _size  its size, in bytes.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT, _ties unchanged, for a name there
+ *         is not, an empty name or a chain past D_DESC_TIE_CHAIN.
+ */
+int
+d_desc_ties_parse(
+    struct dj_desc_ties* _ties,
+    const char*          _text,
+    size_t               _size
+);
+
+/**
+ * @brief Writes ties' chain as text, its rules' names joined by commas.
+ *
+ * @param[in]  _ties      the ties.
+ * @param[out] _out       where to write.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the text's length, as snprintf gives it: _capacity or more, it did
+ *         not fit; 0 for no ties.
+ */
+size_t
+d_desc_ties_write(
+    const struct dj_desc_ties* _ties,
+    char*                      _out,
+    size_t                     _capacity
+);
+
+/**
+ * @brief A tie rule's name: "near".
+ *
+ * @param[in] _rule  D_DESC_TIE_*.
+ * @return its name, or "" for none.
+ */
+const char*
+d_desc_tie_name(
+    unsigned _rule
+);
+
+/**
+ * @brief The tie rule a name is, any case.
+ *
+ * @param[in] _name  the name's bytes.
+ * @param[in] _size  how many bytes.
+ * @return D_DESC_TIE_*, or D_DESC_TIE_END for none.
+ */
+unsigned
+d_desc_tie_find(
+    const char* _name,
+    size_t      _size
+);
 
 
 D_EXTERN_C_END

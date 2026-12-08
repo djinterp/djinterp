@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [c][desc]                                                   desc_en.h
 *
-*   desc's English: the pack d_desc_en, and its number words for a caller
-* to use alone. The pack is data (res/desc/en/, made C in desc_en_data.c by
-* scripts/gen_desc.py): its rules make a noun's plural ("box", "boxes";
-* "party", "parties"; "leaf", "leaves") and a verb's forms ("stop", "stopped",
+*   desc's English: the language d_desc_en, and its number words for a caller to
+* use alone. The language is data (res/desc/en/, made C in desc_en_data.c by
+* scripts/gen_desc.py): its rules make a noun's plural ("box", "boxes"; "party",
+* "parties"; "leaf", "leaves") and a verb's forms ("stop", "stopped",
 * "stopping"), its irregular forms coming from the core lexicon, and guess an
 * unknown plural's singular. What tables cannot hold is code (desc_en.c): its
 * numbers, and its choice of "a" or "an" by how a word is said, not how it is
@@ -20,7 +20,7 @@
 * ----------
 *   d_desc_new(&d_desc_en) makes an English session. d_desc_en_cardinal
 * and d_desc_en_ordinal write a number in words; d_desc_en_article gives a
-* word's article. The pack's hooks (section 3) are its data's to name; a
+* word's article. The language's hooks (section 3) are its data's to name; a
 * caller uses the functions above.
 *
 * OPTIONS
@@ -29,30 +29,30 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_ENGLISH builds the pack.
+*   D_CFG_DESC_ENGLISH builds the language.
 *
 *
 * path:      /inc/djinterp/c/desc/desc_en.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE PACK
-    --------
-    1.  D_DESC_EN_*
-    2.  d_desc_en
+1.  THE LANGUAGE
+    ------------
+    1.  How numbers are written
+    2.  English
 2.  ENGLISH ALONE
     -------------
-    1.  d_desc_en_cardinal, d_desc_en_ordinal
-    2.  d_desc_en_article
-3.  THE PACK'S HOOKS
-    ----------------
-    1.  d_internal_desc_en_article
-    2.  d_internal_desc_en_number_read, d_internal_desc_en_number_write
+    1.  Numbers in words
+    2.  Articles
+3.  THE LANGUAGE'S HOOKS
+    --------------------
+    1.  The article
+    2.  Numbers
 */
 
 #ifndef DJINTERP_C_DESC_EN_H
@@ -69,20 +69,30 @@ D_EXTERN_C_BEGIN
 
 
 //==============================================================================
-// 1.  THE PACK
+// 1.  THE LANGUAGE
 //==============================================================================
 
-// 1.1
-// D_DESC_EN_*
-//   constants: how numbers are written in words; the values of
-// number_to_string_en.h's NTS_FLAG_*.
-#define D_DESC_EN_HYPHENS    0x1u  // "twenty-one", not "twenty one"
-#define D_DESC_EN_COMMAS     0x2u  // "one thousand, two hundred"
-#define D_DESC_EN_AND        0x4u  // "one hundred and one"
+// 1.1    How numbers are written
+//------------------------------------------------------------------------------
+//   how numbers are written in words; the values of number_to_string_en.h's
+// NTS_FLAG_*.
 
-// 1.2
+// D_DESC_EN_HYPHENS
+//   constant: "twenty-one", not "twenty one".
+#define D_DESC_EN_HYPHENS    0x1u
+
+// D_DESC_EN_COMMAS
+//   constant: "one thousand, two hundred".
+#define D_DESC_EN_COMMAS     0x2u
+
+// D_DESC_EN_AND
+//   constant: "one hundred and one".
+#define D_DESC_EN_AND        0x4u
+
+// 1.2    English
+//------------------------------------------------------------------------------
 // d_desc_en
-//   constant: the English pack.
+//   constant: English: its profile, tables, hooks and data.
 extern const struct dj_desc_language d_desc_en;
 
 
@@ -90,58 +100,140 @@ extern const struct dj_desc_language d_desc_en;
 // 2.  ENGLISH ALONE
 //==============================================================================
 
-// 2.1
-// d_desc_en_cardinal, d_desc_en_ordinal
-//   functions: a number in words; the length, as d_desc_term_write gives.
-size_t d_desc_en_cardinal(int64_t    _value,
-                          unsigned   _flags,
-                          char*      _out,
-                          size_t     _capacity);
-size_t d_desc_en_ordinal(int64_t    _value,
-                         unsigned   _flags,
-                         char*      _out,
-                         size_t     _capacity);
+// 2.1    Numbers in words
+//------------------------------------------------------------------------------
+/**
+ * @brief Writes an integer as English words, its cardinal: "twenty-one".
+ *
+ * @param[in]  _value     the integer.
+ * @param[in]  _flags     how to write it: D_DESC_EN_HYPHENS, D_DESC_EN_COMMAS
+ *                        and D_DESC_EN_AND, or 0.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole has, as d_desc_term_write gives it.
+ */
+size_t
+d_desc_en_cardinal(
+    int64_t  _value,
+    unsigned _flags,
+    char*    _out,
+    size_t   _capacity
+);
 
-// 2.2
-// d_desc_en_article
-//   function: "a" or "an" before a word (see fn_desc_article).
-const char* d_desc_en_article(const char*   _word,
-                              size_t        _size,
-                              unsigned      _flags);
+/**
+ * @brief Writes an integer as English words, its ordinal: "twenty-first".
+ *
+ * @param[in]  _value     the integer.
+ * @param[in]  _flags     how to write it: D_DESC_EN_HYPHENS, D_DESC_EN_COMMAS
+ *                        and D_DESC_EN_AND, or 0.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole has, as d_desc_term_write gives it.
+ */
+size_t
+d_desc_en_ordinal(
+    int64_t  _value,
+    unsigned _flags,
+    char*    _out,
+    size_t   _capacity
+);
+
+// 2.2    Articles
+//------------------------------------------------------------------------------
+/**
+ * @brief The indefinite article before an English word as written: "an" before
+ *        "hour", "8-slot" and "SQLite"; "a" before "unicorn" and "one".
+ *
+ * @param[in] _word   the word's bytes.
+ * @param[in] _size   how many bytes.
+ * @param[in] _flags  the word's entry's flags (D_DESC_FLAG_AN, D_DESC_FLAG_A,
+ *                    D_DESC_FLAG_SPELLED), or 0.
+ * @return "a" or "an".
+ */
+const char*
+d_desc_en_article(
+    const char* _word,
+    size_t      _size,
+    unsigned    _flags
+);
 
 
 //==============================================================================
-// 3.  THE PACK'S HOOKS
+// 3.  THE LANGUAGE'S HOOKS
 //==============================================================================
 
-// 3.1
-// d_internal_desc_en_article
-//   function: d_desc_en_article, as the pack's article hook.
-const char* d_internal_desc_en_article(
-    const struct dj_desc_language*   _language,
-    const char*                      _word,
-    size_t                           _size,
-    unsigned                         _flags
+// 3.1    The article
+//------------------------------------------------------------------------------
+/**
+ * @brief d_desc_en_article, as English's article hook (fn_desc_article).
+ *
+ * @param[in] _language  the language it is called for; English reads nothing of
+ *                       it.
+ * @param[in] _word      the word's bytes.
+ * @param[in] _size      how many bytes.
+ * @param[in] _flags     the word's entry's flags, or 0.
+ * @return "a" or "an".
+ */
+const char*
+d_internal_desc_en_article(
+    const struct dj_desc_language* _language,
+    const char*                    _word,
+    size_t                         _size,
+    unsigned                       _flags
 );
 
-// 3.2
-// d_internal_desc_en_number_read, d_internal_desc_en_number_write
-//   functions: English's numbers in words, read and written, as the pack's
-// number hooks (fn_desc_number_read, fn_desc_number_write).
-size_t d_internal_desc_en_number_read(
-    const struct dj_desc_language*   _language,
-    const char* const*               _words,
-    const size_t*                    _sizes,
-    size_t                           _count,
-    struct dj_desc_number*           _out
+// 3.2    Numbers
+//------------------------------------------------------------------------------
+/**
+ * @brief Reads a number in English words from the start of a sentence's words,
+ *        as English's number hook (fn_desc_number_read): "twenty-one", "three
+ *        hundred and five".
+ *
+ * @param[in]  _language  the language it is called for.
+ * @param[in]  _words     the words, each as written, in lower case; "-" a
+ *                        hyphen of its own.
+ * @param[in]  _sizes     each word's size, in bytes.
+ * @param[in]  _count     how many words.
+ * @param[out] _out       the number read.
+ * @return how many words it took, or 0 when they begin no number.
+ */
+size_t
+d_internal_desc_en_number_read(
+    const struct dj_desc_language* _language,
+    const char* const*             _words,
+    const size_t*                  _sizes,
+    size_t                         _count,
+    struct dj_desc_number*         _out
 );
-size_t d_internal_desc_en_number_write(
-    const struct dj_desc_language*   _language,
-    const struct dj_desc_number*     _value,
-    unsigned                         _flags,
-    dj_desc_features                 _features,
-    char*                            _out,
-    size_t                           _capacity
+
+/**
+ * @brief Writes a number in English words, its cardinal or its ordinal as the
+ *        number says, as English's number hook (fn_desc_number_write):
+ *        "twenty-one", "two point five".
+ *
+ * @param[in]  _language  the language it is called for.
+ * @param[in]  _value     the number.
+ * @param[in]  _flags     how to write it: D_DESC_EN_HYPHENS, D_DESC_EN_COMMAS
+ *                        and D_DESC_EN_AND, or 0.
+ * @param[in]  _features  the features it agrees with; English's numbers agree
+ *                        with none.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole has, as d_desc_term_write gives it: a decimal
+ *         says its whole part, "point" and each digit after; 0 for an ordinal
+ *         that is not an integer.
+ */
+size_t
+d_internal_desc_en_number_write(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_number*   _value,
+    unsigned                       _flags,
+    dj_desc_features               _features,
+    char*                          _out,
+    size_t                         _capacity
 );
 
 

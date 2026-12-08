@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/desc/desc_calc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -44,11 +44,11 @@ TABLE OF CONTENTS
 =================
 1.  WHAT A VALUE IS
     ---------------
-    1.  D_DESC_CALC_*
+    1.  What working out gives
 2.  OPERATIONS
     ----------
-    1.  d_desc_calc_is
-    2.  d_desc_calc_value
+    1.  Knowing a sum
+    2.  Working it out
 */
 
 #ifndef DJINTERP_C_DESC_CALC_H
@@ -66,15 +66,29 @@ D_EXTERN_C_BEGIN
 // 1.  WHAT A VALUE IS
 //==============================================================================
 
-// 1.1
-// D_DESC_CALC_*
-//   constants: what working a value out gave.
-#define D_DESC_CALC_EXACT       0  // the value, exactly
-#define D_DESC_CALC_NOT_EXACT   1  // none in 18 digits: 1 divided by 3,
-                                   // 2 to the power of 0.5
-#define D_DESC_CALC_UNDEFINED   2  // none at all: a division by 0
-#define D_DESC_CALC_TOO_BIG     3  // past what an exact number holds
-#define D_DESC_CALC_NOT_A_SUM   4  // neither a sum nor a number
+// 1.1    What working out gives
+//------------------------------------------------------------------------------
+//   what working a value out gave.
+
+// D_DESC_CALC_EXACT
+//   constant: the value, exactly.
+#define D_DESC_CALC_EXACT       0
+
+// D_DESC_CALC_NOT_EXACT
+//   constant: none in 18 digits: 1 divided by 3, 2 to the power of 0.5.
+#define D_DESC_CALC_NOT_EXACT   1
+
+// D_DESC_CALC_UNDEFINED
+//   constant: none at all: a division by 0.
+#define D_DESC_CALC_UNDEFINED   2
+
+// D_DESC_CALC_TOO_BIG
+//   constant: past what an exact number holds.
+#define D_DESC_CALC_TOO_BIG     3
+
+// D_DESC_CALC_NOT_A_SUM
+//   constant: neither a sum nor a number.
+#define D_DESC_CALC_NOT_A_SUM   4
 
 
 //==============================================================================
@@ -83,21 +97,45 @@ D_EXTERN_C_BEGIN
 
 struct dj_desc;
 
-// 2.1
-// d_desc_calc_is
-//   function: 1 when a term is a sum, (calc TREE); 0 otherwise.
-int d_desc_calc_is(const struct dj_desc*          _session,
-                   const struct dj_desc_term*     _term);
+// 2.1    Knowing a sum
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether a term is a sum, (calc TREE).
+ *
+ * @param[in] _session  the session whose symbols the term names.
+ * @param[in] _term     the term.
+ * @return 1 when it is a sum, 0 otherwise.
+ */
+int
+d_desc_calc_is(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term
+);
 
-// 2.2
-// d_desc_calc_value
-//   function: a sum's value, or a number's, into _out, which is written only
-// when the result is D_DESC_CALC_EXACT: a number's own, its digits as they
-// were written (2.50); a sum's in as few digits as say it (1.5 plus 1.5 is
-// 3, not 3.0). Returns D_DESC_CALC_*.
-int d_desc_calc_value(const struct dj_desc*          _session,
-                      const struct dj_desc_term*     _term,
-                      struct dj_desc_number*         _out);
+// 2.2    Working it out
+//------------------------------------------------------------------------------
+/**
+ * @brief Works out a sum's value, or gives a number's, exactly.
+ *
+ * @note A number's value is its own, its digits as they were written (2.50); a
+ *       sum's is written in as few digits as say it (1.5 plus 1.5 is 3, not
+ *       3.0).
+ *
+ * @param[in]  _session  the session whose symbols the term names.
+ * @param[in]  _term     the sum, or the number.
+ * @param[out] _out      the value; written only when the result is
+ *                       D_DESC_CALC_EXACT.
+ * @return D_DESC_CALC_EXACT with the value, D_DESC_CALC_NOT_EXACT when none is
+ *         exact in 18 digits, D_DESC_CALC_UNDEFINED for a division by 0,
+ *         D_DESC_CALC_TOO_BIG past what an exact number holds, or
+ *         D_DESC_CALC_NOT_A_SUM for a term that is neither.
+ */
+int
+d_desc_calc_value(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    struct dj_desc_number*     _out
+);
 
 
 D_EXTERN_C_END

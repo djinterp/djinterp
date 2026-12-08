@@ -27,28 +27,24 @@
 * CONFIGURATION
 * -------------
 *   The parts: D_CFG_DESC_ENABLED (1), D_CFG_DESC_ENGLISH (1),
-* D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2),
-* and D_CFG_DESC_ECHO (1); a
-* language's knob is D_CFG_DESC_ and its name, as scripts/gen_desc.py names
-* it from res/desc/<tag>/language.def. The bounds:
-* D_CFG_DESC_TOKENS (256), D_CFG_DESC_SLOTS (12), D_CFG_DESC_READINGS
-* (8), D_CFG_DESC_NAME_WORDS (4), D_CFG_DESC_LEXICONS (16),
-* D_CFG_DESC_BUDGET (4 MiB, the scratch a sentence may use),
-* D_CFG_DESC_CATEGORIES (64), D_CFG_DESC_LEMMA_WORDS (6),
-* D_CFG_DESC_LINE (1,024), D_CFG_DESC_EXPECTED (8),
-* D_CFG_DESC_EVIDENCE (16), D_CFG_DESC_REPLY_TERMS (8),
-* D_CFG_DESC_REPORT_TEXT (512), D_CFG_DESC_CONTRACTIONS (4),
-* D_CFG_DESC_TIE_CHAIN (12), D_CFG_DESC_PARTS (1,024), D_CFG_DESC_PACKS (8),
-* D_CFG_DESC_PARSERS (4) and a pack's limits, D_CFG_DESC_PACK_BYTES (1 MiB),
-* D_CFG_DESC_PACK_LINES
-* (16,384), D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS
-* (512), D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES
-* (1,024). The width:
-* D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
-* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties'
-* defaults: D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and
-* D_CFG_DESC_TIE_OFFER (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's
-* djin keeps for the rules' text.
+* D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2), and D_CFG_DESC_ECHO
+* (1); a language's knob is D_CFG_DESC_ and its name, as scripts/gen_desc.py
+* names it from res/desc/<tag>/language.def. The bounds: D_CFG_DESC_TOKENS
+* (256), D_CFG_DESC_SLOTS (12), D_CFG_DESC_READINGS (8), D_CFG_DESC_NAME_WORDS
+* (4), D_CFG_DESC_LEXICONS (16), D_CFG_DESC_BUDGET (4 MiB, the scratch a
+* sentence may use), D_CFG_DESC_CATEGORIES (64), D_CFG_DESC_LEMMA_WORDS (6),
+* D_CFG_DESC_LINE (1,024), D_CFG_DESC_EXPECTED (8), D_CFG_DESC_EVIDENCE (16),
+* D_CFG_DESC_REPLY_TERMS (8), D_CFG_DESC_REPORT_TEXT (512),
+* D_CFG_DESC_CONTRACTIONS (4), D_CFG_DESC_TIE_CHAIN (12), D_CFG_DESC_PARTS
+* (1,024), D_CFG_DESC_PACKS (8), D_CFG_DESC_PARSERS (4) and a pack's limits,
+* D_CFG_DESC_PACK_BYTES (1 MiB), D_CFG_DESC_PACK_LINES (16,384),
+* D_CFG_DESC_PACK_ENTRIES (4,096), D_CFG_DESC_PACK_CONSTRUCTIONS (512),
+* D_CFG_DESC_PACK_MESSAGES (256) and D_CFG_DESC_PACK_SENTENCES (1,024). The
+* width: D_CFG_DESC_FEATURE_BITS (32 or 64, by default the narrowest the built
+* languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties' defaults:
+* D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and D_CFG_DESC_TIE_OFFER
+* (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules'
+* text.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
@@ -134,11 +130,11 @@ TABLE OF CONTENTS
 
 // 1.1.2
 // D_CFG_DESC_ENGLISH
-//   configuration: 1 builds the English pack (desc_en.h): its profile,
-// morphology, numbers, core lexicon and core grammar. 1 by default.
+//   configuration: 1 builds English (desc_en.h): its profile, morphology,
+// numbers, core lexicon and core grammar. 1 by default.
 #ifndef D_CFG_DESC_ENGLISH
     #define D_CFG_DESC_ENGLISH 1
-#endif
+#endif  // D_CFG_DESC_ENGLISH
 
 // 1.1.3
 // D_CFG_DESC_SUGGEST
@@ -147,7 +143,7 @@ TABLE OF CONTENTS
 // only where reading stopped. 1 by default.
 #ifndef D_CFG_DESC_SUGGEST
     #define D_CFG_DESC_SUGGEST 1
-#endif
+#endif  // D_CFG_DESC_SUGGEST
 
 // 1.1.4
 // D_CFG_DESC_SUGGEST_DISTANCE
@@ -157,7 +153,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_SUGGEST_DISTANCE
     #define D_CFG_DESC_SUGGEST_DISTANCE 2
-#endif
+#endif  // D_CFG_DESC_SUGGEST_DISTANCE
 
 // 1.1.5
 // D_CFG_DESC_ECHO
@@ -165,7 +161,7 @@ TABLE OF CONTENTS
 // reply written as its question was. 1 by default.
 #ifndef D_CFG_DESC_ECHO
     #define D_CFG_DESC_ECHO 1
-#endif
+#endif  // D_CFG_DESC_ECHO
 
 
 // 1.2    Bounds
@@ -176,7 +172,7 @@ TABLE OF CONTENTS
 // refused by name (D_DESC_TOO_LONG). 256 by default.
 #ifndef D_CFG_DESC_TOKENS
     #define D_CFG_DESC_TOKENS 256
-#endif
+#endif  // D_CFG_DESC_TOKENS
 
 // 1.2.2
 // D_CFG_DESC_SLOTS
@@ -184,7 +180,7 @@ TABLE OF CONTENTS
 // grammar with more is refused when loaded. 12 by default.
 #ifndef D_CFG_DESC_SLOTS
     #define D_CFG_DESC_SLOTS 12
-#endif
+#endif  // D_CFG_DESC_SLOTS
 
 // 1.2.3
 // D_CFG_DESC_READINGS
@@ -193,7 +189,7 @@ TABLE OF CONTENTS
 // with the count it reached. 8 by default.
 #ifndef D_CFG_DESC_READINGS
     #define D_CFG_DESC_READINGS 8
-#endif
+#endif  // D_CFG_DESC_READINGS
 
 // 1.2.4
 // D_CFG_DESC_NAME_WORDS
@@ -201,7 +197,7 @@ TABLE OF CONTENTS
 // goalbox" has three). 4 by default.
 #ifndef D_CFG_DESC_NAME_WORDS
     #define D_CFG_DESC_NAME_WORDS 4
-#endif
+#endif  // D_CFG_DESC_NAME_WORDS
 
 // 1.2.5
 // D_CFG_DESC_LEXICONS
@@ -209,7 +205,7 @@ TABLE OF CONTENTS
 // own included. 16 by default.
 #ifndef D_CFG_DESC_LEXICONS
     #define D_CFG_DESC_LEXICONS 16
-#endif
+#endif  // D_CFG_DESC_LEXICONS
 
 // 1.2.6
 // D_CFG_DESC_BUDGET
@@ -222,7 +218,7 @@ TABLE OF CONTENTS
 // bound. 4 MiB by default.
 #ifndef D_CFG_DESC_BUDGET
     #define D_CFG_DESC_BUDGET 4194304
-#endif
+#endif  // D_CFG_DESC_BUDGET
 
 // 1.2.7
 // D_CFG_DESC_CATEGORIES
@@ -231,7 +227,7 @@ TABLE OF CONTENTS
 // what each category may begin with is a set of 64 bits. 64 by default.
 #ifndef D_CFG_DESC_CATEGORIES
     #define D_CFG_DESC_CATEGORIES 64
-#endif
+#endif  // D_CFG_DESC_CATEGORIES
 
 // 1.2.8
 // D_CFG_DESC_LEMMA_WORDS
@@ -240,7 +236,7 @@ TABLE OF CONTENTS
 // line with a longer lemma is refused when loaded. 6 by default.
 #ifndef D_CFG_DESC_LEMMA_WORDS
     #define D_CFG_DESC_LEMMA_WORDS 6
-#endif
+#endif  // D_CFG_DESC_LEMMA_WORDS
 
 // 1.2.9
 // D_CFG_DESC_LINE
@@ -248,7 +244,7 @@ TABLE OF CONTENTS
 // carried lines joined; a longer one is refused when loaded. 1,024 by default.
 #ifndef D_CFG_DESC_LINE
     #define D_CFG_DESC_LINE 1024
-#endif
+#endif  // D_CFG_DESC_LINE
 
 // 1.2.10
 // D_CFG_DESC_EXPECTED
@@ -256,7 +252,7 @@ TABLE OF CONTENTS
 // expected where reading stopped ("I expected a noun, ..."). 8 by default.
 #ifndef D_CFG_DESC_EXPECTED
     #define D_CFG_DESC_EXPECTED 8
-#endif
+#endif  // D_CFG_DESC_EXPECTED
 
 // 1.2.11
 // D_CFG_DESC_EVIDENCE
@@ -264,7 +260,7 @@ TABLE OF CONTENTS
 // was written, which echo follows. 16 by default.
 #ifndef D_CFG_DESC_EVIDENCE
     #define D_CFG_DESC_EVIDENCE 16
-#endif
+#endif  // D_CFG_DESC_EVIDENCE
 
 // 1.2.12
 // D_CFG_DESC_REPLY_TERMS
@@ -272,7 +268,7 @@ TABLE OF CONTENTS
 // most this many commands in one sequence. 8 by default.
 #ifndef D_CFG_DESC_REPLY_TERMS
     #define D_CFG_DESC_REPLY_TERMS 8
-#endif
+#endif  // D_CFG_DESC_REPLY_TERMS
 
 // 1.2.13
 // D_CFG_DESC_REPORT_TEXT
@@ -280,7 +276,7 @@ TABLE OF CONTENTS
 // terminating 0 among them; a longer one is cut. 512 by default.
 #ifndef D_CFG_DESC_REPORT_TEXT
     #define D_CFG_DESC_REPORT_TEXT 512
-#endif
+#endif  // D_CFG_DESC_REPORT_TEXT
 
 // 1.2.14
 // D_CFG_DESC_CONTRACTIONS
@@ -290,7 +286,7 @@ TABLE OF CONTENTS
 // times, more where a contraction has three readings. 4 by default.
 #ifndef D_CFG_DESC_CONTRACTIONS
     #define D_CFG_DESC_CONTRACTIONS 4
-#endif
+#endif  // D_CFG_DESC_CONTRACTIONS
 
 // 1.2.15
 // D_CFG_DESC_TIE_CHAIN
@@ -299,7 +295,7 @@ TABLE OF CONTENTS
 // text. 12, every rule once, by default.
 #ifndef D_CFG_DESC_TIE_CHAIN
     #define D_CFG_DESC_TIE_CHAIN 12
-#endif
+#endif  // D_CFG_DESC_TIE_CHAIN
 
 // 1.2.16
 // D_CFG_DESC_PARTS
@@ -310,7 +306,7 @@ TABLE OF CONTENTS
 // buffer of each session's. 1,024 by default.
 #ifndef D_CFG_DESC_PARTS
     #define D_CFG_DESC_PARTS 1024
-#endif
+#endif  // D_CFG_DESC_PARTS
 
 // 1.2.17
 // D_CFG_DESC_PACKS
@@ -320,34 +316,50 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_PACKS
     #define D_CFG_DESC_PACKS 8
-#endif
+#endif  // D_CFG_DESC_PACKS
 
 // 1.2.18
-// D_CFG_DESC_PACK_BYTES, _LINES, _ENTRIES, _CONSTRUCTIONS, _MESSAGES,
-// _SENTENCES
+// D_CFG_DESC_PACK_*
 //   configuration: what a pack may hold, when its loader is given no limits
-// of its own (dj_desc_pack_limits): its text's bytes (1 MiB) and lines
-// (16,384), its lexicon's entries (4,096), its grammar's constructions and
-// expect lines (512), its messages (256) and its corpus's sentences
-// (1,024). A pack is untrusted input; these bound what reading one costs.
+// of its own (dj_desc_pack_limits). A pack is untrusted input; these bound
+// what reading one costs.
+
+// D_CFG_DESC_PACK_BYTES
+//   configuration: its text's bytes. 1 MiB by default.
 #ifndef D_CFG_DESC_PACK_BYTES
     #define D_CFG_DESC_PACK_BYTES 1048576
-#endif
+#endif  // D_CFG_DESC_PACK_BYTES
+
+// D_CFG_DESC_PACK_LINES
+//   configuration: its lines, every part's. 16,384 by default.
 #ifndef D_CFG_DESC_PACK_LINES
     #define D_CFG_DESC_PACK_LINES 16384
-#endif
+#endif  // D_CFG_DESC_PACK_LINES
+
+// D_CFG_DESC_PACK_ENTRIES
+//   configuration: its lexicon's entries. 4,096 by default.
 #ifndef D_CFG_DESC_PACK_ENTRIES
     #define D_CFG_DESC_PACK_ENTRIES 4096
-#endif
+#endif  // D_CFG_DESC_PACK_ENTRIES
+
+// D_CFG_DESC_PACK_CONSTRUCTIONS
+//   configuration: its grammar's constructions and expect lines. 512 by
+// default.
 #ifndef D_CFG_DESC_PACK_CONSTRUCTIONS
     #define D_CFG_DESC_PACK_CONSTRUCTIONS 512
-#endif
+#endif  // D_CFG_DESC_PACK_CONSTRUCTIONS
+
+// D_CFG_DESC_PACK_MESSAGES
+//   configuration: its messages. 256 by default.
 #ifndef D_CFG_DESC_PACK_MESSAGES
     #define D_CFG_DESC_PACK_MESSAGES 256
-#endif
+#endif  // D_CFG_DESC_PACK_MESSAGES
+
+// D_CFG_DESC_PACK_SENTENCES
+//   configuration: its corpus's sentences. 1,024 by default.
 #ifndef D_CFG_DESC_PACK_SENTENCES
     #define D_CFG_DESC_PACK_SENTENCES 1024
-#endif
+#endif  // D_CFG_DESC_PACK_SENTENCES
 
 // 1.2.19
 // D_CFG_DESC_PARSERS
@@ -358,7 +370,7 @@ TABLE OF CONTENTS
 // takes about 54 ms. 1 to 16; 4 by default.
 #ifndef D_CFG_DESC_PARSERS
     #define D_CFG_DESC_PARSERS 4
-#endif
+#endif  // D_CFG_DESC_PARSERS
 
 
 // 1.3    The width
@@ -384,7 +396,7 @@ TABLE OF CONTENTS
 //   configuration: 1 terse, 2 plain, 3 elegant (D_DESC_TONE_*). 2 by default.
 #ifndef D_CFG_DESC_STYLE_TONE
     #define D_CFG_DESC_STYLE_TONE 2
-#endif
+#endif  // D_CFG_DESC_STYLE_TONE
 
 // 1.4.2
 // D_CFG_DESC_STYLE_SERIAL
@@ -392,7 +404,7 @@ TABLE OF CONTENTS
 // convention has it (D_DESC_SERIAL_*). 2 by default.
 #ifndef D_CFG_DESC_STYLE_SERIAL
     #define D_CFG_DESC_STYLE_SERIAL 2
-#endif
+#endif  // D_CFG_DESC_STYLE_SERIAL
 
 // 1.4.3
 // D_CFG_DESC_STYLE_COUNTS
@@ -401,13 +413,13 @@ TABLE OF CONTENTS
 // (D_DESC_NUMBERS_*). 2 by default.
 #ifndef D_CFG_DESC_STYLE_COUNTS
     #define D_CFG_DESC_STYLE_COUNTS 2
-#endif
+#endif  // D_CFG_DESC_STYLE_COUNTS
 // D_CFG_DESC_STYLE_COUNTS_UPTO
 //   configuration: the bound D_CFG_DESC_STYLE_COUNTS 2 writes in words up to.
 // 9 by default.
 #ifndef D_CFG_DESC_STYLE_COUNTS_UPTO
     #define D_CFG_DESC_STYLE_COUNTS_UPTO 9
-#endif
+#endif  // D_CFG_DESC_STYLE_COUNTS_UPTO
 
 // 1.4.4
 // D_CFG_DESC_STYLE_VALUES
@@ -415,12 +427,12 @@ TABLE OF CONTENTS
 // 0, in digits, by default.
 #ifndef D_CFG_DESC_STYLE_VALUES
     #define D_CFG_DESC_STYLE_VALUES 0
-#endif
+#endif  // D_CFG_DESC_STYLE_VALUES
 // D_CFG_DESC_STYLE_VALUES_UPTO
 //   configuration: its bound. 9 by default.
 #ifndef D_CFG_DESC_STYLE_VALUES_UPTO
     #define D_CFG_DESC_STYLE_VALUES_UPTO 9
-#endif
+#endif  // D_CFG_DESC_STYLE_VALUES_UPTO
 
 // 1.4.5
 // D_CFG_DESC_STYLE_START_WORDS
@@ -428,19 +440,19 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_STYLE_START_WORDS
     #define D_CFG_DESC_STYLE_START_WORDS 1
-#endif
+#endif  // D_CFG_DESC_STYLE_START_WORDS
 
 // 1.4.6
 // D_CFG_DESC_STYLE_CAPITALS
 //   configuration: 1 starts a sentence with a capital. 1 by default.
 #ifndef D_CFG_DESC_STYLE_CAPITALS
     #define D_CFG_DESC_STYLE_CAPITALS 1
-#endif
+#endif  // D_CFG_DESC_STYLE_CAPITALS
 // D_CFG_DESC_STYLE_MARKS
 //   configuration: 1 ends a sentence with its mark. 1 by default.
 #ifndef D_CFG_DESC_STYLE_MARKS
     #define D_CFG_DESC_STYLE_MARKS 1
-#endif
+#endif  // D_CFG_DESC_STYLE_MARKS
 
 // 1.4.7
 // D_CFG_DESC_STYLE_GROUP
@@ -448,7 +460,7 @@ TABLE OF CONTENTS
 // language's mark. 2 by default.
 #ifndef D_CFG_DESC_STYLE_GROUP
     #define D_CFG_DESC_STYLE_GROUP 2
-#endif
+#endif  // D_CFG_DESC_STYLE_GROUP
 
 // 1.4.8
 // D_CFG_DESC_STYLE_ECHO
@@ -456,7 +468,7 @@ TABLE OF CONTENTS
 // needs D_CFG_DESC_ECHO. 0 by default.
 #ifndef D_CFG_DESC_STYLE_ECHO
     #define D_CFG_DESC_STYLE_ECHO 0
-#endif
+#endif  // D_CFG_DESC_STYLE_ECHO
 
 // 1.4.9
 // D_CFG_DESC_STYLE_SUMS
@@ -466,7 +478,7 @@ TABLE OF CONTENTS
 // default.
 #ifndef D_CFG_DESC_STYLE_SUMS
     #define D_CFG_DESC_STYLE_SUMS 0
-#endif
+#endif  // D_CFG_DESC_STYLE_SUMS
 
 
 // 1.5    The ties' defaults
@@ -484,7 +496,7 @@ TABLE OF CONTENTS
 // ambiguous. 1 by default.
 #ifndef D_CFG_DESC_TIES
     #define D_CFG_DESC_TIES 1
-#endif
+#endif  // D_CFG_DESC_TIES
 
 // 1.5.2
 // D_CFG_DESC_TIE_RULES
@@ -496,7 +508,7 @@ TABLE OF CONTENTS
 // take it.
 #ifndef D_CFG_DESC_TIE_RULES
     #define D_CFG_DESC_TIE_RULES "near"
-#endif
+#endif  // D_CFG_DESC_TIE_RULES
 
 // 1.5.3
 // D_CFG_DESC_TIE_OFFER
@@ -506,7 +518,7 @@ TABLE OF CONTENTS
 // stands. 1 by default.
 #ifndef D_CFG_DESC_TIE_OFFER
     #define D_CFG_DESC_TIE_OFFER 1
-#endif
+#endif  // D_CFG_DESC_TIE_OFFER
 
 // 1.5.4
 // D_CFG_DESC_TIE_TEXT
@@ -515,15 +527,15 @@ TABLE OF CONTENTS
 // its own copy. 256 by default: every rule's name, joined, is 70.
 #ifndef D_CFG_DESC_TIE_TEXT
     #define D_CFG_DESC_TIE_TEXT 256
-#endif
+#endif  // D_CFG_DESC_TIE_TEXT
 
 
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
 
-// 2.1
-// Ranges
+// 2.1    Ranges
+//------------------------------------------------------------------------------
 #if (D_CFG_DESC_TOKENS < 8) || (D_CFG_DESC_TOKENS > 65535)
     #error "D_CFG_DESC_TOKENS must be 8 to 65535"
 #endif
@@ -589,8 +601,8 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-// 2.2
-// The style's defaults
+// 2.2    The style's defaults
+//------------------------------------------------------------------------------
 #if (D_CFG_DESC_STYLE_TONE < 1) || (D_CFG_DESC_STYLE_TONE > 3)
     #error "D_CFG_DESC_STYLE_TONE must be 1 to 3"
 #endif
@@ -616,9 +628,10 @@ TABLE OF CONTENTS
     #error "D_CFG_DESC_STYLE_SUMS must be 0 or 1"
 #endif
 
-// 2.3
-// The ties' defaults: the rules' text is checked as a session is made
-// (d_desc_ties_default), since the preprocessor cannot read a string
+// 2.3    The ties' defaults
+//------------------------------------------------------------------------------
+//   the rules' text is checked as a session is made (d_desc_ties_default),
+// since the preprocessor cannot read a string.
 #if (D_CFG_DESC_TIES != 0) && (D_CFG_DESC_TIES != 1)
     #error "D_CFG_DESC_TIES must be 0 or 1"
 #endif

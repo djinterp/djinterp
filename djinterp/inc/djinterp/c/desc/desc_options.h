@@ -26,18 +26,32 @@
 *                          d_desc_option_tie_offer(), rules, strlen(rules));
 * and d_desc_set_ties_text refuses a chain that names a rule there is not.
 *
-*   The djin is static and ready before the program runs. A program
-* registers it to read settings into it with the registry's calls:
+*   The djin is static and ready before the program runs.
+*
+* HOW TO USE
+* ----------
+*   A program registers the djin to read settings into it with the registry's
+* calls:
 *     d_desc_register(NULL);                       // the program's registry
 *     d_option_env_registry_import(d_option_env_registry(), "DJINTERP_");
-* With D_CFG_DESC_OPTIONS 0, or below the option core's 64-bit floor, there
-* is no djin, and the knobs decide alone.
+* d_desc_option_ties, d_desc_option_tie_rules and d_desc_option_tie_offer give
+* what it holds for a session's ties.
+*
+* OPTIONS
+* -------
+*   The djin's variables, above: ring, layers, style, form, format, text,
+* json_integers, json_nonfinite, json_utf8, ties, tie_rules and tie_offer.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_DESC_OPTIONS builds the djin. With it 0, or below the option core's
+* 64-bit floor, there is no djin, and the knobs decide alone.
 *
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -45,15 +59,15 @@ TABLE OF CONTENTS
 =================
 1.  THE DJIN
     --------
-    1.  D_DESC_OPTIONS_BUILT
-    2.  D_DESC_VAR_*
-    3.  d_desc_djin
-    4.  d_desc_register
+    1.  Built
+    2.  Variables
+    3.  The djin
+    4.  Registering
 2.  THE TIES
     --------
-    1.  d_desc_option_ties
-    2.  d_desc_option_tie_rules
-    3.  d_desc_option_tie_offer
+    1.  Accepting a tie
+    2.  The rules
+    3.  Offering what was set aside
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -70,7 +84,8 @@ TABLE OF CONTENTS
 // 1.  THE DJIN
 //==============================================================================
 
-// 1.1
+// 1.1    Built
+//------------------------------------------------------------------------------
 // D_DESC_OPTIONS_BUILT
 //   constant: 1 when this build has desc's djin.
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_OPTIONS && RE_STD_HAS_INT64
@@ -83,39 +98,85 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-// 1.2
-// D_DESC_VAR_*
-//   constants: the djin's variables, by their place among its declarations;
+// 1.2    Variables
+//------------------------------------------------------------------------------
+//   the djin's variables, by their place among its declarations;
 // D_OPTION_ENV_ID(d_desc_djin()->depth, place) is a variable's id.
-#define D_DESC_VAR_RING    0u
-#define D_DESC_VAR_LAYERS  1u
-#define D_DESC_VAR_STYLE   2u
-#define D_DESC_VAR_FORM    3u
-#define D_DESC_VAR_FORMAT  4u
-#define D_DESC_VAR_TEXT    5u
-#define D_DESC_VAR_JSON_INTEGERS   6u
-#define D_DESC_VAR_JSON_NONFINITE  7u
-#define D_DESC_VAR_JSON_UTF8       8u
-#define D_DESC_VAR_TIES            9u
-#define D_DESC_VAR_TIE_RULES       10u
-#define D_DESC_VAR_TIE_OFFER       11u
-#define D_DESC_VARS        12u
 
+// D_DESC_VAR_RING
+//   constant: desc.ring.
+#define D_DESC_VAR_RING            0u
+
+// D_DESC_VAR_LAYERS
+//   constant: desc.layers.
+#define D_DESC_VAR_LAYERS          1u
+
+// D_DESC_VAR_STYLE
+//   constant: desc.style.
+#define D_DESC_VAR_STYLE           2u
+
+// D_DESC_VAR_FORM
+//   constant: desc.form.
+#define D_DESC_VAR_FORM            3u
+
+// D_DESC_VAR_FORMAT
+//   constant: desc.format.
+#define D_DESC_VAR_FORMAT          4u
+
+// D_DESC_VAR_TEXT
+//   constant: desc.text.
+#define D_DESC_VAR_TEXT            5u
+
+// D_DESC_VAR_JSON_INTEGERS
+//   constant: desc.json_integers.
+#define D_DESC_VAR_JSON_INTEGERS   6u
+
+// D_DESC_VAR_JSON_NONFINITE
+//   constant: desc.json_nonfinite.
+#define D_DESC_VAR_JSON_NONFINITE  7u
+
+// D_DESC_VAR_JSON_UTF8
+//   constant: desc.json_utf8.
+#define D_DESC_VAR_JSON_UTF8       8u
+
+// D_DESC_VAR_TIES
+//   constant: desc.ties.
+#define D_DESC_VAR_TIES            9u
+
+// D_DESC_VAR_TIE_RULES
+//   constant: desc.tie_rules.
+#define D_DESC_VAR_TIE_RULES       10u
+
+// D_DESC_VAR_TIE_OFFER
+//   constant: desc.tie_offer.
+#define D_DESC_VAR_TIE_OFFER       11u
+
+// D_DESC_VARS
+//   constant: how many variables the djin declares.
+#define D_DESC_VARS                12u
+
+// 1.3    The djin
+//------------------------------------------------------------------------------
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
  *
  * @return the frame; never null.
  */
-struct dj_option_env* d_desc_djin(void);
+struct dj_option_env*
+d_desc_djin(void);
 
+// 1.4    Registering
+//------------------------------------------------------------------------------
 /**
  * @brief Registers desc's djin, so the registry's settings reach it.
  *
  * @param[in,out] _registry  the registry; null for the program's.
  * @return as d_option_env_registry_add.
  */
-struct dj_option_result d_desc_register(
-                            struct dj_option_env_registry* _registry);
+struct dj_option_result
+d_desc_register(
+    struct dj_option_env_registry* _registry
+);
 
 D_EXTERN_C_END
 
@@ -128,6 +189,8 @@ D_EXTERN_C_END
 
 D_EXTERN_C_BEGIN
 
+// 2.1    Accepting a tie
+//------------------------------------------------------------------------------
 /**
  * @brief What a session does with a tie, as the djin holds it: desc.ties,
  *        else D_CFG_DESC_TIES.
@@ -135,8 +198,11 @@ D_EXTERN_C_BEGIN
  * @return 0 to refuse it, 1 to resolve it by the rules (desc_session.h's
  *         D_DESC_TIES_REFUSE and D_DESC_TIES_RESOLVE).
  */
-uint32_t d_desc_option_ties(void);
+uint32_t
+d_desc_option_ties(void);
 
+// 2.2    The rules
+//------------------------------------------------------------------------------
 /**
  * @brief The rules that resolve a tie, in order, as the djin holds them:
  *        desc.tie_rules, else D_CFG_DESC_TIE_RULES.
@@ -144,8 +210,11 @@ uint32_t d_desc_option_ties(void);
  * @return their names joined by commas; never null. The djin's text lasts
  *         until a binding of it changes: copy it to keep it.
  */
-const char* d_desc_option_tie_rules(void);
+const char*
+d_desc_option_tie_rules(void);
 
+// 2.3    Offering what was set aside
+//------------------------------------------------------------------------------
 /**
  * @brief Whether a reading the rules set aside is offered, as the djin holds
  *        it: desc.tie_offer, else D_CFG_DESC_TIE_OFFER.
@@ -153,7 +222,8 @@ const char* d_desc_option_tie_rules(void);
  * @return 1 when it is offered once those before it are refused (all), 0
  *         when it is never offered (chosen).
  */
-uint32_t d_desc_option_tie_offer(void);
+uint32_t
+d_desc_option_tie_offer(void);
 
 D_EXTERN_C_END
 

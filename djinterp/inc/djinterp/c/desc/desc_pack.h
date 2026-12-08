@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -72,9 +72,9 @@ TABLE OF CONTENTS
 =================
 1.  PACKS
     -----
-    1.  D_DESC_PACK_TRUSTED
-    2.  dj_desc_pack_limits
-    3.  dj_desc_pack
+    1.  Trust
+    2.  Limits
+    3.  The pack
 2.  OPERATIONS
     ----------
     1.  Loading and unloading
@@ -101,15 +101,17 @@ D_EXTERN_C_BEGIN
 // 1.  PACKS
 //==============================================================================
 
-// 1.1
+// 1.1    Trust
+//------------------------------------------------------------------------------
 // D_DESC_PACK_TRUSTED
-//   flag: the pack is the program's own, compiled into it as desc's own
+//   constant: the pack is the program's own, compiled into it as desc's own
 // data is (scripts/gen_desc.py): its text is not read by the specs' readers,
-// which desc's gates have held its files to; its limits and checks are as
-// any pack's.
+// which desc's gates have held its files to; its limits and checks are as any
+// pack's.
 #define D_DESC_PACK_TRUSTED 0x0001u
 
-// 1.2
+// 1.2    Limits
+//------------------------------------------------------------------------------
 // dj_desc_pack_limits
 //   struct: what a pack may hold. A pack past one is refused, TOO_LONG.
 struct dj_desc_pack_limits
@@ -122,10 +124,10 @@ struct dj_desc_pack_limits
     size_t   sentences;       // its corpus's sentences
 };
 
-// 1.3
+// 1.3    The pack
+//------------------------------------------------------------------------------
 // dj_desc_pack
-//   struct: a pack a session holds, until it is unloaded or the session
-// freed.
+//   struct: a pack a session holds, until it is unloaded or the session freed.
 struct dj_desc_pack;
 
 
@@ -137,87 +139,196 @@ struct dj_desc;
 
 // 2.1    Loading and unloading
 //------------------------------------------------------------------------------
-// d_desc_pack_limits_default
-//   function: the knobs' limits (D_CFG_DESC_PACK_*).
-void d_desc_pack_limits_default(struct dj_desc_pack_limits* _limits);
+/**
+ * @brief Gives the knobs' limits (D_CFG_DESC_PACK_*).
+ *
+ * @param[out] _limits  the limits; `NULL` does nothing.
+ */
+void
+d_desc_pack_limits_default(
+    struct dj_desc_pack_limits* _limits
+);
 
-// d_desc_pack_load
-//   function: reads a pack into a session, checks the set it makes with the
-// rest, and gives its handle. The same pack loaded again - as a module made
-// twice in a session loads it - gives the same handle, held once more, and
-// each load is unloaded once. Returns D_DESC_OK; D_DESC_BAD_TEXT when its
-// text is not a pack (its line and column, and what could have come there,
-// in _why); D_DESC_TOO_LONG past a limit; D_DESC_REFUSED when the session
-// will not hold it - another language's, a meaning of another version,
-// another pack of that name held already, a category the core does not open
-// or one another has, a conflict no expect line declares - with why;
-// D_DESC_NO_MEMORY; D_DESC_BAD_ARGUMENT. On any but OK the session is as
-// it was. _limits may be NULL for the knobs'.
-int d_desc_pack_load(struct dj_desc*                     _session,
-                     const char*                         _text,
-                     size_t                              _size,
-                     unsigned                            _flags,
-                     const struct dj_desc_pack_limits*   _limits,
-                     struct dj_desc_pack**               _pack,
-                     char*                               _why,
-                     size_t                              _why_capacity);
+/**
+ * @brief Reads a pack into a session, checks the set of grammars it makes with
+ *        the rest, and gives its handle.
+ *
+ * @note The same pack loaded again - as a module made twice in a session loads
+ *       it - gives the same handle, held once more, and each load is unloaded
+ *       once. On any status but D_DESC_OK the session is as it was.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _text          the pack's text.
+ * @param[in]     _size          its size, in bytes.
+ * @param[in]     _flags         D_DESC_PACK_TRUSTED, or 0.
+ * @param[in]     _limits        what the pack may hold, or `NULL` for the
+ *                               knobs'.
+ * @param[out]    _pack          its handle, or `NULL` when it is not loaded;
+ *                               may be `NULL`.
+ * @param[out]    _why           why it was not loaded, or empty; may be `NULL`.
+ * @param[in]     _why_capacity  _why's size, in bytes.
+ * @return D_DESC_OK; D_DESC_BAD_TEXT when its text is not a pack (its line and
+ *         column, and what could have come there, in _why); D_DESC_TOO_LONG
+ *         past a limit; D_DESC_REFUSED when the session will not hold it -
+ *         another language's, a meaning of another version, another pack of
+ *         that name held already, a category the core does not open or one
+ *         another has, a conflict no expect line declares - with why;
+ *         D_DESC_NO_MEMORY; D_DESC_BAD_ARGUMENT for no session or no text.
+ */
+int
+d_desc_pack_load(
+    struct dj_desc*                   _session,
+    const char*                       _text,
+    size_t                            _size,
+    unsigned                          _flags,
+    const struct dj_desc_pack_limits* _limits,
+    struct dj_desc_pack**             _pack,
+    char*                             _why,
+    size_t                            _why_capacity
+);
 
-// d_desc_pack_unload
-//   function: undoes one load of a pack; the last takes it out of its session
-// and frees it: its words, its constructions and its messages. Returns
-// D_DESC_OK, or D_DESC_BAD_ARGUMENT for a pack the session does not hold.
-int d_desc_pack_unload(struct dj_desc*        _session,
-                       struct dj_desc_pack*   _pack);
+/**
+ * @brief Undoes one load of a pack; the last takes it out of its session and
+ *        frees it: its words, its constructions and its messages.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _pack     the pack.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for a pack the session does not
+ *         hold.
+ */
+int
+d_desc_pack_unload(
+    struct dj_desc*      _session,
+    struct dj_desc_pack* _pack
+);
 
 // 2.2    What a pack holds
 //------------------------------------------------------------------------------
-// d_desc_pack_name, d_desc_pack_version, d_desc_pack_receiver
-//   functions: its name ("container.stack"); its version; the native
-// receiver it is made for, or NULL.
-const char*   d_desc_pack_name(const struct dj_desc_pack* _pack);
-unsigned long d_desc_pack_version(const struct dj_desc_pack* _pack);
-const char*   d_desc_pack_receiver(const struct dj_desc_pack* _pack);
+/**
+ * @brief A pack's name: "container.stack".
+ *
+ * @param[in] _pack  the pack.
+ * @return its name, or `NULL` for no pack.
+ */
+const char*
+d_desc_pack_name(
+    const struct dj_desc_pack* _pack
+);
 
-// d_desc_pack_say
-//   function: a message by its key ("push-what"), or NULL for a key it has
-// not; it lasts as long as the pack.
-const char* d_desc_pack_say(const struct dj_desc_pack*   _pack,
-                            const char*                  _key);
+/**
+ * @brief A pack's version.
+ *
+ * @param[in] _pack  the pack.
+ * @return its version, or 0 for no pack.
+ */
+unsigned long
+d_desc_pack_version(
+    const struct dj_desc_pack* _pack
+);
 
-// d_desc_pack_words
-//   function: its lexicon, whose entries have its name as their domain; a
-// receiver may give it live words (d_desc_lexicon_source).
-struct dj_desc_lexicon* d_desc_pack_words(struct dj_desc_pack* _pack);
+/**
+ * @brief The native receiver a pack is made for.
+ *
+ * @param[in] _pack  the pack.
+ * @return the receiver's name, or `NULL` when it names none or for no pack.
+ */
+const char*
+d_desc_pack_receiver(
+    const struct dj_desc_pack* _pack
+);
 
-// d_desc_pack_trusted
-//   function: 1 when its "checked" digest named the set the session held, so
-// the session checked nothing; 0 when it checked the set.
-int d_desc_pack_trusted(const struct dj_desc_pack* _pack);
+/**
+ * @brief A pack's message by its key: "push-what".
+ *
+ * @param[in] _pack  the pack.
+ * @param[in] _key   the key.
+ * @return the message, lasting as long as the pack, or `NULL` for a key it has
+ *         not.
+ */
+const char*
+d_desc_pack_say(
+    const struct dj_desc_pack* _pack,
+    const char*                _key
+);
+
+/**
+ * @brief A pack's lexicon, whose entries have its name as their domain.
+ *
+ * @note A receiver may give it live words (d_desc_lexicon_source).
+ *
+ * @param[in,out] _pack  the pack.
+ * @return the lexicon, or `NULL` for no pack.
+ */
+struct dj_desc_lexicon*
+d_desc_pack_words(
+    struct dj_desc_pack* _pack
+);
+
+/**
+ * @brief Whether a pack's "checked" digest named the set of grammars the
+ *        session held, so the session checked nothing.
+ *
+ * @param[in] _pack  the pack.
+ * @return 1 when the session trusted it; 0 when it checked the set, or for no
+ *         pack.
+ */
+int
+d_desc_pack_trusted(
+    const struct dj_desc_pack* _pack
+);
 
 // 2.3    The set a session holds
 //------------------------------------------------------------------------------
-// d_desc_packs
-//   function: the packs a session holds, by name, into _packs, as many as
-// _capacity takes; returns how many it holds.
-size_t d_desc_packs(const struct dj_desc*          _session,
-                    const struct dj_desc_pack**    _packs,
-                    size_t                         _capacity);
+/**
+ * @brief The packs a session holds, by name.
+ *
+ * @param[in]  _session   the session.
+ * @param[out] _packs     the packs, as many as _capacity takes; may be `NULL`.
+ * @param[in]  _capacity  how many _packs takes.
+ * @return how many packs it holds, or 0 for no session.
+ */
+size_t
+d_desc_packs(
+    const struct dj_desc*       _session,
+    const struct dj_desc_pack** _packs,
+    size_t                      _capacity
+);
 
-// d_desc_digest
-//   function: the digest of the set of grammars the session holds now, the
-// core's, the program's and every pack's, as composed: what a pack's
-// "checked" names. A language's variant that shares its grammar ("en-GB",
-// "en") makes the same digest. 0 for no session.
-uint64_t d_desc_digest(struct dj_desc* _session);
+/**
+ * @brief The digest of the set of grammars a session holds now - the core's,
+ *        the program's and every pack's, as composed - which a pack's "checked"
+ *        names.
+ *
+ * @note A language's variant that shares its grammar ("en-GB", "en") makes the
+ *       same digest.
+ *
+ * @param[in,out] _session  the session.
+ * @return the digest, or 0 for no session.
+ */
+uint64_t
+d_desc_digest(
+    struct dj_desc* _session
+);
 
-// d_desc_check
-//   function: checks the set the session holds, as a load checks a pack -
-// its conflicts and expect lines - and reads every pack's corpus, each line
-// as it says, as desc_pack does before it stamps a pack. Returns D_DESC_OK,
-// or D_DESC_REFUSED with why; D_DESC_NO_MEMORY.
-int d_desc_check(struct dj_desc*   _session,
-                 char*             _why,
-                 size_t            _why_capacity);
+/**
+ * @brief Checks the set of grammars a session holds, as a load checks a pack -
+ *        its conflicts and its expect lines - and reads every pack's corpus,
+ *        each line as it says, as desc_pack does before it stamps a pack.
+ *
+ * @note The corpus is read without changing what the session has heard.
+ *
+ * @param[in,out] _session       the session.
+ * @param[out]    _why           why it refused; may be `NULL`.
+ * @param[in]     _why_capacity  _why's size, in bytes.
+ * @return D_DESC_OK; D_DESC_REFUSED, with why; D_DESC_NO_MEMORY;
+ *         D_DESC_BAD_ARGUMENT for no session.
+ */
+int
+d_desc_check(
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
+);
 
 
 D_EXTERN_C_END
