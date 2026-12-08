@@ -1,107 +1,93 @@
 /*******************************************************************************
 * djinterp [cpp][test]                                          test_builder.hpp
 *
-*   The fluent, functional builder over a DTestTree.  Where test_tree.hpp
-* is the storage and test_object.hpp the node, this module is the authoring
-* surface: a single chainable object that grows a rank-checked forest of
-* test_objects and binds each leaf's deferred work into a
-* DTestCallableTable, then walks the forest to evaluate it.
+* DTestBuilder, the fluent and functional builder over a DTestTree.
+*   test_tree.hpp is the storage and test_object.hpp the node; this header is
+* where tests are written: one object that can be chained, which grows a
+* rank-checked forest of test objects, binds each leaf's deferred work into a
+* DTestCallableTable, and then walks the forest to evaluate it.
 *
-* ONE OBJECT, MANY IDIOMS
-* -----------------------
-*   Every mutating method returns `DTestBuilder&`, so the same surface
-* serves three authoring styles with no separate API:
+*   One object, many idioms. Every method that changes the builder returns
+* `DTestBuilder&`, so the one surface serves three ways of writing with no API
+* apart. Procedural: statements in sequence, each standing alone. Functional:
+* one chained expression, with the scoped forms (module and block taking a
+* `void(DTestBuilder&)` body) for clean nesting, and add_if, assert_all and
+* assert_any driven by predicates. Hybrid: the two mixed freely (HOW TO USE
+* below has each).
 *
-*     Procedural - statements in sequence, each standing alone:
-*         suite.test_module("foo");
-*         suite.test_block("flat props");
-*         suite.test("is mutable").assert_(cond);
+*   A test is a thunk. A leaf passes or fails by the value of a deferred
+* `() -> bool` thunk held in the callable table; the node stores only its id.
+* assert_, test_fn, assert_all and assert_any compose thunks with boolean
+* algebra (a short-circuit and over joined clauses, an or for any), as
+* functional/predicate.hpp's combinators do. A leaf with no clause bound stays
+* `pending`: a test not yet written, never a failure. test(), module() and
+* block() add named nodes evaluated later, at run(); check() and expect() add
+* anonymous leaves evaluated at once, folding how they went into the same tree
+* (and so the same counts) without a name or a callable row.
 *
-*     Functional - one chained expression, plus the scoped lambda forms
-*     (module/block taking a `void(DTestBuilder&)` body) for clean nesting
-*     and the predicate-driven add_if / assert_all / assert_any:
-*         make_suite()
-*             .module("foo", [](DTestBuilder<>& m){
-*                 m.block("flat props", [](DTestBuilder<>& b){
-*                     b.test("is mutable").assert_(cond);
-*                 });
-*             })
-*             .run();
+*   Rank safety. The builder seeds the tree's kind set with three default
+* kinds, module above block above test by rank, test a leaf, so DTestTree's
+* rank-checked append_child forbids nonsense (a module inside a test) by its
+* structure. A caller may register kinds of their own before building, to
+* extend the vocabulary.
 *
-*     Hybrid - mix freely (the example in the design brief):
-*         suite.test_module("foo")
-*              .test_block("")
-*                  .test("is flat, static, mutable")
-*                      .assert_(cond)
-*                      .test_fn(&test_flat_static_mutable)
-*              .add_if(want_extra, [](DTestBuilder<>& s){ s.test_block("extra");
-*              }) .test_block("container properties")
-*                  .test("holds elements")
-*                      .assert_([]{ return true; })
-*                      .test_fn(&test_holds_elements)
-*              .run();
+*   Events, the lifecycle's and a user's. The builder owns a DEventDispatcher
+* (cpp/event). run() fires test_event.hpp's lifecycle events as it walks: one
+* DOnSessionStart, a DOnModuleStart for each interior node, for each leaf the
+* whole DOnTestStart, DOnStatusChange, DOnTestPassed (or Failed, Skipped or
+* Error) and DOnTestEnd, and a DOnSessionEnd carrying the counts passed and
+* failed. Subscribe with on_passed, on_failed, on_skipped and on_error, which
+* chain; with the general on<Event>(handler); or with events().bind<Event>()
+* to get the DHandlerId back. Fire events of your own (tagged with a value,
+* say) in the middle of a chain with fire<Event>(payload...). Handlers are
+* plain callables returning void (always a pass) or `verdict`
+* (verdict::consume stops the rest of that event's word); a handler that
+* throws is caught and reported again as DOnListenerThrew instead of ending
+* the run.
 *
-* A TEST IS A THUNK (THE FUNCTIONAL CORE)
-* ---------------------------------------
-*   A leaf's pass/fail is the value produced by a deferred `() -> bool`
-* thunk held in the callable table; the node itself stores only the id.
-* assert_ / test_fn / assert_all / assert_any compose thunks under boolean
-* algebra (short-circuit and across conjoined clauses, or for any_of),
-* mirroring functional/predicate.hpp's combinators.  A leaf with no clause
-* bound stays `pending` - a not-yet-implemented test, never a failure.
+*   What it does not own: the walk by structure, pairing entry to a subtree
+* with leaving it. run() walks the forest flat, in pre-order, so it fires
+* DOnModuleStart on entry but leaves the matching DOnModuleEnd to a driver
+* that walks by structure; hand it tree() and events() to fire the leaving
+* events. Swapping the flat walk for that one is a local change behind the
+* same events.
 *
-*   Named vs anonymous:
-*   test()/module()/block() add named nodes evaluated later, at run().
-* check()/expect() add anonymous leaves evaluated immediately, folding
-* their outcome into the same tree (and so the same counts) without a name
-* or a callable row.
-*
-* RANK SAFETY
-* -----------
-*   The builder seeds the tree's kind set with three default kinds -
-* module > block > test by rank, test a leaf - so DTestTree's rank-checked
-* append_child structurally forbids nonsense (a module inside a test).
-* Callers may register their own kinds before building to extend the
-* vocabulary.
-*
-* EVENTS (LIFECYCLE + CUSTOM)
-* ---------------------------
-*   The builder owns an `DEventDispatcher` (core/event).  run() fires the
-* framework's lifecycle events from test_event.hpp as it walks - one
-* DOnSessionStart, a DOnModuleStart per interior node, the full
-* DOnTestStart / DOnStatusChange / DOnTestPassed|failed|skipped|error /
-* DOnTestEnd sequence per leaf, and DOnSessionEnd carrying the pass/fail
-* counts.  Subscribe with the chainable on_passed / on_failed / on_skipped /
-* on_error sugar, the generic on<Event>(handler), or events().bind<Event>()
-* when you need the DHandlerId back.  Emit your own (e.g. value-tagged) events
-* mid-chain with fire<Event>(payload...).  Handlers are plain callables
-* returning void (always-pass) or `verdict` (verdict::consume halts the rest
-* of that event's word); a handler that throws is caught and re-reported as
-* DOnListenerThrew rather than aborting the run.
-*
-* WHAT THIS MODULE DOES NOT OWN
-* -----------------------------
-*   The rank-aware structural walk (enter/leave subtree pairing).  run() is a
-* flat pre-order walk, so it fires DOnModuleStart on entry but leaves the
-* paired DOnModuleEnd to a structural driver; hand it tree() + events() to
-* emit the leave events.  Swapping the flat walk for that structural one is a
-* localized change behind the same event surface.
-*
-* PORTABILITY
-* -----------
-*   C++11 minimum (lambdas, std::function via test_callable.hpp,
-* perfect forwarding).
+*   C++17 or later, as nary_tree.hpp, which this header reaches, is; below it
+* this header is empty. Its own needs are C++11's: lambdas, std::function
+* through test_callable.hpp, and perfect forwarding.
 *
 * HOW TO USE
 * ----------
-*   Grow a forest with the chainable methods, binding each leaf's work, then run
-* it; every mutating method returns the builder:
-*
 *     DTestBuilder<> suite;
 *
-*     suite.test_module("foo").test_block("props")
-*          .test("is mutable").assert_([]{ return true; });
-*     DTestSummary s = suite.run();
+*     suite.test_module("foo");
+*     suite.test_block("flat props");
+*     suite.test("is mutable").assert_(cond);
+*
+*     make_suite()
+*         .module("foo", [](DTestBuilder<>& m)
+*         {
+*             m.block("flat props", [](DTestBuilder<>& b)
+*             {
+*                 b.test("is mutable").assert_(cond);
+*             });
+*         })
+*         .run();
+*
+*     suite.test_module("foo")
+*          .test_block("")
+*              .test("is flat, static, mutable")
+*                  .assert_(cond)
+*                  .test_fn(&test_flat_static_mutable)
+*          .add_if(want_extra, [](DTestBuilder<>& s)
+*          {
+*              s.test_block("extra");
+*          })
+*          .run();
+*
+*   Grow a forest with the chained methods, binding each leaf's work, then run
+* it; every method that changes the builder returns it. The three uses above
+* are the procedural, the functional and the hybrid.
 *
 * OPTIONS
 * -------
@@ -115,48 +101,39 @@
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    PORTABILITY CHECKS
-      ------------------
-
-II.   DEFAULT TEST KINDS
-      ------------------
-
-III.  RUN SUMMARY
-      -----------
-
-IV.   CALLABLE DETECTION (internal)
-      -----------------------------
-
-V.    TEST BUILDER
-      ------------
-
-VI.   FACTORY FUNCTIONS
-      -----------------
+1.  THE DEFAULT KINDS
+    -----------------
+    1.  k_kind_module, k_kind_block and k_kind_test
+    2.  default_kinds
+2.  A RUN'S SUMMARY
+    ---------------
+    1.  DTestSummary
+3.  DETECTING A CALLABLE
+    --------------------
+    1.  is_nullary_bool_callable
+4.  THE BUILDER
+    -----------
+    1.  DTestBuilder
+5.  FACTORIES
+    ---------
+    1.  make_suite
 */
 
 #ifndef DJINTERP_TEST_BUILDER_HPP
 #define DJINTERP_TEST_BUILDER_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
-// rule 5); its module's floor is C++11, but
-// core/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17
-// (lowered from C++20 by round 3's lane 2). The owner's ruling: compile at
-// every level first; port down only where something needs it.
+// the floor, for now: below C++17 this file is empty rather than an error
+// (README rule 5). Its module's floor is C++11, but
+// cpp/container/tree/nary/nary_tree.hpp, which it reaches, needs C++17. Every
+// level compiles first; a port down waits until something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
-// djinterp
-#include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER: this header's
-                               // floor
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // std
 #include <cstddef>      // std::size_t
@@ -167,90 +144,104 @@ VI.   FACTORY FUNCTIONS
 #include <utility>      // std::declval, std::forward
 #include <vector>       // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp"    // framework root
-#include "../../../cpp/meta/type_utility.hpp" // void_t
-#include "../../../cpp/event/event_common.hpp" // verdict
-#include "../../../cpp/event/event_dispatcher.hpp" // DEventDispatcher, events, fire
-#include "./test_common.hpp"            // DTestTypeId, DTestCallableId
-#include "./test_object.hpp"            // DBasicTest
-#include "./test_kind.hpp"              // DTestKind
-#include "./test_callable.hpp"          // DTestCallableTable, thunk_type
-#include "./test_event.hpp"             // DBasicTest
-#include "./test_tree.hpp"              // all_passed, any_failed, DTestTree
+#include "../../../cpp/djinterp.hpp"                // framework root
+#include "../../../cpp/meta/type_utility.hpp"       // void_t
+#include "../../../cpp/event/event_common.hpp"      // verdict
+#include "../../../cpp/event/event_dispatcher.hpp"  // DEventDispatcher
+#include "./test_common.hpp"                        // DTestTypeId
+#include "./test_object.hpp"                        // DBasicTest
+#include "./test_kind.hpp"                          // DTestKind
+#include "./test_callable.hpp"                      // DTestCallableTable
+#include "./test_event.hpp"                         // the lifecycle tags
+#include "./test_tree.hpp"                          // DTestTree
 
 
 NS_DJINTERP
 NS_TEST
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  DEFAULT TEST KINDS                                   ///
-///////////////////////////////////////////////////////////////////////////////
-//
-//   The builder's default classification vocabulary: three kinds whose
-// ranks descend module > block > test, with test the only leaf.  Because
-// DTestTree's append_child enforces rank monotonicity (child rank <=
-// parent rank) and refuses children under a leaf, seeding these into the
-// tree's kind set makes the nesting module -> block -> test structurally
-// enforced rather than merely conventional.  The ids occupy a small
-// reserved range; user kinds should live elsewhere.
+//==============================================================================
+// 1.  THE DEFAULT KINDS
+//==============================================================================
+//   the builder's default vocabulary of classifications: three kinds whose
+// ranks fall from module to block to test, with test the only leaf. As
+// DTestTree's append_child keeps rank monotonic (a child's rank is at most its
+// parent's) and refuses children under a leaf, seeding these into the tree's
+// kind set enforces the nesting module, block, test by structure, not by
+// convention. The ids take a small reserved range; a user's kinds should live
+// elsewhere.
 
+
+// 1.1    k_kind_module, k_kind_block and k_kind_test
+//------------------------------------------------------------------------------
 // k_kind_module
-//   constant: the id of the default module kind (interior, top rank).
+//   constant: the id of the default module kind (interior, the top rank).
 D_STATIC D_CONSTEXPR DTestTypeId k_kind_module =
     static_cast<DTestTypeId>(1000);
 
 // k_kind_block
-//   constant: the id of the default block kind (interior, mid rank).
+//   constant: the id of the default block kind (interior, the middle rank).
 D_STATIC D_CONSTEXPR DTestTypeId k_kind_block =
     static_cast<DTestTypeId>(1001);
 
 // k_kind_test
-//   constant: the id of the default test kind (leaf, low rank).
+//   constant: the id of the default test kind (a leaf, the low rank).
 D_STATIC D_CONSTEXPR DTestTypeId k_kind_test =
     static_cast<DTestTypeId>(1002);
 
+// 1.2    default_kinds
+//------------------------------------------------------------------------------
 
-// default_kinds
-//   function: the three-record kind set the builder installs by default.
-// Ranks 30 / 20 / 10 keep module > block > test; only test is a leaf.
+/**
+ * @brief Gives the three kinds the builder installs by default.
+ *
+ * @warning Allocates.
+ *
+ * @return module (rank 30), block (20) and test (10, the only leaf).
+ */
 D_INLINE
-std::vector<DTestKind> default_kinds()
+std::vector<DTestKind>
+default_kinds()
 {
     std::vector<DTestKind> kinds;
 
-    kinds.push_back(make_test_kind(k_kind_module, "module", 30, false));
-    kinds.push_back(make_test_kind(k_kind_block,  "block",  20, false));
-    kinds.push_back(make_test_kind(k_kind_test,   "test",   10, true));
+    kinds.push_back(make_test_kind(k_kind_module,
+                                   "module",
+                                   30,
+                                   false));
+    kinds.push_back(make_test_kind(k_kind_block,
+                                   "block",
+                                   20,
+                                   false));
+    kinds.push_back(make_test_kind(k_kind_test,
+                                   "test",
+                                   10,
+                                   true));
 
     return kinds;
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. RUN SUMMARY                                          ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  A RUN'S SUMMARY
+//==============================================================================
 
+
+// 2.1    DTestSummary
+//------------------------------------------------------------------------------
 // DTestSummary
-//   struct: the tally a run() returns.  Structural counts (modules,
-// blocks) come from what the builder added; status counts come from the
-// evaluated forest.  `pending` is leaf-only - the structural interior
-// nodes that always stay pending are subtracted out, so it counts exactly
-// the not-yet-implemented tests.
+//   struct: the counts run() gives. The counts by structure (modules, blocks)
+// come from what the builder added; the counts by status come from the
+// evaluated forest. `pending` counts leaves alone: the interior nodes, which
+// always stay pending, are taken away, so it counts exactly the tests not yet
+// written.
 struct DTestSummary
 {
-    std::size_t modules;
-    std::size_t blocks;
-    std::size_t tests;
-    std::size_t inline_checks;
-
-    std::size_t passed;
-    std::size_t failed;
-    std::size_t skipped;
-    std::size_t errored;
-    std::size_t pending;
-
-    D_CONSTEXPR DTestSummary() D_NOEXCEPT
+    /**
+     * @brief Makes a summary with every count at zero.
+     */
+    D_CONSTEXPR
+    DTestSummary() D_NOEXCEPT
         : modules(0),
           blocks(0),
           tests(0),
@@ -262,8 +253,11 @@ struct DTestSummary
           pending(0)
     {}
 
-    // all_passed
-    //   true iff nothing failed, errored, or was left pending.
+    /**
+     * @brief Says whether the run passed.
+     *
+     * @return `true` when nothing failed, is in error, or was left pending.
+     */
     D_CONSTEXPR
     bool all_passed() const D_NOEXCEPT
     {
@@ -272,37 +266,55 @@ struct DTestSummary
                  (pending == 0) );
     }
 
-    // any_failed
-    //   true iff at least one leaf failed or errored.
+    /**
+     * @brief Says whether any leaf failed.
+     *
+     * @return `true` when a leaf failed or is in error.
+     */
     D_CONSTEXPR
     bool any_failed() const D_NOEXCEPT
     {
         return ( (failed > 0) ||
                  (errored > 0) );
     }
+
+    std::size_t modules;        // modules added
+    std::size_t blocks;         // blocks added
+    std::size_t tests;          // named tests added
+    std::size_t inline_checks;  // anonymous checks added
+
+    std::size_t passed;   // leaves passed
+    std::size_t failed;   // leaves failed
+    std::size_t skipped;  // leaves skipped
+    std::size_t errored;  // leaves in error
+    std::size_t pending;  // leaves not yet written
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  CALLABLE DETECTION (internal)                        ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  DETECTING A CALLABLE
+//==============================================================================
 
+
+// 3.1    is_nullary_bool_callable
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // is_nullary_bool_callable
-    //   trait: true iff `Fn` can be invoked with no arguments and its
-    // result is contextually convertible to bool.  Distinguishes a
-    // deferred predicate (a lambda or `bool(*)()`) from a bare boolean
-    // VALUE, so the builder can wrap each correctly into a thunk.  The
-    // primary template is false; the specialization fires when the call
-    // expression is well-formed.
+    //   trait: true when Fn can be called with no arguments and its result
+    // converts to bool in context. It tells a deferred predicate (a lambda or
+    // a `bool(*)()`) from a plain boolean value, so the builder wraps each
+    // into a thunk the right way. The primary template is false.
     template<typename Fn,
              typename = void>
     struct is_nullary_bool_callable : std::false_type
     {};
 
+    // is_nullary_bool_callable specialization (the call is well-formed)
+    //   trait: true when `Fn()` is well-formed and converts to bool.
     template<typename Fn>
-    struct is_nullary_bool_callable<Fn,
+    struct is_nullary_bool_callable<
+        Fn,
         void_t<decltype(static_cast<bool>(std::declval<Fn&>()()))>>
         : std::true_type
     {};
@@ -310,62 +322,59 @@ NS_INTERNAL
 NS_END  // internal
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   TEST BUILDER                                         ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  THE BUILDER
+//==============================================================================
 
+
+// 4.1    DTestBuilder
+//------------------------------------------------------------------------------
 // DTestBuilder
-//   class: the fluent, functional authoring surface over a DTestTree.
-// Holds the tree, the callable table its leaves bind into, a structural
-// cursor (current module / block / test node), and small bookkeeping; every
-// mutator returns `*this` for chaining.  See the module banner for the
-// procedural / functional / hybrid idioms this single surface supports.
+//   class: the fluent and functional surface for writing tests over a
+// DTestTree. It holds the tree, the callable table its leaves bind into, a
+// cursor over the structure (the module, block and test open now), and a
+// little bookkeeping; every method that changes it returns `*this` to chain.
+// The banner has the procedural, functional and hybrid idioms this one
+// surface serves.
 //
-// Template parameters:
-//   Tree - the backing test container.  Defaults to DTestTree<DBasicTest>.
-//           Its value_type must be DBasicTest (the builder authors names
-//           through DTestMetadata and status through the DBasicTest
-//           protocol); the tree's backing and rank-validation flag are
-//           free to vary.
+//   Tree is the test container behind it, DTestTree<DBasicTest> by default.
+// Its value_type must be DBasicTest, as the builder writes names through
+// DTestMetadata and status through DBasicTest's protocol; the tree's backing
+// and its rank flag are free to vary.
 //
-// Usage:
-//   DTestBuilder<> suite;
-//   suite.test_module("foo").test_block("props")
-//        .test("is mutable").assert_([]{ return true; });
-//   DTestSummary s = suite.run();
+//     DTestBuilder<> suite;
+//
+//     suite.test_module("foo").test_block("props")
+//          .test("is mutable").assert_([]{ return true; });
+//
+//     const DTestSummary s = suite.run();
 template<typename Tree = DTestTree<DBasicTest> >
 class DTestBuilder
 {
-    static_assert(
-        std::is_same<typename Tree::value_type, DBasicTest>::value,
-        "`DTestBuilder` v1 authors DBasicTest nodes; `Tree::value_type` "
-        "must be DBasicTest.");
+    static_assert(std::is_same<typename Tree::value_type, DBasicTest>::value,
+                  "`DTestBuilder` v1 authors DBasicTest nodes; "
+                  "`Tree::value_type` must be DBasicTest.");
 
 public:
-    // -----------------------------------------------------------------
-    //  type aliases
-    // -----------------------------------------------------------------
-    using tree_type   = Tree;
-    using value_type  = DBasicTest;
-    using node_type   = typename Tree::node_type;
-    using size_type   = std::size_t;
-    using thunk_type  = DTestCallableTable::thunk_type;
+    using tree_type  = Tree;
+    using value_type = DBasicTest;
+    using node_type  = typename Tree::node_type;
+    using size_type  = std::size_t;
+    using thunk_type = DTestCallableTable::thunk_type;
+    // a scoped body: the lambda module() and block() hand this builder to, so
+    // structure can be defined by a higher-order function
+    using body_type  = std::function<void(DTestBuilder&)>;
 
-    // body_type
-    //   type: a scoped authoring body - the lambda the module()/block()
-    // forms hand a reference to this builder so structure can be defined
-    // by a higher-order function.
-    using body_type   = std::function<void(DTestBuilder&)>;
+    // 4.1.1
+    // Construction
 
-
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
-    // DTestBuilder
-    //   constructor: default.  Installs the default module/block/test
-    // kinds so the rank-checked build surface enforces the nesting, and
-    // starts with an empty cursor (no module/block/test open).
+    /**
+     * @brief Makes a builder with the default module, block and test kinds,
+     *        so the rank-checked build surface enforces the nesting, and with
+     *        nothing open.
+     *
+     * @warning Allocates.
+     */
     DTestBuilder()
         : m_tree(default_kinds()),
           m_callables(),
@@ -379,11 +388,15 @@ public:
           m_inline(0)
     {}
 
-    // DTestBuilder
-    //   constructor: from a pre-built tree (move).  The tree keeps
-    // whatever kinds it already carries; the default kinds are NOT
-    // re-installed, so a caller supplying a tree owns its vocabulary.
-    explicit DTestBuilder(
+    /**
+     * @brief Makes a builder over a tree already built, which keeps the kinds
+     *        it has; the default kinds are not installed, so a caller giving
+     *        a tree owns its vocabulary.
+     *
+     * @param[in] _tree  the tree; moved in.
+     */
+    explicit
+    DTestBuilder(
         tree_type _tree
     )
         : m_tree(static_cast<tree_type&&>(_tree)),
@@ -398,22 +411,28 @@ public:
           m_inline(0)
     {}
 
+    // 4.1.2
+    // Structure, flat and chained
 
-    // -----------------------------------------------------------------
-    //  structure: flat / chained form
-    // -----------------------------------------------------------------
-
-    // test_module
-    //   opens a module: a top-rank interior node under the tree's
-    // conjunctive root.  Resets the block and test cursor, so subsequent
-    // test_block()s nest under this module.  Returns *this.
-    DTestBuilder&
-    test_module(
+    /**
+     * @brief Opens a module: an interior node of the top rank under the tree's
+     *        conjunctive root.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @return this.
+     * @post Nothing below a module is open, so the test_block()s after it nest
+     *       under it.
+     */
+    DTestBuilder& test_module(
         const char* _name
     )
     {
-        node_type* node = m_tree.add_root(make_node(k_kind_module, _name));
+        node_type* node = m_tree.add_root(m_make_node(k_kind_module,
+                                                      _name));
 
+        // the tree took it
         if (node != nullptr)
         {
             m_module = node;
@@ -425,16 +444,25 @@ public:
         return *this;
     }
 
-    // test_block
-    //   opens a block under the current module (or, with no module open,
-    // as a top-level root).  Resets the test cursor.  Returns *this.
-    DTestBuilder&
-    test_block(
+    /**
+     * @brief Opens a block under the module open now, or, with no module
+     *        open, as a top-level root.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @return this.
+     * @post No test is open.
+     */
+    DTestBuilder& test_block(
         const char* _name
     )
     {
-        node_type* node = attach(m_module, make_node(k_kind_block, _name));
+        node_type* node = m_attach(m_module,
+                                   m_make_node(k_kind_block,
+                                               _name));
 
+        // the tree took it
         if (node != nullptr)
         {
             m_block = node;
@@ -445,19 +473,27 @@ public:
         return *this;
     }
 
-    // test
-    //   opens a leaf test under the current block (or the current module,
-    // or a top-level root - whichever is the nearest open scope).  The
-    // leaf starts with no clause bound, so it is `pending` until an
-    // assert_ / test_fn gives it work.  Returns *this.
-    DTestBuilder&
-    test(
+    /**
+     * @brief Opens a leaf test under the nearest scope open: the block, else
+     *        the module, else as a top-level root.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @return this.
+     * @post The test is open, with no clause bound: `pending` until an assert_
+     *       or a test_fn gives it work.
+     */
+    DTestBuilder& test(
         const char* _name
     )
     {
         node_type* parent = (m_block != nullptr) ? m_block : m_module;
-        node_type* node   = attach(parent, make_node(k_kind_test, _name));
+        node_type* node   = m_attach(parent,
+                                     m_make_node(k_kind_test,
+                                                 _name));
 
+        // the tree took it
         if (node != nullptr)
         {
             m_test = node;
@@ -467,95 +503,118 @@ public:
         return *this;
     }
 
+    // 4.1.3
+    // Structure, scoped and functional
 
-    // -----------------------------------------------------------------
-    //  structure: scoped / functional form
-    // -----------------------------------------------------------------
-
-    // module
-    //   opens a module, runs _body against this builder (so the module's
-    // contents are defined by a higher-order function), then restores the
-    // cursor that was in effect before the call - so the scoped form is
-    // self-contained and siblings compose cleanly.  Returns *this.
-    DTestBuilder&
-    module(
+    /**
+     * @brief Opens a module, runs `_body` on this builder to define its
+     *        contents, then puts back the cursor as it was before.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @param[in] _body  the body; an empty one only opens the module.
+     * @return this.
+     * @post The cursor is as before the call, so the scoped form stands alone
+     *       and siblings compose cleanly.
+     */
+    DTestBuilder& module(
         const char* _name,
         body_type   _body
     )
     {
-        return scoped(_name, static_cast<body_type&&>(_body), k_kind_module);
+        return m_scoped(_name,
+                        static_cast<body_type&&>(_body),
+                        k_kind_module);
     }
 
-    // block
-    //   opens a block, runs _body against this builder, then restores the
-    // prior cursor.  As with module(), the body defines the block's
-    // contents and the scope is self-contained.  Returns *this.
-    DTestBuilder&
-    block(
+    /**
+     * @brief Opens a block, runs `_body` on this builder to define its
+     *        contents, then puts back the cursor as it was before.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @param[in] _body  the body; an empty one only opens the block.
+     * @return this.
+     * @post The cursor is as before the call.
+     */
+    DTestBuilder& block(
         const char* _name,
         body_type   _body
     )
     {
-        return scoped(_name, static_cast<body_type&&>(_body), k_kind_block);
+        return m_scoped(_name,
+                        static_cast<body_type&&>(_body),
+                        k_kind_block);
     }
 
+    // 4.1.4
+    // Assertions, joined into the test open now
 
-    // -----------------------------------------------------------------
-    //  assertions (predicate algebra, conjoined into the current test)
-    // -----------------------------------------------------------------
-
-    // assert_
-    //   conjoins a clause onto the current test under short-circuit AND.
-    // `_cond` is either a deferred predicate (a lambda or `bool(*)()`,
-    // evaluated at run()) or a bare boolean VALUE (captured now); the
-    // builder tells them apart and wraps each correctly.  No-op if no test
-    // is open.  Returns *this.
-    //
-    //   Spelled with a trailing underscore on purpose: a member named
-    // `assert` is unusable because <cassert> may define `assert` as a
-    // function-like macro that would rewrite the call.
+    /**
+     * @brief Joins a clause to the test open now with a short-circuit and.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _cond  a deferred predicate (a lambda or a `bool(*)()`,
+     *                   called at run()) or a plain boolean value (taken
+     *                   now); the builder tells them apart.
+     * @return this; with no test open, it does nothing.
+     *
+     * The trailing underscore is on purpose: a member named `assert` cannot be
+     * used, as <cassert> may define `assert` as a function-like macro that
+     * would rewrite the call.
+     */
     template<typename Cond>
-    DTestBuilder&
-    assert_(
+    DTestBuilder& assert_(
         Cond&& _cond
     )
     {
-        return bind_clause(make_thunk(std::forward<Cond>(_cond)));
+        return m_bind_clause(m_make_thunk(std::forward<Cond>(_cond)));
     }
 
-    // test_fn
-    //   conjoins a test FUNCTION onto the current test - identical
-    // mechanism to assert_, named for the intent of binding a standalone
-    // `bool()` test routine (e.g. `&test_flat_static_mutable`).  Returns
-    // *this.
+    /**
+     * @brief Joins a test function to the test open now: assert_'s mechanism,
+     *        named for binding a standalone `bool()` routine
+     *        (`&test_flat_static_mutable`, say).
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _fn  the function.
+     * @return this.
+     */
     template<typename Fn>
-    DTestBuilder&
-    test_fn(
+    DTestBuilder& test_fn(
         Fn&& _fn
     )
     {
-        return bind_clause(make_thunk(std::forward<Fn>(_fn)));
+        return m_bind_clause(m_make_thunk(std::forward<Fn>(_fn)));
     }
 
-    // assert_all
-    //   conjoins the AND of every supplied clause onto the current test:
-    // the test passes only if all of them pass.  Mirrors
-    // functional/predicate.hpp's all_of.  Returns *this.
+    /**
+     * @brief Joins the and of every clause given to the test open now: the
+     *        test passes only when all of them do, as
+     *        functional/predicate.hpp's all_of.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _conds  the clauses, each a predicate or a value.
+     * @return this.
+     */
     template<typename... Conds>
-    DTestBuilder&
-    assert_all(
+    DTestBuilder& assert_all(
         Conds&&... _conds
     )
     {
         std::vector<thunk_type> clauses =
-            { make_thunk(std::forward<Conds>(_conds))... };
+            { m_make_thunk(std::forward<Conds>(_conds))... };
 
         thunk_type all =
             [clauses]() -> bool
             {
-                std::size_t i;
-
-                for (i = 0; i < clauses.size(); ++i)
+                // the first clause that fails decides
+                for (std::size_t i = 0; i < clauses.size(); ++i)
                 {
                     if (!clauses[i]())
                     {
@@ -566,28 +625,32 @@ public:
                 return true;
             };
 
-        return bind_clause(static_cast<thunk_type&&>(all));
+        return m_bind_clause(static_cast<thunk_type&&>(all));
     }
 
-    // assert_any
-    //   conjoins the OR of every supplied clause onto the current test:
-    // the clause passes if any of them passes.  Mirrors
-    // functional/predicate.hpp's any_of.  Returns *this.
+    /**
+     * @brief Joins the or of every clause given to the test open now: the
+     *        clause passes when any of them does, as
+     *        functional/predicate.hpp's any_of.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _conds  the clauses, each a predicate or a value.
+     * @return this.
+     */
     template<typename... Conds>
-    DTestBuilder&
-    assert_any(
+    DTestBuilder& assert_any(
         Conds&&... _conds
     )
     {
         std::vector<thunk_type> clauses =
-            { make_thunk(std::forward<Conds>(_conds))... };
+            { m_make_thunk(std::forward<Conds>(_conds))... };
 
         thunk_type any =
             [clauses]() -> bool
             {
-                std::size_t i;
-
-                for (i = 0; i < clauses.size(); ++i)
+                // the first clause that passes decides
+                for (std::size_t i = 0; i < clauses.size(); ++i)
                 {
                     if (clauses[i]())
                     {
@@ -598,20 +661,21 @@ public:
                 return false;
             };
 
-        return bind_clause(static_cast<thunk_type&&>(any));
+        return m_bind_clause(static_cast<thunk_type&&>(any));
     }
 
+    // 4.1.5
+    // The test open now
 
-    // -----------------------------------------------------------------
-    //  node operations on the current test
-    // -----------------------------------------------------------------
-
-    // skip
-    //   marks the current test intentionally skipped (it will not be
-    // evaluated at run()).  No-op if no test is open.  Returns *this.
-    DTestBuilder&
-    skip()
+    /**
+     * @brief Marks the test open now skipped, on purpose: run() will not
+     *        evaluate it.
+     *
+     * @return this; with no test open, it does nothing.
+     */
+    DTestBuilder& skip()
     {
+        // a test to skip
         if (m_test != nullptr)
         {
             m_test->data().skip();
@@ -620,72 +684,91 @@ public:
         return *this;
     }
 
-    // tag
-    //   writes a key/value pair onto the current test's metadata (e.g. a
-    // category, an owner, a ticket).  No-op if no test is open.  Returns
-    // *this.
-    DTestBuilder&
-    tag(
+    /**
+     * @brief Writes a key and value onto the metadata of the test open now (a
+     *        category, an owner, a ticket).
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     * @return this; with no test open, it does nothing.
+     */
+    DTestBuilder& tag(
         const char* _key,
         const char* _value
     )
     {
+        // a test to tag
         if (m_test != nullptr)
         {
-            m_test->data().metadata().set(_key, _value);
+            m_test->data().metadata().set(_key,
+                                          _value);
         }
 
         return *this;
     }
 
+    // 4.1.6
+    // Anonymous tests, evaluated at once
 
-    // -----------------------------------------------------------------
-    //  anonymous inline tests (evaluated immediately)
-    // -----------------------------------------------------------------
-
-    // check
-    //   adds an ANONYMOUS leaf under the nearest open scope and evaluates
-    // it RIGHT NOW from `_cond` (a predicate run immediately, or a bare
-    // boolean value).  Its result is folded into the tree's counts but it
-    // carries no name and no callable row, and it does NOT become the
-    // current test.  Returns *this.
+    /**
+     * @brief Adds an anonymous leaf under the nearest scope open and evaluates
+     *        it now from `_cond`.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _cond  a predicate, called now, or a plain boolean value.
+     * @return this.
+     * @post Its result counts in the tree, but it has no name and no callable
+     *       row, and it is not the test open now.
+     */
     template<typename Cond>
-    DTestBuilder&
-    check(
+    DTestBuilder& check(
         Cond&& _cond
     )
     {
-        return inline_eval("(check)", make_thunk(std::forward<Cond>(_cond)));
+        return m_inline_eval("(check)",
+                             m_make_thunk(std::forward<Cond>(_cond)));
     }
 
-    // expect
-    //   a named alias of check(): the inline outcome is recorded under
-    // `_name` for readability in the forest.  Returns *this.
+    /**
+     * @brief check(), with the outcome recorded under `_name`, to read better
+     *        in the forest.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name.
+     * @param[in] _cond  a predicate, called now, or a plain boolean value.
+     * @return this.
+     */
     template<typename Cond>
-    DTestBuilder&
-    expect(
+    DTestBuilder& expect(
         const char* _name,
-        Cond&&     _cond
+        Cond&&      _cond
     )
     {
-        return inline_eval(_name, make_thunk(std::forward<Cond>(_cond)));
+        return m_inline_eval(_name,
+                             m_make_thunk(std::forward<Cond>(_cond)));
     }
 
+    // 4.1.7
+    // Composing structure
 
-    // -----------------------------------------------------------------
-    //  composition (higher-order structure)
-    // -----------------------------------------------------------------
-
-    // add
-    //   runs _body against this builder unconditionally - the imperative
-    // escape hatch for splicing a reusable authoring function into a
-    // chain.  The cursor is NOT saved or restored; _body sees and leaves
-    // the live cursor.  Returns *this.
-    DTestBuilder&
-    add(
+    /**
+     * @brief Runs `_body` on this builder: the way to splice a reusable
+     *        writing function into a chain.
+     *
+     * @param[in] _body  the body; an empty one does nothing.
+     * @return this.
+     * @post The cursor is not saved or put back: `_body` sees the live cursor
+     *       and leaves it as it likes.
+     */
+    DTestBuilder& add(
         body_type _body
     )
     {
+        // a body to run
         if (_body)
         {
             _body(*this);
@@ -694,21 +777,24 @@ public:
         return *this;
     }
 
-    // add_if
-    //   runs _body against this builder only if `_cond` holds (a predicate
-    // evaluated now, or a bare boolean).  Predicate-driven conditional
-    // structure, the functional spelling of "include these tests when X".
-    // Returns *this.
+    /**
+     * @brief Runs `_body` on this builder only when `_cond` holds: structure
+     *        chosen by a predicate, the functional spelling of "include these
+     *        tests when X".
+     *
+     * @param[in] _cond  a predicate, called now, or a plain boolean value.
+     * @param[in] _body  the body.
+     * @return this.
+     */
     template<typename Cond>
-    DTestBuilder&
-    add_if(
-        Cond&&   _cond,
+    DTestBuilder& add_if(
+        Cond&&    _cond,
         body_type _body
     )
     {
-        // evaluate the condition immediately through the same wrapper the
-        // assertions use, so a value or a predicate both work.
-        if ( (make_thunk(std::forward<Cond>(_cond))()) &&
+        // the condition, through the assertions' wrapper, so a value and a
+        // predicate both work
+        if ( (m_make_thunk(std::forward<Cond>(_cond))()) &&
              (_body) )
         {
             _body(*this);
@@ -717,39 +803,45 @@ public:
         return *this;
     }
 
+    // 4.1.8
+    // Events: subscribing
 
-    // -----------------------------------------------------------------
-    //  events: subscription
-    // -----------------------------------------------------------------
-
-    // events
-    //   mutable access to the owned DEventDispatcher - for full control:
-    // bind() returning a DHandlerId, unbind / enable / disable, queue /
-    // process for deferred delivery, merge, and the staging compile().
-    DEventDispatcher&
-    events() D_NOEXCEPT
+    /**
+     * @brief Gives the dispatcher, for full control: bind() giving a
+     *        DHandlerId, unbind, enable and disable, queue and process for
+     *        later delivery, merge, and the staging compile().
+     *
+     * @return the dispatcher.
+     */
+    DEventDispatcher& events() D_NOEXCEPT
     {
         return m_events;
     }
 
-    // events (const)
-    const DEventDispatcher&
-    events() const D_NOEXCEPT
+    /**
+     * @brief Gives the dispatcher, read-only.
+     *
+     * @return the dispatcher.
+     */
+    const DEventDispatcher& events() const D_NOEXCEPT
     {
         return m_events;
     }
 
-    // on
-    //   subscribes _handler to Event and returns *this - the chainable,
-    // subscribe-and-forget spelling.  Reach for events().bind<Event>() when
-    // you need the DHandlerId back for a later unbind / enable / disable.
-    // The handler must be invocable with Event's payload and return void
-    // (an always-pass handler) or `verdict`; the dispatcher's bind()
-    // static_asserts that contract.
+    /**
+     * @brief Subscribes `_handler` to Event: the chained spelling, to
+     *        subscribe and forget.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _handler  a callable taking Event's payload and returning
+     *                      void (always a pass) or `verdict`, which the
+     *                      dispatcher's bind() checks.
+     * @return this; events().bind<Event>() gives the DHandlerId instead.
+     */
     template<typename Event,
              typename Callable>
-    DTestBuilder&
-    on(
+    DTestBuilder& on(
         Callable&& _handler
     )
     {
@@ -758,16 +850,17 @@ public:
         return *this;
     }
 
-    // on_passed / on_failed / on_skipped / on_error
-    //   named sugar binding a handler to the matching per-test status event.
-    // on_failed is the principled replacement for "do X when a test fails":
-    // run() fires DOnTestFailed for every failing leaf, so the handler runs
-    // once per failure with that leaf as a `const DBasicTest*`.  on_error's
-    // handler additionally receives the diagnostic `const char*`.  Each
-    // returns *this for chaining.
+    /**
+     * @brief Binds `_handler` to DOnTestPassed: it runs once for each leaf
+     *        that passes, given the leaf.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _handler  the handler, taking a `const DBasicTest*`.
+     * @return this.
+     */
     template<typename Callable>
-    DTestBuilder&
-    on_passed(
+    DTestBuilder& on_passed(
         Callable&& _handler
     )
     {
@@ -777,9 +870,18 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Binds `_handler` to DOnTestFailed: it runs once for each leaf
+     *        that fails, given the leaf; the right way to do something when a
+     *        test fails.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _handler  the handler, taking a `const DBasicTest*`.
+     * @return this.
+     */
     template<typename Callable>
-    DTestBuilder&
-    on_failed(
+    DTestBuilder& on_failed(
         Callable&& _handler
     )
     {
@@ -789,9 +891,17 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Binds `_handler` to DOnTestSkipped: it runs once for each leaf
+     *        skipped, given the leaf.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _handler  the handler, taking a `const DBasicTest*`.
+     * @return this.
+     */
     template<typename Callable>
-    DTestBuilder&
-    on_skipped(
+    DTestBuilder& on_skipped(
         Callable&& _handler
     )
     {
@@ -801,9 +911,18 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Binds `_handler` to DOnTestError: it runs once for each leaf in
+     *        error, given the leaf and the diagnostic.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _handler  the handler, taking a `const DBasicTest*` and a
+     *                      `const char*`.
+     * @return this.
+     */
     template<typename Callable>
-    DTestBuilder&
-    on_error(
+    DTestBuilder& on_error(
         Callable&& _handler
     )
     {
@@ -813,22 +932,22 @@ public:
         return *this;
     }
 
+    // 4.1.9
+    // Events: firing
 
-    // -----------------------------------------------------------------
-    //  events: emission
-    // -----------------------------------------------------------------
-
-    // fire
-    //   dispatches an occurrence of Event immediately against the owned
-    // dispatcher and returns *this, so a custom (e.g. value-tagged) event can
-    // be emitted mid-chain.  The framework's lifecycle events are fired for
-    // you by run(); reach for this to emit your OWN events.  The enriched
-    // (count, verdict) DDispatchResult is discarded here - call
-    // events().fire<Event>(...) directly when you want it.
+    /**
+     * @brief Dispatches Event at once, so an event of your own (tagged with a
+     *        value, say) can be fired in the middle of a chain.
+     *
+     * @param[in] _args  the payload; forwarded.
+     * @return this; the DDispatchResult (a count and a verdict) is dropped,
+     *         and events().fire<Event>(...) gives it.
+     *
+     * run() fires the lifecycle events itself; this is for your own.
+     */
     template<typename Event,
              typename... Args>
-    DTestBuilder&
-    fire(
+    DTestBuilder& fire(
         Args&&... _args
     )
     {
@@ -837,20 +956,21 @@ public:
         return *this;
     }
 
+    // 4.1.10
+    // Combinators over the tree
 
-    // -----------------------------------------------------------------
-    //  tree-level combinators (read-only traversal, functional shape)
-    // -----------------------------------------------------------------
-
-    // each
-    //   applies _fn to every node in the forest (a mutating visitor over
-    // value_type&).  Returns *this.
+    /**
+     * @brief Applies `_fn` to every node in the forest, in walk order.
+     *
+     * @param[in] _fn  a visitor taking a `value_type&`; it may change the node.
+     * @return this.
+     */
     template<typename Fn>
-    DTestBuilder&
-    each(
+    DTestBuilder& each(
         Fn _fn
     )
     {
+        // every node
         for (auto it = m_tree.begin(); it != m_tree.end(); ++it)
         {
             _fn(*it);
@@ -859,16 +979,20 @@ public:
         return *this;
     }
 
-    // count_if
-    //   counts the nodes for which _pred holds.
+    /**
+     * @brief Counts the nodes `_pred` holds for.
+     *
+     * @param[in] _pred  the predicate, taking a node.
+     * @return the count.
+     */
     template<typename Pred>
-    size_type
-    count_if(
+    size_type count_if(
         Pred _pred
     ) const
     {
         size_type n = 0;
 
+        // every node, counted when the predicate holds
         for (auto it = m_tree.begin(); it != m_tree.end(); ++it)
         {
             if (_pred(*it))
@@ -880,117 +1004,142 @@ public:
         return n;
     }
 
-    // fold
-    //   left-folds _fn over every node, threading an accumulator from
-    // _init.  The tree-shaped analogue of functional/reduce.hpp's
-    // fold_left.
+    /**
+     * @brief Folds `_fn` from the left over every node, carrying an
+     *        accumulator from `_init`: the tree's form of
+     *        functional/reduce.hpp's fold_left.
+     *
+     * @param[in] _init  the accumulator's start.
+     * @param[in] _fn    takes the accumulator and a node, and gives the next
+     *                   accumulator.
+     * @return the accumulator at the end.
+     */
     template<typename Acc,
              typename Fn>
-    Acc
-    fold(
+    Acc fold(
         Acc _init,
-        Fn   _fn
+        Fn  _fn
     ) const
     {
+        // every node, in walk order
         for (auto it = m_tree.begin(); it != m_tree.end(); ++it)
         {
-            _init = _fn(_init, *it);
+            _init = _fn(_init,
+                        *it);
         }
 
         return _init;
     }
 
+    // 4.1.11
+    // Running
 
-    // -----------------------------------------------------------------
-    //  terminal: evaluate
-    // -----------------------------------------------------------------
-
-    // run
-    //   walks the forest once and fires the framework's lifecycle events as
-    // it goes: one DOnSessionStart up front, a DOnModuleStart as each
-    // interior (module / block) node is entered, and for every leaf test the
-    // full DOnTestStart -> [evaluate] -> DOnStatusChange? -> status event
-    // (DOnTestPassed / DOnTestFailed / DOnTestSkipped / DOnTestError) ->
-    // DOnTestEnd sequence, closing with DOnSessionEnd carrying the pass and
-    // fail counts.  A leaf carrying a bound thunk is evaluated here (a throw
-    // becomes `error` with the diagnostic captured for DOnTestError); inline
-    // and pending leaves keep the status they already hold.  Idempotent
-    // enough to call again after adding more tests.
-    //
-    //   This is a FLAT pre-order walk, so DOnModuleStart fires on entry but
-    // the paired DOnModuleEnd is left to a structural driver (hand it
-    // tree() + events()).  Conjunctive-root and unknown-kind nodes are
-    // skipped.
-    DTestSummary
-    run()
+    /**
+     * @brief Walks the forest once, evaluating the deferred leaves and firing
+     *        the lifecycle events, and gives the summary.
+     *
+     * @return the run's summary.
+     *
+     * One DOnSessionStart first; a DOnModuleStart on entering each interior
+     * node (module or block); for each leaf test DOnTestStart, then its
+     * evaluation, a DOnStatusChange when its status changed, its status's
+     * event (DOnTestPassed, DOnTestFailed, DOnTestSkipped or DOnTestError) and
+     * DOnTestEnd; and a DOnSessionEnd with the counts passed and failed. A
+     * leaf with a bound thunk is evaluated here (a throw makes it `error`,
+     * the diagnostic kept for DOnTestError); inline and pending leaves keep
+     * the status they have. It may be called again after more tests are
+     * added. The walk is flat, in pre-order, so DOnModuleStart fires on entry
+     * but the matching DOnModuleEnd is left to a driver that walks by
+     * structure (hand it tree() and events()). The conjunctive root and nodes
+     * of unknown kinds are skipped.
+     */
+    DTestSummary run()
     {
         std::size_t passed = 0;
         std::size_t failed = 0;
 
-        safe_fire<DOnSessionStart>();
+        m_safe_fire<DOnSessionStart>();
 
+        // every node, in pre-order
         for (auto it = m_tree.begin(); it != m_tree.end(); ++it)
         {
             value_type& node = *it;
 
-            if (is_interior_node(node))
+            // an interior node starts a module; a leaf runs its lifecycle
+            if (m_is_interior_node(node))
             {
-                safe_fire<DOnModuleStart>(&node);
+                m_safe_fire<DOnModuleStart>(&node);
             }
-            else if (is_test_node(node))
+            else if (m_is_test_node(node))
             {
-                fire_test_lifecycle(node, passed, failed);
+                m_fire_test_lifecycle(node,
+                                      passed,
+                                      failed);
             }
         }
 
-        safe_fire<DOnSessionEnd>(passed, failed);
+        m_safe_fire<DOnSessionEnd>(passed,
+                                   failed);
 
-        return summarize();
+        return m_summarize();
     }
 
+    // 4.1.12
+    // Access
 
-    // -----------------------------------------------------------------
-    //  accessors
-    // -----------------------------------------------------------------
-
-    // tree
-    //   mutable access to the backing tree (to hand to a structural
-    // handler, register extra kinds, etc.).
-    tree_type&
-    tree() D_NOEXCEPT
+    /**
+     * @brief Gives the backing tree (to hand to a driver that walks by
+     *        structure, or to register more kinds).
+     *
+     * @return the tree.
+     */
+    tree_type& tree() D_NOEXCEPT
     {
         return m_tree;
     }
 
-    // tree (const)
-    const tree_type&
-    tree() const D_NOEXCEPT
+    /**
+     * @brief Gives the backing tree, read-only.
+     *
+     * @return the tree.
+     */
+    const tree_type& tree() const D_NOEXCEPT
     {
         return m_tree;
     }
 
-    // callables
-    //   mutable access to the bound callable table.
-    DTestCallableTable&
-    callables() D_NOEXCEPT
+    /**
+     * @brief Gives the table the leaves' work is bound in.
+     *
+     * @return the table.
+     */
+    DTestCallableTable& callables() D_NOEXCEPT
     {
         return m_callables;
     }
 
-    // callables (const)
-    const DTestCallableTable&
-    callables() const D_NOEXCEPT
+    /**
+     * @brief Gives the table the leaves' work is bound in, read-only.
+     *
+     * @return the table.
+     */
+    const DTestCallableTable& callables() const D_NOEXCEPT
     {
         return m_callables;
     }
 
-    // clear
-    //   drops the forest, the bound thunks, and the cursor, then re-installs
-    // the default kinds.  The event subscriptions are deliberately left
-    // intact, so reporting wired up before a rebuild survives it; call
-    // events().clear() as well for a total reset.  Returns *this.
-    DTestBuilder&
-    clear()
+    /**
+     * @brief Drops the forest, the bound thunks and the cursor, then installs
+     *        the default kinds again.
+     *
+     * @warning Allocates.
+     *
+     * @return this.
+     * @post The event subscriptions are kept, on purpose, so reporting wired
+     *       before a rebuild survives it; events().clear() as well resets
+     *       everything.
+     */
+    DTestBuilder& clear()
     {
         m_tree.clear();
         m_tree.kinds() = default_kinds();
@@ -1007,79 +1156,101 @@ public:
         return *this;
     }
 
-
 private:
-    // -----------------------------------------------------------------
-    //  internal: node construction
-    // -----------------------------------------------------------------
+    // 4.1.13
+    // Making nodes
 
-    // make_node
-    //   builds a pending leaf/interior value carrying _type_id and, when
-    // _name is non-null, a "name" metadata entry.  Status is left pending;
-    // evaluation (or an inline check) sets it later.
-    static value_type
-    make_node(
+    /**
+     * @brief Makes a pending node of kind `_type_id`, named `_name` under its
+     *        "name" key.
+     *
+     * @warning Allocates when named.
+     *
+     * @param[in] _type_id  its kind.
+     * @param[in] _name     its name; nullptr for none.
+     * @return the node, pending; evaluation (or an inline check) sets its
+     *         status later.
+     */
+    static
+    value_type m_make_node(
         DTestTypeId _type_id,
-        const char*  _name
+        const char* _name
     )
     {
         value_type node(_type_id);
+
         node.set_status(value_type::status_pending);
 
+        // a name, when there is one
         if (_name != nullptr)
         {
-            node.metadata().set("name", _name);
+            node.metadata().set("name",
+                                _name);
         }
 
         return node;
     }
 
-    // attach
-    //   inserts _child under _parent (rank-checked), or as a top-level
-    // root when _parent is null.  Returns the new node, or null if the
-    // tree rejected the insertion.
-    node_type*
-    attach(
+    /**
+     * @brief Inserts `_child` under `_parent`, rank-checked, or as a top-level
+     *        root when `_parent` is null.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _parent  the parent; may be null.
+     * @param[in] _child   the child; moved in.
+     * @return the new node, or nullptr when the tree refused it.
+     */
+    node_type* m_attach(
         node_type* _parent,
         value_type _child
     )
     {
+        // no parent: a root
         if (_parent == nullptr)
         {
             return m_tree.add_root(static_cast<value_type&&>(_child));
         }
 
-        return m_tree.append_child(_parent, static_cast<value_type&&>(_child));
+        return m_tree.append_child(_parent,
+                                   static_cast<value_type&&>(_child));
     }
 
+    // 4.1.14
+    // Making thunks, from a value or a predicate
 
-    // -----------------------------------------------------------------
-    //  internal: thunk construction (value vs predicate)
-    // -----------------------------------------------------------------
-
-    // make_thunk
-    //   wraps `_cond` into a thunk, dispatching on whether it is a nullary
-    // bool-callable (a deferred predicate) or a plain boolean value.
+    /**
+     * @brief Wraps `_cond` into a thunk, as a deferred predicate when it can
+     *        be called with no arguments for a bool, or as a plain value.
+     *
+     * @param[in] _cond  the predicate or the value.
+     * @return the thunk.
+     */
     template<typename Cond>
-    static thunk_type
-    make_thunk(
+    static
+    thunk_type m_make_thunk(
         Cond&& _cond
     )
     {
         using clean_cond = typename std::decay<Cond>::type;
 
-        return make_thunk_dispatch(
+        return m_make_thunk_dispatch(
             std::forward<Cond>(_cond),
             std::integral_constant<bool,
                 internal::is_nullary_bool_callable<clean_cond>::value>{});
     }
 
-    // make_thunk_dispatch (predicate)
-    //   _cond is callable: store it by value and defer the call.
+    /**
+     * @brief m_make_thunk, for a predicate: it is stored by value and called
+     *        later.
+     *
+     * @param[in] _cond  the predicate.
+     * @return the thunk.
+     */
     template<typename Cond>
-    static thunk_type
-    make_thunk_dispatch(
-        Cond&&         _cond,
+    static
+    thunk_type m_make_thunk_dispatch(
+        Cond&& _cond,
         std::true_type
     )
     {
@@ -1093,16 +1264,21 @@ private:
             });
     }
 
-    // make_thunk_dispatch (value)
-    //   _cond is a value: capture its truth now and return it on demand.
+    /**
+     * @brief m_make_thunk, for a value: its truth is taken now and given back
+     *        on demand.
+     *
+     * @param[in] _cond  the value.
+     * @return the thunk.
+     */
     template<typename Cond>
-    static thunk_type
-    make_thunk_dispatch(
-        Cond&&          _cond,
+    static
+    thunk_type m_make_thunk_dispatch(
+        Cond&& _cond,
         std::false_type
     )
     {
-        bool value = static_cast<bool>(_cond);
+        const bool value = static_cast<bool>(_cond);
 
         return thunk_type(
             [value]() -> bool
@@ -1111,28 +1287,32 @@ private:
             });
     }
 
+    // 4.1.15
+    // Binding clauses
 
-    // -----------------------------------------------------------------
-    //  internal: clause binding
-    // -----------------------------------------------------------------
-
-    // bind_clause
-    //   conjoins _clause onto the current test's callable row under
-    // short-circuit AND, allocating the row on first use.  No-op if no
-    // test is open.
-    DTestBuilder&
-    bind_clause(
+    /**
+     * @brief Joins `_clause` to the callable row of the test open now with a
+     *        short-circuit and, making the row on first use.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _clause  the clause; moved in.
+     * @return this; with no test open, it does nothing.
+     */
+    DTestBuilder& m_bind_clause(
         thunk_type _clause
     )
     {
+        // no test open
         if (m_test == nullptr)
         {
             return *this;
         }
 
-        value_type&      node = m_test->data();
+        value_type&     node = m_test->data();
         DTestCallableId id   = node.callable_id();
 
+        // the first clause makes the row; later ones join it
         if (id == k_no_callable)
         {
             id = m_callables.add(static_cast<thunk_type&&>(_clause));
@@ -1140,31 +1320,37 @@ private:
         }
         else
         {
-            m_callables.compose_and(id, static_cast<thunk_type&&>(_clause));
+            m_callables.compose_and(id,
+                                    static_cast<thunk_type&&>(_clause));
         }
 
         return *this;
     }
 
+    // 4.1.16
+    // Evaluating in line
 
-    // -----------------------------------------------------------------
-    //  internal: inline evaluation
-    // -----------------------------------------------------------------
-
-    // inline_eval
-    //   adds an anonymous leaf under the nearest open scope, runs _thunk
-    // immediately, writes the outcome onto the leaf, and tallies it.  The
-    // leaf carries no callable row, so run() leaves its status intact.
-    DTestBuilder&
-    inline_eval(
+    /**
+     * @brief Adds an anonymous leaf under the nearest scope open, runs
+     *        `_thunk` now, writes how it went onto the leaf, and counts it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name   the leaf's name.
+     * @param[in] _thunk  the work; a throw records `error`.
+     * @return this.
+     * @post The leaf has no callable row, so run() keeps its status.
+     */
+    DTestBuilder& m_inline_eval(
         const char* _name,
         thunk_type  _thunk
     )
     {
         node_type* parent = (m_block != nullptr) ? m_block : m_module;
-        value_type leaf   = make_node(k_kind_test, _name);
+        value_type leaf   = m_make_node(k_kind_test,
+                                        _name);
 
-        // evaluate now; a throwing inline thunk records as error.
+        // evaluate now; an inline thunk that throws records error
         try
         {
             leaf.evaluate(_thunk());
@@ -1174,8 +1360,10 @@ private:
             leaf.set_status(value_type::status_error);
         }
 
-        node_type* node = attach(parent, static_cast<value_type&&>(leaf));
+        node_type* node = m_attach(parent,
+                                   static_cast<value_type&&>(leaf));
 
+        // the tree took it
         if (node != nullptr)
         {
             ++m_inline;
@@ -1184,19 +1372,25 @@ private:
         return *this;
     }
 
+    // 4.1.17
+    // Writing in a scope
 
-    // -----------------------------------------------------------------
-    //  internal: scoped authoring
-    // -----------------------------------------------------------------
-
-    // scoped
-    //   opens a node of _kind named _name, runs _body against this
-    // builder, then restores the cursor triple in effect before the call
-    // so the scope is self-contained and siblings compose.
-    DTestBuilder&
-    scoped(
-        const char*  _name,
-        body_type    _body,
+    /**
+     * @brief Opens a node of kind `_kind` named `_name`, runs `_body` on this
+     *        builder, then puts back the cursor as it was before.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _name  its name; nullptr for none.
+     * @param[in] _body  the body; an empty one only opens the node.
+     * @param[in] _kind  k_kind_module for a module; a block otherwise.
+     * @return this.
+     * @post The cursor is as before the call, so the scope stands alone and
+     *       siblings compose.
+     */
+    DTestBuilder& m_scoped(
+        const char* _name,
+        body_type   _body,
         DTestTypeId _kind
     )
     {
@@ -1204,7 +1398,7 @@ private:
         node_type* saved_block  = m_block;
         node_type* saved_test   = m_test;
 
-        // open the requested scope via the flat form.
+        // open the scope asked for, through the flat form
         if (_kind == k_kind_module)
         {
             test_module(_name);
@@ -1214,13 +1408,13 @@ private:
             test_block(_name);
         }
 
-        // author the contents.
+        // write its contents
         if (_body)
         {
             _body(*this);
         }
 
-        // restore the prior cursor.
+        // put back the cursor as it was
         m_module = saved_module;
         m_block  = saved_block;
         m_test   = saved_test;
@@ -1228,16 +1422,18 @@ private:
         return *this;
     }
 
+    // 4.1.18
+    // Firing the lifecycle
 
-    // -----------------------------------------------------------------
-    //  internal: lifecycle event firing
-    // -----------------------------------------------------------------
-
-    // is_interior_node
-    //   true if _node is a rank-aware interior node (a module or a block) -
-    // the nodes for which run() fires DOnModuleStart.
-    static bool
-    is_interior_node(
+    /**
+     * @brief Says whether `_node` is an interior node (a module or a block),
+     *        for which run() fires DOnModuleStart.
+     *
+     * @param[in] _node  the node.
+     * @return `true` when it is.
+     */
+    static
+    bool m_is_interior_node(
         const value_type& _node
     )
     {
@@ -1245,59 +1441,76 @@ private:
                  (_node.type_id() == k_kind_block) );
     }
 
-    // is_test_node
-    //   true if _node is a leaf test - the kind run() drives through the full
-    // per-test event sequence.
-    static bool
-    is_test_node(
+    /**
+     * @brief Says whether `_node` is a leaf test, which run() takes through
+     *        the whole sequence of a test's events.
+     *
+     * @param[in] _node  the node.
+     * @return `true` when it is.
+     */
+    static
+    bool m_is_test_node(
         const value_type& _node
     )
     {
         return (_node.type_id() == k_kind_test);
     }
 
-    // fire_test_lifecycle
-    //   fires the full per-leaf event sequence for one test node, evaluating
-    // it first if it carries a bound thunk.  Threads the running pass / fail
-    // counts for the closing DOnSessionEnd.
-    void
-    fire_test_lifecycle(
+    /**
+     * @brief Fires a leaf's whole sequence of events, evaluating it first when
+     *        it has a bound thunk.
+     *
+     * @param[in,out] _node    the leaf.
+     * @param[in,out] _passed  the count passed so far, for DOnSessionEnd.
+     * @param[in,out] _failed  the count failed so far, for DOnSessionEnd.
+     */
+    void m_fire_test_lifecycle(
         value_type&  _node,
         std::size_t& _passed,
         std::size_t& _failed
     )
     {
-        safe_fire<DOnTestStart>(&_node);
+        m_safe_fire<DOnTestStart>(&_node);
 
-        DTestStatus before = static_cast<DTestStatus>(_node.status());
+        const DTestStatus before = static_cast<DTestStatus>(_node.status());
 
-        // deferred leaves are evaluated now; inline and pending leaves keep
-        // the status they already hold.
+        // a deferred leaf is evaluated now; inline and pending leaves keep
+        // the status they have
         if (_node.has_callable())
         {
-            evaluate_node(_node);
+            m_evaluate_node(_node);
         }
 
-        DTestStatus after = static_cast<DTestStatus>(_node.status());
+        const DTestStatus after = static_cast<DTestStatus>(_node.status());
 
+        // the status changed
         if (after != before)
         {
-            safe_fire<DOnStatusChange>(&_node, before, after);
+            m_safe_fire<DOnStatusChange>(&_node,
+                                         before,
+                                         after);
         }
 
-        dispatch_status_event(_node, after, _passed, _failed);
+        m_dispatch_status_event(_node,
+                                after,
+                                _passed,
+                                _failed);
 
-        safe_fire<DOnTestEnd>(&_node);
+        m_safe_fire<DOnTestEnd>(&_node);
 
         return;
     }
 
-    // dispatch_status_event
-    //   fires the one status-specific event matching _status and bumps the
-    // pass / fail counters.  `pending` - a not-yet-implemented test - has no
-    // status event.
-    void
-    dispatch_status_event(
+    /**
+     * @brief Fires the one event of `_status`, and counts it when it passed or
+     *        failed; `pending`, a test not yet written, has no event.
+     *
+     * @param[in,out] _node    the leaf.
+     * @param[in]     _status  its status.
+     * @param[in,out] _passed  the count passed so far.
+     * @param[in,out] _failed  the count failed so far.
+     */
+    void m_dispatch_status_event(
         value_type&  _node,
         DTestStatus  _status,
         std::size_t& _passed,
@@ -1307,26 +1520,26 @@ private:
         switch (_status)
         {
             case DTestStatus::passed:
-                safe_fire<DOnTestPassed>(&_node);
+                m_safe_fire<DOnTestPassed>(&_node);
                 ++_passed;
                 break;
 
             case DTestStatus::failed:
-                safe_fire<DOnTestFailed>(&_node);
+                m_safe_fire<DOnTestFailed>(&_node);
                 ++_failed;
                 break;
 
             case DTestStatus::skipped:
-                safe_fire<DOnTestSkipped>(&_node);
+                m_safe_fire<DOnTestSkipped>(&_node);
                 break;
 
             case DTestStatus::error:
             {
-                // keep the diagnostic alive across the synchronous fire so the
-                // const char* payload cannot dangle inside a handler.
-                std::string message = _node.metadata().get("error");
+                // the diagnostic lives across the synchronous fire, so the
+                // const char* payload cannot dangle in a handler
+                const std::string message = _node.metadata().get("error");
 
-                safe_fire<DOnTestError>(
+                m_safe_fire<DOnTestError>(
                     &_node,
                     message.empty() ? nullptr : message.c_str());
                 break;
@@ -1340,14 +1553,16 @@ private:
         return;
     }
 
-    // safe_fire
-    //   dispatches Event immediately, but contains a throwing handler: an
-    // escaping exception is caught and re-reported as DOnListenerThrew
-    // (named by Event::name()) rather than aborting the walk.
+    /**
+     * @brief Dispatches Event at once, holding a handler that throws: the
+     *        exception is caught and reported again as DOnListenerThrew
+     *        (named by Event::name()) instead of ending the walk.
+     *
+     * @param[in] _args  the payload; forwarded.
+     */
     template<typename Event,
              typename... Args>
-    void
-    safe_fire(
+    void m_safe_fire(
         Args&&... _args
     )
     {
@@ -1357,77 +1572,91 @@ private:
         }
         catch (const std::exception& _e)
         {
-            guarded_listener_threw(Event::name(), _e.what());
+            m_guarded_listener_threw(Event::name(),
+                                     _e.what());
         }
         catch (...)
         {
-            guarded_listener_threw(Event::name(), "unknown exception");
+            m_guarded_listener_threw(Event::name(),
+                                     "unknown exception");
         }
 
         return;
     }
 
-    // guarded_listener_threw
-    //   fires DOnListenerThrew, swallowing any further exception - a handler
-    // for DOnListenerThrew must not throw, and one that does cannot be
-    // allowed to take the run down with it.
-    void
-    guarded_listener_threw(
+    /**
+     * @brief Fires DOnListenerThrew, swallowing any exception after it.
+     *
+     * @param[in] _event_name  the name of the event whose listener threw.
+     * @param[in] _what        the exception's what().
+     *
+     * A handler for DOnListenerThrew must not throw, and one that does cannot
+     * be let take the run down with it.
+     */
+    void m_guarded_listener_threw(
         const char* _event_name,
         const char* _what
     )
     {
         try
         {
-            m_events.fire<DOnListenerThrew>(_event_name, _what);
+            m_events.fire<DOnListenerThrew>(_event_name,
+                                            _what);
         }
         catch (...)
         {
-            // deliberately ignored.
+            // ignored, on purpose
         }
 
         return;
     }
 
+    // 4.1.19
+    // Evaluating and counting
 
-    // -----------------------------------------------------------------
-    //  internal: evaluation / tally
-    // -----------------------------------------------------------------
-
-    // evaluate_node
-    //   invokes the node's bound thunk and writes pass/fail back.  A throw
-    // records `error` and stashes the diagnostic under the "error" metadata
-    // key, where fire_test_lifecycle reads it for the DOnTestError payload.
-    void
-    evaluate_node(
+    /**
+     * @brief Calls the node's bound thunk and writes pass or fail back.
+     *
+     * @param[in,out] _node  the node.
+     * @post A throw records `error`, with the diagnostic kept under the "error"
+     *       metadata key, where m_dispatch_status_event reads it for
+     *       DOnTestError's payload.
+     */
+    void m_evaluate_node(
         value_type& _node
     )
     {
         try
         {
-            bool result = m_callables.invoke(_node.callable_id());
+            const bool result = m_callables.invoke(_node.callable_id());
+
             _node.evaluate(result);
         }
         catch (const std::exception& _e)
         {
             _node.set_status(value_type::status_error);
-            _node.metadata().set("error", _e.what());
+            _node.metadata().set("error",
+                                 _e.what());
         }
         catch (...)
         {
             _node.set_status(value_type::status_error);
-            _node.metadata().set("error", "unknown exception");
+            _node.metadata().set("error",
+                                 "unknown exception");
         }
 
         return;
     }
 
-    // summarize
-    //   reads the evaluated forest into a tally.  pending is corrected to
-    // leaf-only by subtracting the structural interior nodes (the modules,
-    // the blocks, and the one conjunctive root) that always stay pending.
-    DTestSummary
-    summarize() const
+    /**
+     * @brief Reads the evaluated forest into a summary.
+     *
+     * @return the summary; its pending counts leaves alone.
+     *
+     * The interior nodes (the modules, the blocks and the one conjunctive
+     * root) always stay pending, so they are taken from the count pending.
+     */
+    DTestSummary m_summarize() const
     {
         DTestSummary s;
 
@@ -1441,14 +1670,13 @@ private:
         s.skipped = m_tree.count_skipped();
         s.errored = m_tree.count_by_status(DTestStatus::error);
 
-        // interior structural nodes are perpetually pending; subtract them
-        // so `pending` reflects only not-yet-implemented tests.
-        size_type structural =
+        // the interior nodes are always pending; taken away, `pending` counts
+        // only the tests not yet written
+        const size_type structural =
             ( m_modules +
               m_blocks +
               ((m_tree.root() != nullptr) ? 1u : 0u) );
-
-        size_type pending_all = m_tree.count_pending();
+        const size_type pending_all = m_tree.count_pending();
 
         s.pending = (pending_all > structural)
                     ? (pending_all - structural)
@@ -1457,42 +1685,46 @@ private:
         return s;
     }
 
+    tree_type          m_tree;       // the forest
+    DTestCallableTable m_callables;  // the leaves' work
+    DEventDispatcher   m_events;     // the lifecycle's listeners
 
-    // -----------------------------------------------------------------
-    //  storage
-    // -----------------------------------------------------------------
+    // the cursor: the nearest module, block and test open
+    node_type* m_module;
+    node_type* m_block;
+    node_type* m_test;
 
-    tree_type           m_tree;
-    DTestCallableTable m_callables;
-    DEventDispatcher    m_events;
-
-    // structural cursor: the nearest open module / block / test node.
-    node_type*          m_module;
-    node_type*          m_block;
-    node_type*          m_test;
-
-    // authoring bookkeeping (drives the structural part of the summary).
-    size_type           m_modules;
-    size_type           m_blocks;
-    size_type           m_tests;
-    size_type           m_inline;
+    // the bookkeeping behind the summary's counts by structure
+    size_type m_modules;
+    size_type m_blocks;
+    size_type m_tests;
+    size_type m_inline;
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  FACTORY FUNCTIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 5.  FACTORIES
+//==============================================================================
 
-// make_suite
-//   function: a fresh default-backed builder, for chains that prefer to
-// start from a free function rather than a named local.
-//
-// Usage:
-//   make_suite().test_module("foo")
-//               .test("smoke").assert_([]{ return true; })
-//               .run();
+
+// 5.1    make_suite
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Makes a builder with the default backing, for a chain that would
+ *        rather start from a free function than a named local.
+ *
+ * @warning Allocates.
+ *
+ * @return the builder.
+ *
+ *     make_suite().test_module("foo")
+ *                 .test("smoke").assert_([]{ return true; })
+ *                 .run();
+ */
 D_INLINE
-DTestBuilder<> make_suite()
+DTestBuilder<>
+make_suite()
 {
     return DTestBuilder<>();
 }
@@ -1501,8 +1733,6 @@ DTestBuilder<> make_suite()
 NS_END  // test
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_BUILDER_HPP

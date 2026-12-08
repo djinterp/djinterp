@@ -150,11 +150,11 @@ bool tests_integration_tree_shape()
     // structural: 1 suite + 1 module + 2 blocks + 3 units + 3 test_fn leaves =
     // 10 typed nodes (the walk also carries a root holder, so size() == 11).
     const std::size_t logical =
-        count_kind(t, dt::D_TEST_KIND_TEST_SUITE)  +
-        count_kind(t, dt::D_TEST_KIND_TEST_MODULE) +
-        count_kind(t, dt::D_TEST_KIND_TEST_BLOCK)  +
-        count_kind(t, dt::D_TEST_KIND_UNIT_TEST)   +
-        count_kind(t, dt::D_TEST_KIND_TEST_FN);
+        count_kind(t, dt::test_kind_test_suite)  +
+        count_kind(t, dt::test_kind_test_module) +
+        count_kind(t, dt::test_kind_test_block)  +
+        count_kind(t, dt::test_kind_unit_test)   +
+        count_kind(t, dt::test_kind_test_fn);
     ok = D_TD_CHECK(logical == 10)             && ok;
     // the walk spans the whole tree
     ok = D_TD_CHECK(iterated(t) == t.size())   && ok;
@@ -174,11 +174,11 @@ bool tests_integration_tree_kinds()
     bool ok = true;
     dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", fixture_module());
 
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_TEST_SUITE)  == 1) && ok;
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_TEST_MODULE) == 1) && ok;
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_TEST_BLOCK)  == 2) && ok;
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_UNIT_TEST)   == 3) && ok;
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_TEST_FN)     == 3) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_test_suite)  == 1) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_test_module) == 1) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_test_block)  == 2) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_unit_test)   == 3) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_test_fn)     == 3) && ok;
 
     return ok;
 }
@@ -229,7 +229,7 @@ bool tests_integration_tree_multi_module()
     mods.push_back(uniform_module("B", 3, false));   // 3 fail
     dt::DEnrichedTree t = dt::build_enriched_tree("S", "sd", mods);
 
-    ok = D_TD_CHECK(count_kind(t, dt::D_TEST_KIND_TEST_MODULE) == 2) && ok;
+    ok = D_TD_CHECK(count_kind(t, dt::test_kind_test_module) == 2) && ok;
     ok = D_TD_CHECK(t.count_passed() == 2) && ok;
     ok = D_TD_CHECK(t.count_failed() == 3) && ok;
 

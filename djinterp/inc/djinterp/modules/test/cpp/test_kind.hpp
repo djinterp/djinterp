@@ -219,7 +219,7 @@ NS_END  // internal
 //
 //     DTestKindSet<djinterp::container::set<re_std::int32_t>> kinds;
 //
-//     kinds.insert(D_TEST_KIND_ASSERT);
+//     kinds.insert(test_kind_assert);
 template<typename SetContainer>
 class DTestKindSet
 {

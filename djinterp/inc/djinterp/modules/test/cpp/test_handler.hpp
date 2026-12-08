@@ -987,8 +987,8 @@ private:
      * @param[in] _node  the node.
      * @return `true` when its type id is at most 1.
      *
-     * The leaf kinds are the two of lowest rank: D_TEST_KIND_ASSERT (0) and
-     * D_TEST_KIND_TEST_FN (1); higher ids are interior (test, block, module).
+     * The leaf kinds are the two of lowest rank: test_kind_assert (0) and
+     * test_kind_test_fn (1); higher ids are interior (test, block, module).
      * Asking by rank saves a lookup at every visit, and keeps the walk free of
      * test_defaults.hpp's kinds. A derived handler, or another walker with
      * richer kinds, may override it (it is virtual) to ask a kind set, with
