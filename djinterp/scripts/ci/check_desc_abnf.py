@@ -30,7 +30,7 @@
 # path:      /scripts/ci/check_desc_abnf.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.07
 #*******************************************************************************
 
 import argparse
@@ -732,9 +732,11 @@ def main(argv):
         return 1 if failed else 0
     bad, count = check_tree(tree, specs)
     failed += bad
-    print("abnf: %d of %d files match their specs; %d specs, %d rules shared "
-          "and the same" % (count - bad, count, len(specs),
-                            shared_count(specs)))
+    differ = len(set(d.split(":")[0] for d in faults))
+    print("abnf: %d of %d files match their specs; %d specs, %d rules shared, "
+          "%s" % (count - bad, count, len(specs), shared_count(specs),
+                  "%d of them defined differently" % differ if differ
+                  else "each the same in every spec"))
     return 1 if failed else 0
 
 
