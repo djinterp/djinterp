@@ -558,13 +558,6 @@ inc/djinterp/cpp/functional/structural_traits.hpp	H	1
 inc/djinterp/cpp/functional/transducer.hpp	H	1
 inc/djinterp/cpp/functional/traversable.hpp	H	1
 inc/djinterp/cpp/functional/view.hpp	H	1
-inc/djinterp/cpp/memory/mem_common.hpp	H	1
-inc/djinterp/cpp/memory/mem_source.hpp	H	1
-inc/djinterp/cpp/memory/memory.hpp	H	1
-inc/djinterp/cpp/memory/memory_strategy.hpp	H	1
-inc/djinterp/cpp/memory/memory_strategy_common.hpp	H	1
-inc/djinterp/cpp/memory/pool.hpp	H	1
-inc/djinterp/cpp/memory/pool_allocator.hpp	H	1
 inc/djinterp/cpp/meta/bsearch.hpp	H	1
 inc/djinterp/cpp/meta/byte_size.hpp	H	1
 inc/djinterp/cpp/meta/byte_size.hpp	R	1

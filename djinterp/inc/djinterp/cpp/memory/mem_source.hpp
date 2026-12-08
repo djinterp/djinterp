@@ -7,70 +7,81 @@
 * is that a default-constructed one is the well-defined UNSET source rather
 * than two indeterminate pointers - which is the single most likely way to
 * misuse the C struct, and the only thing a C++ face can fix about it.
-*
 *   `DBufferSource` and `DCountingSource` are HOLDERS, not wrappers: each owns
 * the state block the C protocol requires and hands out a source bound to it,
 * so the state cannot outlive its source or the source its state. They are
 * therefore exempt from the cost law by construction, and say so below.
+*   It compiles at C++11, C++14, C++17, C++20, C++23 and C++26.
 *
-* THE HEAPLESS ENTRY POINT:
+* HOW TO USE
+* ----------
+*   The heapless entry point: a buffer source over a static array, handed to
+* an arena.
 *
-*     static char storage[65536];
+*     static char   storage[65536];
 *     DBufferSource bytes(storage);
-*     arena         scratch(bytes.source());
+*     DArena        scratch(bytes.source());
 *
 * Nothing in that program calls malloc, and no configuration knob is needed to
 * arrange it.
 *
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* OPTIONS
+* -------
+*   The source itself: an allocator draws from whichever source it is given when
+* it is prepared.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_mem_source.h's knobs, as mem_source.h reads them.
 *
 *
 * path:      /inc/djinterp/cpp/memory/mem_source.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.18
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    DMemorySource
-      -------------
-      a. construction / validity / naming
-      b. allocate / release / max_size
-      c. default_source / system / refusing
-II.   DBufferSource
-      -------------
-III.  DCountingSource
-      ---------------
-IV.   THE COST LAW
+1.  THE MEMORY SOURCE
+    -----------------
+    1.  Construction, validity and naming
+    2.  Allocation, release and capacity
+    3.  Factories
+2.  THE BUFFER SOURCE
+    -----------------
+3.  THE COUNTING SOURCE
+    -------------------
+4.  THE COST LAW
+    ------------
 */
 
 #ifndef DJINTERP_MEMORY_MEM_SOURCE_HPP
 #define DJINTERP_MEMORY_MEM_SOURCE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
+// floor, for now: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_standard_layout
 // djinterp
-#include "../djinterp.hpp"
-#include "./mem_common.hpp"
-#include "../../c/memory/mem_source.h"
+#include "../djinterp.hpp"              // framework root
+#include "./mem_common.hpp"             // DMemSize, DMemStats
+#include "../../c/memory/mem_source.h"  // dj_mem_source, dj_mem_buffer_source
 
 
 NS_DJINTERP
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                      I.   DMemorySource                                 ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  THE MEMORY SOURCE
+//==============================================================================
+
 
 // DMemorySource
 //   class: a byte source. Derives from the C struct and adds NO members, so
@@ -83,10 +94,12 @@ NS_DJINTERP
 class DMemorySource : public ::dj_mem_source
 {
 public:
-
-    // DMemorySource (default)
-    //   constructor: the unset source, which resolves to the configured
-    // default wherever an allocator is handed one.
+    // 1.1    Construction, validity and naming
+    //--------------------------------------------------------------------------
+    /**
+     * @brief Constructs the unset source, which resolves to the configured
+     *        default wherever an allocator is handed one.
+     */
     D_INLINE
     DMemorySource()
         : ::dj_mem_source()
@@ -94,8 +107,11 @@ public:
         static_cast< ::dj_mem_source& >(*this) = ::d_mem_source_none();
     }
 
-    // DMemorySource (converting)
-    //   constructor: wraps a source produced by a C factory.
+    /**
+     * @brief Wraps a source produced by a C factory.
+     *
+     * @param[in] _source  the source; copied.
+     */
     D_INLINE
     DMemorySource(
         const ::dj_mem_source& _source
@@ -103,36 +119,57 @@ public:
         : ::dj_mem_source(_source)
     {}
 
-    // is_valid
-    //   query: true when this source can be drawn from.
+    /**
+     * @brief Says whether this source can be drawn from.
+     *
+     * @return true when it can.
+     */
     D_INLINE
     bool is_valid() const
     {
         return ::d_mem_source_is_valid(this);
     }
 
-    // name
-    //   query: a stable name for diagnostics. Never null.
+    /**
+     * @brief A stable name for diagnostics.
+     *
+     * @return the name; never `NULL`, and never to be freed.
+     */
     D_INLINE
     const char* name() const
     {
         return ::d_mem_source_name(this);
     }
 
-    // allocate
-    //   operation: obtains _bytes bytes at _align, or returns null.
+    // 1.2    Allocation, release and capacity
+    //--------------------------------------------------------------------------
+    /**
+     * @brief Obtains bytes at an alignment.
+     *
+     * @param[in] _bytes  the bytes to obtain.
+     * @param[in] _align  the alignment; 0 for the source's default.
+     * @return the block, or `NULL` when the source refuses.
+     */
     D_INLINE
     void* allocate(
         DMemSize _bytes,
         DMemSize _align = 0
     ) const
     {
-        return ::d_mem_source_allocate(this, _bytes, _align);
+        return ::d_mem_source_allocate(this,
+                                       _bytes,
+                                       _align);
     }
 
-    // release
-    //   operation: returns a block. _bytes and _align MUST be the values that
-    // produced it - see the contract in mem_source.h.
+    /**
+     * @brief Returns a block.
+     *
+     * @param[in] _ptr    the block; may be `NULL`.
+     * @param[in] _bytes  the bytes it was obtained with.
+     * @param[in] _align  the alignment it was obtained with.
+     * @pre `_bytes` and `_align` are the values that produced the block (the
+     *      contract in mem_source.h).
+     */
     D_INLINE
     void release(
         void*    _ptr,
@@ -140,21 +177,32 @@ public:
         DMemSize _align = 0
     ) const
     {
-        ::d_mem_source_release(this, _ptr, _bytes, _align);
+        ::d_mem_source_release(this,
+                               _ptr,
+                               _bytes,
+                               _align);
 
         return;
     }
 
-    // max_size
-    //   query: the largest single request this source could satisfy.
+    /**
+     * @brief The largest single request this source could satisfy.
+     *
+     * @return the bytes.
+     */
     D_INLINE
     DMemSize max_size() const
     {
         return ::d_mem_source_max_size(this);
     }
 
-    // default_source
-    //   factory: the source an allocator takes when none is named.
+    // 1.3    Factories
+    //--------------------------------------------------------------------------
+    /**
+     * @brief The source an allocator takes when none is named.
+     *
+     * @return the source.
+     */
     static D_INLINE
     DMemorySource default_source()
     {
@@ -162,8 +210,11 @@ public:
     }
 
 #if (D_INTERNAL_MEM_SOURCE_SYSTEM == 1)
-    // system
-    //   factory: the malloc-backed source.
+    /**
+     * @brief The malloc-backed source.
+     *
+     * @return the source.
+     */
     static D_INLINE
     DMemorySource system()
     {
@@ -172,9 +223,13 @@ public:
 #endif
 
 #if (D_INTERNAL_MEM_SOURCE_NULL == 1)
-    // none_source
-    //   factory: the source that refuses everything, which turns "this
-    // subsystem does not allocate" from a claim into a test.
+    /**
+     * @brief The source that refuses everything.
+     *
+     * @return the source.
+     *
+     * It turns "this subsystem does not allocate" from a claim into a test.
+     */
     static D_INLINE
     DMemorySource refusing()
     {
@@ -182,6 +237,11 @@ public:
     }
 #endif
 };
+
+
+//==============================================================================
+// 2.  THE BUFFER SOURCE
+//==============================================================================
 
 
 #if (D_INTERNAL_MEM_SOURCE_BUFFER == 1)
@@ -195,21 +255,32 @@ class DBufferSource
 {
 public:
 
-    // DBufferSource (parameterized)
-    //   constructor: prepares a source over _bytes bytes at _buffer. The
-    // buffer is NOT copied and NOT owned; it must outlive this object.
+    /**
+     * @brief Prepares a source over bytes the caller owns.
+     *
+     * @param[in] _buffer  the bytes; they must outlive this object.
+     * @param[in] _bytes   how many there are.
+     *
+     * The buffer is NOT copied and NOT owned.
+     */
     D_INLINE
     DBufferSource(
         void*    _buffer,
         DMemSize _bytes
     )
     {
-        ::d_mem_buffer_source_init(&m_state, _buffer, _bytes);
+        ::d_mem_buffer_source_init(&m_state,
+                                   _buffer,
+                                   _bytes);
     }
 
-    // DBufferSource (array)
-    //   constructor: prepares a source over a whole array, so the size cannot
-    // disagree with the storage.
+    /**
+     * @brief Prepares a source over a whole array, so the size cannot disagree
+     *        with the storage.
+     *
+     * @tparam Type   the array's element type.
+     * @tparam Count  the array's length.
+     */
     template<typename Type,
              std::size_t Count>
     explicit D_INLINE
@@ -230,16 +301,18 @@ public:
         const DBufferSource&
     ) = delete;
 
-    // source
-    //   query: this buffer as a byte source.
+    /**
+     * @brief This buffer as a byte source.
+     *
+     * @return the source, bound to this object.
+     */
     D_INLINE
     DMemorySource source()
     {
         return DMemorySource(::d_mem_source_buffer(&m_state));
     }
 
-    // used / remaining
-    //   query: bytes handed out, and bytes still unclaimed.
+    // the bytes handed out, and the bytes still unclaimed; neither can fail
     D_INLINE
     DMemSize used() const
     {
@@ -252,10 +325,12 @@ public:
         return ::d_mem_buffer_source_remaining(&m_state);
     }
 
-    // reset
-    //   operation: reclaims every byte. INVALIDATES EVERYTHING this source
-    // ever vended, so only call it once every allocator drawing from it has
-    // been released.
+    /**
+     * @brief Reclaims every byte.
+     *
+     * @warning Invalidates everything this source ever vended: call it only
+     *          once every allocator drawing from it has been released.
+     */
     D_INLINE
     void reset()
     {
@@ -272,6 +347,11 @@ private:
 #endif  // D_INTERNAL_MEM_SOURCE_BUFFER
 
 
+//==============================================================================
+// 3.  THE COUNTING SOURCE
+//==============================================================================
+
+
 #if (D_INTERNAL_MEM_SOURCE_COUNTER == 1)
 
 // DCountingSource
@@ -283,14 +363,19 @@ class DCountingSource
 {
 public:
 
-    // DCountingSource (parameterized)
-    //   constructor: wraps _upstream, defaulting to the configured default.
+    /**
+     * @brief Wraps a source, to account for what passes through.
+     *
+     * @param[in] _upstream  the source to forward to; the configured default
+     *                       unless given.
+     */
     explicit D_INLINE
     DCountingSource(
         const ::dj_mem_source& _upstream = ::d_mem_source_default()
     )
     {
-        ::d_mem_counting_source_init(&m_state, _upstream);
+        ::d_mem_counting_source_init(&m_state,
+                                     _upstream);
     }
 
     DCountingSource(
@@ -300,22 +385,29 @@ public:
         const DCountingSource&
     ) = delete;
 
-    // source
-    //   query: this decorator as a byte source.
+    /**
+     * @brief This decorator as a byte source.
+     *
+     * @return the source, bound to this object.
+     */
     D_INLINE
     DMemorySource source()
     {
         return DMemorySource(::d_mem_source_counting(&m_state));
     }
 
-    // stats
-    //   query: what has passed through.
+    /**
+     * @brief What has passed through.
+     *
+     * @return the accounting.
+     */
     D_INLINE
     DMemStats stats() const
     {
-        DMemStats out;
+        DMemStats out;  // filled by d_mem_counting_source_stats
 
-        ::d_mem_counting_source_stats(&m_state, &out);
+        ::d_mem_counting_source_stats(&m_state,
+                                      &out);
 
         return out;
     }
@@ -328,24 +420,23 @@ private:
 #endif  // D_INTERNAL_MEM_SOURCE_COUNTER
 
 
+//==============================================================================
+// 4.  THE COST LAW
+//==============================================================================
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                      IV.   THE COST LAW                                 ///
-///////////////////////////////////////////////////////////////////////////////
 
 D_STATIC_ASSERT(sizeof(DMemorySource) == sizeof(::dj_mem_source),
-                "memory_source must add nothing to dj_mem_source");
+                "DMemorySource must add nothing to dj_mem_source");
 
 D_STATIC_ASSERT(std::is_standard_layout<DMemorySource>::value,
-                "memory_source must remain standard-layout");
+                "DMemorySource must remain standard-layout");
 
 //   NOTE the extra parentheses: a template argument list's comma is a MACRO
 // argument separator, so is_base_of<A, B> reaches D_STATIC_ASSERT as two
 // arguments and the assertion fails to compile with a message about the macro
 // rather than about the layout.
 D_STATIC_ASSERT((std::is_base_of< ::dj_mem_source, DMemorySource>::value),
-                "memory_source must derive from the C kernel, not mirror it");
+                "DMemorySource must derive from the C kernel, not mirror it");
 
 
 NS_END  // djinterp
