@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
 #include "../../../cpp/meta/type_utility.hpp"  // void_t, clean_t
-#include "../../../cpp/meta/type_traits.hpp"   // void_t
 #include "../../../cpp/container/set/set.hpp"  // is_set_like
 #include "./test_common.hpp"                   // DTestTypeId
 #include "./test_options.hpp"                  // DTestOptionSet

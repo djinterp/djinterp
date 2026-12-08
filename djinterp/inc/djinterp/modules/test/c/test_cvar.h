@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/test/c/test_cvar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                     // framework root
 #include "../../../c/container/registry/registry.h"  // dj_registry, iterators
-#include "../../../c/meta/type_info.h"               // D_TYPE_INFO_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                    // uint32_t

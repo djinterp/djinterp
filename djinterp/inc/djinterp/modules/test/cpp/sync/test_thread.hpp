@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -114,7 +114,6 @@ TABLE OF CONTENTS
 #include "../../../../cpp/meta/type_utility.hpp"  // void_t
 #include "../../../../cpp/sync/condvar.hpp"       // d_thread_yield
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include "../../../../cpp/meta/type_traits.hpp"  // void_t
     #include "../../../../cpp/container/traits/threadsafe_container_traits.hpp"  // has_lock_policy_type
     #include "../../../../cpp/container/traits/concurrency_strategy_traits.hpp"  // has_read_lock_method
 #endif

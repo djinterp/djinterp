@@ -12,12 +12,13 @@
 * path:      /src/djinterp/modules/test/c/test_cvar.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.11.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
 #include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
 // re_std

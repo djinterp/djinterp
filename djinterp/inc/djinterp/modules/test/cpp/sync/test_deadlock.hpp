@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -88,6 +88,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
 #include "../../../../cpp/sync/condvar.hpp"  // DPortableCondvar
+#include "../../../../cpp/sync/lock_policy.hpp"  // DExclusiveLockPolicy
 #include "../test_common.hpp"                // DTestTypeId
 #include "../test_object.hpp"                // DBasicTest
 

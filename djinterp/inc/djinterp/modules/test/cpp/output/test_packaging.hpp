@@ -83,8 +83,9 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/output/output_packaging.hpp"   // output_config
 #include "../../../../cpp/util/document/document_bundle.hpp"  // DDocumentBundle
 #include "../../../../cpp/util/document/document_format.hpp"  // DDocumentFormat
-#include "../test_options.hpp"   // DTest's packaging enums
-#include "./test_report.hpp"     // DTestReport
+#include "../../../../cpp/util/archive/archive.hpp"           // format_id
+#include "../../../../cpp/util/compress/compress.hpp"         // DCodecId
+#include "../test_options.hpp"  // DTest's packaging enums
 
 
 // the floor of what follows: output_packaging's C++17

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_pdf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -74,7 +74,10 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp" // renderer
+#include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp"  // renderer
+#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
+#include "../../../../cpp/util/pdf/pdf_canvas.hpp"  // canvas_style
+#include "../../../../cpp/util/pdf/pdf_primitives.hpp"  // pdf_color, DPdfTextAlign
 #include "./test_report_document.hpp"    // render_report_document
 #include "./test_report.hpp"             // DTestReport
 

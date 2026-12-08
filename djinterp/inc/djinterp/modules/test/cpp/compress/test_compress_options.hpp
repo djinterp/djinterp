@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/cpp/compress/test_compress_options.hpp
 * link(s):   compress_common.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                        // framework root
-#include "../../../../cpp/util/compress/compress_options.hpp" // the surface
+#include "../../../../cpp/util/compress/compress_options.hpp"  // the surface
 
 
 NS_DJINTERP

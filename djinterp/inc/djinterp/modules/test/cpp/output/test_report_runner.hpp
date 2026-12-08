@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -123,7 +123,6 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../../../../cpp/container/buffer/byte_buffer.hpp"  // the bytes
 #include "../../../../cpp/util/document/document_bundle.hpp"  // DDocumentBundle
 #include "./test_packaging.hpp"          // to_output_config
 #include "../test_common.hpp"            // DTestStatus

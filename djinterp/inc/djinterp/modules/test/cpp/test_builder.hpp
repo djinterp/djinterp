@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -146,7 +146,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"                // framework root
 #include "../../../cpp/meta/type_utility.hpp"       // void_t
-#include "../../../cpp/event/event_common.hpp"      // verdict
 #include "../../../cpp/event/event_dispatcher.hpp"  // DEventDispatcher
 #include "./test_common.hpp"                        // DTestTypeId
 #include "./test_object.hpp"                        // DBasicTest

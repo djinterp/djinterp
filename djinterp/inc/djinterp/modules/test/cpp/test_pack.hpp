@@ -112,6 +112,9 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"                // framework root
 #include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::
 #include "../../../cpp/util/compress/compress.hpp"  // byte_blob, codecs::
+#include "../../../cpp/util/archive/archive_options.hpp"  // archive_options
+#include "../../../cpp/util/compress/compress_options.hpp"  // compress_options
+#include "../../../cpp/util/document/document_format.hpp"  // format_extension
 #include "./test_options.hpp"                       // DTestOptionSet
 
 

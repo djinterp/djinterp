@@ -13,16 +13,18 @@
 * path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // calloc, free
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/container/container_codes.h"  // d_container_*
 #include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_*
-#include "../../../../../inc/djinterp/c/container/registry/registry.h"  // dj_registry
 #include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // dj_test_registry_row
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                           // uint16_t

@@ -135,9 +135,6 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"                         // framework root
-#include "../../../cpp/meta/fixed_string.hpp"                // DFixedString
-#include "../../../cpp/meta/carrier.hpp"                     // val_t<>
-#include "../../../cpp/option/option.hpp"                    // option<>
 #include "../../../cpp/util/document/document_format.hpp"    // DDocumentFormat
 #include "../../../cpp/util/compress/compress_options.hpp"   // compress_options
 #include "../../../cpp/util/archive/archive_options.hpp"     // archive_options
@@ -145,6 +142,13 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"                      // the run's knobs
 #include "../../../c/util/ostream/ostream.h"                 // dj_ostream
 #include "./test_common.hpp"                                 // DTestStatus
+#if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                        \
+      D_ENV_CPP_FEATURE_LANG_NONTYPE_TEMPLATE_ARGS )
+    // djinterp
+    #include "../../../cpp/meta/carrier.hpp"       // val_t<>
+    #include "../../../cpp/meta/fixed_string.hpp"  // DFixedString
+    #include "../../../cpp/option/option.hpp"      // option<>
+#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && ... NONTYPE_TEMPLATE_ARGS
 
 
 NS_DJINTERP

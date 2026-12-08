@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -98,7 +98,11 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../../../../cpp/util/document/report_dialect.hpp"  // DReportOp
-#include "../../../../cpp/util/document/layout/layout_interpret.hpp" // render
+#include "../../../../cpp/util/document/layout/layout_interpret.hpp"  // render
+#include "../../../../cpp/functional/maybe.hpp"  // maybe, just, nothing
+#include "../../../../cpp/util/document/layout/layout.hpp"  // DLayoutDoc, DLayoutAtom
+#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
+#include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DDocumentRenderer
 #include "./test_report_content.hpp"     // resolve_report_content, the keys
 #include "./test_report.hpp"             // DTestReport
 

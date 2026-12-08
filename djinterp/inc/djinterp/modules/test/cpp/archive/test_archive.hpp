@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -81,6 +81,8 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"                     // framework root
 #include "../../../../cpp/util/archive/archive.hpp"         // entry, formats
 #include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
+#include "../../../../cpp/util/archive/archive_options.hpp"  // archive_options
+#include "../../../../cpp/util/compress/compress.hpp"       // byte_blob, status
 
 
 NS_DJINTERP

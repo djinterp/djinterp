@@ -99,6 +99,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>   // std::size_t
+#include <cstdio>    // stdout, stderr
 #include <fstream>   // std::ofstream
 #include <iostream>  // std::cout
 #include <ostream>   // std::ostream
@@ -106,6 +107,8 @@ TABLE OF CONTENTS
 #include <vector>    // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
+#include "../../../cpp/event/event_handler.hpp"  // DHandlerId
+#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, status
 #include "./test_common.hpp"          // DTestStatus
 #include "./test_event.hpp"           // the lifecycle tags
 #include "./test_object.hpp"          // DBasicTest

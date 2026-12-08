@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_content.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -93,6 +93,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DDocumentRenderer
 #include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
 #include "./test_report.hpp"             // DTestReport
+#include "../test_common.hpp"            // DTestStatus
 
 
 NS_DJINTERP

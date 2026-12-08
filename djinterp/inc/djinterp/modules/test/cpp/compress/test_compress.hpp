@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/test/cpp/compress/test_compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -90,6 +90,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"                       // framework root
 #include "../../../../cpp/util/compress/compress.hpp"         // the facade
 #include "../../../../cpp/util/compress/compress_detect.hpp"  // the framing
+#include "../../../../cpp/util/compress/compress_options.hpp"  // compress_options
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

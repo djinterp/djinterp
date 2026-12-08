@@ -105,9 +105,11 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"                       // framework root
 #include "../../../cpp/meta/type_utility.hpp"              // clean_t
 #include "../../../cpp/container/tree/nary/nary_tree.hpp"  // nary_tree
+#include "../../../cpp/meta/trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL
 #include "./test_common.hpp"                               // DTestStatus
 #include "./test_kind.hpp"                                 // find_kind
 #include "./test_container.hpp"                            // has_*_method
+#include "./test_object.hpp"                               // is_test_evaluable
 
 
 NS_DJINTERP

@@ -87,11 +87,11 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
-#include "./test_common.hpp"          // DTestStatus
 #include "./test_tree.hpp"            // DTestTree
 #include "./test_counter.hpp"         // DTestCounter, DTestTally
 #include "./test_handler.hpp"         // DSessionResult, DTestHandler
 #include "./test_timer.hpp"           // DTestTimer
+#include "./test_event.hpp"           // the lifecycle tags
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 

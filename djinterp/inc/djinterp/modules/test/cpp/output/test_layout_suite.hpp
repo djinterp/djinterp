@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -80,6 +80,12 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/document/report_surfaces.hpp"  // the surfaces
 #include "../../../../cpp/util/document/report_dialect.hpp"   // DReportOp
 #include "../../../../cpp/util/document/layout/layout_parse.hpp"  // the DSL
+#include "../../../../cpp/functional/maybe.hpp"  // maybe, just, nothing
+#include "../../../../cpp/util/document/layout/layout.hpp"  // DLayoutDoc, DLayoutAtom
+#include "../../../../cpp/util/document/layout/layout_interpret.hpp"  // DRenderAction
+#include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
+#include "../../../../cpp/util/document/templates/document_renderer.hpp"  // DPlainDocumentRenderer
+#include "../../../parse/cpp/parse.hpp"  // parse_result
 #include "./test_report_runner.hpp"      // DReportBuilder, D_CHECK_EQ
 #include "./test_layout.hpp"             // render_report_layout
 

@@ -182,6 +182,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"        // framework root
 #include "../../../c/util/timer/timer.h"   // d_clock_ns
+#include "../../../cpp/event/event_common.hpp"  // D_EVENT
 #include "../c/test_suite.h"                // dj_test_check_sink
 #include "../c/test_event.h"                // dj_test_event_payload
 #include "./test_common.hpp"                // DTestTypeId, DTestStatus
@@ -190,10 +191,11 @@ TABLE OF CONTENTS
 #include "./test_options.hpp"               // DTestOptionSet
 #include "./test_printer.hpp"               // DTestPrinter
 #include "./test_object.hpp"                // DBasicTest, make_interior
-#include "./test_callable.hpp"              // the test_fn leaves' thunks
 #include "./test_kind.hpp"                  // DTestKind, the kind queries
 #include "./test_tree.hpp"                  // DTestTree
 #include "./output/test_report_runner.hpp"  // DReportBuilder
+#include "../config/c/cfg_test_suite.h"     // the knobs
+#include "./output/test_report.hpp"         // DTestReport
 // posix (where test_suite.h finds fork)
 #if D_TEST_SUITE_HAS_ISOLATE
     #include <cerrno>      // errno, EINTR
