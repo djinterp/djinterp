@@ -583,7 +583,7 @@ public:
         typename DReclaimList<Type>::deleter_fn;
 
     using entry =
-        typename DReclaimList<Type>::entry;
+        typename DReclaimList<Type>::DEntry;
 
     DRetiredList() = default;
 

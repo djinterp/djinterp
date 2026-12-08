@@ -227,7 +227,7 @@ class DPath
 private:
     // 3.1    Private types
     //--------------------------------------------------------------------------
-    // d_internal_invalid_tag
+    // DInvalidTag
     //   type: selects the constructor that makes an invalid path without
     // asking whether this build wants to throw about it. It exists because the
     // two failure models collide otherwise: with D_CFG_PATH_THROW on,
@@ -237,7 +237,7 @@ private:
     // build with throwing enabled aborted on exactly that. A failed lexical
     // operation is not an allocation failure, so it must not be reported as
     // one; it yields an invalid path and propagates.
-    struct d_internal_invalid_tag
+    struct DInvalidTag
     {};
 
     // fn_lex
@@ -760,7 +760,7 @@ private:
     /**
      * @brief Constructs an invalid path, unconditionally and without throwing.
      */
-    DPath(d_internal_invalid_tag)
+    DPath(DInvalidTag)
         : m_str(0)
     {}
 
@@ -795,7 +795,7 @@ private:
     static
     DPath d_internal_invalid(void)
     {
-        return DPath(d_internal_invalid_tag());
+        return DPath(DInvalidTag());
     }
 
     /**

@@ -11,14 +11,14 @@
 * TYPES:
 *   DReclaimList<T>       - the retired-node store: retire(), reclaim_if(pred),
 *                           force_reclaim(), pending(), optional scan threshold
-*   DReclaimList<T>::entry- the {ptr, deleter, tag} record a predicate reads
+*   DReclaimList<T>::DEntry - the {ptr, deleter, tag} record a predicate reads
 *   DPublishedPtr<T>      - an atomic single-writer/many-reader pointer whose
 *                           publish() swaps in a new value and hands back the
 *                           old one to retire
 *
 * HOW THE TWO SCHEMES MAP ONTO reclaim_if:
-*   rcu     list.reclaim_if([&](const entry& e){ return e.tag < safe_epoch; });
-*   hazard  list.reclaim_if([&](const entry& e){ return !hazarded(e.ptr);   });
+*   rcu     list.reclaim_if([&](const DEntry& e){ return e.tag < safe_epoch; });
+*   hazard  list.reclaim_if([&](const DEntry& e){ return !hazarded(e.ptr);   });
 *   (rcu stamps each node with the retire epoch; hazard leaves the tag 0 and
 *    tests the pointer against the active hazard records instead.)
 *
@@ -88,11 +88,11 @@ public:
     // caller may supply a custom deleter (pooled storage, array delete).
     using deleter_fn = std::function<void(Type*)>;
 
-    // entry
+    // DEntry
     //   the retired-node record.  `tag` is a scheme-defined stamp: RCU puts
     // the retire epoch here; hazard leaves it 0. Public so that a reclaim_if
     // predicate can read both the pointer and the tag.
-    struct entry
+    struct DEntry
     {
         Type*            ptr;
         deleter_fn       deleter;
@@ -113,7 +113,7 @@ public:
         re_std::uint64_t _tag = 0
     )
     {
-        entry e;
+        DEntry e;
         e.ptr     = _ptr;
         e.deleter = default_deleter;
         e.tag     = _tag;
@@ -129,7 +129,7 @@ public:
         re_std::uint64_t _tag = 0
     )
     {
-        entry e;
+        DEntry e;
         e.ptr     = _ptr;
         e.deleter = std::move(_deleter);
         e.tag     = _tag;
@@ -154,7 +154,7 @@ public:
 
         for (std::size_t rd = 0; rd < m_entries.size(); ++rd)
         {
-            const entry& probe = m_entries[rd];
+            const DEntry& probe = m_entries[rd];
 
             if (_safe(probe))
             {
@@ -237,7 +237,7 @@ private:
         delete _ptr;
     }
 
-    std::vector<entry> m_entries;
+    std::vector<DEntry> m_entries;
     std::size_t        m_scan_threshold;
 };
 

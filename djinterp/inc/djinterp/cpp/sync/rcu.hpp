@@ -382,8 +382,8 @@ namespace internal
             if (m_count == m_capacity)
             {
                 const std::size_t wider = m_capacity * 2;
-                entry* more = static_cast<entry*>(
-                    ::operator new(wider * sizeof(entry), std::nothrow));
+                DEntry* more = static_cast<DEntry*>(
+                    ::operator new(wider * sizeof(DEntry), std::nothrow));
 
                 if (!more)
                 {
@@ -412,14 +412,14 @@ namespace internal
         }
 
     private:
-        struct entry
+        struct DEntry
         {
             DRcuRegistryState* state;
             void*              slot;
         };
 
-        entry       m_inline[4];
-        entry*      m_entries;
+        DEntry      m_inline[4];
+        DEntry*     m_entries;
         std::size_t m_count;
         std::size_t m_capacity;
     };
@@ -447,18 +447,18 @@ public:
     // optimization and would grow every one of them.
     D_NONMOVABLE(DEpochRegistry)
 
-    // slot
+    // DSlot
     //   struct: one reader's record. local_epoch holds the
     // epoch its outermost read began in, or inactive;
     // depth counts its nested reads, and only its owning
     // thread reads or writes it.
-    struct slot
+    struct DSlot
     {
         std::atomic<re_std::uint64_t> local_epoch;
         std::atomic<bool>             active;
         std::size_t                   depth;
 
-        slot() noexcept
+        DSlot() noexcept
             : local_epoch(DEpochCounter::inactive)
             , active(false)
             , depth(0)
@@ -477,13 +477,13 @@ public:
     //   the calling thread's slot in this registry,
     // claimed on its first call and kept until the thread
     // exits. nullptr only when memory has run out.
-    slot* thread_slot() noexcept;
+    DSlot* thread_slot() noexcept;
 
     // enter
     //   begins a read on _slot, the calling thread's own:
     // the outermost read records the current epoch.
     static void enter(
-        slot&                _slot,
+        DSlot&               _slot,
         const DEpochCounter& _counter
     ) noexcept
     {
@@ -498,7 +498,7 @@ public:
     //   ends a read on _slot; the end of the outermost
     // read clears its epoch.
     static void leave(
-        slot& _slot
+        DSlot& _slot
     ) noexcept
     {
         if (--_slot.depth == 0)
@@ -637,7 +637,7 @@ namespace internal
     //   struct: one chunk of slots, linked after the last.
     struct DRcuChunk
     {
-        DEpochRegistry::slot*    slots;
+        DEpochRegistry::DSlot*   slots;
         std::size_t              count;
         std::atomic<DRcuChunk*>  next;
 
@@ -686,7 +686,7 @@ namespace internal
             return nullptr;
         }
 
-        chunk->slots = new (std::nothrow) DEpochRegistry::slot[_count];
+        chunk->slots = new (std::nothrow) DEpochRegistry::DSlot[_count];
 
         if (!chunk->slots)
         {
@@ -747,7 +747,7 @@ namespace internal
         //   takes a free slot, linking in a chunk twice the
         // size of the last when all are taken; nullptr only
         // when memory has run out.
-        DEpochRegistry::slot* claim() noexcept
+        DEpochRegistry::DSlot* claim() noexcept
         {
             DRcuChunk* chunk = first.load(std::memory_order_acquire);
 
@@ -835,7 +835,7 @@ namespace internal
         // release
         //   frees _slot for another thread.
         static void release(
-            DEpochRegistry::slot* _slot
+            DEpochRegistry::DSlot* _slot
         ) noexcept
         {
             _slot->depth = 0;
@@ -861,7 +861,7 @@ namespace internal
     ) noexcept
     {
         DRcuRegistryState::release(
-            static_cast<DEpochRegistry::slot*>(_slot));
+            static_cast<DEpochRegistry::DSlot*>(_slot));
         _state->unref();
     }
 
@@ -900,7 +900,7 @@ inline DEpochRegistry::~DEpochRegistry()
     }
 }
 
-inline DEpochRegistry::slot* DEpochRegistry::thread_slot() noexcept
+inline DEpochRegistry::DSlot* DEpochRegistry::thread_slot() noexcept
 {
     if (!m_state)
     {
@@ -908,7 +908,7 @@ inline DEpochRegistry::slot* DEpochRegistry::thread_slot() noexcept
     }
 
     internal::DRcuThreadSlots& mine = internal::rcu_this_thread();
-    slot* own = static_cast<slot*>(mine.find(m_state));
+    DSlot* own = static_cast<DSlot*>(mine.find(m_state));
 
     if (own)
     {
@@ -936,7 +936,7 @@ inline DEpochRegistry::slot* DEpochRegistry::thread_slot() noexcept
 
 inline std::atomic<re_std::uint64_t>* DEpochRegistry::register_thread() noexcept
 {
-    slot* own = m_state ? m_state->claim() : nullptr;
+    DSlot* own = m_state ? m_state->claim() : nullptr;
 
     return own ? &own->local_epoch : nullptr;
 }
@@ -1166,7 +1166,7 @@ public:
 
         return m_retired.reclaim_if(
             [safe](
-                const typename DReclaimList<Type>::entry&
+                const typename DReclaimList<Type>::DEntry&
                     _entry)
             {
                 return (_entry.tag < safe);
@@ -1311,8 +1311,8 @@ public:
         friend class DRcuProtected;
 
         DRcuReadGuard(
-            DEpochRegistry&       _registry,
-            DEpochRegistry::slot* _slot
+            DEpochRegistry&        _registry,
+            DEpochRegistry::DSlot* _slot
         ) noexcept
             : m_registry(&_registry)
             , m_slot(_slot)
@@ -1333,8 +1333,8 @@ public:
             m_slot     = nullptr;
         }
 
-        DEpochRegistry*       m_registry;  // null once moved from
-        DEpochRegistry::slot* m_slot;      // null for an overflow read
+        DEpochRegistry*        m_registry;  // null once moved from
+        DEpochRegistry::DSlot* m_slot;      // null for an overflow read
     };
 
     // --- constructors ---
@@ -1380,8 +1380,8 @@ public:
     // registry's overflow count.
     DRcuReadGuard read_lock() noexcept
     {
-        DEpochRegistry&       readers = m_reclaimer.registry();
-        DEpochRegistry::slot* own     = readers.thread_slot();
+        DEpochRegistry&        readers = m_reclaimer.registry();
+        DEpochRegistry::DSlot* own     = readers.thread_slot();
 
         if (own)
         {
