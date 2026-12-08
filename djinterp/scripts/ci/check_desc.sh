@@ -17,12 +17,16 @@ cp -a "$D/." "$W/new/" && cp -a "$P/." "$W/new/"
 N="$W/new"
 cd "$W/out"
 say() { printf '%-28s %s\n' "$1" "$2"; }
+# the last line a command prints, and FAIL with its status when it exits
+# otherwise than 0, so that no gate passes on its last line alone
+last() { "$@" > "$W/last.txt" 2>&1; s=$?; tail -1 "$W/last.txt";
+         [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s"; }
 
 say "generator up to date" "$(cd "$N" && python3 -I scripts/gen_desc.py --check > /dev/null && echo pass || echo FAIL)"
-say "generator self-test" "$(cd "$N" && python3 -I scripts/gen_desc.py --selftest | tail -1)"
-say "ABNF specs" "$(cd "$N" && python3 -I scripts/ci/check_desc_abnf.py | tail -1)"
-say "ABNF self-test" "$(cd "$N" && python3 -I scripts/ci/check_desc_abnf.py --selftest | tail -1)"
-say "ABNF readers" "$(python3 -I "$H/abnf_differential.py" "$N" | tail -1)"
+say "generator self-test" "$(cd "$N" && last python3 -I scripts/gen_desc.py --selftest)"
+say "ABNF specs" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py)"
+say "ABNF self-test" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py --selftest)"
+say "ABNF readers" "$(last python3 -I "$H/abnf_differential.py" "$N")"
 
 for cc in gcc clang; do for std in c99 c11 c17 c2x; do
     rm -f desc_session_tests desc_talk
@@ -96,17 +100,17 @@ say "English switched off" "$f units fail"
 say "negative compiles" "$("$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" g++ c++98 c++20 > neg_g.txt && "$P/tests/djinterp/cpp/desc/negative/negative.sh" "$N" clang++ c++98 c++20 > neg_c.txt && echo "all as meant ($(cat neg_g.txt neg_c.txt | wc -l) builds)" || echo WRONG)"
 
 U=$(cd "$P" && find inc src -type f \( -name "*.h" -o -name "*.c" -o -name "*.hpp" -o -name "*.cpp" \) | sort | tr '\n' ' ')
-say "ladder (C and C++)" "$(cd "$N" && python3 scripts/ci/ladder.py --lang both --jobs 8 $U 2>&1 | tail -1)"
+say "ladder (C and C++)" "$(cd "$N" && last python3 scripts/ci/ladder.py --lang both --jobs 8 $U)"
 F=$(cd "$P" && find inc src tests build -type f \( -name "*.h" -o -name "*.c" -o -name "*.hpp" -o -name "*.cpp" \) | sort | tr '\n' ' ')
-say "check_style" "$(cd "$N" && python3 scripts/ci/check_style.py $F 2>&1 | tail -1)"
+say "check_style" "$(cd "$N" && last python3 scripts/ci/check_style.py $F)"
 say "check_style warnings" "$(cd "$N" && python3 scripts/ci/check_style.py $F 2>&1 | grep -E '^ +T ' | sed -E 's/.*(W [0-9]+).*(F [0-9]+).*/\1 (lines over 80), \2 (functions over 100 lines)/')"
-say "check_stdint_includes" "$(cd "$N" && python3 scripts/ci/check_stdint_includes.py $F 2>&1 | tail -1)"
+say "check_stdint_includes" "$(cd "$N" && last python3 scripts/ci/check_stdint_includes.py $F)"
 A=$(cd "$P" && find . -type f | sed 's|^\./||' | sort | tr '\n' ' ')
-say "file kinds" "$(cd "$N" && python3 scripts/ci/check_file_kinds.py $A 2>&1 | tail -1)"
+say "file kinds" "$(cd "$N" && last python3 scripts/ci/check_file_kinds.py $A)"
 # the tree's files at the paths they have in djinterp's, as the check reads a
 # lane's zip against its copies at HEAD (D in a git tree)
 (cd "$P" && rm -f "$W/desc_tree.zip" && zip -qr "$W/desc_tree.zip" .)
-say "lane names" "$(cd "$D" && python3 scripts/ci/check_lane_names.py --zip "$W/desc_tree.zip" 2>&1 | tail -1)"
+say "lane names" "$(cd "$D" && last python3 scripts/ci/check_lane_names.py --zip "$W/desc_tree.zip")"
 
 mkdir -p cmb && cd cmb
 cmake -G Ninja -DBUILD_TESTING=ON "$N/build/cmake/config" > cfg.log 2>&1 && ninja djinterp_tests_desc > build.log 2>&1

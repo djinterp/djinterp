@@ -23,7 +23,7 @@
 ; path:      /res/abnf/desc/desc_rules.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.05
+;                                                            revised: 2026.12.07
 ;*******************************************************************************
 
 rules-file   = *( skip-line / rules-line )
@@ -81,7 +81,7 @@ letter       = LCALPHA / %x80-D7FF / %xE000-10FFFF
 
 category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
              / %s"adj" / %s"adv" / %s"det" / %s"prep" / %s"conj" / %s"wh"
-             / %s"filler" / %s"unit" / %s"particle" / %s"modal"
+             / %s"filler" / %s"unit" / %s"particle" / %s"modal" / %s"op"
 flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
              / %s"the" / %s"double" / %s"function" / %s"spelled"
              / %s"aspirate"
