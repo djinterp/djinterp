@@ -187,9 +187,9 @@ TABLE OF CONTENTS
 // a path for a bisect, not because a user is expected to choose.
 
 // D_CFG_MEM_SOURCE_ALIGN_AUTO
-//   constant: D_CFG_MEM_SOURCE_ALIGNED_API's first value: detect, preferring
-// C11's aligned_alloc, then posix_memalign, then _aligned_malloc, then the
-// manual path.
+//   constant: D_CFG_MEM_SOURCE_ALIGNED_API's first value: detect, taking
+// _aligned_malloc on Windows and elsewhere preferring C11's aligned_alloc,
+// then posix_memalign, then the manual path.
 #define D_CFG_MEM_SOURCE_ALIGN_AUTO     0
 
 // D_CFG_MEM_SOURCE_ALIGN_C11
@@ -343,8 +343,10 @@ TABLE OF CONTENTS
 #define D_INTERNAL_MEM_SOURCE_NAMED    D_CFG_NORM(D_CFG_MEM_SOURCE_NAMED)
 
 // D_INTERNAL_MEM_SOURCE_ALIGNED_API
-//   brief: the resolved over-alignment path, never AUTO. The detection order
-// prefers the standard spelling, then the POSIX one, then the Microsoft one,
+//   brief: the resolved over-alignment path, never AUTO. Windows comes
+// first: its C runtimes have no aligned_alloc, whatever the C level, so
+// every Windows build, MSVC's or MinGW's, takes the Microsoft spelling.
+// Elsewhere the order prefers the standard spelling, then the POSIX one,
 // and falls back to the portable manual path - which is always correct, so
 // the cascade can end without an #error and the tier law holds.
 //   posix_memalign is probed through _POSIX_C_SOURCE rather than __unix__: the
@@ -353,7 +355,7 @@ TABLE OF CONTENTS
 #if (D_CFG_NORM(D_CFG_MEM_SOURCE_ALIGNED_API) != D_CFG_MEM_SOURCE_ALIGN_AUTO)
 #   define D_INTERNAL_MEM_SOURCE_ALIGNED_API                                  \
         D_CFG_NORM(D_CFG_MEM_SOURCE_ALIGNED_API)
-#elif defined(_MSC_VER)
+#elif defined(_WIN32)
 #   define D_INTERNAL_MEM_SOURCE_ALIGNED_API D_CFG_MEM_SOURCE_ALIGN_WIN32
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L) &&           \
       !defined(__APPLE__)
