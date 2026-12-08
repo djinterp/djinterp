@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>     // std::size_t
 #include <functional>  // std::function
 #include <string>      // std::string
 #include <utility>     // std::pair

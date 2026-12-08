@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -107,8 +107,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // unused here
-#include <string>   // std::string
+#include <string>  // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"                // framework root
 #include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::

@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -1180,7 +1180,8 @@ public:
             const DEntry& one = m_entries[i];
 
             if ( (one.kind == _kind) &&
-                 ( (one.own) || (!_quiet) ) &&
+                 ( (one.own) ||
+                   (!_quiet) ) &&
                  (D_TEST_VERDICT_CONSUMED(one.fn(payload))) )
             {
                 break;

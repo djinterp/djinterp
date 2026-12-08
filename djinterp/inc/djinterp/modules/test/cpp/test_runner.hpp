@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 #include <iostream>  // std::cout
 #include <ostream>   // std::ostream
 #include <string>    // std::string
-#include <utility>   // unused here
 #include <vector>    // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
@@ -1103,7 +1102,7 @@ private:
      */
     void m_pack_and_write_file()
     {
-        byte_blob    packed;
+        byte_blob    packed;  // filled by pack_report
         const status s = pack_report(m_options,
                                      m_file_buffer,
                                      packed);
@@ -1156,7 +1155,7 @@ private:
             return std::string("0");
         }
 
-        char        buf[24];
+        char        buf[24];  // filled from its end, digit by digit
         std::size_t i = sizeof(buf);
 
         // the digits, from the last

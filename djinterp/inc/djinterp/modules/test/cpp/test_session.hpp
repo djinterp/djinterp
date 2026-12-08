@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_session.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -84,9 +84,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>   // unused here
 #include <cstddef>  // std::size_t
-#include <utility>  // unused here
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "./test_common.hpp"          // DTestStatus

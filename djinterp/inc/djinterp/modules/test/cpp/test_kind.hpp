@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -105,7 +105,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>      // unused here
 #include <type_traits>  // std::false_type
 #include <utility>      // std::declval, std::move
 // djinterp

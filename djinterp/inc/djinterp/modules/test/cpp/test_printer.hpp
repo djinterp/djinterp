@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -126,7 +126,6 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <cstdio>       // std::snprintf, std::fwrite, stdout, std::FILE
-#include <cstring>      // unused here
 #include <functional>   // std::function
 #include <limits>       // std::numeric_limits
 #include <string>       // std::string

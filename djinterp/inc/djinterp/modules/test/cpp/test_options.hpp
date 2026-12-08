@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -1668,8 +1668,8 @@ NS_INTERNAL
     )
     {
         char    line[256] = {};
-        va_list args;
-        va_list again;
+        va_list args;   // filled by va_start
+        va_list again;  // filled by va_copy
 
         va_start(args,
                  _format);
@@ -2286,6 +2286,8 @@ NS_INTERNAL
                           "and DColor (as tristate toggles), DShow, "
                           "DDocument, DFormatTest, and DDestination and "
                           "DDestinationAdd.");
+
+            return;
         }
     };
 
@@ -2305,6 +2307,8 @@ NS_INTERNAL
         )
         {
             _r.numbering = On ? DTestTribool::on : DTestTribool::off;
+
+            return;
         }
     };
 
@@ -2324,6 +2328,8 @@ NS_INTERNAL
         )
         {
             _r.timing = On ? DTestTribool::on : DTestTribool::off;
+
+            return;
         }
     };
 
@@ -2343,6 +2349,8 @@ NS_INTERNAL
         )
         {
             _r.color = On ? DTestTribool::on : DTestTribool::off;
+
+            return;
         }
     };
 
@@ -2363,6 +2371,8 @@ NS_INTERNAL
         {
             _r.has_show = true;
             _r.show     = Show;
+
+            return;
         }
     };
 
@@ -2383,6 +2393,8 @@ NS_INTERNAL
         {
             _r.has_document = true;
             _r.document     = Doc;
+
+            return;
         }
     };
 
@@ -2404,6 +2416,8 @@ NS_INTERNAL
         {
             _r.has_format = true;
             _r.format     = std::string(Fmt.view());
+
+            return;
         }
     };
 
@@ -2427,6 +2441,8 @@ NS_INTERNAL
             _r.has_sinks = true;
             _r.sinks     = Sink;
             _r.sink_mode = Mode;
+
+            return;
         }
     };
 
