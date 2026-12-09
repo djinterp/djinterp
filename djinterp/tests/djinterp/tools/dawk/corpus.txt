@@ -95,3 +95,13 @@ BEGIN { FS=":"; $0="a:b:c"; FS="-"; print FS, $1, NF }
 { FS="-"; print $1 }
 BEGIN { RS=""; FS="\n" } { print NR": "$1"/"$2 }
 BEGIN { RS="" } { print NR, NF }
+# an RS of more than one character is an extended regular expression, as
+# gawk, mawk and the one true awk take it; one character stays literal
+BEGIN { RS="[0-9] " } { printf "[%s]", $0 } END { print "" }
+BEGIN { RS="\n[a-z1]" } { print NR, FNR ": " $0 }
+BEGIN { RS="b|q" } { printf "<%s>", $0 } END { print "" }
+BEGIN { RS=" +" } { n++ } END { print n }
+BEGIN { RS="^[a-z]" } { printf "<%s>", $0 } END { print "" }
+BEGIN { RS="\n\n*" } { print FNR, NF, $0 }
+BEGIN { RS="c\n|s$" } { printf "<%s>", $0 } END { print "" }
+NR == 2 { RS = "[xp] " } { printf "<%s>", $0 } END { print "" }

@@ -123,6 +123,7 @@ bool d_tests_dawk_output_reset(void);
 //------------------------------------------------------------------------------
 bool d_tests_dawk_input_texts(void);
 bool d_tests_dawk_input_rs(void);
+bool d_tests_dawk_input_rs_regex(void);
 bool d_tests_dawk_input_argv(void);
 bool d_tests_dawk_input_operands(void);
 bool d_tests_dawk_input_getline(void);
@@ -213,6 +214,9 @@ static const struct dj_test_case_spec d_tests_dawk_input_rows[] =
     D_TEST_CASE(d_tests_dawk_input_rs,
                 "a text split by RS as a file is: a character, paragraphs, "
                 "a last record with no separator, an empty text"),
+    D_TEST_CASE(d_tests_dawk_input_rs_regex,
+                "an RS of more than one character is a regular expression, "
+                "`^` matching at each text's start"),
     D_TEST_CASE(d_tests_dawk_input_argv,
                 "a text is an ARGV entry: deleted in BEGIN, it is not read; "
                 "named like an assignment, it is still a text"),

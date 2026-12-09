@@ -41,7 +41,8 @@ static const struct dj_option_env_var D_INTERNAL_AWK_FRAME_ROWS[] =
                                    "at runs of blanks"),
     D_OPTION_ENV_TEXT("ofs", " ",  "OFS, the output field separator"),
     D_OPTION_ENV_TEXT("rs",  "\n", "RS, the record separator: empty for "
-                                   "paragraphs"),
+                                   "paragraphs, longer for a regular "
+                                   "expression"),
     D_OPTION_ENV_TEXT("ors", "\n", "ORS, the output record separator")
 };
 
