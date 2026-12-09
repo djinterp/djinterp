@@ -1,8 +1,6 @@
 /*******************************************************************************
 * djinterp [cpp][container]                                 threadsafe_array.hpp
 *
-* djinterp threadsafe_array.hpp
-*
 * Lock-policy-protected concurrent array.
 *   Composes the canonical `DArray<Options...>` with a chosen lock
 * policy.  All structural axes (capacity model, contiguity, element
@@ -15,94 +13,97 @@
 * normalized via `with_options_pack`, with axes resolved from the
 * same option_list that drives the wrapped `DArray<>`.  The lock
 * policy is read from the pack's lock-policy option
-* (`DContainerOptLockPolicy<P>`); when absent, the default is
-* `DDefaultLockPolicy`.
+* (`DContainerOptLockPolicy<P>`); when absent, from
+* D_CFG_CONTAINER_DEFAULT_LOCK_POLICY (array_lock_policy.hpp).
 *
-* THREE ACCESS TIERS:
+*   Three access tiers:
 *   Lock-free     - size_lockfree(), empty_lockfree(), version()
 *                   through DAtomicState.  No synchronization cost.
 *                   Every constructor records the extent there.
-*   Single-op     - at(i), set(i,v), assign(...).  Each acquires
-*                   and releases its own lock per call.
-*   Handle-based  - read_access() / write_access() return
-*                   DConstLockedRef / DLockedRef RAII handles
-*                   that hold a lock for the lifetime of the
-*                   handle.  Use for batched operations.
-*                   snapshot() copies under a read lock and then
-*                   iterates without holding any lock.
+*   Single-op     - at(i), set(i,v), assign(...), apply(fn).  Each
+*                   acquires and releases its own lock per call.
+*   Handle-based  - read_access(), write_access() and batch() return
+*                   handles that hold a lock while they live; a write
+*                   handle's writes reach readers when it is released,
+*                   as one write.  snapshot() copies under a read lock
+*                   and then iterates without holding any lock.
 *
-* CONVENIENCE ALIASES:
+*   optimistic(fn) reads without the lock where the seqlock covers the
+* array (optimistic_is_lock_free): C++20, trivially copyable elements, at
+* most D_CFG_CONTAINER_SEQLOCK_MAX_BYTES bytes, not immutable.  There every
+* write stores through atomics, and a whole-array write (apply(), assign(),
+* a write handle) works on a copy that it publishes; readers copy the array
+* and call fn on the copy.  Other arrays read under the read lock.
+*
+*   Convenience aliases:
 *   DMutexArray<Options...>     - DExclusiveLockPolicy
 *   DSharedArray<Options...>    - DSharedLockPolicy (C++17)
 *   DTimedArray<Options...>     - DTimedLockPolicy
 *
-* DEPENDENCIES:
-*   array.hpp                       - wrapped container
-*   container_options.hpp           - container_axis, container_opt_*
-*   options/option_traits.hpp       - normalize_options_t,
-*                                     option_list_lookup_t
-*   threadsafe.hpp                  - lock policies, guards
-*   threadsafe_container.hpp        - CRTP base, DLockedRef,
-*                                     DAtomicState, DSnapshotView
-*   concurrency_strategy_traits.hpp - strategy tag types
+* HOW TO USE
+* ----------
+*   Include this header and name the array as DArray's options plus a lock
+* policy: DThreadsafeArray<DArrayOptType<int>, DArrayOptExtent<4>>, or an
+* alias such as DMutexArray<...>.  Read with at() or optimistic(), write
+* with set(), apply() or a handle from write_access(); a handle holds the
+* lock until it goes out of scope.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the policy when the options name
+*                                        none (cfg_array.h)
+*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: the options must name one
+*   D_CFG_CONTAINER_SEQLOCK_MAX_BYTES    the largest array optimistic()
+*                                        reads without the lock (4096)
 *
 *
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Internal lock-policy resolver
-      -----------------------------
-
-II.   DThreadsafeArray
-      ----------------
-      a. Type aliases (forwarded from wrapped array)
-      b. Strategy tag and trait constants
-      c.    Construction / Assignment
-            d. Lock-Free Queries
-            e. Handle-Based Access
-            f. Element Access (locked)
-            g. Bulk Operations (locked)
-            h. Optimistic Read
-      i.    Snapshot
-
-III.  Convenience Aliases
-      -------------------
-
-IV.   Trait Specializations (axis preservation)
-      -----------------------------------------
-
-V.    Static Verification
-      -------------------
+1.  THE THREADSAFE ARRAY
+    --------------------
+2.  CONVENIENCE ALIASES
+    -------------------
+3.  TRAIT SPECIALIZATIONS (AXIS PRESERVATION)
+    -----------------------------------------
+4.  STATIC VERIFICATION
+    -------------------
 */
 
 #ifndef DJINTERP_CONTAINER_ARRAY_THREADSAFE_ARRAY_HPP
 #define DJINTERP_CONTAINER_ARRAY_THREADSAFE_ARRAY_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
+// fLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::conditional, std::is_void, std::enable_if
+#include <utility>      // std::forward, std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../sync/threadsafe.hpp"
-#include "../container_options.hpp"
-#include "../threadsafe_container.hpp"
-#include "../traits/concurrency_strategy_traits.hpp"
-#include "./array.hpp"
-#include "./array_options.hpp"
-#include "./array_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../../sync/threadsafe.hpp"                  // the lock policies
+#include "../container_options.hpp"                   // DContainerAxis
+#include "../threadsafe_container.hpp"                // handles, seqlock
+#include "../traits/concurrency_strategy_traits.hpp"  // strategy tags
+#include "./array.hpp"                                // DArray
+#include "./array_lock_policy.hpp"                    // the lock policy
+#include "./array_options.hpp"                        // DArrayOptType
+#include "./array_traits.hpp"                         // the array traits
+#include "../../../config/cpp/container/array/cfg_array.h"  // the bound
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -110,36 +111,10 @@ V.    Static Verification
 NS_DJINTERP
 
 
-// =============================================================================
-// I.   Internal lock-policy resolver
-// =============================================================================
+//==============================================================================
+// 1.  THE THREADSAFE ARRAY
+//==============================================================================
 
-NS_INTERNAL
-
-    // resolve_lock_policy
-    //   helper: looks up a lock policy class in an option_set under
-    // `DContainerAxis::lock_policy`, falling back to `DDefaultLockPolicy`
-    // when absent. Used by every wrapper that consumes a lock policy via the
-    // options-pack form.
-    template<typename Set>
-    struct resolve_lock_policy
-    {
-        using type = container_axis_type_t<
-            Set,
-            DContainerAxis::lock_policy,
-            DDefaultLockPolicy>;
-    };
-
-    template<typename Set>
-    using resolve_lock_policy_t =
-        typename resolve_lock_policy<Set>::type;
-
-NS_END  // internal
-
-
-// =============================================================================
-// II.  DThreadsafeArray
-// =============================================================================
 
 NS_INTERNAL
 
@@ -176,8 +151,7 @@ NS_INTERNAL
 
     template<typename Value>
     struct ts_is_lock_policy_option<
-        option<DContainerAxis::lock_policy, Value>>
-        : std::true_type
+        option<DContainerAxis::lock_policy, Value>> : std::true_type
     {};
 
     // DTsKept
@@ -190,7 +164,8 @@ NS_INTERNAL
     // accumulator-style recursion: `Accum` collects the non-lock-policy
     // options seen so far; `Rest...` is the unexamined tail of the original
     // pack.
-    template<typename Accum, typename... Rest>
+    template<typename    Accum,
+             typename... Rest>
     struct ts_strip_lp_impl;
 
     template<typename... A>
@@ -200,7 +175,7 @@ NS_INTERNAL
     };
 
     template<typename... A,
-             typename First,
+             typename    First,
              typename... Rest>
     struct ts_strip_lp_impl<DTsKept<A...>,
                             First, Rest...>
@@ -220,37 +195,31 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 template<typename... Options>
-class DThreadsafeArray
-    : public DThreadsafeContainerBase<
-          DThreadsafeArray<Options...>,
-          internal::resolve_lock_policy_t<
-              option_set<Options...>>>
+class DThreadsafeArray : public DThreadsafeContainerBase<
+                             DThreadsafeArray<Options...>,
+                             internal::resolve_lock_policy_t<
+                                 option_set<Options...>>>
 {
 private:
     using options_type = option_set<Options...>;
 
-    //   array_type is the user's pack verbatim with one exception: the
+    // array_type is the user's pack verbatim with one exception: the
     // lock-policy option (when present, typically appended by
     // DMutexArray / DTimedArray / DSharedArray) is filtered out. See
     // `internal::ts_strip_lp_impl` above for the rationale.
     using array_type =
         internal::ts_array_without_lp_t<Options...>;
 
+    using base_type = DThreadsafeContainerBase<
+        DThreadsafeArray<Options...>,
+        internal::resolve_lock_policy_t<options_type>>;
+
 public:
     using lock_policy_type =
         internal::resolve_lock_policy_t<options_type>;
 
-private:
-    using base_type = DThreadsafeContainerBase<
-        DThreadsafeArray<Options...>,
-        lock_policy_type>;
-
-public:
-    // -------------------------------------------------------------
-    // a. Type aliases (forwarded from wrapped array)
-    // -------------------------------------------------------------
+    // type aliases (forwarded from wrapped array)
     using value_type             = typename array_type::value_type;
     using size_type              = typename array_type::size_type;
     using difference_type        = typename array_type::difference_type;
@@ -263,9 +232,7 @@ public:
     using reverse_iterator       = typename array_type::reverse_iterator;
     using const_reverse_iterator = typename array_type::const_reverse_iterator;
 
-    // -------------------------------------------------------------
-    // b. Strategy tag and trait constants
-    // -------------------------------------------------------------
+    // strategy tag and trait constants
     using underlying_type        = array_type;
     using mutex_type             = typename lock_policy_type::mutex_type;
     using read_lock_type         = typename lock_policy_type::read_lock_type;
@@ -274,15 +241,39 @@ public:
     // strategy tag - read by concurrency_strategy_traits
     using concurrency_strategy_tag = DLockedStrategyTag;
 
+    // optimistic_is_lock_free
+    //   value: true when the seqlock covers this array (C++20, trivially
+    // copyable elements, at most D_CFG_CONTAINER_SEQLOCK_MAX_BYTES, not
+    // immutable): optimistic() copies the array without the lock, and every
+    // write stores through atomics, a whole-array write by publishing a copy.
+    // False: optimistic() reads under the read lock, as apply_read() does.
+    D_STATIC_CONSTEXPR bool optimistic_is_lock_free =
+        ( (is_seqlock_container<array_type>::value) &&
+          (sizeof(array_type) <= D_CFG_CONTAINER_SEQLOCK_MAX_BYTES) );
+
+    // read_handle_type, write_handle_type, batch_handle_type
+    //   types: what read_access(), write_access() and batch() return.  Under
+    // the seqlock a write handle works on a copy and publishes it when
+    // released (DPublishRef); otherwise it refers to the array (DLockedRef).
+    // Either way the array's version() moves once when it is released.
+    using read_handle_type  = DConstLockedRef<array_type, lock_policy_type>;
+#if D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+    using write_handle_type = typename std::conditional<
+        optimistic_is_lock_free,
+        DPublishRef<array_type, lock_policy_type>,
+        DLockedRef<array_type, lock_policy_type>>::type;
+#else
+    using write_handle_type = DLockedRef<array_type, lock_policy_type>;
+#endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+    using batch_handle_type = DLockedBatch<write_handle_type>;
+
     // axis re-export (inherited verbatim from the wrapped array)
     D_STATIC_CONSTEXPR size_type         extent      = array_type::extent;
     D_STATIC_CONSTEXPR DArrayLifetime    lifetime    = array_type::lifetime;
     D_STATIC_CONSTEXPR DArrayIterability iterability = array_type::iterability;
     D_STATIC_CONSTEXPR bool              iterable    = array_type::iterable;
 
-    // -------------------------------------------------------------
-    // c. Construction / Assignment
-    // -------------------------------------------------------------
+    // construction and assignment
     DThreadsafeArray()
         : m_data()
     {
@@ -299,7 +290,8 @@ public:
                                                 Args...>::value       &&
                    std::is_constructible<array_type, Args&&...>::value )
              >::type>
-    explicit DThreadsafeArray(
+    explicit
+    DThreadsafeArray(
         Args&&... _args
     )
         : m_data(std::forward<Args>(_args)...)
@@ -319,8 +311,7 @@ public:
                            read_lock_type(_other.base_type::mutex()))
     {}
 
-    DThreadsafeArray&
-    operator=(
+    DThreadsafeArray& operator=(
         const DThreadsafeArray& _other
     )
     {
@@ -339,8 +330,7 @@ public:
             write_lock_type g1(first->base_type::mutex());
             write_lock_type g2(second->base_type::mutex());
 
-            m_data = _other.m_data;
-            m_state.increment_version();
+            m_write_whole(_other.m_data);
         }
 
         return *this;
@@ -350,15 +340,14 @@ public:
     DThreadsafeArray(
         DThreadsafeArray&&
     ) = delete;
+
     DThreadsafeArray& operator=(
         DThreadsafeArray&&
     ) = delete;
 
     ~DThreadsafeArray() = default;
 
-    // -------------------------------------------------------------
-    // d. Lock-Free Queries
-    // -------------------------------------------------------------
+    // lock-free queries
     //   `size_lockfree` / `empty_lockfree` read the
     // DAtomicState's size counter without taking the
     // mutex.  Every constructor stores the extent there,
@@ -370,9 +359,13 @@ public:
         return m_state.load_size();
     }
 
+    // version
+    //   accessor: the number of writes completed on the array: each set(),
+    // assign(), apply(), copy assignment and released write or batch handle
+    // is one.  Lock-free.
     re_std::uint64_t version() const noexcept
     {
-        return m_state.load_version();
+        return m_state.writes();
     }
 
     bool empty_lockfree() const noexcept
@@ -401,29 +394,47 @@ public:
         return ( m_data.size() == 0 );
     }
 
-    // -------------------------------------------------------------
-    // e. Handle-Based Access
-    // -------------------------------------------------------------
-    DConstLockedRef<array_type, lock_policy_type> read_access() const
+    // handle-based access
+    // read_access
+    //   method: a handle holding the read lock, giving the array const.
+    read_handle_type read_access() const
     {
-        return DConstLockedRef<array_type, lock_policy_type>(
-            m_data, base_type::mutex());
+        return read_handle_type(m_data,
+                                base_type::mutex());
     }
 
-    DLockedRef<array_type, lock_policy_type> write_access()
+    /**
+     * @brief A handle holding the write lock, giving the array to write.
+     *
+     * @post Readers see the handle's writes when it is released, as one
+     * write, and version() moves by one.  Under the seqlock
+     * (optimistic_is_lock_free) the handle gives a copy, published at
+     * release; a pointer or reference taken through it is to the copy, and
+     * dies with the handle.
+     * @return the handle; the lock is held until it is released.
+     */
+    write_handle_type write_access()
     {
-        return DLockedRef<array_type, lock_policy_type>(
-            m_data, base_type::mutex());
+        return write_handle_type(m_data,
+                                 base_type::mutex(),
+                                 m_state);
     }
 
-    DBatchGuard<lock_policy_type> batch()
+    /**
+     * @brief As write_access(), with record() and count() to count the
+     * operations of the batch.
+     *
+     * @post As write_access(): the batch reaches readers as one write.
+     * @return the handle; the lock is held until it is released.
+     */
+    batch_handle_type batch()
     {
-        return DBatchGuard<lock_policy_type>(base_type::mutex());
+        return batch_handle_type(m_data,
+                                 base_type::mutex(),
+                                 m_state);
     }
 
-    // -------------------------------------------------------------
-    // f. Element Access (locked)
-    // -------------------------------------------------------------
+    // element access (locked)
     value_type at(
         size_type _i
     ) const
@@ -440,24 +451,52 @@ public:
     {
         write_lock_type guard(base_type::mutex());
 
-        m_data[_i] = _v;
-        m_state.increment_version();
+#if D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        // under the seqlock: one atomic store in the odd window
+        if constexpr (optimistic_is_lock_free)
+        {
+            const re_std::uint64_t seq = m_state.begin_write();
+
+            seqlock_store_one(m_data,
+                              _i,
+                              _v);
+            m_state.end_write(seq);
+        }
+        else
+#endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        {
+            m_data[_i] = _v;
+            m_state.end_write(m_state.begin_write());
+        }
+
+        return;
     }
 
-    // -------------------------------------------------------------
-    // g. Bulk Operations (locked)
-    // -------------------------------------------------------------
+    // bulk operations (locked)
     void assign(
         const array_type& _src
     )
     {
         write_lock_type guard(base_type::mutex());
 
-        m_data = _src;
+        m_write_whole(_src);
         m_state.store_size(_src.size());
-        m_state.increment_version();
+
+        return;
     }
 
+    /**
+     * @brief Calls _fn on the array under the write lock, as one write.
+     *
+     * @param[in] _fn a callable taking array_type&; its result is returned.
+     * @post version() has moved by one.  Under the seqlock
+     * (optimistic_is_lock_free) _fn writes a copy, published when it
+     * returns; if it throws, nothing is published and version() hasn't
+     * moved.  Otherwise _fn writes the array, and if it throws, its writes
+     * so far stay and version() has moved.
+     * @return what _fn returned; under the seqlock not a reference, which
+     * would be into the copy (a compile-time error).
+     */
     template<typename Fn>
     auto apply(
         Fn&& _fn
@@ -465,9 +504,47 @@ public:
     {
         write_lock_type guard(base_type::mutex());
 
-        m_state.increment_version();
+#if D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        // under the seqlock: the function writes a copy, then it's published
+        if constexpr (optimistic_is_lock_free)
+        {
+            using result_type = decltype(_fn(std::declval<array_type&>()));
 
-        return std::forward<Fn>(_fn)(m_data);
+            static_assert(!std::is_reference<result_type>::value,
+                          "DThreadsafeArray::apply: under the seqlock _fn "
+                          "writes a copy; return a value, not a reference "
+                          "into it.");
+
+            array_type copy(m_data);
+
+            // a function returning nothing
+            if constexpr (std::is_void<result_type>::value)
+            {
+                std::forward<Fn>(_fn)(copy);
+                seqlock_publish(m_state,
+                                m_data,
+                                copy);
+
+                return;
+            }
+            else
+            {
+                result_type result = std::forward<Fn>(_fn)(copy);
+
+                seqlock_publish(m_state,
+                                m_data,
+                                copy);
+
+                return result;
+            }
+        }
+        else
+#endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        {
+            internal::DWriteCount count(&m_state);
+
+            return std::forward<Fn>(_fn)(m_data);
+        }
     }
 
     template<typename Fn>
@@ -480,21 +557,51 @@ public:
         return std::forward<Fn>(_fn)(m_data);
     }
 
-    // -------------------------------------------------------------
-    // h. Optimistic Read
-    // -------------------------------------------------------------
-    // optimistic
-    //   read: runs _fn on the array under the read lock, as apply_read()
-    // does.  optimistic_read()'s unlocked first attempts read the array
-    // while a writer may be writing it: a data race, which returned torn
-    // arrays under a concurrent writer.  _max_retries is kept for the
-    // signature and unused until the protocol is made race-free.
+    // optimistic read
+    /**
+     * @brief Calls _fn on the array as it was between two writes: under the
+     * seqlock (optimistic_is_lock_free) on a copy made without the lock,
+     * retried up to _max_retries times while writes overlap it; otherwise,
+     * or when every try overlapped one, under the read lock.
+     *
+     * @param[in] _fn          a callable taking const array_type&; its result
+     *                         is returned.
+     * @param[in] _max_retries the lock-free tries before the read lock.
+     * @return what _fn returned; under the seqlock not a reference, which
+     * could be into the copy (a compile-time error).
+     */
     template<typename Fn>
     auto optimistic(
         Fn&&     _fn,
         unsigned _max_retries = 3
     ) const -> decltype(_fn(std::declval<const array_type&>()))
     {
+#if D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        // under the seqlock: a copy without the lock
+        if constexpr (optimistic_is_lock_free)
+        {
+            using result_type =
+                decltype(_fn(std::declval<const array_type&>()));
+
+            static_assert(!std::is_reference<result_type>::value,
+                          "DThreadsafeArray::optimistic: under the seqlock "
+                          "_fn reads a copy; return a value, not a reference "
+                          "into it.");
+
+            array_type copy{};
+
+            // a whole copy within the tries
+            if (seqlock_read(m_state,
+                             m_data,
+                             copy,
+                             _max_retries))
+            {
+                return std::forward<Fn>(_fn)(
+                    static_cast<const array_type&>(copy));
+            }
+        }
+#endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+
         (void)_max_retries;
 
         read_lock_type guard(base_type::mutex());
@@ -502,9 +609,7 @@ public:
         return std::forward<Fn>(_fn)(m_data);
     }
 
-    // -------------------------------------------------------------
-    // i. Snapshot
-    // -------------------------------------------------------------
+    // snapshot
     DSnapshotView<array_type, lock_policy_type> snapshot() const
     {
         return DSnapshotView<array_type, lock_policy_type>(
@@ -531,18 +636,45 @@ private:
         m_state.store_size(extent);
     }
 
+    // m_write_whole
+    //   method: replaces the array's elements with _src's, as one write: by
+    // publishing under the seqlock, by assignment otherwise.  The caller
+    // holds the write lock.
+    void m_write_whole(
+        const array_type& _src
+    )
+    {
+#if D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        // under the seqlock: publish
+        if constexpr (optimistic_is_lock_free)
+        {
+            seqlock_publish(m_state,
+                            m_data,
+                            _src);
+        }
+        else
+#endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
+        {
+            m_data = _src;
+            m_state.end_write(m_state.begin_write());
+        }
+
+        return;
+    }
+
     array_type   m_data;
     DAtomicState m_state;
 };
 
 
-// =============================================================================
-// III. Convenience Aliases
-// =============================================================================
-// Each alias appends a lock-policy option to the user's pack. A pack that
+//==============================================================================
+// 2.  CONVENIENCE ALIASES
+//==============================================================================
+// each alias appends a lock-policy option to the user's pack. A pack that
 // already carries one would hold the key twice, which option_set rejects at
 // compile time ("all keys must be unique"); for a policy of your own, name
 // DThreadsafeArray<..., DContainerOptLockPolicy<P>> directly.
+
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -574,45 +706,47 @@ using DSharedArray = DThreadsafeArray<
 #endif  // C++17
 
 
-// =============================================================================
-// IV.  Trait Specializations (axis preservation)
-// =============================================================================
-// Delegate every structural classification to the wrapped array.
+//==============================================================================
+// 3.  TRAIT SPECIALIZATIONS (AXIS PRESERVATION)
+//==============================================================================
+// delegate every structural classification to the wrapped array.
 // This is what guarantees axes 1-7 are preserved across the
 // concurrency wrapping.  Specializations live directly in
 // `djinterp::` because that's where the primaries live (see
 // array_traits.hpp); NS_TRAITS wrapping would be wrong.
 
+
 template<typename... Options>
-struct is_contiguous_array<DThreadsafeArray<Options...>>
-    : is_contiguous_array<DArray<Options...>>
+struct is_contiguous_array<DThreadsafeArray<Options...>> : is_contiguous_array<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct is_iterable_array<DThreadsafeArray<Options...>>
-    : is_iterable_array<DArray<Options...>>
+struct is_iterable_array<DThreadsafeArray<Options...>> : is_iterable_array<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct has_static_extent<DThreadsafeArray<Options...>>
-    : has_static_extent<DArray<Options...>>
+struct has_static_extent<DThreadsafeArray<Options...>> : has_static_extent<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct array_lifetime_of<DThreadsafeArray<Options...>>
-    : array_lifetime_of<DArray<Options...>>
+struct array_lifetime_of<DThreadsafeArray<Options...>> : array_lifetime_of<
+    DArray<Options...>>
 {};
 
 
-// =============================================================================
-// V.   Static Verification (axes 1-7 unchanged, axis 8 differs)
-// =============================================================================
+//==============================================================================
+// 4.  STATIC VERIFICATION
+//==============================================================================
+
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 NS_INTERNAL
 
-    // Use distinct alias names from the DCowArray internal
+    // use distinct alias names from the DCowArray internal
     // verification block so that both headers can be included in the same
     // translation unit without redefinition ambiguity. (Identical `using`
     // aliases are technically permitted, but distinct names make the intent
@@ -653,7 +787,6 @@ NS_INTERNAL
 
 NS_END  // internal
 NS_END  // djinterp
-
 
 #endif  // C++14
 

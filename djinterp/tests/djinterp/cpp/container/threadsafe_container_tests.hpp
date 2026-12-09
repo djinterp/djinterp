@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [cpp][container]                       threadsafe_container_tests.hpp
 *
-*   DTest suite for /core/container/threadsafe_container.hpp - the runtime
+*   DTest suite for cpp/container/threadsafe_container.hpp - the runtime
 * building blocks every threadsafe_<container> composes from: the CRTP mutex
 * base, RAII locked accessors, atomic container state, the optimistic-read
-* (seqlock) protocol, the CAS retry infrastructure, snapshot views, batch
-* guards, and locked ranges.
+* (seqlock) protocol and its write handles, the CAS retry infrastructure,
+* snapshot views, batch guards, and locked ranges.
 *
 *   Unlike a traits header, this module has real runtime behaviour, so the
 * checks here CONSTRUCT objects, acquire and release locks, mutate under them,
@@ -19,22 +19,19 @@
 * threads-enabled build (the test helper links the thread runtime the same way
 * the framework's own concurrency modules require).
 *
-* -----------------------------------------------------------------------------
-* BUILD PREREQUISITE
-* -----------------------------------------------------------------------------
-*   The header under test pulls in the sync aggregate and the container traits;
-* the suite compiles once these framework pieces are present in the tree (all
-* ordinary headers, merely outside this component):
+*   Build prerequisite: the header under test pulls in the sync aggregate and
+* the container traits; the suite compiles once these framework pieces are
+* present in the tree (all ordinary headers, merely outside this component):
 *
-*     - /core/sync/threadsafe.hpp and everything it aggregates (lock_policy,
+*     - cpp/sync/threadsafe.hpp and everything it aggregates (lock_policy,
 *       lock_guard, lock_policy_c, atomic, condvar, cow, hazard_pointer, rcu).
-*     - /core/container/traits/threadsafe_container_traits.hpp and
+*     - cpp/container/traits/threadsafe_container_traits.hpp and
 *       container_traits.hpp (included by the module under test).
+*     - cpp/container/array/array.hpp, whose fixed-extent arrays are the
+*       containers the seqlock covers.
 *
-* -----------------------------------------------------------------------------
-* PINNED BEHAVIOUR (guide 7.4 - reported, module NOT patched)
-* -----------------------------------------------------------------------------
-*   Layer 1 documents DThreadsafeContainerBase as "movable: mutex is
+*   Pinned behaviour (guide 7.4 - reported, module NOT patched): layer 1
+* documents DThreadsafeContainerBase as "movable: mutex is
 * default-initialized in the moved-to object".  That intent is not met for a
 * real-mutex policy: std::mutex is non-movable, and the base's
 * `= default` move constructor is therefore defined as DELETED rather than
@@ -49,18 +46,18 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test generator                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_
 #define DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_ 1
 
 // std
-#include <atomic>
-#include <cstddef>
-#include <cstdio>
-#include <thread>
-#include <vector>
+#include <atomic>   // std::atomic
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
+#include <thread>   // std::thread
+#include <vector>   // std::vector
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
@@ -68,18 +65,16 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/threadsafe_container.hpp"             // the header under test
+#include <djinterp/cpp/container/threadsafe_container.hpp>  // under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #endif
-
 
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
 // alias below, even in the normal face where test_defaults.hpp is not pulled
 // in (re-opening an existing namespace is a no-op in the spec face).
 namespace djinterp { namespace test {} }
-
 
 NS_DJINTERP
 NS_TESTING
@@ -87,7 +82,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test). Declared UNCONDITIONALLY,
 // because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // D_TC_CHECK
 //   check: evaluate the (possibly comma-bearing) expression once; on failure
@@ -106,7 +100,6 @@ namespace dt = ::djinterp::test;
     }                                                                     \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // - policy shorthands ------------------------------------------------------
@@ -121,24 +114,51 @@ using DTcShared = DSharedLockPolicy;    // std::shared_mutex (reader/writer)
 // CRTP base so it carries the mutex + policy machinery, and exposes the UNSAFE
 // payload operations (to be called under a lock in the tests) plus the const
 // iteration surface DSnapshotView / DLockedRange consume.
-template<typename _Policy>
-class DTcVec
-    : public DThreadsafeContainerBase<DTcVec<_Policy>, _Policy>
+template<typename Policy>
+class DTcVec : public DThreadsafeContainerBase<DTcVec<Policy>, Policy>
 {
 public:
     using value_type = int;
 
     DTcVec() = default;
 
-    void push_(int _v) { m_data.push_back(_v); }
-    void clear_()      { m_data.clear(); }
+    void push_(
+        int _v
+    )
+    {
+        m_data.push_back(_v);
 
-    std::size_t size() const { return m_data.size(); }
+        return;
+    }
 
-    const int& operator[](std::size_t _i) const { return m_data[_i]; }
+    void clear_()
+    {
+        m_data.clear();
 
-    std::vector<int>::const_iterator begin() const { return m_data.begin(); }
-    std::vector<int>::const_iterator end()   const { return m_data.end(); }
+        return;
+    }
+
+    std::size_t size() const
+    {
+        return m_data.size();
+    }
+
+    const int& operator[](
+        std::size_t _i
+    ) const
+    {
+        return m_data[_i];
+    }
+
+    std::vector<int>::const_iterator begin() const
+    {
+        return m_data.begin();
+    }
+
+    std::vector<int>::const_iterator end() const
+    {
+        return m_data.end();
+    }
 
 private:
     std::vector<int> m_data;
@@ -148,15 +168,25 @@ private:
 // a threadsafe container holding a PLAIN (non-atomic) counter, mutated only
 // under the write lock.  Used to witness mutual exclusion: under a real policy
 // the write lock serialises the increments, so the total is exact.
-template<typename _Policy>
-class DTcCounter
-    : public DThreadsafeContainerBase<DTcCounter<_Policy>, _Policy>
+template<typename Policy>
+class DTcCounter : public DThreadsafeContainerBase<DTcCounter<Policy>, Policy>
 {
 public:
-    DTcCounter() : m_n(0) {}
+    DTcCounter()
+        : m_n(0)
+    {}
 
-    void bump_()       { ++m_n; }
-    long value() const { return m_n; }
+    void bump_()
+    {
+        ++m_n;
+
+        return;
+    }
+
+    long value() const
+    {
+        return m_n;
+    }
 
 private:
     long m_n;
@@ -164,69 +194,137 @@ private:
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes -------------------------
 // One flat list, grouped by section; each banner names the .cpp that defines
 // the group.
 
-// I.    base            (threadsafe_container_tests_base.cpp)
-bool tests_base_types_and_tag();
-bool tests_base_lock_acquisition();
-bool tests_base_try_write_lock();
-bool tests_base_policy_queries_null();
-bool tests_base_policy_queries_locking();
-bool tests_base_monograph_queries();
-bool tests_base_copy_move();
+// base (threadsafe_container_tests_base.cpp)
+bool
+tests_base_types_and_tag();
 
-// II.   DLockedRef      (threadsafe_container_tests_locked_ref.cpp)
-bool tests_locked_ref_write();
-bool tests_const_locked_ref_read();
-bool tests_locked_ref_move_noncopy();
-bool tests_locked_apply();
+bool
+tests_base_lock_acquisition();
 
-// III.  DAtomicState    (threadsafe_container_tests_atomic_state.cpp)
-bool tests_atomic_state_size();
-bool tests_atomic_state_version();
-bool tests_atomic_state_snapshot();
+bool
+tests_base_try_write_lock();
 
-// IV.   optimistic      (threadsafe_container_tests_optimistic.cpp)
-bool tests_optimistic_read_fast_path();
-bool tests_optimistic_read_fallback();
+bool
+tests_base_policy_queries_null();
 
-// V.    cas             (threadsafe_container_tests_cas.cpp)
-bool tests_cas_exponential_backoff();
-bool tests_cas_loop_success();
-bool tests_cas_loop_update();
+bool
+tests_base_policy_queries_locking();
 
-// VI.   DSnapshotView   (threadsafe_container_tests_snapshot_view.cpp)
-bool tests_snapshot_view_copy();
-bool tests_snapshot_view_independent();
-bool tests_snapshot_view_empty();
+bool
+tests_base_monograph_queries();
 
-// VII.  DBatchGuard     (threadsafe_container_tests_batch_guard.cpp)
-bool tests_batch_guard_count();
-bool tests_batch_guard_raii();
+bool
+tests_base_copy_move();
 
-// VIII. DLockedRange    (threadsafe_container_tests_locked_range.cpp)
-bool tests_locked_range_iterate();
-bool tests_locked_range_empty();
+// DLockedRef (threadsafe_container_tests_locked_ref.cpp)
+bool
+tests_locked_ref_write();
+
+bool
+tests_const_locked_ref_read();
+
+bool
+tests_locked_ref_move_noncopy();
+
+bool
+tests_locked_apply();
+
+// DAtomicState (threadsafe_container_tests_atomic_state.cpp)
+bool
+tests_atomic_state_size();
+
+bool
+tests_atomic_state_version();
+
+bool
+tests_atomic_state_snapshot();
+
+// optimistic (threadsafe_container_tests_optimistic.cpp)
+bool
+tests_optimistic_read_locks_other_containers();
+
+bool
+tests_optimistic_read_seqlock_copies();
+
+bool
+tests_optimistic_read_seqlock_fallback();
+
+bool
+tests_optimistic_read_seqlock_never_torn();
+
+// cas (threadsafe_container_tests_cas.cpp)
+bool
+tests_cas_exponential_backoff();
+
+bool
+tests_cas_loop_success();
+
+bool
+tests_cas_loop_update();
+
+// DSnapshotView (threadsafe_container_tests_snapshot_view.cpp)
+bool
+tests_snapshot_view_copy();
+
+bool
+tests_snapshot_view_independent();
+
+bool
+tests_snapshot_view_empty();
+
+// DBatchGuard (threadsafe_container_tests_batch_guard.cpp)
+bool
+tests_batch_guard_count();
+
+bool
+tests_batch_guard_raii();
+
+// DLockedRange (threadsafe_container_tests_locked_range.cpp)
+bool
+tests_locked_range_iterate();
+
+bool
+tests_locked_range_empty();
+
+// seqlock writes (threadsafe_container_tests_seqlock.cpp)
+bool
+tests_atomic_state_seqlock_ops();
+
+bool
+tests_locked_ref_counts_write();
+
+bool
+tests_publish_ref();
+
+bool
+tests_locked_batch();
 
 // integration           (threadsafe_container_tests_concurrent.cpp)
-bool tests_concurrent_atomic_size();
-bool tests_concurrent_cas_loop();
-bool tests_concurrent_write_lock();
+bool
+tests_concurrent_atomic_size();
 
+bool
+tests_concurrent_cas_loop();
+
+bool
+tests_concurrent_write_lock();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec threadsafe_container_spec()
+dt::DModuleSpec
+threadsafe_container_spec()
 {
     return dt::DModuleSpec{
         "threadsafe_container",
         "runtime building blocks for threadsafe containers: the CRTP mutex "
-        "base, locked accessors, atomic state, optimistic reads, CAS retry, "
-        "snapshot views, batch guards, and locked ranges",
+        "base, locked accessors, atomic state, optimistic reads (the "
+        "seqlock) and its writes, CAS retry, snapshot views, batch guards, "
+        "and locked ranges",
         {
             dt::DBlockSpec{
                 "base",
@@ -308,15 +406,45 @@ dt::DModuleSpec threadsafe_container_spec()
                 "optimistic",
                 "the optimistic-read (seqlock) protocol",
                 {
-                    { "tests_optimistic_read_fast_path",
-                      "with no interleaved writer the read validates on the "
-                      "first attempt and returns the callable's result",
-                      &tests_optimistic_read_fast_path },
-                    { "tests_optimistic_read_fallback",
-                      "a callable that bumps the version each call exhausts "
-                      "the retries, falls back to the read lock, and still "
-                      "returns",
-                      &tests_optimistic_read_fallback },
+                    { "tests_optimistic_read_locks_other_containers",
+                      "a container the seqlock doesn't cover is read once, "
+                      "under the read lock",
+                      &tests_optimistic_read_locks_other_containers },
+                    { "tests_optimistic_read_seqlock_copies",
+                      "a seqlock container is copied without the lock and "
+                      "the callable runs on the copy",
+                      &tests_optimistic_read_seqlock_copies },
+                    { "tests_optimistic_read_seqlock_fallback",
+                      "while a write is under way every copy fails and the "
+                      "read falls back to the lock",
+                      &tests_optimistic_read_seqlock_fallback },
+                    { "tests_optimistic_read_seqlock_never_torn",
+                      "reads racing a publishing writer never see a torn "
+                      "array",
+                      &tests_optimistic_read_seqlock_never_torn },
+                }
+            },
+            dt::DBlockSpec{
+                "seqlock",
+                "the seqlock's writes: the counter's odd window, and the "
+                "write handles that count and publish",
+                {
+                    { "tests_atomic_state_seqlock_ops",
+                      "begin_write and end_write move the counter through "
+                      "odd to even; read_validate fails across a write",
+                      &tests_atomic_state_seqlock_ops },
+                    { "tests_locked_ref_counts_write",
+                      "a DLockedRef built with the state counts one write at "
+                      "release, once even when moved",
+                      &tests_locked_ref_counts_write },
+                    { "tests_publish_ref",
+                      "a DPublishRef writes a copy and publishes it at "
+                      "release, once even when moved",
+                      &tests_publish_ref },
+                    { "tests_locked_batch",
+                      "a DLockedBatch reaches the container, counts its "
+                      "operations, and is one write",
+                      &tests_locked_batch },
                 }
             },
             dt::DBlockSpec{
@@ -408,7 +536,6 @@ dt::DModuleSpec threadsafe_container_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

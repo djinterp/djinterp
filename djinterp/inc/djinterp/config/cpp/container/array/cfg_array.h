@@ -44,31 +44,49 @@
 * D_CFG_CONTAINER_FILTER_CONTIGUOUS, which nothing defines, so each of them
 * read as 0 whatever the category said; they now inherit the category.
 *
-* ZERO-OVERHEAD GUARANTEE:
-*   All toggles resolve at compile time.  When a toggle is 0, the
-* corresponding container's filter header expands to nothing.
+*   It also holds the concurrent arrays' three knobs: the lock policy that
+* DThreadsafeArray and DCowArray take when their options name none, whether
+* they must name one, and the largest array DThreadsafeArray reads without
+* its lock (section 3).
 *
-* USAGE EXAMPLES:
-*   Disable filter for every minimal array variant:
-*       #define D_CFG_CONTAINER_FILTER_ARRAY_MINIMAL 0
+*   Zero-overhead guarantee: all toggles resolve at compile time.  When a
+* toggle is 0, the corresponding container's filter header expands to
+* nothing.
 *
-*   Disable filter for only circular_array (keep min_circular_array):
-*       #define D_CFG_CONTAINER_FILTER_CIRCULAR_ARRAY 0
-*
-*   Disable filter for all arrays (entire sub-module):
-*       #define D_CFG_CONTAINER_ARRAY_FILTER 0   // in cfg_container.h
-*
-*   targets:  the C++ arrays under cpp/container/array, none of which
-*             includes it yet: its gates are reserved for filters not
-*             written (D_CFG_CONTAINER_FILTER_*)
+*   targets:  the C++ arrays under cpp/container/array.  The filter gates
+*             are reserved for filters not written (D_CFG_CONTAINER_FILTER_*);
+*             the three knobs are read by array_lock_policy.hpp and
+*             threadsafe_array.hpp.
 *   requires: cfg_common.h (user overrides); c/container/cfg_container.h
 *             (D_CFG_CONTAINER_ARRAY_FILTER, which every gate follows)
+*
+* HOW TO USE
+* ----------
+*   Define a knob before including any djinterp header, or in the
+* configuration cfg_common.h reads; each keeps its default otherwise.
+*       #define D_CFG_CONTAINER_FILTER_ARRAY_MINIMAL 0
+*       #define D_CFG_CONTAINER_SEQLOCK_MAX_BYTES 1024
+*       #define D_CFG_CONTAINER_REQUIRE_LOCK_POLICY 1
+*   A knob must have one value in every translation unit of a program: the
+* types it shapes are compiled into each.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_CONTAINER_FILTER_*             filter gates, 0 or 1 (sections 1, 2)
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the default lock policy, a type name
+*                                        (::djinterp::DDefaultLockPolicy)
+*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: a lock policy must be named (0)
+*   D_CFG_CONTAINER_SEQLOCK_MAX_BYTES    the seqlock's size bound (4096)
 *
 *
 * path:      /inc/djinterp/config/cpp/container/array/cfg_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -78,7 +96,9 @@ TABLE OF CONTENTS
     -----------------
 2.  PER-TYPE TOGGLES
     ----------------
-3.  VALIDATION
+3.  CONCURRENT ARRAYS
+    -----------------
+4.  VALIDATION
     ----------
 */
 
@@ -87,13 +107,13 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
-#include "../../../c/container/cfg_container.h"
+#include "../../../c/container/cfg_container.h"  // D_CFG_CONTAINER_ARRAY_FILTER
 
 
 //==============================================================================
 // 1.  SUB-GROUP TOGGLES
 //==============================================================================
-// Each sub-group inherits from D_CFG_CONTAINER_ARRAY_FILTER unless
+// each sub-group inherits from D_CFG_CONTAINER_ARRAY_FILTER unless
 // the user has already defined it.
 
 // D_CFG_CONTAINER_FILTER_ARRAY_MINIMAL
@@ -126,7 +146,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  PER-TYPE TOGGLES
 //==============================================================================
-// Each per-type toggle inherits from its most specific sub-group, or from
+// each per-type toggle inherits from its most specific sub-group, or from
 // D_CFG_CONTAINER_ARRAY_FILTER when no sub-group applies.
 
 // D_CFG_CONTAINER_FILTER_ARRAY
@@ -209,9 +229,44 @@ TABLE OF CONTENTS
 #endif  // D_CFG_CONTAINER_FILTER_STATIC_ARRAY
 
 //==============================================================================
-// 3.  VALIDATION
+// 3.  CONCURRENT ARRAYS
 //==============================================================================
-// Every gate is a boolean; a misspelled value would read as 0.
+// DThreadsafeArray and DCowArray take a lock policy from their options
+// (DContainerOptLockPolicy<Policy>), which always wins over both knobs below.
+
+// D_CFG_CONTAINER_DEFAULT_LOCK_POLICY
+//   configuration: the lock policy DThreadsafeArray and DCowArray (and the
+// DCowState a DCowArray keeps) use when their options name none.  A type
+// name, written in full: ::djinterp::DDefaultLockPolicy unless defined.
+#ifndef D_CFG_CONTAINER_DEFAULT_LOCK_POLICY
+    #define D_CFG_CONTAINER_DEFAULT_LOCK_POLICY ::djinterp::DDefaultLockPolicy
+#endif  // D_CFG_CONTAINER_DEFAULT_LOCK_POLICY
+
+// D_CFG_CONTAINER_REQUIRE_LOCK_POLICY
+//   configuration: 1 makes a DThreadsafeArray or DCowArray whose options name
+// no lock policy fail to compile, with a message naming
+// DContainerOptLockPolicy; 0 (the default) lets it take
+// D_CFG_CONTAINER_DEFAULT_LOCK_POLICY.
+#ifndef D_CFG_CONTAINER_REQUIRE_LOCK_POLICY
+    #define D_CFG_CONTAINER_REQUIRE_LOCK_POLICY 0
+#endif  // D_CFG_CONTAINER_REQUIRE_LOCK_POLICY
+
+// D_CFG_CONTAINER_SEQLOCK_MAX_BYTES
+//   configuration: the largest array, in bytes, that DThreadsafeArray reads
+// without its lock.  An array of trivially copyable elements this size or
+// smaller keeps a seqlock (C++20): optimistic() copies it lock-free, and
+// every write copies the array and publishes the copy, so a write costs at
+// most this many bytes of copying.  A larger array, or one of other
+// elements, reads under the lock.  0 turns the seqlock off.
+#ifndef D_CFG_CONTAINER_SEQLOCK_MAX_BYTES
+    #define D_CFG_CONTAINER_SEQLOCK_MAX_BYTES 4096
+#endif  // D_CFG_CONTAINER_SEQLOCK_MAX_BYTES
+
+
+//==============================================================================
+// 4.  VALIDATION
+//==============================================================================
+// every gate is a boolean; a misspelled value would read as 0.
 
 #if !D_CFG_IS_BOOL(D_CFG_CONTAINER_FILTER_ARRAY_MINIMAL)
     #error "D_CFG_CONTAINER_FILTER_ARRAY_MINIMAL must be 0 or 1"
@@ -255,6 +310,11 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_CONTAINER_FILTER_STATIC_ARRAY)
     #error "D_CFG_CONTAINER_FILTER_STATIC_ARRAY must be 0 or 1"
 #endif
-
+#if !D_CFG_IS_BOOL(D_CFG_CONTAINER_REQUIRE_LOCK_POLICY)
+    #error "D_CFG_CONTAINER_REQUIRE_LOCK_POLICY must be 0 or 1"
+#endif
+#if (D_CFG_CONTAINER_SEQLOCK_MAX_BYTES < 0)
+    #error "D_CFG_CONTAINER_SEQLOCK_MAX_BYTES must be 0 or more"
+#endif
 
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_ARRAY_CFG_ARRAY_H

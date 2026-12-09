@@ -14,71 +14,84 @@
 * contract: a single template parameter pack consumed by the wrapped
 * `DArray<>`, with the lock policy that protects the DCowState read
 * from the same pack's lock-policy option (default:
-* `DDefaultLockPolicy`).  The lock covers the moment a snapshot
+* D_CFG_CONTAINER_DEFAULT_LOCK_POLICY, which is `DDefaultLockPolicy`
+* unless a project changes it).  The lock covers the moment a snapshot
 * shares the storage and the moment a writer decides whether to
 * clone it; without it a snapshot can share a block that a writer is
 * still writing.  Name `DContainerOptLockPolicy<DNullLockPolicy>`
 * for an array that one thread uses.
 *
+* HOW TO USE
+* ----------
+*   Include this header and name the array as DArray's options, with a
+* lock policy if not the default: DCowArray<DArrayOptType<int>,
+* DArrayOptExtent<4>>.  Read through a snapshot, which stays valid and
+* unchanged while writers go on; write through the write access, which
+* clones the storage when a snapshot still shares it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_CONTAINER_DEFAULT_LOCK_POLICY  the policy when the options name
+*                                        none (cfg_array.h)
+*   D_CFG_CONTAINER_REQUIRE_LOCK_POLICY  1: the options must name one
+*
 *
 * path:      /inc/djinterp/cpp/container/array/cow_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DCowArray
-    ---------
-    a. Type aliases (forwarded from wrapped array)
-    b. Strategy tag and trait constants
-    c.    Construction
-          d. Read Access
-          e. Snapshot
-          f. Write Access
-          g. Version Query
-2.  Trait Specializations (axis preservation)
+1.  THE COPY-ON-WRITE ARRAY
+    -----------------------
+2.  TRAIT SPECIALIZATIONS (AXIS PRESERVATION)
     -----------------------------------------
-3.  Static Verification
+3.  STATIC VERIFICATION
     -------------------
 */
 
 #ifndef DJINTERP_CONTAINER_ARRAY_COW_ARRAY_HPP
 #define DJINTERP_CONTAINER_ARRAY_COW_ARRAY_HPP 1
 
-// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
+// fLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::enable_if
+#include <utility>      // std::forward, std::move, std::declval
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../sync/threadsafe.hpp"
-#include "../container_options.hpp"
-#include "../traits/concurrency_strategy_traits.hpp"
-#include "./array.hpp"
-#include "./array_options.hpp"
-#include "./array_traits.hpp"
+#include "../../djinterp.hpp"                         // framework root
+#include "../../sync/threadsafe.hpp"                  // DCowState, policies
+#include "../container_options.hpp"                   // DContainerAxis
+#include "../traits/concurrency_strategy_traits.hpp"  // strategy tags
+#include "./array.hpp"                                // DArray
+#include "./array_lock_policy.hpp"                    // the lock policy
+#include "./array_options.hpp"                        // DArrayOptType
+#include "./array_traits.hpp"                         // the array traits
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
-
-
 
 
 NS_DJINTERP
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 //==============================================================================
-// 1.  DCowArray
+// 1.  THE COPY-ON-WRITE ARRAY
 //==============================================================================
+
 
 template<typename... Options>
 class DCowArray
@@ -90,22 +103,20 @@ private:
 
 public:
     // lock_policy_type
-    //   the pack's lock policy, or DDefaultLockPolicy.  A writer's clone
-    // decision (is the block shared?) and a snapshot's share must not
-    // interleave, so a concurrent array needs a real lock; DNullLockPolicy
-    // is for single-threaded use, by name.
-    using lock_policy_type = container_axis_type_t<
-        options_type,
-        DContainerAxis::lock_policy,
-        DDefaultLockPolicy>;
+    //   the pack's lock policy, or D_CFG_CONTAINER_DEFAULT_LOCK_POLICY
+    // (DDefaultLockPolicy unless a project changes it; see
+    // array_lock_policy.hpp).  A writer's clone decision (is the block
+    // shared?) and a snapshot's share must not interleave, so a concurrent
+    // array needs a real lock; DNullLockPolicy is for single-threaded use,
+    // by name.
+    using lock_policy_type =
+        internal::resolve_lock_policy_t<options_type>;
 
 private:
     using state_type = DCowState<array_type, lock_policy_type>;
 
 public:
-    // -------------------------------------------------------------
-    // a. Type aliases (forwarded from wrapped array)
-    // -------------------------------------------------------------
+    // type aliases (forwarded from wrapped array)
     using value_type             = typename array_type::value_type;
     using size_type              = typename array_type::size_type;
     using difference_type        = typename array_type::difference_type;
@@ -118,9 +129,7 @@ public:
     using reverse_iterator       = typename array_type::reverse_iterator;
     using const_reverse_iterator = typename array_type::const_reverse_iterator;
 
-    // -------------------------------------------------------------
-    // b. Strategy tag and trait constants
-    // -------------------------------------------------------------
+    // strategy tag and trait constants
     using underlying_type        = array_type;
     using mutex_type             = typename lock_policy_type::mutex_type;
     using cow_state_type         = state_type;
@@ -135,22 +144,27 @@ public:
     D_STATIC_CONSTEXPR DArrayIterability iterability = array_type::iterability;
     D_STATIC_CONSTEXPR bool              iterable    = array_type::iterable;
 
-    // -------------------------------------------------------------
-    // c. Construction
-    // -------------------------------------------------------------
+    // construction
     DCowArray() = default;
 
-    explicit DCowArray(const array_type& _initial)
+    explicit
+    DCowArray(
+        const array_type& _initial
+    )
         : m_state(_initial)
     {}
 
-    explicit DCowArray(array_type&& _initial)
+    explicit
+    DCowArray(
+        array_type&& _initial
+    )
         : m_state(std::move(_initial))
     {}
 
     DCowArray(
         const DCowArray&
     ) = delete;
+
     DCowArray& operator=(
         const DCowArray&
     ) = delete;
@@ -158,15 +172,14 @@ public:
     DCowArray(
         DCowArray&&
     ) = delete;
+
     DCowArray& operator=(
         DCowArray&&
     ) = delete;
 
     ~DCowArray() = default;
 
-    // -------------------------------------------------------------
-    // d. Read Access
-    // -------------------------------------------------------------
+    // read access
     const array_type& read() const
     {
         return m_state.read();
@@ -189,17 +202,13 @@ public:
         return m_state.read()[_i];
     }
 
-    // -------------------------------------------------------------
-    // e. Snapshot
-    // -------------------------------------------------------------
+    // snapshot
     snapshot_type snapshot() const
     {
         return m_state.snapshot();
     }
 
-    // -------------------------------------------------------------
-    // f. Write Access
-    // -------------------------------------------------------------
+    // write access
     template<typename Fn>
     auto modify(
         Fn&& _fn
@@ -213,6 +222,8 @@ public:
     )
     {
         m_state.replace(_new_value);
+
+        return;
     }
 
     void replace(
@@ -220,6 +231,8 @@ public:
     )
     {
         m_state.replace(std::move(_new_value));
+
+        return;
     }
 
     void set(
@@ -233,11 +246,11 @@ public:
                 _a[_i] = _v;
             }
         );
+
+        return;
     }
 
-    // -------------------------------------------------------------
-    // g. Version Query
-    // -------------------------------------------------------------
+    // version query
     re_std::uint64_t version() const noexcept
     {
         return m_state.version();
@@ -254,36 +267,38 @@ private:
 
 
 //==============================================================================
-// 2.  Trait Specializations (axis preservation)
+// 2.  TRAIT SPECIALIZATIONS (AXIS PRESERVATION)
 //==============================================================================
-//   The DCowArray's positional axes are inherited from the wrapped
+//   the DCowArray's positional axes are inherited from the wrapped
 // array<...>, so each trait specialization defers to the trait's
 // value on the inner array<...>.
 
+
 template<typename... Options>
-struct is_contiguous_array<DCowArray<Options...>>
-    : is_contiguous_array<DArray<Options...>>
+struct is_contiguous_array<DCowArray<Options...>> : is_contiguous_array<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct is_iterable_array<DCowArray<Options...>>
-    : is_iterable_array<DArray<Options...>>
+struct is_iterable_array<DCowArray<Options...>> : is_iterable_array<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct has_static_extent<DCowArray<Options...>>
-    : has_static_extent<DArray<Options...>>
+struct has_static_extent<DCowArray<Options...>> : has_static_extent<
+    DArray<Options...>>
 {};
 
 template<typename... Options>
-struct array_lifetime_of<DCowArray<Options...>>
-    : array_lifetime_of<DArray<Options...>>
+struct array_lifetime_of<DCowArray<Options...>> : array_lifetime_of<
+    DArray<Options...>>
 {};
 
 
 //==============================================================================
-// 3.  Static Verification
+// 3.  STATIC VERIFICATION
 //==============================================================================
+
 
 NS_INTERNAL
 
@@ -305,7 +320,8 @@ NS_INTERNAL
         "cow_array drifted on extent class");
 
     static_assert(
-        array_lifetime_of<DCowTest>::value == array_lifetime_of<DCowBase>::value,
+        ( array_lifetime_of<DCowTest>::value ==
+          array_lifetime_of<DCowBase>::value ),
         "cow_array drifted on lifetime");
 
     static_assert(

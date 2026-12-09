@@ -81,6 +81,19 @@
 *                                                            revised: 2026.11.14
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  THE SIX CELLS
+    -------------
+2.  THE WRAPPERS
+    ------------
+3.  VALUE TYPES
+    -----------
+4.  DETECTION ALIASES
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_ARRAY_TESTS_
 #define DJINTERP_TESTS_ARRAY_TESTS_ 1
 
@@ -109,7 +122,6 @@
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -120,21 +132,32 @@ NS_TESTING
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY.
 namespace dt = ::djinterp::test;
 
-
-// array_check
-//   function: routes one D_AY_CHECK evaluation.  Prints the failing expression
-// and its location and hands the condition back.
+/**
+ * @brief Routes one D_AY_CHECK evaluation: prints the failing expression and
+ * its location, and hands the condition back.
+ *
+ * @param[in] _condition  what the check evaluated to.
+ * @param[in] _expression the checked expression, as text.
+ * @param[in] _file       the check's file.
+ * @param[in] _line       the check's line.
+ * @return _condition.
+ */
 inline
-bool array_check(
+bool
+array_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
     int         _line
 )
 {
+    // a failed check: say which
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -156,12 +179,13 @@ bool array_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   THE SIX CELLS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE SIX CELLS
+//==============================================================================
+
 
 using mi4  = DMutableIterableArray<int, 4>;
 using mni4 = DMutableNonIterableArray<int, 4>;
@@ -173,9 +197,10 @@ using mi0  = DMutableIterableArray<int, 0>;
 using ms3  = DMutableIterableArray<std::string, 3>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   THE WRAPPERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  THE WRAPPERS
+//==============================================================================
+
 
 using atomic4 = DAtomicArray<DArrayOptType<int>, DArrayOptExtent<4>>;
 using cow4    = DCowArray<DArrayOptType<int>, DArrayOptExtent<4>>;
@@ -193,9 +218,10 @@ using ts4_ni = DThreadsafeArray<
     DContainerOptIterability<DContainerIterability::non_iterable>>;
 
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   VALUE TYPES                                           ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  VALUE TYPES
+//==============================================================================
+
 
 // ay_throws
 //   struct: converts from int through a constructor that may throw, so the
@@ -206,15 +232,18 @@ struct ay_throws
 
     ay_throws() noexcept = default;
 
-    ay_throws(int _v) noexcept(false)  // NOLINT: implicit on purpose
+    ay_throws(
+        int _v
+    ) noexcept(false) // NOLINT: implicit on purpose
         : value(_v)
     {}
 };
 
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.4   DETECTION ALIASES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  DETECTION ALIASES
+//==============================================================================
+
 
 // ay_mut_index_t
 //   alias: assignment through a non-const subscript.
@@ -253,109 +282,256 @@ using ay_swap_t = decltype(std::declval<Type&>().swap(std::declval<Type&>()));
 template<typename Src,
          typename Dst>
 using ay_array_copy_t = decltype(
-    array_copy(std::declval<const Src&>(), std::declval<Dst&>()));
+    array_copy(std::declval<const Src&>(),
+               std::declval<Dst&>()));
 
 template<typename A,
          typename B>
 using ay_array_swap_t = decltype(
-    array_swap(std::declval<A&>(), std::declval<B&>()));
+    array_swap(std::declval<A&>(),
+               std::declval<B&>()));
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.    CONSTRUCTION   (array_tests_construction.cpp)
-bool tests_construction_default_value_initializes();
-bool tests_construction_element_list();
-bool tests_construction_is_constrained();
-bool tests_construction_noexcept_follows_conversion();
-bool tests_construction_copy_and_move();
-bool tests_construction_make_array();
-bool tests_construction_from_options();
-bool tests_construction_cell_constants();
-bool tests_construction_is_constexpr();
+// construction (array_tests_construction.cpp)
+bool
+tests_construction_default_value_initializes();
 
-// II.   ACCESS         (array_tests_access.cpp)
-bool tests_access_subscript_and_at();
-bool tests_access_front_back_data();
-bool tests_access_size_queries();
-bool tests_access_immutable_is_read_only();
-bool tests_access_constexpr_cell_is_writable();
+bool
+tests_construction_element_list();
 
-// III.  ITERATION      (array_tests_iteration.cpp)
-bool tests_iteration_begin_end();
-bool tests_iteration_const_and_reverse();
-bool tests_iteration_std_algorithms();
-bool tests_iteration_is_gated();
-bool tests_iteration_empty_array();
+bool
+tests_construction_is_constrained();
 
-// IV.   ALGORITHMS     (array_tests_algorithms.cpp)
-bool tests_algorithms_fill();
-bool tests_algorithms_member_swap();
-bool tests_algorithms_array_equal();
-bool tests_algorithms_array_copy();
-bool tests_algorithms_array_swap();
-bool tests_algorithms_mutation_is_gated();
-bool tests_algorithms_constexpr();
+bool
+tests_construction_one_value_is_explicit();
 
-// V.    TRAITS         (array_tests_traits.cpp)
-bool tests_traits_extent_and_capacity();
-bool tests_traits_contiguity_and_metrics();
-bool tests_traits_strategy();
-bool tests_traits_lifetime();
-bool tests_traits_c_arrays();
-bool tests_traits_iterability();
-bool tests_traits_shiftable();
-bool tests_traits_qualified_types();
-bool tests_traits_wrappers();
-bool tests_traits_concepts();
+bool
+tests_construction_noexcept_follows_conversion();
 
-// VI.   ITERATORS      (array_tests_iterators.cpp)
-bool tests_iterators_chunk_ref();
-bool tests_iterators_circular_traversal();
-bool tests_iterators_circular_arithmetic();
-bool tests_iterators_chunk();
-bool tests_iterators_window();
-bool tests_iterators_window_shorter_than_range();
-bool tests_iterators_over_array();
+bool
+tests_construction_copy_and_move();
 
-// VII.  ATOMIC         (array_tests_atomic.cpp)
-bool tests_atomic_construction();
-bool tests_atomic_load_store_exchange();
-bool tests_atomic_fetch_operations();
-bool tests_atomic_compare_exchange();
-bool tests_atomic_fill_and_iteration();
-bool tests_atomic_concurrent_increments();
+bool
+tests_construction_make_array();
 
-// VIII. COW            (array_tests_cow.cpp)
-bool tests_cow_construction();
-bool tests_cow_read_access();
-bool tests_cow_snapshot_isolation();
-bool tests_cow_clones_only_when_shared();
-bool tests_cow_modify_and_replace();
-bool tests_cow_lock_policy();
-bool tests_cow_concurrent_snapshots_are_whole();
+bool
+tests_construction_from_options();
 
-// IX.   RCU            (array_tests_rcu.cpp)
-bool tests_rcu_construction();
-bool tests_rcu_read_access();
-bool tests_rcu_update_and_replace();
-bool tests_rcu_snapshot();
-bool tests_rcu_reader_never_sees_a_torn_array();
+bool
+tests_construction_cell_constants();
 
-// X.    THREADSAFE     (array_tests_threadsafe.cpp)
-bool tests_threadsafe_construction();
-bool tests_threadsafe_lockfree_queries();
-bool tests_threadsafe_element_access();
-bool tests_threadsafe_bulk_operations();
-bool tests_threadsafe_handles();
-bool tests_threadsafe_snapshot_and_optimistic();
-bool tests_threadsafe_copy_assignment();
-bool tests_threadsafe_policies();
-bool tests_threadsafe_concurrent_apply();
-bool tests_threadsafe_optimistic_is_never_torn();
+bool
+tests_construction_is_constexpr();
 
+// access (array_tests_access.cpp)
+bool
+tests_access_subscript_and_at();
+
+bool
+tests_access_front_back_data();
+
+bool
+tests_access_size_queries();
+
+bool
+tests_access_immutable_is_read_only();
+
+bool
+tests_access_constexpr_cell_is_writable();
+
+// iteration (array_tests_iteration.cpp)
+bool
+tests_iteration_begin_end();
+
+bool
+tests_iteration_const_and_reverse();
+
+bool
+tests_iteration_std_algorithms();
+
+bool
+tests_iteration_is_gated();
+
+bool
+tests_iteration_empty_array();
+
+// algorithms (array_tests_algorithms.cpp)
+bool
+tests_algorithms_fill();
+
+bool
+tests_algorithms_member_swap();
+
+bool
+tests_algorithms_array_equal();
+
+bool
+tests_algorithms_array_copy();
+
+bool
+tests_algorithms_array_swap();
+
+bool
+tests_algorithms_mutation_is_gated();
+
+bool
+tests_algorithms_constexpr();
+
+// traits (array_tests_traits.cpp)
+bool
+tests_traits_extent_and_capacity();
+
+bool
+tests_traits_contiguity_and_metrics();
+
+bool
+tests_traits_strategy();
+
+bool
+tests_traits_lifetime();
+
+bool
+tests_traits_c_arrays();
+
+bool
+tests_traits_iterability();
+
+bool
+tests_traits_shiftable();
+
+bool
+tests_traits_qualified_types();
+
+bool
+tests_traits_wrappers();
+
+bool
+tests_traits_concepts();
+
+// iterators (array_tests_iterators.cpp)
+bool
+tests_iterators_chunk_ref();
+
+bool
+tests_iterators_circular_traversal();
+
+bool
+tests_iterators_circular_arithmetic();
+
+bool
+tests_iterators_chunk();
+
+bool
+tests_iterators_window();
+
+bool
+tests_iterators_window_shorter_than_range();
+
+bool
+tests_iterators_over_array();
+
+// atomic (array_tests_atomic.cpp)
+bool
+tests_atomic_construction();
+
+bool
+tests_atomic_load_store_exchange();
+
+bool
+tests_atomic_fetch_operations();
+
+bool
+tests_atomic_compare_exchange();
+
+bool
+tests_atomic_fill_and_iteration();
+
+bool
+tests_atomic_concurrent_increments();
+
+// cow (array_tests_cow.cpp)
+bool
+tests_cow_construction();
+
+bool
+tests_cow_read_access();
+
+bool
+tests_cow_snapshot_isolation();
+
+bool
+tests_cow_clones_only_when_shared();
+
+bool
+tests_cow_modify_and_replace();
+
+bool
+tests_cow_lock_policy();
+
+bool
+tests_cow_concurrent_snapshots_are_whole();
+
+// rcu (array_tests_rcu.cpp)
+bool
+tests_rcu_construction();
+
+bool
+tests_rcu_read_access();
+
+bool
+tests_rcu_update_and_replace();
+
+bool
+tests_rcu_snapshot();
+
+bool
+tests_rcu_reader_never_sees_a_torn_array();
+
+// threadsafe (array_tests_threadsafe.cpp)
+bool
+tests_threadsafe_construction();
+
+bool
+tests_threadsafe_lockfree_queries();
+
+bool
+tests_threadsafe_element_access();
+
+bool
+tests_threadsafe_bulk_operations();
+
+bool
+tests_threadsafe_handles();
+
+bool
+tests_threadsafe_seqlock_cells();
+
+bool
+tests_threadsafe_write_handle_publishes();
+
+bool
+tests_threadsafe_version_counts_writes();
+
+bool
+tests_threadsafe_lock_policy_knobs();
+
+bool
+tests_threadsafe_snapshot_and_optimistic();
+
+bool
+tests_threadsafe_copy_assignment();
+
+bool
+tests_threadsafe_policies();
+
+bool
+tests_threadsafe_concurrent_apply();
+
+bool
+tests_threadsafe_optimistic_is_never_torn();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -363,7 +539,8 @@ bool tests_threadsafe_optimistic_is_never_torn();
 // array_spec_construction .. array_spec_threadsafe
 //   function: one block each; array_spec() assembles them.
 inline
-dt::DBlockSpec array_spec_construction()
+dt::DBlockSpec
+array_spec_construction()
 {
     return dt::DBlockSpec{
         "construction",
@@ -384,6 +561,11 @@ dt::DBlockSpec array_spec_construction()
               "std::is_constructible is true for up to extent castable "
               "values and false for more, or for one that doesn't cast.",
               &tests_construction_is_constrained },
+            { "tests_construction_one_value_is_explicit",
+              "One value builds an array only by direct initialization: a "
+              "lone scalar converts to no array, while a(5), a{5} and "
+              "= {1, 2} build.",
+              &tests_construction_one_value_is_explicit },
             { "tests_construction_noexcept_follows_conversion",
               "The element-list constructor is noexcept exactly when no "
               "value's conversion can throw.",
@@ -412,7 +594,8 @@ dt::DBlockSpec array_spec_construction()
 }
 
 inline
-dt::DBlockSpec array_spec_access()
+dt::DBlockSpec
+array_spec_access()
 {
     return dt::DBlockSpec{
         "access",
@@ -442,7 +625,8 @@ dt::DBlockSpec array_spec_access()
 }
 
 inline
-dt::DBlockSpec array_spec_iteration()
+dt::DBlockSpec
+array_spec_iteration()
 {
     return dt::DBlockSpec{
         "iteration",
@@ -473,7 +657,8 @@ dt::DBlockSpec array_spec_iteration()
 }
 
 inline
-dt::DBlockSpec array_spec_algorithms()
+dt::DBlockSpec
+array_spec_algorithms()
 {
     return dt::DBlockSpec{
         "algorithms",
@@ -509,7 +694,8 @@ dt::DBlockSpec array_spec_algorithms()
 }
 
 inline
-dt::DBlockSpec array_spec_traits()
+dt::DBlockSpec
+array_spec_traits()
 {
     return dt::DBlockSpec{
         "traits",
@@ -557,7 +743,8 @@ dt::DBlockSpec array_spec_traits()
 }
 
 inline
-dt::DBlockSpec array_spec_iterators()
+dt::DBlockSpec
+array_spec_iterators()
 {
     return dt::DBlockSpec{
         "iterators",
@@ -590,7 +777,8 @@ dt::DBlockSpec array_spec_iterators()
 }
 
 inline
-dt::DBlockSpec array_spec_atomic()
+dt::DBlockSpec
+array_spec_atomic()
 {
     return dt::DBlockSpec{
         "atomic",
@@ -623,7 +811,8 @@ dt::DBlockSpec array_spec_atomic()
 }
 
 inline
-dt::DBlockSpec array_spec_cow()
+dt::DBlockSpec
+array_spec_cow()
 {
     return dt::DBlockSpec{
         "cow",
@@ -661,7 +850,8 @@ dt::DBlockSpec array_spec_cow()
 }
 
 inline
-dt::DBlockSpec array_spec_rcu()
+dt::DBlockSpec
+array_spec_rcu()
 {
     return dt::DBlockSpec{
         "rcu",
@@ -690,13 +880,15 @@ dt::DBlockSpec array_spec_rcu()
 }
 
 inline
-dt::DBlockSpec array_spec_threadsafe()
+dt::DBlockSpec
+array_spec_threadsafe()
 {
     return dt::DBlockSpec{
         "threadsafe",
         "DThreadsafeArray: locked single operations, locked handles, "
-        "snapshots, the lock-free queries, the policy aliases, and no lost "
-        "update under contention.",
+        "snapshots, the lock-free queries, the policy aliases and knobs, the "
+        "seqlock and its writes, version counting, no lost update under "
+        "contention, and no torn optimistic read.",
         {
             { "tests_threadsafe_construction",
               "Default, value, array and copy construction, from const and "
@@ -713,8 +905,25 @@ dt::DBlockSpec array_spec_threadsafe()
               "assign, apply and apply_read.",
               &tests_threadsafe_bulk_operations },
             { "tests_threadsafe_handles",
-              "read_access, write_access and batch.",
+              "read_access, write_access and batch; batch reaches the array, "
+              "counts, and is one write.",
               &tests_threadsafe_handles },
+            { "tests_threadsafe_seqlock_cells",
+              "The seqlock covers small arrays of trivially copyable "
+              "elements from C++20, and no others; the handle types follow.",
+              &tests_threadsafe_seqlock_cells },
+            { "tests_threadsafe_write_handle_publishes",
+              "Under the seqlock a write handle's writes reach readers "
+              "together, at release.",
+              &tests_threadsafe_write_handle_publishes },
+            { "tests_threadsafe_version_counts_writes",
+              "Each write path moves version() by one and reads don't; a "
+              "throwing apply publishes nothing under the seqlock.",
+              &tests_threadsafe_version_counts_writes },
+            { "tests_threadsafe_lock_policy_knobs",
+              "The lock policy comes from the options, else the default "
+              "knob; the resolver takes another default.",
+              &tests_threadsafe_lock_policy_knobs },
             { "tests_threadsafe_snapshot_and_optimistic",
               "snapshot copies; optimistic returns its function's result.",
               &tests_threadsafe_snapshot_and_optimistic },
@@ -739,7 +948,8 @@ dt::DBlockSpec array_spec_threadsafe()
 // array_spec
 //   function: the authoritative description of this suite.
 inline
-dt::DModuleSpec array_spec()
+dt::DModuleSpec
+array_spec()
 {
     return dt::DModuleSpec{
         "array",
