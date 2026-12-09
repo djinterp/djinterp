@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/util/sink_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -75,6 +75,7 @@ TABLE OF CONTENTS
     2.  Measuring and filling
          1.  dj_pack_counting_sink
          2.  dj_pack_buffer_sink
+         3.  dj_pack_comparing_sink
     3.  Making sinks, and writing to one
 */
 
@@ -280,10 +281,26 @@ struct dj_pack_buffer_sink
     int            overflow;
 };
 
+// 2.2.3
+// dj_pack_comparing_sink
+//   struct: the context of a sink that holds what it is given against
+// `expected`, keeping nothing.  `seen` counts the bytes given (stopping at
+// SIZE_MAX); `differs` is raised once a byte differs or runs past the end.  It
+// never refuses a byte, so the producer's status says how the producer fared,
+// never how the comparison did: "does this stream decode to that payload?"
+// is answered without the decoded bytes ever being held.
+struct dj_pack_comparing_sink
+{
+    const unsigned char* expected;
+    size_t               expected_size;
+    size_t               seen;
+    int                  differs;
+};
+
 // 2.3    Making sinks, and writing to one
 //------------------------------------------------------------------------------
-// a sink over a counter or a buffer borrows it, which must outlive the sink;
-// the initialisers zero the counts and set no other state
+// a sink over a counter, a buffer or a comparer borrows it, which must
+// outlive the sink; the initialisers zero the counts and set no other state
 /**
  * @brief A sink that counts what it is given and keeps none of it.
  *
@@ -308,6 +325,17 @@ d_pack_sink_from_buffer(
 );
 
 /**
+ * @brief A sink that holds each byte against a comparer's expected bytes.
+ *
+ * @param[in,out] _comparer  the comparer, which must outlive the sink.
+ * @return the sink; it takes every byte, so a producer never stops on it.
+ */
+struct dj_pack_sink
+d_pack_sink_from_comparer(
+    struct dj_pack_comparing_sink* _comparer
+);
+
+/**
  * @brief Zeroes a counter's count, and sets no other state.
  *
  * @param[in,out] _counter  the counter.
@@ -329,6 +357,32 @@ d_pack_buffer_sink_init(
     struct dj_pack_buffer_sink* _sink,
     void*                       _buffer,
     size_t                      _capacity
+);
+
+/**
+ * @brief Points a comparer at the bytes it expects, with none seen.
+ *
+ * @param[out] _comparer       the comparer; NULL does nothing.
+ * @param[in]  _expected       the bytes; NULL only when _expected_size is 0.
+ * @param[in]  _expected_size  how many.
+ */
+void
+d_pack_comparing_sink_init(
+    struct dj_pack_comparing_sink* _comparer,
+    const void*                    _expected,
+    size_t                         _expected_size
+);
+
+/**
+ * @brief Says whether a comparer was given exactly its expected bytes.
+ *
+ * @param[in] _comparer  the comparer.
+ * @return 1 when every byte matched and as many came as were expected; 0
+ *         otherwise, and for NULL.
+ */
+int
+d_pack_comparing_sink_matched(
+    const struct dj_pack_comparing_sink* _comparer
 );
 
 /**

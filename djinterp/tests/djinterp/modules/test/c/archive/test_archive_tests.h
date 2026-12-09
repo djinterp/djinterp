@@ -30,6 +30,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
+#include "../../../../../../inc/djinterp/c/util/archive/archive_detect.h"        // the probes
 #include "../../../../../../inc/djinterp/modules/test/c/archive/test_archive.h"  // the helpers
 
 

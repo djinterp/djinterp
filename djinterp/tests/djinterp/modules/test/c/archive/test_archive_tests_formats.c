@@ -26,7 +26,7 @@ bool
 d_tests_test_archive_zip_probes(void)
 {
     struct dj_archive_entry      items[3];
-    struct dj_test_archive_bytes zip     = D_TEST_ARCHIVE_BYTES_INIT;
+    struct dj_string             zip     = { 0u, NULL, 0u };
     unsigned int                 methods[2];
     size_t                       count   = 0;
 
@@ -47,14 +47,14 @@ d_tests_test_archive_zip_probes(void)
                                         3u,
                                         NULL,
                                         &zip) == D_PACK_STATUS_OK);
-    D_TEST_REQUIRE(d_test_archive_looks_like_zip(zip.data,
+    D_TEST_REQUIRE(d_archive_looks_like_zip(zip.text,
                                                  zip.size));
-    D_TEST_REQUIRE(d_test_archive_zip_find_eocd(zip.data,
+    D_TEST_REQUIRE(d_archive_zip_find_eocd(zip.text,
                                                 zip.size) ==
                    (zip.size - 22u));
-    D_TEST_REQUIRE(d_test_archive_zip_total_entries(zip.data,
+    D_TEST_REQUIRE(d_archive_zip_total_entries(zip.text,
                                                     zip.size) == 3L);
-    D_TEST_REQUIRE(d_test_archive_zip_local_methods(zip.data,
+    D_TEST_REQUIRE(d_archive_zip_local_methods(zip.text,
                                                     zip.size,
                                                     methods,
                                                     2u,
@@ -62,7 +62,7 @@ d_tests_test_archive_zip_probes(void)
     D_TEST_REQUIRE(count == 3u);
     D_TEST_REQUIRE( (methods[0] == 0u) ||
                     (methods[0] == 8u) );
-    D_TEST_REQUIRE(d_test_archive_zip_local_methods(zip.data,
+    D_TEST_REQUIRE(d_archive_zip_local_methods(zip.text,
                                                     zip.size,
                                                     NULL,
                                                     0u,
@@ -70,16 +70,16 @@ d_tests_test_archive_zip_probes(void)
     D_TEST_REQUIRE(count == 3u);
 
     // cut before its directory's end
-    D_TEST_REQUIRE(!d_test_archive_looks_like_zip(zip.data,
+    D_TEST_REQUIRE(!d_archive_looks_like_zip(zip.text,
                                                   zip.size - 22u));
-    D_TEST_REQUIRE(d_test_archive_zip_total_entries(zip.data,
+    D_TEST_REQUIRE(d_archive_zip_total_entries(zip.text,
                                                     zip.size - 22u) == -1L);
-    D_TEST_REQUIRE(!d_test_archive_looks_like_gzip(zip.data,
+    D_TEST_REQUIRE(!d_archive_looks_like_gzip(zip.text,
                                                    zip.size));
-    D_TEST_REQUIRE(!d_test_archive_looks_like_zip(NULL,
+    D_TEST_REQUIRE(!d_archive_looks_like_zip(NULL,
                                                   0u));
 
-    free(zip.data);
+    d_string_free_contents(&zip);
 
     return true;
 }
@@ -93,7 +93,7 @@ bool
 d_tests_test_archive_tar_probes(void)
 {
     struct dj_archive_entry      item;
-    struct dj_test_archive_bytes tar = D_TEST_ARCHIVE_BYTES_INIT;
+    struct dj_string tar = { 0u, NULL, 0u };
 
     // no tar in this build
     if (d_format_is_writable(D_FORMAT_ID_TAR) == 0)
@@ -108,20 +108,20 @@ d_tests_test_archive_tar_probes(void)
                                         1u,
                                         NULL,
                                         &tar) == D_PACK_STATUS_OK);
-    D_TEST_REQUIRE(d_test_archive_tar_has_ustar_magic(tar.data,
+    D_TEST_REQUIRE(d_archive_tar_has_ustar_magic(tar.text,
                                                       tar.size));
-    D_TEST_REQUIRE(d_test_archive_tar_has_ustar_magic(tar.data,
+    D_TEST_REQUIRE(d_archive_tar_has_ustar_magic(tar.text,
                                                       300u));
-    D_TEST_REQUIRE(!d_test_archive_tar_has_ustar_magic(tar.data,
+    D_TEST_REQUIRE(!d_archive_tar_has_ustar_magic(tar.text,
                                                        262u));
-    D_TEST_REQUIRE(d_test_archive_tar_is_terminated(tar.data,
+    D_TEST_REQUIRE(d_archive_tar_is_terminated(tar.text,
                                                     tar.size));
-    D_TEST_REQUIRE(!d_test_archive_tar_is_terminated(tar.data,
+    D_TEST_REQUIRE(!d_archive_tar_is_terminated(tar.text,
                                                      tar.size - 1024u));
-    D_TEST_REQUIRE(!d_test_archive_tar_is_terminated(tar.data,
+    D_TEST_REQUIRE(!d_archive_tar_is_terminated(tar.text,
                                                      1000u));
 
-    free(tar.data);
+    d_string_free_contents(&tar);
 
     return true;
 }
@@ -134,7 +134,7 @@ bool
 d_tests_test_archive_gzip_probe(void)
 {
     struct dj_archive_entry      item;
-    struct dj_test_archive_bytes gz = D_TEST_ARCHIVE_BYTES_INIT;
+    struct dj_string gz = { 0u, NULL, 0u };
 
     // no gzip in this build
     if (d_format_is_writable(D_FORMAT_ID_GZ) == 0)
@@ -149,12 +149,12 @@ d_tests_test_archive_gzip_probe(void)
                                         1u,
                                         NULL,
                                         &gz) == D_PACK_STATUS_OK);
-    D_TEST_REQUIRE(d_test_archive_looks_like_gzip(gz.data,
+    D_TEST_REQUIRE(d_archive_looks_like_gzip(gz.text,
                                                   gz.size));
-    D_TEST_REQUIRE(!d_test_archive_looks_like_zip(gz.data,
+    D_TEST_REQUIRE(!d_archive_looks_like_zip(gz.text,
                                                   gz.size));
 
-    free(gz.data);
+    d_string_free_contents(&gz);
 
     return true;
 }

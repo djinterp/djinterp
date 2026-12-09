@@ -80,10 +80,9 @@ TABLE OF CONTENTS
 3.  VERIFICATION
     ------------
     1.  dj_test_compress_roundtrip
-    2.  The sinks
-    3.  The round trip
-    4.  The verdicts
-    5.  Another module's bytes
+    2.  The round trip
+    3.  The verdicts
+    4.  Another module's bytes
 4.  AVAILABILITY
     ------------
 */
@@ -93,14 +92,15 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, NULL
-#include <stdlib.h>  // realloc, free
-#include <string.h>  // memset, memcmp, memcpy
+#include <string.h>  // memset, memcpy
 // djinterp
 #include "../../../../c/djinterp.h"                       // framework root
 #include "../../../../c/util/compress/compress_common.h"  // dj_codec_id
-#include "../../../../c/util/sink_common.h"               // dj_pack_sink
+#include "../../../../c/dstring.h"                         // dj_string
+#include "../../../../c/util/ostream/ostream.h"            // the string stream
+#include "../../../../c/util/sink_common.h"               // the sinks
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -491,155 +491,7 @@ struct dj_test_compress_roundtrip
 #define D_TEST_COMPRESS_ROUNDTRIP_INIT                                         \
     { false, D_PACK_STATUS_OK, D_PACK_STATUS_OK, false, 0u, 0u }
 
-// 3.2    The sinks
-//------------------------------------------------------------------------------
-//   the two the checks write through. Neither ever refuses a byte, so the
-// kernel's status says how the stream decoded, never how the check fared.
-
-// dj_test_compress_grow
-//   struct: the context of a sink that keeps what it is given, in memory it
-// grows with realloc. `failed` records a growth that failed; what was kept
-// stays valid, and the caller frees `data`.
-struct dj_test_compress_grow
-{
-    unsigned char* data;      // the bytes kept
-    size_t         size;      // how many
-    size_t         capacity;  // how many fit
-    bool           failed;    // whether a growth failed
-};
-
-// dj_test_compress_compare
-//   struct: the context of a sink that holds what it is given against
-// `expected`, keeping no byte. `seen` counts the bytes given; `differs` is
-// set once one differs or runs past the end.
-struct dj_test_compress_compare
-{
-    const unsigned char* expected;       // the bytes to match
-    size_t               expected_size;  // how many
-    size_t               seen;           // how many were given
-    bool                 differs;        // whether one did not match
-};
-
-/**
- * @brief Keeps `_size` bytes of `_data` in a struct dj_test_compress_grow.
- *
- * @param[in,out] _context  the struct dj_test_compress_grow.
- * @param[in]     _data     the bytes.
- * @param[in]     _size     how many.
- * @return `_size` always; a growth that fails sets `failed` instead.
- */
-D_INLINE
-size_t
-d_test_compress_grow_write(
-    void*       _context,
-    const void* _data,
-    size_t      _size
-)
-{
-    struct dj_test_compress_grow* g    =
-        (struct dj_test_compress_grow*)_context;
-    size_t                        want = 0;
-
-    // nothing to keep, or a growth already failed
-    if ( (g == NULL)     ||
-         (g->failed)     ||
-         (_size == 0u) )
-    {
-        return _size;
-    }
-
-    // too many to count
-    if (_size > (SIZE_MAX - g->size))
-    {
-        g->failed = true;
-
-        return _size;
-    }
-
-    want = (g->size + _size);
-
-    // grown to twice what it holds, or to the need, whichever is more
-    if (want > g->capacity)
-    {
-        size_t         cap  = (g->capacity > (SIZE_MAX / 2u))
-                                  ? SIZE_MAX
-                                  : (g->capacity * 2u);
-        unsigned char* more = NULL;
-
-        // twice was not enough
-        if (cap < want)
-        {
-            cap = want;
-        }
-
-        more = (unsigned char*)realloc(g->data,
-                                       cap);
-
-        // the memory was not there
-        if (more == NULL)
-        {
-            g->failed = true;
-
-            return _size;
-        }
-
-        g->data     = more;
-        g->capacity = cap;
-    }
-
-    memcpy(g->data + g->size,
-           _data,
-           _size);
-    g->size = want;
-
-    return _size;
-}
-
-/**
- * @brief Holds `_size` bytes of `_data` against a struct
- *        dj_test_compress_compare's expected bytes.
- *
- * @param[in,out] _context  the struct dj_test_compress_compare.
- * @param[in]     _data     the bytes.
- * @param[in]     _size     how many.
- * @return `_size` always.
- */
-D_INLINE
-size_t
-d_test_compress_compare_write(
-    void*       _context,
-    const void* _data,
-    size_t      _size
-)
-{
-    struct dj_test_compress_compare* c =
-        (struct dj_test_compress_compare*)_context;
-
-    // nothing to hold
-    if ( (c == NULL) ||
-         (_size == 0u) )
-    {
-        return _size;
-    }
-
-    // past the end, or other bytes
-    if ( (!c->differs) &&
-         ( (c->seen > c->expected_size)          ||
-           (_size > (c->expected_size - c->seen)) ||
-           (memcmp(c->expected + c->seen,
-                   _data,
-                   _size) != 0) ) )
-    {
-        c->differs = true;
-    }
-
-    c->seen = ( (SIZE_MAX - c->seen) < _size ) ? SIZE_MAX
-                                               : (c->seen + _size);
-
-    return _size;
-}
-
-// 3.3    The round trip
+// 3.2    The round trip
 //------------------------------------------------------------------------------
 
 /**
@@ -648,20 +500,24 @@ d_test_compress_compare_write(
  *
  * @warning Allocates the compressed bytes.
  *
- * @param[in]  _codec           the codec.
- * @param[in]  _in              the input; `NULL` only when `_in_size` is 0.
- * @param[in]  _in_size         its size.
- * @param[in]  _options         the compression's options; `NULL` for the
- *                              kernel's defaults.
- * @param[out] _out_compressed  `NULL` to drop the compressed bytes; else it
- *                              receives them (`NULL` when none were kept),
- *                              and the caller frees them with free().
+ * @param[in]     _codec           the codec.
+ * @param[in]     _in              the input; `NULL` only when `_in_size` is
+ *                                 0.
+ * @param[in]     _in_size         its size.
+ * @param[in]     _options         the compression's options; `NULL` for the
+ *                                 kernel's defaults.
+ * @param[in,out] _out_compressed  `NULL` to drop the compressed bytes; else
+ *                                 a string, empty or not, that they are
+ *                                 appended to, which the caller frees with
+ *                                 d_string_free_contents.
  * @return the cycle's record.
  *
  * Decompression runs whatever compressing said, as the C++ face's does: when
  * the codec is not there, both statuses are D_PACK_STATUS_UNAVAILABLE and
  * `restored_equals_input` is false; `available` tells that apart from a true
- * failure. Memory that could not be had is D_PACK_STATUS_NO_MEMORY.
+ * failure. The compressed bytes are kept by ostream's string stream, the
+ * library's growing sink; when it could not grow, the compression is
+ * D_PACK_STATUS_NO_MEMORY, whatever the codec said.
  */
 D_INLINE
 struct dj_test_compress_roundtrip
@@ -670,67 +526,68 @@ d_test_compress_roundtrip(
     const void*                       _in,
     size_t                            _in_size,
     const struct dj_compress_options* _options,
-    void**                            _out_compressed
+    struct dj_string*                 _out_compressed
 )
 {
     struct dj_test_compress_roundtrip r     = D_TEST_COMPRESS_ROUNDTRIP_INIT;
-    struct dj_test_compress_grow      kept  = { NULL, 0u, 0u, false };
-    struct dj_test_compress_compare   check = { NULL, 0u, 0u, false };
-    struct dj_pack_sink               sink  = { NULL, NULL };
+    struct dj_string                  own   = { 0u, NULL, 0u };
+    struct dj_string*                 kept  = (_out_compressed != NULL)
+                                                  ? _out_compressed
+                                                  : &own;
+    size_t                            from  = kept->size;
+    struct dj_ostream                 os;  // filled by d_ostream_init_string
+    struct dj_pack_comparing_sink     check = { NULL, 0u, 0u, 0 };
 
     r.available  = (d_codec_is_available(_codec) != 0);
     r.input_size = _in_size;
 
-    // compress, keeping the bytes
-    sink.write   = d_test_compress_grow_write;
-    sink.context = &kept;
-
-    r.compress_status = d_compress_to_sink(_codec,
-                                           _in,
-                                           _in_size,
-                                           _options,
-                                           sink,
-                                           NULL);
-
-    // a growth that failed is the memory's, not the codec's
-    if ( (kept.failed) &&
-         (r.compress_status == D_PACK_STATUS_OK) )
+    // compress, keeping the bytes; a stream that fails is the memory's
+    if (d_ostream_init_string(&os,
+                              kept) == 0)
     {
         r.compress_status = D_PACK_STATUS_NO_MEMORY;
     }
+    else
+    {
+        r.compress_status = d_compress_to_sink(_codec,
+                                               _in,
+                                               _in_size,
+                                               _options,
+                                               d_ostream_as_sink(&os),
+                                               NULL);
 
-    r.compressed_size = kept.size;
+        if (d_ostream_close(&os) == 0)
+        {
+            r.compress_status = D_PACK_STATUS_NO_MEMORY;
+        }
+    }
 
-    // decompress, holding each byte against the input
-    check.expected      = (const unsigned char*)_in;
-    check.expected_size = _in_size;
-    sink.write          = d_test_compress_compare_write;
-    sink.context        = &check;
+    r.compressed_size = kept->size - from;
+
+    // decompress what this cycle kept, holding each byte against the input
+    d_pack_comparing_sink_init(&check,
+                               _in,
+                               _in_size);
 
     r.decompress_status = d_decompress_to_sink(_codec,
-                                               kept.data,
-                                               kept.size,
-                                               sink,
+                                               (kept->text != NULL)
+                                                   ? (kept->text + from)
+                                                   : NULL,
+                                               r.compressed_size,
+                                               d_pack_sink_from_comparer(
+                                                   &check),
                                                NULL);
 
     r.restored_equals_input = ( (r.decompress_status == D_PACK_STATUS_OK) &&
-                                (!check.differs)                          &&
-                                (check.seen == _in_size) );
+                                (d_pack_comparing_sink_matched(&check) != 0) );
 
-    // the compressed bytes, handed over or dropped
-    if (_out_compressed != NULL)
-    {
-        *_out_compressed = kept.data;
-    }
-    else
-    {
-        free(kept.data);
-    }
+    // dropped, when not asked for
+    d_string_free_contents(&own);
 
     return r;
 }
 
-// 3.4    The verdicts
+// 3.3    The verdicts
 //------------------------------------------------------------------------------
 
 /**
@@ -848,7 +705,7 @@ d_test_compress_facade_roundtrip_ok(
     return d_test_compress_roundtrip_facade_ok(&r);
 }
 
-// 3.5    Another module's bytes
+// 3.4    Another module's bytes
 //------------------------------------------------------------------------------
 
 /**
@@ -876,24 +733,21 @@ d_test_compress_decompresses_to(
     size_t           _expected_size
 )
 {
-    struct dj_test_compress_compare check = { NULL, 0u, 0u, false };
-    struct dj_pack_sink             sink  = { NULL, NULL };
-    enum dj_pack_status             s     = D_PACK_STATUS_OK;
+    struct dj_pack_comparing_sink check = { NULL, 0u, 0u, 0 };
+    enum dj_pack_status           s     = D_PACK_STATUS_OK;
 
-    check.expected      = (const unsigned char*)_expected;
-    check.expected_size = _expected_size;
-    sink.write          = d_test_compress_compare_write;
-    sink.context        = &check;
+    d_pack_comparing_sink_init(&check,
+                               _expected,
+                               _expected_size);
 
     s = d_decompress_to_sink(_codec,
                              _compressed,
                              _size,
-                             sink,
+                             d_pack_sink_from_comparer(&check),
                              NULL);
 
     return ( (s == D_PACK_STATUS_OK) &&
-             (!check.differs)        &&
-             (check.seen == _expected_size) );
+             (d_pack_comparing_sink_matched(&check) != 0) );
 }
 
 /**

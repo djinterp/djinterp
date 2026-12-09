@@ -65,7 +65,7 @@ bool
 d_tests_test_compress_roundtrip_store(void)
 {
     unsigned char*                    buf  = NULL;
-    void*                             kept = NULL;
+    struct dj_string                  kept = { 0u, NULL, 0u };
     struct dj_test_compress_roundtrip r;
     size_t                            i    = 0;
 
@@ -101,10 +101,10 @@ d_tests_test_compress_roundtrip_store(void)
                                   NULL,
                                   &kept);
     D_TEST_REQUIRE(d_test_compress_roundtrip_passed(&r));
-    D_TEST_REQUIRE(kept != NULL);
+    D_TEST_REQUIRE(kept.text != NULL);
     D_TEST_REQUIRE(r.compressed_size >= 1000u);
 
-    free(kept);
+    d_string_free_contents(&kept);
     free(buf);
 
     return true;
@@ -133,7 +133,7 @@ d_tests_test_compress_roundtrip_every_codec(void)
     for (c = (int)D_CODEC_ID_STORE; c <= (int)D_CODEC_ID_BROTLI; ++c)
     {
         const enum dj_codec_id            codec = (enum dj_codec_id)c;
-        void*                             kept  = NULL;
+        struct dj_string                  kept  = { 0u, NULL, 0u };
         struct dj_test_compress_roundtrip r;
 
         r = d_test_compress_roundtrip(codec,
@@ -150,7 +150,7 @@ d_tests_test_compress_roundtrip_every_codec(void)
             D_TEST_REQUIRE(d_test_compress_roundtrip_passed(&r));
             D_TEST_REQUIRE(d_test_compress_has_expected_signature(
                                codec,
-                               kept,
+                               kept.text,
                                r.compressed_size));
             D_TEST_REQUIRE(d_test_compress_facade_roundtrip_ok(codec,
                                                                noise,
@@ -163,7 +163,7 @@ d_tests_test_compress_roundtrip_every_codec(void)
             D_TEST_REQUIRE(!d_test_compress_roundtrip_passed(&r));
         }
 
-        free(kept);
+        d_string_free_contents(&kept);
     }
 
     return true;
@@ -222,7 +222,7 @@ d_tests_test_compress_decompresses_to(void)
 {
     unsigned char                     text[2000];
     unsigned char                     other[2001];
-    void*                             kept  = NULL;
+    struct dj_string                  kept  = { 0u, NULL, 0u };
     struct dj_test_compress_roundtrip r;
     enum dj_codec_id                  codec = D_CODEC_ID_STORE;
 
@@ -241,7 +241,7 @@ d_tests_test_compress_decompresses_to(void)
                                   &kept);
     D_TEST_REQUIRE(d_test_compress_roundtrip_passed(&r));
     D_TEST_REQUIRE(d_test_compress_decompresses_to(codec,
-                                                   kept,
+                                                   kept.text,
                                                    r.compressed_size,
                                                    text,
                                                    sizeof(text)));
@@ -252,23 +252,23 @@ d_tests_test_compress_decompresses_to(void)
            sizeof(text));
     other[sizeof(text)] = (unsigned char)'!';
     D_TEST_REQUIRE(!d_test_compress_decompresses_to(codec,
-                                                    kept,
+                                                    kept.text,
                                                     r.compressed_size,
                                                     text,
                                                     sizeof(text) - 1u));
     D_TEST_REQUIRE(!d_test_compress_decompresses_to(codec,
-                                                    kept,
+                                                    kept.text,
                                                     r.compressed_size,
                                                     other,
                                                     sizeof(other)));
     other[1000] = (unsigned char)'#';
     D_TEST_REQUIRE(!d_test_compress_decompresses_to(codec,
-                                                    kept,
+                                                    kept.text,
                                                     r.compressed_size,
                                                     other,
                                                     sizeof(text)));
 
-    free(kept);
+    d_string_free_contents(&kept);
 
     return true;
 }
@@ -282,7 +282,7 @@ bool
 d_tests_test_compress_is_valid_stream(void)
 {
     unsigned char                     text[4000];
-    void*                             kept = NULL;
+    struct dj_string                  kept = { 0u, NULL, 0u };
     struct dj_test_compress_roundtrip r;
 
     // no gzip in this build
@@ -300,13 +300,13 @@ d_tests_test_compress_is_valid_stream(void)
                                   &kept);
     D_TEST_REQUIRE(d_test_compress_roundtrip_passed(&r));
     D_TEST_REQUIRE(d_test_compress_is_valid_stream(D_CODEC_ID_GZIP,
-                                                   kept,
+                                                   kept.text,
                                                    r.compressed_size));
     D_TEST_REQUIRE(!d_test_compress_is_valid_stream(D_CODEC_ID_GZIP,
-                                                    kept,
+                                                    kept.text,
                                                     r.compressed_size / 2u));
 
-    free(kept);
+    d_string_free_contents(&kept);
 
     return true;
 }
