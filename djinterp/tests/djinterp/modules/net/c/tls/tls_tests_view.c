@@ -654,7 +654,8 @@ d_tests_tls_nested(
 )
 {
     struct dj_tests_tls_world* const world        = d_tests_tls_world();
-    struct dj_tests_tls_pair         outer        = { .pipe.rings[0].size = 0u };
+    struct dj_tests_tls_pair         outer        =
+        { .pipe.rings[0].size = 0u };
     struct dj_tls_session            inner_client = { .owns_transport = false };
     struct dj_tls_session            inner_server = { .owns_transport = false };
     const struct dj_pack_text        host         = { "localhost", 9u };

@@ -386,13 +386,14 @@ d_ftp_client_set_security(
  *         On failure it is closed again.
  * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for NULL, empty, or overlong
  *         arguments, a client already connected, security options without a
- *         layer, or a layer that checks less than the options require; D_FTP_ERROR_RESOLVE, D_FTP_ERROR_CONNECT, or
- *         D_FTP_ERROR_TIMED_OUT when no connection is made, with the
- *         transport's error in `net_error`; D_FTP_ERROR_TLS for a
- *         failed handshake, with the layer's status in `security_status`;
- *         D_FTP_ERROR_SECURITY if the server refused AUTH while security is
- *         required, or sent plaintext after agreeing to it; the error of
- *         a greeting other than 220; or a control-connection failure.
+ *         layer, or a layer that checks less than the options require;
+ *         D_FTP_ERROR_RESOLVE, D_FTP_ERROR_CONNECT, or D_FTP_ERROR_TIMED_OUT
+ *         when no connection is made, with the transport's error in
+ *         `net_error`; D_FTP_ERROR_TLS for a failed handshake, with the layer's
+ *         status in `security_status`; D_FTP_ERROR_SECURITY if the server
+ *         refused AUTH while security is required, or sent plaintext after
+ *         agreeing to it; the error of a greeting other than 220; or a
+ *         control-connection failure.
  */
 enum dj_ftp_error
 d_ftp_client_connect(
@@ -456,17 +457,18 @@ d_ftp_client_command(
 
 // 3.4    Transfers
 //------------------------------------------------------------------------------
-// Each transfer opens a data connection as the options' data_mode says,
-// sending TYPE first if it has not been sent, and secures it with the layer
-// while PROT P is in force. Each needs a logged-in client, and returns D_FTP_OK only once
-// all the data has moved and the server has confirmed it. Failing, it
-// returns the first error: D_FTP_ERROR_BAD_SEQUENCE when not logged in;
+// Each transfer opens a data connection as the options' data_mode says, sending
+// TYPE first if it has not been sent, and secures it with the layer while PROT
+// P is in force. Each needs a logged-in client, and returns D_FTP_OK only once
+// all the data has moved and the server has confirmed it. Failing, it returns
+// the first error: D_FTP_ERROR_BAD_SEQUENCE when not logged in;
 // D_FTP_ERROR_INVALID_ARGUMENT for NULL or empty arguments; the error of a
 // refused command or of the final reply; the callback's own error, which
 // abandons the transfer; D_FTP_ERROR_DATA_CONNECTION or D_FTP_ERROR_TIMED_OUT
 // for a data connection that could not be made or failed; D_FTP_ERROR_TLS for
 // the layer failing on it, or a secured stream that ended without its close
-// (TLS's close_notify); or a control-connection failure. `reply` holds the last reply read.
+// (TLS's close_notify); or a control-connection failure. `reply` holds the last
+// reply read.
 /**
  * @brief Downloads a file (RETR) into a sink.
  *

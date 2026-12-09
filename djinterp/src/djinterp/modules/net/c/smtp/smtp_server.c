@@ -1700,7 +1700,8 @@ d_internal_smtp_judge(
     {
         const struct dj_internal_smtp_verdict failed =
             (_intake->overlong)
-            ? (struct dj_internal_smtp_verdict){ 500u, "5.5.2", "Line too long" }
+            ? (struct dj_internal_smtp_verdict){ 500u, "5.5.2",
+                                                "Line too long" }
             : (struct dj_internal_smtp_verdict){ 452u, "4.3.1",
                                                 "Insufficient system storage" };
 

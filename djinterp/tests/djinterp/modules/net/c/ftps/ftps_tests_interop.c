@@ -42,8 +42,8 @@
 
 
 // g_suite
-//   variable: the suite d_tests_ftps_interop records into; the tests' checks reach it
-// through D_TESTS_FTP_INTEROP_CHECK.
+//   variable: the suite d_tests_ftps_interop records into; the tests' checks
+// reach it through D_TESTS_FTP_INTEROP_CHECK.
 static struct dj_test_suite* g_suite = NULL;
 
 // g_failed
@@ -80,11 +80,12 @@ d_tests_ftps_interop_held(
 //   macro: one check of the open test, recorded with its condition's text,
 // file and line.
 #define D_TESTS_FTP_INTEROP_CHECK(c)                                           \
-    d_tests_ftps_interop_held(d_test_suite_check(g_suite,                       \
-                                                ((c) ? true : false),          \
-                                                #c,                            \
-                                                __FILE__,                      \
-                                                __LINE__))
+    d_tests_ftps_interop_held(                                                 \
+        d_test_suite_check(g_suite,                                            \
+                           ((c) ? true : false),                               \
+                           #c,                                                 \
+                           __FILE__,                                           \
+                           __LINE__))
 
 static char g_body[300000];
 static char g_back[400000];

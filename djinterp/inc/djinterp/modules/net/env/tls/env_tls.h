@@ -938,8 +938,8 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  RUNTIME PROBES
 //==============================================================================
-// Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for what
-// the build cannot know about the system the program runs on.
+// Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for
+// what the build cannot know about the system the program runs on.
 
 
 // 5.1    Runtime probes

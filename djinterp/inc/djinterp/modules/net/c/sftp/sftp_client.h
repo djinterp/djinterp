@@ -158,8 +158,9 @@ typedef enum dj_sftp_error (*dj_sftp_source_fn)(void*   _context,
 //   function pointer: takes one directory entry, whose texts are valid only
 // for the call. Returns D_SFTP_OK to go on, or any error to stop the
 // listing, which then returns that error.
-typedef enum dj_sftp_error (*dj_sftp_entry_fn)(void*                     _context,
-                                             const struct dj_sftp_name* _entry);
+typedef enum dj_sftp_error (*dj_sftp_entry_fn)(
+                             void*                      _context,
+                             const struct dj_sftp_name* _entry);
 
 
 // 2.2    Clients

@@ -388,7 +388,8 @@ t_replies_2(void)
                                            "no such file\r\n230 fake",
                                            &B) == D_FTP_OK) &&
                        (d_tests_ftp_buffer_is(&B,
-                                              "550-no such file\r\n550 230 fake\r\n")) );
+                                              "550-no such file\r\n"
+                                              "550 230 fake\r\n")) );
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_reply_format(421,
                                            NULL,
@@ -1280,7 +1281,8 @@ t_listings(void)
           &now,
           &e) ==
         D_FTP_LINE_MALFORMED);
-    D_TESTS_FTP_CHECK( (P("type=file;size=1024;modify=20260925123456;perm=adfrw;" "unique=U1; report.pdf",
+    D_TESTS_FTP_CHECK( (P("type=file;size=1024;modify=20260925123456;"
+                          "perm=adfrw;unique=U1; report.pdf",
                           D_FTP_LISTING_AUTO,
                           NULL,
                           &e) == D_FTP_LINE_ENTRY)       &&

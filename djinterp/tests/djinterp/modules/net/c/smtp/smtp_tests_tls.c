@@ -1024,8 +1024,9 @@ d_tests_smtp_judged(
 
 /*
 d_tests_smtp_unjudged
-  d_smtp_error_from_tls_session where nothing is judged: no session, and a session
-that has not failed, each leaving the result as given and writing nothing.
+  d_smtp_error_from_tls_session where nothing is judged: no session, and a
+session that has not failed, each leaving the result as given and writing
+nothing.
 */
 static
 bool

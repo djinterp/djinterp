@@ -199,7 +199,8 @@ d_tests_starttls_tcp_exchange(
 )
 {
     const char* const         TEST       = "TCP exchange";
-    struct dj_starttls_session session    = { .state = D_STARTTLS_STATE_CLOSED };
+    struct dj_starttls_session session    =
+        { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
     int                       sockets[2] = { -1, -1 };
     const char*               line       = NULL;
@@ -276,7 +277,8 @@ d_tests_starttls_tcp_ownership(
 )
 {
     const char* const         TEST       = "TCP ownership";
-    struct dj_starttls_session session    = { .state = D_STARTTLS_STATE_CLOSED };
+    struct dj_starttls_session session    =
+        { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
     int                       sockets[2] = { -1, -1 };
     bool                      result     = true;
@@ -337,7 +339,8 @@ d_tests_starttls_tcp_deadline(
 )
 {
     const char* const         TEST       = "TCP deadline";
-    struct dj_starttls_session session    = { .state = D_STARTTLS_STATE_CLOSED };
+    struct dj_starttls_session session    =
+        { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
     int                       sockets[2] = { -1, -1 };
     const char*               line       = NULL;
@@ -392,7 +395,8 @@ d_tests_starttls_tcp_vanished(
 )
 {
     const char* const         TEST       = "TCP vanished";
-    struct dj_starttls_session session    = { .state = D_STARTTLS_STATE_CLOSED };
+    struct dj_starttls_session session    =
+        { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
     struct sigaction          catcher    = { .sa_flags = 0 };
     struct sigaction          previous   = { .sa_flags = 0 };

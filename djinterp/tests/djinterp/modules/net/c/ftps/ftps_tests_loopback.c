@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [c][net]                                        ftps_tests_loopback.c
 *
-* FTPS tests: the net/ftps/ client over real loopback sockets, secured
-* through the TLS kernel with a deterministic test engine, against a threaded server
+* FTPS tests: the net/ftps/ client over real loopback sockets, secured through
+* the TLS kernel with a deterministic test engine, against a threaded server
 * that the same kernel secures in the server role. Both live in
 * ftps_tests_support.c, which the C++ suite shares.
 *   The engine ("toy") frames every message as a TLS record, so the kernel's
@@ -33,8 +33,8 @@
 
 
 // g_suite
-//   variable: the suite d_tests_ftps_loopback records into; the tests' checks reach it
-// through D_TESTS_FTPS_CHECK.
+//   variable: the suite d_tests_ftps_loopback records into; the tests' checks
+// reach it through D_TESTS_FTPS_CHECK.
 static struct dj_test_suite* g_suite = NULL;
 
 // g_failed
@@ -538,7 +538,8 @@ t_injection(void)
                                "localhost",
                                s.port);
     D_TESTS_FTPS_CHECK( (err == D_FTP_ERROR_SECURITY) ||
-                        (err == D_FTP_ERROR_TLS && d_ftps_client_tls_status(&g_client) ==
+                        (err == D_FTP_ERROR_TLS &&
+                         d_ftps_client_tls_status(&g_client) ==
                          D_TLS_ERROR_NOT_TLS) );
     D_TESTS_FTPS_CHECK(!g_client.ftp.connected);
     teardown(&s);
@@ -638,8 +639,9 @@ t_truncation(void)
                               sink_mem,
                               NULL) ==
         D_FTP_ERROR_TLS);
-    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_TRUNCATED) &&
-                        (g_client.ftp.reply.code == 226)                               &&
+    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_TRUNCATED)           &&
+                        (g_client.ftp.reply.code == 226) &&
                         (g_sink.len == 24) );
     D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
     teardown(&s);
@@ -813,7 +815,8 @@ t_verify(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_VERIFY) );
+                        (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.cert_name = "localhost";
     D_TESTS_FTPS_CHECK( (s.logins == 0) &&
@@ -834,7 +837,8 @@ t_verify(void)
     D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) == D_TLS_ERROR_VERIFY) );
+                        (d_ftps_client_tls_status(&g_client) ==
+                         D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.chain_verdict = 0;
 

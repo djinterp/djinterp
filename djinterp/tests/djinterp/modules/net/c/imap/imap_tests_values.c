@@ -647,7 +647,8 @@ d_tests_imap_date_parsing(
     for (size_t i = 0u; i < (sizeof(PARSES) / sizeof(PARSES[0])); ++i)
     {
         struct dj_imap_datetime   parsed = sentinel;
-        const struct dj_pack_text text   = d_pack_text_from_cstr(PARSES[i].text);
+        const struct dj_pack_text text   =
+            d_pack_text_from_cstr(PARSES[i].text);
 
         const enum dj_imap_error error =
             (PARSES[i].timed)
