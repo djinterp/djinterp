@@ -43,11 +43,47 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Failed allocations
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_alloc_setters(void);
-bool d_tests_dvalue_alloc_push(void);
-bool d_tests_dvalue_alloc_insert(void);
-bool d_tests_dvalue_alloc_copy(void);
-bool d_tests_dvalue_alloc_equal(void);
+/**
+ * @brief Tests the setters that allocate, with no allocation left.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_alloc_setters(void);
+
+/**
+ * @brief Tests a push onto a full list, with no allocation left.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_alloc_push(void);
+
+/**
+ * @brief Tests a new key's insertion, failed at each of its allocations: its
+ *        key's copy, the entries' growth and the index's.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_alloc_insert(void);
+
+/**
+ * @brief Tests a deep copy, failed at each of its allocations.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_alloc_copy(void);
+
+/**
+ * @brief Tests comparisons deeper than their inline frames, with no allocation
+ *        left.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_alloc_equal(void);
 
 
 //==============================================================================
@@ -101,8 +137,11 @@ static const struct dj_test_module_spec d_tests_dvalue_alloc_module =
         sizeof(d_tests_dvalue_alloc_blocks[0])
 };
 
-// d_tests_dvalue_alloc_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dvalue_alloc_spec(void)

@@ -47,40 +47,189 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Scalars
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_nothing(void);
-bool d_tests_dvalue_numbers(void);
-bool d_tests_dvalue_text(void);
-bool d_tests_dvalue_text_refused(void);
-bool d_tests_dvalue_bytes(void);
-bool d_tests_dvalue_extern(void);
+/**
+ * @brief Tests nothing, as a value starts and as every tag clears to.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_nothing(void);
+
+/**
+ * @brief Tests truth values, integers and reals, each read by its own reader.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_numbers(void);
+
+/**
+ * @brief Tests text, copied in.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_text(void);
+
+/**
+ * @brief Tests what is not UTF-8, one of each.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_text_refused(void);
+
+/**
+ * @brief Tests bytes, copied in, unchecked.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_bytes(void);
+
+/**
+ * @brief Tests a host's object, held without being owned.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_extern(void);
 
 // 1.2    Lists
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_list_push(void);
-bool d_tests_dvalue_list_remove(void);
-bool d_tests_dvalue_list_refused(void);
+/**
+ * @brief Tests values pushed onto a list.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_list_push(void);
+
+/**
+ * @brief Tests values removed from a list.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_list_remove(void);
+
+/**
+ * @brief Tests what a list refuses.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_list_refused(void);
 
 // 1.3    Tables
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_table_keys(void);
-bool d_tests_dvalue_table_order(void);
-bool d_tests_dvalue_table_walk_changing(void);
-bool d_tests_dvalue_table_churn(void);
-bool d_tests_dvalue_table_refused(void);
+/**
+ * @brief Tests keys of any bytes.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_table_keys(void);
+
+/**
+ * @brief Tests the order of a table's keys.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_table_order(void);
+
+/**
+ * @brief Tests a walk over a table that changes under it.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_table_walk_changing(void);
+
+/**
+ * @brief Tests many insertions and deletions.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_table_churn(void);
+
+/**
+ * @brief Tests what a table refuses.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_table_refused(void);
 
 // 1.4    Copies and moves
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_copy(void);
-bool d_tests_dvalue_copy_self(void);
-bool d_tests_dvalue_move(void);
-bool d_tests_dvalue_deep(void);
+/**
+ * @brief Tests a deep copy.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_copy(void);
+
+/**
+ * @brief Tests copies onto themselves.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_copy_self(void);
+
+/**
+ * @brief Tests moves.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_move(void);
+
+/**
+ * @brief Tests values nested far deeper than C's stack would take by recursion.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_deep(void);
 
 // 1.5    Comparison
 //------------------------------------------------------------------------------
-bool d_tests_dvalue_equal(void);
-bool d_tests_dvalue_equal_records(void);
-bool d_tests_dvalue_equal_with_rule(void);
-bool d_tests_dvalue_equal_with_refused(void);
+/**
+ * @brief Tests d_value_equal, the value's own rule.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_equal(void);
+
+/**
+ * @brief Tests tables compared.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_equal_records(void);
+
+/**
+ * @brief Tests a language's rule.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_equal_with_rule(void);
+
+/**
+ * @brief Tests what a comparison refuses.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dvalue_equal_with_refused(void);
 
 
 //==============================================================================
@@ -218,8 +367,11 @@ static const struct dj_test_module_spec d_tests_dvalue_module =
         sizeof(d_tests_dvalue_blocks[0])
 };
 
-// d_tests_dvalue_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_dvalue_spec(void)

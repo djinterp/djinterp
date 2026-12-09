@@ -1,25 +1,25 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                 dvalue.c
 *
-*   Implementation of the tagged value declared in dvalue.h.
-*     A list is an array of values. A table is an array of entries in the
-* order their keys were first inserted, with a hash index over it; a deleted
-* key leaves a dead entry, so no other entry moves, and dead entries are
-* squeezed out only when the array must grow. Each entry carries a sequence
-* number that rises with every insertion, and a walk's cursor is the number
-* it wants next, so a walk survives the squeeze: a key deleted during it is
-* skipped, and one inserted is reached.
-*     Nothing here recurses on C's stack. Freeing and copying keep their stack
-* in the containers themselves, through a link every container begins with,
-* so freeing never needs memory and copying needs none but the copy's own.
-* Comparing keeps a stack of its own, small in the frame and grown on the
-* heap.
+* The tagged value dvalue.h declares.
+*   A list is an array of values. A table is an array of entries in the order
+* their keys were first inserted, with a hash index over it; a deleted key
+* leaves a dead entry, so no other entry moves, and dead entries are squeezed
+* out only when the array must grow. Each entry carries a sequence number that
+* rises with every insertion, and a walk's cursor is the number it wants next,
+* so a walk survives the squeeze: a key deleted during it is skipped, and one
+* inserted is reached.
+*
+*   Nothing here recurses on C's stack. Freeing and copying keep their stack in
+* the containers themselves, through a link every container begins with, so
+* freeing never needs memory and copying needs none but the copy's own.
+* Comparing keeps a stack of its own, small in the frame and grown on the heap.
 *
 *
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -31,11 +31,10 @@
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uint64_t,
-                                                        // UINT64_C
+                                                       // UINT64_C
 
 
 #if RE_STD_HAS_INT64
-
 
 //==============================================================================
 // 1.  THE CONTAINERS
@@ -88,24 +87,29 @@ struct dj_value_table
     size_t                          used;       // entries live and dead
     size_t                          live;
     size_t                          capacity;   // entries allocated
-    size_t*                         slots;      // 0 empty, DEAD, or entry + 1
+    size_t*                         slots;      // 0, dead, or entry + 1
     size_t                          slot_count; // a power of two, or 0
     size_t                          dead_slots;
     size_t                          next_seq;
     const struct dj_value_table*    copy_from;  // while d_value_copy fills it
 };
 
-
 //==============================================================================
 // 2.  FILE-LOCAL HELPERS
 //==============================================================================
 
-/*
-d_value_internal_utf8
-  Whether bytes are UTF-8 as RFC 3629 has it: no overlong form, no surrogate,
-nothing past U+10FFFF. NUL is a character like any other.
-*/
-static bool
+/**
+ * @brief Whether bytes are UTF-8 as RFC 3629 has it: no overlong form, no
+ *        surrogate, nothing past U+10FFFF.
+ *
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return true when they are UTF-8, else false.
+ *
+ * NUL is a character like any other.
+ */
+static
+bool
 d_value_internal_utf8(
     const unsigned char* _bytes,
     size_t               _length
@@ -181,11 +185,16 @@ d_value_internal_utf8(
     return true;
 }
 
-/*
-d_value_internal_dup
-  A copy of `_length` bytes with a NUL after them; NULL if memory ran out.
-*/
-static char*
+/**
+ * @brief A copy of `_length` bytes with a NUL after them; NULL if memory ran
+ *        out.
+ *
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  how many.
+ * @return the copy, which the caller frees; NULL if memory ran out.
+ */
+static
+char*
 d_value_internal_dup(
     const void* _bytes,
     size_t      _length
@@ -194,7 +203,9 @@ d_value_internal_dup(
     size_t bytes = 0u;
     char*  copy  = NULL;
 
-    if (d_ckd_add(&bytes, _length, (size_t)1u))
+    if (d_ckd_add(&bytes,
+                  _length,
+                  (size_t)1u))
     {
         return NULL;
     }
@@ -208,7 +219,9 @@ d_value_internal_dup(
 
     if (_length > 0u)
     {
-        memcpy(copy, _bytes, _length);
+        memcpy(copy,
+               _bytes,
+               _length);
     }
 
     copy[_length] = '\0';
@@ -216,11 +229,15 @@ d_value_internal_dup(
     return copy;
 }
 
-/*
-d_value_internal_hash
-  FNV-1a over a key's bytes, folded to size_t.
-*/
-static size_t
+/**
+ * @brief FNV-1a over a key's bytes, folded to size_t.
+ *
+ * @param[in] _key     the key.
+ * @param[in] _length  how many bytes it has.
+ * @return the hash.
+ */
+static
+size_t
 d_value_internal_hash(
     const char* _key,
     size_t      _length
@@ -237,11 +254,15 @@ d_value_internal_hash(
     return (size_t)(hash ^ (hash >> 32));
 }
 
-/*
-d_value_internal_list_new
-  An empty list with room for `_capacity` values; NULL if memory ran out.
-*/
-static struct dj_value_list*
+/**
+ * @brief An empty list with room for `_capacity` values; NULL if memory ran
+ *        out.
+ *
+ * @param[in] _capacity  how many values it has room for.
+ * @return the list; NULL if memory ran out.
+ */
+static
+struct dj_value_list*
 d_value_internal_list_new(
     size_t _capacity
 )
@@ -254,12 +275,16 @@ d_value_internal_list_new(
         return NULL;
     }
 
-    memset(list, 0, sizeof(*list));
+    memset(list,
+           0,
+           sizeof(*list));
     list->box.table = false;
 
     if (_capacity > 0u)
     {
-        if ( (d_ckd_mul(&bytes, _capacity, sizeof(struct dj_value))) ||
+        if ( (d_ckd_mul(&bytes,
+                        _capacity,
+                        sizeof(struct dj_value))) ||
              ((list->items = malloc(bytes)) == NULL) )
         {
             free(list);
@@ -273,11 +298,15 @@ d_value_internal_list_new(
     return list;
 }
 
-/*
-d_value_internal_table_new
-  An empty table with room for `_capacity` entries; NULL if memory ran out.
-*/
-static struct dj_value_table*
+/**
+ * @brief An empty table with room for `_capacity` entries; NULL if memory ran
+ *        out.
+ *
+ * @param[in] _capacity  how many entries it has room for.
+ * @return the table; NULL if memory ran out.
+ */
+static
+struct dj_value_table*
 d_value_internal_table_new(
     size_t _capacity
 )
@@ -290,7 +319,9 @@ d_value_internal_table_new(
         return NULL;
     }
 
-    memset(table, 0, sizeof(*table));
+    memset(table,
+           0,
+           sizeof(*table));
     table->box.table = true;
 
     if (_capacity > 0u)
@@ -311,13 +342,18 @@ d_value_internal_table_new(
     return table;
 }
 
-/*
-d_value_internal_release
-  Frees what a scalar value holds; a container's box goes on `_pending`
-instead, for d_value_internal_free_tree to free. The value is left as it was:
-its owner frees or forgets it.
-*/
-static void
+/**
+ * @brief Frees what a scalar value holds; a container's box goes on `_pending`
+ *        instead, for d_value_internal_free_tree to free.
+ *
+ * @param[in,out] _value    the value.
+ * @param[in,out] _pending  the boxes still to free or fill; a box goes on its
+ *                          front.
+ *
+ * The value is left as it was: its owner frees or forgets it.
+ */
+static
+void
 d_value_internal_release(
     struct dj_value*               _value,
     struct dj_value_internal_box** _pending
@@ -356,12 +392,15 @@ d_value_internal_release(
     return;
 }
 
-/*
-d_value_internal_free_tree
-  Frees a container and every container under it, a box at a time, with the
-boxes' own links for a stack: it needs no memory, and no depth of C's stack.
-*/
-static void
+/**
+ * @brief Frees a container and every container under it, a box at a time, with
+ *        the boxes' own links for a stack: it needs no memory, and no depth of
+ *        C's stack.
+ *
+ * @param[in,out] _root  the container's box.
+ */
+static
+void
 d_value_internal_free_tree(
     struct dj_value_internal_box* _root
 )
@@ -395,6 +434,7 @@ d_value_internal_free_tree(
             free(table->slots);
             free(table);
         }
+
         // a list: its values, its array
         else
         {
@@ -414,12 +454,18 @@ d_value_internal_free_tree(
     return;
 }
 
-/*
-d_value_internal_slot
-  Where a key's entry sits in a table's index: the slot's position, or
-SIZE_MAX when the key is not in the table.
-*/
-static size_t
+/**
+ * @brief Where a key's entry sits in a table's index: the slot's position, or
+ *        SIZE_MAX when the key is not in the table.
+ *
+ * @param[in] _table   the table's store.
+ * @param[in] _key     the key.
+ * @param[in] _length  how many bytes it has.
+ * @param[in] _hash    its hash.
+ * @return the slot's position, or SIZE_MAX.
+ */
+static
+size_t
 d_value_internal_slot(
     const struct dj_value_table* _table,
     const char*                  _key,
@@ -453,10 +499,12 @@ d_value_internal_slot(
             const struct dj_value_internal_entry* entry =
                 &_table->entries[slot - 1u];
 
-            if ( (entry->hash == _hash) &&
+            if ( (entry->hash == _hash)     &&
                  (entry->length == _length) &&
                  ( (_length == 0u) ||
-                   (memcmp(entry->key, _key, _length) == 0) ) )
+                   (memcmp(entry->key,
+                           _key,
+                           _length) == 0) ) )
             {
                 return at;
             }
@@ -466,13 +514,17 @@ d_value_internal_slot(
     }
 }
 
-/*
-d_value_internal_index
-  Builds a table's index anew over its live entries, with `_slot_count`
-slots, a power of two larger than them; false if memory ran out, the table
-then unchanged.
-*/
-static bool
+/**
+ * @brief Builds a table's index anew over its live entries, with `_slot_count`
+ *        slots, a power of two larger than them; false if memory ran out, the
+ *        table then unchanged.
+ *
+ * @param[in,out] _table       the table's store.
+ * @param[in]     _slot_count  how many slots, a power of two.
+ * @return true, or false if memory ran out.
+ */
+static
+bool
 d_value_internal_index(
     struct dj_value_table* _table,
     size_t                 _slot_count
@@ -481,7 +533,9 @@ d_value_internal_index(
     size_t  bytes = 0u;
     size_t* slots = NULL;
 
-    if (d_ckd_mul(&bytes, _slot_count, sizeof(size_t)))
+    if (d_ckd_mul(&bytes,
+                  _slot_count,
+                  sizeof(size_t)))
     {
         return false;
     }
@@ -493,7 +547,9 @@ d_value_internal_index(
         return false;
     }
 
-    memset(slots, 0, bytes);
+    memset(slots,
+           0,
+           bytes);
 
     for (size_t i = 0u; i < _table->used; ++i)
     {
@@ -522,13 +578,16 @@ d_value_internal_index(
     return true;
 }
 
-/*
-d_value_internal_squeeze
-  Moves a table's live entries down over its dead ones, keeping their order
-and their sequence numbers, and builds its index anew in place. Needs no
-memory.
-*/
-static void
+/**
+ * @brief Moves a table's live entries down over its dead ones, keeping their
+ *        order and their sequence numbers, and builds its index anew in place.
+ *
+ * @param[in,out] _table  the table's store.
+ *
+ * Needs no memory.
+ */
+static
+void
 d_value_internal_squeeze(
     struct dj_value_table* _table
 )
@@ -553,7 +612,9 @@ d_value_internal_squeeze(
     // the index, rebuilt in the slots it has
     if (_table->slot_count > 0u)
     {
-        memset(_table->slots, 0, _table->slot_count * sizeof(size_t));
+        memset(_table->slots,
+               0,
+               _table->slot_count * sizeof(size_t));
 
         for (size_t i = 0u; i < _table->used; ++i)
         {
@@ -573,13 +634,19 @@ d_value_internal_squeeze(
     return;
 }
 
-/*
-d_value_internal_after
-  The first live entry whose sequence number is at least `_seq`, by its
-position; `_table->used` when there is none. Sequence numbers rise along the
-array, so a binary search finds where to start.
-*/
-static size_t
+/**
+ * @brief The first live entry whose sequence number is at least `_seq`, by its
+ *        position; `_table->used` when there is none.
+ *
+ * @param[in] _table  the table's store.
+ * @param[in] _seq    the sequence number.
+ * @return the entry's position, or _table->used.
+ *
+ * Sequence numbers rise along the array, so a binary search finds where to
+ * start.
+ */
+static
+size_t
 d_value_internal_after(
     const struct dj_value_table* _table,
     size_t                       _seq
@@ -611,12 +678,18 @@ d_value_internal_after(
     return low;
 }
 
-/*
-d_value_internal_walk
-  d_value_table_next and d_value_table_walk: the next live entry from the
-cursor, whose key and value it gives, moving the cursor past it.
-*/
-static struct dj_value*
+/**
+ * @brief d_value_table_next and d_value_table_walk: the next live entry from
+ *        the cursor, whose key and value it gives, moving the cursor past it.
+ *
+ * @param[in]     _table       a table value.
+ * @param[in,out] _cursor      0 to start; moved past the entry given.
+ * @param[out]    _out_key     receives the key.
+ * @param[out]    _out_length  receives how many bytes it has.
+ * @return the value, or NULL past the last entry.
+ */
+static
+struct dj_value*
 d_value_internal_walk(
     const struct dj_value* _table,
     size_t*                _cursor,
@@ -627,7 +700,7 @@ d_value_internal_walk(
     struct dj_value_table* table = NULL;
     size_t                 at    = 0u;
 
-    if ( (!_table) ||
+    if ( (!_table)                      ||
          (_table->tag != D_VALUE_TABLE) ||
          (!_cursor) )
     {
@@ -635,7 +708,8 @@ d_value_internal_walk(
     }
 
     table = _table->as.table;
-    at    = d_value_internal_after(table, *_cursor);
+    at    = d_value_internal_after(table,
+                                   *_cursor);
 
     if (at >= table->used)
     {
@@ -659,7 +733,6 @@ d_value_internal_walk(
     return &table->entries[at].value;
 }
 
-
 //==============================================================================
 // 3.  LIFECYCLE
 //==============================================================================
@@ -675,7 +748,9 @@ d_value_init(
 {
     if (_value)
     {
-        memset(_value, 0, sizeof(*_value));
+        memset(_value,
+               0,
+               sizeof(*_value));
         _value->tag = D_VALUE_NONE;
     }
 
@@ -711,14 +786,21 @@ d_value_clear(
     return;
 }
 
-/*
-d_value_internal_copy_one
-  Copies one value into `_out`, which is nothing: a scalar whole, a host's
-object shared, and a container as an empty shell sized for its source, put on
-`_pending` with its source beside it to be filled. False if memory ran out,
-`_out` then nothing.
-*/
-static bool
+/**
+ * @brief Copies one value into `_out`, which is nothing: a scalar whole, a
+ *        host's object shared, and a container as an empty shell sized for its
+ *        source, put on `_pending` with its source beside it to be filled.
+ *
+ * @param[out]    _out      the copy, nothing on entry.
+ * @param[in]     _value    the source.
+ * @param[in,out] _pending  the boxes still to free or fill; a box goes on its
+ *                          front.
+ * @return true, or false if memory ran out.
+ *
+ * False if memory ran out, `_out` then nothing.
+ */
+static
+bool
 d_value_internal_copy_one(
     struct dj_value*               _out,
     const struct dj_value*         _value,
@@ -741,8 +823,8 @@ d_value_internal_copy_one(
 
         case D_VALUE_BYTES:
             _out->as.bytes.data = (uint8_t*)d_value_internal_dup(
-                                      _value->as.bytes.data,
-                                      _value->as.bytes.length);
+                                                _value->as.bytes.data,
+                                                _value->as.bytes.length);
 
             if (!_out->as.bytes.data)
             {
@@ -796,14 +878,21 @@ d_value_internal_copy_one(
     return true;
 }
 
-/*
-d_value_internal_fill
-  Fills one shell from its source: each value copied, each container under it
-made a shell and put on `_pending`. A table's keys keep their order, and get
-sequence numbers from 0, and its index is built last. False if memory ran
-out; what was filled stays counted, so clearing the copy frees it.
-*/
-static bool
+/**
+ * @brief Fills one shell from its source: each value copied, each container
+ *        under it made a shell and put on `_pending`.
+ *
+ * @param[in,out] _box      the shell, with its source.
+ * @param[in,out] _pending  the boxes still to free or fill; a box goes on its
+ *                          front.
+ * @return true, or false if memory ran out.
+ *
+ * A table's keys keep their order, and get sequence numbers from 0, and its
+ * index is built last. False if memory ran out; what was filled stays counted,
+ * so clearing the copy frees it.
+ */
+static
+bool
 d_value_internal_fill(
     struct dj_value_internal_box*  _box,
     struct dj_value_internal_box** _pending
@@ -851,7 +940,8 @@ d_value_internal_fill(
             }
 
             to         = &table->entries[table->used];
-            to->key    = d_value_internal_dup(from->key, from->length);
+            to->key    = d_value_internal_dup(from->key,
+                                              from->length);
             to->length = from->length;
             to->hash   = from->hash;
             to->seq    = table->next_seq;
@@ -886,7 +976,8 @@ d_value_internal_fill(
             slots *= 2u;
         }
 
-        return d_value_internal_index(table, slots);
+        return d_value_internal_index(table,
+                                      slots);
     }
 }
 
@@ -954,7 +1045,7 @@ d_value_move(
 {
     struct dj_value moved;
 
-    if ( (!_out) ||
+    if ( (!_out)   ||
          (!_value) ||
          (_out == _value) )
     {
@@ -968,7 +1059,6 @@ d_value_move(
 
     return;
 }
-
 
 //==============================================================================
 // 4.  SETTING
@@ -1056,12 +1146,14 @@ d_value_set_text(
     }
 
     if ( (_length > 0u) &&
-         (!d_value_internal_utf8((const unsigned char*)_text, _length)) )
+         (!d_value_internal_utf8((const unsigned char*)_text,
+                                 _length)) )
     {
         return false;
     }
 
-    copy = d_value_internal_dup(_text, _length);
+    copy = d_value_internal_dup(_text,
+                                _length);
 
     if (!copy)
     {
@@ -1097,7 +1189,8 @@ d_value_set_bytes(
         return false;
     }
 
-    copy = (uint8_t*)d_value_internal_dup(_bytes, _length);
+    copy = (uint8_t*)d_value_internal_dup(_bytes,
+                                          _length);
 
     if (!copy)
     {
@@ -1198,7 +1291,6 @@ d_value_set_extern(
 
     return;
 }
-
 
 //==============================================================================
 // 5.  READING
@@ -1352,7 +1444,6 @@ d_value_bytes(
     return (bytes) ? _value->as.bytes.data : NULL;
 }
 
-
 //==============================================================================
 // 6.  LISTS
 //==============================================================================
@@ -1380,7 +1471,7 @@ d_value_list_at(
     size_t           _index
 )
 {
-    if ( (!_list) ||
+    if ( (!_list)                     ||
          (_list->tag != D_VALUE_LIST) ||
          (_index >= _list->as.list->count) )
     {
@@ -1400,7 +1491,7 @@ d_value_list_get(
     size_t                 _index
 )
 {
-    if ( (!_list) ||
+    if ( (!_list)                     ||
          (_list->tag != D_VALUE_LIST) ||
          (_index >= _list->as.list->count) )
     {
@@ -1435,13 +1526,18 @@ d_value_list_push(
         size_t           bytes    = 0u;
         struct dj_value* grown    = NULL;
 
-        if ( (d_ckd_mul(&capacity, capacity, (size_t)2u)) ||
-             (d_ckd_mul(&bytes, capacity, sizeof(struct dj_value))) )
+        if ( (d_ckd_mul(&capacity,
+                        capacity,
+                        (size_t)2u)) ||
+             (d_ckd_mul(&bytes,
+                        capacity,
+                        sizeof(struct dj_value))) )
         {
             return NULL;
         }
 
-        grown = realloc(list->items, bytes);
+        grown = realloc(list->items,
+                        bytes);
 
         if (!grown)
         {
@@ -1469,7 +1565,7 @@ d_value_list_remove(
 {
     struct dj_value_list* list = NULL;
 
-    if ( (!_list) ||
+    if ( (!_list)                     ||
          (_list->tag != D_VALUE_LIST) ||
          (_index >= _list->as.list->count) )
     {
@@ -1490,7 +1586,6 @@ d_value_list_remove(
 
     return true;
 }
-
 
 //==============================================================================
 // 7.  TABLES
@@ -1524,7 +1619,7 @@ d_value_table_find(
     struct dj_value_table* table = NULL;
     size_t                 at    = 0u;
 
-    if ( (!_table) ||
+    if ( (!_table)                      ||
          (_table->tag != D_VALUE_TABLE) ||
          ( (!_key) &&
            (_length > 0u) ) )
@@ -1536,7 +1631,8 @@ d_value_table_find(
     at    = d_value_internal_slot(table,
                                   _key,
                                   _length,
-                                  d_value_internal_hash(_key, _length));
+                                  d_value_internal_hash(_key,
+                                                        _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
@@ -1556,7 +1652,7 @@ d_value_table_get(
     const struct dj_value_table* table = NULL;
     size_t                       at    = 0u;
 
-    if ( (!_table) ||
+    if ( (!_table)                      ||
          (_table->tag != D_VALUE_TABLE) ||
          ( (!_key) &&
            (_length > 0u) ) )
@@ -1568,19 +1664,24 @@ d_value_table_get(
     at    = d_value_internal_slot(table,
                                   _key,
                                   _length,
-                                  d_value_internal_hash(_key, _length));
+                                  d_value_internal_hash(_key,
+                                                        _length));
 
     return (at == SIZE_MAX) ? NULL
                             : &table->entries[table->slots[at] - 1u].value;
 }
 
-/*
-d_value_internal_entry_room
-  Room for one more entry: the dead squeezed out when they are half the
-entries, or the array doubled, from 4. False if memory ran out, the table
-then unchanged.
-*/
-static bool
+/**
+ * @brief Room for one more entry: the dead squeezed out when they are half the
+ *        entries, or the array doubled, from 4.
+ *
+ * @param[in,out] _table  the table's store.
+ * @return true, or false if memory ran out.
+ *
+ * False if memory ran out, the table then unchanged.
+ */
+static
+bool
 d_value_internal_entry_room(
     struct dj_value_table* _table
 )
@@ -1605,14 +1706,18 @@ d_value_internal_entry_room(
     capacity = (_table->capacity > 0u) ? _table->capacity : 4u;
 
     if ( ( (_table->capacity > 0u) &&
-           (d_ckd_mul(&capacity, capacity, (size_t)2u)) ) ||
-         (d_ckd_mul(&bytes, capacity,
+           (d_ckd_mul(&capacity,
+                      capacity,
+                      (size_t)2u)) ) ||
+         (d_ckd_mul(&bytes,
+                    capacity,
                     sizeof(struct dj_value_internal_entry))) )
     {
         return false;
     }
 
-    grown = realloc(_table->entries, bytes);
+    grown = realloc(_table->entries,
+                    bytes);
 
     if (!grown)
     {
@@ -1625,13 +1730,18 @@ d_value_internal_entry_room(
     return true;
 }
 
-/*
-d_value_internal_slot_room
-  Room in the index for one more key: kept under three quarters full, dead
-slots counted, by building it anew with twice the live keys' slots, at least
-8. False if memory ran out, the table then unchanged.
-*/
-static bool
+/**
+ * @brief Room in the index for one more key: kept under three quarters full,
+ *        dead slots counted, by building it anew with twice the live keys'
+ *        slots, at least 8.
+ *
+ * @param[in,out] _table  the table's store.
+ * @return true, or false if memory ran out.
+ *
+ * False if memory ran out, the table then unchanged.
+ */
+static
+bool
 d_value_internal_slot_room(
     struct dj_value_table* _table
 )
@@ -1639,7 +1749,9 @@ d_value_internal_slot_room(
     size_t need  = 0u;
     size_t slots = 8u;
 
-    if (d_ckd_add(&need, _table->live + _table->dead_slots, (size_t)1u))
+    if (d_ckd_add(&need,
+                  _table->live + _table->dead_slots,
+                  (size_t)1u))
     {
         return false;
     }
@@ -1660,7 +1772,8 @@ d_value_internal_slot_room(
         slots *= 2u;
     }
 
-    return d_value_internal_index(_table, slots);
+    return d_value_internal_index(_table,
+                                  slots);
 }
 
 /*
@@ -1682,7 +1795,7 @@ d_value_table_insert(
     size_t                          at    = 0u;
     char*                           key   = NULL;
 
-    if ( (!_table) ||
+    if ( (!_table)                      ||
          (_table->tag != D_VALUE_TABLE) ||
          ( (!_key) &&
            (_length > 0u) ) )
@@ -1691,8 +1804,12 @@ d_value_table_insert(
     }
 
     table = _table->as.table;
-    hash  = d_value_internal_hash(_key, _length);
-    at    = d_value_internal_slot(table, _key, _length, hash);
+    hash  = d_value_internal_hash(_key,
+                                  _length);
+    at    = d_value_internal_slot(table,
+                                  _key,
+                                  _length,
+                                  hash);
 
     // a key already there
     if (at != SIZE_MAX)
@@ -1701,7 +1818,8 @@ d_value_table_insert(
     }
 
     // its copy
-    key = d_value_internal_dup(_key, _length);
+    key = d_value_internal_dup(_key,
+                               _length);
 
     if (!key)
     {
@@ -1776,7 +1894,7 @@ d_value_table_delete(
     struct dj_value_internal_entry* entry = NULL;
     size_t                          at    = 0u;
 
-    if ( (!_table) ||
+    if ( (!_table)                      ||
          (_table->tag != D_VALUE_TABLE) ||
          ( (!_key) &&
            (_length > 0u) ) )
@@ -1788,7 +1906,8 @@ d_value_table_delete(
     at    = d_value_internal_slot(table,
                                   _key,
                                   _length,
-                                  d_value_internal_hash(_key, _length));
+                                  d_value_internal_hash(_key,
+                                                        _length));
 
     if (at == SIZE_MAX)
     {
@@ -1812,7 +1931,9 @@ d_value_table_delete(
 
         if (table->slot_count > 0u)
         {
-            memset(table->slots, 0, table->slot_count * sizeof(size_t));
+            memset(table->slots,
+                   0,
+                   table->slot_count * sizeof(size_t));
         }
 
         table->dead_slots = 0u;
@@ -1857,7 +1978,6 @@ d_value_table_walk(
                                  _out_length);
 }
 
-
 //==============================================================================
 // 8.  COMPARISON
 //==============================================================================
@@ -1887,13 +2007,19 @@ struct dj_value_internal_stack
     size_t                          capacity;
 };
 
-/*
-d_value_internal_same
-  d_value_equal's rule for one pair it does not walk: the tags match, and so
-do the contents. A real is compared by C's ==, so a NaN equals nothing, itself
-included; a host's object, by identity.
-*/
-static int
+/**
+ * @brief d_value_equal's rule for one pair it does not walk: the tags match,
+ *        and so do the contents.
+ *
+ * @param[in] _a  one value.
+ * @param[in] _b  the other.
+ * @return 1 when the pair is the same, else 0.
+ *
+ * A real is compared by C's ==, so a NaN equals nothing, itself included; a
+ * host's object, by identity.
+ */
+static
+int
 d_value_internal_same(
     const struct dj_value* _a,
     const struct dj_value* _b
@@ -1939,12 +2065,17 @@ d_value_internal_same(
     }
 }
 
-/*
-d_value_internal_push
-  A frame for two lists or two tables, when their counts agree; 0 when they
-don't, -1 when memory ran out, 1 when pushed.
-*/
-static int
+/**
+ * @brief A frame for two lists or two tables, when their counts agree; 0 when
+ *        they don't, -1 when memory ran out, 1 when pushed.
+ *
+ * @param[in,out] _stack  the walk's frames.
+ * @param[in]     _a      one value.
+ * @param[in]     _b      the other.
+ * @return 1 when pushed, 0 when the counts differ, -1 if memory ran out.
+ */
+static
+int
 d_value_internal_push(
     struct dj_value_internal_stack* _stack,
     const struct dj_value*          _a,
@@ -1969,8 +2100,11 @@ d_value_internal_push(
         size_t                          bytes    = 0u;
         struct dj_value_internal_frame* grown    = NULL;
 
-        if ( (d_ckd_mul(&capacity, _stack->capacity, (size_t)2u)) ||
-             (d_ckd_mul(&bytes, capacity,
+        if ( (d_ckd_mul(&capacity,
+                        _stack->capacity,
+                        (size_t)2u)) ||
+             (d_ckd_mul(&bytes,
+                        capacity,
                         sizeof(struct dj_value_internal_frame))) )
         {
             return -1;
@@ -1989,7 +2123,8 @@ d_value_internal_push(
         }
         else
         {
-            grown = realloc(_stack->frames, bytes);
+            grown = realloc(_stack->frames,
+                            bytes);
         }
 
         if (!grown)
@@ -2010,12 +2145,22 @@ d_value_internal_push(
     return 1;
 }
 
-/*
-d_value_internal_pair
-  One pair: walked when both are lists or both tables, else given to the
-rule, whose answer other than 1 or 0 is taken as -1. 1 to go on.
-*/
-static int
+/**
+ * @brief One pair: walked when both are lists or both tables, else given to the
+ *        rule, whose answer other than 1 or 0 is taken as -1.
+ *
+ * @param[in,out] _stack    the walk's frames.
+ * @param[in]     _a        one value.
+ * @param[in]     _b        the other.
+ * @param[in]     _scalar   the rule for a pair that is not walked.
+ * @param[in]     _context  handed to _scalar.
+ * @return 1 to go on, 0 when the pair differs, -1 if memory ran out or the rule
+ *         gave another answer.
+ *
+ * 1 to go on.
+ */
+static
+int
 d_value_internal_pair(
     struct dj_value_internal_stack* _stack,
     const struct dj_value*          _a,
@@ -2031,24 +2176,38 @@ d_value_internal_pair(
          ( (_a->tag == D_VALUE_TABLE) &&
            (_b->tag == D_VALUE_TABLE) ) )
     {
-        return d_value_internal_push(_stack, _a, _b);
+        return d_value_internal_push(_stack,
+                                     _a,
+                                     _b);
     }
 
-    result = (_scalar) ? _scalar(_a, _b, _context)
-                       : d_value_internal_same(_a, _b);
+    result = (_scalar) ? _scalar(_a,
+                                 _b,
+                                 _context)
+                       : d_value_internal_same(_a,
+                                               _b);
 
     return ( (result == 0) ||
              (result == 1) ) ? result : -1;
 }
 
-/*
-d_value_internal_step
-  The top frame's next pair, into `_a` and `_b`: 1 with a pair; 2 when the
-frame is done; 0 when its tables differ by a key. A list gives its pairs by
-index. A table is walked in a's order: unordered, each key is looked up in b;
-ordered, b is walked beside it, key against key.
-*/
-static int
+/**
+ * @brief The top frame's next pair, into `_a` and `_b`: 1 with a pair; 2 when
+ *        the frame is done; 0 when its tables differ by a key.
+ *
+ * @param[in,out] _top      the top frame.
+ * @param[in]     _ordered  true to walk the second table beside the first, key
+ *                          against key; false to look each key up in it.
+ * @param[out]    _a        receives the pair's first value.
+ * @param[out]    _b        receives its second.
+ * @return 1 with a pair, 2 when the frame is done, 0 when its tables differ by
+ *         a key.
+ *
+ * A list gives its pairs by index. A table is walked in a's order: unordered,
+ * each key is looked up in b; ordered, b is walked beside it, key against key.
+ */
+static
+int
 d_value_internal_step(
     struct dj_value_internal_frame* _top,
     bool                            _ordered,
@@ -2099,7 +2258,10 @@ d_value_internal_step(
     // unordered: its partner by name
     if (!_ordered)
     {
-        at = d_value_internal_slot(tb, ea->key, ea->length, ea->hash);
+        at = d_value_internal_slot(tb,
+                                   ea->key,
+                                   ea->length,
+                                   ea->hash);
 
         if (at == SIZE_MAX)
         {
@@ -2122,7 +2284,9 @@ d_value_internal_step(
 
     if ( (ea->length != eb->length) ||
          ( (ea->length > 0u) &&
-           (memcmp(ea->key, eb->key, ea->length) != 0) ) )
+           (memcmp(ea->key,
+                   eb->key,
+                   ea->length) != 0) ) )
     {
         return 0;
     }
@@ -2161,7 +2325,11 @@ d_value_equal_with(
     stack.count    = 0u;
     stack.capacity = D_VALUE_INTERNAL_FRAMES;
 
-    result = d_value_internal_pair(&stack, _a, _b, _scalar, _context);
+    result = d_value_internal_pair(&stack,
+                                   _a,
+                                   _b,
+                                   _scalar,
+                                   _context);
 
     while ( (result == 1) &&
             (stack.count > 0u) )
@@ -2182,7 +2350,11 @@ d_value_equal_with(
         }
 
         result = (step == 1)
-                     ? d_value_internal_pair(&stack, a, b, _scalar, _context)
+                     ? d_value_internal_pair(&stack,
+                                             a,
+                                             b,
+                                             _scalar,
+                                             _context)
                      : 0;
     }
 
@@ -2194,12 +2366,17 @@ d_value_equal_with(
     return result;
 }
 
-/*
-d_value_internal_equal_deep
-  d_value_equal's answer by C's own recursion: taken only when the walk of
-d_value_equal_with ran out of memory, deeper than its inline frames.
-*/
-static bool
+/**
+ * @brief d_value_equal's answer by C's own recursion: taken only when the walk
+ *        of d_value_equal_with ran out of memory, deeper than its inline
+ *        frames.
+ *
+ * @param[in] _a  one value.
+ * @param[in] _b  the other.
+ * @return true when the values are the same, else false.
+ */
+static
+bool
 d_value_internal_equal_deep(
     const struct dj_value* _a,
     const struct dj_value* _b
@@ -2209,7 +2386,8 @@ d_value_internal_equal_deep(
          ( (_a->tag != D_VALUE_LIST) &&
            (_a->tag != D_VALUE_TABLE) ) )
     {
-        return (d_value_internal_same(_a, _b) == 1);
+        return (d_value_internal_same(_a,
+                                      _b) == 1);
     }
 
     if (_a->tag == D_VALUE_LIST)
@@ -2257,7 +2435,7 @@ d_value_internal_equal_deep(
                  ( (ta->entries[ia].length > 0u) &&
                    (memcmp(ta->entries[ia].key,
                            tb->entries[ib].key,
-                           ta->entries[ia].length) != 0) ) ||
+                           ta->entries[ia].length) != 0) )          ||
                  (!d_value_internal_equal_deep(&ta->entries[ia].value,
                                                &tb->entries[ib].value)) )
             {
@@ -2297,8 +2475,8 @@ d_value_equal(
                                 D_VALUE_EQUAL_RECORD_ORDERED);
 
     return (result >= 0) ? (result == 1)
-                         : d_value_internal_equal_deep(_a, _b);
+                         : d_value_internal_equal_deep(_a,
+                                                       _b);
 }
-
 
 #endif  // RE_STD_HAS_INT64

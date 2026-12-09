@@ -1,20 +1,22 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                 dvalue.h
 *
-*   A tagged value: nothing, a truth value, an integer, a real, text, bytes, a
+* A tagged value: nothing, a truth value, an integer, a real, text, bytes, a
 * list, a table, or a host's object.
-*     It is the value djinterp's interpreter passes between djins, and the one
+*   It is the value djinterp's interpreter passes between djins, and the one
 * dawk's awk values are built on. awk's own rules - the numeric string, the
-* value that is "" and 0 at once, comparison and conversion - are not here:
-* dawk keeps them in its own value, which embeds this one.
-*     A value owns what it holds. Text, bytes, a list and a table are copied in
-* and freed by d_value_clear, and d_value_copy copies them deep. A host's
-* object is the exception: the value holds it, and never frees or copies it,
-* so the host keeps the object alive for as long as any value holds it.
-*     A table's keys are text, and it is iterated in the order its keys were
-* first inserted: a record prints and compares in the order it was written.
-* awk's associative arrays are tables, and awk leaves their order unspecified,
-* so insertion order is one awk may keep.
+* value that is "" and 0 at once, comparison and conversion - are not here: dawk
+* keeps them in its own value, which embeds this one.
+*
+*   A value owns what it holds. Text, bytes, a list and a table are copied in
+* and freed by d_value_clear, and d_value_copy copies them deep. A host's object
+* is the exception: the value holds it, and never frees or copies it, so the
+* host keeps the object alive for as long as any value holds it.
+*
+*   A table's keys are text, and it is iterated in the order its keys were first
+* inserted: a record prints and compares in the order it was written. awk's
+* associative arrays are tables, and awk leaves their order unspecified, so
+* insertion order is one awk may keep.
 *
 * HOW TO USE
 * ----------
@@ -47,7 +49,7 @@
 * path:      /inc/djinterp/c/util/dvalue.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -226,7 +228,8 @@ struct dj_value
  *
  * @param[out] _value  the value; one not yet initialised, or one moved from.
  */
-void d_value_init(
+void
+d_value_init(
     struct dj_value* _value
 );
 
@@ -235,7 +238,8 @@ void d_value_init(
  *
  * @param[in,out] _value  the value. A host's object is left to the host.
  */
-void d_value_clear(
+void
+d_value_clear(
     struct dj_value* _value
 );
 
@@ -246,7 +250,8 @@ void d_value_clear(
  * @param[in]  _value  the value copied; a host's object is shared, not copied.
  * @return true, or false if memory ran out, `_out` then nothing.
  */
-bool d_value_copy(
+bool
+d_value_copy(
     struct dj_value*       _out,
     const struct dj_value* _value
 );
@@ -257,7 +262,8 @@ bool d_value_copy(
  * @param[out]    _out    the destination, cleared first.
  * @param[in,out] _value  the source, nothing afterwards.
  */
-void d_value_move(
+void
+d_value_move(
     struct dj_value* _out,
     struct dj_value* _value
 );
@@ -265,15 +271,38 @@ void d_value_move(
 // 2.2    Setting
 //------------------------------------------------------------------------------
 // Each clears the value before it sets it, so what the value held is freed.
-void d_value_set_boolean(
+/**
+ * @brief Makes a value a truth value.
+ *
+ * @param[in,out] _value    the value.
+ * @param[in]     _boolean  the truth value.
+ */
+void
+d_value_set_boolean(
     struct dj_value* _value,
     bool             _boolean
 );
-void d_value_set_integer(
+
+/**
+ * @brief Makes a value an integer.
+ *
+ * @param[in,out] _value    the value.
+ * @param[in]     _integer  the integer.
+ */
+void
+d_value_set_integer(
     struct dj_value* _value,
     int64_t          _integer
 );
-void d_value_set_real(
+
+/**
+ * @brief Makes a value a real.
+ *
+ * @param[in,out] _value  the value.
+ * @param[in]     _real   the real.
+ */
+void
+d_value_set_real(
     struct dj_value* _value,
     double           _real
 );
@@ -287,56 +316,114 @@ void d_value_set_real(
  * @return true; or false, the value unchanged, if the bytes are not UTF-8 or
  *         memory ran out.
  */
-bool d_value_set_text(
+bool
+d_value_set_text(
     struct dj_value* _value,
     const char*      _text,
     size_t           _length
 );
-bool d_value_set_bytes(
+
+/**
+ * @brief Makes a value bytes, copying them in.
+ *
+ * @param[in,out] _value   the value.
+ * @param[in]     _bytes   the bytes; may be NULL when _length is 0.
+ * @param[in]     _length  how many bytes it has.
+ * @return true; or false, the value unchanged, if memory ran out.
+ */
+bool
+d_value_set_bytes(
     struct dj_value* _value,
     const uint8_t*   _bytes,
     size_t           _length
 );
 
 /**
- * @brief Makes a value an empty list or an empty table.
+ * @brief Makes a value an empty list.
  *
+ * @param[in,out] _value  the value.
  * @return true, or false if memory ran out, the value unchanged.
  */
-bool d_value_set_list(
+bool
+d_value_set_list(
     struct dj_value* _value
 );
-bool d_value_set_table(
+
+/**
+ * @brief Makes a value an empty table.
+ *
+ * @param[in,out] _value  the value.
+ * @return true, or false if memory ran out, the value unchanged.
+ */
+bool
+d_value_set_table(
     struct dj_value* _value
 );
-void d_value_set_extern(
+
+/**
+ * @brief Makes a value a host's object, held and not owned.
+ *
+ * @param[in,out] _value  the value.
+ * @param[in]     _host   the object, its user data and its text function; NULL
+ *                        makes the value nothing.
+ */
+void
+d_value_set_extern(
     struct dj_value*              _value,
     const struct dj_value_extern* _host
 );
 
 // 2.3    Reading
 //------------------------------------------------------------------------------
-enum dj_value_tag d_value_tag(
+/**
+ * @brief What a value is.
+ *
+ * @param[in] _value  the value; NULL is nothing.
+ * @return its tag.
+ */
+enum dj_value_tag
+d_value_tag(
     const struct dj_value* _value
 );
 
 /**
- * @brief Reads a truth value, an integer or a real.
+ * @brief Reads a truth value.
  *
  * @param[in]  _value  the value.
- * @param[out] _out    what it holds; unchanged when the tag is another.
- * @return true when the value has that tag; false otherwise. No conversion is
- *         made: an integer is not read as a real, nor a real as an integer.
+ * @param[out] _out    receives it; unchanged when the tag is another.
+ * @return true when the value is a truth value, else false. No conversion is
+ *         made, here or by d_value_get_integer and d_value_get_real.
  */
-bool d_value_get_boolean(
+bool
+d_value_get_boolean(
     const struct dj_value* _value,
     bool*                  _out
 );
-bool d_value_get_integer(
+
+/**
+ * @brief Reads an integer.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    receives it; unchanged when the tag is another.
+ * @return true when the value is an integer, else false; a real is not read as
+ *         one.
+ */
+bool
+d_value_get_integer(
     const struct dj_value* _value,
     int64_t*               _out
 );
-bool d_value_get_real(
+
+/**
+ * @brief Reads a real.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    receives it; unchanged when the tag is another.
+ * @return true when the value is a real, else false; an integer is not read as
+ *         one.
+ */
+bool
+d_value_get_real(
     const struct dj_value* _value,
     double*                _out
 );
@@ -349,7 +436,8 @@ bool d_value_get_real(
  * @return the text, NUL-terminated for text; NULL for any other tag, and for
  *         an object with no text.
  */
-const char* d_value_text(
+const char*
+d_value_text(
     const struct dj_value* _value,
     size_t*                _out_length
 );
@@ -362,7 +450,8 @@ const char* d_value_text(
  * @return the bytes, never NULL for a bytes value, even an empty one; NULL for
  *         any other tag.
  */
-const uint8_t* d_value_bytes(
+const uint8_t*
+d_value_bytes(
     const struct dj_value* _value,
     size_t*                _out_length
 );
@@ -371,15 +460,41 @@ const uint8_t* d_value_bytes(
 //------------------------------------------------------------------------------
 // A list's values are its own; a pointer one of these returns stays valid
 // until the list changes length.
-size_t d_value_list_count(
+/**
+ * @brief How many values a list holds.
+ *
+ * @param[in] _list  a list value.
+ * @return the count; 0 for anything but a list.
+ */
+size_t
+d_value_list_count(
     const struct dj_value* _list
 );
-struct dj_value* d_value_list_at(
+
+/**
+ * @brief A list's value at an index, to change.
+ *
+ * @param[in,out] _list   a list value.
+ * @param[in]     _index  the index, from 0.
+ * @return the value; NULL past the end, or for anything but a list.
+ */
+struct dj_value*
+d_value_list_at(
     struct dj_value* _list,
     size_t           _index
 );
+
 // as d_value_list_at, for reading a list that is const
-const struct dj_value* d_value_list_get(
+/**
+ * @brief A list's value at an index, as d_value_list_at, for reading a list
+ *        that is const.
+ *
+ * @param[in] _list   a list value.
+ * @param[in] _index  the index, from 0.
+ * @return the value; NULL past the end, or for anything but a list.
+ */
+const struct dj_value*
+d_value_list_get(
     const struct dj_value* _list,
     size_t                 _index
 );
@@ -391,10 +506,20 @@ const struct dj_value* d_value_list_get(
  * @return the new value, nothing until it is set; NULL if `_list` is no list
  *         or memory ran out.
  */
-struct dj_value* d_value_list_push(
+struct dj_value*
+d_value_list_push(
     struct dj_value* _list
 );
-bool d_value_list_remove(
+
+/**
+ * @brief Removes a list's value at an index; the values after it move down.
+ *
+ * @param[in,out] _list   a list value.
+ * @param[in]     _index  the index, from 0.
+ * @return true, or false past the end or for anything but a list.
+ */
+bool
+d_value_list_remove(
     struct dj_value* _list,
     size_t           _index
 );
@@ -403,16 +528,44 @@ bool d_value_list_remove(
 //------------------------------------------------------------------------------
 // A key is text and may hold any byte; a pointer one of these returns stays
 // valid until the table gains or loses a key.
-size_t d_value_table_count(
+/**
+ * @brief How many keys a table holds.
+ *
+ * @param[in] _table  a table value.
+ * @return the count; 0 for anything but a table.
+ */
+size_t
+d_value_table_count(
     const struct dj_value* _table
 );
-struct dj_value* d_value_table_find(
+
+/**
+ * @brief A key's value, to change.
+ *
+ * @param[in,out] _table   a table value.
+ * @param[in]     _key     the key.
+ * @param[in]     _length  how many bytes it has.
+ * @return the value; NULL when the key is absent, or for anything but a table.
+ */
+struct dj_value*
+d_value_table_find(
     struct dj_value* _table,
     const char*      _key,
     size_t           _length
 );
+
 // as d_value_table_find, for reading a table that is const
-const struct dj_value* d_value_table_get(
+/**
+ * @brief A key's value, as d_value_table_find, for reading a table that is
+ *        const.
+ *
+ * @param[in] _table   a table value.
+ * @param[in] _key     the key.
+ * @param[in] _length  how many bytes it has.
+ * @return the value; NULL when the key is absent, or for anything but a table.
+ */
+const struct dj_value*
+d_value_table_get(
     const struct dj_value* _table,
     const char*            _key,
     size_t                 _length
@@ -428,12 +581,23 @@ const struct dj_value* d_value_table_get(
  * @return the key's value, nothing if the key is new; NULL if `_table` is no
  *         table or memory ran out.
  */
-struct dj_value* d_value_table_insert(
+struct dj_value*
+d_value_table_insert(
     struct dj_value* _table,
     const char*      _key,
     size_t           _length
 );
-bool d_value_table_delete(
+
+/**
+ * @brief Removes a key and its value; no other key moves in the order.
+ *
+ * @param[in,out] _table   a table value.
+ * @param[in]     _key     the key.
+ * @param[in]     _length  how many bytes it has.
+ * @return true, or false when the key is absent or for anything but a table.
+ */
+bool
+d_value_table_delete(
     struct dj_value* _table,
     const char*      _key,
     size_t           _length
@@ -449,14 +613,27 @@ bool d_value_table_delete(
  * @return the key's value, or NULL past the last key. A key deleted during
  *         the walk is skipped, and one inserted is reached.
  */
-struct dj_value* d_value_table_next(
+struct dj_value*
+d_value_table_next(
     struct dj_value* _table,
     size_t*          _cursor,
     const char**     _out_key,
     size_t*          _out_length
 );
+
 // as d_value_table_next, for walking a table that is const
-const struct dj_value* d_value_table_walk(
+/**
+ * @brief Steps through a table's keys, as d_value_table_next, for walking a
+ *        table that is const.
+ *
+ * @param[in]     _table       a table value.
+ * @param[in,out] _cursor      0 to start; advanced by each call.
+ * @param[out]    _out_key     receives the key.
+ * @param[out]    _out_length  receives how many bytes it has.
+ * @return the key's value, or NULL past the last key.
+ */
+const struct dj_value*
+d_value_table_walk(
     const struct dj_value* _table,
     size_t*                _cursor,
     const char**           _out_key,
@@ -468,12 +645,15 @@ const struct dj_value* d_value_table_walk(
 /**
  * @brief Reports whether two values are the same.
  *
+ * @param[in] _a  one value.
+ * @param[in] _b  the other.
  * @return true when their tags match and so do their contents: a list's
  *         values in order, a table's keys and values in order, a host's object
  *         by identity. An integer and a real are never the same value; a
  *         language that compares them by number uses d_value_equal_with.
  */
-bool d_value_equal(
+bool
+d_value_equal(
     const struct dj_value* _a,
     const struct dj_value* _b
 );
@@ -507,7 +687,8 @@ bool d_value_equal(
  * @return 1 when the values are equal, 0 when they are not, and -1 when
  *         `_scalar` failed on a pair or memory ran out.
  */
-int d_value_equal_with(
+int
+d_value_equal_with(
     const struct dj_value* _a,
     const struct dj_value* _b,
     dj_value_fn_equal      _scalar,
