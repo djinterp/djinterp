@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_arm64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -106,39 +106,159 @@ TABLE OF CONTENTS
 // load/store base positions, and the zero register XZR everywhere else; both
 // spellings are provided for readable call sites.
 
-// D_JIT_ARM64_REG_X<0-30>
-//   constant: general-purpose register xN's number, for N from 0 to 30; the
-// 32-bit forms name it wN.
+// D_JIT_ARM64_REG_X0
+//   constant: general-purpose register x0's number; the 32-bit forms name it
+// w0.
 #define D_JIT_ARM64_REG_X0      0
+
+// D_JIT_ARM64_REG_X1
+//   constant: general-purpose register x1's number; the 32-bit forms name it
+// w1.
 #define D_JIT_ARM64_REG_X1      1
+
+// D_JIT_ARM64_REG_X2
+//   constant: general-purpose register x2's number; the 32-bit forms name it
+// w2.
 #define D_JIT_ARM64_REG_X2      2
+
+// D_JIT_ARM64_REG_X3
+//   constant: general-purpose register x3's number; the 32-bit forms name it
+// w3.
 #define D_JIT_ARM64_REG_X3      3
+
+// D_JIT_ARM64_REG_X4
+//   constant: general-purpose register x4's number; the 32-bit forms name it
+// w4.
 #define D_JIT_ARM64_REG_X4      4
+
+// D_JIT_ARM64_REG_X5
+//   constant: general-purpose register x5's number; the 32-bit forms name it
+// w5.
 #define D_JIT_ARM64_REG_X5      5
+
+// D_JIT_ARM64_REG_X6
+//   constant: general-purpose register x6's number; the 32-bit forms name it
+// w6.
 #define D_JIT_ARM64_REG_X6      6
+
+// D_JIT_ARM64_REG_X7
+//   constant: general-purpose register x7's number; the 32-bit forms name it
+// w7.
 #define D_JIT_ARM64_REG_X7      7
+
+// D_JIT_ARM64_REG_X8
+//   constant: general-purpose register x8's number; the 32-bit forms name it
+// w8.
 #define D_JIT_ARM64_REG_X8      8
+
+// D_JIT_ARM64_REG_X9
+//   constant: general-purpose register x9's number; the 32-bit forms name it
+// w9.
 #define D_JIT_ARM64_REG_X9      9
+
+// D_JIT_ARM64_REG_X10
+//   constant: general-purpose register x10's number; the 32-bit forms name it
+// w10.
 #define D_JIT_ARM64_REG_X10     10
+
+// D_JIT_ARM64_REG_X11
+//   constant: general-purpose register x11's number; the 32-bit forms name it
+// w11.
 #define D_JIT_ARM64_REG_X11     11
+
+// D_JIT_ARM64_REG_X12
+//   constant: general-purpose register x12's number; the 32-bit forms name it
+// w12.
 #define D_JIT_ARM64_REG_X12     12
+
+// D_JIT_ARM64_REG_X13
+//   constant: general-purpose register x13's number; the 32-bit forms name it
+// w13.
 #define D_JIT_ARM64_REG_X13     13
+
+// D_JIT_ARM64_REG_X14
+//   constant: general-purpose register x14's number; the 32-bit forms name it
+// w14.
 #define D_JIT_ARM64_REG_X14     14
+
+// D_JIT_ARM64_REG_X15
+//   constant: general-purpose register x15's number; the 32-bit forms name it
+// w15.
 #define D_JIT_ARM64_REG_X15     15
+
+// D_JIT_ARM64_REG_X16
+//   constant: general-purpose register x16's number; the 32-bit forms name it
+// w16.
 #define D_JIT_ARM64_REG_X16     16
+
+// D_JIT_ARM64_REG_X17
+//   constant: general-purpose register x17's number; the 32-bit forms name it
+// w17.
 #define D_JIT_ARM64_REG_X17     17
+
+// D_JIT_ARM64_REG_X18
+//   constant: general-purpose register x18's number; the 32-bit forms name it
+// w18.
 #define D_JIT_ARM64_REG_X18     18
+
+// D_JIT_ARM64_REG_X19
+//   constant: general-purpose register x19's number; the 32-bit forms name it
+// w19.
 #define D_JIT_ARM64_REG_X19     19
+
+// D_JIT_ARM64_REG_X20
+//   constant: general-purpose register x20's number; the 32-bit forms name it
+// w20.
 #define D_JIT_ARM64_REG_X20     20
+
+// D_JIT_ARM64_REG_X21
+//   constant: general-purpose register x21's number; the 32-bit forms name it
+// w21.
 #define D_JIT_ARM64_REG_X21     21
+
+// D_JIT_ARM64_REG_X22
+//   constant: general-purpose register x22's number; the 32-bit forms name it
+// w22.
 #define D_JIT_ARM64_REG_X22     22
+
+// D_JIT_ARM64_REG_X23
+//   constant: general-purpose register x23's number; the 32-bit forms name it
+// w23.
 #define D_JIT_ARM64_REG_X23     23
+
+// D_JIT_ARM64_REG_X24
+//   constant: general-purpose register x24's number; the 32-bit forms name it
+// w24.
 #define D_JIT_ARM64_REG_X24     24
+
+// D_JIT_ARM64_REG_X25
+//   constant: general-purpose register x25's number; the 32-bit forms name it
+// w25.
 #define D_JIT_ARM64_REG_X25     25
+
+// D_JIT_ARM64_REG_X26
+//   constant: general-purpose register x26's number; the 32-bit forms name it
+// w26.
 #define D_JIT_ARM64_REG_X26     26
+
+// D_JIT_ARM64_REG_X27
+//   constant: general-purpose register x27's number; the 32-bit forms name it
+// w27.
 #define D_JIT_ARM64_REG_X27     27
+
+// D_JIT_ARM64_REG_X28
+//   constant: general-purpose register x28's number; the 32-bit forms name it
+// w28.
 #define D_JIT_ARM64_REG_X28     28
+
+// D_JIT_ARM64_REG_X29
+//   constant: general-purpose register x29's number; the 32-bit forms name it
+// w29; also named D_JIT_ARM64_REG_FP.
 #define D_JIT_ARM64_REG_X29     29
+
+// D_JIT_ARM64_REG_X30
+//   constant: general-purpose register x30's number; the 32-bit forms name it
+// w30; also named D_JIT_ARM64_REG_LR.
 #define D_JIT_ARM64_REG_X30     30
 
 // D_JIT_ARM64_REG_SP

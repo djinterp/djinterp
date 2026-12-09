@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_riscv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -104,39 +104,133 @@ TABLE OF CONTENTS
 //   x0-x31 as numbers 0-31 (x0 reads as zero), with the standard integer ABI
 // aliases. fp is an alias of s0 (x8).
 
-// D_JIT_RISCV_REG_X<0-31>
-//   constant: integer register xN's number, for N from 0 to 31.
+// D_JIT_RISCV_REG_X0
+//   constant: integer register x0's number; also named D_JIT_RISCV_REG_ZERO.
 #define D_JIT_RISCV_REG_X0      0
+
+// D_JIT_RISCV_REG_X1
+//   constant: integer register x1's number; also named D_JIT_RISCV_REG_RA.
 #define D_JIT_RISCV_REG_X1      1
+
+// D_JIT_RISCV_REG_X2
+//   constant: integer register x2's number; also named D_JIT_RISCV_REG_SP.
 #define D_JIT_RISCV_REG_X2      2
+
+// D_JIT_RISCV_REG_X3
+//   constant: integer register x3's number; also named D_JIT_RISCV_REG_GP.
 #define D_JIT_RISCV_REG_X3      3
+
+// D_JIT_RISCV_REG_X4
+//   constant: integer register x4's number; also named D_JIT_RISCV_REG_TP.
 #define D_JIT_RISCV_REG_X4      4
+
+// D_JIT_RISCV_REG_X5
+//   constant: integer register x5's number; also named D_JIT_RISCV_REG_T0.
 #define D_JIT_RISCV_REG_X5      5
+
+// D_JIT_RISCV_REG_X6
+//   constant: integer register x6's number; also named D_JIT_RISCV_REG_T1.
 #define D_JIT_RISCV_REG_X6      6
+
+// D_JIT_RISCV_REG_X7
+//   constant: integer register x7's number; also named D_JIT_RISCV_REG_T2.
 #define D_JIT_RISCV_REG_X7      7
+
+// D_JIT_RISCV_REG_X8
+//   constant: integer register x8's number; also named D_JIT_RISCV_REG_S0 and
+// D_JIT_RISCV_REG_FP.
 #define D_JIT_RISCV_REG_X8      8
+
+// D_JIT_RISCV_REG_X9
+//   constant: integer register x9's number; also named D_JIT_RISCV_REG_S1.
 #define D_JIT_RISCV_REG_X9      9
+
+// D_JIT_RISCV_REG_X10
+//   constant: integer register x10's number; also named D_JIT_RISCV_REG_A0.
 #define D_JIT_RISCV_REG_X10     10
+
+// D_JIT_RISCV_REG_X11
+//   constant: integer register x11's number; also named D_JIT_RISCV_REG_A1.
 #define D_JIT_RISCV_REG_X11     11
+
+// D_JIT_RISCV_REG_X12
+//   constant: integer register x12's number; also named D_JIT_RISCV_REG_A2.
 #define D_JIT_RISCV_REG_X12     12
+
+// D_JIT_RISCV_REG_X13
+//   constant: integer register x13's number; also named D_JIT_RISCV_REG_A3.
 #define D_JIT_RISCV_REG_X13     13
+
+// D_JIT_RISCV_REG_X14
+//   constant: integer register x14's number; also named D_JIT_RISCV_REG_A4.
 #define D_JIT_RISCV_REG_X14     14
+
+// D_JIT_RISCV_REG_X15
+//   constant: integer register x15's number; also named D_JIT_RISCV_REG_A5.
 #define D_JIT_RISCV_REG_X15     15
+
+// D_JIT_RISCV_REG_X16
+//   constant: integer register x16's number; also named D_JIT_RISCV_REG_A6.
 #define D_JIT_RISCV_REG_X16     16
+
+// D_JIT_RISCV_REG_X17
+//   constant: integer register x17's number; also named D_JIT_RISCV_REG_A7.
 #define D_JIT_RISCV_REG_X17     17
+
+// D_JIT_RISCV_REG_X18
+//   constant: integer register x18's number; also named D_JIT_RISCV_REG_S2.
 #define D_JIT_RISCV_REG_X18     18
+
+// D_JIT_RISCV_REG_X19
+//   constant: integer register x19's number; also named D_JIT_RISCV_REG_S3.
 #define D_JIT_RISCV_REG_X19     19
+
+// D_JIT_RISCV_REG_X20
+//   constant: integer register x20's number; also named D_JIT_RISCV_REG_S4.
 #define D_JIT_RISCV_REG_X20     20
+
+// D_JIT_RISCV_REG_X21
+//   constant: integer register x21's number; also named D_JIT_RISCV_REG_S5.
 #define D_JIT_RISCV_REG_X21     21
+
+// D_JIT_RISCV_REG_X22
+//   constant: integer register x22's number; also named D_JIT_RISCV_REG_S6.
 #define D_JIT_RISCV_REG_X22     22
+
+// D_JIT_RISCV_REG_X23
+//   constant: integer register x23's number; also named D_JIT_RISCV_REG_S7.
 #define D_JIT_RISCV_REG_X23     23
+
+// D_JIT_RISCV_REG_X24
+//   constant: integer register x24's number; also named D_JIT_RISCV_REG_S8.
 #define D_JIT_RISCV_REG_X24     24
+
+// D_JIT_RISCV_REG_X25
+//   constant: integer register x25's number; also named D_JIT_RISCV_REG_S9.
 #define D_JIT_RISCV_REG_X25     25
+
+// D_JIT_RISCV_REG_X26
+//   constant: integer register x26's number; also named D_JIT_RISCV_REG_S10.
 #define D_JIT_RISCV_REG_X26     26
+
+// D_JIT_RISCV_REG_X27
+//   constant: integer register x27's number; also named D_JIT_RISCV_REG_S11.
 #define D_JIT_RISCV_REG_X27     27
+
+// D_JIT_RISCV_REG_X28
+//   constant: integer register x28's number; also named D_JIT_RISCV_REG_T3.
 #define D_JIT_RISCV_REG_X28     28
+
+// D_JIT_RISCV_REG_X29
+//   constant: integer register x29's number; also named D_JIT_RISCV_REG_T4.
 #define D_JIT_RISCV_REG_X29     29
+
+// D_JIT_RISCV_REG_X30
+//   constant: integer register x30's number; also named D_JIT_RISCV_REG_T5.
 #define D_JIT_RISCV_REG_X30     30
+
+// D_JIT_RISCV_REG_X31
+//   constant: integer register x31's number; also named D_JIT_RISCV_REG_T6.
 #define D_JIT_RISCV_REG_X31     31
 
 // ABI aliases

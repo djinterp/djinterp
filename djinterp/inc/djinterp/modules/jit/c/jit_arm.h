@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_arm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -103,23 +103,68 @@ TABLE OF CONTENTS
 //==============================================================================
 //   R0-R15 are numbers 0-15. R13/R14/R15 have the usual aliases.
 
-// D_JIT_ARM_REG_R<0-15>
-//   constant: core register rN's number, for N from 0 to 15.
+// D_JIT_ARM_REG_R0
+//   constant: core register r0's number.
 #define D_JIT_ARM_REG_R0       0
+
+// D_JIT_ARM_REG_R1
+//   constant: core register r1's number.
 #define D_JIT_ARM_REG_R1       1
+
+// D_JIT_ARM_REG_R2
+//   constant: core register r2's number.
 #define D_JIT_ARM_REG_R2       2
+
+// D_JIT_ARM_REG_R3
+//   constant: core register r3's number.
 #define D_JIT_ARM_REG_R3       3
+
+// D_JIT_ARM_REG_R4
+//   constant: core register r4's number.
 #define D_JIT_ARM_REG_R4       4
+
+// D_JIT_ARM_REG_R5
+//   constant: core register r5's number.
 #define D_JIT_ARM_REG_R5       5
+
+// D_JIT_ARM_REG_R6
+//   constant: core register r6's number.
 #define D_JIT_ARM_REG_R6       6
+
+// D_JIT_ARM_REG_R7
+//   constant: core register r7's number.
 #define D_JIT_ARM_REG_R7       7
+
+// D_JIT_ARM_REG_R8
+//   constant: core register r8's number.
 #define D_JIT_ARM_REG_R8       8
+
+// D_JIT_ARM_REG_R9
+//   constant: core register r9's number.
 #define D_JIT_ARM_REG_R9       9
+
+// D_JIT_ARM_REG_R10
+//   constant: core register r10's number.
 #define D_JIT_ARM_REG_R10      10
+
+// D_JIT_ARM_REG_R11
+//   constant: core register r11's number.
 #define D_JIT_ARM_REG_R11      11
+
+// D_JIT_ARM_REG_R12
+//   constant: core register r12's number.
 #define D_JIT_ARM_REG_R12      12
+
+// D_JIT_ARM_REG_R13
+//   constant: core register r13's number; also named D_JIT_ARM_REG_SP.
 #define D_JIT_ARM_REG_R13      13
+
+// D_JIT_ARM_REG_R14
+//   constant: core register r14's number; also named D_JIT_ARM_REG_LR.
 #define D_JIT_ARM_REG_R14      14
+
+// D_JIT_ARM_REG_R15
+//   constant: core register r15's number; also named D_JIT_ARM_REG_PC.
 #define D_JIT_ARM_REG_R15      15
 
 // D_JIT_ARM_REG_SP

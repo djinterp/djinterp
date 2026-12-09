@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_x64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -783,18 +783,48 @@ TABLE OF CONTENTS
 //   constant: int3 (single-byte breakpoint / trap padding).
 #define D_JIT_X64_SEQ_TRAP          0xCC
 
-// canonical multi-byte NOPs (single-instruction alignment padding, 1-9 bytes)
-// D_JIT_X64_SEQ_NOP<1-9>
-//   constant: the canonical N-byte NOP, its bytes separated by commas, for N
-// from 1 to 9.
+// D_JIT_X64_SEQ_NOP1
+//   constant: the 1-byte NOP, nop itself, one instruction of alignment padding.
 #define D_JIT_X64_SEQ_NOP1  0x90
+
+// D_JIT_X64_SEQ_NOP2
+//   constant: the canonical 2-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP2  0x66, 0x90
+
+// D_JIT_X64_SEQ_NOP3
+//   constant: the canonical 3-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP3  0x0F, 0x1F, 0x00
+
+// D_JIT_X64_SEQ_NOP4
+//   constant: the canonical 4-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP4  0x0F, 0x1F, 0x40, 0x00
+
+// D_JIT_X64_SEQ_NOP5
+//   constant: the canonical 5-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP5  0x0F, 0x1F, 0x44, 0x00, 0x00
+
+// D_JIT_X64_SEQ_NOP6
+//   constant: the canonical 6-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP6  0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00
+
+// D_JIT_X64_SEQ_NOP7
+//   constant: the canonical 7-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP7  0x0F, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00
+
+// D_JIT_X64_SEQ_NOP8
+//   constant: the canonical 8-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP8  0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00
+
+// D_JIT_X64_SEQ_NOP9
+//   constant: the canonical 9-byte NOP, one instruction of alignment padding,
+// its bytes separated by commas.
 #define D_JIT_X64_SEQ_NOP9                                                   \
     0x66, 0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00
 

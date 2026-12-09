@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_mips.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -111,39 +111,164 @@ TABLE OF CONTENTS
 // aliases. R0 (zero) always reads as 0; writes to it are discarded. s8 is an
 // alias of fp (R30).
 
-// D_JIT_MIPS_REG_R<0-31>
-//   constant: general-purpose register rN's number, for N from 0 to 31.
+// D_JIT_MIPS_REG_R0
+//   constant: general-purpose register r0's number; also named
+// D_JIT_MIPS_REG_ZERO.
 #define D_JIT_MIPS_REG_R0      0
+
+// D_JIT_MIPS_REG_R1
+//   constant: general-purpose register r1's number; also named
+// D_JIT_MIPS_REG_AT.
 #define D_JIT_MIPS_REG_R1      1
+
+// D_JIT_MIPS_REG_R2
+//   constant: general-purpose register r2's number; also named
+// D_JIT_MIPS_REG_V0.
 #define D_JIT_MIPS_REG_R2      2
+
+// D_JIT_MIPS_REG_R3
+//   constant: general-purpose register r3's number; also named
+// D_JIT_MIPS_REG_V1.
 #define D_JIT_MIPS_REG_R3      3
+
+// D_JIT_MIPS_REG_R4
+//   constant: general-purpose register r4's number; also named
+// D_JIT_MIPS_REG_A0.
 #define D_JIT_MIPS_REG_R4      4
+
+// D_JIT_MIPS_REG_R5
+//   constant: general-purpose register r5's number; also named
+// D_JIT_MIPS_REG_A1.
 #define D_JIT_MIPS_REG_R5      5
+
+// D_JIT_MIPS_REG_R6
+//   constant: general-purpose register r6's number; also named
+// D_JIT_MIPS_REG_A2.
 #define D_JIT_MIPS_REG_R6      6
+
+// D_JIT_MIPS_REG_R7
+//   constant: general-purpose register r7's number; also named
+// D_JIT_MIPS_REG_A3.
 #define D_JIT_MIPS_REG_R7      7
+
+// D_JIT_MIPS_REG_R8
+//   constant: general-purpose register r8's number; also named
+// D_JIT_MIPS_REG_T0.
 #define D_JIT_MIPS_REG_R8      8
+
+// D_JIT_MIPS_REG_R9
+//   constant: general-purpose register r9's number; also named
+// D_JIT_MIPS_REG_T1.
 #define D_JIT_MIPS_REG_R9      9
+
+// D_JIT_MIPS_REG_R10
+//   constant: general-purpose register r10's number; also named
+// D_JIT_MIPS_REG_T2.
 #define D_JIT_MIPS_REG_R10     10
+
+// D_JIT_MIPS_REG_R11
+//   constant: general-purpose register r11's number; also named
+// D_JIT_MIPS_REG_T3.
 #define D_JIT_MIPS_REG_R11     11
+
+// D_JIT_MIPS_REG_R12
+//   constant: general-purpose register r12's number; also named
+// D_JIT_MIPS_REG_T4.
 #define D_JIT_MIPS_REG_R12     12
+
+// D_JIT_MIPS_REG_R13
+//   constant: general-purpose register r13's number; also named
+// D_JIT_MIPS_REG_T5.
 #define D_JIT_MIPS_REG_R13     13
+
+// D_JIT_MIPS_REG_R14
+//   constant: general-purpose register r14's number; also named
+// D_JIT_MIPS_REG_T6.
 #define D_JIT_MIPS_REG_R14     14
+
+// D_JIT_MIPS_REG_R15
+//   constant: general-purpose register r15's number; also named
+// D_JIT_MIPS_REG_T7.
 #define D_JIT_MIPS_REG_R15     15
+
+// D_JIT_MIPS_REG_R16
+//   constant: general-purpose register r16's number; also named
+// D_JIT_MIPS_REG_S0.
 #define D_JIT_MIPS_REG_R16     16
+
+// D_JIT_MIPS_REG_R17
+//   constant: general-purpose register r17's number; also named
+// D_JIT_MIPS_REG_S1.
 #define D_JIT_MIPS_REG_R17     17
+
+// D_JIT_MIPS_REG_R18
+//   constant: general-purpose register r18's number; also named
+// D_JIT_MIPS_REG_S2.
 #define D_JIT_MIPS_REG_R18     18
+
+// D_JIT_MIPS_REG_R19
+//   constant: general-purpose register r19's number; also named
+// D_JIT_MIPS_REG_S3.
 #define D_JIT_MIPS_REG_R19     19
+
+// D_JIT_MIPS_REG_R20
+//   constant: general-purpose register r20's number; also named
+// D_JIT_MIPS_REG_S4.
 #define D_JIT_MIPS_REG_R20     20
+
+// D_JIT_MIPS_REG_R21
+//   constant: general-purpose register r21's number; also named
+// D_JIT_MIPS_REG_S5.
 #define D_JIT_MIPS_REG_R21     21
+
+// D_JIT_MIPS_REG_R22
+//   constant: general-purpose register r22's number; also named
+// D_JIT_MIPS_REG_S6.
 #define D_JIT_MIPS_REG_R22     22
+
+// D_JIT_MIPS_REG_R23
+//   constant: general-purpose register r23's number; also named
+// D_JIT_MIPS_REG_S7.
 #define D_JIT_MIPS_REG_R23     23
+
+// D_JIT_MIPS_REG_R24
+//   constant: general-purpose register r24's number; also named
+// D_JIT_MIPS_REG_T8.
 #define D_JIT_MIPS_REG_R24     24
+
+// D_JIT_MIPS_REG_R25
+//   constant: general-purpose register r25's number; also named
+// D_JIT_MIPS_REG_T9.
 #define D_JIT_MIPS_REG_R25     25
+
+// D_JIT_MIPS_REG_R26
+//   constant: general-purpose register r26's number; also named
+// D_JIT_MIPS_REG_K0.
 #define D_JIT_MIPS_REG_R26     26
+
+// D_JIT_MIPS_REG_R27
+//   constant: general-purpose register r27's number; also named
+// D_JIT_MIPS_REG_K1.
 #define D_JIT_MIPS_REG_R27     27
+
+// D_JIT_MIPS_REG_R28
+//   constant: general-purpose register r28's number; also named
+// D_JIT_MIPS_REG_GP.
 #define D_JIT_MIPS_REG_R28     28
+
+// D_JIT_MIPS_REG_R29
+//   constant: general-purpose register r29's number; also named
+// D_JIT_MIPS_REG_SP.
 #define D_JIT_MIPS_REG_R29     29
+
+// D_JIT_MIPS_REG_R30
+//   constant: general-purpose register r30's number; also named
+// D_JIT_MIPS_REG_FP and D_JIT_MIPS_REG_S8.
 #define D_JIT_MIPS_REG_R30     30
+
+// D_JIT_MIPS_REG_R31
+//   constant: general-purpose register r31's number; also named
+// D_JIT_MIPS_REG_RA.
 #define D_JIT_MIPS_REG_R31     31
 
 // ABI aliases
