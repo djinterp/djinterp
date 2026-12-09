@@ -159,8 +159,7 @@ start(
 
 /*
 tests_ftp_client_plain
-  Plain FTP: login, both callback styles, strings, listings, commands, quit. It
-  runs past 75 lines because one session runs through every check.
+  Plain FTP: login, both callback styles, strings, listings, commands, quit.
   Tests the following:
   - connect, unsecured and not yet logged in, then login
   - hello.txt into a string, and big.bin into a callback, its size and checksum

@@ -335,8 +335,7 @@ d_tests_smtp_client_serial(
 
 /*
 d_tests_smtp_client_attach_with
-  attach_with, under decision 107 of the register. It runs past 75 lines because
-  one client runs through both scripted sessions.
+  attach_with, under decision 107 of the register.
   Tests the following:
   - attach_with refuses NULL options and a malformed identity, leaving the
     client closed

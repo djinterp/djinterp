@@ -1721,6 +1721,8 @@ d_internal_smtp_dispatch
 as RFC 5321 section 3.5.3 recommends for a server that does not disclose its
 users. LMTP's greeting is LHLO alone: EHLO and HELO are refused, never with
 a positive reply (RFC 2033 section 4.1), and SMTP knows no LHLO.
+  It runs past 100 lines because it is the dispatch, one branch for each
+verb, as the guides allow.
 */
 static
 enum dj_smtp_error

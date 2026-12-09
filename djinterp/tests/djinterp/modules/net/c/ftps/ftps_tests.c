@@ -133,9 +133,7 @@ unsecured(
 
 /*
 t_adapter_tls
-  The TLS adapter: securing a connection, and judging failures under TLS. It
-  runs past 75 lines because one fixture's state runs through every check, and
-  no cut leaves both halves whole.
+  The TLS adapter: securing a connection, and judging failures under TLS.
   Tests the following:
   - skipped without the TLS engine
   - a handshake whose transport times out: TIMED_OUT, no session, the TLS status

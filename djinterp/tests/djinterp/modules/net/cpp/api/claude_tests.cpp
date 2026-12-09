@@ -140,9 +140,7 @@ NS_INTERNAL
 
     /*
     answer
-      The stand-in's answer to one request. It runs past 75 lines because it
-    answers every request the tests send, one branch each, as the guides allow a
-    dispatch.
+      The stand-in's answer to one request.
     */
     static
     std::string

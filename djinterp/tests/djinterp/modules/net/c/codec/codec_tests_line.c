@@ -113,8 +113,6 @@ d_tests_codec_line_find
   - the CR counts though it lies before where the search starts
   - no LF, or nothing left to search, finds nothing and leaves the line alone
   - a missing argument, or a span NULL but not empty, finds nothing
-  It runs past 75 lines because its checks share one line and its broken
-spans.
 */
 bool
 d_tests_codec_line_find(
@@ -431,8 +429,6 @@ d_tests_codec_line_buffer
   - a buffer full of one line says so, and spilling empties it
   - a CR at the end stays through a spill, to meet its LF
   - bytes held move to the front when they reach the end, searched or not
-  It runs past 75 lines because one line buffer carries its state from each
-check to the next.
 */
 bool
 d_tests_codec_line_buffer(
@@ -625,7 +621,6 @@ d_tests_codec_line_edges
   - an empty line is found first after init, and first after the buffer
     emptied
   - a buffer given no storage, or nowhere to put the line, reports itself full
-  It runs past 75 lines because its edge cases share one set of spans.
 */
 bool
 d_tests_codec_line_edges(

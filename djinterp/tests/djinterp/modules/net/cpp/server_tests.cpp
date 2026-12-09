@@ -412,8 +412,6 @@ tests_server_requests
   - HEAD has the head and no body; a missing path is a 404
   - Connection: close, and an HTTP/1.0 request without keep-alive, are
     answered and then closed
-  It runs past 75 lines because one running server and its connections serve
-every check.
 */
 bool
 tests_server_requests()
@@ -561,7 +559,6 @@ tests_server_refusals
   - a malformed request line is a 400, then the close
   - a header past the cap is a 413, as is a body past it
   - a chunked body with a bad size line is a 400
-  It runs past 75 lines because one running server serves every check.
 */
 bool
 tests_server_refusals()

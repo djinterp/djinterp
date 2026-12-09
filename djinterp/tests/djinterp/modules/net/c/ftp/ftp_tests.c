@@ -148,9 +148,7 @@ feed(
 
 /*
 t_replies
-  Replies: d_ftp_reply_parser_init and d_ftp_reply_parser_feed. It runs past 75
-  lines because one fixture's state runs through every check, and no cut leaves
-  both halves whole.
+  Replies: d_ftp_reply_parser_init and d_ftp_reply_parser_feed.
   Tests the following:
   - a one-line reply, every byte used
   - a multi-line reply, its lines joined by newlines, fed whole or a byte at a
@@ -667,8 +665,7 @@ t_commands_3(void)
 /*
 t_endpoints
   Endpoints: d_ftp_parse_pasv, d_ftp_parse_epsv, d_ftp_parse_port and
-  d_ftp_parse_eprt. It runs past 75 lines because one fixture's state runs
-  through every check, and no cut leaves both halves whole.
+  d_ftp_parse_eprt.
   Tests the following:
   - PASV's six numbers in parentheses, without them, and after an equals sign; a
     number past 255 refused
@@ -1115,8 +1112,7 @@ P(
 
 /*
 t_listings
-  Listings: d_ftp_listing_parse, through P. It runs past 75 lines because one
-  fixture's state runs through every check, and no cut leaves both halves whole.
+  Listings: d_ftp_listing_parse, through P.
   Tests the following:
   - a Unix line: type, mode, size, owner, group, a name with a space, and a time
     whose year comes from now
@@ -1339,9 +1335,7 @@ t_listings(void)
 
 /*
 t_urls_ascii
-  URLs and ASCII: d_ftp_url_parse and d_ftp_url_port. It runs past 75 lines
-  because one fixture's state runs through every check, and no cut leaves both
-  halves whole.
+  URLs and ASCII: d_ftp_url_parse and d_ftp_url_port.
   Tests the following:
   - a URL with user, password, host, port, path and type code
   - FTPS with an IPv6 literal and its default port, a bare host, FTPES in upper
@@ -1694,8 +1688,7 @@ t_urls_ascii_5(void)
 /*
 t_urls_ascii_6
   URLs and ASCII, continued: d_ftp_ascii_to_network, d_ftp_ascii_from_network
-  and d_ftp_ascii_finish. It runs past 75 lines because one fixture's state runs
-  through every check, and no cut leaves both halves whole.
+  and d_ftp_ascii_finish.
   Tests the following:
   - LF out as CRLF, a CRLF left as it is, and a CR split from its LF across
     calls

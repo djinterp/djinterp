@@ -86,8 +86,7 @@ d_tests_sftp_held(
 
 /*
 t_codec
-  The codec. It runs past 75 lines because one fixture's state runs through
-  every check, and no cut leaves both halves whole.
+  The codec.
   Tests the following:
   - attributes written and read back the same, a regular file's; permissions
     telling a directory, but not without their flag
@@ -695,9 +694,8 @@ fs_main
   The in-process server, on its own thread: the version exchange, then one
 request after another until the client goes, each answered as the
 configuration says - out of order, short, or broken on purpose.
-  It runs past 75 lines because it dispatches every kind of request the
-client sends, one branch each, as the guides allow a dispatch; the
-requests that read and write a file nest past four levels there.
+  Its dispatch has one branch for each kind of request; those that read and
+write a file nest past four levels there.
 */
 static
 void*
@@ -1691,9 +1689,7 @@ t_failing(void)
 
 /*
 t_failing_2
-  Failing connections, continued: an open client's stream. It runs past 75 lines
-  because one fixture's state runs through every check, and no cut leaves both
-  halves whole.
+  Failing connections, continued: an open client's stream.
   Tests the following:
   - a stream failing beneath a request: TRANSPORT and its net error, which close
     keeps, the connection left open
@@ -2002,8 +1998,6 @@ static unsigned char g_blob[300000];
 fake_transfer_round
   One round against the in-process server: an upload, its attributes, a
 download compared with it, a listing, and the file removed.
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
 */
 static
 void
@@ -2244,8 +2238,7 @@ t_fake(void)
 
 /*
 t_fake_2
-  The in-process server, continued: refusals. It runs past 75 lines because one
-  fixture's state runs through every check, and no cut leaves both halves whole.
+  The in-process server, continued: refusals.
   Tests the following:
   - a version-2 server refused, the client left closed without a buffer
   - a reply to another request, attributes that cannot be read, and a length
@@ -2437,9 +2430,7 @@ toy_stop(void)
 
 /*
 t_over_ssh
-  Over SSH: SFTP on a channel of the toy SSH server. It runs past 75 lines
-  because one fixture's state runs through every check, and no cut leaves both
-  halves whole.
+  Over SSH: SFTP on a channel of the toy SSH server.
   Tests the following:
   - a whole session: the sftp subsystem asked for, the extensions and read size
     taken, 100,000 bytes up and back the same, a second open refused, and a
@@ -2777,9 +2768,7 @@ t_setting(
 
 /*
 t_real
-  A real server: a whole session over the default SSH engine. It runs past 75
-  lines because one fixture's state runs through every check, and no cut leaves
-  both halves whole.
+  A real server: a whole session over the default SSH engine.
   Tests the following:
   - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and _KNOWN_HOSTS are set
   - connect, the host key's type and fingerprint, and authentication by key

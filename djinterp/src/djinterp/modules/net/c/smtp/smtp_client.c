@@ -2253,6 +2253,8 @@ With PIPELINING, MAIL, every RCPT and DATA go out together and their
 replies are read in order; without it, one command at a time. The body
 follows, and the report records the accepted recipients and DATA's final
 code.
+  It runs past 100 lines because it is the send's one sequence - checks,
+opening, body, report - each step already a helper of its own.
 */
 enum dj_smtp_error
 d_smtp_client_send(

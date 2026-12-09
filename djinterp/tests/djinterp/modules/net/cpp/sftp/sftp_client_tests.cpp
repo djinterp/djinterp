@@ -298,10 +298,9 @@ struct finder
 
 /*
 t_session
-  A whole session against the real server: a file opened, written, read back
-and stat'ed; realpath, a symlink and readlink; a rename, a listing, get, and
-the removals. It runs past 75 lines because the one session runs through
-every check.
+  A whole session against the real server: a file opened, written, read back and
+stat'ed; realpath, a symlink and readlink; a rename, a listing, get, and the
+removals.
 */
 static
 void

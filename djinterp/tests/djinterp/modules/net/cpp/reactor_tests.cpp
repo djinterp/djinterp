@@ -324,8 +324,6 @@ tests_reactor_echo
   - "bye" is answered with "farewell" before the server closes; the
     client then sees the end of the stream
   - connects and closes are counted, and stop() ends run() cleanly
-  It runs past 75 lines because one running reactor and its connections
-serve every check.
 */
 bool
 tests_reactor_echo()

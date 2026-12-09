@@ -248,8 +248,6 @@ d_tests_smtp_reply
   - code mismatches and malformed lines are protocol errors
   - reply formatting with hyphens, status, and rejection of CR
   - classification by first digit
-  It runs past 75 lines because one reply and its output buffer serve every
-check.
 */
 bool
 d_tests_smtp_reply(
@@ -534,8 +532,6 @@ d_tests_smtp_commands
   - the PATH_CASES table: null paths, tolerated spaces, source routes,
     quoted '>' and malformed paths
   - ESMTP parameters iterate with and without values
-  It runs past 75 lines because one command and its parameters serve every
-check.
 */
 bool
 d_tests_smtp_commands(
@@ -632,7 +628,6 @@ d_tests_smtp_base64
   - strict decoding refuses bad length, padding and alphabet
   - an encoding, or a decoding, that does not fit is refused, and the buffer
     is unchanged
-  It runs past 75 lines because its case tables share one output buffer.
 */
 bool
 d_tests_smtp_base64(

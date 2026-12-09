@@ -755,8 +755,6 @@ tests_smtp_attach
     authenticates over the plain stream (decision 107 of the register)
   - a client opened with insecure AUTH allowed authenticates, and the
     handlers see the user; wrong credentials are refused
-  It runs past 75 lines because one running server and its stream serve
-every check.
 */
 bool
 tests_smtp_attach()

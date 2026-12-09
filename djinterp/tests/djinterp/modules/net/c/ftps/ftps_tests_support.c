@@ -324,8 +324,6 @@ toy_drain(
 toy_handshake
   The handshake, as a small state machine over toy records; a client context
 offers the session it cached for the host, which is how resumption is seen.
-It runs past 75 lines because each state is a case of its own, as the guides
-allow a state machine.
 */
 static
 enum dj_tls_error
@@ -916,9 +914,7 @@ sc_close(
 /*
 srv_data
   Opens the data connection a transfer command needs; 0 on failure, 2 when TLS
-did not resume and the configuration requires it. It runs past 75 lines
-because it opens the connection either way - accepting the client's, or
-connecting to its active address - then secures it and judges resumption.
+did not resume and the configuration requires it.
 */
 static
 int
@@ -1132,9 +1128,7 @@ srv_receive_file(
 /*
 srv_main
   The session, on its own thread: the greeting, then one command after another
-until QUIT, answered as the configuration says. It runs past 75 lines
-because it dispatches every command the suites send, one branch each, as the
-guides allow a dispatch.
+until QUIT, answered as the configuration says.
 */
 static
 void*

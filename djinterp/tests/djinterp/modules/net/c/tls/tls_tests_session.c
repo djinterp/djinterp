@@ -378,8 +378,7 @@ d_tests_tls_exchange(
 
 /*
 d_tests_tls_resume
-  Resuming a TLS session, over the OpenSSL engine. It runs past 75 lines because
-  both pairs, and a third context, serve every check.
+  Resuming a TLS session, over the OpenSSL engine.
   Tests the following:
   - a resumption offer is refused for a NULL argument, a server's session, a
     session not yet established, sessions of different contexts, and a session
