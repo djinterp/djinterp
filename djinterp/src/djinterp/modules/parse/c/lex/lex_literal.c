@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -28,17 +28,18 @@
 #include <string.h>   // memset, memcmp, strcmp
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"      // UTF-8
-#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h" // decoding
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint16_t,
+
+
                                                      // uint64_t, UINT64_MAX,
                                                      // ...
-
 
 //==============================================================================
 // 1.  INTERNAL TYPES
 //==============================================================================
-
 
 // 1.1    Decoding state
 //------------------------------------------------------------------------------
@@ -63,11 +64,11 @@ struct dj_internal_decode
     const struct dj_lex_dialect* dialect;
     const struct dj_lex_target*  target;
     const struct dj_token*       token;
-    const char*                 text;
-    size_t                      length;
+    const char*                  text;
+    size_t                       length;
     struct dj_parse_diag_sink*   sink;
     struct dj_lex_literal*       out;
-    bool                        exact;
+    bool                         exact;
 };
 
 // 1.1.4
@@ -81,7 +82,6 @@ struct dj_internal_char
     uint32_t units;
     bool     unit_escape;
 };
-
 
 // 1.1.5
 // dj_internal_float_suffix
@@ -136,11 +136,9 @@ static const struct dj_internal_float_suffix d_internal_float_suffixes[] =
       D_LEX_FEATURE_EXTENDED_FLOAT,  2u }
 };
 
-
 //==============================================================================
 // 2.  HELPERS
 //==============================================================================
-
 
 /**
  * @brief Reports one condition, on the characters it concerns when the
@@ -151,8 +149,8 @@ static const struct dj_internal_float_suffix d_internal_float_suffixes[] =
  * @param[in]     _at      where the condition begins in the spelling.
  * @param[in]     _length  how many bytes it covers.
  */
-static
-void d_internal_raise(
+static void
+d_internal_raise(
     struct dj_internal_decode* _d,
     int                        _code,
     size_t                     _at,
@@ -161,7 +159,7 @@ void d_internal_raise(
 {
     const struct dj_parse_span* const whole  = &_d->token->span;
     struct dj_parse_span              span   = *whole;
-    const bool                       single =
+    const bool                        single =
         (_d->token->end_line == whole->line);
 
     // count errors whether or not anyone is listening
@@ -171,14 +169,15 @@ void d_internal_raise(
     }
 
     // a sub-range needs the bytes to be the source's and one line to count on
-    if ( _d->exact &&
-         single )
+    if ( (_d->exact) &&
+         (single) )
     {
         uint32_t column = whole->column;
 
         // a column counts code points, so continuation bytes do not advance it
         for (size_t at = 0u; at < _at; ++at)
         {
+            // a column per character: a byte that is not a continuation byte
             if ((((unsigned char)_d->text[at]) & 0xC0u) != 0x80u)
             {
                 ++column;
@@ -200,30 +199,32 @@ void d_internal_raise(
     return;
 }
 
-
 /**
  * @brief Reports a character's value as a digit in base 16, or -1.
  *
  * @param[in] _character  the character.
  * @return 0 to 15, or -1 when it is not a hexadecimal digit.
  */
-static
-int d_internal_digit_value(
+static int
+d_internal_digit_value(
     int _character
 )
 {
+    // a decimal digit
     if ( (_character >= '0') &&
          (_character <= '9') )
     {
         return _character - '0';
     }
 
+    // a lowercase hex digit
     if ( (_character >= 'a') &&
          (_character <= 'f') )
     {
         return _character - 'a' + 10;
     }
 
+    // an uppercase hex digit
     if ( (_character >= 'A') &&
          (_character <= 'F') )
     {
@@ -232,7 +233,6 @@ int d_internal_digit_value(
 
     return -1;
 }
-
 
 /**
  * @brief Reports whether a character is a digit of a run in a base.
@@ -245,8 +245,8 @@ int d_internal_digit_value(
  * @param[in] _base       16, or anything else for decimal digits.
  * @return `true` if the character belongs to the run.
  */
-static
-bool d_internal_is_run_digit(
+static bool
+d_internal_is_run_digit(
     int      _character,
     unsigned _base
 )
@@ -257,7 +257,6 @@ bool d_internal_is_run_digit(
              ( (_base == 16u) ||
                (value < 10) ) );
 }
-
 
 /**
  * @brief Consumes a digit run, digit separators included, from a position.
@@ -270,8 +269,8 @@ bool d_internal_is_run_digit(
  * @param[in]     _base  16, or anything else for decimal digits.
  * @return the position just past the run.
  */
-static
-size_t d_internal_run(
+static size_t
+d_internal_run(
     struct dj_internal_decode* _d,
     size_t                     _at,
     unsigned                   _base
@@ -283,19 +282,21 @@ size_t d_internal_run(
     {
         // an ordinary digit
         if ( (at < _d->length) &&
-             d_internal_is_run_digit(_d->text[at], _base) )
+             (d_internal_is_run_digit(_d->text[at],
+                                      _base)) )
         {
             ++at;
             continue;
         }
 
         // a separator, standing between two digits of the run
-        if ( (at > _at)                  &&
-             ((at + 1u) < _d->length)    &&
-             (_d->text[at] == '\'')      &&
-             d_lex_dialect_has(_d->dialect,
-                               D_LEX_FEATURE_DIGIT_SEPARATOR) &&
-             d_internal_is_run_digit(_d->text[at + 1u], _base) )
+        if ( (at > _at)                                         &&
+             ((at + 1u) < _d->length)                           &&
+             (_d->text[at] == '\'')                             &&
+             (d_lex_dialect_has(_d->dialect,
+                                D_LEX_FEATURE_DIGIT_SEPARATOR)) &&
+             (d_internal_is_run_digit(_d->text[at + 1u],
+                                      _base)) )
         {
             _d->out->flags |= D_LEX_LITERAL_FLAG_SEPARATOR;
             at             += 2u;
@@ -306,7 +307,6 @@ size_t d_internal_run(
     }
 }
 
-
 /**
  * @brief Reports whether a suffix is one the standard library defines, and
  *        so is not reserved to the implementation in the user's hands.
@@ -316,8 +316,8 @@ size_t d_internal_run(
  * @param[in] _quoted  whether it follows a character or string literal.
  * @return `true` for `s`, `sv`, and the `<chrono>` and `<complex>` set.
  */
-static
-bool d_internal_library_suffix(
+static bool
+d_internal_library_suffix(
     const char* _suffix,
     size_t      _length,
     bool        _quoted
@@ -334,10 +334,14 @@ bool d_internal_library_suffix(
 
     const char* const* const list = _quoted ? quoted : numeric;
 
+    // each suffix the library reserves
     for (size_t at = 0u; list[at]; ++at)
     {
+        // a suffix of the same length and bytes
         if ( (strlen(list[at]) == _length) &&
-             (memcmp(list[at], _suffix, _length) == 0) )
+             (memcmp(list[at],
+                     _suffix,
+                     _length) == 0) )
         {
             return true;
         }
@@ -345,7 +349,6 @@ bool d_internal_library_suffix(
 
     return false;
 }
-
 
 /**
  * @brief Accepts a suffix as user-defined where the dialect has them.
@@ -355,8 +358,8 @@ bool d_internal_library_suffix(
  * @param[in]     _quoted  whether it follows a character or string literal.
  * @return `true` if it was accepted, `false` if it is simply invalid.
  */
-static
-bool d_internal_user_suffix(
+static bool
+d_internal_user_suffix(
     struct dj_internal_decode* _d,
     size_t                     _at,
     bool                       _quoted
@@ -367,12 +370,15 @@ bool d_internal_user_suffix(
     const int         first  = (unsigned char)suffix[0];
 
     // a ud-suffix is an identifier, and exists only where the dialect says
-    if ( (!d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_USER_SUFFIX)) ||
-         (!( ( (first >= 'a') && (first <= 'z') ) ||
-             ( (first >= 'A') && (first <= 'Z') ) ||
-             (first == '_')                        ||
-             (first == '\\')                       ||
-             (first >= 0x80) )) )
+    if ( (!d_lex_dialect_has(_d->dialect,
+                             D_LEX_FEATURE_USER_SUFFIX)) ||
+         !( ( (first >= 'a') &&
+              (first <= 'z') ) ||
+            ( (first >= 'A') &&
+              (first <= 'Z') ) ||
+            (first == '_')     ||
+            (first == '\\')    ||
+            (first >= 0x80) ) )
     {
         return false;
     }
@@ -382,7 +388,9 @@ bool d_internal_user_suffix(
     // a suffix without an underscore is the implementation's to declare;
     // using one the standard library declares is ordinary
     if ( (first != '_') &&
-         (!d_internal_library_suffix(suffix, length, _quoted)) )
+         (!d_internal_library_suffix(suffix,
+                                     length,
+                                     _quoted)) )
     {
         d_internal_raise(_d,
                          D_LEX_ERR_RESERVED_SUFFIX,
@@ -393,11 +401,9 @@ bool d_internal_user_suffix(
     return true;
 }
 
-
 //==============================================================================
 // 3.  NUMBERS
 //==============================================================================
-
 
 /**
  * @brief Recognizes one integer length suffix at a position.
@@ -409,8 +415,8 @@ bool d_internal_user_suffix(
  * @param[out] _out_size  receives the length's D_LEX_SUFFIX_* bit.
  * @return how many characters it spans, or zero if none stands there.
  */
-static
-size_t d_internal_length_suffix(
+static size_t
+d_internal_length_suffix(
     const struct dj_lex_dialect* _dialect,
     const char*                  _suffix,
     size_t                       _length,
@@ -422,15 +428,18 @@ size_t d_internal_length_suffix(
     const char next = ((_at + 1u) < _length) ? _suffix[_at + 1u] : '\0';
 
     // `ll` must be one case: `lL` is not a suffix
-    if ( ( (c == 'l') || (c == 'L') ) &&
-         (next == c) &&
-         d_lex_dialect_has(_dialect, D_LEX_FEATURE_LONG_LONG) )
+    if ( ( (c == 'l') ||
+           (c == 'L') ) &&
+         (next == c)    &&
+         (d_lex_dialect_has(_dialect,
+                            D_LEX_FEATURE_LONG_LONG)) )
     {
         *_out_size = D_LEX_SUFFIX_LONG_LONG;
 
         return 2u;
     }
 
+    // `l` or `L`
     if ( (c == 'l') ||
          (c == 'L') )
     {
@@ -439,17 +448,24 @@ size_t d_internal_length_suffix(
         return 1u;
     }
 
-    if ( ( (c == 'z') || (c == 'Z') ) &&
-         d_lex_dialect_has(_dialect, D_LEX_FEATURE_SIZE_SUFFIX) )
+    // `z` or `Z`, where the dialect has size suffixes
+    if ( ( (c == 'z') ||
+           (c == 'Z') ) &&
+         (d_lex_dialect_has(_dialect,
+                            D_LEX_FEATURE_SIZE_SUFFIX)) )
     {
         *_out_size = D_LEX_SUFFIX_SIZE;
 
         return 1u;
     }
 
-    if ( ( ( (c == 'w') && (next == 'b') ) ||
-           ( (c == 'W') && (next == 'B') ) ) &&
-         d_lex_dialect_has(_dialect, D_LEX_FEATURE_BIT_PRECISE) )
+    // `wb` or `WB`, where the dialect has bit-precise integers
+    if ( ( ( (c == 'w') &&
+             (next == 'b') ) ||
+           ( (c == 'W') &&
+             (next == 'B') ) ) &&
+         (d_lex_dialect_has(_dialect,
+                            D_LEX_FEATURE_BIT_PRECISE)) )
     {
         *_out_size = D_LEX_SUFFIX_BIT_PRECISE;
 
@@ -458,7 +474,6 @@ size_t d_internal_length_suffix(
 
     return 0u;
 }
-
 
 /**
  * @brief Classifies an integer literal's suffix.
@@ -472,8 +487,8 @@ size_t d_internal_length_suffix(
  * @param[out] _out_bits receives the D_LEX_SUFFIX_* bits.
  * @return `true` if the suffix is a standard integer suffix.
  */
-static
-bool d_internal_integer_suffix(
+static bool
+d_internal_integer_suffix(
     const struct dj_lex_dialect* _dialect,
     const char*                  _suffix,
     size_t                       _length,
@@ -484,12 +499,14 @@ bool d_internal_integer_suffix(
     unsigned size = D_LEX_SUFFIX_NONE;
     size_t   at   = 0u;
 
+    // each character of the suffix, each kind at most once
     while (at < _length)
     {
         const char c = _suffix[at];
 
         // `u`, once
-        if ( ( (c == 'u') || (c == 'U') ) &&
+        if ( ( (c == 'u') ||
+               (c == 'U') ) &&
              ((bits & D_LEX_SUFFIX_UNSIGNED) == 0u) )
         {
             bits |= D_LEX_SUFFIX_UNSIGNED;
@@ -506,6 +523,7 @@ bool d_internal_integer_suffix(
                                          &size)
               : 0u;
 
+        // a character that is no part of an integer suffix
         if (width == 0u)
         {
             return false;
@@ -519,7 +537,6 @@ bool d_internal_integer_suffix(
     return true;
 }
 
-
 /**
  * @brief Classifies a floating literal's suffix.
  *
@@ -530,8 +547,8 @@ bool d_internal_integer_suffix(
  * @param[out] _out_width  receives the width of an extended suffix.
  * @return `true` if the suffix is a standard floating suffix.
  */
-static
-bool d_internal_floating_suffix(
+static bool
+d_internal_floating_suffix(
     const struct dj_lex_dialect* _dialect,
     const char*                  _suffix,
     size_t                       _length,
@@ -539,38 +556,45 @@ bool d_internal_floating_suffix(
     unsigned*                    _out_width
 )
 {
-    const unsigned language = (strcmp(_dialect->language, "c") == 0) ? 1u
+    const unsigned language = (strcmp(_dialect->language,
+                                      "c") == 0) ? 1u
                                                                       : 2u;
 
     const size_t rows = sizeof(d_internal_float_suffixes) /
                         sizeof(d_internal_float_suffixes[0]);
 
+    // each floating suffix the table lists
     for (size_t row = 0u; row < rows; ++row)
     {
         const struct dj_internal_float_suffix* const entry =
             &d_internal_float_suffixes[row];
+
         const size_t width = strlen(entry->text);
         const bool   upper = ( (_suffix[0] >= 'A') &&
                                (_suffix[0] <= 'Z') );
         bool         match = (width == _length);
 
         // a suffix is all lower case or all upper case, `x` staying lower
-        for (size_t at = 0u; match && (at < width); ++at)
+        for (size_t at = 0u; ( (match) &&
+                               (at < width) ); ++at)
         {
             const char want = entry->text[at];
 
             match = ( _suffix[at] ==
-                      ( ( upper &&
-                          (want >= 'a') && (want <= 'z') &&
+                      ( ( (upper)       &&
+                          (want >= 'a') &&
+                          (want <= 'z') &&
                           (want != 'x') )
                         ? (char)(want - 'a' + 'A')
                         : want ) );
         }
 
-        if ( match &&
+        // one this language and dialect accept
+        if ( (match)                               &&
              ((entry->languages & language) != 0u) &&
              ( (entry->feature == 0u) ||
-               d_lex_dialect_has(_dialect, entry->feature) ) )
+               (d_lex_dialect_has(_dialect,
+                                  entry->feature)) ) )
         {
             *_out_bits  = entry->bit;
             *_out_width = entry->width;
@@ -582,7 +606,6 @@ bool d_internal_floating_suffix(
     return false;
 }
 
-
 /**
  * @brief Computes an integer literal's value and checks its digits.
  *
@@ -590,8 +613,8 @@ bool d_internal_floating_suffix(
  * @param[in]     _first  where the digits begin, past any prefix.
  * @param[in]     _end    where they end.
  */
-static
-void d_internal_integer_value(
+static void
+d_internal_integer_value(
     struct dj_internal_decode* _d,
     size_t                     _first,
     size_t                     _end
@@ -600,6 +623,7 @@ void d_internal_integer_value(
     const unsigned base  = _d->out->base;
     uint64_t       value = 0u;
 
+    // each digit, accumulated in the literal's base
     for (size_t at = _first; at < _end; ++at)
     {
         const int digit = d_internal_digit_value(_d->text[at]);
@@ -636,7 +660,6 @@ void d_internal_integer_value(
     return;
 }
 
-
 /**
  * @brief Computes a floating literal's value.
  *
@@ -648,16 +671,12 @@ void d_internal_integer_value(
  * @param[in,out] _d    the decode.
  * @param[in]     _end  where the literal's number ends, before its suffix.
  */
-static
-void d_internal_floating_value(
+static void
+d_internal_floating_value(
     struct dj_internal_decode* _d,
     size_t                     _end
 )
 {
-    char         buffer[D_INTERNAL_FLOAT_MAX];
-    const char   point = localeconv()->decimal_point[0];
-    size_t       used  = 0u;
-
     // too long to convert here; the literal is still checked
     if (_end >= (size_t)D_INTERNAL_FLOAT_MAX)
     {
@@ -666,8 +685,14 @@ void d_internal_floating_value(
         return;
     }
 
+    char       buffer[D_INTERNAL_FLOAT_MAX] = {0};
+    const char point                        = localeconv()->decimal_point[0];
+    size_t     used                         = 0u;
+
+    // the literal's characters but its separators, its point the C locale's
     for (size_t at = 0u; at < _end; ++at)
     {
+        // a digit separator is not copied
         if (_d->text[at] != '\'')
         {
             buffer[used] = (_d->text[at] == '.') ? point : _d->text[at];
@@ -675,12 +700,12 @@ void d_internal_floating_value(
         }
     }
 
-    buffer[used]       = '\0';
-    _d->out->floating  = strtod(buffer, NULL);
+    buffer[used]      = '\0';
+    _d->out->floating = strtod(buffer,
+                               NULL);
 
     return;
 }
-
 
 /**
  * @brief Reads a number's prefix and settles its base.
@@ -688,8 +713,8 @@ void d_internal_floating_value(
  * @param[in,out] _d  the decode; `base` is set.
  * @return the position of the first digit.
  */
-static
-size_t d_internal_number_prefix(
+static size_t
+d_internal_number_prefix(
     struct dj_internal_decode* _d
 )
 {
@@ -697,11 +722,13 @@ size_t d_internal_number_prefix(
 
     _d->out->base = 10u;
 
+    // no prefix without a leading zero
     if (_d->text[0] != '0')
     {
         return 0u;
     }
 
+    // `0x` or `0X`
     if ( (second == 'x') ||
          (second == 'X') )
     {
@@ -710,9 +737,11 @@ size_t d_internal_number_prefix(
         return 2u;
     }
 
+    // `0b` or `0B`, where the dialect has binary literals
     if ( ( (second == 'b') ||
            (second == 'B') ) &&
-         d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_BINARY_LITERAL) )
+         (d_lex_dialect_has(_d->dialect,
+                            D_LEX_FEATURE_BINARY_LITERAL)) )
     {
         _d->out->base = 2u;
 
@@ -721,7 +750,6 @@ size_t d_internal_number_prefix(
 
     return 0u;
 }
-
 
 /**
  * @brief Reads the fraction and exponent a floating literal may have.
@@ -733,32 +761,34 @@ size_t d_internal_number_prefix(
  * @return the position after them, or (size_t)-1 when an exponent has no
  *         digits, which has been reported.
  */
-static
-size_t d_internal_number_tail(
+static size_t
+d_internal_number_tail(
     struct dj_internal_decode* _d,
     size_t                     _at,
     bool*                      _out_float,
     bool*                      _out_exp
 )
 {
-    const bool hex    = (_d->out->base == 16u);
-    const char lower  = hex ? 'p' : 'e';
-    size_t     at     = _at;
+    const bool hex   = (_d->out->base == 16u);
+    const char lower = hex ? 'p' : 'e';
+    size_t     at    = _at;
 
     *_out_float = false;
     *_out_exp   = false;
 
     // a fraction, only in bases that have one
-    if ( (at < _d->length) &&
+    if ( (at < _d->length)     &&
          (_d->text[at] == '.') &&
          (_d->out->base != 2u) )
     {
         *_out_float = true;
-        at          = d_internal_run(_d, at + 1u, _d->out->base);
+        at          = d_internal_run(_d,
+                                     at + 1u,
+                                     _d->out->base);
     }
 
     // an exponent, `e` for decimal and `p` for hexadecimal
-    if ( (at < _d->length) &&
+    if ( (at < _d->length)                               &&
          ( (_d->text[at] == lower) ||
            (_d->text[at] == (char)(lower - 'a' + 'A')) ) &&
          (_d->out->base != 2u) )
@@ -769,14 +799,20 @@ size_t d_internal_number_tail(
                                 (_d->text[sign] == '-') ) )
                           ? sign + 1u
                           : sign;
-        const size_t to   = d_internal_run(_d, from, 10u);
+        const size_t to   = d_internal_run(_d,
+                                           from,
+                                           10u);
 
         *_out_float = true;
         *_out_exp   = true;
 
+        // an exponent with no digits
         if (to == from)
         {
-            d_internal_raise(_d, D_LEX_ERR_NUMBER_FORM, at, to - at);
+            d_internal_raise(_d,
+                             D_LEX_ERR_NUMBER_FORM,
+                             at,
+                             to - at);
 
             return (size_t)-1;
         }
@@ -787,7 +823,6 @@ size_t d_internal_number_tail(
     return at;
 }
 
-
 /**
  * @brief Checks a floating literal's form and suffix, and computes its value.
  *
@@ -795,8 +830,8 @@ size_t d_internal_number_tail(
  * @param[in]     _end        where the number ends and the suffix begins.
  * @param[in]     _exponent   whether a `p` exponent was read.
  */
-static
-void d_internal_floating(
+static void
+d_internal_floating(
     struct dj_internal_decode* _d,
     size_t                     _end,
     bool                       _exponent
@@ -807,14 +842,19 @@ void d_internal_floating(
     // a hexadecimal floating literal needs its feature and its exponent
     if ( (_d->out->base == 16u) &&
          ( (!_exponent) ||
-           (!d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_HEX_FLOAT)) ) )
+           (!d_lex_dialect_has(_d->dialect,
+                               D_LEX_FEATURE_HEX_FLOAT)) ) )
     {
-        d_internal_raise(_d, D_LEX_ERR_NUMBER_FORM, 0u, _end);
+        d_internal_raise(_d,
+                         D_LEX_ERR_NUMBER_FORM,
+                         0u,
+                         _end);
 
         return;
     }
 
-    d_internal_floating_value(_d, _end);
+    d_internal_floating_value(_d,
+                              _end);
 
     // nothing to classify
     if (_end == _d->length)
@@ -822,12 +862,15 @@ void d_internal_floating(
         return;
     }
 
+    // an unknown suffix, or one the literal may not take
     if ( (!d_internal_floating_suffix(_d->dialect,
                                       _d->text + _end,
                                       _d->length - _end,
                                       &_d->out->suffix,
                                       &_d->out->float_width)) &&
-         (!d_internal_user_suffix(_d, _end, false)) )
+         (!d_internal_user_suffix(_d,
+                                  _end,
+                                  false)) )
     {
         d_internal_raise(_d,
                          D_LEX_ERR_NUMBER_SUFFIX,
@@ -837,7 +880,6 @@ void d_internal_floating(
 
     return;
 }
-
 
 /**
  * @brief Reports whether an integer literal's value fits no integer type the
@@ -850,31 +892,30 @@ void d_internal_floating(
  * @param[in] _d  the decode, its value and suffix already read.
  * @return `true` if the value is too large.
  */
-static
-bool d_internal_out_of_range(
+static bool
+d_internal_out_of_range(
     const struct dj_internal_decode* _d
 )
 {
-    const unsigned bits   = _d->target->long_long_bits;
-    const uint64_t smax   = (bits >= 64u)
-                          ? (uint64_t)INT64_MAX
-                          : ((UINT64_C(1) << (bits - 1u)) - 1u);
-    const uint64_t umax   = (bits >= 64u)
-                          ? UINT64_MAX
-                          : ((UINT64_C(1) << bits) - 1u);
-    const bool     signed_only =
-        ( (_d->out->base == 10u) &&
-          ((_d->out->suffix & D_LEX_SUFFIX_UNSIGNED) == 0u) );
-
     // past 64 bits the value was not kept; it fits nothing
     if ((_d->out->flags & D_LEX_LITERAL_FLAG_OVERFLOW) != 0u)
     {
         return true;
     }
 
+    const unsigned bits        = _d->target->long_long_bits;
+    const uint64_t smax        = (bits >= 64u)
+                               ? (uint64_t)INT64_MAX
+                               : ((UINT64_C(1) << (bits - 1u)) - 1u);
+    const uint64_t umax        = (bits >= 64u)
+                               ? UINT64_MAX
+                               : ((UINT64_C(1) << bits) - 1u);
+    const bool     signed_only =
+        ( (_d->out->base == 10u) &&
+          ((_d->out->suffix & D_LEX_SUFFIX_UNSIGNED) == 0u) );
+
     return (_d->out->integer > (signed_only ? smax : umax));
 }
-
 
 /**
  * @brief Checks an integer literal's digits and suffix, and computes its
@@ -884,8 +925,8 @@ bool d_internal_out_of_range(
  * @param[in]     _first  where the digits begin.
  * @param[in]     _end    where the suffix begins.
  */
-static
-void d_internal_integer(
+static void
+d_internal_integer(
     struct dj_internal_decode* _d,
     size_t                     _first,
     size_t                     _end
@@ -895,22 +936,27 @@ void d_internal_integer(
 
     // a leading zero followed by more digits makes it octal
     if ( (_d->out->base == 10u) &&
-         (_d->text[0] == '0') &&
+         (_d->text[0] == '0')   &&
          (_end > 1u) )
     {
         _d->out->base = 8u;
     }
 
-    d_internal_integer_value(_d, _first, _end);
+    d_internal_integer_value(_d,
+                             _first,
+                             _end);
 
-    const bool standard = (_end == _d->length) ||
-        d_internal_integer_suffix(_d->dialect,
-                                  _d->text + _end,
-                                  _d->length - _end,
-                                  &_d->out->suffix);
+    const bool standard = ( (_end == _d->length) ||
+                            (d_internal_integer_suffix(_d->dialect,
+                                                       _d->text + _end,
+                                                       _d->length - _end,
+                                                       &_d->out->suffix)) );
 
+    // a suffix the standard does not have must be a user's, where allowed
     if ( (!standard) &&
-         (!d_internal_user_suffix(_d, _end, false)) )
+         (!d_internal_user_suffix(_d,
+                                  _end,
+                                  false)) )
     {
         d_internal_raise(_d,
                          D_LEX_ERR_NUMBER_SUFFIX,
@@ -923,7 +969,7 @@ void d_internal_integer(
     // too wide for every integer type on the target - and a decimal
     // literal without `u` has only signed types - unless a bit-precise type
     // or a literal operator takes it
-    if ( d_internal_out_of_range(_d) &&
+    if ( (d_internal_out_of_range(_d)) &&
          ((_d->out->suffix & ( D_LEX_SUFFIX_BIT_PRECISE |
                                D_LEX_SUFFIX_USER )) == 0u) )
     {
@@ -936,25 +982,26 @@ void d_internal_integer(
     return;
 }
 
-
 /**
  * @brief Decodes a pp-number as a numeric literal.
  *
  * @param[in,out] _d  the decode.
  */
-static
-void d_internal_number(
+static void
+d_internal_number(
     struct dj_internal_decode* _d
 )
 {
-    const size_t first     = d_internal_number_prefix(_d);
-    const size_t digits    = d_internal_run(_d, first, _d->out->base);
-    bool         floating  = false;
-    bool         exponent  = false;
-    const size_t end       = d_internal_number_tail(_d,
-                                                    digits,
-                                                    &floating,
-                                                    &exponent);
+    const size_t first    = d_internal_number_prefix(_d);
+    const size_t digits   = d_internal_run(_d,
+                                           first,
+                                           _d->out->base);
+    bool         floating = false;
+    bool         exponent = false;
+    const size_t end      = d_internal_number_tail(_d,
+                                                   digits,
+                                                   &floating,
+                                                   &exponent);
 
     // an exponent with no digits, already reported
     if (end == (size_t)-1)
@@ -969,22 +1016,27 @@ void d_internal_number(
 
     // a prefix needs digits of its own: `0x` and `0b` alone are not numbers,
     // nor is a separator where a digit should be
-    if ( ( (first > 0u) &&
+    if ( ( (first > 0u)      &&
            (digits == first) &&
-           (!( floating &&
-               (first < _d->length) &&
+           (!( (floating)               &&
+               (first < _d->length)     &&
                (_d->text[first] == '.') &&
-               d_internal_is_run_digit(_d->text[first + 1u], 16u) )) ) ||
+               (d_internal_is_run_digit(_d->text[first + 1u],
+                                        16u)) )) ) ||
          ( (end < _d->length) &&
            (_d->text[end] == '\'') ) )
     {
         _d->out->category = floating ? D_LEX_LITERAL_FLOATING
                                      : D_LEX_LITERAL_INTEGER;
-        d_internal_raise(_d, D_LEX_ERR_NUMBER_FORM, 0u, _d->length);
+        d_internal_raise(_d,
+                         D_LEX_ERR_NUMBER_FORM,
+                         0u,
+                         _d->length);
 
         return;
     }
 
+    // a floating literal, or an integer
     if (floating)
     {
         d_internal_floating(_d,
@@ -994,16 +1046,16 @@ void d_internal_number(
         return;
     }
 
-    d_internal_integer(_d, first, end);
+    d_internal_integer(_d,
+                       first,
+                       end);
 
     return;
 }
 
-
 //==============================================================================
 // 4.  CHARACTERS AND STRINGS
 //==============================================================================
-
 
 /**
  * @brief Reports the width in bits of one code unit of an encoding on the
@@ -1013,8 +1065,8 @@ void d_internal_number(
  * @param[in] _encoding  a D_LEX_ENCODING_* value.
  * @return the width, at most 32.
  */
-static
-unsigned d_internal_unit_bits(
+static unsigned
+d_internal_unit_bits(
     const struct dj_internal_decode* _d,
     int                              _encoding
 )
@@ -1028,7 +1080,6 @@ unsigned d_internal_unit_bits(
     return (bits > 32u) ? 32u : bits;
 }
 
-
 /**
  * @brief Reports the largest value one code unit of an encoding holds.
  *
@@ -1036,17 +1087,17 @@ unsigned d_internal_unit_bits(
  * @param[in] _encoding  a D_LEX_ENCODING_* value.
  * @return the maximum.
  */
-static
-uint32_t d_internal_unit_max(
+static uint32_t
+d_internal_unit_max(
     const struct dj_internal_decode* _d,
     int                              _encoding
 )
 {
-    const unsigned bits = d_internal_unit_bits(_d, _encoding);
+    const unsigned bits = d_internal_unit_bits(_d,
+                                               _encoding);
 
     return (bits >= 32u) ? 0xFFFFFFFFu : ((1u << bits) - 1u);
 }
-
 
 /**
  * @brief Reports how many code units a code point occupies in an encoding.
@@ -1060,25 +1111,29 @@ uint32_t d_internal_unit_max(
  * @param[in] _code      the code point.
  * @return the count; one for an unresolved named character.
  */
-static
-uint32_t d_internal_units_of(
+static uint32_t
+d_internal_units_of(
     const struct dj_internal_decode* _d,
     int                              _encoding,
     uint32_t                         _code
 )
 {
-    const unsigned bits = d_internal_unit_bits(_d, _encoding);
-
+    // an unknown value counts as one unit
     if (_code == D_INTERNAL_UNKNOWN)
     {
         return 1u;
     }
 
+    const unsigned bits = d_internal_unit_bits(_d,
+                                               _encoding);
+
+    // a 32-bit unit holds any code point
     if (bits >= 32u)
     {
         return 1u;
     }
 
+    // a 16-bit unit needs a surrogate pair past U+FFFF
     if (bits >= 16u)
     {
         return (_code > 0xFFFFu) ? 2u : 1u;
@@ -1086,7 +1141,6 @@ uint32_t d_internal_units_of(
 
     return (uint32_t)d_lex_utf8_length(_code);
 }
-
 
 /**
  * @brief Reads a braced digit sequence, the body of `\x{}`, `\o{}` or
@@ -1100,8 +1154,8 @@ uint32_t d_internal_units_of(
  * @return the position after the closing brace, or zero if there is no digit
  *         or no brace.
  */
-static
-size_t d_internal_braced(
+static size_t
+d_internal_braced(
     const struct dj_internal_decode* _d,
     size_t                           _at,
     size_t                           _end,
@@ -1112,10 +1166,12 @@ size_t d_internal_braced(
     size_t   at    = _at + 1u;
     uint64_t value = 0u;
 
+    // the digits up to the first that is not one of the base's
     while (at < _end)
     {
         const int digit = d_internal_digit_value(_d->text[at]);
 
+        // not a digit of the base
         if ( (digit < 0) ||
              ((unsigned)digit >= _base) )
         {
@@ -1130,12 +1186,11 @@ size_t d_internal_braced(
     *_out_value = value;
 
     return ( (at > (_at + 1u)) &&
-             (at < _end) &&
+             (at < _end)       &&
              (_d->text[at] == '}') )
            ? (at + 1u)
            : 0u;
 }
-
 
 /**
  * @brief Reads a run of up to `_most` digits in a base.
@@ -1150,8 +1205,8 @@ size_t d_internal_braced(
  * @param[out] _out_value  receives the value, saturated past 32 bits.
  * @return the position after the digits; `_at` when there are none.
  */
-static
-size_t d_internal_digits(
+static size_t
+d_internal_digits(
     const struct dj_internal_decode* _d,
     size_t                           _at,
     unsigned                         _base,
@@ -1162,11 +1217,13 @@ size_t d_internal_digits(
     size_t   at    = _at;
     uint64_t value = 0u;
 
+    // the digits, at most as many as allowed
     while ( (at < _d->length) &&
             ((at - _at) < _most) )
     {
         const int digit = d_internal_digit_value(_d->text[at]);
 
+        // not a digit of the base
         if ( (digit < 0) ||
              ((unsigned)digit >= _base) )
         {
@@ -1183,7 +1240,6 @@ size_t d_internal_digits(
     return at;
 }
 
-
 /**
  * @brief Finds the end of `\N{NAME}` whose brace stands at a position.
  *
@@ -1193,8 +1249,8 @@ size_t d_internal_digits(
  * @return the position after the closing brace, or zero if the name is
  *         empty or unclosed.
  */
-static
-size_t d_internal_named_end(
+static size_t
+d_internal_named_end(
     const struct dj_internal_decode* _d,
     size_t                           _brace,
     size_t                           _end
@@ -1202,6 +1258,7 @@ size_t d_internal_named_end(
 {
     size_t at = _brace + 1u;
 
+    // up to the closing brace
     while ( (at < _end) &&
             (_d->text[at] != '}') )
     {
@@ -1214,7 +1271,6 @@ size_t d_internal_named_end(
            : 0u;
 }
 
-
 /**
  * @brief Reports whether a UCN in a literal names a value it may.
  *
@@ -1225,17 +1281,19 @@ size_t d_internal_named_end(
  * @param[in] _code  the value, or D_INTERNAL_UNKNOWN for a named character.
  * @return `true` if the value is allowed.
  */
-static
-bool d_internal_ucn_allowed(
+static bool
+d_internal_ucn_allowed(
     const struct dj_internal_decode* _d,
     uint32_t                         _code
 )
 {
+    // an unknown value raises nothing more here
     if (_code == D_INTERNAL_UNKNOWN)
     {
         return true;
     }
 
+    // a surrogate or a value past U+10FFFF is never allowed
     if (!d_lex_unicode_is_scalar(_code))
     {
         return false;
@@ -1245,10 +1303,9 @@ bool d_internal_ucn_allowed(
              (_code == 0x24u) ||
              (_code == 0x40u) ||
              (_code == 0x60u) ||
-             d_lex_dialect_has(_d->dialect,
-                               D_LEX_FEATURE_UCN_ANY_LITERAL) );
+             (d_lex_dialect_has(_d->dialect,
+                                D_LEX_FEATURE_UCN_ANY_LITERAL)) );
 }
-
 
 /**
  * @brief Reads a universal character name inside a literal and checks the
@@ -1260,20 +1317,20 @@ bool d_internal_ucn_allowed(
  * @param[out]    _out    receives the character.
  * @return the position after the UCN.
  */
-static
-size_t d_internal_ucn(
+static size_t
+d_internal_ucn(
     struct dj_internal_decode* _d,
     size_t                     _at,
     size_t                     _end,
     struct dj_internal_char*   _out
 )
 {
-    const char     marker = _d->text[_at + 1u];
-    const bool     braced = ( ((_at + 2u) < _end) &&
-                              (_d->text[_at + 2u] == '{') );
-    const size_t   fixed  = (marker == 'u') ? 4u : 8u;
-    uint64_t       value  = D_INTERNAL_UNKNOWN;
-    size_t         next   = 0u;
+    const char   marker = _d->text[_at + 1u];
+    const bool   braced = ( ((_at + 2u) < _end) &&
+                            (_d->text[_at + 2u] == '{') );
+    const size_t fixed  = (marker == 'u') ? 4u : 8u;
+    uint64_t     value  = D_INTERNAL_UNKNOWN;
+    size_t       next   = 0u;
 
     _d->out->flags |= D_LEX_LITERAL_FLAG_UCN;
 
@@ -1281,24 +1338,38 @@ size_t d_internal_ucn(
     // otherwise exactly four or eight digits
     if (marker == 'N')
     {
-        next = braced ? d_internal_named_end(_d, _at + 2u, _end) : 0u;
+        next = braced ? d_internal_named_end(_d,
+                                             _at + 2u,
+                                             _end) : 0u;
     }
     else if ( (marker == 'u') &&
-              braced &&
-              d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_DELIMITED_ESCAPE) )
+              (braced)        &&
+              (d_lex_dialect_has(_d->dialect,
+                                 D_LEX_FEATURE_DELIMITED_ESCAPE)) )
     {
-        next = d_internal_braced(_d, _at + 2u, _end, 16u, &value);
+        next = d_internal_braced(_d,
+                                 _at + 2u,
+                                 _end,
+                                 16u,
+                                 &value);
     }
     else
     {
-        next = d_internal_digits(_d, _at + 2u, 16u, fixed, &value);
+        next = d_internal_digits(_d,
+                                 _at + 2u,
+                                 16u,
+                                 fixed,
+                                 &value);
         next = ((next - (_at + 2u)) == fixed) ? next : 0u;
     }
 
     // not well-formed: take the backslash and marker, and report them
     if (next == 0u)
     {
-        d_internal_raise(_d, D_LEX_ERR_UNIVERSAL_NAME, _at, 2u);
+        d_internal_raise(_d,
+                         D_LEX_ERR_UNIVERSAL_NAME,
+                         _at,
+                         2u);
         _out->value = '?';
         _out->units = 1u;
 
@@ -1308,16 +1379,22 @@ size_t d_internal_ucn(
     _out->value = (value == D_INTERNAL_UNKNOWN)
                 ? D_INTERNAL_UNKNOWN
                 : (uint32_t)((value > 0x110000u) ? 0x110000u : value);
-    _out->units = d_internal_units_of(_d, _d->out->encoding, _out->value);
+    _out->units = d_internal_units_of(_d,
+                                      _d->out->encoding,
+                                      _out->value);
 
-    if (!d_internal_ucn_allowed(_d, _out->value))
+    // a universal character name the context does not allow
+    if (!d_internal_ucn_allowed(_d,
+                                _out->value))
     {
-        d_internal_raise(_d, D_LEX_ERR_UNIVERSAL_NAME, _at, next - _at);
+        d_internal_raise(_d,
+                         D_LEX_ERR_UNIVERSAL_NAME,
+                         _at,
+                         next - _at);
     }
 
     return next;
 }
-
 
 /**
  * @brief Reads a numeric escape - octal or hexadecimal, braced or not -
@@ -1329,56 +1406,72 @@ size_t d_internal_ucn(
  * @param[out]    _out  receives the character.
  * @return the position after the escape.
  */
-static
-size_t d_internal_numeric_escape(
+static size_t
+d_internal_numeric_escape(
     struct dj_internal_decode* _d,
     size_t                     _at,
     size_t                     _end,
     struct dj_internal_char*   _out
 )
 {
-    const char     marker    = _d->text[_at + 1u];
-    const bool     hex       = (marker == 'x');
-    const bool     braced    = ( ((_at + 2u) < _end) &&
-                                 (_d->text[_at + 2u] == '{') &&
-                                 (hex || (marker == 'o')) &&
-                                 d_lex_dialect_has(
-                                     _d->dialect,
-                                     D_LEX_FEATURE_DELIMITED_ESCAPE) );
-    const unsigned base      = hex ? 16u : 8u;
-    const size_t   from      = (hex || braced) ? (_at + 2u) : (_at + 1u);
-    uint64_t       value     = 0u;
-    size_t         next      = braced
-        ? d_internal_braced(_d, from, _end, base, &value)
-        : d_internal_digits(_d, from, base,
-                            hex ? (size_t)-1 : 3u, &value);
+    const char     marker = _d->text[_at + 1u];
+    const bool     hex    = (marker == 'x');
+    const bool     braced = ( ((_at + 2u) < _end)         &&
+                              (_d->text[_at + 2u] == '{') &&
+                              ( (hex) ||
+                                (marker == 'o') )         &&
+                              (d_lex_dialect_has(
+                                   _d->dialect,
+                                   D_LEX_FEATURE_DELIMITED_ESCAPE)) );
+    const unsigned base   = hex ? 16u : 8u;
+    const size_t   from   = ( (hex) ||
+                              (braced) ) ? (_at + 2u) : (_at + 1u);
+    uint64_t       value  = 0u;
+    size_t         next   = braced
+     ? d_internal_braced(_d,
+                         from,
+                         _end,
+                         base,
+                         &value)
+     : d_internal_digits(_d,
+                         from,
+                         base,
+                         hex ? (size_t)-1 : 3u,
+                         &value);
 
-    _d->out->flags     |= hex ? D_LEX_LITERAL_FLAG_HEX_ESC
-                              : D_LEX_LITERAL_FLAG_OCTAL_ESC;
-    _out->unit_escape   = true;
-    _out->units         = 1u;
+    _d->out->flags    |= hex ? D_LEX_LITERAL_FLAG_HEX_ESC
+                             : D_LEX_LITERAL_FLAG_OCTAL_ESC;
+    _out->unit_escape  = true;
+    _out->units        = 1u;
 
     // `\x` with no digit, or a brace left open
     if ( (next == 0u) ||
          (next == from) )
     {
         next = (next == 0u) ? (_at + 2u) : next;
-        d_internal_raise(_d, D_LEX_ERR_ESCAPE_FORM, _at, next - _at);
+        d_internal_raise(_d,
+                         D_LEX_ERR_ESCAPE_FORM,
+                         _at,
+                         next - _at);
         _out->value = 0u;
 
         return next;
     }
 
-    if (value > d_internal_unit_max(_d, _d->out->encoding))
+    // a value the character type cannot hold
+    if (value > d_internal_unit_max(_d,
+                                    _d->out->encoding))
     {
-        d_internal_raise(_d, D_LEX_ERR_ESCAPE_RANGE, _at, next - _at);
+        d_internal_raise(_d,
+                         D_LEX_ERR_ESCAPE_RANGE,
+                         _at,
+                         next - _at);
     }
 
     _out->value = (uint32_t)value;
 
     return next;
 }
-
 
 /**
  * @brief Reads one escape sequence.
@@ -1389,23 +1482,25 @@ size_t d_internal_numeric_escape(
  * @param[out]    _out  receives the character.
  * @return the position after the escape.
  */
-static
-size_t d_internal_escape(
+static size_t
+d_internal_escape(
     struct dj_internal_decode* _d,
     size_t                     _at,
     size_t                     _end,
     struct dj_internal_char*   _out
 )
 {
-    static const char simple[]  = "'\"?\\abfnrtv";
-    static const char values[]  = "'\"?\\\a\b\f\n\r\t\v";
-    const char        marker    = _d->text[_at + 1u];
-    const char* const found     = (marker != '\0') ? strchr(simple, marker)
-                                                   : NULL;
+    static const char simple[] = "'\"?\\abfnrtv";
+    static const char values[] = "'\"?\\\a\b\f\n\r\t\v";
+    const char        marker   = _d->text[_at + 1u];
+    const char* const found    = (marker != '\0') ? strchr(simple,
+                                                           marker)
+                                                  : NULL;
 
     _out->units       = 1u;
     _out->unit_escape = false;
 
+    // one of the simple escapes
     if (found)
     {
         _out->value = (uint32_t)(unsigned char)values[found - simple];
@@ -1413,20 +1508,31 @@ size_t d_internal_escape(
         return _at + 2u;
     }
 
-    if ( (marker == 'x') ||
-         ( (marker >= '0') && (marker <= '7') ) ||
+    // an octal or hex escape, `\o{}` where the dialect has it
+    if ( (marker == 'x')     ||
+         ( (marker >= '0') &&
+           (marker <= '7') ) ||
          ( (marker == 'o') &&
-           d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_DELIMITED_ESCAPE) ) )
+           (d_lex_dialect_has(_d->dialect,
+                              D_LEX_FEATURE_DELIMITED_ESCAPE)) ) )
     {
-        return d_internal_numeric_escape(_d, _at, _end, _out);
+        return d_internal_numeric_escape(_d,
+                                         _at,
+                                         _end,
+                                         _out);
     }
 
+    // a universal character name, `\N{}` where the dialect has it
     if ( (marker == 'u') ||
          (marker == 'U') ||
          ( (marker == 'N') &&
-           d_lex_dialect_has(_d->dialect, D_LEX_FEATURE_NAMED_ESCAPE) ) )
+           (d_lex_dialect_has(_d->dialect,
+                              D_LEX_FEATURE_NAMED_ESCAPE)) ) )
     {
-        return d_internal_ucn(_d, _at, _end, _out);
+        return d_internal_ucn(_d,
+                              _at,
+                              _end,
+                              _out);
     }
 
     // anything else is conditionally supported; it stands for itself,
@@ -1436,13 +1542,17 @@ size_t d_internal_escape(
                                               _end - (_at + 1u),
                                               &code);
 
-    d_internal_raise(_d, D_LEX_ERR_UNKNOWN_ESCAPE, _at, 2u);
+    d_internal_raise(_d,
+                     D_LEX_ERR_UNKNOWN_ESCAPE,
+                     _at,
+                     2u);
     _out->value = code;
-    _out->units = d_internal_units_of(_d, _d->out->encoding, code);
+    _out->units = d_internal_units_of(_d,
+                                      _d->out->encoding,
+                                      code);
 
     return _at + 1u + ((width > 0u) ? width : 1u);
 }
-
 
 /**
  * @brief Reads one c-char or s-char: an escape, or a source character.
@@ -1454,8 +1564,8 @@ size_t d_internal_escape(
  * @param[out]    _out  receives the character.
  * @return the position after it.
  */
-static
-size_t d_internal_c_char(
+static size_t
+d_internal_c_char(
     struct dj_internal_decode* _d,
     size_t                     _at,
     size_t                     _end,
@@ -1463,11 +1573,15 @@ size_t d_internal_c_char(
     struct dj_internal_char*   _out
 )
 {
-    if ( (!_raw) &&
+    // an escape, outside a raw literal
+    if ( (!_raw)                 &&
          (_d->text[_at] == '\\') &&
          ((_at + 1u) < _end) )
     {
-        return d_internal_escape(_d, _at, _end, _out);
+        return d_internal_escape(_d,
+                                 _at,
+                                 _end,
+                                 _out);
     }
 
     uint32_t     code  = (uint32_t)(unsigned char)_d->text[_at];
@@ -1478,13 +1592,14 @@ size_t d_internal_c_char(
     // ill-formed UTF-8 was reported by the scanner; count it a byte
     _out->value       = code;
     _out->units       = (width > 0u)
-                      ? d_internal_units_of(_d, _d->out->encoding, code)
+                      ? d_internal_units_of(_d,
+                                            _d->out->encoding,
+                                            code)
                       : 1u;
     _out->unit_escape = (width == 0u);
 
     return _at + ((width > 0u) ? width : 1u);
 }
-
 
 /**
  * @brief Reads a quoted literal's encoding prefix.
@@ -1492,12 +1607,13 @@ size_t d_internal_c_char(
  * @param[in,out] _d  the decode; `encoding` is set.
  * @return the prefix's length, `R` excluded.
  */
-static
-size_t d_internal_encoding_prefix(
+static size_t
+d_internal_encoding_prefix(
     struct dj_internal_decode* _d
 )
 {
-    if ( (_d->length > 2u) &&
+    // `u8`
+    if ( (_d->length > 2u)    &&
          (_d->text[0] == 'u') &&
          (_d->text[1] == '8') )
     {
@@ -1506,22 +1622,25 @@ size_t d_internal_encoding_prefix(
         return 2u;
     }
 
+    // `u`, `U` or `L`
     switch (_d->text[0])
     {
         case 'u':
             _d->out->encoding = D_LEX_ENCODING_UTF16;
+
             return 1u;
         case 'U':
             _d->out->encoding = D_LEX_ENCODING_UTF32;
+
             return 1u;
         case 'L':
             _d->out->encoding = D_LEX_ENCODING_WIDE;
+
             return 1u;
         default:
             return 0u;
     }
 }
-
 
 /**
  * @brief Narrows a raw string's bounds to its body.
@@ -1536,8 +1655,8 @@ size_t d_internal_encoding_prefix(
  * @param[in,out] _out_first  receives where the body begins.
  * @param[in,out] _out_end    receives where it ends.
  */
-static
-void d_internal_raw_body(
+static void
+d_internal_raw_body(
     const struct dj_internal_decode* _d,
     size_t                           _quote,
     size_t                           _close,
@@ -1566,7 +1685,6 @@ void d_internal_raw_body(
     return;
 }
 
-
 /**
  * @brief Reads a quoted literal's prefix and finds its body and suffix.
  *
@@ -1576,8 +1694,8 @@ void d_internal_raw_body(
  * @param[out]    _out_raw    receives whether the literal is raw.
  * @return the position of the suffix, the spelling's end when none.
  */
-static
-size_t d_internal_quoted_bounds(
+static size_t
+d_internal_quoted_bounds(
     struct dj_internal_decode* _d,
     size_t*                    _out_first,
     size_t*                    _out_end,
@@ -1593,7 +1711,7 @@ size_t d_internal_quoted_bounds(
     size_t     close = _d->length;
 
     _d->out->category = (quote == '\'') ? D_LEX_LITERAL_CHARACTER
-                                         : D_LEX_LITERAL_STRING;
+                                        : D_LEX_LITERAL_STRING;
 
     // a suffix holds no quote, so the last quote closes the literal
     while ( (close > (at + 1u)) &&
@@ -1605,15 +1723,19 @@ size_t d_internal_quoted_bounds(
     *_out_first = at + 1u;
     *_out_end   = (close > *_out_first) ? (close - 1u) : *_out_first;
 
+    // a raw literal's body, checked as raw
     if (*_out_raw)
     {
         _d->out->flags |= D_LEX_LITERAL_FLAG_RAW;
-        d_internal_raw_body(_d, at, close, _out_first, _out_end);
+        d_internal_raw_body(_d,
+                            at,
+                            close,
+                            _out_first,
+                            _out_end);
     }
 
     return close;
 }
-
 
 /**
  * @brief Checks a character literal once its c-chars are counted.
@@ -1631,28 +1753,32 @@ size_t d_internal_quoted_bounds(
  * @param[in,out] _d      the decode.
  * @param[in]     _units  the code units the c-chars occupy together.
  */
-static
-void d_internal_character_checks(
+static void
+d_internal_character_checks(
     struct dj_internal_decode* _d,
     uint32_t                   _units
 )
 {
-    const int  encoding = _d->out->encoding;
-    const bool cpp      = (strcmp(_d->dialect->language, "c++") == 0);
-    const bool several  = (_d->out->characters > 1u);
-    const bool strict   = ( cpp &&
-                            (_d->dialect->level >= D_LEX_CPP23) );
-    int        code     = D_LEX_ERR_MULTICHARACTER;
-
+    // one unit is no multicharacter literal
     if (_units <= 1u)
     {
         return;
     }
 
+    const int  encoding = _d->out->encoding;
+    const bool cpp      = (strcmp(_d->dialect->language,
+                                  "c++") == 0);
+    const bool several  = (_d->out->characters > 1u);
+    const bool strict   = ( (cpp) &&
+                            (_d->dialect->level >= D_LEX_CPP23) );
+    int        code     = D_LEX_ERR_MULTICHARACTER;
+
     _d->out->flags |= D_LEX_LITERAL_FLAG_MULTICHAR;
 
+    // a UTF-8 literal of several units, or in C++ a UTF-16 or UTF-32 one, is
+    // too wide
     if ( (encoding == D_LEX_ENCODING_UTF8) ||
-         ( cpp &&
+         ( (cpp) &&
            ( (encoding == D_LEX_ENCODING_UTF16) ||
              (encoding == D_LEX_ENCODING_UTF32) ) ) )
     {
@@ -1660,7 +1786,7 @@ void d_internal_character_checks(
     }
     else if (cpp)
     {
-        code = ( strict &&
+        code = ( (strict) &&
                  ( (encoding == D_LEX_ENCODING_WIDE) ||
                    (!several) ) )
              ? D_LEX_ERR_CHARACTER_WIDTH
@@ -1672,11 +1798,13 @@ void d_internal_character_checks(
         code = D_LEX_ERR_WIDE_CHARACTER;
     }
 
-    d_internal_raise(_d, code, 0u, _d->length);
+    d_internal_raise(_d,
+                     code,
+                     0u,
+                     _d->length);
 
     return;
 }
-
 
 /**
  * @brief Folds one character into a character literal's value.
@@ -1691,34 +1819,34 @@ void d_internal_character_checks(
  * @param[in] _char      the character.
  * @return the new value.
  */
-static
-uint64_t d_internal_accumulate(
+static uint64_t
+d_internal_accumulate(
     int                            _encoding,
     uint64_t                       _value,
     const struct dj_internal_char* _char
 )
 {
-    unsigned char bytes[4] = { 0u, 0u, 0u, 0u };
-    size_t        count    = 1u;
-
     // a prefixed literal is its character's value, except that a
     // character needing a surrogate pair keeps the last unit, as gcc and
     // clang do; the caller counts units, so two units mean a pair
     if (_encoding != D_LEX_ENCODING_ORDINARY)
     {
-        return ( (_char->units == 2u) &&
-                 (!_char->unit_escape) &&
+        return ( (_char->units == 2u)     &&
+                 (!_char->unit_escape)    &&
                  (_char->value > 0xFFFFu) &&
                  (_char->value != D_INTERNAL_UNKNOWN) )
                ? (0xDC00u | ((_char->value - 0x10000u) & 0x3FFu))
                : _char->value;
     }
 
+    unsigned char bytes[4] = { 0u, 0u, 0u, 0u };
+    size_t        count    = 1u;
+
     bytes[0] = (unsigned char)(_char->value & 0xFFu);
 
     // a character, rather than a unit escape, contributes its UTF-8 bytes
     if ( (!_char->unit_escape) &&
-         (_char->units > 1u) &&
+         (_char->units > 1u)   &&
          (_char->value != D_INTERNAL_UNKNOWN) )
     {
         const uint32_t code = _char->value;
@@ -1728,6 +1856,7 @@ uint64_t d_internal_accumulate(
                                  : (count == 3u) ? (0xE0u | (code >> 12))
                                                  : (0xF0u | (code >> 18)));
 
+        // the continuation bytes, six bits each
         for (size_t at = 1u; at < count; ++at)
         {
             bytes[at] = (unsigned char)
@@ -1743,21 +1872,23 @@ uint64_t d_internal_accumulate(
     return _value;
 }
 
-
 /**
  * @brief Decodes a character or string literal.
  *
  * @param[in,out] _d  the decode.
  */
-static
-void d_internal_quoted(
+static void
+d_internal_quoted(
     struct dj_internal_decode* _d
 )
 {
     size_t       first  = 0u;
     size_t       end    = 0u;
     bool         raw    = false;
-    const size_t suffix = d_internal_quoted_bounds(_d, &first, &end, &raw);
+    const size_t suffix = d_internal_quoted_bounds(_d,
+                                                   &first,
+                                                   &end,
+                                                   &raw);
     uint32_t     units  = 0u;
     uint64_t     value  = 0u;
 
@@ -1765,7 +1896,11 @@ void d_internal_quoted(
     {
         struct dj_internal_char c = { 0u, 1u, false };
 
-        at = d_internal_c_char(_d, at, end, raw, &c);
+        at = d_internal_c_char(_d,
+                               at,
+                               end,
+                               raw,
+                               &c);
 
         ++_d->out->characters;
         units += c.units;
@@ -1780,35 +1915,37 @@ void d_internal_quoted(
 
     if (_d->out->category == D_LEX_LITERAL_CHARACTER)
     {
-        d_internal_character_checks(_d, units);
+        d_internal_character_checks(_d,
+                                    units);
     }
 
     // a quoted literal has no standard suffix, only a user-defined one,
     // which the scanner already confined to dialects that have them
     if (suffix < _d->length)
     {
-        (void)d_internal_user_suffix(_d, suffix, true);
+        (void)d_internal_user_suffix(_d,
+                                     suffix,
+                                     true);
     }
 
     return;
 }
 
-
 //==============================================================================
 // 5.  PUBLIC INTERFACE
 //==============================================================================
-
 
 /*
 d_lex_target_preset
   The host preset is read from the compiler's own limits, so it is right for
 the machine the decoder runs on without being configured.
 */
-const struct dj_lex_target* d_lex_target_preset(
+const struct dj_lex_target*
+d_lex_target_preset(
     int _which
 )
 {
-    static const struct dj_lex_target host =
+    static const struct dj_lex_target host      =
     {
         (unsigned)CHAR_BIT,
         ((sizeof(wchar_t) * CHAR_BIT) > 16u) ? 32u : 16u,
@@ -1830,13 +1967,13 @@ const struct dj_lex_target* d_lex_target_preset(
     }
 }
 
-
 /*
 d_lex_literal_decode
   The token's kind chooses the path; everything else is read from the
 spelling, so the decoder never needs the scanner that produced the token.
 */
-bool d_lex_literal_decode(
+bool
+d_lex_literal_decode(
     const struct dj_lex_literal_context* _context,
     const struct dj_token*               _token,
     const char*                          _spelling,
@@ -1855,7 +1992,9 @@ bool d_lex_literal_decode(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     struct dj_internal_decode d =
     {
@@ -1884,13 +2023,13 @@ bool d_lex_literal_decode(
     return (_out->errors == 0u);
 }
 
-
 /*
 d_lex_literal_decode_token
   The common case - nothing rewritten - decodes the source bytes where they
 lie and allocates nothing.
 */
-bool d_lex_literal_decode_token(
+bool
+d_lex_literal_decode_token(
     const struct dj_lexer*      _lexer,
     const struct dj_lex_target* _target,
     const struct dj_token*      _token,
@@ -1923,7 +2062,10 @@ bool d_lex_literal_decode_token(
                                     _out);
     }
 
-    const size_t needed   = d_token_spell(_lexer, _token, NULL, 0u);
+    const size_t needed   = d_token_spell(_lexer,
+                                          _token,
+                                          NULL,
+                                          0u);
     char* const  spelling = malloc(needed + 1u);
 
     // check if memory allocation was successful
@@ -1932,7 +2074,10 @@ bool d_lex_literal_decode_token(
         return false;
     }
 
-    (void)d_token_spell(_lexer, _token, spelling, needed + 1u);
+    (void)d_token_spell(_lexer,
+                        _token,
+                        spelling,
+                        needed + 1u);
 
     const bool decoded = d_lex_literal_decode(&context,
                                               _token,

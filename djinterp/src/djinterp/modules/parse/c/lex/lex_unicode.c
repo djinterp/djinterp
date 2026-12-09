@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // corresponding header
 // std
@@ -24,10 +24,10 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
+
 // D_INTERNAL_COUNT
 //   macro: the element count of a static array.
 #define D_INTERNAL_COUNT(_array)  (sizeof(_array) / sizeof((_array)[0]))
-
 
 /**
  * @brief Reports whether a code point lies in a range table.
@@ -37,8 +37,8 @@
  * @param[in] _code_point  the code point to find.
  * @return `true` if some range holds the code point, `false` otherwise.
  */
-static
-bool d_internal_in_table(
+static bool
+d_internal_in_table(
     const struct dj_lex_unicode_range* _table,
     size_t                             _count,
     uint32_t                           _code_point
@@ -53,6 +53,7 @@ bool d_internal_in_table(
     {
         const size_t middle = low + ((high - low) / 2u);
 
+        // the range is above: search the upper half
         if (_table[middle].last < _code_point)
         {
             low = middle + 1u;
@@ -67,12 +68,12 @@ bool d_internal_in_table(
              (_table[low].first <= _code_point) );
 }
 
-
 /*
 d_lex_utf8_length
   The encoded width, by the boundaries of Table 3-6.
 */
-size_t d_lex_utf8_length(
+size_t
+d_lex_utf8_length(
     uint32_t _code_point
 )
 {
@@ -82,11 +83,13 @@ size_t d_lex_utf8_length(
         return 0u;
     }
 
+    // one byte below U+0080
     if (_code_point < 0x80u)
     {
         return 1u;
     }
 
+    // two below U+0800
     if (_code_point < 0x800u)
     {
         return 2u;
@@ -95,12 +98,12 @@ size_t d_lex_utf8_length(
     return (_code_point < 0x10000u) ? 3u : 4u;
 }
 
-
 /*
 d_lex_unicode_is_scalar
   A scalar value is any code point but a surrogate.
 */
-bool d_lex_unicode_is_scalar(
+bool
+d_lex_unicode_is_scalar(
     uint32_t _code_point
 )
 {
@@ -109,7 +112,6 @@ bool d_lex_unicode_is_scalar(
                (_code_point > 0xDFFFu) ) );
 }
 
-
 /*
 d_lex_unicode_is_id_start
   The annex sets list what may begin a name directly; XID_Start is the UAX #31
@@ -117,7 +119,8 @@ equivalent.  ASCII is answered false for every set because the scanner tests
 the basic characters itself and must not accept `$` or a digit by accident of
 a table.
 */
-bool d_lex_unicode_is_id_start(
+bool
+d_lex_unicode_is_id_start(
     unsigned _set,
     uint32_t _code_point
 )
@@ -128,6 +131,7 @@ bool d_lex_unicode_is_id_start(
         return false;
     }
 
+    // each identifier set's start table
     switch (_set)
     {
         case D_LEX_IDSET_C99:
@@ -147,13 +151,13 @@ bool d_lex_unicode_is_id_start(
     }
 }
 
-
 /*
 d_lex_unicode_is_id_continue
   Each annex keeps its not-initially characters in a second table, so a
 continuing character is in either; XID_Continue already includes XID_Start.
 */
-bool d_lex_unicode_is_id_continue(
+bool
+d_lex_unicode_is_id_continue(
     unsigned _set,
     uint32_t _code_point
 )
@@ -164,22 +168,23 @@ bool d_lex_unicode_is_id_continue(
         return false;
     }
 
+    // each identifier set's continue rules
     switch (_set)
     {
         case D_LEX_IDSET_C99:
-            return ( d_lex_unicode_is_id_start(_set,
-                                               _code_point) ||
-                     d_internal_in_table(
-                         d_internal_c99_digit,
-                         D_INTERNAL_COUNT(d_internal_c99_digit),
-                         _code_point) );
+            return ( (d_lex_unicode_is_id_start(_set,
+                                                _code_point)) ||
+                     (d_internal_in_table(
+                          d_internal_c99_digit,
+                          D_INTERNAL_COUNT(d_internal_c99_digit),
+                          _code_point)) );
         case D_LEX_IDSET_C11:
-            return ( d_lex_unicode_is_id_start(_set,
-                                               _code_point) ||
-                     d_internal_in_table(
-                         d_internal_c11_nostart,
-                         D_INTERNAL_COUNT(d_internal_c11_nostart),
-                         _code_point) );
+            return ( (d_lex_unicode_is_id_start(_set,
+                                                _code_point)) ||
+                     (d_internal_in_table(
+                          d_internal_c11_nostart,
+                          D_INTERNAL_COUNT(d_internal_c11_nostart),
+                          _code_point)) );
         case D_LEX_IDSET_XID:
             return d_internal_in_table(
                        d_internal_xid_continue,
@@ -190,17 +195,18 @@ bool d_lex_unicode_is_id_continue(
     }
 }
 
-
 /*
 d_lex_unicode_nfc_check
   The two property tables are disjoint by definition, so the order of the
 lookups does not matter; NO is tried first only because it is the answer that
 ends the question.
 */
-int d_lex_unicode_nfc_check(
+int
+d_lex_unicode_nfc_check(
     uint32_t _code_point
 )
 {
+    // a code point NFC never holds
     if (d_internal_in_table(d_internal_nfc_no,
                             D_INTERNAL_COUNT(d_internal_nfc_no),
                             _code_point))
@@ -208,6 +214,7 @@ int d_lex_unicode_nfc_check(
         return D_LEX_NFC_NO;
     }
 
+    // one NFC may hold, depending on its neighbours
     if (d_internal_in_table(d_internal_nfc_maybe,
                             D_INTERNAL_COUNT(d_internal_nfc_maybe),
                             _code_point))
@@ -218,18 +225,34 @@ int d_lex_unicode_nfc_check(
     return D_LEX_NFC_YES;
 }
 
-
 // D_INTERNAL_S_BASE and the rest
 //   constant: Hangul syllables are composed and decomposed arithmetically,
 // UAX #15 section 3.12, and appear in no table.
 #define D_INTERNAL_S_BASE   0xAC00u
+// D_INTERNAL_L_BASE
+//   constant: the first Hangul leading consonant, U+1100.
 #define D_INTERNAL_L_BASE   0x1100u
+// D_INTERNAL_V_BASE
+//   constant: the first Hangul vowel, U+1161.
 #define D_INTERNAL_V_BASE   0x1161u
+// D_INTERNAL_T_BASE
+//   constant: the code point before the first Hangul trailing consonant,
+// U+11A7.
 #define D_INTERNAL_T_BASE   0x11A7u
+// D_INTERNAL_L_COUNT
+//   constant: the Hangul leading consonants.
 #define D_INTERNAL_L_COUNT  19u
+// D_INTERNAL_V_COUNT
+//   constant: the Hangul vowels.
 #define D_INTERNAL_V_COUNT  21u
+// D_INTERNAL_T_COUNT
+//   constant: the Hangul trailing consonants, with none counted as one.
 #define D_INTERNAL_T_COUNT  28u
+// D_INTERNAL_N_COUNT
+//   constant: the syllables that share a leading consonant.
 #define D_INTERNAL_N_COUNT  (D_INTERNAL_V_COUNT * D_INTERNAL_T_COUNT)
+// D_INTERNAL_S_COUNT
+//   constant: the precomposed Hangul syllables.
 #define D_INTERNAL_S_COUNT  (D_INTERNAL_L_COUNT * D_INTERNAL_N_COUNT)
 
 // D_INTERNAL_NFC_BUFFER
@@ -238,25 +261,26 @@ int d_lex_unicode_nfc_check(
 // points - the scanner's bound - always fits.
 #define D_INTERNAL_NFC_BUFFER 512
 
-
 /**
  * @brief Reports a code point's canonical combining class.
  *
  * @param[in] _code  the code point.
  * @return the class, zero for a starter.
  */
-static
-uint32_t d_internal_class_of(
+static uint32_t
+d_internal_class_of(
     uint32_t _code
 )
 {
     size_t low  = 0u;
     size_t high = D_INTERNAL_COUNT(d_internal_ccc);
 
+    // a binary search of the combining classes
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
 
+        // the range is above: search the upper half
         if (d_internal_ccc[middle].last < _code)
         {
             low = middle + 1u;
@@ -273,7 +297,6 @@ uint32_t d_internal_class_of(
            : 0u;
 }
 
-
 /**
  * @brief Finds a row of a pair table by its key and, optionally, its first.
  *
@@ -284,8 +307,8 @@ uint32_t d_internal_class_of(
  * @param[in] _by_first  whether `first` is part of the key.
  * @return the row, or `NULL` when there is none.
  */
-static
-const struct dj_lex_unicode_pair* d_internal_find_pair(
+static const struct dj_lex_unicode_pair*
+d_internal_find_pair(
     const struct dj_lex_unicode_pair* _table,
     size_t                            _count,
     uint32_t                          _key,
@@ -296,15 +319,17 @@ const struct dj_lex_unicode_pair* d_internal_find_pair(
     size_t low  = 0u;
     size_t high = _count;
 
+    // a binary search of the pair table
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
         const bool   before =
-            (_table[middle].key < _key) ||
-            ( _by_first &&
-              (_table[middle].key == _key) &&
-              (_table[middle].first < _first) );
+            ( (_table[middle].key < _key) ||
+              ( (_by_first)                  &&
+                (_table[middle].key == _key) &&
+                (_table[middle].first < _first) ) );
 
+        // the pair is above: search the upper half
         if (before)
         {
             low = middle + 1u;
@@ -315,9 +340,10 @@ const struct dj_lex_unicode_pair* d_internal_find_pair(
         }
     }
 
+    // no such pair
     if ( (low >= _count)             ||
          (_table[low].key != _key)   ||
-         ( _by_first &&
+         ( (_by_first) &&
            (_table[low].first != _first) ) )
     {
         return NULL;
@@ -325,7 +351,6 @@ const struct dj_lex_unicode_pair* d_internal_find_pair(
 
     return &_table[low];
 }
-
 
 /**
  * @brief Appends a code point's full canonical decomposition to a buffer.
@@ -335,8 +360,8 @@ const struct dj_lex_unicode_pair* d_internal_find_pair(
  * @param[in,out] _used    its fill, advanced.
  * @return `false` if the buffer filled, `true` otherwise.
  */
-static
-bool d_internal_decompose(
+static bool
+d_internal_decompose(
     uint32_t  _code,
     uint32_t* _buffer,
     size_t*   _used
@@ -349,19 +374,19 @@ bool d_internal_decompose(
         const uint32_t index = _code - D_INTERNAL_S_BASE;
         const uint32_t tail  = index % D_INTERNAL_T_COUNT;
 
-        return ( d_internal_decompose(D_INTERNAL_L_BASE +
-                                      (index / D_INTERNAL_N_COUNT),
-                                      _buffer,
-                                      _used) &&
-                 d_internal_decompose(D_INTERNAL_V_BASE +
-                                      ((index % D_INTERNAL_N_COUNT) /
-                                       D_INTERNAL_T_COUNT),
-                                      _buffer,
-                                      _used) &&
+        return ( (d_internal_decompose(D_INTERNAL_L_BASE +
+                                       (index / D_INTERNAL_N_COUNT),
+                                       _buffer,
+                                       _used)) &&
+                 (d_internal_decompose(D_INTERNAL_V_BASE +
+                                       ((index % D_INTERNAL_N_COUNT) /
+                                        D_INTERNAL_T_COUNT),
+                                       _buffer,
+                                       _used)) &&
                  ( (tail == 0u) ||
-                   d_internal_decompose(D_INTERNAL_T_BASE + tail,
-                                        _buffer,
-                                        _used) ) );
+                   (d_internal_decompose(D_INTERNAL_T_BASE + tail,
+                                         _buffer,
+                                         _used)) ) );
     }
 
     const struct dj_lex_unicode_pair* const row =
@@ -374,6 +399,7 @@ bool d_internal_decompose(
     // a code point with no mapping is its own decomposition
     if (!row)
     {
+        // no room left to decompose into
         if (*_used == (size_t)D_INTERNAL_NFC_BUFFER)
         {
             return false;
@@ -385,15 +411,14 @@ bool d_internal_decompose(
         return true;
     }
 
-    return ( d_internal_decompose(row->first,
-                                  _buffer,
-                                  _used) &&
+    return ( (d_internal_decompose(row->first,
+                                   _buffer,
+                                   _used)) &&
              ( (row->second == 0u) ||
-               d_internal_decompose(row->second,
-                                    _buffer,
-                                    _used) ) );
+               (d_internal_decompose(row->second,
+                                     _buffer,
+                                     _used)) ) );
 }
-
 
 /**
  * @brief Reports the primary composite of two code points, if there is one.
@@ -402,16 +427,16 @@ bool d_internal_decompose(
  * @param[in] _second  the code point following it.
  * @return the composite, or zero.
  */
-static
-uint32_t d_internal_compose(
+static uint32_t
+d_internal_compose(
     uint32_t _first,
     uint32_t _second
 )
 {
     // leading and vowel jamo make an LV syllable
-    if ( (_first >= D_INTERNAL_L_BASE) &&
+    if ( (_first >= D_INTERNAL_L_BASE)                       &&
          (_first < (D_INTERNAL_L_BASE + D_INTERNAL_L_COUNT)) &&
-         (_second >= D_INTERNAL_V_BASE) &&
+         (_second >= D_INTERNAL_V_BASE)                      &&
          (_second < (D_INTERNAL_V_BASE + D_INTERNAL_V_COUNT)) )
     {
         return D_INTERNAL_S_BASE +
@@ -420,10 +445,10 @@ uint32_t d_internal_compose(
     }
 
     // an LV syllable and a trailing jamo make an LVT syllable
-    if ( (_first >= D_INTERNAL_S_BASE) &&
-         (_first < (D_INTERNAL_S_BASE + D_INTERNAL_S_COUNT)) &&
+    if ( (_first >= D_INTERNAL_S_BASE)                               &&
+         (_first < (D_INTERNAL_S_BASE + D_INTERNAL_S_COUNT))         &&
          (((_first - D_INTERNAL_S_BASE) % D_INTERNAL_T_COUNT) == 0u) &&
-         (_second > D_INTERNAL_T_BASE) &&
+         (_second > D_INTERNAL_T_BASE)                               &&
          (_second < (D_INTERNAL_T_BASE + D_INTERNAL_T_COUNT)) )
     {
         return _first + (_second - D_INTERNAL_T_BASE);
@@ -439,7 +464,6 @@ uint32_t d_internal_compose(
     return row ? row->second : 0u;
 }
 
-
 /**
  * @brief Puts each run of combining marks into canonical order.
  *
@@ -449,12 +473,13 @@ uint32_t d_internal_compose(
  * @param[in,out] _buffer  the decomposed sequence.
  * @param[in]     _used    its length.
  */
-static
-void d_internal_reorder(
+static void
+d_internal_reorder(
     uint32_t* _buffer,
     size_t    _used
 )
 {
+    // each code point after the first, sorted into canonical order
     for (size_t at = 1u; at < _used; ++at)
     {
         const uint32_t code  = _buffer[at];
@@ -463,7 +488,7 @@ void d_internal_reorder(
 
         // a mark moves before every mark of a higher class, never a starter
         while ( (value != 0u) &&
-                (to > 0u) &&
+                (to > 0u)     &&
                 (d_internal_class_of(_buffer[to - 1u]) > value) )
         {
             _buffer[to] = _buffer[to - 1u];
@@ -475,7 +500,6 @@ void d_internal_reorder(
 
     return;
 }
-
 
 /**
  * @brief Recomposes a canonically ordered sequence in place.
@@ -489,8 +513,8 @@ void d_internal_reorder(
  * @param[in]     _used    its length.
  * @return the recomposed length.
  */
-static
-size_t d_internal_recompose(
+static size_t
+d_internal_recompose(
     uint32_t* _buffer,
     size_t    _used
 )
@@ -501,6 +525,7 @@ size_t d_internal_recompose(
 
     last = (last == 0u) ? 0u : 256u;
 
+    // each code point after the first, composed with the starter where it can
     for (size_t at = 1u; at < _used; ++at)
     {
         const uint32_t code      = _buffer[at];
@@ -517,6 +542,7 @@ size_t d_internal_recompose(
             continue;
         }
 
+        // a starter becomes the one later marks compose with
         if (value == 0u)
         {
             starter = out;
@@ -530,7 +556,6 @@ size_t d_internal_recompose(
     return out;
 }
 
-
 /**
  * @brief Applies the quick check to a sequence.
  *
@@ -539,8 +564,8 @@ size_t d_internal_recompose(
  * @param[out] _out_maybe    receives whether any character answered MAYBE.
  * @return `false` on a definite NO, `true` otherwise.
  */
-static
-bool d_internal_quick_check(
+static bool
+d_internal_quick_check(
     const uint32_t* _code_points,
     size_t          _count,
     bool*           _out_maybe
@@ -550,6 +575,7 @@ bool d_internal_quick_check(
 
     *_out_maybe = false;
 
+    // each code point's class and quick check
     for (size_t at = 0u; at < _count; ++at)
     {
         const uint32_t value = d_internal_class_of(_code_points[at]);
@@ -563,6 +589,7 @@ bool d_internal_quick_check(
             return false;
         }
 
+        // a maybe needs the full check
         if (check == D_LEX_NFC_MAYBE)
         {
             *_out_maybe = true;
@@ -574,21 +601,19 @@ bool d_internal_quick_check(
     return true;
 }
 
-
 /*
 d_lex_unicode_is_nfc
   The quick check settles almost every name.  Only a MAYBE - a mark or jamo
 that could compose with what precedes it - needs the full round trip, and
 then the name is normalized in a stack buffer and compared with itself.
 */
-bool d_lex_unicode_is_nfc(
+bool
+d_lex_unicode_is_nfc(
     const uint32_t* _code_points,
     size_t          _count,
     bool            _complete
 )
 {
-    bool maybe = false;
-
     // an empty or absent sequence is trivially normalized
     if ( (!_code_points) ||
          (_count == 0u) )
@@ -596,6 +621,9 @@ bool d_lex_unicode_is_nfc(
         return true;
     }
 
+    bool maybe = false;
+
+    // a quick no settles it
     if (!d_internal_quick_check(_code_points,
                                 _count,
                                 &maybe))
@@ -610,9 +638,10 @@ bool d_lex_unicode_is_nfc(
         return true;
     }
 
-    uint32_t buffer[D_INTERNAL_NFC_BUFFER];
+    uint32_t buffer[D_INTERNAL_NFC_BUFFER] = {0};
     size_t   used = 0u;
 
+    // decompose each code point
     for (size_t at = 0u; at < _count; ++at)
     {
         // a name too long to decompose here is given the benefit
@@ -635,12 +664,13 @@ bool d_lex_unicode_is_nfc(
                      used * sizeof(uint32_t)) == 0) );
 }
 
-
 /*
 d_lex_unicode_version
-  Names the Unicode release the generated tables came from.
+  D_INTERNAL_UNICODE_VERSION, which tools/gen_unicode.py writes into the tables'
+header along with them.
 */
-const char* d_lex_unicode_version(void)
+const char*
+d_lex_unicode_version(void)
 {
     return D_INTERNAL_UNICODE_VERSION;
 }

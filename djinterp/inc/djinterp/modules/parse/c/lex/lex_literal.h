@@ -16,11 +16,28 @@
 * UTF-16 on Windows, 32-bit UTF-32 elsewhere.  The execution character set is
 * taken to be UTF-8, the one both major compilers default to.
 *
+* HOW TO USE
+* ----------
+*   Fill a dj_lex_target with d_lex_target_preset, then decode a literal with
+* d_lex_literal_decode, or a scanned token's with d_lex_literal_decode_token;
+* read its category, encoding, suffixes, flags and value from the
+* dj_lex_literal. Problems go to the sink given, in the domain
+* D_PARSE_DIAG_DOMAIN_LEX.
+*
+* OPTIONS
+* -------
+*   The target: the host's, a Unix one's or a Windows one's
+* (D_LEX_TARGET_HOST, _UNIX, _WINDOWS), or one filled by hand.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/lex/lex_literal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -77,60 +94,128 @@ TABLE OF CONTENTS
 // Categories
 //   constant: what a literal is.  NONE is the answer for a token that is not
 // a literal at all, and for an error token, which the scanner has reported.
+// D_LEX_LITERAL_NONE
+//   constant: not a literal, or an error token.
 #define D_LEX_LITERAL_NONE       0
+// D_LEX_LITERAL_INTEGER
+//   constant: an integer literal.
 #define D_LEX_LITERAL_INTEGER    1
+// D_LEX_LITERAL_FLOATING
+//   constant: a floating literal.
 #define D_LEX_LITERAL_FLOATING   2
+// D_LEX_LITERAL_CHARACTER
+//   constant: a character literal.
 #define D_LEX_LITERAL_CHARACTER  3
+// D_LEX_LITERAL_STRING
+//   constant: a string literal.
 #define D_LEX_LITERAL_STRING     4
 
 // 1.1.2
 // Encodings
 //   constant: a character or string literal's encoding prefix.
-#define D_LEX_ENCODING_ORDINARY  0  // no prefix
-#define D_LEX_ENCODING_WIDE      1  // `L`
-#define D_LEX_ENCODING_UTF8      2  // `u8`
-#define D_LEX_ENCODING_UTF16     3  // `u`
-#define D_LEX_ENCODING_UTF32     4  // `U`
+// D_LEX_ENCODING_ORDINARY
+//   constant: no prefix.
+#define D_LEX_ENCODING_ORDINARY  0
+// D_LEX_ENCODING_WIDE
+//   constant: the `L` prefix.
+#define D_LEX_ENCODING_WIDE      1
+// D_LEX_ENCODING_UTF8
+//   constant: the `u8` prefix.
+#define D_LEX_ENCODING_UTF8      2
+// D_LEX_ENCODING_UTF16
+//   constant: the `u` prefix.
+#define D_LEX_ENCODING_UTF16     3
+// D_LEX_ENCODING_UTF32
+//   constant: the `U` prefix.
+#define D_LEX_ENCODING_UTF32     4
 
 // 1.1.3
 // Suffixes
 //   constant: the standard suffixes, as bits.  A suffix the standard does not
 // define is either a user-defined suffix, where the dialect has them, or an
 // error.  EXTENDED carries its width in `float_width`; BFLOAT is `bf16`.
+// D_LEX_SUFFIX_NONE
+//   constant: no suffix.
 #define D_LEX_SUFFIX_NONE         0x0000u
-#define D_LEX_SUFFIX_UNSIGNED     0x0001u  // `u`
-#define D_LEX_SUFFIX_LONG         0x0002u  // `l`
-#define D_LEX_SUFFIX_LONG_LONG    0x0004u  // `ll`
-#define D_LEX_SUFFIX_SIZE         0x0008u  // `z`
-#define D_LEX_SUFFIX_BIT_PRECISE  0x0010u  // `wb`
-#define D_LEX_SUFFIX_FLOAT        0x0020u  // `f`
-#define D_LEX_SUFFIX_LONG_DOUBLE  0x0040u  // `l` on a floating literal
-#define D_LEX_SUFFIX_DECIMAL      0x0080u  // `df`, `dd`, `dl`, `d32`, ...
-#define D_LEX_SUFFIX_EXTENDED     0x0100u  // `f16`, `f32x`, ...
-#define D_LEX_SUFFIX_BFLOAT       0x0200u  // `bf16`
-#define D_LEX_SUFFIX_USER         0x0400u  // a ud-suffix
+// D_LEX_SUFFIX_UNSIGNED
+//   constant: the `u` suffix.
+#define D_LEX_SUFFIX_UNSIGNED     0x0001u
+// D_LEX_SUFFIX_LONG
+//   constant: the `l` suffix.
+#define D_LEX_SUFFIX_LONG         0x0002u
+// D_LEX_SUFFIX_LONG_LONG
+//   constant: the `ll` suffix.
+#define D_LEX_SUFFIX_LONG_LONG    0x0004u
+// D_LEX_SUFFIX_SIZE
+//   constant: the `z` suffix.
+#define D_LEX_SUFFIX_SIZE         0x0008u
+// D_LEX_SUFFIX_BIT_PRECISE
+//   constant: the `wb` suffix.
+#define D_LEX_SUFFIX_BIT_PRECISE  0x0010u
+// D_LEX_SUFFIX_FLOAT
+//   constant: the `f` suffix.
+#define D_LEX_SUFFIX_FLOAT        0x0020u
+// D_LEX_SUFFIX_LONG_DOUBLE
+//   constant: the `l` suffix on a floating literal.
+#define D_LEX_SUFFIX_LONG_DOUBLE  0x0040u
+// D_LEX_SUFFIX_DECIMAL
+//   constant: a decimal floating suffix: `df`, `dd`, `dl`, `d32` and the rest.
+#define D_LEX_SUFFIX_DECIMAL      0x0080u
+// D_LEX_SUFFIX_EXTENDED
+//   constant: an extended floating suffix: `f16`, `f32x` and the rest.
+#define D_LEX_SUFFIX_EXTENDED     0x0100u
+// D_LEX_SUFFIX_BFLOAT
+//   constant: the `bf16` suffix.
+#define D_LEX_SUFFIX_BFLOAT       0x0200u
+// D_LEX_SUFFIX_USER
+//   constant: a user-defined suffix.
+#define D_LEX_SUFFIX_USER         0x0400u
 
 // 1.1.4
 // Literal flags
 //   constant: facts about how a literal was written, for rules that care
 // about spelling rather than value - an octal literal, a separator, an escape.
+// D_LEX_LITERAL_FLAG_NONE
+//   constant: no literal flag.
 #define D_LEX_LITERAL_FLAG_NONE       0x0000u
-#define D_LEX_LITERAL_FLAG_SEPARATOR  0x0001u  // contains a digit separator
-#define D_LEX_LITERAL_FLAG_OVERFLOW   0x0002u  // integer exceeds 64 bits
-#define D_LEX_LITERAL_FLAG_RAW        0x0004u  // a raw string
-#define D_LEX_LITERAL_FLAG_OCTAL_ESC  0x0008u  // an octal escape
-#define D_LEX_LITERAL_FLAG_HEX_ESC    0x0010u  // a hexadecimal escape
-#define D_LEX_LITERAL_FLAG_UCN        0x0020u  // a universal character name
-#define D_LEX_LITERAL_FLAG_MULTICHAR  0x0040u  // more than one character
-#define D_LEX_LITERAL_FLAG_NO_VALUE   0x0080u  // value not computed
+// D_LEX_LITERAL_FLAG_SEPARATOR
+//   constant: contains a digit separator.
+#define D_LEX_LITERAL_FLAG_SEPARATOR  0x0001u
+// D_LEX_LITERAL_FLAG_OVERFLOW
+//   constant: integer exceeds 64 bits.
+#define D_LEX_LITERAL_FLAG_OVERFLOW   0x0002u
+// D_LEX_LITERAL_FLAG_RAW
+//   constant: a raw string.
+#define D_LEX_LITERAL_FLAG_RAW        0x0004u
+// D_LEX_LITERAL_FLAG_OCTAL_ESC
+//   constant: an octal escape.
+#define D_LEX_LITERAL_FLAG_OCTAL_ESC  0x0008u
+// D_LEX_LITERAL_FLAG_HEX_ESC
+//   constant: a hexadecimal escape.
+#define D_LEX_LITERAL_FLAG_HEX_ESC    0x0010u
+// D_LEX_LITERAL_FLAG_UCN
+//   constant: a universal character name.
+#define D_LEX_LITERAL_FLAG_UCN        0x0020u
+// D_LEX_LITERAL_FLAG_MULTICHAR
+//   constant: more than one character.
+#define D_LEX_LITERAL_FLAG_MULTICHAR  0x0040u
+// D_LEX_LITERAL_FLAG_NO_VALUE
+//   constant: value not computed.
+#define D_LEX_LITERAL_FLAG_NO_VALUE   0x0080u
 
 // 1.1.5
 // Target presets
 //   constant: the arguments d_lex_target_preset accepts.  HOST is the machine
 // the decoder was compiled for, read from <limits.h> and <wchar.h>; UNIX is
 // LP64 with a 32-bit `wchar_t`; WINDOWS is LLP64 with a 16-bit one.
+// D_LEX_TARGET_HOST
+//   constant: the machine the decoder was compiled for.
 #define D_LEX_TARGET_HOST     0
+// D_LEX_TARGET_UNIX
+//   constant: LP64, with a 32-bit `wchar_t`.
 #define D_LEX_TARGET_UNIX     1
+// D_LEX_TARGET_WINDOWS
+//   constant: LLP64, with a 16-bit `wchar_t`.
 #define D_LEX_TARGET_WINDOWS  2
 
 // 1.2    Types
@@ -174,18 +259,18 @@ struct dj_lex_literal_context
 //   one.  Offsets are into the spelling that was decoded.
 struct dj_lex_literal
 {
-    int       category;       // a D_LEX_LITERAL_* category
-    int       encoding;       // a D_LEX_ENCODING_*, for the quoted kinds
-    unsigned  base;           // 2, 8, 10 or 16, for the numeric kinds
-    unsigned  suffix;         // D_LEX_SUFFIX_* bits
-    unsigned  float_width;    // 16, 32, 64 or 128 with an extended suffix
-    uint32_t  flags;          // D_LEX_LITERAL_FLAG_* bits
-    uint32_t  suffix_offset;  // where the suffix begins in the spelling
-    uint32_t  suffix_length;  // zero when there is none
-    uint64_t  integer;
-    double    floating;
-    uint32_t  characters;
-    uint32_t  errors;         // error-severity diagnostics raised
+    int      category;        // a D_LEX_LITERAL_* category
+    int      encoding;        // a D_LEX_ENCODING_*, for the quoted kinds
+    unsigned base;            // 2, 8, 10 or 16, for the numeric kinds
+    unsigned suffix;          // D_LEX_SUFFIX_* bits
+    unsigned float_width;     // 16, 32, 64 or 128 with an extended suffix
+    uint32_t flags;           // D_LEX_LITERAL_FLAG_* bits
+    uint32_t suffix_offset;   // where the suffix begins in the spelling
+    uint32_t suffix_length;   // zero when there is none
+    uint64_t integer;
+    double   floating;
+    uint32_t characters;
+    uint32_t errors;          // error-severity diagnostics raised
 };
 
 
@@ -196,9 +281,14 @@ struct dj_lex_literal
 
 // 2.1    Targets
 //------------------------------------------------------------------------------
-// one of the D_LEX_TARGET_* presets, statically allocated; NULL for an
-// unknown one
-const struct dj_lex_target* d_lex_target_preset(
+/**
+ * @brief One of the D_LEX_TARGET_* presets.
+ *
+ * @param[in] _which  the D_LEX_TARGET_* value.
+ * @return the preset, statically allocated; NULL for an unknown one.
+ */
+const struct dj_lex_target*
+d_lex_target_preset(
     int _which
 );
 
@@ -222,13 +312,15 @@ const struct dj_lex_target* d_lex_target_preset(
  *         diagnostic was raised, the token is not a literal, or the context
  *         names no dialect.
  */
-bool d_lex_literal_decode(
+bool
+d_lex_literal_decode(
     const struct dj_lex_literal_context* _context,
     const struct dj_token*               _token,
     const char*                          _spelling,
     size_t                               _length,
     struct dj_lex_literal*               _out
 );
+
 /**
  * @brief Decodes a literal token as a scanner produced it, in that scanner's
  *        dialect.
@@ -245,7 +337,8 @@ bool d_lex_literal_decode(
  * @return as d_lex_literal_decode, and `false` if the spelling could not be
  *         allocated.
  */
-bool d_lex_literal_decode_token(
+bool
+d_lex_literal_decode_token(
     const struct dj_lexer*      _lexer,
     const struct dj_lex_target* _target,
     const struct dj_token*      _token,
