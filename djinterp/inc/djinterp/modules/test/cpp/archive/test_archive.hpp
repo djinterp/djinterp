@@ -26,6 +26,11 @@
 * ustar magic for tar): they confirm "this looks like format X with N
 * members", not exactness to the bit, which belongs to a suite of its own.
 *
+*   The C face, c/archive/test_archive.h, holds the same checks over the
+* kernel's entries; this face matches names through its
+* d_test_archive_names_match, so finding an entry allocates nothing. The rest
+* stays C++, as the facade's entry owns its name and bytes and the kernel's
+* borrows them: sharing more would mean copying.
 *   Its floor is C++11, djinterp.hpp's; it includes nothing of a third party.
 * It reports what the facade reports, so on a build without a codec (gz, say)
 * a caller sees status_unavailable, not a false failure.
@@ -83,6 +88,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
 #include "../../../../cpp/util/archive/archive_options.hpp"  // archive_options
 #include "../../../../cpp/util/compress/compress.hpp"       // byte_blob, status
+#include "../../c/archive/test_archive.h"  // d_test_archive_names_match
 
 
 NS_DJINTERP
@@ -212,7 +218,8 @@ make_dir_entry(
  * @warning Allocates.
  *
  * @param[in] _name  an entry's name.
- * @return the name without one trailing '/'.
+ * @return the name without one trailing '/' (the C face's
+ *         d_test_archive_name_length).
  */
 D_INLINE
 std::string
@@ -220,26 +227,21 @@ normalize_name(
     const std::string& _name
 )
 {
-    // one trailing separator, dropped
-    if ( (!_name.empty()) &&
-         (_name[_name.size() - 1] == '/') )
-    {
-        return _name.substr(0,
-                            _name.size() - 1);
-    }
-
-    return _name;
+    return _name.substr(0,
+                        d_test_archive_name_length(_name.data(),
+                                                   _name.size()));
 }
 
 /**
  * @brief Finds the first entry named `_name`, a trailing '/' aside
  *        (normalize_name).
  *
- * @warning Allocates.
- *
  * @param[in] _items  the entries.
  * @param[in] _name   the name.
  * @return the entry, or `nullptr` when there is none.
+ *
+ * Names are matched in place by the C face's d_test_archive_names_match, so
+ * nothing is allocated.
  */
 D_INLINE
 const entry*
@@ -248,13 +250,15 @@ find_entry(
     const std::string& _name
 )
 {
-    const std::string want = normalize_name(_name);
-    std::size_t       i    = 0;
+    std::size_t i = 0;
 
     // the first whose name matches
     for (i = 0; i < _items.size(); ++i)
     {
-        if (normalize_name(_items[i].name) == want)
+        if (d_test_archive_names_match(_items[i].name.data(),
+                                       _items[i].name.size(),
+                                       _name.data(),
+                                       _name.size()))
         {
             return &_items[i];
         }
@@ -265,8 +269,6 @@ find_entry(
 
 /**
  * @brief Says whether an entry named `_name` is there, a trailing '/' aside.
- *
- * @warning Allocates.
  *
  * @param[in] _items  the entries.
  * @param[in] _name   the name.
@@ -378,8 +380,6 @@ file_data(
  * @brief Says whether every regular file of `_original` is in `_restored`
  *        with the same bytes, matched by name (a trailing '/' aside), order,
  *        mode and time aside.
- *
- * @warning Allocates.
  *
  * @param[in] _original  the entries given to the writer.
  * @param[in] _restored  the entries the reader gave back.
