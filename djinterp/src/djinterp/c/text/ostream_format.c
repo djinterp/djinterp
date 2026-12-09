@@ -11,16 +11,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-// enable POSIX.1-2008 (newlocale, uselocale, freelocale) under a strict C
-// compiler; a feature-test macro must precede every include, so it sits ahead
-// of the corresponding header, as in modules/net/c/tcp/tcp.c
-#if ( (!defined(_WIN32)) &&                                                    \
-      (!defined(_WIN64)) )
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINVAL, EILSEQ, ENOENT, ENOMEM, ERANGE
@@ -38,8 +28,15 @@
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // the heap
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // reserve
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_format.h"  // knob
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
+#include "../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_size
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+// platform
+#if defined(_MSC_VER)
+    #include <intrin.h>  // _InterlockedCompareExchangePointer
+#endif  // _MSC_VER
 
 
 // D_INTERNAL_OSTREAM_FORMAT_LOCALE
@@ -91,7 +88,6 @@
     #define D_INTERNAL_FORMAT_SHARED  1
 #elif ( (D_INTERNAL_FORMAT_OBJECTS == 1) &&                                    \
         (defined(_MSC_VER)) )
-    #include <intrin.h>  // _InterlockedCompareExchangePointer
     #define D_INTERNAL_FORMAT_SHARED  1
 #else
     #define D_INTERNAL_FORMAT_SHARED  0
@@ -104,7 +100,6 @@
 #else
     #define D_INTERNAL_FORMAT_ENOTSUP  EINVAL
 #endif
-
 
 // D_INTERNAL_FORMAT_PRECISION_MAX
 //   constant: the largest precision a double is formatted with.
@@ -125,7 +120,6 @@
 // smaller window is skipped for the stack buffer rather than measured twice.
 #define D_INTERNAL_FORMAT_WINDOW_MIN     32
 
-
 /**
  * @brief Rewrites the locale's decimal point to '.'.
  *
@@ -138,18 +132,19 @@
  * substitution gives the C locale's text. The point can be more than one byte
  * (Pashto's is two), so the text after it moves up.
  */
-static size_t
+static
+size_t
 d_internal_format_c_point(
     char*  _text,
     size_t _length
 )
 {
     const struct lconv* const conv  = localeconv();
-    const char* const         point = ( (conv != NULL) &&
+    const char* const         point = ( (conv != NULL)                &&
                                         (conv->decimal_point != NULL) &&
                                         (conv->decimal_point[0] != '\0') )
-                                          ? conv->decimal_point
-                                          : ".";
+                                        ? conv->decimal_point
+                                        : ".";
     const size_t              width = strlen(point);
 
     if ( (width == 1u) &&
@@ -158,7 +153,8 @@ d_internal_format_c_point(
         return _length;
     }
 
-    char* const found = strstr(_text, point);
+    char* const found = strstr(_text,
+                               point);
 
     if (found == NULL)
     {
@@ -166,7 +162,9 @@ d_internal_format_c_point(
     }
 
     *found = '.';
-    memmove(found + 1, found + width, strlen(found + width) + 1u);
+    memmove(found + 1,
+            found + width,
+            strlen(found + width) + 1u);
 
     return _length - (width - 1u);
 }
@@ -179,17 +177,21 @@ d_internal_format_c_point(
  * @param[in] _name  the locale's name.
  * @return the object, or NULL with errno set.
  */
-static void*
+static
+void*
 d_internal_format_locale_make(
     const char* _name
 )
 {
 #if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
-    const locale_t made = newlocale(LC_NUMERIC_MASK, _name, (locale_t)0);
+    const locale_t made = newlocale(LC_NUMERIC_MASK,
+                                    _name,
+                                    (locale_t)0);
 
     return (made == (locale_t)0) ? NULL : (void*)made;
 #else
-    return (void*)_create_locale(LC_NUMERIC, _name);
+    return (void*)_create_locale(LC_NUMERIC,
+                                 _name);
 #endif
 }
 
@@ -198,7 +200,8 @@ d_internal_format_locale_make(
  *
  * @param[in] _handle  the object; not NULL.
  */
-static void
+static
+void
 d_internal_format_locale_free(
     void* _handle
 )
@@ -230,7 +233,8 @@ d_internal_format_locale_free(
  * object is this thread's locale for the one call and the thread's own is
  * put back; under the Microsoft CRT the object goes to _snprintf_s_l.
  */
-static int
+static
+int
 d_internal_format_double(
     char*  _out,
     size_t _capacity,
@@ -261,18 +265,33 @@ d_internal_format_double(
         {
             case 'f':
             {
-                return _snprintf_s_l(_out, _capacity, _TRUNCATE, "%.*f",
-                                     loc, _precision, _value);
+                return _snprintf_s_l(_out,
+                                     _capacity,
+                                     _TRUNCATE,
+                                     "%.*f",
+                                     loc,
+                                     _precision,
+                                     _value);
             }
             case 'e':
             {
-                return _snprintf_s_l(_out, _capacity, _TRUNCATE, "%.*e",
-                                     loc, _precision, _value);
+                return _snprintf_s_l(_out,
+                                     _capacity,
+                                     _TRUNCATE,
+                                     "%.*e",
+                                     loc,
+                                     _precision,
+                                     _value);
             }
             default:
             {
-                return _snprintf_s_l(_out, _capacity, _TRUNCATE, "%.*g",
-                                     loc, _precision, _value);
+                return _snprintf_s_l(_out,
+                                     _capacity,
+                                     _TRUNCATE,
+                                     "%.*g",
+                                     loc,
+                                     _precision,
+                                     _value);
             }
         }
     }
@@ -286,19 +305,31 @@ d_internal_format_double(
     {
         case 'f':
         {
-            length = snprintf(_out, _capacity, "%.*f", _precision, _value);
+            length = snprintf(_out,
+                              _capacity,
+                              "%.*f",
+                              _precision,
+                              _value);
 
             break;
         }
         case 'e':
         {
-            length = snprintf(_out, _capacity, "%.*e", _precision, _value);
+            length = snprintf(_out,
+                              _capacity,
+                              "%.*e",
+                              _precision,
+                              _value);
 
             break;
         }
         default:
         {
-            length = snprintf(_out, _capacity, "%.*g", _precision, _value);
+            length = snprintf(_out,
+                              _capacity,
+                              "%.*g",
+                              _precision,
+                              _value);
 
             break;
         }
@@ -329,7 +360,8 @@ static void* d_internal_format_c_object = NULL;
  * Two threads may both make one; the one whose compare-and-swap loses
  * releases its own and takes the winner's, so exactly one is kept.
  */
-static void*
+static
+void*
 d_internal_format_c_shared(void)
 {
     void* expected = NULL;
@@ -340,7 +372,9 @@ d_internal_format_c_shared(void)
                                        __ATOMIC_ACQUIRE);
 #else
     void* const seen = _InterlockedCompareExchangePointer(
-                           &d_internal_format_c_object, NULL, NULL);
+                           &d_internal_format_c_object,
+                           NULL,
+                           NULL);
 #endif
 
     if (seen != NULL)
@@ -398,7 +432,8 @@ d_internal_format_c_shared(void)
  * it cannot be made, in the program's locale with its decimal point
  * rewritten: the C form still, though not proof against setlocale.
  */
-static int
+static
+int
 d_internal_format_c_form(
     char*  _out,
     size_t _capacity,
@@ -416,8 +451,11 @@ d_internal_format_c_form(
 
     if (handle != NULL)
     {
-        const int length = d_internal_format_double(_out, _capacity, _value,
-                                                    _style, _precision,
+        const int length = d_internal_format_double(_out,
+                                                    _capacity,
+                                                    _value,
+                                                    _style,
+                                                    _precision,
                                                     handle);
 
     #if (D_INTERNAL_FORMAT_SHARED == 0)
@@ -428,8 +466,12 @@ d_internal_format_c_form(
     }
 #endif
 
-    const int length = d_internal_format_double(_out, _capacity, _value,
-                                                _style, _precision, NULL);
+    const int length = d_internal_format_double(_out,
+                                                _capacity,
+                                                _value,
+                                                _style,
+                                                _precision,
+                                                NULL);
 
     if ( (length < 0) ||
          ((size_t)length >= _capacity) )
@@ -437,7 +479,8 @@ d_internal_format_c_form(
         return length;
     }
 
-    return (int)d_internal_format_c_point(_out, (size_t)length);
+    return (int)d_internal_format_c_point(_out,
+                                          (size_t)length);
 }
 
 /*
@@ -458,7 +501,9 @@ d_ostream_write_double_l(
 )
 {
     // the readiness check
-    if (d_ostream_write_slow(_os, NULL, 0u) == 0)
+    if (d_ostream_write_slow(_os,
+                             NULL,
+                             0u) == 0)
     {
         return 0;
     }
@@ -466,24 +511,32 @@ d_ostream_write_double_l(
     if ( ( (_style != 'g') &&
            (_style != 'f') &&
            (_style != 'e') ) ||
-         ( (_locale != NULL) &&
+         ( (_locale != NULL)    &&
            (_locale->is_c == 0) &&
            (_locale->handle == NULL) ) )
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              EINVAL);
     }
 
     // not-a-number is the one value unequal to itself
     if (_value != _value)
     {
-        return d_ostream_write(_os, "nan", 3u);
+        return d_ostream_write(_os,
+                               "nan",
+                               3u);
     }
 
     if ( (_value > DBL_MAX) ||
          (_value < -DBL_MAX) )
     {
-        return (_value < 0.0) ? d_ostream_write(_os, "-inf", 4u)
-                              : d_ostream_write(_os, "inf", 3u);
+        return (_value < 0.0) ? d_ostream_write(_os,
+                                                "-inf",
+                                                4u)
+                              : d_ostream_write(_os,
+                                                "inf",
+                                                3u);
     }
 
     char      text[D_INTERNAL_FORMAT_DOUBLE_MAX];
@@ -494,17 +547,19 @@ d_ostream_write_double_l(
                                       : (int)_precision );
     const int length    = ( (_locale == NULL) ||
                             (_locale->is_c != 0) )
-                              ? d_internal_format_c_form(text,
-                                                         sizeof(text),
-                                                         _value,
-                                                         _style,
-                                                         precision)
-                              : d_internal_format_double(text,
-                                                         sizeof(text),
-                                                         _value,
-                                                         _style,
-                                                         precision,
-                                                         _locale->handle);
+                              ? d_internal_format_c_form(
+                                    text,
+                                    sizeof(text),
+                                    _value,
+                                    _style,
+                                    precision)
+                              : d_internal_format_double(
+                                    text,
+                                    sizeof(text),
+                                    _value,
+                                    _style,
+                                    precision,
+                                    _locale->handle);
 
     if (length < 0)
     {
@@ -515,10 +570,14 @@ d_ostream_write_double_l(
 
     if ((size_t)length >= sizeof(text))
     {
-        return d_ostream_fail(_os, D_OSTREAM_FAILED, ERANGE);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_FAILED,
+                              ERANGE);
     }
 
-    return d_ostream_write(_os, text, (size_t)length);
+    return d_ostream_write(_os,
+                           text,
+                           (size_t)length);
 }
 
 /*
@@ -533,7 +592,11 @@ d_ostream_write_double(
     int32_t            _precision
 )
 {
-    return d_ostream_write_double_l(_os, _value, _style, _precision, NULL);
+    return d_ostream_write_double_l(_os,
+                                    _value,
+                                    _style,
+                                    _precision,
+                                    NULL);
 }
 
 /**
@@ -556,7 +619,8 @@ d_ostream_write_double(
  * allocation does. The release hands back the request's size and alignment,
  * as mem_source.h requires.
  */
-static int32_t
+static
+int32_t
 d_internal_format_long_vprintf(
     struct dj_ostream* _os,
     const char*        _format,
@@ -567,18 +631,27 @@ d_internal_format_long_vprintf(
     size_t size = 0u;
 
     // the length and its terminator; a length vsnprintf measured always fits
-    if (d_ckd_add(&size, _length, 1u))
+    if (d_ckd_add(&size,
+                  _length,
+                  1u))
     {
-        return d_ostream_fail(_os, D_OSTREAM_FAILED, ENOMEM);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_FAILED,
+                              ENOMEM);
     }
 
-    char* const room = d_ostream_reserve(_os, size);
+    char* const room = d_ostream_reserve(_os,
+                                         size);
 
     if (room != NULL)
     {
-        (void)vsnprintf(room, size, _format, _args);
+        (void)vsnprintf(room,
+                        size,
+                        _format,
+                        _args);
 
-        return d_ostream_commit(_os, _length);
+        return d_ostream_commit(_os,
+                                _length);
     }
 
     // the length came from vsnprintf's int, so the size fits dj_mem_size
@@ -587,18 +660,30 @@ d_internal_format_long_vprintf(
     const struct dj_mem_source source = d_mem_source_resolve(&unset);
     const dj_mem_size          bytes  = (dj_mem_size)size;
     char* const                heap   =
-        (char*)d_mem_source_allocate(&source, bytes, 0u);
+        (char*)d_mem_source_allocate(&source,
+                                     bytes,
+                                     0u);
 
     if (heap == NULL)
     {
-        return d_ostream_fail(_os, D_OSTREAM_FAILED, ENOMEM);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_FAILED,
+                              ENOMEM);
     }
 
-    (void)vsnprintf(heap, size, _format, _args);
+    (void)vsnprintf(heap,
+                    size,
+                    _format,
+                    _args);
 
-    const int32_t result = d_ostream_write(_os, heap, _length);
+    const int32_t result = d_ostream_write(_os,
+                                           heap,
+                                           _length);
 
-    d_mem_source_release(&source, heap, bytes, 0u);
+    d_mem_source_release(&source,
+                         heap,
+                         bytes,
+                         0u);
 
     return result;
 }
@@ -621,14 +706,18 @@ d_ostream_vprintf(
 )
 {
     // the readiness check
-    if (d_ostream_write_slow(_os, NULL, 0u) == 0)
+    if (d_ostream_write_slow(_os,
+                             NULL,
+                             0u) == 0)
     {
         return 0;
     }
 
     if (_format == NULL)
     {
-        return d_ostream_fail(_os, D_OSTREAM_INVALID, EINVAL);
+        return d_ostream_fail(_os,
+                              D_OSTREAM_INVALID,
+                              EINVAL);
     }
 
     const size_t room     = (size_t)(_os->end - _os->cur);
@@ -638,9 +727,13 @@ d_ostream_vprintf(
     const size_t capacity = (in_place != 0) ? room : sizeof(stack);
     va_list      copy;
 
-    va_copy(copy, _args);
+    va_copy(copy,
+            _args);
 
-    const int length = vsnprintf(target, capacity, _format, copy);
+    const int length = vsnprintf(target,
+                                 capacity,
+                                 _format,
+                                 copy);
 
     va_end(copy);
 
@@ -655,8 +748,11 @@ d_ostream_vprintf(
     if ((size_t)length < capacity)
     {
         return (in_place != 0)
-                   ? d_ostream_commit(_os, (size_t)length)
-                   : d_ostream_write(_os, stack, (size_t)length);
+                   ? d_ostream_commit(_os,
+                                      (size_t)length)
+                   : d_ostream_write(_os,
+                                     stack,
+                                     (size_t)length);
     }
 
     return d_internal_format_long_vprintf(_os,
@@ -678,9 +774,12 @@ d_ostream_printf(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int32_t result = d_ostream_vprintf(_os, _format, args);
+    const int32_t result = d_ostream_vprintf(_os,
+                                             _format,
+                                             args);
 
     va_end(args);
 
@@ -715,8 +814,10 @@ d_ostream_locale_init(
         return 0;
     }
 
-    if ( (strcmp(_name, "C") == 0) ||
-         (strcmp(_name, "POSIX") == 0) )
+    if ( (strcmp(_name,
+                 "C") == 0) ||
+         (strcmp(_name,
+                 "POSIX") == 0) )
     {
         _locale->is_c = 1;
 
@@ -786,9 +887,8 @@ d_ostream_locale_named(void)
     return (D_INTERNAL_FORMAT_OBJECTS == 1) ? 1 : 0;
 }
 
-
 //==============================================================================
-// GROUPING
+// 1.  GROUPING
 //==============================================================================
 
 // the knobs fit their arrays: a longer one is a build error, not a cut text
@@ -807,7 +907,8 @@ D_STATIC_ASSERT(sizeof(D_CFG_OSTREAM_FORMAT_SIZES) <= D_OSTREAM_GROUPING_TEXT,
  * @param[in] _size  its length.
  * @return 1 to 4, or 0 for a sequence that is not well formed (RFC 3629).
  */
-static size_t
+static
+size_t
 d_internal_grouping_utf8(
     const unsigned char* _text,
     size_t               _size
@@ -876,7 +977,8 @@ d_internal_grouping_utf8(
  * nothing a reader could take for part of a number or a template: a digit,
  * a sign, a quote or a brace.
  */
-static int32_t
+static
+int32_t
 d_internal_grouping_text_ok(
     const char* _text,
     int32_t     _empty_ok
@@ -910,7 +1012,8 @@ d_internal_grouping_text_ok(
              (c == 0x7Fu)   ||
              ( (c >= '0') &&
                (c <= '9') ) ||
-             (strchr("\"{}+-", (int)c) != NULL) )
+             (strchr("\"{}+-",
+                     (int)c) != NULL) )
         {
             return 0;
         }
@@ -927,7 +1030,8 @@ d_internal_grouping_text_ok(
  * @param[in] _sizes  the sizes; NUL-terminated within the record's room.
  * @return 1 or 0.
  */
-static int32_t
+static
+int32_t
 d_internal_grouping_sizes_ok(
     const char* _sizes
 )
@@ -964,7 +1068,9 @@ d_ostream_grouping_init(
         return;
     }
 
-    memset(_grouping, 0, sizeof(*_grouping));
+    memset(_grouping,
+           0,
+           sizeof(*_grouping));
     memcpy(_grouping->decimal_point,
            D_CFG_OSTREAM_FORMAT_POINT,
            sizeof(D_CFG_OSTREAM_FORMAT_POINT));
@@ -1001,18 +1107,29 @@ d_ostream_grouping_set(
         return EINVAL;
     }
 
-    if ( (d_internal_grouping_text_ok(_point, 0) == 0)     ||
-         (d_internal_grouping_text_ok(_separator, 1) == 0) ||
-         (d_internal_grouping_sizes_ok(_sizes) == 0)       ||
-         (strcmp(_point, _separator) == 0) )
+    if ( (d_internal_grouping_text_ok(_point,
+                                      0) == 0)       ||
+         (d_internal_grouping_text_ok(_separator,
+                                      1) == 0)       ||
+         (d_internal_grouping_sizes_ok(_sizes) == 0) ||
+         (strcmp(_point,
+                 _separator) == 0) )
     {
         return EINVAL;
     }
 
-    memset(&made, 0, sizeof(made));
-    memcpy(made.decimal_point, _point, strlen(_point) + 1u);
-    memcpy(made.separator, _separator, strlen(_separator) + 1u);
-    memcpy(made.sizes, _sizes, strlen(_sizes) + 1u);
+    memset(&made,
+           0,
+           sizeof(made));
+    memcpy(made.decimal_point,
+           _point,
+           strlen(_point) + 1u);
+    memcpy(made.separator,
+           _separator,
+           strlen(_separator) + 1u);
+    memcpy(made.sizes,
+           _sizes,
+           strlen(_sizes) + 1u);
     *_grouping = made;
 
     return 0;
@@ -1029,7 +1146,8 @@ d_ostream_grouping_set(
  * char is signed or not; any size from 127 up is the record's STOP, and
  * ends the copy.
  */
-static int32_t
+static
+int32_t
 d_internal_grouping_take(
     struct dj_ostream_grouping* _grouping,
     const struct lconv*         _conv
@@ -1045,8 +1163,8 @@ d_internal_grouping_take(
     {
         point     = ( (_conv->decimal_point != NULL) &&
                       (_conv->decimal_point[0] != '\0') )
-                        ? _conv->decimal_point
-                        : ".";
+                      ? _conv->decimal_point
+                      : ".";
         separator = (_conv->thousands_sep != NULL) ? _conv->thousands_sep : "";
         sizes     = (_conv->grouping != NULL) ? _conv->grouping : "";
     }
@@ -1070,7 +1188,7 @@ d_internal_grouping_take(
 
     copied[count] = '\0';
 
-    if ( (strlen(point) >= D_OSTREAM_GROUPING_TEXT) ||
+    if ( (strlen(point) >= D_OSTREAM_GROUPING_TEXT)     ||
          (strlen(separator) >= D_OSTREAM_GROUPING_TEXT) ||
          ( (sizes[count] != '\0') &&
            ((unsigned char)copied[(count > 0u) ? (count - 1u) : 0u] !=
@@ -1079,7 +1197,10 @@ d_internal_grouping_take(
         return ERANGE;
     }
 
-    return (d_ostream_grouping_set(_grouping, point, separator, copied) == 0)
+    return (d_ostream_grouping_set(_grouping,
+                                   point,
+                                   separator,
+                                   copied) == 0)
                ? 0
                : ERANGE;
 }
@@ -1097,14 +1218,17 @@ d_internal_grouping_take(
  * locale object, so the thread is given a locale of its own for the read
  * and the thread's setting is put back; the program's locale is untouched.
  */
-static int32_t
+static
+int32_t
 d_internal_grouping_named(
     struct dj_ostream_grouping* _grouping,
     const char*                 _name
 )
 {
 #if (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_POSIX)
-    const locale_t made = newlocale(LC_NUMERIC_MASK, _name, (locale_t)0);
+    const locale_t made = newlocale(LC_NUMERIC_MASK,
+                                    _name,
+                                    (locale_t)0);
     int32_t        status;
 
     if (made == (locale_t)0)
@@ -1120,7 +1244,8 @@ d_internal_grouping_named(
     }
     else
     {
-        status = d_internal_grouping_take(_grouping, localeconv());
+        status = d_internal_grouping_take(_grouping,
+                                          localeconv());
         (void)uselocale(previous);
     }
 
@@ -1131,7 +1256,8 @@ d_internal_grouping_named(
     char          saved[256];
     int32_t       status = ENOENT;
     const int     config = _configthreadlocale(_ENABLE_PER_THREAD_LOCALE);
-    const char*   now    = (config == -1) ? NULL : setlocale(LC_NUMERIC, NULL);
+    const char*   now    = (config == -1) ? NULL : setlocale(LC_NUMERIC,
+                                                             NULL);
     const size_t  size   = (now != NULL) ? strlen(now) : sizeof(saved);
 
     if (size >= sizeof(saved))
@@ -1140,12 +1266,17 @@ d_internal_grouping_named(
     }
     else
     {
-        memcpy(saved, now, size + 1u);
+        memcpy(saved,
+               now,
+               size + 1u);
 
-        if (setlocale(LC_NUMERIC, _name) != NULL)
+        if (setlocale(LC_NUMERIC,
+                      _name) != NULL)
         {
-            status = d_internal_grouping_take(_grouping, localeconv());
-            (void)setlocale(LC_NUMERIC, saved);
+            status = d_internal_grouping_take(_grouping,
+                                              localeconv());
+            (void)setlocale(LC_NUMERIC,
+                            saved);
         }
     }
 
@@ -1185,16 +1316,21 @@ d_ostream_grouping_from_locale(
 
     if (_name == NULL)
     {
-        status = d_internal_grouping_take(&made, localeconv());
+        status = d_internal_grouping_take(&made,
+                                          localeconv());
     }
-    else if ( (strcmp(_name, "C") == 0) ||
-              (strcmp(_name, "POSIX") == 0) )
+    else if ( (strcmp(_name,
+                      "C") == 0) ||
+              (strcmp(_name,
+                      "POSIX") == 0) )
     {
-        status = d_internal_grouping_take(&made, NULL);
+        status = d_internal_grouping_take(&made,
+                                          NULL);
     }
     else
     {
-        status = d_internal_grouping_named(&made, _name);
+        status = d_internal_grouping_named(&made,
+                                           _name);
     }
 
     if (status == 0)

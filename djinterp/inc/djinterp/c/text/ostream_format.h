@@ -1,52 +1,75 @@
 /*******************************************************************************
 * djinterp [c][text]                                            ostream_format.h
 *
-*   Formatted output onto a stream: a double in the C locale's form whatever
-* the program's locale, a double in a locale the caller names, and printf.
+* Formatted output onto a stream: a double in the C locale's form whatever the
+* program's locale, a double in a locale the caller names, and printf.
 *
-*   NUMBERS FOR MACHINES DO NOT FOLLOW THE LOCALE. printf's %f, %e and %g take
+*   Numbers for machines do not follow the locale. printf's %f, %e and %g take
 * their decimal point from LC_NUMERIC, so under a German locale 1.5 prints as
-* "1,5" - which is not a number in a PDF content stream, a CSS length or a
-* JSON value, and a document that reads correctly on one machine is corrupt
-* on the next. d_ostream_write_double writes the C form under every locale.
-* Integers need nothing of the kind; ostream.h converts them itself.
+* "1,5" - which is not a number in a PDF content stream, a CSS length or a JSON
+* value, and a document that reads correctly on one machine is corrupt on the
+* next. d_ostream_write_double writes the C form under every locale. Integers
+* need nothing of the kind; ostream.h converts them itself.
 *
-*   A LOCALE PER CALL. Where the platform has locale objects - POSIX 2008's
-* newlocale and uselocale, or the Windows CRT's _create_locale and
-* _snprintf_s_l - a double is formatted in one for that call alone: the C
-* locale for the C form, made once and shared, or a locale the caller made
-* with d_ostream_locale_init for a double meant for people
-* (d_ostream_write_double_l). The program's locale is never read or changed,
-* so another thread's setlocale cannot reach the call. Elsewhere the stream
-* formats in the program's locale and rewrites its decimal point, which may
-* be more than one byte, to '.'; that C form races with setlocale, and a
-* named locale cannot be made (d_ostream_locale_named says which). The
-* mechanism is the knob D_CFG_OSTREAM_FORMAT_LOCALE's
-* (config/c/text/cfg_ostream_format.h).
+*   A locale per call. Where the platform has locale objects - POSIX 2008's
+* newlocale and uselocale, or the Windows CRT's _create_locale and _snprintf_s_l
+* - a double is formatted in one for that call alone: the C locale for the C
+* form, made once and shared, or a locale the caller made with
+* d_ostream_locale_init for a double meant for people
+* (d_ostream_write_double_l). The program's locale is never read or changed, so
+* another thread's setlocale cannot reach the call. Elsewhere the stream formats
+* in the program's locale and rewrites its decimal point, which may be more than
+* one byte, to '.'; that C form races with setlocale, and a named locale cannot
+* be made (d_ostream_locale_named says which). The mechanism is the knob
+* D_CFG_OSTREAM_FORMAT_LOCALE's (config/c/text/cfg_ostream_format.h).
 *
-*   PRINTF IS FOR PEOPLE, AND WRITES IN PLACE. d_ostream_printf follows the
+*   printf is for people, and writes in place. d_ostream_printf follows the
 * locale exactly as printf does. It formats straight into the stream's window
 * when the window has room, so most calls copy nothing; otherwise into a stack
 * buffer, and it allocates only for output larger than both. That allocation
 * comes from the default memory source (c/memory/mem_source.h), which the knob
-* D_CFG_MEM_SOURCE_DEFAULT names; where it is the null source, such output
-* fails with ENOMEM. Its va_copy is C99's, which is why formatting lives on
-* the C side: C++98 has neither va_copy nor std::vsnprintf, so a C++98 caller
-* hands its va_list once to d_ostream_vprintf.
+* D_CFG_MEM_SOURCE_DEFAULT names; where it is the null source, such output fails
+* with ENOMEM. Its va_copy is C99's, which is why formatting lives on the C
+* side: C++98 has neither va_copy nor std::vsnprintf, so a C++98 caller hands
+* its va_list once to d_ostream_vprintf.
 *
-*   GROUPING IS A RECORD, NOT THE LOCALE. A number written for people in the
+*   Grouping is a record, not the locale. A number written for people in the
 * reader's convention - a template's "L" form (ostream_template.h) - takes its
-* decimal point, its separator and its groups' sizes from a
-* dj_ostream_grouping the caller made once: from the build's knobs, from its
-* own values, or from the C library's locale, read once. Nothing global is
-* read when a number is written, so the bytes are the same on every thread
-* and a test can know each of them.
+* decimal point, its separator and its groups' sizes from a dj_ostream_grouping
+* the caller made once: from the build's knobs, from its own values, or from the
+* C library's locale, read once. Nothing global is read when a number is
+* written, so the bytes are the same on every thread and a test can know each of
+* them.
+*
+* HOW TO USE
+* ----------
+*   Write a double for a machine - a PDF operand, a CSS length, a JSON number -
+* with d_ostream_write_double. For a double meant for people, make a locale once
+* with d_ostream_locale_init, write with d_ostream_write_double_l and release it
+* with d_ostream_locale_close; d_ostream_locale_named says whether the build can
+* make a named one. d_ostream_printf and d_ostream_vprintf write as printf does.
+* A record for a template's "L" form comes from d_ostream_grouping_init, the
+* build's default, d_ostream_grouping_set, the caller's own values, or
+* d_ostream_grouping_from_locale, the C library's locale.
+*
+* OPTIONS
+* -------
+*   The locale a double for people is written in, per call (a
+* dj_ostream_locale), and the grouping record a run is handed. A double for
+* machines has none: it is the C form under every locale.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_FORMAT_LOCALE, the mechanism a double is formatted in a locale
+* by; D_CFG_OSTREAM_FORMAT_POINT, D_CFG_OSTREAM_FORMAT_SEPARATOR and
+* D_CFG_OSTREAM_FORMAT_SIZES, the default grouping record. All four are in
+* config/c/text/cfg_ostream_format.h.
 *
 *
 * path:      /inc/djinterp/c/text/ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -100,10 +123,13 @@ D_EXTERN_C_BEGIN
  * @return as d_ostream_write(); 0 as well for an unknown _style, which is
  *         recorded as D_OSTREAM_INVALID.
  */
-int32_t d_ostream_write_double(struct dj_ostream* _os,
-                               double             _value,
-                               char               _style,
-                               int32_t            _precision);
+int32_t
+d_ostream_write_double(
+    struct dj_ostream* _os,
+    double             _value,
+    char               _style,
+    int32_t            _precision
+);
 
 // 1.2    printf
 //------------------------------------------------------------------------------
@@ -120,9 +146,13 @@ int32_t d_ostream_write_double(struct dj_ostream* _os,
  * @param[in]     ...      the values to format.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_printf(struct dj_ostream* _os,
-                         const char*        _format,
-                         ...);
+int32_t
+d_ostream_printf(
+    struct dj_ostream* _os,
+    const char*        _format,
+    ...
+);
+
 /**
  * @brief Writes printf-formatted text from a va_list.
  *
@@ -131,9 +161,12 @@ int32_t d_ostream_printf(struct dj_ostream* _os,
  * @param[in]     _args    the values to format; used once.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_vprintf(struct dj_ostream* _os,
-                          const char*        _format,
-                          va_list            _args);
+int32_t
+d_ostream_vprintf(
+    struct dj_ostream* _os,
+    const char*        _format,
+    va_list            _args
+);
 
 
 // 1.3    Locales
@@ -166,15 +199,21 @@ struct dj_ostream_locale
  *         for a locale the platform does not have, ENOTSUP for a named locale
  *         where the build has no locale objects, ENOMEM.
  */
-int32_t d_ostream_locale_init(struct dj_ostream_locale* _locale,
-                              const char*               _name);
+int32_t
+d_ostream_locale_init(
+    struct dj_ostream_locale* _locale,
+    const char*               _name
+);
 
 /**
  * @brief Releases a locale's object, and leaves it no locale.
  *
  * @param[in,out] _locale  the locale; NULL, zeroed or released is fine.
  */
-void d_ostream_locale_close(struct dj_ostream_locale* _locale);
+void
+d_ostream_locale_close(
+    struct dj_ostream_locale* _locale
+);
 
 /**
  * @brief Whether this build can make a named locale: whether
@@ -182,7 +221,8 @@ void d_ostream_locale_close(struct dj_ostream_locale* _locale);
  *
  * @return 1 when it can, 0 when only the C form is available.
  */
-int32_t d_ostream_locale_named(void);
+int32_t
+d_ostream_locale_named(void);
 
 /**
  * @brief Writes a double in a locale: its decimal point, and nothing else of
@@ -201,11 +241,14 @@ int32_t d_ostream_locale_named(void);
  * @return as d_ostream_write(); 0 as well for an unknown _style, or a
  *         _locale that is no locale, recorded as D_OSTREAM_INVALID.
  */
-int32_t d_ostream_write_double_l(struct dj_ostream*              _os,
-                                 double                          _value,
-                                 char                            _style,
-                                 int32_t                         _precision,
-                                 const struct dj_ostream_locale* _locale);
+int32_t
+d_ostream_write_double_l(
+    struct dj_ostream*              _os,
+    double                          _value,
+    char                            _style,
+    int32_t                         _precision,
+    const struct dj_ostream_locale* _locale
+);
 
 // 1.4    Grouping
 //------------------------------------------------------------------------------
@@ -245,7 +288,10 @@ struct dj_ostream_grouping
  *
  * @param[out] _grouping  the record; NULL does nothing.
  */
-void d_ostream_grouping_init(struct dj_ostream_grouping* _grouping);
+void
+d_ostream_grouping_init(
+    struct dj_ostream_grouping* _grouping
+);
 
 /**
  * @brief Gives a record the caller's own values, checked.
@@ -261,10 +307,13 @@ void d_ostream_grouping_init(struct dj_ostream_grouping* _grouping);
  * @param[in]  _sizes      the groups' sizes; "" for none.
  * @return 0, or EINVAL for a NULL argument or a value refused above.
  */
-int32_t d_ostream_grouping_set(struct dj_ostream_grouping* _grouping,
-                               const char*                 _point,
-                               const char*                 _separator,
-                               const char*                 _sizes);
+int32_t
+d_ostream_grouping_set(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _point,
+    const char*                 _separator,
+    const char*                 _sizes
+);
 
 /**
  * @brief Fills a record from the C library's locale, once, so that numbers
@@ -286,8 +335,11 @@ int32_t d_ostream_grouping_set(struct dj_ostream_grouping* _grouping,
  *         (d_ostream_locale_named), ERANGE for a locale whose texts the
  *         record cannot hold.
  */
-int32_t d_ostream_grouping_from_locale(struct dj_ostream_grouping* _grouping,
-                                       const char*                 _name);
+int32_t
+d_ostream_grouping_from_locale(
+    struct dj_ostream_grouping* _grouping,
+    const char*                 _name
+);
 
 
 D_EXTERN_C_END
