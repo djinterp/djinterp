@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/term.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -90,8 +90,14 @@ TABLE OF CONTENTS
 // Node kinds
 //   constant: what a node is: a leaf made from one token, an operator applied
 // to its children, or a hole standing where an operand was missing.
+// D_PARSE_EXPR_NODE_LEAF
+//   constant: a node made from one token.
 #define D_PARSE_EXPR_NODE_LEAF          1u
+// D_PARSE_EXPR_NODE_APPLY
+//   constant: an operator applied to its children.
 #define D_PARSE_EXPR_NODE_APPLY         2u
+// D_PARSE_EXPR_NODE_HOLE
+//   constant: a hole standing where an operand was missing.
 #define D_PARSE_EXPR_NODE_HOLE          3u
 
 // 1.1.2
@@ -102,10 +108,21 @@ TABLE OF CONTENTS
 // operator had no token, two operands side by side; FLATTENED: it collects a
 // run of one flattening operator, `a | b | c`; ROWS: a list that was written
 // in rows, `[1, 2; 3, 4]`.
+// D_PARSE_EXPR_NODE_GROUPED
+//   constant: the node was written in a transparent group, whose brackets its
+// span covers.
 #define D_PARSE_EXPR_NODE_GROUPED       0x01u
+// D_PARSE_EXPR_NODE_CHAIN
+//   constant: the node joins the links of a chain.
 #define D_PARSE_EXPR_NODE_CHAIN         0x02u
+// D_PARSE_EXPR_NODE_JUXTAPOSED
+//   constant: the node's operator had no token: two operands side by side.
 #define D_PARSE_EXPR_NODE_JUXTAPOSED    0x04u
+// D_PARSE_EXPR_NODE_FLATTENED
+//   constant: the node collects a run of one flattening operator.
 #define D_PARSE_EXPR_NODE_FLATTENED     0x08u
+// D_PARSE_EXPR_NODE_ROWS
+//   constant: the node is a list written in rows.
 #define D_PARSE_EXPR_NODE_ROWS          0x10u
 
 // 1.1.3
@@ -142,8 +159,16 @@ struct dj_parse_expr_node
 // Term flags
 //   constant: OWNS_NODES and OWNS_ARGS: the arrays were allocated by the term
 // and are freed by d_parse_expr_term_release; HAS_HOLES: some node is a hole.
+// D_PARSE_EXPR_TERM_OWNS_NODES
+//   constant: the term allocated its nodes, and d_parse_expr_term_release frees
+// them.
 #define D_PARSE_EXPR_TERM_OWNS_NODES    0x01u
+// D_PARSE_EXPR_TERM_OWNS_ARGS
+//   constant: the term allocated its arguments, and d_parse_expr_term_release
+// frees them.
 #define D_PARSE_EXPR_TERM_OWNS_ARGS     0x02u
+// D_PARSE_EXPR_TERM_HAS_HOLES
+//   constant: some node of the term is a hole.
 #define D_PARSE_EXPR_TERM_HAS_HOLES     0x04u
 
 // 1.2.2
@@ -174,13 +199,17 @@ struct dj_parse_expr_term
 // the layout the arena's users rely on, in every language and at every level
 D_STATIC_ASSERT(sizeof(struct dj_parse_expr_node) == 24u,
                 "dj_parse_expr_node must stay 24 bytes with no padding");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_node, op) == 4u,
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_node,
+                         op) == 4u,
                 "dj_parse_expr_node's op must follow its 4 header bytes");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_node, length) == 20u,
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_node,
+                         length) == 20u,
                 "dj_parse_expr_node's span must close the record");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_term, nodes) == 0u,
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_term,
+                         nodes) == 0u,
                 "dj_parse_expr_term must open with its nodes");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_term, node_count) ==
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_term,
+                         node_count) ==
                     sizeof(struct dj_parse_expr_node*),
                 "dj_parse_expr_term's count must follow its nodes");
 
@@ -207,11 +236,15 @@ D_EXTERN_C_BEGIN
  * @param[in]  _arg_count  how many indices `_args` holds.
  * @post The term is empty, its root D_PARSE_EXPR_NO_NODE; it never grows.
  */
-void     d_parse_expr_term_init(struct dj_parse_expr_term* _term,
-                                struct dj_parse_expr_node* _nodes,
-                                uint32_t                   _node_count,
-                                uint32_t*                  _args,
-                                uint32_t                   _arg_count);
+void
+d_parse_expr_term_init(
+    struct dj_parse_expr_term* _term,
+    struct dj_parse_expr_node* _nodes,
+    uint32_t                   _node_count,
+    uint32_t*                  _args,
+    uint32_t                   _arg_count
+);
+
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
 /**
  * @brief Initialises an empty term that allocates as it grows.
@@ -219,14 +252,22 @@ void     d_parse_expr_term_init(struct dj_parse_expr_term* _term,
  * @param[out] _term  the term to initialise; may not be NULL.
  * @post Nothing is allocated until the first node is built.
  */
-void     d_parse_expr_term_init_heap(struct dj_parse_expr_term* _term);
+void
+d_parse_expr_term_init_heap(
+    struct dj_parse_expr_term* _term
+);
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
 /**
  * @brief Empties a term, keeping its storage.
  *
  * @param[in,out] _term  the term; may be NULL.
  */
-void     d_parse_expr_term_clear(struct dj_parse_expr_term* _term);
+void
+d_parse_expr_term_clear(
+    struct dj_parse_expr_term* _term
+);
+
 /**
  * @brief Frees whatever storage the term allocated, and empties it.
  *
@@ -234,7 +275,10 @@ void     d_parse_expr_term_clear(struct dj_parse_expr_term* _term);
  * @post Caller-supplied storage is untouched; the term is empty and bound to
  *       no storage.
  */
-void     d_parse_expr_term_release(struct dj_parse_expr_term* _term);
+void
+d_parse_expr_term_release(
+    struct dj_parse_expr_term* _term
+);
 
 // 2.2    Building
 //------------------------------------------------------------------------------
@@ -249,11 +293,15 @@ void     d_parse_expr_term_release(struct dj_parse_expr_term* _term);
  * @return the new node's index, or D_PARSE_EXPR_NO_NODE when the term is
  *         full and cannot grow.
  */
-uint32_t d_parse_expr_term_leaf(struct dj_parse_expr_term* _term,
-                                uint32_t                   _class,
-                                uint32_t                   _value,
-                                uint32_t                   _offset,
-                                uint32_t                   _length);
+uint32_t
+d_parse_expr_term_leaf(
+    struct dj_parse_expr_term* _term,
+    uint32_t                   _class,
+    uint32_t                   _value,
+    uint32_t                   _offset,
+    uint32_t                   _length
+);
+
 /**
  * @brief Appends an application of an operator to existing nodes.
  *
@@ -267,38 +315,51 @@ uint32_t d_parse_expr_term_leaf(struct dj_parse_expr_term* _term,
  * @return the new node's index, or D_PARSE_EXPR_NO_NODE when a child is not
  *         in the term, or the term is full and cannot grow.
  */
-uint32_t d_parse_expr_term_apply(struct dj_parse_expr_term* _term,
-                                 uint32_t                   _op,
-                                 const uint32_t*            _children,
-                                 uint32_t                   _count,
-                                 uint32_t                   _offset,
-                                 uint32_t                   _length);
+uint32_t
+d_parse_expr_term_apply(
+    struct dj_parse_expr_term* _term,
+    uint32_t                   _op,
+    const uint32_t*            _children,
+    uint32_t                   _count,
+    uint32_t                   _offset,
+    uint32_t                   _length
+);
+
 /**
  * @brief Appends a hole, the place of an operand that was missing.
  *
  * @param[in,out] _term    the term; may not be NULL.
  * @param[in]     _offset  where the operand should have stood.
+ * @post The term carries D_PARSE_EXPR_TERM_HAS_HOLES.
  * @return the new node's index, or D_PARSE_EXPR_NO_NODE when the term is
  *         full and cannot grow.
- * @post The term carries D_PARSE_EXPR_TERM_HAS_HOLES.
  */
-uint32_t d_parse_expr_term_hole(struct dj_parse_expr_term* _term,
-                                uint32_t                   _offset);
+uint32_t
+d_parse_expr_term_hole(
+    struct dj_parse_expr_term* _term,
+    uint32_t                   _offset
+);
+
 /**
  * @brief Copies the subtree a node roots from one term into another.
+ *
+ * @note A node a chain shares is copied once and shared in the copy too. Its
+ *       scratch is from the heap: a build without the heap copies with
+ *       d_parse_expr_term_copy_with.
  *
  * @param[in,out] _to    the term to copy into; may not be NULL, nor `_from`.
  * @param[in]     _from  the term to copy from.
  * @param[in]     _node  the subtree's root in `_from`.
  * @return the copy's root in `_to`, or D_PARSE_EXPR_NO_NODE when `_node` is
  *         not in `_from` or `_to` is full and cannot grow.
- * @note A node a chain shares is copied once and shared in the copy too. Its
- *       scratch is from the heap: a build without the heap copies with
- *       d_parse_expr_term_copy_with.
  */
-uint32_t d_parse_expr_term_copy(struct dj_parse_expr_term*       _to,
-                                const struct dj_parse_expr_term* _from,
-                                uint32_t                         _node);
+uint32_t
+d_parse_expr_term_copy(
+    struct dj_parse_expr_term*       _to,
+    const struct dj_parse_expr_term* _from,
+    uint32_t                         _node
+);
+
 /**
  * @brief Copies as d_parse_expr_term_copy does, in the caller's scratch.
  *
@@ -311,14 +372,20 @@ uint32_t d_parse_expr_term_copy(struct dj_parse_expr_term*       _to,
  * @return the copy's root in `_to`, or D_PARSE_EXPR_NO_NODE where `_node` is
  *         not in `_from`, the scratch is too small, or `_to` is full.
  */
-uint32_t d_parse_expr_term_copy_with(struct dj_parse_expr_term*       _to,
-                                     const struct dj_parse_expr_term* _from,
-                                     uint32_t                         _node,
-                                     void*                            _scratch,
-                                     size_t                           _size);
+uint32_t
+d_parse_expr_term_copy_with(
+    struct dj_parse_expr_term*       _to,
+    const struct dj_parse_expr_term* _from,
+    uint32_t                         _node,
+    void*                            _scratch,
+    size_t                           _size
+);
+
 /**
  * @brief Makes a term hold what another holds, node for node, at the same
  *        indices, its root, depth and holes too.
+ *
+ * @note The C++ face's copy: a node's index means the same node in both.
  *
  * @param[in,out] _to    the term; keeps its own storage, which grows where
  *                       it may and must hold the whole arena where it may
@@ -326,10 +393,13 @@ uint32_t d_parse_expr_term_copy_with(struct dj_parse_expr_term*       _to,
  * @param[in]     _from  the term copied.
  * @return true; false where either is NULL or `_to` cannot hold it, `_to`
  *         then empty.
- * @note The C++ face's copy: a node's index means the same node in both.
  */
-bool     d_parse_expr_term_assign(struct dj_parse_expr_term*       _to,
-                                  const struct dj_parse_expr_term* _from);
+bool
+d_parse_expr_term_assign(
+    struct dj_parse_expr_term*       _to,
+    const struct dj_parse_expr_term* _from
+);
+
 /**
  * @brief The scratch d_parse_expr_term_copy_with needs to copy a subtree.
  *
@@ -337,7 +407,10 @@ bool     d_parse_expr_term_assign(struct dj_parse_expr_term*       _to,
  * @return the bytes: one index and one byte per node up to the root; 0 where
  *         they do not fit a size_t.
  */
-size_t   d_parse_expr_term_copy_scratch(uint32_t _node);
+size_t
+d_parse_expr_term_copy_scratch(
+    uint32_t _node
+);
 
 // 2.3    Observing
 //------------------------------------------------------------------------------
@@ -352,7 +425,8 @@ size_t   d_parse_expr_term_copy_scratch(uint32_t _node);
  * @return the node, or NULL where the term or the index is invalid.
  */
 D_INLINE
-const struct dj_parse_expr_node* d_parse_expr_term_node(
+const struct dj_parse_expr_node*
+d_parse_expr_term_node(
     const struct dj_parse_expr_term* _term,
     uint32_t                         _index
 )
@@ -376,7 +450,8 @@ const struct dj_parse_expr_node* d_parse_expr_term_node(
  * @return the child's index, or D_PARSE_EXPR_NO_NODE where there is none.
  */
 D_INLINE
-uint32_t d_parse_expr_term_child(
+uint32_t
+d_parse_expr_term_child(
     const struct dj_parse_expr_term* _term,
     uint32_t                         _node,
     uint32_t                         _child
@@ -407,9 +482,16 @@ uint32_t d_parse_expr_term_child(
  *         the root is a node or the term is empty, and HAS_HOLES says whether
  *         a hole is there; false otherwise, or for NULL.
  */
-bool     d_parse_expr_term_verify(const struct dj_parse_expr_term* _term);
+bool
+d_parse_expr_term_verify(
+    const struct dj_parse_expr_term* _term
+);
+
 /**
  * @brief Whether two subtrees mean the same.
+ *
+ * @note Iterative, with storage the size of the shallower subtree's depth;
+ *       false when that storage cannot be had.
  *
  * @param[in] _a       the first term.
  * @param[in] _a_node  the first subtree's root.
@@ -419,14 +501,15 @@ bool     d_parse_expr_term_verify(const struct dj_parse_expr_term* _term);
  * @return true when both have the same kinds, operators, values, children and
  *         flags (spans and GROUPED aside, unless `_spans`); false otherwise,
  *         or where either is not a node.
- * @note Iterative, with storage the size of the shallower subtree's depth;
- *       false when that storage cannot be had.
  */
-bool     d_parse_expr_term_equal(const struct dj_parse_expr_term* _a,
-                                 uint32_t                         _a_node,
-                                 const struct dj_parse_expr_term* _b,
-                                 uint32_t                         _b_node,
-                                 bool                             _spans);
+bool
+d_parse_expr_term_equal(
+    const struct dj_parse_expr_term* _a,
+    uint32_t                         _a_node,
+    const struct dj_parse_expr_term* _b,
+    uint32_t                         _b_node,
+    bool                             _spans
+);
 
 D_EXTERN_C_END
 

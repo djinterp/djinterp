@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/signature.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -103,7 +103,12 @@ TABLE OF CONTENTS
 //   constant: where a token stands. OPERAND: at the start, after an operator,
 // an opening part or a separator, where an operand must begin; OPERATOR: just
 // after an operand ends.
+// D_PARSE_EXPR_OPERAND
+//   constant: a token at the start, after an operator, an opening part or a
+// separator, where an operand must begin.
 #define D_PARSE_EXPR_OPERAND            0u
+// D_PARSE_EXPR_OPERATOR
+//   constant: a token just after an operand ends.
 #define D_PARSE_EXPR_OPERATOR           1u
 
 // 1.1.2
@@ -111,9 +116,18 @@ TABLE OF CONTENTS
 //   constant: an operator's shape. A mixfix operator has two to four keyword
 // tokens with holes between them; one with a lead follows an operand, and one
 // with a tail ends in one.
+// D_PARSE_EXPR_FORM_PREFIX
+//   constant: an operator before its operand.
 #define D_PARSE_EXPR_FORM_PREFIX        1u
+// D_PARSE_EXPR_FORM_INFIX
+//   constant: an operator between its two operands.
 #define D_PARSE_EXPR_FORM_INFIX         2u
+// D_PARSE_EXPR_FORM_POSTFIX
+//   constant: an operator after its operand.
 #define D_PARSE_EXPR_FORM_POSTFIX       3u
+// D_PARSE_EXPR_FORM_MIXFIX
+//   constant: an operator of two to four keyword tokens with holes between
+// them.
 #define D_PARSE_EXPR_FORM_MIXFIX        4u
 
 // 1.1.3
@@ -121,9 +135,18 @@ TABLE OF CONTENTS
 //   constant: how two operators of one precedence group. NONE refuses the
 // second beside the first; CHAIN collects `a < b <= c` and joins its links
 // with the operator the chain names.
+// D_PARSE_EXPR_ASSOC_LEFT
+//   constant: two operators of one precedence group the first one first.
 #define D_PARSE_EXPR_ASSOC_LEFT         1u
+// D_PARSE_EXPR_ASSOC_RIGHT
+//   constant: two operators of one precedence group the second one first.
 #define D_PARSE_EXPR_ASSOC_RIGHT        2u
+// D_PARSE_EXPR_ASSOC_NONE
+//   constant: the second operator of one precedence group is refused beside the
+// first.
 #define D_PARSE_EXPR_ASSOC_NONE         3u
+// D_PARSE_EXPR_ASSOC_CHAIN
+//   constant: a run such as `a < b <= c` is collected as a chain.
 #define D_PARSE_EXPR_ASSOC_CHAIN        4u
 
 
@@ -138,19 +161,37 @@ TABLE OF CONTENTS
 // count other than one is the operator's node, as awk's `(i, j)` or a
 // tuple); the algebraic three are carried for simplifiers and read by nothing
 // here.
+// D_PARSE_EXPR_OP_FLATTEN
+//   constant: a run of this left-associative operator is one n-ary node.
 #define D_PARSE_EXPR_OP_FLATTEN         0x0001u
+// D_PARSE_EXPR_OP_WORD
+//   constant: the operator is spelled as a word.
 #define D_PARSE_EXPR_OP_WORD            0x0002u
+// D_PARSE_EXPR_OP_TRANSPARENT
+//   constant: the operator is a group, whose one item stands for it.
 #define D_PARSE_EXPR_OP_TRANSPARENT     0x0004u
+// D_PARSE_EXPR_OP_COMMUTATIVE
+//   constant: the operator commutes; carried for simplifiers.
 #define D_PARSE_EXPR_OP_COMMUTATIVE     0x0008u
+// D_PARSE_EXPR_OP_ASSOCIATIVE
+//   constant: the operator associates; carried for simplifiers.
 #define D_PARSE_EXPR_OP_ASSOCIATIVE     0x0010u
+// D_PARSE_EXPR_OP_IDEMPOTENT
+//   constant: the operator is idempotent; carried for simplifiers.
 #define D_PARSE_EXPR_OP_IDEMPOTENT      0x0020u
 
 // 1.2.2
 // Role kinds
 //   constant: ATOM: the token is a leaf; OP: it begins its operator; CUSTOM:
 // a hook of the language's reads it.
+// D_PARSE_EXPR_ROLE_ATOM
+//   constant: the token is a leaf.
 #define D_PARSE_EXPR_ROLE_ATOM          1u
+// D_PARSE_EXPR_ROLE_OP
+//   constant: the token begins its operator.
 #define D_PARSE_EXPR_ROLE_OP            2u
+// D_PARSE_EXPR_ROLE_CUSTOM
+//   constant: a hook of the language's reads the token.
 #define D_PARSE_EXPR_ROLE_CUSTOM        3u
 
 // 1.2.3
@@ -159,9 +200,18 @@ TABLE OF CONTENTS
 // CALLEE role. CALLEE, on a lead mixfix: only after an ungrouped CALLABLE
 // leaf. ADJACENT: only where no space precedes the token. NO_JUXTAPOSE: the
 // token never begins a juxtaposed operand.
+// D_PARSE_EXPR_ROLE_CALLABLE
+//   constant: on an atom, a leaf of the class may stand before a CALLEE role.
 #define D_PARSE_EXPR_ROLE_CALLABLE      0x0001u
+// D_PARSE_EXPR_ROLE_CALLEE
+//   constant: on a lead mixfix, the role applies only after an ungrouped
+// CALLABLE leaf.
 #define D_PARSE_EXPR_ROLE_CALLEE        0x0002u
+// D_PARSE_EXPR_ROLE_ADJACENT
+//   constant: the role applies only where no space precedes the token.
 #define D_PARSE_EXPR_ROLE_ADJACENT      0x0004u
+// D_PARSE_EXPR_ROLE_NO_JUXTAPOSE
+//   constant: the token never begins a juxtaposed operand.
 #define D_PARSE_EXPR_ROLE_NO_JUXTAPOSE  0x0008u
 
 
@@ -202,7 +252,8 @@ TABLE OF CONTENTS
 // node and the whole a `rows_op` node. The spellings are what the renderer
 // writes for each part and separator; none is copied. `hole_mode` is the
 // parse mode its holes are read in, one bit, 0 for the mode outside it; the
-// mode outside comes back at its last part, so a tail is read in it (F18).
+// mode outside comes back at its last part, so a tail is read in it (the design
+// of 11-06).
 struct dj_parse_expr_mixfix
 {
     uint8_t     lead;
@@ -320,8 +371,14 @@ struct dj_parse_expr_signature
 
 // signature flags: OWNS_OPS and OWNS_ROLES, allocated by the signature;
 // SEALED, checked and indexed
+// D_PARSE_EXPR_SIGNATURE_OWNS_OPS
+//   constant: the signature allocated its operators.
 #define D_PARSE_EXPR_SIGNATURE_OWNS_OPS     0x01u
+// D_PARSE_EXPR_SIGNATURE_OWNS_ROLES
+//   constant: the signature allocated its roles.
 #define D_PARSE_EXPR_SIGNATURE_OWNS_ROLES   0x02u
+// D_PARSE_EXPR_SIGNATURE_SEALED
+//   constant: the signature is checked and indexed.
 #define D_PARSE_EXPR_SIGNATURE_SEALED       0x04u
 
 
@@ -343,27 +400,36 @@ D_EXTERN_C_BEGIN
  * @param[in]  _roles       room for the roles; may be NULL with 0.
  * @param[in]  _role_count  how many roles `_roles` holds.
  */
-void d_parse_expr_signature_init(struct dj_parse_expr_signature* _signature,
-                                 struct dj_parse_expr_op*        _ops,
-                                 uint32_t                        _op_count,
-                                 struct dj_parse_expr_role*      _roles,
-                                 uint32_t                        _role_count);
+void
+d_parse_expr_signature_init(
+    struct dj_parse_expr_signature* _signature,
+    struct dj_parse_expr_op*        _ops,
+    uint32_t                        _op_count,
+    struct dj_parse_expr_role*      _roles,
+    uint32_t                        _role_count
+);
+
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
 /**
  * @brief Initialises an empty signature that allocates as it grows.
  *
  * @param[out] _signature  the signature; may not be NULL.
  */
-void d_parse_expr_signature_init_heap(
-         struct dj_parse_expr_signature* _signature);
+void
+d_parse_expr_signature_init_heap(
+    struct dj_parse_expr_signature* _signature
+);
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
 /**
  * @brief Frees whatever storage the signature allocated, and empties it.
  *
  * @param[in,out] _signature  the signature; may be NULL.
  */
-void d_parse_expr_signature_release(
-         struct dj_parse_expr_signature* _signature);
+void
+d_parse_expr_signature_release(
+    struct dj_parse_expr_signature* _signature
+);
 
 // 3.2    Operators
 //------------------------------------------------------------------------------
@@ -378,8 +444,12 @@ void d_parse_expr_signature_release(
  * @param[in]     _op         the descriptor, copied.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define(struct dj_parse_expr_signature* _signature,
-                         const struct dj_parse_expr_op*  _op);
+bool
+d_parse_expr_define(
+    struct dj_parse_expr_signature* _signature,
+    const struct dj_parse_expr_op*  _op
+);
+
 /**
  * @brief Defines a prefix, infix or postfix operator.
  *
@@ -392,13 +462,17 @@ bool d_parse_expr_define(struct dj_parse_expr_signature* _signature,
  * @param[in]     _spelling    what the renderer writes; not copied.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define_op(struct dj_parse_expr_signature* _signature,
-                            uint32_t                        _id,
-                            uint8_t                         _form,
-                            int32_t                         _precedence,
-                            uint8_t                         _assoc,
-                            uint16_t                        _flags,
-                            const char*                     _spelling);
+bool
+d_parse_expr_define_op(
+    struct dj_parse_expr_signature* _signature,
+    uint32_t                        _id,
+    uint8_t                         _form,
+    int32_t                         _precedence,
+    uint8_t                         _assoc,
+    uint16_t                        _flags,
+    const char*                     _spelling
+);
+
 /**
  * @brief Defines a chain: an infix operator whose runs are joined.
  *
@@ -409,11 +483,15 @@ bool d_parse_expr_define_op(struct dj_parse_expr_signature* _signature,
  * @param[in]     _spelling    what the renderer writes; not copied.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define_chain(struct dj_parse_expr_signature* _signature,
-                               uint32_t                        _id,
-                               int32_t                         _precedence,
-                               uint32_t                        _join,
-                               const char*                     _spelling);
+bool
+d_parse_expr_define_chain(
+    struct dj_parse_expr_signature* _signature,
+    uint32_t                        _id,
+    int32_t                         _precedence,
+    uint32_t                        _join,
+    const char*                     _spelling
+);
+
 /**
  * @brief Defines a mixfix operator.
  *
@@ -425,13 +503,16 @@ bool d_parse_expr_define_chain(struct dj_parse_expr_signature* _signature,
  * @param[in]     _mixfix      its parts, copied.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define_mixfix(
-         struct dj_parse_expr_signature*    _signature,
-         uint32_t                           _id,
-         int32_t                            _precedence,
-         uint8_t                            _assoc,
-         uint16_t                           _flags,
-         const struct dj_parse_expr_mixfix* _mixfix);
+bool
+d_parse_expr_define_mixfix(
+    struct dj_parse_expr_signature*    _signature,
+    uint32_t                           _id,
+    int32_t                            _precedence,
+    uint8_t                            _assoc,
+    uint16_t                           _flags,
+    const struct dj_parse_expr_mixfix* _mixfix
+);
+
 /**
  * @brief Names the juxtaposition operator, and the hook that says where it
  *        applies.
@@ -443,10 +524,13 @@ bool d_parse_expr_define_mixfix(
  * @param[in]     _ctx        the hook's context.
  * @return true when it was set, false where the signature is sealed.
  */
-bool d_parse_expr_juxtapose(struct dj_parse_expr_signature* _signature,
-                            uint32_t                        _id,
-                            dj_parse_expr_juxtapose_fn      _hook,
-                            void*                           _ctx);
+bool
+d_parse_expr_juxtapose(
+    struct dj_parse_expr_signature* _signature,
+    uint32_t                        _id,
+    dj_parse_expr_juxtapose_fn      _hook,
+    void*                           _ctx
+);
 
 // 3.3    Roles
 //------------------------------------------------------------------------------
@@ -458,8 +542,12 @@ bool d_parse_expr_juxtapose(struct dj_parse_expr_signature* _signature,
  * @return true when it was added, false where the signature is sealed or
  *         full and cannot grow.
  */
-bool d_parse_expr_define_role(struct dj_parse_expr_signature*  _signature,
-                              const struct dj_parse_expr_role* _role);
+bool
+d_parse_expr_define_role(
+    struct dj_parse_expr_signature*  _signature,
+    const struct dj_parse_expr_role* _role
+);
+
 /**
  * @brief Makes a token class an atom in operand position.
  *
@@ -468,9 +556,13 @@ bool d_parse_expr_define_role(struct dj_parse_expr_signature*  _signature,
  * @param[in]     _flags      D_PARSE_EXPR_ROLE_CALLABLE or 0.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define_atom(struct dj_parse_expr_signature* _signature,
-                              uint32_t                        _class,
-                              uint16_t                        _flags);
+bool
+d_parse_expr_define_atom(
+    struct dj_parse_expr_signature* _signature,
+    uint32_t                        _class,
+    uint16_t                        _flags
+);
+
 /**
  * @brief Makes a token class begin an operator in a position.
  *
@@ -481,11 +573,14 @@ bool d_parse_expr_define_atom(struct dj_parse_expr_signature* _signature,
  * @param[in]     _flags      D_PARSE_EXPR_ROLE_* flags.
  * @return true when it was added, false otherwise.
  */
-bool d_parse_expr_define_token(struct dj_parse_expr_signature* _signature,
-                               uint32_t                        _class,
-                               uint8_t                         _position,
-                               uint32_t                        _op,
-                               uint16_t                        _flags);
+bool
+d_parse_expr_define_token(
+    struct dj_parse_expr_signature* _signature,
+    uint32_t                        _class,
+    uint8_t                         _position,
+    uint32_t                        _op,
+    uint16_t                        _flags
+);
 
 // 3.4    Sealing and finding
 //------------------------------------------------------------------------------
@@ -498,8 +593,12 @@ bool d_parse_expr_define_token(struct dj_parse_expr_signature* _signature,
  * @return true when the signature is sound and now sealed; false, with each
  *         problem reported, when it is not.
  */
-bool d_parse_expr_signature_seal(struct dj_parse_expr_signature* _signature,
-                                 struct dj_parse_diag_sink*      _sink);
+bool
+d_parse_expr_signature_seal(
+    struct dj_parse_expr_signature* _signature,
+    struct dj_parse_diag_sink*      _sink
+);
+
 /**
  * @brief An operator, by id, in a sealed signature.
  *
@@ -508,8 +607,11 @@ bool d_parse_expr_signature_seal(struct dj_parse_expr_signature* _signature,
  * @return the operator, or NULL where there is none or it is not sealed.
  */
 const struct dj_parse_expr_op*
-     d_parse_expr_find_op(const struct dj_parse_expr_signature* _signature,
-                          uint32_t                              _id);
+d_parse_expr_find_op(
+    const struct dj_parse_expr_signature* _signature,
+    uint32_t                              _id
+);
+
 /**
  * @brief The roles of a class in a position, in a sealed signature.
  *
@@ -520,11 +622,12 @@ const struct dj_parse_expr_op*
  * @return the first of them, in order, or NULL with 0 where there are none.
  */
 const struct dj_parse_expr_role*
-     d_parse_expr_find_roles(
-         const struct dj_parse_expr_signature* _signature,
-         uint32_t                              _class,
-         uint8_t                               _position,
-         uint32_t*                             _count);
+d_parse_expr_find_roles(
+    const struct dj_parse_expr_signature* _signature,
+    uint32_t                              _class,
+    uint8_t                               _position,
+    uint32_t*                             _count
+);
 
 D_EXTERN_C_END
 

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/fold.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/fold.h"  // corresponding header
 // std
@@ -35,7 +35,6 @@ struct dj_internal_walk_frame
     uint32_t next;
 };
 
-
 /**
  * @brief Marks the nodes a root reaches.
  *
@@ -50,7 +49,9 @@ d_internal_fold_mark(
     unsigned char*                   _marks
 )
 {
-    memset(_marks, 0, (size_t)_root + 1u);
+    memset(_marks,
+           0,
+           (size_t)_root + 1u);
     _marks[_root] = 1u;
 
     // children lie below their parents: one pass down marks them all
@@ -58,12 +59,14 @@ d_internal_fold_mark(
     {
         const struct dj_parse_expr_node* node = &_term->nodes[i - 1u];
 
+        // only a marked application marks its children
         if ( (_marks[i - 1u] == 0u) ||
              (node->kind != D_PARSE_EXPR_NODE_APPLY) )
         {
             continue;
         }
 
+        // mark each child
         for (uint32_t c = 0u; c < node->count; ++c)
         {
             _marks[_term->args[node->first + c]] = 1u;
@@ -96,12 +99,13 @@ d_internal_fold_run(
     void*                            _ctx
 )
 {
-    struct dj_parse_expr_fold_view view;
+    struct dj_parse_expr_fold_view view = {0};
 
     view.term       = _term;
     view.values     = _values;
     view.value_size = _value_size;
 
+    // each node in index order, so children come before parents
     for (uint32_t i = 0u; i <= _root; ++i)
     {
         // only what the root reaches, each once
@@ -116,6 +120,7 @@ d_internal_fold_run(
                                     &view,
                                     (char*)_values + ((size_t)i * _value_size));
 
+        // the first nonzero answer stops the fold
         if (answer != 0)
         {
             return answer;
@@ -148,12 +153,17 @@ d_parse_expr_fold(
     size_t bytes = 0u;
 
     // a node of a term, an algebra, somewhere for the answer, sizes that fit
-    if ( (!d_parse_expr_term_node(_term, _root))                     ||
-         (!_algebra)                                                 ||
-         (!_out)                                                     ||
-         (_value_size == 0u)                                         ||
-         (d_ckd_add(&nodes, (size_t)_root, 1u))                      ||
-         (d_ckd_mul(&bytes, nodes, _value_size)) )
+    if ( (!d_parse_expr_term_node(_term,
+                                  _root)) ||
+         (!_algebra)                      ||
+         (!_out)                          ||
+         (_value_size == 0u)              ||
+         (d_ckd_add(&nodes,
+                    (size_t)_root,
+                    1u))                  ||
+         (d_ckd_mul(&bytes,
+                    nodes,
+                    _value_size)) )
     {
         return D_PARSE_EXPR_FOLD_BAD_ARGUMENT;
     }
@@ -179,13 +189,22 @@ d_parse_expr_fold(
     if ( (values) &&
          (marks) )
     {
-        d_internal_fold_mark(_term, _root, marks);
-        answer = d_internal_fold_run(_term, _root, _value_size, values, marks,
-                                     _algebra, _ctx);
+        d_internal_fold_mark(_term,
+                             _root,
+                             marks);
+        answer = d_internal_fold_run(_term,
+                                     _root,
+                                     _value_size,
+                                     values,
+                                     marks,
+                                     _algebra,
+                                     _ctx);
 
+        // the root's value, where the fold finished
         if (answer == 0)
         {
-            memcpy(_out, (const char*)values + ((size_t)_root * _value_size),
+            memcpy(_out,
+                   (const char*)values + ((size_t)_root * _value_size),
                    _value_size);
         }
     }
@@ -197,6 +216,7 @@ d_parse_expr_fold(
         free(values);
     }
 
+    // free the marks only where they were allocated here
     if (marks != _marks)
     {
         free(marks);
@@ -219,12 +239,12 @@ d_parse_expr_fold(
  */
 static bool
 d_internal_walk_push(
-    struct dj_internal_walk_frame**     _stack,
+    struct dj_internal_walk_frame**      _stack,
     const struct dj_internal_walk_frame* _local,
-    uint32_t*                           _count,
-    uint32_t*                           _capacity,
-    uint32_t                            _node,
-    uint32_t                            _parent
+    uint32_t*                            _count,
+    uint32_t*                            _capacity,
+    uint32_t                             _node,
+    uint32_t                             _parent
 )
 {
     // room, doubling onto the heap
@@ -234,25 +254,33 @@ d_internal_walk_push(
         size_t elements = 0u;
         size_t bytes    = 0u;
 
-        if ( (d_ckd_mul(&elements, (size_t)*_capacity, 2u))          ||
-             (elements > (size_t)0xFFFFFFFFu)                        ||
-             (d_ckd_mul(&bytes, elements,
+        // double the stack, its size checked for overflow
+        if ( (d_ckd_mul(&elements,
+                        (size_t)*_capacity,
+                        2u))                  ||
+             (elements > (size_t)0xFFFFFFFFu) ||
+             (d_ckd_mul(&bytes,
+                        elements,
                         sizeof(struct dj_internal_walk_frame))) )
         {
             return false;
         }
 
         void* grown = (*_stack == _local) ? malloc(bytes)
-                                          : realloc(*_stack, bytes);
+                                          : realloc(*_stack,
+                                                    bytes);
 
+        // no memory to grow into
         if (!grown)
         {
             return false;
         }
 
+        // the first growth copies the stack out of its local room
         if (*_stack == _local)
         {
-            memcpy(grown, _local,
+            memcpy(grown,
+                   _local,
                    (size_t)*_count * sizeof(struct dj_internal_walk_frame));
         }
 
@@ -289,12 +317,13 @@ d_parse_expr_walk(
 )
 {
     // a node of a term
-    if (!d_parse_expr_term_node(_term, _root))
+    if (!d_parse_expr_term_node(_term,
+                                _root))
     {
         return false;
     }
 
-    struct dj_internal_walk_frame  local[D_INTERNAL_FOLD_LOCAL_FRAMES];
+    struct dj_internal_walk_frame  local[D_INTERNAL_FOLD_LOCAL_FRAMES] = {0};
     struct dj_internal_walk_frame* stack    = local;
     uint32_t                       count    = 0u;
     uint32_t                       capacity = D_INTERNAL_FOLD_LOCAL_FRAMES;
@@ -303,21 +332,30 @@ d_parse_expr_walk(
     bool                           whole    = true;
     bool                           stopped  = false;
 
+    // walk until the visitor stops it or the subtree is done
     while ( (!stopped) &&
             (whole) )
     {
         // enter the node in hand, if there is one
         if (node != D_PARSE_EXPR_NO_NODE)
         {
-            const int answer = (_enter) ? _enter(_ctx, _term, node, parent)
+            const int answer = (_enter) ? _enter(_ctx,
+                                                 _term,
+                                                 node,
+                                                 parent)
                                         : D_PARSE_EXPR_WALK_CONTINUE;
 
             stopped = (answer == D_PARSE_EXPR_WALK_STOP);
             whole   = ( (stopped) ||
-                        (d_internal_walk_push(&stack, local, &count,
-                                              &capacity, node, parent)) );
+                        (d_internal_walk_push(&stack,
+                                              local,
+                                              &count,
+                                              &capacity,
+                                              node,
+                                              parent)) );
 
-            if ( (whole) &&
+            // a skip passes over the node's children
+            if ( (whole)    &&
                  (!stopped) &&
                  (answer == D_PARSE_EXPR_WALK_SKIP) )
             {
@@ -340,6 +378,7 @@ d_parse_expr_walk(
         const uint32_t                   kids =
             (here->kind == D_PARSE_EXPR_NODE_APPLY) ? here->count : 0u;
 
+        // the next child, while there is one
         if (top->next < kids)
         {
             parent = top->node;
@@ -350,7 +389,10 @@ d_parse_expr_walk(
         }
 
         stopped = ( (_after) &&
-                    (_after(_ctx, _term, top->node, top->parent) ==
+                    (_after(_ctx,
+                            _term,
+                            top->node,
+                            top->parent) ==
                      D_PARSE_EXPR_WALK_STOP) );
         --count;
     }
@@ -366,27 +408,33 @@ d_parse_expr_walk(
     return whole;
 }
 
-
 //==============================================================================
 // DIGESTING
 //==============================================================================
 
-
 // FNV-1a's 32-bit offset basis and prime
+// D_INTERNAL_EXPR_FNV_BASIS
+//   constant: FNV-1a's 32-bit offset basis.
 #define D_INTERNAL_EXPR_FNV_BASIS   2166136261u
+// D_INTERNAL_EXPR_FNV_PRIME
+//   constant: FNV-1a's 32-bit prime.
 #define D_INTERNAL_EXPR_FNV_PRIME   16777619u
 
-/*
-d_internal_expr_fnv
-  Folds a 32-bit word into a digest, a byte at a time, low byte first, so the
-digest is the same on every byte order.
-*/
+/**
+ * @brief Folds a 32-bit word into a digest, a byte at a time, low byte first,
+ *        so the digest is the same on every byte order.
+ *
+ * @param[in] _digest  the digest so far.
+ * @param[in] _word    the word to fold in.
+ * @return the digest with the word folded in.
+ */
 static uint32_t
 d_internal_expr_fnv(
     uint32_t _digest,
     uint32_t _word
 )
 {
+    // the word's four bytes, low first
     for (unsigned shift = 0u; shift < 32u; shift += 8u)
     {
         _digest ^= (_word >> shift) & 0xFFu;
@@ -396,10 +444,15 @@ d_internal_expr_fnv(
     return _digest;
 }
 
-/*
-d_internal_expr_digest_enter
-  Folds a node in as the walk enters it.
-*/
+/**
+ * @brief Folds a node in as the walk enters it.
+ *
+ * @param[in] _ctx     the digest, a uint32_t.
+ * @param[in] _term    the term.
+ * @param[in] _node    the node.
+ * @param[in] _parent  its parent.
+ * @return 0, so the walk goes on.
+ */
 static int
 d_internal_expr_digest_enter(
     void*                            _ctx,
@@ -416,9 +469,12 @@ d_internal_expr_digest_enter(
 
     (void)_parent;
 
-    *digest = d_internal_expr_fnv(*digest, head);
-    *digest = d_internal_expr_fnv(*digest, n->op);
-    *digest = d_internal_expr_fnv(*digest, n->count);
+    *digest = d_internal_expr_fnv(*digest,
+                                  head);
+    *digest = d_internal_expr_fnv(*digest,
+                                  n->op);
+    *digest = d_internal_expr_fnv(*digest,
+                                  n->count);
     *digest = d_internal_expr_fnv(*digest,
                                   (n->kind == D_PARSE_EXPR_NODE_LEAF)
                                   ? n->first
@@ -437,15 +493,20 @@ d_parse_expr_term_digest(
     uint32_t                         _root
 )
 {
-    uint32_t digest = D_INTERNAL_EXPR_FNV_BASIS;
-
-    if ( (!_term) || (_root >= _term->node_count) )
+    // no term, or a root outside it
+    if ( (!_term) ||
+         (_root >= _term->node_count) )
     {
         return 0u;
     }
 
-    return (d_parse_expr_walk(_term, _root, d_internal_expr_digest_enter,
-                              NULL, &digest))
+    uint32_t digest = D_INTERNAL_EXPR_FNV_BASIS;
+
+    return (d_parse_expr_walk(_term,
+                              _root,
+                              d_internal_expr_digest_enter,
+                              NULL,
+                              &digest))
            ? digest
            : 0u;
 }

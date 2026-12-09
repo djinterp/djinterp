@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -35,28 +35,43 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "./expr_internal.h"                           // d_internal_expr_decide,
-                                                       // the frame kinds
 
+
+                                                       // the frame kinds
 
 //==============================================================================
 // 1.  THE PARSER'S STATE
 //==============================================================================
 
-
 // 1.1    Frames and operands
 //------------------------------------------------------------------------------
 // frame flags: JUXTAPOSED, its operator had no token; ROWS, a row separator
 // was seen in its list; EMPTY, its list closed with no item
+// D_INTERNAL_EXPR_FRAME_JUXTAPOSED
+//   constant: the frame's operator had no token.
 #define D_INTERNAL_EXPR_FRAME_JUXTAPOSED 0x01u
+// D_INTERNAL_EXPR_FRAME_ROWS
+//   constant: a row separator was seen in the frame's list.
 #define D_INTERNAL_EXPR_FRAME_ROWS       0x02u
+// D_INTERNAL_EXPR_FRAME_EMPTY
+//   constant: the frame's list closed with no item.
 #define D_INTERNAL_EXPR_FRAME_EMPTY      0x04u
 
 // the stacks' own room before they need the heap: what a person writes
+// D_INTERNAL_EXPR_LOCAL_OPERANDS
+//   constant: the operands a parse holds on its own stack before it allocates.
 #define D_INTERNAL_EXPR_LOCAL_OPERANDS  128u
+// D_INTERNAL_EXPR_LOCAL_FRAMES
+//   constant: the frames a parse holds on its own stack before it allocates.
 #define D_INTERNAL_EXPR_LOCAL_FRAMES    64u
+// D_INTERNAL_EXPR_LOCAL_LINKS
+//   constant: the chain links a parse holds on its own stack before it
+// allocates.
 #define D_INTERNAL_EXPR_LOCAL_LINKS     32u
 
 // a quotation's most bytes in a message
+// D_INTERNAL_EXPR_QUOTE_MAX
+//   constant: the most bytes of a token a message quotes.
 #define D_INTERNAL_EXPR_QUOTE_MAX       32
 
 // dj_internal_expr_frame
@@ -92,7 +107,6 @@ struct dj_internal_expr_link
     uint32_t                       offset;
     uint32_t                       length;
 };
-
 
 // 1.2    The parser
 //------------------------------------------------------------------------------
@@ -168,11 +182,9 @@ struct dj_parse_expr_parser
                                               D_INTERNAL_EXPR_LOCAL_LINKS];
 };
 
-
 //==============================================================================
 // 2.  REPORTING
 //==============================================================================
-
 
 // 2.1    The code table, held to the enum
 //------------------------------------------------------------------------------
@@ -180,7 +192,13 @@ struct dj_parse_expr_parser
 // writes a module of its own in place of m does not compile; each row's name
 // names its constant, so a misspelt or misplaced name does not compile; and
 // each row's number must be that constant's value
+// D_INTERNAL_EXPR_MODULE_d_internal_m
+//   macro: 1 for the one module an expression row may name, the table's own
+// token for m.
 #define D_INTERNAL_EXPR_MODULE_d_internal_m  1
+// D_INTERNAL_EXPR_CODE_<name>
+//   macro: the expression code constant a row's name names, so that a
+// row's number is held to its constant.
 #define D_INTERNAL_EXPR_CODE_unexpected      D_PARSE_EXPR_DIAG_UNEXPECTED
 #define D_INTERNAL_EXPR_CODE_missing_operand D_PARSE_EXPR_DIAG_MISSING_OPERAND
 #define D_INTERNAL_EXPR_CODE_unclosed        D_PARSE_EXPR_DIAG_UNCLOSED
@@ -192,22 +210,26 @@ struct dj_parse_expr_parser
 #define D_INTERNAL_EXPR_CODE_refused         D_PARSE_EXPR_DIAG_REFUSED
 #define D_INTERNAL_EXPR_CODE_bad_signature   D_PARSE_EXPR_DIAG_BAD_SIGNATURE
 
+// D_INTERNAL_EXPR_CODE_HOLDS
+//   macro: a row's check: it names this table's module and stands at its
+// constant's value.
 #define D_INTERNAL_EXPR_CODE_HOLDS(_module, _number, _name, _class,           \
                                    _grade, _template, _facts)                 \
     && (D_INTERNAL_EXPR_MODULE_##_module)                                     \
     && ((_number) == (int)D_INTERNAL_EXPR_CODE_##_name)
+// D_INTERNAL_EXPR_CODE_COUNT
+//   macro: a row's part of the table's count: one.
 #define D_INTERNAL_EXPR_CODE_COUNT(_module, _number, _name, _class,           \
                                    _grade, _template, _facts)                 \
     + 1
 
 D_STATIC_ASSERT( (1 D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_CODE_HOLDS,
-                                        d_internal_m)),
+                                       d_internal_m)),
                  "each row writes m, numbered as its constant" );
 D_STATIC_ASSERT( ( (0 D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_CODE_COUNT,
-                                          d_internal_m)) ==
+                                         d_internal_m)) ==
                    ((int)D_PARSE_EXPR_DIAG_BAD_SIGNATURE + 1) ),
                  "the code table has a row for each code" );
-
 
 // 2.2    Messages
 //------------------------------------------------------------------------------
@@ -269,9 +291,10 @@ d_internal_expr_spelling_of(
             continue;
         }
 
-        op = d_parse_expr_find_op(_sig, _sig->roles[i].op);
+        op = d_parse_expr_find_op(_sig,
+                                  _sig->roles[i].op);
 
-        if ( (op) &&
+        if ( (op)                                   &&
              (op->form != D_PARSE_EXPR_FORM_MIXFIX) &&
              (op->spelling) )
         {
@@ -338,11 +361,8 @@ d_internal_expr_kept(
 
 /**
  * @brief A token as a fact: its text, unquoted - the token's own bytes where
- *        the parse has the text and the span lies in it, else its spelling
- *        in the signature - or no value, which the templates word "a token".
- *
- *   The end of the input has no text; the row that can name it says so with
- * its own flag, at_end (the design's 7.1).
+ *        the parse has the text and the span lies in it, else its spelling in
+ *        the signature - or no value, which the templates word "a token".
  *
  * @param[in] _p         the parser.
  * @param[in] _name      the fact's name.
@@ -350,6 +370,9 @@ d_internal_expr_kept(
  * @param[in] _length    its length.
  * @param[in] _spelling  the token's spelling in the signature, or NULL.
  * @return the fact; its text borrows the parse's text or the signature's.
+ *
+ * The end of the input has no text; the row that can name it says so with its
+ * own flag, at_end (the design's 7.1).
  */
 static struct dj_parse_diag_fact
 d_internal_expr_named(
@@ -363,12 +386,15 @@ d_internal_expr_named(
     size_t end = 0u;
 
     // the text where it is given and the span lies in it
-    if ( (_length > 0u)                                               &&
-         (_p->text)                                                   &&
-         (!d_ckd_add(&end, (size_t)_offset, (size_t)_length))         &&
+    if ( (_length > 0u)                &&
+         (_p->text)                    &&
+         (!d_ckd_add(&end,
+                     (size_t)_offset,
+                     (size_t)_length)) &&
          (end <= _p->text_length) )
     {
-        return d_parse_diag_fact_text(_name, _p->text + _offset,
+        return d_parse_diag_fact_text(_name,
+                                      _p->text + _offset,
                                       d_internal_expr_kept(_p->text + _offset,
                                                            _length));
     }
@@ -382,7 +408,8 @@ d_internal_expr_named(
                                 ? 0xFFFFFFFFu
                                 : (uint32_t)size;
 
-        return d_parse_diag_fact_text(_name, _spelling,
+        return d_parse_diag_fact_text(_name,
+                                      _spelling,
                                       d_internal_expr_kept(_spelling,
                                                            length));
     }
@@ -405,7 +432,10 @@ d_internal_expr_named_token(
     const struct dj_parse_expr_token*  _token
 )
 {
-    return d_internal_expr_named(_p, _name, _token->offset, _token->length,
+    return d_internal_expr_named(_p,
+                                 _name,
+                                 _token->offset,
+                                 _token->length,
                                  d_internal_expr_spelling_of(_p->sig,
                                                              _token->cls));
 }
@@ -425,7 +455,9 @@ d_internal_expr_named_frame(
     const struct dj_internal_expr_frame* _f
 )
 {
-    return d_internal_expr_named(_p, _name, _f->token_offset,
+    return d_internal_expr_named(_p,
+                                 _name,
+                                 _f->token_offset,
                                  _f->token_length,
                                  d_internal_expr_frame_spelling(_f));
 }
@@ -434,6 +466,8 @@ d_internal_expr_named_frame(
 
 // a row's template, by its code: a switch, so two rows of one number do not
 // compile
+// D_INTERNAL_EXPR_PATTERN_ROW
+//   macro: a row's template, as a case of the switch over its code.
 #define D_INTERNAL_EXPR_PATTERN_ROW(_module, _number, _name, _class, _grade,  \
                                     _template, _facts)                        \
     case (_number): return (_template);
@@ -451,7 +485,8 @@ d_internal_expr_pattern(
 {
     switch (_code)
     {
-        D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_PATTERN_ROW, d_internal_m)
+        D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_PATTERN_ROW,
+                           d_internal_m)
         default:
             return NULL;
     }
@@ -470,7 +505,8 @@ d_internal_expr_core_pattern(
 {
     switch (_code)
     {
-        D_PARSE_CORE_CODES(D_INTERNAL_EXPR_PATTERN_ROW, d_internal_m)
+        D_PARSE_CORE_CODES(D_INTERNAL_EXPR_PATTERN_ROW,
+                           d_internal_m)
         default:
             return NULL;
     }
@@ -479,8 +515,38 @@ d_internal_expr_core_pattern(
 #else
 
 // no text is carried, so no template is kept
-#define d_internal_expr_pattern(_code)       ((void)(_code), (const char*)NULL)
-#define d_internal_expr_core_pattern(_code)  ((void)(_code), (const char*)NULL)
+
+/**
+ * @brief No template, where diagnostics carry no text.
+ *
+ * @param[in] _code  the code; unused.
+ * @return NULL.
+ */
+static const char*
+d_internal_expr_pattern(
+    uint16_t _code
+)
+{
+    (void)_code;
+
+    return NULL;
+}
+
+/**
+ * @brief No core template, where diagnostics carry no text.
+ *
+ * @param[in] _code  the code; unused.
+ * @return NULL.
+ */
+static const char*
+d_internal_expr_core_pattern(
+    uint16_t _code
+)
+{
+    (void)_code;
+
+    return NULL;
+}
 
 #endif  // D_INTERNAL_PARSE_DIAG_TEXT
 
@@ -545,8 +611,11 @@ d_internal_expr_count_error(
     {
         r->domain           = _domain;
         r->code             = _code;
-        r->span             = d_parse_span_located(_p->source_id, _offset,
-                                                   _length, 0u, 0u);
+        r->span             = d_parse_span_located(_p->source_id,
+                                                   _offset,
+                                                   _length,
+                                                   0u,
+                                                   0u);
         r->diag_index       = _stored;
         _p->best_structural = structural;
     }
@@ -579,15 +648,9 @@ d_internal_expr_waits(
 }
 
 /**
- * @brief Reports an error of the EXPR domain at a span, written from its
- *        row's template and its facts, with the note that continues it where
- *        there is one.
- *
- *   The note is reported with the error, so that a streaming hook is given
- * them together, flagged a continuation under the error's code, so that a
- * reader keyed on domain and code finds the note's text. An error the parse
- * reports waiting at the end of its input is flagged incomplete, wherever
- * its span stands (an unclosed bracket's is the bracket); its note is not.
+ * @brief Reports an error of the EXPR domain at a span, written from its row's
+ *        template and its facts, with the note that continues it where there is
+ *        one.
  *
  * @param[in,out] _p            the parser.
  * @param[in]     _code         its code.
@@ -600,6 +663,12 @@ d_internal_expr_waits(
  * @param[in]     _note_length  its length.
  * @param[in]     _waiting      whether the parse stands at the end of its
  *                              input, waiting (d_internal_expr_waits).
+ *
+ * The note is reported with the error, so that a streaming hook is given them
+ * together, flagged a continuation under the error's code, so that a reader
+ * keyed on domain and code finds the note's text. An error the parse reports
+ * waiting at the end of its input is flagged incomplete, wherever its span
+ * stands (an unclosed bracket's is the bracket); its note is not.
  */
 static void
 d_internal_expr_error(
@@ -616,16 +685,21 @@ d_internal_expr_error(
 )
 {
     const uint32_t              before = (_p->sink) ? _p->sink->count : 0u;
-    struct dj_parse_diag_report reports[2];
+    struct dj_parse_diag_report reports[2] = {0};
 
-    memset(reports, 0, sizeof(reports));
+    memset(reports,
+           0,
+           sizeof(reports));
 
     reports[0].severity   = (uint8_t)D_PARSE_SEVERITY_ERROR;
     reports[0].domain     = (uint16_t)D_PARSE_DIAG_DOMAIN_EXPR;
     reports[0].code       = _code;
     reports[0].fact_count = _count;
-    reports[0].span       = d_parse_span_located(_p->source_id, _offset,
-                                                 _length, 0u, 0u);
+    reports[0].span       = d_parse_span_located(_p->source_id,
+                                                 _offset,
+                                                 _length,
+                                                 0u,
+                                                 0u);
     reports[0].pattern    = d_internal_expr_pattern(_code);
     reports[0].facts      = _facts;
     reports[0].flags      = (_waiting)
@@ -637,11 +711,15 @@ d_internal_expr_error(
     reports[1].domain     = (uint16_t)D_PARSE_DIAG_DOMAIN_EXPR;
     reports[1].code       = _code;
     reports[1].span       = d_parse_span_located(_p->source_id,
-                                                 _note_offset, _note_length,
-                                                 0u, 0u);
+                                                 _note_offset,
+                                                 _note_length,
+                                                 0u,
+                                                 0u);
     reports[1].message    = _note;
 
-    (void)d_parse_diag_report(_p->sink, reports, (_note) ? 2u : 1u);
+    (void)d_parse_diag_report(_p->sink,
+                              reports,
+                              (_note) ? 2u : 1u);
 
     d_internal_expr_count_error(
         _p,
@@ -649,7 +727,8 @@ d_internal_expr_error(
         _code,
         _offset,
         _length,
-        ( (_p->sink) && (_p->sink->count > before) ) ? before : 0xFFFFFFFFu);
+        ( (_p->sink) &&
+          (_p->sink->count > before) ) ? before : 0xFFFFFFFFu);
 
     return;
 }
@@ -680,28 +759,36 @@ d_internal_expr_fatal(
 )
 {
     const uint32_t              before = (_p->sink) ? _p->sink->count : 0u;
-    struct dj_parse_diag_report report;
+    struct dj_parse_diag_report report = {0};
 
-    memset(&report, 0, sizeof(report));
+    memset(&report,
+           0,
+           sizeof(report));
 
     report.severity   = (uint8_t)D_PARSE_SEVERITY_FATAL;
     report.domain     = _domain;
     report.code       = _code;
     report.fact_count = _count;
-    report.span       = d_parse_span_located(_p->source_id, _offset, 0u, 0u,
+    report.span       = d_parse_span_located(_p->source_id,
+                                             _offset,
+                                             0u,
+                                             0u,
                                              0u);
     report.pattern    = _pattern;
     report.message    = _message;
     report.facts      = _facts;
 
-    (void)d_parse_diag_report(_p->sink, &report, 1u);
+    (void)d_parse_diag_report(_p->sink,
+                              &report,
+                              1u);
     d_internal_expr_count_error(
         _p,
         _domain,
         _code,
         _offset,
         0u,
-        ( (_p->sink) && (_p->sink->count > before) ) ? before : 0xFFFFFFFFu);
+        ( (_p->sink) &&
+          (_p->sink->count > before) ) ? before : 0xFFFFFFFFu);
 
     _p->fatal   = true;
     _p->stopped = true;
@@ -723,7 +810,8 @@ d_internal_expr_too_deep(
 {
     const struct dj_parse_diag_fact facts[1] =
     {
-        d_parse_diag_fact_unsigned("limit", (unsigned long)_p->max_depth)
+        d_parse_diag_fact_unsigned("limit",
+                                   (unsigned long)_p->max_depth)
     };
 
     d_internal_expr_fatal(_p,
@@ -766,7 +854,9 @@ d_internal_expr_no_room(
     {
         const struct dj_parse_diag_fact what[1] =
         {
-            d_parse_diag_fact_text("what", "expression", 10u)
+            d_parse_diag_fact_text("what",
+                                   "expression",
+                                   10u)
         };
 
         d_internal_expr_fatal(_p,
@@ -795,11 +885,9 @@ d_internal_expr_no_room(
     return;
 }
 
-
 //==============================================================================
 // 3.  STACKS AND TOKENS
 //==============================================================================
-
 
 /**
  * @brief Makes room on one of the parser's stacks for one more element.
@@ -835,15 +923,20 @@ d_internal_expr_stack_room(
     size_t bytes    = 0u;
 
     // double, refusing a size that does not fit
-    if ( (d_ckd_mul(&elements, (size_t)*_capacity, 2u))     ||
-         (elements > (size_t)0xFFFFFFFFu)                   ||
-         (d_ckd_mul(&bytes, elements, _stride)) )
+    if ( (d_ckd_mul(&elements,
+                    (size_t)*_capacity,
+                    2u))                  ||
+         (elements > (size_t)0xFFFFFFFFu) ||
+         (d_ckd_mul(&bytes,
+                    elements,
+                    _stride)) )
     {
         return false;
     }
 
     void* grown = (*_data == _local) ? malloc(bytes)
-                                     : realloc(*_data, bytes);
+                                     : realloc(*_data,
+                                               bytes);
 
     // check if the stack could grow
     if (!grown)
@@ -854,7 +947,9 @@ d_internal_expr_stack_room(
     // the parser's own array is copied out, never freed
     if (*_data == _local)
     {
-        memcpy(grown, _local, (size_t)_count * _stride);
+        memcpy(grown,
+               _local,
+               (size_t)_count * _stride);
     }
 
     *_data     = grown;
@@ -897,14 +992,20 @@ d_internal_expr_push_operand(
     void*    starts      = _p->starts;
     void*    ends        = _p->ends;
     bool     room        = (
-        (d_internal_expr_stack_room(&nodes, _p->home_nodes,
-                                    _p->operand_count, &nodes_room,
+        (d_internal_expr_stack_room(&nodes,
+                                    _p->home_nodes,
+                                    _p->operand_count,
+                                    &nodes_room,
                                     sizeof(uint32_t))) &&
-        (d_internal_expr_stack_room(&starts, _p->home_starts,
-                                    _p->operand_count, &starts_room,
+        (d_internal_expr_stack_room(&starts,
+                                    _p->home_starts,
+                                    _p->operand_count,
+                                    &starts_room,
                                     sizeof(uint32_t))) &&
-        (d_internal_expr_stack_room(&ends, _p->home_ends,
-                                    _p->operand_count, &ends_room,
+        (d_internal_expr_stack_room(&ends,
+                                    _p->home_ends,
+                                    _p->operand_count,
+                                    &ends_room,
                                     sizeof(uint32_t))) );
 
     // whatever grew is kept, so a later push does not lose it
@@ -915,7 +1016,8 @@ d_internal_expr_push_operand(
     // make room, or stop
     if (!room)
     {
-        d_internal_expr_no_room(_p, false);
+        d_internal_expr_no_room(_p,
+                                false);
 
         return false;
     }
@@ -943,15 +1045,16 @@ d_internal_expr_push_frame(
     const struct dj_internal_expr_frame* _frame
 )
 {
-    void* data = _p->frames;
-
     // open operators nest at least as deep as the term they make
     if (_p->frame_count >= _p->max_depth)
     {
-        d_internal_expr_too_deep(_p, _frame->token_offset);
+        d_internal_expr_too_deep(_p,
+                                 _frame->token_offset);
 
         return false;
     }
+
+    void* data = _p->frames;
 
     // make room, or stop
     if (!d_internal_expr_stack_room(&data,
@@ -960,7 +1063,8 @@ d_internal_expr_push_frame(
                                     &_p->frame_capacity,
                                     sizeof(struct dj_internal_expr_frame)))
     {
-        d_internal_expr_no_room(_p, false);
+        d_internal_expr_no_room(_p,
+                                false);
 
         return false;
     }
@@ -968,7 +1072,8 @@ d_internal_expr_push_frame(
     _p->frames                    = (struct dj_internal_expr_frame*)data;
     _p->frames[_p->frame_count++] = *_frame;
 
-    // a mixfix's holes are read in its mode, until its last part (F18)
+    // a mixfix's holes are read in its mode, until its last part (the design of
+    // 11-06)
     if (_frame->kind == D_INTERNAL_EXPR_FRAME_MIXFIX)
     {
         _p->frames[_p->frame_count - 1u].outer_mode = _p->mode;
@@ -1008,7 +1113,8 @@ d_internal_expr_push_link(
                                     &_p->link_capacity,
                                     sizeof(struct dj_internal_expr_link)))
     {
-        d_internal_expr_no_room(_p, false);
+        d_internal_expr_no_room(_p,
+                                false);
 
         return false;
     }
@@ -1052,7 +1158,9 @@ d_internal_expr_current(
         return &_p->current;
     }
 
-    memset(&_p->current, 0, sizeof(_p->current));
+    memset(&_p->current,
+           0,
+           sizeof(_p->current));
     _p->current_mode = _p->mode;
 
     const int got = _p->source->next(_p->source->ctx,
@@ -1100,11 +1208,9 @@ d_internal_expr_advance(
     return;
 }
 
-
 //==============================================================================
 // 4.  BUILDING
 //==============================================================================
-
 
 /**
  * @brief Runs the language's check on a node just built.
@@ -1130,22 +1236,30 @@ d_internal_expr_run_check(
     const uint32_t before = (_p->sink) ? _p->sink->count : 0u;
 
     // kept: the node stands either way
-    if (_p->check(_p->check_ctx, _p->term, _node, _p->sink))
+    if (_p->check(_p->check_ctx,
+                  _p->term,
+                  _node,
+                  _p->sink))
     {
         return;
     }
 
     const struct dj_parse_expr_node*  node = &_p->term->nodes[_node];
     const struct dj_parse_diagnostic* told =
-        ( (_p->sink) && (_p->sink->count > before) )
-        ? d_parse_diag_at(_p->sink, before)
+        ( (_p->sink) &&
+          (_p->sink->count > before) )
+        ? d_parse_diag_at(_p->sink,
+                          before)
         : NULL;
 
     // the hook's own words where it gave them
     if (told)
     {
-        d_internal_expr_count_error(_p, told->domain, told->code,
-                                    told->span.offset, told->span.length,
+        d_internal_expr_count_error(_p,
+                                    told->domain,
+                                    told->code,
+                                    told->span.offset,
+                                    told->span.length,
                                     before);
 
         return;
@@ -1201,7 +1315,8 @@ d_internal_expr_make(
     // check if the term had room
     if (node == D_PARSE_EXPR_NO_NODE)
     {
-        d_internal_expr_no_room(_p, true);
+        d_internal_expr_no_room(_p,
+                                true);
 
         return node;
     }
@@ -1212,14 +1327,16 @@ d_internal_expr_make(
     // the operator whose node passes it, where one is known
     if ((uint32_t)_p->term->nodes[node].depth > _p->max_depth)
     {
-        d_internal_expr_too_deep(_p, (_p->blame != D_PARSE_EXPR_NO_NODE)
-                                     ? _p->blame
-                                     : _start);
+        d_internal_expr_too_deep(_p,
+                                 (_p->blame != D_PARSE_EXPR_NO_NODE)
+                                 ? _p->blame
+                                 : _start);
 
         return D_PARSE_EXPR_NO_NODE;
     }
 
-    d_internal_expr_run_check(_p, node);
+    d_internal_expr_run_check(_p,
+                              node);
 
     return node;
 }
@@ -1268,7 +1385,10 @@ d_internal_expr_build(
 
     _p->operand_count = _from;
 
-    return d_internal_expr_push_operand(_p, node, _start, _end);
+    return d_internal_expr_push_operand(_p,
+                                        node,
+                                        _start,
+                                        _end);
 }
 
 /**
@@ -1284,24 +1404,27 @@ d_internal_expr_hole(
     uint32_t                     _at
 )
 {
-    const uint32_t node = d_parse_expr_term_hole(_p->term, _at);
+    const uint32_t node = d_parse_expr_term_hole(_p->term,
+                                                 _at);
 
     // check if the term had room
     if (node == D_PARSE_EXPR_NO_NODE)
     {
-        d_internal_expr_no_room(_p, true);
+        d_internal_expr_no_room(_p,
+                                true);
 
         return false;
     }
 
-    return d_internal_expr_push_operand(_p, node, _at, _at);
+    return d_internal_expr_push_operand(_p,
+                                        node,
+                                        _at,
+                                        _at);
 }
-
 
 //==============================================================================
 // 5.  REDUCTION
 //==============================================================================
-
 
 /**
  * @brief Builds a chain's links and joins them.
@@ -1324,29 +1447,39 @@ d_internal_expr_reduce_chain(
 {
     const uint32_t links = _p->link_count - _f->links;
     const uint32_t base  = _f->base;
-    uint32_t       made  = D_PARSE_EXPR_NO_NODE;
 
     // one link: the relation itself, no join
     if (links == 1u)
     {
         _p->link_count = _f->links;
 
-        return d_internal_expr_build(_p, _p->links[_f->links].op->id, base,
-                                     0u, _p->starts[base],
+        return d_internal_expr_build(_p,
+                                     _p->links[_f->links].op->id,
+                                     base,
+                                     0u,
+                                     _p->starts[base],
                                      _p->ends[base + 1u]);
     }
 
+    uint32_t made = D_PARSE_EXPR_NO_NODE;
+
     const struct dj_parse_expr_op* join =
-        d_parse_expr_find_op(_p->sig, _f->op->join);
+        d_parse_expr_find_op(_p->sig,
+                             _f->op->join);
     const bool flat = ((join->flags & D_PARSE_EXPR_OP_FLATTEN) != 0u);
 
     for (uint32_t i = 0u; i < links; ++i)
     {
         const uint32_t pair[2] = { _p->nodes[base + i],
                                    _p->nodes[base + i + 1u] };
-        const uint32_t link    = d_internal_expr_make(
-            _p, _p->links[_f->links + i].op->id, pair, 2u, 0u,
-            _p->starts[base + i], _p->ends[base + i + 1u]);
+        const uint32_t link    =
+            d_internal_expr_make(_p,
+                                 _p->links[_f->links + i].op->id,
+                                 pair,
+                                 2u,
+                                 0u,
+                                 _p->starts[base + i],
+                                 _p->ends[base + i + 1u]);
 
         // check if the parse could go on
         if (link == D_PARSE_EXPR_NO_NODE)
@@ -1364,7 +1497,10 @@ d_internal_expr_reduce_chain(
             const uint32_t both[2] = { (i == 1u) ? _p->nodes[base] : made,
                                        link };
 
-            made = d_internal_expr_make(_p, join->id, both, 2u,
+            made = d_internal_expr_make(_p,
+                                        join->id,
+                                        both,
+                                        2u,
                                         D_PARSE_EXPR_NODE_CHAIN,
                                         _p->starts[base],
                                         _p->ends[base + i + 1u]);
@@ -1384,8 +1520,13 @@ d_internal_expr_reduce_chain(
     // a flattening join is one node over every link
     if (flat)
     {
-        made = d_internal_expr_make(_p, join->id, &_p->nodes[base], links,
-                                    D_PARSE_EXPR_NODE_CHAIN, start, end);
+        made = d_internal_expr_make(_p,
+                                    join->id,
+                                    &_p->nodes[base],
+                                    links,
+                                    D_PARSE_EXPR_NODE_CHAIN,
+                                    start,
+                                    end);
 
         if (made == D_PARSE_EXPR_NO_NODE)
         {
@@ -1395,7 +1536,10 @@ d_internal_expr_reduce_chain(
 
     _p->operand_count = base;
 
-    return d_internal_expr_push_operand(_p, made, start, end);
+    return d_internal_expr_push_operand(_p,
+                                        made,
+                                        start,
+                                        end);
 }
 
 /**
@@ -1410,8 +1554,9 @@ d_internal_expr_reduce_top(
     struct dj_parse_expr_parser* _p
 )
 {
-    const struct dj_internal_expr_frame f   = _p->frames[_p->frame_count - 1u];
-    const uint32_t                      top = _p->operand_count - 1u;
+    const struct dj_internal_expr_frame f     =
+        _p->frames[_p->frame_count - 1u];
+    const uint32_t                      top   = _p->operand_count - 1u;
     uint8_t                             flags =
         ((f.flags & D_INTERNAL_EXPR_FRAME_JUXTAPOSED) != 0u)
         ? D_PARSE_EXPR_NODE_JUXTAPOSED
@@ -1424,7 +1569,11 @@ d_internal_expr_reduce_top(
     {
         case D_INTERNAL_EXPR_FRAME_PREFIX:
         case D_INTERNAL_EXPR_FRAME_TAIL:
-            return d_internal_expr_build(_p, f.op->id, f.base, 0u, f.offset,
+            return d_internal_expr_build(_p,
+                                         f.op->id,
+                                         f.base,
+                                         0u,
+                                         f.offset,
                                          _p->ends[top]);
 
         case D_INTERNAL_EXPR_FRAME_FLAT:
@@ -1432,15 +1581,24 @@ d_internal_expr_reduce_top(
                      ? D_PARSE_EXPR_NODE_FLATTENED
                      : 0u;
 
-            return d_internal_expr_build(_p, f.op->id, f.base, flags,
-                                         _p->starts[f.base], _p->ends[top]);
+            return d_internal_expr_build(_p,
+                                         f.op->id,
+                                         f.base,
+                                         flags,
+                                         _p->starts[f.base],
+                                         _p->ends[top]);
 
         case D_INTERNAL_EXPR_FRAME_CHAIN:
-            return d_internal_expr_reduce_chain(_p, &f);
+            return d_internal_expr_reduce_chain(_p,
+                                                &f);
 
         default:
-            return d_internal_expr_build(_p, f.op->id, f.base, flags,
-                                         _p->starts[f.base], _p->ends[top]);
+            return d_internal_expr_build(_p,
+                                         f.op->id,
+                                         f.base,
+                                         flags,
+                                         _p->starts[f.base],
+                                         _p->ends[top]);
     }
 }
 
@@ -1518,15 +1676,25 @@ d_internal_expr_nonassoc(
     const struct dj_parse_expr_token*    _token
 )
 {
-    struct dj_parse_diag_fact facts[2];
+    struct dj_parse_diag_fact facts[2] = {0};
 
     // `'==' cannot follow '<' without brackets`, and where the first is
-    facts[0] = d_internal_expr_named_token(_p, "second", _token);
-    facts[1] = d_internal_expr_named_frame(_p, "first", _f);
-    d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE,
-                          _token->offset, _token->length, facts, 2u,
+    facts[0] = d_internal_expr_named_token(_p,
+                                           "second",
+                                           _token);
+    facts[1] = d_internal_expr_named_frame(_p,
+                                           "first",
+                                           _f);
+    d_internal_expr_error(_p,
+                          (uint16_t)D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE,
+                          _token->offset,
+                          _token->length,
+                          facts,
+                          2u,
                           "the first operator is here",
-                          _f->token_offset, _f->token_length, false);
+                          _f->token_offset,
+                          _f->token_length,
+                          false);
 
     return;
 }
@@ -1564,7 +1732,9 @@ d_internal_expr_reduce_for(
         // a refused pair is reported, then read as left-associative
         if (decided == D_INTERNAL_EXPR_NONASSOC)
         {
-            d_internal_expr_nonassoc(_p, f, _token);
+            d_internal_expr_nonassoc(_p,
+                                     f,
+                                     _token);
         }
         else if (decided != D_INTERNAL_EXPR_REDUCE)
         {
@@ -1620,11 +1790,9 @@ d_internal_expr_innermost(
     return D_PARSE_EXPR_NO_NODE;
 }
 
-
 //==============================================================================
 // 6.  MIXFIX OPERATORS
 //==============================================================================
-
 
 /**
  * @brief Whether a role is there in the parse's mode, and its token fits its
@@ -1662,11 +1830,7 @@ d_internal_expr_check_items(
     uint32_t                             _end
 )
 {
-    const struct dj_parse_expr_mixfix* m         = &_f->op->mixfix;
-    const bool                         unbounded =
-        (m->max_items == D_PARSE_EXPR_ITEMS_UNBOUNDED);
-    struct dj_parse_diag_fact          facts[4];
-    uint16_t                           count     = 0u;
+    const struct dj_parse_expr_mixfix* m = &_f->op->mixfix;
 
     // within its bounds, nothing to say
     if ( (_f->items >= (uint32_t)m->min_items) &&
@@ -1674,6 +1838,11 @@ d_internal_expr_check_items(
     {
         return;
     }
+
+    const bool                unbounded =
+        (m->max_items == D_PARSE_EXPR_ITEMS_UNBOUNDED);
+    struct dj_parse_diag_fact facts[4]  = {0};
+    uint16_t                  count     = 0u;
 
     // the most is given only where there is one
     facts[count++] = d_parse_diag_fact_unsigned("items",
@@ -1683,11 +1852,13 @@ d_internal_expr_check_items(
 
     if (!unbounded)
     {
-        facts[count++] = d_parse_diag_fact_unsigned(
-                             "max", (unsigned long)m->max_items);
+        facts[count++] =
+            d_parse_diag_fact_unsigned("max",
+                                       (unsigned long)m->max_items);
     }
 
-    facts[count++] = d_parse_diag_fact_flag("unbounded", (unbounded) ? 1 : 0);
+    facts[count++] = d_parse_diag_fact_flag("unbounded",
+                                            (unbounded) ? 1 : 0);
 
     d_internal_expr_error(_p,
                           (uint16_t)D_PARSE_EXPR_DIAG_ARITY,
@@ -1721,7 +1892,9 @@ d_internal_expr_close_row(
 {
     const uint32_t from = _f->row_base;
 
-    d_internal_expr_check_items(_p, _f, _end);
+    d_internal_expr_check_items(_p,
+                                _f,
+                                _end);
 
     // the row's items, as one node
     if (!d_internal_expr_build(_p,
@@ -1767,7 +1940,8 @@ d_internal_expr_close_mixfix(
     // a transparent operator is a group of one item; a list of others is its
     // node
     if ( ((f.op->flags & D_PARSE_EXPR_OP_TRANSPARENT) != 0u) &&
-         ( (!m->list_hole) || (f.items == 1u) ) )
+         ( (!m->list_hole) ||
+           (f.items == 1u) ) )
     {
         const uint32_t             top  = _p->operand_count - 1u;
         struct dj_parse_expr_node* node = &_p->term->nodes[_p->nodes[top]];
@@ -1791,21 +1965,34 @@ d_internal_expr_close_mixfix(
     if ( (m->list_hole) &&
          ((f.flags & D_INTERNAL_EXPR_FRAME_ROWS) != 0u) )
     {
-        if (!d_internal_expr_close_row(_p, &f, _end))
+        if (!d_internal_expr_close_row(_p,
+                                       &f,
+                                       _end))
         {
             return false;
         }
 
-        return d_internal_expr_build(_p, m->rows_op, f.base,
-                                     D_PARSE_EXPR_NODE_ROWS, f.offset, _end);
+        return d_internal_expr_build(_p,
+                                     m->rows_op,
+                                     f.base,
+                                     D_PARSE_EXPR_NODE_ROWS,
+                                     f.offset,
+                                     _end);
     }
 
     if (m->list_hole)
     {
-        d_internal_expr_check_items(_p, &f, _end);
+        d_internal_expr_check_items(_p,
+                                    &f,
+                                    _end);
     }
 
-    return d_internal_expr_build(_p, f.op->id, f.base, 0u, f.offset, _end);
+    return d_internal_expr_build(_p,
+                                 f.op->id,
+                                 f.base,
+                                 0u,
+                                 f.offset,
+                                 _end);
 }
 
 /**
@@ -1822,7 +2009,8 @@ d_internal_expr_next_part(
     const struct dj_parse_expr_token* _token
 )
 {
-    d_internal_expr_reduce_above(_p, _m);
+    d_internal_expr_reduce_above(_p,
+                                 _m);
 
     // check if the parse could go on
     if (_p->stopped)
@@ -1858,7 +2046,9 @@ d_internal_expr_next_part(
     {
         if (m->list_hole)
         {
-            d_internal_expr_check_items(_p, f, end);
+            d_internal_expr_check_items(_p,
+                                        f,
+                                        end);
         }
 
         f->kind      = D_INTERNAL_EXPR_FRAME_TAIL;
@@ -1868,7 +2058,8 @@ d_internal_expr_next_part(
         return;
     }
 
-    (void)d_internal_expr_close_mixfix(_p, end);
+    (void)d_internal_expr_close_mixfix(_p,
+                                       end);
     _p->position = D_PARSE_EXPR_OPERATOR;
 
     return;
@@ -1890,7 +2081,8 @@ d_internal_expr_separator(
     bool                              _row
 )
 {
-    d_internal_expr_reduce_above(_p, _m);
+    d_internal_expr_reduce_above(_p,
+                                 _m);
 
     // check if the parse could go on
     if (_p->stopped)
@@ -1904,7 +2096,9 @@ d_internal_expr_separator(
 
     if (_row)
     {
-        (void)d_internal_expr_close_row(_p, f, _token->offset);
+        (void)d_internal_expr_close_row(_p,
+                                        f,
+                                        _token->offset);
     }
 
     d_internal_expr_advance(_p);
@@ -1939,19 +2133,23 @@ d_internal_expr_force_close(
         ++f->items;
     }
 
-    f->items = ( (m->list_hole) && (f->items < m->min_items) )
+    f->items = ( (m->list_hole) &&
+                 (f->items < m->min_items) )
                ? m->min_items
                : f->items;
 
     // the holes and the tail it never reached
-    for (uint32_t i = 0u; ( (i < missing) && (!_p->stopped) ); ++i)
+    for (uint32_t i = 0u; ( (i < missing) &&
+                            (!_p->stopped) ); ++i)
     {
-        (void)d_internal_expr_hole(_p, _at);
+        (void)d_internal_expr_hole(_p,
+                                   _at);
     }
 
     if (!_p->stopped)
     {
-        (void)d_internal_expr_close_mixfix(_p, _at);
+        (void)d_internal_expr_close_mixfix(_p,
+                                           _at);
     }
 
     return;
@@ -2005,16 +2203,15 @@ d_internal_expr_is_structural(
     return false;
 }
 
-
 //==============================================================================
 // 7.  THE TWO POSITIONS
 //==============================================================================
 
-
 /**
- * @brief Whether the parser holds a token, peeked or at hand, that was read
- *        in another mode than one: it cannot be read again in that one. The
- *        end is the end in every mode.
+ * @brief Whether the parser holds a token, peeked or at hand, that was read in
+ *        another mode than one: it cannot be read again in that one.
+ *
+ * @note The end is the end in every mode.
  *
  * @param[in] _p     the parser.
  * @param[in] _mode  the mode.
@@ -2058,7 +2255,10 @@ d_internal_expr_run_custom(
     d_internal_expr_advance(_p);
     _p->sub_ran = false;
 
-    const int built = _role->custom(_role->custom_ctx, _p, &token, _left,
+    const int built = _role->custom(_role->custom_ctx,
+                                    _p,
+                                    &token,
+                                    _left,
                                     &out);
     const bool subparsed = _p->sub_ran;
 
@@ -2067,8 +2267,10 @@ d_internal_expr_run_custom(
     // a token the hook, or its sub-parse, read in another mode and left
     // cannot be read again (the end is the end in any); nor can a hook that
     // read on decline
-    if ( ( (d_internal_expr_left_in(_p, _p->mode))                     ||
-           ( (subparsed) && (built == 0) ) )                            &&
+    if ( ( (d_internal_expr_left_in(_p,
+                                    _p->mode)) ||
+           ( (subparsed) &&
+             (built == 0) ) ) &&
          (!_p->stopped) )
     {
         d_internal_expr_fatal(_p,
@@ -2126,7 +2328,8 @@ d_internal_expr_run_custom(
     {
         if (_left == D_PARSE_EXPR_NO_NODE)
         {
-            (void)d_internal_expr_hole(_p, token.offset);
+            (void)d_internal_expr_hole(_p,
+                                       token.offset);
         }
 
         return -1;
@@ -2138,7 +2341,9 @@ d_internal_expr_run_custom(
         --_p->operand_count;
     }
 
-    (void)d_internal_expr_push_operand(_p, out, start,
+    (void)d_internal_expr_push_operand(_p,
+                                       out,
+                                       start,
                                        (end > start) ? end : start);
 
     return 1;
@@ -2159,9 +2364,11 @@ d_internal_expr_open(
     const struct dj_parse_expr_token* _token
 )
 {
-    struct dj_internal_expr_frame f;
+    struct dj_internal_expr_frame f = {0};
 
-    memset(&f, 0, sizeof(f));
+    memset(&f,
+           0,
+           sizeof(f));
     f.op           = _op;
     f.kind         = (_op->form == D_PARSE_EXPR_FORM_PREFIX)
                      ? D_INTERNAL_EXPR_FRAME_PREFIX
@@ -2177,7 +2384,8 @@ d_internal_expr_open(
     f.token_length = _token->length;
 
     // open it, or stop
-    if (d_internal_expr_push_frame(_p, &f))
+    if (d_internal_expr_push_frame(_p,
+                                   &f))
     {
         d_internal_expr_advance(_p);
     }
@@ -2221,7 +2429,8 @@ d_internal_expr_closes_empty(
 
 /**
  * @brief Whether the expression ends, without an error, at a token it cannot
- *        go on with: by the stop option (F17), or in a sub-parse.
+ *        go on with: by the stop option (the design of 11-06), or in a
+ *        sub-parse.
  *
  * @param[in] _p  the parser.
  * @return true where it does.
@@ -2273,11 +2482,16 @@ d_internal_expr_has_role(
 {
     uint32_t                         count = 0u;
     const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_p->sig, _token->cls, _position, &count);
+        d_parse_expr_find_roles(_p->sig,
+                                _token->cls,
+                                _position,
+                                &count);
 
     for (uint32_t i = 0u; i < count; ++i)
     {
-        if (d_internal_expr_role_active(_p, &roles[i], _token))
+        if (d_internal_expr_role_active(_p,
+                                        &roles[i],
+                                        _token))
         {
             return true;
         }
@@ -2307,12 +2521,15 @@ d_internal_expr_atom(
     // check if the term had room
     if (node == D_PARSE_EXPR_NO_NODE)
     {
-        d_internal_expr_no_room(_p, true);
+        d_internal_expr_no_room(_p,
+                                true);
 
         return;
     }
 
-    if (d_internal_expr_push_operand(_p, node, _token->offset,
+    if (d_internal_expr_push_operand(_p,
+                                     node,
+                                     _token->offset,
                                      _token->offset + _token->length))
     {
         d_internal_expr_advance(_p);
@@ -2320,6 +2537,75 @@ d_internal_expr_atom(
     }
 
     return;
+}
+
+/**
+ * @brief Reads a token in operand position by the first of its class's
+ *        roles that fits.
+ *
+ * @param[in,out] _p      the parser.
+ * @param[in]     _token  the token.
+ * @retval true   when a role read the token.
+ * @retval false  when none fits.
+ */
+static bool
+d_internal_expr_operand_role(
+    struct dj_parse_expr_parser*      _p,
+    const struct dj_parse_expr_token* _token
+)
+{
+    uint32_t                         count = 0u;
+    const struct dj_parse_expr_role* roles =
+        d_parse_expr_find_roles(_p->sig,
+                                _token->cls,
+                                D_PARSE_EXPR_OPERAND,
+                                &count);
+
+    // the first role that fits
+    for (uint32_t i = 0u; i < count; ++i)
+    {
+        const struct dj_parse_expr_role* role = &roles[i];
+
+        // a role whose conditions the token does not meet
+        if (!d_internal_expr_role_active(_p,
+                                         role,
+                                         _token))
+        {
+            continue;
+        }
+
+        // a leaf
+        if (role->kind == D_PARSE_EXPR_ROLE_ATOM)
+        {
+            d_internal_expr_atom(_p,
+                                 _token);
+
+            return true;
+        }
+
+        // an operator that opens before its operand
+        if (role->kind == D_PARSE_EXPR_ROLE_OP)
+        {
+            d_internal_expr_open(_p,
+                                 d_parse_expr_find_op(_p->sig,
+                                                      role->op),
+                                 _token);
+
+            return true;
+        }
+
+        // the language's own reading, where it takes the token
+        if (d_internal_expr_run_custom(_p,
+                                       role,
+                                       D_PARSE_EXPR_NO_NODE) != 0)
+        {
+            _p->position = D_PARSE_EXPR_OPERATOR;
+
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -2334,72 +2620,56 @@ d_internal_expr_step_operand(
     const struct dj_parse_expr_token* _token
 )
 {
-    uint32_t                         count = 0u;
-    const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_p->sig, _token->cls, D_PARSE_EXPR_OPERAND,
-                                &count);
-    struct dj_parse_diag_fact        facts[2];
-
-    // the first role that fits
-    for (uint32_t i = 0u; i < count; ++i)
+    // the first of the class's roles that fits
+    if (d_internal_expr_operand_role(_p,
+                                     _token))
     {
-        const struct dj_parse_expr_role* role = &roles[i];
-
-        if (!d_internal_expr_role_active(_p, role, _token))
-        {
-            continue;
-        }
-
-        if (role->kind == D_PARSE_EXPR_ROLE_ATOM)
-        {
-            d_internal_expr_atom(_p, _token);
-
-            return;
-        }
-
-        if (role->kind == D_PARSE_EXPR_ROLE_OP)
-        {
-            d_internal_expr_open(_p, d_parse_expr_find_op(_p->sig, role->op),
-                                 _token);
-
-            return;
-        }
-
-        if (d_internal_expr_run_custom(_p, role, D_PARSE_EXPR_NO_NODE) != 0)
-        {
-            _p->position = D_PARSE_EXPR_OPERATOR;
-
-            return;
-        }
+        return;
     }
 
     // an empty list closing is no missing operand
-    if (d_internal_expr_closes_empty(_p, _token))
+    if (d_internal_expr_closes_empty(_p,
+                                     _token))
     {
         _p->frames[_p->frame_count - 1u].flags |= D_INTERNAL_EXPR_FRAME_EMPTY;
-        _p->position                             = D_PARSE_EXPR_OPERATOR;
+        _p->position                            = D_PARSE_EXPR_OPERATOR;
 
         return;
     }
 
-    facts[0] = d_internal_expr_named_token(_p, "token", _token);
+    struct dj_parse_diag_fact facts[2] = {0};
+
+    facts[0] = d_internal_expr_named_token(_p,
+                                           "token",
+                                           _token);
 
     // the end, a part or a separator where an operand must stand; or, where
     // the expression stops, a token with no role in either position
-    if ( (_token->cls == D_PARSE_EXPR_CLASS_END)                    ||
-         (d_internal_expr_is_structural(_p, _token->cls, false))    ||
+    if ( (_token->cls == D_PARSE_EXPR_CLASS_END) ||
+         (d_internal_expr_is_structural(_p,
+                                        _token->cls,
+                                        false))  ||
          ( (d_internal_expr_stops(_p)) &&
-           (!d_internal_expr_has_role(_p, _token,
+           (!d_internal_expr_has_role(_p,
+                                      _token,
                                       D_PARSE_EXPR_OPERATOR)) ) )
     {
         facts[1] = d_parse_diag_fact_flag(
                        "at_end",
                        (_token->cls == D_PARSE_EXPR_CLASS_END) ? 1 : 0);
-        d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_MISSING_OPERAND,
-                              _token->offset, _token->length, facts, 2u,
-                              NULL, 0u, 0u, d_internal_expr_waits(_token));
+        d_internal_expr_error(_p,
+                              (uint16_t)D_PARSE_EXPR_DIAG_MISSING_OPERAND,
+                              _token->offset,
+                              _token->length,
+                              facts,
+                              2u,
+                              NULL,
+                              0u,
+                              0u,
+                              d_internal_expr_waits(_token));
 
-        if (d_internal_expr_hole(_p, _token->offset))
+        if (d_internal_expr_hole(_p,
+                                 _token->offset))
         {
             _p->position = D_PARSE_EXPR_OPERATOR;
         }
@@ -2408,10 +2678,18 @@ d_internal_expr_step_operand(
     }
 
     // anything else is skipped
-    facts[1] = d_parse_diag_fact_flag("after_operand", 0);
-    d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
-                          _token->offset, _token->length, facts, 2u,
-                          NULL, 0u, 0u, d_internal_expr_waits(_token));
+    facts[1] = d_parse_diag_fact_flag("after_operand",
+                                      0);
+    d_internal_expr_error(_p,
+                          (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
+                          _token->offset,
+                          _token->length,
+                          facts,
+                          2u,
+                          NULL,
+                          0u,
+                          0u,
+                          d_internal_expr_waits(_token));
     d_internal_expr_advance(_p);
 
     return;
@@ -2435,8 +2713,10 @@ d_internal_expr_infix(
     bool                              _juxtaposed
 )
 {
-    const int decided = d_internal_expr_reduce_for(_p, _op, false, _token);
-    const uint32_t length = (_juxtaposed) ? 0u : _token->length;
+    const int decided = d_internal_expr_reduce_for(_p,
+                                                   _op,
+                                                   false,
+                                                   _token);
 
     // check if the parse could go on
     if (_p->stopped)
@@ -2444,21 +2724,28 @@ d_internal_expr_infix(
         return;
     }
 
+    const uint32_t length = (_juxtaposed) ? 0u : _token->length;
+
     // a chain grows by a link; a flattening run by nothing but its operand
     if (decided == D_INTERNAL_EXPR_EXTEND)
     {
         if ( (_p->frames[_p->frame_count - 1u].kind ==
               D_INTERNAL_EXPR_FRAME_CHAIN) &&
-             (!d_internal_expr_push_link(_p, _op, _token->offset, length)) )
+             (!d_internal_expr_push_link(_p,
+                                         _op,
+                                         _token->offset,
+                                         length)) )
         {
             return;
         }
     }
     else
     {
-        struct dj_internal_expr_frame f;
+        struct dj_internal_expr_frame f = {0};
 
-        memset(&f, 0, sizeof(f));
+        memset(&f,
+               0,
+               sizeof(f));
         f.op           = _op;
         f.kind         = (_op->assoc == D_PARSE_EXPR_ASSOC_CHAIN)
                          ? D_INTERNAL_EXPR_FRAME_CHAIN
@@ -2475,9 +2762,12 @@ d_internal_expr_infix(
         f.token_offset = _token->offset;
         f.token_length = length;
 
-        if ( (!d_internal_expr_push_frame(_p, &f)) ||
+        if ( (!d_internal_expr_push_frame(_p,
+                                          &f)) ||
              ( (f.kind == D_INTERNAL_EXPR_FRAME_CHAIN) &&
-               (!d_internal_expr_push_link(_p, _op, _token->offset,
+               (!d_internal_expr_push_link(_p,
+                                           _op,
+                                           _token->offset,
                                            length)) ) )
         {
             return;
@@ -2510,7 +2800,10 @@ d_internal_expr_postfix(
     const struct dj_parse_expr_token* _token
 )
 {
-    (void)d_internal_expr_reduce_for(_p, _op, true, _token);
+    (void)d_internal_expr_reduce_for(_p,
+                                     _op,
+                                     true,
+                                     _token);
 
     // check if the parse could go on
     if (_p->stopped)
@@ -2523,7 +2816,11 @@ d_internal_expr_postfix(
     // a postfix operator is whole at once
     if (_op->form == D_PARSE_EXPR_FORM_POSTFIX)
     {
-        if (d_internal_expr_build(_p, _op->id, top, 0u, _p->starts[top],
+        if (d_internal_expr_build(_p,
+                                  _op->id,
+                                  top,
+                                  0u,
+                                  _p->starts[top],
                                   _token->offset + _token->length))
         {
             d_internal_expr_advance(_p);
@@ -2532,9 +2829,11 @@ d_internal_expr_postfix(
         return;
     }
 
-    struct dj_internal_expr_frame f;
+    struct dj_internal_expr_frame f = {0};
 
-    memset(&f, 0, sizeof(f));
+    memset(&f,
+           0,
+           sizeof(f));
     f.op           = _op;
     f.kind         = D_INTERNAL_EXPR_FRAME_MIXFIX;
     f.part         = 1u;
@@ -2548,7 +2847,8 @@ d_internal_expr_postfix(
     f.token_length = _token->length;
 
     // open it, or stop
-    if (d_internal_expr_push_frame(_p, &f))
+    if (d_internal_expr_push_frame(_p,
+                                   &f))
     {
         d_internal_expr_advance(_p);
         _p->position = D_PARSE_EXPR_OPERAND;
@@ -2571,7 +2871,6 @@ d_internal_expr_callable(
 {
     const struct dj_parse_expr_node* node =
         &_p->term->nodes[_p->nodes[_p->operand_count - 1u]];
-    uint32_t                         count = 0u;
 
     // a leaf, not written in brackets
     if ( (node->kind != D_PARSE_EXPR_NODE_LEAF) ||
@@ -2580,8 +2879,12 @@ d_internal_expr_callable(
         return false;
     }
 
+    uint32_t count = 0u;
+
     const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_p->sig, node->op, D_PARSE_EXPR_OPERAND,
+        d_parse_expr_find_roles(_p->sig,
+                                node->op,
+                                D_PARSE_EXPR_OPERAND,
                                 &count);
 
     for (uint32_t i = 0u; i < count; ++i)
@@ -2611,14 +2914,18 @@ d_internal_expr_operator_roles(
 {
     uint32_t                         count = 0u;
     const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_p->sig, _token->cls, D_PARSE_EXPR_OPERATOR,
+        d_parse_expr_find_roles(_p->sig,
+                                _token->cls,
+                                D_PARSE_EXPR_OPERATOR,
                                 &count);
 
     for (uint32_t i = 0u; i < count; ++i)
     {
         const struct dj_parse_expr_role* role = &roles[i];
 
-        if ( (!d_internal_expr_role_active(_p, role, _token))          ||
+        if ( (!d_internal_expr_role_active(_p,
+                                           role,
+                                           _token))          ||
              ( ((role->flags & D_PARSE_EXPR_ROLE_CALLEE) != 0u) &&
                (!d_internal_expr_callable(_p)) ) )
         {
@@ -2626,10 +2933,12 @@ d_internal_expr_operator_roles(
         }
 
         const struct dj_parse_expr_op* op =
-            d_parse_expr_find_op(_p->sig, role->op);
+            d_parse_expr_find_op(_p->sig,
+                                 role->op);
 
         // an operator a sub-parse's floor holds back ends the sub-parse
-        if (d_internal_expr_held(_p, op))
+        if (d_internal_expr_held(_p,
+                                 op))
         {
             continue;
         }
@@ -2643,13 +2952,17 @@ d_internal_expr_operator_roles(
             if (bound)
             {
                 (void)d_internal_expr_reduce_for(
-                          _p, bound, (bound->form != D_PARSE_EXPR_FORM_INFIX),
-                          _token);
+                    _p,
+                    bound,
+                    (bound->form != D_PARSE_EXPR_FORM_INFIX),
+                    _token);
             }
 
             if ( (_p->stopped) ||
                  (d_internal_expr_run_custom(
-                      _p, role, _p->nodes[_p->operand_count - 1u]) != 0) )
+                      _p,
+                      role,
+                      _p->nodes[_p->operand_count - 1u]) != 0) )
             {
                 return true;
             }
@@ -2659,11 +2972,16 @@ d_internal_expr_operator_roles(
 
         if (op->form == D_PARSE_EXPR_FORM_INFIX)
         {
-            d_internal_expr_infix(_p, op, _token, false);
+            d_internal_expr_infix(_p,
+                                  op,
+                                  _token,
+                                  false);
         }
         else
         {
-            d_internal_expr_postfix(_p, op, _token);
+            d_internal_expr_postfix(_p,
+                                    op,
+                                    _token);
         }
 
         return true;
@@ -2687,28 +3005,34 @@ d_internal_expr_juxtapose(
     const struct dj_parse_expr_token* _token
 )
 {
-    uint32_t count = 0u;
-    bool     begins = false;
-
     // the signature must have the operator
     if (_p->sig->juxtapose == D_PARSE_EXPR_OP_NONE)
     {
         return false;
     }
 
+    uint32_t count = 0u;
+    bool     begins = false;
+
     const struct dj_parse_expr_role* roles =
-        d_parse_expr_find_roles(_p->sig, _token->cls, D_PARSE_EXPR_OPERAND,
+        d_parse_expr_find_roles(_p->sig,
+                                _token->cls,
+                                D_PARSE_EXPR_OPERAND,
                                 &count);
 
     // the token must begin an operand, and not as a word operator
-    for (uint32_t i = 0u; ( (i < count) && (!begins) ); ++i)
+    for (uint32_t i = 0u; ( (i < count) &&
+                            (!begins) ); ++i)
     {
         const struct dj_parse_expr_op* op =
             (roles[i].kind == D_PARSE_EXPR_ROLE_OP)
-            ? d_parse_expr_find_op(_p->sig, roles[i].op)
+            ? d_parse_expr_find_op(_p->sig,
+                                   roles[i].op)
             : NULL;
 
-        begins = ( (d_internal_expr_role_active(_p, &roles[i], _token))   &&
+        begins = ( (d_internal_expr_role_active(_p,
+                                                &roles[i],
+                                                _token))                     &&
                    ((roles[i].flags & D_PARSE_EXPR_ROLE_NO_JUXTAPOSE) == 0u) &&
                    ( (!op) ||
                      ((op->flags & D_PARSE_EXPR_OP_WORD) == 0u) ) );
@@ -2716,10 +3040,12 @@ d_internal_expr_juxtapose(
 
     // and the language must agree, and a sub-parse's floor allow it
     if ( (!begins)                                                        ||
-         (d_internal_expr_held(_p, d_parse_expr_find_op(_p->sig,
-                                                        _p->sig->juxtapose))) ||
+         (d_internal_expr_held(_p,
+                               d_parse_expr_find_op(_p->sig,
+                                                    _p->sig->juxtapose))) ||
          ( (_p->sig->may_juxtapose) &&
-           (!_p->sig->may_juxtapose(_p->sig->juxtapose_ctx, _p->term,
+           (!_p->sig->may_juxtapose(_p->sig->juxtapose_ctx,
+                                    _p->term,
                                     _p->nodes[_p->operand_count - 1u],
                                     _token)) ) )
     {
@@ -2727,7 +3053,8 @@ d_internal_expr_juxtapose(
     }
 
     d_internal_expr_infix(_p,
-                          d_parse_expr_find_op(_p->sig, _p->sig->juxtapose),
+                          d_parse_expr_find_op(_p->sig,
+                                               _p->sig->juxtapose),
                           _token,
                           true);
 
@@ -2751,23 +3078,32 @@ d_internal_expr_mismatched(
     const struct dj_parse_expr_token* _token
 )
 {
-    struct dj_parse_diag_fact facts[3];
+    struct dj_parse_diag_fact facts[3] = {0};
 
     // `']' closes '[' while '(' is open`: the token, what it closes, and the
     // innermost open operator it leaves; an outer operator with no text nor
     // spelling is worded as a token that does not close the innermost
-    facts[0] = d_internal_expr_named_token(_p, "token", _token);
-    facts[1] = d_internal_expr_named_frame(_p, "open", &_p->frames[_m]);
-    facts[2] = d_internal_expr_named_frame(_p, "outer",
+    facts[0] = d_internal_expr_named_token(_p,
+                                           "token",
+                                           _token);
+    facts[1] = d_internal_expr_named_frame(_p,
+                                           "open",
+                                           &_p->frames[_m]);
+    facts[2] = d_internal_expr_named_frame(_p,
+                                           "outer",
                                            &_p->frames[_target]);
-    d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_MISMATCHED,
-                          _token->offset, _token->length, facts,
+    d_internal_expr_error(_p,
+                          (uint16_t)D_PARSE_EXPR_DIAG_MISMATCHED,
+                          _token->offset,
+                          _token->length,
+                          facts,
                           (facts[2].kind == (uint8_t)D_PARSE_DIAG_FACT_NONE)
                           ? 2u
                           : 3u,
                           "the innermost open operator begins here",
                           _p->frames[_m].token_offset,
-                          _p->frames[_m].token_length, false);
+                          _p->frames[_m].token_length,
+                          false);
 
     // close everything inside the operator the token closes
     while ( (!_p->stopped) &&
@@ -2775,11 +3111,13 @@ d_internal_expr_mismatched(
     {
         const uint32_t inner = d_internal_expr_innermost(_p);
 
-        d_internal_expr_reduce_above(_p, inner);
+        d_internal_expr_reduce_above(_p,
+                                     inner);
 
         if (!_p->stopped)
         {
-            d_internal_expr_force_close(_p, _token->offset);
+            d_internal_expr_force_close(_p,
+                                        _token->offset);
         }
     }
 
@@ -2844,28 +3182,36 @@ d_internal_expr_finish(
             continue;
         }
 
-        d_internal_expr_reduce_above(_p, m);
+        d_internal_expr_reduce_above(_p,
+                                     m);
 
         if ( (!reported) &&
              (!_p->stopped) )
         {
             const struct dj_parse_diag_fact open[1] =
             {
-                d_internal_expr_named_frame(_p, "open", &_p->frames[m])
+                d_internal_expr_named_frame(_p,
+                                            "open",
+                                            &_p->frames[m])
             };
 
-            d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED,
+            d_internal_expr_error(_p,
+                                  (uint16_t)D_PARSE_EXPR_DIAG_UNCLOSED,
                                   _p->frames[m].token_offset,
-                                  _p->frames[m].token_length, open, 1u,
+                                  _p->frames[m].token_length,
+                                  open,
+                                  1u,
                                   "the expression ends here",
-                                  _token->offset, 0u,
+                                  _token->offset,
+                                  0u,
                                   d_internal_expr_waits(_token));
             reported = true;
         }
 
         if (!_p->stopped)
         {
-            d_internal_expr_force_close(_p, _token->offset);
+            d_internal_expr_force_close(_p,
+                                        _token->offset);
         }
     }
 
@@ -2897,22 +3243,33 @@ d_internal_expr_wrong_close(
     const struct dj_parse_expr_token* _token
 )
 {
-    struct dj_parse_diag_fact facts[2];
+    struct dj_parse_diag_fact facts[2] = {0};
 
     // `']' does not close '('`: the token, and the operator it would close
-    facts[0] = d_internal_expr_named_token(_p, "token", _token);
-    facts[1] = d_internal_expr_named_frame(_p, "open", &_p->frames[_m]);
-    d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_MISMATCHED,
-                          _token->offset, _token->length, facts, 2u,
+    facts[0] = d_internal_expr_named_token(_p,
+                                           "token",
+                                           _token);
+    facts[1] = d_internal_expr_named_frame(_p,
+                                           "open",
+                                           &_p->frames[_m]);
+    d_internal_expr_error(_p,
+                          (uint16_t)D_PARSE_EXPR_DIAG_MISMATCHED,
+                          _token->offset,
+                          _token->length,
+                          facts,
+                          2u,
                           "the innermost open operator begins here",
                           _p->frames[_m].token_offset,
-                          _p->frames[_m].token_length, false);
-    d_internal_expr_reduce_above(_p, _m);
+                          _p->frames[_m].token_length,
+                          false);
+    d_internal_expr_reduce_above(_p,
+                                 _m);
 
     // the slip is read as the close it should have been
     if (!_p->stopped)
     {
-        d_internal_expr_force_close(_p, _token->offset + _token->length);
+        d_internal_expr_force_close(_p,
+                                    _token->offset + _token->length);
         d_internal_expr_advance(_p);
     }
 
@@ -2936,27 +3293,36 @@ d_internal_expr_no_role(
     const struct dj_parse_expr_token* _token
 )
 {
-    const uint32_t target = (_m != D_PARSE_EXPR_NO_NODE)
-                            ? d_internal_expr_outer_part(_p, _m, _token->cls)
-                            : D_PARSE_EXPR_NO_NODE;
-    const bool     closes = d_internal_expr_is_structural(_p, _token->cls,
-                                                          true);
-    struct dj_parse_diag_fact facts[2];
+    const uint32_t target =
+        (_m != D_PARSE_EXPR_NO_NODE)
+        ? d_internal_expr_outer_part(_p,
+                                     _m,
+                                     _token->cls)
+        : D_PARSE_EXPR_NO_NODE;
+    const bool     closes =
+        d_internal_expr_is_structural(_p,
+                                      _token->cls,
+                                      true);
 
     if (target != D_PARSE_EXPR_NO_NODE)
     {
-        d_internal_expr_mismatched(_p, _m, target, _token);
+        d_internal_expr_mismatched(_p,
+                                   _m,
+                                   target,
+                                   _token);
 
         return;
     }
 
     // the end; or, where the expression stops, a token it cannot go on with,
     // unless it closes something of another kind inside a bracket
-    if ( (_token->cls == D_PARSE_EXPR_CLASS_END)                    ||
+    if ( (_token->cls == D_PARSE_EXPR_CLASS_END) ||
          ( (d_internal_expr_stops(_p)) &&
-           ( (_m == D_PARSE_EXPR_NO_NODE) || (!closes) ) ) )
+           ( (_m == D_PARSE_EXPR_NO_NODE) ||
+             (!closes) ) ) )
     {
-        d_internal_expr_finish(_p, _token);
+        d_internal_expr_finish(_p,
+                               _token);
 
         return;
     }
@@ -2966,25 +3332,46 @@ d_internal_expr_no_role(
     if ( (_m != D_PARSE_EXPR_NO_NODE) &&
          (closes) )
     {
-        d_internal_expr_wrong_close(_p, _m, _token);
+        d_internal_expr_wrong_close(_p,
+                                    _m,
+                                    _token);
 
         return;
     }
 
-    facts[0] = d_internal_expr_named_token(_p, "token", _token);
+    struct dj_parse_diag_fact facts[2] = {0};
+
+    facts[0] = d_internal_expr_named_token(_p,
+                                           "token",
+                                           _token);
 
     if (closes)
     {
-        d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNOPENED,
-                              _token->offset, _token->length, facts, 1u,
-                              NULL, 0u, 0u, false);
+        d_internal_expr_error(_p,
+                              (uint16_t)D_PARSE_EXPR_DIAG_UNOPENED,
+                              _token->offset,
+                              _token->length,
+                              facts,
+                              1u,
+                              NULL,
+                              0u,
+                              0u,
+                              false);
     }
     else
     {
-        facts[1] = d_parse_diag_fact_flag("after_operand", 1);
-        d_internal_expr_error(_p, (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
-                              _token->offset, _token->length, facts, 2u,
-                              NULL, 0u, 0u, d_internal_expr_waits(_token));
+        facts[1] = d_parse_diag_fact_flag("after_operand",
+                                          1);
+        d_internal_expr_error(_p,
+                              (uint16_t)D_PARSE_EXPR_DIAG_UNEXPECTED,
+                              _token->offset,
+                              _token->length,
+                              facts,
+                              2u,
+                              NULL,
+                              0u,
+                              0u,
+                              d_internal_expr_waits(_token));
     }
 
     d_internal_expr_advance(_p);
@@ -3009,13 +3396,16 @@ d_internal_expr_step_operator(
     // the innermost open operator's next part, or its list's separators
     if (m != D_PARSE_EXPR_NO_NODE)
     {
-        const struct dj_internal_expr_frame* f  = &_p->frames[m];
-        const struct dj_parse_expr_mixfix*   mx = &f->op->mixfix;
-        const bool in_list = ( (f->part == 1u) && (mx->list_hole) );
+        const struct dj_internal_expr_frame* f       = &_p->frames[m];
+        const struct dj_parse_expr_mixfix*   mx      = &f->op->mixfix;
+        const bool                           in_list = ( (f->part == 1u) &&
+                                                         (mx->list_hole) );
 
         if (_token->cls == mx->part[f->part])
         {
-            d_internal_expr_next_part(_p, m, _token);
+            d_internal_expr_next_part(_p,
+                                      m,
+                                      _token);
 
             return;
         }
@@ -3025,7 +3415,9 @@ d_internal_expr_step_operator(
              ( (_token->cls == mx->separator) ||
                (_token->cls == mx->row_separator) ) )
         {
-            d_internal_expr_separator(_p, m, _token,
+            d_internal_expr_separator(_p,
+                                      m,
+                                      _token,
                                       (_token->cls != mx->separator));
 
             return;
@@ -3033,20 +3425,22 @@ d_internal_expr_step_operator(
     }
 
     // its own roles, then juxtaposition, then what has none
-    if ( (!d_internal_expr_operator_roles(_p, _token)) &&
-         (!d_internal_expr_juxtapose(_p, _token)) )
+    if ( (!d_internal_expr_operator_roles(_p,
+                                          _token)) &&
+         (!d_internal_expr_juxtapose(_p,
+                                     _token)) )
     {
-        d_internal_expr_no_role(_p, m, _token);
+        d_internal_expr_no_role(_p,
+                                m,
+                                _token);
     }
 
     return;
 }
 
-
 //==============================================================================
 // 8.  THE ENTRIES
 //==============================================================================
-
 
 /**
  * @brief Gives a parser its settings, each option over the setting in force
@@ -3061,31 +3455,33 @@ d_internal_expr_settings(
     const struct dj_parse_expr_options* _options
 )
 {
-    struct dj_parse_expr_options  none;
-    struct dj_parse_expr_settings in_force;
+    struct dj_parse_expr_options  none = {0};
+    struct dj_parse_expr_settings in_force = {0};
 
-    memset(&none, 0, sizeof(none));
+    memset(&none,
+           0,
+           sizeof(none));
     d_parse_expr_settings(&in_force);
 
     const struct dj_parse_expr_options* o = (_options) ? _options : &none;
 
-    _p->max_depth   = (o->max_depth != 0u)
-                      ? o->max_depth
-                      : in_force.max_depth;
-    _p->max_errors  = (o->max_errors != 0u)
-                      ? o->max_errors
-                      : in_force.max_errors;
-    _p->order       = (o->error_order != D_PARSE_EXPR_ORDER_DEFAULT)
-                      ? o->error_order
-                      : in_force.error_order;
-    _p->flags       = o->flags;
-    _p->mode        = (o->mode != 0u) ? o->mode : 1u;
-    _p->source_id   = o->source_id;
-    _p->text        = o->text;
-    _p->text_length = (o->text) ? o->text_length : 0u;
-    _p->check       = o->check;
-    _p->check_ctx   = o->check_ctx;
-    _p->scratch     = o->scratch;
+    _p->max_depth    = (o->max_depth != 0u)
+                       ? o->max_depth
+                       : in_force.max_depth;
+    _p->max_errors   = (o->max_errors != 0u)
+                       ? o->max_errors
+                       : in_force.max_errors;
+    _p->order        = (o->error_order != D_PARSE_EXPR_ORDER_DEFAULT)
+                       ? o->error_order
+                       : in_force.error_order;
+    _p->flags        = o->flags;
+    _p->mode         = (o->mode != 0u) ? o->mode : 1u;
+    _p->source_id    = o->source_id;
+    _p->text         = o->text;
+    _p->text_length  = (o->text) ? o->text_length : 0u;
+    _p->check        = o->check;
+    _p->check_ctx    = o->check_ctx;
+    _p->scratch      = o->scratch;
     _p->scratch_size = (o->scratch) ? o->scratch_size : 0u;
 
     return;
@@ -3106,10 +3502,11 @@ d_internal_expr_scratch_unit(void)
 }
 
 /**
- * @brief Moves the stacks into the caller's scratch, cut into whole units:
- *        the open operators first, then the links, then the operands' three
- *        arrays, each array's stride a multiple of the one before's
- *        alignment. A scratch that holds less than the own rooms is left.
+ * @brief Moves the stacks into the caller's scratch, cut into whole units: the
+ *        open operators first, then the links, then the operands' three arrays,
+ *        each array's stride a multiple of the one before's alignment.
+ *
+ * @note A scratch that holds less than the own rooms is left.
  *
  * @param[in,out] _p  the parser, its stacks in their own rooms.
  */
@@ -3241,7 +3638,8 @@ d_internal_expr_run(
             (!_p->sub_done) )
     {
         const struct dj_parse_expr_token token =
-            *d_internal_expr_current(_p, _p->position);
+            *d_internal_expr_current(_p,
+                                     _p->position);
 
         if (_p->stopped)
         {
@@ -3250,11 +3648,13 @@ d_internal_expr_run(
 
         if (_p->position == D_PARSE_EXPR_OPERAND)
         {
-            d_internal_expr_step_operand(_p, &token);
+            d_internal_expr_step_operand(_p,
+                                         &token);
         }
         else
         {
-            d_internal_expr_step_operator(_p, &token);
+            d_internal_expr_step_operator(_p,
+                                          &token);
         }
     }
 
@@ -3276,8 +3676,12 @@ d_parse_expr_scratch_size(
     size_t bytes = 0u;
 
     // a size that does not fit is none
-    if ( (d_ckd_add(&units, (size_t)_tokens, 2u))                         ||
-         (d_ckd_mul(&bytes, units, d_internal_expr_scratch_unit())) )
+    if ( (d_ckd_add(&units,
+                    (size_t)_tokens,
+                    2u))                         ||
+         (d_ckd_mul(&bytes,
+                    units,
+                    d_internal_expr_scratch_unit())) )
     {
         return 0u;
     }
@@ -3313,25 +3717,30 @@ d_parse_expr_parse(
         return D_PARSE_EXPR_FATAL;
     }
 
-    memset(_result, 0, sizeof(*_result));
+    memset(_result,
+           0,
+           sizeof(*_result));
     _result->root       = D_PARSE_EXPR_NO_NODE;
     _result->diag_index = 0xFFFFFFFFu;
     _result->status     = D_PARSE_EXPR_FATAL;
 
-    struct dj_parse_expr_parser p;
+    struct dj_parse_expr_parser p = {0};
 
-    memset(&p, 0, sizeof(p));
-    d_internal_expr_settings(&p, _options);
+    memset(&p,
+           0,
+           sizeof(p));
+    d_internal_expr_settings(&p,
+                             _options);
 
     // a sealed signature, a source, a term, a guard a node can keep, and an
     // allowance of errors in its bound
-    if ( (!_signature)                                                  ||
-         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u)   ||
-         (!_source)                                                     ||
-         (!_source->next)                                               ||
-         (!_term)                                                       ||
+    if ( (!_signature)                                               ||
+         ((_signature->flags & D_PARSE_EXPR_SIGNATURE_SEALED) == 0u) ||
+         (!_source)                                                  ||
+         (!_source->next)                                            ||
+         (!_term)                                                    ||
          ( (p.max_depth > D_PARSE_EXPR_NODE_DEPTH_MAX) &&
-           (p.max_depth != D_PARSE_EXPR_DEPTH_UNBOUNDED) )              ||
+           (p.max_depth != D_PARSE_EXPR_DEPTH_UNBOUNDED) )           ||
          (p.max_errors > D_PARSE_EXPR_ERRORS_MAX) )
     {
         return D_PARSE_EXPR_FATAL;
@@ -3350,7 +3759,7 @@ d_parse_expr_parse(
     d_internal_expr_run(&p);
 
     // one operand at the floor is the whole expression
-    if ( (!p.fatal) &&
+    if ( (!p.fatal)                      &&
          (p.operand_count == floor + 1u) &&
          (p.frame_count == 0u) )
     {
@@ -3408,14 +3817,17 @@ d_parse_expr_peek(
     }
 
     // a token read in one mode is not the next in another
-    if (d_internal_expr_left_in(_parser, mode))
+    if (d_internal_expr_left_in(_parser,
+                                mode))
     {
         return -1;
     }
 
     if (!_parser->has_peeked)
     {
-        memset(&_parser->peeked, 0, sizeof(_parser->peeked));
+        memset(&_parser->peeked,
+               0,
+               sizeof(_parser->peeked));
         _parser->peeked_mode = mode;
 
         const int got = _parser->source->next(_parser->source->ctx,
@@ -3459,7 +3871,10 @@ d_parse_expr_take(
     struct dj_parse_expr_token*  _out
 )
 {
-    const int got = d_parse_expr_peek(_parser, _position, _mode, _out);
+    const int got = d_parse_expr_peek(_parser,
+                                      _position,
+                                      _mode,
+                                      _out);
 
     // the end is never taken
     if (got > 0)
@@ -3477,7 +3892,7 @@ barrier: the frames below it are the enclosing parse's, and the reductions,
 the finish and the search for a part stop there. It ends where the stop
 option would, at a token it cannot go on with, or at an operator its floor
 holds back; that token stays read, for the hook to peek. Its mode is set for
-its length, and its brackets scope theirs (F18).
+its length, and its brackets scope theirs (the design of 11-06).
 */
 int
 d_parse_expr_sub(
@@ -3496,16 +3911,19 @@ d_parse_expr_sub(
         return -1;
     }
 
-    struct dj_parse_expr_parser* const p     = _parser;
-    const uint32_t                     mode  = (_mode != 0u) ? _mode : p->mode;
-    const uint32_t                     base  = p->operand_count;
+    struct dj_parse_expr_parser* const p              = _parser;
+    const uint32_t                     mode           = (_mode != 0u)
+                                                        ? _mode
+                                                        : p->mode;
+    const uint32_t                     base           = p->operand_count;
     const uint32_t                     saved_frames   = p->frame_floor;
     const int32_t                      saved_floor    = p->floor;
     const uint32_t                     saved_mode     = p->mode;
     const uint8_t                      saved_position = p->position;
 
     // a token the hook left in another mode cannot be read in this one
-    if (d_internal_expr_left_in(p, mode))
+    if (d_internal_expr_left_in(p,
+                                mode))
     {
         d_internal_expr_fatal(p,
                               (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
@@ -3590,26 +4008,27 @@ d_parse_expr_report(
                             _domain,
                             _code,
                             d_parse_span_located(_parser->source_id,
-                                                 _offset, _length, 0u, 0u),
+                                                 _offset,
+                                                 _length,
+                                                 0u,
+                                                 0u),
                             _message);
-    d_internal_expr_count_error(
-        _parser,
-        _domain,
-        _code,
-        _offset,
-        _length,
-        ( (_parser->sink) && (_parser->sink->count > before) )
-        ? before
-        : 0xFFFFFFFFu);
+    d_internal_expr_count_error(_parser,
+                                _domain,
+                                _code,
+                                _offset,
+                                _length,
+                                ( (_parser->sink) &&
+                                  (_parser->sink->count > before) )
+                                ? before
+                                : 0xFFFFFFFFu);
 
     return;
 }
 
-
 //==============================================================================
 // 9.  SOURCES AND PLACES
 //==============================================================================
-
 
 /**
  * @brief The array source's `next`: the tokens in turn, then the end.
@@ -3642,7 +4061,9 @@ d_internal_expr_array_next(
         return 1;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->cls    = D_PARSE_EXPR_CLASS_END;
     _out->offset = state->end;
 
@@ -3698,14 +4119,16 @@ d_parse_expr_locate(
     uint32_t     column = 1u;
     const size_t end    = (_offset < _length) ? _offset : _length;
 
-    for (size_t i = 0u; ( (_text) && (i < end) ); ++i)
+    for (size_t i = 0u; ( (_text) &&
+                          (i < end) ); ++i)
     {
         const unsigned char c = (unsigned char)_text[i];
 
         // a break: \n, a lone \r, and \r\n once
         if ( (c == '\n') ||
              ( (c == '\r') &&
-               ( (i + 1u >= _length) || (_text[i + 1u] != '\n') ) ) )
+               ( (i + 1u >= _length) ||
+                 (_text[i + 1u] != '\n') ) ) )
         {
             ++line;
             column = 1u;
@@ -3730,11 +4153,9 @@ d_parse_expr_locate(
     return;
 }
 
-
 //==============================================================================
 // 10. THE SETTINGS IN FORCE
 //==============================================================================
-
 
 // d_internal_expr_reader
 //   variable: the reader an option of 0 consults, or NULL for the knobs.
@@ -3753,14 +4174,16 @@ d_parse_expr_settings(
     struct dj_parse_expr_settings* _settings
 )
 {
-    struct dj_parse_expr_settings read;
-
     if (!_settings)
     {
         return;
     }
 
-    memset(_settings, 0, sizeof(*_settings));
+    struct dj_parse_expr_settings read = {0};
+
+    memset(_settings,
+           0,
+           sizeof(*_settings));
     _settings->max_depth   = (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH;
     _settings->max_errors  = (uint32_t)D_CFG_PARSE_EXPR_MAX_ERRORS;
     _settings->error_order = (uint8_t)D_CFG_PARSE_EXPR_ERROR_ORDER;
@@ -3770,7 +4193,9 @@ d_parse_expr_settings(
         return;
     }
 
-    memset(&read, 0, sizeof(read));
+    memset(&read,
+           0,
+           sizeof(read));
     d_internal_expr_reader(&read);
 
     if ( ( (read.max_depth >= 1u) &&

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/term.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/term.h"  // corresponding header
 // std
@@ -26,7 +26,6 @@
 //   constant: the pairs d_parse_expr_term_equal compares on its own stack
 // before it needs the heap: enough for any term a person writes.
 #define D_INTERNAL_EXPR_LOCAL_PAIRS     128u
-
 
 /*
 d_parse_expr_term_init
@@ -71,7 +70,11 @@ d_parse_expr_term_init_heap(
     struct dj_parse_expr_term* _term
 )
 {
-    d_parse_expr_term_init(_term, NULL, 0u, NULL, 0u);
+    d_parse_expr_term_init(_term,
+                           NULL,
+                           0u,
+                           NULL,
+                           0u);
 
     // the term is ours to grow
     if (_term)
@@ -137,7 +140,11 @@ d_parse_expr_term_release(
     }
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
 
-    d_parse_expr_term_init(_term, NULL, 0u, NULL, 0u);
+    d_parse_expr_term_init(_term,
+                           NULL,
+                           0u,
+                           NULL,
+                           0u);
 
     return;
 }
@@ -159,7 +166,9 @@ d_internal_expr_room_for_nodes(
     size_t needed = 0u;
 
     // the count must stay below the index that means "no node"
-    if ( (d_ckd_add(&needed, (size_t)_term->node_count, (size_t)_extra)) ||
+    if ( (d_ckd_add(&needed,
+                    (size_t)_term->node_count,
+                    (size_t)_extra)) ||
          (needed >= (size_t)D_PARSE_EXPR_NO_NODE) )
     {
         return false;
@@ -172,12 +181,14 @@ d_internal_expr_room_for_nodes(
     }
 
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-    void* grown = d_parse_grow(
-        _term->nodes,
-        &_term->node_capacity,
-        (uint32_t)needed,
-        (uint32_t)sizeof(struct dj_parse_expr_node),
-        ((_term->flags & D_PARSE_EXPR_TERM_OWNS_NODES) != 0u) ? 1 : 0);
+    const int owned = ((_term->flags & D_PARSE_EXPR_TERM_OWNS_NODES) != 0u)
+                      ? 1
+                      : 0;
+    void*     grown = d_parse_grow(_term->nodes,
+                                   &_term->node_capacity,
+                                   (uint32_t)needed,
+                                   (uint32_t)sizeof(struct dj_parse_expr_node),
+                                   owned);
 
     // check if the growth was possible
     if (!grown)
@@ -209,7 +220,9 @@ d_internal_expr_room_for_args(
     size_t needed = 0u;
 
     // the count must fit in 32 bits
-    if ( (d_ckd_add(&needed, (size_t)_term->arg_count, (size_t)_extra)) ||
+    if ( (d_ckd_add(&needed,
+                    (size_t)_term->arg_count,
+                    (size_t)_extra)) ||
          (needed > (size_t)0xFFFFFFFFu) )
     {
         return false;
@@ -223,12 +236,14 @@ d_internal_expr_room_for_args(
     }
 
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
-    void* grown = d_parse_grow(
-        _term->args,
-        &_term->arg_capacity,
-        (uint32_t)needed,
-        (uint32_t)sizeof(uint32_t),
-        ((_term->flags & D_PARSE_EXPR_TERM_OWNS_ARGS) != 0u) ? 1 : 0);
+    const int owned = ((_term->flags & D_PARSE_EXPR_TERM_OWNS_ARGS) != 0u)
+                      ? 1
+                      : 0;
+    void*     grown = d_parse_grow(_term->args,
+                                   &_term->arg_capacity,
+                                   (uint32_t)needed,
+                                   (uint32_t)sizeof(uint32_t),
+                                   owned);
 
     // check if the growth was possible
     if (!grown)
@@ -258,7 +273,8 @@ d_internal_expr_append(
 )
 {
     // make room, or refuse
-    if (!d_internal_expr_room_for_nodes(_term, 1u))
+    if (!d_internal_expr_room_for_nodes(_term,
+                                        1u))
     {
         return D_PARSE_EXPR_NO_NODE;
     }
@@ -266,7 +282,9 @@ d_internal_expr_append(
     const uint32_t             index = _term->node_count;
     struct dj_parse_expr_node* node  = &_term->nodes[index];
 
-    memset(node, 0, sizeof(*node));
+    memset(node,
+           0,
+           sizeof(*node));
     node->kind  = _kind;
     node->depth = 1u;
 
@@ -349,7 +367,6 @@ d_parse_expr_term_hole(
     return index;
 }
 
-
 /**
  * @brief Appends an application whose children are given through a map.
  *
@@ -398,8 +415,10 @@ d_internal_expr_build_apply(
     }
 
     // room for the children and the node, or a refusal with nothing changed
-    if ( (!d_internal_expr_room_for_args(_term, _count)) ||
-         (!d_internal_expr_room_for_nodes(_term, 1u)) )
+    if ( (!d_internal_expr_room_for_args(_term,
+                                         _count)) ||
+         (!d_internal_expr_room_for_nodes(_term,
+                                          1u)) )
     {
         return D_PARSE_EXPR_NO_NODE;
     }
@@ -450,8 +469,9 @@ d_parse_expr_term_apply(
 )
 {
     // a term is required, and children where a count is given
-    if ( (!_term)                         ||
-         ( (_count > 0u) && (!_children) ) )
+    if ( (!_term) ||
+         ( (_count > 0u) &&
+           (!_children) ) )
     {
         return D_PARSE_EXPR_NO_NODE;
     }
@@ -483,7 +503,9 @@ d_internal_expr_mark_reached(
     unsigned char*                   _mark
 )
 {
-    memset(_mark, 0, (size_t)_root + 1u);
+    memset(_mark,
+           0,
+           (size_t)_root + 1u);
     _mark[_root] = 1u;
 
     // each reached application reaches its children, which lie below it
@@ -561,7 +583,8 @@ d_internal_expr_copy_marked(
         }
         else
         {
-            made = d_parse_expr_term_hole(_to, node->offset);
+            made = d_parse_expr_term_hole(_to,
+                                          node->offset);
         }
 
         // check if the copy had room
@@ -589,7 +612,8 @@ d_parse_expr_term_assign(
 )
 {
     // both terms; a term is already itself
-    if ( (!_to) || (!_from) )
+    if ( (!_to) ||
+         (!_from) )
     {
         return false;
     }
@@ -602,21 +626,25 @@ d_parse_expr_term_assign(
     d_parse_expr_term_clear(_to);
 
     // the whole arena must fit, growing where the term may
-    if ( (!d_internal_expr_room_for_nodes(_to, _from->node_count)) ||
-         (!d_internal_expr_room_for_args(_to, _from->arg_count)) )
+    if ( (!d_internal_expr_room_for_nodes(_to,
+                                          _from->node_count)) ||
+         (!d_internal_expr_room_for_args(_to,
+                                         _from->arg_count)) )
     {
         return false;
     }
 
     if (_from->node_count > 0u)
     {
-        memcpy(_to->nodes, _from->nodes,
+        memcpy(_to->nodes,
+               _from->nodes,
                (size_t)_from->node_count * sizeof(struct dj_parse_expr_node));
     }
 
     if (_from->arg_count > 0u)
     {
-        memcpy(_to->args, _from->args,
+        memcpy(_to->args,
+               _from->args,
                (size_t)_from->arg_count * sizeof(uint32_t));
     }
 
@@ -644,8 +672,12 @@ d_parse_expr_term_copy_scratch(
     size_t bytes = 0u;
 
     // a size that does not fit is none
-    if ( (d_ckd_add(&nodes, (size_t)_node, 1u))                       ||
-         (d_ckd_mul(&bytes, nodes, sizeof(uint32_t) + 1u)) )
+    if ( (d_ckd_add(&nodes,
+                    (size_t)_node,
+                    1u))                       ||
+         (d_ckd_mul(&bytes,
+                    nodes,
+                    sizeof(uint32_t) + 1u)) )
     {
         return 0u;
     }
@@ -682,9 +714,15 @@ d_parse_expr_term_copy_with(
     uint32_t*      map  = (uint32_t*)_scratch;
     unsigned char* mark = (unsigned char*)(map + (size_t)_node + 1u);
 
-    d_internal_expr_mark_reached(_from, _node, mark);
+    d_internal_expr_mark_reached(_from,
+                                 _node,
+                                 mark);
 
-    return d_internal_expr_copy_marked(_to, _from, _node, mark, map);
+    return d_internal_expr_copy_marked(_to,
+                                       _from,
+                                       _node,
+                                       mark,
+                                       map);
 }
 
 /*
@@ -713,8 +751,12 @@ d_parse_expr_term_copy(
     size_t map_bytes  = 0u;
 
     // refuse a scratch whose size does not fit
-    if ( (d_ckd_add(&mark_bytes, (size_t)_node, 1u)) ||
-         (d_ckd_mul(&map_bytes, mark_bytes, sizeof(uint32_t))) )
+    if ( (d_ckd_add(&mark_bytes,
+                    (size_t)_node,
+                    1u)) ||
+         (d_ckd_mul(&map_bytes,
+                    mark_bytes,
+                    sizeof(uint32_t))) )
     {
         return D_PARSE_EXPR_NO_NODE;
     }
@@ -727,8 +769,14 @@ d_parse_expr_term_copy(
     if ( (mark) &&
          (map) )
     {
-        d_internal_expr_mark_reached(_from, _node, mark);
-        root = d_internal_expr_copy_marked(_to, _from, _node, mark, map);
+        d_internal_expr_mark_reached(_from,
+                                     _node,
+                                     mark);
+        root = d_internal_expr_copy_marked(_to,
+                                           _from,
+                                           _node,
+                                           mark,
+                                           map);
     }
 
     free(mark);
@@ -753,9 +801,8 @@ d_internal_expr_node_sound(
     uint32_t                         _index
 )
 {
-    const struct dj_parse_expr_node* node    = &_term->nodes[_index];
-    uint32_t                         deepest = 0u;
-    size_t                           end     = 0u;
+    const struct dj_parse_expr_node* node = &_term->nodes[_index];
+    size_t                           end  = 0u;
 
     // a leaf and a hole are depth 1, with no children
     if ( (node->kind == D_PARSE_EXPR_NODE_LEAF) ||
@@ -767,12 +814,16 @@ d_internal_expr_node_sound(
     }
 
     // an application's children lie inside `args`
-    if ( (node->kind != D_PARSE_EXPR_NODE_APPLY)                       ||
-         (d_ckd_add(&end, (size_t)node->first, (size_t)node->count))  ||
+    if ( (node->kind != D_PARSE_EXPR_NODE_APPLY) ||
+         (d_ckd_add(&end,
+                    (size_t)node->first,
+                    (size_t)node->count))        ||
          (end > (size_t)_term->arg_count) )
     {
         return false;
     }
+
+    uint32_t deepest = 0u;
 
     // and before it, its depth one past the deepest of them
     for (uint32_t c = 0u; c < node->count; ++c)
@@ -807,10 +858,12 @@ d_parse_expr_term_verify(
 )
 {
     // a term, with its arrays where it has nodes or children
-    if ( (!_term)                                             ||
-         ( (_term->node_count > 0u) && (!_term->nodes) )      ||
-         ( (_term->arg_count > 0u) && (!_term->args) )        ||
-         (_term->node_count > _term->node_capacity)           ||
+    if ( (!_term)                                   ||
+         ( (_term->node_count > 0u) &&
+           (!_term->nodes) )                        ||
+         ( (_term->arg_count > 0u) &&
+           (!_term->args) )                         ||
+         (_term->node_count > _term->node_capacity) ||
          (_term->arg_count > _term->arg_capacity) )
     {
         return false;
@@ -821,7 +874,8 @@ d_parse_expr_term_verify(
     // every node sound, its depth within the term's
     for (uint32_t i = 0u; i < _term->node_count; ++i)
     {
-        if ( (!d_internal_expr_node_sound(_term, i)) ||
+        if ( (!d_internal_expr_node_sound(_term,
+                                          i)) ||
              (_term->nodes[i].depth > _term->depth) )
         {
             return false;
@@ -856,11 +910,12 @@ d_internal_expr_nodes_match(
     const uint8_t ignore = (_spans) ? 0u : D_PARSE_EXPR_NODE_GROUPED;
     const bool    leaf   = (_a->kind == D_PARSE_EXPR_NODE_LEAF);
 
-    return ( (_a->kind == _b->kind)                                     &&
-             (_a->op == _b->op)                                         &&
-             (_a->count == _b->count)                                   &&
-             ( (!leaf) || (_a->first == _b->first) )                    &&
-             ((_a->flags & ~ignore) == (_b->flags & ~ignore))           &&
+    return ( (_a->kind == _b->kind)                           &&
+             (_a->op == _b->op)                               &&
+             (_a->count == _b->count)                         &&
+             ( (!leaf) ||
+               (_a->first == _b->first) )                     &&
+             ((_a->flags & ~ignore) == (_b->flags & ~ignore)) &&
              ( (!_spans) ||
                ( (_a->offset == _b->offset) &&
                  (_a->length == _b->length) ) ) );
@@ -895,7 +950,9 @@ d_internal_expr_push_pairs(
     size_t needed = 0u;
 
     // the pairs must fit, the stack growing where it can
-    if (d_ckd_add(&needed, (size_t)*_top, (size_t)_an->count))
+    if (d_ckd_add(&needed,
+                  (size_t)*_top,
+                  (size_t)_an->count))
     {
         return false;
     }
@@ -910,7 +967,9 @@ d_internal_expr_push_pairs(
 
         // refuse a stack whose size does not fit
         if ( (pairs > (size_t)0xFFFFFFFFu)                          ||
-             (d_ckd_mul(&bytes, pairs, 2u * sizeof(uint32_t))) )
+             (d_ckd_mul(&bytes,
+                        pairs,
+                        2u * sizeof(uint32_t))) )
         {
             return false;
         }
@@ -923,7 +982,9 @@ d_internal_expr_push_pairs(
             return false;
         }
 
-        memcpy(grown, *_stack, (size_t)*_top * 2u * sizeof(uint32_t));
+        memcpy(grown,
+               *_stack,
+               (size_t)*_top * 2u * sizeof(uint32_t));
 
         if (*_stack != _local)
         {
@@ -965,13 +1026,15 @@ d_parse_expr_term_equal(
 )
 {
     // both nodes must exist
-    if ( (!d_parse_expr_term_node(_a, _a_node)) ||
-         (!d_parse_expr_term_node(_b, _b_node)) )
+    if ( (!d_parse_expr_term_node(_a,
+                                  _a_node)) ||
+         (!d_parse_expr_term_node(_b,
+                                  _b_node)) )
     {
         return false;
     }
 
-    uint32_t  local[2u * D_INTERNAL_EXPR_LOCAL_PAIRS];
+    uint32_t  local[2u * D_INTERNAL_EXPR_LOCAL_PAIRS] = {0};
     uint32_t* stack    = local;
     uint32_t  capacity = D_INTERNAL_EXPR_LOCAL_PAIRS;
     uint32_t  top      = 1u;
@@ -988,7 +1051,9 @@ d_parse_expr_term_equal(
         const struct dj_parse_expr_node* a = &_a->nodes[stack[2u * top]];
         const struct dj_parse_expr_node* b = &_b->nodes[stack[2u * top + 1u]];
 
-        same = d_internal_expr_nodes_match(a, b, _spans);
+        same = d_internal_expr_nodes_match(a,
+                                           b,
+                                           _spans);
 
         // a leaf or a hole has nothing below it
         if ( (!same) ||
@@ -997,8 +1062,14 @@ d_parse_expr_term_equal(
             continue;
         }
 
-        same = d_internal_expr_push_pairs(_a, a, _b, b, &stack, local,
-                                          &capacity, &top);
+        same = d_internal_expr_push_pairs(_a,
+                                          a,
+                                          _b,
+                                          b,
+                                          &stack,
+                                          local,
+                                          &capacity,
+                                          &top);
     }
 
 #if (D_INTERNAL_PARSE_EXPR_HEAP == 1)

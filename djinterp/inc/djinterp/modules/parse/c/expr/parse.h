@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/parse.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
          2.  Token flags
     3.  Settings
          1.  Error orders
-         2.  D_PARSE_EXPR_DEPTH_UNBOUNDED, D_PARSE_EXPR_ERRORS_MAX
+         2.  Limits
          3.  Status
          4.  Option flags
          5.  D_PARSE_EXPR_FLOOR_NONE
@@ -93,12 +93,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t, offsetof
 // djinterp
-#include "../../../../c/djinterp.h"                         // framework root
-#include "../../config/c/cfg_parse.h"                       // D_CFG_PARSE_EXPR_*
-#include "../diagnostic.h"                                  // dj_parse_diag_sink,
-                                                            // dj_parse_span
-#include "./signature.h"                                    // dj_parse_expr_signature
-#include "./term.h"                                         // dj_parse_expr_term
+#include "../../../../c/djinterp.h"    // framework root
+#include "../../config/c/cfg_parse.h"  // D_CFG_PARSE_EXPR_*
+#include "../diagnostic.h"             // dj_parse_diag_sink,
+                                       // dj_parse_span
+#include "./signature.h"               // dj_parse_expr_signature
+#include "./term.h"                    // dj_parse_expr_term
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                       // int32_t, uint32_t
@@ -214,8 +214,15 @@ enum dj_parse_expr_diag
 // it closes, a string never closed. An error the parser reports at the end
 // of the input, or at a token so cut short, is flagged
 // D_PARSE_DIAG_FLAG_INCOMPLETE: more text may mend it.
+// D_PARSE_EXPR_TOKEN_SPACE_BEFORE
+//   constant: blank space precedes the token.
 #define D_PARSE_EXPR_TOKEN_SPACE_BEFORE 0x01u
+// D_PARSE_EXPR_TOKEN_LINE_BEFORE
+//   constant: a line break precedes the token.
 #define D_PARSE_EXPR_TOKEN_LINE_BEFORE  0x02u
+// D_PARSE_EXPR_TOKEN_UNFINISHED
+//   constant: the token runs to the end of the text before it closes, as a
+// string never closed does.
 #define D_PARSE_EXPR_TOKEN_UNFINISHED   0x04u
 
 
@@ -227,15 +234,26 @@ enum dj_parse_expr_diag
 // further left, ties to the first found; STRUCTURE_FIRST: the leftmost of the
 // unclosed, unopened and mismatched where there is one, as math's parser
 // layer orders them today. DEFAULT: the knob's.
+// D_PARSE_EXPR_ORDER_DEFAULT
+//   constant: the error order the knob chooses.
 #define D_PARSE_EXPR_ORDER_DEFAULT          0u
+// D_PARSE_EXPR_ORDER_LEFTMOST
+//   constant: the error further left is the error, ties to the first found.
 #define D_PARSE_EXPR_ORDER_LEFTMOST         1u
+// D_PARSE_EXPR_ORDER_STRUCTURE_FIRST
+//   constant: the leftmost unclosed, unopened or mismatched bracket is the
+// error, where there is one.
 #define D_PARSE_EXPR_ORDER_STRUCTURE_FIRST  2u
 
 // 1.3.2
-// D_PARSE_EXPR_DEPTH_UNBOUNDED, D_PARSE_EXPR_ERRORS_MAX
+// Limits
 //   constant: a `max_depth` that leaves only memory as the bound; the most
-// errors a parse may be allowed, the bound of lane E's setting for it.
+// errors a parse may be allowed, the bound of the setting for it.
+// D_PARSE_EXPR_DEPTH_UNBOUNDED
+//   constant: a `max_depth` that leaves only memory as the bound.
 #define D_PARSE_EXPR_DEPTH_UNBOUNDED    0xFFFFFFFFu
+// D_PARSE_EXPR_ERRORS_MAX
+//   constant: the most errors a parse may be allowed.
 #define D_PARSE_EXPR_ERRORS_MAX         0xFFFFu
 
 // 1.3.3
@@ -244,8 +262,14 @@ enum dj_parse_expr_diag
 // ERROR: the text has errors, each reported, the term holding what was read;
 // FATAL: the parse could not go on (no memory, a full arena, a failing
 // source, the depth guard, bad arguments), with what was found reported.
+// D_PARSE_EXPR_OK
+//   constant: a whole term, with no error.
 #define D_PARSE_EXPR_OK                 0
+// D_PARSE_EXPR_ERROR
+//   constant: the text has errors, each reported; the term holds what was read.
 #define D_PARSE_EXPR_ERROR              1
+// D_PARSE_EXPR_FATAL
+//   constant: the parse could not go on; what was found is reported.
 #define D_PARSE_EXPR_FATAL              2
 
 // 1.3.4
@@ -255,6 +279,9 @@ enum dj_parse_expr_diag
 // how a statement's parser hands an expression to the core and takes back the
 // `;`, the newline, the `)` of its own `if (` or the next statement's word.
 // Inside an open bracket it is still an error: the bracket is never closed.
+// D_PARSE_EXPR_OPTION_STOP
+//   constant: a token the expression cannot go on with ends it, left unread in
+// the result's `next`.
 #define D_PARSE_EXPR_OPTION_STOP        0x01u
 
 // 1.3.5
@@ -287,9 +314,11 @@ struct dj_parse_expr_token
 // the layout every source and the C++ face rely on, at every level
 D_STATIC_ASSERT(sizeof(struct dj_parse_expr_token) == 20u,
                 "dj_parse_expr_token must stay five 32-bit words");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_token, offset) == 8u,
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_token,
+                         offset) == 8u,
                 "dj_parse_expr_token's span must follow its class and flags");
-D_STATIC_ASSERT(offsetof(struct dj_parse_expr_token, value) == 16u,
+D_STATIC_ASSERT(offsetof(struct dj_parse_expr_token,
+                         value) == 16u,
                 "dj_parse_expr_token's value must close the record");
 
 // 2.1.2
@@ -424,12 +453,14 @@ D_EXTERN_C_BEGIN
  * @param[in]  _count   how many.
  * @param[in]  _end     the offset of the end of the text, the END token's.
  */
-void d_parse_expr_source_array(
-         struct dj_parse_expr_source*       _source,
-         struct dj_parse_expr_array_source* _state,
-         const struct dj_parse_expr_token*  _tokens,
-         uint32_t                           _count,
-         uint32_t                           _end);
+void
+d_parse_expr_source_array(
+    struct dj_parse_expr_source*       _source,
+    struct dj_parse_expr_array_source* _state,
+    const struct dj_parse_expr_token*  _tokens,
+    uint32_t                           _count,
+    uint32_t                           _end
+);
 
 // 3.2    Parsing
 //------------------------------------------------------------------------------
@@ -444,17 +475,20 @@ void d_parse_expr_source_array(
  * @param[in,out] _sink       where diagnostics go; may be NULL, and the
  *                            result still says the error.
  * @param[out]    _result     what was found; may not be NULL.
- * @return the status, as `_result->status`.
  * @post On D_PARSE_EXPR_OK, `_result->root` is the whole expression's node
  *       and `_term->root` is set to it. On D_PARSE_EXPR_ERROR the term holds
  *       what was read, holes where operands were missing.
+ * @return the status, as `_result->status`.
  */
-int  d_parse_expr_parse(const struct dj_parse_expr_signature* _signature,
-                        struct dj_parse_expr_source*          _source,
-                        const struct dj_parse_expr_options*   _options,
-                        struct dj_parse_expr_term*            _term,
-                        struct dj_parse_diag_sink*            _sink,
-                        struct dj_parse_expr_result*          _result);
+int
+d_parse_expr_parse(
+    const struct dj_parse_expr_signature* _signature,
+    struct dj_parse_expr_source*          _source,
+    const struct dj_parse_expr_options*   _options,
+    struct dj_parse_expr_term*            _term,
+    struct dj_parse_diag_sink*            _sink,
+    struct dj_parse_expr_result*          _result
+);
 
 /**
  * @brief The scratch a parse of a number of tokens needs, so that its
@@ -463,7 +497,10 @@ int  d_parse_expr_parse(const struct dj_parse_expr_signature* _signature,
  * @param[in] _tokens  the tokens the source will give, the end not counted.
  * @return the bytes, or 0 where the count's size does not fit a size_t.
  */
-size_t d_parse_expr_scratch_size(uint32_t _tokens);
+size_t
+d_parse_expr_scratch_size(
+    uint32_t _tokens
+);
 
 // 3.3    The hook interface
 //------------------------------------------------------------------------------
@@ -471,6 +508,11 @@ size_t d_parse_expr_scratch_size(uint32_t _tokens);
 
 /**
  * @brief The next token, not taken.
+ *
+ * @note The parser holds one token peeked, and cannot read it again: a hook
+ *       takes every token it reads in another mode than the parse's before
+ *       it returns, and a hook that leaves one stops the parse (a
+ *       bad-argument failure).
  *
  * @param[in,out] _parser    the parser that called the hook.
  * @param[in]     _position  the position to read it in.
@@ -480,15 +522,15 @@ size_t d_parse_expr_scratch_size(uint32_t _tokens);
  * @param[out]    _out       the token.
  * @return 1 for a token, 0 at the end, -1 where the source failed or the
  *         token is already peeked in another mode.
- * @note The parser holds one token peeked, and cannot read it again: a hook
- *       takes every token it reads in another mode than the parse's before
- *       it returns, and a hook that leaves one stops the parse (a
- *       bad-argument failure).
  */
-int      d_parse_expr_peek(struct dj_parse_expr_parser* _parser,
-                           uint8_t                      _position,
-                           uint32_t                     _mode,
-                           struct dj_parse_expr_token*  _out);
+int
+d_parse_expr_peek(
+    struct dj_parse_expr_parser* _parser,
+    uint8_t                      _position,
+    uint32_t                     _mode,
+    struct dj_parse_expr_token*  _out
+);
+
 /**
  * @brief The next token, taken.
  *
@@ -498,20 +540,27 @@ int      d_parse_expr_peek(struct dj_parse_expr_parser* _parser,
  * @param[out]    _out       the token.
  * @return 1 for a token, 0 at the end (not taken), -1 as d_parse_expr_peek.
  */
-int      d_parse_expr_take(struct dj_parse_expr_parser* _parser,
-                           uint8_t                      _position,
-                           uint32_t                     _mode,
-                           struct dj_parse_expr_token*  _out);
+int
+d_parse_expr_take(
+    struct dj_parse_expr_parser* _parser,
+    uint8_t                      _position,
+    uint32_t                     _mode,
+    struct dj_parse_expr_token*  _out
+);
+
 /**
  * @brief Reads one expression inside a hook: a sub-parse (design 6.5).
  *
- * The operators it takes are those that bind tighter than `_floor`, while no
- * bracket of its own is open; it ends without an error at the first token it
- * cannot go on with, which stays read, for the hook to peek. Inside its own
- * brackets every operator is taken and every error is one, as in the parse.
- * Its nesting counts against the depth guard, and its errors against the
- * parse's allowance. `getline < file` reads the file with the floor at
- * concatenation's precedence.
+ * @note The operators it takes are those that bind tighter than `_floor`, while
+ *       no bracket of its own is open; it ends without an error at the first
+ *       token it cannot go on with, which stays read, for the hook to peek.
+ *       Inside its own brackets every operator is taken and every error is one,
+ *       as in the parse. Its nesting counts against the depth guard, and its
+ *       errors against the parse's allowance. `getline < file` reads the file
+ *       with the floor at concatenation's precedence.
+ * @note A hook that ran a sub-parse may not decline (return 0): the tokens
+ *       it read cannot be read again. Doing so stops the parse with a
+ *       bad-argument failure, as a token left in another mode does.
  *
  * @param[in,out] _parser  the parser that called the hook.
  * @param[in]     _floor   the precedence an operator must bind tighter than,
@@ -524,14 +573,15 @@ int      d_parse_expr_take(struct dj_parse_expr_parser* _parser,
  *         (each reported); -1 where the parse stopped (its allowance spent,
  *         a fatal failure), or a token the hook left was read in another
  *         mode than `_mode`.
- * @note A hook that ran a sub-parse may not decline (return 0): the tokens
- *       it read cannot be read again. Doing so stops the parse with a
- *       bad-argument failure, as a token left in another mode does.
  */
-int      d_parse_expr_sub(struct dj_parse_expr_parser* _parser,
-                          int32_t                      _floor,
-                          uint32_t                     _mode,
-                          uint32_t*                    _node);
+int
+d_parse_expr_sub(
+    struct dj_parse_expr_parser* _parser,
+    int32_t                      _floor,
+    uint32_t                     _mode,
+    uint32_t*                    _node
+);
+
 /**
  * @brief The term the parser is building.
  *
@@ -539,7 +589,10 @@ int      d_parse_expr_sub(struct dj_parse_expr_parser* _parser,
  * @return the term, to build nodes in with term.h's builders.
  */
 struct dj_parse_expr_term*
-         d_parse_expr_parser_term(struct dj_parse_expr_parser* _parser);
+d_parse_expr_parser_term(
+    struct dj_parse_expr_parser* _parser
+);
+
 /**
  * @brief Reports an error at a span, counted as the parse's.
  *
@@ -550,12 +603,15 @@ struct dj_parse_expr_term*
  * @param[in]     _length   its span's length.
  * @param[in]     _message  its text.
  */
-void     d_parse_expr_report(struct dj_parse_expr_parser* _parser,
-                             uint16_t                     _domain,
-                             uint16_t                     _code,
-                             uint32_t                     _offset,
-                             uint32_t                     _length,
-                             const char*                  _message);
+void
+d_parse_expr_report(
+    struct dj_parse_expr_parser* _parser,
+    uint16_t                     _domain,
+    uint16_t                     _code,
+    uint32_t                     _offset,
+    uint32_t                     _length,
+    const char*                  _message
+);
 
 // 3.4    Places
 //------------------------------------------------------------------------------
@@ -570,11 +626,14 @@ void     d_parse_expr_report(struct dj_parse_expr_parser* _parser,
  * @param[out] _column  receives the 1-based column, in characters (Unicode
  *                      code points, read as UTF-8).
  */
-void     d_parse_expr_locate(const char* _text,
-                             size_t      _length,
-                             size_t      _offset,
-                             uint32_t*   _line,
-                             uint32_t*   _column);
+void
+d_parse_expr_locate(
+    const char* _text,
+    size_t      _length,
+    size_t      _offset,
+    uint32_t*   _line,
+    uint32_t*   _column
+);
 
 // 3.5    The settings in force
 //------------------------------------------------------------------------------
@@ -584,18 +643,26 @@ void     d_parse_expr_locate(const char* _text,
  *
  * @param[out] _settings  the settings; may not be NULL.
  */
-void d_parse_expr_settings(struct dj_parse_expr_settings* _settings);
+void
+d_parse_expr_settings(
+    struct dj_parse_expr_settings* _settings
+);
 
 /**
  * @brief Installs the reader an option of 0 consults; NULL goes back to the
- *        knobs. d_parse_register installs parse's group's.
+ *        knobs.
+ *
+ * @note d_parse_register installs parse's group's.
+ * @note Shared by every parse in the program, so it is installed before the
+ *       program starts its threads, as a djin is registered (the
+ *       settings' "configure, then run"); a parse never writes it.
  *
  * @param[in] _reader  the reader, or NULL.
- * @note Shared by every parse in the program, so it is installed before the
- *       program starts its threads, as a djin is registered (lane E's
- *       "configure, then run"); a parse never writes it.
  */
-void d_parse_expr_settings_from(dj_parse_expr_settings_fn _reader);
+void
+d_parse_expr_settings_from(
+    dj_parse_expr_settings_fn _reader
+);
 
 D_EXTERN_C_END
 
