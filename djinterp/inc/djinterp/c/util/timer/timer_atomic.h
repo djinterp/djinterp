@@ -14,8 +14,8 @@
 * the reading when the interval opened, modulo the word's half range, so that
 * the time now is v plus the reading now.
 *
-*   What the folding costs. - the time holds half the width's range: a us32
-* timer to 2^31 - 1
+*   What the folding costs:
+*   - the time holds half the width's range: a us32 timer to 2^31 - 1
 *     microseconds, about 35.8 minutes (D_TIMER_ATOMIC_US32_MAX), and an ns64
 *     timer to 2^63 - 1 nanoseconds, about 292 years (D_TIMER_ATOMIC_NS64_MAX);
 *     and an interval is measured modulo that range, as a us32 plain timer
@@ -32,7 +32,16 @@
 *     clock after the word they change is loaded, so threads that start and
 *     stop one timer at once never meet this. An _at form's reading is the
 *     caller's: one taken before another thread may have reopened the timer
-*     is the plain forms' work, not an _at form's.
+*     is the plain forms' work, not an _at form's;
+*   - a stop delayed between its reading and its swap, while other threads
+*     stop the timer and start it again at one tick of the clock, finds the
+*     word as it was, so its swap succeeds and it closes at its reading: the
+*     timer loses the delay, the time from that reading to the swap. It never
+*     gains and never wraps. On a microsecond clock a stop and a start at one
+*     tick are common, so a us32 timer that threads stop and start in quick
+*     succession loses such delays readily; on a nanosecond clock they all
+*     but never meet. Choose an ns64 timer for a timer stopped and started in
+*     quick succession, and timer_mutex.h where every tick must count.
 *   timer_mutex.h is the exact kind, at a lock per call.
 *
 * HOW TO USE
@@ -63,7 +72,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -75,9 +84,9 @@ TABLE OF CONTENTS
     2.  The most an atomic timer holds
     3.  The atomic timers
     4.  The limited atomic timers
-    5.  The kind's table
-2.  THE TYPED FUNCTIONS
-    -------------------
+    5.  The kind's table (timer_atomic.c)
+2.  THE TYPED FUNCTIONS (timer_atomic.c)
+    ------------------------------------
     1.  Plain
     2.  Limited
 */

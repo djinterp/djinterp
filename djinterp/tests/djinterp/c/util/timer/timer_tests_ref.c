@@ -12,19 +12,25 @@
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // d_timer_mutex_ops
+#include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // d_timer_atomic_ops
+#include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // D_COUNTER_U16
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT32_MAX
 
 
-/*
-d_tests_timer_ref_make
-  The makers.
-  Tests the following:
-  - each kind's _ref, and each limited form's, carries its kind's table, the
-    timer and the width
-  - every reference made from a timer is valid
-*/
-
+// D_INTERNAL_TESTS_MAKE
+//   macro: makes d_tests_timer_ref_make_<t>, the test of d_tests_timer_ref_make
+// for one type.
 #define D_INTERNAL_TESTS_MAKE(SFX, U, TYPE, CLASS, CLOCK, MAX)                \
-static bool                                                                   \
+static                                                                        \
+bool                                                                          \
 d_tests_timer_ref_make_##SFX(void)                                            \
 {                                                                             \
     struct dj_timer_##SFX         plain = { 0 };                              \
@@ -34,15 +40,15 @@ d_tests_timer_ref_make_##SFX(void)                                            \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&guarded));                     \
                                                                               \
     ref = d_timer_##SFX##_ref(&plain);                                        \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_plain_ops) &&                        \
-                    (ref.timer == &plain) &&                                  \
+    D_TEST_REQUIRE( (ref.ops == &d_timer_plain_ops)   &&                      \
+                    (ref.timer == &plain)             &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
-                    d_timer_ref_is_valid(ref) );                              \
+                    (d_timer_ref_is_valid(ref)) );                            \
     ref = d_timer_mutex_##SFX##_ref(&guarded);                                \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_mutex_ops) &&                        \
-                    (ref.timer == &guarded) &&                                \
+    D_TEST_REQUIRE( (ref.ops == &d_timer_mutex_ops)   &&                      \
+                    (ref.timer == &guarded)           &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
-                    d_timer_ref_is_valid(ref) );                              \
+                    (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     d_timer_mutex_##SFX##_destroy(&guarded);                                  \
                                                                               \
@@ -51,8 +57,12 @@ d_tests_timer_ref_make_##SFX(void)                                            \
 
 D_TESTS_TIMER_TYPES(D_INTERNAL_TESTS_MAKE)
 
+// D_INTERNAL_TESTS_MAKE_ATOMIC
+//   macro: makes d_tests_timer_ref_make_atomic_<t>, the test of
+// d_tests_timer_ref_make_atomic for one type.
 #define D_INTERNAL_TESTS_MAKE_ATOMIC(SFX, U, TYPE, CLASS, CLOCK, MOST)        \
-static bool                                                                   \
+static                                                                        \
+bool                                                                          \
 d_tests_timer_ref_make_atomic_##SFX(void)                                     \
 {                                                                             \
     struct dj_timer_atomic_##SFX shared;                                      \
@@ -60,19 +70,29 @@ d_tests_timer_ref_make_atomic_##SFX(void)                                     \
                                                                               \
     d_timer_atomic_##SFX##_init(&shared);                                     \
     ref = d_timer_atomic_##SFX##_ref(&shared);                                \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_atomic_ops) &&                       \
-                    (ref.timer == &shared) &&                                 \
+    D_TEST_REQUIRE( (ref.ops == &d_timer_atomic_ops)  &&                      \
+                    (ref.timer == &shared)            &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
-                    d_timer_ref_is_valid(ref) );                              \
+                    (d_timer_ref_is_valid(ref)) );                            \
                                                                               \
     return true;                                                              \
 }
 
 D_TESTS_TIMER_ATOMIC_TYPES(D_INTERNAL_TESTS_MAKE_ATOMIC)
 
+/*
+d_tests_timer_ref_make
+  The makers.
+  Tests the following:
+  - each kind's _ref, and each limited form's, carries its kind's table, the
+    timer and the width
+  - every reference made from a timer is valid
+*/
 bool
 d_tests_timer_ref_make(void)
 {
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MAX)                      \
     D_TEST_REQUIRE(d_tests_timer_ref_make_##SFX());
 
@@ -80,12 +100,55 @@ d_tests_timer_ref_make(void)
 
 #undef D_INTERNAL_CALL
 
+// D_INTERNAL_CALL
+//   macro: runs the test made for one type, and requires it to pass.
 #define D_INTERNAL_CALL(SFX, U, TYPE, CLASS, CLOCK, MOST)                     \
     D_TEST_REQUIRE(d_tests_timer_ref_make_atomic_##SFX());
 
     D_TESTS_TIMER_ATOMIC_TYPES(D_INTERNAL_CALL)
 
 #undef D_INTERNAL_CALL
+
+    return true;
+}
+
+/**
+ * @brief Runs one sequence through `_ref` on a timer stopped at zero.
+ *
+ * @param[in] _ref  the timer, of any kind, stopped at zero.
+ * @return true if every reading was as expected.
+ */
+static
+bool
+d_tests_timer_ref_sequence(
+    struct dj_timer_ref _ref
+)
+{
+    D_TEST_REQUIRE(!d_timer_ref_running(_ref));
+    D_TEST_REQUIRE(d_timer_ref_start_at(_ref,
+                                        100u));
+    D_TEST_REQUIRE(!d_timer_ref_start_at(_ref,
+                                         101u));
+    D_TEST_REQUIRE(d_timer_ref_running(_ref));
+    D_TEST_REQUIRE(d_timer_ref_elapsed_at(_ref,
+                                          130u) == 30u);
+    D_TEST_REQUIRE(d_timer_ref_stop_at(_ref,
+                                       160u));
+    D_TEST_REQUIRE(!d_timer_ref_stop_at(_ref,
+                                        170u));
+    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 60u);
+    D_TEST_REQUIRE(d_timer_ref_add(_ref,
+                                   15u));
+    D_TEST_REQUIRE(d_timer_ref_sub(_ref,
+                                   5u));
+    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 70u);
+    D_TEST_REQUIRE(!d_timer_ref_sub(_ref,
+                                    100u));
+    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 0u);
+    D_TEST_REQUIRE(d_timer_ref_add(_ref,
+                                   9u));
+    d_timer_ref_reset(_ref);
+    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 0u);
 
     return true;
 }
@@ -98,34 +161,6 @@ d_tests_timer_ref_operations
     reference what the kind's typed functions do, on a stopped timer, so
     every kind agrees: plain, atomic and guarded, both widths
 */
-
-// d_tests_timer_ref_sequence
-//   function: runs one sequence through `_ref` on a timer stopped at zero.
-static bool
-d_tests_timer_ref_sequence(
-    struct dj_timer_ref _ref
-)
-{
-    D_TEST_REQUIRE(!d_timer_ref_running(_ref));
-    D_TEST_REQUIRE(d_timer_ref_start_at(_ref, 100u));
-    D_TEST_REQUIRE(!d_timer_ref_start_at(_ref, 101u));
-    D_TEST_REQUIRE(d_timer_ref_running(_ref));
-    D_TEST_REQUIRE(d_timer_ref_elapsed_at(_ref, 130u) == 30u);
-    D_TEST_REQUIRE(d_timer_ref_stop_at(_ref, 160u));
-    D_TEST_REQUIRE(!d_timer_ref_stop_at(_ref, 170u));
-    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 60u);
-    D_TEST_REQUIRE(d_timer_ref_add(_ref, 15u));
-    D_TEST_REQUIRE(d_timer_ref_sub(_ref, 5u));
-    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 70u);
-    D_TEST_REQUIRE(!d_timer_ref_sub(_ref, 100u));
-    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 0u);
-    D_TEST_REQUIRE(d_timer_ref_add(_ref, 9u));
-    d_timer_ref_reset(_ref);
-    D_TEST_REQUIRE(d_timer_ref_elapsed(_ref) == 0u);
-
-    return true;
-}
-
 bool
 d_tests_timer_ref_operations(void)
 {
@@ -186,14 +221,18 @@ d_tests_timer_ref_amounts(void)
     d_timer_atomic_us32_init(&shared);
     D_TEST_REQUIRE(d_timer_mutex_us32_init(&guarded));
 
-    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_us32_ref(&plain), big));
+    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_us32_ref(&plain),
+                                    big));
     D_TEST_REQUIRE(d_timer_us32_elapsed(&plain) == UINT32_MAX);
-    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_mutex_us32_ref(&guarded), big));
+    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_mutex_us32_ref(&guarded),
+                                    big));
     D_TEST_REQUIRE(d_timer_mutex_us32_elapsed(&guarded) == UINT32_MAX);
-    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_atomic_us32_ref(&shared), big));
+    D_TEST_REQUIRE(!d_timer_ref_add(d_timer_atomic_us32_ref(&shared),
+                                    big));
     D_TEST_REQUIRE(d_timer_atomic_us32_elapsed(&shared) ==
                    D_TIMER_ATOMIC_US32_MAX);
-    D_TEST_REQUIRE(!d_timer_ref_sub(d_timer_us32_ref(&plain), big));
+    D_TEST_REQUIRE(!d_timer_ref_sub(d_timer_us32_ref(&plain),
+                                    big));
     D_TEST_REQUIRE(d_timer_us32_elapsed(&plain) == 0u);
 
     D_TEST_REQUIRE(d_timer_ref_start_at(d_timer_us32_ref(&plain),
@@ -227,12 +266,14 @@ d_tests_timer_ref_clock(void)
     before  = d_clock_us();
     reading = d_timer_ref_clock(d_timer_us32_ref(&small));
     after   = d_clock_us();
-    D_TEST_REQUIRE( (reading >= before) && (reading <= after) );
+    D_TEST_REQUIRE( (reading >= before) &&
+                    (reading <= after) );
 
     before  = d_clock_ns();
     reading = d_timer_ref_clock(d_timer_ns64_ref(&large));
     after   = d_clock_ns();
-    D_TEST_REQUIRE( (reading >= before) && (reading <= after) );
+    D_TEST_REQUIRE( (reading >= before) &&
+                    (reading <= after) );
 
     D_TEST_REQUIRE(d_timer_ref_tick_ns(d_timer_us32_ref(&small)) == 1000u);
     D_TEST_REQUIRE(d_timer_ref_tick_ns(d_timer_ns64_ref(&large)) == 1u);
@@ -270,14 +311,18 @@ d_tests_timer_ref_none(void)
     D_TEST_REQUIRE(!d_timer_ref_is_valid(odd));
 
     D_TEST_REQUIRE(!d_timer_ref_start(none));
-    D_TEST_REQUIRE(!d_timer_ref_start_at(odd, 1u));
+    D_TEST_REQUIRE(!d_timer_ref_start_at(odd,
+                                         1u));
     D_TEST_REQUIRE(!d_timer_ref_stop(none));
-    D_TEST_REQUIRE(!d_timer_ref_add(odd, 1u));
-    D_TEST_REQUIRE(!d_timer_ref_sub(none, 1u));
+    D_TEST_REQUIRE(!d_timer_ref_add(odd,
+                                    1u));
+    D_TEST_REQUIRE(!d_timer_ref_sub(none,
+                                    1u));
     D_TEST_REQUIRE(!d_timer_ref_running(odd));
     d_timer_ref_reset(none);
     D_TEST_REQUIRE(d_timer_ref_elapsed(none) == 0u);
-    D_TEST_REQUIRE(d_timer_ref_elapsed_at(odd, 9u) == 0u);
+    D_TEST_REQUIRE(d_timer_ref_elapsed_at(odd,
+                                          9u) == 0u);
     D_TEST_REQUIRE(d_timer_ref_tick_ns(none) == 0u);
     D_TEST_REQUIRE(!d_timer_us32_running(&timer));
 
