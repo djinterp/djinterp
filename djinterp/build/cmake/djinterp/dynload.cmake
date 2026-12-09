@@ -1,9 +1,9 @@
 # =============================================================================
 # djinterp - build/cmake/djinterp/dynload.cmake
 #
-#   djinterp_dynload: the dynload module (modules/dynload/c), which loads
+#   djinterp_c_dynload: the dynload module (modules/dynload/c), which loads
 # signed modules at run time and unloads them. It verifies with
-# djinterp_crypto and locks with djinterp_c_sync's mutex. Its export macro
+# djinterp_c_crypto and locks with djinterp_c_sync's mutex. Its export macro
 # is D_DYNLOAD_API, so BUILD_SHARED_LIBS makes it shared.
 #   A module needs none of this: it includes dynload_module.h and links
 # nothing of dynload's. djinterp_add_dynload_module makes one.
@@ -13,19 +13,19 @@
 
 set(_djinterp_dynload "${DJINTERP_SRC_ROOT}/djinterp/modules/dynload/c")
 
-djinterp_add_library(djinterp_dynload
+djinterp_add_library(djinterp_c_dynload
     API DYNLOAD
     SOURCES
         "${_djinterp_dynload}/dynload.c"
         "${_djinterp_dynload}/dynload_file.c"
         "${_djinterp_dynload}/dynload_sig.c"
     LINKS
-        djinterp_crypto
+        djinterp_c_crypto
         djinterp_c_sync
         ${CMAKE_DL_LIBS})
 
 if (UNIX AND NOT APPLE)
-    target_compile_definitions(djinterp_dynload PRIVATE _XOPEN_SOURCE=700)
+    target_compile_definitions(djinterp_c_dynload PRIVATE _XOPEN_SOURCE=700)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -61,7 +61,7 @@ if (DJINTERP_BUILD_DKEY)
         "${DJINTERP_SRC_ROOT}/djinterp/tools/dkey/dkey.c")
     target_include_directories(dkey PRIVATE "${DJINTERP_INC_ROOT}")
     target_compile_features(dkey PRIVATE c_std_17)
-    target_link_libraries(dkey PRIVATE djinterp_dynload)
+    target_link_libraries(dkey PRIVATE djinterp_c_dynload)
     set_target_properties(dkey PROPERTIES FOLDER "djinterp/tools")
     if (MSVC)
         target_compile_definitions(dkey PRIVATE _UNICODE UNICODE)

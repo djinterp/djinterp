@@ -22,4 +22,4 @@ djinterp_add_test_executable(c_crypto_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/crypto_tests_runner.c"
         ${_tests} "${_dtest}"
     INCLUDES  "${_tests_dir}"
-    LIBRARIES djinterp_crypto)
+    LIBRARIES djinterp_c_crypto)
